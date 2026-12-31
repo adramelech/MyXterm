@@ -6208,6 +6208,11 @@ src_one = "{n} file in the folder isn't signed or was changed outside MyXterm. I
 src_other = "{n} files in the folder aren't signed or were changed outside MyXterm. They aren't used."
 files = ["apps/desktop/src/teams_words.rs"]
 
+[msg.313e60474a4e725a]
+kind = "safety"
+src = "If the server accepts “{label}”, it becomes this session's own login."
+files = ["apps/desktop/src/same_login.rs"]
+
 [msg.313f27c3cb3e0994]
 kind = "plain"
 src = "Couldn't save the template: {e}"
@@ -9628,11 +9633,6 @@ kind = "plain"
 ctx = "drop-down terminal"
 src = "Height"
 files = ["apps/desktop/src/drop_terminal.rs"]
-
-[msg.4bd34752ef047a25]
-kind = "safety"
-src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
-files = ["apps/desktop/src/same_login.rs"]
 
 [msg.4be001110e9ad039]
 kind = "plain"
@@ -17544,6 +17544,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "The system font of this computer."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.8b55eb7bf99a420e]
+kind = "safety"
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+files = ["apps/desktop/src/same_login.rs"]
 
 [msg.8b5e53da943794ce]
 kind = "plain"

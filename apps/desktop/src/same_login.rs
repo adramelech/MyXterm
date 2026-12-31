@@ -133,9 +133,18 @@ impl SameLogin {
 pub(crate) fn text(label: &str, from: &str) -> String {
     myxterm_l10n::tr!(
         safety,
-        "\u{201c}{label}\u{201d} is saved for this computer and account (session \u{201c}{session}\u{201d}). It isn't used unless you choose it.",
+        "\u{201c}{label}\u{201d} is saved for this address and account (session \u{201c}{session}\u{201d}). It isn't used unless you choose it.",
         label = label,
         session = from
+    )
+}
+
+/// Part of the extra yes on PROD when "always" is ticked, too: the press agrees to more than this sign-in.
+pub(crate) fn becomes_own_text(label: &str) -> String {
+    myxterm_l10n::tr!(
+        safety,
+        "If the server accepts \u{201c}{label}\u{201d}, it becomes this session's own login.",
+        label = label
     )
 }
 

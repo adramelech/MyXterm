@@ -387,6 +387,8 @@ pub enum Ask {
         credential: String,
         /// [`CredentialPlan::unproven`].
         unproven: bool,
+        /// It is another session's, and becomes this session's own once the server took it: part of what is agreed to.
+        becomes_own: bool,
     },
     /// The password prompt of the system OpenSSH engine (askpass, [`crate::system`]): the target's `password`
     /// method. Answered with [`Answer::Secret`]; Cancel sends the question back to the terminal.
@@ -889,6 +891,8 @@ struct State {
     released: HashSet<usize>,
     /// The person pressed the button of [`SignIn::offered`]: from now on it is the target's credential here.
     took_offered: bool,
+    /// With "Remember this password" ticked: the login becomes the session's.
+    took_always: bool,
     in_flight: Option<InFlight>,
     /// Hops on which the server rejected a released secret (label for the manual card's note).
     stored_rejected: HashMap<usize, String>,
@@ -1502,6 +1506,7 @@ impl UiBroker {
                 hop: p.hop.clone(),
                 credential: label.clone(),
                 unproven: plan.unproven,
+                becomes_own: pressed && self.state().took_always,
             };
             match self.ask(ask, None, RememberOffer::None).await {
                 Reply::Confirm(true) => {}
@@ -2534,7 +2539,10 @@ impl Broker for UiBroker {
                 .await;
             match reply {
                 Reply::UseOffered { always } if login.take().is_some() => {
-                    self.state().took_offered = true;
+                    {
+                        let mut st = self.state();
+                        (st.took_offered, st.took_always) = (true, always);
+                    }
                     match self.try_release(&p, kbd_first).await {
                         Ok(secret) => {
                             if always {
@@ -3489,14 +3497,16 @@ mod tests {
                 s.offered.as_mut().unwrap().prod = true
             }),
         ] {
-            for yes in [false, true] {
-                let (b, rx, _store, _) = offering(&format!("{tag}-{yes}"), change);
-                let pane = answer_next(rx, |_| Reply::UseOffered { always: false });
+            for (yes, always) in [(false, false), (true, false), (true, true), (false, true)] {
+                let (b, rx, _store, _) = offering(&format!("{tag}-{yes}-{always}"), change);
+                let pane = answer_next(rx, move |_| Reply::UseOffered { always });
                 let next = std::thread::spawn(move || {
                     let (_, _, rx) = pane.join().unwrap();
                     let asked = answer_next(rx, move |c| {
                         assert!(
-                            matches!(&c.ask, Ask::ConfirmRelease { credential, .. } if credential == "db-root")
+                            matches!(&c.ask, Ask::ConfirmRelease { credential, becomes_own, .. }
+                                if credential == "db-root" && *becomes_own == always),
+                            "the question names what the yes does"
                         );
                         Reply::Confirm(yes)
                     });

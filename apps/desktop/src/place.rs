@@ -166,6 +166,9 @@ fn twins_in(e: &Entry, all: &[Entry]) -> Vec<Twin> {
         return Vec::new();
     }
     let host = e.host.trim();
+    if shared_address(host) {
+        return Vec::new();
+    }
     all.iter()
         // The cheap looks first: this runs over every saved session.
         .filter(|t| t.kind == e.kind && t.id != e.id && t.credential.is_some())
@@ -180,6 +183,19 @@ fn twins_in(e: &Entry, all: &[Entry]) -> Vec<Twin> {
             })
         })
         .collect()
+}
+
+/// This computer's own address: behind `127.0.0.1:port` a forward leads to one computer today and to another tomorrow, so
+/// two sessions with it say nothing about being the same one.
+fn shared_address(host: &str) -> bool {
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    let name = host.trim_end_matches('.').to_ascii_lowercase();
+    name == "localhost"
+        || name.ends_with(".localhost")
+        || host.parse::<std::net::IpAddr>().is_ok_and(|ip| {
+            let ip = ip.to_canonical();
+            ip.is_loopback() || ip.is_unspecified()
+        })
 }
 
 fn is_twin(e: &Entry, t: &Entry) -> bool {
@@ -551,6 +567,23 @@ mod tests {
             let mut t = good.clone();
             edit(&mut t);
             assert!(names(&e, t).is_empty(), "{what}");
+        }
+        // This computer's own address may lead anywhere tomorrow; one that only looks like it doesn't.
+        for (host, offered) in [
+            ("localhost", false),
+            ("LOCALHOST.", false),
+            ("127.0.0.1", false),
+            ("127.8.0.1", false),
+            ("::1", false),
+            ("[::1]", false),
+            ("::ffff:127.0.0.1", false),
+            ("0.0.0.0", false),
+            ("128.0.0.1", true),
+            ("localhost.lab", true),
+        ] {
+            let (mut here, mut there) = (e.clone(), good.clone());
+            (here.host, there.host) = (host.into(), host.into());
+            assert_eq!(names(&here, there).len(), usize::from(offered), "{host}");
         }
         // Asked each time, or not saved here: nothing is offered.
         let mut asks = e.clone();

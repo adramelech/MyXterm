@@ -1900,7 +1900,7 @@ impl AuthPane {
                         tr!("Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed into the terminal.").into(),
                     ))
             }
-            Ask::ConfirmRelease { hop, credential, unproven } => CardParts::new(header("key", tr!(safety, "Send stored password?").into(), Some(hop), prod))
+            Ask::ConfirmRelease { hop, credential, unproven, becomes_own } => CardParts::new(header("key", tr!(safety, "Send stored password?").into(), Some(hop), prod))
                 .body(said(tr!(
                     safety,
                     "\"{credential}\" is sent only when you agree. Send it to {user}@{host}:{port}?",
@@ -1909,6 +1909,10 @@ impl AuthPane {
                     host = hop.host,
                     port = hop.port
                 )))
+                .body_some(becomes_own.then(|| {
+                    note_line(&crate::same_login::becomes_own_text(credential))
+                        .debug_selector(|| "cr-becomes-own".into())
+                }))
                 .body_some(unproven.then(|| note_line(crate::credentials_view::unproven_text())))
                 .body_some(note.map(|n| note_line(&n)))
                 .footer(self.buttons(cx))
@@ -3411,8 +3415,13 @@ mod ui_tests {
             hop: hop(),
             credential: "lab ops".into(),
             unproven: true,
+            becomes_own: true,
         };
         let (pane, mut reply, cx) = open(cx, false, ask);
+        assert!(
+            cx.debug_bounds("cr-becomes-own").is_some(),
+            "the yes names it"
+        );
         wait(cx, 2_000);
         press(cx, "enter");
         unanswered(&pane, &mut reply, cx);

@@ -18,7 +18,7 @@ fn trust(host: &str, port: u16) {
         myxterm_rdp::PIN_SCOPE,
         host,
         port,
-        myxterm_tlstrust::pins::CertPin([7; 32]),
+        myxterm_tlstrust::CertPin([7; 32]),
     );
     assert!(new.expect("a pin"));
 }
@@ -123,15 +123,15 @@ fn another_session(cx: &mut TestAppContext) {
         let mut dir = crate::credentials_view::open_store().expect("credentials");
         let mut c = myxterm_vault::Credential::new("RDP first", myxterm_vault::Kind::Password);
         c.username = Some("LAB\\ops".into());
-        c.hosts = vec!["127.0.0.1".into()];
+        c.hosts = vec!["192.0.2.1".into()];
         dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
             .expect("credential")
     };
-    trust("127.0.0.1", 1);
+    trust("192.0.2.1", 1);
     let add = |cx: &mut VisualTestContext, name: &str, change: &dyn Fn(&mut Entry)| {
         let mut e = Entry {
             name: name.into(),
-            host: "127.0.0.1".into(),
+            host: "192.0.2.1".into(),
             port: Some(1),
             kind: Kind::Rdp,
             ..Entry::default()
@@ -233,6 +233,17 @@ fn another_session(cx: &mut TestAppContext) {
     click(cx, "rdp-use-cred");
     click(cx, "rdp-connect");
     assert!(v.read_with(cx, |v, _| v.asks_again_for_test()));
+    // The yes names what it does: another tick is another question, and with "Always" it says so.
+    let own = crate::same_login::becomes_own_text("RDP first");
+    let says = |cx: &mut VisualTestContext| {
+        let said = v.read_with(cx, |v, _| v.card_error_for_test());
+        said.is_some_and(|t| t.contains(&own))
+    };
+    assert!(!says(cx));
+    click(cx, "rdp-always");
+    assert!(!v.read_with(cx, |v, _| v.asks_again_for_test()));
+    click(cx, "rdp-connect");
+    assert!(v.read_with(cx, |v, _| v.asks_again_for_test()) && says(cx));
     // The session leads elsewhere now: nothing is offered for the new place.
     ws.update(cx, |ws, cx| {
         let mut e = ws.entry_by_id(&third).cloned().expect("entry");
@@ -279,12 +290,12 @@ fn edited_under_the_tick(cx: &mut TestAppContext) {
         let mut dir = crate::credentials_view::open_store().expect("credentials");
         let mut c = myxterm_vault::Credential::new("RDP first", myxterm_vault::Kind::Password);
         c.username = Some("LAB\\ops".into());
-        c.hosts = vec!["127.0.0.1".into(), "127.0.0.2".into()];
+        c.hosts = vec!["192.0.2.1".into(), "192.0.2.2".into()];
         dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
             .expect("credential")
     };
-    trust("127.0.0.1", 1);
-    trust("127.0.0.2", 1);
+    trust("192.0.2.1", 1);
+    trust("192.0.2.2", 1);
     let add = |cx: &mut VisualTestContext, name: &str, host: &str, credential: Option<String>| {
         let mut e = Entry {
             name: name.into(),
@@ -341,11 +352,11 @@ fn edited_under_the_tick(cx: &mut TestAppContext) {
             assert!(!v.always_for_test());
         });
     };
-    add(cx, "first", "127.0.0.1", Some(login.clone()));
-    add(cx, "other", "127.0.0.2", Some(login.clone()));
+    add(cx, "first", "192.0.2.1", Some(login.clone()));
+    add(cx, "other", "192.0.2.2", Some(login.clone()));
 
     // A: its own login, ticked as always; then it is taken from the session.
-    let own = add(cx, "own", "127.0.0.1", Some(login.clone()));
+    let own = add(cx, "own", "192.0.2.1", Some(login.clone()));
     let v = show(cx, &own);
     assert_eq!(
         v.read_with(cx, |v, _| v.login_id_for_test()),
@@ -355,7 +366,7 @@ fn edited_under_the_tick(cx: &mut TestAppContext) {
     only_named(cx, &v);
 
     // B: ticked, with "Always", for the first computer; then the session leads to the second.
-    let second = add(cx, "second", "127.0.0.1", None);
+    let second = add(cx, "second", "192.0.2.1", None);
     let v = show(cx, &second);
     click(cx, "rdp-use-cred");
     click(cx, "rdp-always");
@@ -366,7 +377,7 @@ fn edited_under_the_tick(cx: &mut TestAppContext) {
         v.read_with(cx, |v, _| v.login_id_for_test()),
         Some(login.clone())
     );
-    edit(cx, &second, &|e| e.host = "127.0.0.2".into());
+    edit(cx, &second, &|e| e.host = "192.0.2.2".into());
     only_named(cx, &v);
 }
 
@@ -387,14 +398,14 @@ fn not_trusted_yet(cx: &mut TestAppContext) {
         let mut dir = crate::credentials_view::open_store().expect("credentials");
         let mut c = myxterm_vault::Credential::new("RDP first", myxterm_vault::Kind::Password);
         c.username = Some("LAB\\ops".into());
-        c.hosts = vec!["127.0.0.1".into()];
+        c.hosts = vec!["192.0.2.1".into()];
         dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
             .expect("credential")
     };
     let add = |cx: &mut VisualTestContext, name: &str, credential: Option<String>| {
         let mut e = Entry {
             name: name.into(),
-            host: "127.0.0.1".into(),
+            host: "192.0.2.1".into(),
             port: Some(1),
             kind: Kind::Rdp,
             user: Some("LAB\\ops".into()),
@@ -433,12 +444,7 @@ fn not_trusted_yet(cx: &mut TestAppContext) {
 
     // Nothing is trusted, and a certificate trusted for something else there says nothing about the computer.
     pins()
-        .insert_new(
-            "ftps",
-            "127.0.0.1",
-            1,
-            myxterm_tlstrust::pins::CertPin([7; 32]),
-        )
+        .insert_new("ftps", "192.0.2.1", 1, myxterm_tlstrust::CertPin([7; 32]))
         .expect("a pin");
     let second = add(cx, "second", None);
     let v = show(cx, &second);
@@ -446,7 +452,7 @@ fn not_trusted_yet(cx: &mut TestAppContext) {
     assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
 
     // Trusted: named. The certificate is forgotten under the tick: Connect uses nothing stored and dials nobody.
-    trust("127.0.0.1", 1);
+    trust("192.0.2.1", 1);
     let third = add(cx, "third", None);
     let v = show(cx, &third);
     click(cx, "rdp-use-cred");
@@ -455,7 +461,7 @@ fn not_trusted_yet(cx: &mut TestAppContext) {
         Some(login.clone())
     );
     pins()
-        .remove(myxterm_rdp::PIN_SCOPE, "127.0.0.1", 1)
+        .remove(myxterm_rdp::PIN_SCOPE, "192.0.2.1", 1)
         .expect("forgotten");
     click(cx, "rdp-connect");
     assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
@@ -463,13 +469,13 @@ fn not_trusted_yet(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("rdp-same-login").is_none(), "withdrawn");
 
     // The question comes under the tick: after "Trust" the next Connect has nothing stored either.
-    trust("127.0.0.1", 1);
+    trust("192.0.2.1", 1);
     let fourth = add(cx, "fourth", None);
     let v = show(cx, &fourth);
     click(cx, "rdp-use-cred");
     click(cx, "rdp-always");
     pins()
-        .remove(myxterm_rdp::PIN_SCOPE, "127.0.0.1", 1)
+        .remove(myxterm_rdp::PIN_SCOPE, "192.0.2.1", 1)
         .expect("forgotten");
     v.update(cx, |v, cx| v.trust_for_test(cx));
     settle(cx);
@@ -492,23 +498,28 @@ impl Workspace {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Nothing is offered on this computer's own address; the SSH card below is given its login.
+        let host = match kind {
+            Kind::Rdp => "192.0.2.1",
+            _ => "127.0.0.1",
+        };
         let login = {
             let mut dir = crate::credentials_view::open_store().expect("credentials");
             let mut c = myxterm_vault::Credential::new("ops@db", myxterm_vault::Kind::Password);
             c.username = Some("ops".into());
-            c.hosts = vec!["127.0.0.1".into()];
+            c.hosts = vec![host.into()];
             dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
                 .expect("credential")
         };
         crate::vault_io::read_details_blocking(std::slice::from_ref(&login)).expect("read");
         if kind == Kind::Rdp {
-            trust("127.0.0.1", 9);
+            trust(host, 9);
         }
         let store = self.store.as_mut().expect("store");
         let mut add = |name: &str, credential: Option<String>, env: Option<&str>| {
             let mut e = Entry {
                 name: name.into(),
-                host: "127.0.0.1".into(),
+                host: host.into(),
                 port: Some(9),
                 user: Some("ops".into()),
                 kind,

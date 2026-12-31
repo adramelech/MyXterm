@@ -2945,12 +2945,19 @@ impl RdpView {
                 && self.login().is_some();
         if prod && !prod_confirmed(self.armed, std::time::Instant::now()) {
             self.armed = Some(std::time::Instant::now());
-            self.card_error = Some(tr!(
+            let mut text = tr!(
                 safety,
                 "PROD: press Connect again within {secs} s to connect to {address}.",
                 secs = PROD_ARM.as_secs(),
                 address = self.address()
-            ));
+            );
+            if self.offers_always()
+                && self.always
+                && let Some((_, label, _)) = self.login()
+            {
+                text = format!("{text} {}", crate::same_login::becomes_own_text(label));
+            }
+            self.card_error = Some(text);
             cx.notify();
             return;
         }
@@ -3318,6 +3325,11 @@ impl RdpView {
     #[cfg(test)]
     pub(crate) fn asks_again_for_test(&self) -> bool {
         self.armed.is_some()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn card_error_for_test(&self) -> Option<String> {
+        self.card_error.clone()
     }
 
     /// The computer showed a certificate nobody trusted yet, and the person trusts it.
@@ -5083,7 +5095,11 @@ impl RdpView {
                     self.always,
                     tr!("Always sign in to this session with it (after a successful sign-in)")
                         .to_string(),
-                    |this, _| this.always = !this.always,
+                    |this, _| {
+                        this.always = !this.always;
+                        // The second press is a yes to what the first one named.
+                        this.disarm();
+                    },
                     cx,
                 ));
             } else if self.can_remember() {

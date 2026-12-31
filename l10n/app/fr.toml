@@ -6359,6 +6359,11 @@ tgt_many = "{n} de fichiers du dossier ne sont pas signés ou ont été modifié
 tgt_other = "{n} fichiers du dossier ne sont pas signés ou ont été modifiés hors de MyXterm. Ils ne sont pas utilisés."
 draft = "machine"
 
+[msg.313e60474a4e725a]
+src = "If the server accepts “{label}”, it becomes this session's own login."
+tgt = "Si le serveur accepte « {label} », il devient l’identifiant propre à cette session."
+draft = "machine"
+
 [msg.313f27c3cb3e0994]
 src = "Couldn't save the template: {e}"
 tgt = "Impossible d’enregistrer le modèle : {e}"
@@ -9843,11 +9848,6 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Height"
 tgt = "Hauteur"
-draft = "machine"
-
-[msg.4bd34752ef047a25]
-src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
-tgt = "« {label} » est enregistré pour cet ordinateur et ce compte (session « {session} »). Il n’est utilisé que si vous le choisissez."
 draft = "machine"
 
 [msg.4be001110e9ad039]
@@ -17911,6 +17911,11 @@ draft = "machine"
 [msg.8b544e6f8df596b8]
 src = "The system font of this computer."
 tgt = "La police système de cet ordinateur."
+draft = "machine"
+
+[msg.8b55eb7bf99a420e]
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+tgt = "« {label} » est enregistré pour cette adresse et ce compte (session « {session} »). Il n’est utilisé que si vous le choisissez."
 draft = "machine"
 
 [msg.8b5e53da943794ce]

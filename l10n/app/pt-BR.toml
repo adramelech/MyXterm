@@ -6359,6 +6359,11 @@ tgt_many = "{n} de arquivos da pasta não estão assinados ou foram alterados fo
 tgt_other = "{n} arquivos da pasta não estão assinados ou foram alterados fora do MyXterm. Eles não são usados."
 draft = "machine"
 
+[msg.313e60474a4e725a]
+src = "If the server accepts “{label}”, it becomes this session's own login."
+tgt = "Se o servidor aceitar “{label}”, ela passa a ser a credencial própria desta sessão."
+draft = "machine"
+
 [msg.313f27c3cb3e0994]
 src = "Couldn't save the template: {e}"
 tgt = "Não foi possível salvar o modelo: {e}"
@@ -9843,11 +9848,6 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Height"
 tgt = "Altura"
-draft = "machine"
-
-[msg.4bd34752ef047a25]
-src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
-tgt = "“{label}” está salva para este computador e esta conta (sessão “{session}”). Ela só é usada se você a escolher."
 draft = "machine"
 
 [msg.4be001110e9ad039]
@@ -17911,6 +17911,11 @@ draft = "machine"
 [msg.8b544e6f8df596b8]
 src = "The system font of this computer."
 tgt = "A fonte do sistema deste computador."
+draft = "machine"
+
+[msg.8b55eb7bf99a420e]
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+tgt = "“{label}” está salva para este endereço e esta conta (sessão “{session}”). Ela só é usada se você a escolher."
 draft = "machine"
 
 [msg.8b5e53da943794ce]

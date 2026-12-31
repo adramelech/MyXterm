@@ -6341,6 +6341,11 @@ tgt_few = "{n} файла в папке не подписаны или изме�
 tgt_many = "{n} файлов в папке не подписаны или изменены вне MyXterm. Они не используются."
 draft = "machine"
 
+[msg.313e60474a4e725a]
+src = "If the server accepts “{label}”, it becomes this session's own login."
+tgt = "Если сервер примет «{label}», он станет собственным логином этого сеанса."
+draft = "machine"
+
 [msg.313f27c3cb3e0994]
 src = "Couldn't save the template: {e}"
 tgt = "Не удалось сохранить шаблон: {e}"
@@ -9825,11 +9830,6 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Height"
 tgt = "Высота"
-draft = "machine"
-
-[msg.4bd34752ef047a25]
-src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
-tgt = "«{label}» сохранён для этого компьютера и этой учётной записи (сеанс «{session}»). Он используется, только если вы его выберете."
 draft = "machine"
 
 [msg.4be001110e9ad039]
@@ -17893,6 +17893,11 @@ draft = "machine"
 [msg.8b544e6f8df596b8]
 src = "The system font of this computer."
 tgt = "Системный шрифт этого компьютера."
+draft = "machine"
+
+[msg.8b55eb7bf99a420e]
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+tgt = "«{label}» сохранён для этого адреса и этой учётной записи (сеанс «{session}»). Он используется, только если вы его выберете."
 draft = "machine"
 
 [msg.8b5e53da943794ce]

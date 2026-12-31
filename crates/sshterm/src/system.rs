@@ -319,6 +319,8 @@ pub struct Core {
     rejected_label: Option<String>,
     /// The person pressed the button of [`SignIn::offered`]: it is `plan.target` from then on.
     pressed: bool,
+    /// With "Remember this password" ticked: the login becomes the session's.
+    pressed_always: bool,
     /// A typed password with "Remember" (or "Update") ticked, until the outcome is known.
     held: Option<Keep>,
     /// When the last answer was sent (pending outcome).
@@ -345,6 +347,7 @@ impl Core {
             server_refused: false,
             rejected_label: None,
             pressed: false,
+            pressed_always: false,
             held: None,
             answered_at: None,
             confirmed: false,
@@ -518,7 +521,7 @@ impl Core {
             match ask(card) {
                 Reply::AnswerAndRemember(Answer::Secret(s)) => break (s, true, offer),
                 Reply::Answer(Answer::Secret(s)) => break (s, false, offer),
-                Reply::UseOffered { always } => match self.use_offered(&hop, ask)? {
+                Reply::UseOffered { always } => match self.use_offered(&hop, always, ask)? {
                     Ok(secret) => {
                         self.held = always.then_some(Keep::Assign);
                         self.answered_at = Some(Instant::now());
@@ -613,13 +616,14 @@ impl Core {
     fn use_offered(
         &mut self,
         hop: &HopLabel,
+        always: bool,
         ask: &mut dyn FnMut(Card) -> Reply,
     ) -> Option<Result<Secret, Option<String>>> {
         let mut plan = self.offered_for(hop)?.plan.clone();
         let o = self.plan.offered.take()?;
         plan.require_presence = o.prod || self.plan.prod;
         self.plan.target = Some(plan);
-        self.pressed = true;
+        (self.pressed, self.pressed_always) = (true, always);
         let sent = self.try_release(hop, ask);
         if sent.is_err() {
             // The session is without a login again, and its box is offered as before.
@@ -688,6 +692,7 @@ impl Core {
                     hop: hop.clone(),
                     credential: label.clone(),
                     unproven: plan.unproven,
+                    becomes_own: self.pressed && self.pressed_always,
                 },
                 note: unfinished.then(|| {
                     "The last sign-in with it didn't finish (ssh ended before signing in), so it may be wrong.".to_string()
@@ -1154,6 +1159,9 @@ mod tests {
             move |card| {
                 let kind = match &card.ask {
                     Ask::SystemPassword { hop } => format!("password {}@{}", hop.user, hop.host),
+                    Ask::ConfirmRelease {
+                        becomes_own: true, ..
+                    } => "confirm, its own".into(),
                     Ask::ConfirmRelease { .. } => "confirm".into(),
                     _ => "other".into(),
                 };
@@ -1229,17 +1237,22 @@ mod tests {
         let here: Change = |s| s.prod = true;
         let there: Change = |s| s.offered.as_mut().unwrap().prod = true;
         for change in [here, there] {
-            for yes in [false, true] {
+            for (yes, always) in [(false, false), (true, false), (true, true), (false, true)] {
                 let (store, id) = store(&["db1.lab"]);
                 let (mut c, _rx) = core(offered(&id, change), Some(store), resolved(true));
                 let mut pane = Pane::new(vec![
-                    Reply::UseOffered { always: false },
+                    Reply::UseOffered { always },
                     Reply::Confirm(yes),
                     typed("mine"),
                 ]);
                 let s = c.on_prompt(PROMPT, true, &mut pane.ask()).expect("sent");
                 assert_eq!(s.expose(), if yes { CANARY } else { "mine" });
-                assert_eq!(pane.seen[1].0, "confirm");
+                let asked = if always {
+                    "confirm, its own"
+                } else {
+                    "confirm"
+                };
+                assert_eq!(pane.seen[1].0, asked, "names what the yes does");
                 assert_eq!(pane.seen.len(), if yes { 2 } else { 3 });
             }
         }

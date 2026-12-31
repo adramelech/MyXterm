@@ -80,9 +80,14 @@ sign-in card names that login:
 - **RDP**: the box **Use the saved credential "name"**, not ticked. Once you tick it, **Always sign in to this session with
   it** can be ticked, too.
 
-Nothing is sent before you press or tick, and nothing is stored twice: a changed password is changed for both sessions. For
-a computer that is PROD in either session, MyXterm asks once more. The login is not offered
+The login is saved for the **address** and the account: MyXterm can't know that the same computer still answers there, only
+that you trusted its host key or certificate.
 
+Nothing is sent before you press or tick, and nothing is stored twice: a changed password is changed for both sessions. For
+a computer that is PROD in either session, MyXterm asks once more, and says so if the login also becomes this session's own.
+The login is not offered
+
+- for this computer's own address (`localhost`, `127.0.0.1`, `::1`): a forwarded port there can lead to any computer,
 - if its host list doesn't name this computer (a login for any host is not offered),
 - if the RDP session has no user name and there are saved logins of several accounts for the computer,
 - if a server refused it since MyXterm was started,

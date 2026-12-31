@@ -6215,6 +6215,11 @@ src_other = "{n} files in the folder aren't signed or were changed outside MyXte
 tgt_other = "文件夹中有 {n} 个文件未签名或在 MyXterm 之外被更改，因此未使用。"
 draft = "machine"
 
+[msg.313e60474a4e725a]
+src = "If the server accepts “{label}”, it becomes this session's own login."
+tgt = "如果服务器接受“{label}”，它将成为此会话自己的登录信息。"
+draft = "machine"
+
 [msg.313f27c3cb3e0994]
 src = "Couldn't save the template: {e}"
 tgt = "无法保存模板：{e}"
@@ -9633,11 +9638,6 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Height"
 tgt = "高度"
-draft = "machine"
-
-[msg.4bd34752ef047a25]
-src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
-tgt = "已为这台计算机和此账户保存“{label}”（会话“{session}”）。只有您选择后才会使用。"
 draft = "machine"
 
 [msg.4be001110e9ad039]
@@ -17541,6 +17541,11 @@ draft = "machine"
 [msg.8b544e6f8df596b8]
 src = "The system font of this computer."
 tgt = "此计算机的系统字体。"
+draft = "machine"
+
+[msg.8b55eb7bf99a420e]
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+tgt = "已为此地址和此账户保存“{label}”（会话“{session}”）。只有您选择后才会使用。"
 draft = "machine"
 
 [msg.8b5e53da943794ce]

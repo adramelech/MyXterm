@@ -320,7 +320,7 @@ mod tests {
             ("place.rs", "still_on", LOGIN, 2),
             ("place.rs", "still_proxy", LOGIN, 1),
             // Another session's login for the same place, only named until its button is pressed (issue #539).
-            ("place.rs", "still_twin", LOGIN, 5),
+            ("place.rs", "twin_holds", LOGIN, 5),
             ("place.rs", "twins_in", LOGIN, 2),
             ("place.rs", "twins_in", ASKS, 1),
             ("same_login.rs", "choose", LOGIN, 2),
@@ -391,6 +391,7 @@ mod tests {
             ("rdp_view.rs", "settle_remember", LOGIN, 3),
             ("rdp_view.rs", "still", LOGIN, 1),
             ("rdp_view.rs", "user", LOGIN, 1),
+            ("rdp_view.rs", "withdraw_same", LOGIN, 1),
             ("rdp_view/from_folder.rs", "set", LOGIN, 1),
             ("rdp_view/from_folder.rs", "unread", LOGIN, 1),
             ("rdp_view/gateway.rs", "assign_gateway_credential", LOGIN, 1),
