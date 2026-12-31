@@ -3348,6 +3348,30 @@ impl RdpView {
         self.trust(cx);
     }
 
+    /// The computer showed another certificate than the trusted one; the card that asks about it.
+    #[cfg(test)]
+    pub(crate) fn certificate_changed_for_test(
+        &mut self,
+        pinned: [u8; 32],
+        new: [u8; 32],
+        cx: &mut Context<Self>,
+    ) -> Entity<crate::cert_replace::CertReplace> {
+        let presented = CertInfo {
+            subject: String::new(),
+            issuer: String::new(),
+            sans: Vec::new(),
+            not_before: None,
+            not_after: None,
+            sha256: new,
+            error: String::new(),
+        };
+        self.certificate_changed(Whose::Computer, pinned, Box::new(presented), cx);
+        match &self.phase {
+            Phase::Changed { card, .. } => card.clone(),
+            _ => panic!("the changed-certificate card"),
+        }
+    }
+
     #[cfg(test)]
     pub(crate) fn always_for_test(&self) -> bool {
         self.always

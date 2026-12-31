@@ -365,6 +365,18 @@ fn edited_under_the_tick(cx: &mut TestAppContext) {
     edit(cx, &own, &|e| e.credential = None);
     only_named(cx, &v);
 
+    // Both in one edit: its own login is taken away and it leads to the other computer.
+    let both = add(cx, "both", "192.0.2.1", Some(login.clone()));
+    let v = show(cx, &both);
+    assert_eq!(
+        v.read_with(cx, |v, _| v.login_id_for_test()),
+        Some(login.clone())
+    );
+    edit(cx, &both, &|e| {
+        (e.credential, e.host) = (None, "192.0.2.2".into());
+    });
+    only_named(cx, &v);
+
     // B: ticked, with "Always", for the first computer; then the session leads to the second.
     let second = add(cx, "second", "192.0.2.1", None);
     let v = show(cx, &second);
@@ -487,6 +499,37 @@ fn not_trusted_yet(cx: &mut TestAppContext) {
     let v = show(cx, &fifth);
     assert!(cx.debug_bounds("rdp-same-login").is_some());
     assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+
+    // Another certificate than the trusted one, under the tick. Left alone, the tick stays: that computer isn't reached.
+    // Replaced, the tick was for the old one. A certificate is trusted all the time, so its absence isn't the reason.
+    use crate::cert_replace::CertReplaceEvent;
+    click(cx, "rdp-use-cred");
+    click(cx, "rdp-always");
+    let (old, new) = ([7; 32], [8; 32]);
+    let card = v.update(cx, |v, cx| v.certificate_changed_for_test(old, new, cx));
+    card.update(cx, |_, cx| cx.emit(CertReplaceEvent::Left));
+    settle(cx);
+    assert_eq!(
+        v.read_with(cx, |v, _| v.login_id_for_test()),
+        Some(login.clone())
+    );
+    let card = v.update(cx, |v, cx| v.certificate_changed_for_test(old, new, cx));
+    let swap = pins().replace_seen(
+        myxterm_rdp::PIN_SCOPE,
+        "192.0.2.1",
+        1,
+        myxterm_tlstrust::CertPin(old),
+        myxterm_tlstrust::CertPin(new),
+    );
+    assert_eq!(
+        swap.expect("written"),
+        myxterm_tlstrust::pins::Swap::Replaced
+    );
+    card.update(cx, |_, cx| cx.emit(CertReplaceEvent::Replaced));
+    settle(cx);
+    assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+    assert!(!v.read_with(cx, |v, _| v.always_for_test()));
+    assert!(cx.debug_bounds("rdp-same-login").is_none(), "withdrawn");
 }
 
 impl Workspace {
