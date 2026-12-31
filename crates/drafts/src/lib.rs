@@ -8,6 +8,7 @@
 //!   drafts off deletes the files and then the key.
 //! - **Which server** a text belongs to is in the encrypted part: the address, the host key, and the way there. It is only
 //!   offered for a file on the same one ([`Whose::same`]).
+//! - **A file that looks like a secret** gets one only when the person asks for it ([`path_is_secret`], [`text_is_secret`]).
 //! - **It goes away**: when the text is saved or thrown away, and after [`KEPT`] whatever happens.
 //! - Two MyXterms on one profile: each has a name of its own for a run and holds a lock with it. What belongs to a run that is
 //!   alive isn't offered to another one.
@@ -16,9 +17,11 @@
 //! the folder can delete a draft or put an older one of the same name back.
 
 mod sealed;
+mod secret;
 mod store;
 
 pub use sealed::Key;
+pub use secret::{path_is_secret, text_is_secret};
 pub use store::{Id, Left, Store, clear};
 
 use serde::{Deserialize, Serialize};
