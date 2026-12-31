@@ -694,7 +694,7 @@ async fn upload_snapshot<F: RemoteFs>(
     let mut src = tokio::fs::File::open(&snapshot.path)
         .await
         .map_err(|e| e.to_string())?;
-    let (part, mut dst) = create_remote_part(fs, &dir, &basename(target)).await?;
+    let (part, mut dst) = create_remote_part(fs, &dir, &basename(target), mode).await?;
     let result: Result<(Verified, Commit, EditBaseline), Stop> = async {
         let mut hasher = sha2::Sha256::new();
         let done = pump(ctx, &mut src, &mut dst, id, name, total, Some(&mut hasher), true).await?;

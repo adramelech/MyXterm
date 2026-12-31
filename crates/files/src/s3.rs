@@ -720,7 +720,7 @@ impl RemoteFs for S3Fs<'_> {
         Ok(())
     }
 
-    async fn create_temp(&self, _path: &str) -> Result<S3Writer, FsError> {
+    async fn create_temp(&self, _path: &str, _mode: Option<u32>) -> Result<S3Writer, FsError> {
         no_temporary_files()
     }
 

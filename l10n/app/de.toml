@@ -3063,6 +3063,11 @@ src = "Bundled, default"
 tgt = "Mitgeliefert, Standard"
 draft = "machine"
 
+[msg.190b1d0e79fe7a2d]
+src = "It can't be saved: {why}."
+tgt = "Der Wert kann nicht gespeichert werden: {why}."
+draft = "machine"
+
 [msg.1912ed802165b933]
 ctx = "connect stage"
 src = "Signing in…"
@@ -4421,6 +4426,12 @@ draft = "machine"
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "Es gibt mehr, als diese Liste zeigt."
+draft = "machine"
+
+[msg.237abeb39c1eb80d]
+ctx = "changed detail"
+src = "Save"
+tgt = "Speichern"
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -7880,6 +7891,11 @@ draft = "machine"
 [msg.3f435f0da9abcc86]
 src = "Cancel run"
 tgt = "Lauf abbrechen"
+draft = "machine"
+
+[msg.3f48c6468ad96de5]
+src = "Can't change the session: {why}."
+tgt = "Die Sitzung kann nicht geändert werden: {why}."
 draft = "machine"
 
 [msg.3f5419b32d299b04]
@@ -19655,6 +19671,11 @@ src = "Forwards"
 tgt = "Weiterleitungen"
 draft = "machine"
 
+[msg.9d0f7f6c164d8a27]
+src = "tab to the other button, then ↩ · esc goes back to the field"
+tgt = "Tab zur anderen Schaltfläche, dann ↩ · Esc geht zurück zum Feld"
+draft = "machine"
+
 [msg.9d17cee424d742dd]
 src = "The backups can't be listed: {e}."
 tgt = "Die Sicherungen können nicht aufgelistet werden: {e}."
@@ -20475,6 +20496,12 @@ draft = "machine"
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Kopiert die eingegebene Datei in Ihren Ordner „Downloads“"
+draft = "machine"
+
+[msg.a3d24ff5e136770a]
+ctx = "changed detail"
+src = "Discard"
+tgt = "Verwerfen"
 draft = "machine"
 
 [msg.a3d9e27a08bcbeba]
@@ -24788,6 +24815,11 @@ tgt_one = "{n} Datei ist noch nicht auf diesem Computer; die Cloud-App muss sie 
 tgt_other = "{n} Dateien sind noch nicht auf diesem Computer; die Cloud-App muss sie noch bringen."
 draft = "machine"
 
+[msg.c4b00ccc2e8174a3]
+src = "Discard changes or save?"
+tgt = "Änderungen verwerfen oder speichern?"
+draft = "machine"
+
 [msg.c4c9ceadb109cc0f]
 src = "Couldn't save preferences: {e}"
 tgt = "Einstellungen konnten nicht gespeichert werden: {e}"
@@ -25841,6 +25873,11 @@ draft = "machine"
 [msg.cc66db31f046f910]
 src = "Open in"
 tgt = "Öffnen in"
+draft = "machine"
+
+[msg.cc7fd9caa90ae458]
+src = "{field} of {name}: {old} → {new}"
+tgt = "{field} von {name}: {old} → {new}"
 draft = "machine"
 
 [msg.cc827a4f560f66b7]
@@ -32606,6 +32643,11 @@ draft = "machine"
 [msg.ff557a01ced7866f]
 src = "Presets"
 tgt = "Voreinstellungen"
+draft = "machine"
+
+[msg.ff5f182d2ab9a54a]
+src = "Changed the details of {name}."
+tgt = "Details von {name} geändert."
 draft = "machine"
 
 [msg.ff684617be458fb1]
