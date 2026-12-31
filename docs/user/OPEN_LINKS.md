@@ -5,27 +5,27 @@ opens them.
 
 ## Turn it on
 
-**Open ssh:// links with MyXterm…** in the command box shows which program opens these links now. *Use MyXterm* takes them,
-*Don't use MyXterm* gives them back. MyXterm never asks for them by itself.
+**Open ssh:// links with MyXterm…** in the command box shows which program opens these links now. **Use MyXterm** takes them,
+**Don't use MyXterm** gives them back. MyXterm never asks for them by itself.
 
 On a Mac, every app that can open such links says so to the system, and the system chooses among them. MyXterm calls itself
 an alternative there, so Terminal, or the program you chose, keeps them. If MyXterm opens them although you never pressed
-*Use MyXterm*, press *Don't use MyXterm*.
+**Use MyXterm**, press **Don't use MyXterm**.
 
-| | What *Use MyXterm* does |
+| | What **Use MyXterm** does |
 |---|---|
 | Windows | writes `ssh` and `telnet` under `HKEY_CURRENT_USER\Software\Classes`, for your account only. Windows may ask once which program to use |
-| macOS | asks the system; it may want your consent. *Don't use MyXterm* gives the links back to Terminal |
+| macOS | asks the system; it may want your consent. **Don't use MyXterm** gives the links back to Terminal |
 | Linux | puts `org.myxterm.MyXterm.links.desktop` into `~/.local/share/applications` and tells `xdg-mime` (package xdg-utils) |
 
 Not possible: the version from the Microsoft Store or the Mac App Store, and a Flatpak.
 
-After you move MyXterm to another folder, open the window again and press *Use MyXterm* once more.
+After you move MyXterm to another folder, open the window again and press **Use MyXterm** once more.
 
 ## What a link does
 
 **Nothing connects by itself.** MyXterm shows a card with the exact user, host and port. Your saved sessions for that
-address come first, with their environment (PROD, …); below them is *Connect without a saved session*. Enter alone does
+address come first, with their environment (PROD, …); below them is **Connect without a saved session**. Enter alone does
 nothing until you have moved to a row with Tab, and a click in the first moment after the card came is ignored, because it was
 meant for something else.
 
@@ -37,7 +37,7 @@ name is left out. A number that is no address isn't opened. Saved sessions and t
 and the port. MyXterm looks up no names for it: if your session is saved by its name and the link has the address, the card
 doesn't know that they are the same.
 
-If you are typing in MyXterm at that moment, no card comes: a message says that a link waits, and *Show* opens the card. At
+If you are typing in MyXterm at that moment, no card comes: a message says that a link waits, and **Show** opens the card. At
 most eight links wait.
 
 MyXterm reads the user name, the host and the port, and nothing else:

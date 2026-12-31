@@ -1733,7 +1733,11 @@ mod tests {
         let convert = body("connect_cold");
         assert!(convert.contains("self.wsp.queue.connecting(uid);"));
         assert!(!convert.contains("queue.remove("), "frees the slot at once");
-        assert!(!convert.contains("queue.release("));
+        // Only in the main window, for a tab that moved there and then didn't start.
+        let release =
+            "if !started && why == Why::Queue {\n                    ws.wsp.queue.release(uid);";
+        assert_eq!(convert.matches("queue.release(").count(), 1);
+        assert!(convert.contains(release));
         let start = body("start_queued");
         assert!(
             start.contains("self.wsp.queue.release(k)"),

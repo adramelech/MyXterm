@@ -38,7 +38,7 @@ is turned off), MyXterm still locks. The card says why it can't be opened and of
 in again without it: quit, set `app_lock_minutes = 0` in `settings.toml` in the data folder, and delete `app-lock.txt`.
 
 While the way to unlock works, the card offers no Quit: whoever passes by can't end your connections with it, also not by
-closing the system's question. MyXterm keeps in its settings (`app_lock_proven`) which way worked last on this computer. *Quit*
+closing the system's question. MyXterm keeps in its settings (`app_lock_proven`) which way worked last on this computer. **Quit**
 comes only when the system refuses in a way that never worked here, can't ask at all, or MyXterm started locked.
 
 ## What it is good for, and what not

@@ -1,7 +1,7 @@
 # MyXterm's icon in the menu bar or beside the clock
 
-Off at first. **Settings > Workspaces** turns it on: *Icon in the menu bar* on macOS, *Icon in the notification area* on
-Windows, *Icon in the panel* on Linux. It works at once.
+Off at first. **Settings > Workspaces** turns it on: **Icon in the menu bar** on macOS, **Icon in the notification area** on
+Windows, **Icon in the panel** on Linux. It works at once.
 
 Its menu has **Show MyXterm**, **Hide MyXterm**, **Lock MyXterm** and **Quit MyXterm**. Quitting asks about live
 sessions as always.
@@ -15,7 +15,7 @@ sessions as always.
 What runs in the tabs goes on while MyXterm is hidden: connections, transfers, recordings, forwarded ports. Alerts from
 tabs come as system notifications if you switched them on; a click on one brings MyXterm back.
 
-*Hide MyXterm* in the command box does the same from the keyboard, and **Settings > Keyboard** can give it a shortcut. The
+**Hide MyXterm** in the command box does the same from the keyboard, and **Settings > Keyboard** can give it a shortcut. The
 drop-down terminal has [its own key](DROP_DOWN_TERMINAL.md), which works while the other windows are hidden.
 
 ## Never without its icon

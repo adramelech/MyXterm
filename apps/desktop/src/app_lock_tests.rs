@@ -411,7 +411,11 @@ fn policy_no_way_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 1);
     let os = system(&ws, Err(NoWay::NoPassword), cx);
     TEST_POLICY.with(|p| *p.borrow_mut() = Some(("a policy", vec![(SETTING, "by the company")])));
-    ws.update(cx, |ws, cx| ws.lock_page_init(cx));
+    // As at the start of a computer that has the policy.
+    ws.update(cx, |ws, cx| {
+        ws.lock_follow(cx);
+        ws.lock_page_init(cx);
+    });
     cx.run_until_parked();
     ws.update(cx, |ws, cx| ws.lock_auto(Why::Sleep, cx));
     cx.run_until_parked();
@@ -459,6 +463,8 @@ fn start_child(cx: &mut TestAppContext) {
         ws.save_settings();
     });
     lock(&ws, cx);
+    // It stands for another program: the keys pressed in the next one are not its own.
+    ws.update(cx, |ws, _| ws._subs.clear());
     let last = (myxterm_paths::config_dir().expect("dir")).join("last-session.toml");
     // It is still there and locked, then the system ended it.
     for killed in [false, true] {

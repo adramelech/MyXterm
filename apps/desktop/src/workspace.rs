@@ -20908,7 +20908,7 @@ mod tab_width_ui_tests {
         ws.update_in(cx, |ws, window, cx| {
             ws.wsp.closed.push(
                 SavedTab {
-                    panes: vec![SavedPane::session("gone-id", "db-primary", Some("prod"))],
+                    panes: vec![SavedPane::session("gone-id", "db1", Some("prod"))],
                     ..SavedTab::default()
                 }
                 .into(),
@@ -22560,8 +22560,8 @@ mod multi_input_ui_tests {
         );
         assert_eq!(got(&v[2], cx), b"ab");
 
-        // A join that would pass nine panes moves nothing.
-        let (b, _) = tab(&ws, &[false; 7], cx);
+        // A join that would pass the most panes a tab may have moves nothing.
+        let (b, _) = tab(&ws, &[false; crate::multi_input::MAX - 2], cx);
         let (src, dst) = ws.read_with(cx, |ws, _| (ws.tabs[a].key(), ws.tabs[b].key()));
         ws.update_in(cx, |ws, window, cx| ws.join_tab_into(src, dst, window, cx));
         cx.run_until_parked();

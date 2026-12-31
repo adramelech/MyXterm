@@ -1,6 +1,6 @@
 //! Issue #342 (PR A1, MULTI_HOST_SPLIT.md §8): the multi-input mirror finds its receivers without allocating. The
 //! workspace calls `multi_input::receivers` for every keystroke typed in a member pane; the list is inline (a tab holds
-//! at most 9 panes), so a full tab of members costs no allocation, at any typing rate.
+//! at most `MAX` panes), so a full tab of members costs no allocation, at any typing rate.
 //!
 //! What still allocates per keystroke, outside this check (Fable's review, NOTE Q11): the event that carries the
 //! bytes from the view and each receiver's owned write to its PTY or channel.
@@ -26,7 +26,8 @@ fn finding_the_receivers_allocates_nothing() {
     members[5] = Member::out(Why::New);
     // Warm-up, and the result is what the workspace delivers to.
     let got = receivers(Broadcast::On, 0, members);
-    assert_eq!(&got[..], &[1, 2, 4, 6, 7, 8]);
+    let all_others: Vec<usize> = (1..MAX).filter(|i| ![3, 5].contains(i)).collect();
+    assert_eq!(&got[..], &all_others[..]);
     let n = myxterm_alloc_count::count(&mut serial, || {
         for from in 0..1000 {
             let got = receivers(

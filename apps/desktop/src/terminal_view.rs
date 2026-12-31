@@ -15162,12 +15162,13 @@ mod ctrl_clip_tests {
         right_click(&term, cx, 8.0, 0.0);
         assert_eq!(take(&wire), "hello", "no selection: pasted");
         assert_eq!(clipboard(cx).as_deref(), Some("hello"));
-        // The middle button has no job with this choice.
+        // The middle button has no job with this choice, but Linux' own: what was selected last (TERM-152).
         let p = at(&term, cx, 2.0, 0.0);
         cx.simulate_mouse_down(p, MouseButton::Middle, Modifiers::none());
         cx.simulate_mouse_up(p, MouseButton::Middle, Modifiers::none());
         settle(cx);
-        assert_eq!(take(&wire), "");
+        let selected_last = if primary_selection() { "hello" } else { "" };
+        assert_eq!(take(&wire), selected_last);
         assert_eq!(note(&term, cx), None);
     }
 
