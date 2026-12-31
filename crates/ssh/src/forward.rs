@@ -394,11 +394,19 @@ async fn arrive(
     to: (String, u16),
 ) -> std::io::Result<(TcpStream, Option<Box<dyn Send>>)> {
     let mut last = std::io::ErrorKind::NotFound.into();
+    let no = || Err(std::io::ErrorKind::PermissionDenied.into());
     for to in tokio::net::lookup_host(to).await? {
-        let about = Arrival { host, port, by, to };
-        let made = match ASK.get().map_or(May::Yes, |may| may(about)) {
-            May::No => return Err(std::io::ErrorKind::PermissionDenied.into()),
-            May::Yes => TcpStream::connect(to).await.map(|s| (s, None)),
+        let ask = || {
+            ASK.get()
+                .map_or(May::Yes, |may| may(Arrival { host, port, by, to }))
+        };
+        let made = match ask() {
+            May::No => return no(),
+            May::Yes => match TcpStream::connect(to).await {
+                // A server of ours may have begun to listen since the question. Not a byte went over yet.
+                Ok(_) if !matches!(ask(), May::Yes) => return no(),
+                r => r.map(|s| (s, None)),
+            },
             May::Announced(tell) => announced(to, tell).await,
         };
         match made {
