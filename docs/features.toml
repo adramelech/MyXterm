@@ -2842,6 +2842,17 @@ source = "https://mobaxterm.mobatek.net/download-home-edition.html"
 notes = "MobaXterm MobaFind / MobaTextEditor folder search (25.3)."
 
 [[feature]]
+id = "EDIT-103"
+name = "Encrypted drafts of unsaved text in the editor, offered at the next start"
+area = "editor"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "EDIT-001, 2026-12-31"
+notes = "After the launch. Today unsaved text is in memory only, so a crash, a power cut or a log-out that nothing holds up loses it. Off by default; the key in the system's keychain, nothing in plain text on the disk, nothing without a keychain; drafts expire; none of PROD hosts unless the person switches that on. Security review before any code."
+
+[[feature]]
 id = "EDIT-102"
 name = "Folder/tree compare (local⇄remote or remote⇄remote, recursive, ignore rules, copy/delete actions)"
 area = "editor"
