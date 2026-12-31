@@ -1,7 +1,7 @@
 //! What the servers of one run share: who may come, the seats, and the way to the page.
 
 use crate::clients::{self, Clients};
-use crate::doors::Tunnels;
+use crate::doors::{self, Tunnels};
 use crate::guest::Guests;
 use crate::{
     Event, Kind, MAX_PER_CLIENT, MAX_TRANSFERS, Refusal, State, TOLD_PER_SECOND, Transfer,
@@ -48,6 +48,8 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 /// Whom a limit counts: one IPv6 computer has a whole /64 to take addresses from.
 pub(crate) fn whom(ip: IpAddr) -> IpAddr {
     match clients::plain(ip) {
+        // Each of these is somebody else.
+        ip if doors::stands_in(ip) => ip,
         IpAddr::V6(a) => Ipv6Addr::from(u128::from(a) >> 64 << 64).into(),
         v4 => v4,
     }

@@ -4,8 +4,8 @@
 use crate::nettools_view::{caption, check_box, form_card, form_row};
 use crate::page_scroll;
 use crate::servers_stand::{
-    self, ServeChanged, Served, Stand, address_row, after_row, chip, clients_row, field, foot,
-    headline, host_port, open_rows, port, port_refused, warning,
+    self, ServeChanged, Served, Stand, address_row, after_row, chip, client_text, clients_row,
+    field, foot, headline, host_port, open_rows, port, port_refused, warning,
 };
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
@@ -393,7 +393,7 @@ impl SyslogView {
                 chip(
                     "sl-from",
                     true,
-                    tr!(ctx = "syslog", "Only {ip} \u{00d7}", ip = ip),
+                    tr!(ctx = "syslog", "Only {ip} \u{00d7}", ip = client_text(ip)),
                 )
                 .on_click(cx.listener(|v, _, _, cx| {
                     v.from = None;
@@ -443,7 +443,7 @@ impl SyslogView {
                 div()
                     .id(("sl-row", i))
                     .role(gpui::Role::ListItem)
-                    .aria_label(format!("{} {word} {}", m.from, m.line()))
+                    .aria_label(format!("{} {word} {}", client_text(m.from), m.line()))
                     .w_full()
                     .h(px(22.0))
                     .px_2()
@@ -454,7 +454,7 @@ impl SyslogView {
                     .when(on, |d| d.bg(c(color::SELECTED)))
                     .when(!on, |d| d.hover(|s| s.bg(c(color::HOVER))))
                     .child(cell(62.0, time.unwrap_or_default(), color::TEXT_TERTIARY))
-                    .child(cell(124.0, m.from.to_string(), color::TEXT_SECONDARY))
+                    .child(cell(124.0, client_text(m.from), color::TEXT_SECONDARY))
                     .child(cell(56.0, word.to_string(), severity_color(m.severity)))
                     .child(
                         div()

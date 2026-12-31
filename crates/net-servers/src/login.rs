@@ -4,6 +4,7 @@
 //! a client sent is never kept, told or logged, right or wrong: people and devices send their usual ones to the wrong
 //! server.
 
+use crate::doors;
 use crate::hub::whom;
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
@@ -77,13 +78,16 @@ struct Bad {
     until: Option<Instant>,
 }
 
-/// Wrong ones of all together in [`MINUTE`] before all have to wait for one, where a sign-in gives a shell.
+/// Wrong ones of all together in [`MINUTE`] before all have to wait: of all from one tunnel, and of all at all where a
+/// sign-in gives a shell.
 const WRONG_ALL: u32 = 20;
 
 /// Who guessed wrong lately.
 #[derive(Default)]
 pub struct Tries {
     each: Mutex<HashMap<IpAddr, Bad>>,
+    /// All who come through one tunnel, together: its SSH server says who they are, and could make up any number.
+    tunnels: Mutex<HashMap<IpAddr, Bad>>,
     /// `None`: only each for itself is counted.
     all: Option<Mutex<Bad>>,
 }
@@ -133,6 +137,12 @@ impl Tries {
         {
             return false;
         }
+        if let Some(door) = doors::all_of(ip) {
+            let t = self.tunnels.lock().unwrap_or_else(|p| p.into_inner());
+            if t.get(&door).is_some_and(Bad::waits) {
+                return false;
+            }
+        }
         let t = self.each.lock().unwrap_or_else(|p| p.into_inner());
         !t.get(&Self::key(&t, ip)).is_some_and(Bad::waits)
     }
@@ -144,6 +154,13 @@ impl Tries {
                 *all = Bad::new();
             }
             all.one_more(WRONG_ALL, MINUTE);
+        }
+        if let Some(door) = doors::all_of(ip) {
+            let mut t = self.tunnels.lock().unwrap_or_else(|p| p.into_inner());
+            t.retain(|_, b| b.counts());
+            t.entry(door)
+                .or_insert_with(Bad::new)
+                .one_more(WRONG_ALL, WAIT);
         }
         let mut t = self.each.lock().unwrap_or_else(|p| p.into_inner());
         t.retain(|_, b| b.counts());

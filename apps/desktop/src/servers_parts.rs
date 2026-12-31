@@ -2,7 +2,7 @@
 
 use crate::nettools_view::{caption, check_box, form_row};
 use crate::secure_input::SecureInput;
-use crate::servers_stand::{Served, chip};
+use crate::servers_stand::{Served, chip, client_text};
 use crate::theme::{self, c, color, size};
 use crate::workspace::{ButtonKind, Workspace};
 use gpui::{ClipboardItem, Context, Entity, Task, div, prelude::*, px};
@@ -230,7 +230,7 @@ impl Log {
                         ),
                         color::TEXT_TERTIARY,
                     ))
-                    .child(cell(130.0, t.client.to_string(), color::TEXT))
+                    .child(cell(130.0, client_text(t.client), color::TEXT))
                     .child(cell(230.0, t.name.clone(), color::TEXT))
                     .child(div().min_w_0().max_w_full().text_color(c(col)).child(words)),
             );
@@ -533,7 +533,7 @@ pub(crate) fn guests_row<V: Guarded>(v: &V, cx: &mut Context<V>) -> gpui::Div {
                     div()
                         .min_w(px(130.0))
                         .font_family(theme::MONO_FONT)
-                        .child(g.ip.to_string()),
+                        .child(client_text(g.ip)),
                 )
                 .child(
                     Workspace::button_kind(

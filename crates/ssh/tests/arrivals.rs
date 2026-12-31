@@ -4,8 +4,8 @@
 mod support;
 
 use myxterm_ssh::{
-    AgentSource, Arrival, ConnectConfig, HopConfig, KnownHosts, RemoteForward, ask_before_arrivals,
-    connect,
+    AgentSource, Arrival, ConnectConfig, HopConfig, KnownHosts, May, RemoteForward,
+    ask_before_arrivals, connect,
 };
 use russh::MethodKind;
 use std::net::SocketAddr;
@@ -16,11 +16,27 @@ use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 static ASKED: Mutex<Vec<(String, u16, SocketAddr)>> = Mutex::new(Vec::new());
 static YES: Mutex<bool> = Mutex::new(false);
+/// Said before the connection was made; empty again when it is over.
+static TOLD: Mutex<Vec<(SocketAddr, SocketAddr)>> = Mutex::new(Vec::new());
 
-fn may(a: Arrival<'_>) -> bool {
+struct Kept;
+impl Drop for Kept {
+    fn drop(&mut self) {
+        TOLD.lock().unwrap().clear();
+    }
+}
+
+fn may(a: Arrival<'_>) -> May {
     let mut asked = ASKED.lock().unwrap();
     asked.push((a.host.to_string(), a.port, a.to));
-    *YES.lock().unwrap()
+    let by = a.by.unwrap();
+    match *YES.lock().unwrap() {
+        true => May::Announced(Box::new(move |through| {
+            TOLD.lock().unwrap().push((by, through));
+            Box::new(Kept)
+        })),
+        false => May::No,
+    }
 }
 
 #[tokio::test]
@@ -69,7 +85,18 @@ async fn a_remote_forward_asks_before_it_connects() {
     let mut s = come().await.unwrap();
     s.write_all(b"x").await.unwrap();
     let got = tokio::time::timeout(Duration::from_secs(5), here.accept()).await;
-    let (mut got, _) = got.unwrap().unwrap();
+    let (mut got, peer) = got.unwrap().unwrap();
+    // The server on this side can look up who it is as soon as it sees the connection.
+    let far = s.local_addr().unwrap();
+    assert_eq!(*TOLD.lock().unwrap(), [(far, peer)]);
     got.read_exact(&mut b).await.unwrap();
     assert_eq!(&b, b"x");
+    drop((s, got));
+    for _ in 0..100 {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        if TOLD.lock().unwrap().is_empty() {
+            return;
+        }
+    }
+    panic!("the word about it stays after its end");
 }

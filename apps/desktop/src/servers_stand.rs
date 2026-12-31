@@ -511,6 +511,40 @@ fn tunnels_row<V: Served>(all: Vec<srv::Tunnel>, cx: &mut Context<V>) -> gpui::D
 }
 
 /// `host`, with the port if it isn't the usual one.
+/// Every connection of every remote forward asks here first (review R1, M9).
+pub(crate) fn tunnel_comes(a: myxterm_ssh::Arrival<'_>) -> myxterm_ssh::May {
+    use myxterm_ssh::May;
+    use srv::doors::May as At;
+    match srv::doors::tunnel(a.to, a.host, a.port, a.by.map(|b| b.ip())) {
+        At::Elsewhere => May::Yes,
+        At::Waits => May::No,
+        At::Comes(who) => May::Announced(Box::new(|through| Box::new(who.by(through)))),
+    }
+}
+
+/// A client as the pages show it. One behind a tunnel is never "this computer": it is who the SSH server says.
+pub(crate) fn client_text(ip: std::net::IpAddr) -> String {
+    let Some(far) = srv::doors::who(ip) else {
+        return ip.to_string();
+    };
+    let server = host_text(&far.host, far.port, 22);
+    match far.by {
+        Some(address) => tr!(
+            safety,
+            "through {server}: {address}",
+            server = server,
+            address = address
+        )
+        .into(),
+        None => tr!(
+            safety,
+            "through {server}: address not known",
+            server = server
+        )
+        .into(),
+    }
+}
+
 fn host_text(host: &str, port: u16, usual: u16) -> String {
     match port == usual {
         true => host.to_string(),

@@ -39,7 +39,12 @@ pub(super) fn utc(t: std::time::SystemTime) -> String {
 pub fn line_of(m: &Message) -> String {
     let severity = m.severity.map_or("-", |s| SEVERITIES[usize::from(s & 7)]);
     let cut = if m.cut { " [cut]" } else { "" };
-    format!("{} {} {severity} {}{cut}", utc(m.came), m.from, m.line())
+    format!(
+        "{} {} {severity} {}{cut}",
+        utc(m.came),
+        crate::doors::named(m.from),
+        m.line()
+    )
 }
 
 /// A field no table program takes for a formula, or for two fields.
@@ -60,7 +65,7 @@ pub fn write_all(f: &mut impl Write, csv: bool, messages: &[Arc<Message>]) -> io
             continue;
         }
         let severity = m.severity.map_or("", |s| SEVERITIES[usize::from(s & 7)]);
-        let from = m.from.to_string();
+        let from = crate::doors::named(m.from);
         let facility = m.facility().unwrap_or("");
         let line = [
             &utc(m.came),

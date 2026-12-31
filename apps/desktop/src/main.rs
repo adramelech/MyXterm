@@ -758,9 +758,7 @@ fn main() {
     // above stay English (review M11).
     lang::install_at_start();
     // Built-in servers: a far host whose tunnel ends at one of them is no program on this computer.
-    myxterm_ssh::ask_before_arrivals(|a| {
-        myxterm_net_servers::doors::tunnel_may(a.to, a.host, a.port)
-    });
+    myxterm_ssh::ask_before_arrivals(servers_stand::tunnel_comes);
     let factor = interface_size::startup_factor(app_settings::saved_ui_scale());
     let platform = myxterm_ui_scale::ScaledPlatform::new(
         gpui_platform::current_platform(false),

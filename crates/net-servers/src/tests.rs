@@ -931,10 +931,10 @@ fn the_open_ports_are_known_while_they_are_open() {
     assert_eq!(doors::at(mapped), Some(Kind::Http));
     // Review R1, M9: a tunnel waits for the person's yes, which is for one far host and all servers of this run.
     let nowhere = SocketAddr::from(([127, 0, 0, 1], 9));
-    assert!(doors::tunnel_may(nowhere, "far", 22));
+    assert!(tunnel_may(nowhere, "far", 22));
     assert!(up.run.tunnels().is_empty());
-    assert!(!doors::tunnel_may(up.http, "far", 22));
-    assert!(!doors::tunnel_may(any, "far", 22), "asked once, still no");
+    assert!(!tunnel_may(up.http, "far", 22));
+    assert!(!tunnel_may(any, "far", 22), "asked once, still no");
     let waits = doors::Tunnel {
         host: "far".into(),
         port: 22,
@@ -943,11 +943,11 @@ fn the_open_ports_are_known_while_they_are_open() {
     };
     assert_eq!(up.run.tunnels(), [waits]);
     up.run.allow_tunnel("far", 22);
-    assert!(doors::tunnel_may(up.http, "far", 22) && doors::tunnel_may(up.tftp, "far", 22));
-    assert!(!doors::tunnel_may(up.http, "far", 2222), "another server");
-    assert!(!doors::tunnel_may(up.http, "other", 22));
+    assert!(tunnel_may(up.http, "far", 22) && tunnel_may(up.tftp, "far", 22));
+    assert!(!tunnel_may(up.http, "far", 2222), "another server");
+    assert!(!tunnel_may(up.http, "other", 22));
     for i in 0..100 {
-        assert!(!doors::tunnel_may(up.http, &format!("h{i}"), 22));
+        assert!(!tunnel_may(up.http, &format!("h{i}"), 22));
     }
     assert_eq!(up.run.tunnels().len(), 16, "the list has an end");
     up.run.stop();
@@ -956,6 +956,83 @@ fn the_open_ports_are_known_while_they_are_open() {
         Ok(Event::Ended(_))
     ) {}
     assert_eq!(doors::at(up.http), None);
+}
+
+fn tunnel_may(to: SocketAddr, host: &str, port: u16) -> bool {
+    !matches!(doors::tunnel(to, host, port, None), doors::May::Waits)
+}
+
+/// VNC review M8, the same here: who comes through a tunnel is who the far server says, for the page and for the limits.
+#[test]
+fn one_behind_a_tunnel_is_never_this_computer() {
+    use std::io::{Read as _, Write as _};
+    let up = up_with(|_| {});
+    let by = |s: &str| Some(s.parse::<IpAddr>().expect("address"));
+    let come = |by| doors::tunnel(up.http, "far.example", 22, by);
+    assert!(matches!(come(by("203.0.113.7")), doors::May::Waits));
+    up.run.allow_tunnel("far.example", 22);
+    let get = |by| {
+        let doors::May::Comes(who) = come(by) else {
+            panic!("it was let in")
+        };
+        let s = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::STREAM, None);
+        let s = s.expect("socket");
+        let here = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
+        s.bind(&here.into()).expect("bind");
+        let at = s.local_addr().expect("address").as_socket();
+        let _known = who.by(at.expect("ip"));
+        s.connect(&up.http.into()).expect("connect");
+        let mut s = std::net::TcpStream::from(s);
+        s.write_all(b"GET /none HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+            .expect("send");
+        let _ = s.read_to_end(&mut Vec::new());
+        loop {
+            match up.events.recv_timeout(Duration::from_secs(20)) {
+                Ok(Event::Transfer(t)) if t.name.contains("none") => return t.client,
+                Ok(_) => {}
+                Err(e) => panic!("{e}"),
+            }
+        }
+    };
+    let far = |by| doors::Far {
+        host: "far.example".into(),
+        port: 22,
+        by,
+    };
+    // Its own loopback is not ours.
+    let (a, b, c) = (get(by("203.0.113.7")), get(by("127.0.0.1")), get(None));
+    assert_eq!(doors::who(a), Some(far(by("203.0.113.7"))));
+    assert_eq!(doors::who(b), Some(far(by("127.0.0.1"))));
+    assert_eq!(doors::who(c), Some(far(None)));
+    assert_eq!(doors::named(b), "through far.example: 127.0.0.1");
+    assert!(a != b && b != c && ![a, b, c].iter().any(IpAddr::is_loopback));
+    assert_eq!(get(by("203.0.113.7")), a, "the same one each time");
+    let whom = crate::hub::whom;
+    assert!(
+        whom(a) != whom(b) && whom(b) != whom(c),
+        "each has its own limits"
+    );
+    // Nobody's own address looks like one of these, and a real one is nobody behind a tunnel.
+    assert_eq!(doors::who(Ipv4Addr::LOCALHOST.into()), None);
+
+    // Guessing by many of them stops the tunnel, not the person at this computer.
+    let gate = login::Gate::new(login::Password::made().expect("made"));
+    for i in 0..5u8 {
+        let doors::May::Comes(_) = come(by(&format!("198.51.100.{i}"))) else {
+            panic!("it was let in")
+        };
+    }
+    let all: Vec<IpAddr> = (0..5u8)
+        .map(|i| get(by(&format!("198.51.100.{i}"))))
+        .collect();
+    for ip in &all {
+        for _ in 0..4 {
+            assert!(gate.may(*ip));
+            assert!(!gate.opens(*ip, login::USER, b"wrong"));
+        }
+    }
+    assert!(!gate.may(all[0]) && !gate.may(a), "the tunnel waits");
+    assert!(gate.may(Ipv4Addr::LOCALHOST.into()));
 }
 
 #[test]

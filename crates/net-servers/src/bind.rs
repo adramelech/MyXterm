@@ -243,12 +243,17 @@ impl TcpDoor {
                 }
             };
             broken = 0;
-            let ip = peer.ip();
+            // Real packets don't come from there, and nobody may look like somebody else.
+            if doors::stands_in(peer.ip()) {
+                continue;
+            }
             // macOS, a port below 1024: the socket is open on all addresses.
             if !stream.local_addr().is_ok_and(|a| a.ip() == hub.ip) {
                 continue;
             }
-            if !hub.may_come(ip) {
+            let ip = doors::real(peer);
+            // Whoever comes through a tunnel was let in by a person.
+            if !doors::stands_in(ip) && !hub.may_come(ip) {
                 hub.refused(self.kind, ip, "", false, Refusal::Outside);
                 continue;
             }
@@ -325,7 +330,7 @@ impl ExtraDoor {
         let mine = async {
             loop {
                 let (s, from) = self.listener.accept().await?;
-                if clients::plain(from.ip()) == self.client {
+                if clients::plain(doors::real(from)) == self.client {
                     return Ok(s);
                 }
             }
