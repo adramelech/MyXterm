@@ -346,6 +346,13 @@ pub(crate) trait RemoteFs {
     async fn open_read_from(&self, path: &str, _offset: u64) -> Result<Self::Reader, FsError> {
         self.open_read(path).await
     }
+    /// `reader` reads nothing ahead while the limit is low ([`crate::Limiter`]); for back ends that would.
+    fn pace(
+        &self,
+        _reader: &mut Self::Reader,
+        _limiter: Option<std::sync::Arc<crate::limit::Limiter>>,
+    ) {
+    }
     /// After the reader returned end of file: the server's final word on the download (FTP: the 226 reply). The reader
     /// is kept by the caller and dropped where it always was.
     async fn finish_read(&self, reader: &mut Self::Reader) -> Result<(), FsError>;

@@ -208,7 +208,7 @@ impl T {
                     assert_eq!(upload.path, "/bucket/f");
                     return (upload, state);
                 }
-                Event::TransferProgress { .. } => {}
+                Event::TransferStarted { .. } | Event::TransferProgress { .. } => {}
                 e => panic!("{e:?}"),
             }
         }

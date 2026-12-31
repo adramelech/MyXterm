@@ -84,7 +84,9 @@ impl Lab {
             let e = (self.rx.recv_timeout(Duration::from_secs(60))).expect("event in time");
             if !matches!(
                 e,
-                Event::TransferProgress { .. } | Event::FolderProgress { .. }
+                Event::TransferStarted { .. }
+                    | Event::TransferProgress { .. }
+                    | Event::FolderProgress { .. }
             ) {
                 return e;
             }
@@ -159,7 +161,7 @@ impl Lab {
         loop {
             match (self.rx.recv_timeout(Duration::from_secs(60))).expect("progress") {
                 Event::TransferProgress { id: got, done, .. } if got == id && done >= at => return,
-                Event::TransferProgress { .. } => {}
+                Event::TransferStarted { .. } | Event::TransferProgress { .. } => {}
                 e => panic!("before {at} bytes: {e:?}"),
             }
         }

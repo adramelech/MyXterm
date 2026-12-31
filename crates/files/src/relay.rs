@@ -186,14 +186,14 @@ type Working<'f> = Pin<Box<dyn Future<Output = ()> + 'f>>;
 
 /// Answers other connections, beside everything else of this one. Ends when `asks` closes; what runs then is dropped,
 /// and whoever waits for it is told that the connection is gone.
-pub(crate) async fn lend<F: RemoteFs>(fs: &F, mut asks: mpsc::Receiver<Ask>) {
+pub(crate) async fn lend<F: RemoteFs>(fs: &F, control: &Control, mut asks: mpsc::Receiver<Ask>) {
     let mut running: Vec<Working<'_>> = Vec::new();
     let mut waiting: VecDeque<Ask> = VecDeque::new();
     loop {
         while running.len() < AT_ONCE
             && let Some(ask) = waiting.pop_front()
         {
-            running.push(crate::heap(|| answer(fs, ask)));
+            running.push(crate::heap(|| answer(fs, control, ask)));
         }
         tokio::select! {
             biased;
@@ -231,7 +231,7 @@ async fn told<T>(mut reply: oneshot::Sender<T>, work: impl Future<Output = T>) {
     }
 }
 
-async fn answer<F: RemoteFs>(fs: &F, ask: Ask) {
+async fn answer<F: RemoteFs>(fs: &F, control: &Control, ask: Ask) {
     if fs.as_root().is_some() || !can_relay(fs.caps()) {
         return ask.refuse(NEEDS_SFTP);
     }
@@ -260,6 +260,7 @@ async fn answer<F: RemoteFs>(fs: &F, ask: Ask) {
                 let _transferring = Transferring::start(fs);
                 let failed = |e: FsError| io::Error::other(e.to_string());
                 let mut src = fs.open_read(&path).await.map_err(failed)?;
+                fs.pace(&mut src, control.shared_limiter());
                 loop {
                     let mut piece = vec![0; CHUNK];
                     let n = src.read(&mut piece).await?;

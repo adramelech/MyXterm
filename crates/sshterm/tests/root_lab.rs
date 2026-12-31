@@ -43,7 +43,10 @@ impl Lab {
         let (_, rx) = self.files.as_ref()?;
         let end = Instant::now() + Duration::from_secs(180);
         while let Ok(e) = rx.recv_timeout(end.saturating_duration_since(Instant::now())) {
-            if !matches!(e, Event::TransferProgress { .. } | Event::Waiting) {
+            if !matches!(
+                e,
+                Event::TransferStarted { .. } | Event::TransferProgress { .. } | Event::Waiting
+            ) {
                 return Some(e);
             }
         }

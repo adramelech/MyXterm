@@ -371,6 +371,26 @@ fn policy_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+fn the_speed_limit_counts_at_once_and_is_saved() {
+    in_profile(&format!("{CHILD}speed_limit_child"));
+}
+
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn speed_limit_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    page(&ws, 1440.0, 4000.0, cx);
+    click("settings-section-Files", cx);
+    let saved = || crate::app_settings::load().0.files_speed_limit;
+    assert_eq!(crate::downloads::speed_limit(), 0, "none by default");
+    click("segment-set-speed-limit-2", cx);
+    assert_eq!((crate::downloads::speed_limit(), saved()), (1024, 1024));
+    assert_eq!(crate::downloads::limiter().rate(), 1 << 20);
+    click("segment-set-speed-limit-0", cx);
+    assert_eq!((crate::downloads::speed_limit(), saved()), (0, 0));
+}
+
+#[test]
 fn small_files_as_one_stream_is_a_switch_a_policy_can_lock() {
     in_profile(&format!("{CHILD}one_stream_child"));
 }

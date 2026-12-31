@@ -7,6 +7,7 @@ use crate::file_conn::Outcome;
 use crate::files_panel::combo;
 use gpui::{Context, FocusHandle, KeyDownEvent, Window};
 use myxterm_file_login::Leftover;
+use myxterm_files::Turn;
 use myxterm_l10n::tr;
 
 /// A row that something can be done about.
@@ -170,6 +171,22 @@ impl CommanderView {
             "up" => {
                 let to = at.unwrap_or(rows.len()).saturating_sub(1);
                 self.queue_keys.select(rows.get(to).cloned());
+            }
+            // XFER-001: with Shift the waiting transfer goes there, and the keyboard with it.
+            k @ ("shift-up" | "shift-down" | "shift-home" | "shift-end") => {
+                if let Some(QueueRow::Active(id)) = at.and_then(|i| rows.get(i)) {
+                    let to = match k {
+                        "shift-up" => Turn::Earlier,
+                        "shift-down" => Turn::Later,
+                        "shift-home" => Turn::First,
+                        _ => Turn::Last,
+                    };
+                    let id = *id;
+                    self.queue_fc()
+                        .clone()
+                        .update(cx, |c, cx| c.move_waiting(id, to, cx));
+                    self.queue_keys.moved.set(true);
+                }
             }
             "home" => self.queue_keys.select(rows.first().cloned()),
             "end" => self.queue_keys.select(rows.last().cloned()),

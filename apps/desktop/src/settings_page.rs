@@ -1029,6 +1029,22 @@ pub(crate) const SETTINGS: [SettingDef; 86] = [
         }),
         needs: Needs::Now,
     },
+    // XFER-001.
+    SettingDef {
+        id: "files_speed_limit",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Speed limit per second").into()),
+        help: Msg(|| {
+            tr!("For all copies of all tabs together, up and down. Counts at once, also for a copy that runs. While there is a limit, folders are copied file by file.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "bandwidth, throttle, rate, slow, transfer, upload, download, copy, sftp, MB/s"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // XFER-106.
     SettingDef {
         id: "files_one_stream",
@@ -1795,6 +1811,7 @@ impl Workspace {
             "download_ask" => crate::downloads::ask() != d.download_ask,
             "download_dates" => crate::downloads::keep_dates() != d.download_keep_dates,
             "files_one_stream" => crate::downloads::one_stream() != d.files_one_stream,
+            "files_speed_limit" => crate::downloads::speed_limit() != d.files_speed_limit,
             "highlight_output" => self.highlight != d.highlight_output,
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
@@ -1888,6 +1905,7 @@ impl Workspace {
             "download_ask" => crate::downloads::set_ask(d.download_ask),
             "download_dates" => crate::downloads::set_keep_dates(d.download_keep_dates),
             "files_one_stream" => crate::downloads::set_one_stream(d.files_one_stream),
+            "files_speed_limit" => crate::downloads::set_speed_limit(d.files_speed_limit),
             "rdp_client" => self.rdp_client = d.rdp_client,
             "vnc_client" => self.vnc_client = d.vnc_client,
             "vnc_viewer" => {
@@ -3179,6 +3197,26 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "files_speed_limit" => {
+                let all = crate::downloads::SPEED_LIMITS;
+                let now = crate::downloads::speed_limit();
+                let labels = all.iter().map(|kib| match kib {
+                    0 => tr!(ctx = "speed limit", "Off").into(),
+                    kib => crate::file_list::human_size(u64::from(*kib) << 10).into(),
+                });
+                self.segments_of(
+                    "set-speed-limit",
+                    labels.collect(),
+                    all.iter().position(|l| *l == now).unwrap_or(0),
+                    locked.is_none(),
+                    cx,
+                    |_, i| {
+                        let all = crate::downloads::SPEED_LIMITS;
+                        crate::downloads::set_speed_limit(all.get(i).copied().unwrap_or(0));
+                    },
+                )
+                .into_any_element()
+            }
             "files_one_stream" => self
                 .switch(
                     "set-one-stream",

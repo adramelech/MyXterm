@@ -13,7 +13,7 @@ use gpui::{Context, Entity, EventEmitter, Task};
 use myxterm_files::{
     ChangedFile, Channels, Commit, ConflictChoice, Continued, EditAnswer, Event, ExistingFolder,
     FileEntry, Files, FolderSummary, Kept, MAX_EDIT_BYTES, MAX_QUEUED_TRANSFERS, Mode, Remote,
-    SourceAfter, Verified,
+    SourceAfter, Turn, Verified,
 };
 use myxterm_l10n::{tr, trn};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -136,6 +136,8 @@ pub(crate) struct Transfer {
     pub again: Option<Again>,
     /// It stopped moving and starts again by itself: which try of how many, until data moves again.
     pub retry: Option<(u32, u32)>,
+    /// It hasn't had its turn yet, so its place can be changed.
+    pub waiting: bool,
 }
 
 impl Transfer {
@@ -432,6 +434,7 @@ impl TransferModel {
                 folder: None,
                 again: None,
                 retry: None,
+                waiting: true,
             });
         }
     }
@@ -483,9 +486,47 @@ impl TransferModel {
         self.active.is_empty() && self.history.is_empty() && !self.paused
     }
 
+    /// The place of `id` among those that wait, and how many do.
+    pub(crate) fn turn(&self, id: u64) -> Option<(usize, usize)> {
+        let mut waiting = self.active.iter().filter(|t| t.waiting);
+        let at = waiting.position(|t| t.id == id)?;
+        Some((at, at + 1 + waiting.count()))
+    }
+
+    /// Moves `id` among those that wait, as the engine does. `false`: it doesn't wait, or is there already.
+    fn move_waiting(&mut self, id: u64, to: Turn) -> bool {
+        let Some((at, len)) = self.turn(id) else {
+            return false;
+        };
+        let place = to.from(at, len);
+        let rows: Vec<usize> = (self.active.iter().enumerate())
+            .filter(|(_, t)| t.waiting)
+            .map(|(i, _)| i)
+            .collect();
+        let (from, to) = (rows[at], rows[place]);
+        // Those that run stay where they are.
+        if from != to {
+            let mut order: Vec<u64> = rows.iter().map(|i| self.active[*i].id).collect();
+            let id = order.remove(at);
+            order.insert(place, id);
+            for (row, id) in rows.into_iter().zip(order) {
+                if let Some(now) = self.active.iter().position(|t| t.id == id) {
+                    self.active.swap(row, now);
+                }
+            }
+        }
+        from != to
+    }
+
     /// Applies an engine event. Returns the transfer that ended, if this event ended one.
     pub(crate) fn on_event(&mut self, e: &Event) -> Option<Ended> {
         match e {
+            Event::TransferStarted { id } => {
+                if let Some(t) = self.active.iter_mut().find(|t| t.id == *id) {
+                    t.waiting = false;
+                }
+                None
+            }
             Event::TransferProgress {
                 id, done, total, ..
             } => {
@@ -493,6 +534,7 @@ impl TransferModel {
                     t.done = *done;
                     t.total = *total;
                     t.retry = None;
+                    t.waiting = false;
                 }
                 None
             }
@@ -1101,6 +1143,7 @@ type Notify = Box<dyn Fn(Event) + Send + Sync>;
 fn from_settings(f: &Files) {
     f.set_keep_dates(crate::downloads::keep_dates());
     f.set_one_stream(crate::downloads::one_stream());
+    f.set_limiter(crate::downloads::limiter());
 }
 
 impl FileConn {
@@ -2119,6 +2162,16 @@ impl FileConn {
         }
     }
 
+    /// Gives a waiting transfer another place in the queue.
+    pub(crate) fn move_waiting(&mut self, id: u64, to: Turn, cx: &mut Context<Self>) {
+        if self.transfers.move_waiting(id, to) {
+            if let Some(f) = &self.client {
+                f.move_waiting(id, to);
+            }
+            cx.notify();
+        }
+    }
+
     /// Files can take transfers now.
     pub(crate) fn takes_transfers(&self) -> bool {
         matches!(self.conn, Conn::Ready | Conn::Scp(_))
@@ -2859,6 +2912,30 @@ pub(crate) fn same_server(then: &Origin, now: &Origin) -> bool {
 
 #[cfg(test)]
 mod tests {
+    /// XFER-001: what waits changes places as in the engine; what runs keeps its row.
+    #[test]
+    fn waiting_transfers_change_places_and_running_ones_dont() {
+        let mut m = TransferModel::default();
+        let items = (1..=5).map(|i| (i, format!("f{i}"), 10)).collect();
+        m.started(items, true, Mode::Copy, "/d".into());
+        let ids = |m: &TransferModel| m.active.iter().map(|t| t.id).collect::<Vec<_>>();
+        assert_eq!(m.turn(1), Some((0, 5)));
+        m.on_event(&Event::TransferStarted { id: 1 });
+        m.on_event(&Event::TransferStarted { id: 3 });
+        assert_eq!(
+            (m.turn(1), m.turn(2), m.turn(5)),
+            (None, Some((0, 3)), Some((2, 3)))
+        );
+        assert!(!m.move_waiting(1, Turn::Last) && !m.move_waiting(9, Turn::First));
+        assert!(!m.move_waiting(2, Turn::First), "it is the first");
+        assert!(m.move_waiting(5, Turn::First));
+        assert_eq!(ids(&m), [1, 5, 3, 2, 4]);
+        assert!(m.move_waiting(5, Turn::Later));
+        assert_eq!(ids(&m), [1, 2, 3, 5, 4]);
+        assert!(m.move_waiting(2, Turn::Last) && m.move_waiting(4, Turn::Earlier));
+        assert_eq!(ids(&m), [1, 4, 3, 5, 2]);
+    }
+
     use super::*;
     use myxterm_files::FolderSummary;
 

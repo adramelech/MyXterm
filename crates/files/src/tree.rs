@@ -118,6 +118,10 @@ pub(super) async fn run<F: RemoteFs>(
                 beside(&mut running, &mut done, heap(|| l.answer(a))).await;
             }
         }
+        // What waits is in the backlog, where it can be moved and cancelled ([`Control::enters`] bounds it).
+        while let Ok(t) = queue_rx.try_recv() {
+            l.backlog.push_back(t);
+        }
         // Answers that arrived while a transfer or a walk step ran.
         while answers_open {
             match answer_rx.try_recv() {
@@ -136,8 +140,7 @@ pub(super) async fn run<F: RemoteFs>(
                 tokio::select! {
                     () = wake => {}
                     r = next_ended(&mut running) => done.push_back(r),
-                    // Taken in while paused, so that cancelling a waiting one ends it now.
-                    t = queue_rx.recv(), if queue_open && l.backlog.len() < MAX_QUEUED_TRANSFERS => match t {
+                    t = queue_rx.recv(), if queue_open => match t {
                         Some(t) => l.backlog.push_back(t),
                         None => queue_open = false,
                     },
@@ -150,8 +153,7 @@ pub(super) async fn run<F: RemoteFs>(
             continue;
         }
         l.take_due();
-        let mut room = running.len() < limit;
-        if room {
+        if running.len() < limit {
             if let Some(b) = l.next_batch() {
                 let probed = l.tar.probed;
                 running.push(heap(|| async move {
@@ -165,17 +167,20 @@ pub(super) async fn run<F: RemoteFs>(
                     match beside(&mut running, &mut done, heap(|| l.walk_next())).await {
                         Walked::File(t) => next = Some(*t),
                         Walked::Batch => continue,
-                        Walked::End => next = l.backlog.pop_front(),
+                        Walked::End => {
+                            next = l.backlog.pop_front();
+                            if let Some(t) = &next {
+                                ctx.control.left(1);
+                                (l.ctx.notify)(Event::TransferStarted { id: t.id() });
+                            }
+                        }
                     }
-                } else {
-                    // The next batch waits for the one that runs, and what was asked for later waits for both.
-                    room = false;
                 }
+                // Else the next batch waits for the one that runs, and what was asked for later waits for both.
             }
             if let Some(t) = next {
                 if l.must_wait(&t) {
                     l.rerun.push_front(t);
-                    room = false;
                 } else {
                     if let Some(t) = beside(&mut running, &mut done, heap(|| l.prepare(t))).await {
                         ctx.control.set_asked(t.id(), false);
@@ -197,8 +202,7 @@ pub(super) async fn run<F: RemoteFs>(
         let due = l.later.iter().map(|(at, _)| *at).min();
         tokio::select! {
             r = next_ended(&mut running) => done.push_back(r),
-            // Paused while the queue was empty: it waits like the others.
-            t = queue_rx.recv(), if queue_open && room => match t {
+            t = queue_rx.recv(), if queue_open => match t {
                 Some(t) => l.backlog.push_back(t),
                 None => queue_open = false,
             },
@@ -409,7 +413,7 @@ struct Loop<'c, 'a, F> {
     parked: HashMap<u64, (TransferRequest, Shown)>,
     /// Answered ones, run before anything new.
     rerun: VecDeque<TransferRequest>,
-    /// Taken from the queue and not started, because transfers were paused (at most [`MAX_QUEUED_TRANSFERS`]).
+    /// Waiting for their turn, in order (at most [`MAX_QUEUED_TRANSFERS`]).
     backlog: VecDeque<TransferRequest>,
     /// Stopped moving; started again from zero at that time (TRANSFER_QUEUE_R1 M8).
     later: Vec<(tokio::time::Instant, TransferRequest)>,
@@ -447,6 +451,11 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 } else if let Some(i) = self.later.iter().position(|(_, t)| t.id() == id) {
                     let (_, t) = self.later.swap_remove(i);
                     self.finished(t, Err(Stop::Cancelled)).await;
+                } else if let Some(i) = self.backlog.iter().position(|t| t.id() == id) {
+                    if let Some(t) = self.backlog.remove(i) {
+                        control.left(1);
+                        self.finished(t, Err(Stop::Cancelled)).await;
+                    }
                 } else if self.trees.contains_key(&id) {
                     // The folder: its waiting questions go away now; a running file stops before its next chunk.
                     let children: Vec<u64> = self
@@ -520,6 +529,14 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     self.rerun.push_front(t);
                 }
             }
+            Answer::Move(id, to) => {
+                if let Some(at) = self.backlog.iter().position(|t| t.id() == id)
+                    && let Some(t) = self.backlog.remove(at)
+                {
+                    let place = to.from(at, self.backlog.len() + 1);
+                    self.backlog.insert(place, t);
+                }
+            }
             Answer::Edit { id, answer } => match self.parked.remove(&id) {
                 Some((t, Shown::Edit(_))) if answer == EditAnswer::Keep => {
                     self.finished(
@@ -569,6 +586,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         });
         let waiting = self.rerun.len() + self.backlog.len();
         let mut stopped = Vec::with_capacity(waiting.min(16));
+        let before = self.backlog.len();
         for queue in [&mut self.rerun, &mut self.backlog] {
             let all = std::mem::take(queue);
             for t in all {
@@ -579,6 +597,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
             }
         }
+        control.left(before - self.backlog.len());
         for t in stopped {
             self.finished(t, Err(Stop::Cancelled)).await;
         }
@@ -615,7 +634,9 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             || self.later.iter().any(|(_, r)| b.ends.touch(&r.ends()))
             // Files of an earlier batch that go alone keep their turn.
             || self.rerun.iter().any(|r| b.ends.touch(&r.ends()));
-        let off = !self.tar.on || !self.ctx.control.tar.load(Ordering::Relaxed);
+        let control = self.ctx.control;
+        let off =
+            !self.tar.on || !control.tar.load(Ordering::Relaxed) || control.limiter().is_some();
         if busy || off || self.ended.get() {
             self.rerun.extend(b.members.into_iter().map(|m| m.t));
             return None;
@@ -984,6 +1005,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         let batches = self.tar.on
             && lender.is_none()
             && self.ctx.control.tar.load(Ordering::Relaxed)
+            && self.ctx.control.limiter().is_none()
             && t.mode() == Mode::Copy
             && pair.remote.starts_with('/')
             && !pair.remote.contains(char::is_control);

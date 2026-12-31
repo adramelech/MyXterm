@@ -9,15 +9,17 @@
 //! Dragged to where less than half of the least height would be left, or by a click on the arrow at the strip's left end,
 //! the list is folded to its title row, which then says what waits and what went wrong. The height stays for the next time.
 
-use crate::file_conn::{Outcome, TransferModel};
+use crate::assets::icon;
+use crate::file_conn::{FileConn, Outcome, TransferModel};
 use crate::files_panel::{FOOTER_H, tip};
-use crate::theme::{c, color};
+use crate::theme::{c, color, size};
 use crate::workspace::side_handle::{self, Seen, UNSTEADY, W};
 use gpui::{
-    AnyElement, App, Context, CursorStyle, DragMoveEvent, EntityId, FontWeight, Global,
+    AnyElement, App, Context, CursorStyle, DragMoveEvent, Entity, EntityId, FontWeight, Global,
     MouseButton, MouseDownEvent, MouseUpEvent, Pixels, Point, ScrollHandle, Stateful, Window,
     canvas, div, prelude::*, px,
 };
+use myxterm_files::Turn;
 use myxterm_l10n::{tr, trn};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -451,6 +453,71 @@ pub(crate) fn title(p: &Pane, tm: &TransferModel, more: usize, cx: &App) -> gpui
                     .child(tr!("{n} ACTIVE", n = active)),
             )
         })
+        .children(crate::downloads::speed_limit_text().map(|rate| {
+            div()
+                .debug_selector(|| "transfers-limit".into())
+                // It gives way to Pause.
+                .min_w_0()
+                .overflow_hidden()
+                .whitespace_nowrap()
+                .text_ellipsis()
+                .font_weight(FontWeight::NORMAL)
+                .child(tr!(ctx = "transfers header", "at most {rate}", rate = rate))
+        }))
+}
+
+/// What a waiting transfer has at the end of its row while others wait too: to be the next one, one place up, one down.
+pub(crate) fn turns(
+    fc: &Entity<FileConn>,
+    tm: &TransferModel,
+    id: u64,
+) -> Option<impl IntoElement + use<>> {
+    let (at, len) = tm.turn(id).filter(|(_, len)| *len > 1)?;
+    let (up, down) = (at > 0, at + 1 < len);
+    let all = [
+        (
+            "transfer-next",
+            "to-top",
+            tr!("Copy this one next"),
+            Turn::First,
+            up,
+        ),
+        (
+            "transfer-up",
+            "chevron-up",
+            tr!("One place up"),
+            Turn::Earlier,
+            up,
+        ),
+        (
+            "transfer-down",
+            "chevron-down",
+            tr!("One place down"),
+            Turn::Later,
+            down,
+        ),
+    ];
+    let buttons = all.map(|(name, sign, says, to, on)| {
+        let fc = fc.clone();
+        div()
+            .id((name, id as usize))
+            .debug_selector(move || format!("{name}-{id}"))
+            .size(px(20.0))
+            .flex_none()
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(px(size::R_SM))
+            // Where it can't go further its place stays, so that the others don't move under the mouse.
+            .when(on, |d| {
+                d.cursor_pointer()
+                    .hover(|s| s.bg(c(color::HOVER)))
+                    .tooltip(tip(says, &[]))
+                    .on_click(move |_, _, cx| fc.update(cx, |c, cx| c.move_waiting(id, to, cx)))
+                    .child(icon(sign, 12.0, color::TEXT_SECONDARY))
+            })
+    });
+    Some(div().flex_none().flex().children(buttons))
 }
 
 /// `rows`, which scrolls and tracks [`Pane::scroll`], at its height.

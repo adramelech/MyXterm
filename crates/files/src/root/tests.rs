@@ -658,7 +658,10 @@ cp "$d/label-$n" "$d/label-$m"
         fn next(&self) -> Event {
             loop {
                 let e = (self.rx.recv_timeout(Duration::from_secs(30))).expect("event in time");
-                if !matches!(e, Event::TransferProgress { .. }) {
+                if !matches!(
+                    e,
+                    Event::TransferStarted { .. } | Event::TransferProgress { .. }
+                ) {
                     return e;
                 }
             }

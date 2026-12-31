@@ -6,6 +6,7 @@
 //! the no-clobber commit is `hardlink@openssh.com`; replace is `posix-rename@openssh.com`; SHA-256 runs through the
 //! same connection as a constant helper command with the path on stdin (ADR-0006).
 
+use crate::limit::Limiter;
 use crate::remote::{
     Caps, DirEntry, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit,
     NotShown, RemoteFs, Seal,
@@ -17,9 +18,11 @@ use crate::{
 use russh_sftp::client::SftpSession;
 use russh_sftp::client::fs::{File, Metadata};
 use std::future::Future;
+use std::pin::Pin;
 use std::sync::{Arc, Mutex};
+use std::task::{Context, Poll};
 use std::time::Duration;
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncRead, AsyncSeek, AsyncWriteExt, ReadBuf};
 
 /// How long an aborted upload waits for its writes in flight before the handle is dropped (closed without waiting).
 const ABORT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
@@ -259,8 +262,40 @@ impl SftpFs<'_> {
     }
 }
 
+/// A file being read. The SFTP client asks for up to 16 MiB ahead, which is what makes far servers fast. Under a low
+/// speed limit all of that would arrive at full speed before the limit is felt, so then one packet at a time is asked for.
+pub(crate) struct SftpReader {
+    file: File,
+    at: u64,
+    limiter: Option<Arc<Limiter>>,
+}
+
+impl AsyncRead for SftpReader {
+    fn poll_read(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &mut ReadBuf<'_>,
+    ) -> Poll<std::io::Result<()>> {
+        let me = self.get_mut();
+        let before = buf.filled().len();
+        std::task::ready!(Pin::new(&mut me.file).poll_read(cx, buf))?;
+        let n = buf.filled().len() - before;
+        me.at += n as u64;
+        // Room left means that the packet was taken whole. A seek forgets what would be asked for next; it asks the
+        // server nothing.
+        if n > 0 && buf.remaining() > 0 && me.limiter.as_ref().is_some_and(|l| l.one_ahead()) {
+            let mut file = Pin::new(&mut me.file);
+            file.as_mut().start_seek(std::io::SeekFrom::Start(me.at))?;
+            if let Poll::Ready(r) = file.poll_complete(cx) {
+                r?;
+            }
+        }
+        Poll::Ready(Ok(()))
+    }
+}
+
 impl RemoteFs for SftpFs<'_> {
-    type Reader = File;
+    type Reader = SftpReader;
     type Handle = File;
 
     fn caps(&self) -> Caps {
@@ -325,20 +360,30 @@ impl RemoteFs for SftpFs<'_> {
         self.asked(self.sftp.try_exists(path)).await
     }
 
-    async fn open_read(&self, path: &str) -> Result<File, FsError> {
-        self.asked(self.sftp.open(path)).await
+    async fn open_read(&self, path: &str) -> Result<SftpReader, FsError> {
+        let file = self.asked(self.sftp.open(path)).await?;
+        Ok(SftpReader {
+            file,
+            at: 0,
+            limiter: None,
+        })
     }
 
-    async fn open_read_from(&self, path: &str, offset: u64) -> Result<File, FsError> {
+    async fn open_read_from(&self, path: &str, offset: u64) -> Result<SftpReader, FsError> {
         use tokio::io::AsyncSeekExt;
-        let mut file = self.open_read(path).await?;
+        let mut reader = self.open_read(path).await?;
         // Only sets where the next read starts; nothing is asked of the server.
-        let at = file.seek(std::io::SeekFrom::Start(offset)).await;
+        let at = reader.file.seek(std::io::SeekFrom::Start(offset)).await;
         at.map_err(|e| FsError::other(e.to_string()))?;
-        Ok(file)
+        reader.at = offset;
+        Ok(reader)
     }
 
-    async fn finish_read(&self, _reader: &mut File) -> Result<(), FsError> {
+    fn pace(&self, reader: &mut SftpReader, limiter: Option<Arc<Limiter>>) {
+        reader.limiter = limiter;
+    }
+
+    async fn finish_read(&self, _reader: &mut SftpReader) -> Result<(), FsError> {
         // SFTP reports errors on each read; end of file is the end.
         Ok(())
     }
@@ -504,7 +549,7 @@ impl RemoteFs for SftpFs<'_> {
     }
 
     async fn sync(&self, path: &str) -> Result<(), FsError> {
-        let mut file = self.open_read(path).await?;
+        let mut file = self.asked(self.sftp.open(path)).await?;
         let synced = self.asked(file.sync_all()).await;
         self.asked(file.shutdown()).await?;
         synced

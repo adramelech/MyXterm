@@ -1022,7 +1022,8 @@ fn next_until(rx: &mpsc::Receiver<Event>, deadline: Instant, what: &str) -> Even
         };
         if !matches!(
             e,
-            Event::TransferProgress { .. }
+            Event::TransferStarted { .. }
+                | Event::TransferProgress { .. }
                 | Event::Waiting
                 | Event::RemoteHost { .. }
                 | Event::FolderProgress { .. }
@@ -1078,7 +1079,8 @@ fn progress_past(rx: &mpsc::Receiver<Event>, id: u64, at: u64) {
         };
         match e {
             Event::TransferProgress { id: got, done, .. } if got == id && done >= at => return,
-            Event::TransferProgress { .. }
+            Event::TransferStarted { .. }
+            | Event::TransferProgress { .. }
             | Event::RemoteHost { .. }
             | Event::Waiting
             | Event::Listing { .. } => {}

@@ -26,6 +26,7 @@ mod ftp;
 pub mod ftp_signin;
 mod insides;
 mod kept;
+mod limit;
 pub mod local;
 mod local_edit;
 mod preview;
@@ -47,6 +48,7 @@ use edit::{EditApprovals, EditShown};
 pub use insides::{Inside, MAX_INSIDES, NoInsides};
 pub use kept::Kept;
 use kept::{Part, Rest, Stranded, Taken};
+pub use limit::Limiter;
 pub use local_edit::{
     LocalBaseline, LocalRead, LocalSave, LocalSaved, read_local, read_local_part, save_local,
     sweep_local,
@@ -218,6 +220,8 @@ pub enum Event {
     /// that would replace a file asks first ([`Event::NeedsDirectWrite`], then [`Files::upload_direct`]). The
     /// terminal is unaffected by anything that happens here.
     ScpMode { reason: String },
+    /// The transfer left the queue: its place can't be changed any more ([`Files::move_waiting`]).
+    TransferStarted { id: u64 },
     TransferProgress {
         id: u64,
         name: String,
@@ -830,6 +834,28 @@ pub enum TermFolder {
     Unknown,
 }
 
+/// Where a waiting transfer goes ([`Files::move_waiting`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Turn {
+    /// Before all others that wait.
+    First,
+    Earlier,
+    Later,
+    Last,
+}
+
+impl Turn {
+    /// The place that `at` of `len` moves to. The list on the screen uses it too, so both agree.
+    pub fn from(self, at: usize, len: usize) -> usize {
+        match self {
+            Turn::First => 0,
+            Turn::Earlier => at.saturating_sub(1),
+            Turn::Later => (at + 1).min(len.saturating_sub(1)),
+            Turn::Last => len.saturating_sub(1),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 enum Answer {
     Resolve {
@@ -838,6 +864,8 @@ enum Answer {
         apply_all: bool,
     },
     Cancel(u64),
+    /// The waiting transfer goes to another place in the queue.
+    Move(u64, Turn),
     /// The user answered an [`Event::EditQuestion`].
     Edit {
         id: u64,
@@ -1128,6 +1156,10 @@ struct Control {
     asked: Mutex<std::collections::HashSet<u64>>,
     /// Where parts of interrupted downloads are kept ([`Files::set_kept`]).
     kept: Mutex<Option<Arc<Kept>>>,
+    /// The speed limit, shared with other connections ([`Files::set_limiter`]).
+    limiter: Mutex<Option<Arc<Limiter>>>,
+    /// Transfers in the queue that haven't started: at most [`MAX_QUEUED_TRANSFERS`].
+    waiting: std::sync::atomic::AtomicUsize,
     /// Operations to stop ([`Files::cancel_operation`]), by their generation; forgotten when they end.
     stop_ops: Mutex<std::collections::HashSet<u64>>,
     /// Files of folder transfers being copied now, as (folder, file): the first of a folder reports the progress.
@@ -1148,7 +1180,7 @@ struct Control {
     after_piece: std::sync::OnceLock<Box<dyn Fn(&str, u64) + Send + Sync>>,
 }
 
-struct Turn<'a>(
+struct Placing<'a>(
     #[allow(dead_code)] Option<tokio::sync::RwLockReadGuard<'a, ()>>,
     #[allow(dead_code)] Option<tokio::sync::RwLockWriteGuard<'a, ()>>,
 );
@@ -1180,6 +1212,8 @@ impl Default for Control {
             committing: tokio::sync::RwLock::new(()),
             asked: Mutex::default(),
             kept: Mutex::default(),
+            limiter: Mutex::default(),
+            waiting: std::sync::atomic::AtomicUsize::new(0),
             stop_ops: Mutex::default(),
             copying: Mutex::default(),
             #[cfg(test)]
@@ -1308,6 +1342,49 @@ impl Control {
         self.wake.notify_waiters();
     }
 
+    /// The limiter, also while it sets no limit.
+    fn shared_limiter(&self) -> Option<Arc<Limiter>> {
+        self.limiter.lock().ok()?.clone()
+    }
+
+    fn limiter(&self) -> Option<Arc<Limiter>> {
+        self.shared_limiter().filter(|l| l.rate() > 0)
+    }
+
+    /// Waits until the `bytes` that `id` just moved are paid for, or until it is stopped.
+    async fn pay(&self, id: u64, bytes: usize) {
+        let Some(limiter) = self.limiter() else {
+            return;
+        };
+        let paid = limiter.paid(bytes);
+        tokio::pin!(paid);
+        loop {
+            let wake = self.wake.notified();
+            tokio::pin!(wake);
+            wake.as_mut().enable();
+            if self.stopped(id) || self.gone.load(Ordering::Relaxed) {
+                return;
+            }
+            tokio::select! {
+                () = &mut paid => return,
+                () = wake => {}
+            }
+        }
+    }
+
+    /// A transfer enters the queue; `false`: it is full.
+    fn enters(&self) -> bool {
+        let one_more = |n| (n < MAX_QUEUED_TRANSFERS).then_some(n + 1);
+        (self.waiting)
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, one_more)
+            .is_ok()
+    }
+
+    /// `n` transfers left the queue: they start, or ended while they waited.
+    fn left(&self, n: usize) {
+        self.waiting.fetch_sub(n, Ordering::Relaxed);
+    }
+
     /// Waits while transfers are paused, or until `id` is stopped. `true` if it waited.
     async fn hold(&self, id: u64) -> bool {
         let mut waited = false;
@@ -1395,11 +1472,11 @@ impl Control {
     }
 
     /// The right to move a file into place ([`Control::committing`]).
-    async fn turn(&self, alone: bool) -> Turn<'_> {
+    async fn turn(&self, alone: bool) -> Placing<'_> {
         if alone {
-            Turn(None, Some(self.committing.write().await))
+            Placing(None, Some(self.committing.write().await))
         } else {
-            Turn(Some(self.committing.read().await), None)
+            Placing(Some(self.committing.read().await), None)
         }
     }
 
@@ -2367,6 +2444,20 @@ impl Files {
     /// finishes the file it is copying first. Checking and putting a complete file into place is never held.
     pub fn set_paused(&self, on: bool) {
         self.control.set_paused(on);
+    }
+
+    /// Moves a transfer that waits in the queue to another place in it. One that has started already isn't touched.
+    pub fn move_waiting(&self, id: u64, to: Turn) {
+        let _ = self.tx.send(Request::Answer(Answer::Move(id, to)));
+    }
+
+    /// The speed limit for the transfers of this connection, together with all others that got the same one. What the
+    /// SSH, TCP or HTTP layer adds isn't counted, and neither are listings, previews and checksums. Folders don't go as
+    /// one stream while there is a limit; a stream that runs when it is set ends as it began.
+    pub fn set_limiter(&self, limiter: Arc<Limiter>) {
+        if let Ok(mut l) = self.control.limiter.lock() {
+            *l = Some(limiter);
+        }
     }
 
     /// Answers [`Event::Conflict`] for `id`: the parked transfer runs again with this answer. `apply_all` = use the
@@ -3553,11 +3644,14 @@ async fn serve<F: RemoteFs>(
                     }
                 }
                 Request::Transfer(t) => {
-                    if let Err(e) = queue_tx.try_send(t) {
-                        let t = match e {
-                            mpsc::error::TrySendError::Full(t)
-                            | mpsc::error::TrySendError::Closed(t) => t,
-                        };
+                    let refused = match control.enters() {
+                        false => Some(t),
+                        true => queue_tx.try_send(t).err().map(|e| {
+                            control.left(1);
+                            e.into_inner()
+                        }),
+                    };
+                    if let Some(t) = refused {
                         control.finish(t.id());
                         notify(Event::TransferFailed {
                             id: t.id(),
@@ -3665,7 +3759,7 @@ async fn serve<F: RemoteFs>(
         previews,
         edits,
         swept,
-        heap(|| relay::lend(fs, lend_rx))
+        heap(|| relay::lend(fs, control, lend_rx))
     );
 }
 
@@ -4624,6 +4718,11 @@ where
     let mut done = 0u64;
     let mut last = std::time::Instant::now();
     loop {
+        // A server sends whole packets: a part of one would have to be asked for again.
+        let most = match ctx.control.limiter() {
+            Some(l) if upload && ctx.holds => l.piece(CHUNK),
+            _ => CHUNK,
+        };
         #[cfg(test)]
         if done > 0 && done >= ctx.control.pause_at.load(Ordering::Relaxed).max(1) {
             let at = ctx.control.pause_at.swap(0, Ordering::Relaxed);
@@ -4648,7 +4747,7 @@ where
         if ctx.control.stopped(id) {
             return Err(Stop::Cancelled);
         }
-        let n = match watched(ctx, id, stall, src.read(&mut buf), reading).await {
+        let n = match watched(ctx, id, stall, src.read(&mut buf[..most]), reading).await {
             Err(Stop::Failed(message)) if !upload => return Err(Stop::Cut(message)),
             r => r?,
         };
@@ -4679,6 +4778,10 @@ where
                 total,
             });
             last = std::time::Instant::now();
+        }
+        // A save from the editor doesn't stand in the queue, and somebody waits for it.
+        if ctx.holds {
+            ctx.control.pay(id, n).await;
         }
     }
 }
@@ -5732,6 +5835,7 @@ async fn fetch<F: RemoteFs>(
         Some(r) => r,
         None => (fs.open_exact(remote, meta.version.as_deref()).await).map_err(not_yet)?,
     };
+    fs.pace(&mut src, ctx.control.shared_limiter());
     let (part, mut dst, ident, from) = match begun {
         Some((part, dst, ident, from)) => (part, dst, Ok(ident), from),
         None => {
@@ -7096,6 +7200,7 @@ mod tests {
                 if !matches!(
                     e,
                     Event::TransferProgress { .. }
+                        | Event::TransferStarted { .. }
                         | Event::RemoteHost { .. }
                         | Event::FolderProgress { .. }
                         | Event::EditBegins { .. }
@@ -10973,6 +11078,92 @@ mod tests {
                 other => panic!("expected EditRead, got {other:?}"),
             }
         }
+    }
+
+    /// XFER-001: the limit holds both ways, the files arrive whole, and a new limit counts at once.
+    #[test]
+    fn a_speed_limit_holds_and_can_be_changed_in_the_middle() {
+        let Some(h) = Harness::start("limit") else {
+            return;
+        };
+        let limiter = Arc::new(Limiter::new(2 << 20));
+        h.files.set_limiter(limiter.clone());
+        let data: Vec<u8> = (0..3u32 << 20).map(|i| (i / 7) as u8).collect();
+        let local = h.local().join("up.bin");
+        std::fs::write(&local, &data).expect("write");
+        std::fs::write(h.dir.join("remote/down.bin"), &data).expect("write");
+        for upload in [true, false] {
+            let begun = std::time::Instant::now();
+            if upload {
+                h.files.upload(local.clone(), h.remote());
+            } else {
+                h.files
+                    .download(format!("{}/down.bin", h.remote()), h.local());
+            }
+            h.done();
+            let took = begun.elapsed();
+            assert!(took >= Duration::from_millis(1300), "{upload} {took:?}");
+        }
+        assert_eq!(h.remote_file("up.bin"), data);
+        assert!(std::fs::read(h.local().join("down.bin")).is_ok_and(|d| d == data));
+        // 3 MiB at 1 KiB a second would take most of an hour.
+        limiter.set(1024);
+        std::fs::remove_file(h.local().join("down.bin")).expect("rm");
+        let id = h
+            .files
+            .download(format!("{}/down.bin", h.remote()), h.local());
+        std::thread::sleep(Duration::from_millis(300));
+        limiter.set(0);
+        h.done();
+        limiter.set(1024);
+        std::fs::remove_file(h.local().join("down.bin")).expect("rm");
+        let begun = std::time::Instant::now();
+        let slow = h
+            .files
+            .download(format!("{}/down.bin", h.remote()), h.local());
+        assert_ne!(slow, id);
+        std::thread::sleep(Duration::from_millis(300));
+        h.files.cancel(slow);
+        while !matches!(h.next(), Event::TransferCancelled { id, .. } if id == slow) {}
+        assert!(
+            begun.elapsed() < Duration::from_secs(20),
+            "cancelled at once"
+        );
+        assert!(h.leftovers().is_empty());
+    }
+
+    /// XFER-001: what waits can be moved. The copies have the same target, so they run one after the other.
+    #[test]
+    fn waiting_transfers_run_in_the_order_they_were_put_in() {
+        let Some(h) = Harness::start("order") else {
+            return;
+        };
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        h.files.set_paused(true);
+        let ids: Vec<u64> = (0..4)
+            .map(|i| {
+                let dir = h.local().join(i.to_string());
+                std::fs::create_dir(&dir).expect("dir");
+                std::fs::write(dir.join("x.txt"), i.to_string()).expect("write");
+                h.files.upload(dir.join("x.txt"), h.remote())
+            })
+            .collect();
+        h.files.move_waiting(ids[3], Turn::First);
+        h.files.move_waiting(ids[0], Turn::Later);
+        h.files.move_waiting(ids[2], Turn::Last);
+        h.files.move_waiting(u64::MAX, Turn::First);
+        // Queued: 3 0 1 2, then 3 1 0 2.
+        h.files.set_paused(false);
+        let mut done = Vec::new();
+        while done.len() < 4 {
+            match h.next() {
+                Event::TransferDone { id, .. } => done.push(id),
+                Event::TransferProgress { .. } => {}
+                other => panic!("{other:?}"),
+            }
+        }
+        assert_eq!(done, [ids[3], ids[1], ids[0], ids[2]]);
+        assert_eq!(h.remote_file("x.txt"), b"2");
     }
 
     /// Read, saved and saved again without a file on this computer, and the queue has no say in it.

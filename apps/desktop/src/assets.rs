@@ -140,6 +140,7 @@ icons!(
     "status-ok",
     "sun",
     "theme",
+    "to-top",
     "trash",
     "terminal",
     "upload",

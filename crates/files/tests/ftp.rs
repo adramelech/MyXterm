@@ -67,7 +67,9 @@ impl Harness {
                 .expect("event in time");
             if !matches!(
                 e,
-                Event::TransferProgress { .. } | Event::FolderProgress { .. }
+                Event::TransferStarted { .. }
+                    | Event::TransferProgress { .. }
+                    | Event::FolderProgress { .. }
             ) {
                 return e;
             }

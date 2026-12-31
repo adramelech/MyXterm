@@ -2,9 +2,10 @@
 //! downloads go when a tab has no folder of its own ("Download to…" chooses one per tab). App-wide only, never from a
 //! session file or an import.
 
+use myxterm_files::Limiter;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, LazyLock, Mutex};
 
 /// The folder from Settings; empty: the system's Downloads folder.
 static FOLDER: Mutex<String> = Mutex::new(String::new());
@@ -48,6 +49,41 @@ pub(crate) fn set_one_stream(on: bool) {
 
 pub(crate) fn one_stream() -> bool {
     ONE_STREAM.load(Ordering::Relaxed)
+}
+
+/// XFER-001: one limit for the transfers of all connections together.
+static LIMITER: LazyLock<Arc<Limiter>> = LazyLock::new(|| Arc::new(Limiter::new(0)));
+
+/// What Settings offers, in KiB a second. 0: no limit.
+pub(crate) const SPEED_LIMITS: [u32; 7] = [0, 512, 1 << 10, 2 << 10, 5 << 10, 10 << 10, 50 << 10];
+
+pub(crate) fn limiter() -> Arc<Limiter> {
+    LIMITER.clone()
+}
+
+/// What Settings doesn't offer (from a changed file) becomes the next lower choice, and the lowest one rather than none.
+fn offered(kib: u32) -> u32 {
+    let choices = SPEED_LIMITS[1..].iter().copied();
+    match kib {
+        0 => 0,
+        _ => choices.rev().find(|l| *l <= kib).unwrap_or(SPEED_LIMITS[1]),
+    }
+}
+
+/// Sets the limit in KiB a second, for what runs too.
+pub(crate) fn set_speed_limit(kib: u32) {
+    LIMITER.set(u64::from(offered(kib)) << 10);
+}
+
+/// The limit in KiB a second. 0: none.
+pub(crate) fn speed_limit() -> u32 {
+    u32::try_from(LIMITER.rate() >> 10).unwrap_or(u32::MAX)
+}
+
+/// "1 MB/s", or `None` without a limit.
+pub(crate) fn speed_limit_text() -> Option<String> {
+    let rate = LIMITER.rate();
+    (rate > 0).then(|| format!("{}/s", crate::file_list::human_size(rate)))
 }
 
 /// Whether `text` can be the download folder: empty (the system's Downloads), or the full path of a folder that
@@ -99,6 +135,20 @@ pub(crate) fn short_name(dir: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_limit_from_the_file_is_one_that_settings_offers() {
+        for (from, to) in [
+            (0, 0),
+            (1, 512),
+            (512, 512),
+            (3000, 2048),
+            (u32::MAX, 51_200),
+        ] {
+            assert_eq!(offered(from), to, "{from}");
+        }
+        assert!(SPEED_LIMITS.iter().all(|l| offered(*l) == *l));
+    }
 
     /// Issue #337: empty is the system's Downloads; anything else must be the full path of a folder that exists.
     #[test]

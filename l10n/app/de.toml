@@ -6171,6 +6171,11 @@ src = "On by default: {frequency}. {disclosure}"
 tgt = "Standardmäßig an: {frequency}. {disclosure}"
 draft = "machine"
 
+[msg.2f1a4d0abdbff394]
+src = "For all copies of all tabs together, up and down. Counts at once, also for a copy that runs. While there is a limit, folders are copied file by file."
+tgt = "Für alle Kopien aller Tabs zusammen, in beide Richtungen. Gilt sofort, auch für eine laufende Kopie. Solange es ein Limit gibt, werden Ordner Datei für Datei kopiert."
+draft = "machine"
+
 [msg.2f2f9ec91ecae749]
 ctx = "files card"
 src = "Delete"
@@ -7206,6 +7211,11 @@ draft = "machine"
 [msg.3854e45bb4d92882]
 src = "SSH tunnel (connecting)"
 tgt = "SSH-Tunnel (verbindet)"
+draft = "machine"
+
+[msg.38618185b2a74d59]
+src = "One place up"
+tgt = "Einen Platz nach oben"
 draft = "machine"
 
 [msg.38651d0bc6ba8ca7]
@@ -16200,6 +16210,11 @@ tgt_one = "{n} Sitzung von dieser Person, die Sie verwenden, wird von Ihnen neu 
 tgt_other = "{n} Sitzungen von dieser Person, die Sie verwenden, werden von Ihnen neu signiert."
 draft = "machine"
 
+[msg.7c7b20a03561a9c0]
+src = "One place down"
+tgt = "Einen Platz nach unten"
+draft = "machine"
+
 [msg.7c86549e3f023a34]
 src = "Mirror only: {mirrors}"
 tgt = "Nur Spiegel: {mirrors}"
@@ -16889,6 +16904,11 @@ draft = "machine"
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "Das gespeicherte Passwort von „{label}“ wurde gesendet"
+draft = "machine"
+
+[msg.8215a5078425105c]
+src = "Speed limit per second"
+tgt = "Tempolimit pro Sekunde"
 draft = "machine"
 
 [msg.8218b92b4fc09d6b]
@@ -26209,6 +26229,12 @@ src = "Entry"
 tgt = "Eintrag"
 draft = "machine"
 
+[msg.c8dfa40235f70286]
+ctx = "transfers header"
+src = "at most {rate}"
+tgt = "höchstens {rate}"
+draft = "machine"
+
 [msg.c8ef861812a2ba43]
 src = "Another list of people is in the folder that doesn't go on from yours. It isn't used; an owner can delete it: {files}."
 tgt = "Im Ordner liegt eine weitere Personenliste, die Ihre nicht fortsetzt. Sie wird nicht verwendet; ein Besitzer kann sie löschen: {files}."
@@ -28001,6 +28027,11 @@ src = "Released {date} · you have {have}"
 tgt = "Veröffentlicht {date} · Sie haben {have}"
 draft = "machine"
 
+[msg.d5a1fcb4e028b885]
+src = "Copy this one next"
+tgt = "Als Nächstes kopieren"
+draft = "machine"
+
 [msg.d5b4f2b6540c36a8]
 src = "Your key for this team isn't in the keychain of this computer."
 tgt = "Ihr Schlüssel für dieses Team ist nicht im Schlüsselbund dieses Computers."
@@ -28753,6 +28784,12 @@ draft = "machine"
 [msg.dbffb937dc03de00]
 src = "there is nothing to see in it"
 tgt = "darauf ist nichts zu sehen"
+draft = "machine"
+
+[msg.dc077de2607c9965]
+ctx = "setting search words"
+src = "bandwidth, throttle, rate, slow, transfer, upload, download, copy, sftp, MB/s"
+tgt = "Bandbreite, Drosselung, Rate, langsam, Übertragung, Upload, Download, Kopie, SFTP, MB/s, Geschwindigkeit"
 draft = "machine"
 
 [msg.dc09adf126c57493]
@@ -33639,6 +33676,12 @@ draft = "machine"
 [msg.ff684617be458fb1]
 src = "name can't be used on the remote"
 tgt = "der Name kann auf dem Remotecomputer nicht verwendet werden"
+draft = "machine"
+
+[msg.ff72507c7a3c0038]
+ctx = "speed limit"
+src = "Off"
+tgt = "Aus"
 draft = "machine"
 
 [msg.ff7aedc7e483e989]

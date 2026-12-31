@@ -1637,6 +1637,7 @@ impl Workspace {
         crate::downloads::set_ask(settings.download_ask);
         crate::downloads::set_keep_dates(settings.download_keep_dates);
         crate::downloads::set_one_stream(settings.files_one_stream);
+        crate::downloads::set_speed_limit(settings.files_speed_limit);
         let (store, banner) = match myxterm_sessions::data_dir()
             .map(|d| Store::load(d.join("sessions.toml")))
         {
@@ -11936,6 +11937,7 @@ impl Workspace {
             download_ask: crate::downloads::ask(),
             download_keep_dates: crate::downloads::keep_dates(),
             files_one_stream: crate::downloads::one_stream(),
+            files_speed_limit: crate::downloads::speed_limit(),
             terminal_colors: self
                 .term_look
                 .colors

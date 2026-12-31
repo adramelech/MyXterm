@@ -4357,6 +4357,7 @@ impl CommanderView {
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(t.row_text(what)),
                 )
+                .children(transfers_pane::turns(&fc, tm, id))
                 .child(
                     div()
                         .id(("cmd-cancel", id as usize))

@@ -4975,6 +4975,7 @@ impl FilesPanel {
                                     .text_color(c(color::TEXT_SECONDARY))
                                     .child(t.row_text(bytes)),
                             )
+                            .children(transfers_pane::turns(&self.fc, &tm, id))
                             .child(
                                 div()
                                     .id(("cancel-transfer", id as usize))

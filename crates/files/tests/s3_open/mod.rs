@@ -91,7 +91,9 @@ impl Open {
         loop {
             let e = (self.rx.recv_timeout(Duration::from_secs(30))).expect("event in time");
             match e {
-                Event::TransferProgress { .. } | Event::FolderProgress { .. } => {}
+                Event::TransferStarted { .. }
+                | Event::TransferProgress { .. }
+                | Event::FolderProgress { .. } => {}
                 Event::UnfinishedUpload { upload, state } => {
                     self.unfinished.borrow_mut().push((upload.upload_id, state));
                 }

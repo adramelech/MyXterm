@@ -23,6 +23,55 @@ const ROWS: &str = "transfers-list";
 const ARROW: &str = "transfers-arrow";
 const TITLE: &str = "transfers-title";
 
+child!(
+    /// XFER-001: what waits is moved by its buttons and, in the Commander, by Shift with an arrow. What runs has no such
+    /// buttons. A speed limit is in the title row.
+    waiting_transfers_are_moved,
+    turns_child
+);
+
+#[gpui::test]
+#[ignore = "child"]
+fn turns_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let t = ssh_tab(&ws, "lab-a", cx);
+    let f = with_files(&ws, &t, cx);
+    run(&f.fc, 4, cx);
+    f.fc.update(cx, |c, cx| {
+        let begins = myxterm_files::Event::TransferStarted { id: 1 };
+        c.transfers.on_event(&begins);
+        cx.notify();
+    });
+    cx.run_until_parked();
+    let order = |cx: &mut VisualTestContext| -> Vec<u64> {
+        f.fc.read_with(cx, |c, _| c.transfers.active.iter().map(|t| t.id).collect())
+    };
+    assert!(!shown("transfer-next-1", cx) && shown("transfer-next-3", cx));
+    press_arrow("transfer-next-4", cx);
+    assert_eq!(order(cx), [1, 4, 2, 3]);
+    press_arrow("transfer-down-4", cx);
+    press_arrow("transfer-up-3", cx);
+    assert_eq!(order(cx), [1, 2, 3, 4]);
+
+    assert!(!shown("transfers-limit", cx));
+    crate::downloads::set_speed_limit(1024);
+    f.fc.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    assert!(shown("transfers-limit", cx));
+
+    let v = commander(&ws, &t, &f, cx);
+    assert!(shown("transfers-limit", cx) && shown("transfer-up-3", cx));
+    in_main_window(&ws, cx, |_, window, cx| {
+        v.update(cx, |v, cx| assert!(v.enter_queue_for_test(window, cx)))
+    });
+    // The first row runs: it stays.
+    cx.simulate_keystrokes("shift-down down down down shift-home");
+    assert_eq!(order(cx), [1, 4, 2, 3]);
+    // The keyboard went with it.
+    cx.simulate_keystrokes("shift-down shift-end shift-up");
+    assert_eq!(order(cx), [1, 2, 4, 3]);
+}
+
 struct Files {
     panel: Entity<FilesPanel>,
     fc: Entity<FileConn>,

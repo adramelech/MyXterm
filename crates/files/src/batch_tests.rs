@@ -282,7 +282,8 @@ impl Rig {
                 .recv_timeout(Duration::from_secs(60))
                 .expect("in time")
             {
-                Event::TransferProgress { .. }
+                Event::TransferStarted { .. }
+                | Event::TransferProgress { .. }
                 | Event::FolderProgress { .. }
                 | Event::RemoteHost { .. } => {}
                 e => return e,

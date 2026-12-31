@@ -143,7 +143,10 @@ fn next(rx: &Receiver<Event>) -> Event {
             .expect("event in time");
         if !matches!(
             e,
-            Event::TransferProgress { .. } | Event::RemoteHost { .. } | Event::Waiting
+            Event::TransferStarted { .. }
+                | Event::TransferProgress { .. }
+                | Event::RemoteHost { .. }
+                | Event::Waiting
         ) {
             return e;
         }

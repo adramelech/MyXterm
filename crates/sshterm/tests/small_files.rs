@@ -280,7 +280,8 @@ impl Tab {
             let e = (self.rx.recv_timeout(Duration::from_secs(120))).expect("an event in time");
             if !matches!(
                 e,
-                Event::TransferProgress { .. }
+                Event::TransferStarted { .. }
+                    | Event::TransferProgress { .. }
                     | Event::FolderProgress { .. }
                     | Event::RemoteHost { .. }
                     | Event::Waiting

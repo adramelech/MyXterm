@@ -6103,6 +6103,11 @@ src = "On by default: {frequency}. {disclosure}"
 tgt = "默认开启：{frequency}。{disclosure}"
 draft = "machine"
 
+[msg.2f1a4d0abdbff394]
+src = "For all copies of all tabs together, up and down. Counts at once, also for a copy that runs. While there is a limit, folders are copied file by file."
+tgt = "所有标签页的所有复制合计，上传和下载都算。立即生效，也包括正在进行的复制。有上限时，文件夹按文件逐个复制。"
+draft = "machine"
+
 [msg.2f2f9ec91ecae749]
 ctx = "files card"
 src = "Delete"
@@ -7129,6 +7134,11 @@ draft = "machine"
 [msg.3854e45bb4d92882]
 src = "SSH tunnel (connecting)"
 tgt = "SSH 隧道（连接中）"
+draft = "machine"
+
+[msg.38618185b2a74d59]
+src = "One place up"
+tgt = "上移一位"
 draft = "machine"
 
 [msg.38651d0bc6ba8ca7]
@@ -16034,6 +16044,11 @@ src_other = "{n} sessions of theirs that you use will be signed again by you."
 tgt_other = "您使用的对方的 {n} 个会话将由您重新签名。"
 draft = "machine"
 
+[msg.7c7b20a03561a9c0]
+src = "One place down"
+tgt = "下移一位"
+draft = "machine"
+
 [msg.7c86549e3f023a34]
 src = "Mirror only: {mirrors}"
 tgt = "仅镜像：{mirrors}"
@@ -16720,6 +16735,11 @@ draft = "machine"
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "已发送“{label}”的已保存密码"
+draft = "machine"
+
+[msg.8215a5078425105c]
+src = "Speed limit per second"
+tgt = "每秒速度上限"
 draft = "machine"
 
 [msg.8218b92b4fc09d6b]
@@ -25948,6 +25968,12 @@ src = "Entry"
 tgt = "条目"
 draft = "machine"
 
+[msg.c8dfa40235f70286]
+ctx = "transfers header"
+src = "at most {rate}"
+tgt = "最高 {rate}"
+draft = "machine"
+
 [msg.c8ef861812a2ba43]
 src = "Another list of people is in the folder that doesn't go on from yours. It isn't used; an owner can delete it: {files}."
 tgt = "文件夹中另有一份不接续您名单的人员名单。它未被使用；所有者可以将其删除：{files}。"
@@ -27723,6 +27749,11 @@ src = "Released {date} · you have {have}"
 tgt = "发布于 {date} · 你当前为 {have}"
 draft = "machine"
 
+[msg.d5a1fcb4e028b885]
+src = "Copy this one next"
+tgt = "接下来复制这个"
+draft = "machine"
+
 [msg.d5b4f2b6540c36a8]
 src = "Your key for this team isn't in the keychain of this computer."
 tgt = "此计算机的钥匙串中没有您在该团队的密钥。"
@@ -28465,6 +28496,12 @@ draft = "machine"
 [msg.dbffb937dc03de00]
 src = "there is nothing to see in it"
 tgt = "图片中没有可见内容"
+draft = "machine"
+
+[msg.dc077de2607c9965]
+ctx = "setting search words"
+src = "bandwidth, throttle, rate, slow, transfer, upload, download, copy, sftp, MB/s"
+tgt = "带宽, 限速, 速率, 慢, 传输, 上传, 下载, 复制, sftp, MB/s"
 draft = "machine"
 
 [msg.dc09adf126c57493]
@@ -33303,6 +33340,12 @@ draft = "machine"
 [msg.ff684617be458fb1]
 src = "name can't be used on the remote"
 tgt = "该名称无法在远程使用"
+draft = "machine"
+
+[msg.ff72507c7a3c0038]
+ctx = "speed limit"
+src = "Off"
+tgt = "无"
 draft = "machine"
 
 [msg.ff7aedc7e483e989]

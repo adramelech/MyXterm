@@ -34,7 +34,8 @@ fn on_a_small_stack(child: &str) {
 fn next(rx: &mpsc::Receiver<Event>) -> Event {
     loop {
         match rx.recv_timeout(Duration::from_secs(30)).expect("in time") {
-            Event::TransferProgress { .. }
+            Event::TransferStarted { .. }
+            | Event::TransferProgress { .. }
             | Event::FolderProgress { .. }
             | Event::UnfinishedUpload { .. } => {}
             e => return e,

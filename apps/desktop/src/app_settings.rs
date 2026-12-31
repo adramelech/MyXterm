@@ -590,6 +590,9 @@ pub struct Settings {
     /// Settings → Files → Copy small files as one stream (XFER-106). On by default.
     #[serde(default = "yes")]
     pub files_one_stream: bool,
+    /// Settings → Files → Speed limit (XFER-001), in KiB a second for all transfers together. 0: none.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub files_speed_limit: u32,
     /// Settings → Terminal → Custom colours (issue #238): `#RRGGBB` words over the scheme, 16 ANSI colours and
     /// optionally foreground, background and cursor (see `myxterm_terminal::ColorOverrides::parse`). Empty: the
     /// scheme's own colours.
@@ -974,6 +977,7 @@ impl Default for Settings {
             download_ask: false,
             download_keep_dates: true,
             files_one_stream: true,
+            files_speed_limit: 0,
             terminal_colors: Vec::new(),
             terminal_env_tint: crate::env_tint::TintScope::Off,
             terminal_image: String::new(),
@@ -1815,6 +1819,18 @@ mod tests {
         let text = toml::to_string(&tab).expect("write");
         let back: Settings = toml::from_str(&text).expect("read");
         assert!(!back.opens_own_editor());
+    }
+
+    #[test]
+    fn a_speed_limit_round_trips_and_there_is_none_by_default() {
+        let old: Settings = toml::from_str("theme = \"dark\"").expect("old file");
+        assert_eq!(old.files_speed_limit, 0);
+        let limited = Settings {
+            files_speed_limit: 1024,
+            ..Settings::default()
+        };
+        let text = toml::to_string(&limited).expect("ser");
+        assert_eq!(toml::from_str::<Settings>(&text).expect("de"), limited);
     }
 
     #[test]

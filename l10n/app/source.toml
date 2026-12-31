@@ -6096,6 +6096,11 @@ kind = "plain"
 src = "On by default: {frequency}. {disclosure}"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.2f1a4d0abdbff394]
+kind = "plain"
+src = "For all copies of all tabs together, up and down. Counts at once, also for a copy that runs. While there is a limit, folders are copied file by file."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.2f2f9ec91ecae749]
 kind = "button"
 ctx = "files card"
@@ -7124,6 +7129,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "SSH tunnel (connecting)"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.38618185b2a74d59]
+kind = "plain"
+src = "One place up"
+files = ["apps/desktop/src/transfers_pane.rs"]
 
 [msg.38651d0bc6ba8ca7]
 kind = "plain"
@@ -16032,6 +16042,11 @@ src_one = "{n} session of theirs that you use will be signed again by you."
 src_other = "{n} sessions of theirs that you use will be signed again by you."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.7c7b20a03561a9c0]
+kind = "plain"
+src = "One place down"
+files = ["apps/desktop/src/transfers_pane.rs"]
+
 [msg.7c86549e3f023a34]
 kind = "plain"
 src = "Mirror only: {mirrors}"
@@ -16719,6 +16734,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Sent the saved password of “{label}”"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.8215a5078425105c]
+kind = "plain"
+src = "Speed limit per second"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.8218b92b4fc09d6b]
 kind = "plain"
@@ -25951,6 +25971,12 @@ ctx = "KeePassXC"
 src = "Entry"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.c8dfa40235f70286]
+kind = "plain"
+ctx = "transfers header"
+src = "at most {rate}"
+files = ["apps/desktop/src/transfers_pane.rs"]
+
 [msg.c8ef861812a2ba43]
 kind = "safety"
 src = "Another list of people is in the folder that doesn't go on from yours. It isn't used; an owner can delete it: {files}."
@@ -27726,6 +27752,11 @@ kind = "plain"
 src = "Released {date} · you have {have}"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.d5a1fcb4e028b885]
+kind = "plain"
+src = "Copy this one next"
+files = ["apps/desktop/src/transfers_pane.rs"]
+
 [msg.d5b4f2b6540c36a8]
 kind = "plain"
 src = "Your key for this team isn't in the keychain of this computer."
@@ -28469,6 +28500,12 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "there is nothing to see in it"
 files = ["apps/desktop/src/own_icons.rs"]
+
+[msg.dc077de2607c9965]
+kind = "plain"
+ctx = "setting search words"
+src = "bandwidth, throttle, rate, slow, transfer, upload, download, copy, sftp, MB/s"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.dc09adf126c57493]
 kind = "plain"
@@ -33309,6 +33346,12 @@ files = ["apps/desktop/src/session_details.rs"]
 kind = "plain"
 src = "name can't be used on the remote"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.ff72507c7a3c0038]
+kind = "plain"
+ctx = "speed limit"
+src = "Off"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.ff7aedc7e483e989]
 kind = "plain"

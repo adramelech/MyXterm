@@ -32,7 +32,10 @@ fn next(rx: &mpsc::Receiver<Event>, secs: u64) -> Event {
             .expect("event in time");
         if !matches!(
             e,
-            Event::TransferProgress { .. } | Event::Waiting | Event::RemoteHost { .. }
+            Event::TransferStarted { .. }
+                | Event::TransferProgress { .. }
+                | Event::Waiting
+                | Event::RemoteHost { .. }
         ) {
             return e;
         }

@@ -11,6 +11,7 @@ runs on the server. **Do that when your servers must log each file**: see "Logs 
 - You **copy** a folder over SSH with MyXterm's built-in SSH engine, in the Files panel or the Commander.
 - The folder has at least 16 files of up to 1 MB that aren't on the other side yet.
 - The server has a shell and the `tar` command.
+- There is no speed limit in **Settings > Files**.
 - Uploads: the target folder is new. Into a folder that was there before, files go one by one.
 
 Everything else goes file by file, as before: moves, bigger files, tabs that use the system's OpenSSH, FTP, SCP and S3.

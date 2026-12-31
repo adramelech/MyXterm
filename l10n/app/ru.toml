@@ -6221,6 +6221,11 @@ src = "On by default: {frequency}. {disclosure}"
 tgt = "По умолчанию включено: {frequency}. {disclosure}"
 draft = "machine"
 
+[msg.2f1a4d0abdbff394]
+src = "For all copies of all tabs together, up and down. Counts at once, also for a copy that runs. While there is a limit, folders are copied file by file."
+tgt = "Для всех копирований во всех вкладках вместе, в обе стороны. Действует сразу, в том числе на идущее копирование. Пока есть ограничение, папки копируются по одному файлу."
+draft = "machine"
+
 [msg.2f2f9ec91ecae749]
 ctx = "files card"
 src = "Delete"
@@ -7265,6 +7270,11 @@ draft = "machine"
 [msg.3854e45bb4d92882]
 src = "SSH tunnel (connecting)"
 tgt = "SSH-туннель (подключение)"
+draft = "machine"
+
+[msg.38618185b2a74d59]
+src = "One place up"
+tgt = "На одно место выше"
 draft = "machine"
 
 [msg.38651d0bc6ba8ca7]
@@ -16348,6 +16358,11 @@ tgt_few = "{n} сессии этого человека, которыми вы �
 tgt_many = "{n} сессий этого человека, которыми вы пользуетесь, вы подпишете заново."
 draft = "machine"
 
+[msg.7c7b20a03561a9c0]
+src = "One place down"
+tgt = "На одно место ниже"
+draft = "machine"
+
 [msg.7c86549e3f023a34]
 src = "Mirror only: {mirrors}"
 tgt = "Только зеркало: {mirrors}"
@@ -17040,6 +17055,11 @@ draft = "machine"
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "Отправлен сохранённый пароль «{label}»"
+draft = "machine"
+
+[msg.8215a5078425105c]
+src = "Speed limit per second"
+tgt = "Ограничение скорости в секунду"
 draft = "machine"
 
 [msg.8218b92b4fc09d6b]
@@ -26452,6 +26472,12 @@ src = "Entry"
 tgt = "Запись"
 draft = "machine"
 
+[msg.c8dfa40235f70286]
+ctx = "transfers header"
+src = "at most {rate}"
+tgt = "не более {rate}"
+draft = "machine"
+
 [msg.c8ef861812a2ba43]
 src = "Another list of people is in the folder that doesn't go on from yours. It isn't used; an owner can delete it: {files}."
 tgt = "В папке есть ещё один список людей, который не продолжает ваш. Он не используется; владелец может его удалить: {files}."
@@ -28261,6 +28287,11 @@ src = "Released {date} · you have {have}"
 tgt = "Выпущена {date} · у вас {have}"
 draft = "machine"
 
+[msg.d5a1fcb4e028b885]
+src = "Copy this one next"
+tgt = "Скопировать следующим"
+draft = "machine"
+
 [msg.d5b4f2b6540c36a8]
 src = "Your key for this team isn't in the keychain of this computer."
 tgt = "Вашего ключа для этой команды нет в хранилище ключей этого компьютера."
@@ -29023,6 +29054,12 @@ draft = "machine"
 [msg.dbffb937dc03de00]
 src = "there is nothing to see in it"
 tgt = "на нём ничего не видно"
+draft = "machine"
+
+[msg.dc077de2607c9965]
+ctx = "setting search words"
+src = "bandwidth, throttle, rate, slow, transfer, upload, download, copy, sftp, MB/s"
+tgt = "пропускная способность, ограничить, скорость, медленно, передача, отправка, скачивание, копирование, sftp, МБ/с, MB/s"
 draft = "machine"
 
 [msg.dc09adf126c57493]
@@ -33957,6 +33994,12 @@ draft = "machine"
 [msg.ff684617be458fb1]
 src = "name can't be used on the remote"
 tgt = "имя нельзя использовать на удалённом компьютере"
+draft = "machine"
+
+[msg.ff72507c7a3c0038]
+ctx = "speed limit"
+src = "Off"
+tgt = "Нет"
 draft = "machine"
 
 [msg.ff7aedc7e483e989]

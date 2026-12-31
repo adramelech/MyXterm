@@ -71,7 +71,10 @@ impl Open {
                 .rx
                 .recv_timeout(Duration::from_secs(20))
                 .expect("event in time");
-            if !matches!(e, Event::TransferProgress { .. }) {
+            if !matches!(
+                e,
+                Event::TransferStarted { .. } | Event::TransferProgress { .. }
+            ) {
                 return e;
             }
         }
