@@ -2447,9 +2447,7 @@ impl SessionEditor {
             charset: self.charset.clone().filter(|_| device),
             backspace_ctrl_h: self.backspace_ctrl_h && device,
             delete_del: self.delete_del && device,
-            function_keys: Some(self.function_keys)
-                .filter(|_| device)
-                .unwrap_or_default(),
+            function_keys: device.then_some(self.function_keys).unwrap_or_default(),
             scheme: self.kept_look.scheme.clone(),
             font: self.kept_look.font.clone(),
             highlight: self.kept_look.highlight.clone(),
