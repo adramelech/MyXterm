@@ -65,4 +65,4 @@ GitHub Actions; its numbers aren't in this file.
 | Memory of a tab of 200 x 50 | 3.7 MiB (10 tabs), 3.1 MiB (100 tabs) |
 | A whole new screen, p50 / p99 | 80 x 24: 29 / 54 µs; 200 x 50: 119 / 161 µs; 500 x 200: 1.13 / 1.35 ms |
 
-100 idle tabs are over the 0.5 % of the budget there. Not measured on a real Windows computer.
+100 idle tabs are over the 0.5 % of the budget there. Not measured on a real PC: that is a hand test.
