@@ -3,7 +3,7 @@
 //! Here are what programs asked for ([`Keyboard`], [`Watched`]) and how a key looks then ([`Asked`]).
 //! <https://sw.kovidgoyal.net/kitty/keyboard-protocol/>
 //!
-//! `alacritty_terminal` has the protocol too, but its own list of requests must stay off (`Config::kitty_keyboard`): we
+//! `alacritty_terminal` has the protocol too, but its own list of requests must stay off (`engine_config`): we
 //! keep a short one, and only where MyXterm feeds the parser itself. Without that (a local shell on Windows, a
 //! recording) the requests are ignored and no question is answered, which tells a program that there is no such protocol.
 //!
