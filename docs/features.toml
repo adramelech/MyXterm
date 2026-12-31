@@ -4516,6 +4516,7 @@ acceptance = '''
 4. A click on the arrow is the same act as the menu entry and the shortcut, which its tooltip shows. [all]
 5. The mouse on the handle never takes the keyboard. The arrow takes the mouse in 24 x 24 px, a closed panel's over a terminal or a remote desktop in 8 x 48 px beside the first and the last column, and stays in its place; while the mouse is on a terminal's scroll bar, a thumb under it can be taken. Pages and file lists end before it. [all]
 6. Each terminal gets one window change per drag; an idle handle draws nothing. [all]
+7. Settings > Files > Files panel position puts the Files panel on the left or the right of the tab, in every window and apart from the session list's side (settings.toml `files_left`, #448). [all]
 '''
 notes = "apps/desktop/src/side_handle.rs. Tests: side_handle_tests.rs, files_auto the_dock_keeps_the_users_width_and_leaves_the_terminal_room."
 

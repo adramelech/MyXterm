@@ -181,11 +181,21 @@ impl Workspace {
             self.arrows_at.borrow_mut().retain(|(p, ..)| *p != panel);
         }
         let (beside, dock_ends) = self.arrow_room(s, cx);
+        // On the left the list's arrow lies over the first pixels of the panel: its rows begin after it.
+        let starts = match (
+            self.files_left && self.both_on_one_side(s),
+            self.sidebar_drawn(),
+        ) {
+            (false, _) => 0.0,
+            (_, true) => TARGET - W,
+            (_, false) => TARGET,
+        };
         let row = div()
             .relative()
             .flex_1()
             .min_h_0()
             .flex()
+            .when(self.files_left, |d| d.flex_row_reverse())
             .child(div().flex_1().min_w_0().pr(px(beside)).children(content))
             .when(open, |d| {
                 d.child(self.side_handle(panel, cx)).child(
@@ -194,6 +204,7 @@ impl Workspace {
                         .w(px(dock))
                         .flex_none()
                         .pr(px(dock_ends))
+                        .pl(px(starts))
                         .child(self.files_dock(s, cx)),
                 )
             })
@@ -239,8 +250,13 @@ impl Workspace {
     fn on_the_right(&self, panel: Panel) -> bool {
         match panel {
             Panel::Sessions => self.sidebar_right,
-            Panel::Files(_) => true,
+            Panel::Files(_) => !self.files_left,
         }
+    }
+
+    /// The session list and the Files panel of strip `s` are on the same side of the tab.
+    fn both_on_one_side(&self, s: usize) -> bool {
+        s == MAIN_STRIP && self.sidebar_right != self.files_left
     }
 
     /// The strip beside `panel`, which is open.
@@ -401,8 +417,8 @@ impl Workspace {
             Panel::Sessions => self.sidebar_drawn(),
             Panel::Files(_) => self.dock_drawn(s, cx),
         };
-        // The Files panel is between the tab and the right edge.
-        let over_files = self.on_the_right(panel) && self.dock_drawn(s, cx);
+        // The Files panel is between the tab and that edge.
+        let over_files = self.both_on_one_side(s) && self.dock_drawn(s, cx);
         if !open && !over_files && self.has_whole_width(s) {
             gpui::size(px(W), px(TALL))
         } else {
@@ -420,7 +436,7 @@ impl Workspace {
     }
 
     /// The top of the arrow of `panel`, `h` px high, in its column: in the middle.
-    /// Of two arrows at the right edge the one of the Files panel is below the other.
+    /// Of two arrows at the same edge the one of the Files panel is below the other.
     fn arrow_top(&self, panel: Panel, s: usize, h: f32, cx: &App) -> f32 {
         let at = self.arrows_at.borrow();
         let column = |panel| at.iter().find(|(p, ..)| *p == panel).map(|(_, b, _)| *b);
@@ -428,7 +444,7 @@ impl Workspace {
             return 0.0;
         };
         let two = s == MAIN_STRIP
-            && self.sidebar_right
+            && self.both_on_one_side(s)
             && !self.sidebar_drawn()
             && !self.dock_drawn(s, cx)
             && self.can_have_files(s, cx);
@@ -447,7 +463,21 @@ impl Workspace {
         let top = f32::from(middle) - h / 2.0;
         let own_top = f32::from(own.top());
         let least = own_top.max(0.0);
-        top.clamp(least, (f32::from(own.bottom()) - h).max(least)) + slot - own_top
+        let top = top.clamp(least, (f32::from(own.bottom()) - h).max(least)) + slot - own_top;
+        // On the left the open list's arrow lies where the one of the hidden Files panel is: this one goes below it.
+        let list = at.iter().find(|(p, ..)| *p == Panel::Sessions);
+        match list.filter(|_| panel != Panel::Sessions && self.files_left) {
+            Some((_, _, list))
+                if self.both_on_one_side(s)
+                    && self.sidebar_drawn()
+                    && !self.dock_drawn(s, cx)
+                    && f32::from(list.bottom()) + GAP > own_top + top
+                    && f32::from(list.top()) < own_top + top + h =>
+            {
+                f32::from(list.bottom()) + GAP - own_top
+            }
+            _ => top,
+        }
     }
 
     /// The mouse is on a terminal's scroll bar, or drags its thumb, and the thumb is under the arrow of `panel`, whose top is
@@ -514,12 +544,13 @@ impl Workspace {
             (_, false) => TARGET,
         };
         let open = self.dock_drawn(s, cx);
-        let tab = match (self.has_whole_width(s), open) {
+        let tab = match (self.has_whole_width(s), open && !self.files_left) {
             (true, _) => 0.0,
             (_, true) => over,
             (_, false) => list,
         };
-        (tab, list)
+        // On the left the panel ends at its own handle, whose arrow lies over the tab.
+        (tab, if self.files_left { 0.0 } else { list })
     }
 
     /// Whether `at` is on an arrow of window `win`.

@@ -390,6 +390,9 @@ pub struct Settings {
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
     pub sidebar_right: bool,
+    /// The Files panel is on the left of the tab instead of the right, in every window (issue #448).
+    #[serde(default)]
+    pub files_left: bool,
     /// Keyword highlighting of terminal output (TERM-015): errors, warnings, state changes, quiet timestamps.
     #[serde(default = "yes")]
     pub highlight_output: bool,
@@ -910,6 +913,7 @@ impl Default for Settings {
             monitor_prod: true,
             monitor_bar: true,
             sidebar_right: false,
+            files_left: false,
             highlight_output: true,
             highlight_rich: false,
             highlight_rules: Vec::new(),

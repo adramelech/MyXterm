@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 85] = [
+pub(crate) const SETTINGS: [SettingDef; 86] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -950,6 +950,22 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
             )
         }),
         needs: Needs::Reconnect,
+    },
+    // Issue #448.
+    SettingDef {
+        id: "files_left",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Files panel position").into()),
+        help: Msg(|| {
+            tr!("Which side of the tab the Files panel is on. The Sessions sidebar has a setting of its own under Hosts.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "files, sftp, side, left, right, panel, dock, swap"
+            )
+        }),
+        needs: Needs::Now,
     },
     SettingDef {
         id: "files_edit_with",
@@ -1809,6 +1825,7 @@ impl Workspace {
             "lock_arrangement" => self.tree.locked != d.lock_arrangement,
             "show_ssh_config" => self.tree.show_ssh_config != d.show_ssh_config,
             "sidebar_right" => self.sidebar_right != d.sidebar_right,
+            "files_left" => self.files_left != d.files_left,
             "prod_socks_proxy" => self.prod_socks_proxy != d.prod_socks_proxy,
             "rdp_client" => self.rdp_client != d.rdp_client,
             "vnc_client" => self.vnc_client != d.vnc_client,
@@ -2024,6 +2041,7 @@ impl Workspace {
             "log_lock_input" => self.log_settings.lock_input = d.logging.lock_input,
             "show_ssh_config" => self.tree.show_ssh_config = d.show_ssh_config,
             "sidebar_right" => self.sidebar_right = d.sidebar_right,
+            "files_left" => self.files_left = d.files_left,
             "prod_socks_proxy" => self.prod_socks_proxy = d.prod_socks_proxy,
             "lock_arrangement" => {
                 if self.tree.locked != d.lock_arrangement {
@@ -3012,6 +3030,19 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, i| ws.sidebar_right = i == 1,
+                )
+                .into_any_element(),
+            "files_left" => self
+                .segments(
+                    "set-files-side",
+                    &[
+                        tr!(ctx = "sidebar position", "Left"),
+                        tr!(ctx = "sidebar position", "Right"),
+                    ],
+                    usize::from(!self.files_left),
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.files_left = i == 0,
                 )
                 .into_any_element(),
             "prod_socks_proxy" => self
