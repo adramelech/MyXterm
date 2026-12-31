@@ -1331,7 +1331,11 @@ impl Workspace {
             for (name, env) in hosts {
                 let mut e = entry(name, "Rack 7");
                 e.environment = env.map(Into::into);
-                e.jump = (name == "db-2").then(|| "bastion01".into());
+                e.jump = (name == "db-2").then(|| "jump.example:2222".into());
+                // A machine of its own: what leads to a PROD session's host isn't ticked.
+                if env.is_some() {
+                    e.port = Some(3);
+                }
                 store.add(e).expect("add");
             }
             let mut far = entry("backup", "Rack 7");
