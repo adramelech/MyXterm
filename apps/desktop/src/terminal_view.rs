@@ -523,6 +523,8 @@ pub enum TerminalEvent {
     Submitted,
     /// A sign-in card started or stopped waiting (tab badge), or the connection came up (identity strip).
     Attention,
+    /// The sign-in card was clicked: its pane is the one the user is at.
+    Pressed,
     /// Output arrived while the workspace watches this pane (its tab is in the background, issue #322). Sent once:
     /// the pane stops watching until the workspace arms it again ([`TerminalView::set_output_watch`]).
     Output,
@@ -1776,6 +1778,7 @@ impl TerminalView {
                 cx.emit(TerminalEvent::Attention);
                 cx.notify();
             }
+            AuthEvent::Pressed => cx.emit(TerminalEvent::Pressed),
             AuthEvent::CloseRequested => cx.emit(TerminalEvent::CloseRequested),
             AuthEvent::Remembered {
                 session,

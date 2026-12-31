@@ -189,6 +189,8 @@ impl KeyGuard {
 pub enum AuthEvent {
     /// Attention or connection state changed (tab badge, identity strip).
     Changed,
+    /// The card was clicked: its pane is the one the user is at.
+    Pressed,
     /// Disconnect on a hard stop: close this pane.
     CloseRequested,
     /// "Remember this password" stored the hop's password as `credential` (already in the OS store): assign it to
@@ -428,6 +430,8 @@ pub struct AuthPane {
     code_focus: [FocusHandle; 2],
     /// Where focus goes back after a card is answered.
     terminal_focus: FocusHandle,
+    /// A mouse button went down on the card.
+    pressed: bool,
     /// The card scrolls, with a visible bar, when the pane is too short for it (BUG-160: a long server menu, a small
     /// split pane or a large interface size); a new card starts at its top.
     card_scroll: crate::page_scroll::PageScroll,
@@ -501,6 +505,7 @@ impl AuthPane {
             card_left: false,
             code_focus: [cx.focus_handle(), cx.focus_handle()],
             terminal_focus,
+            pressed: false,
             card_scroll: crate::page_scroll::PageScroll::new(),
             field_rows: Vec::new(),
             button_row: None,
@@ -981,6 +986,24 @@ impl AuthPane {
             );
         }
         matches!(self.failure, Some(Failure::HostKey { .. })).then(|| self.focus.clone())
+    }
+
+    /// A press on the card, also beside its fields and buttons, gives it the keyboard: the password typed next is meant for
+    /// it, not for the session that had the keyboard.
+    fn pressed(&mut self, ev: &gpui::MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.stop_mouse_down();
+        self.pressed = true;
+        if ev.button == MouseButton::Left && !self.focus.contains_focused(window, cx) {
+            let to = self.focus_target(cx);
+            window.focus(&to.unwrap_or_else(|| self.terminal_focus.clone()), cx);
+        }
+    }
+
+    /// Only now: the Files column of the pane that becomes the marked one can move the card.
+    fn let_go(&mut self, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.pressed) {
+            cx.emit(AuthEvent::Pressed);
+        }
     }
 
     fn finish(&mut self, reply: Reply, window: Option<&mut Window>, cx: &mut Context<Self>) {
@@ -2460,7 +2483,15 @@ impl Render for AuthPane {
                         .key_context("AuthCard")
                         // Before any field or button of the card: the type-ahead guard (BUG-066).
                         .capture_key_down(cx.listener(Self::guard_key))
-                        .capture_any_mouse_down(cx.listener(|p, _, _, _| p.stop_mouse_down()))
+                        .capture_any_mouse_down(cx.listener(Self::pressed))
+                        // Before the button under it acts.
+                        .capture_any_mouse_up(cx.listener(|p, _, _, cx| p.let_go(cx)))
+                        .on_mouse_up_out(MouseButton::Left, cx.listener(|p, _, _, cx| p.let_go(cx)))
+                        // Its menu is under the pointer then.
+                        .on_mouse_up_out(
+                            MouseButton::Right,
+                            cx.listener(|p, _, _, cx| p.let_go(cx)),
+                        )
                         .on_key_down(cx.listener(Self::key_down))
                         // Clicks on a card never reach the terminal (no selection, no focus change underneath).
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

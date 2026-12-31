@@ -1040,8 +1040,8 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<OpenList> {
         let p = self.containers.take()?;
-        window.focus(&p.view.focus_handle(cx), cx);
-        cx.notify();
+        let had = p.panel.read(cx).focus.contains_focused(window, cx);
+        self.list_closed(had, Some(&p.view), window, cx);
         Some(p)
     }
 
