@@ -1166,6 +1166,8 @@ pub struct Workspace {
     /// The banners the notification center already has.
     banners_kept: [Option<String>; 2],
     sheet: Option<notices::OpenSheet>,
+    /// The logins' names for what this window draws itself ("Login for new sessions").
+    login_names: folder_login::Logins,
     /// The banner about a VNC viewer that couldn't be started, while it may be shown: a new viewer in Settings takes
     /// it away (issue #422).
     viewer_banner: Option<String>,
@@ -1812,6 +1814,7 @@ impl Workspace {
             history_sheet: None,
             banners_kept: Default::default(),
             sheet: None,
+            login_names: Default::default(),
             pending_disconnect: false,
             pending_tmux_kill: false,
             reconnect_after: None,
@@ -6920,6 +6923,11 @@ impl Workspace {
                 v.update(cx, |v, cx| v.reload(usage.clone(), cx));
             }
         }
+        self.login_names = Default::default();
+        if let Some(ed) = &self.editor {
+            ed.update(cx, |ed, cx| ed.logins_changed(cx));
+        }
+        self.folder_sheet_again(cx);
         cx.notify();
     }
 
@@ -11353,6 +11361,7 @@ impl Workspace {
                             if let Some(shown) = shown
                                 && let Some(offer) = (ws.folder_offer(&id))
                                     .filter(|o| (&o.credential, &o.root) == (&shown.0, &shown.1))
+                                    .filter(|_| !ws.leads_to_prod(&entry))
                                 && let Err(e) = ws.folder_agree(vec![offer], false)
                             {
                                 eprintln!("myxterm: a folder's login stays unused: {e}"); // l10n: not-ui stderr log

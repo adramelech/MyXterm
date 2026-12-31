@@ -404,6 +404,11 @@ ctx = "reconnect bar"
 src = "the automatic reconnect was stopped"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.03475bacd714748c]
+kind = "plain"
+src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the system's OpenSSH, and this connection uses the built-in SSH engine, which may reach another computer. Type the password, or choose the built-in engine for this session."
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.0363e90f9c35f38d]
 kind = "plain"
 ctx = "log timestamps"
@@ -1942,7 +1947,7 @@ src = "This binds the code to the keys shown now. If a sign-in said that the hos
 files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.0ff27c10d66fe101]
-kind = "plain"
+kind = "safety"
 src = "The folder “{folder}” gives this session the login “{login}”."
 files = ["apps/desktop/src/folder_login.rs"]
 
@@ -4271,7 +4276,7 @@ src = "The server's certificate isn't trusted: nothing was sent. Refresh the lis
 files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.221ec82c5b6d1522]
-kind = "plain"
+kind = "safety"
 src = "The folder “{folder}” runs “{command}” after sign-in, to become root."
 files = ["apps/desktop/src/folder_login.rs"]
 
@@ -4314,6 +4319,11 @@ kind = "button"
 ctx = "zmodem"
 src = "Send (confirm)"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.22983f92ceea2d90]
+kind = "safety"
+src = "Which sessions may use the login of their folder isn't taken from the file: MyXterm asks again before the first use."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.22a28d704c9b66fb]
 kind = "plain"
@@ -5675,7 +5685,7 @@ src = "no expiry"
 files = ["apps/desktop/src/keys_view.rs"]
 
 [msg.2d0375fadf861758]
-kind = "plain"
+kind = "safety"
 src_one = "{n} session would use it. Its password goes only to the host in the list, and only when you allow it here or when you connect."
 src_other = "{n} sessions would use it. The password goes only to the hosts in the list, and only when you allow it here or when you connect."
 files = ["apps/desktop/src/folder_sheet.rs"]
@@ -12548,6 +12558,11 @@ kind = "button"
 src = "Send to the proxy"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.6314a17dbeed52b3]
+kind = "plain"
+src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the built-in SSH engine, and this tab uses the system's OpenSSH, which may reach another computer. Open the session again to use it."
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.6322f45378212d39]
 kind = "plain"
 ctx = "tab menu"
@@ -13906,6 +13921,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "This version has a known security issue. Nothing will restart unless you choose it."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.6e98bafe73c45296]
+kind = "plain"
+src = "{place}, with the login's user name"
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.6ea9da92e77e21f7]
 kind = "plain"
@@ -15428,6 +15448,12 @@ kind = "safety"
 src = "Restart MyXterm?"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.79e3907b6d849ea8]
+kind = "plain"
+src_one = "{text}… (and {n} more character)"
+src_other = "{text}… (and {n} more characters)"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.79e4a8c3ebcd91d1]
 kind = "plain"
 src_one = "{n} more isn't shown."
@@ -16261,6 +16287,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "safety"
 src = "It is PROD here."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.80b3f3ec9fe7bf77]
+kind = "plain"
+src = "{place} (session “{name}”)"
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.80c716860089681f]
 kind = "plain"
@@ -17749,7 +17780,7 @@ src = "Theme: follow system, dark, graphite, light, high contrast"
 files = ["apps/desktop/src/command_bar.rs"]
 
 [msg.8da9ed5416282de2]
-kind = "plain"
+kind = "safety"
 src = "Send its password to {place}? MyXterm hasn't used it there yet."
 files = ["apps/desktop/src/folder_login.rs"]
 
@@ -17774,6 +17805,11 @@ kind = "plain"
 src_one = "{n} line left out: {list}."
 src_other = "{n} lines left out: {list}."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.8ddebc6a80818885]
+kind = "plain"
+src = "This login has no host list, so only what you allow here keeps its password from a host. You can give it one on the Credentials page."
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.8de1b2c9aec4e155]
 kind = "plain"
@@ -19441,6 +19477,11 @@ kind = "plain"
 src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects with shared input ready."
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.9ad8cdb7d9520cf3]
+kind = "safety"
+src = "This is PROD. Check the host before you answer."
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.9ade18ec070a4024]
 kind = "plain"
 src = "Delete the .reg file: your passwords are in it."
@@ -20984,6 +21025,11 @@ kind = "plain"
 src = "Saving the new password of “{label}” in the {store}…"
 files = ["apps/desktop/src/password_change.rs", "apps/desktop/src/session_editor.rs"]
 
+[msg.a6efdc06e0f3b6e2]
+kind = "plain"
+src = "{session}: {place}"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.a6f9dad7eac64dbc]
 kind = "button"
 ctx = "question about a team's session"
@@ -21230,6 +21276,12 @@ files = ["apps/desktop/src/term_settings.rs"]
 kind = "plain"
 src = "The folder has to start with / or ~."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.a8a30140d2bfeae4]
+kind = "safety"
+src_one = "{n} session in the list uses the system's OpenSSH: your ssh config can lead it elsewhere than the list says."
+src_other = "{n} sessions in the list use the system's OpenSSH: your ssh config can lead them elsewhere than the list says."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.a8a38a30b6526abb]
 kind = "plain"
@@ -23081,6 +23133,12 @@ kind = "plain"
 src = "This isn't a text file or an image that can be shown here. Download it to open it."
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.b6d4e028cd60c8d4]
+kind = "plain"
+src_one = "{n} is PROD, or leads to a PROD session's host: tick it to include it."
+src_other = "{n} are PROD, or lead to a PROD session's host: tick them to include them."
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.b6f57a3ef66fe365]
 kind = "plain"
 ctx = "workspace row"
@@ -23202,12 +23260,6 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."
 files = ["apps/desktop/src/keys_view.rs"]
-
-[msg.b82f3c58a66416d7]
-kind = "plain"
-src_one = "{n} is PROD: tick it to include it."
-src_other = "{n} are PROD: tick them to include them."
-files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.b8450d1734692a32]
 kind = "plain"
@@ -27669,6 +27721,11 @@ kind = "plain"
 src = "TELNET · unencrypted"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.d96a629fc1bbd695]
+kind = "plain"
+src = "{place}, as {user}"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.d98a4c7c02a68b23]
 kind = "plain"
 src = "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
@@ -28013,7 +28070,7 @@ src = "If the server really got a new certificate, remove its old line (it begin
 files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.dc573ba2638007a9]
-kind = "plain"
+kind = "safety"
 src = "This session uses the system's OpenSSH: your ssh config can lead it elsewhere."
 files = ["apps/desktop/src/folder_login.rs"]
 
@@ -31370,7 +31427,7 @@ src = "Include this pane in multi-input"
 files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.f5091a2eb6613462]
-kind = "plain"
+kind = "safety"
 src = "Run it on {place}? MyXterm hasn't done that there yet."
 files = ["apps/desktop/src/folder_login.rs"]
 

@@ -2,7 +2,7 @@
 //! the sessions that would use it, each with the host, port and route its password would go to. The same list alone comes
 //! after a move into such a folder. Nothing is agreed to that isn't in the list and ticked; PROD is never ticked by itself.
 
-use super::folder_login::{folder_name, leads_to, login_name, login_or_deleted};
+use super::folder_login::{Logins, folder_name, leads_to, ssh_config_line};
 use super::notices::{Closed, sheet_frame};
 use super::*;
 use crate::list_picker::{ListPicker, PickItem, PickerEvent};
@@ -12,8 +12,11 @@ use std::collections::HashMap;
 
 /// The list's row for "SSH keys / agent"; no login has this id.
 const KEYS: &str = "\u{1}keys";
-const ROW: f32 = 40.0;
-const ROWS_SHOWN: usize = 6;
+/// The name, and the place in two lines.
+const ROW: f32 = 54.0;
+const ROWS_SHOWN: usize = 5;
+/// A place of more characters may need more than its two lines: the marked row's is written out under the list.
+const FITS: usize = 100;
 
 /// One session of the list, from the state its offer was made from.
 struct Row {
@@ -23,6 +26,8 @@ struct Row {
     place: String,
     /// The login's list of hosts doesn't have this one: its password stays here whatever is ticked.
     outside: bool,
+    /// Its own tag, or a PROD session is on the same machine or on the way: never ticked by itself.
+    prod: bool,
     on: bool,
 }
 
@@ -41,7 +46,11 @@ pub(super) struct FolderSheet {
     value: FolderSignIn,
     /// What the folders above give: the words for "Nothing set here".
     above: (Option<String>, Option<String>),
-    logins: Vec<(String, String)>,
+    logins: Logins,
+    /// The chosen login's record was read and has no list of hosts.
+    any_host: bool,
+    /// Some sessions of the list go where the ssh config says.
+    ssh_config: Option<myxterm_l10n::Modal<String>>,
     rows: Vec<Row>,
     /// Sentences on the sessions that aren't in the list.
     says: Vec<String>,
@@ -64,10 +73,10 @@ fn keys_label() -> &'static str {
     tr!("SSH keys / agent")
 }
 
-fn with_label(with: &SignInWith) -> String {
+fn with_label(with: &SignInWith, logins: &Logins) -> String {
     match with {
         SignInWith::Keys => keys_label().to_owned(),
-        SignInWith::Login(id) => login_or_deleted(id),
+        SignInWith::Login(id) => logins.or_deleted(id),
     }
 }
 
@@ -89,6 +98,7 @@ impl FolderSheet {
         about: About,
         cx: &mut Context<Self>,
     ) -> FolderSheet {
+        let logins = Logins::read();
         let mut above = (None, None);
         let mut value = FolderSignIn::default();
         if let (About::Folder(path), Some(store)) = (&about, &ws.store) {
@@ -104,18 +114,18 @@ impl FolderSheet {
                 )
             };
             above = (
-                with.map(|(p, w)| from(p, with_label(w))),
+                with.map(|(p, w)| from(p, with_label(w, &logins))),
                 root.map(|(p, r)| from(p, root_label(*r).to_owned())),
             );
         }
-        let mut logins = crate::credentials_view::labels();
-        logins.sort_by_key(|(_, label)| label.to_lowercase());
         let mut sheet = FolderSheet {
             ws: me,
             about,
             value,
             above,
             logins,
+            any_host: false,
+            ssh_config: None,
             rows: Vec::new(),
             says: Vec::new(),
             reading: false,
@@ -169,11 +179,21 @@ impl FolderSheet {
             .collect();
         let mut lists: HashMap<String, Option<myxterm_vault::Credential>> = HashMap::new();
         let mut unknown: Vec<String> = Vec::new();
+        let prod = crate::place::ProdPlaces::of(store.entries());
+        self.ssh_config = {
+            let listed = || {
+                offers
+                    .iter()
+                    .filter_map(|o| by_id.get(o.id.as_str()).copied())
+            };
+            let line = myxterm_l10n::modal(|| ssh_config_line(listed()).unwrap_or_default());
+            (!line.text.is_empty()).then_some(line)
+        };
         for offer in offers {
             let Some(e) = by_id.get(offer.id.as_str()) else {
                 continue;
             };
-            let mut place = leads_to(e, &session);
+            let mut place = leads_to(e, offer.credential.as_deref(), &session);
             let mut outside = false;
             if let Some(id) = &offer.credential {
                 let record =
@@ -189,7 +209,7 @@ impl FolderSheet {
                         ctx = "a place and the login for it",
                         "{place}, login {login}",
                         place = place,
-                        login = login_name(id).unwrap_or_default()
+                        login = self.logins.or_deleted(id)
                     );
                 }
             }
@@ -200,24 +220,28 @@ impl FolderSheet {
                     command = command
                 );
             }
+            let prod = prod.leads(e, &session);
             let on = match was.remove(&offer.id) {
-                Some(r) if r.offer == offer && r.outside == outside => r.on,
+                Some(r) if (&r.offer, r.outside, r.prod) == (&offer, outside, prod) => r.on,
                 // The same login, but the session leads elsewhere than the list said: ticked anew by the person.
                 Some(Row { offer: o, .. })
                     if o != offer && (&o.credential, o.root) == (&offer.credential, offer.root) =>
                 {
                     false
                 }
-                _ => !offer.prod && !outside,
+                _ => !prod && !outside,
             };
             self.rows.push(Row {
                 name: teams_words::plain(&e.name),
                 offer,
                 place,
                 outside,
+                prod,
                 on,
             });
         }
+        self.any_host = matches!(&self.value.with, Some(SignInWith::Login(id))
+            if lists.get(id).is_some_and(|c| c.as_ref().is_some_and(|c| !restricted(&c.hosts))));
         self.at = self.at.min(self.rows.len().saturating_sub(1));
         self.read_lists(unknown, cx);
         cx.notify();
@@ -305,7 +329,7 @@ impl FolderSheet {
     fn login_label(&self) -> String {
         match &self.value.with {
             None => nothing(self.above.0.as_ref()),
-            Some(w) => with_label(w),
+            Some(w) => with_label(w, &self.logins),
         }
     }
 
@@ -326,7 +350,7 @@ impl FolderSheet {
             row("", &nothing(self.above.0.as_ref()), None),
             row(KEYS, keys_label(), None),
         ];
-        items.extend((self.logins.iter()).map(|(id, l)| row(id, l, Some("key"))));
+        items.extend((self.logins.passwords().iter()).map(|(id, l)| row(id, l, Some("key"))));
         let now = match &self.value.with {
             None => String::new(),
             Some(SignInWith::Keys) => KEYS.to_owned(),
@@ -374,13 +398,13 @@ impl FolderSheet {
     fn tick_all(&mut self, cx: &mut Context<Self>) {
         let on = !self.all_ticked();
         for r in self.rows.iter_mut().filter(|r| !r.outside) {
-            r.on = on && !r.offer.prod;
+            r.on = on && !r.prod;
         }
         cx.notify();
     }
 
     fn all_ticked(&self) -> bool {
-        (self.rows.iter()).all(|r| r.on || r.outside || r.offer.prod)
+        (self.rows.iter()).all(|r| r.on || r.outside || r.prod)
     }
 
     fn list_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) -> bool {
@@ -628,13 +652,14 @@ impl FolderSheet {
                     )
                     .child(
                         div()
-                            .truncate()
+                            .line_clamp(2)
                             .text_size(px(size::UI_SECONDARY))
+                            .line_height(px(15.0))
                             .text_color(c(color::TEXT_SECONDARY))
                             .child(r.place.clone()),
                     ),
             )
-            .when(r.offer.prod, |d| {
+            .when(r.prod, |d| {
                 d.child(plate(tr!("PROD").to_owned(), color::PROD, true))
             })
             .when(r.outside, |d| {
@@ -681,23 +706,16 @@ impl FolderSheet {
 
     /// What the list is, and what isn't ticked in it.
     fn heads(&self) -> Vec<String> {
-        let n = self.rows.len();
-        if n == 0 {
-            return Vec::new();
-        }
-        let mut out = vec![trn!(
-            n = n,
-            one = "{n} session would use it. Its password goes only to the host in the list, and only when you allow it here or when you connect.",
-            other = "{n} sessions would use it. The password goes only to the hosts in the list, and only when you allow it here or when you connect."
-        )];
+        let mut out = Vec::new();
         let prod = (self.rows.iter())
-            .filter(|r| r.offer.prod && !r.on && !r.outside)
+            .filter(|r| r.prod && !r.on && !r.outside)
             .count();
         if prod > 0 {
             out.push(trn!(
                 n = prod,
-                one = "{n} is PROD: tick it to include it.",
-                other = "{n} are PROD: tick them to include them."
+                one = "{n} is PROD, or leads to a PROD session's host: tick it to include it.",
+                other =
+                    "{n} are PROD, or lead to a PROD session's host: tick them to include them."
             ));
         }
         let outside = self.rows.iter().filter(|r| r.outside).count();
@@ -708,8 +726,51 @@ impl FolderSheet {
                 other = "{n} aren't in the login's host list, so they ask for the password."
             ));
         }
+        if self.any_host && !self.rows.is_empty() {
+            out.push(
+                tr!("This login has no host list, so only what you allow here keeps its password from a host. You can give it one on the Credentials page.")
+                    .to_owned(),
+            );
+        }
         out
     }
+
+    /// What the tick means, and that the list may not be the last word: with the original of a translation that nobody has
+    /// reviewed yet.
+    fn first(&self) -> Vec<myxterm_l10n::Modal<String>> {
+        let n = self.rows.len();
+        if n == 0 {
+            return Vec::new();
+        }
+        let first = myxterm_l10n::modal(|| {
+            trn!(
+                safety,
+                n = n,
+                one = "{n} session would use it. Its password goes only to the host in the list, and only when you allow it here or when you connect.",
+                other = "{n} sessions would use it. The password goes only to the hosts in the list, and only when you allow it here or when you connect."
+            )
+        });
+        std::iter::once(first)
+            .chain(self.ssh_config.clone())
+            .collect()
+    }
+
+    /// The whole of the marked row, when it may not fit there.
+    fn written_out(&self) -> Option<String> {
+        let r = self.rows.get(self.at)?;
+        (r.place.chars().count() > FITS).then(|| {
+            tr!(
+                "{session}: {place}",
+                session = r.name.clone(),
+                place = r.place.clone()
+            )
+        })
+    }
+}
+
+/// Whether a login's list of hosts leaves any host out.
+fn restricted(hosts: &[String]) -> bool {
+    crate::ssh_tab::restricts_hosts(hosts)
 }
 
 impl Render for FolderSheet {
@@ -774,11 +835,7 @@ impl Render for FolderSheet {
                     })),
             );
         }
-        let all = self
-            .rows
-            .iter()
-            .filter(|r| !r.offer.prod && !r.outside)
-            .count();
+        let all = self.rows.iter().filter(|r| !r.prod && !r.outside).count();
         let all = (all > 1).then(|| {
             let label = if self.all_ticked() {
                 tr!(ctx = "sessions in a list", "Untick all")
@@ -811,9 +868,18 @@ impl Render for FolderSheet {
                 )
             }))
             .children(folder.then(|| self.settings(cx)))
+            .children(self.first().into_iter().map(|m| {
+                line(m.text, color::TEXT)
+                    .children(m.original.map(|o| lang::original_block(None, vec![o])))
+            }))
             .children(self.heads().into_iter().map(|t| line(t, color::TEXT)))
             .children(all)
             .children((n > 0).then(|| self.list(cx)))
+            .children(self.written_out().map(|t| {
+                line(t, color::TEXT)
+                    .debug_selector(|| "folder-whole".into())
+                    .text_size(px(size::UI_SECONDARY))
+            }))
             .children(self.says.iter().map(|t| line(t.clone(), color::TEXT_SECONDARY)))
             .children(self.reading.then(|| {
                 line(
@@ -839,6 +905,19 @@ impl Render for FolderSheet {
 }
 
 impl Workspace {
+    /// The saved logins changed: an open sheet shows their names and host lists as they are now.
+    pub(super) fn folder_sheet_again(&self, cx: &mut Context<Self>) {
+        let sheet =
+            (self.sheet.as_ref()).and_then(|s| s.view.clone().downcast::<FolderSheet>().ok());
+        if let Some(sheet) = sheet {
+            sheet.update(cx, |s, cx| {
+                s.logins = Logins::read();
+                s.unread = None;
+                s.fill(self, cx);
+            });
+        }
+    }
+
     /// The folder menu's "Sign-in for this folder…".
     pub(super) fn open_folder_sheet(
         &mut self,
@@ -890,7 +969,8 @@ impl FolderSheet {
     }
 
     pub(super) fn sentences(&self) -> Vec<String> {
-        let mut out = self.heads();
+        let mut out: Vec<String> = self.first().into_iter().map(|m| m.text).collect();
+        out.extend(self.heads());
         out.extend(self.says.iter().cloned());
         out.extend(self.error.clone());
         out

@@ -413,6 +413,11 @@ src = "the automatic reconnect was stopped"
 tgt = "自动重连已停止"
 draft = "machine"
 
+[msg.03475bacd714748c]
+src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the system's OpenSSH, and this connection uses the built-in SSH engine, which may reach another computer. Type the password, or choose the built-in engine for this session."
+tgt = "此处不使用文件夹“{folder}”的凭据“{login}”：您允许将其用于系统的 OpenSSH，而此连接使用内置 SSH 引擎，可能会到达另一台计算机。请输入密码，或为此会话选择内置引擎。"
+draft = "machine"
+
 [msg.0363e90f9c35f38d]
 ctx = "log timestamps"
 src = "Local"
@@ -4320,6 +4325,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Send (confirm)"
 tgt = "发送（确认）"
+draft = "machine"
+
+[msg.22983f92ceea2d90]
+src = "Which sessions may use the login of their folder isn't taken from the file: MyXterm asks again before the first use."
+tgt = "哪些会话可以使用其文件夹的凭据不会从文件中读取：MyXterm 会在首次使用前再次询问。"
 draft = "machine"
 
 [msg.22a28d704c9b66fb]
@@ -12552,6 +12562,11 @@ src = "Send to the proxy"
 tgt = "发送给代理"
 draft = "machine"
 
+[msg.6314a17dbeed52b3]
+src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the built-in SSH engine, and this tab uses the system's OpenSSH, which may reach another computer. Open the session again to use it."
+tgt = "此处不使用文件夹“{folder}”的凭据“{login}”：您允许将其用于内置 SSH 引擎，而此标签页使用系统的 OpenSSH，可能会到达另一台计算机。请重新打开会话以使用它。"
+draft = "machine"
+
 [msg.6322f45378212d39]
 ctx = "tab menu"
 src = "{label} · listening on {at}"
@@ -13908,6 +13923,11 @@ draft = "machine"
 [msg.6e91c75c171d23eb]
 src = "This version has a known security issue. Nothing will restart unless you choose it."
 tgt = "此版本存在已知的安全问题。除非你选择，否则不会重启任何内容。"
+draft = "machine"
+
+[msg.6e98bafe73c45296]
+src = "{place}, with the login's user name"
+tgt = "{place}，使用凭据中的用户名"
 draft = "machine"
 
 [msg.6ea9da92e77e21f7]
@@ -15430,6 +15450,12 @@ src = "Restart MyXterm?"
 tgt = "重启 MyXterm？"
 draft = "machine"
 
+[msg.79e3907b6d849ea8]
+src_one = "{text}… (and {n} more character)"
+src_other = "{text}… (and {n} more characters)"
+tgt_other = "{text}…（还有 {n} 个字符）"
+draft = "machine"
+
 [msg.79e4a8c3ebcd91d1]
 src_one = "{n} more isn't shown."
 src_other = "{n} more aren't shown."
@@ -16262,6 +16288,11 @@ draft = "machine"
 [msg.80a5ed889c84b57d]
 src = "It is PROD here."
 tgt = "它在此处为 PROD。"
+draft = "machine"
+
+[msg.80b3f3ec9fe7bf77]
+src = "{place} (session “{name}”)"
+tgt = "{place}（会话“{name}”）"
 draft = "machine"
 
 [msg.80c716860089681f]
@@ -17771,6 +17802,11 @@ draft = "machine"
 src_one = "{n} line left out: {list}."
 src_other = "{n} lines left out: {list}."
 tgt_other = "已跳过 {n} 行：{list}。"
+draft = "machine"
+
+[msg.8ddebc6a80818885]
+src = "This login has no host list, so only what you allow here keeps its password from a host. You can give it one on the Credentials page."
+tgt = "此凭据没有主机列表，因此只有您在此处允许的内容决定其密码会发送到哪些主机。您可以在“凭据”页面为其设置列表。"
 draft = "machine"
 
 [msg.8de1b2c9aec4e155]
@@ -19439,6 +19475,11 @@ src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects
 tgt = "未连接。按 ↩ 连接但不启用共享输入；按 Tab 再按 ↩，连接并使共享输入就绪。"
 draft = "machine"
 
+[msg.9ad8cdb7d9520cf3]
+src = "This is PROD. Check the host before you answer."
+tgt = "这是 PROD。请先核对主机再回答。"
+draft = "machine"
+
 [msg.9ade18ec070a4024]
 src = "Delete the .reg file: your passwords are in it."
 tgt = "请删除该 .reg 文件：其中包含您的密码。"
@@ -20982,6 +21023,11 @@ src = "Saving the new password of “{label}” in the {store}…"
 tgt = "正在将“{label}”的新密码保存到 {store}…"
 draft = "machine"
 
+[msg.a6efdc06e0f3b6e2]
+src = "{session}: {place}"
+tgt = "{session}：{place}"
+draft = "machine"
+
 [msg.a6f9dad7eac64dbc]
 ctx = "question about a team's session"
 src = "Connect"
@@ -21227,6 +21273,12 @@ draft = "machine"
 [msg.a8a0347654298ba9]
 src = "The folder has to start with / or ~."
 tgt = "文件夹必须以 / 或 ~ 开头。"
+draft = "machine"
+
+[msg.a8a30140d2bfeae4]
+src_one = "{n} session in the list uses the system's OpenSSH: your ssh config can lead it elsewhere than the list says."
+src_other = "{n} sessions in the list use the system's OpenSSH: your ssh config can lead them elsewhere than the list says."
+tgt_other = "列表中有 {n} 个会话使用系统的 OpenSSH：您的 ssh 配置可能会将其引导到与列表所示不同的位置。"
 draft = "machine"
 
 [msg.a8a38a30b6526abb]
@@ -23079,6 +23131,12 @@ src = "This isn't a text file or an image that can be shown here. Download it to
 tgt = "这不是可在此显示的文本文件或图像。请下载后打开。"
 draft = "machine"
 
+[msg.b6d4e028cd60c8d4]
+src_one = "{n} is PROD, or leads to a PROD session's host: tick it to include it."
+src_other = "{n} are PROD, or lead to a PROD session's host: tick them to include them."
+tgt_other = "{n} 个为 PROD，或通向某个 PROD 会话的主机：勾选才会包含。"
+draft = "machine"
+
 [msg.b6f57a3ef66fe365]
 ctx = "workspace row"
 src = "New workspace"
@@ -23199,12 +23257,6 @@ draft = "machine"
 [msg.b82d3334c2d2b26b]
 src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."
 tgt = "OpenSSH 格式，与 ssh-keygen 一样使用 aes256-ctr 和 bcrypt-pbkdf（24 轮）加密。绝不会覆盖已有文件。暂不支持导出 PuTTY（.ppk）。"
-draft = "machine"
-
-[msg.b82f3c58a66416d7]
-src_one = "{n} is PROD: tick it to include it."
-src_other = "{n} are PROD: tick them to include them."
-tgt_other = "{n} 个为 PROD：勾选才会包含。"
 draft = "machine"
 
 [msg.b8450d1734692a32]
@@ -27664,6 +27716,11 @@ draft = "machine"
 [msg.d968e5d9da9e0a89]
 src = "TELNET · unencrypted"
 tgt = "TELNET · 未加密"
+draft = "machine"
+
+[msg.d96a629fc1bbd695]
+src = "{place}, as {user}"
+tgt = "{place}，用户 {user}"
 draft = "machine"
 
 [msg.d98a4c7c02a68b23]

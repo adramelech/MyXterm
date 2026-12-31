@@ -2,7 +2,7 @@
 //! and the login a new session starts with. The folder is the one in the form now, not the saved one.
 
 use super::*;
-use crate::workspace::folder_login::{folder_name, login_name, login_or_deleted};
+use crate::workspace::folder_login::{Logins, folder_name};
 use myxterm_sessions::{BecomeRoot, FolderSignIn, SignInWith, folder_says};
 
 /// The row of the list for the folder's own value; no login has this id.
@@ -18,6 +18,8 @@ pub(super) struct FromFolder {
     /// The session's own answer although it names nothing (`[session.own]`).
     pub(super) own_sign_in: bool,
     pub(super) own_root: bool,
+    /// The logins' names, for what is drawn.
+    pub(super) logins: Logins,
 }
 
 /// What [`SessionEditor::agrees`] says was on screen.
@@ -33,6 +35,7 @@ impl SessionEditor {
     ) {
         self.from_folder.sign_ins = sign_ins;
         self.from_folder.start = start;
+        self.from_folder.logins = Logins::read();
         let folder = self.folder.clone();
         let sub = cx.subscribe(&folder, |this: &mut Self, _, _: &InputEvent, cx| {
             this.start_login(cx);
@@ -40,6 +43,12 @@ impl SessionEditor {
         });
         self._subs.push(sub);
         self.start_login(cx);
+    }
+
+    /// A saved login was added, renamed or deleted.
+    pub(crate) fn logins_changed(&mut self, cx: &mut Context<Self>) {
+        self.from_folder.logins = Logins::read();
+        cx.notify();
     }
 
     /// The start value of a new session, until something is chosen: the folder's own sign-in comes first.
@@ -111,7 +120,7 @@ impl SessionEditor {
     fn value_name(&self, with: &SignInWith) -> String {
         match with {
             SignInWith::Keys => self.no_login(Button::SignIn).to_owned(),
-            SignInWith::Login(id) => login_or_deleted(id),
+            SignInWith::Login(id) => self.from_folder.logins.or_deleted(id),
         }
     }
 
@@ -171,7 +180,7 @@ impl SessionEditor {
                     "The folder's login isn't used here: this session gives its password to its Remote Desktop Gateway as well."
                 )
                 .to_owned(),
-                SignInWith::Login(id) if login_name(&id).is_none() => tr!(
+                SignInWith::Login(id) if self.from_folder.logins.name(&id).is_none() => tr!(
                     "The login of the folder \u{201c}{folder}\u{201d} no longer exists. Type the password.",
                     folder = folder
                 ),
@@ -245,7 +254,8 @@ impl SessionEditor {
         if new.is_prod() || !(self.is_new || way(&self.base) != way(new)) {
             return None;
         }
-        let login = (self.login_from_folder(cx)).filter(|id| login_name(id).is_some());
+        let login =
+            (self.login_from_folder(cx)).filter(|id| self.from_folder.logins.name(id).is_some());
         let root = (self.folder_root(cx))
             .filter(|(_, r)| !self.own_root(cx) && r.command().is_some())
             .map(|(_, r)| r);

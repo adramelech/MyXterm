@@ -1810,6 +1810,7 @@ impl Workspace {
             return;
         }
         let (n, ask) = cold::open_many_plan(total, sidebar_tree::OPEN_ALL_MAX);
+        let all = ids.clone();
         let ids: Vec<String> = ids.into_iter().take(n).collect();
         // One question for all of them, before anything connects (SESS-002).
         let offers = match self.open_many_cold {
@@ -1820,6 +1821,20 @@ impl Workspace {
             self.open_many(&ids, window, cx);
             return;
         }
+        // The logins' records say who signs in and which hosts they are for: the question is asked anew with them, unless it
+        // was answered or another one took its place.
+        let (again, place) = ((ids.clone(), offers.clone()), from.clone());
+        self.read_offered(offers.iter(), window, cx, move |ws, window, cx| {
+            let same = matches!(
+                ws.tree.confirm.as_ref().map(|c| &c.action),
+                Some(sidebar_tree::ConfirmAction::OpenWithLogin(ids, offers))
+                    if (ids, offers) == (&again.0, &again.1)
+            );
+            // With nothing left to ask, asking anew would open them: the question stays, and the vault refuses.
+            if same && !ws.offers_to_list(&again.0).is_empty() {
+                ws.request_open_many(all, place, window, cx);
+            }
+        });
         let prod = ids
             .iter()
             .filter(|id| self.session_is_prod(Some(id)))
@@ -1845,9 +1860,7 @@ impl Workspace {
             .count();
         // Built inside the sheet's closure: the PROD line is safety text (a draft shows with its original).
         let cold_mode = self.open_many_cold;
-        let listed: Vec<String> = (self.store.iter())
-            .flat_map(|s| folder_login::list_lines(s, &offers))
-            .collect();
+        let logins = folder_login::Logins::default();
         let lines = || {
             let mut lines = cold::open_many_lines(n, prod, cold_mode, (total > n).then_some(total));
             if desktops > 0 {
@@ -1880,37 +1893,38 @@ impl Workspace {
                 lines.push(
                     tr!(safety, "These sessions can sign in with what their folder has. Allow it for the hosts in this list? Without it their tabs wait until you press Connect.").to_owned(),
                 );
-                lines.extend(listed.iter().cloned());
+                lines.extend(
+                    (self.store.iter()).flat_map(|s| folder_login::list_lines(s, &offers, &logins)),
+                );
             }
             lines
         };
         let use_it = !offers.is_empty();
-        self.ask_modal(
-            || sidebar_tree::Confirm {
-                title: trn!(
-                    safety,
-                    n = n,
-                    one = "Open {n} session?",
-                    other = "Open {n} sessions?"
-                ),
-                lines: lines(),
-                prod,
-                button: if use_it {
-                    tr!(button, "Use it and open {n}", n = n)
-                } else {
-                    tr!(button, "Open {n}", n = n)
-                },
-                alt: use_it.then(|| tr!(button, "Open without it").to_owned()),
-                action: if use_it {
-                    sidebar_tree::ConfirmAction::OpenWithLogin(ids.clone(), offers.clone())
-                } else {
-                    sidebar_tree::ConfirmAction::OpenAll(ids.clone())
-                },
-                at: sidebar_tree::Stop::Cancel,
+        // As `ask_modal`: the text needs the sessions, which are free again after it.
+        let m = myxterm_l10n::modal(|| sidebar_tree::Confirm {
+            title: trn!(
+                safety,
+                n = n,
+                one = "Open {n} session?",
+                other = "Open {n} sessions?"
+            ),
+            lines: lines(),
+            prod,
+            button: if use_it {
+                tr!(button, "Use it and open {n}", n = n)
+            } else {
+                tr!(button, "Open {n}", n = n)
             },
-            window,
-            cx,
-        );
+            alt: use_it.then(|| tr!(button, "Open without it").to_owned()),
+            action: if use_it {
+                sidebar_tree::ConfirmAction::OpenWithLogin(ids.clone(), offers.clone())
+            } else {
+                sidebar_tree::ConfirmAction::OpenAll(ids.clone())
+            },
+            at: sidebar_tree::Stop::Cancel,
+        });
+        let original = m.original.map(|o| (Some(o.title), o.lines));
+        self.ask_with_original(m.text, original, window, cx);
     }
 
     /// Opens sessions as tabs at once (layout first): one settings write, one activation. Already open ones are

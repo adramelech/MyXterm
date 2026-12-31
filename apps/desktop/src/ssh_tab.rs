@@ -240,7 +240,7 @@ pub fn credential_label(entry: &Entry) -> Option<(String, String, Option<String>
 
 /// Whether a credential's host list actually restricts where it may go: a list of only wildcards (`*`, `**`) is the
 /// same as "any host" (SSH_PROXIES_R2 N1).
-fn restricts_hosts(hosts: &[String]) -> bool {
+pub(crate) fn restricts_hosts(hosts: &[String]) -> bool {
     hosts.iter().any(|h| {
         let h = h.trim();
         !h.is_empty() && !h.chars().all(|c| c == '*')
@@ -286,13 +286,13 @@ fn plan_on(entry: &Entry, engine: myxterm_sessions::Engine) -> Option<Credential
     // GHSA-46cm-f6wh-mw2h: the session may be edited while the sign-in is under way. Issue #465: one that asks on every
     // connect has no login here, the saved credential stays unused.
     let id = crate::place::signs_on(entry, engine).credential?;
-    plan_with(entry, &id)
+    plan_with(entry, engine, &id)
 }
 
 /// [`plan_for`] for a jump host's own session: only the login it names itself, never a folder's (SESS-002).
 fn plan_for_hop(entry: &Entry) -> Option<CredentialPlan> {
     let id = myxterm_sessions::Resolved::own(entry).credential?;
-    plan_with(entry, &id)
+    plan_with(entry, entry.ssh.engine(), &id)
 }
 
 /// The login [`plan_for`] would send for `entry`.
@@ -307,7 +307,7 @@ pub(crate) fn planned_login_as_hop(entry: &Entry) -> Option<String> {
     plan_for_hop(entry).map(|p| p.id)
 }
 
-fn plan_with(entry: &Entry, id: &str) -> Option<CredentialPlan> {
+fn plan_with(entry: &Entry, engine: myxterm_sessions::Engine, id: &str) -> Option<CredentialPlan> {
     let store = crate::credentials_view::open_store().ok()?;
     // A key's passphrase is no login: the vault refuses to send it, so nothing is offered either.
     let row = store
@@ -324,7 +324,7 @@ fn plan_with(entry: &Entry, id: &str) -> Option<CredentialPlan> {
         external: row
             .provider
             .or_else(|| details.and_then(|d| d.source).map(|s| s.kind())),
-        still: crate::place::still(entry, id),
+        still: crate::place::still_on(entry, engine, id),
     })
 }
 
@@ -552,6 +552,14 @@ pub struct SystemPlan {
     probe: myxterm_sshterm::system::OpenSsh,
     plan: SignIn,
     pub prod: bool,
+}
+
+#[cfg(all(test, unix))]
+impl SystemPlan {
+    /// The stored login it would send for the target.
+    pub(crate) fn planned(self) -> Option<CredentialPlan> {
+        self.plan.target
+    }
 }
 
 #[cfg(unix)]
@@ -840,6 +848,12 @@ fn sign_in_parts(
     for text in other_route_notes(&t, sessions) {
         broker.note(NoteLevel::Info, text);
     }
+    if let Some(text) = entry.and_then(|e| {
+        let engine = myxterm_sessions::Engine::Builtin;
+        crate::workspace::folder_login::other_engine_text(e, engine)
+    }) {
+        broker.note(NoteLevel::Info, text);
+    }
     if target.options.compression {
         broker.note(
             NoteLevel::Info,
@@ -1037,6 +1051,13 @@ pub fn tunnel_plan(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> Result<Tu
         let target = tunnel_ssh_target(&tunnel, entry.as_ref())?;
         let (_, mut engine, broker, requests) =
             sign_in_parts(&target, entry.as_ref(), &jumps, prod, unattended)?;
+        // SESS-002: why the password is asked for although the folder has a login. A pane says it by itself.
+        if let Some(e) = entry.as_ref().filter(|_| !unattended) {
+            use crate::workspace::folder_login::{Logins, unused_text};
+            if let Some(text) = unused_text(&crate::place::signs(e), &Logins::default()) {
+                broker.note(NoteLevel::Info, text);
+            }
+        }
         engine.forwards.clear();
         engine.x11 = None;
         engine.x11_own = None;

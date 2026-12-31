@@ -634,8 +634,8 @@ impl Workspace {
                     icon,
                     words: None,
                 };
-                let mut logins = crate::credentials_view::labels();
-                logins.sort_by_key(|(_, label)| label.to_lowercase());
+                self.login_names = Default::default();
+                let logins = self.login_names.passwords();
                 let mut items = vec![row("", tr!(ctx = "login for new sessions", "None"), None)];
                 items.extend(logins.iter().map(|(id, l)| row(id, l, Some("key".into()))));
                 let now = self.new_session_login.clone().unwrap_or_default();
@@ -887,7 +887,7 @@ impl Workspace {
     ) -> gpui::AnyElement {
         let none = tr!(ctx = "login for new sessions", "None");
         let login = self.new_session_login.as_deref();
-        let name = login.and_then(super::folder_login::login_name);
+        let name = login.and_then(|id| self.login_names.name(id));
         let gone = login.is_some() && name.is_none();
         div()
             .flex()
@@ -897,7 +897,7 @@ impl Workspace {
                 PickerFor::Login,
                 None,
                 None,
-                name.unwrap_or_else(|| none.to_owned()),
+                name.unwrap_or(none).to_owned(),
                 enabled,
                 cx,
             ))

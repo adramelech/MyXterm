@@ -3,13 +3,13 @@
 //! takes the login only when the saved sessions say that it may be used.
 
 use super::*;
-use crate::workspace::folder_login::{leads_to, login_name, question, unused_text};
+use crate::workspace::folder_login::{Logins, question, unused_text};
 use myxterm_sessions::Offer;
 use std::time::Instant;
 
 pub(super) struct FromFolder {
     /// Exactly what is shown: the answer counts for nothing else.
-    asks: Option<(Offer, Vec<String>)>,
+    asks: Option<(Offer, myxterm_l10n::Modal<Vec<String>>)>,
     /// Why the folder's login isn't used, when there is nothing to answer.
     says: Option<String>,
     error: Option<String>,
@@ -34,16 +34,18 @@ impl FromFolder {
 
     /// The sessions changed, or the tab is new.
     pub(super) fn set(&mut self, entry: &Entry, signs: &myxterm_sessions::Resolved, cx: &App) {
+        let logins = Logins::default();
         let now = crate::place::offered(entry).filter(|(_, _, o)| {
             o.credential
                 .as_deref()
-                .is_some_and(|id| login_name(id).is_some())
+                .is_some_and(|id| logins.name(id).is_some())
         });
-        self.says = now.is_none().then(|| unused_text(signs)).flatten();
+        self.says = now.is_none().then(|| unused_text(signs, &logins)).flatten();
         self.error = None;
         let asks = now.map(|(e, signs, offer)| {
-            let place = leads_to(&e, &crate::place::saved);
-            let lines = question(&e, &offer, &signs, &place);
+            let session = &crate::place::saved;
+            let prod = crate::place::ProdPlaces::now().leads(&e, session);
+            let lines = question(&e, &offer, &signs, prod, session);
             (offer, lines)
         });
         if self.asks != asks {
@@ -55,9 +57,34 @@ impl FromFolder {
     pub(super) fn asks(&self) -> bool {
         self.asks.is_some()
     }
+
+    /// The login in the question, when its record wasn't read in this run: the question can't name its user yet.
+    fn unread(&self) -> Option<String> {
+        let id = self.asks.as_ref()?.0.credential.clone()?;
+        (!crate::vault_io::is_cached(&id)).then_some(id)
+    }
 }
 
 impl RdpView {
+    /// The question names who signs in: the login's record says it. Read away from this thread; no secret is among it.
+    pub(super) fn read_folder_login(&self, cx: &mut Context<Self>) {
+        let Some(id) = self.folder.unread() else {
+            return;
+        };
+        let read = crate::vault_io::spawn(move || crate::vault_io::read_details_blocking(&[id]));
+        cx.spawn(async move |this, cx| {
+            if let Ok(Ok(())) = read.await {
+                let _ = this.update(cx, |v, cx| {
+                    let (error, signs) = (v.folder.error.take(), crate::place::signs(&v.entry));
+                    v.folder.set(&v.entry, &signs, cx);
+                    v.folder.error = error;
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
+    }
+
     fn answer_folder(&mut self, use_it: bool, cx: &mut Context<Self>) {
         let Some((offer, _)) = &self.folder.asks else {
             return;
@@ -106,7 +133,8 @@ impl RdpView {
                 .flex()
                 .flex_col()
                 .gap_1()
-                .children(lines.iter().map(|l| Self::note(l.clone(), color::TEXT)))
+                .children((lines.text.iter()).map(|l| Self::note(l.clone(), color::TEXT)))
+                .children((lines.original.clone()).map(|o| crate::lang::original_block(None, o)))
                 .children(error)
                 .child(
                     div()
@@ -133,7 +161,7 @@ impl RdpView {
 
     #[cfg(test)]
     pub(crate) fn folder_for_test(&self) -> (Vec<String>, Option<String>) {
-        let lines = self.folder.asks.as_ref().map(|(_, l)| l.clone());
+        let lines = (self.folder.asks.as_ref()).map(|(_, l)| l.text.clone());
         (lines.unwrap_or_default(), self.folder.says.clone())
     }
 }

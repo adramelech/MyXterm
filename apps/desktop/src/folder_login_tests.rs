@@ -88,7 +88,7 @@ fn pause(cx: &mut VisualTestContext) {
 
 fn asks(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Option<Vec<String>> {
     ws.read_with(cx, |ws, _| match ws.tabs.last() {
-        Some(Tab::Cold(t)) => t.ask.folder.as_ref().map(|q| q.lines.clone()),
+        Some(Tab::Cold(t)) => t.ask.folder.as_ref().map(|q| q.lines.text.clone()),
         _ => None,
     })
 }
@@ -148,7 +148,7 @@ fn asked_once(cx: &mut TestAppContext) {
     assert_eq!(plan(&ws, cx, &id), None, "not before the yes");
     open_saved(&ws, cx, &id);
     let lines = asks(&ws, cx).expect("asks").join("\n");
-    for part in ["DC-East", "ops", "127.0.0.1", "port 1", "gw1"] {
+    for part in ["DC-East", "127.0.0.1, port 1, as ops, through gw1"] {
         assert!(lines.contains(part), "{part} in {lines}");
     }
     assert!(cx.debug_bounds("folder-row").is_some(), "drawn");
@@ -367,6 +367,428 @@ fn others(cx: &mut TestAppContext) {
     }
 }
 
+/// Keeps the person's yes for `id`.
+fn agree(ws: &Entity<Workspace>, cx: &mut VisualTestContext, id: &str) {
+    let offer = ws
+        .read_with(cx, |ws, _| ws.folder_offer(id))
+        .expect("waits");
+    let prod = offer.prod;
+    ws.update(cx, |ws, _| ws.folder_agree(vec![offer], prod))
+        .expect("agree");
+}
+
+in_demo!(the_last_look_knows_a_folders_login, last_look);
+
+/// Review of the code, M1: a sign-in is under way with the folder's login, and the last look before it is sent finds that it
+/// no longer is this session's. Each change is made after a yes, and only the first leaves it in place.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_last_look_knows_a_folders_login"]
+fn last_look(cx: &mut TestAppContext) {
+    use crate::place::{signs, still};
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    let (ops, other) = (login("ops"), login("other"));
+    let path = vec!["DC-East".to_owned()];
+    let folder = |login: Option<&String>| Op::SetFolderSignIn {
+        path: path.clone(),
+        sign_in: login.map(|id| FolderSignIn {
+            with: Some(SignInWith::Login(id.clone())),
+            root: None,
+        }),
+    };
+    type Change<'a> = Box<dyn Fn(&mut Store, &str) + 'a>;
+    let edit = |f: fn(&mut Entry)| -> Change<'_> {
+        Box::new(move |s, id| {
+            let mut e = s.get(id).cloned().expect("entry");
+            f(&mut e);
+            s.update(e).expect("update");
+        })
+    };
+    let op = |op: Op| -> Change<'_> {
+        Box::new(move |s, _| {
+            s.apply(op.clone()).expect("apply");
+        })
+    };
+    let changes: Vec<(&str, bool, Change)> = vec![
+        ("renamed", true, edit(|e| e.name = "db-2".into())),
+        (
+            "another login of the folder",
+            false,
+            op(folder(Some(&other))),
+        ),
+        ("no login of the folder", false, op(folder(None))),
+        ("moved out", false, edit(|e| e.folder = vec!["Lab".into()])),
+        ("another host", false, edit(|e| e.host = "localhost".into())),
+        ("another port", false, edit(|e| e.port = Some(2))),
+        (
+            "another user",
+            false,
+            edit(|e| e.user = Some("root".into())),
+        ),
+        ("another way", false, edit(|e| e.jump = Some("gw1".into()))),
+        (
+            "never for this session",
+            false,
+            edit(|e| e.own.sign_in = true),
+        ),
+        (
+            "PROD now",
+            false,
+            edit(|e| e.environment = Some("PROD".into())),
+        ),
+        (
+            "its team asks first",
+            false,
+            Box::new(|s, id| {
+                s.rewrite(|all, _, _| {
+                    let e = all.iter_mut().find(|e| e.id == id).expect("entry");
+                    e.team = Some(myxterm_sessions::TeamMark {
+                        team: "t".into(),
+                        id: "9f2a61c07be4d583".into(),
+                        ask: myxterm_sessions::Ask::Changed,
+                    });
+                })
+                .expect("rewrite");
+            }),
+        ),
+        (
+            "deleted",
+            false,
+            Box::new(|s, id| {
+                s.remove(id).expect("remove");
+            }),
+        ),
+        // Last: nothing in this profile can be read after it.
+        (
+            "a damaged file",
+            false,
+            Box::new(|_, _| {
+                let file = crate::workspace::demo_dir().join("sessions.toml");
+                std::fs::write(file, "[[session]\nname = ").expect("write");
+            }),
+        ),
+    ];
+    for (what, holds, change) in changes {
+        store(&ws, cx, |s| s.apply(folder(Some(&ops)))).expect("set");
+        let id = store(&ws, cx, |s| s.add(entry("db", "DC-East"))).expect("add");
+        let e = store(&ws, cx, |s| s.get(&id).cloned()).expect("entry");
+        assert!(!still(&e, &ops).holds(), "{what}: not before the yes");
+        agree(&ws, cx, &id);
+        let e = store(&ws, cx, |s| s.get(&id).cloned()).expect("entry");
+        let under_way = still(&e, &ops);
+        assert!(under_way.holds(), "{what}: agreed");
+        assert!(!still(&e, &other).holds(), "{what}: another login");
+        store(&ws, cx, |s| change(s, &id));
+        assert_eq!(under_way.holds(), holds, "{what}");
+        assert_eq!(signs(&e).credential.is_some(), holds, "{what}: a new one");
+        if what == "a damaged file" {
+            return;
+        }
+    }
+    unreachable!("the last change ends it");
+}
+
+in_demo!(a_yes_counts_for_one_engine, one_engine);
+
+/// Review of the code, M1 and S8: the login goes out only on the engine that the session had when the person agreed. A
+/// tunnel runs on the built-in one whatever the session says; a tab of the system's ssh stays with it when the session is
+/// changed. A session's own login isn't bound to an engine. And each says why it asks for a password.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_yes_counts_for_one_engine"]
+fn one_engine(cx: &mut TestAppContext) {
+    use crate::place::{signs_on, still_on};
+    use crate::ssh_tab::{TunnelPlan, tunnel_plan};
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    let ops = login("ops");
+    let id = store(&ws, cx, |s| s.add(entry("db", "DC-East"))).expect("add");
+    give(&ws, cx, "DC-East", &ops);
+    let read = |cx: &mut VisualTestContext| store(&ws, cx, |s| s.get(&id).cloned()).expect("entry");
+    let tunnel = |cx: &mut VisualTestContext| -> TunnelPlan {
+        let t = myxterm_tunnels::Tunnel {
+            id: "t".into(),
+            name: "t".into(),
+            kind: myxterm_tunnels::Kind::Local,
+            bind_port: 18080,
+            target_host: Some("localhost".into()),
+            target_port: Some(80),
+            engine: myxterm_tunnels::Engine::Builtin,
+            via: myxterm_tunnels::Via::Session(id.clone()),
+            ..Default::default()
+        };
+        tunnel_plan(&t, &[read(cx)]).expect("plan")
+    };
+    // The user it would sign in as is the login's only when the login is used.
+    let user = |p: &TunnelPlan| p.by_hand().expect("attempt").attempt.target.hop.user;
+
+    let waits = tunnel(cx);
+    assert!(waits.unread_credentials().is_empty(), "not even read");
+    assert_ne!(user(&waits), "ops");
+    agree(&ws, cx, &id);
+    let agreed = tunnel(cx);
+    assert_eq!(agreed.unread_credentials(), [ops.clone()]);
+    // With nobody there: the same plan, and what it makes takes no stored password (issue #327).
+    let attempt = agreed.automatic()().expect("an attempt by itself");
+    assert_eq!(attempt.target.hop.user, "ops");
+    assert!(attempt.target.unattended);
+    assert_eq!(user(&agreed), "ops");
+    let builtin = read(cx);
+    let on = still_on(&builtin, Engine::Builtin, &ops);
+    assert!(on.holds());
+    assert!(!still_on(&builtin, Engine::System, &ops).holds());
+    #[cfg(unix)]
+    if crate::connect::control_dir().is_some() {
+        // A tab of the system's ssh whose session is on the built-in engine by now.
+        let target = target_of(&builtin).expect("target");
+        let mut cmd = target.command();
+        let plan = crate::ssh_tab::system_sign_in(&target, Some(&builtin), false, &mut cmd);
+        assert!(plan.expect("plan").planned().is_none());
+    }
+    let text = other_engine_text(&builtin, Engine::System).expect("says why");
+    assert!(text.contains("DC-East") && text.contains("ops"), "{text}");
+    assert_eq!(other_engine_text(&builtin, Engine::Builtin), None);
+
+    // Changed to the system's ssh and agreed to again, while the first sign-in is under way.
+    store(&ws, cx, |s| {
+        let mut e = s.get(&id).cloned().expect("entry");
+        e.ssh.engine = Some(Engine::System);
+        s.update(e)
+    })
+    .expect("update");
+    if crate::edition::STORE {
+        return; // The App Store edition has one engine.
+    }
+    assert!(!on.holds(), "waits again");
+    agree(&ws, cx, &id);
+    let system = read(cx);
+    assert_eq!(
+        signs_on(&system, Engine::System).credential,
+        Some(ops.clone())
+    );
+    assert!(!on.holds(), "agreed for the other engine");
+    let over_system = tunnel(cx);
+    assert!(over_system.unread_credentials().is_empty());
+    assert_ne!(user(&over_system), "ops");
+    let text = other_engine_text(&system, Engine::Builtin).expect("says why");
+    assert!(text.contains("DC-East") && text.contains("ops"), "{text}");
+    #[cfg(unix)]
+    if crate::connect::control_dir().is_some() {
+        let target = target_of(&system).expect("target");
+        let mut cmd = target.command();
+        let plan = crate::ssh_tab::system_sign_in(&target, Some(&system), false, &mut cmd);
+        let planned = plan.expect("plan").planned().expect("the login");
+        assert_eq!(planned.id, ops);
+        assert!(planned.still.holds());
+    }
+
+    // Its own login goes with it.
+    store(&ws, cx, |s| {
+        let mut e = s.get(&id).cloned().expect("entry");
+        e.credential = Some(ops.clone());
+        s.update(e)
+    })
+    .expect("update");
+    assert!(still_on(&read(cx), Engine::Builtin, &ops).holds());
+}
+
+in_demo!(the_vault_still_has_its_say, vaults_say);
+
+/// Rule 7: a folder's login on its way out meets the vault's own checks. Its list of hosts and "the server refused it" stop
+/// it although the person agreed, and so does a changed session. Rule 6: a label that counts as PROD does, too.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_vault_still_has_its_say"]
+fn vaults_say(cx: &mut TestAppContext) {
+    use crate::place::still;
+    use crate::ssh_tab::release_to;
+    use myxterm_sessions::env_labels::{EnvColour, EnvLabel, EnvLabels, install};
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    let ops = login("ops");
+    let mut ids = Vec::new();
+    for (name, host) in [("db", "127.0.0.1"), ("far", "192.0.2.7")] {
+        let mut e = entry(name, "DC-East");
+        e.host = host.into();
+        ids.push(store(&ws, cx, |s| s.add(e)).expect("add"));
+    }
+    give(&ws, cx, "DC-East", &ops);
+    for id in &ids {
+        agree(&ws, cx, id);
+    }
+    let send = |cx: &mut VisualTestContext, id: &str| {
+        let e = store(&ws, cx, |s| s.get(id).cloned()).expect("entry");
+        let to = myxterm_vault::Destination {
+            host: &e.host,
+            encrypted: true,
+            prod: e.is_prod(),
+            exact_scope: false,
+            confirmed: true,
+            user: None,
+        };
+        release_to(&ops, &still(&e, &ops), &to).map(|r| r.username)
+    };
+    assert_eq!(send(cx, &ids[0]), Ok(Some("ops".into())));
+    assert!(send(cx, &ids[1]).is_err(), "not in the login's list");
+    crate::ssh_tab::mark_rejected(&ops);
+    assert!(send(cx, &ids[0]).is_err(), "a server refused it");
+    crate::ssh_tab::clear_rejected(&ops);
+    assert!(send(cx, &ids[0]).is_ok());
+
+    store(&ws, cx, |s| {
+        let mut e = s.get(&ids[0]).cloned().expect("entry");
+        e.environment = Some("Shop".into());
+        s.update(e)
+    })
+    .expect("update");
+    assert_eq!(plan(&ws, cx, &ids[0]).as_deref(), Some(ops.as_str()));
+    let shop = EnvLabel {
+        name: "Shop".into(),
+        colour: EnvColour::Orange,
+        production_like: true,
+    };
+    install(EnvLabels::new(vec![shop]).expect("labels"));
+    assert_eq!(plan(&ws, cx, &ids[0]), None, "PROD wants a yes of its own");
+    assert!(send(cx, &ids[0]).is_err());
+}
+
+in_demo!(ten_thousand_rows_read_the_logins_once, many_rows);
+
+/// Review of the code, M2: the sheet for 10,000 sessions. The logins' file is read once for it, never per row and never to
+/// draw; the time has a wide limit here (an unoptimized build on a busy machine), the numbers are in the design.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by ten_thousand_rows_read_the_logins_once"]
+fn many_rows(cx: &mut TestAppContext) {
+    use super::super::folder_sheet::FolderSheet;
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    ready(cx);
+    let ops = login("ops");
+    crate::vault_io::read_details_blocking(std::slice::from_ref(&ops)).expect("read");
+    let many = (0..10_000).map(|i| {
+        let mut e = entry(&format!("host-{i}"), "DC-East");
+        e.id = format!("s-{i}");
+        e.jump = (i % 3 == 0).then(|| "gw1.example, ops@gw2.example:2222".into());
+        if i % 1000 == 0 {
+            (e.port, e.environment) = (Some(3), Some("PROD".into()));
+        }
+        e
+    });
+    store(&ws, cx, |s| s.import(many.collect())).expect("import");
+    give(&ws, cx, "DC-East", &ops);
+    let ids: Vec<String> = store(&ws, cx, |s| {
+        let mine = s.entries().iter().filter(|e| e.name.starts_with("host-"));
+        mine.map(|e| e.id.clone()).collect()
+    });
+    let before = LOGIN_READS.with(|n| n.get());
+    let t = std::time::Instant::now();
+    ws.update_in(cx, |ws, window, cx| ws.open_these_sheet(ids, window, cx));
+    let took = t.elapsed();
+    settle(cx);
+    let sheet = ws
+        .read_with(cx, |ws, _| ws.sheet.as_ref().map(|s| s.view.clone()))
+        .and_then(|v| v.downcast::<FolderSheet>().ok())
+        .expect("sheet");
+    assert_eq!(sheet.read_with(cx, |s, _| s.shown().len()), 10_000);
+    for _ in 0..5 {
+        sheet.update(cx, |_, cx| cx.notify());
+        cx.run_until_parked();
+    }
+    let reads = LOGIN_READS.with(|n| n.get()) - before;
+    assert_eq!(reads, 1, "one look at the logins for the whole sheet");
+    println!("the sheet for 10,000 sessions opened in {took:?}");
+    assert!(took < Duration::from_secs(4), "{took:?}");
+}
+
+in_demo!(the_sheet_says_what_the_list_cant, sheet_says);
+
+/// Review of the code, S2 to S4: a login without a list of hosts, sessions that go where the ssh config says, and a way too
+/// long for its two lines, which is written out.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_sheet_says_what_the_list_cant"]
+fn sheet_says(cx: &mut TestAppContext) {
+    use super::super::folder_sheet::FolderSheet;
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    ready(cx);
+    let any = {
+        let mut dir = crate::credentials_view::open_store().expect("credentials");
+        let mut c = myxterm_vault::Credential::new("any", myxterm_vault::Kind::Password);
+        c.username = Some("ops".into());
+        dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
+            .expect("credential")
+    };
+    let hops: Vec<String> = (1..=9)
+        .map(|i| format!("hop-{i}.a-long-name.example:2222"))
+        .collect();
+    let mut e = entry("db", "Rack 7");
+    e.jump = Some(hops.join(","));
+    if !crate::edition::STORE {
+        e.ssh.engine = Some(Engine::System);
+    }
+    store(&ws, cx, |s| s.add(e)).expect("add");
+    give(&ws, cx, "Rack 7", &any);
+    ws.update_in(cx, |ws, window, cx| {
+        ws.open_folder_sheet(&["Rack 7".to_owned()], window, cx)
+    });
+    settle(cx);
+    let sheet = ws
+        .read_with(cx, |ws, _| ws.sheet.as_ref().map(|s| s.view.clone()))
+        .and_then(|v| v.downcast::<FolderSheet>().ok())
+        .expect("sheet");
+    let (says, rows) = sheet.read_with(cx, |s, _| (s.sentences().join("\n"), s.shown()));
+    assert!(says.contains("no host list"), "{says}");
+    assert_eq!(says.contains("OpenSSH"), !crate::edition::STORE, "{says}");
+    assert!(hops.iter().all(|h| rows[0].1.contains(h)), "{rows:?}");
+    assert!(cx.debug_bounds("folder-whole").is_some(), "written out");
+}
+
+/// S2: a way is shown whole. One that is too long even for that says so.
+#[test]
+fn a_way_is_never_cut_silently() {
+    let none = |_: &str| None;
+    let mut e = entry("db", "Lab");
+    e.user = Some("root".into());
+    e.ssh.proxy_command = vec!["nc".into(), "x".repeat(900), "end".into()];
+    let place = leads_to(&e, None, &none);
+    assert!(place.starts_with("127.0.0.1, port 1, as root, through nc xxx"));
+    assert!(place.ends_with(" end"), "{place}");
+    e.ssh.proxy_command = vec!["nc".into(), "x".repeat(1100)];
+    let place = leads_to(&e, None, &none);
+    assert!(place.ends_with("(and 103 more characters)"), "{place}");
+    // Nobody read the login's record yet: that its name counts is said.
+    let mut e = entry("db", "Lab");
+    assert!(leads_to(&e, Some("c-none"), &none).ends_with("with the login's user name"));
+    e.kind = Kind::Rdp;
+    assert_eq!(leads_to(&e, None, &none), "127.0.0.1, port 1");
+    // A folder's name comes from somebody else, too.
+    assert!(!folder_name(&["a\u{202e}b".into()]).contains('\u{202e}'));
+}
+
+/// S2: the question says that it is PROD.
+#[test]
+fn the_question_says_prod() {
+    let signs = Resolved {
+        sign_in: Source::Folder {
+            path: vec!["DC-East".into()],
+            value: SignInWith::Login("c-1".into()),
+            state: State::Waits,
+        },
+        ..Resolved::default()
+    };
+    let dir = tempfile::tempdir().expect("dir");
+    let mut s = Store::load(dir.path().join("sessions.toml")).expect("store");
+    let id = s.add(entry("db", "DC-East")).expect("add");
+    let sign_in = Some(FolderSignIn {
+        with: Some(SignInWith::Login("c-1".into())),
+        root: None,
+    });
+    let path = vec!["DC-East".to_owned()];
+    s.apply(Op::SetFolderSignIn { path, sign_in }).expect("set");
+    let (e, offer) = (s.get(&id).expect("entry"), s.offer(&id).expect("waits"));
+    let says = |prod| question(e, &offer, &signs, prod, &|_| None).text.join("\n");
+    assert!(says(true).contains("This is PROD."));
+    assert!(!says(false).contains("PROD"));
+}
+
 /// Rule 6: the names of the environments are known before anything looks at what signs a session in.
 #[test]
 fn the_environment_labels_come_first() {
@@ -393,11 +815,11 @@ fn every_reason_is_said() {
     let texts: std::collections::HashSet<String> =
         [State::Waits, State::TeamFirst, State::SharedWithGateway]
             .into_iter()
-            .map(|s| unused_text(&signs(s)).expect("a sentence"))
+            .map(|s| unused_text(&signs(s), &Logins::default()).expect("a sentence"))
             .collect();
     assert_eq!(texts.len(), 3);
     assert!(texts.iter().all(|t| t.contains("DC-East")));
-    assert_eq!(unused_text(&Resolved::default()), None);
+    assert_eq!(unused_text(&Resolved::default(), &Logins::default()), None);
 }
 
 in_demo!(a_place_edited_below_the_list, in_place);
@@ -450,7 +872,7 @@ fn in_the_editor(cx: &mut TestAppContext) {
     let id = store(&ws, cx, |s| s.add(entry("db", "DC-East"))).expect("add");
     let prod = store(&ws, cx, |s| {
         let mut e = entry("pay", "DC-East");
-        e.environment = Some("PROD".into());
+        (e.port, e.environment) = (Some(3), Some("PROD".into()));
         s.add(e)
     })
     .expect("add");
@@ -493,12 +915,12 @@ fn in_the_editor(cx: &mut TestAppContext) {
 
     // PROD asks in its own pane.
     let ed = edit(cx, Some(&prod));
-    ed.update(cx, |ed, cx| ed.port_for_test("2", cx));
+    ed.update(cx, |ed, cx| ed.port_for_test("4", cx));
     for _ in 0..2 {
         ed.update(cx, |ed, cx| ed.save_for_test(cx));
     }
     cx.run_until_parked();
-    assert_eq!(store(&ws, cx, |s| s.get(&prod).unwrap().port), Some(2));
+    assert_eq!(store(&ws, cx, |s| s.get(&prod).unwrap().port), Some(4));
     assert_eq!(plan(&ws, cx, &prod), None);
     ws.update_in(cx, |ws, window, cx| ws.close_editor(window, cx));
 
@@ -587,7 +1009,12 @@ fn the_sheet(cx: &mut TestAppContext) {
         store(&ws, cx, |s| s.add(e)).expect("add")
     };
     let db = add(cx, "db", &|e| e.jump = Some("127.0.0.1:2222".into()));
-    let pay = add(cx, "pay", &|e| e.environment = Some("PROD".into()));
+    let pay = add(cx, "pay", &|e| {
+        (e.port, e.environment) = (Some(3), Some("PROD".into()));
+    });
+    // The same machine without the tag, and one behind it.
+    let twin = add(cx, "twin", &|e| e.port = Some(3));
+    add(cx, "behind", &|e| e.jump = Some("ops@127.0.0.1:3".into()));
     let far = add(cx, "far", &|e| e.host = "localhost".into());
     let own = add(cx, "own", &|e| e.credential = Some("c-x".into()));
     let sheet = |cx: &mut VisualTestContext| -> Entity<FolderSheet> {
@@ -622,7 +1049,14 @@ fn the_sheet(cx: &mut TestAppContext) {
 
     let row_of = |cx: &mut VisualTestContext, s: &Entity<FolderSheet>, name: &str| {
         let at = s.read_with(cx, |s, _| s.shown().iter().position(|r| r.0 == name));
-        ["folder-row-0", "folder-row-1", "folder-row-2"][at.expect("row")]
+        let rows = [
+            "folder-row-0",
+            "folder-row-1",
+            "folder-row-2",
+            "folder-row-3",
+            "folder-row-4",
+        ];
+        rows[at.expect("row")]
     };
 
     let s = sheet(cx);
@@ -635,23 +1069,31 @@ fn the_sheet(cx: &mut TestAppContext) {
     let row = |name: &str| shown.iter().find(|r| r.0 == name).cloned().expect("row");
     assert_eq!(
         shown.len(),
-        3,
+        5,
         "the one with its own login stays out: {shown:?}"
     );
-    assert_eq!(row("db").1, "127.0.0.1, port 1, through 127.0.0.1:2222");
+    assert_eq!(
+        row("db").1,
+        "127.0.0.1, port 1, as ops, through 127.0.0.1:2222"
+    );
     assert!(row("db").2 && !row("db").3);
     assert!(!row("pay").2, "PROD is never ticked by itself");
+    assert!(!row("twin").2 && !row("behind").2, "nor its host or a hop");
     assert!(
         !row("far").2 && row("far").3,
         "not in the login's host list"
     );
     let says = s.read_with(cx, |s, _| s.sentences().join("\n"));
-    assert!(says.contains("PROD") && says.contains("1 session has its own sign-in"));
+    assert!(says.contains("3 are PROD") && says.contains("1 session has its own sign-in"));
+    assert!(
+        !says.contains("no host list") && !says.contains("OpenSSH"),
+        "{says}"
+    );
 
     // The setting alone: every session still waits.
     press(cx, "folder-save");
     assert!(ws.read_with(cx, |ws, _| ws.sheet.is_none()));
-    for id in [&db, &pay, &far, &own] {
+    for id in [&db, &pay, &twin, &far, &own] {
         assert_eq!(plan(&ws, cx, id), None);
     }
     assert!(ws.read_with(cx, |ws, _| ws.folder_offer(&db)).is_some());
@@ -692,7 +1134,7 @@ fn the_sheet(cx: &mut TestAppContext) {
     // The Credentials page: how many, and which folder; forgetting names it.
     assert_eq!(
         crate::vault_io::folders_using(&ops),
-        [("Rack 7".to_owned(), 3)]
+        [("Rack 7".to_owned(), 5)]
     );
 }
 
@@ -707,23 +1149,30 @@ fn open_all(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 0);
     ready(cx);
     let ops = login("ops");
-    let ids: Vec<String> = ["a", "b"]
+    // A name that looks like a place.
+    let ids: Vec<String> = ["a", "db \u{b7} good.example, port 22"]
         .map(|n| store(&ws, cx, |s| s.add(entry(n, "Rack 7"))).expect("add"))
         .into();
     let prod = store(&ws, cx, |s| {
         let mut e = entry("pay", "Rack 7");
-        e.environment = Some("PROD".into());
+        (e.port, e.environment) = (Some(3), Some("PROD".into()));
+        s.add(e)
+    })
+    .expect("add");
+    let twin = store(&ws, cx, |s| {
+        let mut e = entry("twin", "Rack 7");
+        e.port = Some(3);
         s.add(e)
     })
     .expect("add");
     let mut all = ids.clone();
-    all.push(prod.clone());
+    all.extend([prod.clone(), twin.clone()]);
     let ask = |cx: &mut VisualTestContext| {
         let all = all.clone();
         ws.update_in(cx, |ws, window, cx| {
             ws.request_open_many(all, "Rack 7".into(), window, cx)
         });
-        cx.run_until_parked();
+        settle(cx);
         ws.read_with(cx, |ws, _| {
             ws.tree.confirm.as_ref().map(|c| c.lines.clone())
         })
@@ -736,8 +1185,11 @@ fn open_all(cx: &mut TestAppContext) {
     let lines = ask(cx).expect("a question for three sessions");
     let text = lines.join("\n");
     assert!(text.contains("ops"), "{text}");
-    assert_eq!(text.matches("127.0.0.1, port 1").count(), 2, "{text}");
-    assert!(!text.contains("pay"), "{text}");
+    let places: Vec<&String> = (lines.iter()).filter(|l| l.contains("(session")).collect();
+    assert_eq!(places.len(), 2, "{text}");
+    assert!((places.iter()).all(|l| l.starts_with("127.0.0.1, port 1, as ops (session")));
+    assert!(!text.contains("pay") && !text.contains("twin"), "{text}");
+    assert!(!text.contains("OpenSSH"), "{text}");
     answer(cx, Stop::Cancel);
     assert!(ws.read_with(cx, |ws, _| ws.folder_offer(&ids[0])).is_some());
 
@@ -751,14 +1203,16 @@ fn open_all(cx: &mut TestAppContext) {
             ws.tabs.iter().filter(|t| matches!(t, Tab::Cold(_))).count()
         })
     };
-    assert_eq!(cold(cx), 3, "they wait for Connect");
+    assert_eq!(cold(cx), 4, "they wait for Connect");
 
     ask(cx);
     answer(cx, Stop::Confirm);
     for id in &ids {
         assert_eq!(plan(&ws, cx, id).as_deref(), Some(ops.as_str()));
     }
-    assert_eq!(plan(&ws, cx, &prod), None, "PROD asks in its own tab");
+    for id in [&prod, &twin] {
+        assert_eq!(plan(&ws, cx, id), None, "PROD asks in its own tab");
+    }
 }
 
 in_demo!(a_move_says_what_it_changes, a_move);
@@ -837,7 +1291,10 @@ fn a_desktop(cx: &mut TestAppContext) {
             _ => panic!("an RDP tab"),
         });
         let (lines, _) = view.read_with(cx, |v, _| v.folder_for_test());
-        assert!(lines.join(" ").contains("127.0.0.1, port 1"), "{lines:?}");
+        assert!(
+            lines.join(" ").contains("127.0.0.1, port 1, as ops?"),
+            "{lines:?}"
+        );
         assert_eq!(view.read_with(cx, |v, _| v.login_id_for_test()), None);
         let at = cx.debug_bounds(button).expect(button).center();
         cx.simulate_click(at, gpui::Modifiers::default());

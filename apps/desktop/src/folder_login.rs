@@ -6,9 +6,9 @@
 use super::workspaces_view::{ColdTab, Why};
 use super::*;
 use crate::who::BurstGuard;
-use myxterm_l10n::{tr, trn};
+use myxterm_l10n::{Modal, tr, trn};
 use myxterm_sessions::{BecomeRoot, Offer, Op, Resolved, SignInWith, Source, State};
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 
 /// The question on a cold tab's card, for one of its panes.
@@ -16,7 +16,7 @@ pub(super) struct Question {
     pub pane: usize,
     /// Exactly what is shown. The answer counts for nothing else ([`Op::Agree`] refuses it when anything has changed).
     offer: Offer,
-    lines: Vec<String>,
+    lines: Modal<Vec<String>>,
     guard: RefCell<BurstGuard>,
     buttons: [FocusHandle; ANSWERS.len()],
     error: Option<String>,
@@ -56,23 +56,93 @@ impl Question {
 
 /// A folder's name in a sentence.
 pub(crate) fn folder_name(path: &[String]) -> String {
-    path.join(" / ")
+    let names: Vec<String> = path.iter().map(|p| teams_words::plain(p)).collect();
+    names.join(" / ")
 }
 
-/// The label of a saved login; `None`: it no longer exists. Reads the index only.
-pub(crate) fn login_name(id: &str) -> Option<String> {
-    let store = crate::credentials_view::open_store().ok()?;
-    store.get(id).map(|c| c.label.clone())
+/// The names of the saved logins, from one look at their index (never the keychain), taken when the first one is asked for.
+/// A list, a form and a sheet keep one: a look per row or per picture would stop the window. Whoever keeps one takes a new
+/// one when the logins change ([`Workspace::credentials_changed`]).
+#[derive(Default)]
+pub(crate) struct Logins(OnceCell<HashMap<String, (String, bool)>>);
+
+#[cfg(test)]
+thread_local! {
+    /// How many times the index was read for a [`Logins`].
+    pub(crate) static LOGIN_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// The same for a list or a field that has to say something.
-pub(crate) fn login_or_deleted(id: &str) -> String {
-    login_name(id).unwrap_or_else(|| tr!("(deleted login)").into())
+impl Logins {
+    /// Read now, for what is drawn later.
+    pub(crate) fn read() -> Logins {
+        let l = Logins::default();
+        l.all();
+        l
+    }
+
+    fn all(&self) -> &HashMap<String, (String, bool)> {
+        self.0.get_or_init(|| {
+            #[cfg(test)]
+            LOGIN_READS.with(|n| n.set(n.get() + 1));
+            let Ok(store) = crate::credentials_view::open_store() else {
+                return HashMap::new();
+            };
+            (store.list().iter())
+                .map(|c| {
+                    let password = c.kind == myxterm_vault::Kind::Password;
+                    (c.id.clone(), (c.label.clone(), password))
+                })
+                .collect()
+        })
+    }
+
+    /// The label of login `id`; `None`: it no longer exists.
+    pub(crate) fn name(&self, id: &str) -> Option<&str> {
+        self.all().get(id).map(|(label, _)| label.as_str())
+    }
+
+    /// The same for a list or a field that has to say something.
+    pub(crate) fn or_deleted(&self, id: &str) -> String {
+        self.name(id)
+            .unwrap_or_else(|| tr!("(deleted login)"))
+            .to_owned()
+    }
+
+    /// Ids and labels of those that sign in with a password, by label.
+    pub(crate) fn passwords(&self) -> Vec<(String, String)> {
+        let mut out: Vec<(String, String)> = (self.all().iter())
+            .filter(|(_, (_, password))| *password)
+            .map(|(id, (label, _))| (id.clone(), label.clone()))
+            .collect();
+        out.sort_by_cached_key(|(id, label)| (label.to_lowercase(), id.clone()));
+        out
+    }
 }
 
-/// "10.0.0.5, port 22, through gw1": the machine and the whole way to it, for a question or a list. `sessions` finds the
-/// session that a remote desktop goes through.
-pub(crate) fn leads_to(e: &Entry, session: &dyn Fn(&str) -> Option<Entry>) -> String {
+/// Text of a way to a host, for a question: all of it. What is too long even for that is said, never just cut off.
+fn whole(text: &str) -> String {
+    const MOST: usize = 1000;
+    let more = text.chars().count().saturating_sub(MOST);
+    if more == 0 {
+        return myxterm_sync::names::plain(text, MOST);
+    }
+    let start: String = text.chars().take(MOST).collect();
+    trn!(
+        n = more,
+        one = "{text}\u{2026} (and {n} more character)",
+        other = "{text}\u{2026} (and {n} more characters)",
+        text = myxterm_sync::names::plain(&start, MOST)
+    )
+}
+
+/// "10.0.0.5, port 22, as ops, through gw1": the machine, who signs in and the whole way to it, for a question or a list.
+/// `login`: the one that would sign in, whose user name counts when the session has none. `session` finds the session that a
+/// remote desktop goes through.
+pub(crate) fn leads_to(
+    e: &Entry,
+    login: Option<&str>,
+    session: &dyn Fn(&str) -> Option<Entry>,
+) -> String {
     let system = e.kind == Kind::Ssh && e.ssh.engine() == myxterm_sessions::Engine::System;
     let port = e.port.or(match e.kind {
         Kind::Ssh if !system => Some(22),
@@ -89,28 +159,36 @@ pub(crate) fn leads_to(e: &Entry, session: &dyn Fn(&str) -> Option<Entry>) -> St
     });
     let plain = teams_words::plain;
     // All of it: the end of a long name is the part that says whose it is.
-    let host = myxterm_sync::names::plain(e.host.trim(), 255);
+    let host = whole(e.host.trim());
     let mut out = match port {
         Some(port) => tr!("{host}, port {port}", host = host, port = port),
         None => tr!("{host}, port from your ssh config", host = host),
     };
+    let own = (e.user.as_deref().map(str::trim)).filter(|u| !u.is_empty());
+    let read = login.map(crate::vault_io::cached);
+    let user = own.map(str::to_owned).or_else(|| read.clone()??.username);
+    if let Some(user) = user {
+        out = tr!("{place}, as {user}", place = out, user = whole(&user));
+    } else if let Some(None) = read {
+        out = tr!("{place}, with the login's user name", place = out);
+    }
     let mut way: Vec<String> = Vec::new();
     if let Some(id) = e.desktop.tunnel_via.as_deref() {
         way.push(match session(id) {
-            Some(s) => format!("{} ({})", plain(&s.name), leads_to(&s, &|_| None)),
+            Some(s) => format!("{} ({})", plain(&s.name), leads_to(&s, None, &|_| None)),
             None => tr!("a session that no longer exists").to_owned(),
         });
     }
-    way.extend((e.desktop.gateway.as_ref()).map(|g| plain(&g.address())));
+    way.extend((e.desktop.gateway.as_ref()).map(|g| whole(&g.address())));
     way.extend(
         (e.jump.as_deref().map(str::trim))
             .filter(|j| !j.is_empty())
-            .map(plain),
+            .map(whole),
     );
     if !e.ssh.proxy_command.is_empty() {
-        way.push(plain(&e.ssh.proxy_command.join(" ")));
+        way.push(whole(&e.ssh.proxy_command.join(" ")));
     } else if let Some(p) = &e.ssh.proxy {
-        way.push(format!("{}:{}", plain(&p.host), p.port));
+        way.push(format!("{}:{}", whole(&p.host), p.port));
     }
     if !way.is_empty() {
         out = tr!("{place}, through {way}", place = out, way = way.join(", "));
@@ -119,8 +197,8 @@ pub(crate) fn leads_to(e: &Entry, session: &dyn Fn(&str) -> Option<Entry>) -> St
 }
 
 /// Why something that the session's folder has isn't used in this pane, as a sentence; `None`: there is nothing to say.
-pub(crate) fn unused_text(signs: &Resolved) -> Option<String> {
-    let name = |id: &str| login_name(id).unwrap_or_else(|| tr!("(deleted)").to_owned());
+pub(crate) fn unused_text(signs: &Resolved, logins: &Logins) -> Option<String> {
+    let name = |id: &str| logins.name(id).unwrap_or(tr!("(deleted)")).to_owned();
     if let Some((path, id, state)) = signs.unused_login() {
         let (login, folder) = (name(id), folder_name(path));
         return Some(match state {
@@ -146,7 +224,7 @@ pub(crate) fn unused_text(signs: &Resolved) -> Option<String> {
         value: SignInWith::Login(id),
         ..
     } = &signs.sign_in
-        && login_name(id).is_none()
+        && logins.name(id).is_none()
     {
         return Some(tr!(
             "The login of the folder \u{201c}{folder}\u{201d} no longer exists. Type the password.",
@@ -167,54 +245,137 @@ pub(crate) fn unused_text(signs: &Resolved) -> Option<String> {
     }
 }
 
+/// Why the login that a person allowed for session `e` isn't used in a connection on `engine`: it was allowed for the
+/// session's own engine ([`crate::place::signs_on`]). `None`: it is used, or there is none.
+pub(crate) fn other_engine_text(e: &Entry, engine: myxterm_sessions::Engine) -> Option<String> {
+    use myxterm_sessions::Engine;
+    if e.kind != Kind::Ssh || e.ssh.engine() == engine {
+        return None;
+    }
+    let Source::Folder {
+        path,
+        value: SignInWith::Login(id),
+        state: State::Given,
+    } = crate::place::signs(e).sign_in
+    else {
+        return None;
+    };
+    let (login, folder) = (Logins::default().or_deleted(&id), folder_name(&path));
+    Some(match engine {
+        Engine::Builtin => tr!(
+            "The login \u{201c}{login}\u{201d} of the folder \u{201c}{folder}\u{201d} isn't used here: you allowed it for the system's OpenSSH, and this connection uses the built-in SSH engine, which may reach another computer. Type the password, or choose the built-in engine for this session.",
+            login = login,
+            folder = folder
+        ),
+        Engine::System => tr!(
+            "The login \u{201c}{login}\u{201d} of the folder \u{201c}{folder}\u{201d} isn't used here: you allowed it for the built-in SSH engine, and this tab uses the system's OpenSSH, which may reach another computer. Open the session again to use it.",
+            login = login,
+            folder = folder
+        ),
+    })
+}
+
 /// Says in a pane that signs in as saved session `e` why its folder's login isn't used.
 pub(super) fn add_note(view: &Entity<TerminalView>, e: &Entry, cx: &mut App) {
     if e.ssh.ask_sign_in {
         return;
     }
-    if let Some(text) = unused_text(&crate::place::signs(e)) {
+    // The built-in engine's own connection says it itself, in a tunnel too ([`crate::ssh_tab`]).
+    let system = matches!(view.read(cx).identity(), Identity::Ssh(t) if !t.is_builtin());
+    let other = system
+        .then(|| other_engine_text(e, myxterm_sessions::Engine::System))
+        .flatten();
+    if let Some(text) = other.or_else(|| unused_text(&crate::place::signs(e), &Logins::default())) {
         view.update(cx, |v, cx| {
             v.add_note(myxterm_sshterm::NoteLevel::Info, text, cx)
         });
     }
 }
 
-/// The question in words: what the folder gives, and where it would go.
-pub(crate) fn question(e: &Entry, offer: &Offer, signs: &Resolved, place: &str) -> Vec<String> {
+/// The question in words: what the folder gives, and where it would go. A translation that nobody has reviewed yet comes
+/// with its original: the answer decides where a password goes.
+pub(crate) fn question(
+    e: &Entry,
+    offer: &Offer,
+    signs: &Resolved,
+    prod: bool,
+    session: &dyn Fn(&str) -> Option<Entry>,
+) -> Modal<Vec<String>> {
+    let logins = Logins::default();
+    myxterm_l10n::modal(|| question_lines(e, offer, signs, prod, &logins, session))
+}
+
+fn question_lines(
+    e: &Entry,
+    offer: &Offer,
+    signs: &Resolved,
+    prod: bool,
+    logins: &Logins,
+    session: &dyn Fn(&str) -> Option<Entry>,
+) -> Vec<String> {
+    let place = leads_to(e, offer.credential.as_deref(), session);
     let mut out = Vec::new();
     if let (Some(id), Source::Folder { path, .. }) = (&offer.credential, &signs.sign_in) {
         out.push(tr!(
+            safety,
             "The folder \u{201c}{folder}\u{201d} gives this session the login \u{201c}{login}\u{201d}.",
             folder = folder_name(path),
-            login = login_name(id).unwrap_or_default()
+            login = logins.or_deleted(id)
         ));
     }
     let root = offer.root.and_then(BecomeRoot::command);
     if let (Some(command), Source::Folder { path, .. }) = (root, &signs.root) {
         out.push(tr!(
+            safety,
             "The folder \u{201c}{folder}\u{201d} runs \u{201c}{command}\u{201d} after sign-in, to become root.",
             folder = folder_name(path),
             command = command
         ));
     }
+    if prod {
+        out.push(tr!(safety, "This is PROD. Check the host before you answer.").to_owned());
+    }
     out.push(if offer.credential.is_some() {
         tr!(
+            safety,
             "Send its password to {place}? MyXterm hasn't used it there yet.",
             place = place
         )
     } else {
         tr!(
+            safety,
             "Run it on {place}? MyXterm hasn't done that there yet.",
             place = place
         )
     });
-    if e.kind == Kind::Ssh && e.ssh.engine() == myxterm_sessions::Engine::System {
+    if by_ssh_config(e) {
         out.push(
-            tr!("This session uses the system's OpenSSH: your ssh config can lead it elsewhere.")
-                .to_owned(),
+            tr!(
+                safety,
+                "This session uses the system's OpenSSH: your ssh config can lead it elsewhere."
+            )
+            .to_owned(),
         );
     }
     out
+}
+
+/// The system's ssh reads its own config: what the session says may not be where it goes.
+fn by_ssh_config(e: &Entry) -> bool {
+    e.kind == Kind::Ssh && e.ssh.engine() == myxterm_sessions::Engine::System
+}
+
+/// The same warning once above a list, for the sessions in it that it is about.
+pub(super) fn ssh_config_line<'a>(listed: impl Iterator<Item = &'a Entry>) -> Option<String> {
+    let n = listed.filter(|e| by_ssh_config(e)).count();
+    (n > 0).then(|| {
+        trn!(
+            safety,
+            n = n,
+            one = "{n} session in the list uses the system's OpenSSH: your ssh config can lead it elsewhere than the list says.",
+            other = "{n} sessions in the list use the system's OpenSSH: your ssh config can lead them elsewhere than the list says."
+        )
+    })
 }
 
 pub(super) fn answer_label(a: Answer) -> &'static str {
@@ -226,37 +387,44 @@ pub(super) fn answer_label(a: Answer) -> &'static str {
 }
 
 /// Lines that name each session with its host, port and route, one login after another: what "Use the login for these" is
-/// about.
-pub(super) fn list_lines(store: &Store, offers: &[Offer]) -> Vec<String> {
-    let session = |id: &str| store.get(id).cloned();
-    let mut logins: Vec<(Option<String>, Vec<String>)> = Vec::new();
+/// about. The place comes first: a name may come from somebody else and look like one.
+pub(super) fn list_lines(store: &Store, offers: &[Offer], logins: &Logins) -> Vec<String> {
+    let by_id: HashMap<&str, &Entry> = (store.entries().iter())
+        .map(|e| (e.id.as_str(), e))
+        .collect();
+    let session = |id: &str| by_id.get(id).map(|e| (*e).clone());
+    let listed = || offers.iter().filter_map(|o| by_id.get(o.id.as_str()));
+    let mut groups: Vec<(Option<String>, Vec<String>)> = Vec::new();
     for o in offers {
-        let Some(e) = store.get(&o.id) else { continue };
-        let mut line = format!(
-            "{} \u{b7} {}",
-            teams_words::plain(&e.name),
-            leads_to(e, &session)
-        ); // l10n: not-ui a name and its place
+        let Some(e) = by_id.get(o.id.as_str()) else {
+            continue;
+        };
+        let mut place = leads_to(e, o.credential.as_deref(), &session);
         if let Some(command) = o.root.and_then(BecomeRoot::command) {
-            line = tr!(
+            place = tr!(
                 "{session}, then {command}",
-                session = line,
+                session = place,
                 command = command
             );
         }
-        match logins.iter_mut().find(|(l, _)| *l == o.credential) {
+        let line = tr!(
+            "{place} (session \u{201c}{name}\u{201d})",
+            place = place,
+            name = teams_words::plain(&e.name)
+        );
+        match groups.iter_mut().find(|(l, _)| *l == o.credential) {
             Some((_, lines)) => lines.push(line),
-            None => logins.push((o.credential.clone(), vec![line])),
+            None => groups.push((o.credential.clone(), vec![line])),
         }
     }
-    let mut out = Vec::new();
-    for (login, lines) in logins {
+    let mut out: Vec<String> = ssh_config_line(listed().copied()).into_iter().collect();
+    for (login, lines) in groups {
         out.push(match login {
             Some(id) => trn!(
                 n = lines.len(),
                 one = "The login \u{201c}{login}\u{201d} of its folder hasn't been used for {n} session yet:",
                 other = "The login \u{201c}{login}\u{201d} of their folder hasn't been used for {n} sessions yet:",
-                login = login_name(&id).unwrap_or_default()
+                login = logins.or_deleted(&id)
             ),
             None => tr!("Become root as the folder says, not done there yet:").to_owned(),
         });
@@ -357,26 +525,29 @@ impl Workspace {
         }
     }
 
-    /// What "Open all" can ask about at once: never PROD, which asks in its own tab, no login that was deleted, and no
-    /// host that a login's own list leaves out, as far as it was read in this run (the broker refuses those anyway).
+    /// What "Open all" can ask about at once: never PROD nor what leads to a PROD session's machine, which ask in their own
+    /// tabs, no login that was deleted, and no host that a login's own list leaves out, as far as it was read in this run (the broker refuses those anyway).
     pub(super) fn offers_to_list(&self, ids: &[String]) -> Vec<Offer> {
         let Some(store) = &self.store else {
             return Vec::new();
         };
-        let mut known: HashMap<String, bool> = HashMap::new();
-        (store.offers_of(ids.iter().map(String::as_str)).into_iter())
+        let offers = store.offers_of(ids.iter().map(String::as_str));
+        if offers.is_empty() {
+            return offers;
+        }
+        let logins = Logins::default();
+        let prod = crate::place::ProdPlaces::of(store.entries());
+        let session = |id: &str| store.get(id).cloned();
+        (offers.into_iter())
             .filter(|o| !o.prod)
+            .filter(|o| !(store.get(&o.id)).is_some_and(|e| prod.leads(e, &session)))
             .filter(|o| {
                 let login = (o.credential.as_deref()).and_then(crate::vault_io::cached);
                 login.is_none_or(|c| {
                     (store.get(&o.id)).is_some_and(|e| c.allows_host(e.host.trim()))
                 })
             })
-            .filter(|o| {
-                (o.credential.as_ref()).is_none_or(|id| {
-                    *(known.entry(id.clone())).or_insert_with(|| login_name(id).is_some())
-                })
-            })
+            .filter(|o| (o.credential.as_deref()).is_none_or(|id| logins.name(id).is_some()))
             .collect()
     }
 
@@ -403,6 +574,12 @@ impl Workspace {
         self.store
             .as_ref()
             .map_or_else(|| Resolved::own(e), |s| s.resolve(e))
+    }
+
+    /// Whether `e` is PROD, or a PROD session is on its machine or on its way: then it is asked about by itself.
+    pub(super) fn leads_to_prod(&self, e: &Entry) -> bool {
+        let session = |id: &str| self.saved_entry(id).cloned();
+        crate::place::ProdPlaces::of(self.saved_entries()).leads(e, &session)
     }
 
     /// What the person has to agree to before session `id` takes it from its folder.
@@ -434,15 +611,70 @@ impl Workspace {
 
     /// Whether an SSH session has something to ask before it opens. A remote desktop asks on its own sign-in card.
     pub(super) fn folder_asks(&self, e: &Entry) -> bool {
-        e.kind == Kind::Ssh && self.offer_to_show(&e.id).is_some()
+        e.kind == Kind::Ssh && self.offer_to_show(&e.id, &Logins::default()).is_some()
+    }
+
+    /// Reads the records of the logins in `offers` that nobody has read in this run, away from this thread, then calls `then`.
+    /// They say whose name signs in and which hosts a login is for; no secret is among it. A question is on screen before
+    /// that and says what it doesn't know yet. When they can't be read, it stays as it is.
+    pub(super) fn read_offered<'a>(
+        &self,
+        offers: impl Iterator<Item = &'a Offer>,
+        window: &Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        let mut ids: Vec<String> = offers
+            .filter_map(|o| o.credential.clone())
+            .filter(|id| !crate::vault_io::is_cached(id))
+            .collect();
+        ids.sort();
+        ids.dedup();
+        if ids.is_empty() {
+            return;
+        }
+        let read = crate::vault_io::spawn(move || crate::vault_io::read_details_blocking(&ids));
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(())) = read.await {
+                let _ = this.update_in(cx, then);
+            }
+        })
+        .detach();
+    }
+
+    /// The words of `offer`'s question, from the state it was made from.
+    fn folder_lines(&self, offer: &Offer) -> Option<Modal<Vec<String>>> {
+        let e = self.saved_entry(&offer.id)?;
+        let session = |id: &str| self.saved_entry(id).cloned();
+        let (prod, signs) = (self.leads_to_prod(e), self.signs_shown(e));
+        Some(question(e, offer, &signs, prod, &session))
+    }
+
+    /// The login's record was read: the question of tab `key` names the user.
+    fn folder_lines_again(&mut self, key: u64, cx: &mut Context<Self>) {
+        let asked = |ws: &Self| match ws.tab_index(key).and_then(|i| ws.tabs.get(i)) {
+            Some(Tab::Cold(t)) => t.ask.folder.as_ref().map(|q| q.offer.clone()),
+            _ => None,
+        };
+        // Of something that has changed since, the words stay: the answer is refused.
+        let lines = asked(self)
+            .filter(|o| self.folder_offer(&o.id).as_ref() == Some(o))
+            .and_then(|o| self.folder_lines(&o));
+        if let Some(lines) = lines
+            && let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get_mut(i))
+            && let Some(q) = &mut t.ask.folder
+        {
+            q.lines = lines;
+            cx.notify();
+        }
     }
 
     /// An offer that can be answered: a login that was deleted can't, its pane says so.
-    pub(super) fn offer_to_show(&self, id: &str) -> Option<Offer> {
+    pub(super) fn offer_to_show(&self, id: &str, logins: &Logins) -> Option<Offer> {
         self.folder_offer(id).filter(|o| {
             o.credential
                 .as_deref()
-                .is_none_or(|c| login_name(c).is_some())
+                .is_none_or(|c| logins.name(c).is_some())
         })
     }
 
@@ -459,23 +691,27 @@ impl Workspace {
         let Some(Tab::Cold(t)) = self.tabs.get(i) else {
             return false;
         };
+        let logins = Logins::default();
         let found = t.saved.panes.iter().enumerate().find_map(|(j, p)| {
             let id = p
                 .session
                 .as_deref()
                 .filter(|id| !t.moves.contains_key(*id))?;
-            let e = self.saved_entry(id).filter(|e| e.kind == Kind::Ssh)?;
-            let offer = self.offer_to_show(id)?;
-            (t.ask.not_now.get(&j) != Some(&offer)).then(|| {
-                // From the state the offer was made from.
-                let place = leads_to(e, &|id| self.saved_entry(id).cloned());
-                let lines = question(e, &offer, &self.signs_shown(e), &place);
-                (j, offer, lines)
-            })
+            self.saved_entry(id).filter(|e| e.kind == Kind::Ssh)?;
+            let offer = self.offer_to_show(id, &logins)?;
+            if t.ask.not_now.get(&j) == Some(&offer) {
+                return None;
+            }
+            let lines = self.folder_lines(&offer)?;
+            Some((j, offer, lines))
         });
         let Some((pane, offer, lines)) = found else {
             return false;
         };
+        let key = t.uid;
+        self.read_offered(std::iter::once(&offer), window, cx, move |ws, _, cx| {
+            ws.folder_lines_again(key, cx)
+        });
         let question = Question {
             pane,
             offer,
@@ -642,7 +878,8 @@ impl Workspace {
                 .flex()
                 .flex_col()
                 .gap(px(4.0))
-                .children(q.lines.iter().cloned().map(line))
+                .children(q.lines.text.iter().cloned().map(line))
+                .children((q.lines.original.clone()).map(|o| lang::original_block(None, o)))
                 .when_some(q.error.clone(), |d, e| {
                     d.child(
                         div()

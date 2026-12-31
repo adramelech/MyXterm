@@ -429,6 +429,11 @@ src = "the automatic reconnect was stopped"
 tgt = "se detuvo la reconexión automática"
 draft = "machine"
 
+[msg.03475bacd714748c]
+src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the system's OpenSSH, and this connection uses the built-in SSH engine, which may reach another computer. Type the password, or choose the built-in engine for this session."
+tgt = "La credencial «{login}» de la carpeta «{folder}» no se usa aquí: la permitió para el OpenSSH del sistema, y esta conexión usa el motor SSH integrado, que puede llegar a otro equipo. Escriba la contraseña o elija el motor integrado para esta sesión."
+draft = "machine"
+
 [msg.0363e90f9c35f38d]
 ctx = "log timestamps"
 src = "Local"
@@ -4418,6 +4423,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Send (confirm)"
 tgt = "Enviar (confirmar)"
+draft = "machine"
+
+[msg.22983f92ceea2d90]
+src = "Which sessions may use the login of their folder isn't taken from the file: MyXterm asks again before the first use."
+tgt = "Qué sesiones pueden usar la credencial de su carpeta no se toma del archivo: MyXterm vuelve a preguntar antes del primer uso."
 draft = "machine"
 
 [msg.22a28d704c9b66fb]
@@ -12824,6 +12834,11 @@ src = "Send to the proxy"
 tgt = "Enviar al proxy"
 draft = "machine"
 
+[msg.6314a17dbeed52b3]
+src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the built-in SSH engine, and this tab uses the system's OpenSSH, which may reach another computer. Open the session again to use it."
+tgt = "La credencial «{login}» de la carpeta «{folder}» no se usa aquí: la permitió para el motor SSH integrado, y esta pestaña usa el OpenSSH del sistema, que puede llegar a otro equipo. Vuelva a abrir la sesión para usarla."
+draft = "machine"
+
 [msg.6322f45378212d39]
 ctx = "tab menu"
 src = "{label} · listening on {at}"
@@ -14210,6 +14225,11 @@ draft = "machine"
 [msg.6e91c75c171d23eb]
 src = "This version has a known security issue. Nothing will restart unless you choose it."
 tgt = "Esta versión tiene un problema de seguridad conocido. Nada se reiniciará a menos que usted lo elija."
+draft = "machine"
+
+[msg.6e98bafe73c45296]
+src = "{place}, with the login's user name"
+tgt = "{place}, con el nombre de usuario de la credencial"
 draft = "machine"
 
 [msg.6ea9da92e77e21f7]
@@ -15762,6 +15782,14 @@ src = "Restart MyXterm?"
 tgt = "¿Reiniciar MyXterm?"
 draft = "machine"
 
+[msg.79e3907b6d849ea8]
+src_one = "{text}… (and {n} more character)"
+src_other = "{text}… (and {n} more characters)"
+tgt_one = "{text}… (y {n} carácter más)"
+tgt_many = "{text}… (y {n} caracteres más)"
+tgt_other = "{text}… (y {n} caracteres más)"
+draft = "machine"
+
 [msg.79e4a8c3ebcd91d1]
 src_one = "{n} more isn't shown."
 src_other = "{n} more aren't shown."
@@ -16610,6 +16638,11 @@ draft = "machine"
 [msg.80a5ed889c84b57d]
 src = "It is PROD here."
 tgt = "Aquí es PROD."
+draft = "machine"
+
+[msg.80b3f3ec9fe7bf77]
+src = "{place} (session “{name}”)"
+tgt = "{place} (sesión «{name}»)"
 draft = "machine"
 
 [msg.80c716860089681f]
@@ -18141,6 +18174,11 @@ src_other = "{n} lines left out: {list}."
 tgt_one = "{n} línea omitida: {list}."
 tgt_many = "{n} líneas omitidas: {list}."
 tgt_other = "{n} líneas omitidas: {list}."
+draft = "machine"
+
+[msg.8ddebc6a80818885]
+src = "This login has no host list, so only what you allow here keeps its password from a host. You can give it one on the Credentials page."
+tgt = "Esta credencial no tiene lista de hosts: solo lo que permita aquí decide a qué hosts llega su contraseña. Puede darle una lista en la página Credenciales."
 draft = "machine"
 
 [msg.8de1b2c9aec4e155]
@@ -19837,6 +19875,11 @@ src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects
 tgt = "Sin conexión. ↩ conecta sin entrada compartida; Tab y luego ↩ conecta con la entrada compartida lista."
 draft = "machine"
 
+[msg.9ad8cdb7d9520cf3]
+src = "This is PROD. Check the host before you answer."
+tgt = "Esto es PROD. Compruebe el host antes de responder."
+draft = "machine"
+
 [msg.9ade18ec070a4024]
 src = "Delete the .reg file: your passwords are in it."
 tgt = "Elimine el archivo .reg: contiene sus contraseñas."
@@ -21414,6 +21457,11 @@ src = "Saving the new password of “{label}” in the {store}…"
 tgt = "Guardando la contraseña nueva de «{label}» en {store}…"
 draft = "machine"
 
+[msg.a6efdc06e0f3b6e2]
+src = "{session}: {place}"
+tgt = "{session}: {place}"
+draft = "machine"
+
 [msg.a6f9dad7eac64dbc]
 ctx = "question about a team's session"
 src = "Connect"
@@ -21665,6 +21713,14 @@ draft = "machine"
 [msg.a8a0347654298ba9]
 src = "The folder has to start with / or ~."
 tgt = "La carpeta debe empezar por / o ~."
+draft = "machine"
+
+[msg.a8a30140d2bfeae4]
+src_one = "{n} session in the list uses the system's OpenSSH: your ssh config can lead it elsewhere than the list says."
+src_other = "{n} sessions in the list use the system's OpenSSH: your ssh config can lead them elsewhere than the list says."
+tgt_one = "{n} sesión de la lista usa el OpenSSH del sistema: su configuración de ssh puede llevarla a un lugar distinto del que dice la lista."
+tgt_many = "{n} sesiones de la lista usan el OpenSSH del sistema: su configuración de ssh puede llevarlas a un lugar distinto del que dice la lista."
+tgt_other = "{n} sesiones de la lista usan el OpenSSH del sistema: su configuración de ssh puede llevarlas a un lugar distinto del que dice la lista."
 draft = "machine"
 
 [msg.a8a38a30b6526abb]
@@ -23559,6 +23615,14 @@ src = "This isn't a text file or an image that can be shown here. Download it to
 tgt = "No es un archivo de texto ni una imagen que se pueda mostrar aquí. Descárguelo para abrirlo."
 draft = "machine"
 
+[msg.b6d4e028cd60c8d4]
+src_one = "{n} is PROD, or leads to a PROD session's host: tick it to include it."
+src_other = "{n} are PROD, or lead to a PROD session's host: tick them to include them."
+tgt_one = "{n} es PROD o lleva al host de una sesión PROD: márquela para incluirla."
+tgt_many = "{n} son PROD o llevan al host de una sesión PROD: márquelas para incluirlas."
+tgt_other = "{n} son PROD o llevan al host de una sesión PROD: márquelas para incluirlas."
+draft = "machine"
+
 [msg.b6f57a3ef66fe365]
 ctx = "workspace row"
 src = "New workspace"
@@ -23679,14 +23743,6 @@ draft = "machine"
 [msg.b82d3334c2d2b26b]
 src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."
 tgt = "Formato OpenSSH, cifrado con aes256-ctr y bcrypt-pbkdf (24 rondas) como ssh-keygen. Los archivos existentes nunca se sobrescriben. La exportación a PuTTY (.ppk) aún no está disponible."
-draft = "machine"
-
-[msg.b82f3c58a66416d7]
-src_one = "{n} is PROD: tick it to include it."
-src_other = "{n} are PROD: tick them to include them."
-tgt_one = "{n} es PROD: márquela para incluirla."
-tgt_many = "{n} son PROD: márquelas para incluirlas."
-tgt_other = "{n} son PROD: márquelas para incluirlas."
 draft = "machine"
 
 [msg.b8450d1734692a32]
@@ -28240,6 +28296,11 @@ draft = "machine"
 [msg.d968e5d9da9e0a89]
 src = "TELNET · unencrypted"
 tgt = "TELNET · sin cifrar"
+draft = "machine"
+
+[msg.d96a629fc1bbd695]
+src = "{place}, as {user}"
+tgt = "{place}, como {user}"
 draft = "machine"
 
 [msg.d98a4c7c02a68b23]

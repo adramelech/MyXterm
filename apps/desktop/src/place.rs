@@ -5,6 +5,7 @@ use myxterm_sessions::{
     Engine, Entry, Kind, Offer, Origin, ProxyKind, Resolved, SessionsNow, SshOptions,
 };
 use myxterm_sshterm::broker::Still;
+use std::collections::HashSet;
 use std::sync::RwLock;
 
 /// The saved sessions of this run.
@@ -60,6 +61,54 @@ pub(crate) fn saved(id: &str) -> Option<Entry> {
     now()?.get(id)
 }
 
+/// Where the saved PROD sessions are. A list that is agreed to at once treats every session that leads there, or goes
+/// through there, as PROD, as a tunnel does (`ssh_tab::tunnel_prod`): the same machine may be saved twice.
+#[derive(Default)]
+pub(crate) struct ProdPlaces(HashSet<(String, u16)>);
+
+impl ProdPlaces {
+    pub(crate) fn of(sessions: &[Entry]) -> ProdPlaces {
+        let prod = sessions
+            .iter()
+            .filter(|e| matches!(e.kind, Kind::Ssh | Kind::Rdp) && e.is_prod());
+        ProdPlaces(prod.map(Self::at).collect())
+    }
+
+    /// The same, of the sessions as the file has them now.
+    pub(crate) fn now() -> ProdPlaces {
+        now().map_or_else(Default::default, |now| now.look(Self::of))
+    }
+
+    fn at(e: &Entry) -> (String, u16) {
+        let port = match e.kind == Kind::Rdp {
+            true => myxterm_sessions::RDP_PORT,
+            false => 22,
+        };
+        (e.host.trim().to_ascii_lowercase(), e.port.unwrap_or(port))
+    }
+
+    /// Whether `e` is PROD, or its machine or a hop on the way is a PROD session's. `session` finds the one that a remote
+    /// desktop goes through.
+    pub(crate) fn leads(&self, e: &Entry, session: &dyn Fn(&str) -> Option<Entry>) -> bool {
+        if e.is_prod() {
+            return true;
+        }
+        if self.0.is_empty() {
+            return false;
+        }
+        let hop = |spec: &str| {
+            crate::connect::parse_destination(spec.trim()).is_ok_and(|(_, host, port)| {
+                (self.0).contains(&(host.to_ascii_lowercase(), port.unwrap_or(22)))
+            })
+        };
+        self.0.contains(&Self::at(e))
+            || (e.jump.as_deref()).is_some_and(|j| j.split(',').any(hop))
+            || (e.desktop.tunnel_via.as_deref())
+                .and_then(session)
+                .is_some_and(|via| self.leads(&via, &|_| None))
+    }
+}
+
 fn is_saved(e: &Entry) -> bool {
     !e.id.is_empty() && e.origin == Origin::Saved
 }
@@ -78,9 +127,20 @@ fn signs_as(e: &Entry, engine: Engine, now: Option<(Entry, Resolved)>) -> Resolv
 /// with that login, its own or its folder's, when it is asked. For a host that isn't saved here (`~/.ssh/config`) there is
 /// nothing that could change.
 pub(crate) fn still(e: &Entry, credential: &str) -> Still {
-    still_as(e, credential, |now, id| {
+    still_on(e, e.ssh.engine(), credential)
+}
+
+/// [`still`] for a sign-in on `engine`, by the rule of [`signs_on`]: a folder's login goes out only on the engine it was
+/// agreed for, also when the session was changed, and agreed to again, while the sign-in was under way.
+pub(crate) fn still_on(e: &Entry, engine: Engine, credential: &str) -> Still {
+    still_as(e, credential, move |now, id| {
         let (e, r) = now.resolved(id)?;
-        Some((e, r.credential))
+        let login = if e.kind == Kind::Ssh && e.ssh.engine() != engine {
+            Resolved::own(&e).credential
+        } else {
+            r.credential
+        };
+        Some((e, login))
     })
 }
 

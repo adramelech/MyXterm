@@ -1721,6 +1721,7 @@ pub(super) fn apply_prod_right_paste(setting: bool) {
 impl Workspace {
     pub(super) fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
+        self.login_names = Default::default();
         self.prod_right_paste_ask = None;
         self.env_labels_init(cx);
         self.backups_refresh(cx);

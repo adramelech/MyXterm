@@ -430,6 +430,11 @@ src = "the automatic reconnect was stopped"
 tgt = "автоматическое переподключение остановлено"
 draft = "machine"
 
+[msg.03475bacd714748c]
+src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the system's OpenSSH, and this connection uses the built-in SSH engine, which may reach another computer. Type the password, or choose the built-in engine for this session."
+tgt = "Учётные данные «{login}» папки «{folder}» здесь не используются: вы разрешили их для системного OpenSSH, а это подключение использует встроенный движок SSH, который может привести к другому компьютеру. Введите пароль или выберите для этой сессии встроенный движок."
+draft = "machine"
+
 [msg.0363e90f9c35f38d]
 ctx = "log timestamps"
 src = "Local"
@@ -4401,6 +4406,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Send (confirm)"
 tgt = "Отправить (подтвердить)"
+draft = "machine"
+
+[msg.22983f92ceea2d90]
+src = "Which sessions may use the login of their folder isn't taken from the file: MyXterm asks again before the first use."
+tgt = "Какие сессии могут использовать учётные данные своей папки, из файла не берётся: MyXterm спросит снова перед первым использованием."
 draft = "machine"
 
 [msg.22a28d704c9b66fb]
@@ -12806,6 +12816,11 @@ src = "Send to the proxy"
 tgt = "Отправить на прокси"
 draft = "machine"
 
+[msg.6314a17dbeed52b3]
+src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the built-in SSH engine, and this tab uses the system's OpenSSH, which may reach another computer. Open the session again to use it."
+tgt = "Учётные данные «{login}» папки «{folder}» здесь не используются: вы разрешили их для встроенного движка SSH, а эта вкладка использует системный OpenSSH, который может привести к другому компьютеру. Откройте сессию заново, чтобы использовать их."
+draft = "machine"
+
 [msg.6322f45378212d39]
 ctx = "tab menu"
 src = "{label} · listening on {at}"
@@ -14192,6 +14207,11 @@ draft = "machine"
 [msg.6e91c75c171d23eb]
 src = "This version has a known security issue. Nothing will restart unless you choose it."
 tgt = "В этой версии есть известная проблема безопасности. Ничего не перезапустится, пока вы сами этого не выберете."
+draft = "machine"
+
+[msg.6e98bafe73c45296]
+src = "{place}, with the login's user name"
+tgt = "{place}, с именем пользователя из учётных данных"
 draft = "machine"
 
 [msg.6ea9da92e77e21f7]
@@ -15744,6 +15764,14 @@ src = "Restart MyXterm?"
 tgt = "Перезапустить MyXterm?"
 draft = "machine"
 
+[msg.79e3907b6d849ea8]
+src_one = "{text}… (and {n} more character)"
+src_other = "{text}… (and {n} more characters)"
+tgt_one = "{text}… (и ещё {n} символ)"
+tgt_few = "{text}… (и ещё {n} символа)"
+tgt_many = "{text}… (и ещё {n} символов)"
+draft = "machine"
+
 [msg.79e4a8c3ebcd91d1]
 src_one = "{n} more isn't shown."
 src_other = "{n} more aren't shown."
@@ -16592,6 +16620,11 @@ draft = "machine"
 [msg.80a5ed889c84b57d]
 src = "It is PROD here."
 tgt = "Здесь она PROD."
+draft = "machine"
+
+[msg.80b3f3ec9fe7bf77]
+src = "{place} (session “{name}”)"
+tgt = "{place} (сессия «{name}»)"
 draft = "machine"
 
 [msg.80c716860089681f]
@@ -18123,6 +18156,11 @@ src_other = "{n} lines left out: {list}."
 tgt_one = "{n} строка пропущена: {list}."
 tgt_few = "{n} строки пропущены: {list}."
 tgt_many = "{n} строк пропущено: {list}."
+draft = "machine"
+
+[msg.8ddebc6a80818885]
+src = "This login has no host list, so only what you allow here keeps its password from a host. You can give it one on the Credentials page."
+tgt = "У этих учётных данных нет списка хостов: только ваше разрешение здесь определяет, каким хостам достанется пароль. Список можно задать на странице «Учётные данные»."
 draft = "machine"
 
 [msg.8de1b2c9aec4e155]
@@ -19819,6 +19857,11 @@ src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects
 tgt = "Не подключено. ↩ — подключить без общего ввода; Tab, затем ↩ — подключить с готовым общим вводом."
 draft = "machine"
 
+[msg.9ad8cdb7d9520cf3]
+src = "This is PROD. Check the host before you answer."
+tgt = "Это PROD. Проверьте хост, прежде чем ответить."
+draft = "machine"
+
 [msg.9ade18ec070a4024]
 src = "Delete the .reg file: your passwords are in it."
 tgt = "Удалите файл .reg: в нём ваши пароли."
@@ -21396,6 +21439,11 @@ src = "Saving the new password of “{label}” in the {store}…"
 tgt = "Сохранение нового пароля для «{label}» в {store}…"
 draft = "machine"
 
+[msg.a6efdc06e0f3b6e2]
+src = "{session}: {place}"
+tgt = "{session}: {place}"
+draft = "machine"
+
 [msg.a6f9dad7eac64dbc]
 ctx = "question about a team's session"
 src = "Connect"
@@ -21647,6 +21695,14 @@ draft = "machine"
 [msg.a8a0347654298ba9]
 src = "The folder has to start with / or ~."
 tgt = "Папка должна начинаться с / или ~."
+draft = "machine"
+
+[msg.a8a30140d2bfeae4]
+src_one = "{n} session in the list uses the system's OpenSSH: your ssh config can lead it elsewhere than the list says."
+src_other = "{n} sessions in the list use the system's OpenSSH: your ssh config can lead them elsewhere than the list says."
+tgt_one = "{n} сессия из списка использует системный OpenSSH: ваша конфигурация ssh может привести её не туда, куда указывает список."
+tgt_few = "{n} сессии из списка используют системный OpenSSH: ваша конфигурация ssh может привести их не туда, куда указывает список."
+tgt_many = "{n} сессий из списка используют системный OpenSSH: ваша конфигурация ssh может привести их не туда, куда указывает список."
 draft = "machine"
 
 [msg.a8a38a30b6526abb]
@@ -23541,6 +23597,14 @@ src = "This isn't a text file or an image that can be shown here. Download it to
 tgt = "Это не текстовый файл и не изображение, которое можно показать здесь. Скачайте файл, чтобы открыть его."
 draft = "machine"
 
+[msg.b6d4e028cd60c8d4]
+src_one = "{n} is PROD, or leads to a PROD session's host: tick it to include it."
+src_other = "{n} are PROD, or lead to a PROD session's host: tick them to include them."
+tgt_one = "{n} — PROD или ведёт к хосту сессии PROD: отметьте, чтобы включить."
+tgt_few = "{n} — PROD или ведут к хосту сессии PROD: отметьте, чтобы включить."
+tgt_many = "{n} — PROD или ведут к хосту сессии PROD: отметьте, чтобы включить."
+draft = "machine"
+
 [msg.b6f57a3ef66fe365]
 ctx = "workspace row"
 src = "New workspace"
@@ -23661,14 +23725,6 @@ draft = "machine"
 [msg.b82d3334c2d2b26b]
 src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."
 tgt = "Формат OpenSSH, шифрование aes256-ctr и bcrypt-pbkdf (24 раунда), как в ssh-keygen. Существующие файлы никогда не перезаписываются. Экспорт в PuTTY (.ppk) пока недоступен."
-draft = "machine"
-
-[msg.b82f3c58a66416d7]
-src_one = "{n} is PROD: tick it to include it."
-src_other = "{n} are PROD: tick them to include them."
-tgt_one = "{n} — PROD: отметьте, чтобы включить."
-tgt_few = "{n} — PROD: отметьте, чтобы включить."
-tgt_many = "{n} — PROD: отметьте, чтобы включить."
 draft = "machine"
 
 [msg.b8450d1734692a32]
@@ -28222,6 +28278,11 @@ draft = "machine"
 [msg.d968e5d9da9e0a89]
 src = "TELNET · unencrypted"
 tgt = "TELNET · без шифрования"
+draft = "machine"
+
+[msg.d96a629fc1bbd695]
+src = "{place}, as {user}"
+tgt = "{place}, как {user}"
 draft = "machine"
 
 [msg.d98a4c7c02a68b23]

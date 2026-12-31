@@ -1581,6 +1581,7 @@ impl RdpView {
             _subs: vec![intercept, blur, to_field, Self::watch_displays(cx)],
         };
         view.preset_remember(cx);
+        view.read_folder_login(cx);
         view
     }
 
@@ -1700,6 +1701,7 @@ impl RdpView {
         self.signs = crate::place::signs(&entry);
         self.folder.set(&entry, &self.signs, cx);
         self.entry = *entry;
+        self.read_folder_login(cx);
         self.preset_remember(cx);
         cx.notify();
     }
