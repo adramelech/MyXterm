@@ -437,6 +437,10 @@ pub struct Settings {
     /// when the button is released. Off by default.
     #[serde(default)]
     pub copy_on_select: bool,
+    /// "Middle click pastes the selection" (TERM-152, Linux): what is selected in a terminal becomes the desktop's
+    /// primary selection, and a middle click pastes that. On by default, as in every terminal there.
+    #[serde(default = "yes")]
+    pub primary_selection: bool,
     /// "Text pointer over the terminal" (issue #391): the I-beam pointer over terminal text, as MobaXterm and Linux
     /// terminals show it. On by default; off keeps the arrow.
     #[serde(default = "yes")]
@@ -938,6 +942,7 @@ impl Default for Settings {
             rdp_client: RdpClient::Builtin,
             vnc_client: VncClient::Builtin,
             copy_on_select: false,
+            primary_selection: true,
             text_pointer: true,
             long_lines: false,
             mouse_paste: MousePaste::Off,

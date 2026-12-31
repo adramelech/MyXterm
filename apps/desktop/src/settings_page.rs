@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 88] = [
+pub(crate) const SETTINGS: [SettingDef; 89] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -629,6 +629,22 @@ pub(crate) const SETTINGS: [SettingDef; 88] = [
             tr!(
                 ctx = "setting search words",
                 "putty, copy, select, selection, clipboard, mouse, auto copy, highlight to copy"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // TERM-152: the primary selection, Linux only.
+    SettingDef {
+        id: "primary_selection",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Middle click pastes the selection").into()),
+        help: Msg(|| {
+            tr!("As in other Linux programs: what you select with the mouse in a terminal can be pasted with a middle click, here and elsewhere, without touching the clipboard. Several lines or hidden characters still wait for Enter, and PROD sessions refuse it. If \"Paste with the mouse\" uses the middle click, that pastes the clipboard instead.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "primary, primary selection, x11, middle click, middle button, mouse, copy, paste, select"
             )
         }),
         needs: Needs::Now,
@@ -1831,6 +1847,7 @@ impl Workspace {
             "text_pointer" => self.text_pointer != d.text_pointer,
             "long_lines" => self.long_lines != d.long_lines,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
+            "primary_selection" => self.primary_selection != d.primary_selection,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             SUGGESTIONS => self.suggestions != d.command_suggestions,
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
@@ -1939,6 +1956,10 @@ impl Workspace {
             "copy_on_select" => {
                 self.copy_on_select = d.copy_on_select;
                 crate::terminal_view::set_copy_on_select(self.copy_on_select);
+            }
+            "primary_selection" => {
+                self.primary_selection = d.primary_selection;
+                crate::terminal_view::set_primary_selection(self.primary_selection);
             }
             "text_pointer" => {
                 self.text_pointer = d.text_pointer;
@@ -2489,6 +2510,20 @@ impl Workspace {
                     |ws, _, cx| {
                         ws.copy_on_select = !ws.copy_on_select;
                         crate::terminal_view::set_copy_on_select(ws.copy_on_select);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "primary_selection" => self
+                .switch(
+                    "set-primary-selection",
+                    self.primary_selection,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.primary_selection = !ws.primary_selection;
+                        crate::terminal_view::set_primary_selection(ws.primary_selection);
                         ws.save_settings();
                         cx.notify();
                     },
@@ -4166,6 +4201,9 @@ pub(crate) fn shown_in(store: bool, d: &SettingDef) -> bool {
     if d.id == "rdp_win_key" {
         return myxterm_win_key::SUPPORTED;
     }
+    if d.id == "primary_selection" {
+        return cfg!(target_os = "linux");
+    }
     if d.id == "ui_language" {
         return crate::lang::row_shown(myxterm_l10n::catalog);
     }
@@ -4191,7 +4229,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 88] = [
+const SETTING_RESET_IDS: [&str; 89] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4219,6 +4257,7 @@ const SETTING_RESET_IDS: [&str; 88] = [
     "reset-highlight",
     "reset-highlight-rich",
     "reset-copy-on-select",
+    "reset-primary-selection",
     "reset-text-pointer",
     "reset-long-lines",
     "reset-mouse-paste",

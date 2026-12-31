@@ -5276,10 +5276,16 @@ impl TerminalView {
         }
         // "Copy on select" (TERM-124): the selection just finished with the mouse goes to the clipboard. A plain
         // click selects nothing and leaves the clipboard alone.
-        if copy_on_release(self.selecting, copy_on_select())
+        let (clipboard, primary) = (copy_on_select(), primary_selection());
+        if copy_on_release(self.selecting, clipboard || primary)
             && let Some(text) = self.session.selection_text()
         {
-            cx.write_to_clipboard(ClipboardItem::new_string(text));
+            if primary {
+                write_primary(&text, cx);
+            }
+            if clipboard {
+                cx.write_to_clipboard(ClipboardItem::new_string(text));
+            }
         }
         self.selecting = false;
         self.sel_pointer = None;
@@ -5345,6 +5351,13 @@ impl TerminalView {
         let selection = (right && setting.right_copies())
             .then(|| self.session.selection_text())
             .flatten();
+        // TERM-152 (Linux): the middle button pastes the primary selection, unless the setting gives it the clipboard.
+        let primary = !right && middle_is_primary(setting, primary_selection());
+        let setting = if primary {
+            crate::app_settings::MousePaste::MiddleClick
+        } else {
+            setting
+        };
         match click_paste(setting, right, refused, selection.is_some()) {
             ClickPaste::Ignore if right => {
                 window.focus(&self.focus, cx);
@@ -5394,7 +5407,16 @@ impl TerminalView {
                         false,
                     ));
                 }
-                let item = cx.read_from_clipboard();
+                let item = if primary {
+                    read_primary(cx)
+                } else {
+                    cx.read_from_clipboard()
+                };
+                if primary && item.is_none() {
+                    // Nothing is selected anywhere: a click that does nothing, as elsewhere.
+                    cx.notify();
+                    return;
+                }
                 let text = self.pasted_content(item, true, cx);
                 self.paste_from(text, true, cx);
             }
@@ -8734,6 +8756,40 @@ pub(crate) fn set_copy_on_select(on: bool) {
 
 pub(crate) fn copy_on_select() -> bool {
     COPY_ON_SELECT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// TERM-152: only where the desktop has a primary selection.
+static PRIMARY_SELECTION: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub(crate) fn set_primary_selection(on: bool) {
+    PRIMARY_SELECTION.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn primary_selection() -> bool {
+    cfg!(target_os = "linux") && PRIMARY_SELECTION.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Whether a middle click pastes the primary selection: not when the user gave that button the clipboard.
+fn middle_is_primary(setting: crate::app_settings::MousePaste, on: bool) -> bool {
+    on && !setting.pastes_on(false)
+}
+
+#[cfg(target_os = "linux")]
+fn write_primary(text: &str, cx: &App) {
+    cx.write_to_primary(ClipboardItem::new_string(text.to_owned()));
+}
+
+#[cfg(not(target_os = "linux"))]
+fn write_primary(_: &str, _: &App) {}
+
+#[cfg(target_os = "linux")]
+fn read_primary(cx: &App) -> Option<ClipboardItem> {
+    cx.read_from_primary()
+}
+
+#[cfg(not(target_os = "linux"))]
+fn read_primary(_: &App) -> Option<ClipboardItem> {
+    None
 }
 
 pub(crate) fn set_mouse_paste(choice: crate::app_settings::MousePaste) {
@@ -13257,6 +13313,49 @@ mod mouse_report_tests {
         assert_eq!(pointer_style(false, true, true), CursorStyle::Arrow);
         assert_eq!(pointer_style(true, true, true), CursorStyle::PointingHand);
         assert_eq!(pointer_style(true, false, false), CursorStyle::PointingHand);
+    }
+
+    /// TERM-152: a middle click pastes the primary selection only where nobody gave that button the clipboard.
+    #[test]
+    fn the_middle_click_belongs_to_the_clipboard_or_the_selection() {
+        use crate::app_settings::MousePaste::*;
+        for s in [Off, RightClick, RightCopyPaste] {
+            assert!(middle_is_primary(s, true) && !middle_is_primary(s, false));
+        }
+        assert!(!middle_is_primary(MiddleClick, true) && !middle_is_primary(Both, true));
+    }
+
+    /// What was selected comes back through the paste guard; the clipboard is neither read nor changed.
+    #[cfg(target_os = "linux")]
+    #[gpui::test]
+    fn a_selection_is_pasted_with_the_middle_button(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, b"uptime now\r\n");
+        cx.update(|_, cx| cx.write_to_clipboard(ClipboardItem::new_string("clip".into())));
+        let (from, to) = (at(&term, cx, 0.0, 0.0), at(&term, cx, 6.0, 0.0));
+        let none = Modifiers::none();
+        cx.simulate_mouse_move(from, None, none);
+        cx.simulate_mouse_down(from, MouseButton::Left, none);
+        cx.simulate_mouse_move(to, MouseButton::Left, none);
+        cx.simulate_mouse_up(to, MouseButton::Left, none);
+        let selected = term
+            .read_with(cx, |t, _| t.session.selection_text())
+            .expect("selected");
+        cx.simulate_mouse_down(to, MouseButton::Middle, none);
+        cx.simulate_mouse_up(to, MouseButton::Middle, none);
+        settle(cx);
+        assert_eq!(sent(&wire), selected);
+        let clip = cx.update(|_, cx| cx.read_from_clipboard().and_then(|i| i.text()));
+        assert_eq!(clip.as_deref(), Some("clip"));
+        // Several lines wait for Enter as any paste does.
+        cx.update(|_, cx| cx.write_to_primary(ClipboardItem::new_string("a\nb\n".into())));
+        cx.simulate_mouse_down(to, MouseButton::Middle, none);
+        cx.simulate_mouse_up(to, MouseButton::Middle, none);
+        settle(cx);
+        assert_eq!(sent(&wire), "");
+        assert!(
+            term.read_with(cx, |t, _| t.pending_paste_for_test())
+                .is_some()
+        );
     }
 
     /// Right and middle buttons go to the program while it has the mouse (mc's menus, tmux), whatever the

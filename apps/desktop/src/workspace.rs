@@ -1288,6 +1288,7 @@ pub struct Workspace {
     external_tools: Vec<crate::app_settings::ExternalTool>,
     /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
     copy_on_select: bool,
+    primary_selection: bool,
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
     /// TERM-146: long lines without wrapping, for panes without a switch of their own.
@@ -1945,6 +1946,10 @@ impl Workspace {
             copy_on_select: {
                 crate::terminal_view::set_copy_on_select(settings.copy_on_select);
                 settings.copy_on_select
+            },
+            primary_selection: {
+                crate::terminal_view::set_primary_selection(settings.primary_selection);
+                settings.primary_selection
             },
             text_pointer: {
                 crate::terminal_view::set_text_pointer(settings.text_pointer);
@@ -12034,6 +12039,7 @@ impl Workspace {
             highlight_rules: self.highlight_rules.clone(),
             external_tools: self.external_tools.clone(),
             copy_on_select: self.copy_on_select,
+            primary_selection: self.primary_selection,
             text_pointer: self.text_pointer,
             long_lines: self.long_lines,
             mouse_paste: self.mouse_paste,
