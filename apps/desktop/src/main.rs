@@ -206,6 +206,7 @@ actions!(
         ToggleHistoryPanel,
         ToggleMonitorPanel,
         ToggleSnippetsPanel,
+        ToggleSessionDetails,
         EditInLocalEditor,
         FilesAsRoot,
         PreviewFile,

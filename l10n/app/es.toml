@@ -833,6 +833,12 @@ src = "Your ssh config adds {line} to this host, which your team has chosen. Cha
 tgt = "Su configuración de ssh añade {line} a este host, elegido por su equipo. Cambie la configuración o use el motor integrado en esta sesión."
 draft = "machine"
 
+[msg.05e9401696bb0327]
+ctx = "panel title"
+src = "Details"
+tgt = "Detalles"
+draft = "machine"
+
 [msg.06187dd75c40d536]
 ctx = "setting search words"
 src = "TERM, emulation, terminal type, vt100, vt220, xterm, xterm-256color"
@@ -1219,6 +1225,11 @@ draft = "machine"
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "No se pudo iniciar XQuartz: {e}"
+draft = "machine"
+
+[msg.094464ca79675f60]
+src = "Select a session to see its details here."
+tgt = "Seleccione una sesión para ver aquí sus detalles."
 draft = "machine"
 
 [msg.0944c093ada5c895]
@@ -3095,6 +3106,11 @@ src = "Bundled, default"
 tgt = "Incluida, predeterminada"
 draft = "machine"
 
+[msg.190b1d0e79fe7a2d]
+src = "It can't be saved: {why}."
+tgt = "No se puede guardar: {why}."
+draft = "machine"
+
 [msg.1912ed802165b933]
 ctx = "connect stage"
 src = "Signing in…"
@@ -3841,6 +3857,12 @@ src = "Not accepted yet: another command of this agent is still running. The car
 tgt = "Aún no aceptado: otro comando de este agente sigue en ejecución. La tarjeta se queda."
 draft = "machine"
 
+[msg.1ea383e6ec495ddb]
+ctx = "session details"
+src = "Address"
+tgt = "Dirección"
+draft = "machine"
+
 [msg.1ea6a2f68ab1ca75]
 ctx = "snippet sheet"
 src = "Remove"
@@ -4461,6 +4483,12 @@ draft = "machine"
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "Hay más de los que muestra esta lista."
+draft = "machine"
+
+[msg.237abeb39c1eb80d]
+ctx = "changed detail"
+src = "Save"
+tgt = "Guardar"
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -5458,6 +5486,12 @@ draft = "machine"
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "es un archivo oculto"
+draft = "machine"
+
+[msg.2add2fa490013b74]
+ctx = "session details"
+src = "Sessions"
+tgt = "Sesiones"
 draft = "machine"
 
 [msg.2ae535c54080a81d]
@@ -7965,6 +7999,11 @@ src = "Cancel run"
 tgt = "Cancelar ejecución"
 draft = "machine"
 
+[msg.3f48c6468ad96de5]
+src = "Can't change the session: {why}."
+tgt = "No se puede cambiar la sesión: {why}."
+draft = "machine"
+
 [msg.3f5419b32d299b04]
 src = "Forget"
 tgt = "Olvidar"
@@ -10415,6 +10454,12 @@ src = "Sessions sidebar"
 tgt = "Barra lateral de sesiones"
 draft = "machine"
 
+[msg.51722c64bb489dae]
+ctx = "session details"
+src = "Port"
+tgt = "Puerto"
+draft = "machine"
+
 [msg.51749cb36b1725cf]
 ctx = "card button"
 src = "Edit session…"
@@ -10815,6 +10860,12 @@ draft = "machine"
 [msg.54648eb9e6f3eeec]
 src = "Add to favorites"
 tgt = "Agregar a favoritos"
+draft = "machine"
+
+[msg.54754f992a7da1fe]
+ctx = "session details"
+src = "Name"
+tgt = "Nombre"
 draft = "machine"
 
 [msg.547691b58aec9379]
@@ -12430,6 +12481,12 @@ draft = "machine"
 [msg.61477103c2c4d7d7]
 src = "There are {n} tools, the most there can be."
 tgt = "Hay {n} herramientas, el máximo posible."
+draft = "machine"
+
+[msg.6149758a0bdd8f75]
+ctx = "session details"
+src = "Folder"
+tgt = "Carpeta"
 draft = "machine"
 
 [msg.615294d6a41db35c]
@@ -15129,6 +15186,12 @@ src = "Following the terminal folder (click to stop)"
 tgt = "Siguiendo la carpeta del terminal (clic para detener)"
 draft = "machine"
 
+[msg.76a499f10118174d]
+ctx = "session details"
+src = "Protocol"
+tgt = "Protocolo"
+draft = "machine"
+
 [msg.76c97f79553cb980]
 src = "MyXterm will forget that this host and port used TLS and its trusted certificate: a server that now offers no TLS is no longer stopped as a downgrade. Only do this if the server was really reconfigured."
 tgt = "MyXterm olvidará que este host y puerto usaron TLS y su certificado de confianza: un servidor que ahora no ofrezca TLS ya no se detendrá como degradación. Haga esto solo si el servidor se reconfiguró de verdad."
@@ -15223,6 +15286,11 @@ draft = "machine"
 ctx = "open all notes"
 src = "{all}."
 tgt = "{all}."
+draft = "machine"
+
+[msg.7794c95f686ba7bd]
+src = "Session details"
+tgt = "Detalles de la sesión"
 draft = "machine"
 
 [msg.7797cca602231b1b]
@@ -17880,6 +17948,12 @@ src = "What changes in {path}:"
 tgt = "Qué cambia en {path}:"
 draft = "machine"
 
+[msg.8dc7d535a0e87199]
+ctx = "session details"
+src = "Shell"
+tgt = "Shell"
+draft = "machine"
+
 [msg.8dd00ab8c7d67d76]
 src = "Security update {v} available, high severity"
 tgt = "Actualización de seguridad {v} disponible, gravedad alta"
@@ -19852,6 +19926,11 @@ src = "Forwards"
 tgt = "Reenvíos"
 draft = "machine"
 
+[msg.9d0f7f6c164d8a27]
+src = "tab to the other button, then ↩ · esc goes back to the field"
+tgt = "tab al otro botón, luego ↩ · esc vuelve al campo"
+draft = "machine"
+
 [msg.9d17cee424d742dd]
 src = "The backups can't be listed: {e}."
 tgt = "No se puede mostrar la lista de copias de seguridad: {e}."
@@ -19860,6 +19939,12 @@ draft = "machine"
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "Tinte del fondo"
+draft = "machine"
+
+[msg.9d2e0aa5e532a7c7]
+ctx = "session details"
+src = "Host"
+tgt = "Host"
 draft = "machine"
 
 [msg.9d37cea1f001d558]
@@ -20674,6 +20759,12 @@ src = "Copies the typed file into your Downloads folder"
 tgt = "Copia el archivo escrito en su carpeta Descargas"
 draft = "machine"
 
+[msg.a3d24ff5e136770a]
+ctx = "changed detail"
+src = "Discard"
+tgt = "Descartar"
+draft = "machine"
+
 [msg.a3d9e27a08bcbeba]
 src = "These monitors together are larger than an RDP desktop can be here ({w}×{h}). Choose fewer in Edit session."
 tgt = "Estos monitores juntos son más grandes de lo que puede ser aquí un escritorio RDP ({w}×{h}). Elija menos en Editar sesión."
@@ -21341,6 +21432,12 @@ draft = "machine"
 [msg.a869cb01306b5edc]
 src = "“{name}”: {fields}"
 tgt = "«{name}»: {fields}"
+draft = "machine"
+
+[msg.a87351cc4bd25d65]
+ctx = "session details"
+src = "Edit session"
+tgt = "Editar sesión"
 draft = "machine"
 
 [msg.a875355fd1b89c39]
@@ -25039,6 +25136,11 @@ tgt_many = "{n} archivos aún no están en este equipo; la aplicación de nube t
 tgt_other = "{n} archivos aún no están en este equipo; la aplicación de nube todavía tiene que traerlos."
 draft = "machine"
 
+[msg.c4b00ccc2e8174a3]
+src = "Discard changes or save?"
+tgt = "¿Descartar los cambios o guardar?"
+draft = "machine"
+
 [msg.c4c9ceadb109cc0f]
 src = "Couldn't save preferences: {e}"
 tgt = "No se pudieron guardar las preferencias: {e}"
@@ -25407,6 +25509,12 @@ draft = "machine"
 [msg.c74e174f8d6be5be]
 src = "mosh isn't installed. Install it with Homebrew (brew install mosh) or MacPorts (sudo port install mosh)."
 tgt = "mosh no está instalado. Instálelo con Homebrew (brew install mosh) o MacPorts (sudo port install mosh)."
+draft = "machine"
+
+[msg.c7526fe52412e8dd]
+ctx = "session details"
+src = "User name"
+tgt = "Nombre de usuario"
 draft = "machine"
 
 [msg.c7592e79ac5a622c]
@@ -26096,6 +26204,11 @@ src = "Open in"
 tgt = "Abrir en"
 draft = "machine"
 
+[msg.cc7fd9caa90ae458]
+src = "{field} of {name}: {old} → {new}"
+tgt = "{field} de {name}: {old} → {new}"
+draft = "machine"
+
 [msg.cc827a4f560f66b7]
 src = "A session cannot survive the restart: it is disconnected. Its tab comes back not connected and waits for Connect; nothing connects by itself."
 tgt = "Una sesión no sobrevive al reinicio: se desconecta. Su pestaña vuelve sin conexión y espera a Conectar; nada se conecta por sí solo."
@@ -26104,6 +26217,12 @@ draft = "machine"
 [msg.cc84ffd8b7a3830d]
 src = "Choose the SSH server that carries the tunnel."
 tgt = "Elija el servidor SSH que lleva el túnel."
+draft = "machine"
+
+[msg.cc8eaf0cbd64023c]
+ctx = "session details"
+src = "Serial port"
+tgt = "Puerto serie"
 draft = "machine"
 
 [msg.ccaaede2a561029d]
@@ -32090,6 +32209,12 @@ src = "{label} · failed: {e}"
 tgt = "{label} · falló: {e}"
 draft = "machine"
 
+[msg.f8cd046267b9e5b1]
+ctx = "session details"
+src = "Description"
+tgt = "Descripción"
+draft = "machine"
+
 [msg.f8d406618f2a81c9]
 src = "Message from the gateway"
 tgt = "Mensaje de la puerta de enlace"
@@ -32388,6 +32513,14 @@ draft = "machine"
 ctx = "status bar figure, very short"
 src = "DISK"
 tgt = "DISCO"
+draft = "machine"
+
+[msg.fb30f7e8d469729e]
+src_one = "{n} item selected"
+src_other = "{n} items selected"
+tgt_one = "{n} elemento seleccionado"
+tgt_many = "{n} elementos seleccionados"
+tgt_other = "{n} elementos seleccionados"
 draft = "machine"
 
 [msg.fb40117a2c73c818]
@@ -32936,6 +33069,11 @@ draft = "machine"
 [msg.ff557a01ced7866f]
 src = "Presets"
 tgt = "Preajustes"
+draft = "machine"
+
+[msg.ff5f182d2ab9a54a]
+src = "Changed the details of {name}."
+tgt = "Se cambiaron los detalles de {name}."
 draft = "machine"
 
 [msg.ff684617be458fb1]

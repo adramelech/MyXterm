@@ -1879,6 +1879,8 @@ pub enum Op {
     Restore(Box<removed::Removal>),
     /// Rename one session (the tree's F2), undoable like the rest (RC1 S12.02). The name is trimmed; empty is refused.
     RenameSession { id: String, name: String },
+    /// Replaces a session by a checked copy of itself with other values (the details below the session list).
+    Edit(Box<Entry>),
     /// Arrange a folder by hand (issue #228): `ids` is the folder's order as shown. Listed sessions that are
     /// elsewhere move into it; each listed session takes its place; any other session in the folder (one another
     /// window added meanwhile) loses its place and follows by name.
@@ -2729,6 +2731,17 @@ impl Store {
                     return Ok(false);
                 }
                 e.name = name.to_string();
+                true
+            }
+            Op::Edit(mut entry) => {
+                web_host_from_url(&mut entry);
+                let Some(e) = self.entries.iter_mut().find(|e| e.id == entry.id) else {
+                    return invalid("That session no longer exists.");
+                };
+                if *e == *entry {
+                    return Ok(false);
+                }
+                *e = *entry;
                 true
             }
             Op::SetIcon { ids, icon } => {
@@ -4191,6 +4204,28 @@ folder = "2026/december"
             });
             assert!(matches!(r, Err(Error::Invalid(_))), "{r:?}");
         }
+        assert_eq!(s.entries(), &original[..]);
+    }
+
+    #[test]
+    fn editing_a_session_is_one_undoable_operation() {
+        let mut s = store_with("edit", &[("a", &["DC"], None), ("b", &[], None)]);
+        let original = s.entries().to_vec();
+        let mut new = named(&s, "a");
+        new.host = "192.0.2.77".into();
+        new.notes = Some("rack 4".into());
+        let undo = s
+            .apply(Op::Edit(Box::new(new.clone())))
+            .expect("edit")
+            .expect("changed");
+        assert_eq!(named(&Store::load(s.path()).expect("reload"), "a"), new);
+        let same = s.apply(Op::Edit(Box::new(new.clone()))).expect("the same");
+        assert!(same.is_none(), "writes nothing");
+        s.undo(undo).expect("undo");
+        assert_eq!(s.entries(), &original[..]);
+        new.id = "gone".into();
+        let r = s.apply(Op::Edit(Box::new(new)));
+        assert!(matches!(r, Err(Error::Invalid(_))), "{r:?}");
         assert_eq!(s.entries(), &original[..]);
     }
 

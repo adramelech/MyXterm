@@ -292,6 +292,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("network-tools", "a-nettools", [], [], OpenNetTools),
         def!("host-monitor", "a-monitor-panel", [], [], ToggleMonitorPanel),
         def!("snippets", "a-snippets-panel", [], [], ToggleSnippetsPanel),
+        def!("session-details", "a-details", [], [], ToggleSessionDetails),
         def!("run-on-hosts", "a-run-on", [], [], RunOnHosts),
         def!("multi-input", "a-multi", ["cmd-alt-i"], ["ctrl-shift-i"], ToggleMultiInput),
         def!("multi-input-include", "a-mi-include", [], [], MultiInputIncludePane),

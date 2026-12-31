@@ -833,6 +833,12 @@ src = "Your ssh config adds {line} to this host, which your team has chosen. Cha
 tgt = "Ваш конфіг ssh додає {line} для цього хоста, який вибрала ваша команда. Змініть конфіг або ввімкніть у цьому сеансі вбудований рушій."
 draft = "machine"
 
+[msg.05e9401696bb0327]
+ctx = "panel title"
+src = "Details"
+tgt = "Подробиці"
+draft = "machine"
+
 [msg.06187dd75c40d536]
 ctx = "setting search words"
 src = "TERM, emulation, terminal type, vt100, vt220, xterm, xterm-256color"
@@ -1219,6 +1225,11 @@ draft = "machine"
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "Не вдалося запустити XQuartz: {e}"
+draft = "machine"
+
+[msg.094464ca79675f60]
+src = "Select a session to see its details here."
+tgt = "Виберіть сеанс, щоб побачити тут подробиці."
 draft = "machine"
 
 [msg.0944c093ada5c895]
@@ -3095,6 +3106,11 @@ src = "Bundled, default"
 tgt = "Вбудований, типовий"
 draft = "machine"
 
+[msg.190b1d0e79fe7a2d]
+src = "It can't be saved: {why}."
+tgt = "Зберегти неможливо: {why}."
+draft = "machine"
+
 [msg.1912ed802165b933]
 ctx = "connect stage"
 src = "Signing in…"
@@ -3841,6 +3857,12 @@ src = "Not accepted yet: another command of this agent is still running. The car
 tgt = "Поки не прийнято: інша команда цього агента ще виконується. Картка залишається."
 draft = "machine"
 
+[msg.1ea383e6ec495ddb]
+ctx = "session details"
+src = "Address"
+tgt = "Адреса"
+draft = "machine"
+
 [msg.1ea6a2f68ab1ca75]
 ctx = "snippet sheet"
 src = "Remove"
@@ -4461,6 +4483,12 @@ draft = "machine"
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "Їх більше, ніж показано в цьому списку."
+draft = "machine"
+
+[msg.237abeb39c1eb80d]
+ctx = "changed detail"
+src = "Save"
+tgt = "Зберегти"
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -5458,6 +5486,12 @@ draft = "machine"
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "це прихований файл"
+draft = "machine"
+
+[msg.2add2fa490013b74]
+ctx = "session details"
+src = "Sessions"
+tgt = "Сеанси"
 draft = "machine"
 
 [msg.2ae535c54080a81d]
@@ -7965,6 +7999,11 @@ src = "Cancel run"
 tgt = "Скасувати запуск"
 draft = "machine"
 
+[msg.3f48c6468ad96de5]
+src = "Can't change the session: {why}."
+tgt = "Не вдається змінити сеанс: {why}."
+draft = "machine"
+
 [msg.3f5419b32d299b04]
 src = "Forget"
 tgt = "Забути"
@@ -10415,6 +10454,12 @@ src = "Sessions sidebar"
 tgt = "Бічна панель сеансів"
 draft = "machine"
 
+[msg.51722c64bb489dae]
+ctx = "session details"
+src = "Port"
+tgt = "Порт"
+draft = "machine"
+
 [msg.51749cb36b1725cf]
 ctx = "card button"
 src = "Edit session…"
@@ -10815,6 +10860,12 @@ draft = "machine"
 [msg.54648eb9e6f3eeec]
 src = "Add to favorites"
 tgt = "Додати до вибраного"
+draft = "machine"
+
+[msg.54754f992a7da1fe]
+ctx = "session details"
+src = "Name"
+tgt = "Назва"
 draft = "machine"
 
 [msg.547691b58aec9379]
@@ -12430,6 +12481,12 @@ draft = "machine"
 [msg.61477103c2c4d7d7]
 src = "There are {n} tools, the most there can be."
 tgt = "Програм уже {n}, більше не можна."
+draft = "machine"
+
+[msg.6149758a0bdd8f75]
+ctx = "session details"
+src = "Folder"
+tgt = "Папка"
 draft = "machine"
 
 [msg.615294d6a41db35c]
@@ -15129,6 +15186,12 @@ src = "Following the terminal folder (click to stop)"
 tgt = "Стежить за папкою терміналу (клацніть, щоб зупинити)"
 draft = "machine"
 
+[msg.76a499f10118174d]
+ctx = "session details"
+src = "Protocol"
+tgt = "Протокол"
+draft = "machine"
+
 [msg.76c97f79553cb980]
 src = "MyXterm will forget that this host and port used TLS and its trusted certificate: a server that now offers no TLS is no longer stopped as a downgrade. Only do this if the server was really reconfigured."
 tgt = "MyXterm забуде, що цей хост і порт використовували TLS, та його довірений сертифікат: сервер, який тепер не пропонує TLS, більше не зупиняється як пониження захисту. Робіть це, лише якщо сервер справді переналаштовано."
@@ -15223,6 +15286,11 @@ draft = "machine"
 ctx = "open all notes"
 src = "{all}."
 tgt = "{all}."
+draft = "machine"
+
+[msg.7794c95f686ba7bd]
+src = "Session details"
+tgt = "Подробиці сеансу"
 draft = "machine"
 
 [msg.7797cca602231b1b]
@@ -17880,6 +17948,12 @@ src = "What changes in {path}:"
 tgt = "Що зміниться в {path}:"
 draft = "machine"
 
+[msg.8dc7d535a0e87199]
+ctx = "session details"
+src = "Shell"
+tgt = "Оболонка"
+draft = "machine"
+
 [msg.8dd00ab8c7d67d76]
 src = "Security update {v} available, high severity"
 tgt = "Доступне оновлення безпеки {v}, високий рівень серйозності"
@@ -19852,6 +19926,11 @@ src = "Forwards"
 tgt = "Переспрямування"
 draft = "machine"
 
+[msg.9d0f7f6c164d8a27]
+src = "tab to the other button, then ↩ · esc goes back to the field"
+tgt = "tab — друга кнопка, потім ↩ · esc повертає до поля"
+draft = "machine"
+
 [msg.9d17cee424d742dd]
 src = "The backups can't be listed: {e}."
 tgt = "Не вдається показати список резервних копій: {e}."
@@ -19860,6 +19939,12 @@ draft = "machine"
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "Відтінок тла"
+draft = "machine"
+
+[msg.9d2e0aa5e532a7c7]
+ctx = "session details"
+src = "Host"
+tgt = "Хост"
 draft = "machine"
 
 [msg.9d37cea1f001d558]
@@ -20674,6 +20759,12 @@ src = "Copies the typed file into your Downloads folder"
 tgt = "Копіює введений файл у вашу папку «Завантаження»"
 draft = "machine"
 
+[msg.a3d24ff5e136770a]
+ctx = "changed detail"
+src = "Discard"
+tgt = "Відкинути"
+draft = "machine"
+
 [msg.a3d9e27a08bcbeba]
 src = "These monitors together are larger than an RDP desktop can be here ({w}×{h}). Choose fewer in Edit session."
 tgt = "Разом ці монітори більші, ніж може бути тут робочий стіл RDP ({w}×{h}). Виберіть менше в налаштуваннях сеансу."
@@ -21341,6 +21432,12 @@ draft = "machine"
 [msg.a869cb01306b5edc]
 src = "“{name}”: {fields}"
 tgt = "«{name}»: {fields}"
+draft = "machine"
+
+[msg.a87351cc4bd25d65]
+ctx = "session details"
+src = "Edit session"
+tgt = "Редагувати сеанс"
 draft = "machine"
 
 [msg.a875355fd1b89c39]
@@ -25039,6 +25136,11 @@ tgt_few = "{n} файлів ще немає на цьому комп’ютер�
 tgt_many = "{n} файлів ще немає на цьому комп’ютері: хмарний застосунок їх поки не завантажив."
 draft = "machine"
 
+[msg.c4b00ccc2e8174a3]
+src = "Discard changes or save?"
+tgt = "Відкинути зміни чи зберегти?"
+draft = "machine"
+
 [msg.c4c9ceadb109cc0f]
 src = "Couldn't save preferences: {e}"
 tgt = "Не вдалося зберегти налаштування: {e}"
@@ -25407,6 +25509,12 @@ draft = "machine"
 [msg.c74e174f8d6be5be]
 src = "mosh isn't installed. Install it with Homebrew (brew install mosh) or MacPorts (sudo port install mosh)."
 tgt = "mosh не встановлено. Встановіть його через Homebrew (brew install mosh) або MacPorts (sudo port install mosh)."
+draft = "machine"
+
+[msg.c7526fe52412e8dd]
+ctx = "session details"
+src = "User name"
+tgt = "Ім’я користувача"
 draft = "machine"
 
 [msg.c7592e79ac5a622c]
@@ -26096,6 +26204,11 @@ src = "Open in"
 tgt = "Відкрити в"
 draft = "machine"
 
+[msg.cc7fd9caa90ae458]
+src = "{field} of {name}: {old} → {new}"
+tgt = "{field}, {name}: {old} → {new}"
+draft = "machine"
+
 [msg.cc827a4f560f66b7]
 src = "A session cannot survive the restart: it is disconnected. Its tab comes back not connected and waits for Connect; nothing connects by itself."
 tgt = "Сеанс не переживе перезапуску: його буде відключено. Його вкладка повернеться без підключення й чекатиме на «Підключитися»; само нічого не підключається."
@@ -26104,6 +26217,12 @@ draft = "machine"
 [msg.cc84ffd8b7a3830d]
 src = "Choose the SSH server that carries the tunnel."
 tgt = "Виберіть сервер SSH, через який проходить тунель."
+draft = "machine"
+
+[msg.cc8eaf0cbd64023c]
+ctx = "session details"
+src = "Serial port"
+tgt = "Послідовний порт"
 draft = "machine"
 
 [msg.ccaaede2a561029d]
@@ -32090,6 +32209,12 @@ src = "{label} · failed: {e}"
 tgt = "{label} · помилка: {e}"
 draft = "machine"
 
+[msg.f8cd046267b9e5b1]
+ctx = "session details"
+src = "Description"
+tgt = "Опис"
+draft = "machine"
+
 [msg.f8d406618f2a81c9]
 src = "Message from the gateway"
 tgt = "Повідомлення від шлюзу"
@@ -32388,6 +32513,14 @@ draft = "machine"
 ctx = "status bar figure, very short"
 src = "DISK"
 tgt = "ДИСК"
+draft = "machine"
+
+[msg.fb30f7e8d469729e]
+src_one = "{n} item selected"
+src_other = "{n} items selected"
+tgt_one = "Вибрано {n} елемент"
+tgt_few = "Вибрано {n} елементи"
+tgt_many = "Вибрано {n} елементів"
 draft = "machine"
 
 [msg.fb40117a2c73c818]
@@ -32936,6 +33069,11 @@ draft = "machine"
 [msg.ff557a01ced7866f]
 src = "Presets"
 tgt = "Набори параметрів"
+draft = "machine"
+
+[msg.ff5f182d2ab9a54a]
+src = "Changed the details of {name}."
+tgt = "Змінено дані сеансу {name}."
 draft = "machine"
 
 [msg.ff684617be458fb1]

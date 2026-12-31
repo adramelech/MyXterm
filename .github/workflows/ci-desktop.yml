@@ -84,7 +84,8 @@ jobs:
       PACKAGE: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
     # Windows on a cold cache (no cache for this PR yet, and the repo's 10 GB cache limit evicts the ~3 GB Windows cache
     # often) takes 55-65 minutes; a job cancelled by the timeout saves no cache, so every retry starts cold again.
-    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 90 || 60 }}
+    # The Mac's tests take about 30 minutes; with the app's build after them it ran into 60 (PR 552, 557).
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Toolchain (from rust-toolchain.toml)

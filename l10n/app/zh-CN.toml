@@ -807,6 +807,12 @@ src = "Your ssh config adds {line} to this host, which your team has chosen. Cha
 tgt = "您的 ssh 配置为此主机（由您的团队选定）添加了 {line}。请更改配置，或将此会话设为内置引擎。"
 draft = "machine"
 
+[msg.05e9401696bb0327]
+ctx = "panel title"
+src = "Details"
+tgt = "详细信息"
+draft = "machine"
+
 [msg.06187dd75c40d536]
 ctx = "setting search words"
 src = "TERM, emulation, terminal type, vt100, vt220, xterm, xterm-256color"
@@ -1189,6 +1195,11 @@ draft = "machine"
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "无法启动 XQuartz：{e}"
+draft = "machine"
+
+[msg.094464ca79675f60]
+src = "Select a session to see its details here."
+tgt = "选择一个会话，在此查看其详细信息。"
 draft = "machine"
 
 [msg.0944c093ada5c895]
@@ -3019,6 +3030,11 @@ src = "Bundled, default"
 tgt = "内置，默认"
 draft = "machine"
 
+[msg.190b1d0e79fe7a2d]
+src = "It can't be saved: {why}."
+tgt = "无法保存：{why}。"
+draft = "machine"
+
 [msg.1912ed802165b933]
 ctx = "connect stage"
 src = "Signing in…"
@@ -3757,6 +3773,12 @@ src = "Not accepted yet: another command of this agent is still running. The car
 tgt = "暂未接受：此代理的另一条命令仍在运行。卡片保留。"
 draft = "machine"
 
+[msg.1ea383e6ec495ddb]
+ctx = "session details"
+src = "Address"
+tgt = "地址"
+draft = "machine"
+
 [msg.1ea6a2f68ab1ca75]
 ctx = "snippet sheet"
 src = "Remove"
@@ -4367,6 +4389,12 @@ draft = "machine"
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "数量超出此列表所显示的。"
+draft = "machine"
+
+[msg.237abeb39c1eb80d]
+ctx = "changed detail"
+src = "Save"
+tgt = "保存"
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -5340,6 +5368,12 @@ draft = "machine"
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "是隐藏文件"
+draft = "machine"
+
+[msg.2add2fa490013b74]
+ctx = "session details"
+src = "Sessions"
+tgt = "会话"
 draft = "machine"
 
 [msg.2ae535c54080a81d]
@@ -7793,6 +7827,11 @@ src = "Cancel run"
 tgt = "取消运行"
 draft = "machine"
 
+[msg.3f48c6468ad96de5]
+src = "Can't change the session: {why}."
+tgt = "无法更改会话：{why}。"
+draft = "machine"
+
 [msg.3f5419b32d299b04]
 src = "Forget"
 tgt = "忘记"
@@ -10207,6 +10246,12 @@ src = "Sessions sidebar"
 tgt = "会话侧边栏"
 draft = "machine"
 
+[msg.51722c64bb489dae]
+ctx = "session details"
+src = "Port"
+tgt = "端口"
+draft = "machine"
+
 [msg.51749cb36b1725cf]
 ctx = "card button"
 src = "Edit session…"
@@ -10599,6 +10644,12 @@ draft = "machine"
 [msg.54648eb9e6f3eeec]
 src = "Add to favorites"
 tgt = "添加到收藏"
+draft = "machine"
+
+[msg.54754f992a7da1fe]
+ctx = "session details"
+src = "Name"
+tgt = "名称"
 draft = "machine"
 
 [msg.547691b58aec9379]
@@ -12182,6 +12233,12 @@ draft = "machine"
 [msg.61477103c2c4d7d7]
 src = "There are {n} tools, the most there can be."
 tgt = "已有 {n} 个工具，已达上限。"
+draft = "machine"
+
+[msg.6149758a0bdd8f75]
+ctx = "session details"
+src = "Folder"
+tgt = "文件夹"
 draft = "machine"
 
 [msg.615294d6a41db35c]
@@ -14819,6 +14876,12 @@ src = "Following the terminal folder (click to stop)"
 tgt = "正在跟随终端所在文件夹（点击停止）"
 draft = "machine"
 
+[msg.76a499f10118174d]
+ctx = "session details"
+src = "Protocol"
+tgt = "协议"
+draft = "machine"
+
 [msg.76c97f79553cb980]
 src = "MyXterm will forget that this host and port used TLS and its trusted certificate: a server that now offers no TLS is no longer stopped as a downgrade. Only do this if the server was really reconfigured."
 tgt = "MyXterm 将忘记此主机和端口曾使用 TLS 及其受信任证书：此后若服务器不再提供 TLS，将不会再被当作降级攻击而拦截。仅在服务器确实重新配置过时才这样做。"
@@ -14913,6 +14976,11 @@ draft = "machine"
 ctx = "open all notes"
 src = "{all}."
 tgt = "{all}。"
+draft = "machine"
+
+[msg.7794c95f686ba7bd]
+src = "Session details"
+tgt = "会话详细信息"
 draft = "machine"
 
 [msg.7797cca602231b1b]
@@ -17528,6 +17596,12 @@ src = "What changes in {path}:"
 tgt = "{path} 中的更改："
 draft = "machine"
 
+[msg.8dc7d535a0e87199]
+ctx = "session details"
+src = "Shell"
+tgt = "Shell"
+draft = "machine"
+
 [msg.8dd00ab8c7d67d76]
 src = "Security update {v} available, high severity"
 tgt = "安全更新 {v} 可用，严重程度高"
@@ -19466,6 +19540,11 @@ src = "Forwards"
 tgt = "转发"
 draft = "machine"
 
+[msg.9d0f7f6c164d8a27]
+src = "tab to the other button, then ↩ · esc goes back to the field"
+tgt = "按 Tab 切换到另一个按钮，再按 ↩ · Esc 返回输入框"
+draft = "machine"
+
 [msg.9d17cee424d742dd]
 src = "The backups can't be listed: {e}."
 tgt = "无法列出备份：{e}。"
@@ -19474,6 +19553,12 @@ draft = "machine"
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "背景色调"
+draft = "machine"
+
+[msg.9d2e0aa5e532a7c7]
+ctx = "session details"
+src = "Host"
+tgt = "主机"
 draft = "machine"
 
 [msg.9d37cea1f001d558]
@@ -20276,6 +20361,12 @@ src = "Copies the typed file into your Downloads folder"
 tgt = "将输入的文件复制到“下载”文件夹"
 draft = "machine"
 
+[msg.a3d24ff5e136770a]
+ctx = "changed detail"
+src = "Discard"
+tgt = "丢弃"
+draft = "machine"
+
 [msg.a3d9e27a08bcbeba]
 src = "These monitors together are larger than an RDP desktop can be here ({w}×{h}). Choose fewer in Edit session."
 tgt = "这些显示器合起来超过了此处 RDP 桌面的最大尺寸（{w}×{h}）。请在“编辑会话”中少选几台。"
@@ -20923,6 +21014,12 @@ draft = "machine"
 [msg.a869cb01306b5edc]
 src = "“{name}”: {fields}"
 tgt = "“{name}”：{fields}"
+draft = "machine"
+
+[msg.a87351cc4bd25d65]
+ctx = "session details"
+src = "Edit session"
+tgt = "编辑会话"
 draft = "machine"
 
 [msg.a875355fd1b89c39]
@@ -24541,6 +24638,11 @@ src_other = "{n} files aren't on this computer yet; the cloud app still has to b
 tgt_other = "有 {n} 个文件尚未到达此计算机；云应用还需将其下载。"
 draft = "machine"
 
+[msg.c4b00ccc2e8174a3]
+src = "Discard changes or save?"
+tgt = "丢弃更改还是保存？"
+draft = "machine"
+
 [msg.c4c9ceadb109cc0f]
 src = "Couldn't save preferences: {e}"
 tgt = "无法保存首选项：{e}"
@@ -24901,6 +25003,12 @@ draft = "machine"
 [msg.c74e174f8d6be5be]
 src = "mosh isn't installed. Install it with Homebrew (brew install mosh) or MacPorts (sudo port install mosh)."
 tgt = "mosh 未安装。请用 Homebrew（brew install mosh）或 MacPorts（sudo port install mosh）安装。"
+draft = "machine"
+
+[msg.c7526fe52412e8dd]
+ctx = "session details"
+src = "User name"
+tgt = "用户名"
 draft = "machine"
 
 [msg.c7592e79ac5a622c]
@@ -25582,6 +25690,11 @@ src = "Open in"
 tgt = "打开方式"
 draft = "machine"
 
+[msg.cc7fd9caa90ae458]
+src = "{field} of {name}: {old} → {new}"
+tgt = "{name} 的{field}：{old} → {new}"
+draft = "machine"
+
 [msg.cc827a4f560f66b7]
 src = "A session cannot survive the restart: it is disconnected. Its tab comes back not connected and waits for Connect; nothing connects by itself."
 tgt = "会话无法在重启后保留：它会断开。它的标签页会以未连接状态恢复，并等待您点击“连接”；不会自动连接任何会话。"
@@ -25590,6 +25703,12 @@ draft = "machine"
 [msg.cc84ffd8b7a3830d]
 src = "Choose the SSH server that carries the tunnel."
 tgt = "请选择承载此隧道的 SSH 服务器。"
+draft = "machine"
+
+[msg.cc8eaf0cbd64023c]
+ctx = "session details"
+src = "Serial port"
+tgt = "串口"
 draft = "machine"
 
 [msg.ccaaede2a561029d]
@@ -31444,6 +31563,12 @@ src = "{label} · failed: {e}"
 tgt = "{label} · 失败：{e}"
 draft = "machine"
 
+[msg.f8cd046267b9e5b1]
+ctx = "session details"
+src = "Description"
+tgt = "描述"
+draft = "machine"
+
 [msg.f8d406618f2a81c9]
 src = "Message from the gateway"
 tgt = "来自网关的消息"
@@ -31742,6 +31867,12 @@ draft = "machine"
 ctx = "status bar figure, very short"
 src = "DISK"
 tgt = "磁盘"
+draft = "machine"
+
+[msg.fb30f7e8d469729e]
+src_one = "{n} item selected"
+src_other = "{n} items selected"
+tgt_other = "已选择 {n} 项"
 draft = "machine"
 
 [msg.fb40117a2c73c818]
@@ -32282,6 +32413,11 @@ draft = "machine"
 [msg.ff557a01ced7866f]
 src = "Presets"
 tgt = "预设"
+draft = "machine"
+
+[msg.ff5f182d2ab9a54a]
+src = "Changed the details of {name}."
+tgt = "已更改 {name} 的详细信息。"
 draft = "machine"
 
 [msg.ff684617be458fb1]

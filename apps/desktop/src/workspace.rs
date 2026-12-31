@@ -86,6 +86,8 @@ mod removed_page;
 #[cfg(test)]
 #[path = "serving_ui_tests.rs"]
 mod serving_ui_tests;
+#[path = "session_details.rs"]
+mod session_details;
 #[path = "settings_nav.rs"]
 mod settings_nav;
 #[path = "settings_page.rs"]
@@ -792,6 +794,7 @@ const CHECKED_COMMANDS: &[&str] = &[
     "a-history-panel",
     "a-monitor-panel",
     "a-snippets-panel",
+    "a-details",
     "a-line-times",
     "a-long-lines",
     "a-bar-pin",
@@ -1227,6 +1230,8 @@ pub struct Workspace {
     side_grab: gpui::Pixels,
     /// The last press was a click on an arrow.
     clicked_arrow: bool,
+    /// The open session window came from the details below the session list: closed, the keyboard goes back to the list.
+    editor_from_details: bool,
     files_open: bool,
     /// "Open Files automatically" (files_auto).
     files_auto: bool,
@@ -1877,6 +1882,7 @@ impl Workspace {
             arrow_press: None,
             side_grab: px(0.0),
             clicked_arrow: false,
+            editor_from_details: false,
             files_open: false,
             files_auto: settings.files_auto_open,
             forward_owner: Default::default(),
@@ -2280,6 +2286,11 @@ impl Workspace {
     ) {
         if let Some(why) = crate::edition::refusal(crate::edition::STORE, entry) {
             self.open_edition(Some(why), window, cx);
+            return;
+        }
+        // Its host is being changed: not to the old one without a word.
+        let then = session_details::Then::Open(entry.id.clone(), force_new);
+        if self.edits_detail_of(&entry.id) && self.detail_asks(then, window, cx) {
             return;
         }
         // TEAM-001: the first connection to a session of the team, and one whose place the team has changed, is a question.
@@ -8970,6 +8981,9 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &FoldSshConfig, _, cx| {
                 ws.fold_group(crate::session_tree::Group::SshConfig, cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleSessionDetails, _, cx| {
+                ws.toggle_session_details(cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &WidenSidebar, window, cx| {
                 ws.step_sidebar(sidebar_size::STEP, window, cx)
             }))
@@ -9354,6 +9368,7 @@ impl Render for Workspace {
             )
             .children(peek)
             .children(edges)
+            .children(self.details_mouse(cx))
             .children(overlays)
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(Some(self.toast_room(window)), cx))
@@ -11165,6 +11180,13 @@ impl Workspace {
             });
             return;
         }
+        // An open field is saved first: the window shows, and would write back, what is saved.
+        let then = session_details::Then::Editor(id.clone(), folder.clone());
+        if self.detail_asks(then, window, cx) {
+            return;
+        }
+        self.commit_edit(true, window, cx);
+        self.editor_from_details = false;
         self.menu = None;
         if !self.may_edit(cx) {
             return;
@@ -11336,6 +11358,9 @@ impl Workspace {
             self.teams_notes_seen(&id, cx);
         }
         self.activate(self.active_in(window), window, cx);
+        if std::mem::take(&mut self.editor_from_details) {
+            window.focus(&self.tree.focus, cx);
+        }
     }
 
     /// The banner (DES-007 §5.10): Info is a quiet neutral bar; Warn ("couldn't…", "can't…", "failed…") is a
@@ -11548,6 +11573,11 @@ impl Workspace {
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let window_close = self.closing_window;
+        let then = session_details::Then::Quit { window_close };
+        if self.detail_asks(then, window, cx) {
+            return false;
+        }
         let then = edit_guard::GuardThen::Quit {
             window_close: self.closing_window,
         };
@@ -11576,6 +11606,20 @@ impl Workspace {
         window.focus(&self.close_focus, cx);
         cx.notify();
         false
+    }
+
+    /// The question that came before quitting is answered: the next one, or the end.
+    fn quit_goes_on(&mut self, window_close: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.closing_window = window_close;
+        let quits = self.request_quit(window, cx);
+        self.closing_window = false;
+        if quits && !window_close {
+            self.leave(cx);
+        } else if quits {
+            // What the main window's close handler does when nothing asks (Fable M-3: one function).
+            self.main_window_closes(cx);
+            window.remove_window();
+        }
     }
 
     /// What quitting (or restarting for an update) stops besides the tabs' sessions: running tunnels (the Tunnels
@@ -11938,6 +11982,7 @@ impl Workspace {
             "a-history-panel" => self.history.on && self.sidebar_open,
             "a-monitor-panel" => self.side_shown(sidebar_history::Side::Monitor),
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
+            "a-details" => self.side_shown(sidebar_history::Side::Details),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
             "a-watch" => matches!(self.tabs.get(self.active_of(s)),

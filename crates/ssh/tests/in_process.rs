@@ -55,6 +55,43 @@ fn tmp() -> (tempfile::TempDir, PathBuf) {
     (d, kh)
 }
 
+/// Issue #555: a server that looks up the client's name before its first answer may take longer over the sign-in than a
+/// connection may take to come up; only one that never answers runs into the sign-in's own limit.
+#[tokio::test]
+async fn a_server_that_is_slow_to_answer_the_sign_in_gets_the_time() {
+    let server = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some("pw1".into()),
+            first_answer_after: Some(Duration::from_millis(2500)),
+            ..Default::default()
+        },
+    );
+    let (_d, kh) = tmp();
+    trust(&kh, &server);
+    let mut c = cfg(&server, &kh);
+    assert_eq!(c.sign_in_timeout, myxterm_ssh::SIGN_IN_TIMEOUT);
+    c.timeout = Duration::from_secs(2);
+    let conn = connect(c.clone(), ScriptBroker::new(vec![password("pw1")])).await;
+    conn.expect("signed in").disconnect().await;
+
+    c.timeout = Duration::from_millis(1500);
+    c.sign_in_timeout = Duration::from_millis(500);
+    let e = connect(c, ScriptBroker::new(vec![])).await.err();
+    assert!(
+        matches!(
+            e,
+            Some(Error::Timeout {
+                phase: "authentication",
+                timeout,
+                ..
+            }) if timeout == Duration::from_millis(1500)
+        ),
+        "the longer of the two counts: {e:?}"
+    );
+}
+
 #[tokio::test]
 async fn unknown_host_key_is_asked_first_and_not_persisted() {
     let server = password_server("pw1");
