@@ -61,7 +61,9 @@ pub(crate) fn listen(cx: &mut App) {
     gpui_macos::myxterm_before_end(waits);
     #[cfg(windows)]
     gpui_windows::myxterm_before_end(|| {
-        waits().then(|| tr!(safety, "A file in an editor tab isn\u{2019}t saved.").into())
+        waits().then(|| {
+            myxterm_l10n::tr!(safety, "A file in an editor tab isn\u{2019}t saved.").into()
+        })
     });
     cx.spawn(async move |cx| {
         while asked.next().await.is_some() {
