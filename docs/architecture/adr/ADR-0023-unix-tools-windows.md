@@ -1,7 +1,7 @@
 # ADR-0023: Unix tools in a local shell on Windows, as one program of our own
 
 - Status: **accepted** (2026-12-31). The security review of the code comes before the first release with it.
-- Feature: TOOL-105. Changes `docs/REQUIREMENTS.md`, which says "Not in scope: a Cygwin-style Unix userland" in two places. It is amended when the code lands.
+- Feature: TOOL-105. Changes `docs/REQUIREMENTS.md`, which says "Not in scope: a Cygwin-style Unix userland" in two places. Both are amended.
 - Design, sources, tests, dates: `docs/design/UNIX_TOOLS_WINDOWS.md` (section 13 holds the trial on Windows and wins over older sections)
 
 ## Context
@@ -36,9 +36,10 @@ The owner decided: ready free tools joined into one file, permissive licences fi
 ## Consequences
 - We carry patches in five young projects and must read their new issues before each release.
 - cargo-deny doesn't see less (C) and GoAWK (Go). Their releases are looked at every week.
-- Two more unsigned files for antivirus programs to judge. Defender found nothing in the projects' own files on 2026-12-31; ours are not built yet.
+- Two more unsigned files for antivirus programs to judge. Defender found nothing in the projects' own files on 2026-12-31; ours are not looked at yet. The release files: `myxterm-unix.exe` 23.2 MB, `myxterm-awk.exe` 3.4 MB, `myxterm-less.exe` 0.25 MB (unpacked, GitHub's build of 2026-12-31).
 - 11 to 13 more days of work (estimate): the whole must list between 15 and 17 January 2027. A Beta without `diff -r -w -b` is possible by 14 January.
 
 ## Open
 - The security review; the questions are in section 13.7 of the design.
-- Windows 10 and Server 2022 were not tried, nor MyXterm's own terminal.
+- Windows 10 and Server 2022 were not tried.
+- Ctrl+C also ends commands in the background, and `trap … INT` isn't called on Windows: no cheap way was found, the help page says so.

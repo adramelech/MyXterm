@@ -7,7 +7,7 @@ use sha2::{Digest, Sha256};
 use std::fs::{File, OpenOptions};
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Mutex, PoisonError};
 
 /// What a saved session holds instead of a path: the program's folder is another one in every kind of installation. No
 /// absolute path looks like this, so an earlier MyXterm opens its usual shell and says why.
@@ -34,13 +34,11 @@ pub enum Refusal {
     Unreadable(String),
 }
 
-/// A program that may be started.
+/// A program that may be started. Windows lets nobody change, replace or rename it while the file is open.
 #[derive(Debug)]
-pub struct Checked {
-    pub path: PathBuf,
-    /// Windows lets nobody change, replace or rename the program while this is open. Keep it until the program runs, so that
-    /// what was checked is what starts.
-    pub held: Arc<File>,
+struct Checked {
+    path: PathBuf,
+    _open: File,
 }
 
 /// Whether the program lies in `folder`, the one with MyXterm's own program. Reads nothing.
@@ -48,8 +46,19 @@ pub fn installed(folder: &Path) -> bool {
     cfg!(windows) && folder.is_absolute() && folder.join(PROGRAM).is_file()
 }
 
-/// The program in `folder` when it is the one that came with this MyXterm.
-pub fn checked(folder: &Path) -> Result<Checked, Refusal> {
+/// The program in `folder` when it is the one that came with this MyXterm. It is read once (23 MB) and then stays open as long as
+/// MyXterm runs, as MyXterm's own program does: what can't change needs no second look.
+pub fn checked(folder: &Path) -> Result<PathBuf, Refusal> {
+    static OURS: Mutex<Option<Checked>> = Mutex::new(None);
+    let mut ours = OURS.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(ours) = ours.as_ref().filter(|it| it.path.parent() == Some(folder)) {
+        return Ok(ours.path.clone());
+    }
+    let found = first_check(folder)?;
+    Ok(ours.insert(found).path.clone())
+}
+
+fn first_check(folder: &Path) -> Result<Checked, Refusal> {
     if !installed(folder) {
         return Err(Refusal::Missing);
     }
@@ -83,10 +92,7 @@ fn check(path: PathBuf, sum: Option<&str>) -> Result<Checked, Refusal> {
             return Err(Refusal::Another);
         }
     }
-    Ok(Checked {
-        path,
-        held: Arc::new(file),
-    })
+    Ok(Checked { path, _open: file })
 }
 
 #[cfg(test)]

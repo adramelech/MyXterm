@@ -128,7 +128,7 @@ fn windows_main() -> ExitCode {
         program: Some(plan.command.clone()),
         args: plan.shell.args().iter().map(|a| a.to_string()).collect(),
         working_directory: shells::system_dir().ok(),
-        ..Default::default()
+        env: Vec::new(),
     };
     match view::run(labels, command) {
         Ok(()) => ExitCode::SUCCESS,

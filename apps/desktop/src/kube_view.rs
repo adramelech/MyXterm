@@ -1087,7 +1087,6 @@ impl Workspace {
             working_directory: crate::platform::home_dir(),
             // Where kubectl finds the sign-in helpers its settings name.
             env: vec![("PATH".into(), tool.path.to_string_lossy().into_owned())],
-            ..Default::default()
         };
         let identity = Identity::Pod {
             place: Box::new(place),

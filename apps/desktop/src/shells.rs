@@ -10,7 +10,7 @@
 //! startup. Everything is passed as structured arguments; a saved shell is re-checked when the session opens.
 
 use myxterm_l10n::tr;
-use myxterm_unix_shell::{Checked, HISTORY_FILE, HISTORY_VARIABLE, Refusal, SAVED_AS};
+use myxterm_unix_shell::{HISTORY_FILE, HISTORY_VARIABLE, Refusal, SAVED_AS};
 use std::path::{Path, PathBuf};
 
 /// One detected shell.
@@ -136,7 +136,7 @@ fn own_folder() -> Option<PathBuf> {
 }
 
 /// The built-in Unix shell, checked, or why it can't be opened, in user words.
-fn unix_shell() -> Result<Checked, String> {
+fn unix_shell() -> Result<PathBuf, String> {
     own_folder()
         .map_or(Err(Refusal::Missing), |dir| {
             myxterm_unix_shell::checked(&dir)
@@ -220,15 +220,13 @@ pub fn session_command(
         });
     let (dprog, dargs, dname) = crate::platform::local_shell();
     let mut env = local_term_env(e, cfg!(windows));
-    let mut held = None;
     let found = if e.wsl_distro.is_none() && e.shell.as_deref() == Some(SAVED_AS) {
         unix_shell().map(|own| {
             if let Some(dir) = myxterm_sessions::data_dir() {
                 let file = dir.join(HISTORY_FILE).to_string_lossy().into_owned();
                 env.push((HISTORY_VARIABLE.into(), file));
             }
-            held = Some(own.held);
-            let path = own.path.to_string_lossy().into_owned();
+            let path = own.to_string_lossy().into_owned();
             Some((path, Vec::new(), display_name(SAVED_AS)))
         })
     } else {
@@ -274,7 +272,6 @@ pub fn session_command(
             args,
             working_directory,
             env,
-            held,
         },
         name,
         notice,
@@ -614,7 +611,7 @@ mod tests {
         let (cmd, name, notice) = session_command(&e);
         let (program, args, usual) = crate::platform::local_shell();
         assert_eq!((cmd.program, cmd.args, name), (Some(program), args, usual));
-        assert!(cmd.held.is_none() && cmd.env.iter().all(|(k, _)| k != HISTORY_VARIABLE));
+        assert!(cmd.env.iter().all(|(k, _)| k != HISTORY_VARIABLE));
         let notice = notice.expect("a notice");
         assert!(
             notice.contains(&refusal(&Refusal::Missing, cfg!(windows))),

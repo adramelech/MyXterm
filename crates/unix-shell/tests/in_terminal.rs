@@ -17,7 +17,7 @@ impl Tab {
         let own = myxterm_unix_shell::checked(folder).expect("the Unix shell");
         let home = home.to_string_lossy().into_owned();
         let command = Command {
-            program: Some(own.path.to_string_lossy().into_owned()),
+            program: Some(own.to_string_lossy().into_owned()),
             working_directory: Some((&home).into()),
             env: vec![
                 ("HOME".into(), home.clone()),
@@ -26,7 +26,6 @@ impl Tab {
                     format!("{home}\\{}", myxterm_unix_shell::HISTORY_FILE),
                 ),
             ],
-            held: Some(own.held),
             ..Default::default()
         };
         let size = Size {

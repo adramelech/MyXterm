@@ -329,7 +329,7 @@ fn unix_shell(exe: &Path) -> Option<Result<String, String>> {
     let folder = exe.parent()?;
     myxterm_unix_shell::installed(folder).then(|| {
         let ours = myxterm_unix_shell::checked(folder).map_err(|e| format!("{e:?}"))?;
-        let mut cmd = Command::new(&ours.path);
+        let mut cmd = Command::new(&ours);
         cmd.arg("-c")
             .arg("seq 9 | grep 7 | awk '{ print $1 * 6 }' | less")
             .stdin(Stdio::null());
@@ -337,11 +337,11 @@ fn unix_shell(exe: &Path) -> Option<Result<String, String>> {
         std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000); // CREATE_NO_WINDOW
         let out = cmd.output_elsewhere().map_err(|e| e.to_string())?;
         if out.status.success() && out.stdout.trim_ascii() == b"42" {
-            return Ok(format!("{} works", ours.path.display()));
+            return Ok(format!("{} works", ours.display()));
         }
         Err(format!(
             "{}: exit {:?}, {:?}, {:?}",
-            ours.path.display(),
+            ours.display(),
             out.status.code(),
             String::from_utf8_lossy(&out.stdout),
             String::from_utf8_lossy(&out.stderr)
