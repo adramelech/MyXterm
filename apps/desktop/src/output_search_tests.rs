@@ -96,7 +96,56 @@ fn search_child(cx: &mut TestAppContext) {
         assert!(v.s.notes()[0].1.contains("2 files"));
     });
 
+    // A line of a terminal that is open: listed first, gone to with the find bar, in the tab behind this one.
+    let out: String = (1..=200)
+        .map(|i| match i {
+            20 => "port-channel 7 is down\r\n".into(),
+            i => format!("line {i}\r\n"),
+        })
+        .collect();
+    let term = ws.update_in(cx, |ws, window, cx| {
+        ws.sheet = None;
+        let term = super::super::pane_menu_ui_tests::parked(out.as_bytes(), cx);
+        let other = super::super::pane_menu_ui_tests::parked(b"$ ", cx);
+        for v in [term.clone(), other] {
+            let pane = ws.wire_pane(v, None, window, cx);
+            let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
+            ws.activate(i, window, cx);
+        }
+        term
+    });
+    cx.run_until_parked();
+    let v = ws.update_in(cx, |ws, window, cx| {
+        let (logs, casts) = (dir.path().join("logs"), dir.path().join("casts"));
+        ws.open_output_search(Some(logs), Some(casts), "Channel 7", window, cx)
+            .expect("open")
+    });
+    wait(&v, cx, |v| v.s.done.is_some());
+    v.update_in(cx, |v, window, cx| {
+        assert_eq!((v.s.in_open.len(), v.s.hits.len()), (1, 0));
+        assert_eq!(v.s.in_open[0].text, "port-channel 7 is down");
+        assert_eq!(v.s.of_row(0)[0].id, "output-go");
+        Output::press(v, "output-go", Some(0), window, cx);
+    });
+    cx.run_until_parked();
+    ws.update_in(cx, |ws, window, cx| {
+        assert!(ws.sheet.is_none());
+        let Some(Tab::Terminal(t)) = ws.tabs.get(ws.active_of(MAIN_STRIP)) else {
+            panic!("a terminal in front");
+        };
+        assert_eq!(t.pane().view, term);
+        let (query, bar, up) = term.read(cx).find_for_test(cx);
+        assert_eq!(query, "Channel 7");
+        assert!(bar.is_focused(window), "Enter steps on from there");
+        assert!(up > 100, "{up}");
+    });
+
     // A recording plays from there.
+    let v = ws.update_in(cx, |ws, window, cx| {
+        let (logs, casts) = (dir.path().join("logs"), dir.path().join("casts"));
+        ws.open_output_search(Some(logs), Some(casts), "", window, cx)
+            .expect("open")
+    });
     let search = v.read_with(cx, |v, _| v.search.clone());
     search.update(cx, |t, cx| t.set_text("again", cx));
     v.update(cx, start);

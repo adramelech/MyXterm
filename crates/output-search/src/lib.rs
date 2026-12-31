@@ -198,7 +198,8 @@ fn skip_line(src: &mut impl BufRead) -> io::Result<()> {
 }
 
 /// The part of `line` that is shown: the found text at `at` is in it.
-fn shown(line: &[u8], at: usize) -> String {
+/// A found line as it is listed: printable, and cut around `at` (a place in its bytes) when it is long.
+pub fn shown(line: &[u8], at: usize) -> String {
     let before = String::from_utf8_lossy(&line[..at]);
     let after = String::from_utf8_lossy(&line[at..]);
     let n = before.chars().count();

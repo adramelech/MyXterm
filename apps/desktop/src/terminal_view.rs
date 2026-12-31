@@ -6450,6 +6450,32 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// SRCH-001: the find bar with `query`, at a line that was found from outside.
+    pub(crate) fn show_found(
+        &mut self,
+        query: String,
+        line: &myxterm_terminal::FoundLine,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.open_find(&Find, window, cx);
+        let result = self.session.find_line(&query, line);
+        if let Some(bar) = &self.find {
+            bar.update(cx, |b, cx| b.show(query, result, cx));
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn find_for_test(&self, cx: &App) -> (String, FocusHandle, usize) {
+        let bar = self.find.as_ref().expect("the find bar").read(cx);
+        let up = self.session.scroll_position().0;
+        (bar.query().to_owned(), bar.focus_handle(cx), up)
+    }
+
+    pub(crate) fn searcher(&self) -> myxterm_terminal::Searcher {
+        self.session.searcher()
+    }
+
     fn on_find_event(
         &mut self,
         bar: &Entity<FindBar>,
@@ -14917,6 +14943,7 @@ mod ctrl_clip_tests {
         let options = myxterm_sessions::terminal::TerminalOptions {
             charset: Some("cp850".into()),
             backspace_ctrl_h: true,
+            function_keys: myxterm_sessions::terminal::FunctionKeys::Linux,
             ..Default::default()
         };
         term.update(cx, |t, cx| t.set_options(options, cx));
@@ -14926,7 +14953,7 @@ mod ctrl_clip_tests {
         let notes = |cx: &mut VisualTestContext| term.read_with(cx, |t, _| t.notes.len());
         let before = notes(cx);
         cx.simulate_input("é");
-        cx.simulate_keystrokes("backspace");
+        cx.simulate_keystrokes("backspace f1 up");
         settle(cx);
         assert_eq!(raw(&wire), b"\x82\x08\x1b[[A\x1b[A");
         assert_eq!(notes(cx), before);
@@ -14940,10 +14967,9 @@ mod ctrl_clip_tests {
         assert_eq!(notes(cx), before + 2);
         term.update(cx, |t, cx| t.set_options(Default::default(), cx));
         cx.simulate_input("я");
-        cx.simulate_keystrokes("backspace f1 up");
+        cx.simulate_keystrokes("backspace");
         settle(cx);
         assert_eq!(raw(&wire), "я\x7f".as_bytes());
-            function_keys: myxterm_sessions::terminal::FunctionKeys::Linux,
     }
 
     /// UI_SPEC §5: in a PROD pane Ctrl+C is always ^C. The selection stays and a note names Ctrl+Shift+C; without a

@@ -6,12 +6,14 @@
 //! - highlighting scans only the viewport plus [`HIGHLIGHT_MARGIN`] lines, never the whole history;
 //! - the pattern length is capped and the DFA has alacritty's size limits (a too-complex regex is an error, not a hang).
 
-use crate::{Listener, Session, long_lines};
+use crate::{Listener, Session, long_lines, marks};
 use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::index::{Boundary, Column, Direction, Line, Point, Side};
+use alacritty_terminal::sync::FairMutex;
 use alacritty_terminal::term::Term;
 use alacritty_terminal::term::search::{Match, RegexSearch};
 use std::fmt;
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 /// Matches counted per search; past this the count reads "1000+".
@@ -259,6 +261,104 @@ impl Find {
     }
 }
 
+/// Lines of the grid that are searched before output and drawing have their turn.
+const SLICE: i32 = 2000;
+/// Rows of one wrapped line that are taken before and behind the found text.
+const ROWS_AROUND: i32 = 4;
+
+/// A line found in a terminal that is open (SRCH-001).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FoundLine {
+    /// Rows from the terminal's last one up to it. Output that comes later makes it more.
+    pub up: usize,
+    /// The line, with what wraps joined, and where in it (in bytes) the text begins.
+    pub text: String,
+    pub at: usize,
+}
+
+/// The text around a match, and where the match begins in it.
+fn line_of(t: &Term<Listener>, m: &Match) -> (String, usize) {
+    let first = t
+        .line_search_left(*m.start())
+        .line
+        .max(m.start().line - ROWS_AROUND);
+    let last = t
+        .line_search_right(*m.end())
+        .line
+        .min(m.end().line + ROWS_AROUND);
+    let text = |a, b| marks::strip(t.bounds_to_string(a, b));
+    let from = Point::new(first, Column(0));
+    let before = match *m.start() > from {
+        true => text(from, m.start().sub(t, Boundary::None, 1)),
+        false => String::new(),
+    };
+    let rest = text(*m.start(), Point::new(last, t.last_column()));
+    let at = before.len();
+    (before + &rest, at)
+}
+
+/// Looks through a terminal from another thread than the one that draws it.
+#[derive(Clone)]
+pub struct Searcher {
+    term: Arc<FairMutex<Term<Listener>>>,
+}
+
+impl Searcher {
+    /// The lines with `query` (any case, no pattern), the newest first, at most `most` of them, and whether there are
+    /// more. The terminal is held for [`SLICE`] rows at a time; `stop` ends it between them.
+    pub fn lines(
+        &self,
+        query: &str,
+        most: usize,
+        stop: &dyn Fn() -> bool,
+    ) -> (Vec<FoundLine>, bool) {
+        let mut out: Vec<FoundLine> = Vec::new();
+        let Ok(mut regex) = compile(query, SearchOptions::default()) else {
+            return (out, false);
+        };
+        // Rows from the last one up, which stay right when the history grows or is cut.
+        let mut up: i32 = 0;
+        loop {
+            if stop() {
+                return (out, false);
+            }
+            let t = self.term.lock();
+            let (bottom, top) = (t.bottommost_line(), t.topmost_line());
+            let mut point = Point::new(bottom - up, t.last_column());
+            if point.line < top {
+                return (out, false);
+            }
+            // To the start of a line, so that none is cut in two.
+            let end = Point::new((point.line - SLICE).max(top), Column(0));
+            let end = Point::new(t.line_search_left(end).line, Column(0));
+            while let Some(m) = t.regex_search_left(&mut regex, point, end) {
+                if *m.start() > point {
+                    break;
+                }
+                if out.len() == most {
+                    return (out, true);
+                }
+                let (text, at) = line_of(&t, &m);
+                out.push(FoundLine {
+                    up: usize::try_from(bottom.0 - m.start().line.0).unwrap_or(0),
+                    text,
+                    at,
+                });
+                // One is enough of a line.
+                let first = t.line_search_left(*m.start()).line;
+                if first <= end.line {
+                    break;
+                }
+                point = Point::new(first - 1_i32, t.last_column());
+            }
+            if end.line <= top {
+                return (out, false);
+            }
+            up = bottom.0 - end.line.0 + 1;
+        }
+    }
+}
+
 fn scroll_to(t: &mut Term<Listener>, long: &long_lines::LongLines, m: &Match) {
     t.scroll_to_point(*m.end());
     t.scroll_to_point(*m.start());
@@ -330,6 +430,33 @@ impl Session {
         let status = find.status();
         *slot = Some(find);
         Ok(status)
+    }
+
+    pub fn searcher(&self) -> Searcher {
+        Searcher {
+            term: self.term.clone(),
+        }
+    }
+
+    /// Like [`Session::find`], but goes to a line that a [`Searcher`] found. Output may have moved it up since: the first
+    /// match with the same line at or above that place, else the nearest one there.
+    pub fn find_line(&self, query: &str, line: &FoundLine) -> Result<FindStatus, SearchError> {
+        self.find(query, SearchOptions::default())?;
+        let mut t = self.term.lock();
+        let mut slot = self.find.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(find) = slot.as_mut() else {
+            return Ok(FindStatus::default());
+        };
+        let bottom = t.bottommost_line().0;
+        let there = |m: &&Match| usize::try_from(bottom - m.start().line.0).unwrap_or(0) >= line.up;
+        let mut above = find.newest_first.iter().filter(there).peekable();
+        let near = above.peek().copied();
+        let same = above.find(|m| line_of(&t, m).0 == line.text);
+        if let Some(m) = same.or(near).cloned() {
+            scroll_to(&mut t, &self.long, &m);
+            find.current = Some(m);
+        }
+        Ok(find.status())
     }
 
     /// Moves to the next older (`older = true`, Enter) or newer (⇧Enter) match, wrapping around, and scrolls to it.

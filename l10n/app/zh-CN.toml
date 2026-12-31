@@ -1083,6 +1083,12 @@ src = "Only the first {n} keys are listed."
 tgt = "仅列出前 {n} 个密钥。"
 draft = "machine"
 
+[msg.07e32f3e4095376d]
+ctx = "when a terminal showed a line"
+src = "open now"
+tgt = "现在打开"
+draft = "machine"
+
 [msg.07ef098a634901a3]
 src = "no program at that path"
 tgt = "该路径下没有程序"
@@ -1173,6 +1179,12 @@ draft = "machine"
 [msg.087ba84cae9cb905]
 src = "Edit session · {name}"
 tgt = "编辑会话 · {name}"
+draft = "machine"
+
+[msg.08804924144f1d36]
+src_one = "{n} line up"
+src_other = "{n} lines up"
+tgt_other = "往上 {n} 行"
 draft = "machine"
 
 [msg.088052afe42294a9]
@@ -1330,6 +1342,11 @@ draft = "machine"
 [msg.09aa8080204fc93c]
 src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
 tgt = '无法启动“{program}”（{e}）；请设置 {setting}。如果程序路径包含空格，请用英文双引号括起来，例如 "C:\Program Files\Editor\editor.exe" 或 "/Applications/My Editor.app/Contents/MacOS/editor"'
+draft = "machine"
+
+[msg.09b4fe8c8bf79ab3]
+src = "Search terminals, logs and recordings for “{text}”"
+tgt = "在终端、日志和录制中搜索“{text}”"
 draft = "machine"
 
 [msg.09e102d953c6f99a]
@@ -2430,6 +2447,11 @@ src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 tgt = "已移动 {what}。此文件夹现在保持你的排序，其菜单中有 {sort}。"
 draft = "machine"
 
+[msg.136a107ae8f5d96b]
+src = "Function keys"
+tgt = "功能键"
+draft = "machine"
+
 [msg.136ab49bdd8c40d3]
 src = "Another computer has connected to this folder meanwhile. Choose it again."
 tgt = "在此期间，另一台计算机已连接到此文件夹。请重新选择。"
@@ -2623,6 +2645,12 @@ draft = "machine"
 [msg.14defd9f380fd705]
 src = "Add key to PROD"
 tgt = "添加密钥到 PROD"
+draft = "machine"
+
+[msg.14f4549b9d3c3ad6]
+ctx = "function keys"
+src = "Linux console"
+tgt = "Linux 控制台"
 draft = "machine"
 
 [msg.14f57ed69ddb5e2f]
@@ -6612,6 +6640,12 @@ draft = "machine"
 [msg.326df1df8c738436]
 src = "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
 tgt = "至少有一次上传，MyXterm 只能在写入前一刻查看该名称。此服务器尚未表明会拒绝写入在那一刻发生变化的文件，因此其他程序的更改可能被替换。"
+draft = "machine"
+
+[msg.3270d8016f3bfb4c]
+ctx = "palette group"
+src = "What terminals showed"
+tgt = "终端显示过的内容"
 draft = "machine"
 
 [msg.32741335b9b70d57]
@@ -14181,6 +14215,11 @@ src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder
 tgt = "在侧边栏中选择 SSH 会话（⌘/Ctrl-单击、Shift-单击、整个文件夹），或在下方添加。"
 draft = "machine"
 
+[msg.6c2e85128b76d49a]
+src = "Search terminals, logs and recordings"
+tgt = "搜索终端、日志和录制"
+draft = "machine"
+
 [msg.6c34c98ced7b407e]
 src = "The capture is starting…"
 tgt = "正在启动抓包…"
@@ -14658,6 +14697,11 @@ draft = "machine"
 [msg.6ffb556a22e92a4d]
 src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 tgt = "自您在 {time} 检查后已更改：当时为 {bytes} 字节。"
+draft = "machine"
+
+[msg.70025ba6a4f905a5]
+src = "Show it in the terminal"
+tgt = "在终端中显示"
 draft = "machine"
 
 [msg.70142b3d506283de]
@@ -15668,6 +15712,11 @@ draft = "machine"
 [msg.773f72d8900f6fcb]
 src = "Runs on this computer. Nothing is sent until you press Run."
 tgt = "在此计算机上运行。按下“运行”之前不会发送任何内容。"
+draft = "machine"
+
+[msg.7745064fcaa471c9]
+src = "last line"
+tgt = "最后一行"
 draft = "machine"
 
 [msg.774b050910b5a11d]
@@ -17127,6 +17176,11 @@ draft = "machine"
 [msg.8288956f2dab6f82]
 src = "Type the user name."
 tgt = "请输入用户名。"
+draft = "machine"
+
+[msg.828c1c2bb109d033]
+src = "Not found in the open terminals."
+tgt = "在打开的终端中未找到。"
 draft = "machine"
 
 [msg.829600d2bff15890]
@@ -22183,6 +22237,11 @@ src = "this computer"
 tgt = "这台计算机"
 draft = "machine"
 
+[msg.a8e2b09bebfb145e]
+src = "The open terminals, and what was logged or recorded on this computer"
+tgt = "打开的终端，以及本机上记录或录制的内容"
+draft = "machine"
+
 [msg.a8eb6d1ea254e5c1]
 src = "Until I stop it"
 tgt = "直到我停止"
@@ -25141,6 +25200,11 @@ draft = "machine"
 ctx = "tab title setting"
 src = "Program's title"
 tgt = "程序的标题"
+draft = "machine"
+
+[msg.bf3c779d8f6ac9ea]
+src = "For devices on which F1 to F12 do nothing or print characters."
+tgt = "适用于按 F1 至 F12 没有反应或显示字符的设备。"
 draft = "machine"
 
 [msg.bf5215ce871240ca]
@@ -30019,6 +30083,11 @@ draft = "machine"
 ctx = "keys section"
 src = "Agent"
 tgt = "SSH 代理"
+draft = "machine"
+
+[msg.e29f0b4ea60461fa]
+src = "Search terminals, logs and recordings…"
+tgt = "搜索终端、日志和录制…"
 draft = "machine"
 
 [msg.e2a60d68b4c5ef0f]

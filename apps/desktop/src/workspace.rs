@@ -14847,7 +14847,7 @@ impl Workspace {
                     PaletteItem::Output(t) => (
                         "search".into(),
                         tr!(
-                            "Search logs and recordings for \u{201c}{text}\u{201d}",
+                            "Search terminals, logs and recordings for \u{201c}{text}\u{201d}",
                             text = t
                         ),
                         String::new(),

@@ -58,8 +58,8 @@ pub use palette::{
 };
 pub use replay::{ReplayScreen, ScreenSource};
 pub use search::{
-    FindStatus, GridPoint, MAX_MATCHES, MAX_QUERY_LEN, SearchError, SearchMatch, SearchOptions,
-    SearchResults, build_pattern,
+    FindStatus, FoundLine, GridPoint, MAX_MATCHES, MAX_QUERY_LEN, SearchError, SearchMatch,
+    SearchOptions, SearchResults, Searcher, build_pattern,
 };
 pub use stream::{
     CLOSED_BY_REMOTE, INPUT_QUEUE, NoControl, OwnLine, Port, PortLines, READ_BUFFER, Stream,
@@ -3299,6 +3299,41 @@ mod tests {
         s.find_clear();
         assert!(!s.find_active());
         assert_eq!(s.find_step(true), None);
+    }
+
+    /// SRCH-001: found from another thread in slices, a line once, whole when it wraps, and gone to after more output.
+    #[test]
+    fn a_line_found_from_outside_is_gone_to_again() {
+        let s = sh(
+            r"printf 'needle one\n'; seq 5001 9500; printf 'needle here and another needle\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789NEEDLE.\nmid'; read x; seq 1 40; printf 'end'; read x",
+            size(),
+        );
+        assert!(wait_for(&s, "mid"));
+        let search = s.searcher();
+        let (lines, more) = search.lines("needle", 10, &|| false);
+        assert!(!more);
+        let text: Vec<&str> = lines.iter().map(|l| l.text.trim_end()).collect();
+        assert_eq!(text.len(), 3, "{text:?}");
+        assert!(text[0].starts_with("0123456789") && text[0].ends_with("NEEDLE."));
+        assert_eq!(text[1], "needle here and another needle");
+        assert_eq!(text[2], "needle one");
+        for l in &lines {
+            assert!(l.text[l.at..].to_lowercase().starts_with("needle"), "{l:?}");
+        }
+        assert!(lines[2].up > 4500 && lines[0].up < lines[1].up);
+        assert!(search.lines("needle", 2, &|| false).1);
+        assert_eq!(search.lines("needle", 10, &|| true).0, []);
+        assert_eq!(search.lines("nowhere", 10, &|| false), (Vec::new(), false));
+
+        s.write(b"\n".to_vec());
+        assert!(wait_for(&s, "end"));
+        let status = s.find_line("needle", &lines[1]).expect("find");
+        assert!(status.current.is_some_and(|n| n > 1), "{status:?}");
+        let snap = s.snapshot(&Palette::default());
+        assert!(snap.lines.iter().any(|l| l.text.contains("needle here")));
+        s.find_line("needle", &lines[2]).expect("find");
+        let snap = s.snapshot(&Palette::default());
+        assert!(snap.lines.iter().any(|l| l.text.contains("needle one")));
     }
 
     #[test]

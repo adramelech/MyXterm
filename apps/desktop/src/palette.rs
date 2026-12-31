@@ -1318,7 +1318,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-search-output",
             TOOLS,
             "search",
-            tr!("Search logs and recordings\u{2026}"),
+            tr!("Search terminals, logs and recordings\u{2026}"),
             SearchOutput
         ),
         p!(
@@ -1586,7 +1586,7 @@ pub enum Item {
     Snippet(String),
     /// A saved tunnel, by id: opens the Tunnels page, starts nothing.
     Tunnel(String),
-    /// Look for what was typed in the session logs and recordings (SRCH-001).
+    /// Look for what was typed in the open terminals, the session logs and the recordings (SRCH-001).
     Output(String),
 }
 
@@ -1604,7 +1604,7 @@ impl Item {
             Item::Snippet(_) => Some(tr!(ctx = "palette group", "Snippets")),
             Item::Setting(_) => Some(tr!(ctx = "palette group", "Settings")),
             Item::Tunnel(_) => Some(tr!(ctx = "palette group", "Tunnels")),
-            Item::Output(_) => Some(tr!(ctx = "palette group", "Logs and recordings")),
+            Item::Output(_) => Some(tr!(ctx = "palette group", "What terminals showed")),
             Item::Connect(_) => None,
         }
     }

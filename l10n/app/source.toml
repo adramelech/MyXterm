@@ -1074,6 +1074,12 @@ kind = "plain"
 src = "Only the first {n} keys are listed."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.07e32f3e4095376d]
+kind = "plain"
+ctx = "when a terminal showed a line"
+src = "open now"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.07ef098a634901a3]
 kind = "plain"
 src = "no program at that path"
@@ -1165,6 +1171,12 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "plain"
 src = "Edit session · {name}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.08804924144f1d36]
+kind = "plain"
+src_one = "{n} line up"
+src_other = "{n} lines up"
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.088052afe42294a9]
 kind = "plain"
@@ -1322,6 +1334,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.09b4fe8c8bf79ab3]
+kind = "plain"
+src = "Search terminals, logs and recordings for “{text}”"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.09e102d953c6f99a]
 kind = "plain"
@@ -2421,6 +2438,11 @@ kind = "plain"
 src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.136a107ae8f5d96b]
+kind = "plain"
+src = "Function keys"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.136ab49bdd8c40d3]
 kind = "plain"
 src = "Another computer has connected to this folder meanwhile. Choose it again."
@@ -2615,6 +2637,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "button"
 src = "Add key to PROD"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.14f4549b9d3c3ad6]
+kind = "plain"
+ctx = "function keys"
+src = "Linux console"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.14f57ed69ddb5e2f]
 kind = "plain"
@@ -6608,6 +6636,12 @@ kind = "plain"
 src = "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.3270d8016f3bfb4c]
+kind = "plain"
+ctx = "palette group"
+src = "What terminals showed"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.32741335b9b70d57]
 kind = "plain"
 src = "invalid user name `{u}`"
@@ -7451,11 +7485,6 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "the start folder needs a bucket and can't start with / or contain . or .. as a name"
 files = ["apps/desktop/src/ftp_conn.rs"]
-
-[msg.391d9014c851966f]
-kind = "plain"
-src = "Search logs and recordings"
-files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.39289d6b78513b00]
 kind = "plain"
@@ -14161,6 +14190,11 @@ kind = "plain"
 src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below."
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.6c2e85128b76d49a]
+kind = "plain"
+src = "Search terminals, logs and recordings"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.6c34c98ced7b407e]
 kind = "plain"
 src = "The capture is starting…"
@@ -14640,6 +14674,11 @@ files = ["apps/desktop/src/conn_details.rs"]
 kind = "safety"
 src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 files = ["apps/desktop/src/agents_file.rs"]
+
+[msg.70025ba6a4f905a5]
+kind = "plain"
+src = "Show it in the terminal"
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.70142b3d506283de]
 kind = "plain"
@@ -15651,6 +15690,11 @@ kind = "plain"
 src = "Runs on this computer. Nothing is sent until you press Run."
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.7745064fcaa471c9]
+kind = "plain"
+src = "last line"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.774b050910b5a11d]
 kind = "plain"
 src = "Starting “{name}”…"
@@ -16269,12 +16313,6 @@ kind = "button"
 ctx = "typing keys"
 src = "Type"
 files = ["apps/desktop/src/type_text.rs"]
-
-[msg.7c0ad83504bbc467]
-kind = "plain"
-ctx = "palette group"
-src = "Logs and recordings"
-files = ["apps/desktop/src/palette.rs"]
 
 [msg.7c15877f9d3e37ef]
 kind = "plain"
@@ -17105,6 +17143,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Type the user name."
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/who.rs"]
+
+[msg.828c1c2bb109d033]
+kind = "plain"
+src = "Not found in the open terminals."
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.829600d2bff15890]
 kind = "plain"
@@ -22159,6 +22202,11 @@ ctx = "this machine"
 src = "this computer"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.a8e2b09bebfb145e]
+kind = "plain"
+src = "The open terminals, and what was logged or recorded on this computer"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.a8eb6d1ea254e5c1]
 kind = "plain"
 src = "Until I stop it"
@@ -23008,11 +23056,6 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "empty: the buckets the key may list"
 files = ["apps/desktop/src/session_editor.rs"]
-
-[msg.af3c5f296abdcb9c]
-kind = "plain"
-src = "Search logs and recordings for “{text}”"
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.af43d728e1a47a53]
 kind = "button"
@@ -25113,6 +25156,11 @@ kind = "plain"
 ctx = "tab title setting"
 src = "Program's title"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.bf3c779d8f6ac9ea]
+kind = "plain"
+src = "For devices on which F1 to F12 do nothing or print characters."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.bf5215ce871240ca]
 kind = "plain"
@@ -27226,11 +27274,6 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "This host has no SFTP, only SCP, where MyXterm can't make sure that nothing is overwritten. Nothing was uploaded. The Files panel can send single files there."
 files = ["apps/desktop/src/paste_upload.rs"]
-
-[msg.ce4e419bcda9ee29]
-kind = "plain"
-src = "Search logs and recordings…"
-files = ["apps/desktop/src/palette.rs"]
 
 [msg.ce645bd3b58e4cfd]
 kind = "plain"
@@ -29988,6 +30031,11 @@ ctx = "keys section"
 src = "Agent"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.e29f0b4ea60461fa]
+kind = "plain"
+src = "Search terminals, logs and recordings…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.e2a60d68b4c5ef0f]
 kind = "plain"
 src = "Checking…"
@@ -31676,11 +31724,6 @@ files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 kind = "plain"
 src = "No saved SSH session matches. Type user@host to use a server directly."
 files = ["apps/desktop/src/tunnels_view.rs"]
-
-[msg.eea37ae04aa344e0]
-kind = "plain"
-src = "What terminals showed, as far as it was logged or recorded on this computer"
-files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.eeb55999ad51a20e]
 kind = "plain"

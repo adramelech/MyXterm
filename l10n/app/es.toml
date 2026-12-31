@@ -1113,6 +1113,12 @@ src = "Only the first {n} keys are listed."
 tgt = "Solo se muestran las primeras {n} claves."
 draft = "machine"
 
+[msg.07e32f3e4095376d]
+ctx = "when a terminal showed a line"
+src = "open now"
+tgt = "abierto ahora"
+draft = "machine"
+
 [msg.07ef098a634901a3]
 src = "no program at that path"
 tgt = "no hay ningún programa en esa ruta"
@@ -1203,6 +1209,14 @@ draft = "machine"
 [msg.087ba84cae9cb905]
 src = "Edit session · {name}"
 tgt = "Editar sesión · {name}"
+draft = "machine"
+
+[msg.08804924144f1d36]
+src_one = "{n} line up"
+src_other = "{n} lines up"
+tgt_one = "{n} línea más arriba"
+tgt_many = "{n} líneas más arriba"
+tgt_other = "{n} líneas más arriba"
 draft = "machine"
 
 [msg.088052afe42294a9]
@@ -1362,6 +1376,11 @@ draft = "machine"
 [msg.09aa8080204fc93c]
 src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
 tgt = 'no se pudo iniciar «{program}» ({e}); configure {setting}. Si la ruta del programa tiene espacios, póngala entre comillas dobles, como "C:\Program Files\Editor\editor.exe" o "/Applications/My Editor.app/Contents/MacOS/editor"'
+draft = "machine"
+
+[msg.09b4fe8c8bf79ab3]
+src = "Search terminals, logs and recordings for “{text}”"
+tgt = "Buscar «{text}» en terminales, registros y grabaciones"
 draft = "machine"
 
 [msg.09e102d953c6f99a]
@@ -2496,6 +2515,11 @@ src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 tgt = "Se movió {what}. Esta carpeta ahora conserva su orden; su menú tiene {sort}."
 draft = "machine"
 
+[msg.136a107ae8f5d96b]
+src = "Function keys"
+tgt = "Teclas de función"
+draft = "machine"
+
 [msg.136ab49bdd8c40d3]
 src = "Another computer has connected to this folder meanwhile. Choose it again."
 tgt = "Mientras tanto, otro equipo se ha conectado a esta carpeta. Elíjala de nuevo."
@@ -2691,6 +2715,12 @@ draft = "machine"
 [msg.14defd9f380fd705]
 src = "Add key to PROD"
 tgt = "Agregar clave a PROD"
+draft = "machine"
+
+[msg.14f4549b9d3c3ad6]
+ctx = "function keys"
+src = "Linux console"
+tgt = "Consola de Linux"
 draft = "machine"
 
 [msg.14f57ed69ddb5e2f]
@@ -6752,6 +6782,12 @@ draft = "machine"
 [msg.326df1df8c738436]
 src = "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
 tgt = "En al menos una subida, MyXterm solo pudo comprobar el nombre justo antes de escribir. Este servidor no ha demostrado que rechace escribir sobre un archivo que cambió en ese momento, así que podría reemplazarse el cambio de otro programa."
+draft = "machine"
+
+[msg.3270d8016f3bfb4c]
+ctx = "palette group"
+src = "What terminals showed"
+tgt = "Lo que mostraron los terminales"
 draft = "machine"
 
 [msg.32741335b9b70d57]
@@ -14467,6 +14503,11 @@ src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder
 tgt = "Seleccione sesiones SSH en la barra lateral (⌘/Ctrl-clic, Shift-clic, una carpeta) o agréguelas abajo."
 draft = "machine"
 
+[msg.6c2e85128b76d49a]
+src = "Search terminals, logs and recordings"
+tgt = "Buscar en terminales, registros y grabaciones"
+draft = "machine"
+
 [msg.6c34c98ced7b407e]
 src = "The capture is starting…"
 tgt = "La captura está empezando…"
@@ -14964,6 +15005,11 @@ draft = "machine"
 [msg.6ffb556a22e92a4d]
 src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 tgt = "Ha cambiado desde que lo comprobó a las {time}: entonces tenía {bytes} bytes."
+draft = "machine"
+
+[msg.70025ba6a4f905a5]
+src = "Show it in the terminal"
+tgt = "Mostrar en el terminal"
 draft = "machine"
 
 [msg.70142b3d506283de]
@@ -15986,6 +16032,11 @@ draft = "machine"
 [msg.773f72d8900f6fcb]
 src = "Runs on this computer. Nothing is sent until you press Run."
 tgt = "Se ejecuta en este equipo. No se envía nada hasta que pulse Ejecutar."
+draft = "machine"
+
+[msg.7745064fcaa471c9]
+src = "last line"
+tgt = "última línea"
 draft = "machine"
 
 [msg.774b050910b5a11d]
@@ -17471,6 +17522,11 @@ draft = "machine"
 [msg.8288956f2dab6f82]
 src = "Type the user name."
 tgt = "Escriba el nombre de usuario."
+draft = "machine"
+
+[msg.828c1c2bb109d033]
+src = "Not found in the open terminals."
+tgt = "No se encontró en los terminales abiertos."
 draft = "machine"
 
 [msg.829600d2bff15890]
@@ -22615,6 +22671,11 @@ src = "this computer"
 tgt = "este equipo"
 draft = "machine"
 
+[msg.a8e2b09bebfb145e]
+src = "The open terminals, and what was logged or recorded on this computer"
+tgt = "Los terminales abiertos y lo que se registró o grabó en este equipo"
+draft = "machine"
+
 [msg.a8eb6d1ea254e5c1]
 src = "Until I stop it"
 tgt = "Hasta que lo detenga"
@@ -25631,6 +25692,11 @@ draft = "machine"
 ctx = "tab title setting"
 src = "Program's title"
 tgt = "Título del programa"
+draft = "machine"
+
+[msg.bf3c779d8f6ac9ea]
+src = "For devices on which F1 to F12 do nothing or print characters."
+tgt = "Para dispositivos en los que F1 a F12 no hacen nada o imprimen caracteres."
 draft = "machine"
 
 [msg.bf5215ce871240ca]
@@ -30609,6 +30675,11 @@ draft = "machine"
 ctx = "keys section"
 src = "Agent"
 tgt = "Agente"
+draft = "machine"
+
+[msg.e29f0b4ea60461fa]
+src = "Search terminals, logs and recordings…"
+tgt = "Buscar en terminales, registros y grabaciones…"
 draft = "machine"
 
 [msg.e2a60d68b4c5ef0f]

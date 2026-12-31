@@ -137,6 +137,18 @@ impl FindBar {
         cx.notify();
     }
 
+    /// Shows a search that was made elsewhere: text without a pattern, in any case.
+    pub fn show(
+        &mut self,
+        query: String,
+        result: Result<FindStatus, SearchError>,
+        cx: &mut Context<Self>,
+    ) {
+        (self.query, self.marked) = (query, None);
+        (self.case_sensitive, self.regex) = (false, false);
+        self.set_result(Some(result), cx);
+    }
+
     fn set_query(&mut self, query: String, cx: &mut Context<Self>) {
         let mut q = query;
         if q.len() > MAX_QUERY_LEN {

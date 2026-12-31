@@ -1,11 +1,13 @@
-//! "Search logs and recordings…" (SRCH-001): lines that terminals showed, in the session logs and the recordings of this
-//! computer ([`myxterm_output_search`]). A line of a log opens with the lines around it, one of a recording plays from
+//! "Search terminals, logs and recordings…" (SRCH-001): lines that terminals showed, in those that are open and in the
+//! session logs and recordings of this computer ([`myxterm_output_search`]). A line of an open terminal is shown there
+//! with the find bar, one of a log opens with the lines around it, one of a recording plays from
 //! there. Files are read only while the sheet is open and something is typed; nothing is kept, no index is written.
 
 use super::list_sheet::{Cell, Line, ListSheet, Press, Source};
 use super::*;
 use gpui::Task;
-use myxterm_output_search::{Done, Hit, MAX_HITS, Place, around, search};
+use myxterm_output_search::{Done, Hit, MAX_HITS, MAX_PER_FILE, Place, around, search, shown};
+use myxterm_terminal::{FoundLine, Searcher};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -33,7 +35,32 @@ struct Around {
     scroll: gpui::UniformListScrollHandle,
 }
 
+/// A terminal that was open when the sheet opened.
+#[derive(Clone)]
+struct Open {
+    view: gpui::WeakEntity<TerminalView>,
+    name: String,
+    env: Option<String>,
+    search: Searcher,
+}
+
+/// A line in one of them.
+struct InOpen {
+    /// Its place in [`Output::open`].
+    of: usize,
+    line: FoundLine,
+    text: String,
+}
+
+enum Found {
+    InOpen(InOpen),
+    File(Hit),
+}
+
 pub(super) struct Output {
+    open: Vec<Open>,
+    /// Listed before the files' lines.
+    in_open: Vec<InOpen>,
     logs: Option<PathBuf>,
     recordings: Option<PathBuf>,
     hits: Vec<Hit>,
@@ -77,21 +104,34 @@ fn start(v: &mut View, cx: &mut Context<View>) {
     v.s.stop = Stop::default();
     v.s.query = query.clone();
     if !worth_it(&query) {
-        (v.s.hits, v.s.done) = (Vec::new(), None);
+        (v.s.hits, v.s.in_open, v.s.done) = (Vec::new(), Vec::new(), None);
         v.s.task = Task::ready(());
         return;
     }
     v.s.done = None;
     let stop = v.s.stop.0.clone();
     let (logs, casts) = (v.s.logs.clone(), v.s.recordings.clone());
+    let open: Vec<Searcher> = v.s.open.iter().map(|o| o.search.clone()).collect();
     v.s.task = cx.spawn(async move |this, cx| {
         cx.background_executor().timer(PAUSE).await;
-        let found: Arc<Mutex<Vec<Hit>>> = Arc::default();
+        let found: Arc<Mutex<Vec<Found>>> = Arc::default();
         let put = found.clone();
         let mut work = cx.background_spawn(async move {
-            search(logs.as_deref(), casts.as_deref(), &query, &stop, &mut |h| {
-                put.lock().unwrap_or_else(|e| e.into_inner()).push(h)
-            })
+            let put = |f| put.lock().unwrap_or_else(|e| e.into_inner()).push(f);
+            let mut more = false;
+            for (of, o) in open.iter().enumerate() {
+                let (lines, cut) = o.lines(&query, MAX_PER_FILE, &|| stop.load(Ordering::Relaxed));
+                more |= cut;
+                for line in lines {
+                    let text = shown(line.text.trim_end().as_bytes(), line.at);
+                    put(Found::InOpen(InOpen { of, line, text }));
+                }
+            }
+            let mut done = search(logs.as_deref(), casts.as_deref(), &query, &stop, &mut |h| {
+                put(Found::File(h))
+            });
+            done.more |= more;
+            done
         });
         let mut first = true;
         loop {
@@ -107,8 +147,14 @@ fn start(v: &mut View, cx: &mut Context<View>) {
                     // What the last query found stayed until this one had something or nothing.
                     if std::mem::take(&mut first) {
                         v.s.hits.clear();
+                        v.s.in_open.clear();
                     }
-                    v.s.hits.extend(more);
+                    for f in more {
+                        match f {
+                            Found::InOpen(l) => v.s.in_open.push(l),
+                            Found::File(h) => v.s.hits.push(h),
+                        }
+                    }
                     v.s.done = done;
                     v.changed(cx);
                 }
@@ -150,12 +196,17 @@ fn close_log(v: &mut View, window: &mut Window, cx: &mut Context<View>) {
     cx.notify();
 }
 
+fn copy(v: &mut View, text: String, cx: &mut Context<View>) {
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
+    v.said = Some((false, tr!("The line is in the clipboard.").into()));
+}
+
 impl Source for Output {
     type Act = std::convert::Infallible;
     const ID: &'static str = "output-search"; // l10n: not-ui id
 
     fn title(&self) -> &'static str {
-        tr!("Search logs and recordings")
+        tr!("Search terminals, logs and recordings")
     }
 
     fn refresh(v: &mut View, cx: &mut Context<View>) {
@@ -168,41 +219,65 @@ impl Source for Output {
 
     fn lines(&self, _: &str) -> Vec<Line> {
         let now = crate::file_list::now_secs();
-        (self.hits.iter())
-            .map(|h| {
-                let (place, dot) = match h.place {
-                    Place::Line(n) => (line_no(n), None),
-                    Place::At(t) => (crate::recordings_view::clock(t), Some((color::PROD, true))),
-                };
-                let when = crate::file_list::modified_label(h.written.and_then(unix), now);
-                let name = name_of(&h.path);
-                Line {
-                    key: format!("{}\n{:?}", h.path.display(), h.place),
-                    dot,
-                    env: None,
-                    cells: vec![
-                        Cell::new(0.24, name.clone()),
-                        Cell::new(0.13, when.clone()),
-                        Cell::new(0.11, place.clone()),
-                        Cell::name(0.52, h.text.clone()),
-                    ],
-                    whole: format!("{name}\n{when}, {place}\n{}", h.text),
-                }
+        let open = self.in_open.iter().filter_map(|l| {
+            let o = self.open.get(l.of)?;
+            let when = tr!(ctx = "when a terminal showed a line", "open now");
+            let place = match l.line.up {
+                0 => tr!("last line").to_string(),
+                n => trn!(n = n, one = "{n} line up", other = "{n} lines up"),
+            };
+            Some(Line {
+                key: format!("{}\n{}", o.view.entity_id(), l.line.up),
+                dot: Some((color::OK, true)),
+                env: o.env.clone(),
+                cells: vec![
+                    Cell::new(0.24, o.name.clone()),
+                    Cell::new(0.13, when),
+                    Cell::new(0.11, place.clone()),
+                    Cell::name(0.52, l.text.clone()),
+                ],
+                whole: format!("{}\n{when}, {place}\n{}", o.name, l.text),
             })
-            .collect()
+        });
+        let files = (self.hits.iter()).map(|h| {
+            let (place, dot) = match h.place {
+                Place::Line(n) => (line_no(n), None),
+                Place::At(t) => (crate::recordings_view::clock(t), Some((color::PROD, true))),
+            };
+            let when = crate::file_list::modified_label(h.written.and_then(unix), now);
+            let name = name_of(&h.path);
+            Line {
+                key: format!("{}\n{:?}", h.path.display(), h.place),
+                dot,
+                env: None,
+                cells: vec![
+                    Cell::new(0.24, name.clone()),
+                    Cell::new(0.13, when.clone()),
+                    Cell::new(0.11, place.clone()),
+                    Cell::name(0.52, h.text.clone()),
+                ],
+                whole: format!("{name}\n{when}, {place}\n{}", h.text),
+            }
+        });
+        open.chain(files).collect()
     }
 
     fn whose(&self, _: &App) -> (Option<String>, String) {
         (
             None,
-            tr!("What terminals showed, as far as it was logged or recorded on this computer")
-                .into(),
+            tr!("The open terminals, and what was logged or recorded on this computer").into(),
         )
     }
 
     fn of_row(&self, i: usize) -> Vec<Press> {
         use ButtonKind::{Primary, Secondary};
-        let Some(h) = self.hits.get(i) else {
+        if i < self.in_open.len() {
+            return vec![
+                Press::new("output-go", tr!("Show it in the terminal"), Primary),
+                Press::new("output-copy", tr!("Copy the line"), Secondary),
+            ];
+        }
+        let Some(h) = self.hits.get(i - self.in_open.len()) else {
             return Vec::new();
         };
         let first = match h.place {
@@ -227,14 +302,21 @@ impl Source for Output {
         window: &mut Window,
         cx: &mut Context<View>,
     ) {
-        let Some(h) = row.and_then(|i| v.s.hits.get(i)).cloned() else {
+        let Some(row) = row else { return };
+        if let Some(l) = v.s.in_open.get(row) {
+            if id == "output-copy" {
+                copy(v, l.line.text.trim_end().to_owned(), cx);
+            } else if let Some(o) = v.s.open.get(l.of) {
+                let (pane, line, query) = (o.view.clone(), l.line.clone(), v.s.query.clone());
+                v.close_and(move |ws, _, cx| ws.show_line(pane, line, query, cx), cx);
+            }
+            return;
+        }
+        let Some(h) = v.s.hits.get(row - v.s.in_open.len()).cloned() else {
             return;
         };
         match (id, h.place) {
-            ("output-copy", _) => {
-                cx.write_to_clipboard(gpui::ClipboardItem::new_string(h.text));
-                v.said = Some((false, tr!("The line is in the clipboard.").into()));
-            }
+            ("output-copy", _) => copy(v, h.text, cx),
             ("output-reveal", _) => cx.reveal_path(&h.path),
             ("output-open", Place::Line(n)) => {
                 open_log(v, h.path, n, cx);
@@ -263,6 +345,9 @@ impl Source for Output {
             }
             return v;
         };
+        if self.in_open.is_empty() && !self.open.is_empty() {
+            v.push((false, tr!("Not found in the open terminals.").into()));
+        }
         if self.hits.is_empty() {
             v.push((
                 false,
@@ -467,7 +552,25 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<Entity<View>> {
+        let open = (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Terminal(t) => Some(&t.panes),
+                _ => None,
+            })
+            .flatten()
+            .map(|p| {
+                let v = p.view.read(cx);
+                Open {
+                    view: p.view.downgrade(),
+                    name: self.pane_title(p, cx),
+                    env: v.environment().map(Into::into),
+                    search: v.searcher(),
+                }
+            })
+            .collect();
         let s = Output {
+            open,
+            in_open: Vec::new(),
             logs,
             recordings,
             hits: Vec::new(),
@@ -484,6 +587,47 @@ impl Workspace {
             sheet.update(cx, start);
         }
         Some(sheet)
+    }
+
+    /// Goes to the pane, in whatever window it is, and to the line in it. Nothing if it was closed meanwhile.
+    fn show_line(
+        &mut self,
+        pane: gpui::WeakEntity<TerminalView>,
+        line: FoundLine,
+        query: String,
+        cx: &mut Context<Self>,
+    ) {
+        let place = move |ws: &Workspace| {
+            ws.tabs.iter().enumerate().find_map(|(ti, t)| match t {
+                Tab::Terminal(t) => (t.panes.iter())
+                    .position(|p| p.view.entity_id() == pane.entity_id())
+                    .map(|pi| (ti, pi)),
+                _ => None,
+            })
+        };
+        let Some((ti, _)) = place(self) else { return };
+        let s = self.strip_of(ti);
+        if self.strip_hidden(s) {
+            // The drop-down terminal.
+            self.set_active(s, ti);
+            self.drop_show(cx);
+        }
+        let win = self.strips[s].win;
+        self.in_strip(win, cx, move |ws, window, cx| {
+            if ws.move_blocked().is_some() {
+                return;
+            }
+            let Some((ti, pi)) = place(ws) else { return };
+            window.activate_window();
+            let Some(Tab::Terminal(t)) = ws.tabs.get_mut(ti) else {
+                return;
+            };
+            t.focused = pi;
+            let view = t.panes[pi].view.clone();
+            ws.activate(ti, window, cx);
+            view.update(cx, |v, cx| v.show_found(query, &line, window, cx));
+            cx.notify();
+        });
     }
 
     /// The saved tunnels for the palette, off the interface's thread. An error shows on the Tunnels page, not here.
