@@ -26,7 +26,7 @@
 //! any other question came, nothing is stored. Whenever a ticked password isn't, the pane says so (issue #523).
 
 use crate::broker::{Ask, Card, Note, NoteLevel, RememberOffer, Reply, Request, SignIn, Vault};
-use crate::sole::{Place, Process, Socket, Sole, Turn};
+use crate::sole::{Doubt, Place, Process, Socket, Sole, Turn};
 use myxterm_spawn_lock::SpawnAlone as _;
 use myxterm_ssh::{Answer, HopLabel, Secret};
 use myxterm_vault::Destination;
@@ -52,6 +52,11 @@ const CLOCK_TICK: Duration = Duration::from_millis(20);
 /// A sign-in nobody answered anything for is watched this long after ssh started or the last prompt was answered
 /// (checks back off to one per 2 s; while the control socket doesn't exist a check is a `stat`, no process).
 const WATCH_WINDOW: Duration = Duration::from_secs(120);
+
+/// A password is stored only when ssh still runs this long after its master came up, and nothing was asked meanwhile. A
+/// refused one shows within that time as another question or the end of ssh, so what is left of a mix-up with somebody
+/// else's master ends here.
+const SETTLE: Duration = Duration::from_secs(3);
 
 /// Stored credentials whose last automatic sign-in never finished (ssh ended without signing in, e.g. a server that
 /// drops the connection after one wrong password): not known to be wrong, so not "rejected", but the next automatic
@@ -187,9 +192,12 @@ pub fn parse_resolved(
     let (Some(user), Some(host)) = (user, host) else {
         return Err("ssh -G didn't name the user and host".into());
     };
+    // The first method that asks. An older ssh shows a keyboard-interactive question as the server words it, which may be
+    // just like the password's.
     let silent_after = preferred.is_some_and(|list| {
         (list.split(',').map(str::trim))
-            .skip_while(|m| *m != "password")
+            .skip_while(|m| *m != "password" && !(*m == "keyboard-interactive" && interactive))
+            .skip(1)
             .any(|m| match m {
                 "publickey" => keys,
                 "hostbased" => host_based,
@@ -340,6 +348,11 @@ enum Keep {
 pub struct At {
     pub place: Option<Place>,
     pub sole: Option<Sole>,
+    /// Why this pane's master can't be told from another's, if that is so.
+    pub doubt: Option<Doubt>,
+    /// The master is a process of its own (`ControlPersist`). If not, it is the pane's `ssh` itself, and nothing about
+    /// it is in doubt.
+    pub persists: bool,
 }
 
 /// The pane's answers and what is pending, for one `ssh` process.
@@ -374,6 +387,8 @@ pub struct Core {
     before: Vec<u32>,
     /// The clock when the last answer was sent, or when the pane's `ssh` had just started.
     since: SystemTime,
+    /// The pane's own master and when it was first seen, while a password waits for [`SETTLE`] to pass.
+    settling: Option<(u32, Instant)>,
 }
 
 impl Core {
@@ -397,6 +412,7 @@ impl Core {
             at: At::default(),
             before: Vec::new(),
             since: SystemTime::now(),
+            settling: None,
         }
     }
 
@@ -430,14 +446,18 @@ impl Core {
     }
 
     /// A prompt came, and nothing is answered yet: whoever is master now isn't this `ssh`. A pane that meant to ride a
-    /// master which is gone takes its turn now.
+    /// master which is gone takes its turn now, so that later ones keep away; it proves nothing, as another one may have
+    /// come the same way and found the turn taken.
     pub fn before_answer(&mut self, probe: &dyn Probe) {
         if self.at.sole.is_none()
             && let Some(place) = &self.at.place
-            && let Turn::Sole(sole) = place.lock()
         {
-            self.at.sole = Some(sole);
+            self.at.doubt.get_or_insert(Doubt::Late);
+            if let Turn::Sole(sole) = place.lock() {
+                self.at.sole = Some(sole);
+            }
         }
+        self.settling = None;
         self.before.clear();
         self.see_master(probe);
     }
@@ -462,7 +482,7 @@ impl Core {
         if master == ssh_pid {
             return true;
         }
-        let (Some(place), Some(_)) = (&self.at.place, &self.at.sole) else {
+        let (Some(place), Some(_), None) = (&self.at.place, &self.at.sole, self.at.doubt) else {
             return false;
         };
         let (Some(me), Some(p)) = (place.owner(), probe.process(master)) else {
@@ -818,6 +838,9 @@ impl Core {
         let Some(vault) = &self.vault else {
             return RememberOffer::None;
         };
+        // Said now instead of a note after the sign-in.
+        let doubt = (self.at.doubt.filter(|_| self.at.persists))
+            .map(|d| RememberOffer::Unavailable(d.text().into()));
         // The server refused the session's own stored password: update it in place, never a second credential.
         if self.server_refused
             && let Some(plan) = &self.plan.target
@@ -825,12 +848,12 @@ impl Core {
             if plan.external.is_some() {
                 return RememberOffer::None;
             }
-            return RememberOffer::Update {
+            return doubt.unwrap_or_else(|| RememberOffer::Update {
                 credential: plan.id.clone(),
                 label: plan.label.clone(),
                 store: vault.store_name(),
                 ticked: myxterm_vault::remember::update_ticked(self.plan.prod),
-            };
+            });
         }
         if self.plan.remember.is_empty() {
             return RememberOffer::Unavailable(self.plan.not_remembered());
@@ -842,25 +865,42 @@ impl Core {
         if hop.host.contains('*') {
             return RememberOffer::None;
         }
-        RememberOffer::Offered {
+        doubt.unwrap_or_else(|| RememberOffer::Offered {
             label: myxterm_vault::default_label(
                 Some(&hop.user),
                 &hop.host,
                 (hop.port != 22).then_some(hop.port),
             ),
             store: vault.store_name(),
+        })
+    }
+
+    /// The pane learns once that `ssh` is signed in (bulk connect frees the tab's place in the queue).
+    fn tell_signed_in(&mut self) {
+        if !self.confirmed {
+            self.confirmed = true;
+            let _ = self.tx.blocking_send(Request::SignedIn);
+        }
+    }
+
+    /// `master`, a process of its own, is this pane's. Whether a password that waits for it can be stored now.
+    fn settled(&mut self, master: u32) -> bool {
+        match self.settling {
+            _ if !self.pending() => true,
+            Some((m, seen)) if m == master => seen.elapsed() >= SETTLE,
+            _ => {
+                self.settling = Some((master, Instant::now()));
+                false
+            }
         }
     }
 
     /// OpenSSH says the connection is signed in: a released password was right (nothing to do), a held one is stored
     /// now and assigned to the saved session.
     pub fn signed_in(&mut self) {
-        if !self.confirmed {
-            // The pane learns it once (bulk connect frees the tab's place in the queue).
-            self.confirmed = true;
-            self.leave_place();
-            let _ = self.tx.blocking_send(Request::SignedIn);
-        }
+        self.leave_place();
+        self.tell_signed_in();
+        self.settling = None;
         let right = self.password_was_right();
         if !right {
             self.not_saved("ssh may have signed in another way after it (PreferredAuthentications in the ssh config has other methods after the password).");
@@ -945,8 +985,14 @@ impl Core {
 
     /// ssh ended, or the pane did, before the sign-in was confirmed: a held password is wiped, never stored.
     pub fn give_up(&mut self) {
-        self.not_saved("ssh ended before the sign-in was confirmed.");
-        if let Some((id, _)) = self.released.take() {
+        let up = self.settling.take().is_some();
+        self.not_saved(if up {
+            "ssh ended right after the sign-in, before MyXterm could be sure of the password."
+        } else {
+            "ssh ended before the sign-in was confirmed."
+        });
+        // A stored one that a connection came up with isn't suspect, only not proven anew.
+        if let Some((id, _)) = self.released.take().filter(|_| !up) {
             incomplete().insert(id);
         }
         self.answered_at = None;
@@ -970,10 +1016,43 @@ impl Core {
         self.at.sole = None;
     }
 
-    /// How long to wait before asking OpenSSH again: 250 ms right after the answer, doubling to 2 s (F-PERF-7).
+    /// How much longer this pane keeps its turn with nothing to ask OpenSSH; zero: it has to go now. ssh may never make a
+    /// socket (the server allows no second session), or an older one doesn't say where it is.
+    fn turn_left(&self) -> Option<Duration> {
+        self.at.sole.as_ref()?;
+        let over = self.confirmed || self.watch_done;
+        Some(if over {
+            Duration::ZERO
+        } else {
+            WATCH_WINDOW.saturating_sub(self.watch_from.elapsed())
+        })
+    }
+
+    /// Gives the turn up after a long wait. A question that comes later finds the pane in doubt.
+    fn end_turn(&mut self) {
+        self.at.sole = None;
+        if !self.confirmed {
+            self.at.doubt.get_or_insert(Doubt::Waited);
+        }
+    }
+
+    /// When to look again without the helper having come: `None`, never.
+    fn wake_in(&self) -> Option<Duration> {
+        if self.checking() {
+            return Some(self.check_every());
+        }
+        self.turn_left().map(|d| d.max(Duration::from_millis(10)))
+    }
+
+    /// How long to wait before asking OpenSSH again: 250 ms right after the answer, doubling to 2 s (F-PERF-7), or until
+    /// the pane's own master is old enough.
     pub fn check_every(&self) -> Duration {
         let since = self.answered_at.unwrap_or(self.watch_from).elapsed();
-        check_interval(since)
+        let next = check_interval(since);
+        self.settling.map_or(next, |(_, seen)| {
+            let left = SETTLE.saturating_sub(seen.elapsed());
+            next.min(left.max(Duration::from_millis(10)))
+        })
     }
 
     /// The control socket is known and does not exist yet: the connection is certainly not signed in, and no `ssh`
@@ -1038,9 +1117,9 @@ fn serve(listener: &mut Listener, core: &mut Core, probe: &dyn Probe, ssh_pid: u
             std::thread::sleep(core.check_every());
             continue;
         }
-        // Idle: block until the helper or the canceller connects. Pending or watched: wake up to ask OpenSSH again.
-        let timeout = core.checking().then(|| core.check_every());
-        let incoming = match listener.accept(timeout, ssh_pid) {
+        // Idle: block until the helper or the canceller connects. Pending or watched: wake up to ask OpenSSH again. Neither,
+        // but it is still this pane's turn: once more, to give it up.
+        let incoming = match listener.accept(core.wake_in(), ssh_pid) {
             Ok(Accepted::Request(i)) => i,
             Ok(Accepted::Cancelled) | Err(askpass::Error::Closed) => {
                 core.give_up();
@@ -1086,16 +1165,28 @@ fn serve(listener: &mut Listener, core: &mut Core, probe: &dyn Probe, ssh_pid: u
 /// is overdue, or the control socket turned out to be another `ssh`'s (nothing of this one's to watch).
 fn check(core: &mut Core, probe: &dyn Probe, ssh_pid: u32) {
     if !core.checking() {
+        if core.turn_left() == Some(Duration::ZERO) {
+            core.end_turn();
+        }
         return;
     }
     let master = (!core.socket_absent()).then(|| probe.master()).flatten();
-    if master.is_some_and(|m| core.is_own(m, ssh_pid, probe)) {
-        core.signed_in();
-        return;
+    let own = master.filter(|m| core.is_own(*m, ssh_pid, probe));
+    if let Some(m) = own {
+        // The pane's `ssh` is the master itself: there is nothing to mix up. Else it must still run at this very look: one
+        // that ended in the meantime may have been refused.
+        if m == ssh_pid || (core.settled(m) && probe.alive(ssh_pid)) {
+            core.signed_in();
+            return;
+        }
+        core.tell_signed_in();
     }
     if !probe.alive(ssh_pid) {
         core.give_up();
         core.stop_watching();
+        return;
+    }
+    if own.is_some() {
         return;
     }
     // With another `ssh`'s master there, this one has none, now or later.
@@ -2095,7 +2186,7 @@ mod tests {
             ),
         ];
         for (what, case) in cases {
-            let dir = tempfile::tempdir().unwrap();
+            let dir = private();
             let place = Place::new(dir.path(), format!("{what} {}", dir.path().display()));
             let me = place.owner().unwrap();
             let socket = dir.path().join("cm");
@@ -2113,6 +2204,12 @@ mod tests {
             };
             let (mut c, mut rx) = core(sign_in, Some(store.clone()), r);
             c.at.place = Some(place.clone());
+            if case.alone {
+                let Turn::Sole(sole) = place.turn() else {
+                    panic!("{what}: nobody else is here");
+                };
+                c.at.sole = Some(sole);
+            }
             let probe = Master {
                 pid: AtomicU32::new(case.masters[0]),
                 process: case.process.map(|(mine, age)| Process {
@@ -2139,6 +2236,11 @@ mod tests {
             }
             probe.pid.store(case.masters[2], Ordering::SeqCst);
             check(&mut c, &probe, PANE);
+            if case.stored && case.masters[2] == DAEMON {
+                assert!(c.pending() && c.at.sole.is_some(), "{what}: not at once");
+                settle(&mut c);
+                check(&mut c, &probe, PANE);
+            }
             assert_eq!(
                 store.lock().unwrap().list().len() == 2,
                 case.stored,
@@ -2166,6 +2268,301 @@ mod tests {
             assert_eq!(store.lock().unwrap().list().len(), 1, "{what}");
             drop(listener);
         }
+    }
+
+    /// A control directory, 0700 as the app's.
+    fn private() -> tempfile::TempDir {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+        dir
+    }
+
+    /// As if the pane's own master had been there for [`SETTLE`].
+    fn settle(c: &mut Core) {
+        let (_, seen) = c.settling.as_mut().expect("its master was seen");
+        *seen = seen.checked_sub(SETTLE).expect("an uptime of some seconds");
+    }
+
+    /// A daemon master of this user that is there as soon as `pid` isn't 0.
+    struct Daemon {
+        pid: std::sync::atomic::AtomicU32,
+        alive: AtomicBool,
+    }
+
+    impl Daemon {
+        fn new() -> Daemon {
+            Daemon {
+                pid: std::sync::atomic::AtomicU32::new(0),
+                alive: AtomicBool::new(true),
+            }
+        }
+        fn comes(&self, pid: u32) {
+            self.pid.store(pid, Ordering::SeqCst);
+        }
+    }
+
+    impl Probe for Daemon {
+        fn resolve(&self) -> Result<Resolved, String> {
+            Ok(resolved(true))
+        }
+        fn master(&self) -> Option<u32> {
+            Some(self.pid.load(Ordering::SeqCst)).filter(|m| *m != 0)
+        }
+        fn process(&self, _: u32) -> Option<Process> {
+            Some(Process {
+                owner: rustix::process::geteuid().as_raw(),
+                age: Duration::ZERO,
+            })
+        }
+        fn alive(&self, _: u32) -> bool {
+            self.alive.load(Ordering::SeqCst)
+        }
+    }
+
+    /// The core of a pane at `place` whose ssh doesn't say where the socket is (an older one), so [`Daemon`] is asked.
+    fn at(place: &Place, store: &Arc<Store>, turn: bool) -> (Core, mpsc::Receiver<Request>) {
+        let sign_in = SignIn {
+            remember: vec![slot()],
+            ..SignIn::default()
+        };
+        let (mut c, rx) = core(sign_in, Some(store.clone()), resolved(true));
+        c.at.place = Some(place.clone());
+        c.at.persists = true;
+        if turn {
+            let Turn::Sole(sole) = place.turn() else {
+                panic!("nobody else is here");
+            };
+            c.at.sole = Some(sole);
+        }
+        (c, rx)
+    }
+
+    fn here(dir: &tempfile::TempDir) -> Place {
+        Place::new(dir.path(), dir.path().display().to_string())
+    }
+
+    /// Another ssh's master may come up between a wrong password and the server's next question. It looks like the pane's
+    /// own in every way, so the pane waits a little, and the question ends it.
+    #[test]
+    fn a_master_that_came_after_a_wrong_password_is_no_proof() {
+        for stored_one in [false, true] {
+            let dir = private();
+            let (store, id) = store(&["db1.lab"]);
+            let (mut c, mut rx) = at(&here(&dir), &store, true);
+            if stored_one {
+                c.plan.target = Some(plan(&id));
+            }
+            let probe = Daemon::new();
+            let mut pane = Pane::new(vec![typed_remember("wrong"), typed_remember("right")]);
+            c.before_answer(&probe);
+            c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+            c.sending(&probe);
+            probe.comes(200);
+            check(&mut c, &probe, 100);
+            assert!(c.pending(), "not yet");
+            assert!(c.check_every() <= SETTLE);
+            c.before_answer(&probe);
+            c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+            c.sending(&probe);
+            check(&mut c, &probe, 100);
+            assert!(c.settling.is_none(), "now it is known as another's");
+            assert_eq!(store.lock().unwrap().list().len(), 1);
+            if let Some(t) = Instant::now().checked_sub(OUTCOME_BESIDE * 2) {
+                c.answered_at = Some(t);
+                check(&mut c, &probe, 100);
+                let notes = drain(&mut rx);
+                assert!(
+                    notes.iter().any(|n| n.contains("couldn't find out")),
+                    "{notes:?}"
+                );
+            }
+            assert!(store.lock().unwrap().list().len() == 1);
+        }
+    }
+
+    /// ssh ends within that time: a typed password isn't stored, with a word; a stored one isn't suspect for it.
+    #[test]
+    fn a_connection_that_ends_at_once_proves_nothing_either_way() {
+        let dir = private();
+        let (store, id) = store(&["other.lab"]);
+        let (mut c, mut rx) = at(&here(&dir), &store, true);
+        let probe = Daemon::new();
+        let mut pane = Pane::new(vec![typed_remember("pw")]);
+        c.before_answer(&probe);
+        c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+        c.sending(&probe);
+        probe.comes(200);
+        check(&mut c, &probe, 100);
+        c.released = Some((id.clone(), "db1-ops".into()));
+        probe.alive.store(false, Ordering::SeqCst);
+        settle(&mut c);
+        check(&mut c, &probe, 100);
+        let notes = drain(&mut rx);
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.contains("ended right after the sign-in")),
+            "{notes:?}"
+        );
+        assert_eq!(store.lock().unwrap().list().len(), 1);
+        assert!(!c.pending() && !incomplete().contains(&id));
+    }
+
+    /// Two panes that found a master which is gone by now: the one that gets the turn late can't know that it is alone.
+    #[test]
+    fn a_turn_taken_late_proves_nothing_and_the_card_says_so() {
+        let dir = private();
+        let place = here(&dir);
+        let (store, _) = store(&["other.lab"]);
+        let (mut first, _rx) = at(&place, &store, false);
+        let (mut second, _rx2) = at(&place, &store, false);
+        let probe = Daemon::new();
+        for c in [&mut first, &mut second] {
+            c.before_answer(&probe);
+            let mut offer = None;
+            c.on_prompt(PROMPT, true, &mut |card: Card| {
+                offer = Some(card.remember.clone());
+                typed_remember("wrong")
+            })
+            .unwrap();
+            c.sending(&probe);
+            assert!(
+                matches!(&offer, Some(RememberOffer::Unavailable(why)) if why.contains("another connection was there")),
+                "{offer:?}"
+            );
+        }
+        assert!(first.at.sole.is_some() && second.at.sole.is_none());
+        assert!(matches!(place.turn(), Turn::Busy), "later ones keep away");
+        // The second one's sign-in worked: its master looks like the first one's.
+        probe.comes(200);
+        assert!(!first.is_own(200, 100, &probe));
+        check(&mut first, &probe, 100);
+        assert!(first.settling.is_none() && !first.confirmed);
+        assert_eq!(store.lock().unwrap().list().len(), 1);
+        // The pane's own `ssh` is no matter of doubt.
+        assert!(first.is_own(100, 100, &probe));
+    }
+
+    /// What can't be decided is said on the card, not two minutes after it.
+    #[test]
+    fn no_box_where_nobody_will_know() {
+        let dir = private();
+        for doubt in [Doubt::NoLocks, Doubt::Busy, Doubt::Waited, Doubt::Late] {
+            for persists in [true, false] {
+                for refused in [false, true] {
+                    let (store, id) = store(&["db1.lab"]);
+                    let (mut c, _rx) = at(&here(&dir), &store, true);
+                    c.at.doubt = Some(doubt);
+                    c.at.persists = persists;
+                    if refused {
+                        c.plan.target = Some(plan(&id));
+                        (c.refused, c.server_refused) = (true, true);
+                    }
+                    let hop = c.hop().unwrap();
+                    let said = matches!(c.remember_offer(&hop), RememberOffer::Unavailable(why) if why == doubt.text());
+                    assert_eq!(said, persists, "{doubt:?} {refused}");
+                }
+            }
+        }
+    }
+
+    /// The turn doesn't outlast the sign-in, though the socket never comes or nobody knows where it is.
+    #[test]
+    fn the_turn_ends_with_the_watch() {
+        for path in [None, Some("/nonexistent/myxterm/cm")] {
+            let dir = private();
+            let place = here(&dir);
+            let (store, _) = store(&["other.lab"]);
+            let (mut c, _rx) = at(&place, &store, true);
+            c.resolved.as_mut().unwrap().control_path = path.map(PathBuf::from);
+            let probe = Daemon::new();
+            check(&mut c, &probe, 100);
+            assert!(c.at.sole.is_some(), "{path:?}: ssh has just started");
+            let wake = c.wake_in().expect("a look later");
+            assert!(wake <= WATCH_WINDOW && (path.is_some() || wake > WATCH_WINDOW / 2));
+            let Some(long_ago) = Instant::now().checked_sub(WATCH_WINDOW) else {
+                return;
+            };
+            c.watch_from = long_ago;
+            // A password that waits for its outcome keeps the turn.
+            c.held = Some(Keep::New(Held::new(
+                VaultSecret::from("pw".to_string()),
+                None,
+                "db1.lab",
+                "x",
+                false,
+            )));
+            check(&mut c, &probe, 100);
+            assert!(c.at.sole.is_some());
+            c.held = None;
+            assert!(c.wake_in().is_some());
+            check(&mut c, &probe, 100);
+            assert!(c.at.sole.is_none(), "{path:?}");
+            assert_eq!(c.wake_in(), None, "{path:?}: nothing wakes it any more");
+            assert!(matches!(place.turn(), Turn::Sole(_)));
+            // Asked after all: the pane doesn't know who came meanwhile.
+            c.before_answer(&probe);
+            assert_eq!(c.at.doubt, Some(Doubt::Waited));
+        }
+    }
+
+    /// An older `ssh -G` doesn't say where the socket is: the first tab's password is stored all the same, and the next
+    /// tabs count on its master.
+    #[test]
+    fn a_socket_nobody_knows_the_place_of() {
+        let r = parse_resolved(
+            "user ops\nhostname db1.lab\ncontrolpath /run/cm/%C\n",
+            |_, _, _| 1,
+        );
+        assert_eq!(r.unwrap().control_path, None);
+        let dir = private();
+        let place = here(&dir);
+        let (store, _) = store(&["other.lab"]);
+        let (mut c, _rx) = at(&place, &store, true);
+        let probe = Daemon::new();
+        let mut pane = Pane::new(vec![typed_remember("pw")]);
+        c.before_answer(&probe);
+        c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+        c.sending(&probe);
+        probe.comes(200);
+        check(&mut c, &probe, 100);
+        settle(&mut c);
+        check(&mut c, &probe, 100);
+        assert_eq!(store.lock().unwrap().list().len(), 2);
+        assert!(matches!(place.turn(), Turn::Shared));
+    }
+
+    /// A jump host asks for its own password between two questions of the target: only the last answer counts.
+    #[test]
+    fn a_jump_hosts_question_between_two_of_the_targets() {
+        let (store, _) = store(&["other.lab"]);
+        let sign_in = SignIn {
+            remember: vec![slot()],
+            ..SignIn::default()
+        };
+        let (mut c, mut rx) = core(sign_in, Some(store.clone()), resolved(true));
+        let mut pane = Pane::new(vec![typed_remember("wrong"), typed_remember("right")]);
+        c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+        // Its ssh is a child of the pane's, so the request isn't trusted; it goes to the terminal.
+        let jump = c.on_prompt("ops@jump.lab's password: ", false, &mut pane.ask());
+        assert!(jump.is_none() && !c.pending());
+        assert!(drain(&mut rx)[0].contains("Password not saved"));
+        c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+        c.signed_in();
+        let list = store.lock().unwrap();
+        assert_eq!(list.list().len(), 2);
+        let new = list.list().iter().find(|c| c.label != "db1-ops").unwrap();
+        let to = Destination {
+            user: Some("ops"),
+            host: "db1.lab",
+            encrypted: true,
+            prod: false,
+            exact_scope: false,
+            confirmed: true,
+        };
+        let right = list.release_to(&new.id, &to).unwrap();
+        assert_eq!(right.secret.expose(), b"right");
     }
 
     /// The connection is up, but where silent methods come after the password, a key may have followed a wrong one.
@@ -2256,6 +2653,15 @@ mod tests {
             assert!(!after_password(&format!("{method}\n{off}")), "{method}");
         }
         assert!(after_password("publickey\npubkeyauthentication unbound"));
+        // An older ssh shows a keyboard-interactive question as the server words it: like the password's, if it likes.
+        let any = |methods: &str| after(&format!("preferredauthentications {methods}\n"));
+        assert!(any("keyboard-interactive,publickey"));
+        assert!(any("keyboard-interactive,publickey,password"));
+        assert!(!any("keyboard-interactive,password"));
+        assert!(!any("publickey,keyboard-interactive,password"));
+        assert!(!any(
+            "keyboard-interactive,publickey,password\nkbdinteractiveauthentication no"
+        ));
     }
 
     #[test]

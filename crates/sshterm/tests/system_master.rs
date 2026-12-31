@@ -5,11 +5,10 @@
 #![cfg(unix)]
 
 #[path = "../../ssh/tests/support/mod.rs"]
-#[allow(dead_code)]
 mod support;
 
 use myxterm_ssh::{Answer, Secret};
-use myxterm_sshterm::broker::{RememberSlot, Reply, Request, SignIn, Vault};
+use myxterm_sshterm::broker::{RememberOffer, RememberSlot, Reply, Request, SignIn, Vault};
 use myxterm_sshterm::sole::{Place, Turn};
 use myxterm_sshterm::system::{At, OpenSsh, Probe as _, SystemGuard, SystemSignIn};
 use myxterm_vault::{CredentialStore, Destination, MemoryStore};
@@ -276,6 +275,8 @@ struct Tab {
 /// What a tab came to.
 #[derive(Debug, Default)]
 struct Seen {
+    /// Why the first card had no box.
+    no_box: Option<String>,
     cards: usize,
     signed_in: bool,
     notes: Vec<String>,
@@ -329,19 +330,40 @@ impl Tab {
 
     /// Types `answers` into the cards, "Remember" ticked, until the password's fate is known. `at_card` runs while the
     /// first card is up.
-    fn run(&mut self, answers: &[&str], mut at_card: impl FnMut()) -> Seen {
+    fn run(&mut self, answers: &[&str], at_card: impl FnMut()) -> Seen {
+        self.run_with(answers, at_card, || {})
+    }
+
+    /// The same, and `after` runs when the first card is answered.
+    fn run_with(
+        &mut self,
+        answers: &[&str],
+        mut at_card: impl FnMut(),
+        mut after: impl FnMut(),
+    ) -> Seen {
         let mut seen = Seen::default();
         let end = Instant::now() + Duration::from_secs(40);
         while Instant::now() < end {
             match self.requests.try_recv() {
                 Ok(Request::Card(card)) => {
-                    if seen.cards == 0 {
+                    let first = seen.cards == 0;
+                    if first {
                         at_card();
+                    }
+                    if let RememberOffer::Unavailable(why) = &card.remember {
+                        seen.no_box = Some(why.clone());
                     }
                     let answer = answers.get(seen.cards).expect("one card too many");
                     seen.cards += 1;
                     let typed = Reply::AnswerAndRemember(Answer::Secret(Secret::new(*answer)));
                     card.answer(typed);
+                    if first {
+                        after();
+                    }
+                    // Nothing will be said later: it was said on the card.
+                    if seen.no_box.is_some() && seen.cards == answers.len() {
+                        return seen;
+                    }
                 }
                 Ok(Request::SignedIn) => seen.signed_in = true,
                 Ok(Request::Remembered { credential, .. }) => {
@@ -403,6 +425,8 @@ fn alone(place: &Place) -> At {
     At {
         place: Some(place.clone()),
         sole: Some(sole),
+        doubt: None,
+        persists: true,
     }
 }
 
@@ -483,4 +507,51 @@ fn a_strangers_master_is_no_proof() {
         "{seen:?}"
     );
     assert_eq!(tab.stored(), 0);
+}
+
+/// The same between a wrong password and the server's next question: the tab saw that master as its own at first.
+#[test]
+fn a_strangers_master_after_the_answer_is_no_proof() {
+    let cm = sockets();
+    let s = server(cm.path());
+    let place = Place::new(cm.path(), format!("meanwhile {}", cm.path().display()));
+    let mut tab = Tab::open(&s, cm.path(), "a", alone(&place), NO_KEYS);
+    let mut other = None;
+    let come = || other = Some(s.stranger(cm.path(), "a"));
+    let seen = tab.run_with(&["wrong", &s.password], || {}, come);
+    assert_eq!(seen.cards, 2, "{seen:?}");
+    assert!(
+        seen.notes.iter().any(|n| n.contains("couldn't find out")),
+        "{seen:?}"
+    );
+    assert_eq!(tab.stored(), 0);
+}
+
+/// Two tabs that start at the socket of a master that was killed. ssh clears it away and both sign in, the first one with
+/// a wrong password, the second one with the right one: the second one's master must not count for the first.
+#[test]
+fn two_tabs_at_a_dead_masters_socket_keep_nothing_and_say_so() {
+    let cm = sockets();
+    let s = server(cm.path());
+    let place = Place::new(cm.path(), format!("dead {}", cm.path().display()));
+    drop(alone(&place));
+    // Another program's ssh, killed: its socket stays.
+    drop(s.stranger(cm.path(), "a"));
+    assert!(cm.path().join("a").exists());
+    let rider = || At {
+        place: Some(place.clone()),
+        persists: true,
+        ..At::default()
+    };
+    let mut first = Tab::open(&s, cm.path(), "a", rider(), NO_KEYS);
+    let mut second = Tab::open(&s, cm.path(), "a", rider(), NO_KEYS);
+    for (tab, answer) in [(&mut first, "wrong"), (&mut second, s.password.as_str())] {
+        let seen = tab.run(&[answer], || {});
+        let why = seen.no_box.expect("no box");
+        assert!(why.contains("another connection was there"), "{why}");
+    }
+    // The second one is signed in, for longer than a password has to wait.
+    assert!(within(|| cm.path().join("a").exists().then_some(())).is_some());
+    std::thread::sleep(Duration::from_secs(5));
+    assert_eq!((first.stored(), second.stored()), (0, 0));
 }

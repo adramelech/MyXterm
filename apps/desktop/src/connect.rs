@@ -26,8 +26,8 @@ pub struct SshTarget {
     /// value is this connection's own mark: it never shares one with a terminal tab, or with another files tab. Set only
     /// by [`Self::for_files`], never saved: what a tab is stays, whatever its session is set to meanwhile.
     pub files: Option<String>,
-    /// Another tab was signing in at this target's control socket when this one started, so it has a socket of its own
-    /// (BUG-340). Duplicates of the tab share it; never saved.
+    /// Another tab was signing in at this target's control socket when this one started, or this one has no sign-in
+    /// helper that could take its turn, so it has a socket of its own (BUG-340). Duplicates of the tab share it; never saved.
     pub apart: Option<String>,
 }
 
@@ -158,7 +158,7 @@ impl SshTarget {
 
     /// Structured `ssh` invocation. `--` ends options, so a destination can never be read as an option.
     /// Options shared by the terminal and the Files panel, so OpenSSH's `%C` resolves to the same control socket.
-    fn shared_options(&self) -> Vec<String> {
+    pub(crate) fn shared_options(&self) -> Vec<String> {
         let mut args = Vec::new();
         // SSH-010: terminal and Files go through the same proxy (Files never bypasses it). `from_entry` refuses a
         // proxy that can't be expressed (and a proxy with jump hosts), so the fail-closed value is only a backstop:
@@ -597,36 +597,45 @@ impl SshTarget {
         dir: &std::path::Path,
         cmd: &mut Command,
     ) -> myxterm_sshterm::system::At {
-        use myxterm_sshterm::sole::{Place, Turn};
-        let mut place = None;
+        use myxterm_sshterm::sole::{Doubt, Place, Turn};
+        let mut at = myxterm_sshterm::system::At {
+            doubt: Some(Doubt::Busy),
+            persists: !cmd.args.iter().any(|a| a == "ControlPersist=no"),
+            ..Default::default()
+        };
         // Two names can share a lock file: another name then.
         for _ in 0..4 {
             let Some(key) = self.control_key() else { break };
             let here = Place::new(dir, key);
-            match here.turn() {
-                Turn::Sole(sole) => {
-                    return myxterm_sshterm::system::At {
-                        place: Some(here),
-                        sole: Some(sole),
-                    };
-                }
-                Turn::Busy => {
-                    self.apart = Some(own_mark());
-                    let path = |args: Vec<String>| {
-                        args.into_iter().find(|a| a.starts_with("ControlPath="))
-                    };
-                    let old = cmd.args.iter_mut().find(|a| a.starts_with("ControlPath="));
-                    if let (Some(old), Some(new)) = (old, path(self.shared_options())) {
-                        *old = new;
-                    }
-                }
-                Turn::Shared | Turn::Unknown => {
-                    place = Some(here);
-                    break;
-                }
+            let turn = here.turn();
+            if matches!(turn, Turn::Busy) {
+                self.own_socket(cmd);
+                continue;
             }
+            at.place = Some(here);
+            at.doubt = match turn {
+                Turn::Sole(sole) => {
+                    at.sole = Some(sole);
+                    None
+                }
+                Turn::Unknown => Some(Doubt::NoLocks),
+                // It rides the master and is asked nothing.
+                _ => None,
+            };
+            break;
         }
-        myxterm_sshterm::system::At { place, sole: None }
+        at
+    }
+
+    /// Gives this tab, and `cmd` made from it, a control socket that no other tab has.
+    #[cfg(unix)]
+    pub(crate) fn own_socket(&mut self, cmd: &mut Command) {
+        self.apart = Some(own_mark());
+        let is_path = |a: &String| a.starts_with("ControlPath=");
+        let new = self.shared_options().into_iter().find(is_path);
+        if let (Some(old), Some(new)) = (cmd.args.iter_mut().find(|a| is_path(a)), new) {
+            *old = new;
+        }
     }
 
     /// `ssh <ControlPath…> -O exit -- dest`: ends the shared master (tab menu Disconnect of its last pane), so a

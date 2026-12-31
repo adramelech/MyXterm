@@ -4,9 +4,11 @@
 //! ControlMaster at the pane's control socket. With `ControlPersist` that master is a daemon: OpenSSH forks it twice, its
 //! parent is process 1, and nothing in the process table leads back to the pane's `ssh`. Such a master is the pane's own
 //! only if all of this holds, else nobody knows whose sign-in it is:
-//! - only this pane was signing in at that name when the password was sent ([`Turn::Sole`]);
+//! - only this pane was signing in at that name, from its start until now ([`Turn::Sole`]). This is the only guard
+//!   against a master that comes up after the answer, so a turn that was taken later proves nothing ([`Doubt::Late`]);
 //! - it wasn't there yet right before that, and process and socket are younger than that ([`Process`], [`Socket`]);
-//! - both belong to this user. The socket is in the app's own 0700 directory, and ssh itself names the process.
+//! - both belong to the user this program runs as. The socket is in the app's own directory, still that user's and 0700
+//!   at that moment, and ssh itself names the process.
 //!
 //! A pane that comes while another one is signing in at the same name gets a name of its own ([`Turn::Busy`]); once a
 //! master is up, further panes ride it as before ([`Turn::Shared`]). The turn is a file lock in the control directory, so
@@ -14,14 +16,14 @@
 
 use std::collections::HashMap;
 use std::fs::{File, OpenOptions, TryLockError};
-use std::hash::{Hash as _, Hasher as _};
 use std::os::unix::fs::{FileTypeExt as _, MetadataExt as _, OpenOptionsExt as _};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
 
-/// Lock files at most. Two names that share one only make the second pane sign in at a name of its own.
-const SLOTS: u64 = 64;
+/// How much of a name's hash its lock file has: 4096 files at most. Two names that share one only make the second pane
+/// sign in at a name of its own.
+const SLOT_DIGITS: usize = 3;
 /// Names kept at most.
 const MAX_UP: usize = 512;
 
@@ -71,6 +73,40 @@ pub enum Turn {
     Unknown,
 }
 
+/// Why nobody will be able to tell whether the password of a pane was the one that signed in. Known before it is typed,
+/// so "Remember this password" isn't offered then.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Doubt {
+    /// The pane didn't have its turn from the start: a master was there, so others may be signing in as well.
+    Late,
+    /// It had, and gave it up after a long wait.
+    Waited,
+    /// Every name that was tried belongs to a pane that is signing in.
+    Busy,
+    /// No file locks in the control directory.
+    NoLocks,
+}
+
+impl Doubt {
+    /// For the card, in place of the box.
+    pub fn text(self) -> &'static str {
+        match self {
+            Doubt::Late => {
+                "This password can't be remembered: another connection was there when this tab started, so MyXterm couldn't tell which password signed in. Reconnect the tab to remember it."
+            }
+            Doubt::Waited => {
+                "This password can't be remembered: the sign-in took too long, and other tabs may be signing in by now. Reconnect the tab to remember it."
+            }
+            Doubt::Busy => {
+                "This password can't be remembered: too many tabs are signing in to this host right now. Reconnect the tab in a moment to remember it."
+            }
+            Doubt::NoLocks => {
+                "This password can't be remembered: the folder of ssh's control sockets can't lock files (a network drive?), so MyXterm couldn't tell which tab's password signed in."
+            }
+        }
+    }
+}
+
 impl Place {
     /// `dir`: the app's private (0700) control directory.
     pub fn new(dir: &Path, name: String) -> Place {
@@ -102,9 +138,7 @@ impl Place {
 
     /// The lock alone, for a pane whose master went away before it could ride it.
     pub(crate) fn lock(&self) -> Turn {
-        let mut h = std::hash::DefaultHasher::new();
-        self.name.hash(&mut h);
-        let path = self.dir.join(format!("turn-{:02}", h.finish() % SLOTS));
+        let path = self.dir.join(self.lock_file());
         let file = OpenOptions::new()
             .create(true)
             .truncate(false)
@@ -121,9 +155,21 @@ impl Place {
         }
     }
 
-    /// The control directory's owner: this user (`connect::control_dir` made sure of it).
+    /// Two versions of MyXterm that run at once must mean the same file, so this hash never changes.
+    fn lock_file(&self) -> String {
+        let tag = myxterm_ssh::proxy::route_tag(&self.name);
+        format!("turn-{}", &tag[..SLOT_DIGITS])
+    }
+
+    /// The user this program runs as, if the control directory is that user's alone right now. It was when the program
+    /// started, but it may be in a shared temporary folder that is cleaned up now and then.
     pub(crate) fn owner(&self) -> Option<u32> {
-        std::fs::symlink_metadata(&self.dir).ok().map(|m| m.uid())
+        self.private_to(rustix::process::geteuid().as_raw())
+    }
+
+    fn private_to(&self, me: u32) -> Option<u32> {
+        let m = std::fs::symlink_metadata(&self.dir).ok()?;
+        (m.is_dir() && m.uid() == me && m.mode() & 0o777 == 0o700).then_some(me)
     }
 
     /// Where the socket of this name is, or `None` once a master is up and nobody knows where.
@@ -161,7 +207,7 @@ impl Socket {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Process {
     pub owner: u32,
-    /// In whole seconds on macOS, rounded down.
+    /// It is at least this old: up to a second more on macOS.
     pub age: Duration,
 }
 
@@ -221,7 +267,8 @@ fn from_ps(text: &str) -> Option<Process> {
     secs = secs * 86_400 + h * 3_600 + m * 60 + s;
     words.next().is_none().then_some(Process {
         owner,
-        age: Duration::from_secs(secs),
+        // The difference between two clocks cut to seconds: started at 9.9, it is "00:01" at 10.0.
+        age: Duration::from_secs(secs.saturating_sub(1)),
     })
 }
 
@@ -277,9 +324,11 @@ mod tests {
     #[test]
     fn a_process_and_a_socket_say_whose_and_how_old_they_are() {
         let ps = |t: &str| from_ps(t).map(|p| (p.owner, p.age.as_secs()));
-        assert_eq!(ps("  501       00:07\n"), Some((501, 7)));
-        assert_eq!(ps("0 02:03:04"), Some((0, 7_384)));
-        assert_eq!(ps("501 01-02:03:04"), Some((501, 93_784)));
+        // One second less than it says: the least it can be.
+        assert_eq!(ps("  501       00:00\n"), Some((501, 0)));
+        assert_eq!(ps("  501       00:07\n"), Some((501, 6)));
+        assert_eq!(ps("0 02:03:04"), Some((0, 7_383)));
+        assert_eq!(ps("501 01-02:03:04"), Some((501, 93_783)));
         for odd in ["", "501", "x 00:07", "501 7", "501 a:b", "501 00:07 more"] {
             assert_eq!(ps(odd), None, "{odd}");
         }
@@ -295,9 +344,7 @@ mod tests {
         assert_eq!(age_from_proc("4242 (ssh) S 1", "9 9"), None);
 
         let dir = tempfile::tempdir().expect("dir");
-        let mine = Place::new(dir.path(), "three".into())
-            .owner()
-            .expect("owner");
+        let mine = rustix::process::geteuid().as_raw();
         let before = SystemTime::now() - Duration::from_secs(1);
         let mut child = std::process::Command::new("sleep")
             .arg("20")
@@ -318,6 +365,59 @@ mod tests {
         for no in ["f", "l", "none"] {
             assert_eq!(Socket::at(&dir.path().join(no)), None, "{no}");
         }
+    }
+
+    /// The process of a fresh `sleep` is never older than we have waited, wherever in a second it was started.
+    #[test]
+    fn a_young_process_is_never_taken_for_an_older_one() {
+        for _ in 0..12 {
+            let before = std::time::Instant::now();
+            let mut child = std::process::Command::new("sleep")
+                .arg("20")
+                .spawn()
+                .expect("sleep");
+            std::thread::sleep(Duration::from_millis(90));
+            let p = Process::of(child.id());
+            let waited = before.elapsed();
+            let _ = child.kill();
+            let _ = child.wait();
+            let age = p.expect("a process of ours").age;
+            assert!(age <= waited + Duration::from_millis(20), "{age:?}");
+        }
+    }
+
+    #[test]
+    fn the_control_folder_must_be_this_users_alone_at_that_moment() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let me = rustix::process::geteuid().as_raw();
+        let root = tempfile::tempdir().expect("dir");
+        let dir = root.path().join("cm");
+        let mode = |m| std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(m));
+        let place = Place::new(&dir, "folder".into());
+        assert_eq!(place.owner(), None, "it is gone");
+        std::fs::create_dir(&dir).expect("dir");
+        mode(0o700).expect("mode");
+        assert_eq!(place.owner(), Some(me));
+        assert_eq!(place.private_to(me + 1), None, "another user's folder");
+        for open in [0o755, 0o770, 0o701] {
+            mode(open).expect("mode");
+            assert_eq!(place.owner(), None, "{open:o}");
+        }
+        mode(0o700).expect("mode");
+        std::os::unix::fs::symlink(&dir, root.path().join("link")).expect("link");
+        let link = Place::new(&root.path().join("link"), "folder".into());
+        assert_eq!(link.owner(), None, "a link");
+    }
+
+    /// Two versions of MyXterm at once lock the same file for the same name.
+    #[test]
+    fn the_lock_file_of_a_name_never_changes() {
+        let file = |name: &str| Place::new(Path::new("/x"), name.into()).lock_file();
+        // SHA-1 of "abc" is a9993e36…, of "" da39a3ee….
+        assert_eq!(
+            (file("abc"), file("")),
+            ("turn-a99".into(), "turn-da3".into())
+        );
     }
 
     #[test]
