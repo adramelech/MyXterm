@@ -4193,6 +4193,7 @@ dependencies = [
  "myxterm-rdp",
  "myxterm-rdp-folders",
  "myxterm-remote-display",
+ "myxterm-rlogin",
  "myxterm-runon",
  "myxterm-s3",
  "myxterm-s3-mock",
@@ -4606,6 +4607,14 @@ dependencies = [
  "miniz_oxide 0.9.1",
  "myxterm-alloc-count",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-rlogin"
+version = "0.1.0"
+dependencies = [
+ "rustix",
+ "socket2",
 ]
 
 [[package]]
