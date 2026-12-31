@@ -1,6 +1,8 @@
 use super::*;
+use crate::servers_parts::state_words;
 use crate::servers_stand::After;
 use gpui::TestAppContext;
+use myxterm_net_servers::Inbox;
 use myxterm_net_servers::{Clients, End, StartError};
 use std::time::Duration;
 
@@ -114,15 +116,15 @@ fn reg_275_the_page_follows_its_servers(cx: &mut TestAppContext) {
             state: State::Running,
         };
         v.handle(Event::Transfer(t.clone()), cx);
-        assert!(state_words(&v.transfers[0]).1.starts_with("25 % of"));
+        assert!(state_words(&v.log.transfers[0]).1.starts_with("25 % of"));
         t.state = State::Done;
         v.handle(Event::Transfer(t.clone()), cx);
-        assert_eq!(v.transfers.len(), 1, "the same one");
+        assert_eq!(v.log.transfers.len(), 1, "the same one");
         for id in 2..500 {
             v.handle(Event::Transfer(Transfer { id, ..t.clone() }), cx);
         }
-        assert_eq!(v.transfers.len(), Inbox::SHOWN);
-        assert_eq!(v.transfers[0].id, 499);
+        assert_eq!(v.log.transfers.len(), Inbox::SHOWN);
+        assert_eq!(v.log.transfers[0].id, 499);
         v.handle(
             Event::Ended(End::Failed(StartError::PortReserved(Kind::Tftp, 69))),
             cx,

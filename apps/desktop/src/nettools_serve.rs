@@ -3,21 +3,21 @@
 
 use crate::assets::icon;
 use crate::nettools_view::{caption, check_box, form_card, form_row};
+use crate::servers_parts::{HandsOut, Log, folder_row, folder_shown, uploads_row};
 use crate::servers_stand::{
     self, ServeChanged, Served, Stand, address_row, after_row, clients_row, field, foot, headline,
     host_port, open_rows, port, port_refused, warning,
 };
 use crate::text_input::TextInput;
-use crate::theme::{self, c, color, size};
+use crate::theme::{c, color, size};
 use crate::workspace::Workspace;
 use gpui::{Context, Entity, EventEmitter, Task, Window, div, prelude::*, px};
-use myxterm_l10n::{tr, trn};
-use myxterm_net_servers::{
-    self as srv, At, Common, Event, Files, Inbox, Kind, Refusal, State, Tftp, Transfer,
-};
+use myxterm_l10n::tr;
+use myxterm_net_servers::{self as srv, At, Common, Event, Files, Kind, Tftp};
+#[cfg(test)]
+use myxterm_net_servers::{Refusal, State, Transfer};
 #[cfg(test)]
 use myxterm_nettools::own::Own;
-use std::collections::VecDeque;
 #[cfg(test)]
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
@@ -33,9 +33,7 @@ pub struct ServeView {
     http_port: Entity<TextInput>,
     uploads: bool,
     overwrite: bool,
-    /// Newest first.
-    transfers: VecDeque<Transfer>,
-    quiet: u64,
+    log: Log,
     /// The system keeps the port: another one is offered.
     offer_port: bool,
     _pick: Option<Task<()>>,
@@ -54,8 +52,7 @@ impl Served for ServeView {
         self.offer_port = false;
         match self.config(cx) {
             Ok((common, files)) => {
-                self.transfers.clear();
-                self.quiet = 0;
+                self.log = Log::default();
                 let services = move || {
                     // Resolves the links in the paths of this person's own places: the disk, so not on the UI's thread.
                     let env = crate::rdp_shares::env(true);
@@ -72,17 +69,7 @@ impl Served for ServeView {
         if port_refused(&e, Kind::Tftp) {
             self.offer_port = true;
         }
-        match e {
-            Event::Transfer(t) => match self.transfers.iter_mut().find(|o| o.id == t.id) {
-                Some(old) => *old = t,
-                None => {
-                    self.transfers.push_front(t);
-                    self.transfers.truncate(Inbox::SHOWN);
-                }
-            },
-            Event::Quiet(n) => self.quiet += n,
-            _ => {}
-        }
+        self.log.news(e);
     }
 
     /// What a device or a browser is given.
@@ -91,6 +78,28 @@ impl Served for ServeView {
             Kind::Tftp => format!("tftp://{}/", host_port(at.addr, srv::TFTP_PORT)),
             _ => format!("http://{}/", host_port(at.addr, 80)),
         }
+    }
+}
+
+impl HandsOut for ServeView {
+    fn folder(&mut self) -> &mut Option<PathBuf> {
+        &mut self.folder
+    }
+
+    fn folder_now(&self) -> &Option<PathBuf> {
+        &self.folder
+    }
+
+    fn picking(&mut self, task: Task<()>) {
+        self._pick = Some(task);
+    }
+
+    fn writes(&mut self) -> (&mut bool, &mut bool) {
+        (&mut self.uploads, &mut self.overwrite)
+    }
+
+    fn writes_now(&self) -> (bool, bool) {
+        (self.tftp && self.uploads, self.uploads && self.overwrite)
     }
 }
 
@@ -106,8 +115,7 @@ impl ServeView {
             http_port: port(srv::HTTP_PORT, cx),
             uploads: false,
             overwrite: false,
-            transfers: VecDeque::new(),
-            quiet: 0,
+            log: Log::default(),
             offer_port: false,
             _pick: None,
         }
@@ -115,29 +123,7 @@ impl ServeView {
 
     /// Transfers going on.
     pub fn busy(&self) -> usize {
-        let on = |t: &&Transfer| t.state == State::Running;
-        self.transfers.iter().filter(on).count()
-    }
-
-    fn choose_folder(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(gpui::SharedString::new_static(tr!(
-                "Choose the folder to hand out"
-            ))),
-        });
-        self._pick = Some(cx.spawn(async move |this, cx| {
-            let Ok(Ok(Some(paths))) = rx.await else {
-                return;
-            };
-            let _ = this.update(cx, |v, cx| {
-                v.folder = paths.into_iter().next();
-                v.stand.error = None;
-                cx.notify();
-            });
-        }));
+        self.log.busy()
     }
 
     fn config(&self, cx: &Context<Self>) -> Result<(Common, Files), String> {
@@ -273,40 +259,7 @@ impl ServeView {
     }
 
     fn form(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let mut d = form_card().child(form_row(
-            tr!(ctx = "network tools form", "Folder"),
-            div()
-                .flex()
-                .flex_wrap()
-                .items_center()
-                .gap_2()
-                .child(
-                    div()
-                        .min_w_0()
-                        .max_w_full()
-                        .truncate()
-                        .font_family(theme::MONO_FONT)
-                        .text_color(c(if self.folder.is_some() {
-                            color::TEXT
-                        } else {
-                            color::TEXT_TERTIARY
-                        }))
-                        .child(match &self.folder {
-                            Some(f) => f.display().to_string(),
-                            None => tr!("no folder yet").to_string(),
-                        }),
-                )
-                .child(
-                    Workspace::button(
-                        "srv-folder",
-                        "folder",
-                        tr!(ctx = "network tools", "Choose\u{2026}"),
-                        false,
-                    )
-                    .on_click(cx.listener(|v, _, _, cx| v.choose_folder(cx))),
-                )
-                .into_any_element(),
-        ));
+        let mut d = form_card().child(folder_row(self, cx));
         d = d.child(address_row(self, cx));
         if self.stand.on_a_network() {
             let ip = self.stand.place.ip;
@@ -359,33 +312,11 @@ impl ServeView {
                 .into_any_element(),
         ));
         if self.tftp {
-            let uploads = check_box(
-                "srv-uploads",
-                self.uploads,
+            d = d.child(uploads_row(
+                self,
                 tr!("Devices may also send files here (TFTP)"),
-            )
-            .on_click(cx.listener(|v, _, _, cx| {
-                v.uploads = !v.uploads;
-                v.overwrite = false;
-                cx.notify();
-            }));
-            let mut up = div().flex().flex_col().gap_1().child(uploads);
-            if self.uploads {
-                up = up
-                    .child(
-                        check_box(
-                            "srv-overwrite",
-                            self.overwrite,
-                            tr!("They may replace files that are there"),
-                        )
-                        .on_click(cx.listener(|v, _, _, cx| {
-                            v.overwrite = !v.overwrite;
-                            cx.notify();
-                        })),
-                    )
-                    .child(caption(upload_limit()));
-            }
-            d = d.child(form_row("", up.into_any_element()));
+                cx,
+            ));
         }
         d.child(clients_row(self))
         .child(after_row(self, cx))
@@ -399,112 +330,10 @@ impl ServeView {
     /// What a device is given, to copy.
     fn listening(&self, cx: &mut Context<Self>) -> gpui::Div {
         let d = form_card()
-            .child(headline(if self.stand.open.is_empty() {
-                tr!("Starting\u{2026}")
-            } else {
-                tr!("Files are being handed out")
-            }))
+            .child(headline(&self.stand, tr!("Files are being handed out")))
             .children(open_rows(self, cx));
-        let folder = self.folder.as_ref().map(|f| f.display().to_string());
-        d.child(form_row(
-            tr!(ctx = "network tools form", "Folder"),
-            div()
-                .min_w_0()
-                .max_w_full()
-                .truncate()
-                .font_family(theme::MONO_FONT)
-                .child(folder.unwrap_or_default())
-                .into_any_element(),
-        ))
-        .child(form_row(
-            "",
-            caption(match (self.tftp && self.uploads, self.overwrite) {
-                (false, _) => tr!("Devices can only read."),
-                (true, false) => tr!("Devices can read and send new files."),
-                (true, true) => tr!("Devices can read, send files and replace files."),
-            })
-            .into_any_element(),
-        ))
-        .when(self.tftp && self.uploads, |d| {
-            d.child(form_row("", caption(upload_limit()).into_any_element()))
-        })
+        d.child(folder_shown(self))
     }
-
-    fn rows(&self) -> gpui::Div {
-        let mut list = div()
-            .flex()
-            .flex_col()
-            .rounded(px(8.0))
-            .border_1()
-            .border_color(c(color::SEPARATOR))
-            .bg(c(color::SURFACE))
-            .px_3()
-            .py_2()
-            .gap(px(2.0))
-            .font_family(theme::MONO_FONT)
-            .text_size(px(size::UI_SECONDARY));
-        if self.transfers.is_empty() {
-            list = list.child(
-                div()
-                    .font_family(theme::UI_FONT)
-                    .text_color(c(color::TEXT_TERTIARY))
-                    .child(tr!("No device has asked for a file yet. If one can't get through, look at this computer's firewall.")),
-            );
-        }
-        for t in &self.transfers {
-            let (col, words) = state_words(t);
-            let cell = |w: f32, text: String, col: u32| {
-                div()
-                    .w(px(w))
-                    .max_w_full()
-                    .flex_none()
-                    .truncate()
-                    .text_color(c(col))
-                    .child(text)
-            };
-            list = list.child(
-                div()
-                    .flex()
-                    .flex_wrap()
-                    .items_center()
-                    .gap_x_3()
-                    .min_h(px(18.0))
-                    .child(cell(
-                        66.0,
-                        // An arrow alone would say nothing to a screen reader; the words follow in the last column.
-                        format!(
-                            "{} {}",
-                            if t.upload { "\u{2191}" } else { "\u{2193}" },
-                            t.kind.name()
-                        ),
-                        color::TEXT_TERTIARY,
-                    ))
-                    .child(cell(130.0, t.client.to_string(), color::TEXT))
-                    .child(cell(230.0, t.name.clone(), color::TEXT))
-                    .child(div().min_w_0().max_w_full().text_color(c(col)).child(words)),
-            );
-        }
-        list.when(self.quiet > 0, |d| {
-            d.child(
-                div()
-                    .font_family(theme::UI_FONT)
-                    .text_color(c(color::TEXT_TERTIARY))
-                    .child(trn!(
-                        n = self.quiet,
-                        one = "{n} more refused request isn't listed.",
-                        other = "{n} more refused requests aren't listed."
-                    )),
-            )
-        })
-    }
-}
-
-fn upload_limit() -> String {
-    tr!(
-        "At most {files} received files and {size} until you stop the servers.",
-        files = srv::MAX_FILES,
-        size = crate::file_list::human_size(srv::MAX_BYTES)
-    )
 }
 
 /// Made up, for tests.
@@ -516,56 +345,6 @@ fn at_port(kind: Kind, ip: IpAddr, port: u16) -> At {
     };
     let addr = SocketAddr::new(ip, port);
     At { kind, via, addr }
-}
-
-fn state_words(t: &Transfer) -> (u32, String) {
-    let size = |n: u64| crate::file_list::human_size(n);
-    match &t.state {
-        State::Running => (
-            color::ACCENT,
-            match t.total.filter(|n| *n > 0) {
-                Some(all) => tr!(
-                    "{percent} % of {size}",
-                    percent = (u128::from(t.done) * 100 / u128::from(all)).min(100),
-                    size = size(all)
-                ),
-                None => size(t.done),
-            },
-        ),
-        State::Done if t.upload => (color::OK, tr!("received, {size}", size = size(t.done))),
-        State::Done => (color::OK, tr!("sent, {size}", size = size(t.done))),
-        State::Failed(why) => (
-            match why {
-                Refusal::Stopped | Refusal::Client(_) => color::TEXT_SECONDARY,
-                _ => color::WARN,
-            },
-            refusal(why),
-        ),
-    }
-}
-
-fn refusal(why: &Refusal) -> String {
-    match why {
-        Refusal::NotFound => tr!("there is no such file").into(),
-        Refusal::BadName => tr!("a name that isn't handed out").into(),
-        Refusal::Denied => tr!("not a file that can be handed out").into(),
-        Refusal::Outside => tr!("no answer given: not among the allowed clients").into(),
-        Refusal::Busy => tr!("too many transfers at once").into(),
-        Refusal::ReadOnly => tr!("sending files here is switched off").into(),
-        Refusal::Exists => tr!("a file with this name is there already").into(),
-        Refusal::TooBig => tr!("too big").into(),
-        Refusal::Full => tr!("not enough room on this disk").into(),
-        Refusal::Limit => tr!("the limit for received files is reached").into(),
-        Refusal::NoAnswer => tr!("the device stopped answering").into(),
-        Refusal::NoRoute if cfg!(target_os = "macos") => tr!("macOS didn't let the answer out. Allow MyXterm in System Settings > Privacy & Security > Local Network.").into(),
-        Refusal::NoRoute => tr!("the answer couldn't be sent: no route, or a firewall").into(),
-        Refusal::Client(said) if said.is_empty() => tr!("ended by the device").into(),
-        Refusal::Client(said) => tr!("ended by the device: {text}", text = said),
-        Refusal::Protocol => tr!("not a request this server knows").into(),
-        Refusal::TooLong => tr!("it took too long").into(),
-        Refusal::Disk => tr!("the file couldn't be read or written").into(),
-        Refusal::Stopped => tr!(ctx = "network tools status", "Stopped").into(),
-    }
 }
 
 impl Render for ServeView {
@@ -603,14 +382,14 @@ impl Render for ServeView {
                     ))),
             )
         });
-        let shows = running || !self.transfers.is_empty();
+        let shows = running || !self.log.is_empty();
         div()
             .flex()
             .flex_col()
             .gap_4()
             .child(body)
             .map(|d| match shows {
-                true => d.child(self.rows()),
+                true => d.child(self.log.rows()),
                 false => d.child(
                     div()
                         .pt_6()

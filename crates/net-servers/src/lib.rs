@@ -3,7 +3,8 @@
 //!
 //! - Nothing listens until [`start`], on one address of this computer that a person chose. [`Run`] stops everything,
 //!   also when it is dropped, and so do the time in [`Common::stop_after`], a lost address and sleep.
-//! - The servers in this crate never run anything and never connect to anybody but the client that asked. They read and
+//! - The servers in this crate never run anything and never connect to anybody but the client that asked
+//!   (the speed test's client is no server: a person starts it, [`speed::client`]). They read and
 //!   write only inside one folder a person chose; writing is off until asked, replacing is asked apart. Text from the
 //!   network is shown as text. (`clippy.toml` forbids to start programs.) A server that gives control of this computer
 //!   is a [`Service`] of another crate and says so in plain words before it starts.
@@ -20,23 +21,29 @@ mod bind;
 pub mod clients;
 pub mod doors;
 mod files;
+pub mod ftp;
 mod guest;
 pub mod http;
 mod hub;
 mod inbox;
+pub mod listing;
 pub mod login;
 pub mod share;
+pub mod speed;
+pub mod syslog;
 pub mod tftp;
 
 pub use bind::{Door, Limits, SignIn, TcpDoor, UdpDoor, Via};
 pub use clients::Clients;
 pub use files::{Files, Tftp};
 pub use guest::{Guest, GuestNews, Leash, Left, Present, Stream};
-pub use hub::Hub;
+pub use hub::{Follow, Hub};
 pub use inbox::Inbox;
 pub use myxterm_rdp_folders::places::{Env, Place};
 pub use share::{MAX_BYTES, MAX_FILES, Refusal};
 
+pub use doors::Tunnel;
+use doors::Tunnels;
 use guest::Guests;
 use hub::Notify;
 use std::net::{IpAddr, SocketAddr};
@@ -121,6 +128,10 @@ pub trait Service: Send {
     fn may_stay_open(&self) -> bool {
         false
     }
+    /// It may run on "this computer only" and on no other address.
+    fn only_here(&self) -> bool {
+        false
+    }
     /// Runs until it is dropped, and with it everything it started. It ends by itself only when it can't go on.
     fn serve(self: Box<Self>, doors: Vec<Door>, hub: Arc<Hub>) -> Serving;
 }
@@ -170,6 +181,8 @@ pub enum StartError {
     /// The system keeps this port for administrators.
     PortReserved(Kind, u16),
     PortTaken(Kind, u16),
+    /// [`Service::only_here`].
+    OnlyHere(Kind),
     /// This computer doesn't have the address (any more).
     NoAddress(IpAddr),
     Other(String),
@@ -195,7 +208,7 @@ pub enum Event {
     Guest(GuestNews),
     /// So many refused requests were not told one by one.
     Quiet(u64),
-    /// The store of messages has something new.
+    /// There is something new to look at: messages, a test, a tunnel.
     Fresh,
     /// [`SOON`] is left. [`Run::longer`] gives more.
     EndsSoon,
@@ -207,6 +220,7 @@ pub enum Event {
 pub struct Run {
     tell: watch::Sender<Asked>,
     guests: Arc<Guests>,
+    tunnels: Arc<Tunnels>,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -229,6 +243,16 @@ impl Run {
     /// Who is signed in now.
     pub fn present(&self) -> Vec<Present> {
         self.guests.present()
+    }
+
+    /// Far hosts whose tunnels ended at these servers.
+    pub fn tunnels(&self) -> Vec<Tunnel> {
+        self.tunnels.list()
+    }
+
+    /// A person says yes to one of them, until the servers stop.
+    pub fn allow_tunnel(&self, host: &str, port: u16) {
+        self.tunnels.allow(host, port);
     }
 
     /// Puts the end off.
@@ -264,6 +288,13 @@ pub fn shown(name: &str) -> String {
         out.push('\u{2026}');
     }
     out
+}
+
+/// Runs disk work beside the servers' thread.
+pub async fn disk<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Result<T, Refusal> {
+    tokio::task::spawn_blocking(f)
+        .await
+        .map_err(|_| Refusal::Disk)
 }
 
 /// How often the chosen address is looked for while the servers run.
@@ -305,19 +336,26 @@ pub fn start(
     let (tell, asked) = watch::channel(Asked::default());
     let guests = Arc::new(Guests::default());
     let here = Arc::clone(&guests);
+    let page = Arc::clone(&notify);
+    let tunnels = Arc::new(Tunnels::new(move || page(Event::Fresh)));
+    let known = Arc::clone(&tunnels);
     std::thread::Builder::new()
         .name("servers".into())
         .spawn(move || {
             let news = Arc::clone(&notify);
             // A bug here costs the servers, never the app.
             let end = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                run(common, services()?, notify, asked, here)
+                run(common, services()?, notify, asked, here, known)
             }))
             .unwrap_or_else(|_| Err(StartError::Other("internal error in the server".into())))
             .unwrap_or_else(End::Failed);
             news(Event::Ended(end));
         })?;
-    Ok(Run { tell, guests })
+    Ok(Run {
+        tell,
+        guests,
+        tunnels,
+    })
 }
 
 /// Ends when it is told to, and when the time is over.
@@ -372,9 +410,15 @@ fn run(
     notify: Notify,
     asked: watch::Receiver<Asked>,
     guests: Arc<Guests>,
+    tunnels: Arc<Tunnels>,
 ) -> Result<End, StartError> {
     if services.is_empty() {
         return Err(StartError::Nothing);
+    }
+    if let Some(s) = services.iter().find(|s| s.only_here())
+        && !common.ip.is_loopback()
+    {
+        return Err(StartError::OnlyHere(s.kind()));
     }
     let short = !common.ip.is_loopback() && !services.iter().all(|s| s.may_stay_open());
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -396,7 +440,7 @@ fn run(
                     .port();
                 let addr = SocketAddr::new(common.ip, port);
                 open.push(At { kind, via, addr });
-                listed.push(doors::list(kind, addr));
+                listed.push(doors::list(kind, addr, &tunnels));
                 doors.push(door);
             }
             ready.push((s, doors));
@@ -406,6 +450,7 @@ fn run(
             common.clients,
             common.ip,
             guests,
+            tunnels,
         ));
         notify(Event::Listening(open));
         // What the servers started ends with them: each holds its transfers.

@@ -9,7 +9,7 @@ use std::io;
 use std::net::IpAddr;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
-use std::task::{Context, Poll};
+use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpStream;
@@ -82,6 +82,9 @@ struct Now {
     last_came: Instant,
     last: Instant,
     left: Option<Left>,
+    /// Who waits to read, and to write: the end must reach them, also when the stream was given to a task that nobody
+    /// can stop.
+    wait: [Option<Waker>; 2],
 }
 
 impl Shared {
@@ -105,15 +108,16 @@ impl Shared {
 
     /// The first reason counts. The places are free from here on, whoever still holds the stream.
     fn leave(&self, why: Left) {
-        let told = {
+        let (told, wait) = {
             let mut n = self.now();
             if n.left.is_some() {
                 return;
             }
             n.left = Some(why);
             n.places = None;
-            n.signed_in.is_some()
+            (n.signed_in.is_some(), std::mem::take(&mut n.wait))
         };
+        wait.into_iter().flatten().for_each(Waker::wake);
         self.hub.guests.remove(self.id);
         self.look.notify_one();
         if told {
@@ -159,6 +163,14 @@ impl Leash {
         }
         self.0.look.notify_one();
         self.0.tell(None);
+    }
+
+    /// One more connection of the same client, which ends with this one and counts as its sign of life.
+    pub(crate) fn also(&self, sock: TcpStream) -> Stream {
+        Stream {
+            sock,
+            of: Arc::clone(&self.0),
+        }
     }
 
     pub fn cut(&self) {
@@ -213,19 +225,29 @@ impl Leash {
     }
 }
 
-/// The connection's bytes, counted. After the end it only gives errors.
+/// The connection's bytes, counted. After the end it only gives errors, also to a task that is waiting for it.
 pub struct Stream {
     sock: TcpStream,
     of: Arc<Shared>,
 }
 
 impl Stream {
-    /// Whether it may still be used.
-    fn alive(&self) -> io::Result<()> {
-        match self.of.now().left {
-            None => Ok(()),
-            Some(_) => Err(io::ErrorKind::ConnectionAborted.into()),
+    /// Buffers of about `bytes` in the system, 16 MiB at most; 0: its own choice.
+    pub(crate) fn make_deep(&self, bytes: u32) {
+        crate::bind::deep(&self.sock, bytes);
+    }
+
+    /// Whether it may still be used. If so, the end wakes `cx`; `way`: 0 to read, 1 to write.
+    fn alive(&self, way: usize, cx: &Context<'_>) -> io::Result<()> {
+        let mut n = self.of.now();
+        if n.left.is_some() {
+            return Err(io::ErrorKind::ConnectionAborted.into());
         }
+        let w = &mut n.wait[way];
+        if !w.as_ref().is_some_and(|w| w.will_wake(cx.waker())) {
+            *w = Some(cx.waker().clone());
+        }
+        Ok(())
     }
 
     fn count(&self, came: usize, went: usize) {
@@ -255,7 +277,7 @@ impl AsyncRead for Stream {
         cx: &mut Context<'_>,
         buf: &mut ReadBuf<'_>,
     ) -> Poll<io::Result<()>> {
-        self.alive()?;
+        self.alive(0, cx)?;
         let before = buf.filled().len();
         let r = Pin::new(&mut self.sock).poll_read(cx, buf);
         self.count(buf.filled().len() - before, 0);
@@ -269,7 +291,7 @@ impl AsyncWrite for Stream {
         cx: &mut Context<'_>,
         buf: &[u8],
     ) -> Poll<io::Result<usize>> {
-        self.alive()?;
+        self.alive(1, cx)?;
         let r = Pin::new(&mut self.sock).poll_write(cx, buf);
         if let Poll::Ready(Ok(n)) = &r {
             self.count(0, *n);
@@ -318,6 +340,7 @@ impl Guest {
                 last_came: now,
                 last: now,
                 left: None,
+                wait: [None, None],
             }),
             look: Notify::new(),
         });

@@ -1897,7 +1897,7 @@ Open: no real switch yet; Windows from another computer not tried (its firewall 
 tests.
 Since 2026-12-31 one frame for all built-in servers (Network tools > Servers): who may ask, the chosen address and card, places
 for connections, the end and one hour more, a question before the first start on a network address. Tests in the crate and in
-nettools_serve_tests.rs. FTP, SSH, syslog and iperf3 are being built on it.
+nettools_serve_tests.rs. SSH is SRV-101, syslog SRV-102, FTP SRV-103, iperf3 SRV-104.
 '''
 
 [[feature]]
@@ -2750,14 +2750,72 @@ notes = "MobaXterm 24.2 'web account' for RDP (AVD)."
 
 [[feature]]
 id = "SRV-101"
-name = "Embedded ephemeral SFTP server (key-only, loopback by default, LAN opt-in, auto-stop timer)"
+name = "SSH server that hands out one folder (SFTP and scp, no shell), off by default"
 area = "servers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_1"
 notes = "MobaXterm SSH/SFTP server in Services (docs §2.1, 6.1)."
+acceptance = '''
+1. Files only: a shell, a command, a terminal, variables, the agent, X11 and every kind of tunnel are refused. Tests: tests::only_files_and_nothing_else.
+2. A password made for each run or a typed one, or one chosen public key; three wrong ones end the connection, five in a minute stop the address for ten minutes. Tests: tests::who_may_sign_in, login::tests.
+3. Nothing outside the folder is reached and no link is followed. Tests: tests::what_sftp_refuses, share::tests.
+4. A client that hangs is ended from outside and its place is free. Tests: stuck, tests::a_client_that_never_reads_is_ended.
+5. Memory with the worst clients is bounded. Test: tests/memory.rs.
+6. OpenSSH's sftp and scp work both ways. Tests: tests::openssh.
+Built 2026-12-31 (crates/net-servers-ssh, apps/desktop/src/servers_ssh.rs). Runs on this computer's own address only until its code review is closed.
+Open: the code review, WinSCP and FileZilla by hand, Windows and Linux by hand.
+'''
+
+[[feature]]
+id = "SRV-102"
+name = "Syslog receiver to watch devices while working on them (UDP, TCP), off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. Off until a person presses Start; never answers a message; only clients that may come are heard. Tests: syslog::tests.
+2. RFC 3164, RFC 5424 and Cisco's own form are read; what isn't understood stays as text. Tests: syslog::parse.
+3. At most 50,000 messages or 32 MiB, 8 KiB for one, 5,000 a second; a loud sender pushes only its own messages out. Tests: syslog::store.
+4. A message is one line of plain text in the list, in a copy and in a file, and no formula in a CSV file. Tests: syslog::parse, syslog::keep.
+5. Closing the tab with messages that were not saved asks first. Test: close_sheet::tests::received_messages_that_nobody_saved_ask.
+Built 2026-12-31 (crates/net-servers/src/syslog, apps/desktop/src/servers_syslog.rs). Open: no real switch or firewall yet, no TLS.
+'''
+
+[[feature]]
+id = "SRV-103"
+name = "FTP server for old devices: one folder, active and passive, off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+mobaxterm = "both"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. Before the sign-in only the commands of a sign-in are heard; a web page's request is the end. Test: ftp::tests::before_the_sign_in_nothing_else_is_heard.
+2. The password belongs to the first computer that signs in with it. Test: login::tests::the_first_one_to_sign_in_owns_the_password.
+3. A data connection goes only to the client itself; a passive port is open for ten seconds and for this client. Tests: ftp::tests.
+4. Half an upload leaves nothing. Test: ftp::tests::half_an_upload_leaves_nothing_and_a_transfer_can_be_ended.
+Built 2026-12-31 (crates/net-servers/src/ftp.rs, apps/desktop/src/servers_ftp.rs). Open: the code review, no real device and no real client yet.
+'''
+
+[[feature]]
+id = "SRV-104"
+name = "iperf3 server: a speed test from another computer, off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. TCP and UDP, both directions, one test at a time, with a longest time. Tests: speed::tests.
+2. UDP is sent only to the client of the test and not above the highest rate. Tests: speed::tests.
+Built 2026-12-31 (crates/net-servers/src/speed, apps/desktop/src/servers_speed.rs). Open: never tried against a real iperf3; the code review.
+'''
 
 [[feature]]
 id = "SRV-102"
@@ -3884,6 +3942,20 @@ acceptance = '''
 2. grep, sed, awk, find, xargs, tar, diff, less, ssh, scp and ssh-keygen work in it, with pipes, UTF-8 and Windows paths. [Windows]
 3. The system's PATH and other shells stay as they were. [Windows]
 4. Every tool is listed with version, licence and source; the files are checked by SHA-256. [Windows]
+'''
+
+[[feature]]
+id = "TOOL-107"
+name = "Speed test to an iperf3 server"
+area = "toolbox"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. TCP and UDP, both directions, up to several streams; the result as text and as JSON. Tests: speed::tests, speed_rows::tests.
+2. A host marked PROD asks once more. Tests: nettools_speed.
+Built 2026-12-31 (crates/net-servers/src/speed/client.rs, apps/desktop/src/nettools_speed.rs). Open: never tried against a real iperf3.
 '''
 
 [[feature]]

@@ -1,6 +1,7 @@
 //! What the servers of one run share: who may come, the seats, and the way to the page.
 
 use crate::clients::{self, Clients};
+use crate::doors::{self, Tunnels};
 use crate::guest::Guests;
 use crate::{
     Event, Kind, MAX_PER_CLIENT, MAX_TRANSFERS, Refusal, State, TOLD_PER_SECOND, Transfer,
@@ -30,6 +31,7 @@ pub struct Hub {
     ways: Mutex<HashMap<IpAddr, (bool, Instant)>>,
     told: Mutex<Told>,
     pub(crate) guests: Arc<Guests>,
+    pub(crate) tunnels: Arc<Tunnels>,
 }
 
 struct Told {
@@ -46,6 +48,8 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 /// Whom a limit counts: one IPv6 computer has a whole /64 to take addresses from.
 pub(crate) fn whom(ip: IpAddr) -> IpAddr {
     match clients::plain(ip) {
+        // Each of these is somebody else.
+        ip if doors::stands_in(ip) => ip,
         IpAddr::V6(a) => Ipv6Addr::from(u128::from(a) >> 64 << 64).into(),
         v4 => v4,
     }
@@ -81,7 +85,13 @@ impl Drop for Seat {
 }
 
 impl Hub {
-    pub(crate) fn new(notify: Notify, clients: Clients, ip: IpAddr, guests: Arc<Guests>) -> Hub {
+    pub(crate) fn new(
+        notify: Notify,
+        clients: Clients,
+        ip: IpAddr,
+        guests: Arc<Guests>,
+        tunnels: Arc<Tunnels>,
+    ) -> Hub {
         Hub {
             notify,
             clients,
@@ -95,6 +105,7 @@ impl Hub {
                 quiet: 0,
             }),
             guests,
+            tunnels,
         }
     }
 
@@ -159,7 +170,7 @@ impl Hub {
         })
     }
 
-    pub(crate) fn follow(
+    pub fn follow(
         self: &Arc<Self>,
         kind: Kind,
         client: IpAddr,
@@ -220,7 +231,7 @@ impl Hub {
 
 /// Tells the page how one transfer goes, four times a second at most. A sender's address can be made up, so what never
 /// got anywhere is told only as far as [`Hub::may_tell`] allows.
-pub(crate) struct Follow {
+pub struct Follow {
     hub: Arc<Hub>,
     pub(crate) t: Transfer,
     last: Option<Instant>,
@@ -233,13 +244,18 @@ impl Follow {
     }
 
     /// It began, but the client has not said anything after its request.
-    pub(crate) fn begin(&mut self) {
+    pub fn begin(&mut self) {
         if self.hub.may_tell(false) {
             self.tell();
         }
     }
 
-    pub(crate) fn at(&mut self, done: u64) {
+    /// The size, as far as it is known.
+    pub fn of(&mut self, total: u64) {
+        self.t.total = Some(total);
+    }
+
+    pub fn at(&mut self, done: u64) {
         self.t.done = done;
         if self
             .last
@@ -249,7 +265,7 @@ impl Follow {
         }
     }
 
-    pub(crate) fn end(mut self, state: State) {
+    pub fn end(mut self, state: State) {
         self.t.state = state;
         let nothing = self.last.is_none() && matches!(self.t.state, State::Failed(_));
         if !nothing || self.hub.may_tell(true) {
@@ -286,7 +302,13 @@ mod tests {
             prefix: p.parse().expect("prefix"),
         };
         let clients = Clients::parse(text, own, false).expect("clients");
-        Hub::new(Arc::new(|_| {}), clients, ip(a), Arc::default())
+        Hub::new(
+            Arc::new(|_| {}),
+            clients,
+            ip(a),
+            Arc::default(),
+            Arc::new(Tunnels::new(|| {})),
+        )
     }
 
     /// Another card, a VPN's for example, brings nobody in; a client that was named may come by any.

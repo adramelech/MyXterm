@@ -5,9 +5,9 @@
 //! as downloads and the listing may run nothing, so a file can't act as a page of this address.
 
 use crate::bind::{Limits, TcpDoor};
+use crate::disk;
 use crate::guest::{Guest, Stream};
 use crate::share::{Item, Open, Share, split};
-use crate::tftp::disk;
 use crate::{Hub, Kind, MAX_TIME, Refusal, State};
 use std::fmt::Write as _;
 use std::io;
@@ -517,6 +517,7 @@ mod tests {
             name: "<script>&\"'.txt".into(),
             folder: false,
             size: 7,
+            changed: 0,
         };
         let p = page(&["a<b".into()], &[item], true);
         assert!(!p.contains("<script>") && !p.contains("a<b"), "{p}");

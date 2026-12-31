@@ -14,7 +14,7 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, TcpSocket, TcpStream};
 use tokio::runtime::Handle as Runtime;
 use tokio::sync::watch;
 use tokio::task::{JoinHandle, JoinSet};
@@ -356,11 +356,85 @@ pub(crate) fn originator(address: &str, port: u32) -> Option<SocketAddr> {
     ))
 }
 
+/// Who comes through a remote forward, and where it leads.
+#[derive(Debug, Clone, Copy)]
+pub struct Arrival<'a> {
+    /// The SSH server that listens for it.
+    pub host: &'a str,
+    pub port: u16,
+    /// Where that server says it came from, if it is an address.
+    pub by: Option<SocketAddr>,
+    /// The address on this side.
+    pub to: SocketAddr,
+}
+
+/// What may become of an [`Arrival`].
+pub enum May {
+    No,
+    Yes,
+    /// Yes, to a server on this machine that wants to know who comes: it is told the connection's address on this side
+    /// before the connection is made. What it gives back is kept as long as the connection.
+    Announced(Announce),
+}
+
+pub type Announce = Box<dyn FnOnce(SocketAddr) -> Box<dyn Send> + Send>;
+
+static ASK: std::sync::OnceLock<fn(Arrival<'_>) -> May> = std::sync::OnceLock::new();
+
+/// Every connection of every remote forward asks `may` first: a far host would else be "this computer" to servers of
+/// this program. The first call counts.
+pub fn ask_before_arrivals(may: fn(Arrival<'_>) -> May) {
+    let _ = ASK.set(may);
+}
+
+/// Connects to the first address of `to` that answers. Exactly the address that was asked about is connected to.
+async fn arrive(
+    (host, port): (&str, u16),
+    by: Option<SocketAddr>,
+    to: (String, u16),
+) -> std::io::Result<(TcpStream, Option<Box<dyn Send>>)> {
+    let mut last = std::io::ErrorKind::NotFound.into();
+    for to in tokio::net::lookup_host(to).await? {
+        let about = Arrival { host, port, by, to };
+        let made = match ASK.get().map_or(May::Yes, |may| may(about)) {
+            May::No => return Err(std::io::ErrorKind::PermissionDenied.into()),
+            May::Yes => TcpStream::connect(to).await.map(|s| (s, None)),
+            May::Announced(tell) => announced(to, tell).await,
+        };
+        match made {
+            Ok(s) => return Ok(s),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
+}
+
+/// Connects to a server on this machine from an address that it was told before.
+async fn announced(
+    to: SocketAddr,
+    tell: Announce,
+) -> std::io::Result<(TcpStream, Option<Box<dyn Send>>)> {
+    use std::net::{IpAddr, Ipv6Addr};
+    let (s, here): (_, IpAddr) = match to.ip().to_canonical() {
+        IpAddr::V4(a) if a.is_unspecified() => (TcpSocket::new_v4()?, Ipv4Addr::LOCALHOST.into()),
+        IpAddr::V6(a) if a.is_unspecified() => (TcpSocket::new_v6()?, Ipv6Addr::LOCALHOST.into()),
+        // The server's own address, so this machine has it.
+        a if a.is_ipv4() => (TcpSocket::new_v4()?, a),
+        a => (TcpSocket::new_v6()?, a),
+    };
+    s.bind((here, 0).into())?;
+    let kept = tell(s.local_addr()?);
+    let s = s.connect((here, to.port()).into()).await?;
+    Ok((s, Some(kept)))
+}
+
 /// What the inbound gate admits for one remote forward.
 pub(crate) struct RemoteGrant {
     pub port: u32,
     to_host: String,
     to_port: u16,
+    /// The SSH server it comes from.
+    server: (String, u16),
     max: usize,
     limits: crate::channel::Limits,
     open_timeout: Duration,
@@ -397,16 +471,15 @@ impl RemoteGrant {
     ) {
         let mut chan = ChannelStream::new(ch, self.limits, &self.rt);
         let to = (self.to_host.clone(), self.to_port);
-        let timeout = self.open_timeout;
+        let (server, timeout) = (self.server.clone(), self.open_timeout);
         let visitors = self.visitors.clone();
         let Ok(mut t) = self.tasks.lock() else {
             return;
         };
         t.spawn_on(
             async move {
-                let Ok(Ok(mut sock)) =
-                    tokio::time::timeout(timeout, tokio::net::TcpStream::connect(to)).await
-                else {
+                let come = arrive((&server.0, server.1), from, to);
+                let Ok(Ok((mut sock, _kept))) = tokio::time::timeout(timeout, come).await else {
                     return; // dropping the channel closes it
                 };
                 let _ = sock.set_nodelay(true);
@@ -496,6 +569,8 @@ pub(crate) struct RemoteCtx {
     pub gate: Arc<crate::x11::InboundGate>,
     pub spec: RemoteForward,
     pub visitors: Option<Arc<dyn Visitors>>,
+    /// The target server.
+    pub server: (String, u16),
     pub open_timeout: Duration,
     pub limits: crate::channel::Limits,
     pub rt: Runtime,
@@ -507,6 +582,7 @@ pub(crate) async fn start_remote(ctx: RemoteCtx) -> Result<RemoteForwardHandle> 
         gate,
         spec,
         visitors,
+        server,
         open_timeout,
         limits,
         rt,
@@ -536,6 +612,7 @@ pub(crate) async fn start_remote(ctx: RemoteCtx) -> Result<RemoteForwardHandle> 
         port,
         to_host: spec.to_host.clone(),
         to_port: spec.to_port,
+        server,
         max: spec.max_connections.max(1),
         limits,
         open_timeout,

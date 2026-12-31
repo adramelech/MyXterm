@@ -4,10 +4,11 @@
 //! Nothing listens until a person presses Start here: no saved session, command line, link, script or agent leads to
 //! [`begin`]. Nothing of it is saved, so nothing listens after a restart. Closing the tab ends it, and so does the time.
 
+use crate::host_key_rule::HostKeyRule;
 use crate::nettools_view::{caption, form_row};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
-use crate::workspace::Workspace;
+use crate::workspace::{ButtonKind, Workspace};
 use futures::{StreamExt, channel::mpsc};
 use gpui::{ClipboardItem, Context, Entity, EventEmitter, Render, Task, div, prelude::*, px};
 use myxterm_l10n::tr;
@@ -32,6 +33,8 @@ pub(crate) trait Served: Render + EventEmitter<ServeChanged> + Sized {
     fn news(&mut self, e: Event, cx: &mut Context<Self>);
     /// What to type on the other side.
     fn address(at: &At) -> String;
+    /// It can't be opened to a network yet.
+    const ONLY_HERE: bool = false;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -91,6 +94,8 @@ pub(crate) struct Stand {
     copied: Option<At>,
     #[cfg(test)]
     pub made_up: bool,
+    #[cfg(test)]
+    pub made_up_guests: Vec<srv::Present>,
     _task: Option<Task<()>>,
     _look: Option<Task<()>>,
 }
@@ -138,6 +143,8 @@ impl Stand {
             copied: None,
             #[cfg(test)]
             made_up: false,
+            #[cfg(test)]
+            made_up_guests: Vec::new(),
             _task: None,
             _look: None,
         }
@@ -196,6 +203,27 @@ impl Stand {
         if let Some(r) = &self.run {
             r.stop();
         }
+    }
+
+    /// Who is signed in now.
+    pub fn present(&self) -> Vec<srv::Present> {
+        #[cfg(test)]
+        if !self.made_up_guests.is_empty() {
+            return self.made_up_guests.clone();
+        }
+        self.run.as_ref().map(Run::present).unwrap_or_default()
+    }
+
+    /// Ends one client's connection, or all with `None`.
+    pub fn disconnect(&self, id: Option<u64>) {
+        if let Some(r) = &self.run {
+            r.disconnect(id);
+        }
+    }
+
+    /// Far hosts whose tunnels end here.
+    fn tunnels(&self) -> Vec<srv::Tunnel> {
+        self.run.as_ref().map(Run::tunnels).unwrap_or_default()
     }
 
     /// Whether the window's mark changes.
@@ -307,7 +335,8 @@ pub(crate) fn handle<V: Served>(v: &mut V, e: Event, cx: &mut Context<V>) {
 pub(crate) fn address_row<V: Served>(v: &V, cx: &mut Context<V>) -> gpui::Div {
     let s = v.stand();
     let mut places = div().flex().flex_wrap().gap_2();
-    for (i, p) in s.places.iter().enumerate() {
+    let all = if V::ONLY_HERE { 1 } else { s.places.len() };
+    for (i, p) in s.places.iter().take(all).enumerate() {
         let text = match p.ip.is_loopback() {
             true => tr!("This computer only").to_string(),
             false => format!("{} \u{00b7} {}", p.ip, p.card),
@@ -324,7 +353,17 @@ pub(crate) fn address_row<V: Served>(v: &V, cx: &mut Context<V>) -> gpui::Div {
     }
     form_row(
         tr!(ctx = "network tools form", "Address"),
-        places.into_any_element(),
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(places)
+            .when(!s.on_a_network(), |d| {
+                d.child(caption(tr!(
+                    "Only programs on this computer can connect. Whoever comes through a tunnel of one of your SSH sessions waits for your yes; a tunnel of the system's ssh isn't noticed."
+                )))
+            })
+            .into_any_element(),
     )
 }
 
@@ -409,7 +448,109 @@ pub(crate) fn open_rows<V: Served>(v: &V, cx: &mut Context<V>) -> Vec<gpui::Div>
                 .into_any_element(),
         )
     };
-    s.open.iter().copied().enumerate().map(one).collect()
+    let mut rows: Vec<_> = s.open.iter().copied().enumerate().map(one).collect();
+    let tunnels = s.tunnels();
+    if !tunnels.is_empty() {
+        rows.push(tunnels_row(tunnels, cx));
+    }
+    rows
+}
+
+/// A remote forward of one of our own SSH sessions leads to these servers: the far host is no program on this computer,
+/// so it waits for a yes, once for each run (review R1, M9).
+fn tunnels_row<V: Served>(all: Vec<srv::Tunnel>, cx: &mut Context<V>) -> gpui::Div {
+    let rule = HostKeyRule::of(cx);
+    let mut list = div()
+        .debug_selector(|| "srv-tunnels".into())
+        .flex()
+        .flex_col()
+        .gap_1();
+    for (i, t) in all.into_iter().enumerate() {
+        let text = match t.allowed {
+            true => tr!("comes in through a tunnel"),
+            false => tr!(safety, "wants to come in through a tunnel"),
+        };
+        let row = div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_2()
+            .child(
+                div()
+                    .min_w_0()
+                    .font_family(theme::MONO_FONT)
+                    .child(host_text(&t.host, t.port, 22)),
+            )
+            .when(rule.is_prod_name(&t.host), |d| {
+                // l10n: not-ui the PROD plate
+                d.child(crate::workspace::plate("PROD".into(), color::PROD, false))
+            })
+            .child(div().min_w_0().child(text));
+        let (host, port, allowed) = (t.host, t.port, t.allowed);
+        list = list.child(row.when(!allowed, |d| {
+            d.child(
+                Workspace::button_kind(
+                    ("srv-tunnel", i),
+                    "",
+                    tr!(safety, "Let it in"),
+                    ButtonKind::Secondary,
+                )
+                .on_click(cx.listener(move |v, _, _, cx| {
+                    if let Some(r) = &v.stand().run {
+                        r.allow_tunnel(&host, port);
+                    }
+                    cx.notify();
+                })),
+            )
+        }));
+    }
+    form_row(
+        tr!(ctx = "network tools form", "Tunnels"),
+        list.into_any_element(),
+    )
+}
+
+/// Every connection of every remote forward asks here first (review R1, M9).
+pub(crate) fn tunnel_comes(a: myxterm_ssh::Arrival<'_>) -> myxterm_ssh::May {
+    use myxterm_ssh::May;
+    use srv::doors::May as At;
+    match srv::doors::tunnel(a.to, a.host, a.port, a.by.map(|b| b.ip())) {
+        At::Elsewhere => May::Yes,
+        At::Waits => May::No,
+        At::Comes(who) => May::Announced(Box::new(|through| Box::new(who.by(through)))),
+    }
+}
+
+/// A client as the pages show it. One behind a tunnel is never "this computer": it is who the SSH server says.
+pub(crate) fn client_text(ip: std::net::IpAddr) -> String {
+    let Some(far) = srv::doors::who(ip) else {
+        return ip.to_string();
+    };
+    let server = host_text(&far.host, far.port, 22);
+    match far.by {
+        Some(address) => tr!(
+            safety,
+            "through {server}: {address}",
+            server = server,
+            address = address
+        )
+        .into(),
+        None => tr!(
+            safety,
+            "through {server}: address not known",
+            server = server
+        )
+        .into(),
+    }
+}
+
+/// `host`, with the port if it isn't the usual one.
+fn host_text(host: &str, port: u16, usual: u16) -> String {
+    match port == usual {
+        true => host.to_string(),
+        false if host.contains(':') => format!("[{host}]:{port}"),
+        false => format!("{host}:{port}"),
+    }
 }
 
 /// What went wrong, what ended, the question before the first Start on a network address, and Start or Stop.
@@ -529,8 +670,12 @@ fn pressed<V: Served>(v: &mut V, cx: &mut Context<V>) {
     v.start(cx);
 }
 
-/// The first line of a page while it listens.
-pub(crate) fn headline(text: &'static str) -> gpui::Div {
+/// The first line of a page while it runs: `text` once it listens.
+pub(crate) fn headline(s: &Stand, text: &'static str) -> gpui::Div {
+    let text = match s.open.is_empty() {
+        true => tr!("Starting\u{2026}"),
+        false => text,
+    };
     div()
         .flex()
         .items_center()
@@ -556,6 +701,10 @@ fn start_error(e: &StartError) -> String {
         StartError::PortTaken(p, n) => tr!(
             "Port {port} ({server}) is in use by another program.",
             port = n,
+            server = p.name()
+        ),
+        StartError::OnlyHere(p) => tr!(
+            "The {server} server runs only with the address \u{201c}This computer only\u{201d} for now.",
             server = p.name()
         ),
         StartError::NoAddress(ip) => {

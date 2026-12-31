@@ -1,0 +1,21 @@
+[package]
+name = "myxterm-net-servers-ssh"
+version = "0.1.0"
+publish = false
+description = "MyXterm built-in servers: SSH for files only (SFTP, scp), on russh. No type of russh leaves this crate. No UI here, and no program is started"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-net-servers = { path = "../net-servers" }
+# In the graph already (crates/ssh). `des` and `dsa` stay off.
+russh = "0.65.4"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+zeroize = "1.7"
+# As in crates/ssh, for new host keys.
+getrandom = { version = "0.4", features = ["sys_rng"] }
+
+[dev-dependencies]
+myxterm-alloc-cap = { path = "../alloc-cap" }
+tempfile = "3"

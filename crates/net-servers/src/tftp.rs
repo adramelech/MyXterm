@@ -6,7 +6,7 @@
 use crate::bind::UdpDoor;
 use crate::hub::Follow;
 use crate::share::{Incoming, Open, Share, split};
-use crate::{Hub, Kind, MAX_TIME, Refusal, State, clients};
+use crate::{Hub, Kind, MAX_TIME, Refusal, State, clients, disk};
 use std::collections::{HashSet, VecDeque};
 use std::io;
 use std::net::{IpAddr, SocketAddr};
@@ -132,11 +132,14 @@ fn error_for(why: &Refusal) -> Vec<u8> {
         Refusal::Busy => (0, "Too many transfers, try again later"),
         Refusal::Limit => (3, "Upload limit reached"),
         Refusal::TooLong => (0, "Transfer took too long"),
+        Refusal::Gap => (4, "Illegal TFTP operation"),
         Refusal::Protocol => (4, "Illegal TFTP operation"),
         Refusal::Stopped => (0, "Server stopped"),
-        Refusal::NoAnswer | Refusal::NoRoute | Refusal::Client(_) | Refusal::Disk => {
-            (0, "Transfer failed")
-        }
+        Refusal::NoAnswer
+        | Refusal::NoRoute
+        | Refusal::Client(_)
+        | Refusal::PasswordTaken
+        | Refusal::Disk => (0, "Transfer failed"),
     };
     error_packet(code, text)
 }
@@ -203,15 +206,6 @@ fn from_netascii(from: &[u8], cr: &mut bool, to: &mut Vec<u8>) {
             to.push(b);
         }
     }
-}
-
-/// Runs disk work beside the servers' thread.
-pub(crate) async fn disk<T: Send + 'static>(
-    f: impl FnOnce() -> T + Send + 'static,
-) -> Result<T, Refusal> {
-    tokio::task::spawn_blocking(f)
-        .await
-        .map_err(|_| Refusal::Disk)
 }
 
 /// The file, block by block.
@@ -631,7 +625,7 @@ async fn transfer(hub: Arc<Hub>, share: Arc<Share>, r: Request, sock: UdpSocket,
 
 /// Windows tells as an error of the socket that one packet was longer than the buffer (10040), or that an earlier answer
 /// reached nobody (10054). Anybody can cause these, as often as he likes.
-fn of_one_packet(e: &std::io::Error) -> bool {
+pub(crate) fn of_one_packet(e: &std::io::Error) -> bool {
     cfg!(windows) && matches!(e.raw_os_error(), Some(10040 | 10054))
 }
 
