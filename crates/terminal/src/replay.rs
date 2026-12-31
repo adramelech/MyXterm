@@ -29,9 +29,8 @@ pub struct ReplayScreen {
 
 fn config() -> Config {
     Config {
-        scrolling_history: REPLAY_LINES,
         osc52: Osc52::Disabled,
-        ..Config::default()
+        ..crate::engine_config(REPLAY_LINES)
     }
 }
 
