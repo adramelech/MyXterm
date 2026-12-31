@@ -6,7 +6,7 @@ The command box has four commands:
 |---|---|
 | **Tiles: two tabs side by side** | the active tab and the next one |
 | **Tiles: four tabs as a grid** | the active tab and three more |
-| **Tiles: all tabs of this window as a grid** | up to 16 terminals; the tabs that don't fit stay tabs |
+| **Tiles: all tabs as a grid** | up to 16 terminals; the tabs that don't fit stay tabs |
 | **Tiles: back to tabs** | each tile is a tab again, where it was |
 
 The active tab is always one of them, then come the tabs after it, then those before it. Give the commands shortcuts in

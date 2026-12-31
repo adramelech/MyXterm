@@ -1020,7 +1020,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-tiles-all",
             VIEW,
             "columns",
-            tr!("Tiles: all tabs of this window as a grid"),
+            tr!("Tiles: all tabs as a grid"),
             TilesAll
         ),
         p!(

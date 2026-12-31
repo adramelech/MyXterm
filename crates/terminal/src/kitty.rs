@@ -523,21 +523,6 @@ mod tests {
         assert_eq!((first(&t, 0), first(&t, 1)), ("  cd".into(), "efgh".into()));
     }
 
-    /// The engine's own list of requests stays off, also when a new version of it has other defaults.
-    #[test]
-    fn only_our_own_list_is_in_use() {
-        assert!(!alacritty_terminal::term::Config::default().kitty_keyboard);
-        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-        // In two parts, so that this line isn't found.
-        let on = concat!("kitty_keyboard", ": true");
-        for f in std::fs::read_dir(src).expect("src").flatten() {
-            if f.path().extension().is_some_and(|e| e == "rs") {
-                let text = std::fs::read_to_string(f.path()).expect("read");
-                assert!(!text.contains(on), "{:?}", f.path());
-            }
-        }
-    }
-
     use KeyEvent::{Press, Release, Repeat};
 
     const NONE: Mods = Mods {

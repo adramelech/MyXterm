@@ -8324,11 +8324,6 @@ ctx = "edit state"
 src = "waiting for your answer"
 files = ["apps/desktop/src/edit_copy.rs"]
 
-[msg.4001dbaa494f0e1f]
-kind = "plain"
-src = "Tiles: all tabs of this window as a grid"
-files = ["apps/desktop/src/palette.rs"]
-
 [msg.40184f2900692c4f]
 kind = "plain"
 src = "the secret that Proxmox showed once"
@@ -22282,6 +22277,11 @@ kind = "plain"
 ctx = "settings section"
 src = "Security"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.aa25ff9d3cdba478]
+kind = "plain"
+src = "Tiles: all tabs as a grid"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.aa31da9ead43e7a8]
 kind = "safety"

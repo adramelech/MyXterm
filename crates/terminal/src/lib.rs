@@ -657,10 +657,7 @@ impl Session {
         #[cfg(not(windows))]
         let (token, account) = (Token::NotRead, None);
         let kept = scrollback();
-        let config = Config {
-            scrolling_history: kept,
-            ..Config::default()
-        };
+        let config = engine_config(kept);
         let term = Arc::new(FairMutex::new(Term::new(config, &size, listener.clone())));
         // Before the event loop starts: the child's first output lands after the prelude.
         seed(&term, prelude);
@@ -792,10 +789,7 @@ impl Session {
             alerts: alerts.clone(),
         };
         let kept = scrollback();
-        let config = Config {
-            scrolling_history: kept,
-            ..Config::default()
-        };
+        let config = engine_config(kept);
         let term = Arc::new(FairMutex::new(Term::new(config, &size, listener.clone())));
         // Before the stream threads start (they connect first, so the remote's output always comes after it).
         seed(&term, prelude);
@@ -1331,10 +1325,7 @@ impl Session {
         }
         long.set_limit(lines);
         // The only thing the sessions' own settings differ in from the engine's.
-        t.set_options(Config {
-            scrolling_history: lines,
-            ..Config::default()
-        });
+        t.set_options(engine_config(lines));
     }
 
     pub fn clear_scrollback(&self) {
@@ -2041,6 +2032,18 @@ impl Drop for Session {
     }
 }
 
+/// The engine's options for every session; nothing else makes them.
+///
+/// `kitty_keyboard` stays off, whatever the engine's default, until alacritty_terminal is newer than 0.26.0: later
+/// versions keep that list differently. `the_engines_own_keyboard_list_is_off` has to change with it.
+pub(crate) fn engine_config(lines: usize) -> Config {
+    Config {
+        scrolling_history: lines,
+        kitty_keyboard: false,
+        ..Config::default()
+    }
+}
+
 /// Parses `prelude` into the terminal locally (nothing is written to the child or stream).
 fn seed(term: &FairMutex<Term<Listener>>, prelude: &[u8]) {
     if prelude.is_empty() {
@@ -2134,6 +2137,54 @@ fn viewport_point(t: &Term<Listener>, col: u16, row: u16) -> Point {
     let line = Line(i32::try_from(vp.line).unwrap_or(0) - i32::try_from(offset).unwrap_or(0));
     // Never above the oldest line, even if output pushed the offset past the history (see feed::clamp_display_offset).
     Point::new(line.max(t.topmost_line()), vp.column)
+}
+
+#[cfg(test)]
+mod engine_config_tests {
+    use super::*;
+    use alacritty_terminal::event::VoidListener;
+    use alacritty_terminal::vte::ansi::Processor;
+
+    #[test]
+    fn the_engines_own_keyboard_list_is_off() {
+        let size = Size {
+            cols: 80,
+            rows: 24,
+            cell_width: 8,
+            cell_height: 16,
+        };
+        let mut term = Term::new(engine_config(100), &size, VoidListener);
+        let mut parser: Processor = Processor::new();
+        for _ in 0..5_000 {
+            parser.advance(&mut term, b"\x1b[>1u");
+        }
+        parser.advance(&mut term, b"\x1b[=31u");
+        assert!(!term.mode().intersects(TermMode::KITTY_KEYBOARD_PROTOCOL));
+    }
+
+    /// Every other place that makes the engine's options would bring its own.
+    #[test]
+    fn only_one_place_makes_the_engines_options() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        for f in std::fs::read_dir(src).expect("src").flatten() {
+            let path = f.path();
+            if path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("read");
+            // The program's part: tests stand below it.
+            let program = text.split("#[cfg(test)]\nmod ").next().unwrap_or_default();
+            let made = program.matches("Config::default()").count();
+            let named = program.matches("kitty_keyboard").count();
+            // Its remark and its field.
+            let want = if path.ends_with("lib.rs") {
+                (1, 2)
+            } else {
+                (0, 0)
+            };
+            assert_eq!((made, named), want, "{path:?}");
+        }
+    }
 }
 
 #[cfg(test)]
