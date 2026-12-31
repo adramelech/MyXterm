@@ -131,6 +131,7 @@ icons!(
     "plug",
     "plus",
     "pulse",
+    "qr-code",
     "record",
     "refresh",
     "search",

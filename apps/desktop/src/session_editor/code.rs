@@ -5,9 +5,57 @@
 use super::*;
 use crate::one_time_codes as codes;
 use crate::workspace::ButtonKind;
-use myxterm_vault::otp::OtpRow;
+use myxterm_qr_read::Why;
+use myxterm_vault::otp::{Generator, OtpRow};
+use zeroize::Zeroizing;
 
 pub(super) type To = (String, String, u16);
+
+/// Where a picture with a QR code comes from (OTP-002).
+enum Picture {
+    File(std::path::PathBuf),
+    Bytes(Zeroizing<Vec<u8>>),
+}
+
+impl Picture {
+    /// The setup link in it. Blocks; neither the picture nor the link is kept.
+    fn link(self) -> Result<Zeroizing<String>, Why> {
+        use std::io::Read as _;
+        let bytes = match self {
+            Picture::Bytes(b) => b,
+            Picture::File(p) => {
+                // A pipe or a device could block for ever.
+                if !std::fs::metadata(&p).is_ok_and(|m| m.is_file()) {
+                    return Err(Why::NotAPicture);
+                }
+                let mut b = Zeroizing::new(Vec::new());
+                std::fs::File::open(&p)
+                    .and_then(|f| f.take(myxterm_qr_read::MAX_FILE + 1).read_to_end(&mut b))
+                    .map_err(|_| Why::NotAPicture)?;
+                b
+            }
+        };
+        myxterm_qr_read::setup_link(&bytes)
+    }
+}
+
+fn why_text(why: Why) -> &'static str {
+    match why {
+        Why::NotAPicture => {
+            tr!("This is no picture that MyXterm can read (PNG, JPEG, WebP, GIF or BMP).")
+        }
+        Why::TooLarge => tr!("The picture is too large. Cut out the QR code."),
+        Why::NoCode => {
+            tr!(
+                "No QR code was found in the picture. Take one that shows the whole code, sharp and straight."
+            )
+        }
+        Why::OtherCode => tr!("The QR code in the picture isn't for an authenticator app."),
+        Why::Several => {
+            tr!("There are several setup codes in the picture. Cut out the one you want.")
+        }
+    }
+}
 
 /// The open "Set up" fields.
 pub(super) struct Setup {
@@ -25,6 +73,8 @@ pub(super) struct CodeRow {
     busy: Option<String>,
     notice: Option<(String, bool)>,
     _task: Option<Task<()>>,
+    /// A picture being read.
+    _read: Option<Task<()>>,
 }
 
 impl CodeRow {
@@ -102,6 +152,7 @@ impl SessionEditor {
     }
 
     pub(super) fn close_code_setup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.code._read = None;
         if let Some(s) = self.code.setup.take() {
             s.key.update(cx, |k, cx| k.clear(cx));
             if let Some(h) = self.stop_handle(Button::CodeSet.into(), cx) {
@@ -109,6 +160,91 @@ impl SessionEditor {
             }
         }
         cx.notify();
+    }
+
+    fn code_from_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let chosen = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: None,
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let path = match chosen.await {
+                Ok(Ok(paths)) => paths.and_then(|mut p| p.pop()).map(Ok),
+                _ => Some(Err(tr!("This system has no file picker."))),
+            };
+            let _ = this.update_in(cx, |t, window, cx| match path {
+                Some(Ok(p)) => t.read_code_picture(Picture::File(p), window, cx),
+                Some(Err(e)) => {
+                    t.code.notice = Some((e.into(), true));
+                    cx.notify();
+                }
+                None => {}
+            });
+        })
+        .detach();
+    }
+
+    /// A picture, or a picture's file copied in the file manager.
+    fn code_from_clipboard(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let found = cx.read_from_clipboard().and_then(|item| {
+            item.into_entries().find_map(|e| match e {
+                gpui::ClipboardEntry::Image(i) if !i.bytes.is_empty() => {
+                    Some(Picture::Bytes(Zeroizing::new(i.bytes)))
+                }
+                gpui::ClipboardEntry::ExternalPaths(p) => {
+                    p.paths().first().cloned().map(Picture::File)
+                }
+                _ => None,
+            })
+        });
+        match found {
+            Some(p) => self.read_code_picture(p, window, cx),
+            None => {
+                self.code.notice = Some((
+                    tr!("There is no picture in the clipboard. Copy a screenshot of the QR code first.").into(),
+                    true,
+                ));
+                cx.notify();
+            }
+        }
+    }
+
+    /// Fills the field with the link in the picture. Storing it still takes "Save setup key".
+    fn read_code_picture(&mut self, p: Picture, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(key) = self.code.setup.as_ref().map(|s| s.key.clone()) else {
+            return;
+        };
+        self.code.notice = Some((tr!("Reading the picture\u{2026}").into(), false));
+        cx.notify();
+        let read = cx.background_spawn(async move { p.link() });
+        self.code._read = Some(cx.spawn_in(window, async move |this, cx| {
+            let link = read.await;
+            let _ = this.update(cx, |t, cx| {
+                // Closed or opened anew meanwhile: the picture was for the fields that are gone.
+                if t.code.setup.as_ref().is_none_or(|s| s.key != key) {
+                    return;
+                }
+                let said = match link {
+                    Err(why) => Err(why_text(why).to_owned()),
+                    Ok(link) => match Generator::parse(&link) {
+                        Err(e) => Err(tr!("The QR code can't be used: {e}.", e = e)),
+                        Ok(g) if key.update(cx, |k, cx| k.fill(&link, cx)) => Ok(if g.counts() {
+                            tr!("Read from the picture: counter-based codes with {n} digits. Now press Save setup key.", n = g.digits())
+                        } else {
+                            tr!("Read from the picture: time-based codes with {n} digits. Now press Save setup key.", n = g.digits())
+                        }),
+                        Ok(_) => Err(why_text(Why::OtherCode).to_owned()),
+                    },
+                };
+                t.code.notice = Some(match said {
+                    Ok(s) => (s, false),
+                    Err(s) => (s, true),
+                });
+                cx.notify();
+            });
+        }));
     }
 
     pub(super) fn save_code(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -290,6 +426,34 @@ impl SessionEditor {
                         .child(div().w(px(300.0)).child(self.input(Field::CodeKey)))
                         .child(
                             self.stop(
+                                Button::CodePicture.into(),
+                                Workspace::button(
+                                    "code-picture",
+                                    "qr-code",
+                                    tr!("QR code from a file\u{2026}"),
+                                    false,
+                                ),
+                                cx,
+                            )
+                            .h(px(26.0))
+                            .on_click(cx.listener(|t, _, w, cx| t.code_from_file(w, cx))),
+                        )
+                        .child(
+                            self.stop(
+                                Button::CodeClipboard.into(),
+                                Workspace::button(
+                                    "code-clipboard",
+                                    "copy",
+                                    tr!("QR code from the clipboard"),
+                                    false,
+                                ),
+                                cx,
+                            )
+                            .h(px(26.0))
+                            .on_click(cx.listener(|t, _, w, cx| t.code_from_clipboard(w, cx))),
+                        )
+                        .child(
+                            self.stop(
                                 Button::CodeSave.into(),
                                 Workspace::button(
                                     "code-save",
@@ -416,6 +580,23 @@ mod tests {
     }
 
     const KEY_LINE: &str = "gate.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO6FPkt8VXsrChbksNDKuA1vtwhIcR3YGP8gzVJV4wGj\n";
+
+    /// A QR code of `text` as a PNG file.
+    fn qr(text: &str) -> Vec<u8> {
+        let code = qrcode::QrCode::new(text).expect("fits");
+        let (n, dark) = (code.width() as u32, code.to_colors());
+        let img = image::RgbaImage::from_fn((n + 8) * 4, (n + 8) * 4, |x, y| {
+            let (x, y) = ((x / 4).wrapping_sub(4), (y / 4).wrapping_sub(4));
+            let on = x < n && y < n && dark[(y * n + x) as usize] == qrcode::Color::Dark;
+            let v = if on { 0 } else { 255 };
+            image::Rgba([v, v, v, 255])
+        });
+        let mut png = std::io::Cursor::new(Vec::new());
+        img.write_to(&mut png, image::ImageFormat::Png)
+            .expect("png");
+        png.into_inner()
+    }
+
     const PRINT: &str = "SHA256:NiA0hX4FuA1FILGUUdNTj+CbJIptbJDLeuSpprRYjUQ";
 
     #[gpui::test]
@@ -451,6 +632,51 @@ mod tests {
             e.code.setup.as_ref().expect("open").prints.clone()
         });
         assert_eq!(prints, [PRINT], "the key it binds to is on screen");
+
+        // OTP-002: a picture in the clipboard fills the field and stores nothing; one without a code says so.
+        let read = |cx: &mut VisualTestContext, picture: Option<&[u8]>| {
+            let item = match picture {
+                Some(p) => gpui::ClipboardItem::new_image(&gpui::Image::from_bytes(
+                    gpui::ImageFormat::Png,
+                    p.to_vec(),
+                )),
+                None => gpui::ClipboardItem::new_string("text".into()),
+            };
+            cx.update(|_, cx| cx.write_to_clipboard(item));
+            ed.update_in(cx, |e, window, cx| e.code_from_clipboard(window, cx));
+            until(cx, "read", |cx| {
+                let n = notice(cx).0;
+                !n.is_empty() && !n.starts_with("Reading")
+            });
+            let len = ed.read_with(cx, |e, cx| {
+                e.code
+                    .setup
+                    .as_ref()
+                    .expect("open")
+                    .key
+                    .read(cx)
+                    .byte_count()
+            });
+            (notice(cx), len)
+        };
+        let ((said, failed), len) = read(cx, None);
+        assert!(failed && len == 0 && said.contains("no picture"), "{said}");
+        let ((said, failed), len) = read(
+            cx,
+            Some(&qr(
+                "otpauth://hotp/Lab:ops?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&counter=3",
+            )),
+        );
+        assert!(
+            !failed && len > 0 && said.contains("counter-based"),
+            "{said}"
+        );
+        assert!(!said.contains("GEZD"));
+        assert!(codes::rows().is_empty(), "not before Save");
+        ed.update(cx, |e, cx| {
+            let key = e.code.setup.as_ref().expect("open").key.clone();
+            key.update(cx, |k, cx| k.clear(cx));
+        });
         cx.simulate_mouse_move(gpui::point(px(1.0), px(1.0)), None, Modifiers::none());
         assert!(cx.debug_bounds("code-keys").is_some());
 

@@ -414,6 +414,8 @@ enum Button {
     PwCancel,
     CodeSet,
     CodeRemove,
+    CodePicture,
+    CodeClipboard,
     CodeSave,
     CodeCancel,
     TlsForget,
@@ -749,6 +751,8 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
         if fields {
             o.extend([
                 Stop::from(F::CodeKey),
+                B::CodePicture.into(),
+                B::CodeClipboard.into(),
                 B::CodeSave.into(),
                 B::CodeCancel.into(),
             ]);
@@ -9092,6 +9096,8 @@ mod tests {
                 B::PwCancel,
                 B::CodeSet,
                 B::CodeRemove,
+                B::CodePicture,
+                B::CodeClipboard,
                 B::CodeSave,
                 B::CodeCancel,
                 B::TlsForget,
