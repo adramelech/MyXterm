@@ -103,6 +103,11 @@ fn full() -> Entry {
                 changes: true,
             }],
         },
+        mosh: MoshOptions {
+            client: Some(MoshClient::BuiltIn),
+            server: s("MARK"),
+            ports: s("MARK"),
+        },
         web: web::WebOptions {
             url: "https://192.0.2.1/".into(),
         },
@@ -205,6 +210,10 @@ const STAYS: &[(&str, &str)] = &[
         "this person's way out, without the password for it",
         "ssh.proxy.host ssh.proxy.kind ssh.proxy.port ssh.proxy.username desktop.gateway.host desktop.gateway.port \
          desktop.gateway.user desktop.tunnel_via",
+    ),
+    (
+        "which client, a program there by its path without arguments, UDP ports: gives the host nothing",
+        "mosh.client mosh.server mosh.ports",
     ),
     (
         "writes on this computer only",

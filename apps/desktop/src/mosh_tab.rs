@@ -11,8 +11,9 @@ use myxterm_terminal::{Command, StreamSpec};
 use std::sync::Arc;
 use std::time::Duration;
 
-// Its test server never gets into the program.
-#[cfg(not(test))]
+// Its test server never gets into what we ship. A debug build of the whole workspace has it, because cargo joins the
+// features of all tests; for the program alone CI looks at the feature tree (job `mosh-interop`).
+#[cfg(not(any(test, debug_assertions)))]
 const _: () = assert!(!myxterm_moshterm::FAKE_SERVER);
 
 /// How a Mosh pane runs: kept for splits, Duplicate and Reconnect.
