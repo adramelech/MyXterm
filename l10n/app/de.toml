@@ -10204,9 +10204,20 @@ src = "Why"
 tgt = "Grund"
 draft = "machine"
 
+[msg.4eef51d43f320695]
+src = "Show another server here and copy from server to server"
+tgt = "Hier einen anderen Server zeigen und von Server zu Server kopieren"
+draft = "machine"
+
 [msg.4efdd14310e1a4e0]
 src = "This session's {variable} has characters that aren't passed on."
 tgt = "{variable} dieser Sitzung enthält Zeichen, die nicht weitergegeben werden."
+draft = "machine"
+
+[msg.4eff310069323e82]
+ctx = "commander header"
+src = "Change…"
+tgt = "Ändern…"
 draft = "machine"
 
 [msg.4f03fe044d25afd7]
@@ -12909,6 +12920,11 @@ src = "The folder has an older version of it than this computer has seen."
 tgt = "Der Ordner enthält eine ältere Version davon, als dieser Computer schon gesehen hat."
 draft = "machine"
 
+[msg.64a03feb320a6068]
+src = "That tab was closed."
+tgt = "Dieser Tab wurde geschlossen."
+draft = "machine"
+
 [msg.64a2b18a233dae48]
 ctx = "setting search words"
 src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
@@ -13075,6 +13091,11 @@ src_one = "{n} item · {hidden} hidden"
 src_other = "{n} items · {hidden} hidden"
 tgt_one = "{n} Element · {hidden} versteckt"
 tgt_other = "{n} Elemente · {hidden} versteckt"
+draft = "machine"
+
+[msg.66430bd64ef0214b]
+src = "Open the other server in an SSH tab first, then choose it here."
+tgt = "Öffnen Sie den anderen Server zuerst in einem SSH-Tab und wählen Sie ihn dann hier."
 draft = "machine"
 
 [msg.664a6a5134db3f2c]
@@ -14664,6 +14685,11 @@ src = "It will receive the master password of the database you test with."
 tgt = "Es erhält das Master-Passwort der Datenbank, mit der Sie testen."
 draft = "machine"
 
+[msg.739dc4682f600bf6]
+src = "Servers of open tabs. Open others in an SSH tab first."
+tgt = "Server offener Tabs. Andere öffnen Sie zuerst in einem SSH-Tab."
+draft = "machine"
+
 [msg.73a32e9882fba6c7]
 ctx = "plus button tooltip"
 src = "New local terminal"
@@ -15479,6 +15505,11 @@ src = "autocomplete, autosuggestion, complete, completion, history, snippet, gre
 tgt = "autovervollständigung, vervollständigen, vorschlag, vorschläge, verlauf, snippet, grauer text, prompt, vorhersage, autocomplete"
 draft = "machine"
 
+[msg.78ee0833d23899a3]
+src = "Copying from server to server needs SFTP on both."
+tgt = "Zum Kopieren von Server zu Server braucht es SFTP auf beiden."
+draft = "machine"
+
 [msg.78fba50b47142826]
 src = "MyXterm is writing into a team folder. Try again in a moment."
 tgt = "MyXterm schreibt gerade in einen Team-Ordner. Versuchen Sie es gleich noch einmal."
@@ -16164,6 +16195,11 @@ draft = "machine"
 [msg.7e30891fa0a2216a]
 src = "Key files in {dir}. Private keys are never shown or copied."
 tgt = "Schlüsseldateien in {dir}. Private Schlüssel werden nie angezeigt oder kopiert."
+draft = "machine"
+
+[msg.7e429735048f7c33]
+src = "Show copies to {server}"
+tgt = "Kopien nach {server} zeigen"
 draft = "machine"
 
 [msg.7e4436cf99008017]
@@ -18775,6 +18811,11 @@ src = "Close"
 tgt = "Schließen"
 draft = "machine"
 
+[msg.94c441cf2dc2887e]
+src = "Copying from {host}"
+tgt = "Kopie von {host}"
+draft = "machine"
+
 [msg.94cfd6784163b6a0]
 src = "agent keys by default, or ~/.ssh/id_ed25519"
 tgt = "standardmäßig Agent-Schlüssel, oder ~/.ssh/id_ed25519"
@@ -19767,6 +19808,12 @@ draft = "machine"
 ctx = "session field"
 src = "Old, weak algorithms"
 tgt = "Alte, schwache Algorithmen"
+draft = "machine"
+
+[msg.9bd9d8911eba1853]
+ctx = "list name"
+src = "Files in the left half"
+tgt = "Dateien in der linken Hälfte"
 draft = "machine"
 
 [msg.9bdc76ac1c443061]
@@ -21651,6 +21698,11 @@ draft = "machine"
 [msg.aa865f4d12618266]
 src = "How to get one"
 tgt = "So bekommen Sie einen"
+draft = "machine"
+
+[msg.aa8a0baa893454e8]
+src = "Its files are here again when its tab is connected."
+tgt = "Die Dateien sind wieder hier, sobald der Tab verbunden ist."
 draft = "machine"
 
 [msg.aa8b67cf7097d363]
@@ -26316,6 +26368,11 @@ src = "Skip passwords"
 tgt = "Überspringen"
 draft = "machine"
 
+[msg.cd6ece6b6035c56a]
+src = "from {server} · {text}"
+tgt = "von {server} · {text}"
+draft = "machine"
+
 [msg.cd83a264361cb8ca]
 ctx = "snippets"
 src = "Run on hosts…"
@@ -26449,6 +26506,11 @@ draft = "machine"
 [msg.cea5df07e566ccec]
 src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Advanced SSH > Forwards (an imported or shared session never allows it by itself)."
 tgt = "Die Weiterleitung {label} würde Verbindungen aus dem Netzwerk annehmen. Sie bleibt aus, bis Sie dies auf diesem Computer unter Sitzung bearbeiten > Erweitertes SSH > Weiterleitungen erlauben (eine importierte oder geteilte Sitzung erlaubt das nie von selbst)."
+draft = "machine"
+
+[msg.cebf1daf9b3a6feb]
+src = "The files pass through this computer's memory, never its disk. Each is written to a temporary name, compared with both servers, then moved into place; existing files are asked about."
+tgt = "Die Dateien gehen durch den Arbeitsspeicher dieses Computers, nie auf seine Festplatte. Jede wird unter einem temporären Namen geschrieben, mit beiden Servern verglichen und dann an ihren Platz verschoben; bei vorhandenen Dateien wird gefragt."
 draft = "machine"
 
 [msg.cebfc98e373823ed]
@@ -27038,6 +27100,11 @@ draft = "machine"
 [msg.d25362889386a913]
 src = "Deploy the public key “{name}”"
 tgt = "Öffentlichen Schlüssel „{name}“ bereitstellen"
+draft = "machine"
+
+[msg.d259d2309ed973f5]
+src = "to {server}"
+tgt = "nach {server}"
 draft = "machine"
 
 [msg.d260871df51b9e04]
@@ -28636,6 +28703,11 @@ src = "This pane: {identity}"
 tgt = "Dieser Bereich: {identity}"
 draft = "machine"
 
+[msg.df0c2ad2d3c7f54c]
+src = "Moving from server to server isn't offered: copy, look at the result, then delete the originals."
+tgt = "Verschieben von Server zu Server gibt es nicht: Kopieren Sie, prüfen Sie das Ergebnis und löschen Sie dann die Originale."
+draft = "machine"
+
 [msg.df0ec4483adbe55e]
 ctx = "command bar button"
 src = "Find"
@@ -28753,6 +28825,11 @@ draft = "machine"
 [msg.dfcab90001b6717e]
 src = "This folder belongs to another team."
 tgt = "Dieser Ordner gehört zu einem anderen Team."
+draft = "machine"
+
+[msg.dfd932d74de844de]
+src = "“{name}” from {from} already exists on {host}"
+tgt = "„{name}“ von {from} ist auf {host} schon vorhanden"
 draft = "machine"
 
 [msg.dfdbac7a1eaa7af2]
@@ -31420,6 +31497,11 @@ src = "Restore only a file you trust: a backup can hold commands and programs th
 tgt = "Stellen Sie nur eine Datei wieder her, der Sie vertrauen: Eine Sicherung kann Befehle und Programme enthalten, die MyXterm ausführt."
 draft = "machine"
 
+[msg.f33a7ff4afe8ab41]
+src = "Another server…"
+tgt = "Anderer Server…"
+draft = "machine"
+
 [msg.f33a91969dd0f81b]
 src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
 tgt = "Der vollständige Pfad des VNC-Viewers, der VNC-Sitzungen in der System-App öffnet, z. B. TigerVNC, aus seinem .zip entpackt (unter Windows eine .exe; Skripte und Verknüpfungen werden abgelehnt). Für TurboVNC unter Windows geben Sie dessen vncviewer.bat an: MyXterm startet den Java-Viewer daneben, nicht das Skript. Er hat Vorrang vor den Viewern, die MyXterm sucht, erhält nur die Adresse (keine anderen Optionen, nie ein Passwort) und wird bei jedem Start erneut geprüft; der Startvermerk nennt ihn. Leer: MyXterm sucht selbst einen. Verbindung zur macOS-Bildschirmfreigabe: Schalten Sie am Mac „VNC-Viewer dürfen den Bildschirm mit Passwort steuern“ ein oder nutzen Sie einen Viewer, der die Anmeldung von Apple unterstützt."
@@ -32941,6 +33023,11 @@ draft = "machine"
 [msg.fe776decbfe3aaa0]
 src = "That terminal can't take input right now."
 tgt = "Dieses Terminal nimmt gerade keine Eingaben an."
+draft = "machine"
+
+[msg.fe937c29786978b8]
+src = "Marked what is missing or older on the other side: {left} on {one}, {right} on {two}."
+tgt = "Markiert ist, was auf der anderen Seite fehlt oder älter ist: {left} auf {one}, {right} auf {two}."
 draft = "machine"
 
 [msg.fea129e1b871b9bd]

@@ -270,12 +270,16 @@ impl Workspace {
                 let stays = |i: &usize| pane.is_some() || !tabs.contains(i);
                 for (_, t) in self.tabs.iter().enumerate().filter(|(i, _)| stays(i)) {
                     if let Tab::Commander(v) = t
-                        && v.read(cx).connection() == &c
+                        && v.read(cx).uses(&c)
                     {
                         work.commanders.push(v.read(cx).title());
                     }
                 }
             }
+            // Copies into other servers that read from this one (SFTP-112).
+            work.transfers += (self.all_file_conns(cx).iter())
+                .map(|o| o.read(cx).reads_from(c.entity_id()))
+                .sum::<usize>();
             // A files-only tab's own connection is counted by itself (`files_work_of`): other words say what becomes of it.
             let owned = self.tabs.iter().any(|t| {
                 matches!(t, Tab::Commander(v) if v.read(cx).owns_connection() && v.read(cx).connection() == &c)

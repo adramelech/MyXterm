@@ -3908,11 +3908,11 @@ id = "SFTP-112"
 name = "Two servers side by side: a different host in each half of Commander, files copied between them"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "docs/research 2026-12-25; WinSCP tracker #365"
-notes = "The bytes pass through this computer; nothing is written to its disk."
+notes = "2026-12-31: crates/files/src/relay.rs copies files and folders from one connection to another through memory (temporary name, SHA-256 of both servers where they have it, no-replace commit, conflict question, cancel, pause); the Commander shows another open server in its left half (commander_guest.rs, commander_servers.rs), both are named everywhere, PROD on the target takes two presses. Tests against a local sftp-server and with a fake connection. Not done: a saved host whose tab is not open (acceptance 1), moving, FTP, S3 and SCP. Not tried by hand."
 acceptance = '''
 1. Each half can hold this computer or any saved host; the identity of each half is always in sight. [all]
 2. Copying from host to host has progress, cancel and the same overwrite questions. [all]

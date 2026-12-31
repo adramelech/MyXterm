@@ -2825,7 +2825,23 @@ pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> Confl
     };
     // Remote names are data: control and bidi characters are shown, never interpreted (display_name).
     let name = display_name(&card.name);
-    if card.upload {
+    if let Some(from) = &card.from {
+        // Between two servers both are named (SFTP-112).
+        ConflictLines {
+            headline: tr!(
+                safety,
+                "“{name}” from {from} already exists on {host}",
+                name = name,
+                from = from,
+                host = host
+            ),
+            existing: side(
+                &tr!(ctx = "conflict card", "On {host}", host = host),
+                card.remote,
+            ),
+            incoming: side(&tr!("Copying from {host}", host = from), card.local),
+        }
+    } else if card.upload {
         ConflictLines {
             headline: tr!(
                 safety,
@@ -5093,7 +5109,7 @@ impl FilesPanel {
                                     .font_family(theme::MONO_FONT)
                                     .text_size(px(11.0))
                                     .text_color(c(color::TEXT_SECONDARY))
-                                    .child(bytes),
+                                    .child(t.row_text(bytes)),
                             )
                             .child(
                                 div()
@@ -5160,6 +5176,7 @@ impl FilesPanel {
                 }
                 _ => None,
             };
+            let detail = f.row_text(detail);
             let full = tr!("{name}: {detail}", name = f.name, detail = detail);
             list = list.child(
                 div()
@@ -6519,6 +6536,7 @@ mod tests {
             local: (2048, Some((now - 120) as u32)),
             remote: (10, None),
             folder: None,
+            from: None,
         };
         let l = conflict_lines(&card, "root@web01:22", now);
         assert_eq!(l.headline, "“app.conf” already exists on root@web01:22");
@@ -6568,6 +6586,7 @@ mod tests {
             local: (1, None),
             remote: (1, None),
             folder: None,
+            from: None,
         };
         let l = conflict_lines(&card, "u@h:22", 0);
         assert!(!l.headline.contains('\u{202E}'), "{}", l.headline);
@@ -6585,6 +6604,7 @@ mod tests {
             local: (1, None),
             remote: (1, None),
             folder: None,
+            from: None,
         };
         // Fits: shown whole.
         assert_eq!(conflict_target_line(&card, 200), card.target);
@@ -7065,6 +7085,7 @@ mod edit_ui_tests {
                 local: (1, None),
                 remote: (2, None),
                 folder: None,
+                from: None,
             });
             cx.notify();
         });
@@ -7392,6 +7413,7 @@ mod edit_ui_tests {
                         local: (1, None),
                         remote: (2, None),
                         folder: None,
+                        from: None,
                     })
                     .collect();
                 // The card is in the transfers list, which shows while something is there.

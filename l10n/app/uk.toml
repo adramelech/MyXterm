@@ -10309,9 +10309,20 @@ src = "Why"
 tgt = "Причина"
 draft = "machine"
 
+[msg.4eef51d43f320695]
+src = "Show another server here and copy from server to server"
+tgt = "Показати тут інший сервер і копіювати із сервера на сервер"
+draft = "machine"
+
 [msg.4efdd14310e1a4e0]
 src = "This session's {variable} has characters that aren't passed on."
 tgt = "{variable} цього сеансу містить знаки, які не передаються."
+draft = "machine"
+
+[msg.4eff310069323e82]
+ctx = "commander header"
+src = "Change…"
+tgt = "Змінити…"
 draft = "machine"
 
 [msg.4f03fe044d25afd7]
@@ -13042,6 +13053,11 @@ src = "The folder has an older version of it than this computer has seen."
 tgt = "У папці старіша версія, ніж та, яку цей комп’ютер уже бачив."
 draft = "machine"
 
+[msg.64a03feb320a6068]
+src = "That tab was closed."
+tgt = "Цю вкладку закрито."
+draft = "machine"
+
 [msg.64a2b18a233dae48]
 ctx = "setting search words"
 src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
@@ -13211,6 +13227,11 @@ src_other = "{n} items · {hidden} hidden"
 tgt_one = "{n} елемент · приховано: {hidden}"
 tgt_few = "{n} елементи · приховано: {hidden}"
 tgt_many = "{n} елементів · приховано: {hidden}"
+draft = "machine"
+
+[msg.66430bd64ef0214b]
+src = "Open the other server in an SSH tab first, then choose it here."
+tgt = "Спершу відкрийте інший сервер у вкладці SSH, потім виберіть його тут."
 draft = "machine"
 
 [msg.664a6a5134db3f2c]
@@ -14819,6 +14840,11 @@ src = "It will receive the master password of the database you test with."
 tgt = "Він отримає головний пароль бази даних, яку ви перевіряєте."
 draft = "machine"
 
+[msg.739dc4682f600bf6]
+src = "Servers of open tabs. Open others in an SSH tab first."
+tgt = "Сервери відкритих вкладок. Інші спершу відкрийте у вкладці SSH."
+draft = "machine"
+
 [msg.73a32e9882fba6c7]
 ctx = "plus button tooltip"
 src = "New local terminal"
@@ -15639,6 +15665,11 @@ src = "autocomplete, autosuggestion, complete, completion, history, snippet, gre
 tgt = "автодоповнення, доповнення, підказка, підказки, історія, сніпет, сірий текст, запрошення, автозаповнення, autocomplete"
 draft = "machine"
 
+[msg.78ee0833d23899a3]
+src = "Copying from server to server needs SFTP on both."
+tgt = "Для копіювання із сервера на сервер потрібен SFTP на обох."
+draft = "machine"
+
 [msg.78fba50b47142826]
 src = "MyXterm is writing into a team folder. Try again in a moment."
 tgt = "MyXterm зараз записує в папку команди. Спробуйте трохи згодом."
@@ -16332,6 +16363,11 @@ draft = "machine"
 [msg.7e30891fa0a2216a]
 src = "Key files in {dir}. Private keys are never shown or copied."
 tgt = "Файли ключів у {dir}. Приватні ключі ніколи не показуються й не копіюються."
+draft = "machine"
+
+[msg.7e429735048f7c33]
+src = "Show copies to {server}"
+tgt = "Показати копіювання на {server}"
 draft = "machine"
 
 [msg.7e4436cf99008017]
@@ -18960,6 +18996,11 @@ src = "Close"
 tgt = "Закрити"
 draft = "machine"
 
+[msg.94c441cf2dc2887e]
+src = "Copying from {host}"
+tgt = "Копіюється з {host}"
+draft = "machine"
+
 [msg.94cfd6784163b6a0]
 src = "agent keys by default, or ~/.ssh/id_ed25519"
 tgt = "типово ключі агента або ~/.ssh/id_ed25519"
@@ -19960,6 +20001,12 @@ draft = "machine"
 ctx = "session field"
 src = "Old, weak algorithms"
 tgt = "Старі слабкі алгоритми"
+draft = "machine"
+
+[msg.9bd9d8911eba1853]
+ctx = "list name"
+src = "Files in the left half"
+tgt = "Файли в лівій половині"
 draft = "machine"
 
 [msg.9bdc76ac1c443061]
@@ -21865,6 +21912,11 @@ draft = "machine"
 [msg.aa865f4d12618266]
 src = "How to get one"
 tgt = "Де його взяти"
+draft = "machine"
+
+[msg.aa8a0baa893454e8]
+src = "Its files are here again when its tab is connected."
+tgt = "Файли знову з’являться тут, коли його вкладка під’єднається."
 draft = "machine"
 
 [msg.aa8b67cf7097d363]
@@ -26578,6 +26630,11 @@ src = "Skip passwords"
 tgt = "Пропустити"
 draft = "machine"
 
+[msg.cd6ece6b6035c56a]
+src = "from {server} · {text}"
+tgt = "з {server} · {text}"
+draft = "machine"
+
 [msg.cd83a264361cb8ca]
 ctx = "snippets"
 src = "Run on hosts…"
@@ -26714,6 +26771,11 @@ draft = "machine"
 [msg.cea5df07e566ccec]
 src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Advanced SSH > Forwards (an imported or shared session never allows it by itself)."
 tgt = "Переспрямування {label} приймало б підключення з мережі. Воно залишається вимкненим, доки ви не дозволите це на цьому комп’ютері в розділі «Редагування сеансу» > «Розширений SSH» > «Переспрямування» (імпортований або спільний сеанс ніколи не дозволяє цього самостійно)."
+draft = "machine"
+
+[msg.cebf1daf9b3a6feb]
+src = "The files pass through this computer's memory, never its disk. Each is written to a temporary name, compared with both servers, then moved into place; existing files are asked about."
+tgt = "Файли проходять через пам’ять цього комп’ютера й ніколи не потрапляють на його диск. Кожен записується під тимчасовим ім’ям, звіряється з обома серверами, а потім переміщується на місце; про наявні файли буде запитано."
 draft = "machine"
 
 [msg.cebfc98e373823ed]
@@ -27309,6 +27371,11 @@ draft = "machine"
 [msg.d25362889386a913]
 src = "Deploy the public key “{name}”"
 tgt = "Розгорнути відкритий ключ «{name}»"
+draft = "machine"
+
+[msg.d259d2309ed973f5]
+src = "to {server}"
+tgt = "на {server}"
 draft = "machine"
 
 [msg.d260871df51b9e04]
@@ -28923,6 +28990,11 @@ src = "This pane: {identity}"
 tgt = "Ця панель: {identity}"
 draft = "machine"
 
+[msg.df0c2ad2d3c7f54c]
+src = "Moving from server to server isn't offered: copy, look at the result, then delete the originals."
+tgt = "Переміщення із сервера на сервер немає: скопіюйте, перевірте результат, а потім видаліть оригінали."
+draft = "machine"
+
 [msg.df0ec4483adbe55e]
 ctx = "command bar button"
 src = "Find"
@@ -29042,6 +29114,11 @@ draft = "machine"
 [msg.dfcab90001b6717e]
 src = "This folder belongs to another team."
 tgt = "Ця папка належить іншій команді."
+draft = "machine"
+
+[msg.dfd932d74de844de]
+src = "“{name}” from {from} already exists on {host}"
+tgt = "«{name}» з {from} уже є на {host}"
 draft = "machine"
 
 [msg.dfdbac7a1eaa7af2]
@@ -31735,6 +31812,11 @@ src = "Restore only a file you trust: a backup can hold commands and programs th
 tgt = "Відновлюйте лише файл, якому довіряєте: у резервній копії можуть бути команди та програми, які MyXterm запускає."
 draft = "machine"
 
+[msg.f33a7ff4afe8ab41]
+src = "Another server…"
+tgt = "Інший сервер…"
+draft = "machine"
+
 [msg.f33a91969dd0f81b]
 src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
 tgt = "Повний шлях до засобу перегляду VNC, який відкриває сеанси VNC в системному застосунку, наприклад TigerVNC, розпакований із .zip (у Windows — .exe; скрипти й ярлики відхиляються). Для TurboVNC у Windows вкажіть його vncviewer.bat: MyXterm запустить Java-програму поруч із ним, а не сам скрипт. Він має пріоритет над засобами, які шукає MyXterm, отримує лише адресу (без інших параметрів і ніколи без пароля) і перевіряється знову за кожного запуску; примітка про запуск називає його. Порожньо: MyXterm шукає його сам. Щоб підключитися до «Спільного доступу до екрана» macOS, увімкніть на Mac «Засоби перегляду VNC можуть керувати екраном за допомогою пароля» або використайте засіб, що підтримує вхід Apple."
@@ -33274,6 +33356,11 @@ draft = "machine"
 [msg.fe776decbfe3aaa0]
 src = "That terminal can't take input right now."
 tgt = "Цей термінал зараз не приймає введення."
+draft = "machine"
+
+[msg.fe937c29786978b8]
+src = "Marked what is missing or older on the other side: {left} on {one}, {right} on {two}."
+tgt = "Позначено те, чого немає або що старіше на іншому боці: {left} на {one}, {right} на {two}."
 draft = "machine"
 
 [msg.fea129e1b871b9bd]

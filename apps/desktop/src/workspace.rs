@@ -162,6 +162,8 @@ mod ssh_files;
 mod tab_place;
 pub(crate) use tab_place::keeps_prod;
 // Each of the lists on it can be left out of a build.
+#[path = "commander_servers.rs"]
+mod commander_servers;
 #[allow(dead_code)]
 #[path = "list_sheet.rs"]
 mod list_sheet;
@@ -1206,6 +1208,8 @@ pub struct Workspace {
     /// The tmux sessions open as tabs (TERM-113).
     tmux: Vec<tmux_tabs::Group>,
     paste_pick: Option<paste_history::PastePick>,
+    /// The list of servers for the left half of a Commander (SFTP-112).
+    server_pick: Option<commander_servers::ServerPick>,
     /// "Containers of this host…" while it is open (PROTO-104).
     containers: Option<containers_view::OpenList>,
     /// "Connection details" while it is open (SSH-002).
@@ -1865,6 +1869,7 @@ impl Workspace {
             tmux_pick: None,
             tmux: Vec::new(),
             paste_pick: None,
+            server_pick: None,
             containers: None,
             conn_details: None,
             #[cfg(test)]
@@ -5845,11 +5850,12 @@ impl Workspace {
 
     /// F3 and F4 of a Commander tab.
     pub(super) fn wire_commander(&mut self, v: &Entity<CommanderView>, cx: &mut Context<Self>) {
-        let sub = self.hub_subscribe(v, cx, |ws, _, ev: &CommanderEvent, window, cx| match ev {
+        let sub = self.hub_subscribe(v, cx, |ws, v, ev: &CommanderEvent, window, cx| match ev {
             CommanderEvent::Look(place, path) => ws.look_at(place.clone(), path, window, cx),
             CommanderEvent::Edit(place, path) => {
                 ws.open_text(place.clone(), path, false, window, cx)
             }
+            CommanderEvent::PickServer => ws.open_server_picker(v, window, cx),
         });
         self._subs.push(sub);
     }
@@ -9339,6 +9345,10 @@ impl Render for Workspace {
         );
         overlays.extend(
             self.paste_picker_box(main, window)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.server_picker_box(main, window)
                 .map(IntoElement::into_any_element),
         );
         overlays.extend(

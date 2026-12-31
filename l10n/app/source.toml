@@ -1279,7 +1279,7 @@ files = ["apps/desktop/src/edit_copy.rs"]
 kind = "plain"
 ctx = "commander"
 src = "Disconnected"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/ftp_card.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs", "apps/desktop/src/ftp_card.rs"]
 
 [msg.09e75ebae4543f37]
 kind = "plain"
@@ -10093,10 +10093,21 @@ ctx = "certificate"
 src = "Why"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.4eef51d43f320695]
+kind = "plain"
+src = "Show another server here and copy from server to server"
+files = ["apps/desktop/src/commander_guest.rs"]
+
 [msg.4efdd14310e1a4e0]
 kind = "plain"
 src = "This session's {variable} has characters that aren't passed on."
 files = ["apps/desktop/src/external_tools.rs"]
+
+[msg.4eff310069323e82]
+kind = "plain"
+ctx = "commander header"
+src = "Change…"
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.4f03fe044d25afd7]
 kind = "plain"
@@ -11722,7 +11733,7 @@ files = ["apps/desktop/src/nettools_view.rs"]
 [msg.5bf0b27423da6f33]
 kind = "plain"
 src = "{name} is a file. F5 copies it to {host}."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.5bf3cd60fba6970b]
 kind = "plain"
@@ -12772,6 +12783,11 @@ kind = "safety"
 src = "The folder has an older version of it than this computer has seen."
 files = ["apps/desktop/src/teams_words.rs"]
 
+[msg.64a03feb320a6068]
+kind = "plain"
+src = "That tab was closed."
+files = ["apps/desktop/src/commander_servers.rs"]
+
 [msg.64a2b18a233dae48]
 kind = "plain"
 ctx = "setting search words"
@@ -12936,6 +12952,11 @@ kind = "plain"
 src_one = "{n} item · {hidden} hidden"
 src_other = "{n} items · {hidden} hidden"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.66430bd64ef0214b]
+kind = "plain"
+src = "Open the other server in an SSH tab first, then choose it here."
+files = ["apps/desktop/src/commander_servers.rs"]
 
 [msg.664a6a5134db3f2c]
 kind = "plain"
@@ -13436,7 +13457,7 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 [msg.6a787cc66e80b228]
 kind = "plain"
 src = "via tab {title}"
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs"]
 
 [msg.6a8167674955faa7]
 kind = "safety"
@@ -14506,6 +14527,11 @@ kind = "safety"
 src = "It will receive the master password of the database you test with."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.739dc4682f600bf6]
+kind = "plain"
+src = "Servers of open tabs. Open others in an SSH tab first."
+files = ["apps/desktop/src/commander_servers.rs"]
+
 [msg.73a32e9882fba6c7]
 kind = "plain"
 ctx = "plus button tooltip"
@@ -15278,7 +15304,7 @@ files = ["apps/desktop/src/nettools_serve.rs"]
 [msg.78a0e84e3c58bf59]
 kind = "plain"
 src = "Waiting for the terminal to sign in"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.78a3060b3d31a6e1]
 kind = "button"
@@ -15316,6 +15342,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.78ee0833d23899a3]
+kind = "plain"
+src = "Copying from server to server needs SFTP on both."
+files = ["apps/desktop/src/commander_guest.rs", "apps/desktop/src/file_conn.rs"]
 
 [msg.78fba50b47142826]
 kind = "plain"
@@ -15995,6 +16026,11 @@ files = ["apps/desktop/src/preview_view.rs"]
 kind = "plain"
 src = "Key files in {dir}. Private keys are never shown or copied."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.7e429735048f7c33]
+kind = "plain"
+src = "Show copies to {server}"
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.7e4436cf99008017]
 kind = "safety"
@@ -17278,7 +17314,7 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 [msg.8916a9a8a0e46cd0]
 kind = "plain"
 src = "The connection isn't ready."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/file_conn.rs"]
 
 [msg.8919da9cc1a4e6c7]
 kind = "plain"
@@ -17857,7 +17893,7 @@ files = ["apps/desktop/src/data_page.rs"]
 [msg.8ea3959eaa161e70]
 kind = "plain"
 src = "{name} is a file. F5 copies it to this computer."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.8ea84fd3930c271b]
 kind = "plain"
@@ -18482,7 +18518,7 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 [msg.941d6081d6398bbe]
 kind = "plain"
 src = "SCP mode: no browsing"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.942179362bfd8090]
 kind = "plain"
@@ -18591,6 +18627,11 @@ kind = "plain"
 ctx = "zmodem"
 src = "Close"
 files = ["apps/desktop/src/paste_upload.rs", "apps/desktop/src/zmodem_card.rs"]
+
+[msg.94c441cf2dc2887e]
+kind = "plain"
+src = "Copying from {host}"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.94cfd6784163b6a0]
 kind = "plain"
@@ -19577,6 +19618,12 @@ kind = "plain"
 ctx = "session field"
 src = "Old, weak algorithms"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.9bd9d8911eba1853]
+kind = "plain"
+ctx = "list name"
+src = "Files in the left half"
+files = ["apps/desktop/src/commander_servers.rs"]
 
 [msg.9bdc76ac1c443061]
 kind = "plain"
@@ -21441,6 +21488,11 @@ kind = "plain"
 src = "How to get one"
 files = ["apps/desktop/src/x_offer.rs"]
 
+[msg.aa8a0baa893454e8]
+kind = "plain"
+src = "Its files are here again when its tab is connected."
+files = ["apps/desktop/src/commander_guest.rs"]
+
 [msg.aa8b67cf7097d363]
 kind = "plain"
 src = "Files disconnected"
@@ -21481,7 +21533,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.aad96407a9fc108c]
 kind = "plain"
 src = "The Commander uses the same connection, so you won't be asked again."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs"]
 
 [msg.aad9f15ceb8e6101]
 kind = "button"
@@ -26057,6 +26109,11 @@ kind = "button"
 src = "Skip passwords"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.cd6ece6b6035c56a]
+kind = "plain"
+src = "from {server} · {text}"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.cd83a264361cb8ca]
 kind = "plain"
 ctx = "snippets"
@@ -26188,6 +26245,11 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "safety"
 src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Advanced SSH > Forwards (an imported or shared session never allows it by itself)."
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.cebf1daf9b3a6feb]
+kind = "safety"
+src = "The files pass through this computer's memory, never its disk. Each is written to a temporary name, compared with both servers, then moved into place; existing files are asked about."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.cebfc98e373823ed]
 kind = "plain"
@@ -26771,6 +26833,11 @@ files = ["apps/desktop/src/sync_disk.rs"]
 kind = "plain"
 src = "Deploy the public key “{name}”"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.d259d2309ed973f5]
+kind = "plain"
+src = "to {server}"
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.d260871df51b9e04]
 kind = "safety"
@@ -28352,6 +28419,11 @@ ctx = "toast: the identity is the pane's plates, user, host and connection kind"
 src = "This pane: {identity}"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.df0c2ad2d3c7f54c]
+kind = "plain"
+src = "Moving from server to server isn't offered: copy, look at the result, then delete the originals."
+files = ["apps/desktop/src/commander_guest.rs"]
+
 [msg.df0ec4483adbe55e]
 kind = "plain"
 ctx = "command bar button"
@@ -28468,6 +28540,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "safety"
 src = "This folder belongs to another team."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.dfd932d74de844de]
+kind = "safety"
+src = "“{name}” from {from} already exists on {host}"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.dfdbac7a1eaa7af2]
 kind = "plain"
@@ -28727,7 +28804,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.e1ec08ff3f978b55]
 kind = "plain"
 src = "its tab was closed"
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs"]
 
 [msg.e1f7f60c593c466d]
 kind = "plain"
@@ -30308,7 +30385,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.ecaac839da182170]
 kind = "plain"
 src = "Its tab was closed. The Commander never connects anywhere else on its own."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs"]
 
 [msg.ecb17d3b6e25a426]
 kind = "plain"
@@ -31109,6 +31186,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "safety"
 src = "Restore only a file you trust: a backup can hold commands and programs that MyXterm runs."
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.f33a7ff4afe8ab41]
+kind = "plain"
+src = "Another server…"
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.f33a91969dd0f81b]
 kind = "plain"
@@ -32614,6 +32696,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "That terminal can't take input right now."
 files = ["apps/desktop/src/compose.rs"]
+
+[msg.fe937c29786978b8]
+kind = "plain"
+src = "Marked what is missing or older on the other side: {left} on {one}, {right} on {two}."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.fea129e1b871b9bd]
 kind = "plain"

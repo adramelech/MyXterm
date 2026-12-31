@@ -139,6 +139,11 @@ pub(crate) struct Transfer {
 }
 
 impl Transfer {
+    /// `text` in this transfer's row.
+    pub(crate) fn row_text(&self, text: String) -> String {
+        with_origin(self.again.as_ref(), text)
+    }
+
     /// What the lists say instead of an amount while it waits to start again.
     pub(crate) fn waits(&self) -> Option<String> {
         self.retry
@@ -154,6 +159,40 @@ pub(crate) enum Again {
     Upload(PathBuf, String),
     /// Remote path, size, the local folder, and what a folder does when one of its name is there.
     Download(String, u64, PathBuf, ExistingFolder),
+    /// From another server (SFTP-112): that one, the path there, the size, and the folder here.
+    Relay(Peer, String, u64, String),
+}
+
+/// The server that files are copied from, bound when the copy was started.
+#[derive(Debug, Clone)]
+pub(crate) struct Peer {
+    conn: gpui::WeakEntity<FileConn>,
+    lender: myxterm_files::Lender,
+    /// `user@host:port`, as shown.
+    label: String,
+}
+
+impl PartialEq for Peer {
+    fn eq(&self, o: &Peer) -> bool {
+        self.conn == o.conn && self.label == o.label
+    }
+}
+
+impl Again {
+    fn origin(&self) -> Option<&str> {
+        match self {
+            Again::Relay(peer, ..) => Some(&peer.label),
+            _ => None,
+        }
+    }
+}
+
+/// `text` about a transfer, after the server it comes from when that isn't this computer.
+fn with_origin(again: Option<&Again>, text: String) -> String {
+    match again.and_then(Again::origin) {
+        Some(server) => tr!("from {server} \u{b7} {text}", server = server, text = text),
+        None => text,
+    }
 }
 
 /// A transfer waiting for the user's answer: its target already exists (XFER-102).
@@ -167,6 +206,8 @@ pub(crate) struct ConflictCard {
     pub remote: (u64, Option<u32>),
     /// The folder transfer the file belongs to ("apply to all" then covers the rest of that folder).
     pub folder: Option<u64>,
+    /// The server the new file comes from, when that isn't this computer.
+    pub from: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -218,6 +259,11 @@ pub(crate) struct Finished {
 }
 
 impl Finished {
+    /// `text` in this transfer's row.
+    pub(crate) fn row_text(&self, text: String) -> String {
+        with_origin(self.again.as_ref(), text)
+    }
+
     /// Whether "Retry" is offered: it did not arrive, or its source changed, and what it was is known. Where nobody
     /// knows whether it arrived, the user looks first.
     pub(crate) fn can_retry(&self) -> bool {
@@ -596,11 +642,10 @@ impl TransferModel {
             } => {
                 // Only for transfers started on this connection (bounded by `active`): a file of a folder transfer
                 // is known through its folder.
-                let known = self
-                    .active
-                    .iter()
-                    .any(|t| t.id == *id || Some(t.id) == *folder);
-                if known {
+                let known = (self.active.iter()).find(|t| t.id == *id || Some(t.id) == *folder);
+                if let Some(t) = known {
+                    let from = t.again.as_ref().and_then(Again::origin);
+                    let from = from.map(str::to_owned);
                     if self.conflicts.is_empty() {
                         self.apply_all = false;
                     }
@@ -612,6 +657,7 @@ impl TransferModel {
                         local: (*local_size, *local_mtime),
                         remote: (*remote_size, *remote_mtime),
                         folder: *folder,
+                        from,
                     };
                     // Asked again: the file there changed since. The card shows what is there now, in its place.
                     match self.conflicts.iter_mut().find(|c| c.id == *id) {
@@ -889,6 +935,10 @@ pub(crate) type TestDownload = (Vec<(String, String, u64)>, PathBuf);
 #[cfg(test)]
 pub(crate) type TestUpload = (Vec<PathBuf>, String, myxterm_files::Fresh);
 
+/// A copy from another server as a test sees it: from where, (path, name, size) of each, into which folder.
+#[cfg(test)]
+pub(crate) type TestRelay = (String, Vec<(String, String, u64)>, String);
+
 pub(crate) struct FileConn {
     source: Option<Source>,
     /// The sign-in of a connection of its own.
@@ -952,6 +1002,9 @@ pub(crate) struct FileConn {
     /// Downloads requested, as (items, folder), with or without an engine (UI tests).
     #[cfg(test)]
     pub test_downloads: Vec<TestDownload>,
+    /// Copies from another server: its label, (path, name, size) each, and the folder.
+    #[cfg(test)]
+    pub test_relays: Vec<TestRelay>,
     /// `Some`: uploads under free names are noted here and get made-up numbers (UI tests).
     #[cfg(test)]
     pub test_uploads: Option<Vec<TestUpload>>,
@@ -1051,6 +1104,8 @@ impl FileConn {
             #[cfg(test)]
             test_downloads: Vec::new(),
             #[cfg(test)]
+            test_relays: Vec::new(),
+            #[cfg(test)]
             test_uploads: None,
             #[cfg(test)]
             test_previews: Default::default(),
@@ -1099,6 +1154,8 @@ impl FileConn {
             renames: Vec::new(),
             adopts: false,
             test_downloads: Vec::new(),
+            #[cfg(test)]
+            test_relays: Vec::new(),
             test_uploads: Some(Vec::new()),
             #[cfg(test)]
             test_previews: Default::default(),
@@ -1770,6 +1827,81 @@ impl FileConn {
         cx.notify();
     }
 
+    /// Why files can't be copied between this server and another one; `None`: they can.
+    pub(crate) fn no_relay(&self) -> Option<String> {
+        if self.is_root() || self.login().is_some() || matches!(self.conn, Conn::Scp(_)) {
+            return Some(tr!("Copying from server to server needs SFTP on both.").into());
+        }
+        (self.conn != Conn::Ready).then(|| tr!("The connection isn't ready.").into())
+    }
+
+    /// This connection (`me`) as the one that files are copied from.
+    fn peer(&self, me: &gpui::Entity<FileConn>) -> Option<Peer> {
+        self.no_relay().is_none().then_some(())?;
+        Some(Peer {
+            conn: me.downgrade(),
+            lender: self.files()?.lender(),
+            label: self.label.clone(),
+        })
+    }
+
+    /// Copies files and folders of another server, (path, name, size) each, into `remote_dir` of this one, through this
+    /// computer's memory (SFTP-112).
+    pub(crate) fn copy_from(
+        &mut self,
+        from: &gpui::Entity<FileConn>,
+        items: Vec<(String, String, u64)>,
+        remote_dir: String,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
+        #[cfg(test)]
+        self.test_relays.push((
+            from.read(cx).label.clone(),
+            items.clone(),
+            remote_dir.clone(),
+        ));
+        #[cfg(test)]
+        if self.client.is_none() && self.conn == Conn::Ready {
+            return Ok(()); // UI tests: no engine
+        }
+        if let Some(why) = self.no_relay().or_else(|| from.read(cx).no_relay()) {
+            return Err(why);
+        }
+        let peer = from.read(cx).peer(from);
+        let peer = peer.ok_or_else(|| tr!("The connection isn't ready.").to_owned())?;
+        self.start_relay(peer, items, remote_dir, cx);
+        Ok(())
+    }
+
+    fn start_relay(
+        &mut self,
+        from: Peer,
+        items: Vec<(String, String, u64)>,
+        remote_dir: String,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(f) = self.files() else { return };
+        from_settings(f);
+        let paths = items.iter().map(|(path, ..)| path.clone()).collect();
+        let ids = f.copy_from(&from.lender, paths, remote_dir.clone());
+        let started = (ids.iter().zip(&items))
+            .map(|(id, (_, name, size))| (*id, name.clone(), *size))
+            .collect();
+        self.transfers
+            .started(started, true, Mode::Copy, remote_dir.clone());
+        for (id, (path, _, size)) in ids.into_iter().zip(items) {
+            let again = Again::Relay(from.clone(), path, size, remote_dir.clone());
+            self.transfers.remember(id, again);
+        }
+        cx.notify();
+    }
+
+    /// Transfers here that read from `other`: they end with its connection.
+    pub(crate) fn reads_from(&self, other: gpui::EntityId) -> usize {
+        let from = |t: &&Transfer| matches!(&t.again, Some(Again::Relay(p, ..)) if p.conn.entity_id() == other);
+        self.transfers.active.iter().filter(from).count()
+    }
+
     /// Uploads under names that are free in `remote_dir` ([`Files::upload_new`]): nothing is asked or replaced.
     /// `again`: a failed one can be started again from the history. Returns the transfers, in the order of `paths`;
     /// none when there is no connection.
@@ -1890,6 +2022,11 @@ impl FileConn {
                     Again::Upload(path, dir) => self.upload(vec![path], dir, Mode::Copy, cx),
                     Again::Download(remote, size, dir, existing) => {
                         self.download(vec![(remote, name, size)], dir, Mode::Copy, existing, cx);
+                    }
+                    Again::Relay(peer, path, size, dir) => {
+                        // That server's connection as it is now; without one the copy says that it ended.
+                        let now = (peer.conn.upgrade()).and_then(|c| c.read(cx).peer(&c));
+                        self.start_relay(now.unwrap_or(peer), vec![(path, name, size)], dir, cx);
                     }
                 }
             }

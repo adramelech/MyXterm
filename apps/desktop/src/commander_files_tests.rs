@@ -34,6 +34,9 @@ fn open(cx: &mut TestAppContext, conn: Conn) -> Open<'_> {
     cx.update(|_, cx| {
         cx.subscribe(&v, move |_, ev: &CommanderEvent, _| {
             let (what, place, path) = match ev {
+                CommanderEvent::PickServer => {
+                    return seen.borrow_mut().push("pick".into());
+                }
                 CommanderEvent::Look(p, path) => ("look", p, path),
                 CommanderEvent::Edit(p, path) => ("edit", p, path),
             };

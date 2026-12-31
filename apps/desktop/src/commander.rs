@@ -38,6 +38,8 @@ use crate::transfers_pane::{self, Pane, Place};
 use crate::workspace::{env_plate, keycap, plate};
 #[path = "ssh_carrier.rs"]
 mod carrier;
+#[path = "commander_guest.rs"]
+mod guest;
 #[path = "ftp_card.rs"]
 mod login_card;
 #[path = "commander_queue.rs"]
@@ -118,6 +120,8 @@ pub(crate) enum Cmd {
     /// Shows the file in a tab.
     View,
     Edit,
+    /// Another server in the left half.
+    Server,
     Escape,
 }
 
@@ -125,6 +129,8 @@ pub(crate) enum Cmd {
 pub(crate) enum CommanderEvent {
     Look(FilePlace, String),
     Edit(FilePlace, String),
+    /// Which server the left half shows, or this computer (SFTP-112).
+    PickServer,
 }
 
 impl gpui::EventEmitter<CommanderEvent> for CommanderView {}
@@ -161,6 +167,7 @@ pub(crate) fn command_for(k: &str) -> Option<Cmd> {
         k if k == keys::DELETE => Cmd::Delete,
         "f2" => Cmd::Rename,
         "shift-f2" => Cmd::Compare,
+        "shift-f1" => Cmd::Server,
         k if k == keys::REFRESH => Cmd::Refresh,
         k if k == keys::EDIT_PATH => Cmd::EditPath,
         k if k == keys::TOGGLE_HIDDEN => Cmd::ToggleHidden,
@@ -194,6 +201,8 @@ fn kind_text(kind: drives::Kind) -> &'static str {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Endpoint {
     pub side: Side,
+    /// A folder of this computer.
+    pub here: bool,
     /// "This computer", or the session's `user@host:port`.
     pub identity: String,
     pub env: Option<String>,
@@ -203,6 +212,10 @@ pub(crate) struct Endpoint {
 }
 
 impl Endpoint {
+    fn is_server(&self) -> bool {
+        !self.here
+    }
+
     pub(crate) fn prod(&self) -> bool {
         self.env
             .as_deref()
@@ -345,10 +358,16 @@ pub(crate) fn op_text(card: &OpCard) -> OpText {
     let from_ftp = own(&card.from, false);
     let (to_ftp, to_s3) = (to_own(false), to_own(true));
     let s3 = to_s3 || own(&card.from, true);
+    let between = card.from.is_server() && card.to.as_ref().is_some_and(Endpoint::is_server);
     let (headline, note, button) = match card.kind {
         OpKind::Copy => (
             tr!(safety, "Copy {what}", what = what),
-            if to_s3 {
+            if between {
+                tr!(
+                    safety,
+                    "The files pass through this computer's memory, never its disk. Each is written to a temporary name, compared with both servers, then moved into place; existing files are asked about."
+                )
+            } else if to_s3 {
                 tr!(
                     safety,
                     "Each file appears in the bucket only when all of it has arrived; existing files are asked about."
@@ -417,7 +436,7 @@ pub(crate) fn op_text(card: &OpCard) -> OpText {
                 Some((_, None)) => tr!(safety, "Delete {what}, counting…", what = what),
                 None => tr!(safety, "Delete {what}", what = what),
             };
-            let place = if card.from.side == Side::Local {
+            let place = if card.from.here {
                 tr!(
                     safety,
                     "There is no Trash for this folder: this is permanent."
@@ -564,6 +583,11 @@ pub(crate) struct CommanderView {
     place_keys: (Option<u64>, CardKeys),
     local: Panel,
     remote: Panel,
+    /// The server in the left half, in place of this computer.
+    guest: Option<guest::Guest>,
+    /// The half whose server's queue is shown, and the one whose question is.
+    queue_of: Side,
+    ask_of: Side,
     /// Drive letters (Windows): the local panel can show the list of them.
     drives: Option<Drives>,
     /// The drive opened from that list (a mapped drive is shown as its share, which names no letter).
@@ -646,6 +670,7 @@ impl ListHost for CommanderView {
 
     fn draggable(&self, side: Side) -> bool {
         self.conn == Conn::Ready
+            && self.guest.as_ref().is_none_or(|g| g.conn == Conn::Ready)
             && self.card.is_none()
             && !(side == Side::Local && self.on_drives())
     }
@@ -692,7 +717,7 @@ impl CommanderView {
     ) -> CommanderView {
         let subs = vec![
             cx.subscribe(&fc, |v: &mut CommanderView, _, ev: &ConnEvent, cx| {
-                v.on_conn(ev, cx)
+                v.on_conn(Side::Remote, ev, cx)
             }),
             cx.observe(&fc, |_, _, cx| cx.notify()),
         ];
@@ -706,6 +731,9 @@ impl CommanderView {
             place_keys: (None, CardKeys::default()),
             local: Panel::new(cx),
             remote: Panel::new(cx),
+            guest: None,
+            queue_of: Side::Remote,
+            ask_of: Side::Remote,
             drives: None,
             entered: None,
             active: Side::Local,
@@ -762,7 +790,7 @@ impl CommanderView {
                 return;
             };
             let _ = this.update(cx, |v, cx| {
-                if v.local.generation == generation {
+                if v.guest.is_none() && v.local.generation == generation {
                     v.list_local(dir.display().to_string(), None, cx);
                 }
             });
@@ -795,14 +823,14 @@ impl CommanderView {
 
     /// The local panel shows the drives: a place, not a folder. Nothing is read from it or written into it.
     fn on_drives(&self) -> bool {
-        self.local.list.path == drives::PLACE
+        self.guest.is_none() && self.local.list.path == drives::PLACE
     }
 
     /// Why nothing can be done in the local panel: it shows the drives, or (App Store edition) no folder yet.
     fn no_local_folder(&self) -> Option<&'static str> {
         if self.on_drives() {
             Some(drives_refusal())
-        } else if self.store && self.local.list.path.is_empty() {
+        } else if self.store && self.guest.is_none() && self.local.list.path.is_empty() {
             Some(tr!("Choose a folder on this Mac first."))
         } else {
             None
@@ -853,6 +881,14 @@ impl CommanderView {
         let marks = [&self.local, &self.remote].map(|p| p.list.marked.len());
         let mut said = vec![if marks == [0, 0] {
             tr!("No differences in the items shown.").to_string()
+        } else if let Some(g) = &self.guest {
+            tr!(
+                "Marked what is missing or older on the other side: {left} on {one}, {right} on {two}.",
+                left = marks[0],
+                one = g.label,
+                right = marks[1],
+                two = self.label
+            )
         } else if dates {
             tr!(
                 "Marked what is missing or older on the other side: {here} here, {there} on the server.",
@@ -900,7 +936,10 @@ impl CommanderView {
         match (&self.login, self.carrier_name()) {
             (Some(f), _) => f.name.clone(),
             (None, Some(name)) => name.to_owned(),
-            (None, None) => format!("Commander · {}", self.label),
+            (None, None) => match &self.guest {
+                Some(g) => format!("Commander · {} ↔ {}", g.label, self.label),
+                None => format!("Commander · {}", self.label),
+            },
         }
     }
 
@@ -941,7 +980,7 @@ impl CommanderView {
     pub(crate) fn asks_on_close(&self, cx: &App) -> bool {
         self.work_lost_on_close(cx) > 0
             || self.leftover_names(cx).1 > 0
-            || self.is_prod()
+            || self.prod_of(Side::Remote)
                 && (self.login.is_some() && self.conn == Conn::Ready || self.carrier_up(cx))
     }
 
@@ -991,8 +1030,10 @@ impl CommanderView {
             .unwrap_or_else(|| self.panel(side).focus.clone())
     }
 
+    /// The more severe one of its servers.
     pub(crate) fn environment(&self) -> Option<String> {
-        self.environment.clone()
+        let guest = self.guest.as_ref().and_then(|g| g.environment.clone());
+        crate::workspace::most_severe_env([guest, self.environment.clone()].into_iter())
     }
 
     fn panel(&self, side: Side) -> &Panel {
@@ -1010,9 +1051,7 @@ impl CommanderView {
     }
 
     pub(crate) fn is_prod(&self) -> bool {
-        self.environment
-            .as_deref()
-            .is_some_and(myxterm_sessions::is_prod_env)
+        self.prod_of(Side::Local) || self.prod_of(Side::Remote)
     }
 
     fn source_alive(&self) -> bool {
@@ -1026,20 +1065,22 @@ impl CommanderView {
     }
 
     fn endpoint(&self, side: Side, path: String, cx: &App) -> Endpoint {
-        match side {
-            Side::Local => Endpoint {
+        match self.server(side) {
+            None => Endpoint {
                 side,
+                here: true,
                 identity: this_computer().into(),
                 env: None,
                 path,
                 own: None,
             },
-            Side::Remote => Endpoint {
+            Some(server) => Endpoint {
                 side,
-                identity: self.label.clone(),
-                env: self.environment.clone(),
+                here: false,
+                identity: server.label.into(),
+                env: server.env.map(str::to_owned),
                 path,
-                own: self.transport(cx),
+                own: self.transport(cx).filter(|_| side == Side::Remote),
             },
         }
     }
@@ -1085,9 +1126,10 @@ impl CommanderView {
         }
     }
 
-    fn on_conn(&mut self, e: &ConnEvent, cx: &mut Context<Self>) {
+    fn on_conn(&mut self, side: Side, e: &ConnEvent, cx: &mut Context<Self>) {
         // Background events never move focus or change the active panel (FTP_COMMANDER_R1 acceptance 7).
         match e.clone() {
+            ConnEvent::State if side == Side::Local => self.sync_guest(cx),
             ConnEvent::State => self.sync_state(cx),
             ConnEvent::RemoteHost(_) | ConnEvent::TermFolder(_) | ConnEvent::TempFolder(_) => {}
             // Edits run from the Files dock; its notice line says these.
@@ -1100,8 +1142,12 @@ impl CommanderView {
             ConnEvent::Error {
                 generation,
                 message,
-            } if self.awaits_start(generation) => self.start_failed(message, cx),
-            ConnEvent::NotADirectory { generation, .. } if self.awaits_start(generation) => {
+            } if side == Side::Remote && self.awaits_start(generation) => {
+                self.start_failed(message, cx)
+            }
+            ConnEvent::NotADirectory { generation, .. }
+                if side == Side::Remote && self.awaits_start(generation) =>
+            {
                 self.start_failed(tr!("not a folder").into(), cx)
             }
             ConnEvent::Listing {
@@ -1109,12 +1155,12 @@ impl CommanderView {
                 path,
                 entries,
                 not_shown,
-            } if generation == self.remote.generation => {
-                if let Some(f) = self.login.as_mut() {
+            } if generation == self.panel(side).generation => {
+                if let Some(f) = self.login.as_mut().filter(|_| side == Side::Remote) {
                     f.start = None;
                 }
                 let s3 = self.transport(cx).is_some_and(|t| t.s3);
-                let p = &mut self.remote;
+                let p = self.panel_mut(side);
                 p.loading = false;
                 p.error = None;
                 p.note = not_shown_note(not_shown, entries.len(), s3);
@@ -1124,32 +1170,29 @@ impl CommanderView {
             ConnEvent::Error {
                 generation,
                 message,
-            } if generation == self.remote.generation => {
-                let p = &mut self.remote;
+            } if generation == self.panel(side).generation => {
+                let p = self.panel_mut(side);
                 p.loading = false;
                 p.reselect = None;
                 p.error = Some((p.requested.clone(), message));
             }
             ConnEvent::NotADirectory {
                 generation, path, ..
-            } if generation == self.remote.generation => {
-                self.remote.loading = false;
-                self.notice = Some(tr!(
-                    "{name} is a file. F5 copies it to this computer.",
-                    name = display_name(&path)
-                ));
+            } if generation == self.panel(side).generation => {
+                self.panel_mut(side).loading = false;
+                self.notice = Some(self.is_a_file(side, &path));
             }
             ConnEvent::OperationFailed {
                 generation,
                 message,
-            } if generation == self.remote.generation => self.notice = Some(message),
+            } if generation == self.panel(side).generation => self.notice = Some(message),
             ConnEvent::Counted {
                 generation,
                 items,
                 truncated,
             } => {
                 if let Some(card) = self.card.as_mut()
-                    && card.from.side == Side::Remote
+                    && card.from.side == side
                     && let Some((g, count)) = card.count.as_mut()
                     && *g == generation
                 {
@@ -1159,13 +1202,10 @@ impl CommanderView {
             ConnEvent::TransferEnded(ended) => {
                 // Show the result where it landed (and, for moves, where it left).
                 if ended.last_into_dir {
-                    if !self.remote.loading && self.conn == Conn::Ready {
-                        let p = self.remote.list.path.clone();
-                        self.list_remote(p, None, cx);
-                    }
-                    if !self.local.loading {
-                        let p = self.local.list.path.clone();
-                        self.list_local(p, None, cx);
+                    for side in [Side::Remote, Side::Local] {
+                        if !self.panel(side).loading && self.is_open(side) {
+                            self.refresh(side, cx);
+                        }
                     }
                 }
             }
@@ -1180,15 +1220,27 @@ impl CommanderView {
     // ---- Listings ----
 
     fn list_remote(&mut self, path: String, reselect: Option<String>, cx: &mut Context<Self>) {
-        if self.conn != Conn::Ready || path.is_empty() {
+        self.list_server(Side::Remote, path, reselect, cx);
+    }
+
+    /// Lists a folder of the server in half `side`.
+    fn list_server(
+        &mut self,
+        side: Side,
+        path: String,
+        reselect: Option<String>,
+        cx: &mut Context<Self>,
+    ) {
+        let server = self.server(side).filter(|s| *s.conn == Conn::Ready);
+        let Some(fc) = server.map(|s| s.fc.clone()).filter(|_| !path.is_empty()) else {
             return;
-        }
-        let generation = self.fc.update(cx, |c, _| {
+        };
+        let generation = fc.update(cx, |c, _| {
             let g = c.generation();
             c.list(path.clone(), g).then_some(g)
         });
         let Some(generation) = generation else { return };
-        let p = &mut self.remote;
+        let p = self.panel_mut(side);
         p.generation = generation;
         p.loading = true;
         p.requested = path;
@@ -1198,7 +1250,8 @@ impl CommanderView {
 
     /// Lists a local folder off the UI thread; a stale answer (the user moved on) is dropped.
     fn list_local(&mut self, path: String, reselect: Option<String>, cx: &mut Context<Self>) {
-        if path.is_empty() {
+        // What was asked for before another server took this half.
+        if path.is_empty() || self.guest.is_some() {
             return;
         }
         if path == drives::PLACE {
@@ -1222,8 +1275,9 @@ impl CommanderView {
                 })
                 .await;
             let _ = this.update(cx, |v, cx| {
+                let here = v.guest.is_none();
                 let p = &mut v.local;
-                if p.generation != generation {
+                if !here || p.generation != generation {
                     return;
                 }
                 p.loading = false;
@@ -1312,7 +1366,7 @@ impl CommanderView {
                     .await;
                 let Some(label) = label else { return };
                 let _ = this.update(cx, |v, cx| {
-                    if v.local.generation != generation {
+                    if v.guest.is_some() || v.local.generation != generation {
                         return;
                     }
                     if let Some(captions) = v.local.list.captions.as_mut() {
@@ -1329,21 +1383,19 @@ impl CommanderView {
 
     fn refresh(&mut self, side: Side, cx: &mut Context<Self>) {
         let path = self.panel(side).list.path.clone();
-        match side {
-            Side::Local => self.list_local(path, None, cx),
-            Side::Remote => self.list_remote(path, None, cx),
-        }
+        self.navigate(side, path, cx);
     }
 
     fn navigate(&mut self, side: Side, path: String, cx: &mut Context<Self>) {
-        match side {
-            Side::Local => self.list_local(path, None, cx),
-            Side::Remote => self.list_remote(path, None, cx),
+        match self.is_here(side) {
+            true => self.list_local(path, None, cx),
+            false => self.list_server(side, path, None, cx),
         }
     }
 
     fn go_up(&mut self, side: Side, cx: &mut Context<Self>) {
         let path = self.panel(side).list.path.clone();
+        let here = self.is_here(side);
         match side {
             Side::Local if self.on_drives() => {
                 // Nothing is above the drives; after an error this is the way back to them.
@@ -1351,24 +1403,24 @@ impl CommanderView {
                     self.list_local(path, None, cx);
                 }
             }
-            Side::Local if self.drives.is_some() && drives::is_root(&path) => {
+            Side::Local if here && self.drives.is_some() && drives::is_root(&path) => {
                 let from = drives::letter_of(&path).or(self.entered);
                 let from = from.map(|l| format!("{l}:"));
                 self.list_local(drives::PLACE.into(), from, cx);
             }
-            Side::Local => {
+            Side::Local if here => {
                 let p = Path::new(&path);
                 if let Some(parent) = local::parent(p) {
                     let came_from = p.file_name().map(|n| n.to_string_lossy().into_owned());
                     self.list_local(parent.display().to_string(), came_from, cx);
                 }
             }
-            Side::Remote => {
+            _ => {
                 if path.is_empty() || path == "/" {
                     return;
                 }
                 let came_from = path.rsplit('/').next().map(str::to_string);
-                self.list_remote(parent_remote(&path), came_from, cx);
+                self.list_server(side, parent_remote(&path), came_from, cx);
             }
         }
     }
@@ -1384,6 +1436,7 @@ impl CommanderView {
             return;
         };
         let dir = self.panel(side).list.path.clone();
+        let here = self.is_here(side);
         match side {
             Side::Local if self.on_drives() => {
                 if let Some(letter) = drives::letter_of(&e.name) {
@@ -1391,7 +1444,7 @@ impl CommanderView {
                     self.list_local(format!("{letter}:\\"), None, cx);
                 }
             }
-            Side::Local => {
+            Side::Local if here => {
                 let Some(full) = local::join_name(Path::new(&dir), &e.name) else {
                     return;
                 };
@@ -1406,24 +1459,17 @@ impl CommanderView {
                         }
                     }
                 } else {
-                    self.notice = Some(tr!(
-                        "{name} is a file. F5 copies it to {host}.",
-                        name = display_name(&e.name),
-                        host = self.label
-                    ));
+                    self.notice = Some(self.is_a_file(side, &e.name));
                 }
             }
-            Side::Remote => {
+            _ => {
                 let Some(full) = join_remote(&dir, &e.name) else {
                     return;
                 };
                 if e.is_dir || e.is_symlink {
-                    self.list_remote(full, None, cx);
+                    self.list_server(side, full, None, cx);
                 } else {
-                    self.notice = Some(tr!(
-                        "{name} is a file. F5 copies it to this computer.",
-                        name = display_name(&e.name)
-                    ));
+                    self.notice = Some(self.is_a_file(side, &e.name));
                 }
             }
         }
@@ -1437,9 +1483,9 @@ impl CommanderView {
             return Err(drives_refusal().into());
         }
         let list = &self.panel(side).list;
-        if side == Side::Remote {
-            let own = self.fc.read(cx).login().is_some();
-            let blocked = crate::file_conn::edit_blocked(&self.conn);
+        if let Some(server) = self.server(side) {
+            let own = server.fc.read(cx).login().is_some();
+            let blocked = crate::file_conn::edit_blocked(server.conn);
             match edit {
                 true if own => {
                     return Err(tr!(
@@ -1447,7 +1493,7 @@ impl CommanderView {
                     )
                     .into());
                 }
-                false if matches!(self.conn, Conn::Scp(_)) => {}
+                false if matches!(server.conn, Conn::Scp(_)) => {}
                 _ => blocked.map_or(Ok(()), Err)?,
             }
         }
@@ -1467,11 +1513,11 @@ impl CommanderView {
             None if edit => return Err(tr!("Select a file to edit").into()),
             None => return Err(tr!("Select a file to preview").into()),
         };
-        let path = match side {
-            Side::Local => {
+        let path = match self.is_here(side) {
+            true => {
                 local::join_name(Path::new(&list.path), &e.name).map(|p| p.display().to_string())
             }
-            Side::Remote => join_remote(&list.path, &e.name),
+            false => join_remote(&list.path, &e.name),
         };
         // A link's own size says nothing.
         let size = if e.is_symlink { 0 } else { e.size };
@@ -1495,9 +1541,9 @@ impl CommanderView {
         {
             return cx.notify();
         }
-        let place = match side {
-            Side::Local => FilePlace::Local,
-            Side::Remote => FilePlace::Remote(self.fc.clone()),
+        let place = match self.server(side) {
+            None => FilePlace::Local,
+            Some(server) => FilePlace::Remote(server.fc.clone()),
         };
         cx.emit(match edit {
             true => CommanderEvent::Edit(place, path),
@@ -1516,7 +1562,7 @@ impl CommanderView {
         size: u64,
         cx: &mut Context<Self>,
     ) -> bool {
-        if side == Side::Local {
+        let Some(server) = self.server(side) else {
             let file = PathBuf::from(path);
             let setting = crate::edit_copy::editor_for(name);
             let task = cx
@@ -1531,11 +1577,11 @@ impl CommanderView {
             })
             .detach();
             return true;
-        }
-        if self.carrier.is_some() || (self.source.as_ref()).and_then(|s| s.upgrade()).is_none() {
+        };
+        let Some(tab) = server.tab.filter(|_| server.alive).map(str::to_owned) else {
             return false;
-        }
-        let opened = (self.fc).update(cx, |c, cx| {
+        };
+        let opened = server.fc.clone().update(cx, |c, cx| {
             c.edit_open(path.to_owned(), name.to_owned(), size, cx)
         });
         self.notice = Some(match opened {
@@ -1543,7 +1589,7 @@ impl CommanderView {
             Ok(()) => tr!(
                 "A copy of \u{201c}{name}\u{201d} opens in your editor. When you save it, Files of the tab \u{201c}{tab}\u{201d} offers to upload it.",
                 name = display_name(name),
-                tab = self.source_title
+                tab = tab
             ),
         });
         true
@@ -1581,6 +1627,9 @@ impl CommanderView {
             }
         {
             return Some(why);
+        }
+        if cmd == Cmd::Move && self.guest.is_some() {
+            return Some(guest::no_move());
         }
         let act = match (cmd, self.active) {
             (Cmd::MakeDir, Side::Remote) => Act::MakeDir,
@@ -1628,6 +1677,10 @@ impl CommanderView {
             self.notice = Some(tr!("The connection isn't ready.").into());
             return;
         }
+        if let Some(why) = self.no_copy_between(kind, cx) {
+            self.notice = Some(why);
+            return;
+        }
         // Source or target, the drives are one of the two panels.
         if self.refused_on_drives(Side::Local) {
             return;
@@ -1642,9 +1695,9 @@ impl CommanderView {
             return;
         }
         if let Some(sub) = into {
-            to_path = match to_side {
-                Side::Remote => join_remote(&to_path, &sub).unwrap_or(to_path),
-                Side::Local => local::join_name(Path::new(&to_path), &sub)
+            to_path = match self.is_here(to_side) {
+                false => join_remote(&to_path, &sub).unwrap_or(to_path),
+                true => local::join_name(Path::new(&to_path), &sub)
                     .map(|p| p.display().to_string())
                     .unwrap_or(to_path),
             };
@@ -1670,7 +1723,7 @@ impl CommanderView {
 
     /// F8: delete the active panel's targets (local: to the Trash where one is reachable).
     fn begin_delete(&mut self, side: Side, window: &mut Window, cx: &mut Context<Self>) {
-        if side == Side::Remote && self.conn != Conn::Ready {
+        if !self.is_here(side) && !self.is_open(side) {
             self.notice = Some(tr!("The connection isn't ready.").into());
             return;
         }
@@ -1709,27 +1762,24 @@ impl CommanderView {
             self.notice = Some(why.into());
             return;
         }
-        let kind = if side == Side::Local && local::has_trash() {
+        let kind = if self.is_here(side) && local::has_trash() {
             OpKind::Trash
         } else {
             OpKind::Delete
         };
         let names: Vec<String> = items.iter().map(|e| e.name.clone()).collect();
         let any_dir = items.iter().any(|e| e.is_dir);
-        let count = match (side, kind, any_dir) {
-            (Side::Remote, _, true) => {
-                if self.conn != Conn::Ready {
-                    return;
-                }
+        let count = match (self.server(side).map(|s| s.fc.clone()), kind, any_dir) {
+            (Some(fc), _, true) => {
                 let dir = path.clone();
-                let g = self.fc.update(cx, |c, _| {
+                let g = fc.update(cx, |c, _| {
                     let g = c.generation();
                     c.count(dir, names.clone(), g);
                     g
                 });
                 Some((g, None))
             }
-            (Side::Local, OpKind::Delete, true) => {
+            (None, OpKind::Delete, true) => {
                 // Counted off the UI thread (a slow or network volume must not freeze the window).
                 self.local_count += 1;
                 let g = self.local_count;
@@ -1741,7 +1791,7 @@ impl CommanderView {
                         .await;
                     let _ = this.update(cx, |v, cx| {
                         if let Some(card) = v.card.as_mut()
-                            && card.from.side == Side::Local
+                            && card.from.here
                             && let Some((cg, count)) = card.count.as_mut()
                             && *cg == g
                         {
@@ -1835,8 +1885,18 @@ impl CommanderView {
         }
         self.close_card(window, cx);
         let names: Vec<String> = card.items.iter().map(|e| e.name.clone()).collect();
-        match (card.kind, card.from.side) {
-            (OpKind::Copy | OpKind::Move, from) => {
+        let side = card.from.side;
+        let server = self.server(side).map(|s| s.fc.clone());
+        // The half shows what it showed when the card came up.
+        if server.is_none() != card.from.here {
+            return;
+        }
+        match (card.kind, server) {
+            (OpKind::Copy, Some(from)) if self.guest.is_some() => {
+                self.copy_between(side, from, &card, cx);
+            }
+            (OpKind::Copy | OpKind::Move, _) => {
+                let from = side;
                 let Some(to) = card.to else { return };
                 let mode = if card.kind == OpKind::Move {
                     Mode::Move
@@ -1870,7 +1930,7 @@ impl CommanderView {
                 }
                 self.panel_mut(from).list.marked.clear();
             }
-            (OpKind::Delete, Side::Remote) => {
+            (OpKind::Delete, Some(fc)) => {
                 let recursive = card.items.iter().any(|e| e.is_dir);
                 let dir = card.from.path.clone();
                 // Bound to the kinds the card showed (FABLE_FILES_MULTI M1): a name that changed kind is refused.
@@ -1879,19 +1939,19 @@ impl CommanderView {
                     .iter()
                     .map(|e| DeleteItem::new(e.name.clone(), e.is_dir))
                     .collect();
-                let g = self.fc.update(cx, |c, _| {
+                let g = fc.update(cx, |c, _| {
                     let g = c.generation();
                     c.operate(dir, Op::Delete { items, recursive }, g);
                     g
                 });
-                // The fresh listing after the delete belongs to the remote panel.
-                let p = &mut self.remote;
+                // The fresh listing after the delete belongs to this panel.
+                let p = self.panel_mut(side);
                 p.generation = g;
                 p.loading = true;
                 p.requested = card.from.path;
                 p.list.marked.clear();
             }
-            (OpKind::Trash | OpKind::Delete, Side::Local) => {
+            (OpKind::Trash | OpKind::Delete, None) => {
                 let trash = card.kind == OpKind::Trash;
                 let dir = PathBuf::from(&card.from.path);
                 let items = card.items.clone();
@@ -1917,6 +1977,13 @@ impl CommanderView {
                         })
                         .await;
                     let _ = this.update_in(cx, |v, window, cx| {
+                        if v.guest.is_some() {
+                            if let Err((_, why)) = result {
+                                v.notice = Some(why);
+                                cx.notify();
+                            }
+                            return;
+                        }
                         match result {
                             Ok(_) => {}
                             // No trash after all (a volume without one): ask again, as a permanent delete.
@@ -1939,7 +2006,7 @@ impl CommanderView {
                 })
                 .detach();
             }
-            (OpKind::Trash, Side::Remote) => {}
+            (OpKind::Trash, Some(_)) => {}
         }
         cx.notify();
     }
@@ -2035,7 +2102,7 @@ impl CommanderView {
                 if typed.is_empty() {
                     return;
                 }
-                if side == Side::Local && self.drives.is_some() {
+                if self.is_here(side) && self.drives.is_some() {
                     self.entered = drives::letter_of(&typed);
                     if let Some(root) = drives::typed_root(&typed) {
                         return self.navigate(side, root, cx);
@@ -2050,20 +2117,23 @@ impl CommanderView {
                         return;
                     }
                 }
-                if side == Side::Local
+                if self.is_here(side)
                     && !Path::new(&typed).is_absolute()
                     && self.refused_on_drives(side)
                 {
                     return;
                 }
-                let target = match side {
-                    Side::Remote if typed.starts_with('/') => typed,
-                    Side::Remote if typed == "~" => self.home.clone(),
-                    Side::Remote => match typed.strip_prefix("~/") {
-                        Some(rest) => format!("{}/{rest}", self.home.trim_end_matches('/')),
-                        None => format!("{}/{typed}", self.remote.list.path.trim_end_matches('/')),
+                let target = match self.server(side) {
+                    Some(_) if typed.starts_with('/') => typed,
+                    Some(s) if typed == "~" => s.home.to_owned(),
+                    Some(s) => match typed.strip_prefix("~/") {
+                        Some(rest) => format!("{}/{rest}", s.home.trim_end_matches('/')),
+                        None => {
+                            let dir = &self.panel(side).list.path;
+                            format!("{}/{typed}", dir.trim_end_matches('/'))
+                        }
                     },
-                    Side::Local => {
+                    None => {
                         let p = PathBuf::from(&typed);
                         if p.is_absolute() {
                             typed
@@ -2083,25 +2153,25 @@ impl CommanderView {
                     return;
                 }
                 let dir = self.panel(side).list.path.clone();
-                match side {
-                    Side::Remote => {
+                match self.server(side).map(|s| s.fc.clone()) {
+                    Some(fc) => {
                         if join_remote(&dir, &name).is_none() {
                             self.notice =
                                 Some(tr!("“{name}” isn't a valid folder name", name = name));
                             return;
                         }
-                        let g = self.fc.update(cx, |c, _| {
+                        let g = fc.update(cx, |c, _| {
                             let g = c.generation();
                             c.mkdir(dir.clone(), name.clone(), g);
                             g
                         });
-                        let p = &mut self.remote;
+                        let p = self.panel_mut(side);
                         p.generation = g;
                         p.loading = true;
                         p.requested = dir;
                         p.reselect = Some(name);
                     }
-                    Side::Local => self.local_op(
+                    None => self.local_op(
                         move |d| local::make_dir(d, &name).map(|_| Some(name.clone())),
                         dir,
                         cx,
@@ -2114,9 +2184,9 @@ impl CommanderView {
                     return;
                 }
                 let dir = self.panel(side).list.path.clone();
-                match side {
-                    Side::Remote => {
-                        let g = self.fc.update(cx, |c, _| {
+                match self.server(side).map(|s| s.fc.clone()) {
+                    Some(fc) => {
+                        let g = fc.update(cx, |c, _| {
                             let g = c.generation();
                             c.operate(
                                 dir.clone(),
@@ -2128,13 +2198,13 @@ impl CommanderView {
                             );
                             g
                         });
-                        let p = &mut self.remote;
+                        let p = self.panel_mut(side);
                         p.generation = g;
                         p.loading = true;
                         p.requested = dir;
                         p.reselect = Some(to);
                     }
-                    Side::Local => self.local_op(
+                    None => self.local_op(
                         move |d| local::rename(d, &from, &to).map(|()| Some(to.clone())),
                         dir,
                         cx,
@@ -2249,13 +2319,14 @@ impl CommanderView {
             }
             Cmd::ToggleHidden => self.panel_mut(side).list.toggle_hidden(),
             Cmd::Compare => self.compare(cx),
+            Cmd::Server => self.pick_server(cx),
             Cmd::Escape => {
                 // A conflict question on screen is answered first, with Skip (S8.05: Esc is the safe choice even
                 // while the keyboard is on a list, not on the card).
-                let pending = self.fc.read(cx).transfers.conflicts.first().map(|c| c.id);
-                if let Some(id) = pending
+                if let Some((asks, id)) = self.question(cx)
                     && self.card.is_none()
                 {
+                    self.ask_of = asks;
                     self.answer_conflict(id, CardAction::Skip, window, cx);
                     cx.stop_propagation();
                     cx.notify();
@@ -2286,9 +2357,9 @@ impl CommanderView {
         } else if (self.came_up).takes_no_key(cx.background_executor().now()) {
             // Typed for the list.
         } else if key == NavKey::ToggleAll {
-            self.fc.update(cx, |c, cx| c.toggle_apply_all(cx));
+            self.asking().update(cx, |c, cx| c.toggle_apply_all(cx));
         } else if let Some(a) = {
-            let prod = self.is_prod();
+            let prod = self.prod_of(self.ask_of);
             card_input(&mut self.conflict_keys.1, key, CONFLICT_ACTIONS, prod)
         } && !(a == CardAction::NewerOnly && self.inexact_times(cx))
         {
@@ -2314,7 +2385,7 @@ impl CommanderView {
         cx: &mut Context<Self>,
     ) {
         let refocus = self.card_focus.is_focused(window);
-        self.fc
+        self.asking()
             .update(cx, |c, cx| c.resolve(id, conflict_choice(a), cx));
         self.conflict_keys = (None, CardKeys::default());
         (self.came_up).answered(cx.background_executor().now());
@@ -2324,18 +2395,21 @@ impl CommanderView {
         }
     }
 
-    /// Keeps the conflict card's keyboard state in step with the shared queue's oldest question.
     /// Keeps the conflict card's keyboard state in step with the shared queue's oldest question. Like the Files dock,
     /// a new question takes the keyboard only if the Commander already has it (never from the terminal or another
     /// tab), with the safe default (Skip; nothing on PROD), and the active panel never changes.
-    fn sync_conflict(&mut self, tm: &TransferModel, window: &mut Window, cx: &mut Context<Self>) {
-        let top = tm.conflicts.first().map(|c| c.id);
-        if self.conflict_keys.0 != top {
+    fn sync_conflict(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let question = self.question(cx);
+        let was = self.ask_of;
+        self.ask_of = question.map_or(self.queue_of, |(side, _)| side);
+        let top = question.map(|(_, id)| id);
+        // The two servers count their transfers apart.
+        if self.conflict_keys.0 != top || top.is_some() && self.ask_of != was {
             let had_card = self.card_focus.is_focused(window);
             self.conflict_keys = (
                 top,
                 CardKeys {
-                    selected: crate::files_panel::default_selection(self.is_prod()),
+                    selected: crate::files_panel::default_selection(self.prod_of(self.ask_of)),
                     armed: None,
                 },
             );
@@ -2698,9 +2772,7 @@ impl CommanderView {
                         .bg(c(if hc { color::TEXT } else { color::ACCENT })),
                 )
             });
-        if side == Side::Remote
-            && let Some(b) = crate::workspace::band(self.environment.as_deref(), true)
-        {
+        if let Some(b) = (self.server(side)).and_then(|s| crate::workspace::band(s.env, true)) {
             row = row.child(b);
         }
         let text_col = if active {
@@ -2717,6 +2789,7 @@ impl CommanderView {
             .items_center()
             .gap(px(8.0));
         let inner = match side {
+            Side::Local if self.guest.is_some() => inner.children(self.guest_identity(active, cx)),
             Side::Local => inner
                 .child(icon("desktop", 16.0, color::TEXT_SECONDARY))
                 .child(
@@ -2730,7 +2803,8 @@ impl CommanderView {
                         .when(active, |d| d.font_weight(FontWeight::SEMIBOLD))
                         .child(this_computer()),
                 )
-                .child(plate("LOCAL".into(), color::LOCAL, false)),
+                .child(plate("LOCAL".into(), color::LOCAL, false))
+                .children(self.server_link(cx)),
             Side::Remote if transport.is_some() => {
                 inner.child(self.own_identity(width, active, cx))
             }
@@ -2937,9 +3011,9 @@ impl CommanderView {
                 .child(div().text_color(c(color::TEXT_TERTIARY)).child("—"))
                 .into_any_element();
         }
-        let all = match side {
-            Side::Remote => crumbs(&p.list.path),
-            Side::Local => self.local_path_crumbs(),
+        let all = match self.is_here(side) {
+            false => crumbs(&p.list.path),
+            true => self.local_path_crumbs(),
         };
         let inner = (width - 16.0).max(80.0);
         let (start, collapsed) = fit_crumbs(&all, inner - 24.0);
@@ -3193,6 +3267,12 @@ impl CommanderView {
             }
             d.into_any_element()
         };
+        if let Some(m) = (side == Side::Local)
+            .then(|| self.guest_message())
+            .flatten()
+        {
+            return message(m.0, m.1, m.2);
+        }
         if side == Side::Remote {
             match &self.conn {
                 Conn::Ready => {}
@@ -3279,7 +3359,7 @@ impl CommanderView {
             }
         }
         // The App Store edition: a folder macOS doesn't open, or none chosen yet, also while macOS is asking the user.
-        if self.store && side == Side::Local && (p.error.is_some() || p.list.path.is_empty()) {
+        if self.store && self.is_here(side) && (p.error.is_some() || p.list.path.is_empty()) {
             let none = p.error.is_none();
             let (title, lines) = match &p.error {
                 Some((path, _)) => (
@@ -3444,7 +3524,7 @@ impl CommanderView {
     ) -> impl IntoElement + use<> {
         let p = self.panel(side);
         let focused = p.focus.is_focused(window);
-        let show_columns = !(side == Side::Remote && self.conn != Conn::Ready)
+        let show_columns = (self.is_here(side) || self.is_open(side))
             && p.error.is_none()
             && p.list.captions.is_none();
         let path = p.list.path.clone();
@@ -3666,15 +3746,12 @@ impl CommanderView {
         Some(d.into_any_element())
     }
 
-    fn conflict_card(
-        &self,
-        tm: &TransferModel,
-        cx: &mut Context<Self>,
-    ) -> Option<gpui::AnyElement> {
+    fn conflict_card(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        let tm = &self.asking().read(cx).transfers.clone();
         let card: &ConflictCard = tm.conflicts.first()?;
         let id = card.id;
-        let lines = conflict_lines(card, &self.label, now_secs());
-        let prod = self.is_prod();
+        let lines = conflict_lines(card, self.label_of(self.ask_of), now_secs());
+        let prod = self.prod_of(self.ask_of);
         let rest = tm.batch_rest(card);
         let inexact = self.inexact_times(cx);
         let s3 = self.transport(cx).is_some_and(|t| t.s3);
@@ -3715,7 +3792,7 @@ impl CommanderView {
                 )
                 .when(enabled, |b| {
                     b.on_click(cx.listener(move |v, _, window, cx| {
-                        let prod = v.is_prod();
+                        let prod = v.prod_of(v.ask_of);
                         v.conflict_keys.1.selected = Some(i);
                         if let Some(a) =
                             card_press(&mut v.conflict_keys.1, a, CONFLICT_ACTIONS, prod)
@@ -3808,7 +3885,7 @@ impl CommanderView {
                             .cursor_pointer()
                             .text_color(c(color::TEXT_SECONDARY))
                             .on_click(cx.listener(|v, _, _, cx| {
-                                v.fc.update(cx, |c, cx| c.toggle_apply_all(cx))
+                                v.asking().update(cx, |c, cx| c.toggle_apply_all(cx))
                             }))
                             .child(icon(
                                 if on { "check" } else { "minus" },
@@ -4081,7 +4158,8 @@ impl CommanderView {
         if tm.is_empty() && server_rows.is_empty() {
             return None;
         }
-        let ready = self.fc.read(cx).takes_transfers();
+        let fc = self.queue_fc().clone();
+        let ready = fc.read(cx).takes_transfers();
         // What the rows need, as far as they stay in a low window.
         let ended = server_rows.len() + tm.history.len();
         let need = tm.active.len() as f32 * transfers_pane::ROW
@@ -4092,7 +4170,8 @@ impl CommanderView {
             Some(_) => transfers_pane::LEAST,
         };
         let mut rows = server_rows;
-        let links = queue_links(&self.fc, tm, ready);
+        let mut links = self.queue_names(cx);
+        links.extend(queue_links(&fc, tm, ready));
         for t in &tm.active {
             let id = t.id;
             let frac = if t.total > 0 {
@@ -4151,7 +4230,7 @@ impl CommanderView {
                         .font_family(theme::MONO_FONT)
                         .text_size(px(size::TAG))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(what),
+                        .child(t.row_text(what)),
                 )
                 .child(
                     div()
@@ -4168,9 +4247,9 @@ impl CommanderView {
                             tr!(ctx = "commander transfers", "Cancel transfer"),
                             &[],
                         ))
-                        .on_click(
-                            cx.listener(move |v, _, _, cx| v.fc.update(cx, |c, _| c.cancel(id))),
-                        )
+                        .on_click(cx.listener(move |v, _, _, cx| {
+                            v.queue_fc().clone().update(cx, |c, _| c.cancel(id))
+                        }))
                         .child(icon("close", 12.0, color::TEXT_SECONDARY)),
                 );
             let row = self.queue_mark(row, &key).into_any_element();
@@ -4186,11 +4265,7 @@ impl CommanderView {
                     let (icon, col) = f.arrived_mark(*complete);
                     (icon, col, format!("{line} · {at}"))
                 }
-                Outcome::Failed(m) => (
-                    "status-error",
-                    color::ERROR,
-                    self.fc.read(cx).failed_text(f, m),
-                ),
+                Outcome::Failed(m) => ("status-error", color::ERROR, fc.read(cx).failed_text(f, m)),
                 Outcome::Skipped(w) => (
                     "info",
                     color::TEXT_TERTIARY,
@@ -4212,6 +4287,7 @@ impl CommanderView {
                     tr!(ctx = "commander transfers", "cancelled").into(),
                 ),
             };
+            let detail = f.row_text(detail);
             // Cut on screen, whole on hover: a failure can name an upload that stayed on the server.
             let whole = detail.clone();
             // The one thing to do about an unknown outcome. What it left on the server is a row of its own.
@@ -4249,9 +4325,7 @@ impl CommanderView {
                         .text_color(c(color::TEXT_TERTIARY))
                         .child(detail),
                 )
-                .when(ready && f.can_retry(), |d| {
-                    d.child(retry_link(&self.fc, f.id))
-                })
+                .when(ready && f.can_retry(), |d| d.child(retry_link(&fc, f.id)))
                 .when(look, |d| {
                     let key = key.clone();
                     d.child(
@@ -4332,7 +4406,8 @@ impl CommanderView {
     pub(crate) fn has_transfers(&self, cx: &App) -> bool {
         let fc = self.fc.read(cx);
         let left = fc.login().is_some_and(|l| !l.leftovers().all().is_empty());
-        left || !fc.transfers.is_empty() || !fc.renames().is_empty()
+        let shown = !self.queue_fc().read(cx).transfers.is_empty();
+        left || shown || !fc.renames().is_empty()
     }
 
     /// The function bar: every F-key action as a button with its keycaps (the mouse and discoverability route).
@@ -4390,6 +4465,7 @@ impl CommanderView {
                             }
                             Cmd::Mark => v.panel_mut(side).list.toggle_mark_and_advance(),
                             Cmd::Compare => v.compare(cx),
+                            Cmd::Server => v.pick_server(cx),
                             _ => {}
                         }
                         cx.notify();
@@ -4492,16 +4568,13 @@ impl CommanderView {
             .bg(c(color::APP));
         let plain = self.transport(cx).filter(|t| t.plain);
         for side in [Side::Local, Side::Remote] {
-            let name = match side {
-                Side::Local => this_computer().to_string(),
-                Side::Remote => self.label.clone(),
-            };
+            let name = self.label_of(side).to_owned();
             track = track.child(
                 segment(("cmd-seg", side as usize), self.active == side)
                     .flex_1()
                     .min_w_0()
                     .child(icon(
-                        if side == Side::Local {
+                        if self.is_here(side) {
                             "desktop"
                         } else {
                             "server"
@@ -4521,11 +4594,7 @@ impl CommanderView {
                         let text = login_card::transport_plate(t).0;
                         d.child(plate(text.into(), color::WARN, false))
                     })
-                    .when(side == Side::Remote, |d| {
-                        d.when_some(self.environment.as_deref(), |d, env| {
-                            d.child(env_plate(env, true))
-                        })
-                    })
+                    .when_some(self.env_of(side), |d, env| d.child(env_plate(env, true)))
                     .on_click(cx.listener(move |v, _, window, cx| {
                         v.set_active(side, window, cx);
                         cx.notify();
@@ -4569,8 +4638,9 @@ impl transfers_pane::Host for CommanderView {
 
 impl Render for CommanderView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let tm = self.fc.read(cx).transfers.clone();
-        self.sync_conflict(&tm, window, cx);
+        self.choose_queue(window, cx);
+        let tm = self.queue_fc().read(cx).transfers.clone();
+        self.sync_conflict(window, cx);
         self.sync_place(window, cx);
         self.sync_login(window, cx);
         self.sync_carrier(window, cx);
@@ -4585,7 +4655,7 @@ impl Render for CommanderView {
         let panel_w = if narrow { width } else { (width - 1.0) / 2.0 };
         let card = self.op_card(cx);
         let conflict = if card.is_none() {
-            self.conflict_card(&tm, cx)
+            self.conflict_card(cx)
         } else {
             None
         };
@@ -4701,6 +4771,9 @@ mod drives_tests;
 #[cfg(test)]
 #[path = "commander_files_tests.rs"]
 mod files_tests;
+#[cfg(test)]
+#[path = "commander_guest_tests.rs"]
+mod guest_tests;
 
 #[cfg(test)]
 mod tests {
@@ -4720,6 +4793,7 @@ mod tests {
     fn local_ep(path: &str) -> Endpoint {
         Endpoint {
             side: Side::Local,
+            here: true,
             identity: "This computer".into(),
             env: None,
             path: path.into(),
@@ -4730,6 +4804,7 @@ mod tests {
     fn remote_ep(path: &str, env: Option<&str>) -> Endpoint {
         Endpoint {
             side: Side::Remote,
+            here: false,
             identity: "deploy@web01:22".into(),
             env: env.map(str::to_string),
             path: path.into(),
