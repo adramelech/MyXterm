@@ -4954,6 +4954,7 @@ dependencies = [
  "keyring-core",
  "myxterm-paths",
  "myxterm-spawn-lock",
+ "myxterm-vault-format",
  "nix 0.31.4",
  "percent-encoding",
  "secret-service",

@@ -12,6 +12,7 @@
 //! - [`external`]: 1Password, Bitwarden and KeePassXC as read-only credential sources (VAULT-102). A credential
 //!   may name an [`ExternalRef`] instead of holding a secret; the secret is fetched through the vendor CLI only at
 //!   release time, after the scope check, and never cached.
+//! - [`file_store`]: the encrypted vault file (VAULT-002, ADR-0008), a store the person chooses. Never a fallback.
 //! - `askpass` (Unix): the `SSH_ASKPASS` adapter that hands one stored password to system OpenSSH without argv,
 //!   environment secrets or typing into the PTY. On Windows, stored passwords reach SSH only with the native SSH
 //!   engine (M06): Windows OpenSSH has no ControlMaster and the adapter's peer checks are Unix-specific.
@@ -25,6 +26,7 @@ pub mod api_tokens;
 pub mod askpass;
 pub mod credentials;
 pub mod external;
+pub mod file_store;
 #[cfg(target_os = "macos")]
 mod keychain;
 pub mod otp;
@@ -43,6 +45,7 @@ pub use external::{
     FetchHandle, FetchOptions, FetchQueue, Problem, Provider, ProviderKind, Providers, TestHandle,
     TestReport, TrustProblem, Untrusted, Version,
 };
+pub use file_store::VaultFile;
 #[cfg(target_os = "macos")]
 pub use keychain::{KeychainStore, place as keychain_place};
 #[cfg(target_os = "linux")]
@@ -217,6 +220,8 @@ pub enum Error {
         id: String,
         why: AgentRefusal,
     },
+    /// The encrypted vault file (VAULT-002): locked, missing, damaged...
+    VaultFile(file_store::Problem),
 }
 
 impl std::fmt::Display for Error {
@@ -282,6 +287,7 @@ impl std::fmt::Display for Error {
             } => f.write_str(&external::provider_message(*provider, *problem)),
             Error::Timeout(m) => f.write_str(m),
             Error::Cancelled => f.write_str("cancelled; nothing was sent"),
+            Error::VaultFile(p) => write!(f, "{p}"),
         }
     }
 }

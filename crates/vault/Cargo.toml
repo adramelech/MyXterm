@@ -25,6 +25,8 @@ data-encoding = "2.11"
 percent-encoding = "2.3"
 # Atomic, durable, private writes of credentials.toml with a change check against a second instance (F-SEC-1).
 myxterm-paths = { path = "../paths" }
+# The encrypted vault file (VAULT-002).
+myxterm-vault-format = { path = "../vault-format" }
 
 [target.'cfg(unix)'.dependencies]
 subtle = "2.6"
@@ -41,4 +43,6 @@ keyring-core = "1.1"
 secret-service = { version = "6.0", features = ["crypto-rust"] }
 
 [dev-dependencies]
+# Cheap key derivation for this crate's tests only; CI checks that the app is built without it.
+myxterm-vault-format = { path = "../vault-format", features = ["insecure-test-hooks"] }
 tempfile = "3"
