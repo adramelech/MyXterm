@@ -116,6 +116,8 @@ pub fn session(mut script: &[u8]) {
         let (frames, bytes) = client.kept();
         assert!(frames <= MAX_FRAMES && bytes <= MAX_FRAME_BYTES);
         assert!(client.events().count() <= 17);
+        let cells = client.screen().cols() * client.screen().rows().len();
+        assert!(client.screen().overrun() <= 4 * cells + 20_000);
         let (x, y) = client.screen().cursor();
         assert!(y < client.screen().rows().len() && x < client.screen().cols());
         let _ = client.health(Millis(now));

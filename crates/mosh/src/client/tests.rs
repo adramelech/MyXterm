@@ -1,6 +1,7 @@
 use super::*;
 use crate::fake::{Server, Typed};
 use crate::inside;
+use crate::limits::MAX_INFLATED;
 use std::collections::BTreeMap;
 
 const KEY: &[u8] = b"AAECAwQFBgcICQoLDA0ODw";
@@ -230,41 +231,235 @@ fn every_packet_has_its_own_number() {
     );
 }
 
+/// Hands `paste` over piece by piece, as the program's writer does, until all is taken or the link had an outage.
+/// Returns how much was taken.
+fn hand_over(n: &mut Net, paste: &[u8]) -> usize {
+    let (mut taken, before, began) = (0, n.client.outages(), n.now);
+    while taken < paste.len() && n.client.outages() == before && n.now < began + 600_000 {
+        let k = (paste.len() - taken).min(n.client.room());
+        if k > 0 && n.client.keys(n.at(), &paste[taken..taken + k]) == Taken::All {
+            taken += k;
+        }
+        n.step();
+    }
+    taken
+}
+
+fn long(n: u32) -> Vec<u8> {
+    (0..n).map(|i| (i * 31 / 7) as u8).collect()
+}
+
+/// All of it, or after an outage its beginning: never a gap.
 #[test]
-fn a_long_paste_arrives_whole() {
-    for (loss, delay) in [(0, 0), (0, 200), (20, 50), (40, 30)] {
-        let mut n = Net::new(loss, delay, 3);
+fn a_long_paste_arrives_in_order() {
+    let (paste, mut whole) = (long(40_000), 0);
+    let clean = [(0, 0, 1), (0, 200, 1)];
+    let lossy = (1..=30).flat_map(|seed| [(5, 40, seed), (20, 50, seed), (40, 30, seed)]);
+    for (loss, delay, seed) in clean.into_iter().chain(lossy) {
+        let mut n = Net::new(loss, delay, seed);
         n.run(3_000);
-        let paste: Vec<u8> = (0..60_000u32).map(|i| (i * 31 / 7) as u8).collect();
-        let mut left = &paste[..];
-        let began = n.now;
-        while !left.is_empty() {
-            let now = n.at();
-            let k = left.len().min(5_000);
-            if n.client.keys(now, &left[..k]) == Taken::All {
-                left = &left[k..];
-            }
-            n.step();
-            assert!(
-                n.now < began + 600_000,
-                "{} left at {loss} % {delay} ms",
-                left.len()
-            );
+        let taken = hand_over(&mut n, &paste);
+        let mut last = 0;
+        while n.client.unsent() > 0 || n.server.keys().len() > last {
+            last = n.server.keys().len();
+            n.run(5_000);
         }
         n.loss = 0;
-        // Packets that overtake each other cost a round trip per state, so this can take a while on a slow line.
-        for _ in 0..120 {
-            if n.server.keys().len() < paste.len() {
-                n.run(1_000);
-            }
-        }
+        n.run(20_000);
+        let sent = taken - n.client.dropped();
         let c = n.client.counters();
         assert!(
-            n.server.keys() == paste,
-            "{loss} % {delay} ms: {} bytes, {c:?}",
+            n.server.keys() == paste[..sent],
+            "{loss} % {delay} ms {seed}: {} of {sent} bytes, {c:?}",
             n.server.keys().len()
         );
+        assert!(loss > 0 || sent == paste.len());
+        whole += usize::from(sent == paste.len());
     }
+    // The two clean ones, and most with 5 % lost.
+    assert!(whole >= 25, "{whole}");
+}
+
+/// Code review M1: what no packet had when the link stopped being confirmed never runs later.
+#[test]
+fn a_paste_stops_with_the_link() {
+    let paste = long(200_000);
+    for asleep in [false, true] {
+        let mut n = Net::new(0, 40, 5);
+        n.run(3_000);
+        let taken = n.client.room();
+        assert_eq!(n.client.keys(n.at(), &paste[..taken]), Taken::All);
+        n.run(300);
+        assert!(n.client.unsent() > 0);
+        if asleep {
+            // Nothing runs, and what was on its way is gone. The first thing after it is a packet of the server.
+            (n.up, n.down) = Default::default();
+            n.now += 8 * 3_600_000;
+            n.server.output(b"woke up");
+        } else {
+            n.cut = true;
+            n.run(8 * 3_600_000 / 100);
+            n.cut = false;
+        }
+        // At most a minute until the next packet.
+        n.run(70_000);
+        assert!(matches!(n.health(), Health::Live { .. }));
+        assert_eq!(n.client.outages(), 1);
+        let dropped = n.client.dropped();
+        assert!(dropped > 30_000, "{dropped}");
+        assert_eq!((n.client.dropped(), n.client.unsent()), (0, 0));
+        assert!(
+            n.server.keys() == paste[..taken - dropped],
+            "only what a packet had"
+        );
+        assert!(
+            n.sent
+                .iter()
+                .all(|(_, p)| p.len() <= crate::limits::MAX_SENT)
+        );
+        assert_eq!(n.client.keys(n.at(), b"!"), Taken::All);
+        n.run(500);
+        assert_eq!(n.server.keys().last(), Some(&b'!'));
+    }
+}
+
+/// A host that is gone is asked less and less, and a key press or a new network asks at once.
+#[test]
+fn a_dead_host_is_asked_once_a_minute() {
+    let mut n = Net::new(0, 20, 1);
+    n.run(5_000);
+    n.client.keys(n.at(), b"x");
+    n.cut = true;
+    let mut minutes = Vec::new();
+    for _ in 0..12 {
+        let before = n.sent.len();
+        n.run(60_000);
+        minutes.push(n.sent.len() - before);
+    }
+    assert!(
+        minutes[0] <= 25 && minutes[1..].iter().all(|m| *m <= 4),
+        "{minutes:?}"
+    );
+    assert!(minutes[6..].iter().all(|m| *m == 1), "{minutes:?}");
+
+    let sent = |n: &mut Net| {
+        let before = n.sent.len();
+        n.run(10);
+        n.sent.len() - before
+    };
+    assert_eq!(sent(&mut n), 0);
+    assert_eq!(n.client.keys(n.at(), b"y"), Taken::No);
+    assert_eq!(sent(&mut n), 1, "a key press asks");
+    n.client.ask(n.at());
+    assert_eq!(sent(&mut n), 0, "but not all the time");
+    n.run(1_000);
+    n.client.ask(n.at());
+    assert_eq!(sent(&mut n), 1);
+    n.cut = false;
+    n.client.ask(n.at());
+    n.run(5_000);
+    assert!(matches!(n.health(), Health::Live { .. }));
+    assert_eq!(n.server.keys(), b"x");
+}
+
+/// Code review M2: little on the wire, very much to draw. It is refused in little time, and the session goes on.
+#[test]
+fn a_drawing_bomb() {
+    let (cols, rows) = (500, 200);
+    let mut n = Net::new(0, 5, 1);
+    n.client.size(cols, rows);
+    n.run(1_000);
+    n.server.output(b"\x1b[Hbefore\x07");
+    n.run(1_000);
+    assert!(n.same() && n.events.len() == 1);
+    let clear = b"\x1b[2J".repeat(MAX_INFLATED / 5);
+    let feeds = b"\n".repeat(MAX_INFLATED - 100);
+    let bell = b"\x07\x1b[H\x1b[31m gone".to_vec();
+    let bombs = [
+        Server::screen_diff(&[&bell[..], &clear].concat()),
+        Server::screen_diff(&[&bell[..], &feeds].concat()),
+        (0..4_000)
+            .flat_map(|_| {
+                let mut b = Vec::new();
+                crate::wire::server::put_part(&mut b, &Part::Size(cols, rows));
+                b
+            })
+            .collect(),
+    ];
+    for (i, diff) in bombs.iter().enumerate() {
+        let newest = n.newest();
+        let i_of = Instruction {
+            version: VERSION,
+            from: newest,
+            to: newest + 1,
+            ack: n.client.state.input.confirmed(),
+            drop_before: 0,
+            diff,
+        };
+        let mut message = Vec::new();
+        i_of.write(&mut message);
+        let packed = miniz_oxide::deflate::compress_to_vec_zlib(&message, 9);
+        assert!(packed.len() < 60_000, "{i}: {}", packed.len());
+        if let Some(to) = std::env::var_os("MXQA_MOSH_SEEDS") {
+            let to = std::path::Path::new(&to);
+            std::fs::write(to.join(format!("inflate/bomb-{i}")), &packed).unwrap();
+            // One item of the script for `inside::session` has 255 bytes at most.
+            let small = Server::screen_diff(&b"\x1b[2J".repeat(20_000));
+            let mut message = Vec::new();
+            Instruction {
+                from: 0,
+                to: 1,
+                ack: 0,
+                diff: &small,
+                ..i_of
+            }
+            .write(&mut message);
+            let packed = miniz_oxide::deflate::compress_to_vec_zlib(&message, 9);
+            let head = [3, u8::try_from(packed.len()).unwrap()];
+            std::fs::write(to.join("session/bomb"), [&head[..], &packed].concat()).unwrap();
+        }
+        n.server.raw(&packed);
+        let began = std::time::Instant::now();
+        n.deliver();
+        let took = began.elapsed();
+        println!("{i}: {} bytes, {took:?}", packed.len());
+        // A build without optimisation on a busy machine; without the limit it is minutes.
+        assert!(took < Duration::from_secs(20), "{i}: {took:?}");
+        assert_eq!(n.client.counters().too_much, i as u64 + 1);
+        assert_eq!(n.newest(), newest);
+        let first: String = n.client.screen().rows()[0].cells()[..6]
+            .iter()
+            .map(|c| c.ch)
+            .collect();
+        assert_eq!(first, "before", "nothing of it is drawn");
+        assert_eq!(n.client.screen().pen(), crate::screen::Pen::default());
+        assert_eq!(n.client.events().count(), 0);
+        assert!(matches!(n.health(), Health::Live { .. }));
+    }
+    n.server.output(b" after");
+    n.run(500);
+    assert!(n.same());
+}
+
+/// The shell on the host is ended also when nobody waits for the answer.
+#[test]
+fn a_last_word() {
+    let mut d = Datagram::default();
+    let mut n = Net::new(0, 5, 1);
+    n.run(500);
+    n.client.keys(n.at(), b"not sent");
+    assert!(n.client.last_word(n.at(), &mut d));
+    let now = n.at();
+    n.server.receive(now, &mut d.bytes().to_vec());
+    assert!(n.server.over && n.server.keys().is_empty());
+    assert_eq!(n.health(), Health::Ended(End::ByUs(false)));
+    assert!(!n.client.send(now, &mut d));
+
+    let mut n = Net::new(0, 5, 1);
+    n.server.end();
+    n.run(500);
+    assert_eq!(n.health(), Health::Ended(End::ByHost));
+    assert!(!n.client.last_word(n.at(), &mut d), "the host has ended it");
 }
 
 /// M4: a key typed into a dead link must not be followed by others.
@@ -366,7 +561,7 @@ fn replays_do_nothing() {
     n.traffic(3_000);
     n.run(500);
     let before = n.client.counters();
-    let send = n.client.send_at();
+    let send = n.client.send_at(n.now);
     let health = n.client.deadline(n.at());
     let screen: Vec<_> = n.client.screen().rows().to_vec();
     let now = n.at();
@@ -374,7 +569,10 @@ fn replays_do_nothing() {
         assert_eq!(n.client.receive(now, &mut p.clone()), Received::Refused);
     }
     assert!(!n.client.send(now, &mut Datagram::default()) && !n.client.needs_drawing());
-    assert_eq!((n.client.send_at(), n.client.deadline(now)), (send, health));
+    assert_eq!(
+        (n.client.send_at(n.now), n.client.deadline(now)),
+        (send, health)
+    );
     assert_eq!(n.client.screen().rows(), screen);
     let after = n.client.counters();
     assert_eq!(
@@ -434,7 +632,7 @@ fn an_unknown_base_is_answered() {
         ),
         (newest, 1, false)
     );
-    let due = n.client.send_at().unwrap();
+    let due = n.client.send_at(n.now).unwrap();
     assert!(due <= n.now + ACK_WAIT, "{due} {}", n.now);
     assert!(n.client.send(Millis(due), &mut Datagram::default()));
 }
@@ -564,6 +762,13 @@ fn we_end_it() {
     );
     assert_eq!(n.server.keys(), b"exit\r", "typed just before");
 
+    let mut n = Net::new(0, 30, 1);
+    n.run(1_000);
+    assert_eq!(n.client.keys(n.at(), &[b'p'; 5_000]), Taken::All);
+    n.client.close(n.at());
+    n.run(300);
+    assert_eq!((n.server.over, n.server.keys()), (true, vec![]), "no paste");
+
     // Nobody hears it: after a second it is over here. What was typed long ago isn't in it.
     let mut n = Net::new(0, 30, 1);
     n.run(1_000);
@@ -644,5 +849,112 @@ fn the_fuzz_targets_run() {
         inside::inflate(&data);
         inside::message(&data);
         inside::session(&data);
+    }
+}
+
+/// How long a paste of 30,000 bytes takes. `cargo test --release -p myxterm-mosh -- --ignored --nocapture measure`
+#[test]
+#[ignore = "measures"]
+fn measure_paste() {
+    let paste = long(30_000);
+    for (loss, delay) in [(0, 10), (0, 40), (0, 100), (0, 200), (2, 40), (10, 40)] {
+        let mut all = Vec::new();
+        for seed in 1..=9 {
+            let mut n = Net::new(loss, delay, seed);
+            n.run(3_000);
+            let began = n.now;
+            let taken = hand_over(&mut n, &paste);
+            while n.server.keys().len() < taken - n.client.dropped() && n.now < began + 120_000 {
+                n.run(10);
+            }
+            all.push((
+                n.now - began,
+                n.server.keys().len(),
+                n.client.counters().resent,
+            ));
+        }
+        all.sort();
+        let whole = all.iter().filter(|a| a.1 == paste.len()).count();
+        println!(
+            "loss {loss:2} % delay {delay:3} ms: whole {whole} of 9, median {} ms, longest {} ms, resent {}",
+            all[4].0, all[8].0, all[4].2
+        );
+    }
+}
+
+/// Packets and bytes in an hour, both ways, with 28 bytes of IPv4 and UDP each.
+#[test]
+#[ignore = "measures"]
+fn measure_an_hour() {
+    let sizes = |p: &[usize]| p.iter().map(|n| n + 28).sum::<usize>() / 1024;
+    for dead in [false, true] {
+        let mut n = Net::new(0, 20, 1);
+        n.run(10_000);
+        n.cut = dead;
+        let (sent, received) = (n.sent.len(), n.received.len());
+        n.run(3_600_000);
+        let up: Vec<usize> = n.sent[sent..].iter().map(|p| p.1.len()).collect();
+        let down: Vec<usize> = n.received[received..].iter().map(Vec::len).collect();
+        println!(
+            "{}: {} packets out, {} KiB; {} packets in, {} KiB",
+            if dead {
+                "host is gone, one hour"
+            } else {
+                "idle, one hour"
+            },
+            up.len(),
+            sizes(&up),
+            down.len(),
+            sizes(&down)
+        );
+        assert!(!dead || up.len() < 80, "{}", up.len());
+    }
+}
+
+/// From the packets to the finished screen model: everything new, and one line.
+#[test]
+#[ignore = "measures"]
+fn measure_a_screen() {
+    for (cols, rows) in [(80, 24), (200, 50), (500, 200)] {
+        for whole in [true, false] {
+            let mut n = Net::new(0, 1, 1);
+            n.client.size(cols, rows);
+            n.run(1_000);
+            let mut times = Vec::new();
+            for round in 0..300u32 {
+                let lines = if whole { rows } else { 1 };
+                let mut text = String::new();
+                for y in 1..=lines {
+                    text += &format!("\x1b[{y};1H\x1b[0;3{}m", (u32::from(y) + round) % 8);
+                    for x in 0..u32::from(cols) {
+                        text.push(char::from(
+                            b'!' + ((x * 7 + u32::from(y) + round) % 90) as u8,
+                        ));
+                    }
+                }
+                let newest = n.newest();
+                let diff = Server::screen_diff(text.as_bytes());
+                n.server.instruction(newest, newest + 1, 0, newest, &diff);
+                let (now, mut d, mut all) = (n.at(), Datagram::default(), Vec::new());
+                while n.server.send(Millis(0), &mut d) {
+                    all.push(d.bytes().to_vec());
+                }
+                let began = std::time::Instant::now();
+                for p in &mut all {
+                    n.client.receive(now, p);
+                }
+                times.push(began.elapsed());
+                assert_eq!(n.newest(), newest + 1);
+                n.client.drawn();
+                n.now += 20;
+            }
+            times.sort();
+            println!(
+                "{cols} x {rows}, {}: p50 {:?}, p99 {:?}",
+                if whole { "all of it" } else { "one line" },
+                times[150],
+                times[297]
+            );
+        }
     }
 }

@@ -288,6 +288,12 @@ impl Server {
         self.queue(&i);
     }
 
+    /// A next screen that the client can start from, made of `bytes`. It isn't kept: only a client that refuses it goes on.
+    pub fn hostile(&mut self, bytes: &[u8]) {
+        let diff = Server::screen_diff(bytes);
+        self.instruction(self.confirmed, self.newest() + 1, 0, self.confirmed, &diff);
+    }
+
     /// A diff made of terminal bytes, for [`Server::instruction`].
     pub fn screen_diff(bytes: &[u8]) -> Vec<u8> {
         let mut b = Vec::new();

@@ -79,7 +79,7 @@ fn a_warm_session_allocates_nothing() {
     }
     let c = client.counters();
     assert!(
-        counted > 2_000 && typed > 300 && steps > 500 && c.restored > 50 && c.resent > 5,
+        counted > 2_000 && typed > 300 && steps > 500 && c.restored > 50 && c.resent > 2,
         "{counted} {typed} {steps} {c:?}"
     );
 }

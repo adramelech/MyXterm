@@ -3,7 +3,7 @@
 /// Samples above this are nonsense: the clock's 16 bits wrap after 65 s, and a sleep makes anything possible.
 const LONGEST: u64 = 10_000;
 
-/// Smoothed round trip and its spread, by TCP's formula. Milliseconds.
+/// Smoothed round trip and its spread, by TCP's formula (RFC 6298, 2.2 and 2.3). Milliseconds.
 #[derive(Debug, Default, Clone, Copy)]
 pub(crate) struct Rtt {
     known: Option<(u64, u64)>,
@@ -29,13 +29,16 @@ impl Rtt {
         self.known.map(|(m, _)| m / 8)
     }
 
-    /// After this long an answer is late: 1 s before anything is known.
+    /// After this long an answer is late: mean and four spreads, and 1 s before anything is known (RFC 6298, 2.1 to 2.3).
+    /// The 50 ms at least are in the authors' paper (Winstein and Balakrishnan, "Mosh: An Interactive Remote Shell for
+    /// Mobile Clients", USENIX ATC 2012, 2.2). The 3 s at most are our choice.
     pub(crate) fn late(&self) -> u64 {
         self.known
             .map_or(1_000, |(m, s)| ((m + 4 * s) / 8).clamp(50, 3_000))
     }
 
-    /// Between two packets with new input: half a round trip (W 8 has the original's pace).
+    /// Between two packets with new input: half a round trip (the same paper, 2.3). The bounds are our choice: 20 ms joins
+    /// fast typing into 50 packets a second, 250 ms keeps a paste going on a slow line.
     pub(crate) fn pace(&self) -> u64 {
         self.mean().map_or(20, |m| (m / 2).clamp(20, 250))
     }

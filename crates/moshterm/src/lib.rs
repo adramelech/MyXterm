@@ -18,10 +18,11 @@
 mod clock;
 mod draw;
 mod net;
+mod route;
 mod run;
 
 use myxterm_mosh::start::{self, Ports, StartError};
-use myxterm_mosh::{Client, End, Health, Millis};
+use myxterm_mosh::{Client, End, Health, Millis, SILENT};
 use myxterm_ssh::timeline::Recorder;
 use myxterm_ssh::{ChannelEvent, Connection, HopLabel};
 use myxterm_sshterm::{Step, Target, UiBroker};
@@ -29,8 +30,9 @@ use myxterm_terminal::{Stream, StreamSpec};
 use net::Net;
 use run::{Core, Reader, Writer};
 use std::io::{self, ErrorKind};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
+use zeroize::Zeroizing;
 
 /// Whether the server's side is built in: never in what we ship. The program asserts it.
 pub use myxterm_mosh::FAKE_SERVER;
@@ -141,10 +143,23 @@ struct Shown {
     /// The kind of state, and since when it counts.
     state: Option<(Kind, Millis)>,
     round_trip: Option<Duration>,
+    heard: Millis,
     server: Option<Server>,
     why: Option<Why>,
     late: Option<Late>,
     dropped: u64,
+    /// Bytes of a paste that are still here, and of all of it.
+    sending: usize,
+    paste: usize,
+    cut: Option<Cut>,
+}
+
+/// A paste that an outage ended. The rest is gone: nothing is sent later by itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Cut {
+    /// Bytes that went out. The last of them may not have arrived.
+    pub sent: usize,
+    pub of: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -159,13 +174,18 @@ enum Kind {
 /// of state or news; ages grow by themselves, so a pane that shows one draws itself every second.
 pub struct Live {
     shown: Mutex<Shown>,
+    core: Mutex<Weak<Core>>,
     changed: Box<dyn Fn() + Send + Sync>,
 }
+
+/// More unsent input than this is a paste, not typing.
+const PASTE: usize = 1024;
 
 impl Live {
     pub fn new(changed: impl Fn() + Send + Sync + 'static) -> Arc<Live> {
         Arc::new(Live {
             shown: Mutex::default(),
+            core: Mutex::default(),
             changed: Box::new(changed),
         })
     }
@@ -175,7 +195,13 @@ impl Live {
         let Some((kind, since)) = s.state else {
             return State::Starting;
         };
-        let age = Duration::from_millis(clock::now().0.saturating_sub(since.0));
+        let now = clock::now().0;
+        let age = Duration::from_millis(now.saturating_sub(since.0));
+        // After a sleep the session's own thread may not have looked yet.
+        let quiet = now.saturating_sub(s.heard.0);
+        if matches!(kind, Kind::Live | Kind::NotConfirmed) && quiet >= SILENT {
+            return State::Silent(Duration::from_millis(quiet));
+        }
         match kind {
             Kind::Live => State::Live {
                 round_trip: s.round_trip,
@@ -205,28 +231,83 @@ impl Live {
         std::mem::take(&mut lock(&self.shown).dropped)
     }
 
-    fn change(&self, f: impl FnOnce(&mut Shown) -> bool) {
-        let changed = f(&mut lock(&self.shown));
-        if changed {
+    /// Bytes of a paste that haven't gone out yet. Keys typed now would come after them.
+    pub fn sending(&self) -> Option<usize> {
+        Some(lock(&self.shown).sending).filter(|n| *n > 0)
+    }
+
+    /// Stops that paste: what no packet has had yet is forgotten. Returns how many bytes that was.
+    pub fn stop_sending(&self) -> usize {
+        let core = lock(&self.core).upgrade();
+        core.map_or(0, |c| c.stop_sending())
+    }
+
+    /// A paste that an outage ended, once.
+    pub fn take_cut(&self) -> Option<Cut> {
+        lock(&self.shown).cut.take()
+    }
+
+    /// So much input is about to be handed over.
+    fn begins(&self, n: usize) {
+        let mut s = lock(&self.shown);
+        if s.sending > 0 || n > PASTE {
+            s.paste = s.sending + n;
+        }
+    }
+
+    /// So much of it hasn't gone out. Returns whether the pane has to know now.
+    fn unsent(&self, n: usize) -> bool {
+        let mut s = lock(&self.shown);
+        let was = s.sending;
+        s.sending = if n > PASTE { n } else { 0 };
+        if s.sending == 0 {
+            s.paste = 0;
+        }
+        (was > 0) != (s.sending > 0)
+    }
+
+    /// So much of it never will.
+    fn lost(&self, n: usize) {
+        let mut s = lock(&self.shown);
+        if s.paste > 0 {
+            let of = s.paste;
+            s.cut = Some(Cut {
+                sent: of.saturating_sub(n),
+                of,
+            });
+        } else {
+            s.dropped += n as u64;
+        }
+        (s.sending, s.paste) = (0, 0);
+    }
+
+    /// Calls the pane if there is something new. Never with a lock held.
+    fn tell(&self, news: bool) {
+        if news {
             (self.changed)();
         }
     }
 
-    fn health(&self, h: &Health, now: Millis) {
+    fn change(&self, f: impl FnOnce(&mut Shown) -> bool) {
+        let news = f(&mut lock(&self.shown));
+        self.tell(news);
+    }
+
+    fn health(&self, h: &Health, now: Millis, heard: Millis) -> bool {
         let since = |d: &Duration| Millis(now.0.saturating_sub(d.as_millis() as u64));
         let (state, round_trip) = match h {
-            Health::Starting(_) => return,
+            Health::Starting(_) => return false,
             Health::Live { round_trip } => ((Kind::Live, now), *round_trip),
             Health::NotConfirmed(d) => ((Kind::NotConfirmed, since(d)), None),
             Health::Silent(d) => ((Kind::Silent, since(d)), None),
             Health::Ended(_) => ((Kind::Ended, now), None),
         };
-        self.change(|s| {
-            let same = s.state.is_some_and(|(k, _)| k == state.0);
-            s.state = Some(state);
-            s.round_trip = round_trip.or(s.round_trip);
-            !same
-        });
+        let mut s = lock(&self.shown);
+        let same = s.state.is_some_and(|(k, _)| k == state.0);
+        s.state = Some(state);
+        s.heard = heard;
+        s.round_trip = round_trip.or(s.round_trip);
+        !same
     }
 }
 
@@ -275,7 +356,7 @@ pub fn stream_spec(
                     () = broker.pane_closed() => Err(Fail::Io(gone())),
                 }
             });
-            let (core, net) = opened.map_err(|f| match f {
+            let reader = opened.map_err(|f| match f {
                 Fail::Io(e) => {
                     live.change(|s| {
                         s.state = Some((Kind::Ended, clock::now()));
@@ -285,8 +366,9 @@ pub fn stream_spec(
                 }
                 Fail::Why(w) => give_up(w),
             })?;
+            let core = reader.core.clone();
             Ok(Stream {
-                reader: Box::new(Reader::new(core.clone(), net, rt.handle().clone())),
+                reader: Box::new(reader),
                 writer: Box::new(Writer(core.clone())),
                 control: core,
                 banner: None,
@@ -309,7 +391,7 @@ async fn open(
     label: HopLabel,
     initial: (u16, u16),
     live: &Arc<Live>,
-) -> Result<(Arc<Core>, Net), Fail> {
+) -> Result<Reader, Fail> {
     let recorder = Recorder::new();
     broker.timeline(&recorder);
     let conn = myxterm_ssh::connect_recorded(config, broker.clone(), recorder)
@@ -327,7 +409,7 @@ async fn open(
     let address =
         address.ok_or_else(|| Fail::Why(Why::Here("the host's address isn't known".into())))?;
     let now = clock::now();
-    let mut net =
+    let net =
         Net::new(address, started.port, now).map_err(|e| Fail::Why(Why::Here(e.to_string())))?;
     let server = Server {
         address: net.peer(),
@@ -338,12 +420,14 @@ async fn open(
         true
     });
     let client = Client::new(started.key, initial.0, initial.1, now);
+    // From here on the server is told to end, whichever way this goes wrong: also when the pane is closed meanwhile.
     let core = Core::new(client, live.clone());
-    let first = tokio::time::timeout(FIRST, core.run(&mut net, None)).await;
+    let mut reader = Reader::new(core, net, tokio::runtime::Handle::current());
+    let first = tokio::time::timeout(FIRST, reader.first()).await;
     // Whatever comes now, SSH isn't needed any more.
     drop(conn);
     match first {
-        Ok(None) => Ok((core, net)),
+        Ok(None) => Ok(reader),
         Ok(Some(_)) => Err(Fail::Why(Why::Strange)),
         Err(_) => Err(Fail::Why(Why::NoUdp(started.port))),
     }
@@ -357,7 +441,9 @@ async fn start_server(
 ) -> Result<start::Started, Fail> {
     let io = |e: myxterm_ssh::Error| Fail::Io(io::Error::other(e.to_string()));
     let mut exec = conn.exec_command(command).await.map_err(|f| io(f.error))?;
-    let (mut out, mut err, mut code) = (Vec::new(), Vec::new(), None);
+    // It holds the key: wiped when it goes, and never moved to a larger place.
+    let answer = || Zeroizing::new(Vec::with_capacity(start::MAX_ANSWER));
+    let (mut out, mut err, mut code) = (answer(), answer(), None);
     while let Some(event) = exec.recv().await {
         let (to, bytes) = match event {
             ChannelEvent::Data(b) => (&mut out, b),
@@ -371,11 +457,7 @@ async fn start_server(
         let room = start::MAX_ANSWER.saturating_sub(to.len());
         to.extend_from_slice(&bytes[..bytes.len().min(room)]);
     }
-    let answer = start::answer(&out, &err, code, ports);
-    // It holds the key.
-    out.fill(0);
-    std::hint::black_box(&out);
-    answer.map_err(|e| {
+    start::answer(&out, &err, code, ports).map_err(|e| {
         Fail::Why(match e {
             StartError::NotInstalled => Why::NotInstalled,
             StartError::NoUtf8(t) => Why::NoUtf8(t),

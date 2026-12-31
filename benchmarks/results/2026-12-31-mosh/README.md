@@ -1,0 +1,54 @@
+# What the Mosh-compatible client costs (PROTO-112)
+
+**Probe:** `benchmarks/mosh/run.sh`, release build. The protocol alone runs against a pretended line with a pretended clock; the tabs
+are real sessions with sockets and threads of their own, 200 x 50, against fake servers in another process on the same computer.
+
+**Host:** M1 Pro, macOS 26.6, one run each, other builds running (load average 12 to 35).
+
+## Tabs
+
+| | Tabs | Processor, share of one core | Turns of the loop a second |
+|---|---|---|---|
+| Idle, 30 s | 1 | 0.006 % | 0.33 |
+| Idle, 30 s | 10 | 0.028 % | 3.3 |
+| Idle, 30 s | 100 | 0.225 % | 33.3 |
+| The host is gone, first minute | 100 | 0.304 % | 18.7 |
+| The host is gone, from the fourth minute, 60 s | 100 | 0.035 % | 3.3 |
+
+Memory: 1.1 MiB for each further tab (macOS footprint of the process, 9 and 99 tabs more). The two rows without a host are from an
+earlier run the same day, at a load average of 35; the same code but for how lost input is sent again.
+
+A turn is one wakeup at most: the server's beat and our answer to it are the same one. The first minute without a host has the
+quick attempts and, twice, a new socket.
+
+## An hour, 28 bytes of IP and UDP for each packet included
+
+| | Out | In |
+|---|---|---|
+| Idle | 1,200 packets, 105 KiB | 1,200 packets, 103 KiB |
+| The host is gone | 72 packets, 6 KiB | none |
+
+## One screen, from the packets to the finished model
+
+| Grid | All of it, p50 / p99 | One line, p50 / p99 |
+|---|---|---|
+| 80 x 24 | 12 µs / 17 µs | 0.8 µs / 0.9 µs |
+| 200 x 50 | 43 µs / 60 µs | 4.2 µs / 4.7 µs |
+| 500 x 200 | 369 µs / 393 µs | 6.5 µs / 7.0 µs |
+
+## A paste of 30,000 bytes, nine runs each
+
+| Lost packets, each way | Delay, one way | Arrived whole | Median | Longest |
+|---|---|---|---|---|
+| 0 % | 10 ms | 9 of 9 | 0.13 s | 0.14 s |
+| 0 % | 40 ms | 9 of 9 | 0.42 s | 0.44 s |
+| 0 % | 100 ms | 9 of 9 | 0.97 s | 1.02 s |
+| 0 % | 200 ms | 9 of 9 | 1.98 s | 2.01 s |
+| 2 % | 40 ms | 9 of 9 | 1.04 s | 1.27 s |
+| 10 % | 40 ms | 6 of 9 | 3.72 s | cut off |
+
+A paste ends when the host confirms nothing for a second (more on slow lines); the rest is dropped, never sent later. That is what
+happened in the runs that didn't arrive whole: what arrived was always its beginning, without a gap.
+
+Not measured: the app itself with Mosh tabs, drawing in the window, a real network, a battery. Windows and Linux: `mosh-cost` in
+GitHub Actions, on shared machines; its numbers aren't in this file.

@@ -4,7 +4,8 @@
 //! key by value; the counter lives in it alone, goes up before a packet is sealed and never comes back, not even for a
 //! packet that couldn't be sent. No function takes a number, and nothing here can be copied or written to disk.
 //!
-//! Crate `ocb3` 0.2.0, whose source was read on 2026-12-31 (lib.rs, SHA-256 2e22f040...564e), because it was never
+//! Crate `ocb3` 0.2.0, whose source was read on 2026-12-31 (lib.rs, SHA-256
+//! 2e22f040383ac31879af43fcd3c8b03c54facdfda60b26a6d96c9e0c9ebd564e), because it was never
 //! audited. Found: tags are compared in constant time (`ctutils`); tables are indexed by block numbers and shifted by
 //! nonce bits only, both public; no panic for our lengths. Not good, and covered here: with a wrong tag the text stays
 //! in the buffer, so it is wiped. Left over: values derived from the key aren't wiped when the cipher is dropped (AES's

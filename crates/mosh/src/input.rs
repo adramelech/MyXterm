@@ -33,8 +33,10 @@ struct Item {
     what: What,
 }
 
-/// Keys in one state, and in one diff unless a single state is larger.
+/// The most in one state, so that one fits into a datagram.
 pub(crate) const STATE_KEYS: usize = 1024;
+/// A state has room for at least a size.
+const STATE_LEAST: usize = 16;
 
 /// One sent state the server hasn't confirmed.
 #[derive(Debug, Clone, Copy)]
@@ -98,6 +100,32 @@ impl Input {
         true
     }
 
+    /// Bytes of keys that no packet has had yet.
+    pub(crate) fn unsent_keys(&self) -> usize {
+        self.items
+            .iter()
+            .rev()
+            .take_while(|i| i.state.is_none())
+            .map(|i| match i.what {
+                What::Keys(n) => n,
+                What::Size(..) => 0,
+            })
+            .sum()
+    }
+
+    /// Forgets the keys that no packet has had yet, and says how many. What was sent stays: the server may have it.
+    pub(crate) fn drop_unsent(&mut self) -> usize {
+        let n = self.unsent_keys();
+        let kept = self.keys.len() - n;
+        for b in self.keys.iter_mut().skip(kept) {
+            *b = 0;
+        }
+        self.keys.truncate(kept);
+        self.items
+            .retain(|i| i.state.is_some() || matches!(i.what, What::Size(..)));
+        n
+    }
+
     pub(crate) fn room(&self) -> usize {
         MAX_UNCONFIRMED - self.keys.len()
     }
@@ -123,14 +151,13 @@ impl Input {
         self.items.back().is_some_and(|i| i.state.is_none()) && self.sent.len() < MAX_INPUT_STATES
     }
 
-    /// Makes unsent input the newest state: at most [`STATE_KEYS`] of it, so that a state fits into one datagram and a
-    /// lost packet of a long paste costs only itself.
-    pub(crate) fn make_state(&mut self, now: u64) {
-        if !self.unsent() {
-            return;
+    /// Makes unsent input the newest state: at most `room` and [`STATE_KEYS`] of it. `false`: there is none, or no room.
+    pub(crate) fn make_state(&mut self, now: u64, room: usize) -> bool {
+        if !self.unsent() || room < STATE_LEAST {
+            return false;
         }
         self.newest += 1;
-        let mut left = STATE_KEYS;
+        let mut left = room.min(STATE_KEYS);
         let mut at = self.items.partition_point(|i| i.state.is_some());
         while let Some(i) = self.items.get_mut(at) {
             let size = i.what.cost();
@@ -161,6 +188,28 @@ impl Input {
             number: self.newest,
             first: now,
         });
+        true
+    }
+
+    /// A new number for the newest state. The server never confirms a number twice, so when its confirmation was lost only
+    /// a new one brings it back (W 4).
+    pub(crate) fn renumber(&mut self) {
+        self.newest += 1;
+    }
+
+    /// Whether [`Input::make_state`] would make one.
+    pub(crate) fn can_make(&self, room: usize) -> bool {
+        self.unsent() && room >= STATE_LEAST
+    }
+
+    /// What the states after `from` up to `to` take in a diff.
+    pub(crate) fn cost(&self, from: u64, to: u64) -> usize {
+        let states = |i: &&Item| i.state.is_some_and(|s| s > from && s <= to);
+        self.items
+            .iter()
+            .filter(states)
+            .map(|i| i.what.cost())
+            .sum()
     }
 
     pub(crate) fn newest(&self) -> u64 {
@@ -204,10 +253,9 @@ impl Input {
         Some(done)
     }
 
-    /// The newest state a diff from `from` can lead to without getting too large; `from` itself if there is none.
-    pub(crate) fn reach(&self, from: u64) -> u64 {
+    /// The newest state a diff from `from` of at most `limit` can lead to, but always one further if there is one.
+    pub(crate) fn reach(&self, from: u64, limit: usize) -> u64 {
         let mut total = 0;
-        let mut reached = from;
         for i in &self.items {
             let Some(state) = i.state else {
                 break;
@@ -216,12 +264,11 @@ impl Input {
                 continue;
             }
             total += i.what.cost();
-            if total > STATE_KEYS {
+            if total > limit {
                 return (state - 1).max(from + 1);
             }
-            reached = state;
         }
-        reached
+        self.newest.max(from)
     }
 
     /// Writes what came after state `from`, up to state `to`.
@@ -289,16 +336,16 @@ mod tests {
         let mut i = Input::default();
         i.size(80, 24);
         i.size(81, 24);
-        i.make_state(0);
+        i.make_state(0, STATE_KEYS);
         assert!(i.keys(b"a") && i.keys(b"b"));
-        i.make_state(1);
+        i.make_state(1, STATE_KEYS);
         i.keys(b"c");
         assert_eq!((i.newest(), i.unsent()), (2, true));
         assert_eq!(diff(&i, 0), "[81x24]ab", "what isn't in a state isn't sent");
-        i.make_state(2);
+        i.make_state(2, STATE_KEYS);
         i.size(90, 30);
         i.keys(b"d");
-        i.make_state(3);
+        i.make_state(3, STATE_KEYS);
         assert_eq!(diff(&i, 0), "[81x24]abc[90x30]d");
         assert_eq!(diff(&i, 2), "c[90x30]d");
         assert_eq!(diff(&i, 4), "");
@@ -312,7 +359,7 @@ mod tests {
             (diff(&i, 0), i.keys.len(), i.items.len()),
             (String::new(), 0, 0)
         );
-        i.make_state(9);
+        i.make_state(9, STATE_KEYS);
         assert_eq!(i.newest(), 4, "nothing new, no new state");
     }
 
@@ -321,10 +368,29 @@ mod tests {
         let mut sizes = Vec::new();
         while i.unsent() {
             let before = i.newest();
-            i.make_state(0);
+            i.make_state(0, STATE_KEYS);
             sizes.push(diff(i, before).len());
         }
         sizes
+    }
+
+    #[test]
+    fn a_stopped_paste() {
+        let mut i = Input::default();
+        i.keys(&[b'p'; 3000]);
+        i.make_state(1, STATE_KEYS);
+        i.size(90, 30);
+        i.keys(b"more");
+        assert_eq!(i.unsent_keys(), 3000 - STATE_KEYS + 4);
+        assert_eq!(i.drop_unsent(), 3000 - STATE_KEYS + 4);
+        assert_eq!((i.unsent_keys(), i.drop_unsent()), (0, 0));
+        assert_eq!(i.room(), MAX_UNCONFIRMED - STATE_KEYS);
+        i.keys(b"next");
+        i.make_state(2, STATE_KEYS);
+        assert_eq!(diff(&i, 1), "[90x30]next", "the size still goes out");
+        assert_eq!(diff(&i, 0).len(), STATE_KEYS + "[90x30]next".len());
+        i.confirm(2, 3);
+        assert_eq!((i.keys.len(), i.items.len()), (0, 0));
     }
 
     #[test]
@@ -332,7 +398,7 @@ mod tests {
         let mut i = Input::default();
         for n in 0..100 {
             assert!(i.keys(b"xxxxxxxxxx"));
-            i.make_state(n);
+            i.make_state(n, STATE_KEYS);
         }
         assert_eq!((i.newest(), i.unsent()), (MAX_INPUT_STATES as u64, false));
         assert_eq!(i.room(), MAX_UNCONFIRMED - 1000);
@@ -343,6 +409,23 @@ mod tests {
     }
 
     #[test]
+    fn a_new_number_for_the_same() {
+        let mut i = Input::default();
+        i.keys(b"a");
+        i.make_state(1, STATE_KEYS);
+        for _ in 0..1_000 {
+            i.renumber();
+        }
+        assert_eq!((i.newest(), i.reach(0, 1), i.sent.len()), (1_001, 1_001, 1));
+        assert_eq!((diff(&i, 0), i.waiting_since()), ("a".into(), Some(1)));
+        i.keys(b"b");
+        i.make_state(5, STATE_KEYS);
+        assert_eq!((diff(&i, 0), diff(&i, 700)), ("ab".into(), "b".into()));
+        assert_eq!(i.confirm(700, 9).map(|c| c.bytes), Some(1));
+        assert_eq!((i.newest(), i.waiting_since()), (1_002, Some(5)));
+    }
+
+    #[test]
     fn a_long_paste_is_many_states() {
         let mut i = Input::default();
         i.size(80, 24);
@@ -350,13 +433,15 @@ mod tests {
         i.size(90, 24);
         i.keys(&[b'q'; 10]);
         assert_eq!(make_all(&mut i), [1008 + 7, 1024, 468 + 7 + 10]);
-        assert_eq!(
-            (i.reach(0), i.reach(1), i.reach(2), i.reach(3)),
-            (1, 2, 3, 3)
-        );
+        assert_eq!([0, 1, 2, 3].map(|n| i.reach(n, STATE_KEYS)), [1, 2, 3, 3]);
+        assert_eq!([2047, 2048, 9999].map(|n| i.reach(0, n)), [1, 2, 3]);
+        assert_eq!((i.cost(0, 2), i.cost(1, 3), i.cost(3, 3)), (2048, 1518, 0));
         i.keys(b"r");
-        i.make_state(0);
-        assert_eq!((i.reach(2), i.reach(3), i.reach(4)), (4, 4, 4));
+        i.make_state(0, STATE_KEYS);
+        assert_eq!([2, 3, 4].map(|n| i.reach(n, STATE_KEYS)), [4, 4, 4]);
+        i.keys(b"tight");
+        assert!(!i.make_state(0, 15) && !i.can_make(15) && i.can_make(16));
+        i.drop_unsent();
         let mut b = Vec::new();
         i.diff(0, 1, &mut b);
         assert_eq!(

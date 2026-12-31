@@ -1,6 +1,8 @@
 # ADR-0022: Mosh with a client of our own, inside the program
 
-- Status: **proposed** (2026-12-31), until the security review of the code. The design review said go with changes, and they are in. The wire format was measured on mosh-server 1.4.0 and 1.3.2.
+- Status: **accepted** (2026-12-31). Two independent security reviews, by the reviewer of record: the design (MOSH_CLIENT_R1, "go with changes") and the code (MOSH_CODE_R1, "merge after changes"). The changes of both are in; a second look at the code's
+  changes comes before the merge. The wire format was measured on mosh-server 1.4.0 and 1.3.2.
+- Measured cost: `benchmarks/results/2026-12-31-mosh`. Limits: `docs/performance/PERFORMANCE_BUDGET.md`, "Mosh tabs"
 - Feature: PROTO-112. Replaces, step by step, the way of PROTO-002 (start the system's `mosh`).
 - Observed wire format, and how it was observed: `docs/design/MOSH_WIRE_OBSERVED.md`
 
@@ -29,7 +31,7 @@ The original is GPL-3.0. MyXterm is Apache-2.0. The protocol has no specificatio
 6. **The server decides the size of the grid**, as tmux does for its panes; at most 500 x 200.
 7. **What the first version doesn't have, and says:** scrollback, session log, local echo prediction. Prediction follows as its own step with its own review.
 8. **No resume after MyXterm is restarted.** A stored sequence number that is one packet too old would repeat a nonce, and OCB doesn't survive that.
-9. **Silence isn't an end.** The pane says how long ago the server was heard. When input isn't confirmed for about a second, no more keys are taken, in PROD or not. A server left behind is reported, never ended by a remembered process number.
+9. **Silence isn't an end.** The pane says how long ago the server was heard. When input isn't confirmed for about a second, no more keys are taken, in PROD or not, and what no packet carried by then, the rest of a paste above all, is wiped: nothing is ever sent later by itself. A server left behind is reported, never ended by a remembered process number. Every way a session can end tells the server, three times where nobody waits for the answer. A host that stays silent is asked less and less often, down to once a minute.
 10. **The first version is a preview**, mainly for Windows. The system's Mosh stays the default where it is installed, until ours has prediction and two releases without a serious bug. Computers without `mosh` get ours; the App Store edition follows later.
 11. **Name:** "Mosh-compatible" for our client, because the Mosh project calls the name its registered trademark and asked another product for exactly this wording. Needs the owner's word.
 
@@ -45,7 +47,9 @@ The original is GPL-3.0. MyXterm is Apache-2.0. The protocol has no specificatio
 - New dependencies: `ocb3`, `dbl`. Not wiped today: traces of the key in `ocb3` and in the SSH library's buffers.
 - The protocol has no forward secrecy and never changes its key. That is Mosh, not ours to repair; the user page says it.
 - A copied virtual machine with a running session repeats nonces. No remedy known; goes into the threat model.
-- An idle Mosh tab exchanges one packet each way every 3 s. This gets a named exception in the performance budget, measured before the merge.
+- An idle Mosh tab exchanges one packet each way every 3 s: one turn of its loop, 0.33 a second, so 33 a second for 100 tabs where the budget allows 10. The server's beat can't be switched off, so Mosh tabs are a named exception in the performance budget.
+- What a host may cost us is bounded in size (about 70 MB a tab at worst) and in work: cells written for one screen are counted, and a screen that needs too many is refused as a whole.
+- A long paste goes out as one instruction of up to 8 KB, and the next waits for its confirmation, because a newer instruction ends an unfinished older one. So a paste runs at 8 KB for each round trip at best.
 - `crates/terminal` gets two small additions: show a finished picture, pass on the wished size.
 - There is a second, small VT engine to keep right. Its test compares it with the server's own repaint.
 - PROTO-112, acceptance point 4 (SHA-256 of the started program) no longer applies.

@@ -8,6 +8,7 @@
 
 use crate::key::SessionKey;
 use std::fmt;
+use zeroize::Zeroizing;
 
 /// Most bytes of the answer worth reading.
 pub const MAX_ANSWER: usize = 64 * 1024;
@@ -136,7 +137,8 @@ pub fn answer(
     if let Some(line) = found {
         return started(line, err, ports).ok_or(StartError::Strange);
     }
-    let words = shown(&[out, b"\n", err].concat());
+    // A key can still be in it, on a line that isn't the server's.
+    let words = shown(&Zeroizing::new([out, b"\n", err].concat()));
     Err(match code {
         Some(127) => StartError::NotInstalled,
         _ if words.to_ascii_lowercase().contains("locale") => StartError::NoUtf8(words),
@@ -176,12 +178,16 @@ pub fn shown(text: &[u8]) -> String {
     };
     let mut all = String::new();
     for line in lines(text) {
-        let line = String::from_utf8_lossy(line);
-        let clean: String = line
-            .chars()
-            .map(|c| if c == '\t' { ' ' } else { c })
-            .filter(|c| !unseen(c))
-            .collect();
+        // Three bytes for each wrong one is the most it grows by.
+        let mut clean = Zeroizing::new(String::with_capacity(line.len().saturating_mul(3)));
+        for part in line.utf8_chunks() {
+            let wrong = (!part.invalid().is_empty()).then_some(char::REPLACEMENT_CHARACTER);
+            let all = part.valid().chars().chain(wrong);
+            clean.extend(
+                all.map(|c| if c == '\t' { ' ' } else { c })
+                    .filter(|c| !unseen(c)),
+            );
+        }
         // Anywhere in the line: a prompt without a line end may stand before it.
         if clean.contains(CONNECT) {
             continue;

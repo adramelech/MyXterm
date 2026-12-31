@@ -193,14 +193,15 @@ fn a_real_server() {
         assert!(done.unwrap().success(), "{command}");
     };
     let (session, live) = s.open(&s.target(), options);
+    let session = std::cell::RefCell::new(session);
     let shows = |what: &str| {
         let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
-        while !text(&session).contains(what) {
+        while !text(&session.borrow()).contains(what) {
             let state = (live.state(), live.why());
             assert!(
                 std::time::Instant::now() < end && state.0 != State::Ended,
                 "waiting for {what}, {state:?}:\n{}",
-                text(&session)
+                text(&session.borrow())
             );
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
@@ -208,7 +209,7 @@ fn a_real_server() {
     // Keys are refused while the host is slow to confirm: a person would type them again.
     let say = |keys: &str, then: &str| {
         for _ in 0..10 {
-            session.write(keys.as_bytes().to_vec());
+            session.borrow().write(keys.as_bytes().to_vec());
             std::thread::sleep(std::time::Duration::from_millis(1_500));
             if live.take_dropped() == 0 {
                 return shows(then);
@@ -217,7 +218,7 @@ fn a_real_server() {
         panic!("no key was taken: {:?}", live.state());
     };
     let picture = || {
-        let s = session.snapshot(&Palette::default());
+        let s = session.borrow().snapshot(&Palette::default());
         (s.lines, s.cursor, s.app_cursor, s.bracketed_paste)
     };
     // Nothing new for a second and a half.
@@ -235,8 +236,8 @@ fn a_real_server() {
     let same_as_repainted = |program: &str| {
         signal("STOP", program);
         let before = settled();
-        let size = |cols, rows| session.resize(Size { cols, rows, ..SIZE });
-        let wide = || session.snapshot(&Palette::default()).cols;
+        let size = |cols, rows| session.borrow_mut().resize(Size { cols, rows, ..SIZE });
+        let wide = || session.borrow().snapshot(&Palette::default()).cols;
         size(90, 30);
         wait_for("the larger size", || wide() == 90);
         settled();
@@ -254,6 +255,39 @@ fn a_real_server() {
         "seq 1 5000 | sed 's/^/n /' > /tmp/mx.txt; cat /tmp/mx.txt; echo al''l\r",
         "all",
     );
+    // A paste of several datagrams at once, then one line after the other. With loss it can be cut off, and says so.
+    say(
+        "stty -echo; cat > /tmp/mx.paste; stty echo; echo sav''ed\r",
+        "",
+    );
+    let paste: String = (1..=600)
+        .map(|i| format!("{i} a line of the paste\r"))
+        .collect();
+    session.borrow().write(paste.clone().into_bytes());
+    let began = std::time::Instant::now();
+    wait_for("the paste", || live.sending().is_none());
+    let cut = live.take_cut();
+    println!(
+        "paste: {} bytes in {:?}, {cut:?}",
+        paste.len(),
+        began.elapsed()
+    );
+    say("\x04", "");
+    if cut.is_some() {
+        say("\x04", "");
+    }
+    shows("saved");
+    let kept = std::process::Command::new("sh")
+        .args(["-c", &format!("{on} cat /tmp/mx.paste")])
+        .output()
+        .unwrap();
+    let (kept, want) = (kept.stdout, paste.replace('\r', "\n").into_bytes());
+    match cut {
+        None => assert_eq!(kept.len(), want.len()),
+        // The line it stopped in isn't in the file before its end is.
+        Some(c) => assert!(kept.len() <= c.sent, "{} of {c:?}", kept.len()),
+    }
+    assert!(want.starts_with(&kept), "the paste is in order");
     say("vim -u NONE -c 'set nu nocp' /tmp/mx.txt\r", "5 n 5");
     say("\x06\x06\x06", "70 n 70");
     say("yyppO\u{6f22}\u{5b57} new line\x1b", "new line");
@@ -274,7 +308,10 @@ fn a_real_server() {
     say("htop -d 100\r", "Load average");
     same_as_repainted("htop");
     say("q", "ready>");
-    session.write(&b"exit\r"[..]);
-    wait_for("the end", || session.exit_reason().is_some());
-    assert_eq!(session.exit_reason().unwrap(), "the remote shell ended");
+    session.borrow().write(&b"exit\r"[..]);
+    wait_for("the end", || session.borrow().exit_reason().is_some());
+    assert_eq!(
+        session.borrow().exit_reason().unwrap(),
+        "the remote shell ended"
+    );
 }

@@ -1,5 +1,6 @@
 //! The server's screens we still have, by their numbers. The newest is never dropped: so there is always a screen that
 //! we confirmed and that the server can start from again.
+#![deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
 
 use crate::limits::{MAX_FRAME_BYTES, MAX_FRAMES};
 use crate::screen::{Frame, Screen};
@@ -27,8 +28,8 @@ impl Frames {
 
     /// The screen, and how many newer ones there are.
     pub(crate) fn get(&self, number: u64) -> Option<(&Frame, usize)> {
-        let at = self.kept.iter().rposition(|(n, _)| *n == number)?;
-        Some((&self.kept[at].1, self.kept.len() - 1 - at))
+        let mut from_newest = self.kept.iter().rev().zip(0..);
+        from_newest.find_map(|((n, frame), newer)| (*n == number).then_some((frame, newer)))
     }
 
     /// Keeps the screen as the newest. The server won't start from older ones than `drop_before` any more, so those go
@@ -38,14 +39,14 @@ impl Frames {
         let mut frame = self.spare.pop().unwrap_or_else(Screen::frame);
         screen.keep(&mut frame);
         self.kept.push((number, frame));
-        while self.kept.len() > 1 && self.kept[0].0 < drop_before {
+        while self.kept.len() > 1 && self.kept.first().is_some_and(|k| k.0 < drop_before) {
             let (_, frame) = self.kept.remove(0);
             self.free(frame, screen);
         }
         while self.kept.len() > 1
             && (self.kept.len() > MAX_FRAMES || self.bytes() > MAX_FRAME_BYTES)
         {
-            let (_, frame) = self.kept.remove(self.kept.len() - 2);
+            let (_, frame) = self.kept.remove(self.kept.len().saturating_sub(2));
             self.free(frame, screen);
         }
     }
@@ -65,6 +66,7 @@ impl Frames {
 }
 
 #[cfg(test)]
+#[allow(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
 mod tests {
     use super::*;
     use crate::limits::{MAX_COLS, MAX_ROWS};

@@ -57,6 +57,7 @@ If a sent state isn't confirmed and nothing changed, the server sends **the same
 
 **Which `from` the server uses.** Without loss: one of the last two or three states, also one that isn't confirmed yet. So `from` can be a state that never reached us. Then its instruction can't be used; after a wait of its own the server goes back to the state in our last ack that arrived.
 **Our side:** the server accepts a state built from an older confirmed one. When state n+1 with `a` was lost and n+2 is built from n with only `b`, only `b` is typed. Built from n with the longer text while n+1 did arrive: nothing is typed twice. The same number again with other content: ignored. Unknown `from`: ignored. An ack for a state never sent: no harm.
+**A state is confirmed once.** The same number again brings no answer, so when the server's packet with the confirmation was lost it stays lost until the server says something else (3 s at most). A new number is confirmed after 54 to 101 ms also if it holds nothing new. (`t_again.py`, 1.4.0 and 1.3.2 alike.)
 
 ## 5. Our diff (keys and sizes)
 Repeated field 1, in the order of typing. Inside one item:

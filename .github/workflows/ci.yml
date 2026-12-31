@@ -436,7 +436,10 @@ jobs:
           mosh-server --version | head -1
       - name: The program never holds the server's side
         run: |
-          ! cargo tree --locked -p myxterm-desktop -e features,normal -i myxterm-mosh | grep fake-server
+          tree=$(cargo tree --locked -p myxterm-desktop -e features,normal -i myxterm-mosh)
+          # The tree names the crate, or it is not the tree we think.
+          grep -q '^myxterm-mosh ' <<< "$tree"
+          if grep fake-server <<< "$tree"; then exit 1; fi
       - name: Build the test
         run: cargo test --locked -p myxterm-moshterm --test ssh --no-run
       - name: mosh-server 1.3.2 in a container

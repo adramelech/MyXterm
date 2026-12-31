@@ -61,6 +61,16 @@ Windows keeps between one and two send buffers (64 KiB each) unsent; a smaller b
 goes through it in 2.5 µs p99. During a folder copy at 2 Mbit/s a key waits 18.5 ms p50 and 20.7 ms p99 (without folder data 0.3 ms
 p99); the direct line in the same run: 33.1 and 33.7 ms. Not measured: a real session on a slow line.
 
+**Mosh tabs (PROTO-112, ADR-0022), named exception to "Idle, 100 tabs".** mosh-server speaks every 3 s and can't be told not to, so
+each live idle tab of the built-in client may wake up 0.5 times a second, without a frame, and 100 of them may use 0.5 % of a core. The
+limit of 10 wakeups a second holds for all other tabs. A tab whose host is gone may send one packet a minute once it has been silent
+for four minutes, and opens at most two new sockets without a change of network. Measured on the M1 Pro, 2026-12-31
+(`benchmarks/mosh/run.sh`, `benchmarks/results/2026-12-31-mosh`): 1, 10 and 100 idle
+tabs used 0.006, 0.028 and 0.225 % of a core with 0.33, 3.3 and 33 turns of the loop a second; 100 tabs without a host 0.304 % in the
+first minute and 0.035 % from the fourth; 1.1 MiB for each tab of 200 x 50; a whole new screen of 200 x 50 takes 43 µs p50, one line
+4 µs. In an hour an idle session costs 105 KiB out and 103 KiB in, one without a host 72 packets, 6 KiB. **Not measured**: the app
+itself with Mosh tabs, Windows by hand; Windows and Linux run in GitHub Actions (`mosh-cost`), on shared machines.
+
 **Web tabs (PROTO-008), proposed, not gated.** Hidden web pages add ≤ 0.1 % core to idle and make no periodic frame of
 ours; ≤ 80 MB RSS of engine processes per live page; at most 8 live pages (the cap is code). Cold start unchanged (WebKit
 is loaded on the first Load page, never at start). Hand numbers, 2026-12-19, M1 Pro, debug build, method

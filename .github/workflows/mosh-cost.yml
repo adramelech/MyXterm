@@ -1,0 +1,36 @@
+# What the Mosh-compatible client costs on Windows and Linux (PROTO-112, docs/performance/PERFORMANCE_BUDGET.md): processor
+# time and memory of idle tabs and of tabs whose host is gone. Hosted runners are noisy, so nothing fails here; the numbers
+# are read from the log. Started by hand, or by a push to the branch the client is made on.
+name: mosh-cost
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/own-mosh]
+permissions:
+  contents: read
+concurrency:
+  group: mosh-cost-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain (from rust-toolchain.toml)
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install mold
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources  # packages.microsoft.com is not needed and its 403s break apt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends mold
+      - name: Measure
+        shell: bash
+        run: bash benchmarks/mosh/run.sh

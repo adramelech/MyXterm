@@ -346,6 +346,21 @@ the same as above; the sandbox adds a wall around it, and the folders the user p
 | A-5 | S | A user of the website edition moves over and accepts every host key again without looking. | The edition has its own known hosts. Settings > Add SSH server keys from a file takes the keys of a known_hosts file the user picks: only new hosts are added, a host with another key stays as it is and is counted, and nothing is taken without the user. | **tested** (`ssh`, REG-303). Residual: who doesn't use it is asked at each first connection, as for a new host. |
 | A-6 | S, E | A VNC or Telnet session through an SSH server is carried by another client with another list of server keys, or falls back to a direct connection. | The built-in engine carries it, with the same known hosts as the SSH tabs, unattended: keys and the agent only, no question, an unknown or changed key is refused. No listener is opened. The system's ssh is never started; there is no direct fallback. | **tested** (`sshterm/tests/inside.rs`, REG-306). |
 
+### 5.12 The built-in Mosh client (PROTO-112, ADR-0022)
+
+A Mosh tab signs in over SSH as an SSH tab does, reads a session key from `mosh-server` there, and then talks to it over UDP
+with AES-128-OCB3. The protocol is fixed by the servers that exist.
+
+| ID | Threat | Mitigation | Residual risk |
+|---|---|---|---|
+| Q1 | Forged, replayed or altered UDP packets | Every packet is authenticated before anything in it is read, a wrong tag leaves nothing behind, and an old number never causes a send | Someone on the network can still drop packets: the pane says that the host doesn't answer |
+| Q2 | The same number used twice for one key, which breaks OCB3 | One counter for each session, never set back; no session is stored or taken up again | A virtual machine that is copied or rolled back while a session runs repeats numbers |
+| Q3 | The session key leaks | Never written, logged or shown; lines and words that could hold it are taken out of the host's error text; wiped when the session ends | Traces in memory while it runs. The protocol has no forward secrecy, and the key is as safe as the SSH connection that carried it |
+| Q4 | UDP sent somewhere else | It goes only to the address SSH reached; there is no setting for another one | None known |
+| Q5 | A hostile server | Bounds on the size of packets, unpacked data, screens and queues, about 70 MB a tab at worst, and on the work of drawing one screen; a closed list of sequences that never reaches the ordinary parser; a clipboard question from the server is never answered; fuzz targets | It draws what it wants in its own pane, as with SSH (AT4) |
+| Q6 | Input reaches the host late, on a screen that is old | No keys are taken after about one second without confirmation; the strip says so. What no packet carried by then, the rest of a paste above all, is wiped and never sent, and the pane says how much went out. Late delivery is reported | What a packet carried before that can still arrive when the connection is back |
+| Q7 | A shell left behind on the host | Closing ends it, and so does a session that fails to start or breaks off: the host is told three times without waiting for an answer. When the host doesn't answer, MyXterm says before closing that the shell stays | It runs until mosh-server gives up, after 7 days unless the host sets another time |
+
 ## 6. Top residual risks
 
 Ordered by what I would lose sleep over, not by STRIDE letter.

@@ -1,11 +1,11 @@
 //! The session's loop, and the three sides the terminal session has: reader, writer, control.
 
 use crate::net::{BUFFER, Net};
-use crate::{Late, Live, clock, draw, end_of, lock};
+use crate::{Late, Live, clock, draw, end_of, lock, route};
 use myxterm_mosh::{Client, Datagram, End, Event, Health, Millis, Received, Taken};
 use myxterm_terminal::{Grid, Size, StreamControl};
 use std::io::{self, ErrorKind, Read, Write};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::time::{Duration, Instant};
 use tokio::runtime::Handle;
@@ -15,8 +15,8 @@ use tokio::sync::Notify;
 const FRAME: u64 = 8;
 /// Packets handled before something else gets a turn.
 const MANY: usize = 64;
-/// The rest of a paste waits so long for the host to confirm the part before it.
-const PASTE_WAIT: u64 = 30_000;
+/// The same as a time: an instruction may have much to draw.
+const TURN: Duration = Duration::from_millis(50);
 
 pub(crate) struct Core {
     client: Mutex<Client>,
@@ -29,6 +29,10 @@ pub(crate) struct Core {
     closed: AtomicBool,
     /// Its reader is gone: nothing more goes out.
     over: AtomicBool,
+    /// This computer's network changed.
+    moved: AtomicBool,
+    /// How much of a paste its writer still has. Only changed with `client` locked.
+    left: AtomicUsize,
     live: Arc<Live>,
 }
 
@@ -47,9 +51,21 @@ pub fn end_all(wait: Duration) {
     }
 }
 
+/// This computer has other addresses now.
+fn network_changed() {
+    for c in lock(&ALL).iter().filter_map(Weak::upgrade) {
+        c.moved.store(true, Ordering::Release);
+        c.wake.notify_one();
+    }
+}
+
+/// How often any session's loop ran, for measuring.
+#[cfg(test)]
+pub(crate) static TURNS: AtomicUsize = AtomicUsize::new(0);
+
 impl Core {
     pub(crate) fn new(client: Client, live: Arc<Live>) -> Arc<Core> {
-        Arc::new(Core {
+        let core = Arc::new(Core {
             client: Mutex::new(client),
             wake: Notify::new(),
             room: Condvar::new(),
@@ -57,19 +73,43 @@ impl Core {
             grid: Mutex::default(),
             closed: AtomicBool::new(false),
             over: AtomicBool::new(false),
+            moved: AtomicBool::new(false),
+            left: AtomicUsize::new(0),
             live,
-        })
+        });
+        *lock(&core.live.core) = Arc::downgrade(&core);
+        core
+    }
+
+    /// Stops a paste. The waiting writer sees that nothing is left of its part.
+    pub(crate) fn stop_sending(&self) -> usize {
+        let (n, news) = {
+            let mut c = lock(&self.client);
+            let n = c.drop_unsent() + self.left.swap(0, Ordering::AcqRel);
+            (n, self.live.unsent(0))
+        };
+        self.room.notify_all();
+        self.live.tell(news);
+        n
     }
 
     /// Runs until the end; without a grid only until the first packet (`None`).
-    pub(crate) async fn run(&self, net: &mut Net, grid: Option<&Grid>) -> Option<End> {
+    async fn run(&self, net: &mut Net, grid: Option<&Grid>) -> Option<End> {
         let mut buffer = vec![0u8; 2 * BUFFER];
         let mut out = Datagram::default();
         let (mut title, mut drawn, mut heard) = (None, 0, clock::now());
         let mut fresh = false;
+        let mut events = Vec::new();
         loop {
+            #[cfg(test)]
+            TURNS.fetch_add(1, Ordering::Relaxed);
             let now = clock::now();
-            let next = {
+            if self.moved.swap(false, Ordering::AcqRel) {
+                net.moved(now);
+                lock(&self.client).ask(now);
+            }
+            let mut news = false;
+            let (due, frame, end) = {
                 let mut c = lock(&self.client);
                 if let Some((cols, rows)) = lock(&self.size).take() {
                     c.size(cols, rows);
@@ -80,41 +120,53 @@ impl Core {
                 while c.send(now, &mut out) {
                     net.send(out.bytes());
                 }
-                self.news(&mut c, grid);
+                news |= self.give_up(&mut c);
+                news |= self
+                    .live
+                    .unsent(c.unsent() + self.left.load(Ordering::Acquire));
+                events.extend(c.events());
                 let health = c.health(now);
-                self.live.health(&health, now);
-                self.room.notify_all();
+                news |= self.live.health(&health, now, heard);
                 let due = c.deadline(now);
                 // The server repeats its end until it is confirmed: that still goes out.
-                if let Health::Ended(end) = health
-                    && due.is_none()
-                {
-                    if let Some(g) = grid {
-                        draw::draw(&mut c, g, &mut title);
-                        g.picture(|p| p.end());
-                    }
-                    return Some(end);
-                }
+                let end = match health {
+                    Health::Ended(e) if due.is_none() => Some(e),
+                    _ => None,
+                };
                 let mut frame = None;
-                match grid {
-                    None if fresh => return None,
-                    Some(g) if c.needs_drawing() => {
-                        if now.0 >= drawn + FRAME {
-                            draw::draw(&mut c, g, &mut title);
-                            drawn = now.0;
-                        } else {
-                            frame = Some(Millis(drawn + FRAME));
-                        }
+                if let Some(g) = grid
+                    && (c.needs_drawing() || end.is_some())
+                {
+                    if now.0 >= drawn + FRAME || end.is_some() {
+                        draw::draw(&mut c, g, &mut title);
+                        drawn = now.0;
+                    } else {
+                        frame = Some(Millis(drawn + FRAME));
                     }
-                    _ => {}
                 }
-                [due, frame].into_iter().flatten().min()
+                (due, frame, end)
             };
+            // Nothing of the program outside runs while the client is locked.
+            self.room.notify_all();
+            for e in events.drain(..) {
+                news |= self.event(e, grid);
+            }
+            self.live.tell(news);
+            if let Some(end) = end {
+                if let Some(g) = grid {
+                    g.picture(|p| p.end());
+                }
+                return Some(end);
+            }
+            if grid.is_none() && fresh {
+                return None;
+            }
             net.renew(heard, now);
-            let renew = net.renew_at(heard);
-            let until = next.map_or(renew, |t| t.min(renew));
+            let next = [due, frame, net.renew_at(heard)].into_iter().flatten();
             // At least 1 ms: the clock may have coarser steps than the timer, and must not make a busy loop.
-            let wait = Duration::from_millis(until.0.saturating_sub(now.0).max(1));
+            let wait = next
+                .min()
+                .map(|t| Duration::from_millis(t.0.saturating_sub(now.0).max(1)));
             let mut got = tokio::select! {
                 n = net.receive(&mut buffer) => {
                     if n.is_none() {
@@ -124,76 +176,102 @@ impl Core {
                     n
                 }
                 () = self.wake.notified() => None,
-                () = tokio::time::sleep(wait) => None,
+                () = tokio::time::sleep(wait.unwrap_or(Duration::MAX)) => None,
             };
-            if got.is_some() {
+            let began = Instant::now();
+            for _ in 0..MANY {
+                let Some(n) = got.take() else {
+                    break;
+                };
                 let now = clock::now();
-                let mut c = lock(&self.client);
-                for _ in 0..MANY {
-                    let Some(n) = got else {
-                        break;
-                    };
-                    if c.receive(now, &mut buffer[..n]) == Received::Fresh {
-                        (heard, fresh) = (now, true);
-                    }
-                    got = net.receive_more(&mut buffer);
+                if lock(&self.client).receive(now, &mut buffer[..n]) == Received::Fresh {
+                    (heard, fresh) = (now, true);
                 }
+                // A closed tab ends, and keys get their turn, whatever the host sends.
+                if self.closed.load(Ordering::Acquire) || began.elapsed() > TURN {
+                    break;
+                }
+                got = net.receive_more(&mut buffer);
+            }
+            // Read, but its turn didn't come.
+            if let Some(n) = got
+                && lock(&self.client).receive(clock::now(), &mut buffer[..n]) == Received::Fresh
+            {
+                (heard, fresh) = (clock::now(), true);
             }
         }
     }
 
-    fn news(&self, c: &mut Client, grid: Option<&Grid>) {
-        for e in c.events() {
-            match (e, grid) {
-                (Event::Late { bytes, ago }, _) => self.live.change(|s| {
-                    s.late = Some(Late { bytes, ago });
-                    true
-                }),
-                (Event::Bell, Some(g)) => g.bell(),
-                (Event::Clipboard(text), Some(g)) => g.clipboard(&text),
-                _ => {}
+    /// The pane has something new.
+    fn event(&self, e: Event, grid: Option<&Grid>) -> bool {
+        match (e, grid) {
+            (Event::Late { bytes, ago }, _) => {
+                lock(&self.live.shown).late = Some(Late { bytes, ago });
+                return true;
             }
+            (Event::Bell, Some(g)) => g.bell(),
+            (Event::Clipboard(text), Some(g)) => g.clipboard(&text),
+            _ => {}
         }
+        false
     }
 
-    /// Takes the input or says that it didn't. Only the rest of what was begun waits: half a paste is worse than one
-    /// that comes a little later.
+    /// The link stopped being confirmed: what no packet had is gone, also what the writer still holds. Says it.
+    fn give_up(&self, c: &mut Client) -> bool {
+        let n = c.dropped();
+        if n == 0 {
+            return false;
+        }
+        let left = self.left.swap(0, Ordering::AcqRel);
+        self.live.lost(n + left);
+        true
+    }
+
+    /// Takes the input or says that it didn't. A paste that is larger than what may wait goes on piece by piece, but
+    /// only as long as the link is confirmed all the time: after an outage or a sleep nothing goes on by itself.
     fn type_in(&self, bytes: &[u8]) -> io::Result<()> {
-        let mut left = bytes;
-        let mut since = None;
         let mut c = lock(&self.client);
-        while !left.is_empty() {
-            let now = clock::now();
-            let n = left.len().min(c.room());
-            // Also with no room it is asked first: a silent host gets nothing, not even later.
-            let taken = match c.keys(now, &left[..n]) {
-                Taken::All if n == 0 => Taken::Full,
-                t => t,
-            };
-            let begun = left.len() < bytes.len();
-            let waiting = now.0.saturating_sub(*since.get_or_insert(now.0));
-            match taken {
-                Taken::All => {
-                    left = &left[n..];
-                    since = None;
-                    self.wake.notify_one();
-                    continue;
-                }
-                Taken::No if !begun || waiting > PASTE_WAIT => {
-                    self.live.change(|s| {
-                        s.dropped += left.len() as u64;
-                        true
-                    });
-                    return Ok(());
-                }
-                _ => {}
-            }
-            if self.closed.load(Ordering::Acquire) || matches!(c.health(now), Health::Ended(_)) {
+        // An outage before this paste isn't one during it.
+        let _ = c.keys(clock::now(), &[]);
+        let outages = c.outages();
+        self.live.begins(bytes.len());
+        let mut left = bytes;
+        loop {
+            if self.closed.load(Ordering::Acquire) || self.over.load(Ordering::Acquire) {
                 return Err(ErrorKind::BrokenPipe.into());
             }
-            let wait = self.room.wait_timeout(c, Duration::from_millis(200));
-            c = wait.unwrap_or_else(|e| e.into_inner()).0;
+            let now = clock::now();
+            if matches!(c.health(now), Health::Ended(_)) {
+                return Err(ErrorKind::BrokenPipe.into());
+            }
+            let n = left.len().min(c.room());
+            let taken = c.keys(now, &left[..n]);
+            if taken == Taken::No || c.outages() != outages {
+                self.live.lost(c.dropped() + left.len());
+                break;
+            }
+            left = &left[n..];
+            let news = self.live.unsent(c.unsent() + left.len());
+            self.left.store(left.len(), Ordering::Release);
+            drop(c);
+            self.wake.notify_one();
+            self.live.tell(news);
+            if left.is_empty() {
+                return Ok(());
+            }
+            c = lock(&self.client);
+            // Zero: stopped, or given up after an outage.
+            if self.left.load(Ordering::Acquire) != 0 && c.room() == 0 {
+                let wait = self.room.wait_timeout(c, Duration::from_millis(500));
+                c = wait.unwrap_or_else(|e| e.into_inner()).0;
+            }
+            if self.left.swap(0, Ordering::AcqRel) == 0 {
+                return Ok(());
+            }
         }
+        drop(c);
+        self.wake.notify_one();
+        self.live.tell(true);
         Ok(())
     }
 
@@ -226,24 +304,45 @@ impl StreamControl for Core {
     }
 }
 
+/// Owns the socket. When it goes, for whatever reason, the shell on the host is told to end.
 pub(crate) struct Reader {
-    core: Arc<Core>,
+    pub(crate) core: Arc<Core>,
     net: Net,
     rt: Handle,
 }
 
 impl Reader {
     pub(crate) fn new(core: Arc<Core>, net: Net, rt: Handle) -> Reader {
+        route::watch(&rt, network_changed);
         let mut all = lock(&ALL);
         all.retain(|c| c.strong_count() > 0);
         all.push(Arc::downgrade(&core));
         Reader { core, net, rt }
     }
+
+    /// Waits for the server's first packet. `Some`: it was over before that.
+    pub(crate) async fn first(&mut self) -> Option<End> {
+        self.core.run(&mut self.net, None).await
+    }
 }
+
+/// Without an answer it stays unknown whether one arrived.
+const LAST_WORDS: usize = 3;
 
 impl Drop for Reader {
     fn drop(&mut self) {
+        // Also after a panic of this thread, and one more must not end the program. The number of a packet is taken
+        // before anything else, so also a half changed client uses none twice.
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let (mut c, mut out) = (lock(&self.core.client), Datagram::default());
+            for _ in 0..LAST_WORDS {
+                if c.last_word(clock::now(), &mut out) {
+                    self.net.send(out.bytes());
+                }
+            }
+        }));
         self.core.over.store(true, Ordering::Release);
+        self.core.room.notify_all();
     }
 }
 

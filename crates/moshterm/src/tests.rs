@@ -26,36 +26,9 @@ struct Tab {
     news: Arc<AtomicUsize>,
 }
 
-/// As [`stream_spec`], without the SSH part.
 fn tab(cols: u16, rows: u16) -> Tab {
     let host = Host::start();
-    let news = Arc::new(AtomicUsize::new(0));
-    let n = news.clone();
-    let live = Live::new(move || {
-        n.fetch_add(1, Ordering::Relaxed);
-    });
-    let (l, port) = (live.clone(), host.port);
-    let spec = StreamSpec {
-        connecting: None,
-        connect: Box::new(move || {
-            let rt = myxterm_sshterm::runtime()?;
-            let now = clock::now();
-            let core = Core::new(Client::new(host::key(), cols, rows, now), l);
-            let mut net =
-                rt.block_on(async { Net::new("127.0.0.1:22".parse().unwrap(), port, now) })?;
-            assert_eq!(rt.block_on(core.run(&mut net, None)), None);
-            Ok(Stream {
-                reader: Box::new(Reader::new(core.clone(), net, rt.handle().clone())),
-                writer: Box::new(Writer(core.clone())),
-                control: core,
-                banner: None,
-            })
-        }),
-    };
-    let session = Session::spawn_stream(spec, size(cols, rows), |_| {}).unwrap();
-    wait_for("the first packet", || {
-        matches!(live.state(), State::Live { .. })
-    });
+    let (session, live, news) = connect(host.port, cols, rows);
     // The fake server clears its screen for a new size and, unlike a real one, has no shell that draws it again.
     let sized = || {
         host.server
@@ -71,6 +44,39 @@ fn tab(cols: u16, rows: u16) -> Tab {
         live,
         news,
     }
+}
+
+/// As [`stream_spec`], without the SSH part.
+fn connect(port: u16, cols: u16, rows: u16) -> (Session, Arc<Live>, Arc<AtomicUsize>) {
+    let news = Arc::new(AtomicUsize::new(0));
+    let n = news.clone();
+    let live = Live::new(move || {
+        n.fetch_add(1, Ordering::Relaxed);
+    });
+    let l = live.clone();
+    let spec = StreamSpec {
+        connecting: None,
+        connect: Box::new(move || {
+            let rt = myxterm_sshterm::runtime()?;
+            let now = clock::now();
+            let core = Core::new(Client::new(host::key(), cols, rows, now), l);
+            let net =
+                rt.block_on(async { Net::new("127.0.0.1:22".parse().unwrap(), port, now) })?;
+            let mut reader = Reader::new(core.clone(), net, rt.handle().clone());
+            assert_eq!(rt.block_on(reader.first()), None);
+            Ok(Stream {
+                reader: Box::new(reader),
+                writer: Box::new(Writer(core.clone())),
+                control: core,
+                banner: None,
+            })
+        }),
+    };
+    let session = Session::spawn_stream(spec, size(cols, rows), |_| {}).unwrap();
+    wait_for("the first packet", || {
+        matches!(live.state(), State::Live { .. })
+    });
+    (session, live, news)
 }
 
 impl Tab {
@@ -196,6 +202,72 @@ fn a_long_paste_arrives_whole() {
     assert!(t.host.keys() == paste);
 }
 
+/// A paste larger than what may wait, stopped: a beginning of it arrives, nothing else of it, and keys go on.
+#[test]
+fn a_stopped_paste() {
+    let t = tab(80, 24);
+    assert_eq!((t.live.sending(), t.live.stop_sending()), (None, 0));
+    t.host.mute.store(true, Ordering::Relaxed);
+    let paste: Vec<u8> = (0..200_000u32).map(|i| b'a' + (i % 23) as u8).collect();
+    t.session.write(paste.clone());
+    wait_for("a waiting paste", || t.live.sending().is_some());
+    let stopped = t.live.stop_sending();
+    assert!(stopped > 100_000, "{stopped}");
+    assert_eq!((t.live.sending(), t.live.stop_sending()), (None, 0));
+    t.host.mute.store(false, Ordering::Relaxed);
+    let sent = paste.len() - stopped;
+    wait_for("what was sent", || t.host.keys().len() == sent);
+    wait_for("live", || matches!(t.live.state(), State::Live { .. }));
+    t.session.write(&b"!"[..]);
+    wait_for("the next key", || t.host.keys().ends_with(b"!"));
+    assert_eq!(t.host.keys().len(), sent + 1);
+    assert!(paste.starts_with(&t.host.keys()[..sent]));
+    assert_eq!(t.live.take_dropped(), 0);
+}
+
+/// Code review M1, through the session's own writer: after an outage the rest of a paste is gone, and the pane learns
+/// how much of it went out.
+#[test]
+fn a_paste_ends_with_an_outage() {
+    let t = tab(80, 24);
+    let paste: Vec<u8> = (0..400_000u32).map(|i| b'a' + (i % 23) as u8).collect();
+    t.session.write(paste.clone());
+    wait_for("some of it", || !t.host.keys().is_empty());
+    t.host.mute.store(true, Ordering::Relaxed);
+    let mut cut = None;
+    wait_for("the cut", || {
+        cut = t.live.take_cut();
+        cut.is_some()
+    });
+    let cut = cut.unwrap();
+    assert_eq!((cut.of, t.live.sending()), (paste.len(), None));
+    assert!(cut.sent > 0 && cut.sent < paste.len(), "{cut:?}");
+    t.host.mute.store(false, Ordering::Relaxed);
+    wait_for("live", || matches!(t.live.state(), State::Live { .. }));
+    std::thread::sleep(Duration::from_secs(2));
+    assert_eq!(t.host.keys().len(), cut.sent);
+    assert!(paste.starts_with(&t.host.keys()) && t.live.take_dropped() == 0);
+    t.session.write(&b"!"[..]);
+    wait_for("the next key", || t.host.keys().len() == cut.sent + 1);
+}
+
+/// Whatever ends the session here, the shell on the host is told: also when nobody took it over.
+#[test]
+fn a_reader_that_goes_ends_the_server() {
+    let host = Host::start();
+    let rt = myxterm_sshterm::runtime().unwrap();
+    let now = clock::now();
+    let core = Core::new(Client::new(host::key(), 80, 24, now), Live::new(|| {}));
+    let net = rt.block_on(async { Net::new("127.0.0.1:22".parse().unwrap(), host.port, now) });
+    let mut reader = Reader::new(core.clone(), net.unwrap(), rt.handle().clone());
+    assert_eq!(rt.block_on(reader.first()), None);
+    drop(reader);
+    wait_for("the end on the host", || host.server.lock().unwrap().over);
+    // A writer that is left over doesn't wait for anything.
+    let end = std::io::Write::write(&mut Writer(core), &[b'x'; 100_000]).unwrap_err();
+    assert_eq!(end.kind(), ErrorKind::BrokenPipe);
+}
+
 /// Closing the tab ends the shell on the host at once.
 #[test]
 fn closing_ends_the_server() {
@@ -204,4 +276,168 @@ fn closing_ends_the_server() {
     session.shut_down();
     wait_for("the end on the host", || server.lock().unwrap().over);
     drop(session);
+}
+
+/// Code review M2: a tab closes within a second, also while a host sends screens that take as long as they may and never
+/// answers.
+#[test]
+fn closing_under_a_flood() {
+    let t = tab(500, 200);
+    wait_for("live", || matches!(t.live.state(), State::Live { .. }));
+    let clears = b"\x1b[2J".repeat(500_000);
+    let mut s = t.host.server.lock().unwrap();
+    for _ in 0..5 {
+        s.hostile(&clears);
+    }
+    drop(s);
+    // Long enough for the packets to go out, much too short for five such screens.
+    std::thread::sleep(Duration::from_millis(30));
+    t.host.mute.store(true, Ordering::Relaxed);
+    let began = std::time::Instant::now();
+    t.session.shut_down();
+    drop(t.session);
+    // The reader and the writer hold the others.
+    wait_for("the reader's end", || Arc::strong_count(&t.live) == 1);
+    let took = began.elapsed();
+    println!("closed after {took:?}");
+    let slow = if cfg!(debug_assertions) { 5 } else { 1 };
+    assert!(took < Duration::from_millis(slow * 1_100), "{took:?}");
+}
+
+/// Fake servers in a process of their own, for the measurement: a port on each line, gone when its input ends.
+#[test]
+#[ignore = "started by the measurements"]
+fn hosts() {
+    let hosts: Vec<Host> = (0..100).map(|_| Host::start()).collect();
+    for h in &hosts {
+        println!("port {}", h.port);
+    }
+    let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+}
+
+/// Processor time of this process and its memory in KiB.
+fn usage() -> (Duration, u64) {
+    let id = std::process::id().to_string();
+    let run = |program: &str, args: &[&str]| {
+        let out = std::process::Command::new(program).args(args).output();
+        String::from_utf8(out.unwrap().stdout).unwrap()
+    };
+    #[cfg(unix)]
+    {
+        let t = rustix::time::clock_gettime(rustix::time::ClockId::ProcessCPUTime);
+        let time = Duration::new(t.tv_sec as u64, t.tv_nsec as u32);
+        if cfg!(target_os = "macos") {
+            // Not the resident size: macOS packs away what isn't used.
+            let said = run("footprint", &["-f", "bytes", "-p", &id]);
+            let bytes = said.split("phys_footprint: ").nth(1).unwrap();
+            let bytes: u64 = bytes.split(' ').next().unwrap().parse().unwrap();
+            return (time, bytes / 1024);
+        }
+        let memory = run("ps", &["-o", "rss=", "-p", &id]);
+        (time, memory.trim().parse().unwrap())
+    }
+    #[cfg(windows)]
+    {
+        let ask = format!(
+            "$p = Get-Process -Id {id}; [string][long]$p.TotalProcessorTime.TotalMilliseconds + ' ' + [string][long]($p.PrivateMemorySize64 / 1024)"
+        );
+        let said = run("powershell", &["-NoProfile", "-Command", &ask]);
+        let mut n = said.split_whitespace().map(|n| n.parse().unwrap());
+        (Duration::from_millis(n.next().unwrap()), n.next().unwrap())
+    }
+}
+
+/// Hosts in a process of their own, and tabs to them.
+struct Bench {
+    child: std::process::Child,
+    ports: Vec<u16>,
+    tabs: Vec<(Session, Arc<Live>, Arc<AtomicUsize>)>,
+}
+
+impl Bench {
+    fn new() -> Bench {
+        use std::io::BufRead;
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--ignored", "--exact", "--nocapture", "tests::hosts"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut lines = std::io::BufReader::new(child.stdout.take().unwrap()).lines();
+        let port = |l: std::io::Result<String>| {
+            let l = l.unwrap();
+            l.split("port ").nth(1).map(|p| p.trim().parse().unwrap())
+        };
+        let ports = lines.by_ref().filter_map(port).take(100).collect();
+        // It says after a minute that it still runs, and ends when nobody hears it.
+        std::thread::spawn(move || lines.for_each(drop));
+        let tabs = Vec::new();
+        Bench { child, ports, tabs }
+    }
+
+    fn open(&mut self, n: usize) {
+        for i in self.tabs.len()..n {
+            self.tabs.push(connect(self.ports[i], 200, 50));
+        }
+        std::thread::sleep(Duration::from_secs(5));
+    }
+
+    fn measure(&self, what: &str, secs: u64) {
+        let (cpu, turns) = (usage().0, run::TURNS.load(Ordering::Relaxed));
+        let began = std::time::Instant::now();
+        std::thread::sleep(Duration::from_secs(secs));
+        let (after, gone) = (usage().0, began.elapsed().as_secs_f64());
+        let turns = run::TURNS.load(Ordering::Relaxed) - turns;
+        println!(
+            "{what}, {} tabs, {secs} s: {:.3} % of a core, {:.2} turns/s",
+            self.tabs.len(),
+            (after - cpu).as_secs_f64() / gone * 100.0,
+            turns as f64 / gone
+        );
+    }
+
+    fn end_hosts(&mut self) {
+        drop(self.child.stdin.take());
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+impl Drop for Bench {
+    fn drop(&mut self) {
+        self.end_hosts();
+    }
+}
+
+/// `benchmarks/mosh/run.sh`: what idle tabs cost. The runtime and all else that is there only once count for the first.
+#[test]
+#[ignore = "measures"]
+fn measure_idle() {
+    let mut b = Bench::new();
+    let mut first = 0;
+    for n in [1, 10, 100] {
+        b.open(n);
+        let memory = usage().1;
+        if n == 1 {
+            first = memory;
+        } else {
+            let each = memory.saturating_sub(first) / (n as u64 - 1);
+            println!("memory of a tab of 200 x 50: {each} KiB ({n} tabs)");
+        }
+        b.measure("idle", 30);
+    }
+}
+
+/// Tabs whose host is gone.
+#[test]
+#[ignore = "measures"]
+fn measure_dead() {
+    let mut b = Bench::new();
+    b.open(100);
+    b.end_hosts();
+    let silent = |t: &(Session, Arc<Live>, _)| matches!(t.1.state(), State::Silent(_));
+    wait_for("silence", || b.tabs.iter().all(silent));
+    b.measure("host gone, first minute", 60);
+    std::thread::sleep(Duration::from_secs(120));
+    b.measure("host gone, from the fourth minute", 60);
 }

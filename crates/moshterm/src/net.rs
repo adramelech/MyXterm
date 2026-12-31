@@ -5,9 +5,9 @@ use std::io;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use tokio::net::UdpSocket;
 
-/// Without a packet for so long, and so long after the last new one, a new socket is tried: after a change of network
-/// a router may still hold the old one's way.
-const NEW_SOCKET: u64 = 10_000;
+/// Without a packet for so long a new socket is tried: a router may hold a way for the old one that leads nowhere. Then
+/// once more after a longer time, and never again until this computer's network changes.
+const NEW_SOCKET: [u64; 2] = [10_000, 30_000];
 /// More than any datagram we read (`limits::MAX_DATAGRAM`), so that a longer one is seen as too long.
 pub(crate) const BUFFER: usize = 4096;
 
@@ -17,6 +17,8 @@ pub(crate) struct Net {
     /// The one before: an answer may still be on its way to it.
     old: Option<UdpSocket>,
     made: u64,
+    /// How many were made since the last packet or change of network.
+    tries: usize,
 }
 
 /// The address as we compare it: an IPv4 one written as IPv6 is the same place.
@@ -51,6 +53,7 @@ impl Net {
             socket: bind(peer)?,
             old: None,
             made: now.0,
+            tries: 0,
         })
     }
 
@@ -64,14 +67,25 @@ impl Net {
     }
 
     /// When [`Net::renew`] has something to do. `heard`: the last fresh packet.
-    pub(crate) fn renew_at(&self, heard: Millis) -> Millis {
-        Millis(heard.0.max(self.made) + NEW_SOCKET)
+    pub(crate) fn renew_at(&self, heard: Millis) -> Option<Millis> {
+        let tries = if heard.0 > self.made { 0 } else { self.tries };
+        let wait = NEW_SOCKET.get(tries)?;
+        Some(Millis(heard.0.max(self.made) + wait))
+    }
+
+    /// This computer's network changed: the count begins again.
+    pub(crate) fn moved(&mut self, now: Millis) {
+        (self.made, self.tries) = (now.0, 0);
     }
 
     pub(crate) fn renew(&mut self, heard: Millis, now: Millis) {
-        if now < self.renew_at(heard) {
+        if self.renew_at(heard).is_none_or(|t| now < t) {
             return;
         }
+        if heard.0 > self.made {
+            self.tries = 0;
+        }
+        self.tries += 1;
         self.made = now.0;
         if let Ok(new) = bind(self.peer) {
             self.old = Some(std::mem::replace(&mut self.socket, new));
@@ -152,7 +166,7 @@ mod tests {
         assert!(net.old.is_none());
         net.renew(Millis(5_000), Millis(15_000));
         assert!(net.old.is_some());
-        assert_eq!(net.renew_at(Millis(5_000)), Millis(25_000));
+        assert_eq!(net.renew_at(Millis(5_000)), Some(Millis(45_000)));
         net.socket.writable().await.unwrap();
         net.send(b"two");
         let (_, second) = server.recv_from(&mut b).await.unwrap();
@@ -160,5 +174,19 @@ mod tests {
         server.send_to(b"late", first).await.unwrap();
         assert_eq!(net.receive(&mut b).await, Some(4));
         assert_eq!(&b[..4], b"late");
+
+        // A host that is gone gets no third one, unless the network here changes.
+        net.renew(Millis(5_000), Millis(45_000));
+        assert_eq!(net.renew_at(Millis(5_000)), None);
+        net.moved(Millis(100_000));
+        assert_eq!(net.renew_at(Millis(5_000)), Some(Millis(110_000)));
+        net.renew(Millis(5_000), Millis(110_000));
+        net.renew(Millis(5_000), Millis(140_000));
+        assert_eq!(net.renew_at(Millis(5_000)), None);
+        assert_eq!(
+            net.renew_at(Millis(150_000)),
+            Some(Millis(160_000)),
+            "it was heard again"
+        );
     }
 }

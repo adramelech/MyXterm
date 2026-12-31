@@ -5,7 +5,7 @@
 use crate::datagram::{HEAD, Head};
 use crate::frames::Frames;
 use crate::inflate::{Inflater, store};
-use crate::input::Input;
+use crate::input::{Input, STATE_KEYS};
 use crate::key::SessionKey;
 use crate::limits::{MAX_BROKEN, MAX_COLS, MAX_FRAMES, MAX_ROWS, MIN_COLS, MIN_ROWS};
 use crate::pieces::{Added, Pieces};
@@ -19,7 +19,7 @@ use zeroize::Zeroize;
 
 /// The caller's clock in milliseconds. It never goes back and **counts the time the computer slept**, or an old screen
 /// would look fresh after a sleep.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Millis(pub u64);
 
 /// An answer to a new screen waits this long for company. An empty one (the server's beat) is answered at once: then
@@ -31,15 +31,26 @@ const BEAT: u64 = 3_500;
 const SERVER_WAIT: u64 = 100;
 const LONGEST_RESEND: u64 = 3_000;
 /// No authentic packet for this long: two beats of the server are missing.
-const SILENT: u64 = 6_500;
-/// Input the server hasn't confirmed after this long, or four round trips.
+pub const SILENT: u64 = 6_500;
+/// Input waits, and the server has confirmed nothing for this long, or four round trips.
 const NOT_CONFIRMED: u64 = 1_000;
 /// Input confirmed after more than this is reported: it ran long after it was typed.
 const LATE: u64 = 30_000;
-/// States sent at once when a paste is waiting.
-const BURST: u32 = 4;
+/// What of a long paste is on its way at once: one instruction of several datagrams, which may overtake each other. The
+/// next one waits for its confirmation, because a newer instruction ends an unfinished older one (W 3). It gets smaller
+/// when it doesn't arrive.
+const WINDOW: usize = 8 * STATE_KEYS;
+/// After so many tries in vain the next ones come later and later.
+const QUICK_TRIES: u32 = 3;
 const CLOSE_RESEND: u64 = 250;
-const CLOSE_WAIT: u64 = 1_000;
+/// Closing a tab ends its threads within a second.
+const CLOSE_WAIT: u64 = 800;
+/// A host that is silent for longer than this is asked less and less often, down to once in [`SLOWEST`]. It answers the
+/// next packet whenever that comes (W 8), so waiting loses nothing.
+const SLOWER: u64 = 20_000;
+const SLOWEST: u64 = 60_000;
+/// A key press or a change of network asks at once, but not more often than this.
+const ASK: u64 = 1_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Received {
@@ -112,6 +123,16 @@ pub struct Counters {
     pub resent: u64,
     /// Sequences that aren't on the list.
     pub unknown: u64,
+    /// Instructions with more to draw than [`draw_limit`] allows.
+    pub too_much: u64,
+}
+
+/// What an instruction may cost, in cells written. Size alone doesn't bound it: `ESC [ 2 J` is 4 bytes, packs to
+/// almost nothing and writes the whole screen. A repaint of everything costs one screen.
+fn draw_limit(cells: usize, bytes: usize) -> usize {
+    cells
+        .saturating_mul(64)
+        .saturating_add(bytes.saturating_mul(4))
 }
 
 pub struct Client {
@@ -128,6 +149,8 @@ struct State {
     /// The last fresh packet.
     heard: Option<u64>,
     rtt: Rtt,
+    /// When the server confirmed input last.
+    confirmed_at: u64,
     /// The server's clock and when we got it: goes back once.
     their_time: Option<(u16, u64)>,
     screen: Screen,
@@ -143,6 +166,11 @@ struct State {
     hasher: RandomState,
     events: Vec<Event>,
     counters: Counters,
+    /// The link was confirmed when we looked last; how often it has stopped being so, and the keys that were dropped
+    /// then because no packet had had them.
+    live: bool,
+    outages: u64,
+    dropped: usize,
     closing: Option<u64>,
     end: Option<End>,
 }
@@ -158,16 +186,30 @@ struct Outgoing {
     diff: Vec<u8>,
     message: Vec<u8>,
     last: Option<u64>,
-    /// When a new state went out last, and how many at once.
+    /// When a new state went out last.
     new_at: Option<u64>,
-    burst: u32,
+    /// See [`WINDOW`].
+    window: usize,
+    /// Up to here the window doubles; above it, it grows by one state. As TCP does it (RFC 5681, 3.1).
+    calm: usize,
+    /// The packet that asks for a lost confirmation is out, and the input itself comes again right after it.
+    probing: bool,
+    /// The number that packet had, and the highest one that went out with everything before it.
+    probe: u64,
+    high: u64,
     /// The state the latest datagrams lead to.
     cursor: u64,
     /// When the oldest unconfirmed input was sent last, and how often in vain.
     whole_at: u64,
     tries: u32,
     reply: Option<u16>,
+    /// A packet is wanted now, and when that was so last: the slow steps count from there.
+    ask: bool,
+    asked: u64,
 }
+
+/// Room for one instruction of ours: the keys, sizes between them and what stands around.
+const OUT: usize = WINDOW + 1024;
 
 impl Client {
     /// Begins a session. The first packet, with the size, is due at once.
@@ -182,6 +224,7 @@ impl Client {
                 began: now.0,
                 heard: None,
                 rtt: Rtt::default(),
+                confirmed_at: 0,
                 their_time: None,
                 screen,
                 frames,
@@ -195,10 +238,21 @@ impl Client {
                 hasher: RandomState::new(),
                 events: Vec::new(),
                 counters: Counters::default(),
+                live: false,
+                outages: 0,
+                dropped: 0,
                 closing: None,
                 end: None,
             },
-            out: Outgoing::default(),
+            out: Outgoing {
+                // Growing would leave copies of typed text behind.
+                packed: Vec::with_capacity(OUT),
+                diff: Vec::with_capacity(OUT),
+                message: Vec::with_capacity(OUT),
+                window: WINDOW,
+                calm: WINDOW,
+                ..Outgoing::default()
+            },
         };
         c.size(cols, rows);
         c
@@ -206,6 +260,8 @@ impl Client {
 
     /// A packet that came from the server's address. Its buffer is overwritten.
     pub fn receive(&mut self, now: Millis, packet: &mut [u8]) -> Received {
+        // Before this packet makes everything look well again: an outage must not go unnoticed.
+        self.look(now.0);
         let s = &mut self.state;
         if s.end.is_some() {
             return Received::Refused;
@@ -276,14 +332,59 @@ impl Client {
     }
 
     pub fn keys(&mut self, now: Millis, bytes: &[u8]) -> Taken {
-        match self.health(now) {
-            Health::Live { .. } if self.state.closing.is_none() => {}
-            _ => return Taken::No,
+        if !self.look(now.0) || self.state.closing.is_some() {
+            if !bytes.is_empty() {
+                self.ask(now);
+            }
+            return Taken::No;
         }
         match self.state.input.keys(bytes) {
             true => Taken::All,
             false => Taken::Full,
         }
+    }
+
+    /// Whether the link is confirmed. When it stops being so, the keys that no packet has had are dropped: they would
+    /// run much later, into whatever the host shows then.
+    fn look(&mut self, now: u64) -> bool {
+        let live = matches!(self.health(Millis(now)), Health::Live { .. });
+        let s = &mut self.state;
+        if s.live && !live {
+            s.outages += 1;
+            s.dropped += s.input.drop_unsent();
+        }
+        s.live = live;
+        live
+    }
+
+    /// How often the link stopped being confirmed. Whoever hands over a paste piece by piece gives up the rest when
+    /// this changes.
+    pub fn outages(&self) -> u64 {
+        self.state.outages
+    }
+
+    /// Bytes of taken input that were dropped since the last call, because the link stopped being confirmed before any
+    /// packet had them.
+    pub fn dropped(&mut self) -> usize {
+        std::mem::take(&mut self.state.dropped)
+    }
+
+    /// Asks a silent host now instead of at the next slow step: somebody typed, or the network changed.
+    pub fn ask(&mut self, now: Millis) {
+        let (s, o) = (&self.state, &mut self.out);
+        if s.end.is_none() && o.last.is_none_or(|t| now.0 >= t + ASK) {
+            (o.asked, o.ask) = (now.0, true);
+        }
+    }
+
+    /// Bytes of input that no packet has had yet.
+    pub fn unsent(&self) -> usize {
+        self.state.input.unsent_keys()
+    }
+
+    /// Forgets that input, to stop a paste. Returns how much it was.
+    pub fn drop_unsent(&mut self) -> usize {
+        self.state.input.drop_unsent()
     }
 
     /// How many bytes [`Client::keys`] would take now.
@@ -320,7 +421,7 @@ impl Client {
         if now.0 >= heard + SILENT {
             return Health::Silent(since(heard));
         }
-        match s.input.waiting_since() {
+        match s.unconfirmed_since() {
             Some(t) if now.0 >= t + s.patience() => Health::NotConfirmed(since(t)),
             _ => Health::Live {
                 round_trip: s.rtt.mean().map(Duration::from_millis),
@@ -345,16 +446,32 @@ impl Client {
     pub fn deadline(&self, now: Millis) -> Option<Millis> {
         let s = &self.state;
         let silent = s.heard.map(|t| t + SILENT);
-        let late = s.input.waiting_since().map(|t| t + s.patience());
+        let late = s.unconfirmed_since().map(|t| t + s.patience());
         let changes = [silent, late]
             .into_iter()
             .flatten()
             .filter(|t| *t > now.0 && s.end.is_none());
-        changes.chain(self.send_at()).min().map(Millis)
+        changes.chain(self.send_at(now.0)).min().map(Millis)
+    }
+
+    /// How long after the last packet a host that was silent for long then gets the next one.
+    fn slow_step(&self) -> Option<u64> {
+        let since = self.state.heard?.max(self.out.asked);
+        let quiet = self.out.last?.saturating_sub(since);
+        (quiet >= SLOWER).then(|| (quiet / 4).clamp(BEAT, SLOWEST))
+    }
+
+    /// Whether what was typed may go out for the first time. Before the first answer that is only the size.
+    fn may_begin(&self, now: u64) -> bool {
+        let confirmed = matches!(
+            self.health(Millis(now)),
+            Health::Live { .. } | Health::Starting(_)
+        );
+        confirmed && self.state.input.unsent()
     }
 
     /// When a packet is due.
-    fn send_at(&self) -> Option<u64> {
+    fn send_at(&self, now: u64) -> Option<u64> {
         let (s, o) = (&self.state, &self.out);
         match s.end {
             None | Some(End::ByHost) if o.at < o.packed.len() => return Some(0),
@@ -370,15 +487,28 @@ impl Client {
                 o.whole_at + CLOSE_RESEND
             });
         }
-        let beat = o.last.map_or(s.began, |l| l + BEAT);
-        let new = (s.input.unsent() || o.cursor < s.input.newest()).then(|| match o.new_at {
-            Some(t) if o.burst >= BURST => t + s.rtt.pace(),
-            _ => 0,
-        });
+        if o.ask {
+            return Some(0);
+        }
+        let last = o.last.unwrap_or(s.began);
+        if let Some(step) = self.slow_step() {
+            return Some(last + step);
+        }
         let again = s
             .input
             .waiting_since()
             .map(|_| o.whole_at + self.resend_after());
+        let confirmed = s.input.confirmed();
+        if s.input.cost(confirmed, o.cursor) > STATE_KEYS {
+            // Several datagrams are on their way: anything newer would end them.
+            return again;
+        }
+        let beat = last + BEAT;
+        let to = s.input.reach(confirmed, o.window);
+        let room = o.window.saturating_sub(s.input.cost(confirmed, to));
+        let further = to > o.cursor
+            || to == s.input.newest() && self.may_begin(now) && s.input.can_make(room);
+        let new = further.then(|| o.new_at.map_or(0, |t| t + s.rtt.pace()));
         [Some(beat), new, again, s.ack_due]
             .into_iter()
             .flatten()
@@ -387,13 +517,15 @@ impl Client {
 
     fn resend_after(&self) -> u64 {
         let first = self.state.rtt.late() + SERVER_WAIT;
-        (first << self.out.tries.min(6)).min(LONGEST_RESEND)
+        let later = self.out.tries.saturating_sub(QUICK_TRIES).min(6);
+        (first << later).min(LONGEST_RESEND)
     }
 
     /// Writes the next packet that is due; `false`: nothing is. Call it until then.
     pub fn send(&mut self, now: Millis, to: &mut Datagram) -> bool {
         let now = now.0;
-        if self.send_at().is_none_or(|t| t > now) {
+        self.look(now);
+        if self.send_at(now).is_none_or(|t| t > now) {
             return false;
         }
         if self.out.at >= self.out.packed.len() {
@@ -403,8 +535,31 @@ impl Client {
                 self.state.end = Some(End::ByUs(false));
                 return false;
             }
-            self.pack(now);
+            self.pack(now, true);
         }
+        self.seal(now, to)
+    }
+
+    /// Writes one packet that ends the session, whatever state it is in, for when nobody waits for an answer any more.
+    /// Without one the shell on the host would stay until mosh-server gives up. `false`: the host has ended it already.
+    pub fn last_word(&mut self, now: Millis, to: &mut Datagram) -> bool {
+        let end = self.state.end;
+        if matches!(end, Some(End::ByHost | End::ByUs(true) | End::UsedUp)) {
+            return false;
+        }
+        self.state.end = None;
+        self.state.closing.get_or_insert(now.0);
+        if self.out.at > 0 {
+            // The rest of a larger one stays here, and its number isn't used again.
+            self.out.id += 1;
+        }
+        self.pack(now.0, false);
+        let sealed = self.seal(now.0, to);
+        self.state.end = Some(end.unwrap_or(End::ByUs(false)));
+        sealed
+    }
+
+    fn seal(&mut self, now: u64, to: &mut Datagram) -> bool {
         let o = &mut self.out;
         let rest = &o.packed[o.at.min(o.packed.len())..];
         let part = &rest[..rest.len().min(MAX_PLAIN - HEAD)];
@@ -437,53 +592,95 @@ impl Client {
         true
     }
 
-    /// Builds the next instruction: new input or old input again, always with our newest ack.
-    fn pack(&mut self, now: u64) {
+    /// Builds the next instruction: new input or old input again, always with our newest ack. `input`: whether an end
+    /// still takes the last keys along.
+    fn pack(&mut self, now: u64, input: bool) {
         let resend_after = self.resend_after();
+        let may_begin = self.may_begin(now);
         let (s, o) = (&mut self.state, &mut self.out);
         let closing = s.closing.is_some();
-        // A state goes out for the first time when it is made, so its age counts from there.
-        if s.end.is_none() && s.input.unsent() && !(closing && o.tries > 0) {
-            s.input.make_state(now);
+        o.ask = false;
+        if o.last.is_some_and(|l| now >= l + SLOWEST + BEAT) {
+            // Nothing waits that long: the computer slept, and its network may need some tries.
+            o.asked = now;
         }
-        let (confirmed, newest) = (s.input.confirmed(), s.input.newest());
         let waiting = s.input.waiting_since();
         let again = waiting.is_some_and(|t| t < now) && now >= o.whole_at + resend_after;
-        // What is short enough always goes whole, from the last confirmed state: then a lost packet holds nothing up.
-        let whole = s.input.reach(confirmed) == newest;
-        let from = if whole || again || closing {
-            confirmed
-        } else {
-            o.cursor.max(confirmed)
-        };
-        let mut to = s.input.reach(from);
+        // Always from the last confirmed state: then no lost packet holds anything up.
+        let confirmed = s.input.confirmed();
+        // Where the packet begins and, when input goes again, ends.
+        let (mut from, mut again_to) = (confirmed, None);
+        if again && !closing {
+            // Was the input lost, or only its confirmation? The server confirms a number once (W 4), so each try has one it
+            // can't have yet.
+            if !o.probing {
+                // Every packet more is one more that can be lost, so it goes on with one.
+                o.calm = (o.window / 2).max(STATE_KEYS);
+                o.window = STATE_KEYS;
+            }
+            let step = s.input.reach(confirmed, STATE_KEYS);
+            let step = if o.tries > 0 || step == o.cursor {
+                step.max(o.cursor + 1)
+            } else {
+                step
+            };
+            if step >= s.input.newest() {
+                s.input.renumber();
+                again_to = Some(s.input.newest());
+            } else if o.probing || o.high <= confirmed {
+                again_to = Some(step);
+            } else {
+                // Not everything goes again at once. If the server has all that went out, this brings the confirmation, and
+                // if it doesn't, it doesn't know where this begins and ignores it.
+                o.probe = o.probe.max(o.high) + 1;
+                while s.input.newest() < o.probe {
+                    s.input.renumber();
+                }
+                (from, again_to) = (o.high, Some(o.probe));
+            }
+        }
+        o.probing = from != confirmed;
+        // A state goes out in the instruction it is made for, never later: what no packet had can still be dropped.
+        // A closed tab takes along what was typed just now, not a paste.
+        let too_late = closing && (o.tries > 0 || s.input.unsent_keys() > STATE_KEYS);
+        if s.end.is_none() && may_begin && !again && !too_late {
+            while s.input.reach(confirmed, o.window) == s.input.newest() {
+                let room = o.window - s.input.cost(confirmed, s.input.newest()).min(o.window);
+                if !s.input.make_state(now, room) {
+                    break;
+                }
+            }
+        }
+        let newest = s.input.newest();
+        let mut to = again_to.unwrap_or_else(|| s.input.reach(confirmed, o.window));
         o.diff.zeroize();
         if closing {
             // Keys that are late stay here (see `close`).
-            let late = waiting.is_some_and(|t| now >= t + s.patience());
-            if whole && !late {
-                s.input.diff(from, newest, &mut o.diff);
+            let late = s
+                .unconfirmed_since()
+                .is_some_and(|t| now >= t + s.patience());
+            if input && !late && s.input.reach(confirmed, STATE_KEYS) == newest {
+                s.input.diff(confirmed, newest, &mut o.diff);
             }
             to = END;
             o.tries += 1;
             o.whole_at = now;
-        } else {
+        } else if from != confirmed {
             s.input.diff(from, to, &mut o.diff);
-            if from == confirmed && to > confirmed {
+        } else {
+            s.input.diff(confirmed, to, &mut o.diff);
+            if to > confirmed {
                 if again {
                     o.tries += 1;
                     s.counters.resent += 1;
                 }
                 o.whole_at = now;
             }
-            if to > o.cursor || !whole {
-                if o.new_at.is_none_or(|t| now >= t + s.rtt.pace()) {
-                    (o.new_at, o.burst) = (Some(now), 0);
-                }
-                let more = to < newest || s.input.unsent();
-                o.burst = if more { o.burst + 1 } else { BURST };
+            if to > o.cursor {
+                o.new_at = Some(now);
             }
             o.cursor = to;
+            o.high = o.high.max(to);
         }
         let i = Instruction {
             version: VERSION,
@@ -514,6 +711,12 @@ impl Client {
 impl State {
     fn patience(&self) -> u64 {
         NOT_CONFIRMED.max(4 * self.rtt.mean().unwrap_or(0))
+    }
+
+    /// Since when input waits and the server confirms nothing. While it confirms one part of a paste after the other, the
+    /// link is well, however long the last part waits.
+    fn unconfirmed_since(&self) -> Option<u64> {
+        Some(self.input.waiting_since()?.max(self.confirmed_at))
     }
 
     fn broken(&mut self) {
@@ -547,6 +750,15 @@ impl State {
                 return self.broken();
             };
             if i.ack > before {
+                self.confirmed_at = now;
+                if out.tries == 0 {
+                    let more = if out.window < out.calm {
+                        out.window.min(out.calm - out.window)
+                    } else {
+                        STATE_KEYS
+                    };
+                    out.window = (out.window + more).min(WINDOW);
+                }
                 out.tries = 0;
                 // The oldest one left was sent after what was just confirmed.
                 out.whole_at = self.input.waiting_since().unwrap_or(now).max(out.whole_at);
@@ -567,7 +779,7 @@ impl State {
             self.counters.no_base += 1;
             return self.answer(fresh, now + ACK_WAIT);
         };
-        // The whole diff is checked before anything is drawn.
+        // The whole diff is checked before anything is drawn, all but what drawing it costs.
         let too_large = |p: Part<'_>| matches!(p, Part::Size(c, r) if c > MAX_COLS || r > MAX_ROWS);
         let Some(parts) = Parts::check(i.diff)
             .ok()
@@ -575,11 +787,17 @@ impl State {
         else {
             return self.broken();
         };
-        self.broken_in_a_row = 0;
+        let cells = parts
+            .iter()
+            .map(|p| match p {
+                Part::Size(c, r) => usize::from(c) * usize::from(r),
+                _ => 0,
+            })
+            .fold(self.screen.cols() * self.screen.rows().len(), usize::max);
+        self.screen.allow(draw_limit(cells, i.diff.len()));
+        let before = (self.events.len(), self.bell_at, self.clipboard_at);
         if back > 0 {
             self.screen.put_back(base);
-            self.counters.restored += 1;
-            self.counters.furthest = self.counters.furthest.max(back);
         }
         for part in parts.iter() {
             match part {
@@ -589,13 +807,27 @@ impl State {
                 Part::EchoAck(_) => {}
             }
         }
+        if self.screen.over() {
+            // Nothing of it stays: the screen is the newest one again.
+            if let Some((f, _)) = self.frames.get(newest) {
+                self.screen.put_back(f);
+            }
+            self.events.truncate(before.0);
+            (self.bell_at, self.clipboard_at) = (before.1, before.2);
+            self.counters.too_much += 1;
+            return self.broken();
+        }
+        self.broken_in_a_row = 0;
+        if back > 0 {
+            self.counters.restored += 1;
+            self.counters.furthest = self.counters.furthest.max(back);
+        }
         self.screen.end_step();
         self.counters.steps += 1;
         self.draw |= back > 0 || !i.diff.is_empty();
         if i.to == END {
             self.end = Some(End::ByHost);
-            self.ack_due = Some(now);
-            return;
+            return self.answer(fresh, now);
         }
         self.frames.add(i.to, i.drop_before, &mut self.screen);
         debug_assert!(self.frames.len() <= MAX_FRAMES);

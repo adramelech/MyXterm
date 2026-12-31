@@ -11,6 +11,7 @@ fuzz_target!(|data: &[u8]| {
     let mut kept = Frame::default();
     screen.keep(&mut kept);
     for item in data.split(|b| *b == 0) {
+        screen.allow(item.len() * 4);
         match item.split_first() {
             Some((1, [c, r, ..])) => screen.size(u16::from(*c), u16::from(*r)),
             Some((2, _)) => screen.keep(&mut kept),
@@ -20,6 +21,7 @@ fuzz_target!(|data: &[u8]| {
             }
             _ => screen.feed(item, &mut |_| {}),
         }
+        assert!(screen.overrun() <= 4 * screen.cols() * screen.rows().len() + 20_000);
         let (x, y) = screen.cursor();
         assert!(x < screen.cols() && y < screen.rows().len());
         for row in screen.rows() {

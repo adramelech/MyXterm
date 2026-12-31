@@ -7,6 +7,10 @@
 //! last column, and the second half of an overwritten one is a plain blank.
 //!
 //! Rows are shared between screens and copied when one changes, from a pool: no allocation in the steady state.
+//!
+//! What reads the host's bytes never takes an index. The few places that do take one get it from the cursor, the margins
+//! or the grid, which are inside the screen after every step.
+#![deny(clippy::indexing_slicing)]
 
 use crate::limits::{MAX_CLIPBOARD, MAX_COLS, MAX_MARKS, MAX_ROWS, MAX_TITLE};
 use std::sync::Arc;
@@ -98,6 +102,10 @@ impl Row {
     }
 
     /// The combining characters of a [`Cell::marked`] cell, in order.
+    #[expect(
+        clippy::indexing_slicing,
+        reason = "both ends come from `partition_point`"
+    )]
     pub fn marks(&self, col: usize) -> impl Iterator<Item = char> {
         self.marks[self.marks_at(col)].iter().map(|(_, m)| *m)
     }
@@ -150,6 +158,7 @@ impl Row {
         }
     }
 
+    #[expect(clippy::indexing_slicing, reason = "looked at just before")]
     fn put(&mut self, x: usize, cell: Cell) {
         let Some(old) = self.cells.get(x) else {
             return;
@@ -263,6 +272,9 @@ pub struct Screen {
     rest: Rest,
     pool: Vec<Arc<Row>>,
     unknown: u64,
+    /// Cells written since [`Screen::allow`], and how many may be.
+    work: usize,
+    limit: usize,
 }
 
 /// Rows kept ready.
@@ -276,6 +288,8 @@ impl Screen {
             rest: Rest::blank(0, 0),
             pool: Vec::new(),
             unknown: 0,
+            work: 0,
+            limit: usize::MAX,
         };
         s.size(cols, rows);
         s
@@ -295,6 +309,8 @@ impl Screen {
         };
         self.pool.clear();
         self.rows.clear();
+        // Once more: these rows come from the system.
+        self.work += cols * rows;
         for _ in 0..rows {
             let row = self.blank_row();
             self.rows.push(row);
@@ -378,9 +394,28 @@ impl Screen {
         })
     }
 
+    /// Begins to count what drawing costs. Over `limit` cells nothing more is drawn: see [`Screen::over`].
+    pub fn allow(&mut self, limit: usize) {
+        (self.work, self.limit) = (0, limit);
+    }
+
+    /// It was too much, so the picture is unfinished: put another one back.
+    pub fn over(&self) -> bool {
+        self.work > self.limit
+    }
+
+    /// Cells written over the limit: what one step can cost, never more.
+    pub fn overrun(&self) -> usize {
+        self.work.saturating_sub(self.limit)
+    }
+
     /// Draws one item of a diff. Items end cleanly (W 6), so a sequence cut off at the end is dropped.
     pub fn feed(&mut self, mut bytes: &[u8], heard: &mut dyn FnMut(Heard<'_>)) {
         while let Some((&first, rest)) = bytes.split_first() {
+            if self.over() {
+                return;
+            }
+            self.work += 1;
             bytes = match first {
                 b' '..=b'~' => {
                     let n = bytes.iter().position(|b| !(b' '..=b'~').contains(b));
@@ -392,7 +427,12 @@ impl Screen {
                     let n = bytes.iter().position(|b| *b < 0x80);
                     let (run, rest) = bytes.split_at(n.unwrap_or(bytes.len()));
                     for part in run.utf8_chunks() {
-                        part.valid().chars().for_each(|c| self.wide_or_not(c));
+                        for c in part.valid().chars() {
+                            self.wide_or_not(c);
+                            if self.over() {
+                                return;
+                            }
+                        }
                         if !part.invalid().is_empty() {
                             self.unknown += 1;
                             self.wide_or_not(char::REPLACEMENT_CHARACTER);
@@ -447,7 +487,9 @@ impl Screen {
             return &[];
         };
         let (inner, rest) = bytes.split_at(end);
-        let (last, rest) = (rest[0], &rest[1..]);
+        let Some((&last, rest)) = rest.split_first() else {
+            return &[];
+        };
         let (private, digits) = match inner.split_first() {
             Some((b'?', d)) => (true, d),
             _ => (false, inner),
@@ -468,7 +510,7 @@ impl Screen {
             }
             n += 1;
         }
-        let a = &numbers[..n];
+        let a = numbers.get(..n).unwrap_or(&numbers);
         let at_least_1 = |i: usize| usize::from(a.get(i).copied().unwrap_or(1).max(1));
         let (cols, rows) = (self.rest.cols, self.rows.len());
         let known = match (private, last) {
@@ -495,8 +537,10 @@ impl Screen {
             (false, b'J') if a == [2] => {
                 for y in 0..rows {
                     let row = self.blank_row();
-                    let old = std::mem::replace(&mut self.rows[y], row);
-                    self.recycle(old);
+                    if let Some(there) = self.rows.get_mut(y) {
+                        let old = std::mem::replace(there, row);
+                        self.recycle(old);
+                    }
                 }
                 true
             }
@@ -589,11 +633,11 @@ impl Screen {
 
     fn osc<'a>(&mut self, bytes: &'a [u8], heard: &mut dyn FnMut(Heard<'_>)) -> &'a [u8] {
         let end = bytes.iter().position(|b| *b == 7 || *b == 0x1b);
-        let Some((text, rest)) = end.map(|n| bytes.split_at(n)).filter(|(_, r)| r[0] == 7) else {
+        let (text, rest) = bytes.split_at(end.unwrap_or(bytes.len()));
+        let Some((7, rest)) = rest.split_first() else {
             self.unknown += 1;
-            return end.map_or(&[], |n| &bytes[n..]);
+            return rest;
         };
-        let rest = &rest[1..];
         let text = std::str::from_utf8(text).ok();
         match text.and_then(|t| t.split_once(';')) {
             Some(("0" | "2", title)) => self.set_title(title),
@@ -625,7 +669,10 @@ impl Screen {
             let (x, y, cols, pen) = (self.rest.x, self.rest.y, self.rest.cols, self.rest.pen);
             let (now, later) = run.split_at(run.len().min(cols - x));
             run = later;
-            let row = self.row_mut(y);
+            if self.over() {
+                return;
+            }
+            let row = self.row_mut(y, now.len());
             for (i, b) in now.iter().enumerate() {
                 let cell = Cell {
                     ch: char::from(*b),
@@ -647,7 +694,7 @@ impl Screen {
         } else {
             self.wrap_if_full();
             let (x, y, pen) = (self.rest.x, self.rest.y, self.rest.pen);
-            let row = self.row_mut(y);
+            let row = self.row_mut(y, width);
             let cell = Cell {
                 ch,
                 pen,
@@ -672,7 +719,7 @@ impl Screen {
     fn wrap_if_full(&mut self) {
         if self.rest.wrap {
             let y = self.rest.y;
-            self.row_mut(y).wrapped = true;
+            self.row_mut(y, 1).wrapped = true;
             self.rest.x = 0;
             self.line_feed();
         }
@@ -684,6 +731,7 @@ impl Screen {
     }
 
     /// A character without a width belongs to the one before it.
+    #[expect(clippy::indexing_slicing, reason = "the cursor is inside the grid")]
     fn mark(&mut self, mark: char) {
         let (y, mut x) = (self.rest.y, self.rest.x);
         if !self.rest.wrap {
@@ -692,7 +740,7 @@ impl Screen {
             };
             x = before;
         }
-        let row = self.row_mut(y);
+        let row = self.row_mut(y, 1);
         if row.cells[x].part == Part::Second {
             x = x.saturating_sub(1);
         }
@@ -703,11 +751,13 @@ impl Screen {
         }
     }
 
+    #[expect(clippy::indexing_slicing, reason = "the margins are inside the grid")]
     fn line_feed(&mut self) {
         self.rest.wrap = false;
         if self.rest.y == self.rest.bottom {
             let (top, bottom) = (self.rest.top, self.rest.bottom);
             let new = self.blank_row();
+            self.work += (bottom - top) / 8;
             self.rows[top..=bottom].rotate_left(1);
             let old = std::mem::replace(&mut self.rows[bottom], new);
             self.recycle(old);
@@ -718,15 +768,23 @@ impl Screen {
 
     fn erase(&mut self, from: usize, to: usize) {
         let (y, blank) = (self.rest.y, self.rest.pen.blank());
-        let row = self.row_mut(y);
+        let row = self.row_mut(y, to.saturating_sub(from));
         for x in from..to {
             row.put(x, blank);
         }
     }
 
-    /// The row for writing. One that a kept screen shares is copied first.
-    fn row_mut(&mut self, y: usize) -> &mut Row {
+    /// The row, to write `cells` of it. One that a kept screen shares is copied first. Marks make each cell dearer: the
+    /// later ones move.
+    #[expect(
+        clippy::indexing_slicing,
+        reason = "the callers' row is inside the grid"
+    )]
+    fn row_mut(&mut self, y: usize, cells: usize) -> &mut Row {
+        let marks = self.rows[y].marks.len();
+        self.work += cells * (1 + marks / 64);
         if Arc::get_mut(&mut self.rows[y]).is_none() {
+            self.work += self.rest.cols + marks;
             let mut own = self.new_row();
             Arc::make_mut(&mut own).copy_from(&self.rows[y]);
             self.rows[y] = own;
@@ -748,6 +806,7 @@ impl Screen {
     }
 
     fn blank_row(&mut self) -> Arc<Row> {
+        self.work += self.rest.cols;
         let mut row = self.new_row();
         Arc::make_mut(&mut row).fill(self.rest.cols, self.rest.pen.blank());
         row
@@ -779,4 +838,5 @@ pub fn width(ch: char) -> usize {
 }
 
 #[cfg(test)]
+#[allow(clippy::indexing_slicing)]
 mod tests;

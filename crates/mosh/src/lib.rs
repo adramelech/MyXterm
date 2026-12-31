@@ -30,7 +30,7 @@ pub mod fake;
 #[cfg(any(test, feature = "fake-server"))]
 pub mod inside;
 
-pub use client::{Client, Counters, End, Event, Health, Millis, Received, Taken};
+pub use client::{Client, Counters, End, Event, Health, Millis, Received, SILENT, Taken};
 pub use key::{BadKey, SessionKey};
 pub use seal::Datagram;
 
