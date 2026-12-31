@@ -657,6 +657,11 @@ src = "The remote computer hasn't taken the folders yet. If it stays like this, 
 tgt = "Удалённый компьютер ещё не принял папки. Если так и остаётся, подключитесь заново."
 draft = "machine"
 
+[msg.04d79150f7b3aa3b]
+src = "Links of other programs wait: {n}. The first is {target}. Nothing is connected."
+tgt = "Ссылок других программ ожидает: {n}. Первая: {target}. Ничего не подключено."
+draft = "machine"
+
 [msg.04d9f8fee5a51e64]
 src = "Logging can't be stopped: a policy requires it for production sessions."
 tgt = "Журнал нельзя остановить: политика требует его для сессий PROD."
@@ -813,6 +818,12 @@ draft = "machine"
 [msg.05bd3352dd6a673e]
 src = "Deleting {name}…"
 tgt = "{name}: удаление…"
+draft = "machine"
+
+[msg.05c4ee84b6d4f345]
+ctx = "links of other programs"
+src = "Use MyXterm"
+tgt = "Использовать MyXterm"
 draft = "machine"
 
 [msg.05c8938c23fcf19b]
@@ -1574,6 +1585,11 @@ src = "Previous version"
 tgt = "Предыдущая версия"
 draft = "machine"
 
+[msg.0bfeebc3a4786ea3]
+src = "Nothing was disconnected. “Tiles: back to tabs” in the command box makes them tabs again."
+tgt = "Ничего не отключено. «Плитки: обратно во вкладки» в строке команд снова сделает их вкладками."
+draft = "machine"
+
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "Этот контейнер теперь называется «{name}». Посмотрите список ещё раз."
@@ -1918,6 +1934,11 @@ draft = "machine"
 [msg.0f214421ad8f1930]
 src = "Take them as one"
 tgt = "Считать одной сессией"
+draft = "machine"
+
+[msg.0f2dab1215aa57d6]
+src = "Open the saved session {name}"
+tgt = "Открыть сохранённую сессию {name}"
 draft = "machine"
 
 [msg.0f2fd8a3c04980c5]
@@ -2710,6 +2731,11 @@ src = "From the selection."
 tgt = "Из выделенного."
 draft = "machine"
 
+[msg.158732ce7bb16c15]
+src = "Another program wants to open {target}. Nothing is connected."
+tgt = "Другая программа хочет открыть {target}. Ничего не подключено."
+draft = "machine"
+
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "«{label}» берётся из менеджера паролей и пока не используется в запусках"
@@ -2883,6 +2909,11 @@ draft = "machine"
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} ещё занят: {what}. Обновите список, чтобы увидеть результат."
+draft = "machine"
+
+[msg.16a9864133824d78]
+src = "Tiles: back to tabs"
+tgt = "Плитки: обратно во вкладки"
 draft = "machine"
 
 [msg.16abf88be3d05ec6]
@@ -3573,11 +3604,6 @@ draft = "machine"
 [msg.1c0f22e632f97f78]
 src = "opened last"
 tgt = "открыто последним"
-draft = "machine"
-
-[msg.1c13be5c3e20d4a5]
-src = "How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
-tgt = "Насколько широкой может быть вкладка на панели. «Широкая» вмещает длинные имена сессий; «Компактная» вмещает больше вкладок и показывает метку PROD цветной точкой (цвет PROD у вкладки и полоса идентификации над терминалом остаются прежними). Наведите на вкладку, чтобы увидеть полное имя."
 draft = "machine"
 
 [msg.1c1a0f50ab32659c]
@@ -5035,6 +5061,11 @@ src = "Show hidden files"
 tgt = "Показать скрытые файлы"
 draft = "machine"
 
+[msg.26a53cebc884c043]
+src = "Windows doesn't let the Store version open these links."
+tgt = "Windows не позволяет версии из Store открывать эти ссылки."
+draft = "machine"
+
 [msg.26b07de03662e57c]
 src_one = "Delete {n} session"
 src_other = "Delete {n} sessions"
@@ -5146,6 +5177,11 @@ draft = "machine"
 [msg.27c2435ed1663199]
 src = "High contrast"
 tgt = "Высокая контрастность"
+draft = "machine"
+
+[msg.27ce0684b68eb609]
+src = "Tiles: four tabs as a grid"
+tgt = "Плитки: четыре вкладки сеткой"
 draft = "machine"
 
 [msg.27d5dc52435c03e7]
@@ -6094,6 +6130,11 @@ src = "Click into MyXterm to decide"
 tgt = "Щёлкните в окне MyXterm, чтобы принять решение"
 draft = "machine"
 
+[msg.2e748d90ffbfdf9c]
+src = "A link was not opened: MyXterm reads only ssh:// and telnet:// with a user name, a host and a port."
+tgt = "Ссылка не открыта: MyXterm читает только ssh:// и telnet:// с именем пользователя, хостом и портом."
+draft = "machine"
+
 [msg.2e91697be30e3ff6]
 ctx = "card title"
 src = "Untrusted certificate"
@@ -6697,6 +6738,11 @@ src = "If it asks for a password, answer in the terminal pane."
 tgt = "Если он спросит пароль, ответьте в панели терминала."
 draft = "machine"
 
+[msg.33870f99da233be0]
+src = "MyXterm shows where a link leads and connects only after you press a button there. A password in a link is never used."
+tgt = "MyXterm показывает, куда ведёт ссылка, и подключается только после нажатия кнопки. Пароль из ссылки никогда не используется."
+draft = "machine"
+
 [msg.338d8799f3d81e54]
 src = "Skipped versions"
 tgt = "Пропущенные версии"
@@ -7083,6 +7129,11 @@ draft = "machine"
 [msg.3707c1dad604d69e]
 src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
 tgt = "Последняя строка ждёт вашего Enter в командной строке. Если после неё есть пустая строка, выполнится и она."
+draft = "machine"
+
+[msg.371076178066aee6]
+src = "This tab has no tiles."
+tgt = "На этой вкладке нет плиток."
 draft = "machine"
 
 [msg.37129413a55959ab]
@@ -8277,6 +8328,11 @@ src = "waiting for your answer"
 tgt = "ждёт вашего ответа"
 draft = "machine"
 
+[msg.4001dbaa494f0e1f]
+src = "Tiles: all tabs of this window as a grid"
+tgt = "Плитки: все вкладки этого окна сеткой"
+draft = "machine"
+
 [msg.40184f2900692c4f]
 src = "the secret that Proxmox showed once"
 tgt = "секрет, который Proxmox показал один раз"
@@ -8850,6 +8906,12 @@ src = "Log folder"
 tgt = "Папка журналов"
 draft = "machine"
 
+[msg.4450b7b79d91febb]
+ctx = "link card"
+src = "Don't open"
+tgt = "Не открывать"
+draft = "machine"
+
 [msg.44538c1a58cb9e5c]
 ctx = "tab title"
 src = "SSH keys"
@@ -8935,6 +8997,11 @@ draft = "machine"
 [msg.4516fb03d6d33915]
 src = "This account seems to have no terminal. Its files may still open."
 tgt = "Похоже, у этой учётной записи нет терминала. Её файлы, возможно, всё же откроются."
+draft = "machine"
+
+[msg.45174fb3153cdfb9]
+src = "Not enough room: a tab holds at most 16 panes"
+tgt = "Нет места: во вкладке не больше 16 панелей"
 draft = "machine"
 
 [msg.451940ae424c36d0]
@@ -15152,6 +15219,12 @@ src = "Choose a folder on the drive, not the whole drive."
 tgt = "Выберите папку на диске, а не весь диск."
 draft = "machine"
 
+[msg.7498cfc7430e70d7]
+ctx = "links of other programs"
+src = "Don't use MyXterm"
+tgt = "Не использовать MyXterm"
+draft = "machine"
+
 [msg.749e444a7600ad91]
 ctx = "highlight rule"
 src = "Close"
@@ -15570,6 +15643,11 @@ src = "Each file is written to a temporary name, verified, then moved into place
 tgt = "Каждый файл записывается под временным именем, проверяется, затем перемещается на место; о существующих файлах будет вопрос."
 draft = "machine"
 
+[msg.776d596891a5d33c]
+src = "Tiles need at least two connected terminal tabs in this window."
+tgt = "Для плиток нужны хотя бы две подключённые вкладки терминала в этом окне."
+draft = "machine"
+
 [msg.7777bf0f06610e0d]
 src = "Leave it out here"
 tgt = "Не брать на этот компьютер"
@@ -15981,6 +16059,14 @@ src = "The first shortcut of a command is the one menus and tooltips show. Keys 
 tgt = "Меню и подсказки показывают первое сочетание команды. Клавиши, нужные оболочке или редактору, использовать нельзя. Хранится в keys.toml рядом с остальными настройками."
 draft = "machine"
 
+[msg.7a24d21c19872998]
+src_one = "{n} more saved session leads there. Open it from the session list."
+src_other = "{n} more saved sessions lead there. Open them from the session list."
+tgt_one = "Туда ведёт ещё {n} сохранённая сессия. Откройте её из списка сессий."
+tgt_few = "Туда ведут ещё {n} сохранённые сессии. Откройте их из списка сессий."
+tgt_many = "Туда ведут ещё {n} сохранённых сессий. Откройте их из списка сессий."
+draft = "machine"
+
 [msg.7a42f28aee580986]
 src = "Records were removed from the end: {reason}"
 tgt = "С конца удалены записи: {reason}"
@@ -16169,6 +16255,11 @@ draft = "machine"
 [msg.7c15877f9d3e37ef]
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
 tgt = "Сейчас ничего не отличается от разрешения. Если оно остаётся приостановленным, отзовите его и выдайте заново."
+draft = "machine"
+
+[msg.7c189c96645cd70a]
+src = "Asking the system…"
+tgt = "Запрос к системе…"
 draft = "machine"
 
 [msg.7c1bd9fe5beb8e80]
@@ -17047,6 +17138,11 @@ draft = "machine"
 ctx = "download folder"
 src = "Downloads"
 tgt = "Загрузки"
+draft = "machine"
+
+[msg.82d8ae29606a2555]
+src = "There was a password in the link. MyXterm didn't keep it: whoever sees the link sees the password."
+tgt = "В ссылке был пароль. MyXterm его не сохранил: кто видит ссылку, видит и пароль."
 draft = "machine"
 
 [msg.82db9d2bc59dab35]
@@ -19699,6 +19795,11 @@ src = "applies to new sessions"
 tgt = "действует для новых сессий"
 draft = "machine"
 
+[msg.981c5811ac8a21fc]
+src = "Another program asked MyXterm to open it. Nothing connects until you choose."
+tgt = "Другая программа попросила MyXterm открыть её. Ничего не подключится, пока вы не выберете."
+draft = "machine"
+
 [msg.983997ac309779b5]
 src = "Recordings stay on this computer and are not encrypted. A password that a program showed on the screen is in them: look before you give one away."
 tgt = "Записи остаются на этом компьютере и не зашифрованы. Пароль, который программа показала на экране, в них есть: посмотрите запись, прежде чем её отдавать."
@@ -20793,6 +20894,11 @@ src = "the folder for edited copies is a file; remove it and try again"
 tgt = "папка для изменяемых копий — это файл; удалите его и повторите"
 draft = "machine"
 
+[msg.9ffe148faaad7f9d]
+src = "No program opens ssh:// and telnet:// links on this computer."
+tgt = "На этом компьютере ни одна программа не открывает ссылки ssh:// и telnet://."
+draft = "machine"
+
 [msg.a000831163c1e31f]
 ctx = "panel title"
 src = "Monitor"
@@ -21278,6 +21384,14 @@ src = "Nothing deleted in the last 30 days."
 tgt = "За последние 30 дней ничего не удалялось."
 draft = "machine"
 
+[msg.a3a92fab93e76f06]
+src_one = "{n} tab stays as it is: a tab holds at most {max} panes."
+src_other = "{n} tabs stay as they are: a tab holds at most {max} panes."
+tgt_one = "{n} вкладка остаётся как есть: на вкладке не больше {max} панелей."
+tgt_few = "{n} вкладки остаются как есть: на вкладке не больше {max} панелей."
+tgt_many = "{n} вкладок остаются как есть: на вкладке не больше {max} панелей."
+draft = "machine"
+
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Копирует указанный файл в папку «Загрузки»"
@@ -21359,6 +21473,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm проверяет GitHub на наличие новых версий при запуске и раз в сутки."
+draft = "machine"
+
+[msg.a4aca8dd4d1edabb]
+src = "Open an SSH link?"
+tgt = "Открыть ссылку SSH?"
 draft = "machine"
 
 [msg.a4bcabf0f72dbb87]
@@ -22573,6 +22692,12 @@ src = "Import from WindTerm…"
 tgt = "Импорт из WindTerm…"
 draft = "machine"
 
+[msg.ad8eb82922403aee]
+ctx = "links of other programs"
+src = "Close"
+tgt = "Закрыть"
+draft = "machine"
+
 [msg.ad90cdefa7a73231]
 src = "“{name}” ({size})"
 tgt = "«{name}» ({size})"
@@ -22707,6 +22832,11 @@ draft = "machine"
 [msg.ae9d645856ccf9af]
 src = "Keyboard shortcuts"
 tgt = "Сочетания клавиш"
+draft = "machine"
+
+[msg.aea41287da2eb1a8]
+src = "How wide a tab in the strip can be. A longer name gets more while the strip has room, except in Compact. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
+tgt = "Насколько широкой может быть вкладка на панели. Более длинное имя получает больше места, пока оно есть на панели, кроме варианта «Компактная». «Широкая» вмещает длинные имена сессий; «Компактная» вмещает больше вкладок и показывает метку PROD цветной точкой (цвет PROD у вкладки и полоса идентификации над терминалом остаются прежними). Наведите на вкладку, чтобы увидеть полное имя."
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -23069,6 +23199,11 @@ draft = "machine"
 [msg.b0b71a97a33578db]
 src = "Sound is on, but the remote computer has no sound channel open right now."
 tgt = "Звук включён, но сейчас у удалённого компьютера нет открытого звукового канала."
+draft = "machine"
+
+[msg.b0bb648bf8a54c60]
+src = "The program xdg-mime is missing: your system can't be asked. It is in the package xdg-utils."
+tgt = "Нет программы xdg-mime: систему нельзя спросить. Она входит в пакет xdg-utils."
 draft = "machine"
 
 [msg.b0bd9011b8c22314]
@@ -23837,6 +23972,11 @@ src_other = "{n} unsupported settings not applied"
 tgt_one = "{n} неподдерживаемая настройка не применена"
 tgt_few = "{n} неподдерживаемые настройки не применены"
 tgt_many = "{n} неподдерживаемых настроек не применено"
+draft = "machine"
+
+[msg.b62ef15d8f0c91df]
+src = "Open ssh:// and telnet:// links with MyXterm"
+tgt = "Открывать ссылки ssh:// и telnet:// в MyXterm"
 draft = "machine"
 
 [msg.b62fce700d765afc]
@@ -26452,6 +26592,11 @@ src = "Clear all"
 tgt = "Очистить всё"
 draft = "machine"
 
+[msg.c9644b4a2059adf4]
+src = "Open ssh:// links with MyXterm…"
+tgt = "Открывать ссылки ssh:// в MyXterm…"
+draft = "machine"
+
 [msg.c9685eec8614fde9]
 src = "The program in it ends on the host, also for others who have this tmux session open:"
 tgt = "Программа в ней завершится на хосте, в том числе для других, у кого открыт этот сеанс tmux:"
@@ -26657,6 +26802,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Saving…"
 tgt = "Сохранение…"
+draft = "machine"
+
+[msg.cad93700f1153c3e]
+src = "another copy of MyXterm"
+tgt = "другая копия MyXterm"
 draft = "machine"
 
 [msg.cadc23481dff6815]
@@ -26950,6 +27100,11 @@ draft = "machine"
 [msg.cd36d84200332eac]
 src = "Asking the agent…"
 tgt = "Запрос к агенту…"
+draft = "machine"
+
+[msg.cd3fd517395245c9]
+src = "Connect without a saved session"
+tgt = "Подключиться без сохранённой сессии"
 draft = "machine"
 
 [msg.cd40e138d5105f93]
@@ -28395,6 +28550,11 @@ src = "Ask where to save each download"
 tgt = "Спрашивать, куда сохранить каждую загрузку"
 draft = "machine"
 
+[msg.d7535ffb6f86cddf]
+src = "Telnet is not encrypted: what you type, passwords too, can be read on the way."
+tgt = "Telnet не шифруется: всё, что вы вводите, включая пароли, можно прочитать по пути."
+draft = "machine"
+
 [msg.d75380a5b99eca1d]
 src = "Sign-in cancelled. Reload to sign in again."
 tgt = "Вход отменён. Обновите страницу, чтобы войти снова."
@@ -28486,6 +28646,11 @@ draft = "machine"
 [msg.d818284ae763f960]
 src = "Own icon"
 tgt = "Свой значок"
+draft = "machine"
+
+[msg.d821de1066e6d26a]
+src = "MyXterm opens ssh:// and telnet:// links."
+tgt = "MyXterm открывает ссылки ssh:// и telnet://."
 draft = "machine"
 
 [msg.d8238666a8aba25a]
@@ -28784,11 +28949,6 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy host"
 tgt = "Хост прокси"
-draft = "machine"
-
-[msg.da9b46ce2713ac07]
-src = "Not enough room: a tab holds at most 9 panes"
-tgt = "Нет места: во вкладке не больше 9 панелей"
 draft = "machine"
 
 [msg.daa58033bd0fca32]
@@ -31544,6 +31704,11 @@ src = "PROD: “{name}” would accept connections from the network into a PROD 
 tgt = "PROD: «{name}» будет принимать подключения из сети к PROD-хосту. Нажмите «Запустить» ещё раз, чтобы разрешить сетевые прослушиватели до перезапуска приложения и запустить его; Esc — отмена."
 draft = "machine"
 
+[msg.ee57854df27dc078]
+src = "Another program opens these links now: {name}"
+tgt = "Сейчас эти ссылки открывает другая программа: {name}"
+draft = "machine"
+
 [msg.ee5828b4169bf236]
 src = "the staging folder belongs to another user"
 tgt = "промежуточная папка принадлежит другому пользователю"
@@ -32063,6 +32228,11 @@ draft = "machine"
 [msg.f2270bd0f94b28da]
 src = "Wireshark didn't start: {m}"
 tgt = "Wireshark не запустился: {m}"
+draft = "machine"
+
+[msg.f23bf07048ec8ff7]
+src = "Open a Telnet link?"
+tgt = "Открыть ссылку Telnet?"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -33151,6 +33321,11 @@ draft = "machine"
 [msg.fa02759423c5ca3a]
 src = "{name} → {path}  {size}  SHA-256 {sha}"
 tgt = "{name} → {path}  {size}  SHA-256 {sha}"
+draft = "machine"
+
+[msg.fa0372055a622259]
+src = "Tiles: two tabs side by side"
+tgt = "Плитки: две вкладки рядом"
 draft = "machine"
 
 [msg.fa076cd4618fd8ed]

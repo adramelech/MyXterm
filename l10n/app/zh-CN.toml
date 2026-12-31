@@ -642,6 +642,11 @@ src = "The remote computer hasn't taken the folders yet. If it stays like this, 
 tgt = "远程计算机尚未接受这些文件夹。如果一直如此，请重新连接。"
 draft = "machine"
 
+[msg.04d79150f7b3aa3b]
+src = "Links of other programs wait: {n}. The first is {target}. Nothing is connected."
+tgt = "等待中的其他程序链接：{n}。第一个是 {target}。尚未建立任何连接。"
+draft = "machine"
+
 [msg.04d9f8fee5a51e64]
 src = "Logging can't be stopped: a policy requires it for production sessions."
 tgt = "无法停止日志记录：策略要求生产会话必须记录日志。"
@@ -793,6 +798,12 @@ draft = "machine"
 [msg.05bd3352dd6a673e]
 src = "Deleting {name}…"
 tgt = "正在删除 {name}…"
+draft = "machine"
+
+[msg.05c4ee84b6d4f345]
+ctx = "links of other programs"
+src = "Use MyXterm"
+tgt = "使用 MyXterm"
 draft = "machine"
 
 [msg.05c8938c23fcf19b]
@@ -1546,6 +1557,11 @@ src = "Previous version"
 tgt = "上一个版本"
 draft = "machine"
 
+[msg.0bfeebc3a4786ea3]
+src = "Nothing was disconnected. “Tiles: back to tabs” in the command box makes them tabs again."
+tgt = "没有断开任何连接。命令框中的“平铺：恢复为标签页”可将它们变回标签页。"
+draft = "machine"
+
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "此容器现在名为“{name}”。请重新查看列表。"
@@ -1880,6 +1896,11 @@ draft = "machine"
 [msg.0f214421ad8f1930]
 src = "Take them as one"
 tgt = "视为同一个"
+draft = "machine"
+
+[msg.0f2dab1215aa57d6]
+src = "Open the saved session {name}"
+tgt = "打开已保存的会话 {name}"
 draft = "machine"
 
 [msg.0f2fd8a3c04980c5]
@@ -2656,6 +2677,11 @@ src = "From the selection."
 tgt = "来自所选内容。"
 draft = "machine"
 
+[msg.158732ce7bb16c15]
+src = "Another program wants to open {target}. Nothing is connected."
+tgt = "另一个程序想打开 {target}。尚未建立任何连接。"
+draft = "machine"
+
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "“{label}”来自密码管理器，暂不用于运行"
@@ -2825,6 +2851,11 @@ draft = "machine"
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} 仍在处理 {what}。请刷新以查看结果。"
+draft = "machine"
+
+[msg.16a9864133824d78]
+src = "Tiles: back to tabs"
+tgt = "平铺：恢复为标签页"
 draft = "machine"
 
 [msg.16abf88be3d05ec6]
@@ -3507,11 +3538,6 @@ draft = "machine"
 [msg.1c0f22e632f97f78]
 src = "opened last"
 tgt = "最近打开"
-draft = "machine"
-
-[msg.1c13be5c3e20d4a5]
-src = "How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
-tgt = "标签栏中标签页的宽度。“宽”适合较长的会话名；“紧凑”可容纳更多标签页，并将 PROD 标签显示为彩色圆点（标签页的 PROD 颜色和终端上方的身份栏保持不变）。将鼠标悬停在标签页上可查看完整名称。"
 draft = "machine"
 
 [msg.1c1a0f50ab32659c]
@@ -4945,6 +4971,11 @@ src = "Show hidden files"
 tgt = "显示隐藏文件"
 draft = "machine"
 
+[msg.26a53cebc884c043]
+src = "Windows doesn't let the Store version open these links."
+tgt = "Windows 不允许应用商店版本打开这些链接。"
+draft = "machine"
+
 [msg.26b07de03662e57c]
 src_one = "Delete {n} session"
 src_other = "Delete {n} sessions"
@@ -5054,6 +5085,11 @@ draft = "machine"
 [msg.27c2435ed1663199]
 src = "High contrast"
 tgt = "高对比度"
+draft = "machine"
+
+[msg.27ce0684b68eb609]
+src = "Tiles: four tabs as a grid"
+tgt = "平铺：四个标签页排成网格"
 draft = "machine"
 
 [msg.27d5dc52435c03e7]
@@ -5982,6 +6018,11 @@ src = "Click into MyXterm to decide"
 tgt = "点击 MyXterm 窗口后再做决定"
 draft = "machine"
 
+[msg.2e748d90ffbfdf9c]
+src = "A link was not opened: MyXterm reads only ssh:// and telnet:// with a user name, a host and a port."
+tgt = "有一个链接未打开：MyXterm 只读取带有用户名、主机和端口的 ssh:// 和 telnet://。"
+draft = "machine"
+
 [msg.2e91697be30e3ff6]
 ctx = "card title"
 src = "Untrusted certificate"
@@ -6575,6 +6616,11 @@ src = "If it asks for a password, answer in the terminal pane."
 tgt = "如果它询问密码，请在终端窗格中回答。"
 draft = "machine"
 
+[msg.33870f99da233be0]
+src = "MyXterm shows where a link leads and connects only after you press a button there. A password in a link is never used."
+tgt = "MyXterm 会显示链接指向的位置，只有在您按下其中的按钮后才会连接。链接中的密码绝不会被使用。"
+draft = "machine"
+
 [msg.338d8799f3d81e54]
 src = "Skipped versions"
 tgt = "已跳过的版本"
@@ -6955,6 +7001,11 @@ draft = "machine"
 [msg.3707c1dad604d69e]
 src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
 tgt = "最后一行会停在提示符处，等您按 Enter。如果其后有一个空行，它也会执行。"
+draft = "machine"
+
+[msg.371076178066aee6]
+src = "This tab has no tiles."
+tgt = "此标签页没有平铺。"
 draft = "machine"
 
 [msg.37129413a55959ab]
@@ -8119,6 +8170,11 @@ src = "waiting for your answer"
 tgt = "等待你的回应"
 draft = "machine"
 
+[msg.4001dbaa494f0e1f]
+src = "Tiles: all tabs of this window as a grid"
+tgt = "平铺：此窗口的所有标签页排成网格"
+draft = "machine"
+
 [msg.40184f2900692c4f]
 src = "the secret that Proxmox showed once"
 tgt = "Proxmox 只显示过一次的密钥"
@@ -8684,6 +8740,12 @@ src = "Log folder"
 tgt = "日志文件夹"
 draft = "machine"
 
+[msg.4450b7b79d91febb]
+ctx = "link card"
+src = "Don't open"
+tgt = "不打开"
+draft = "machine"
+
 [msg.44538c1a58cb9e5c]
 ctx = "tab title"
 src = "SSH keys"
@@ -8767,6 +8829,11 @@ draft = "machine"
 [msg.4516fb03d6d33915]
 src = "This account seems to have no terminal. Its files may still open."
 tgt = "此账户似乎没有终端，但其文件也许仍可打开。"
+draft = "machine"
+
+[msg.45174fb3153cdfb9]
+src = "Not enough room: a tab holds at most 16 panes"
+tgt = "空间不足：一个标签页最多容纳 16 个窗格"
 draft = "machine"
 
 [msg.451940ae424c36d0]
@@ -14858,6 +14925,12 @@ src = "Choose a folder on the drive, not the whole drive."
 tgt = "请选择驱动器上的文件夹，而不是整个驱动器。"
 draft = "machine"
 
+[msg.7498cfc7430e70d7]
+ctx = "links of other programs"
+src = "Don't use MyXterm"
+tgt = "不使用 MyXterm"
+draft = "machine"
+
 [msg.749e444a7600ad91]
 ctx = "highlight rule"
 src = "Close"
@@ -15274,6 +15347,11 @@ src = "Each file is written to a temporary name, verified, then moved into place
 tgt = "每个文件先以临时名称写入并校验，然后移到目标位置；对已存在的文件会询问你。"
 draft = "machine"
 
+[msg.776d596891a5d33c]
+src = "Tiles need at least two connected terminal tabs in this window."
+tgt = "平铺至少需要此窗口中有两个已连接的终端标签页。"
+draft = "machine"
+
 [msg.7777bf0f06610e0d]
 src = "Leave it out here"
 tgt = "不纳入此处"
@@ -15675,6 +15753,12 @@ src = "The first shortcut of a command is the one menus and tooltips show. Keys 
 tgt = "菜单和工具提示显示命令的第一个快捷键。Shell 或编辑器需要的按键不能使用。保存在其他设置旁边的 keys.toml 中。"
 draft = "machine"
 
+[msg.7a24d21c19872998]
+src_one = "{n} more saved session leads there. Open it from the session list."
+src_other = "{n} more saved sessions lead there. Open them from the session list."
+tgt_other = "还有 {n} 个已保存的会话指向那里。请从会话列表中打开。"
+draft = "machine"
+
 [msg.7a42f28aee580986]
 src = "Records were removed from the end: {reason}"
 tgt = "末尾的记录已被删除：{reason}"
@@ -15863,6 +15947,11 @@ draft = "machine"
 [msg.7c15877f9d3e37ef]
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
 tgt = "现在与授权没有任何不同。如果仍处于暂停状态，请撤销后重新授权。"
+draft = "machine"
+
+[msg.7c189c96645cd70a]
+src = "Asking the system…"
+tgt = "正在询问系统…"
 draft = "machine"
 
 [msg.7c1bd9fe5beb8e80]
@@ -16725,6 +16814,11 @@ draft = "machine"
 ctx = "download folder"
 src = "Downloads"
 tgt = "下载"
+draft = "machine"
+
+[msg.82d8ae29606a2555]
+src = "There was a password in the link. MyXterm didn't keep it: whoever sees the link sees the password."
+tgt = "链接中包含密码。MyXterm 没有保留它：任何看到链接的人都能看到密码。"
 draft = "machine"
 
 [msg.82db9d2bc59dab35]
@@ -19335,6 +19429,11 @@ src = "applies to new sessions"
 tgt = "应用于新会话"
 draft = "machine"
 
+[msg.981c5811ac8a21fc]
+src = "Another program asked MyXterm to open it. Nothing connects until you choose."
+tgt = "另一个程序请求 MyXterm 打开它。在您选择之前不会建立任何连接。"
+draft = "machine"
+
 [msg.983997ac309779b5]
 src = "Recordings stay on this computer and are not encrypted. A password that a program showed on the screen is in them: look before you give one away."
 tgt = "录像保存在此计算机上，且未加密。程序显示在屏幕上的密码也在其中：交给他人之前请先查看。"
@@ -20411,6 +20510,11 @@ src = "the folder for edited copies is a file; remove it and try again"
 tgt = "用于存放已编辑副本的文件夹是一个文件；请将其删除后重试"
 draft = "machine"
 
+[msg.9ffe148faaad7f9d]
+src = "No program opens ssh:// and telnet:// links on this computer."
+tgt = "此计算机上没有程序打开 ssh:// 和 telnet:// 链接。"
+draft = "machine"
+
 [msg.a000831163c1e31f]
 ctx = "panel title"
 src = "Monitor"
@@ -20892,6 +20996,12 @@ src = "Nothing deleted in the last 30 days."
 tgt = "过去 30 天内没有删除任何内容。"
 draft = "machine"
 
+[msg.a3a92fab93e76f06]
+src_one = "{n} tab stays as it is: a tab holds at most {max} panes."
+src_other = "{n} tabs stay as they are: a tab holds at most {max} panes."
+tgt_other = "{n} 个标签页保持原样：一个标签页最多容纳 {max} 个窗格。"
+draft = "machine"
+
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "将输入的文件复制到“下载”文件夹"
@@ -20973,6 +21083,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm 在启动时以及每天一次检查 GitHub 上的新版本。"
+draft = "machine"
+
+[msg.a4aca8dd4d1edabb]
+src = "Open an SSH link?"
+tgt = "打开 SSH 链接？"
 draft = "machine"
 
 [msg.a4bcabf0f72dbb87]
@@ -22151,6 +22266,12 @@ src = "Import from WindTerm…"
 tgt = "从 WindTerm 导入…"
 draft = "machine"
 
+[msg.ad8eb82922403aee]
+ctx = "links of other programs"
+src = "Close"
+tgt = "关闭"
+draft = "machine"
+
 [msg.ad90cdefa7a73231]
 src = "“{name}” ({size})"
 tgt = "“{name}”（{size}）"
@@ -22283,6 +22404,11 @@ draft = "machine"
 [msg.ae9d645856ccf9af]
 src = "Keyboard shortcuts"
 tgt = "键盘快捷键"
+draft = "machine"
+
+[msg.aea41287da2eb1a8]
+src = "How wide a tab in the strip can be. A longer name gets more while the strip has room, except in Compact. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
+tgt = "标签栏中标签页的宽度。只要标签栏有空间，较长的名称会获得更多宽度（“紧凑”除外）。“宽”适合较长的会话名；“紧凑”可容纳更多标签页，并将 PROD 标签显示为彩色圆点（标签页的 PROD 颜色和终端上方的身份栏保持不变）。将鼠标悬停在标签页上可查看完整名称。"
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -22635,6 +22761,11 @@ draft = "machine"
 [msg.b0b71a97a33578db]
 src = "Sound is on, but the remote computer has no sound channel open right now."
 tgt = "声音已开启，但远程计算机目前没有打开声音通道。"
+draft = "machine"
+
+[msg.b0bb648bf8a54c60]
+src = "The program xdg-mime is missing: your system can't be asked. It is in the package xdg-utils."
+tgt = "缺少程序 xdg-mime：无法询问您的系统。它包含在 xdg-utils 软件包中。"
 draft = "machine"
 
 [msg.b0bd9011b8c22314]
@@ -23389,6 +23520,11 @@ ctx = "import result"
 src_one = "{n} unsupported setting not applied"
 src_other = "{n} unsupported settings not applied"
 tgt_other = "{n} 项不支持的设置未应用"
+draft = "machine"
+
+[msg.b62ef15d8f0c91df]
+src = "Open ssh:// and telnet:// links with MyXterm"
+tgt = "用 MyXterm 打开 ssh:// 和 telnet:// 链接"
 draft = "machine"
 
 [msg.b62fce700d765afc]
@@ -25954,6 +26090,11 @@ src = "Clear all"
 tgt = "全部清除"
 draft = "machine"
 
+[msg.c9644b4a2059adf4]
+src = "Open ssh:// links with MyXterm…"
+tgt = "用 MyXterm 打开 ssh:// 链接…"
+draft = "machine"
+
 [msg.c9685eec8614fde9]
 src = "The program in it ends on the host, also for others who have this tmux session open:"
 tgt = "其中的程序将在主机上结束，对打开了此 tmux 会话的其他人也是如此："
@@ -26157,6 +26298,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Saving…"
 tgt = "正在保存…"
+draft = "machine"
+
+[msg.cad93700f1153c3e]
+src = "another copy of MyXterm"
+tgt = "MyXterm 的另一个副本"
 draft = "machine"
 
 [msg.cadc23481dff6815]
@@ -26446,6 +26592,11 @@ draft = "machine"
 [msg.cd36d84200332eac]
 src = "Asking the agent…"
 tgt = "正在询问 SSH 代理…"
+draft = "machine"
+
+[msg.cd3fd517395245c9]
+src = "Connect without a saved session"
+tgt = "不使用已保存的会话连接"
 draft = "machine"
 
 [msg.cd40e138d5105f93]
@@ -27863,6 +28014,11 @@ src = "Ask where to save each download"
 tgt = "每次下载时询问保存位置"
 draft = "machine"
 
+[msg.d7535ffb6f86cddf]
+src = "Telnet is not encrypted: what you type, passwords too, can be read on the way."
+tgt = "Telnet 未加密：您输入的内容（包括密码）可能在传输途中被读取。"
+draft = "machine"
+
 [msg.d75380a5b99eca1d]
 src = "Sign-in cancelled. Reload to sign in again."
 tgt = "登录已取消。重新加载以再次登录。"
@@ -27952,6 +28108,11 @@ draft = "machine"
 [msg.d818284ae763f960]
 src = "Own icon"
 tgt = "自定义图标"
+draft = "machine"
+
+[msg.d821de1066e6d26a]
+src = "MyXterm opens ssh:// and telnet:// links."
+tgt = "MyXterm 会打开 ssh:// 和 telnet:// 链接。"
 draft = "machine"
 
 [msg.d8238666a8aba25a]
@@ -28242,11 +28403,6 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy host"
 tgt = "代理主机"
-draft = "machine"
-
-[msg.da9b46ce2713ac07]
-src = "Not enough room: a tab holds at most 9 panes"
-tgt = "空间不足：一个标签页最多容纳 9 个窗格"
 draft = "machine"
 
 [msg.daa58033bd0fca32]
@@ -30942,6 +31098,11 @@ src = "PROD: “{name}” would accept connections from the network into a PROD 
 tgt = "PROD：“{name}”将接受来自网络、通往 PROD 主机的连接。再次按“启动”以在本次运行中允许网络监听并启动它；按 Esc 取消。"
 draft = "machine"
 
+[msg.ee57854df27dc078]
+src = "Another program opens these links now: {name}"
+tgt = "目前由另一个程序打开这些链接：{name}"
+draft = "machine"
+
 [msg.ee5828b4169bf236]
 src = "the staging folder belongs to another user"
 tgt = "暂存文件夹属于其他用户"
@@ -31455,6 +31616,11 @@ draft = "machine"
 [msg.f2270bd0f94b28da]
 src = "Wireshark didn't start: {m}"
 tgt = "Wireshark 未能启动：{m}"
+draft = "machine"
+
+[msg.f23bf07048ec8ff7]
+src = "Open a Telnet link?"
+tgt = "打开 Telnet 链接？"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -32517,6 +32683,11 @@ draft = "machine"
 [msg.fa02759423c5ca3a]
 src = "{name} → {path}  {size}  SHA-256 {sha}"
 tgt = "{name} → {path}  {size}  SHA-256 {sha}"
+draft = "machine"
+
+[msg.fa0372055a622259]
+src = "Tiles: two tabs side by side"
+tgt = "平铺：并排两个标签页"
 draft = "machine"
 
 [msg.fa076cd4618fd8ed]

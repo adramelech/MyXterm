@@ -658,6 +658,11 @@ src = "The remote computer hasn't taken the folders yet. If it stays like this, 
 tgt = "L’ordinateur distant n’a pas encore pris les dossiers. Si cela persiste, reconnectez-vous."
 draft = "machine"
 
+[msg.04d79150f7b3aa3b]
+src = "Links of other programs wait: {n}. The first is {target}. Nothing is connected."
+tgt = "Liens d’autres programmes en attente : {n}. Le premier est {target}. Rien n’est connecté."
+draft = "machine"
+
 [msg.04d9f8fee5a51e64]
 src = "Logging can't be stopped: a policy requires it for production sessions."
 tgt = "La journalisation ne peut pas être arrêtée : une politique l’exige pour les sessions de production."
@@ -817,6 +822,12 @@ draft = "machine"
 [msg.05bd3352dd6a673e]
 src = "Deleting {name}…"
 tgt = "Suppression de {name}…"
+draft = "machine"
+
+[msg.05c4ee84b6d4f345]
+ctx = "links of other programs"
+src = "Use MyXterm"
+tgt = "Utiliser MyXterm"
 draft = "machine"
 
 [msg.05c8938c23fcf19b]
@@ -1588,6 +1599,11 @@ src = "Previous version"
 tgt = "Version précédente"
 draft = "machine"
 
+[msg.0bfeebc3a4786ea3]
+src = "Nothing was disconnected. “Tiles: back to tabs” in the command box makes them tabs again."
+tgt = "Rien n’a été déconnecté. « Mosaïques : revenir aux onglets » dans la zone de commande en refait des onglets."
+draft = "machine"
+
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "Ce conteneur s’appelle maintenant « {name} ». Consultez de nouveau la liste."
@@ -1932,6 +1948,11 @@ draft = "machine"
 [msg.0f214421ad8f1930]
 src = "Take them as one"
 tgt = "Les prendre pour une seule"
+draft = "machine"
+
+[msg.0f2dab1215aa57d6]
+src = "Open the saved session {name}"
+tgt = "Ouvrir la session enregistrée {name}"
 draft = "machine"
 
 [msg.0f2fd8a3c04980c5]
@@ -2724,6 +2745,11 @@ src = "From the selection."
 tgt = "À partir de la sélection."
 draft = "machine"
 
+[msg.158732ce7bb16c15]
+src = "Another program wants to open {target}. Nothing is connected."
+tgt = "Un autre programme veut ouvrir {target}. Rien n’est connecté."
+draft = "machine"
+
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "« {label} » provient d’un gestionnaire de mots de passe, pas encore utilisé dans les exécutions"
@@ -2897,6 +2923,11 @@ draft = "machine"
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} travaille encore sur {what}. Actualisez pour voir le résultat."
+draft = "machine"
+
+[msg.16a9864133824d78]
+src = "Tiles: back to tabs"
+tgt = "Mosaïques : revenir aux onglets"
 draft = "machine"
 
 [msg.16abf88be3d05ec6]
@@ -3587,11 +3618,6 @@ draft = "machine"
 [msg.1c0f22e632f97f78]
 src = "opened last"
 tgt = "ouvert en dernier"
-draft = "machine"
-
-[msg.1c13be5c3e20d4a5]
-src = "How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
-tgt = "Largeur maximale d’un onglet dans la barre. Large convient aux noms de session longs ; Compact permet plus d’onglets et affiche l’étiquette PROD sous forme de point coloré (la couleur PROD de l’onglet et le bandeau d’identité au-dessus du terminal ne changent pas). Survolez un onglet pour voir son nom complet."
 draft = "machine"
 
 [msg.1c1a0f50ab32659c]
@@ -5053,6 +5079,11 @@ src = "Show hidden files"
 tgt = "Afficher les fichiers masqués"
 draft = "machine"
 
+[msg.26a53cebc884c043]
+src = "Windows doesn't let the Store version open these links."
+tgt = "Windows ne permet pas à la version du Store d’ouvrir ces liens."
+draft = "machine"
+
 [msg.26b07de03662e57c]
 src_one = "Delete {n} session"
 src_other = "Delete {n} sessions"
@@ -5164,6 +5195,11 @@ draft = "machine"
 [msg.27c2435ed1663199]
 src = "High contrast"
 tgt = "Contraste élevé"
+draft = "machine"
+
+[msg.27ce0684b68eb609]
+src = "Tiles: four tabs as a grid"
+tgt = "Mosaïques : quatre onglets en grille"
 draft = "machine"
 
 [msg.27d5dc52435c03e7]
@@ -6112,6 +6148,11 @@ src = "Click into MyXterm to decide"
 tgt = "Cliquez dans MyXterm pour décider"
 draft = "machine"
 
+[msg.2e748d90ffbfdf9c]
+src = "A link was not opened: MyXterm reads only ssh:// and telnet:// with a user name, a host and a port."
+tgt = "Un lien n’a pas été ouvert : MyXterm ne lit que ssh:// et telnet:// avec un nom d’utilisateur, un hôte et un port."
+draft = "machine"
+
 [msg.2e91697be30e3ff6]
 ctx = "card title"
 src = "Untrusted certificate"
@@ -6715,6 +6756,11 @@ src = "If it asks for a password, answer in the terminal pane."
 tgt = "S’il demande un mot de passe, répondez dans le volet du terminal."
 draft = "machine"
 
+[msg.33870f99da233be0]
+src = "MyXterm shows where a link leads and connects only after you press a button there. A password in a link is never used."
+tgt = "MyXterm montre où mène un lien et ne se connecte qu’après que vous y avez appuyé sur un bouton. Un mot de passe dans un lien n’est jamais utilisé."
+draft = "machine"
+
 [msg.338d8799f3d81e54]
 src = "Skipped versions"
 tgt = "Versions ignorées"
@@ -7101,6 +7147,11 @@ draft = "machine"
 [msg.3707c1dad604d69e]
 src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
 tgt = "La dernière ligne attend votre Entrée à l’invite. Avec une ligne vide après elle, elle s’exécute aussi."
+draft = "machine"
+
+[msg.371076178066aee6]
+src = "This tab has no tiles."
+tgt = "Cet onglet n’a pas de mosaïques."
 draft = "machine"
 
 [msg.37129413a55959ab]
@@ -8295,6 +8346,11 @@ src = "waiting for your answer"
 tgt = "en attente de votre réponse"
 draft = "machine"
 
+[msg.4001dbaa494f0e1f]
+src = "Tiles: all tabs of this window as a grid"
+tgt = "Mosaïques : tous les onglets de cette fenêtre en grille"
+draft = "machine"
+
 [msg.40184f2900692c4f]
 src = "the secret that Proxmox showed once"
 tgt = "le secret que Proxmox a montré une seule fois"
@@ -8868,6 +8924,12 @@ src = "Log folder"
 tgt = "Dossier des journaux"
 draft = "machine"
 
+[msg.4450b7b79d91febb]
+ctx = "link card"
+src = "Don't open"
+tgt = "Ne pas ouvrir"
+draft = "machine"
+
 [msg.44538c1a58cb9e5c]
 ctx = "tab title"
 src = "SSH keys"
@@ -8953,6 +9015,11 @@ draft = "machine"
 [msg.4516fb03d6d33915]
 src = "This account seems to have no terminal. Its files may still open."
 tgt = "Ce compte ne semble pas avoir de terminal. Ses fichiers s’ouvriront peut-être quand même."
+draft = "machine"
+
+[msg.45174fb3153cdfb9]
+src = "Not enough room: a tab holds at most 16 panes"
+tgt = "Pas assez de place : un onglet contient au plus 16 volets"
 draft = "machine"
 
 [msg.451940ae424c36d0]
@@ -15170,6 +15237,12 @@ src = "Choose a folder on the drive, not the whole drive."
 tgt = "Choisissez un dossier du disque, pas le disque entier."
 draft = "machine"
 
+[msg.7498cfc7430e70d7]
+ctx = "links of other programs"
+src = "Don't use MyXterm"
+tgt = "Ne pas utiliser MyXterm"
+draft = "machine"
+
 [msg.749e444a7600ad91]
 ctx = "highlight rule"
 src = "Close"
@@ -15588,6 +15661,11 @@ src = "Each file is written to a temporary name, verified, then moved into place
 tgt = "Chaque fichier est écrit sous un nom temporaire, vérifié, puis déplacé à sa place ; les fichiers existants font l’objet d’une question."
 draft = "machine"
 
+[msg.776d596891a5d33c]
+src = "Tiles need at least two connected terminal tabs in this window."
+tgt = "Les mosaïques demandent au moins deux onglets de terminal connectés dans cette fenêtre."
+draft = "machine"
+
 [msg.7777bf0f06610e0d]
 src = "Leave it out here"
 tgt = "Le laisser de côté ici"
@@ -15999,6 +16077,14 @@ src = "The first shortcut of a command is the one menus and tooltips show. Keys 
 tgt = "Les menus et les infobulles montrent le premier raccourci d’une commande. Les touches dont un shell ou un éditeur a besoin ne peuvent pas être utilisées. Enregistré dans keys.toml, à côté des autres paramètres."
 draft = "machine"
 
+[msg.7a24d21c19872998]
+src_one = "{n} more saved session leads there. Open it from the session list."
+src_other = "{n} more saved sessions lead there. Open them from the session list."
+tgt_one = "{n} autre session enregistrée y mène. Ouvrez-la depuis la liste des sessions."
+tgt_many = "{n} d’autres sessions enregistrées y mènent. Ouvrez-les depuis la liste des sessions."
+tgt_other = "{n} autres sessions enregistrées y mènent. Ouvrez-les depuis la liste des sessions."
+draft = "machine"
+
 [msg.7a42f28aee580986]
 src = "Records were removed from the end: {reason}"
 tgt = "Des enregistrements ont été supprimés à la fin : {reason}"
@@ -16187,6 +16273,11 @@ draft = "machine"
 [msg.7c15877f9d3e37ef]
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
 tgt = "Plus rien ne diffère de l’autorisation. Si elle reste suspendue, révoquez-la et autorisez à nouveau."
+draft = "machine"
+
+[msg.7c189c96645cd70a]
+src = "Asking the system…"
+tgt = "Interrogation du système…"
 draft = "machine"
 
 [msg.7c1bd9fe5beb8e80]
@@ -17065,6 +17156,11 @@ draft = "machine"
 ctx = "download folder"
 src = "Downloads"
 tgt = "Téléchargements"
+draft = "machine"
+
+[msg.82d8ae29606a2555]
+src = "There was a password in the link. MyXterm didn't keep it: whoever sees the link sees the password."
+tgt = "Le lien contenait un mot de passe. MyXterm ne l’a pas conservé : quiconque voit le lien voit le mot de passe."
 draft = "machine"
 
 [msg.82db9d2bc59dab35]
@@ -19717,6 +19813,11 @@ src = "applies to new sessions"
 tgt = "s’applique aux nouvelles sessions"
 draft = "machine"
 
+[msg.981c5811ac8a21fc]
+src = "Another program asked MyXterm to open it. Nothing connects until you choose."
+tgt = "Un autre programme a demandé à MyXterm de l’ouvrir. Rien ne se connecte avant votre choix."
+draft = "machine"
+
 [msg.983997ac309779b5]
 src = "Recordings stay on this computer and are not encrypted. A password that a program showed on the screen is in them: look before you give one away."
 tgt = "Les enregistrements restent sur cet ordinateur et ne sont pas chiffrés. Un mot de passe affiché à l’écran par un programme s’y trouve : vérifiez avant d’en transmettre un."
@@ -20811,6 +20912,11 @@ src = "the folder for edited copies is a file; remove it and try again"
 tgt = "le dossier des copies modifiées est un fichier ; supprimez-le et réessayez"
 draft = "machine"
 
+[msg.9ffe148faaad7f9d]
+src = "No program opens ssh:// and telnet:// links on this computer."
+tgt = "Aucun programme n’ouvre les liens ssh:// et telnet:// sur cet ordinateur."
+draft = "machine"
+
 [msg.a000831163c1e31f]
 ctx = "panel title"
 src = "Monitor"
@@ -21296,6 +21402,14 @@ src = "Nothing deleted in the last 30 days."
 tgt = "Rien n’a été supprimé au cours des 30 derniers jours."
 draft = "machine"
 
+[msg.a3a92fab93e76f06]
+src_one = "{n} tab stays as it is: a tab holds at most {max} panes."
+src_other = "{n} tabs stay as they are: a tab holds at most {max} panes."
+tgt_one = "{n} onglet reste tel quel : un onglet contient au plus {max} volets."
+tgt_many = "{n} d’onglets restent tels quels : un onglet contient au plus {max} volets."
+tgt_other = "{n} onglets restent tels quels : un onglet contient au plus {max} volets."
+draft = "machine"
+
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Copie le fichier saisi dans votre dossier Téléchargements"
@@ -21377,6 +21491,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm vérifie GitHub à la recherche de nouvelles versions au lancement et une fois par jour."
+draft = "machine"
+
+[msg.a4aca8dd4d1edabb]
+src = "Open an SSH link?"
+tgt = "Ouvrir un lien SSH ?"
 draft = "machine"
 
 [msg.a4bcabf0f72dbb87]
@@ -22591,6 +22710,12 @@ src = "Import from WindTerm…"
 tgt = "Importer depuis WindTerm…"
 draft = "machine"
 
+[msg.ad8eb82922403aee]
+ctx = "links of other programs"
+src = "Close"
+tgt = "Fermer"
+draft = "machine"
+
 [msg.ad90cdefa7a73231]
 src = "“{name}” ({size})"
 tgt = "« {name} » ({size})"
@@ -22725,6 +22850,11 @@ draft = "machine"
 [msg.ae9d645856ccf9af]
 src = "Keyboard shortcuts"
 tgt = "Raccourcis clavier"
+draft = "machine"
+
+[msg.aea41287da2eb1a8]
+src = "How wide a tab in the strip can be. A longer name gets more while the strip has room, except in Compact. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
+tgt = "Largeur maximale d’un onglet dans la barre. Un nom plus long reçoit plus de place tant que la barre en a, sauf en Compact. Large convient aux noms de session longs ; Compact permet plus d’onglets et affiche l’étiquette PROD sous forme de point coloré (la couleur PROD de l’onglet et le bandeau d’identité au-dessus du terminal ne changent pas). Survolez un onglet pour voir son nom complet."
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -23087,6 +23217,11 @@ draft = "machine"
 [msg.b0b71a97a33578db]
 src = "Sound is on, but the remote computer has no sound channel open right now."
 tgt = "Le son est activé, mais l’ordinateur distant n’a aucun canal audio ouvert pour le moment."
+draft = "machine"
+
+[msg.b0bb648bf8a54c60]
+src = "The program xdg-mime is missing: your system can't be asked. It is in the package xdg-utils."
+tgt = "Le programme xdg-mime est absent : votre système ne peut pas être interrogé. Il se trouve dans le paquet xdg-utils."
 draft = "machine"
 
 [msg.b0bd9011b8c22314]
@@ -23855,6 +23990,11 @@ src_other = "{n} unsupported settings not applied"
 tgt_one = "{n} paramètre non pris en charge non appliqué"
 tgt_many = "{n} paramètres non pris en charge non appliqués"
 tgt_other = "{n} paramètres non pris en charge non appliqués"
+draft = "machine"
+
+[msg.b62ef15d8f0c91df]
+src = "Open ssh:// and telnet:// links with MyXterm"
+tgt = "Ouvrir les liens ssh:// et telnet:// avec MyXterm"
 draft = "machine"
 
 [msg.b62fce700d765afc]
@@ -26470,6 +26610,11 @@ src = "Clear all"
 tgt = "Tout effacer"
 draft = "machine"
 
+[msg.c9644b4a2059adf4]
+src = "Open ssh:// links with MyXterm…"
+tgt = "Ouvrir les liens ssh:// avec MyXterm…"
+draft = "machine"
+
 [msg.c9685eec8614fde9]
 src = "The program in it ends on the host, also for others who have this tmux session open:"
 tgt = "Le programme qu’il contient se termine sur l’hôte, y compris pour les autres personnes qui ont ouvert cette session tmux :"
@@ -26675,6 +26820,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Saving…"
 tgt = "Enregistrement…"
+draft = "machine"
+
+[msg.cad93700f1153c3e]
+src = "another copy of MyXterm"
+tgt = "une autre copie de MyXterm"
 draft = "machine"
 
 [msg.cadc23481dff6815]
@@ -26968,6 +27118,11 @@ draft = "machine"
 [msg.cd36d84200332eac]
 src = "Asking the agent…"
 tgt = "Interrogation de l’agent…"
+draft = "machine"
+
+[msg.cd3fd517395245c9]
+src = "Connect without a saved session"
+tgt = "Se connecter sans session enregistrée"
 draft = "machine"
 
 [msg.cd40e138d5105f93]
@@ -28413,6 +28568,11 @@ src = "Ask where to save each download"
 tgt = "Demander où enregistrer chaque téléchargement"
 draft = "machine"
 
+[msg.d7535ffb6f86cddf]
+src = "Telnet is not encrypted: what you type, passwords too, can be read on the way."
+tgt = "Telnet n’est pas chiffré : ce que vous saisissez, mots de passe compris, peut être lu en chemin."
+draft = "machine"
+
 [msg.d75380a5b99eca1d]
 src = "Sign-in cancelled. Reload to sign in again."
 tgt = "Connexion annulée. Rechargez pour vous reconnecter."
@@ -28504,6 +28664,11 @@ draft = "machine"
 [msg.d818284ae763f960]
 src = "Own icon"
 tgt = "Icône personnelle"
+draft = "machine"
+
+[msg.d821de1066e6d26a]
+src = "MyXterm opens ssh:// and telnet:// links."
+tgt = "MyXterm ouvre les liens ssh:// et telnet://."
 draft = "machine"
 
 [msg.d8238666a8aba25a]
@@ -28802,11 +28967,6 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy host"
 tgt = "Hôte du proxy"
-draft = "machine"
-
-[msg.da9b46ce2713ac07]
-src = "Not enough room: a tab holds at most 9 panes"
-tgt = "Pas assez de place : un onglet contient au plus 9 volets"
 draft = "machine"
 
 [msg.daa58033bd0fca32]
@@ -31562,6 +31722,11 @@ src = "PROD: “{name}” would accept connections from the network into a PROD 
 tgt = "PROD : « {name} » accepterait des connexions du réseau vers un hôte PROD. Appuyez de nouveau sur Démarrer pour autoriser les écoutes réseau pendant cette exécution de l’app et le démarrer ; Échap annule."
 draft = "machine"
 
+[msg.ee57854df27dc078]
+src = "Another program opens these links now: {name}"
+tgt = "Un autre programme ouvre ces liens actuellement : {name}"
+draft = "machine"
+
 [msg.ee5828b4169bf236]
 src = "the staging folder belongs to another user"
 tgt = "le dossier intermédiaire appartient à un autre utilisateur"
@@ -32081,6 +32246,11 @@ draft = "machine"
 [msg.f2270bd0f94b28da]
 src = "Wireshark didn't start: {m}"
 tgt = "Wireshark n’a pas démarré : {m}"
+draft = "machine"
+
+[msg.f23bf07048ec8ff7]
+src = "Open a Telnet link?"
+tgt = "Ouvrir un lien Telnet ?"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -33169,6 +33339,11 @@ draft = "machine"
 [msg.fa02759423c5ca3a]
 src = "{name} → {path}  {size}  SHA-256 {sha}"
 tgt = "{name} → {path}  {size}  SHA-256 {sha}"
+draft = "machine"
+
+[msg.fa0372055a622259]
+src = "Tiles: two tabs side by side"
+tgt = "Mosaïques : deux onglets côte à côte"
 draft = "machine"
 
 [msg.fa076cd4618fd8ed]

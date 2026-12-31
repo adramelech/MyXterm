@@ -633,6 +633,11 @@ kind = "plain"
 src = "The remote computer hasn't taken the folders yet. If it stays like this, reconnect."
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.04d79150f7b3aa3b]
+kind = "plain"
+src = "Links of other programs wait: {n}. The first is {target}. Nothing is connected."
+files = ["apps/desktop/src/link_card.rs"]
+
 [msg.04d9f8fee5a51e64]
 kind = "safety"
 src = "Logging can't be stopped: a policy requires it for production sessions."
@@ -785,6 +790,12 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "Deleting {name}…"
 files = ["apps/desktop/src/kube_view.rs"]
+
+[msg.05c4ee84b6d4f345]
+kind = "button"
+ctx = "links of other programs"
+src = "Use MyXterm"
+files = ["apps/desktop/src/link_programs.rs"]
 
 [msg.05c8938c23fcf19b]
 kind = "plain"
@@ -1537,6 +1548,11 @@ ctx = "updates page"
 src = "Previous version"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.0bfeebc3a4786ea3]
+kind = "plain"
+src = "Nothing was disconnected. “Tiles: back to tabs” in the command box makes them tabs again."
+files = ["apps/desktop/src/tiles.rs"]
+
 [msg.0c0142a81cf6be0c]
 kind = "plain"
 src = "This container is now called “{name}”. Look at the list again."
@@ -1872,6 +1888,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "button"
 src = "Take them as one"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.0f2dab1215aa57d6]
+kind = "plain"
+src = "Open the saved session {name}"
+files = ["apps/desktop/src/link_card.rs"]
 
 [msg.0f2fd8a3c04980c5]
 kind = "plain"
@@ -2647,6 +2668,11 @@ kind = "plain"
 src = "From the selection."
 files = ["apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/workspaces_view.rs"]
 
+[msg.158732ce7bb16c15]
+kind = "plain"
+src = "Another program wants to open {target}. Nothing is connected."
+files = ["apps/desktop/src/link_card.rs"]
+
 [msg.158a18a5b7b015ee]
 kind = "plain"
 src = '"{label}" comes from a password manager, not used in runs yet'
@@ -2817,6 +2843,11 @@ files = ["apps/desktop/src/app_lock.rs"]
 kind = "plain"
 src = "{server} is still working on {what}. Refresh to see how it ends."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.16a9864133824d78]
+kind = "plain"
+src = "Tiles: back to tabs"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.16abf88be3d05ec6]
 kind = "button"
@@ -3499,11 +3530,6 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "opened last"
 files = ["apps/desktop/src/workspaces_view.rs"]
-
-[msg.1c13be5c3e20d4a5]
-kind = "plain"
-src = "How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.1c1a0f50ab32659c]
 kind = "plain"
@@ -4938,6 +4964,11 @@ ctx = "empty folder"
 src = "Show hidden files"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.26a53cebc884c043]
+kind = "plain"
+src = "Windows doesn't let the Store version open these links."
+files = ["apps/desktop/src/link_programs.rs"]
+
 [msg.26b07de03662e57c]
 kind = "safety"
 src_one = "Delete {n} session"
@@ -5048,6 +5079,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "High contrast"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.27ce0684b68eb609]
+kind = "plain"
+src = "Tiles: four tabs as a grid"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.27d5dc52435c03e7]
 kind = "plain"
@@ -5975,6 +6011,11 @@ kind = "plain"
 src = "Click into MyXterm to decide"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.2e748d90ffbfdf9c]
+kind = "plain"
+src = "A link was not opened: MyXterm reads only ssh:// and telnet:// with a user name, a host and a port."
+files = ["apps/desktop/src/link_card.rs"]
+
 [msg.2e91697be30e3ff6]
 kind = "safety"
 ctx = "card title"
@@ -6569,6 +6610,11 @@ kind = "plain"
 src = "If it asks for a password, answer in the terminal pane."
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.33870f99da233be0]
+kind = "plain"
+src = "MyXterm shows where a link leads and connects only after you press a button there. A password in a link is never used."
+files = ["apps/desktop/src/link_programs.rs"]
+
 [msg.338d8799f3d81e54]
 kind = "plain"
 src = "Skipped versions"
@@ -6640,7 +6686,7 @@ files = ["apps/desktop/src/own_rules.rs"]
 [msg.341e6a9cac8f2216]
 kind = "plain"
 src = "MyXterm can't tell where its own program is."
-files = ["apps/desktop/src/desktop_shortcut.rs"]
+files = ["apps/desktop/src/desktop_shortcut.rs", "apps/desktop/src/link_programs.rs"]
 
 [msg.342ead3988afd6d1]
 kind = "plain"
@@ -6950,6 +6996,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
 files = ["apps/desktop/src/compose.rs"]
+
+[msg.371076178066aee6]
+kind = "plain"
+src = "This tab has no tiles."
+files = ["apps/desktop/src/tiles.rs"]
 
 [msg.37129413a55959ab]
 kind = "safety"
@@ -8113,6 +8164,11 @@ ctx = "edit state"
 src = "waiting for your answer"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.4001dbaa494f0e1f]
+kind = "plain"
+src = "Tiles: all tabs of this window as a grid"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.40184f2900692c4f]
 kind = "plain"
 src = "the secret that Proxmox showed once"
@@ -8678,6 +8734,12 @@ kind = "plain"
 src = "Log folder"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.4450b7b79d91febb]
+kind = "button"
+ctx = "link card"
+src = "Don't open"
+files = ["apps/desktop/src/link_card.rs"]
+
 [msg.44538c1a58cb9e5c]
 kind = "plain"
 ctx = "tab title"
@@ -8762,6 +8824,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "This account seems to have no terminal. Its files may still open."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.45174fb3153cdfb9]
+kind = "plain"
+src = "Not enough room: a tab holds at most 16 panes"
+files = ["apps/desktop/src/pane_move.rs"]
 
 [msg.451940ae424c36d0]
 kind = "plain"
@@ -14855,6 +14922,12 @@ kind = "plain"
 src = "Choose a folder on the drive, not the whole drive."
 files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.7498cfc7430e70d7]
+kind = "button"
+ctx = "links of other programs"
+src = "Don't use MyXterm"
+files = ["apps/desktop/src/link_programs.rs"]
+
 [msg.749e444a7600ad91]
 kind = "plain"
 ctx = "highlight rule"
@@ -15271,6 +15344,11 @@ kind = "safety"
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.776d596891a5d33c]
+kind = "plain"
+src = "Tiles need at least two connected terminal tabs in this window."
+files = ["apps/desktop/src/tiles.rs"]
+
 [msg.7777bf0f06610e0d]
 kind = "button"
 src = "Leave it out here"
@@ -15673,6 +15751,12 @@ kind = "plain"
 src = "The first shortcut of a command is the one menus and tooltips show. Keys that a shell or an editor needs can't be used. Saved in keys.toml beside the other settings."
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.7a24d21c19872998]
+kind = "plain"
+src_one = "{n} more saved session leads there. Open it from the session list."
+src_other = "{n} more saved sessions lead there. Open them from the session list."
+files = ["apps/desktop/src/link_card.rs"]
+
 [msg.7a42f28aee580986]
 kind = "plain"
 src = "Records were removed from the end: {reason}"
@@ -15756,7 +15840,7 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 [msg.7b218ed9ded8db6d]
 kind = "plain"
 src = "Move MyXterm to the Applications folder first."
-files = ["apps/desktop/src/desktop_shortcut.rs"]
+files = ["apps/desktop/src/desktop_shortcut.rs", "apps/desktop/src/link_programs.rs"]
 
 [msg.7b218f5b42931529]
 kind = "plain"
@@ -15862,6 +15946,11 @@ files = ["apps/desktop/src/type_text.rs"]
 kind = "plain"
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.7c189c96645cd70a]
+kind = "plain"
+src = "Asking the system…"
+files = ["apps/desktop/src/link_programs.rs"]
 
 [msg.7c1bd9fe5beb8e80]
 kind = "safety"
@@ -16724,6 +16813,11 @@ kind = "plain"
 ctx = "download folder"
 src = "Downloads"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.82d8ae29606a2555]
+kind = "safety"
+src = "There was a password in the link. MyXterm didn't keep it: whoever sees the link sees the password."
+files = ["apps/desktop/src/link_card.rs"]
 
 [msg.82db9d2bc59dab35]
 kind = "plain"
@@ -19337,6 +19431,11 @@ kind = "plain"
 src = "applies to new sessions"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.981c5811ac8a21fc]
+kind = "plain"
+src = "Another program asked MyXterm to open it. Nothing connects until you choose."
+files = ["apps/desktop/src/link_card.rs"]
+
 [msg.983997ac309779b5]
 kind = "plain"
 src = "Recordings stay on this computer and are not encrypted. A password that a program showed on the screen is in them: look before you give one away."
@@ -20413,6 +20512,11 @@ kind = "plain"
 src = "the folder for edited copies is a file; remove it and try again"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.9ffe148faaad7f9d]
+kind = "plain"
+src = "No program opens ssh:// and telnet:// links on this computer."
+files = ["apps/desktop/src/link_programs.rs"]
+
 [msg.a000831163c1e31f]
 kind = "plain"
 ctx = "panel title"
@@ -20894,6 +20998,12 @@ kind = "plain"
 src = "Nothing deleted in the last 30 days."
 files = ["apps/desktop/src/removed_page.rs"]
 
+[msg.a3a92fab93e76f06]
+kind = "plain"
+src_one = "{n} tab stays as it is: a tab holds at most {max} panes."
+src_other = "{n} tabs stay as they are: a tab holds at most {max} panes."
+files = ["apps/desktop/src/tiles.rs"]
+
 [msg.a3ca510028c96d85]
 kind = "plain"
 src = "Copies the typed file into your Downloads folder"
@@ -20976,6 +21086,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.a4aca8dd4d1edabb]
+kind = "plain"
+src = "Open an SSH link?"
+files = ["apps/desktop/src/link_card.rs"]
 
 [msg.a4bcabf0f72dbb87]
 kind = "plain"
@@ -22153,6 +22268,12 @@ kind = "plain"
 src = "Import from WindTerm…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.ad8eb82922403aee]
+kind = "button"
+ctx = "links of other programs"
+src = "Close"
+files = ["apps/desktop/src/link_programs.rs"]
+
 [msg.ad90cdefa7a73231]
 kind = "plain"
 src = "“{name}” ({size})"
@@ -22286,6 +22407,11 @@ files = ["apps/desktop/src/teams_words.rs"]
 kind = "plain"
 src = "Keyboard shortcuts"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.aea41287da2eb1a8]
+kind = "plain"
+src = "How wide a tab in the strip can be. A longer name gets more while the strip has room, except in Compact. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.aea559ff11a904dc]
 kind = "plain"
@@ -22638,6 +22764,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Sound is on, but the remote computer has no sound channel open right now."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.b0bb648bf8a54c60]
+kind = "plain"
+src = "The program xdg-mime is missing: your system can't be asked. It is in the package xdg-utils."
+files = ["apps/desktop/src/link_programs.rs"]
 
 [msg.b0bd9011b8c22314]
 kind = "plain"
@@ -23392,6 +23523,11 @@ ctx = "import result"
 src_one = "{n} unsupported setting not applied"
 src_other = "{n} unsupported settings not applied"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.b62ef15d8f0c91df]
+kind = "plain"
+src = "Open ssh:// and telnet:// links with MyXterm"
+files = ["apps/desktop/src/link_programs.rs"]
 
 [msg.b62fce700d765afc]
 kind = "plain"
@@ -25957,6 +26093,11 @@ kind = "plain"
 src = "Clear all"
 files = ["apps/desktop/src/cmd_history.rs"]
 
+[msg.c9644b4a2059adf4]
+kind = "plain"
+src = "Open ssh:// links with MyXterm…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.c9685eec8614fde9]
 kind = "safety"
 src = "The program in it ends on the host, also for others who have this tmux session open:"
@@ -26161,6 +26302,11 @@ kind = "button"
 ctx = "credential form"
 src = "Saving…"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.cad93700f1153c3e]
+kind = "plain"
+src = "another copy of MyXterm"
+files = ["apps/desktop/src/link_programs.rs"]
 
 [msg.cadc23481dff6815]
 kind = "plain"
@@ -26450,6 +26596,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Asking the agent…"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.cd3fd517395245c9]
+kind = "plain"
+src = "Connect without a saved session"
+files = ["apps/desktop/src/link_card.rs"]
 
 [msg.cd40e138d5105f93]
 kind = "plain"
@@ -27866,6 +28017,11 @@ kind = "plain"
 src = "Ask where to save each download"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.d7535ffb6f86cddf]
+kind = "safety"
+src = "Telnet is not encrypted: what you type, passwords too, can be read on the way."
+files = ["apps/desktop/src/link_card.rs"]
+
 [msg.d75380a5b99eca1d]
 kind = "plain"
 src = "Sign-in cancelled. Reload to sign in again."
@@ -27956,6 +28112,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Own icon"
 files = ["apps/desktop/src/own_icons.rs"]
+
+[msg.d821de1066e6d26a]
+kind = "plain"
+src = "MyXterm opens ssh:// and telnet:// links."
+files = ["apps/desktop/src/link_programs.rs"]
 
 [msg.d8238666a8aba25a]
 kind = "plain"
@@ -28246,11 +28407,6 @@ kind = "plain"
 ctx = "session field"
 src = "Proxy host"
 files = ["apps/desktop/src/sync_page.rs"]
-
-[msg.da9b46ce2713ac07]
-kind = "plain"
-src = "Not enough room: a tab holds at most 9 panes"
-files = ["apps/desktop/src/pane_move.rs"]
 
 [msg.daa58033bd0fca32]
 kind = "plain"
@@ -30947,6 +31103,11 @@ kind = "safety"
 src = "PROD: “{name}” would accept connections from the network into a PROD host. Press Start again to allow network listeners for this app run and start it; Esc cancels."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.ee57854df27dc078]
+kind = "plain"
+src = "Another program opens these links now: {name}"
+files = ["apps/desktop/src/link_programs.rs"]
+
 [msg.ee5828b4169bf236]
 kind = "plain"
 src = "the staging folder belongs to another user"
@@ -31461,6 +31622,11 @@ files = ["apps/desktop/src/list_sheet.rs"]
 kind = "plain"
 src = "Wireshark didn't start: {m}"
 files = ["apps/desktop/src/nettools_capture.rs"]
+
+[msg.f23bf07048ec8ff7]
+kind = "plain"
+src = "Open a Telnet link?"
+files = ["apps/desktop/src/link_card.rs"]
 
 [msg.f250ff78e079d489]
 kind = "plain"
@@ -32474,7 +32640,7 @@ files = ["apps/desktop/src/vnc_view.rs"]
 [msg.f9c2c22719238653]
 kind = "plain"
 src = "The path of the MyXterm program doesn't fit into a shortcut."
-files = ["apps/desktop/src/desktop_shortcut.rs", "apps/desktop/src/folder_menu.rs"]
+files = ["apps/desktop/src/desktop_shortcut.rs", "apps/desktop/src/folder_menu.rs", "apps/desktop/src/link_programs.rs"]
 
 [msg.f9ca5d620f07840e]
 kind = "plain"
@@ -32523,6 +32689,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "{name} → {path}  {size}  SHA-256 {sha}"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.fa0372055a622259]
+kind = "plain"
+src = "Tiles: two tabs side by side"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.fa076cd4618fd8ed]
 kind = "plain"
