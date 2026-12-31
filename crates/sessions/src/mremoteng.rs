@@ -118,6 +118,7 @@ fn connection(b: &mut Builder, folder: &[String], name: &str, own: &Fields, valu
     let kind = match protocol.to_ascii_uppercase().as_str() {
         "SSH2" => Kind::Ssh,
         "TELNET" => Kind::Telnet,
+        "RLOGIN" => Kind::Rlogin,
         "RDP" => Kind::Rdp,
         "VNC" => Kind::Vnc,
         "HTTP" | "HTTPS" => Kind::Web,
@@ -253,10 +254,10 @@ mod tests {
         assert_eq!(at("ui").host, "ui.example.com");
         assert!(at("v").folder.is_empty());
         assert_eq!(imp.saved_passwords, 2, "{imp:?}");
-        assert_eq!(imp.skipped.len(), 2);
-        assert_eq!(imp.skipped[0].kind, "Rlogin");
-        assert_eq!(imp.skipped[1].kind, "PowerShell");
-        assert!(format!("{:?}", imp.skipped[1]).contains("through SSH"));
+        assert_eq!(imp.skipped.len(), 1);
+        assert_eq!(at("old").kind, Kind::Rlogin);
+        assert_eq!(imp.skipped[0].kind, "PowerShell");
+        assert!(format!("{:?}", imp.skipped[0]).contains("through SSH"));
         let g = dc.desktop.gateway.as_ref().expect("gateway");
         assert_eq!(g.address(), "gw.example.com:443");
         assert_eq!(imp.unsupported_fields.len(), 2, "{imp:?}");

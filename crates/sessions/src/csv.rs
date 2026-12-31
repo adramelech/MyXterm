@@ -404,7 +404,7 @@ pub fn export<'a>(entries: impl IntoIterator<Item = &'a Entry>) -> (String, usiz
             Kind::Telnet => "telnet",
             Kind::Rdp => "rdp",
             Kind::Vnc => "vnc",
-            Kind::Local | Kind::Serial | Kind::Web | Kind::Ftp | Kind::S3 => {
+            Kind::Local | Kind::Serial | Kind::Web | Kind::Ftp | Kind::S3 | Kind::Rlogin => {
                 left_out += 1;
                 continue;
             }

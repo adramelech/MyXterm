@@ -476,6 +476,7 @@ impl Parser<'_> {
             | Kind::Local
             | Kind::Serial
             | Kind::Telnet
+            | Kind::Rlogin
             | Kind::Mosh
             | Kind::Web
             | Kind::Ftp
@@ -522,6 +523,7 @@ impl Parser<'_> {
             | Kind::Local
             | Kind::Serial
             | Kind::Telnet
+            | Kind::Rlogin
             | Kind::Mosh
             | Kind::Web
             | Kind::Ftp

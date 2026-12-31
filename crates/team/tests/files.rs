@@ -118,6 +118,11 @@ fn full() -> Entry {
             bucket: s("MARK"),
             folder: s("MARK"),
         },
+        rlogin: rlogin::RloginOptions {
+            local_user: s("MARK"),
+            command: s("MARK"),
+            size: rlogin::SendSize::Never,
+        },
         favorite: true,
         log: LogOptions {
             mode: LogMode::Always,
@@ -226,7 +231,7 @@ fn what_goes_through_something_else_is_not_offered() {
     let mut e = direct(Kind::Rdp);
     e.desktop.gateway = full().desktop.gateway;
     assert_eq!(of(&e), Err(Unfit::Through));
-    for kind in [Kind::Local, Kind::Serial, Kind::Ftp, Kind::S3] {
+    for kind in [Kind::Local, Kind::Serial, Kind::Ftp, Kind::S3, Kind::Rlogin] {
         assert_eq!(of(&direct(kind)), Err(Unfit::Kind), "{kind:?}");
     }
 }

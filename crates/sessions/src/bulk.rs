@@ -256,7 +256,7 @@ fn choices(inside: &str, room: usize) -> Result<Vec<String>, Why> {
 pub fn fits(kind: Kind) -> bool {
     match kind {
         Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Ftp => true,
-        Kind::Local | Kind::Serial | Kind::Web | Kind::S3 => false,
+        Kind::Local | Kind::Serial | Kind::Web | Kind::S3 | Kind::Rlogin => false,
     }
 }
 

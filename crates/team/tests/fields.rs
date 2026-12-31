@@ -119,6 +119,11 @@ fn full() -> Entry {
             bucket: s("bucket"),
             folder: s("folder"),
         },
+        rlogin: rlogin::RloginOptions {
+            local_user: s("MARK"),
+            command: s("MARK"),
+            size: rlogin::SendSize::Never,
+        },
         favorite: true,
         log: LogOptions {
             mode: LogMode::Always,

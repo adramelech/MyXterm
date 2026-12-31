@@ -39,7 +39,7 @@ fn usual_port(kind: Kind) -> Option<u16> {
         Kind::Rdp => Some(3389),
         Kind::Vnc => Some(5900),
         // The address of a web page has its own; that of FTP depends on its TLS. The others have none.
-        Kind::Web | Kind::Ftp | Kind::S3 | Kind::Local | Kind::Serial => None,
+        Kind::Web | Kind::Ftp | Kind::S3 | Kind::Local | Kind::Serial | Kind::Rlogin => None,
     }
 }
 

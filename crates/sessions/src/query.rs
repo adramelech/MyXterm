@@ -99,6 +99,7 @@ fn kind(k: Kind) -> &'static str {
         Kind::Web => "web",
         Kind::Ftp => "ftp",
         Kind::S3 => "s3",
+        Kind::Rlogin => "rlogin",
     }
 }
 

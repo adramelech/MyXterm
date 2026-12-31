@@ -32,6 +32,7 @@ pub mod rdcman;
 pub mod rdp_file;
 pub mod remmina;
 pub mod removed;
+pub mod rlogin;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
@@ -90,6 +91,9 @@ pub enum Kind {
     /// Files in S3 buckets (PROTO-007): `s3`, `user` (the access key ID), and for an S3-compatible server `host` and
     /// `port`. A file with one is file version 5 ([`FILE_VERSION`]).
     S3,
+    /// rlogin, or one command over rsh (PROTO-101; cleartext, for old systems): `host`, `user`, `port` (default 513 or
+    /// 514), `rlogin`.
+    Rlogin,
 }
 
 impl Kind {
@@ -110,6 +114,7 @@ impl Kind {
             Kind::Web => "Web",
             Kind::Ftp => "FTP",
             Kind::S3 => "S3",
+            Kind::Rlogin => "Rlogin",
         }
     }
 
@@ -1326,6 +1331,9 @@ pub struct Entry {
     /// S3 sessions (PROTO-007): `[session.s3]`, written only when set.
     #[serde(default, skip_serializing_if = "s3::S3Options::is_default")]
     pub s3: s3::S3Options,
+    /// rlogin and rsh (`kind = rlogin`).
+    #[serde(default, skip_serializing_if = "rlogin::RloginOptions::is_default")]
+    pub rlogin: rlogin::RloginOptions,
     #[serde(default, skip_serializing_if = "is_false")]
     pub favorite: bool,
     /// Terminal sessions: this session's logging (TERM-014). Default = follow Settings → Logging.
@@ -1393,6 +1401,7 @@ impl Entry {
             Kind::Local | Kind::Serial => return None,
             Kind::Ssh | Kind::Mosh => 22,
             Kind::Telnet => 23,
+            Kind::Rlogin => self.rlogin.default_port(),
             Kind::Rdp => 3389,
             Kind::Vnc => 5900,
             Kind::Ftp => 21,
@@ -1578,6 +1587,21 @@ impl Entry {
                     self.host,
                     self.port.unwrap_or(TELNET_PORT)
                 );
+            }
+            Kind::Rlogin => {
+                let port = self.port.unwrap_or(self.rlogin.default_port());
+                let via = if self.desktop.tunnel_via.is_some() {
+                    " · via SSH"
+                } else {
+                    ""
+                };
+                let how = if self.rlogin.command().is_some() {
+                    "rsh"
+                } else {
+                    "rlogin"
+                };
+                let user = self.user.as_deref().unwrap_or("");
+                return format!("{how} {user}@{}:{port}{via}", self.host);
             }
             // The parsed address without its query (review M7: the parser's host; a query may hold a token).
             Kind::Web => {
