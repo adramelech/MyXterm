@@ -336,6 +336,11 @@ pub struct SshOptions {
     /// `-cert.pub` file beside the key is used. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub certificate_file: Option<String>,
+    /// "Open as: Files only" (SFTP-110): the session opens the two-panel file manager over a connection with no terminal
+    /// and no shell, for accounts that have none. Written only when set: files without it stay readable by earlier
+    /// versions, and those refuse a file with it instead of asking such an account for a shell.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub files_only: bool,
     /// Variables sent to the server at sign-in, each `NAME=value` (`SetEnv`, SSH-103). The server takes only the names
     /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1492,6 +1497,11 @@ pub fn is_prod_tag(env: Option<&str>) -> bool {
 }
 
 impl Entry {
+    /// Opening the session opens its files, never a terminal: FTP, S3, or SSH set to "Files only".
+    pub fn opens_files(&self) -> bool {
+        self.kind.files_only() || (self.kind == Kind::Ssh && self.ssh.files_only)
+    }
+
     /// "This account has no password" holds for this session (issue #471): said by the user, and no saved credential,
     /// which always wins.
     pub fn has_no_password(&self) -> bool {
@@ -1798,6 +1808,10 @@ pub struct Imported {
 pub struct ImportPreview {
     pub counts: Imported,
     pub folders: Vec<Vec<String>>,
+    /// The new sessions that bring port forwards, which start when they connect: their places in the entries.
+    pub forwards: Vec<usize>,
+    /// New sessions whose port forwards the caller took out again, more than it can name.
+    pub forwards_left_out: usize,
 }
 
 /// The saved-session store.
@@ -2165,7 +2179,7 @@ impl Store {
             self.entries.iter().map(|e| e.id.as_str()).collect();
         let mut folders = std::collections::BTreeSet::new();
         let mut out = ImportPreview::default();
-        for e in entries {
+        for (i, e) in entries.iter().enumerate() {
             if !e.id.is_empty() && !seen.insert(e.id.as_str()) {
                 out.counts.duplicates += 1;
                 continue;
@@ -2174,6 +2188,9 @@ impl Store {
                 out.counts.log_reset += 1;
             }
             out.counts.added += 1;
+            if !e.ssh.forwards.is_empty() {
+                out.forwards.push(i);
+            }
             if !e.folder.is_empty() {
                 folders.insert(e.folder.clone());
             }
@@ -2308,6 +2325,14 @@ impl Store {
             .iter()
             .find(|(p, _)| p == path)
             .and_then(|(_, l)| l.folder_icon())
+    }
+
+    /// The user's own picture on the folder at `path`.
+    pub fn folder_own_icon(&self, path: &[String]) -> Option<icon::OwnIcon> {
+        self.looks
+            .iter()
+            .find(|(p, _)| p == path)
+            .and_then(|(_, l)| l.own_icon())
     }
 
     /// Every folder that has a look: (path, look), sorted by path.
@@ -2707,10 +2732,10 @@ impl Store {
                 true
             }
             Op::SetIcon { ids, icon } => {
-                if icon
-                    .as_deref()
-                    .is_some_and(|i| icon::SessionIcon::parse(i).is_none())
-                {
+                let known = |i: &str| {
+                    icon::SessionIcon::parse(i).is_some() || icon::OwnIcon::parse(i).is_some()
+                };
+                if icon.as_deref().is_some_and(|i| !known(i)) {
                     return invalid("That icon isn't one MyXterm has.");
                 }
                 let mut changed = false;
@@ -2726,10 +2751,10 @@ impl Store {
                 if path.is_empty() || !self.folder_exists(&path) {
                     return invalid("That folder no longer exists.");
                 }
-                if icon
-                    .as_deref()
-                    .is_some_and(|i| icon::FolderIcon::parse(i).is_none())
-                {
+                let known = |i: &str| {
+                    icon::FolderIcon::parse(i).is_some() || icon::OwnIcon::parse(i).is_some()
+                };
+                if icon.as_deref().is_some_and(|i| !known(i)) {
                     return invalid("That icon isn't one MyXterm has.");
                 }
                 self.edit_look(&path, |l| l.set_icon(icon.as_deref()))
@@ -3201,6 +3226,29 @@ mod tests {
         assert!(text(&s).contains("ask_sign_in = true"));
         let back = Store::load(s.path()).expect("reload");
         assert!(back.entries()[0].ssh.ask_sign_in);
+    }
+
+    #[test]
+    fn files_only_is_written_only_when_set() {
+        let mut s = store_with("files-only", &[("a", &[], None)]);
+        let text = |s: &Store| std::fs::read_to_string(s.path()).expect("read");
+        let before = text(&s);
+        assert!(!before.contains("files_only"));
+        // A file from before the setting: a terminal, and writing it again changes nothing.
+        let old = Store::load(s.path()).expect("an older file");
+        assert!(!old.entries()[0].ssh.files_only && !old.entries()[0].opens_files());
+        let mut e = s.entries()[0].clone();
+        s.update(e.clone()).expect("update");
+        assert_eq!(text(&s), before);
+        e.ssh.files_only = true;
+        s.update(e).expect("update");
+        assert!(text(&s).contains("files_only = true"));
+        let back = Store::load(s.path()).expect("reload");
+        assert!(back.entries()[0].opens_files());
+        // Left over in a session of another kind it means nothing.
+        let mut telnet = back.entries()[0].clone();
+        telnet.kind = Kind::Telnet;
+        assert!(!telnet.opens_files());
     }
 
     #[test]
@@ -5579,6 +5627,33 @@ folder = "2026/december"
         assert!(named(&s, "a").look.is_empty() && named(&s, "b").look.is_empty());
         let text = std::fs::read_to_string(s.path()).expect("read");
         assert!(!text.contains("look"), "{text}");
+    }
+
+    /// The user's own picture is stored by its number, on a session and on a folder; nothing like a path is.
+    #[test]
+    fn an_own_icon_is_stored_on_sessions_and_folders() {
+        let own = icon::OwnIcon(0xabc);
+        let mut s = store_with("icons-own", &[("a", &["Lab"], None)]);
+        let id = named(&s, "a").id;
+        let mut set = |icon: &str| {
+            let icon = Some(icon.to_string());
+            let session = Op::SetIcon {
+                ids: vec![id.clone()],
+                icon: icon.clone(),
+            };
+            let folder = Op::SetFolderIcon {
+                path: path(&["Lab"]),
+                icon,
+            };
+            (s.apply(session).is_ok(), s.apply(folder).is_ok())
+        };
+        assert_eq!(set("own-../../etc/pass"), (false, false));
+        assert_eq!(set("own-abc"), (false, false));
+        assert_eq!(set(&own.id()), (true, true));
+        let disk = Store::load(s.path()).expect("reload");
+        assert_eq!(named(&disk, "a").look.own_icon(), Some(own));
+        assert_eq!(disk.folder_own_icon(&path(&["Lab"])), Some(own));
+        assert_eq!(disk.folder_icon(&path(&["Lab"])), None);
     }
 
     /// Acceptance check 8 (FABLE_TINT_ICONS B-M4): a folder icon lives on the folder's record; rename, move, ungroup and

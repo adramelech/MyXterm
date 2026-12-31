@@ -260,7 +260,7 @@ picture was gone after the restart.
 | Backups, logs, recordings, sessions, server keys | Always: the app's own folder | |
 | Key file of a tunnel that names its server itself | No panel there: make the tunnel through a saved SSH session | Not open |
 | External programs | Not in this edition | |
-| Files sent once (uploads, imports, a file to restore from) | Open until the app quits, on purpose not kept | |
+| Files used once (uploads, imports, a file to restore from, a picture for an icon, of which MyXterm keeps a copy) | Open until the app quits, on purpose not kept | |
 
 "Kept" is read from the code, plus the trial of the same system calls in a small program that was started again; REG-307 watches
 that no new panel forgets it. **A person still has to try each line once with this app**, best by choosing, quitting and starting

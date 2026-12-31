@@ -23,7 +23,7 @@ use crate::remote_view::chrome::{self, strip_button};
 use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
-use crate::workspace::{ButtonKind, Workspace};
+use crate::workspace::{ButtonKind, Workspace, keeps_prod};
 use futures::StreamExt as _;
 use gpui::{
     App, ClipboardItem, Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent,
@@ -276,6 +276,8 @@ pub(crate) struct WebTab {
     env: Option<String>,
     prod: bool,
     url: Result<WebUrl, String>,
+    /// The edited session, which leads to another page than the loaded one: the next page is its.
+    edited: Option<Box<Entry>>,
     pub(crate) page: Page,
     focus: FocusHandle,
     handles: Handles,
@@ -305,6 +307,17 @@ pub(crate) struct WebTab {
 }
 
 impl EventEmitter<WebTabEvent> for WebTab {}
+
+impl WebTab {
+    /// What gets the keyboard when the tab comes to the front. Not the page while the user still types for a tab that has
+    /// just closed: on macOS a page gets its keys from the system, and nobody here could hold them. A click gives it back.
+    pub(crate) fn next_focus(&self, cx: &App) -> FocusHandle {
+        match crate::held_key::resting(cx) {
+            true => self.focus.clone(),
+            false => self.focus_handle(cx),
+        }
+    }
+}
 
 impl Focusable for WebTab {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
@@ -345,6 +358,7 @@ impl WebTab {
             env: env_of(e),
             prod: e.is_prod(),
             url,
+            edited: None,
             page: if supported {
                 Page::Cold
             } else {
@@ -375,11 +389,15 @@ impl WebTab {
     }
 
     /// The session was edited: name, class and user follow; the address too while no page is loaded (a loaded page
-    /// keeps the origin it was opened for until it is loaded again).
+    /// keeps the origin it was opened for until it is loaded again). A loaded PROD page stays PROD when the session leads
+    /// to another one ([`keeps_prod`]).
     pub(crate) fn rebind(&mut self, e: &Entry, cx: &mut Context<Self>) {
         self.name = clean_text(&e.name, 80);
-        self.env = env_of(e);
-        self.prod = e.is_prod();
+        if !keeps_prod(self.prod, || self.leads_there(e)) {
+            self.env = env_of(e);
+            self.prod = e.is_prod();
+        }
+        self.edited = (!self.leads_there(e)).then(|| Box::new(e.clone()));
         self.user = e
             .user
             .clone()
@@ -391,6 +409,14 @@ impl WebTab {
             self.team_asks = crate::connect::team_settled(e).is_err();
         }
         cx.notify();
+    }
+
+    /// Whether session `e` leads to the page this tab was opened for. With no page loaded it does: the next one is the
+    /// session's.
+    pub(crate) fn leads_there(&self, e: &Entry) -> bool {
+        e.kind == myxterm_sessions::Kind::Web
+            && (!self.is_live()
+                || (parse_url(&e.web.url).ok()).is_some_and(|now| self.url.as_ref() == Ok(&now)))
     }
 
     /// The person has answered: the page may load.
@@ -579,6 +605,9 @@ impl WebTab {
             return;
         }
         self.page = Page::Cold;
+        if let Some(e) = self.edited.take() {
+            self.rebind(&e, cx);
+        }
         self.cards.clear();
         self.state = PageState::default();
         self.title.clear();
@@ -2074,6 +2103,26 @@ mod tests {
         });
     }
 
+    /// SESS-138: on macOS a page gets its keys from the system, so it doesn't get the keyboard while the user still types for
+    /// a tab that has just closed.
+    #[gpui::test]
+    fn a_page_is_not_typed_into_by_accident(cx: &mut TestAppContext) {
+        let (t, cx) = tab(cx, entry("https://192.0.2.30/", Some("prod")));
+        load(&t, cx);
+        let comes_up = |cx: &mut VisualTestContext| {
+            cx.update(|window, cx| {
+                let next = t.read(cx).next_focus(cx);
+                window.focus(&next, cx);
+            });
+            cx.run_until_parked();
+            page_focused(&t, cx)
+        };
+        cx.update(|_, cx| crate::held_key::rest(cx));
+        assert!(!comes_up(cx));
+        cx.update(|_, cx| crate::held_key::rested(cx));
+        assert!(comes_up(cx));
+    }
+
     /// M4: what the strip shows is the engine's state when the tab looks, however many changes came before and
     /// whatever events were lost; Copy user and Reload read it again first.
     #[gpui::test]
@@ -2624,6 +2673,7 @@ mod tests {
             theme::Theme::Dark,
             theme::Theme::Light,
             theme::Theme::HighContrast,
+            theme::Theme::Graphite,
         ] {
             theme::set_theme(theme);
             for e in events.clone() {

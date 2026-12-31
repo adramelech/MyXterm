@@ -424,8 +424,8 @@ fn off_means_nothing_happens(cx: &mut TestAppContext) {
     s.sent();
     s.key("right");
     assert_eq!(s.sent(), "\x1b[C");
-    assert!(!terminal_key_context(true, true, false, false).contains(FLAG));
-    assert!(terminal_key_context(true, true, false, true).contains(FLAG));
+    assert!(!terminal_key_context(true, true, false, false, false).contains(FLAG));
+    assert!(terminal_key_context(true, true, false, true, false).contains(FLAG));
 }
 
 /// Whatever the paste guard would stop for is never offered, so taking a suggestion types it and nothing else.

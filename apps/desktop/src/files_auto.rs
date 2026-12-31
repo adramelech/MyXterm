@@ -77,9 +77,27 @@ pub fn ready_hint(auto: bool, hidden: bool, tab: ActiveTab, sftp: Sftp) -> bool 
         )
 }
 
-/// What the dock takes from the terminal's column in a window `vw` wide: nothing while closed.
-pub fn dock_width(vw: f32, open: bool) -> f32 {
-    if open { (vw * 0.45).min(380.0) } else { 0.0 }
+/// The least a user can make the dock, the most of the row it gets, and what the terminals beside it keep.
+const DOCK_MIN: f32 = 240.0;
+const DOCK_SHARE: f32 = 0.6;
+const TERMINAL_MIN: f32 = 320.0;
+
+/// The open dock's width in a row `area` px wide, for the width the user `set` (SESS-136). The set width is kept when a
+/// narrow row can't give it, so it comes back with the room.
+pub fn dock_width(area: f32, set: Option<f32>) -> f32 {
+    match set {
+        None => (area * 0.45).min(380.0),
+        Some(w) => {
+            let least = dock_least(area);
+            let most = (area * DOCK_SHARE).min(area - TERMINAL_MIN);
+            w.clamp(least, most.max(least))
+        }
+    }
+}
+
+/// The least it is dragged to there; less than that is closed.
+pub fn dock_least(area: f32) -> f32 {
+    (area * 0.45).min(DOCK_MIN)
 }
 
 /// At most this many sessions are remembered as having SFTP (ids only; the oldest is forgotten first).
@@ -161,7 +179,8 @@ mod tests {
     /// The terminal's columns in a 1440 px window with the sidebar closed and 8 px cells, from the width
     /// `Workspace::main_width` leaves it.
     fn cols(dock: bool) -> u32 {
-        ((1440.0 - dock_width(1440.0, dock)) / 8.0) as u32
+        let taken = if dock { dock_width(1440.0, None) } else { 0.0 };
+        ((1440.0 - taken) / 8.0) as u32
     }
 
     /// One SSH pane as the workspace keeps it: `decided` is written when the pane opens and when the user acts,
@@ -200,6 +219,19 @@ mod tests {
                 },
             )
         }
+    }
+
+    #[test]
+    fn the_dock_keeps_the_users_width_and_leaves_the_terminal_room() {
+        assert_eq!(dock_width(1440.0, None), 380.0, "as before");
+        assert_eq!(dock_width(800.0, None), 360.0);
+        assert_eq!(dock_width(1440.0, Some(500.0)), 500.0);
+        assert_eq!(dock_width(1440.0, Some(5000.0)).round(), 864.0, "60 %");
+        assert_eq!(dock_width(1440.0, Some(10.0)), 240.0);
+        assert_eq!(dock_width(700.0, Some(500.0)), 380.0, "320 px stay");
+        // Too narrow for both: never more than it would take by itself.
+        assert_eq!(dock_width(400.0, Some(500.0)), 180.0);
+        assert_eq!(dock_width(400.0, None), 180.0);
     }
 
     /// BUG-075: the dock used to open by itself a moment after the shell started, which made the terminal narrower
@@ -342,7 +374,8 @@ mod tests {
         assert!(body("activate").contains("self.settle_dock(s, cx);"));
         assert!(body("focus_pane").contains("self.settle_dock(s, cx);"));
         assert!(
-            body("main_width").contains("crate::files_auto::dock_width("),
+            body("main_width").contains("self.dock_space(")
+                && include_str!("side_handle.rs").contains("files_auto::dock_width("),
             "the terminal's width is the one the test measures"
         );
     }

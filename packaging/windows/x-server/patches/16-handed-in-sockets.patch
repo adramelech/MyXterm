@@ -419,7 +419,7 @@ index 0000000..63af755
 +/* The number of this program file. Raise it with every one that is given to users, here and as SERVER_BUILD in MyXterm's
 +   crates/x-server/src/start.rs: a start block for another number is refused, so that the off-switch in MyXterm's signed
 +   update data can't be passed by an old program file under a new number. */
-+#define HANDED_BUILD 1
++#define HANDED_BUILD 2
 +#define HANDED_MARK 64                  /* UTF-16 units, the final zero included */
 +void HandedStartBlock(int argc);        /* first line of main(); ends the process when there is no valid block */
 +void HandedInit(void);                  /* takes the sockets of the start block; there is no listener */

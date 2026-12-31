@@ -107,6 +107,17 @@ pub(crate) enum Source {
     Own,
 }
 
+impl Source {
+    /// The connection of the tab that shows `target`: its built-in engine's `link`, or the system ssh's master.
+    fn of(target: &SshTarget, link: Option<&myxterm_sshterm::EngineLink>) -> Option<Source> {
+        if target.is_builtin() {
+            link.map(|l| Source::Engine(std::sync::Arc::new(l.clone())))
+        } else {
+            target.files_remote().map(Source::System)
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Transfer {
     pub id: u64,
@@ -202,6 +213,8 @@ pub(crate) struct Finished {
     /// It arrived, and some of its files are others by now where they came from: those, as far as they can be asked
     /// for again.
     pub changed: Option<Vec<(String, Again)>>,
+    /// A folder of which something is missing that was to arrive: not only links and answers that left files out.
+    pub lost: bool,
 }
 
 impl Finished {
@@ -301,6 +314,8 @@ fn continued_note(note: String, c: Option<Continued>) -> String {
 pub(crate) struct TransferModel {
     pub active: Vec<Transfer>,
     pub history: VecDeque<Finished>,
+    /// When the last one ended, in whatever way.
+    pub last_end: Option<std::time::Instant>,
     /// Questions about existing targets, oldest first.
     pub conflicts: Vec<ConflictCard>,
     /// "Apply to all in this batch" on the shown conflict card.
@@ -511,6 +526,10 @@ impl TransferModel {
                     return self.end(*id, Outcome::Failed(why));
                 }
                 let ended = self.end(*id, Outcome::Folder(at.clone(), line, summary.complete()));
+                if let Some(f) = self.history.iter_mut().find(|f| f.id == *id) {
+                    f.lost = summary.failed + summary.unknown + summary.names_skipped > 0
+                        || summary.stopped.is_some();
+                }
                 if summary.changed > 0 {
                     let again = |f: &ChangedFile| {
                         let again = if *upload {
@@ -666,7 +685,7 @@ impl TransferModel {
                 None
             }
         };
-        self.history.push_front(Finished {
+        self.ended(Finished {
             id,
             name: t.name.clone(),
             upload: t.upload,
@@ -674,6 +693,7 @@ impl TransferModel {
             again: t.again.clone(),
             open: None,
             changed: None,
+            lost: false,
         });
         self.history.truncate(HISTORY_CAP);
         let last_into_dir = !self
@@ -731,7 +751,7 @@ impl TransferModel {
 
     /// The rename that `r` was didn't end well. It stays on screen like a transfer.
     fn rename_ended(&mut self, r: SlowRename, why: String) {
-        self.history.push_front(Finished {
+        self.ended(Finished {
             // Transfers count up from one.
             id: u64::MAX - r.generation,
             name: r.name.clone(),
@@ -740,8 +760,15 @@ impl TransferModel {
             again: None,
             open: None,
             changed: None,
+            lost: false,
         });
         self.history.truncate(HISTORY_CAP);
+    }
+
+    /// Puts it on top of the history.
+    fn ended(&mut self, f: Finished) {
+        self.history.push_front(f);
+        self.last_end = Some(std::time::Instant::now());
     }
 
     /// The connection went away: everything still running failed, and nobody can answer the questions. `staged`: an
@@ -759,7 +786,7 @@ impl TransferModel {
             } else {
                 Outcome::Failed(why.to_string())
             };
-            self.history.push_front(Finished {
+            self.ended(Finished {
                 id: t.id,
                 name: t.name,
                 upload: t.upload,
@@ -767,6 +794,7 @@ impl TransferModel {
                 again: t.again,
                 open: open.then(|| why.to_string()),
                 changed: None,
+                lost: false,
             });
         }
         // The next connection starts with nothing held.
@@ -855,6 +883,8 @@ pub(crate) struct FileConn {
     pub label: String,
     /// The bound session's environment (`prod`, `staging` …).
     pub environment: Option<String>,
+    /// That of the edited session, which leads elsewhere: the next connection is to there, and takes it (`ftp_conn`).
+    next_environment: Option<Option<String>>,
     client: Option<Rc<Files>>,
     pub conn: Conn,
     /// SFTP was up at least once (a later loss keeps the dock open to show it: files_auto).
@@ -891,6 +921,8 @@ pub(crate) struct FileConn {
     /// Changes whenever the engine is replaced or lost (connect, reconnect, disconnect, unavailable): a drag out
     /// started before writes nothing after (SFTP-108, design §4.1).
     epoch: u64,
+    /// The SSH connection was made for these files only: there is no terminal beside them (SFTP-110).
+    pub files_only: bool,
     /// See [`FileConn::write_guard`].
     write_guard: Option<bool>,
     /// Renames that copy the file on the server (S3), so they can take long and be stopped. Oldest first.
@@ -936,12 +968,9 @@ impl FileConn {
         environment: Option<String>,
         cx: &mut Context<Self>,
     ) -> FileConn {
-        let source = if target.is_builtin() {
-            (link.clone()).map(|l| Source::Engine(std::sync::Arc::new(l)))
-        } else {
-            target.files_remote().map(Source::System)
-        };
+        let source = Source::of(target, link.as_ref());
         let mut c = FileConn::blank(source, target.label(), environment, cx);
+        c.files_only = target.files.is_some();
         c.link = link.filter(|_| target.is_builtin());
         c.connect(cx);
         c
@@ -961,6 +990,7 @@ impl FileConn {
             root: None,
             label,
             environment,
+            next_environment: None,
             client: None,
             conn: Conn::Starting,
             ever_ready: false,
@@ -979,6 +1009,7 @@ impl FileConn {
             download_dir: None,
             run: 0,
             epoch: 0,
+            files_only: false,
             write_guard: None,
             renames: Vec::new(),
             adopts: false,
@@ -1006,6 +1037,7 @@ impl FileConn {
             root: None,
             label: label.into(),
             environment,
+            next_environment: None,
             client: None,
             ever_ready: conn == Conn::Ready,
             conn,
@@ -1024,6 +1056,7 @@ impl FileConn {
             download_dir: None,
             run: 0,
             epoch: 0,
+            files_only: false,
             write_guard: None,
             renames: Vec::new(),
             adopts: false,
@@ -1038,6 +1071,24 @@ impl FileConn {
     #[cfg(test)]
     pub(crate) fn has_ops(&self) -> bool {
         !self.ops.is_empty()
+    }
+
+    /// A files-only tab made its SSH connection anew: these files are on that one from now on.
+    pub(crate) fn rebind_to(
+        &mut self,
+        target: &SshTarget,
+        link: Option<myxterm_sshterm::EngineLink>,
+        cx: &mut Context<Self>,
+    ) {
+        self.source = Source::of(target, link.as_ref());
+        self.link = link.filter(|_| target.is_builtin());
+        self.label = target.label();
+        self.connect(cx);
+    }
+
+    /// The built-in engine's connection under these files; `None` with the system's ssh, which doesn't say.
+    pub(crate) fn link(&self) -> Option<&myxterm_sshterm::EngineLink> {
+        self.link.as_ref()
     }
 
     /// The pane's built-in-engine connection was replaced (reconnect): SFTP moves to the new one.
@@ -1154,9 +1205,14 @@ impl FileConn {
             return;
         };
         let label = self.label.clone();
+        let files_only = self.files_only;
         self.run(
             |notify| match source {
+                Source::System(remote) if files_only => Files::start_files_only(remote, notify),
                 Source::System(remote) => Files::start(remote, notify),
+                Source::Engine(channels) if files_only => {
+                    Files::start_files_only_on(channels, label, notify)
+                }
                 Source::Engine(channels) => Files::start_on(channels, label, notify),
                 Source::Own => unreachable!("a connection of its own has its own steps"),
             },
@@ -1290,6 +1346,9 @@ impl FileConn {
                 let staged = self.staged();
                 self.transfers.connection_lost(&reason, staged);
                 self.edits_connection_lost(&reason);
+                if self.in_place.len() + self.ops.len() > 0 {
+                    self.transfers.last_end = Some(std::time::Instant::now());
+                }
                 self.in_place.clear();
                 self.upload_sources.clear();
                 self.renames_lost(&reason);
@@ -1821,11 +1880,41 @@ impl FileConn {
         }
     }
 
+    /// An interrupted download is in the list whose Retry goes on from what it had.
+    pub(crate) fn keeps_downloads(&self) -> bool {
+        self.transfers.history.iter().any(|f| match &f.again {
+            Some(Again::Download(remote, _, dir, _)) => self.kept.received(remote, dir).is_some(),
+            _ => false,
+        })
+    }
+
     pub(crate) fn clear_history(&mut self, cx: &mut Context<Self>) {
         self.transfers.history.clear();
         // Their Retry went with the list; one that is running keeps its own part.
         self.kept.clear();
         cx.notify();
+    }
+
+    /// Tests: a download that was interrupted, with `received` bytes that its Retry goes on with.
+    #[cfg(test)]
+    pub(crate) fn interrupted_for_test(&mut self, received: u64) {
+        let dir = std::env::temp_dir();
+        let m = &mut self.transfers;
+        m.started(
+            vec![(1, "image.iso".into(), received * 2)],
+            false,
+            Mode::Copy,
+            "/tmp".into(),
+        );
+        let again = Again::Download(
+            "/srv/image.iso".into(),
+            received * 2,
+            dir.clone(),
+            ExistingFolder::Merge,
+        );
+        m.remember(1, again);
+        m.connection_lost("the connection stalled", false);
+        self.kept.pretend("/srv/image.iso", &dir, received);
     }
 
     /// The app ends: parts of interrupted downloads don't stay in the user's folders.

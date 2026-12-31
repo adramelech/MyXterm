@@ -42,6 +42,8 @@ pub struct ServerOpts {
     pub accepted_key: Option<PublicKey>,
     /// Let anyone in with `none`, as an interceptor would.
     pub accept_none: bool,
+    /// Wait this long before the first answer of the sign-in, as a server does that looks up the client's name (#555).
+    pub first_answer_after: Option<Duration>,
     /// One prompt per keyboard-interactive round: (prompt text, expected answer). Empty: every keyboard-interactive
     /// attempt fails at once, before any question.
     pub kbd_rounds: Vec<(String, String)>,
@@ -57,6 +59,8 @@ pub struct ServerOpts {
     /// Serve the `sftp` subsystem with this local `sftp-server` binary (default: the subsystem is refused, like a
     /// switch or router).
     pub sftp_server: Option<PathBuf>,
+    /// Send at most this many bytes per second of `sftp`, so that a transfer can be cut off on any machine.
+    pub sftp_bytes_per_second: Option<u64>,
     /// Run exec requests with the local `/bin/sh -c` (stdin and exit status forwarded) instead of the canned reply.
     pub exec_shell: bool,
     /// HOME for `exec_shell` commands (default: inherited). Tests that write under `~` set a temporary folder.
@@ -98,6 +102,8 @@ pub struct ServerOpts {
     /// Host keys and certificates to change to while a client is connected: `exec next host key` takes the next one,
     /// and the key exchange after it presents it. One connection at a time.
     pub next_host_keys: Vec<(PrivateKey, Vec<Certificate>)>,
+    /// What an account made for files gets for a shell; exec requests go the same way.
+    pub no_shell: Option<NoShell>,
 }
 
 /// Gives a running server another host key. russh has no way to do that, and a client has to be told apart from one that
@@ -111,6 +117,17 @@ fn change_host_key(config: &Arc<server::Config>, key: PrivateKey, certificates: 
         (*config).keys = vec![key];
         (*config).certificates = certificates;
     }
+}
+
+/// How a server turns a shell away.
+#[derive(Clone)]
+pub enum NoShell {
+    /// The request is refused.
+    Refused,
+    /// The request is taken, `text` is printed and the channel ends with exit status 1 (`internal-sftp`, `nologin`).
+    Ends(&'static str),
+    /// A normal shell: it ends with exit status 0 after the first input, as with `exit`.
+    AfterInput,
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -277,6 +294,24 @@ impl Drop for TestServer {
     }
 }
 
+/// `tokio::io::copy` with at most `pace` bytes per second.
+async fn copy_at(
+    pace: u64,
+    from: &mut (impl tokio::io::AsyncRead + Unpin),
+    to: &mut (impl tokio::io::AsyncWrite + Unpin),
+) -> std::io::Result<()> {
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    let mut buf = vec![0; 64 << 10];
+    loop {
+        let n = from.read(&mut buf).await?;
+        if n == 0 {
+            return Ok(());
+        }
+        to.write_all(&buf[..n]).await?;
+        tokio::time::sleep(std::time::Duration::from_secs_f64(n as f64 / pace as f64)).await;
+    }
+}
+
 struct Handler {
     config: Arc<server::Config>,
     opts: ServerOpts,
@@ -316,6 +351,24 @@ impl Handler {
     }
 }
 
+impl Handler {
+    /// [`ServerOpts::no_shell`] for one shell or exec request; `true`: the request is answered.
+    fn turned_away(&self, channel: ChannelId, session: &mut Session) -> Result<bool, russh::Error> {
+        match &self.opts.no_shell {
+            None | Some(NoShell::AfterInput) => return Ok(false),
+            Some(NoShell::Refused) => session.channel_failure(channel)?,
+            Some(NoShell::Ends(text)) => {
+                session.channel_success(channel)?;
+                session.data(channel, text.as_bytes().to_vec())?;
+                session.exit_status_request(channel, 1)?;
+                session.eof(channel)?;
+                session.close(channel)?;
+            }
+        }
+        Ok(true)
+    }
+}
+
 impl server::Handler for Handler {
     type Error = russh::Error;
 
@@ -325,6 +378,9 @@ impl server::Handler for Handler {
 
     async fn auth_none(&mut self, _user: &str) -> Result<Auth, Self::Error> {
         self.log("auth:none");
+        if let Some(wait) = self.opts.first_answer_after {
+            tokio::time::sleep(wait).await;
+        }
         if self.opts.accept_none {
             return Ok(Auth::Accept);
         }
@@ -604,6 +660,9 @@ impl server::Handler for Handler {
             .lock()
             .unwrap()
             .push((session.handle(), channel));
+        if self.turned_away(channel, session)? {
+            return Ok(());
+        }
         // Echoed by `data` below; a kept Channel would only queue a copy nobody reads.
         self.channels.remove(&channel);
         session.channel_success(channel)?;
@@ -651,6 +710,9 @@ impl server::Handler for Handler {
     ) -> Result<(), Self::Error> {
         let cmd = String::from_utf8_lossy(data).into_owned();
         self.log(format!("exec:{cmd}"));
+        if self.turned_away(channel, session)? {
+            return Ok(());
+        }
         if let Some(args) = cmd.strip_prefix("pattern ")
             && let Some(ch) = self.channels.remove(&channel)
         {
@@ -752,13 +814,17 @@ impl server::Handler for Handler {
                 }
                 session.channel_success(channel)?;
                 let handle = session.handle();
+                let pace = self.opts.sftp_bytes_per_second;
                 tokio::spawn(async move {
                     let (mut out, mut inp) =
                         (child.stdout.take().unwrap(), child.stdin.take().unwrap());
                     let (mut rd, mut wr) = tokio::io::split(ch.into_stream());
                     let up = tokio::io::copy(&mut rd, &mut inp);
                     let down = async {
-                        let _ = tokio::io::copy(&mut out, &mut wr).await;
+                        let _ = match pace {
+                            Some(pace) => copy_at(pace, &mut out, &mut wr).await,
+                            None => tokio::io::copy(&mut out, &mut wr).await.map(drop),
+                        };
                         // sftp-server ended (or was killed): close the channel like sshd does.
                         drop(wr);
                         let _ = handle.close(channel).await;
@@ -787,6 +853,11 @@ impl server::Handler for Handler {
             return Ok(());
         }
         session.data(channel, Bytes::copy_from_slice(data))?;
+        if matches!(self.opts.no_shell, Some(NoShell::AfterInput)) {
+            session.exit_status_request(channel, 0)?;
+            session.eof(channel)?;
+            session.close(channel)?;
+        }
         Ok(())
     }
 }

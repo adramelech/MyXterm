@@ -18,7 +18,7 @@ use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::vnc_console::{ConsoleLink, End, Screen};
-use crate::workspace::{ButtonKind, Workspace};
+use crate::workspace::{ButtonKind, Workspace, keeps_prod};
 use gpui::{
     App, Bounds, ClickEvent, Context, ElementInputHandler, EntityInputHandler, EventEmitter,
     FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
@@ -374,6 +374,10 @@ pub enum VncEvent {
 pub struct VncView {
     /// The saved session as it is now (the editor's changes arrive through [`Self::set_entry`]).
     entry: Entry,
+    /// Where the attempt or the connection leads ([`crate::place::of`]), and the SSH session on the way.
+    dialled: Option<(String, Option<String>)>,
+    /// The environment of the edited session, which leads elsewhere: a PROD tab takes it with its next new attempt.
+    next_environment: Option<Option<String>>,
     /// The identity of the current attempt; a new attempt takes it from `entry` again.
     host: String,
     port: u16,
@@ -641,6 +645,10 @@ impl VncView {
         });
         let weak = cx.weak_entity();
         let intercept = cx.intercept_keystrokes(move |ev, window, cx| {
+            // Ctrl+C that copied a selected text, or a key for its menu.
+            if window.default_prevented() {
+                return;
+            }
             let took = weak
                 .update(cx, |v, cx| v.intercept(&ev.keystroke, window, cx))
                 .unwrap_or(false);
@@ -653,6 +661,8 @@ impl VncView {
         let typed = cx.observe(&password, |_, _, cx| cx.notify());
         VncView {
             entry: entry.clone(),
+            dialled: None,
+            next_environment: None,
             host,
             port,
             via: None,
@@ -818,17 +828,51 @@ impl VncView {
         self.session.is_some() && !matches!(self.phase, Phase::Start | Phase::Ended { .. })
     }
 
+    fn way_of(e: &Entry, via: Option<&Entry>) -> (String, Option<String>) {
+        (crate::place::of(e), via.map(crate::place::of))
+    }
+
+    /// Whether session `e`, which goes through `via`, leads to where this tab is. While nothing is connected it does:
+    /// the next attempt is the session's.
+    pub(crate) fn leads_there(&self, e: &Entry, via: Option<&Entry>) -> bool {
+        match self.phase {
+            Phase::Start | Phase::Ended { .. } => e.kind == myxterm_sessions::Kind::Vnc,
+            _ => (self.dialled.as_ref()).is_none_or(|d| *d == Self::way_of(e, via)),
+        }
+    }
+
     /// The saved session was edited (review VNC-VIEW-R1 minor 8). The next attempt (Reconnect) uses its host, port
-    /// and Require TLS; a live connection keeps the identity it dialled. The environment applies at once.
+    /// and Require TLS; a live connection keeps the identity it dialled. The environment applies at once, but that of a
+    /// session that leads elsewhere takes no PROD off ([`keeps_prod`]), not even after the end: a retry goes to the old
+    /// place.
     pub fn set_entry(&mut self, entry: &Entry, via: Option<&Entry>, cx: &mut Context<Self>) {
-        let environment = entry.environment.clone();
+        let keeps = keeps_prod(self.prod, || {
+            matches!(self.phase, Phase::Start)
+                || (self.dialled.as_ref()).is_none_or(|d| *d == Self::way_of(entry, via))
+        });
+        // PROD may have come from the SSH session on the way.
+        let own = if keeps {
+            self.environment()
+        } else {
+            self.entry.environment.clone()
+        };
         self.entry = Entry {
-            environment: self.entry.environment.clone(),
+            environment: own,
             ..entry.clone()
         };
         self.via_entry = via.cloned();
-        self.set_environment(environment, cx);
+        self.next_environment = keeps.then(|| entry.environment.clone());
+        if !keeps {
+            self.set_environment(entry.environment.clone(), cx);
+        }
         cx.notify();
+    }
+
+    /// A new attempt goes where the session leads: its environment counts again.
+    fn take_environment(&mut self, cx: &mut Context<Self>) {
+        if let Some(env) = self.next_environment.take() {
+            self.set_environment(env, cx);
+        }
     }
 
     /// The session's environment changed in the editor. Becoming PROD on a live connection without TLS, or under a
@@ -958,6 +1002,7 @@ impl VncView {
         if larger {
             self.larger_once = true;
         }
+        self.take_environment(cx);
         if self.prod {
             self.phase = Phase::Start;
             self.armed = None;
@@ -1395,6 +1440,8 @@ impl VncView {
     fn start(&mut self, how: Attempt, window: &mut Window, cx: &mut Context<Self>) {
         // A new attempt takes the edited session's identity; a retry keeps the one it retries.
         if matches!(how, Attempt::New { .. }) {
+            self.take_environment(cx);
+            self.dialled = Some(Self::way_of(&self.entry, self.via_now()));
             self.host = self.entry.host.trim().to_string();
             self.port = self.entry.port.unwrap_or(VNC_PORT);
             // The via identity (review VNC-TUNNEL-R1 B2): the tunnel session's `host:port`, read now and kept by
@@ -2364,6 +2411,8 @@ impl VncView {
             return true;
         }
         if os_reserved(k) {
+            let out = self.keyboard.kept_here();
+            self.send(&out);
             return false;
         }
         // Text goes through the OS text-input system (see `replace_text_in_range`).
@@ -2654,6 +2703,12 @@ impl VncView {
         let uploaded = &mut self.uploaded;
         let exact = tiles::place(self.bounds.get(), self.remote, self.device.get()).exact;
         s.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, uploaded, exact));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn connected_for_test(&mut self) {
+        self.dialled = Some(Self::way_of(&self.entry, self.via_now()));
+        self.phase = Phase::Connected;
     }
 
     #[cfg(test)]
@@ -5106,12 +5161,59 @@ mod tests {
             "192.0.2.20:5900",
             "the live attempt keeps its identity"
         );
+        // BUG-314: opening the session goes to a new tab meanwhile.
+        let at = |e: &Entry, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| vnc.read(cx).is_live() && vnc.read(cx).leads_there(e, None))
+        };
+        assert!(!at(&e, cx) && at(&entry(false), cx));
         cx.update(|_, cx| vnc.update(cx, |v, cx| v.disconnect(cx)));
         cx.run_until_parked();
         press_enter(cx);
         let r = lab.request(1);
         assert_eq!((r.host.as_str(), r.port), ("192.0.2.21", 5901));
+        assert!(at(&e, cx) && !at(&entry(false), cx));
         assert_eq!(r.allowed, allowed::TLS);
+    }
+
+    /// BUG-315: a session edited to lead elsewhere took PROD off the tab that was still on the PROD computer. After the
+    /// end it stays, as a retry goes to that computer; Reconnect goes to the new one, by the rules of that one.
+    #[gpui::test]
+    fn a_session_that_leads_elsewhere_takes_no_prod_off_a_running_connection(
+        cx: &mut TestAppContext,
+    ) {
+        let lab = Lab::new("moved-prod");
+        let (vnc, cx) = view(cx, &lab, entry(true));
+        let is = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| (vnc.read(cx).is_prod(), vnc.read(cx).environment()))
+        };
+        let set = |e: &Entry, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| vnc.update(cx, |v, cx| v.set_entry(e, None, cx)));
+        };
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.connected_for_test()));
+        set(&entry(false), cx);
+        assert_eq!(is(cx), (false, None), "the same computer");
+        set(&entry(true), cx);
+        let mut moved = entry(false);
+        moved.host = "192.0.2.21".into();
+        moved.environment = Some("lab".into());
+        let prod = (true, Some("prod".to_string()));
+        for _ in 0..2 {
+            set(&moved, cx);
+            assert_eq!(is(cx), prod);
+        }
+        cx.update(|_, cx| {
+            vnc.update(cx, |v, cx| {
+                v.ended_for_test(ended_card("Gone", "gone", &[Button::Reconnect]), cx)
+            })
+        });
+        set(&moved, cx);
+        assert_eq!(is(cx), prod, "a retry goes to the old one");
+        let dials = lab.dialled();
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.reconnect(false, window, cx)));
+        cx.run_until_parked();
+        assert_eq!(is(cx), (false, Some("lab".into())));
+        assert_eq!(lab.dialled(), dials + 1, "no start card of a PROD computer");
+        assert_eq!(lab.request(dials).host, "192.0.2.21");
     }
 
     /// The tunnel session the tests use: SSH to a documentation address.

@@ -5,9 +5,42 @@
   <id>tag:myxterm.org,2026:news-ja</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ja/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news"/>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>次の MyXterm: Windows Server 2012 R2 への RDP と、ファイル専用の SSH セッション</title>
+    <id>tag:myxterm.org,2026-12-30:ja/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 の後に取り込んだ変更: 古い Windows サーバーへのリモートデスクトップ、ファイルだけを開く SSH セッション、変わった証明書の置き換え。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; の公開から 3 日、次のバージョンの変更が増えました。その多くは @bolausson さんが書いたものです。まだどのリリースにも含まれていません。最新版は引き続き 1.0.1 です。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ファイルだけを開く SSH セッション&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;)。ファイル転送はできても、ターミナルを使えないアカウントがあります。これまで MyXterm は先にターミナルを要求し、セッションはエラーで終わっていました。今後は、セッションの編集画面で開き方を「Files only」(ファイルのみ) にすると、2 画面のファイル表示が直接開きます。サーバーがターミナルをすぐに閉じた場合は、タブからファイルを開けます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;変わった証明書の置き換え&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;)。Windows はリモートデスクトップの証明書を約 6 か月ごとに更新します。そのとき MyXterm が接続を止めるのは正しい動作ですが、続けるにはファイルを手で編集する必要がありました。今後は画面に「Replace certificate…」(証明書を置き換える) があり、新旧のフィンガープリントを表示してもう一度確認します。PROD ホストでは、新しいフィンガープリントの末尾を入力します。RDP、RD ゲートウェイ、FTPS、S3 で使えます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ウィンドウを広く使う&lt;/strong&gt;。作者は @bolausson さんです。セッション一覧とファイルパネルに、非表示や幅の変更ができるハンドルが付きました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;)。転送一覧の高さを個別に変えられ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;)、コンパクトなセッション一覧ではより多くの行が見えます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;探す手間を減らす&lt;/strong&gt;。作者は @bolausson さんです。セッションのフォルダーと保存済みログインを検索付きの一覧から選べ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;)、すべてのインポートが 1 つのサブメニューにまとまりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;メッセージの文字をコピー&lt;/strong&gt;。作者は @bolausson さんです。エラーやフィンガープリントを画面から直接コピーできます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Windows Server 2012 R2 と 2008 R2 へのリモートデスクトップ&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;)。Windows が自分で作る証明書の場合、これらのサーバーは古い暗号スイートしか提示せず、TLS ハンドシェイク中に接続が切れていました。MyXterm はその 1 つを最後の候補として提示するようになりました。新しいサーバーは、これまでどおりより良いものを使います。古い暗号で接続したときは、タブに「Old cipher」と表示されます。Windows Server 2008 R2 には、Microsoft の更新プログラム KB3080079 も必要です。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;タブを閉じるとコピーが途切れることがある問題&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;)。@bolausson さんが修正しました。シェルが終了した後もファイルのコピーが続いている場合、タブは確認なしに閉じていました。今後は確認します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;読みやすい色&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;)。Midnight Commander や htop のような色付きの背景の上の文字が、どの配色でも読めます。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証の項目&quot;&gt;未検証の項目&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;RDP の修正は、2012 R2 の暗号スイートだけに制限した Windows Server 2022 で試しました。本物の 2012 R2 や 2008 R2 では試していません。&lt;/li&gt;
+&lt;li&gt;証明書の置き換えは、FTPS とリモートデスクトップで手作業で試しました。RD ゲートウェイと S3 では試していません。&lt;/li&gt;
+&lt;li&gt;転送一覧の高さ、コンパクトな一覧、メッセージからのコピー、閉じる前の確認を手作業で試したのは Windows 11 だけです。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;次のバージョンまでの対処&quot;&gt;次のバージョンまでの対処&lt;/h2&gt;
+&lt;p&gt;古い Windows サーバーに接続を切られますか？ リモートデスクトップのタブで「Open in system client」を押すと、システムのプログラムが接続を行います。証明書が変わった場合は、まずフィンガープリントを照合してください。&lt;code&gt;cert_pins.txt&lt;/code&gt; から削除する行は画面に表示されます。&lt;/p&gt;
+&lt;p&gt;MyXterm のリモートデスクトップが初めての方は、&lt;a href=&quot;https://myxterm.org/ja/articles/free-rdp-client-mac&quot;&gt;Mac での RDP&lt;/a&gt; や &lt;a href=&quot;https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux&quot;&gt;RD ゲートウェイ経由の接続&lt;/a&gt;の記事をご覧ください。ファイルについては&lt;a href=&quot;https://myxterm.org/ja/articles/sftp-side-panel-ssh-terminal&quot;&gt;ターミナルの横の SFTP&lt;/a&gt;で紹介しています。&lt;/p&gt;
+&lt;p&gt;本物の Windows Server 2012 R2 をまだお使いですか？ 結果を &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; でお知らせいただくか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧</title>
     <id>tag:myxterm.org,2026-12-28:ja/news/after-1-0-1-old-servers-session-list</id>

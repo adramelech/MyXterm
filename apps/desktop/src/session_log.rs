@@ -232,6 +232,7 @@ mod tests {
             term: None,
             container: None,
             team: false,
+            files: None,
         })
     }
 

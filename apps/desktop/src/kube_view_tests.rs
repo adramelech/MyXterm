@@ -669,7 +669,7 @@ fn prod_child(cx: &mut TestAppContext) {
             };
             let p = &t.panes[0];
             let bound = p.view.read(cx).link().prod();
-            assert_eq!(bound, ws.pane_is_prod(p));
+            assert_eq!(bound, ws.pane_is_prod(p, cx));
             assert_eq!(
                 bound,
                 ws.tab_env(&ws.tabs[i], cx).as_deref() == Some("prod")
@@ -906,6 +906,9 @@ fn here_child(cx: &mut TestAppContext) {
         };
         assert_eq!(place.plate(), "K8S");
         assert_eq!(place.pod().expect("a pod").uid.as_str(), WEB);
+        // Whatever session it had, it would never be the tab of that one.
+        let session = t.panes[0].session.clone().unwrap_or_default();
+        assert!(!t.panes[0].is_session(&session, cx));
     });
 }
 

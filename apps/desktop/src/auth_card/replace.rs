@@ -754,8 +754,14 @@ impl AuthPane {
         prod: bool,
         cx: &mut Context<Self>,
     ) -> CardParts {
-        let presented =
-            |text: String| kv(tr!(ctx = "host key card", "Presented"), text, color::ERROR);
+        let presented = |text: String| {
+            kv(
+                31,
+                tr!(ctx = "host key card", "Presented"),
+                text,
+                color::ERROR,
+            )
+        };
         let (title, lead, rows): (&str, String, Vec<gpui::Div>) = match stop {
             HardStop::Changed {
                 expected,
@@ -770,6 +776,7 @@ impl AuthPane {
                 tr!(safety, "This host's key changed. This can mean an attack. Verify with the host owner.").into(),
                 vec![
                     kv(
+                        30,
                         tr!(ctx = "host key card", "Expected"),
                         recorded_key(algorithm, expected, *line),
                         color::TEXT,
@@ -960,10 +967,11 @@ impl AuthPane {
             } else {
                 ""
             };
-            parts = parts.body(kv(label, format!("{alg} {fp}"), color::TEXT));
+            parts = parts.body(kv(40 + i, label, format!("{alg} {fp}"), color::TEXT));
         }
         parts = parts.body(
             kv(
+                40 + old.len(),
                 tr!(ctx = "host key card", "Presented"),
                 format!("{alg} {fingerprint}"),
                 color::ERROR,
@@ -2035,7 +2043,12 @@ mod tests {
     #[gpui::test]
     fn both_steps_draw_in_every_theme(cx: &mut TestAppContext) {
         use crate::theme::{Theme, set_theme};
-        for theme in [Theme::Light, Theme::HighContrast, Theme::Dark] {
+        for theme in [
+            Theme::Light,
+            Theme::HighContrast,
+            Theme::Graphite,
+            Theme::Dark,
+        ] {
             set_theme(theme);
             for env in [None, Some("prod")] {
                 rule(cx, &[session(HOST, env)], false);

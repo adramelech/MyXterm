@@ -18,7 +18,9 @@
 //! and after own operations, ENGINEERING_RULES §4).
 
 use crate::assets::icon;
-use crate::file_conn::{ConflictCard, Conn, ConnEvent, FileConn, Outcome, TransferModel};
+use crate::file_conn::{
+    ConflictCard, Conn, ConnEvent, FileConn, HISTORY_SHOWN, Outcome, TransferModel,
+};
 use crate::file_list::{
     Columns, DraggedFiles, FileList, ListHost, MONO_CHAR_PX, Side, crumbs, display_name,
     fit_crumbs, human_size, local_crumbs, middle_ellipsis, now_secs,
@@ -31,7 +33,10 @@ use crate::files_panel::{
 use crate::terminal_view::TerminalView;
 use crate::text_input::InputEvent;
 use crate::theme::{self, c, color, size};
+use crate::transfers_pane::{self, Pane, Place};
 use crate::workspace::{env_plate, keycap, plate};
+#[path = "ssh_carrier.rs"]
+mod carrier;
 #[path = "ftp_card.rs"]
 mod login_card;
 #[path = "commander_queue.rs"]
@@ -54,7 +59,7 @@ use std::rc::Rc;
 
 /// Below this content width one panel is shown at a time, with a switcher naming both sides (Q4 "narrow").
 pub(crate) const NARROW_W: f32 = 720.0;
-/// Ended transfers the queue shows.
+/// Ended transfers the queue shows by itself ([`CommanderView::history_rows`]).
 const HISTORY_ROWS: usize = 5;
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
@@ -539,6 +544,8 @@ pub(crate) struct CommanderView {
     source_title: String,
     /// The cards of an FTP or S3 session (with `source` `None`).
     login: Option<login_card::LoginCards>,
+    /// The SSH connection of a files-only tab (with `source` `None`), SFTP-110.
+    carrier: Option<carrier::Carrier>,
     /// The "write it in place?" question shown (its transfer) and its keyboard state (R1 B6).
     place_keys: (Option<u64>, CardKeys),
     local: Panel,
@@ -564,6 +571,8 @@ pub(crate) struct CommanderView {
     rename_size: u64,
     rename_armed: Option<String>,
     queue_keys: queue::QueueKeys,
+    /// The queue: its height.
+    pane: Pane,
     notice: Option<String>,
     /// Requests for local delete counts (their answers arrive from a background thread).
     local_count: u64,
@@ -679,6 +688,7 @@ impl CommanderView {
             source,
             source_title,
             login,
+            carrier: None,
             place_keys: (None, CardKeys::default()),
             local: Panel::new(cx),
             remote: Panel::new(cx),
@@ -698,6 +708,7 @@ impl CommanderView {
             rename_size: 0,
             rename_armed: None,
             queue_keys: queue::QueueKeys::new(cx),
+            pane: Pane::new(Place::Commander),
             notice: None,
             local_count: 0,
             width: Rc::new(Cell::new(1000.0)),
@@ -872,9 +883,10 @@ impl CommanderView {
 
     /// The title of the tab: "Commander · user@host"; a files-only session's name.
     pub(crate) fn title(&self) -> String {
-        match &self.login {
-            Some(f) => f.name.clone(),
-            None => format!("Commander · {}", self.label),
+        match (&self.login, self.carrier_name()) {
+            (Some(f), _) => f.name.clone(),
+            (None, Some(name)) => name.to_owned(),
+            (None, None) => format!("Commander · {}", self.label),
         }
     }
 
@@ -887,14 +899,20 @@ impl CommanderView {
         })
     }
 
+    /// Its connection ends with this tab: FTP, S3, or SSH for files only.
+    pub(crate) fn owns_connection(&self) -> bool {
+        self.login.is_some() || self.carrier.is_some()
+    }
+
     /// Transfers and file operations that closing this tab would stop, for a Commander with its own connection (one
     /// over an SSH tab's connection leaves them running in that tab).
     pub(crate) fn work_lost_on_close(&self, cx: &App) -> usize {
-        if self.login.is_none() {
+        if !self.owns_connection() {
             return 0;
         }
         let c = self.fc.read(cx);
-        c.transfers.active.len() + c.ops_in_flight()
+        // An upload that waits for "replace it in place?" is not among the active ones.
+        c.transfers.active.len() + c.in_place.len() + c.ops_in_flight()
     }
 
     /// Files whose unfinished upload left something on the server, a few by name, and how many. Nothing but this tab knows
@@ -909,25 +927,42 @@ impl CommanderView {
     pub(crate) fn asks_on_close(&self, cx: &App) -> bool {
         self.work_lost_on_close(cx) > 0
             || self.leftover_names(cx).1 > 0
-            || self.login.is_some() && self.conn == Conn::Ready && self.is_prod()
+            || self.is_prod()
+                && (self.login.is_some() && self.conn == Conn::Ready || self.carrier_up(cx))
     }
 
-    /// The saved session was edited: its name and environment apply at once (a session that became PROD is PROD here
-    /// before anything else happens); where it connects, from the next connection on.
+    /// The saved session was edited: its environment applies at once (a session that became PROD is PROD here before
+    /// anything else happens); where it connects, from the next connection on, and so does its name when it leads
+    /// elsewhere now (BUG-314). From then on, too, a PROD tab is no longer PROD, if the session isn't (BUG-315).
     pub(crate) fn rebind_own(&mut self, e: &myxterm_sessions::Entry, cx: &mut Context<Self>) {
         let Some(f) = self.login.as_mut() else { return };
-        f.name = e.name.clone();
+        f.moved = Some(Box::new(e.clone()));
         let target = Target::of(e);
         self.fc.update(cx, |c, cx| {
-            if c.environment != e.environment {
-                c.set_environment(e.environment.clone(), cx);
-            }
+            c.follow_environment(e, cx);
             // An edit that left no valid host keeps the old target; opening it again says why.
             if let Ok(t) = target {
                 c.set_login_target(t, cx);
             }
         });
+        self.follow_name(cx);
         cx.notify();
+    }
+
+    /// Takes the name and the environment of the edited session, once this tab is where the session leads.
+    fn follow_name(&mut self, cx: &mut Context<Self>) {
+        let fc = self.fc.read(cx);
+        if let Some(f) = self.login.as_mut()
+            && let Some(e) = f.moved.take_if(|e| fc.login_is_at(e))
+        {
+            f.name = e.name;
+            self.fc.update(cx, |c, cx| c.take_environment(cx));
+        }
+    }
+
+    /// Whether this tab of an FTP or S3 session is where session `e` leads.
+    pub(crate) fn login_is_at(&self, e: &myxterm_sessions::Entry, cx: &App) -> bool {
+        self.fc.read(cx).login_is_at(e)
     }
 
     pub(crate) fn label(&self) -> &str {
@@ -937,7 +972,7 @@ impl CommanderView {
     /// What has the keyboard when `side` is the active one: its list, or the card in its place.
     fn side_focus(&self, side: Side, cx: &App) -> FocusHandle {
         (side == Side::Remote)
-            .then(|| self.login_focus(cx))
+            .then(|| self.login_focus(cx).or_else(|| self.carrier_focus(cx)))
             .flatten()
             .unwrap_or_else(|| self.panel(side).focus.clone())
     }
@@ -998,6 +1033,7 @@ impl CommanderView {
     // ---- Connection ----
 
     fn sync_state(&mut self, cx: &mut Context<Self>) {
+        self.follow_name(cx);
         let (conn, home, env, label) = {
             let f = self.fc.read(cx);
             (
@@ -1012,6 +1048,7 @@ impl CommanderView {
         self.conn = conn;
         self.home = home.clone();
         self.environment = env;
+        self.carrier_state(cx);
         if self.conn == Conn::Ready && !was_ready && self.login.is_some() {
             // What the sign-in had to say stays on screen.
             let notice = self.notice.take();
@@ -2494,6 +2531,10 @@ impl CommanderView {
         let hc = !theme::tints();
         let alive = self.source_alive();
         let transport = self.transport(cx);
+        let (kind, lost) = match self.carrier {
+            Some(_) => self.carrier_plates(cx),
+            None => ("SFTP", self.conn != Conn::Ready),
+        };
         let mut row = div()
             .id(("cmd-header", side as usize))
             .relative()
@@ -2575,8 +2616,8 @@ impl CommanderView {
                 .when_some(self.environment.as_deref(), |d, env| {
                     d.child(env_plate(env, true))
                 })
-                .child(plate("SFTP".into(), color::TEXT_TERTIARY, false))
-                .when(self.conn != Conn::Ready, |d| {
+                .child(plate(kind.into(), color::TEXT_TERTIARY, false))
+                .when(lost, |d| {
                     d.child(plate("DISCONNECTED".into(), color::WARN, false))
                 })
                 .child(div().flex_1().min_w_0())
@@ -2589,7 +2630,9 @@ impl CommanderView {
                         .text_ellipsis()
                         .text_size(px(size::CAPTION))
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child(if alive {
+                        .child(if self.carrier.is_some() {
+                            String::new()
+                        } else if alive {
                             tr!("via tab {title}", title = self.source_title)
                         } else {
                             tr!("its tab was closed").to_string()
@@ -3018,6 +3061,9 @@ impl CommanderView {
         if side == Side::Remote {
             match &self.conn {
                 Conn::Ready => {}
+                Conn::Starting | Conn::Waiting if self.carrier.is_some() => {
+                    return message("server", tr!("Opening the files…").into(), Vec::new());
+                }
                 Conn::Starting | Conn::Waiting => {
                     return message(
                         "server",
@@ -3072,7 +3118,15 @@ impl CommanderView {
                                         crate::workspace::ButtonKind::Secondary,
                                     )
                                     .tooltip(tip(
-                                        tr!("Reuses the terminal's sign-in; it never asks again"),
+                                        if self.carrier.is_some() {
+                                            tr!(
+                                                "Uses the sign-in of this tab; it doesn't ask again"
+                                            )
+                                        } else {
+                                            tr!(
+                                                "Reuses the terminal's sign-in; it never asks again"
+                                            )
+                                        },
                                         &[],
                                     ))
                                     .on_click(cx.listener(
@@ -3260,7 +3314,7 @@ impl CommanderView {
             && p.list.captions.is_none();
         let path = p.list.path.clone();
         let card = (side == Side::Remote)
-            .then(|| self.login_body(cx))
+            .then(|| self.login_body(cx).or_else(|| self.carrier_body(cx)))
             .flatten();
         if let Some(card) = card {
             // Not inside the list area: its keys (F5, letters, Tab) are not the card's.
@@ -3893,22 +3947,17 @@ impl CommanderView {
             return None;
         }
         let ready = self.fc.read(cx).takes_transfers();
+        // What the rows need, as far as they stay in a low window.
+        let ended = server_rows.len() + tm.history.len();
+        let need = tm.active.len() as f32 * transfers_pane::ROW
+            + ended as f32 * transfers_pane::DONE_ROW
+            + 4.0;
+        let least = match transfers_pane::kept(Place::Commander, cx).height {
+            None => need.min(transfers_pane::LEAST),
+            Some(_) => transfers_pane::LEAST,
+        };
         let mut rows = server_rows;
         let links = queue_links(&self.fc, tm, ready);
-        if !links.is_empty() {
-            rows.push((
-                None,
-                div()
-                    .h(px(22.0))
-                    .px(px(10.0))
-                    .flex()
-                    .items_center()
-                    .justify_end()
-                    .gap(px(6.0))
-                    .children(links)
-                    .into_any_element(),
-            ));
-        }
         for t in &tm.active {
             let id = t.id;
             let frac = if t.total > 0 {
@@ -3992,7 +4041,7 @@ impl CommanderView {
             let row = self.queue_mark(row, &key).into_any_element();
             rows.push((Some(key), row));
         }
-        for f in tm.history.iter().take(HISTORY_ROWS) {
+        for f in tm.history.iter().take(self.history_rows(cx)) {
             let (icon_name, col, detail) = match &f.outcome {
                 Outcome::Done(at, check) => {
                     let (icon, col) = f.arrived_mark(true);
@@ -4036,6 +4085,7 @@ impl CommanderView {
             let key = QueueRow::Done(id);
             let row = div()
                 .id(("cmd-done", f.id as usize))
+                .debug_selector(move || format!("cmd-done-{id}"))
                 .tooltip(tip(whole, &[]))
                 .h(px(22.0))
                 .px(px(10.0))
@@ -4082,35 +4132,72 @@ impl CommanderView {
             let row = self.queue_mark(row, &key).into_any_element();
             rows.push((Some(key), row));
         }
+        let older = tm.history.len().saturating_sub(HISTORY_SHOWN);
+        if older > 0 && self.pane.sized(cx) {
+            let row = div()
+                .debug_selector(|| "cmd-older".into())
+                .px(px(10.0))
+                .text_size(px(size::CAPTION))
+                .text_color(c(color::TEXT_TERTIARY))
+                .child(tr!("{n} older ones not shown", n = older));
+            rows.push((None, row.into_any_element()));
+        }
         if self.queue_keys.moved.take()
             && let Some(at) = &self.queue_keys.at
             && let Some(i) = rows.iter().position(|(k, _)| k.as_ref() == Some(at))
         {
-            self.queue_keys.scroll.scroll_to_item(i);
+            self.pane.scroll.scroll_to_item(i);
         }
-        Some(
-            crate::page_scroll::tracked(
-                "cmd-queue-bar",
-                div().w_full().flex_none().flex().flex_col(),
-                &self.queue_keys.scroll,
+        // Its questions have a card of their own, which is always on screen.
+        let folded = self.pane.folded(cx);
+        let unseen = match folded {
+            true => transfers_pane::unseen(0, tm, self.unfinished(cx), cx),
+            false => Vec::new(),
+        };
+        // Renames that the server does by copying (S3) run as well.
+        let running = self.fc.read(cx).renames().len();
+        let title = transfers_pane::title(&self.pane, tm, running, cx)
+            .children(unseen)
+            .child(
                 div()
-                    .id("cmd-queue")
-                    .debug_selector(|| "cmd-queue".into())
-                    .track_focus(&self.queue_keys.focus)
-                    .track_scroll(&self.queue_keys.scroll)
-                    .on_key_down(cx.listener(Self::queue_key))
-                    .flex_none()
-                    .max_h(px(140.0))
-                    .overflow_y_scroll()
-                    .pr(px(crate::page_scroll::ROOM))
-                    .border_t_1()
-                    .border_color(c(color::SEPARATOR))
-                    .bg(c(color::SURFACE))
-                    .py(px(2.0))
-                    .children(rows.into_iter().map(|(_, row)| row)),
-            )
-            .into_any_element(),
+                    .ml_auto()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.0))
+                    .children(links),
+            );
+        let list = div()
+            .id("cmd-queue")
+            .debug_selector(|| "cmd-queue".into())
+            .track_focus(&self.queue_keys.focus)
+            .track_scroll(&self.pane.scroll)
+            .on_key_down(cx.listener(Self::queue_key))
+            .overflow_y_scroll()
+            .pr(px(crate::page_scroll::ROOM))
+            .pb(px(2.0))
+            .children(rows.into_iter().map(|(_, row)| row));
+        Some(
+            transfers_pane::block(self, least, cx)
+                .child(title)
+                .when(!folded, |d| {
+                    d.child(transfers_pane::list(&self.pane, list, cx))
+                })
+                .child(transfers_pane::arrow(self, cx))
+                .into_any_element(),
         )
+    }
+
+    /// Uploads that left parts on the server, which may cost money there.
+    fn unfinished(&self, cx: &App) -> usize {
+        let left = self.fc.read(cx).login().map(|l| l.leftovers());
+        left.map_or(0, |l| l.all().len() + l.dropped())
+    }
+
+    /// Whether the queue is drawn.
+    pub(crate) fn has_transfers(&self, cx: &App) -> bool {
+        let fc = self.fc.read(cx);
+        let left = fc.login().is_some_and(|l| !l.leftovers().all().is_empty());
+        left || !fc.transfers.is_empty() || !fc.renames().is_empty()
     }
 
     /// The function bar: every F-key action as a button with its keycaps (the mouse and discoverability route).
@@ -4297,13 +4384,46 @@ impl CommanderView {
     }
 }
 
+#[cfg(test)]
+impl CommanderView {
+    pub(crate) fn enter_queue_for_test(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        self.enter_queue(window, cx)
+    }
+
+    /// Whether the keyboard is in the queue, or in the active list.
+    pub(crate) fn keyboard_for_test(&self, window: &Window, cx: &App) -> (bool, bool) {
+        let list = self.side_focus(self.active, cx).is_focused(window);
+        (self.queue_keys.focus.is_focused(window), list)
+    }
+}
+
+impl transfers_pane::Host for CommanderView {
+    fn pane(&self) -> &Pane {
+        &self.pane
+    }
+
+    fn pane_mut(&mut self) -> &mut Pane {
+        &mut self.pane
+    }
+
+    fn keyboard_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.side_focus(self.active, cx), cx);
+    }
+}
+
 impl Render for CommanderView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let tm = self.fc.read(cx).transfers.clone();
         self.sync_conflict(&tm, window, cx);
         self.sync_place(window, cx);
         self.sync_login(window, cx);
+        self.sync_carrier(window, cx);
         self.sync_queue(window, cx);
+        transfers_pane::sync(self, false, window, cx);
         let width = self.width.get();
         let narrow = width < NARROW_W;
         #[cfg(test)]
@@ -4322,7 +4442,15 @@ impl Render for CommanderView {
         } else {
             None
         };
-        let mut panels = div().flex_1().min_h_0().flex();
+        let mut panels = div()
+            .relative()
+            .flex_1()
+            .when(self.has_transfers(cx) && !self.pane.folded(cx), |d| {
+                d.flex_basis(px(Place::Commander.files()))
+            })
+            .min_h_0()
+            .flex()
+            .child(self.pane.measure_files());
         if narrow {
             panels = panels.child(self.panel_view(self.active, panel_w, window, cx));
         } else {
@@ -4381,7 +4509,12 @@ impl Render for CommanderView {
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(icon("info", 14.0, color::WARN))
-                        .child(div().flex_1().min_w_0().child(n))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .child(crate::select_text::select_text("notice", 0, n)),
+                        )
                         .child(
                             div()
                                 .id("cmd-notice-close")

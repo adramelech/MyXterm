@@ -7023,3 +7023,136 @@ regression = "REG-311"
 # Root cause: small pieces are joined into chunks of 64 KiB, looking at the last two chunks for room. When a piece didn't fit
 # the last chunk, a new one was begun; a later, smaller piece could still fit the one before it and was put there, in front of newer data.
 notes = "Needs more than 64 KiB of pieces under 4 KiB, of different sizes, waiting for a reader that is behind; no error was shown. The queue is the same for every channel kind (terminal, exec, SFTP, forwards, jump hops); seen only in the tests, not reported by a user. With russh 0.65 the test's equal packets never met it; 0.67 joins packets itself, so sizes vary."
+
+[[bug]]
+id = "BUG-313"
+title = "SSH accounts for files only give no files with the built-in engine: the end of the shell ends the connection"
+source = "Test of accounts for files only (2026-12-28)"
+report_date = "2026-12-28"
+affected_version = "0.1.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: every SSH tab asked for a PTY and a shell first, and the tab's connection lives as long as its shell.
+notes = "ForceCommand internal-sftp, nologin. A normal exit still ends the connection. A shell that the server ends within 5 seconds, untouched, or refuses gets a note with \"Open files\", which opens a files-only tab (SFTP-110). Not with the system's OpenSSH: its Files panel works there when opened by hand. Tests: an_account_without_a_terminal_is_offered_its_files; a_normal_end_offers_nothing; only_an_untouched_login_shell_that_ends_at_once; an_account_without_a_terminal_opens_its_files_from_the_note; a_typed_address_without_a_terminal_opens_its_files."
+
+[[bug]]
+id = "BUG-314"
+title = "FTP and S3: a session edited to lead to another server opens the tab that still shows the old server's files"
+source = "Independent review of SFTP-110 (docs/reviews/files/SSH_FILES_ONLY_R1.md, B1), 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: files_tab_of (ftp_open.rs) and the lookups in workspace.rs found the tab by the session's id only.
+notes = "Shown by tests first, for FTP, FTPS and S3 (http and https): Enter, a single click, Open all and the mark in the tree went by the session's id, and the tab took the new name at once, so the old server's files stood under it (the address in the header was the old one). Now a tab is the session's only while it is where the session leads (tab_place.rs): host, port, encryption, login name, anonymous; for S3 region, addressing and bucket. Name, notes, label and start folder don't count. The old tab keeps its name until it connects anew. Other kinds had the same fault in part and are fixed with it: mosh, web, VNC and Telnet through an SSH session that was moved, and a local shell whose session became one of another kind, in every way of opening; RDP edited to go through a tunnel; a single click, the mark in the tree and a team's question for SSH, Telnet, serial and RDP. Tests: an_edited_session_never_shows_its_old_servers_files; an_edited_session_never_shows_its_old_servers_files_with_tls; a_tab_that_never_connected_follows_its_session; a_connection_is_at_the_session_that_leads_there; an_edited_telnet_serial_or_mosh_session_is_not_open_in_its_old_tab; an_edited_desktop_session_is_not_open_in_its_old_tab; an_edited_web_session_is_not_open_in_its_old_tab."
+
+[[bug]]
+id = "BUG-315"
+title = "Tabs that are still connected to the old place of a session that was edited to lead elsewhere lose PROD with that edit, and terminal, RDP, VNC and web tabs take its new name"
+source = "Found while fixing BUG-314, 2026-12-28; the PROD half: Fable review R2 of files-only SSH, S1 and S2"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "open"
+# Root cause: every open tab took the environment of its saved session as it is now, also when the session leads to another
+# place since; pane_title reads the session's name now, and RdpView, VncView and WebTab take it in set_entry and rebind.
+notes = "PROD half: fixed 2026-12-28. A PROD session on host A edited to lead to host B without PROD took the guards off the tab that was still on A: paste, multi-input, the close question, deletes and the red strip. One rule now for all kinds (keeps_prod in tab_place.rs): where a tab isn't where its session leads, an edit only adds PROD; the tab takes the session's safety again when it connects to the session's place. At the same place an edit counts at once, both ways. Failing tests first, for files-only SSH, FTP, S3, SSH, Telnet (also through an SSH session), serial, Mosh, RDP, VNC and web. A split or a duplicate of such a tab is PROD like it. Name half: open. The identity strip shows the real address, and opening the session no longer goes to such a tab (BUG-314). FTP, S3 and files-only SSH tabs keep their old name. For the others it needs a decision: SYNC_FOLDER.md (M13) and the tests of RDP, VNC and sync say that the name follows at once, and a terminal tab doesn't keep the name it was opened under."
+
+[[bug]]
+id = "BUG-316"
+title = "macOS, RDP and VNC: Cmd+H, Cmd+M and Cmd+` open the Start menu of the remote Windows"
+source = "Hand test of APP-125 on macOS, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: Cmd's press went to the remote as the Windows key; the letter stayed on this Mac, so the release that
+# followed was a lone press of the Windows key there.
+notes = "Seen by hand with Cmd+H in RDP, in a window and in full screen (2 of 2); the others follow from the same code. When a shortcut stays on this Mac, the remote's Windows key (Super in VNC) is let go at once, masked with Ctrl, and that Cmd counts for nothing more there until it is pressed again, unless a chord follows. RDP: the same for a Cmd that is held while the keyboard comes back (Cmd+Tab). VNC lets go of Super masked too when the keyboard leaves. Tests: a_shortcut_of_this_computer_is_no_lone_windows_key in crates/rdp and crates/vnc. By hand on macOS, 2026-12-28: Cmd+H (window and full screen) and Cmd+M leave Start closed, Cmd+R still opens Run, and typing in VNC goes on after Cmd+H. Not tried by hand: Cmd alone, which must still open Start."
+
+[[bug]]
+id = "BUG-317"
+title = "The preview of a tall picture shows only its upper part"
+source = "GitHub issue #517, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "1.0.0 and 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: gpui's img gives itself the aspect ratio of its picture. In the normal flow its height in per cent wasn't known
+# yet, so it came from the width: a picture of 300 x 3000 was laid out 7760 px high in a tab of 600 px.
+notes = "The picture now takes its frame from the tab alone (absolute, all four sides), and ObjectFit::ScaleDown fits it into that. Failing test first: a_picture_of_any_shape_stays_inside_the_tab (wide, tall, usual, tiny). Not tried by hand yet."
+
+[[bug]]
+id = "BUG-321"
+title = "Midnight Commander and other programs that set a background are hard to read"
+source = "Two readers on Pikabu with pictures, 2026-12-27 (light theme) and 2026-12-28 (dark theme)"
+report_date = "2026-12-27"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a scheme's sixteen colours are chosen to be read as text on its own background. Programs also use them as a
+# background: light grey on blue is dark grey on blue in Day, and grey on a pale blue in Night.
+notes = "The three dark schemes have deep red, blue and magenta as backgrounds now (Palette::fills): programs put light text on these; as text the colours stay as they were. Colours the user gave count for both. For every other pair, text on a background the program set moves towards white or black until it reaches 4.5:1 there (2.5:1 for dimmed text), no further. Left alone: text on the terminal's own background, pairs made only of fixed or program-set colours, equal colours and concealed text, block elements and Powerline separators. Also in the export with colours. Tests in crates/terminal/src/readable.rs and tests/readable.rs: all pairs of the sixteen colours in all five schemes. The screen of a real mc 4.8 on Rocky Linux, recorded and drawn in all five schemes, 2026-12-28. Not tried by hand in the program yet."
+
+[[bug]]
+id = "BUG-323"
+title = "RDP in a tab: Windows Server 2012 R2 and 2008 R2 close the connection during the TLS handshake"
+source = "A user's letter, 2026-12-28 (servers 2008 R2 SP1 and 2012 R2, os error 10054)"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+notes = "With the RSA certificate Windows makes for Remote Desktop, these systems share no TLS 1.2 cipher suite with rustls: ECDHE only with AES-CBC. The RDP engine and its RD Gateway client offer TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 as the last choice, on AWS-LC's constant-time code (crates/tls-old-windows). 2008 R2 also needs Microsoft's update KB3080079: without it its Remote Desktop has TLS 1.0 only. Reproduced and tried on Windows Server 2022 with the cipher list of 2012 R2; not on a real 2012 R2 or 2008 R2. Tests: crates/tls-old-windows, tlstrust a_server_that_ends_the_handshake_is_named_as_the_cause."
+
+[[bug]]
+id = "BUG-322"
+title = "Windows: a Mosh session is offered and saved, and only Connect says that it can't open there"
+source = "A reader on Pikabu, 2026-12-28; seen again in a hand test on Windows 11"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+notes = "The editor says it as soon as Mosh is picked. A key file with a Windows path no longer stops such a session from being saved. Tests: mosh_says_at_once_that_windows_cant_open_it, a_windows_key_path_doesnt_stop_a_mosh_session. Not tried by hand yet."
+
+[[bug]]
+id = "BUG-318"
+title = "Windows X server, limited mode: marking text or the bell ends the remote program"
+source = "Hand test of 1.0.1 on Windows 11 (2026-12-28)"
+report_date = "2026-12-28"
+affected_version = "1.0.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the SECURITY extension refuses limited programs the cut buffers on the root window (ChangeProperty) and
+# the bell (Bell) with BadAccess, and Xlib ends a program at an error it doesn't handle.
+notes = "xterm closed when text was marked, Xfce's terminal at a paste with nothing to paste. The server now drops both requests without an error (patches 25-no-cut-buffers and 26-quiet-bell): limited programs still can't ring or write to the shared buffers. X server build number 2. Hand test on Windows 11 with the new build (2026-12-28): marking, pasting, the bell, xclock and zenity all leave the programs running."
+
+[[bug]]
+id = "BUG-324"
+title = "MobaXterm import leaves out SSH bookmarks with user@host in the host field"
+source = "GitHub issue #538, 2026-12-29"
+report_date = "2026-12-29"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+notes = "check_host refused every host with '@' before the user name was looked at. A login in the host field now becomes the user name when that field is empty, <default> or the same; another user or several '@' leave the bookmark out with the reason. Test: a_login_in_the_host_field_becomes_the_user."
+
+[[bug]]
+id = "BUG-325"
+title = "Built-in SSH engine gives up after 15 s when the server is slow to answer the sign-in"
+source = "GitHub issue #555, 2026-12-31"
+report_date = "2026-12-31"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+notes = "The limit for reaching a server (15 s) also covered the whole sign-in. Repeated with OpenSSH 7.4 on CentOS 7 (UseDNS yes, the distribution's default) and name servers that never answer: the system ssh signs in after a wait, the built-in engine stopped at 15 s, and signs in at once where the lookup works. The sign-in now has its own limit of 120 s, OpenSSH's LoginGraceTime. Test: a_server_that_is_slow_to_answer_the_sign_in_gets_the_time."

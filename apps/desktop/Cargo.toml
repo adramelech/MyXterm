@@ -126,8 +126,9 @@ myxterm-l10n = { path = "../../crates/l10n" }
 # The OS's preferred UI languages (macOS CFLocaleCopyPreferredLanguages, Windows GetUserPreferredUILanguages, Linux
 # LC_ALL/LC_MESSAGES/LANG). Already in the graph on Linux (cosmic-text); MIT OR Apache-2.0, depends only on libc.
 sys-locale = "0.3"
-# Only to wrap BGRA tiles of a remote desktop as GPUI images (already in the graph through GPUI; no codecs).
-image = { version = "0.25", default-features = false }
+# To wrap BGRA tiles of a remote desktop as GPUI images, and to read the pictures the user adds as icons (SESS-127).
+# Already in the graph through GPUI, with these codecs.
+image = { version = "0.25", default-features = false, features = ["bmp", "ico", "jpeg", "png"] }
 myxterm-update = { path = "../../crates/update", default-features = false }
 # Web sessions in a tab (PROTO-008): the system web engine behind a safe API; its unsafe stays in that crate.
 myxterm-webview = { path = "../../crates/webview" }
@@ -182,7 +183,13 @@ gpui_macos = { git = "https://github.com/zed-industries/zed", rev = "46375fbf645
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]
 # The made-up host of the monitor's tests: an in-memory byte stream.
-tokio = { version = "1.47", features = ["io-util", "rt", "net", "time", "sync", "macros"] }
+tokio = { version = "1.47", features = ["io-util", "rt", "rt-multi-thread", "net", "time", "sync", "macros", "process"] }
+# The in-process SSH server of crates/ssh (tests/support/mod.rs), included by path: files-only SSH tabs (SFTP-110).
+russh = { version = "0.67.1", default-features = false, features = [
+    "aws-lc-rs", "flate2", "cipher-aes-ctr", "cipher-aes-gcm", "cipher-aes-cbc", "kex-mlkem", "kex-ecdh", "kex-dh",
+    "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1",
+] }
+bytes = "1.7"
 # The loopback FTP and FTPS servers of the FTP session tests (PROTO-006): the mocks of crates/ftp and crates/files.
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }

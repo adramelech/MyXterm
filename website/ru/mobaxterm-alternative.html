@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script src="/assets/lightbox.js" defer></script>
+  <script src="/assets/video.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Аналог MobaXterm", "item": "https://myxterm.org/ru/mobaxterm-alternative"}]}, {"@type": "WebPage", "name": "A free, open-source MobaXterm alternative for Windows, macOS and Linux", "url": "https://myxterm.org/ru/mobaxterm-alternative", "about": {"@id": "https://myxterm.org/ru/#app"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
@@ -83,6 +84,7 @@
       <p data-i18n="fact" class="lede">MyXterm представляет собой бесплатную программу с открытым исходным кодом (Apache-2.0) того же рода, что и MobaXterm: сохранённые сессии в боковой панели, SSH-терминалы во вкладках, панель SFTP рядом с терминалом, туннели, RDP, VNC и serial-консоли. Она работает на macOS и Linux, а не только в Windows, не ограничивает число сессий и туннелей и импортирует ваши сессии MobaXterm и, по вашему выбору, сохранённые с ними пароли.</p>
       <p data-i18n="fact"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <data class="rel" value="v1.0.1">v1.0.1</data> является текущим стабильным релизом. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока без подписи кода.</p>
       <div class="actions"><a class="btn btn-primary" href="/ru/download">Скачать MyXterm бесплатно</a> <a class="btn" href="/ru/articles/mobaxterm-for-mac">Аналог MobaXterm для Mac: сравнение вариантов</a></div>
+      <p>Хотите посмотреть и другие программы? <a href="/ru/articles/best-mobaxterm-alternatives">Лучшие аналоги MobaXterm: сравнение 10 программ</a>.</p>
       <!-- shot:v1-workstation -->
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png" aria-label="Открыть окно MyXterm целиком"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" fetchpriority="high" alt="MyXterm: дерево сессий слева, SSH-терминал в центре и панель Files (SFTP) справа."></picture></a><figcaption>Дерево сессий, SSH-терминал и панель Files в одном окне. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
       <!-- /shot -->
@@ -138,6 +140,9 @@
         <li><strong>Исходный код</strong> под лицензией, которая позволяет читать, изменять и собирать его.</li>
       </ul>
       <p><a href="/ru/features">Всё, что умеет MyXterm</a></p>
+      <!-- shot:v1-split-prod-dark -->
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="Открыть окно целиком: Четыре панели терминала в одной вкладке MyXterm, у каждой полоса с именем хоста; одна помечена PROD."><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Четыре панели терминала в одной вкладке MyXterm, у каждой полоса с именем хоста; одна помечена PROD."></picture></a><figcaption>Четыре хоста в одной вкладке. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+      <!-- /shot -->
 
       <h2 id="table">Функция за функцией</h2>
       <p data-i18n="fact" class="small muted">Столбец MobaXterm: что говорят страницы самой Mobatek, каждая ячейка со ссылкой на свою страницу, по состоянию на 27&nbsp;ноября 2026&nbsp;г. (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/research/MOBAXTERM_FEATURE_MATRIX.md">заметки исследования</a>). С тех пор могло измениться. Столбец MyXterm: версия 1.0.0, 27&nbsp;декабря 2026&nbsp;г. У большинства функций MyXterm есть автоматические тесты; какие проверялись в работающем приложении, указано в <a href="/ru/docs/changelog">примечаниях к релизу</a>, а состояние каждой на странице <a href="/ru/docs/features">Состояние функций по ID</a>.</p>
@@ -195,10 +200,15 @@
         <li>Если нужны и сохранённые пароли, согласитесь, когда MyXterm это предложит, и введите мастер-пароль MobaXterm. Они попадают в хранилище ключей вашей системы; мастер-пароль не сохраняется.</li>
         <li>Пометьте боевые хосты как PROD, чтобы на их панелях была эта полоса.</li>
       </ol>
+      <!-- shot:v1-import-menu-dark -->
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-import-menu-dark.png" aria-label="Открыть окно целиком: Меню Import на странице Hosts в MyXterm: первым идёт MobaXterm, затем PuTTY, SecureCRT, Xshell, WindTerm, таблица CSV и другие программы."><picture><source type="image/webp" srcset="/assets/shots1120/v1-import-menu-dark.webp"><img src="/assets/shots1120/v1-import-menu-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Меню Import на странице Hosts в MyXterm: первым идёт MobaXterm, затем PuTTY, SecureCRT, Xshell, WindTerm, таблица CSV и другие программы."></picture></a><figcaption>Импорт начинается на странице Hosts. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+      <!-- /shot -->
       <p><a href="/ru/articles/move-mobaxterm-sessions-to-mac-linux">Перенос сессий MobaXterm на Mac или Linux по шагам</a></p>
 
       <h2 id="why">На Mac или Linux</h2>
       <p data-i18n="fact">Mobatek выпускает MobaXterm для Windows. MyXterm является нативной программой на macOS, Windows и Linux с теми же окнами и панелями и с <kbd>&#8984;</kbd> на Mac там, где остальные используют <kbd>Ctrl+Shift</kbd>. Команда со смешанным парком компьютеров может работать в одной программе и <a href="/ru/articles/team-folders-shared-ssh-sessions">делиться сессиями через папку</a>, без паролей. На странице <a href="/ru/articles/mobaxterm-for-mac">Аналог MobaXterm для Mac: сравнение вариантов</a> рассматриваются и другие программы для macOS; <a href="/ru/articles/mobaxterm-alternative-windows">альтернативы MobaXterm для Windows</a> делают то же для Windows.</p>
+      <div class="video"><a class="video-cover" href="https://www.youtube.com/watch?v=epRMbLj5bOk" data-video="epRMbLj5bOk" rel="noopener"><img src="/assets/video/mobaxterm-for-mac-en.webp" width="1120" height="630" loading="lazy" decoding="async" alt="Видео: есть ли MobaXterm для Mac?"><span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span><span class="video-time" dir="ltr" data-i18n="skip">0:37</span></a><script type="application/ld+json" data-i18n="skip">{"@context": "https://schema.org", "@type": "VideoObject", "name": "MobaXterm for Mac: does it exist? The free alternative for macOS", "description": "No, there is no MobaXterm for Mac: Mobatek makes it for Windows. MyXterm is a free, open-source program for macOS with the same idea: sessions on the left, terminals in tabs, the files of the server beside them, and RDP, VNC, tunnels and serial in the same window.", "thumbnailUrl": "https://myxterm.org/assets/video/mobaxterm-for-mac-en.webp", "uploadDate": "2026-12-29T06:00:20-08:00", "duration": "PT37S", "embedUrl": "https://www.youtube-nocookie.com/embed/epRMbLj5bOk", "url": "https://www.youtube.com/watch?v=epRMbLj5bOk", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script></div>
+      <p class="small muted">Есть ли MobaXterm для Mac? Ответ за 37 секунд, на английском языке.</p>
 
       <h2 id="faq">Вопросы</h2>
       <h3>Ограничивает ли MyXterm число сессий и туннелей, как MobaXterm Home?</h3>
@@ -214,6 +224,7 @@
       <h3>Что MobaXterm делает такого, чего не делает MyXterm?</h3>
       <p data-i18n="fact">У него есть зрелый X-сервер, записываемые макросы, плагины, встроенные сетевые серверы, текстовый редактор и встроенный набор Unix-команд. <a href="#lacks">Полный список выше</a>.</p>
 
+      <p><a href="/ru/articles/best-mobaxterm-alternatives">Лучшие аналоги MobaXterm: сравнение 10 программ</a></p>
       <p data-i18n="fact"><a href="/ru/alternatives">Ещё двенадцать программ в сравнении</a> · <a href="/ru/alternatives#nyaterm">NyaTerm и MyXterm рядом</a> · Бесплатный SSH-клиент для <a href="/ru/download-macos">Mac</a>, <a href="/ru/download-linux">Linux</a> и <a href="/ru/download-windows">Windows</a> · <a href="/ru/faq">Все вопросы</a></p>
     </div>
   </main>
@@ -262,7 +273,7 @@
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-30">30.12.2026</time></p>
     </div>
   </footer>
 </body>

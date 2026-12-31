@@ -391,7 +391,20 @@ impl TlsTrust {
         pin: Option<CertPin>,
         versions: &[&'static rustls::SupportedProtocolVersion],
     ) -> Result<TlsTrust, BuildError> {
-        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let usual = rustls::crypto::aws_lc_rs::default_provider();
+        TlsTrust::with_provider(host, trust, pin, versions, usual)
+    }
+
+    /// [`TlsTrust::with_versions`] with other cipher suites (the RDP engine: old Windows servers). What decides about the
+    /// certificate is the same.
+    pub fn with_provider(
+        host: &str,
+        trust: &Trust,
+        pin: Option<CertPin>,
+        versions: &[&'static rustls::SupportedProtocolVersion],
+        provider: CryptoProvider,
+    ) -> Result<TlsTrust, BuildError> {
+        let provider = Arc::new(provider);
         let inner: Arc<dyn ServerCertVerifier> = match trust {
             Trust::Platform => Arc::new(
                 rustls_platform_verifier::Verifier::new(provider.clone())
@@ -466,6 +479,20 @@ pub fn describe_handshake_io_error(e: &std::io::Error) -> String {
             "the server ended the TLS handshake ({alert:?}). It offers no TLS version or cipher MyXterm accepts \
              (TLS 1.2 or newer with a current cipher), or it has no certificate set up. No password was sent"
         ),
+        // Windows says it this way: no alert, the connection is gone (BUG-323).
+        None if matches!(
+            e.kind(),
+            std::io::ErrorKind::ConnectionReset
+                | std::io::ErrorKind::ConnectionAborted
+                | std::io::ErrorKind::UnexpectedEof
+        ) =>
+        {
+            format!(
+                "the server closed the connection during the TLS handshake ({e}). Old servers do that when they have no \
+                 TLS version or cipher that MyXterm accepts (TLS 1.2 or newer is needed); a firewall can do it, too. No \
+                 password was sent to it"
+            )
+        }
         _ => e.to_string(),
     }
 }
@@ -514,7 +541,11 @@ mod tests {
         );
         assert!(text.contains("TLS 1.2 or newer"), "{text}");
         let other = std::io::Error::new(std::io::ErrorKind::ConnectionReset, "reset by peer");
-        assert_eq!(describe_handshake_io_error(&other), "reset by peer");
+        let text = describe_handshake_io_error(&other);
+        assert!(text.contains("handshake (reset by peer)"), "{text}");
+        assert!(text.contains("TLS 1.2 or newer"), "{text}");
+        let other = std::io::Error::new(std::io::ErrorKind::TimedOut, "timed out");
+        assert_eq!(describe_handshake_io_error(&other), "timed out");
     }
 
     #[test]
@@ -563,5 +594,15 @@ mod tests {
         assert!(TlsTrust::new("192.0.2.10", &Trust::Platform, None).is_ok());
         assert!(TlsTrust::new("2001:db8::1", &Trust::Platform, None).is_ok());
         assert!(TlsTrust::new("bad name!", &Trust::Platform, None).is_err());
+    }
+
+    /// FTPS, S3 and the rest have rustls's own suites: AEAD ciphers only. Others come in by [`TlsTrust::with_provider`].
+    #[test]
+    fn no_cbc_by_itself() {
+        let t = TlsTrust::new("ftp.example.test", &Trust::Platform, None).expect("built");
+        for s in &t.config.crypto_provider().cipher_suites {
+            let name = format!("{:?}", s.suite());
+            assert!(name.contains("GCM") || name.contains("POLY1305"), "{name}");
+        }
     }
 }

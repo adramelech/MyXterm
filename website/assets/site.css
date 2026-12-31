@@ -702,6 +702,21 @@ table.stack td .st:first-of-type { margin-inline-start: 0; }
    tables share the space evenly after a slightly wider first column. */
 table.stack:has(thead th:nth-child(4)) thead th { width: auto; white-space: normal; }
 table.stack:has(thead th:nth-child(4)) thead th:first-child { width: 14%; }
+/* Ten columns (the list of MobaXterm alternatives): room for the prices, less for the yes/no columns. */
+@media (min-width: 821px) {
+  table.stack:has(thead th:nth-child(10)) { font-size: .9rem; hyphens: auto; }
+  table.stack:has(thead th:nth-child(10)) :is(th, td:nth-child(2)) { hyphens: manual; }
+  table.stack:has(thead th:nth-child(10)) :is(th, td) { padding-inline: 8px; }
+  table.stack:has(thead th:nth-child(10)) thead th:first-child { width: 11%; }
+  table.stack:has(thead th:nth-child(10)) thead th:nth-child(4) { width: 14.5%; }
+  table.stack:has(thead th:nth-child(10)) thead th:nth-child(5) { width: 5.5%; }
+  table.stack:has(thead th:nth-child(10)) thead th:is(:nth-child(6), :nth-child(7), :nth-child(8)) { width: 8.5%; }
+  table.stack:has(thead th:nth-child(10)) thead th:is(:nth-child(9), :nth-child(10)) { width: 12%; }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  table.stack:has(thead th:nth-child(10)) { font-size: .8rem; }
+  table.stack:has(thead th:nth-child(10)) :is(th, td) { padding-inline: 5px; }
+}
 /* Sticky column headers under the sticky site header. A sticky element sticks to its nearest scroll container, and
    .table-wrap (overflow-x: auto, so overflow-y computes to auto) is one: with top: 60px the thead sat 60px down
    inside the box, over the first row. Comparison tables fit by design (table-layout: fixed, width 100%), so on wide

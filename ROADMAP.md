@@ -13,7 +13,7 @@ packages not code-signed, the Intel Mac package (APP-112, added to v0.1.0 later)
 for GNOME Remote Desktop, IME composition planned (and not supported in password fields), a prompt wider than its pane
 redrawn badly by bash and zsh after a resize, Shift+punctuation shortcuts that follow the US layout (BUG-047),
 in-app update untested on installed copies). Release
-candidates update to it by themselves; Homebrew `adramelech/tap/myxterm` and Scoop `myxterm/myxterm` are the stable install
+candidates update to it by themselves; Homebrew `myxterm` (official since 30 December 2026) and Scoop `myxterm/myxterm` are the stable install
 paths, `myxterm@rc` and `myxterm-rc` stay for testers of later release candidates.
 
 **Done (in 0.1.0 and the preview builds):** local shells, tabs and splits, scrollback search, paste
@@ -143,6 +143,17 @@ critical or high bug.
 edit, CSV import/export, backups (SESS-007, APP-104); full MobaXterm import incl. passwords with consent (VAULT-103);
 screen-reader support (TERM-013); reproducible performance numbers (BENCH-001).
 
+**What rivals have and MyXterm doesn't yet (owner 2026-12-28; work starts Friday 2027-01-01, after the fixes of 1.0.2):**
+first everything a Windows user misses beside MobaXterm: Unix tools (TOOL-105) and Mosh (PROTO-112) that come with the
+program. Then RDP and VNC tabs through SSH (PROTO-113), F3/F4 and two servers side by side in Commander (SFTP-111,
+SFTP-112), tab groups and pinned tabs (APP-126). Then the small ones: SESS-138, TERM-148, TERM-149, TERM-150, SSH-113.
+From the comparison with NyaTerm, the closest rival: a monitoring board for many hosts (MON-002), processes and graphics
+cards of a host (MON-003, MON-004), Docker images, volumes, networks and Compose (CONT-002), sync through WebDAV or S3
+(SYNC-002), preview of PDF and Markdown (SFTP-113), VNC clipboard and zoom (PROTO-114), Eternal Terminal (PROTO-115), QR
+and counter codes (OTP-002), addresses in the text as sessions (TERM-151). Already on the list: recording (REC-001), app
+lock (APP-110), tray (APP-107), notes (AUTO-106), pause and resume of transfers (XFER-001).
+Not planned, because they open the user's own computer to others: a Telnet, VNC or NFS server.
+
 **Extensions (plan, 2026-12-05; no plugin code runs inside MyXterm before 1.0):** first, extension points that are
 settings, not code: keyword highlighting rules (TERM-015, HL-001), login scripts (AUTO-107, SSH-101), external tools
 with structured arguments (SESS-115), dynamic inventory folders from NetBox, Ansible or a command (SESS-110), themes and
@@ -191,8 +202,8 @@ AppImage, tar.gz, built and smoke-tested on GitHub ARM runners (`ubuntu-24.04-ar
 | M07 Sessions | 10k-session store, linked TOML folders, importers (MobaXterm hero flow), workspaces · templates + bulk add, custom fields, connect with options, recently deleted, external tools (P1) · RDCMan/iTerm2/.rdp imports (P2) | P0 (extras P1/P2) |
 | M08 Files | SFTP engine, transfer engine, Files panel, external-editor safe save | P0 (built-in editor P1) |
 | M09 Tunnels/Serial | tunnel manager, serial console → **v1.0 release candidate** | P0 (snippets, Run-on-N, broadcast, login scripts P1) |
-| M10 Protocols | Telnet, mosh (P1) · RDP/VNC, X11, FTP/FTPS/S3 (P2) · an X server that comes with MyXterm on Windows (P2, 0.1.7 to 0.1.8: first an optional one, off by default; then one that draws into MyXterm's own tabs) | P1/P2 |
-| M11 Toolbox/Ops | network toolbox, log viewer, unified search, appliance profiles (P1) · monitoring, servers, incident workspace, mDNS service browser (P2) | P1/P2 |
+| M10 Protocols | Telnet, mosh (P1) · Mosh that comes with MyXterm, on Windows without WSL (P1, PROTO-112) · RDP and VNC tabs through a saved SSH session (P1, PROTO-113) · RDP/VNC, X11, FTP/FTPS/S3 (P2) · an X server that comes with MyXterm on Windows (P2, 0.1.7 to 0.1.8: first an optional one, off by default; then one that draws into MyXterm's own tabs) | P1/P2 |
+| M11 Toolbox/Ops | Unix tools on Windows in a local shell: grep, sed, awk, ssh-keygen and more (P1, TOOL-105) · network toolbox, log viewer, unified search, appliance profiles (P1) · monitoring, servers, incident workspace, mDNS service browser (P2) | P1/P2 |
 | M12 Enterprise | policy file, automation CLI, plugins | P1/P2 |
 | M13 Hardening/Release | security audit, perf/soak, packaging, update installer, design audit, public release | each tier |
 | M14 Maintenance | triage, dependency hygiene, release train | ongoing |

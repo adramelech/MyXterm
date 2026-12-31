@@ -22,6 +22,7 @@ pub enum ThemeChoice {
     Dark,
     Light,
     HighContrast,
+    Graphite,
 }
 
 /// Which program opens RDP sessions left on "As in Settings".
@@ -90,6 +91,21 @@ impl TabWidth {
 
 fn is_default<T: Default + PartialEq>(v: &T) -> bool {
     *v == T::default()
+}
+
+/// How close the rows of the session list in the sidebar are (APP-117).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum SessionList {
+    /// 28 px a row.
+    #[default]
+    Roomy,
+    /// 24 px a row, the least a pointer target may measure (UI_SPEC §9, §18).
+    Compact,
+}
+
+impl SessionList {
+    pub const ALL: [SessionList; 2] = [SessionList::Roomy, SessionList::Compact];
 }
 
 fn is_builtin_vnc(c: &VncClient) -> bool {
@@ -229,14 +245,18 @@ pub enum TerminalScheme {
     NightHc,
     Slate,
     Sand,
+    Graphite,
+    GraphiteBlack,
 }
 
 impl TerminalScheme {
-    pub const ALL: [TerminalScheme; 6] = [
+    pub const ALL: [TerminalScheme; 8] = [
         TerminalScheme::Auto,
         TerminalScheme::Night,
         TerminalScheme::Day,
         TerminalScheme::NightHc,
+        TerminalScheme::Graphite,
+        TerminalScheme::GraphiteBlack,
         TerminalScheme::Slate,
         TerminalScheme::Sand,
     ];
@@ -251,6 +271,8 @@ impl TerminalScheme {
             TerminalScheme::NightHc => Some(S::NightHc),
             TerminalScheme::Slate => Some(S::Slate),
             TerminalScheme::Sand => Some(S::Sand),
+            TerminalScheme::Graphite => Some(S::Graphite),
+            TerminalScheme::GraphiteBlack => Some(S::GraphiteBlack),
         }
     }
 }
@@ -330,6 +352,21 @@ pub struct Settings {
     /// window.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sidebar_width: Option<u16>,
+    /// The Files panel's width in px, dragged by the user (SESS-136). Not set: the default, which follows the window.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files_width: Option<u16>,
+    /// The height in px of the transfers in the Files panel, dragged by the user (SFTP-114). Not set: as high as they need,
+    /// up to a limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transfers_height: Option<u16>,
+    /// They are folded to their title row.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub transfers_folded: bool,
+    /// The same for the Commander.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commander_transfers_height: Option<u16>,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub commander_transfers_folded: bool,
     /// The saved workspace that opens at start, instead of the last session's tabs (discussion #464). Its id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_workspace: Option<String>,
@@ -425,11 +462,17 @@ pub struct Settings {
     /// the program (ESC 1 … ESC 9).
     #[serde(default = "yes")]
     pub alt_digits_switch_tabs: bool,
+    /// "Shift+arrow keys switch tabs and scroll" (SESS-126). Off by default: some programs use these keys.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub shift_arrows: bool,
     /// "Confirm closing live sessions" (TERM-105, issue #227). On by default. Off: a tab or split pane whose live
     /// sessions are all non-PROD closes without the close sheet. PROD sessions, a running Run on hosts and quitting
     /// still ask (UI_SPEC §5).
     #[serde(default = "yes")]
     pub confirm_close_live: bool,
+    /// "Close the tab when you end the session" (SESS-138, discussion #464). Off by default.
+    #[serde(default)]
+    pub close_tab_on_exit: bool,
     /// "Click a connected session to go to its tab" (issue #466). On by default. A single click in the Sessions sidebar
     /// never connects; off: it only selects.
     #[serde(default = "yes")]
@@ -572,6 +615,9 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// "Session list" (APP-117): roomy by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub session_list: SessionList,
     /// "Tab title" (TERM-110). The session's name by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_title: myxterm_sessions::terminal::TabTitle,
@@ -851,6 +897,11 @@ impl Default for Settings {
             home_list: None,
             sidebar_hidden: false,
             sidebar_width: None,
+            files_width: None,
+            transfers_height: None,
+            transfers_folded: false,
+            commander_transfers_height: None,
+            commander_transfers_folded: false,
             start_workspace: None,
             history_panel: false,
             history_panel_height: None,
@@ -882,7 +933,9 @@ impl Default for Settings {
             prod_right_paste: false,
             ctrl_page_switches_tabs: true,
             alt_digits_switch_tabs: true,
+            shift_arrows: false,
             confirm_close_live: true,
+            close_tab_on_exit: false,
             click_goes_to_tab: true,
             ctrl_c_copies: false,
             ctrl_v_pastes: false,
@@ -925,6 +978,7 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            session_list: SessionList::Roomy,
             tab_title: Default::default(),
             elevated_note_shown: false,
             agents_enabled: false,
@@ -1411,6 +1465,17 @@ mod tests {
         let back: Settings = toml::from_str(&toml::to_string(&s).expect("ser")).expect("de");
         assert_eq!(back.option_as_meta, OptionAsMeta::Off);
         assert!(!back.alt_digits_switch_tabs);
+    }
+
+    /// Discussion #464: a tab closes with its session only if the user wants that; an older file keeps it open.
+    #[test]
+    fn a_tab_stays_when_its_session_ends_by_default_and_round_trips() {
+        assert!(!Settings::default().close_tab_on_exit);
+        let s: Settings = toml::from_str("theme = \"dark\"").expect("old file");
+        assert!(!s.close_tab_on_exit);
+        let s: Settings = toml::from_str("close_tab_on_exit = true").expect("on");
+        let back: Settings = toml::from_str(&toml::to_string(&s).expect("ser")).expect("de");
+        assert!(back.close_tab_on_exit);
     }
 
     /// Issue #227: closing a live session asks unless turned off; an older file keeps asking.

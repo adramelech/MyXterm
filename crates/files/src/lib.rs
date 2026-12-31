@@ -1533,6 +1533,9 @@ struct Options {
     hardlink: bool,
     /// Many small files of a folder as one `tar` stream where the server can ([`batch`]).
     tar: bool,
+    /// The connection carries files only (SFTP-110): nothing runs on the server but `sftp` (or `scp`), so no helper
+    /// command ever does, and no reason speaks of a terminal.
+    files_only: bool,
     #[cfg(test)]
     fail: Fail,
 }
@@ -1561,12 +1564,32 @@ thread_local! {
     static WINDOWS_NAMES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+impl Options {
+    fn files_only() -> Options {
+        Options {
+            tar: false,
+            files_only: true,
+            ..Options::default()
+        }
+    }
+
+    /// `reason`, and what it means for the terminal where one shares the connection.
+    fn says(&self, reason: String) -> String {
+        if self.files_only {
+            reason
+        } else {
+            reason + "; the terminal keeps working"
+        }
+    }
+}
+
 impl Default for Options {
     fn default() -> Options {
         Options {
             posix_rename: true,
             hardlink: true,
             tar: true,
+            files_only: false,
             #[cfg(test)]
             fail: Fail::default(),
         }
@@ -1757,6 +1780,30 @@ impl Files {
             Transport::Channels(channels),
             label.into(),
             Options::default(),
+            notify,
+        )
+    }
+
+    /// [`Files::start`] over a connection made for files only (SFTP-110): the server is asked
+    /// for `sftp` (or `scp`) and runs no helper command, so a copy over SFTP is checked by its size.
+    pub fn start_files_only(
+        remote: Remote,
+        notify: impl Fn(Event) + Send + Sync + 'static,
+    ) -> Files {
+        let label = remote.label.clone();
+        Files::spawn(Transport::Ssh(remote), label, Options::files_only(), notify)
+    }
+
+    /// [`Files::start_on`] over a connection made for files only.
+    pub fn start_files_only_on(
+        channels: Arc<dyn Channels>,
+        label: impl Into<String>,
+        notify: impl Fn(Event) + Send + Sync + 'static,
+    ) -> Files {
+        Files::spawn(
+            Transport::Channels(channels),
+            label.into(),
+            Options::files_only(),
             notify,
         )
     }
@@ -2282,7 +2329,7 @@ enum Link {
 
 impl Link {
     /// Resolves with a reason when the transport has ended. Cancel-safe: called again on every request loop turn.
-    async fn ended(&mut self) -> String {
+    async fn ended(&mut self, options: Options) -> String {
         match self {
             Link::Child(child) => match child.wait().await {
                 Ok(s) if s.success() => "the SSH connection ended".to_string(),
@@ -2291,7 +2338,7 @@ impl Link {
             },
             Link::Stream { closed, eof } => tokio::select! {
                 reason = closed => format!("the SSH connection ended ({reason})"),
-                _ = eof => "the SFTP channel closed; the terminal keeps working".to_string(),
+                _ = eof => options.says("the SFTP channel closed".into()),
             },
             Link::Told { lost } => lost.await,
             Link::Never => std::future::pending().await,
@@ -2528,7 +2575,8 @@ impl scp::Opener for Transport {
                     // direct connection (a second sign-in, maybe as someone else). Refuse instead (review R1 S3).
                     if !master_ready(remote, None).await {
                         return Err(
-                            "the terminal's SSH connection has ended; SCP never signs in on its own".into(),
+                            "the tab's SSH connection has ended; SCP never signs in on its own"
+                                .into(),
                         );
                     }
                     let mut c = ssh(
@@ -2574,6 +2622,7 @@ enum Unopened {
 /// through the master, or a new subsystem channel on the built-in engine's connection.
 async fn open_transport(
     transport: &Transport,
+    options: Options,
     rx: &mpsc::UnboundedReceiver<Request>,
     notify: &(dyn Fn(Event) + Send + Sync),
 ) -> Result<(Link, Box<dyn SftpIo>), Unopened> {
@@ -2592,8 +2641,7 @@ async fn open_transport(
                 }
                 if started.elapsed() > MASTER_WAIT {
                     notify(Event::Unavailable {
-                        reason: "the terminal's SSH connection isn't signed in (or has ended)"
-                            .into(),
+                        reason: "the tab's SSH connection isn't signed in (or has ended)".into(),
                     });
                     return Err(Unopened::Reported);
                 }
@@ -2633,9 +2681,7 @@ async fn open_transport(
                 Err(OpenError::NoSftp(reason)) => Err(Unopened::NoSftp(reason)),
                 Err(OpenError::Failed(reason)) => {
                     notify(Event::Unavailable {
-                        reason: format!(
-                            "couldn't open SFTP ({reason}); the terminal keeps working"
-                        ),
+                        reason: options.says(format!("couldn't open SFTP ({reason})")),
                     });
                     Err(Unopened::Reported)
                 }
@@ -2693,7 +2739,7 @@ async fn worker(
         Transport::Root(login) => return root_worker(*login, options, rx, notify, control).await,
         t => t,
     };
-    let (mut link, stream) = match open_transport(&transport, &rx, notify).await {
+    let (mut link, stream) = match open_transport(&transport, options, &rx, notify).await {
         Ok(opened) => opened,
         Err(Unopened::Reported) => return,
         Err(Unopened::NoSftp(reason)) => {
@@ -2709,12 +2755,8 @@ async fn worker(
     .await
     {
         Ok(Ok(s)) => Ok(s),
-        Ok(Err(e)) => Err(format!(
-            "this server doesn't offer SFTP ({e}); the terminal keeps working"
-        )),
-        Err(_) => Err(
-            "SFTP didn't answer within 5 s (no SFTP subsystem?); the terminal keeps working".into(),
-        ),
+        Ok(Err(e)) => Err(options.says(format!("this server doesn't offer SFTP ({e})"))),
+        Err(_) => Err(options.says("SFTP didn't answer within 5 s (no SFTP subsystem?)".into())),
     };
     let heard = slot.1.clone();
     let sftp = match failed {
@@ -2737,6 +2779,11 @@ async fn worker(
     };
     sftp.set_timeout(SFTP_REQUEST_TIMEOUT.as_secs());
     let fs = sftp::SftpFs::new(&sftp, &transport, heard);
+    let fs = if options.files_only {
+        fs.without_commands()
+    } else {
+        fs
+    };
     let home = fs.canonicalize(".").await.unwrap_or_else(|_| "/".into());
     notify(Event::Ready { home });
     serve(
@@ -2746,7 +2793,11 @@ async fn worker(
         notify,
         control,
         &mut link,
-        Commands::WithHostname(&transport),
+        if options.files_only {
+            Commands::None
+        } else {
+            Commands::WithHostname(&transport)
+        },
     )
     .await;
     fs.close().await;
@@ -2892,7 +2943,11 @@ async fn scp_worker(
         notify,
         control,
         &mut link,
-        Commands::Run(transport),
+        if options.files_only {
+            Commands::None
+        } else {
+            Commands::Run(transport)
+        },
     )
     .await;
     drop(keep_open);
@@ -3164,7 +3219,7 @@ async fn serve<F: RemoteFs>(
         loop {
             let req = tokio::select! {
                 req = rx.recv() => req,
-                reason = link.ended() => {
+                reason = link.ended(options) => {
                     ended.set(true);
                     notify(Event::Unavailable { reason });
                     break;
@@ -3365,7 +3420,7 @@ async fn sweep<F: RemoteFs>(fs: &F, control: &Control) {
 /// What [`serve`] may run on the server besides file operations (helper commands on their own channels).
 #[derive(Clone, Copy)]
 enum Commands<'a> {
-    /// Nothing (FTP).
+    /// Nothing (FTP, a connection for files only).
     None,
     /// Terminal-folder probes (SCP mode: the device may refuse them, which just answers "can't tell").
     Run(&'a Transport),
@@ -10248,8 +10303,12 @@ mod tests {
     impl Harness {
         /// Another connection over the same folders, with the parts the last one left.
         fn reconnect(&mut self, transport: Transport, kept: &Arc<Kept>) {
+            self.reconnect_with(transport, kept, Options::default());
+        }
+
+        fn reconnect_with(&mut self, transport: Transport, kept: &Arc<Kept>, options: Options) {
             let (tx, rx) = std::sync::mpsc::channel();
-            self.files = Files::spawn(transport, "again".into(), Options::default(), move |e| {
+            self.files = Files::spawn(transport, "again".into(), options, move |e| {
                 let _ = tx.send(e);
             });
             self.rx = rx;
@@ -10440,6 +10499,34 @@ mod tests {
         // The host name once; then the checksum twice (as usual, then alone) for each of the two tries. It isn't asked
         // again after the rest arrived: the rest wasn't waited for.
         assert_eq!(ch.execs.load(Ordering::Relaxed), 5);
+        assert_eq!(
+            std::fs::read(h.local().join("big.bin")).expect("read"),
+            big(0)
+        );
+        assert!(h.leftovers().is_empty());
+    }
+
+    /// SFTP-110: a connection for files only runs no command, so what an earlier one left can't be compared: from the
+    /// start, and what is said about it is that its size was checked.
+    #[test]
+    fn a_files_only_connection_starts_a_cut_download_over() {
+        let Some((mut h, server, kept)) = cut_harness("cont-files", 2_500_000) else {
+            return;
+        };
+        let ch = FakeChannels::new(server, true, true);
+        h.reconnect_with(
+            Transport::Channels(ch.clone()),
+            &kept,
+            Options::files_only(),
+        );
+        h.get_big();
+        let (continued, verified) = h.continued();
+        assert_eq!(continued, Some(Continued::StartedOver));
+        assert!(
+            matches!(&verified, Verified::Size { checksum_unavailable: Some(why) } if why.contains("files-only")),
+            "{verified:?}"
+        );
+        assert_eq!(ch.execs.load(Ordering::Relaxed), 0);
         assert_eq!(
             std::fs::read(h.local().join("big.bin")).expect("read"),
             big(0)

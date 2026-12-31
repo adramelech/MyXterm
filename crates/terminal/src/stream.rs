@@ -32,6 +32,9 @@ pub const READ_BUFFER: usize = 64 * 1024;
 /// fill, further input is dropped and counted ([`crate::Session::dropped_input`]) instead of blocking the UI.
 pub const INPUT_QUEUE: usize = 4096;
 
+/// Why a session ended whose stream came to its end: the other side closed it.
+pub const CLOSED_BY_REMOTE: &str = "closed by the remote end";
+
 /// The control lines of a serial port (SER-102).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct PortLines {
@@ -448,7 +451,7 @@ fn reader(
             break None;
         }
         match reader.read(&mut buf) {
-            Ok(0) => break Some(("closed by the remote end".to_string(), EndKind::Unknown)),
+            Ok(0) => break Some((CLOSED_BY_REMOTE.to_string(), EndKind::Unknown)),
             Ok(n) => {
                 // An in-band transfer (ZMODEM) takes its bytes out first, before the OSC filter or the parser sees
                 // anything; the output tee (session logging) sees exactly what the parser gets, before it.

@@ -10,6 +10,7 @@
 //! their button needs a second press (UI_SPEC §5).
 
 use super::{CommanderView, Side};
+use crate::cert_replace::{CertReplace, CertReplaceEvent, Changed};
 use crate::file_conn::Conn;
 use crate::file_conn::own::s3_problem_text;
 use crate::rdp_view::{RdpView, checkbox, pins_path};
@@ -98,6 +99,8 @@ impl Fields {
 pub(super) struct LoginCards {
     /// The saved session's name: the tab's title.
     pub name: String,
+    /// The session as it was edited to lead elsewhere: its name is this tab's once the tab is there too.
+    pub moved: Option<Box<myxterm_sessions::Entry>>,
     /// The card itself: has the keyboard while no control of it does.
     root: FocusHandle,
     fields: Fields,
@@ -113,6 +116,10 @@ pub(super) struct LoginCards {
     typed_for: Option<Target>,
     /// The card's dangerous button was pressed once (PROD).
     armed: bool,
+    /// The changed certificate, while it may be replaced.
+    changed: Option<(Entity<CertReplace>, gpui::Subscription)>,
+    /// When a new certificate was trusted: a press right after it is still that answer, not Connect.
+    pressed_through: Option<std::time::Instant>,
     /// Why the card didn't go on (nothing typed, …).
     problem: Option<String>,
     stage: Option<Stage>,
@@ -126,6 +133,7 @@ impl LoginCards {
     pub(super) fn new(name: String, s3: bool, cx: &mut Context<CommanderView>) -> LoginCards {
         LoginCards {
             name,
+            moved: None,
             root: cx.focus_handle(),
             fields: Fields::new(s3, cx),
             remember_box: cx.focus_handle(),
@@ -137,6 +145,8 @@ impl LoginCards {
             ticked_for: None,
             typed_for: None,
             armed: false,
+            changed: None,
+            pressed_through: None,
             problem: None,
             stage: None,
             listed: None,
@@ -206,6 +216,11 @@ fn note_text(n: &Note, t: &Target) -> String {
             "A certificate is already trusted for {address}. MyXterm doesn't replace it from here: connect again, and if the certificate changed, follow the changed-certificate card.",
             address = t.address()
         ),
+        Note::PinReplaced => tr!(
+            safety,
+            "The new certificate of {address} is trusted now. Press Connect.",
+            address = t.address()
+        ),
         Note::Expired => tr!(
             "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
         )
@@ -215,6 +230,22 @@ fn note_text(n: &Note, t: &Target) -> String {
             let e = error.clone().unwrap_or_else(none);
             tr!(safety, "Couldn't save the trusted certificate: {e}", e = e)
         }
+    }
+}
+
+fn changed_lead(address: &str, before: bool) -> String {
+    if before {
+        tr!(
+            safety,
+            "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything more.",
+            address = address
+        )
+    } else {
+        tr!(
+            safety,
+            "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything.",
+            address = address
+        )
     }
 }
 
@@ -427,6 +458,9 @@ impl CommanderView {
     /// the password card, the Connect or Reconnect button, else the card itself (nothing selected).
     pub(super) fn login_focus(&self, cx: &App) -> Option<FocusHandle> {
         let f = self.login.as_ref()?;
+        if let Some((card, _)) = &f.changed {
+            return Some(card.focus_handle(cx));
+        }
         let stop = match self.login_stage()? {
             Stage::Connecting => None,
             Stage::Lost(_) => Some(Stop::Yes),
@@ -455,6 +489,8 @@ impl CommanderView {
     fn login_card_focused(&self, window: &Window, cx: &App) -> bool {
         let Some(f) = &self.login else { return false };
         f.root.is_focused(window)
+            || (f.changed.as_ref())
+                .is_some_and(|(card, _)| card.focus_handle(cx).contains_focused(window, cx))
             || STOPS
                 .into_iter()
                 .filter_map(|s| self.login_handle(s, cx))
@@ -479,6 +515,7 @@ impl CommanderView {
             || self.card.is_none() && self.card_focus.is_focused(window);
         let target = self.login_target(cx).cloned();
         let s3 = self.is_s3(cx);
+        let changed = self.changed_card(&stage, cx);
         // Nobody pressed for these: the card has the keyboard, its fields and buttons only after a Tab, so that letters
         // meant for the list don't go into a hidden field.
         let ended = (self.fc.read(cx).login()).is_some_and(|l| l.ended_by_itself());
@@ -509,6 +546,7 @@ impl CommanderView {
             f.typed_for = target.clone();
             f.ticked_for = target.filter(|_| keep || password(&stage));
             f.stage = stage;
+            f.changed = changed;
             f.armed = false;
             f.problem = None;
             for secret in [&f.fields.password, &f.fields.token] {
@@ -521,11 +559,60 @@ impl CommanderView {
         }
         if had {
             let h = match &self.login {
-                Some(f) if by_itself => f.root.clone(),
+                Some(f) if by_itself && f.changed.is_none() => f.root.clone(),
                 _ => self.side_focus(Side::Remote, cx),
             };
             window.focus(&h, cx);
         }
+    }
+
+    /// The card that compares the two certificates and can replace the trusted one ([`crate::cert_replace`]); `None`
+    /// where there is nothing to replace.
+    fn changed_card(
+        &self,
+        stage: &Option<Stage>,
+        cx: &mut Context<Self>,
+    ) -> Option<(Entity<CertReplace>, gpui::Subscription)> {
+        let Some(Stage::Ask(ask)) = stage else {
+            return None;
+        };
+        let Ask::Changed {
+            pinned,
+            presented,
+            before,
+            ..
+        } = &**ask
+        else {
+            return None;
+        };
+        let login = self.fc.read(cx).login().filter(|l| l.can_replace())?;
+        let t = login.target();
+        let (host, port) = t.host_port();
+        let (address, before) = (t.address(), *before);
+        let what = Changed {
+            scope: t.pin_scope().into(),
+            host,
+            port,
+            file: pins_path(),
+            address: address.clone(),
+            pinned: *pinned,
+            presented: presented.clone(),
+            prod: self.is_prod(),
+            lead: Box::new(move || changed_lead(&address, before)),
+            windows: false,
+        };
+        let card = cx.new(|cx| CertReplace::new(what, cx));
+        let events = cx.subscribe(&card, |v, _, ev, cx| {
+            let note = matches!(ev, CertReplaceEvent::Replaced).then_some(Note::PinReplaced);
+            if note.is_some()
+                && let Some(f) = v.login.as_mut()
+            {
+                f.pressed_through = Some(cx.background_executor().now());
+            }
+            v.fc.update(cx, |c, cx| c.login_cancel(note, cx));
+            cx.notify();
+        });
+        Some((card, events))
     }
 
     /// "Remember" and "may be sent unencrypted".
@@ -565,6 +652,9 @@ impl CommanderView {
     }
 
     fn login_tab(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((card, _)) = self.login.as_ref().and_then(|f| f.changed.as_ref()) {
+            return card.clone().update(cx, |c, cx| c.tab(back, window, cx));
+        }
         let stops = self.login_stops(cx);
         let at = stops.iter().position(|&s| {
             self.login_handle(s, cx)
@@ -601,6 +691,16 @@ impl CommanderView {
             .is_none_or(|f| f.stage.as_ref() != Some(&stage))
         {
             return cx.notify();
+        }
+        let now = cx.background_executor().now();
+        if let Some(f) = self.login.as_mut()
+            && f.pressed_through.is_some_and(|t| {
+                now.saturating_duration_since(t) < crate::auth_card::TYPE_AHEAD_GRACE
+            })
+        {
+            // Pressed again and again: each press is still the same answer.
+            f.pressed_through = Some(now);
+            return;
         }
         let prod = self.is_prod();
         match stage {
@@ -818,7 +918,9 @@ impl CommanderView {
         };
         let s3 = t.is_s3();
         let title = card_title(&t);
+        let changed = f.changed.as_ref().map(|(card, _)| card.clone());
         let card = match stage {
+            Stage::Ask(_) if changed.is_some() => div().children(changed),
             Stage::Connecting => card_frame(
                 prod,
                 tr!("Connecting to {address}\u{2026}", address = t.address()),
@@ -1095,19 +1197,7 @@ impl CommanderView {
                         tr!(safety, ctx = "card title", "Certificate changed").into(),
                         col()
                             .child(note(
-                                if before {
-                                    tr!(
-                                        safety,
-                                        "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything more.",
-                                        address = t.address()
-                                    )
-                                } else {
-                                    tr!(
-                                        safety,
-                                        "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything.",
-                                        address = t.address()
-                                    )
-                                },
+                                changed_lead(&t.address(), before),
                                 color::ERROR,
                             ))
                             .child(
@@ -1120,12 +1210,20 @@ impl CommanderView {
                             )
                             .child(RdpView::cert_lines(&presented))
                             .child(note(
-                                tr!(
+                                if before && t.can_pin() {
+                                    tr!(
+                                        safety,
+                                        "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
+                                    )
+                                    .into()
+                                } else {
+                                    tr!(
                                     safety,
                                     "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again.",
                                     line = t.pin_line(),
                                     file = file
-                                ),
+                                )
+                                },
                                 color::TEXT_TERTIARY,
                             ))
                             .child(row().child(no(
@@ -1189,6 +1287,9 @@ impl CommanderView {
                     .debug_selector(|| "cmd-login-card".into())
                     .track_focus(&f.root)
                     .capture_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| {
+                        if let Some((card, _)) = v.login.as_ref().and_then(|f| f.changed.as_ref()) {
+                            return card.clone().update(cx, |c, cx| c.key(ev, window, cx));
+                        }
                         let k = &ev.keystroke;
                         if k.key == "tab" && plain_tab(&k.modifiers) {
                             v.login_tab(k.modifiers.shift, window, cx);

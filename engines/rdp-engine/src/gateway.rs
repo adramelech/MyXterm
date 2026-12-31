@@ -29,7 +29,7 @@ use myxterm_rdp::proto::{
     Command, ConnectRequest, Event, FailKind, FailPhase, GatewayLimits, GatewayRequest,
     MAX_CONSENT, SecretText, Stage,
 };
-use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
+use myxterm_tlstrust::{CertFailure, CertPin};
 use packet::kind;
 use sspi::{
     AuthIdentity, BufferType, ClientRequestFlags, CredentialUse, DataRepresentation, Ntlm,
@@ -154,8 +154,7 @@ enum Dialed {
 
 /// TLS over `tcp`. The verifier runs inside the handshake: on a refusal not one byte more is written.
 async fn dial(tcp: TcpStream, host: &str, pin: Option<[u8; 32]>) -> Result<Dialed, Fail> {
-    let trust = TlsTrust::new(host, &Trust::Platform, pin.map(CertPin))
-        .map_err(|e| fail(FailKind::Tls, e.0))?;
+    let trust = crate::tls_trust(host, pin.map(CertPin)).map_err(|e| fail(FailKind::Tls, e.0))?;
     let tls = tokio_rustls::TlsConnector::from(trust.config.clone())
         .connect(trust.name.clone(), crate::wire(tcp));
     match within(STEP_TIMEOUT, tls).await? {
@@ -265,7 +264,10 @@ pub async fn connect(
     let _ = out.event(&Event::Stage(Stage::Gateway));
     let _ = out.flush();
     let (tls, cert) = match dial(tcp, &g.host, g.pin).await? {
-        Dialed::Tls(tls, cert) => (tls, cert),
+        Dialed::Tls(tls, cert) => {
+            out.cipher(&tls);
+            (tls, cert)
+        }
         Dialed::Refused(card) => {
             let _ = out.event(&card);
             let _ = out.flush();

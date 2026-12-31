@@ -9,8 +9,51 @@
 
 use crate::list_picker::PickItem;
 use myxterm_l10n::tr;
-use myxterm_sessions::icon::{FolderIcon, SessionIcon};
+use myxterm_sessions::icon::{FolderIcon, OwnIcon, SessionIcon};
 use myxterm_sessions::{Entry, Kind};
+
+/// What a row draws: a built-in glyph in a theme colour, or the user's own picture in its colours.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Glyph {
+    Asset(&'static str),
+    Own(OwnIcon),
+}
+
+impl From<&'static str> for Glyph {
+    fn from(name: &'static str) -> Glyph {
+        Glyph::Asset(name)
+    }
+}
+
+impl From<OwnIcon> for Glyph {
+    fn from(icon: OwnIcon) -> Glyph {
+        Glyph::Own(icon)
+    }
+}
+
+impl Glyph {
+    /// `side` logical pixels wide and high; `color` is for built-in glyphs only.
+    pub fn draw(self, side: f32, color: u32) -> gpui::AnyElement {
+        use gpui::{IntoElement, Styled, px};
+        match self {
+            Glyph::Asset(name) => crate::assets::icon(name, side, color).into_any_element(),
+            Glyph::Own(icon) => gpui::img(move |window: &mut gpui::Window, _: &mut gpui::App| {
+                let pixels = (side * window.scale_factor()).round() as u32;
+                crate::own_icons::drawn(icon, pixels).map(Ok)
+            })
+            .size(px(side))
+            .flex_none()
+            .into_any_element(),
+        }
+    }
+}
+
+/// The user's own picture in `look`, if there is a copy of it on this computer.
+pub fn own_glyph(look: &myxterm_sessions::look::Look) -> Option<Glyph> {
+    look.own_icon()
+        .filter(|&i| crate::own_icons::known(i))
+        .map(Glyph::Own)
+}
 
 /// The asset of a session icon (assets/icons/dev-*.svg).
 pub fn session_asset(i: SessionIcon) -> &'static str {
@@ -142,10 +185,18 @@ pub fn protocol_tag(mark: &'static str) -> gpui::Div {
 }
 
 /// A session row's glyph and, when its icon replaced the connection-type glyph, the protocol mark it keeps.
-pub fn row_glyph(e: &Entry) -> (&'static str, Option<&'static str>) {
+pub fn row_glyph(e: &Entry) -> (Glyph, Option<&'static str>) {
+    match chosen_glyph(e) {
+        Some(glyph) => (glyph, protocol_mark(e.kind)),
+        None => (crate::workspace::kind_icon(e.kind).into(), None),
+    }
+}
+
+/// The glyph of the icon chosen for a session, built in or own; `None` when its type's glyph is drawn.
+pub fn chosen_glyph(e: &Entry) -> Option<Glyph> {
     match e.look.session_icon() {
-        Some(i) => (session_asset(i), protocol_mark(e.kind)),
-        None => (crate::workspace::kind_icon(e.kind), None),
+        Some(i) => Some(session_asset(i).into()),
+        None => own_glyph(&e.look),
     }
 }
 
@@ -160,7 +211,7 @@ pub fn session_items(kind: Kind) -> Vec<PickItem> {
         detail: None,
         swatch: None,
         font: None,
-        icon: Some(crate::workspace::kind_icon(kind)),
+        icon: Some(crate::workspace::kind_icon(kind).into()),
         words: Some("default none protocol".into()), // l10n: not-ui search words
     }];
     v.extend(SessionIcon::ALL.iter().map(|&i| PickItem {
@@ -169,7 +220,7 @@ pub fn session_items(kind: Kind) -> Vec<PickItem> {
         detail: None,
         swatch: None,
         font: None,
-        icon: Some(session_asset(i)),
+        icon: Some(session_asset(i).into()),
         words: Some(session_words(i).into()),
     }));
     v
@@ -183,7 +234,7 @@ pub fn folder_items() -> Vec<PickItem> {
         detail: None,
         swatch: None,
         font: None,
-        icon: Some("tree-folder"),
+        icon: Some("tree-folder".into()),
         words: Some("default none folder".into()), // l10n: not-ui search words
     }];
     v.extend(FolderIcon::ALL.iter().map(|&i| PickItem {
@@ -192,7 +243,7 @@ pub fn folder_items() -> Vec<PickItem> {
         detail: None,
         swatch: None,
         font: None,
-        icon: Some(folder_asset(i)),
+        icon: Some(folder_asset(i).into()),
         words: Some(folder_words(i).into()),
     }));
     v
@@ -261,20 +312,23 @@ mod tests {
         ] {
             let mut e = myxterm_sessions::entry("r1", "192.0.2.1", None, None);
             e.kind = kind;
-            assert_eq!(row_glyph(&e), (crate::workspace::kind_icon(kind), None));
+            assert_eq!(
+                row_glyph(&e),
+                (crate::workspace::kind_icon(kind).into(), None)
+            );
             e.look.set_icon(Some("router"));
             let (glyph, mark) = row_glyph(&e);
-            assert_eq!(glyph, "dev-router");
+            assert_eq!(glyph, "dev-router".into());
             assert!(mark.is_some(), "{kind:?}");
         }
         let mut ssh = myxterm_sessions::entry("r1", "192.0.2.1", None, None);
         ssh.look.set_icon(Some("router"));
-        assert_eq!(row_glyph(&ssh), ("dev-router", None));
+        assert_eq!(row_glyph(&ssh), ("dev-router".into(), None));
         // A value this build doesn't know draws the default glyph and no mark.
         ssh.look.set_icon(Some("../../x"));
         assert_eq!(
             row_glyph(&ssh),
-            (crate::workspace::kind_icon(Kind::Ssh), None)
+            (crate::workspace::kind_icon(Kind::Ssh).into(), None)
         );
     }
 
@@ -283,7 +337,12 @@ mod tests {
     #[test]
     fn glyphs_hold_3_to_1_on_every_plane() {
         use crate::theme::{Theme, color, resolve};
-        for t in [Theme::Dark, Theme::Light, Theme::HighContrast] {
+        for t in [
+            Theme::Dark,
+            Theme::Light,
+            Theme::HighContrast,
+            Theme::Graphite,
+        ] {
             for (glyph, planes) in [
                 (
                     color::TEXT_TERTIARY,

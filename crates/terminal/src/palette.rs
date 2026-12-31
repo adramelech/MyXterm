@@ -19,6 +19,10 @@ pub struct Palette {
     pub search_current_text: u32,
     /// ANSI 0–15.
     pub ansi: [u32; 16],
+    /// Red, blue and magenta (1, 4, 5) as a *background*. Programs put light text on these three (Midnight Commander's
+    /// panels, dialogs, error messages) and dark text on green, yellow and cyan. A dark scheme's own are pale, to be
+    /// read as text, so there these are deep; in the light schemes they equal `ansi`.
+    pub fills: [u32; 3],
     /// ANSI black (0, and dim black) when it is the *text* colour. `ansi[0]` stays the colour of black backgrounds
     /// (status lines, `\e[40m`), where white text must stay readable on it. Equal to `ansi[0]` in Night and Day;
     /// High contrast needs black text readable on its black background (RC1 S13.01).
@@ -72,6 +76,7 @@ impl Palette {
                 0x86DEE0, // bright cyan
                 0xF3F6FA, // bright white
             ],
+            fills: [0x8F2730, 0x1F4A9E, 0x6E3286],
             black_text: 0x232A35,
             link: 0x8FA6FF,
             mark_error: 0xF2777A,
@@ -111,6 +116,7 @@ impl Palette {
                 0x0F7078, // bright cyan
                 0x3A414C, // bright white
             ],
+            fills: [0xB3262E, 0x2457B8, 0x8B3CA8],
             black_text: 0x1E242D,
             link: 0x2F49B8,
             mark_error: 0xA8231B,
@@ -151,12 +157,91 @@ impl Palette {
                 0xA8FFFF, // bright cyan
                 0xFFFFFF, // bright white
             ],
+            fills: [0x8A1F1F, 0x1B3F94, 0x6A2A80],
             black_text: 0x969696,
             link: 0x9CC2FF,
             mark_error: 0xFF8A80,
             preedit_bg: 0x161616,
             scrollbar: 0x9A9A9A,
             scrollbar_active: 0xEDEDED,
+        }
+    }
+
+    /// "MyXterm Graphite": the Graphite theme's dark grey. Plain colours recede, bright ones stand out.
+    pub fn graphite() -> Palette {
+        Palette {
+            foreground: 0xDDDFE3,
+            background: 0x2B2D31,
+            cursor: 0xB2C2FF,
+            cursor_text: 0x1B1C1F,
+            selection: 0x44567E,
+            search_match: 0x5A4C28,
+            search_current: 0xE0A84A,
+            search_current_text: 0x1B1C1F,
+            ansi: [
+                0x3A3D43, // black
+                0xDE8078, // red
+                0x86AA72, // green
+                0xBCA05E, // yellow
+                0x7FA1D2, // blue
+                0xB98DC1, // magenta
+                0x6DADB0, // cyan
+                0xBFC3CA, // white
+                0x9197A2, // bright black
+                0xF2A29A, // bright red
+                0xB2E096, // bright green
+                0xEBD28C, // bright yellow
+                0xA8C8F5, // bright blue
+                0xDBB2E3, // bright magenta
+                0x9ADDDF, // bright cyan
+                0xF2F3F5, // bright white
+            ],
+            fills: [0x7E332D, 0x2F4C84, 0x693C72],
+            black_text: 0x3A3D43,
+            link: 0xB2C2FF,
+            mark_error: 0xF2A29A,
+            preedit_bg: 0x404348,
+            scrollbar: 0x8A8F99,
+            scrollbar_active: 0xC5C8CF,
+        }
+    }
+
+    /// "MyXterm Graphite Black": black, deeper plain colours and vivid bright ones, as in classic terminals.
+    pub fn graphite_black() -> Palette {
+        Palette {
+            foreground: 0xD8DADF,
+            background: 0x000000,
+            cursor: 0xA6EE80,
+            cursor_text: 0x101114,
+            selection: 0x2F4370,
+            search_match: 0x4A3D1C,
+            search_current: 0xE0A84A,
+            search_current_text: 0x101114,
+            ansi: [
+                0x24262A, // black
+                0xD4655B, // red
+                0x62994A, // green
+                0xB9983F, // yellow
+                0x6B9AE2, // blue
+                0xB970C8, // magenta
+                0x68BDC2, // cyan
+                0xC6C9CF, // white
+                0x7F848D, // bright black
+                0xFF8D83, // bright red
+                0xA6EE80, // bright green
+                0xFBE58A, // bright yellow
+                0x90C1FF, // bright blue
+                0xE58FF2, // bright magenta
+                0x9FF0F2, // bright cyan
+                0xFFFFFF, // bright white
+            ],
+            fills: [0x8E2A24, 0x23489A, 0x702F80],
+            black_text: 0x24262A,
+            link: 0x8FA6FF,
+            mark_error: 0xFF8D83,
+            preedit_bg: 0x24262A,
+            scrollbar: 0x70757E,
+            scrollbar_active: 0xC5C8CF,
         }
     }
 
@@ -193,6 +278,7 @@ impl Palette {
                 0x86C4CA, // bright cyan
                 0xEEF1F5, // bright white
             ],
+            fills: [0x78352F, 0x2F4A78, 0x643868],
             black_text: 0x2B323D,
             link: 0x8FB2E6,
             mark_error: 0xDE7F76,
@@ -235,6 +321,7 @@ impl Palette {
                 0x09737F, // bright cyan
                 0x433C33, // bright white
             ],
+            fills: [0x9A3F36, 0x34609B, 0x7D4A84],
             black_text: 0x2A251E,
             link: 0x2F55A8,
             mark_error: 0xA8352B,
@@ -246,7 +333,8 @@ impl Palette {
 }
 
 /// The bundled terminal colour schemes a user can pick in Settings → Terminal (TERM-126). Night, Day and Night HC are
-/// also what "Automatic" uses for the Dark, Light and High contrast themes. Every scheme is an original MyXterm one.
+/// also what "Automatic" uses for the Dark, Light and High contrast themes, Graphite Black for the Graphite theme. Every
+/// scheme is an original MyXterm one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Scheme {
     Night,
@@ -254,13 +342,17 @@ pub enum Scheme {
     NightHc,
     Slate,
     Sand,
+    Graphite,
+    GraphiteBlack,
 }
 
 impl Scheme {
-    pub const ALL: [Scheme; 5] = [
+    pub const ALL: [Scheme; 7] = [
         Scheme::Night,
         Scheme::Day,
         Scheme::NightHc,
+        Scheme::Graphite,
+        Scheme::GraphiteBlack,
         Scheme::Slate,
         Scheme::Sand,
     ];
@@ -273,6 +365,8 @@ impl Scheme {
             Scheme::NightHc => "night-hc",
             Scheme::Slate => "slate",
             Scheme::Sand => "sand",
+            Scheme::Graphite => "graphite",
+            Scheme::GraphiteBlack => "graphite-black",
         }
     }
 
@@ -288,6 +382,8 @@ impl Scheme {
             Scheme::NightHc => "MyXterm Night HC",
             Scheme::Slate => "MyXterm Slate",
             Scheme::Sand => "MyXterm Sand",
+            Scheme::Graphite => "MyXterm Graphite",
+            Scheme::GraphiteBlack => "MyXterm Graphite Black",
         }
     }
 
@@ -298,6 +394,8 @@ impl Scheme {
             Scheme::NightHc => Palette::high_contrast(),
             Scheme::Slate => Palette::slate(),
             Scheme::Sand => Palette::sand(),
+            Scheme::Graphite => Palette::graphite(),
+            Scheme::GraphiteBlack => Palette::graphite_black(),
         }
     }
 
@@ -396,6 +494,7 @@ impl Palette {
     /// whichever reads better on the cursor.
     pub fn with_overrides(mut self, o: &ColorOverrides) -> Palette {
         self.ansi = o.ansi;
+        self.fills = [o.ansi[1], o.ansi[4], o.ansi[5]];
         self.black_text = o.ansi[0];
         if let Some(f) = o.foreground {
             self.foreground = f;
@@ -462,12 +561,24 @@ pub fn dim(c: u32) -> u32 {
 }
 
 impl Palette {
+    /// ANSI colour `i` as a background.
+    fn fill(&self, i: usize) -> u32 {
+        match i {
+            1 => self.fills[0],
+            4 => self.fills[1],
+            5 => self.fills[2],
+            _ => self.ansi[i],
+        }
+    }
+
     fn index(&self, i: u8, overrides: &Colors, is_fg: bool) -> u32 {
         if let Some(c) = overrides[usize::from(i)] {
             return rgb(c);
         }
         if i == 0 && is_fg {
             self.black_text
+        } else if i < 16 && !is_fg {
+            self.fill(usize::from(i))
         } else if i < 16 {
             self.ansi[usize::from(i)]
         } else {
@@ -507,6 +618,7 @@ impl Palette {
             NamedColor::DimForeground => dim(self.foreground),
             _ if idx < 8 && bold && is_fg => self.ansi[idx + 8],
             NamedColor::Black if is_fg => self.black_text,
+            _ if idx < 16 && !is_fg => self.fill(idx),
             _ if idx < 16 => self.ansi[idx],
             _ => {
                 // Dim variants of the 8 base colours.
@@ -791,10 +903,59 @@ mod tests {
     }
 
     /// TERM-126: the two schemes added for Settings → Terminal meet the same bar as Night and Day.
+    /// Light text reads on the three backgrounds programs put it on, without being changed.
+    #[test]
+    fn light_text_reads_on_the_dark_schemes_fills() {
+        for s in Scheme::ALL {
+            let p = s.palette();
+            if s.is_light() {
+                assert_eq!(p.fills, [p.ansi[1], p.ansi[4], p.ansi[5]], "{}", s.name());
+                continue;
+            }
+            for fill in p.fills {
+                for text in [p.ansi[7], p.ansi[15], p.ansi[11], p.foreground] {
+                    let c = contrast_ratio(text, fill);
+                    assert!(
+                        c >= 4.5,
+                        "{}: #{text:06X} on #{fill:06X} = {c:.2}",
+                        s.name()
+                    );
+                }
+                assert!(
+                    contrast_ratio(fill, p.background) >= 1.5,
+                    "{}: seen",
+                    s.name()
+                );
+            }
+        }
+    }
+
     #[test]
     fn slate_and_sand_contrast() {
         check(&Palette::slate(), "slate", 4.5, 3.0, 3.0);
         check(&Palette::sand(), "sand", 4.5, 3.0, 3.0);
+    }
+
+    /// The Graphite schemes: the same bar, and a bold (bright) colour always stands out from its plain one.
+    #[test]
+    fn graphite_contrast() {
+        for (p, name) in [
+            (Palette::graphite(), "graphite"),
+            (Palette::graphite_black(), "graphite black"),
+        ] {
+            check(&p, name, 4.5, 3.0, 3.0);
+            for i in 1..8 {
+                let (plain, bright) = (
+                    contrast_ratio(p.ansi[i], p.background),
+                    contrast_ratio(p.ansi[i + 8], p.background),
+                );
+                assert!(
+                    bright >= plain * 1.3,
+                    "{name} {}: {plain:.2} -> {bright:.2}",
+                    NAMES[i]
+                );
+            }
+        }
     }
 
     /// TERM-126 (review M1): what the grid draws besides cell colours is readable on the scheme's own background in

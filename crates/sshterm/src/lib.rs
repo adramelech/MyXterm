@@ -26,6 +26,7 @@
 
 pub mod broker;
 pub mod files;
+pub mod files_only;
 pub mod forwards;
 #[cfg(unix)]
 pub mod inside;
@@ -44,6 +45,7 @@ pub use broker::{
     Request, SignIn, Step, UiBroker, Vault,
 };
 pub use files::{EngineLink, NoRoot, SharedConnection};
+pub use files_only::stream_spec_files;
 pub use forwards::{
     ForwardCommand, ForwardControl, ForwardProbe, ForwardRule, ForwardState, ForwardStatus,
     Forwards, Listening, RuleKind,

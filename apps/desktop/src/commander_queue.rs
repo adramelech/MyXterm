@@ -2,10 +2,10 @@
 //! action are reached with Shift+Tab from a list and with the arrows, Enter does what the row's link does, Escape stops
 //! a rename or goes back to the list. A child of `commander.rs`.
 
-use super::{CommanderView, HISTORY_ROWS, Side};
+use super::{CommanderView, HISTORY_ROWS, HISTORY_SHOWN, Side};
 use crate::file_conn::Outcome;
 use crate::files_panel::combo;
-use gpui::{Context, FocusHandle, KeyDownEvent, ScrollHandle, Window};
+use gpui::{Context, FocusHandle, KeyDownEvent, Window};
 use myxterm_file_login::Leftover;
 use myxterm_l10n::tr;
 
@@ -29,7 +29,6 @@ pub(super) struct QueueKeys {
     pub at: Option<QueueRow>,
     /// "Remove" was pressed once on this upload: its row says what the second press can cost.
     pub armed: Option<String>,
-    pub scroll: ScrollHandle,
     /// The selected row has to be scrolled to with the next draw.
     pub moved: std::cell::Cell<bool>,
 }
@@ -40,7 +39,6 @@ impl QueueKeys {
             focus: cx.focus_handle(),
             at: None,
             armed: None,
-            scroll: ScrollHandle::new(),
             moved: Default::default(),
         }
     }
@@ -88,6 +86,16 @@ pub(super) fn leftover_text(l: &Leftover, connected: bool, armed: bool) -> Strin
 }
 
 impl CommanderView {
+    /// How many ended transfers the queue shows: at a height of the user's, where it scrolls, as many as the Files
+    /// panel. The rows are all drawn, so there is an end to them.
+    pub(super) fn history_rows(&self, cx: &gpui::App) -> usize {
+        if self.pane.sized(cx) {
+            HISTORY_SHOWN
+        } else {
+            HISTORY_ROWS
+        }
+    }
+
     /// The rows with an action, from the top.
     pub(super) fn queue_rows(&self, cx: &gpui::App) -> Vec<QueueRow> {
         let fc = self.fc.read(cx);
@@ -96,7 +104,8 @@ impl CommanderView {
         let renames = (fc.renames().iter().filter(|r| !r.stopping)).map(|r| r.generation);
         let left = fc.login().into_iter().flat_map(|l| l.leftovers().all());
         let left = left.filter(|l| ready && !l.removing && l.server == server);
-        let done = fc.transfers.history.iter().take(HISTORY_ROWS).filter(|f| {
+        let done = fc.transfers.history.iter().take(self.history_rows(cx));
+        let done = done.filter(|f| {
             let show = matches!(f.outcome, Outcome::Unknown { .. } | Outcome::Rename(..));
             ready && (show || f.can_retry())
         });
@@ -113,6 +122,8 @@ impl CommanderView {
         let Some(first) = self.queue_rows(cx).into_iter().next() else {
             return false;
         };
+        // Folded away it is shown first.
+        crate::transfers_pane::unfold(self, cx);
         self.queue_keys.select(Some(first));
         window.focus(&self.queue_keys.focus, cx);
         cx.notify();

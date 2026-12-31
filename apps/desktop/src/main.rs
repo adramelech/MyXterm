@@ -43,6 +43,7 @@ mod assets;
 mod auth_card;
 mod auto_reconnect;
 mod backends;
+mod cert_replace;
 mod cli;
 mod close_sheet;
 mod cmd_history;
@@ -89,6 +90,7 @@ mod offline;
 mod one_time_codes;
 mod open_split;
 mod openssh_changed;
+mod own_icons;
 mod own_x;
 mod page_scroll;
 mod palette;
@@ -107,6 +109,7 @@ mod reveal;
 mod run_on;
 mod run_on_view;
 mod secure_input;
+mod select_text;
 mod self_check;
 mod session_editor;
 mod session_forwards;
@@ -136,6 +139,7 @@ mod term_picture;
 mod terminal_view;
 mod text_input;
 mod theme;
+mod transfers_pane;
 mod tunnels_view;
 mod updates;
 mod vault_io;
@@ -185,17 +189,24 @@ actions!(
         Minimize,
         ToggleFullScreen,
         ToggleSidebar,
+        ToggleSshConfigHosts,
         FoldLocal,
         FoldFavorites,
         FoldSshConfig,
         WidenSidebar,
         NarrowSidebar,
+        WidenFiles,
+        NarrowFiles,
+        TallerTransfers,
+        ShorterTransfers,
+        FoldTransfers,
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,
         ToggleHistoryPanel,
         ToggleMonitorPanel,
         ToggleSnippetsPanel,
+        ToggleSessionDetails,
         EditInLocalEditor,
         FilesAsRoot,
         PreviewFile,
@@ -258,6 +269,7 @@ actions!(
         OpenSshKeys,
         RunOnHosts,
         OpenCommander,
+        OpenFilesOnly,
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
@@ -277,6 +289,7 @@ actions!(
         FocusWebControls,
         ThemeSystem,
         ThemeDark,
+        ThemeGraphite,
         ThemeLight,
         ThemeHighContrast,
         ToggleCommandBar,
@@ -394,10 +407,16 @@ pub(crate) fn app_menu(store: bool) -> Vec<MenuItem> {
             SystemMenuType::Services,
         )),
         Some(MenuItem::separator()),
-        store.then(|| MenuItem::action(tr!("Hide MyXterm"), HideApp)),
-        store.then(|| MenuItem::action(tr!("Hide Others"), HideOthers)),
-        store.then(|| MenuItem::action(tr!(ctx = "app menu", "Show All"), ShowAll)),
-        store.then(MenuItem::separator),
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "Hide MyXterm"),
+            HideApp,
+        )),
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "Hide Others"),
+            HideOthers,
+        )),
+        Some(MenuItem::action(tr!(ctx = "app menu", "Show All"), ShowAll)),
+        Some(MenuItem::separator()),
         Some(MenuItem::action(tr!("Quit MyXterm"), Quit)),
     ]
     .into_iter()
@@ -421,18 +440,25 @@ pub(crate) fn set_menu_checks(on: Vec<&'static str>, cx: &mut App) {
 
 /// One menu of the macOS menu bar, in the same groups as the menu drawn in the window.
 fn menu_items(name: &str, on: &[&str]) -> Vec<MenuItem> {
+    let row = |label: &'static str, c: &palette::Cmd| MenuItem::Action {
+        name: label.into(),
+        action: (c.action)(),
+        os_action: None,
+        checked: on.contains(&c.id),
+        disabled: false,
+    };
     let mut rows = palette::menu_rows(name);
     // These two are in the app menu on macOS.
     rows.retain(|c| !["a-about", "a-check-updates"].contains(&c.id));
     let lines = palette::group_lines(&rows);
     (rows.iter().zip(lines))
         .flat_map(|(c, line)| {
-            let item = MenuItem::Action {
-                name: c.label.into(),
-                action: (c.action)(),
-                os_action: None,
-                checked: on.contains(&c.id),
-                disabled: false,
+            let item = if c.side.is_some() {
+                let side = palette::side_rows(name).into_iter();
+                let side = side.map(|c| row(c.side.unwrap_or(c.label), &c));
+                MenuItem::submenu(Menu::new(palette::side_title(name)).items(side))
+            } else {
+                row(c.label, c)
             };
             line.then(MenuItem::separator).into_iter().chain([item])
         })
@@ -758,17 +784,12 @@ fn main() {
             keybinds::set_notice(keybinds::load());
             keybinds::bind(cx);
             reveal::watch_keys(cx);
+            held_key::watch_keys(cx);
             menus(cx);
-            #[cfg(feature = "mac-app-store")]
-            {
-                cx.on_action(|_: &HideApp, cx| cx.hide());
-                cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
-                cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
-                cx.bind_keys([
-                    gpui::KeyBinding::new("cmd-h", HideApp, None),
-                    gpui::KeyBinding::new("alt-cmd-h", HideOthers, None),
-                ]);
-            }
+            // The app menu's, on macOS only; without a window in front, too.
+            cx.on_action(|_: &HideApp, cx| cx.hide());
+            cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
+            cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
             // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
             cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
             // One main window: closing it (after the live-session guard) quits, on every OS.
@@ -815,6 +836,8 @@ fn main() {
                 cx.new(|cx| Workspace::new(window, cx))
             })
             .expect("open the main window");
+            // In the background: the window doesn't wait for the pictures.
+            own_icons::load(cx).detach();
             cx.activate(true);
         });
 }
@@ -1066,6 +1089,25 @@ mod tests {
                         "{typed} in the terminal: {t:?}"
                     );
                 }
+            }
+        }
+    }
+
+    /// APP-125: only the Mac App Store edition could be hidden.
+    #[test]
+    fn every_edition_hides_like_a_mac_app() {
+        for store in [false, true] {
+            let names: Vec<String> = (super::app_menu(store).iter())
+                .filter_map(|m| match m {
+                    gpui::MenuItem::Action { action, .. } => Some(action.name().to_string()),
+                    _ => None,
+                })
+                .collect();
+            for want in ["::HideApp", "::HideOthers", "::ShowAll", "::Quit"] {
+                assert!(
+                    names.iter().any(|n| n.ends_with(want)),
+                    "{want} in {names:?}"
+                );
             }
         }
     }

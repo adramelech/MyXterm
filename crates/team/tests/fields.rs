@@ -67,6 +67,7 @@ fn full() -> Entry {
             no_auto_reconnect: true,
             ask_sign_in: true,
             no_monitor: true,
+            files_only: true,
             certificate_file: s("MARK/cert"),
             env: vec!["MARK_NAME=MARK".into()],
         },
@@ -194,7 +195,7 @@ const STAYS: &[(&str, &str)] = &[
     ),
     (
         "makes it stricter; the engine's config is asked before it connects",
-        "ssh.ask_sign_in ssh.engine desktop.nla desktop.require_tls",
+        "ssh.ask_sign_in ssh.engine ssh.files_only desktop.nla desktop.require_tls",
     ),
     (
         "a signature tells a host nothing it could use elsewhere (review M4)",

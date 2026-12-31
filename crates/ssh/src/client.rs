@@ -1412,11 +1412,9 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
         after_partial_success: false,
         nothing_left: false,
     };
+    let limit = cfg.sign_in_timeout.max(cfg.timeout);
     let auth = gate
-        .timeout(
-            cfg.timeout,
-            authenticate(&mut handle, cfg, hop_cfg, &mut asker),
-        )
+        .timeout(limit, authenticate(&mut handle, cfg, hop_cfg, &mut asker))
         .await;
     if let Some(Err(e)) = &auth {
         // russh answers "refused, nothing left" for a transport that ended in the middle of the sign-in.
@@ -1448,7 +1446,7 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             return fail(Error::Timeout {
                 hop: label.into(),
                 phase: "authentication",
-                timeout: cfg.timeout,
+                timeout: limit,
             })
             .await;
         }

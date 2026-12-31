@@ -489,6 +489,8 @@ pub fn plan(
             identity: current.clone(),
         },
         (Identity::Ssh(_), Some(e)) if e.kind == Kind::Ssh => ssh(ssh_target(e)?),
+        // A files-only connection gets a mark of its own each time (SFTP-110).
+        (Identity::Ssh(t), None) if t.files.is_some() => ssh(t.for_files()),
         (Identity::Ssh(t), None) => ssh(t.clone()),
         (Identity::Mosh { .. }, Some(e)) if e.kind == Kind::Mosh => {
             let (cmd, label) = crate::connect::mosh_session(e)?;

@@ -14,6 +14,8 @@ cmd-shift-] NextTab
 cmd-shift-[ PrevTab
 ctrl-tab NextTab
 ctrl-shift-tab PrevTab
+shift-right NextTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
+shift-left PrevTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
 cmd-k OpenPalette
 cmd-o OpenPalette
 cmd-c Copy
@@ -62,6 +64,8 @@ ctrl-shift-space CopyMode Terminal
 cmd-alt-b SendBreak Terminal
 cmd-alt-p SendSavedPassword Terminal
 cmd-m Minimize
+cmd-h HideApp
+cmd-alt-h HideOthers
 cmd-alt-n MoveTabToNewWindow
 cmd-ctrl-left ResizePaneLeft Terminal
 cmd-ctrl-right ResizePaneRight Terminal
@@ -86,6 +90,8 @@ ctrl-pagedown NextTab
 ctrl-pageup PrevTab
 ctrl-tab NextTab
 ctrl-shift-tab PrevTab
+shift-right NextTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
+shift-left PrevTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
 ctrl-shift-k OpenPalette
 ctrl-shift-o OpenPalette
 ctrl-shift-c Copy

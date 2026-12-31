@@ -274,6 +274,11 @@ impl ReplacedHost {
     }
 }
 
+/// How long a server may take over the sign-in: OpenSSH's own `LoginGraceTime`, after which the server hangs up. Many
+/// look up the client's name or ask a directory before their first answer, which takes 20 seconds and more where that
+/// name server is out of reach (issue #555). The system `ssh` has no limit here at all.
+pub const SIGN_IN_TIMEOUT: Duration = Duration::from_secs(120);
+
 /// Everything [`crate::connect`] needs.
 #[derive(Debug, Clone)]
 pub struct ConnectConfig {
@@ -284,9 +289,11 @@ pub struct ConnectConfig {
     /// known_hosts files consulted for every hop, in order. Nothing is written to them by connecting.
     pub known_hosts: Vec<PathBuf>,
     pub agent: AgentSource,
-    /// Applies to TCP connect, to each jump channel open, and to key exchange + authentication of each hop. Time spent
-    /// waiting for the broker (the user typing) does not count.
+    /// Applies to TCP connect, to each jump channel open, and to the key exchange of each hop. Time spent waiting for the
+    /// broker (the user typing) does not count.
     pub timeout: Duration,
+    /// The same for the sign-in of each hop, where a longer `timeout` counts instead ([`SIGN_IN_TIMEOUT`]).
+    pub sign_in_timeout: Duration,
     pub keepalive: Option<Keepalive>,
     /// Messages russh buffers per channel. Our per-channel pump drains this queue continuously, so it never fills.
     pub channel_buffer: usize,
@@ -344,6 +351,7 @@ impl ConnectConfig {
             known_hosts,
             agent: AgentSource::Env,
             timeout: Duration::from_secs(15),
+            sign_in_timeout: SIGN_IN_TIMEOUT,
             keepalive: Some(Keepalive::default()),
             channel_buffer: 64,
             channel_byte_cap: 16 * 1024 * 1024,
@@ -421,6 +429,7 @@ impl ConnectConfig {
             known_hosts,
             agent,
             timeout: Duration::from_secs(15),
+            sign_in_timeout: SIGN_IN_TIMEOUT,
             keepalive: Some(Keepalive::default()),
             channel_buffer: 64,
             channel_byte_cap: 16 * 1024 * 1024,
