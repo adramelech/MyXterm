@@ -127,7 +127,7 @@ async fn packets(door: UdpDoor, hub: Arc<Hub>, to: Arc<Sink>) -> io::Error {
                 broken = 0;
                 let from = from.ip();
                 if hub.may_come(from) {
-                    to.put(from, &buf[..n], false);
+                    to.put(from, frame::packet(&buf[..n]), false);
                 } else if !crate::clients::nobody(from) {
                     hub.refused(Kind::Syslog, from, "", true, Refusal::Outside);
                 }
