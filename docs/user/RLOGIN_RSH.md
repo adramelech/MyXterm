@@ -58,6 +58,7 @@ in: [Telnet through an SSH server](TELNET_THROUGH_SSH.md).
 - rlogin has a flaw: two bytes FF followed by "ss" mean a window size. If you type or paste exactly that, MyXterm leaves out
   one "s" and says so.
 - Files can't be sent in the terminal (ZMODEM), and there is no Files panel.
+- MyXterm has no keep-alive for them: a firewall may end a session that is quiet for long.
 
 Tried with the rlogin and rsh servers of Ubuntu 20.04. Other systems: not tried yet.
 

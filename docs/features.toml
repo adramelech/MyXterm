@@ -3831,13 +3831,18 @@ notes = "Planned, no date. TLS verification on, no silent fallback to plain HTTP
 
 [[feature]]
 id = "PROTO-111"
-name = "WinRM / PowerShell remoting sessions"
+name = "PowerShell on Windows computers, over SSH"
 area = "protocols"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "2026-12-31: help page (docs/user/WINDOWS_POWERSHELL.md) and SSH from a found WinRM port; no WinRM session yet. HTTPS by default; credentials only from the OS keychain or the opt-in vault."
+acceptance = '''
+1. The help page shows how to turn on the SSH server of Windows and get PowerShell in a MyXterm tab. [all]
+2. A click on a WinRM port that the network scan found opens an SSH session to that computer. [all]
+3. No WinRM session: PowerShell's own client can't be kept from running on this computer what is typed after the remote session has ended.
+'''
+notes = "2026-12-31: help page (docs/user/WINDOWS_POWERSHELL.md) and SSH from a found WinRM port, over SSH only (acceptance 3). Not verified: the page's steps by hand on Windows Server 2019, 2022 and 2025."
 
 [[feature]]
 id = "PROTO-112"

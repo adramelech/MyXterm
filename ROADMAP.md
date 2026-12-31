@@ -168,7 +168,7 @@ Every item stays free, with no account, no mandatory cloud and no telemetry; any
 turns it on. Public version: [myxterm.org/roadmap](https://myxterm.org/roadmap#later).
 - Remote desktop: built-in VNC tab (PROTO-004, in 0.1.3, still in progress); Apple Remote Desktop (PROTO-109).
 - More protocols and file transfer: SCP as a regular choice (SFTP-002, fallback today); FTP/FTPS in the Files panel (PROTO-006,
-  backend exists); WebDAV (PROTO-110); S3-compatible storage (PROTO-007); WinRM (PROTO-111).
+  backend exists); WebDAV (PROTO-110); S3-compatible storage (PROTO-007); PowerShell over SSH (PROTO-111).
 - Containers and virtualisation: Docker and Kubernetes exec (PROTO-104), logs, inventory and port forwarding (CONT-001);
   Proxmox, Hyper-V and VMware inventory and consoles (VIRT-001).
 - Databases: a client for PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, ClickHouse and MongoDB through SSH tunnels (DB-001).
