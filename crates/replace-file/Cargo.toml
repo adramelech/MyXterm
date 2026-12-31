@@ -1,0 +1,15 @@
+[package]
+name = "myxterm-replace-file"
+version = "0.1.0"
+publish = false
+description = "MyXterm: a new file takes the place of an old one in one step (EDIT-001), on Windows with the old one's owner, permissions and streams; its only unsafe is that one call"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+# The windows-sys version already in the graph.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
+
+[dev-dependencies]
+tempfile = "3"

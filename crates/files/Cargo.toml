@@ -11,6 +11,7 @@ license.workspace = true
 myxterm-spawn-lock = { path = "../spawn-lock", features = ["tokio"] }
 myxterm-paths = { path = "../paths" }
 myxterm-drives = { path = "../drives" }
+myxterm-replace-file = { path = "../replace-file" }
 russh-sftp = "4"
 sha2 = "0.11"
 # Unpredictable per-transfer temporary names (already in the lockfile).

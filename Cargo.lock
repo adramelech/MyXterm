@@ -4278,6 +4278,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-editor"
+version = "0.1.0"
+dependencies = [
+ "encoding_rs",
+ "regex",
+ "unicode-segmentation",
+ "unicode-width",
+]
+
+[[package]]
 name = "myxterm-elevation"
 version = "0.1.0"
 
@@ -4309,6 +4319,7 @@ dependencies = [
  "myxterm-ftp",
  "myxterm-mac-sandbox",
  "myxterm-paths",
+ "myxterm-replace-file",
  "myxterm-s3",
  "myxterm-spawn-lock",
  "myxterm-vault",
@@ -4594,6 +4605,14 @@ dependencies = [
  "myxterm-spawn-lock",
  "win32job",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-replace-file"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
