@@ -336,6 +336,26 @@ impl RemoteForward {
     }
 }
 
+/// Who comes through a remote forward: for a destination that must know its guests (they all reach it from this
+/// machine's own address). Called on the connection's runtime, so both must return at once.
+pub trait Visitors: Send + Sync {
+    /// The server has a new connection, which came to it from `from`: the address as the server reports it, `None` if
+    /// it is not one. `false` refuses it, and nothing is connected on this machine.
+    fn admit(&self, from: Option<SocketAddr>) -> bool;
+    /// The connection reaches its destination from `through`, an address of this machine. Told before the first byte.
+    fn joined(&self, from: Option<SocketAddr>, through: SocketAddr);
+}
+
+/// The originator of a `forwarded-tcpip` channel (RFC 4254 7.2) as an address. The server says it: a name, a scope or
+/// anything else is `None`, and an IPv4 address in IPv6 form is the IPv4 address.
+pub(crate) fn originator(address: &str, port: u32) -> Option<SocketAddr> {
+    let ip: std::net::IpAddr = address.parse().ok()?;
+    Some(SocketAddr::new(
+        ip.to_canonical(),
+        u16::try_from(port).ok()?,
+    ))
+}
+
 /// What the inbound gate admits for one remote forward.
 pub(crate) struct RemoteGrant {
     pub port: u32,
@@ -345,10 +365,15 @@ pub(crate) struct RemoteGrant {
     limits: crate::channel::Limits,
     open_timeout: Duration,
     rt: Runtime,
+    visitors: Option<Arc<dyn Visitors>>,
     tasks: std::sync::Mutex<JoinSet<()>>,
 }
 
 impl RemoteGrant {
+    pub(crate) fn admits(&self, from: Option<SocketAddr>) -> bool {
+        self.visitors.as_ref().is_none_or(|v| v.admit(from))
+    }
+
     /// Live connections (finished ones reaped).
     pub(crate) fn live(&self) -> usize {
         match self.tasks.lock() {
@@ -365,10 +390,15 @@ impl RemoteGrant {
     }
 
     /// Serves one accepted `forwarded-tcpip` channel: connects to the local destination and pumps both ways.
-    pub(crate) fn spawn(self: &Arc<Self>, ch: russh::Channel<russh::client::Msg>) {
+    pub(crate) fn spawn(
+        self: &Arc<Self>,
+        ch: russh::Channel<russh::client::Msg>,
+        from: Option<SocketAddr>,
+    ) {
         let mut chan = ChannelStream::new(ch, self.limits, &self.rt);
         let to = (self.to_host.clone(), self.to_port);
         let timeout = self.open_timeout;
+        let visitors = self.visitors.clone();
         let Ok(mut t) = self.tasks.lock() else {
             return;
         };
@@ -380,6 +410,12 @@ impl RemoteGrant {
                     return; // dropping the channel closes it
                 };
                 let _ = sock.set_nodelay(true);
+                if let Some(v) = visitors {
+                    let Ok(through) = sock.local_addr() else {
+                        return;
+                    };
+                    v.joined(from, through);
+                }
                 let _ = tokio::io::copy_bidirectional(&mut sock, &mut chan).await;
             },
             &self.rt,
@@ -459,6 +495,7 @@ pub(crate) struct RemoteCtx {
     pub handle: Arc<SshHandle>,
     pub gate: Arc<crate::x11::InboundGate>,
     pub spec: RemoteForward,
+    pub visitors: Option<Arc<dyn Visitors>>,
     pub open_timeout: Duration,
     pub limits: crate::channel::Limits,
     pub rt: Runtime,
@@ -469,6 +506,7 @@ pub(crate) async fn start_remote(ctx: RemoteCtx) -> Result<RemoteForwardHandle> 
         handle,
         gate,
         spec,
+        visitors,
         open_timeout,
         limits,
         rt,
@@ -502,6 +540,7 @@ pub(crate) async fn start_remote(ctx: RemoteCtx) -> Result<RemoteForwardHandle> 
         limits,
         open_timeout,
         rt: rt.clone(),
+        visitors,
         tasks: std::sync::Mutex::new(JoinSet::new()),
     });
     gate.add_remote(grant.clone());
@@ -519,6 +558,24 @@ pub(crate) async fn start_remote(ctx: RemoteCtx) -> Result<RemoteForwardHandle> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_originator_is_an_address_or_nothing() {
+        let at = |a: &str, p| originator(a, p).map(|s| s.to_string());
+        assert_eq!(at("127.0.0.1", 5), Some("127.0.0.1:5".into()));
+        assert_eq!(at("::ffff:127.0.0.1", 5), Some("127.0.0.1:5".into()));
+        assert_eq!(at("::1", 65535), Some("[::1]:65535".into()));
+        for (a, p) in [
+            ("localhost", 5),
+            ("", 5),
+            ("UNKNOWN", 5),
+            ("127.0.0.1 ", 5),
+            ("fe80::1%en0", 5),
+            ("127.0.0.1", 65536),
+        ] {
+            assert_eq!(at(a, p), None, "{a} {p}");
+        }
+    }
 
     async fn ask(bytes: &[u8]) -> (std::io::Result<(String, u16)>, Vec<u8>) {
         let (mut client, mut server) = tokio::io::duplex(1024);

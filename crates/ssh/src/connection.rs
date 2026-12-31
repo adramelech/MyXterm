@@ -610,10 +610,29 @@ impl Connection {
     /// Asks the target server to listen and carry connections back here, `ssh -R` (issue #335). Only its port's
     /// `forwarded-tcpip` channels are accepted; it stops when its handle or the Connection is dropped.
     pub async fn forward_remote(&self, spec: RemoteForward) -> Result<RemoteForwardHandle> {
+        self.start_remote(spec, None).await
+    }
+
+    /// [`Connection::forward_remote`] for a destination that must know who comes: `visitors` learns of every connection
+    /// where the server says it came from, may refuse it, and hears by which address of this machine it goes on.
+    pub async fn forward_remote_for(
+        &self,
+        spec: RemoteForward,
+        visitors: Arc<dyn forward::Visitors>,
+    ) -> Result<RemoteForwardHandle> {
+        self.start_remote(spec, Some(visitors)).await
+    }
+
+    async fn start_remote(
+        &self,
+        spec: RemoteForward,
+        visitors: Option<Arc<dyn forward::Visitors>>,
+    ) -> Result<RemoteForwardHandle> {
         forward::start_remote(forward::RemoteCtx {
             handle: self.target().clone(),
             gate: self.gate.clone(),
             spec,
+            visitors,
             open_timeout: self.request_timeout,
             limits: self.limits,
             rt: self.rt.clone(),

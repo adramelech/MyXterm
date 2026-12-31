@@ -69,7 +69,7 @@ pub use connection::{Connection, ExecFailure, MAX_COMMAND, SftpStream, connect, 
 pub use error::{Error, ErrorKind, Result};
 pub use forward::{
     DynamicForward, ForwardHandle, LocalForward, REMOTE_CANCEL_TIMEOUT, RemoteForward,
-    RemoteForwardHandle,
+    RemoteForwardHandle, Visitors,
 };
 pub use known_hosts::{
     AddOutcome, BroughtOver, HostKey, HostKeyCheck, HostKeyPin, HostsView, KnownHostLine,
