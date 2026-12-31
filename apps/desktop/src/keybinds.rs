@@ -209,6 +209,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("commands-panel", "a-history-panel", [], [], ToggleHistoryPanel),
         def!("files-automatically", "a-files-auto", [], [], ToggleFilesAuto),
         def!("edit-file", "a-files-edit", [], [], EditInLocalEditor),
+        def!("edit-file-in-tab", "a-files-edit-tab", [], [], EditInTab),
         def!("files-as-root", "a-files-root", [], [], crate::FilesAsRoot),
         def!("preview-file", "a-files-preview", [], [], PreviewFile),
         def!("pause-transfers", "a-files-pause", [], [], PauseTransfers),
@@ -918,6 +919,7 @@ pub(crate) fn apply(cx: &mut App) {
 pub(crate) fn bind(cx: &mut App) {
     bindings(cx);
     text_input::bind_keys(cx);
+    cx.bind_keys(crate::editor_view::key_bindings());
 }
 
 #[cfg(test)]

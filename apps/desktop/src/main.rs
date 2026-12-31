@@ -56,6 +56,7 @@ mod downloads;
 mod drag_out;
 mod edit_copy;
 mod edition;
+mod editor_view;
 mod env_tint;
 mod file_conn;
 mod file_list;
@@ -208,6 +209,7 @@ actions!(
         ToggleSnippetsPanel,
         ToggleSessionDetails,
         EditInLocalEditor,
+        EditInTab,
         FilesAsRoot,
         PreviewFile,
         PauseTransfers,

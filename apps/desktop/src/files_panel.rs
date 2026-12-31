@@ -614,6 +614,8 @@ pub enum FilesEvent {
     OpenCommander,
     /// Show this remote file in a tab (F3).
     Preview(String),
+    /// Open this remote file in a tab to edit it (EDIT-001).
+    EditTab(String),
     /// Files as root (SFTP-101) went on or off: the tab says so.
     RootChanged,
     /// To the normal panel, from the one of Files as root: nothing is left of it.
@@ -1059,7 +1061,7 @@ impl FilesPanel {
                 message,
             } if generation == self.generation => self.notice = Some(message),
             // For the tab that asked (preview_view.rs).
-            ConnEvent::Preview { .. } | ConnEvent::TempFolder(_) => {}
+            ConnEvent::Preview { .. } | ConnEvent::TabEdit { .. } | ConnEvent::TempFolder(_) => {}
             ConnEvent::EditNotice(message) | ConnEvent::Notice(message) => {
                 self.notice = Some(message)
             }
@@ -2479,6 +2481,7 @@ impl FilesPanel {
             folder: self.list.single_target().is_some_and(|e| e.is_dir),
             preview_blocked: self.preview_blocked(cx),
             edit_blocked: self.edit_blocked(cx),
+            edit_tab_blocked: self.edit_tab_blocked(),
             only_edits: self.is_root(),
         })
     }
@@ -2505,6 +2508,7 @@ impl FilesPanel {
                 }
             }
             FileAct::Preview => self.preview_selected(cx),
+            FileAct::EditTab => self.edit_in_tab(cx),
             FileAct::Edit => self.edit_selected(cx),
             FileAct::Download => self.download_selected(cx),
             FileAct::DownloadTo => self.download_to(cx),
@@ -2545,6 +2549,37 @@ impl FilesPanel {
             && let Some(full) = join_remote(&self.list.path, &e.name)
         {
             cx.emit(FilesEvent::Preview(full));
+        }
+        cx.notify();
+    }
+
+    /// Why the selected entry can't be edited in a tab, or `None`. One that is too big opens read-only.
+    fn edit_tab_blocked(&self) -> Option<String> {
+        // Its connection belongs to the panel alone (SFTP-101).
+        if self.is_root() {
+            return Some(tr!("Files as root opens a file in your editor: press F4").into());
+        }
+        if let Some(why) = crate::file_conn::edit_blocked(&self.conn) {
+            return Some(why);
+        }
+        if self.list.marked.len() > 1 {
+            return Some(tr!("Several items are selected: select just one file to edit").into());
+        }
+        match self.list.single_target() {
+            None => Some(tr!("Select a file to edit").into()),
+            Some(e) if e.is_dir => Some(tr!("Folders can't be edited: select a file").into()),
+            Some(_) => None,
+        }
+    }
+
+    /// "Edit in a tab" (EDIT-001): the selected file in the built-in editor.
+    pub(crate) fn edit_in_tab(&mut self, cx: &mut Context<Self>) {
+        self.notice = self.edit_tab_blocked();
+        if self.notice.is_none()
+            && let Some(e) = self.list.single_target()
+            && let Some(full) = join_remote(&self.list.path, &e.name)
+        {
+            cx.emit(FilesEvent::EditTab(full));
         }
         cx.notify();
     }
@@ -5385,13 +5420,17 @@ pub(crate) fn edit_save_lines(
     v
 }
 
+/// `size`: what the file had when it was opened. `tab`: it is edited in a tab, and there is no copy.
 pub(crate) fn edit_question_lines(
-    t: &TrackedView,
+    name: &str,
+    size: Option<u64>,
+    tab: bool,
     kind: &EditQuestionKind,
     path: &str,
     host: &str,
 ) -> Vec<String> {
-    let name = display_name(&t.name);
+    let name = display_name(name);
+    let opened = size.unwrap_or(0);
     let path = display_name(path);
     match kind {
         EditQuestionKind::Changed { size, .. } => vec![
@@ -5405,13 +5444,20 @@ pub(crate) fn edit_question_lines(
                 safety,
                 "{path}: {before} when you opened it, {now} now",
                 path = path,
-                before = human_size(t.base_size.unwrap_or(0)),
+                before = human_size(opened),
                 now = human_size(*size)
             ),
-            tr!(
-                safety,
-                "Overwrite theirs replaces that version with yours; Keep my copy uploads nothing."
-            )
+            if tab {
+                tr!(
+                    safety,
+                    "Overwrite theirs replaces that version with yours; Don\u{2019}t save writes nothing."
+                )
+            } else {
+                tr!(
+                    safety,
+                    "Overwrite theirs replaces that version with yours; Keep my copy uploads nothing."
+                )
+            }
             .into(),
         ],
         EditQuestionKind::Missing => vec![
@@ -5436,10 +5482,17 @@ pub(crate) fn edit_question_lines(
             ),
             tr!(safety, "Opened: {path}", path = path),
             tr!(safety, "Now: {path}", path = display_name(now)),
-            tr!(
-                safety,
-                "Your copy is not written through a changed path; it stays on this computer."
-            )
+            if tab {
+                tr!(
+                    safety,
+                    "Your text is not written through a changed path; it stays in this tab."
+                )
+            } else {
+                tr!(
+                    safety,
+                    "Your copy is not written through a changed path; it stays on this computer."
+                )
+            }
             .into(),
         ],
         EditQuestionKind::AttributesLost { lost } => {
@@ -5531,7 +5584,8 @@ impl FilesPanel {
             }
             CardId::EditAsk(..) => match &t.question {
                 Some(q) => {
-                    let mut lines = edit_question_lines(t, &q.kind, &q.path, &host);
+                    let mut lines =
+                        edit_question_lines(&t.name, t.base_size, false, &q.kind, &q.path, &host);
                     if matches!(id, CardId::EditAsk(_, AskKind::Gone)) {
                         lines.push(tr!(safety, "Files as root doesn't make a file.").into());
                     }

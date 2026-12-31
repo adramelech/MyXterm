@@ -156,7 +156,7 @@ pub(crate) fn command_for(k: &str) -> Option<Cmd> {
 }
 
 /// The name of the local panel and of the local end of an operation (a shown name, never compared).
-fn this_computer() -> &'static str {
+pub(crate) fn this_computer() -> &'static str {
     tr!(ctx = "commander", "This computer")
 }
 
@@ -1078,7 +1078,7 @@ impl CommanderView {
             ConnEvent::RemoteHost(_) | ConnEvent::TermFolder(_) | ConnEvent::TempFolder(_) => {}
             // Edits run from the Files dock; its notice line says these.
             // For the tab that asked (preview_view.rs).
-            ConnEvent::Preview { .. } => {}
+            ConnEvent::Preview { .. } | ConnEvent::TabEdit { .. } => {}
             ConnEvent::EditNotice(_) => {}
             ConnEvent::Notice(text) => self.notice = Some(text),
             // The workspace's (it owns the saved sessions).

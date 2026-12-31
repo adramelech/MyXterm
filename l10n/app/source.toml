@@ -516,6 +516,11 @@ kind = "plain"
 src = "OK, a secret was received. {cli} {version} at {path} (owner {owner})."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.0403e535cd25ec8a]
+kind = "safety"
+src = "Overwrite theirs replaces that version with yours; Don’t save writes nothing."
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
+
 [msg.040d7718e6fae9d8]
 kind = "plain"
 ctx = "run on section"
@@ -878,6 +883,11 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "Connecting to the Remote Desktop Gateway…"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.06db1605f636707b]
+kind = "plain"
+src = "Find and replace"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.06f38015332e45a1]
 kind = "plain"
@@ -1347,7 +1357,7 @@ files = ["apps/desktop/src/password_change.rs"]
 kind = "plain"
 ctx = "preview"
 src = "Find"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.0a80997e3f4738c9]
 kind = "plain"
@@ -1538,6 +1548,11 @@ ctx = "setting search words"
 src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.0c44802231d1c2eb]
+kind = "safety"
+src = "Another program changed “{name}” since you opened it"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.0c4ec5bf666956fb]
 kind = "plain"
 ctx = "password field"
@@ -1714,7 +1729,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.0df56fdd0b6caaea]
 kind = "safety"
 src = "{path}: {before} when you opened it, {now} now"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.0e1facac884344eb]
 kind = "plain"
@@ -1970,7 +1985,7 @@ files = ["apps/desktop/src/connect.rs"]
 [msg.10b212f6dee6223e]
 kind = "plain"
 src = "Reading the file…"
-files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.10cce85cd2f2b07b]
 kind = "plain"
@@ -2031,6 +2046,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Not on Windows yet."
 files = ["apps/desktop/src/tab_history.rs"]
+
+[msg.1136015590c460a6]
+kind = "safety"
+src = "{path} would belong to you after the save. Nothing is written yet."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.113e0ea1272737e0]
 kind = "plain"
@@ -2718,7 +2738,7 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 [msg.165f273e2a1611e4]
 kind = "safety"
 src = "Now: {path}"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.16640c832c1b34c0]
 kind = "plain"
@@ -2838,6 +2858,11 @@ kind = "plain"
 src = "Files as root isn't for a tab in a container: open a tab on the host itself."
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.178df0c0b5b99f76]
+kind = "safety"
+src = "Your text is not written through a changed path; it stays in this tab."
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
+
 [msg.179773a928af60a8]
 kind = "button"
 ctx = "reset all shortcuts"
@@ -2848,6 +2873,11 @@ files = ["apps/desktop/src/keys_page.rs"]
 kind = "plain"
 src = "no such folder"
 files = ["apps/desktop/src/downloads.rs"]
+
+[msg.17a81ed622c8f49b]
+kind = "plain"
+src = "Read as:"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.17ad6f0ab7a4e687]
 kind = "plain"
@@ -3313,7 +3343,7 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 [msg.1b894b0d51b45ba9]
 kind = "safety"
 src = "The file is now empty: uploading empties it on the server too."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.1b90f157635bc55c]
 kind = "plain"
@@ -3766,6 +3796,12 @@ ctx = "snippet sheet"
 src = "Remove"
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.1ea7e8c9f7c7707e]
+kind = "plain"
+src_one = "{n} place replaced"
+src_other = "{n} places replaced"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.1eaa4889ad3668fe]
 kind = "plain"
 src = "“{name}” was removed."
@@ -4064,6 +4100,11 @@ kind = "plain"
 src = "Secret comes from"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.20e95df6813efc54]
+kind = "plain"
+src = "Read-only."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.20ecf6e8a5e6db22]
 kind = "plain"
 src_one = "{n} paired client"
@@ -4165,6 +4206,11 @@ ctx = "tab menu"
 src = "{state}, through {host}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.21a24a156f412666]
+kind = "button"
+src = "Don’t save"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.21a36b1b8dafd5cd]
 kind = "plain"
 ctx = "import result"
@@ -4206,6 +4252,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.220849ea37a9de97]
+kind = "safety"
+src = "Save to production: {path} on {host}?"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.220d6aabcf268c7e]
 kind = "plain"
@@ -4275,7 +4326,7 @@ files = ["apps/desktop/src/nettools_view.rs"]
 [msg.22b2cb08ca3b4efd]
 kind = "plain"
 src = "The connection ended before the file was read."
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.22b383f77c563d11]
 kind = "plain"
@@ -5534,7 +5585,7 @@ files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/env_labels_page.rs
 [msg.2c3056dd47256ad5]
 kind = "safety"
 src = "{path} was deleted or moved since you opened it."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.2c3408da10842d07]
 kind = "plain"
@@ -5588,6 +5639,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Session tree unlocked."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.2cbc94d0bdd502e5]
+kind = "plain"
+src_one = "{n} found"
+src_other = "{n} found"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.2cd875403403d9a0]
 kind = "plain"
@@ -5843,6 +5900,11 @@ ctx = "card title"
 src = "Untrusted certificate"
 files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.2ea2354c469a3ce5]
+kind = "plain"
+src = "Next part"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.2eccfeaa0dbb5e47]
 kind = "plain"
 src = "not loaded"
@@ -5974,6 +6036,11 @@ files = ["apps/desktop/src/preview_view.rs"]
 kind = "plain"
 src = "Require TLS (VeNCrypt with a certificate)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.2ffb6055fe943355]
+kind = "plain"
+src = "Writes the file, unless somebody changed it meanwhile: then it asks"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.2ffd42284df682ed]
 kind = "plain"
@@ -6675,6 +6742,11 @@ files = ["apps/desktop/src/tab_history.rs"]
 kind = "plain"
 src = "Copy user"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.3618cf2ff65c0087]
+kind = "plain"
+src = "Esc: don’t save · F6: to the buttons"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.363bb45c73ccebe0]
 kind = "safety"
@@ -7435,6 +7507,11 @@ src_one = "{n} QUESTION"
 src_other = "{n} QUESTIONS"
 files = ["apps/desktop/src/transfers_pane.rs"]
 
+[msg.3c69c196c2a74d19]
+kind = "safety"
+src = "Save {path} on {host}?"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.3c6af0e29c505334]
 kind = "safety"
 src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to “{via}”, then unencrypted to {address}; the session after it is readable on that network."
@@ -7515,6 +7592,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "safety"
 src = "Updates install the next time MyXterm starts normally (not as administrator)."
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.3d10ca51baee32d4]
+kind = "plain"
+src = "Not changed: a line here can have at most {n} bytes."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.3d331da344262456]
 kind = "plain"
@@ -7671,6 +7753,11 @@ files = ["apps/desktop/src/edit_copy.rs"]
 kind = "plain"
 src = "it uses a pattern or a filter, which an icon can't have"
 files = ["apps/desktop/src/own_icons.rs"]
+
+[msg.3e5b9ab72f088f5f]
+kind = "plain"
+src = "Read-only: line {line} is too long to edit here."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.3e600c377276dd0d]
 kind = "safety"
@@ -8136,6 +8223,11 @@ kind = "plain"
 src = "Written into the team's folder."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.4138ba814ce472cd]
+kind = "plain"
+src = "This isn't a text file. Download it to open it."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.416b685fd3f4954c]
 kind = "plain"
 src = "Recent hosts shown"
@@ -8574,6 +8666,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.454e38d3de63601e]
+kind = "plain"
+src = "This file can't be read as {encoding}."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.4564fe0094fb8a0d]
 kind = "plain"
@@ -9138,6 +9235,11 @@ kind = "plain"
 src = "Reading the list…"
 files = ["apps/desktop/src/removed_page.rs"]
 
+[msg.48c3c04cfffaa4e6]
+kind = "safety"
+src = "“{name}” is not the file you opened any more"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.48cec703a3a25ca5]
 kind = "plain"
 src = "unclosed `[` in IPv6 address"
@@ -9301,6 +9403,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "download, folder, directory, save, path, sftp, files, location"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.49e48f903c5d1a65]
+kind = "plain"
+src = "Replace with"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.49e929bf4b68e941]
 kind = "plain"
@@ -10437,6 +10544,11 @@ src_one = "{n} tunnel"
 src_other = "{n} tunnels"
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.530cde1a298791e2]
+kind = "plain"
+src = "End of the file"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.53108ff870f86289]
 kind = "plain"
 src = "Up to date. Checked at {date}."
@@ -10603,6 +10715,11 @@ kind = "plain"
 ctx = "session editor"
 src = "Background image"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.545aa3e0d650e555]
+kind = "plain"
+src = "Not put in: a file here can have at most {mib} MiB and {n} lines."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.54648eb9e6f3eeec]
 kind = "plain"
@@ -11631,6 +11748,11 @@ ctx = "keyboard shortcuts"
 src = "Minimize"
 files = ["apps/desktop/src/keybinds.rs"]
 
+[msg.5c3ecba7890184ff]
+kind = "plain"
+src = "Start of the file"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.5c4d4368c5a6bf46]
 kind = "plain"
 ctx = "label list"
@@ -11915,7 +12037,7 @@ files = ["apps/desktop/src/teams_words.rs"]
 [msg.5f7188e2b865423e]
 kind = "safety"
 src = "Press again: {discard}"
-files = ["apps/desktop/src/edit_guard.rs"]
+files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.5f7ccbf1d988c69b]
 kind = "plain"
@@ -12073,6 +12195,12 @@ kind = "safety"
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.605d7aa0218d1f62]
+kind = "button"
+ctx = "text editor"
+src = "Replace all"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.605f32548c0a76b9]
 kind = "plain"
@@ -13026,6 +13154,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.68193aa7c2f78f8f]
+kind = "plain"
+src = "Not saved: {why}. Your text is still here."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.681cbbc92e64fd0f]
 kind = "plain"
@@ -14288,6 +14421,11 @@ kind = "plain"
 src = "The gateway doesn't allow the clipboard"
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
+[msg.730e1fc442a1fbe1]
+kind = "plain"
+src = "Not put in: this file is in {encoding}, which has no “{what}”."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.730efeea3378e42f]
 kind = "plain"
 src = "Widen the sidebar"
@@ -14618,6 +14756,11 @@ kind = "plain"
 ctx = "tunnel form"
 src = "Name"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.756be41121fcba53]
+kind = "plain"
+src = "Edit selected file in a tab"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.7574ceffc7d06c7e]
 kind = "plain"
@@ -14962,6 +15105,11 @@ kind = "plain"
 ctx = "commander bar"
 src = "Queue"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.77aead70efb3c3f1]
+kind = "plain"
+src = "Save or undo your changes first: the file is read again in the other encoding."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.77b7f79ce126457c]
 kind = "plain"
@@ -15807,7 +15955,7 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 [msg.7e2117a74870ad71]
 kind = "plain"
 src = "Previous match"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.7e30891fa0a2216a]
 kind = "plain"
@@ -15849,6 +15997,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Third-party licenses"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.7e7857dbd51fb08a]
+kind = "button"
+src = "Write this file as UTF-8"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.7e833f41158bfb35]
 kind = "plain"
@@ -16052,6 +16205,11 @@ ctx = "kind of algorithm"
 src = "cipher"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.8034914c475ef307]
+kind = "plain"
+src = "{from}–{to} of {size}"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.804736a362273baa]
 kind = "plain"
 ctx = "when an update is found"
@@ -16172,6 +16330,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.81c8a1774c39fbb1]
+kind = "plain"
+src = "Read the file in another encoding"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.81e5596a59c0fe36]
 kind = "safety"
@@ -16308,6 +16471,11 @@ kind = "plain"
 ctx = "download folder"
 src = "Downloads"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.82d1bb1a370b3780]
+kind = "plain"
+src = "read back"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.82de40910e69d1bb]
 kind = "plain"
@@ -16657,6 +16825,11 @@ kind = "plain"
 src = "(more results were not kept)"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.85a9cc1b43500abf]
+kind = "plain"
+src = "The connection ended during the save: the server has the old text or yours. Yours is still here; reconnect and save again."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.85b2c862dc9df4b5]
 kind = "plain"
 src = "Add a grant"
@@ -16738,7 +16911,7 @@ files = ["apps/desktop/src/files_menu.rs"]
 [msg.8625e375e9251d43]
 kind = "safety"
 src = "Opened: {path}"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.864873e454f952fd]
 kind = "plain"
@@ -16879,6 +17052,11 @@ kind = "plain"
 ctx = "copy the command"
 src = "Copy"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.879859a704b37610]
+kind = "plain"
+src = "not in this part"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.87a9761407d365db]
 kind = "plain"
@@ -17917,7 +18095,7 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src_one = "{n} line"
 src_other = "{n} lines"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.9128d6223fd46577]
 kind = "plain"
@@ -18694,6 +18872,12 @@ kind = "plain"
 src = "{name}  {keys}"
 files = ["apps/desktop/src/keybinds.rs"]
 
+[msg.96cc0476033fc8ce]
+kind = "plain"
+ctx = "files menu"
+src = "Edit in a tab"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.96ce56d9520e7903]
 kind = "plain"
 src = "a port or a program, or empty for all"
@@ -18910,7 +19094,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.98f9eb68f06a6942]
 kind = "plain"
 src = "{name}: {path} on {host}"
-files = ["apps/desktop/src/edit_guard.rs"]
+files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.99061bc0639df674]
 kind = "plain"
@@ -19109,6 +19293,11 @@ files = ["apps/desktop/src/session_editor/shares.rs"]
 kind = "plain"
 src = "SSH tunnel failed"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.9a4efd9991e21c42]
+kind = "plain"
+src = "Upper and lower case count"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.9a53641f04237695]
 kind = "plain"
@@ -19568,6 +19757,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Scroll to the left"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.9da6a8b848f0527b]
+kind = "button"
+ctx = "text editor"
+src = "Save anyway"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.9daef3d4092f7a9e]
 kind = "plain"
@@ -20134,6 +20329,12 @@ ctx = "setting search words"
 src = "recent, number, count, home page, hide, last used"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a24a22272a28889a]
+kind = "safety"
+src_one = "Quit with {n} file not saved?"
+src_other = "Quit with {n} files not saved?"
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.a269a030cbf817de]
 kind = "plain"
 ctx = "card title"
@@ -20354,6 +20555,11 @@ kind = "plain"
 src = "Duplicated."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.a4566995bf7769f5]
+kind = "plain"
+src = "line {line}, column {column}"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.a460062a08969b4a]
 kind = "plain"
 src = "signs in with: {how}"
@@ -20537,7 +20743,7 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 ctx = "preview"
 src = "Close"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.a5bdb51e2a28e356]
 kind = "plain"
@@ -21280,6 +21486,11 @@ ctx = "files error"
 src = "Back"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.abc357c705cd6ddd]
+kind = "plain"
+src = "saved · {check}"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.abc8830f6df8d8b6]
 kind = "plain"
 src = "The file is damaged or not complete yet."
@@ -21775,7 +21986,7 @@ files = ["apps/desktop/src/kube_view.rs"]
 [msg.af36e4149d9dfdfe]
 kind = "plain"
 src = "Files isn't connected"
-files = ["apps/desktop/src/file_conn.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/file_conn.rs"]
 
 [msg.af374a7721ee8805]
 kind = "plain"
@@ -21809,6 +22020,11 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "plain"
 src = "Not accepted: repeating is not allowed for this host."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.af600030f03f5d13]
+kind = "plain"
+src = "no changes"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.af6d3788b0af1b53]
 kind = "plain"
@@ -21949,6 +22165,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = '"{name}": {why}; signing in without it.'
 files = ["apps/desktop/src/tunnels_view.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.b065453116cf34c4]
+kind = "safety"
+src_one = "Close with {n} file not saved?"
+src_other = "Close with {n} files not saved?"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.b06580bc496ffa99]
 kind = "safety"
@@ -22817,6 +23039,11 @@ kind = "plain"
 src = "Restart now…"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.b74c9994ff12ec38]
+kind = "plain"
+src = "Too large to edit here: at most {mib} MiB and {n} lines. Download it instead."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.b74d478d39225bed]
 kind = "plain"
 src = "MyXterm asks once for this session on this computer. Use https where the server supports it."
@@ -23445,6 +23672,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Show as list"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.bc3418d2ec315062]
+kind = "plain"
+src = "Not saved: this isn't the server the file was opened on. Your text is still here."
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.bc39583679529a0c]
 kind = "plain"
@@ -24303,7 +24535,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 [msg.c2c03e6454773d3e]
 kind = "button"
 src = "Create it again"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.c2ca4594b6344b8b]
 kind = "safety"
@@ -24762,6 +24994,11 @@ files = ["apps/desktop/src/agents_file.rs"]
 kind = "button"
 src = "Stop and delete its file"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.c61d2479c22ad4dc]
+kind = "plain"
+src = "Nothing to save: the file has this text."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.c62ec5e4a5f030ed]
 kind = "safety"
@@ -25241,6 +25478,11 @@ kind = "safety"
 src = "The program in it ends on the host, also for others who have this tmux session open:"
 files = ["apps/desktop/src/tmux_tabs.rs"]
 
+[msg.c96ddc23a85d2af5]
+kind = "plain"
+src = "saving…"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.c97e2ed86d456c3c]
 kind = "plain"
 src = "PROD: Tab to Connect, then ↩ connects without shared input. Tab twice, then ↩, connects with shared input ready. Nothing connects by itself."
@@ -25575,6 +25817,11 @@ files = ["apps/desktop/src/transfers_pane.rs"]
 kind = "plain"
 src = "Public key copied."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.cc18583ff27a340f]
+kind = "plain"
+src = "Part before"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.cc20fe5a686cd12c]
 kind = "plain"
@@ -26134,6 +26381,11 @@ kind = "button"
 src = "Press again: delete them"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.d0868dab34d39f91]
+kind = "safety"
+src = "“{name}” is no longer on this computer"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.d090f9afb9151be8]
 kind = "plain"
 src = "{check} · copied, source kept ({why})"
@@ -26269,6 +26521,12 @@ files = ["apps/desktop/src/main.rs"]
 kind = "plain"
 src = "The password is longer than {max} bytes, which MyXterm doesn't send (it would be cut). Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.d14a5ce5ee8a7dbf]
+kind = "button"
+ctx = "text editor"
+src = "Edit"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.d14d7dd17d4fe5f7]
 kind = "plain"
@@ -27203,7 +27461,7 @@ files = ["apps/desktop/src/update_view.rs"]
 [msg.d872e43c4b3f64df]
 kind = "plain"
 src = "Find in this file"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.d8754228f989c5d9]
 kind = "plain"
@@ -27271,6 +27529,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Close tab or pane"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.d925cb7cf1f32392]
+kind = "plain"
+src = "read-only"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.d933f01b00feb62e]
 kind = "plain"
@@ -27908,7 +28171,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "button"
 ctx = "files card"
 src = "Cancel"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.de194513a1db6163]
 kind = "safety"
@@ -27933,7 +28196,7 @@ files = ["apps/desktop/src/tailnet_view.rs"]
 [msg.de75a270fc6a3b63]
 kind = "button"
 src = "Overwrite theirs"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.de7e0dec2a5f86a4]
 kind = "plain"
@@ -28103,6 +28366,11 @@ files = ["apps/desktop/src/select_text.rs", "apps/desktop/src/text_input.rs"]
 kind = "plain"
 src = "Notes for agents, sent with this grant (edit them in the session):"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.dfc6fcb47499ea05]
+kind = "plain"
+src = "not saved"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.dfca946ba208c65a]
 kind = "plain"
@@ -28544,6 +28812,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Stopped: the chosen time is over."
 files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_serve.rs"]
+
+[msg.e31f66577ec4150c]
+kind = "safety"
+src = "What you changed is only in the editor tab. To save it, press Cancel and save there:"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.e3322a8844a94ccb]
 kind = "plain"
@@ -28995,7 +29268,7 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 [msg.e621c98443899371]
 kind = "plain"
 src = "Next match"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.e6226adb5b0cddcb]
 kind = "plain"
@@ -29128,7 +29401,7 @@ files = ["apps/desktop/src/run_on_view.rs"]
 [msg.e73ebaa3c684dd32]
 kind = "plain"
 src = "Not found"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.e7497ae1ad02c24a]
 kind = "safety"
@@ -29146,6 +29419,11 @@ ctx = "sync: this computer adds"
 src_one = "{n} port forward"
 src_other = "{n} port forwards"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.e766a166b285b18e]
+kind = "plain"
+src = "read-only: too large to edit"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.e76d1f82952f88b1]
 kind = "plain"
@@ -29331,6 +29609,11 @@ kind = "plain"
 src = "Not on in this pane"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.e8a78414b52d8317]
+kind = "plain"
+src = "more than {n} found"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.e8a96cede3a998d6]
 kind = "plain"
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
@@ -29480,6 +29763,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
 files = ["apps/desktop/src/own_x.rs"]
+
+[msg.e95dac35e80ee2e8]
+kind = "safety"
+src = "“{name}” belongs to another user of this computer"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.e95de6fd8f19e2f0]
 kind = "plain"
@@ -29979,6 +30267,11 @@ kind = "plain"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.ed099ea9950a545a]
+kind = "plain"
+src = "looking on… (Esc stops)"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.ed0dc020a9486cb8]
 kind = "plain"
@@ -31240,6 +31533,12 @@ ctx = "open all notes"
 src = "{a}; {b}"
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.f73741393e05e7be]
+kind = "button"
+ctx = "text editor"
+src = "Save"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.f73bcca094f18141]
 kind = "safety"
 src = "{prod}No default: click a button, or Tab to one and press Enter. Trust and save adds the key to known_hosts; Trust once is for this connection only · Esc: cancel"
@@ -32064,6 +32363,12 @@ kind = "safety"
 src = "Each file appears in the bucket only when all of it has arrived; existing files are asked about."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.fd81d599fbae759d]
+kind = "button"
+ctx = "text editor"
+src = "Replace"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.fd82db73b0f259e5]
 kind = "plain"
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
@@ -32377,6 +32682,12 @@ files = ["apps/desktop/src/files_menu.rs"]
 kind = "safety"
 src = "Proxy sign-in is not encrypted: anyone on the path to the proxy can read it."
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.ffe997cc64ac7312]
+kind = "safety"
+src_one = "Discard changes in {n} file"
+src_other = "Discard changes in {n} files"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.ffed178f56c33d22]
 kind = "safety"

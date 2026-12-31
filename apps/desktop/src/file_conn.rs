@@ -842,6 +842,11 @@ pub(crate) enum ConnEvent {
         generation: u64,
         result: Result<std::sync::Arc<myxterm_files::Preview>, String>,
     },
+    /// What came of [`FileConn::tab_read`] or [`FileConn::tab_save`], for the tab that asked (editor_view.rs).
+    TabEdit {
+        id: u64,
+        what: TabEdit,
+    },
     /// A file operation requested with `generation` failed (its fresh listing follows).
     OperationFailed {
         generation: u64,
@@ -861,6 +866,19 @@ pub(crate) enum ConnEvent {
         credential: String,
         label: String,
     },
+}
+
+/// A file edited in a tab of MyXterm (EDIT-001): it is in memory only, here and in the engine.
+#[derive(Debug, Clone)]
+pub(crate) enum TabEdit {
+    Read(myxterm_files::EditRead),
+    /// The server's file is what was saved; how that was checked, in words.
+    Saved(Box<myxterm_files::EditBaseline>, String),
+    /// Nothing is written until [`FileConn::tab_answer`].
+    Asks(EditAsk),
+    /// Nothing was written: that was the answer, or it was stopped.
+    Kept,
+    Failed(String),
 }
 
 /// A download a UI test asked for: `(remote, name, size)` items and the local folder.
@@ -912,6 +930,8 @@ pub(crate) struct FileConn {
     pub edits: EditTable,
     /// A look at the copies is running (one at a time).
     edit_look: bool,
+    /// Reads and saves of editor tabs that are under way.
+    tab_edits: BTreeSet<u64>,
     /// The folder the dock's downloads go to, once the user chose one ("Download to…"); `None` = Downloads.
     /// Remembered for this tab's connection only (in memory: a stale path never outlives the tab).
     pub download_dir: Option<PathBuf>,
@@ -937,6 +957,20 @@ pub(crate) struct FileConn {
     pub test_uploads: Option<Vec<TestUpload>>,
     #[cfg(test)]
     pub test_previews: std::cell::RefCell<Vec<(String, u64)>>,
+    /// What editor tabs asked for while there was no engine, by its number (UI tests).
+    #[cfg(test)]
+    pub test_tabs: std::cell::RefCell<Vec<(u64, TestTab)>>,
+}
+
+/// What an editor tab asked for in a UI test.
+#[cfg(test)]
+#[derive(Debug, Clone)]
+pub(crate) enum TestTab {
+    Read(String),
+    Save(myxterm_files::Contents),
+    Answer(EditAnswer),
+    /// Path, from, length.
+    Part(String, u64, usize),
 }
 
 impl EventEmitter<ConnEvent> for FileConn {}
@@ -1006,6 +1040,7 @@ impl FileConn {
             user_disconnected: false,
             edits: EditTable::default(),
             edit_look: false,
+            tab_edits: BTreeSet::new(),
             download_dir: None,
             run: 0,
             epoch: 0,
@@ -1019,6 +1054,8 @@ impl FileConn {
             test_uploads: None,
             #[cfg(test)]
             test_previews: Default::default(),
+            #[cfg(test)]
+            test_tabs: Default::default(),
         }
     }
 
@@ -1053,6 +1090,7 @@ impl FileConn {
             user_disconnected: false,
             edits: EditTable::with_root(root),
             edit_look: false,
+            tab_edits: BTreeSet::new(),
             download_dir: None,
             run: 0,
             epoch: 0,
@@ -1064,6 +1102,8 @@ impl FileConn {
             test_uploads: Some(Vec::new()),
             #[cfg(test)]
             test_previews: Default::default(),
+            #[cfg(test)]
+            test_tabs: Default::default(),
         }
     }
 
@@ -1436,6 +1476,9 @@ impl FileConn {
                 });
             }
             other => {
+                let Some(other) = self.on_tab_edit(other, cx) else {
+                    return cx.notify();
+                };
                 if let Some(ended) = self.on_edit_event(&other, cx) {
                     if let Some(ended) = ended {
                         cx.emit(ConnEvent::TransferEnded(ended));
@@ -1929,7 +1972,7 @@ impl FileConn {
 
     // ---- Edit in a local editor (SFTP-006, SFTP_EDIT_R1) ----
 
-    fn origin(&self) -> Origin {
+    pub(crate) fn origin(&self) -> Origin {
         Origin {
             host: self.label.clone(),
             server_name: self.remote_host.clone(),
@@ -1939,6 +1982,170 @@ impl FileConn {
     /// The engine, only while SFTP is up (edits need its checked replace: never SCP).
     fn sftp_client(&self) -> Option<Rc<Files>> {
         self.client.clone().filter(|_| self.conn == Conn::Ready)
+    }
+
+    // ---- Edit in a tab (EDIT-001) ----
+
+    /// Reads `path` for an editor tab; answered with [`ConnEvent::TabEdit`].
+    pub(crate) fn tab_read(&mut self, path: String) -> Result<u64, String> {
+        #[cfg(test)]
+        if let Some(id) = self.test_tab(|| TestTab::Read(path.clone())) {
+            return Ok(id);
+        }
+        let client = self.tab_client()?;
+        let id = client.read_edit(path);
+        self.tab_edits.insert(id);
+        Ok(id)
+    }
+
+    /// Writes `contents` onto the file of `baseline`, which was read from the server `from`.
+    pub(crate) fn tab_save(
+        &mut self,
+        contents: myxterm_files::Contents,
+        baseline: &myxterm_files::EditBaseline,
+        from: &Origin,
+    ) -> Result<u64, String> {
+        if !same_server(from, &self.origin()) {
+            return Err(tr!("this isn't the server the file was opened on").into());
+        }
+        #[cfg(test)]
+        if let Some(id) = self.test_tab(|| TestTab::Save(contents.clone())) {
+            return Ok(id);
+        }
+        let client = self.tab_client()?;
+        let id = client.save_edit(contents, baseline.clone());
+        self.tab_edits.insert(id);
+        Ok(id)
+    }
+
+    #[cfg(test)]
+    fn test_tab(&mut self, what: impl Fn() -> TestTab) -> Option<u64> {
+        if self.client.is_some() || self.conn != Conn::Ready {
+            return None;
+        }
+        let mut all = self.test_tabs.borrow_mut();
+        let id = 1_000_000 + all.len() as u64;
+        all.push((id, what()));
+        self.tab_edits.insert(id);
+        Some(id)
+    }
+
+    /// The answer to one of [`FileConn::test_tabs`].
+    #[cfg(test)]
+    pub(crate) fn tab_said(&mut self, id: u64, what: TabEdit, cx: &mut Context<Self>) {
+        if !matches!(what, TabEdit::Asks(_)) {
+            self.tab_edits.remove(&id);
+        }
+        cx.emit(ConnEvent::TabEdit { id, what });
+        cx.notify();
+    }
+
+    fn tab_client(&self) -> Result<Rc<Files>, String> {
+        if let Some(why) = edit_blocked(&self.conn) {
+            return Err(why);
+        }
+        (self.sftp_client()).ok_or_else(|| tr!("Files isn't connected").into())
+    }
+
+    /// An editor tab whose connection ended can save over this one: it is up, and to the same server and environment.
+    pub(crate) fn takes_over(&self, from: &Origin, environment: Option<&str>) -> bool {
+        self.conn == Conn::Ready
+            && !self.is_root()
+            && self.login().is_none()
+            && self.environment.as_deref() == environment
+            && same_server(from, &self.origin())
+    }
+
+    /// Whether `id` is still under way.
+    pub(crate) fn tab_waits(&self, id: u64) -> bool {
+        self.tab_edits.contains(&id)
+    }
+
+    pub(crate) fn tab_answer(&mut self, id: u64, answer: EditAnswer) {
+        #[cfg(test)]
+        if self.client.is_none() {
+            (self.test_tabs.borrow_mut()).push((id, TestTab::Answer(answer)));
+        }
+        if let Some(c) = self
+            .client
+            .as_ref()
+            .filter(|_| self.tab_edits.contains(&id))
+        {
+            c.answer_save(id, answer);
+        }
+    }
+
+    /// The tab doesn't wait for `id` any more: it stops. The server's file is the old one or the new one.
+    pub(crate) fn tab_stop(&mut self, id: u64) {
+        if self.tab_edits.remove(&id)
+            && let Some(c) = &self.client
+        {
+            c.cancel_save(id);
+        }
+    }
+
+    /// Bytes of a file that is too big to be opened whole; answered as [`FileConn::preview`].
+    pub(crate) fn preview_part(
+        &self,
+        path: String,
+        from: u64,
+        len: usize,
+        generation: u64,
+    ) -> bool {
+        #[cfg(test)]
+        if self.client.is_none() && self.conn == Conn::Ready {
+            let part = TestTab::Part(path, from, len);
+            self.test_tabs.borrow_mut().push((generation, part));
+            return true;
+        }
+        match self.sftp_client() {
+            Some(c) => c.preview_part(path, from, len, generation),
+            None => return false,
+        }
+        true
+    }
+
+    /// Takes the events of editor tabs, and gives any other back.
+    fn on_tab_edit(&mut self, e: Event, cx: &mut Context<Self>) -> Option<Event> {
+        let (Event::EditRead { id, .. }
+        | Event::EditUploaded { id, .. }
+        | Event::EditQuestion { id, .. }
+        | Event::TransferFailed { id, .. }
+        | Event::TransferSkipped { id, .. }
+        | Event::TransferCancelled { id, .. }
+        | Event::TransferProgress { id, .. }) = &e
+        else {
+            return Some(e);
+        };
+        let id = *id;
+        if !self.tab_edits.contains(&id) {
+            return Some(e);
+        }
+        let what = match e {
+            Event::TransferProgress { .. } => return None,
+            Event::EditQuestion {
+                kind, path, detail, ..
+            } => {
+                let ask = EditAsk {
+                    id,
+                    kind,
+                    path,
+                    detail,
+                };
+                let what = TabEdit::Asks(ask);
+                cx.emit(ConnEvent::TabEdit { id, what });
+                return None;
+            }
+            Event::EditRead { read, .. } => TabEdit::Read(read),
+            Event::EditUploaded {
+                baseline, verified, ..
+            } => TabEdit::Saved(Box::new(baseline), check_label(&verified)),
+            Event::TransferFailed { message, .. } => TabEdit::Failed(message),
+            _ => TabEdit::Kept,
+        };
+        self.tab_edits.remove(&id);
+        cx.emit(ConnEvent::TabEdit { id, what });
+        None
     }
 
     /// Copies the remote file `remote` (`size` from the listing) into a private folder and opens it in the editor
@@ -2111,6 +2318,8 @@ impl FileConn {
 
     /// The connection went: copies still downloading go (nothing to lose); uploads in flight did not happen.
     fn edits_connection_lost(&mut self, why: &str) {
+        // The tabs see that theirs isn't under way any more ([`FileConn::tab_waits`]).
+        self.tab_edits.clear();
         let opening: Vec<u64> = self
             .edits
             .items
@@ -2288,7 +2497,7 @@ pub(crate) fn too_large_to_edit() -> String {
 }
 
 /// R1 M7: the same session (`user@host:port`), and the same server name when both are known.
-fn same_server(then: &Origin, now: &Origin) -> bool {
+pub(crate) fn same_server(then: &Origin, now: &Origin) -> bool {
     then.host == now.host
         && match (&then.server_name, &now.server_name) {
             (Some(a), Some(b)) => a == b,

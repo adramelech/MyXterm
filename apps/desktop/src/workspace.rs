@@ -5,6 +5,7 @@ use crate::assets::icon;
 use crate::commander::CommanderView;
 use crate::connect::{self, SshTarget};
 use crate::credentials_view::CredentialsView;
+use crate::editor_view::{EditorView, Place, TextEvent};
 use crate::file_conn::FileConn;
 use crate::files_panel::{FilesEvent, FilesPanel};
 use crate::keys_view::KeysView;
@@ -592,6 +593,8 @@ enum Tab {
     Commander(Entity<CommanderView>),
     /// A remote file to look at (SFTP-004): read into memory over an SSH tab's connection.
     Preview(Entity<crate::preview_view::PreviewView>),
+    /// A text file open to edit or to look at (EDIT-001).
+    Editor(Entity<crate::editor_view::EditorView>),
     /// A remote desktop in a tab (PROTO-003, experimental): one helper process per tab.
     Rdp(Entity<crate::rdp_view::RdpView>),
     /// VNC in a tab (PROTO-004): one helper process per tab, like RDP.
@@ -643,6 +646,7 @@ impl Tab {
             Tab::RunOn(v) => v.entity_id().as_u64(),
             Tab::Commander(v) => v.entity_id().as_u64(),
             Tab::Preview(v) => v.entity_id().as_u64(),
+            Tab::Editor(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
             Tab::Vnc(v) => v.entity_id().as_u64(),
             #[cfg(feature = "agents")]
@@ -670,6 +674,7 @@ impl Tab {
             Tab::Cold(_) => tr!(ctx = "tab title", "Not connected").into(),
             Tab::Commander(v) => v.read(cx).title(),
             Tab::Preview(v) => v.read(cx).title(),
+            Tab::Editor(v) => v.read(cx).title(),
             Tab::Rdp(v) => v.read(cx).title(),
             Tab::Vnc(v) => v.read(cx).title(),
             #[cfg(feature = "agents")]
@@ -693,6 +698,7 @@ impl Tab {
             Tab::Settings | Tab::Updates | Tab::Workspaces | Tab::Cold(_) => None,
             Tab::Commander(v) => Some(v.clone().into()),
             Tab::Preview(v) => Some(v.clone().into()),
+            Tab::Editor(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
             Tab::Vnc(v) => Some(v.clone().into()),
             #[cfg(feature = "agents")]
@@ -720,6 +726,7 @@ impl Tab {
             Tab::Cold(t) => t.icon,
             Tab::Commander(v) => v.read(cx).own_kind(cx).map_or("columns", kind_icon),
             Tab::Preview(_) => "eye",
+            Tab::Editor(_) => "pencil",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
             Tab::Vnc(_) => kind_icon(Kind::Vnc),
             #[cfg(feature = "agents")]
@@ -1051,6 +1058,8 @@ pub struct Workspace {
     edits_guard: Option<edit_guard::EditsGuard>,
     /// The card was answered: the close or quit it held goes on once without asking again.
     edits_guard_passed: bool,
+    /// Unsaved texts whose loss was just agreed to, by tab.
+    texts_dropped: Vec<(u64, myxterm_editor::TextId)>,
     /// `request_quit` runs for the window's close button (not Quit): the card then closes just this window.
     closing_window: bool,
     /// Settings › Files › Edit with (created when the page first opens).
@@ -1770,6 +1779,7 @@ impl Workspace {
             pending_pane: None,
             edits_guard: None,
             edits_guard_passed: false,
+            texts_dropped: Vec::new(),
             closing_window: false,
             edit_with_input: None,
             edit_rules: Vec::new(),
@@ -5414,6 +5424,7 @@ impl Workspace {
             Some(Tab::RunOn(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Preview(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Editor(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -5575,6 +5586,7 @@ impl Workspace {
             },
             Tab::Commander(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Preview(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Editor(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -5776,6 +5788,12 @@ impl Workspace {
                         ws.open_preview(&view, path, window, cx);
                     }
                 }
+                FilesEvent::EditTab(path) => {
+                    let fc = source.upgrade().and_then(|v| ws.pane_conn(&v));
+                    if let Some(fc) = fc {
+                        ws.open_text(Place::Remote(fc), path, false, window, cx);
+                    }
+                }
                 FilesEvent::Menu { at, keyboard } => {
                     let shown = FilesPanel::shown(panel, cx);
                     ws.open_files_menu(&shown, *at, *keyboard, window, cx)
@@ -5822,6 +5840,65 @@ impl Workspace {
             }
         };
         self.activate(at, window, cx);
+    }
+
+    /// The file connection of the pane showing `view`.
+    fn pane_conn(&self, view: &Entity<TerminalView>) -> Option<Entity<FileConn>> {
+        self.tabs.iter().find_map(|t| match t {
+            Tab::Terminal(t) => (t.panes.iter()).find(|p| &p.view == view)?.conn.clone(),
+            _ => None,
+        })
+    }
+
+    /// A text file in the built-in editor (EDIT-001), to edit it or only to look at it. A tab that has it open comes to
+    /// the front.
+    fn open_text(
+        &mut self,
+        place: Place,
+        path: &str,
+        look: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let open = (self.tabs.iter())
+            .position(|t| matches!(t, Tab::Editor(v) if v.read(cx).is_for(&place, path)));
+        let at = match open {
+            Some(i) => {
+                if let Tab::Editor(v) = &self.tabs[i]
+                    && !look
+                {
+                    v.update(cx, |v, cx| v.allow_edit(cx));
+                }
+                i
+            }
+            None => {
+                let v = cx.new(|cx| EditorView::new(place, path.to_owned(), look, cx));
+                // Its title says whether something is unsaved.
+                cx.observe(&v, |_, _, cx| cx.notify()).detach();
+                cx.subscribe(&v, |ws, v, ev: &TextEvent, cx| match ev {
+                    TextEvent::WantsConnection => ws.reconnect_editor(&v, cx),
+                })
+                .detach();
+                // Beside the tab it was opened from, or in the main window for a detached one.
+                match self.strip_in(window) {
+                    MAIN_STRIP => {
+                        let after = self.active_in(window) + 1;
+                        self.insert_tab(MAIN_STRIP, after, Tab::Editor(v))
+                    }
+                    _ => self.push_tab(MAIN_STRIP, Tab::Editor(v)),
+                }
+            }
+        };
+        self.activate(at, window, cx);
+    }
+
+    /// The connection of an editor tab has ended, and it wants to save: another tab's connection to the same server
+    /// takes over, when there is one.
+    fn reconnect_editor(&mut self, v: &Entity<EditorView>, cx: &mut Context<Self>) {
+        let found = (self.all_file_conns(cx).into_iter()).find(|c| v.read(cx).goes_to(c.read(cx)));
+        if let Some(fc) = found {
+            v.update(cx, |v, cx| v.moved_to(fc, cx));
+        }
     }
 
     /// "Open in Commander" (SFTP-005): a Commander tab over the SFTP connection of the SSH pane showing `view`, bound
@@ -7065,6 +7142,7 @@ impl Workspace {
             Tab::Terminal(t) => most_severe_env(t.panes.iter().map(|p| self.pane_env(p, cx))),
             Tab::Commander(v) => v.read(cx).environment(),
             Tab::Preview(v) => v.read(cx).environment(),
+            Tab::Editor(v) => v.read(cx).environment(cx),
             Tab::Rdp(v) => v.read(cx).environment(),
             Tab::Vnc(v) => v.read(cx).environment(),
             Tab::Web(v) => v.read(cx).environment(),
@@ -8337,6 +8415,7 @@ impl Workspace {
                 | Tab::Workspaces
                 | Tab::Commander(_)
                 | Tab::Preview(_)
+                | Tab::Editor(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
                 | Tab::Web(_),
@@ -8803,6 +8882,11 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &ConnectColdTabs, window, cx| {
                 ws.connect_all_eligible(window, cx)
             }))
+            .on_action(
+                cx.listener(|ws, _: &EditInTab, window, cx| {
+                    ws.edit_in_tab(ws.strip_in(window), cx)
+                }),
+            )
             .on_action(Self::unasked(
                 cx,
                 |ws, _: &EditInLocalEditor, window, cx| {

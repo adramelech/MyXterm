@@ -12,6 +12,7 @@ use myxterm_l10n::tr;
 pub(crate) enum FileAct {
     Open,
     Preview,
+    EditTab,
     Edit,
     Download,
     DownloadTo,
@@ -52,6 +53,7 @@ pub(crate) struct Facts {
     pub folder: bool,
     pub preview_blocked: Option<String>,
     pub edit_blocked: Option<String>,
+    pub edit_tab_blocked: Option<String>,
     /// Files as root (SFTP-101): only what opens, lists and names.
     pub only_edits: bool,
 }
@@ -88,6 +90,17 @@ pub(crate) fn rows(f: &Facts) -> Vec<FileRow> {
                     "eye",
                     tr!(ctx = "files menu", "Preview"),
                     "F3",
+                    false,
+                )
+            });
+            v.push(FileRow {
+                blocked: f.edit_tab_blocked.clone(),
+                ..row(
+                    FileAct::EditTab,
+                    "fm-edit-tab",
+                    "pencil",
+                    tr!(ctx = "files menu", "Edit in a tab"),
+                    "",
                     false,
                 )
             });
@@ -220,6 +233,7 @@ mod tests {
             folder,
             preview_blocked: (selected > 1).then(|| "several".into()),
             edit_blocked: None,
+            edit_tab_blocked: None,
             only_edits: false,
         };
         let v = rows(&f);
@@ -248,12 +262,17 @@ mod tests {
             folder: false,
             preview_blocked: Some("several".into()),
             edit_blocked: Some("several".into()),
+            edit_tab_blocked: Some("several".into()),
             only_edits: false,
         };
         for r in rows(&f) {
             let one_only = matches!(
                 r.act,
-                FileAct::Preview | FileAct::Edit | FileAct::Rename | FileAct::Permissions
+                FileAct::Preview
+                    | FileAct::EditTab
+                    | FileAct::Edit
+                    | FileAct::Rename
+                    | FileAct::Permissions
             );
             assert_eq!(r.blocked.is_some(), one_only, "{:?}", r.act);
         }

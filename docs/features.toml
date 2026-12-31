@@ -1531,10 +1531,11 @@ id = "EDIT-001"
 name = "Built-in remote editor (syntax, encodings, large files, safe save)"
 area = "editor"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "unit"
 mobaxterm = "both"
 source = "M08 T8.4"
+notes = "2026-12-31: crates/editor (own text buffer, 21 old encodings by encoding_rs, simple colours, no GUI types), read and save from memory in crates/files (the checked replace of SFTP-006: temporary file, compare, rename, question when the server's file changed), apps/desktop/src/editor_view.rs. Nothing of a server's file goes to this computer's disk, so a crash loses unsaved text. Above 5 MiB, 500,000 lines or 20,000 bytes in a line: read-only, in parts of 1 MiB. SFTP only; Files as root keeps the own editor. Not verified: a real server through the desktop app, Windows and Linux beyond CI, screen readers, input methods."
 
 [[feature]]
 id = "EDIT-002"

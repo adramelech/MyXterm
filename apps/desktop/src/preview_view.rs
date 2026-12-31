@@ -27,6 +27,10 @@ const ROW_H: f32 = 18.0;
 /// Every read has its own number, over all connections.
 static GENERATION: AtomicU64 = AtomicU64::new(1);
 
+pub(crate) fn next_generation() -> u64 {
+    GENERATION.fetch_add(1, Ordering::Relaxed)
+}
+
 enum State {
     Loading,
     Failed(String),
@@ -132,7 +136,7 @@ impl PreviewView {
         self.forget(cx);
         self.drop_picture(cx);
         self.note = None;
-        self.generation = GENERATION.fetch_add(1, Ordering::Relaxed);
+        self.generation = next_generation();
         let (path, generation) = (self.asked.clone(), self.generation);
         let asked = (self.fc)
             .update(cx, |c, _| c.preview(path, generation))
