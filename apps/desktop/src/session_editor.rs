@@ -9224,9 +9224,11 @@ mod tests {
         assert_eq!(x(&s, true), [true, false, false]);
         s.agent = true;
         assert_eq!(x(&s, true), [true, true, false]);
-        // Everything else stays where it was.
+        // Everything else stays where it was. Which keys, and whether to ask, isn't there: this edition forwards none.
         let mut all = order_in(false, &s);
-        all.retain(|s| *s != Stop::Check(Check::Engine));
+        let agent = [Stop::from(Group::AgentHow), Group::AgentKeys.into()];
+        assert!(agent.iter().all(|s| all.contains(s)));
+        all.retain(|s| *s != Stop::Check(Check::Engine) && !agent.contains(s));
         assert_eq!(order_in(true, &s), all);
     }
 

@@ -384,7 +384,8 @@ impl TerminalView {
         let now = cx.background_executor().now();
         let Some(a) = &self.agent.asked else { return };
         let yes = !matches!(answer, Answer::Refuse);
-        if yes && now.duration_since(a.since) < DEAD {
+        // Too early, or nobody waits any more: then only Esc leads back to the terminal, as the card says.
+        if yes && (a.card.is_none() || now.duration_since(a.since) < DEAD) {
             return;
         }
         // An answer is input too (SAFE-002); a no is always possible.
