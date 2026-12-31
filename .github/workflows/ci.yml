@@ -74,6 +74,31 @@ jobs:
         env:
           MYXTERM_NEEDS_SSHD: "1" # XFER-106: the folder copies over a real sshd are never skipped here
         run: cargo nextest run --workspace --locked --no-fail-fast
+      - name: Passwords typed for the system's ssh, against a real sshd (BUG-340)
+        # Only root's sshd can check a password: one on a loopback port of its own, with a throw-away account of this
+        # runner (random password, one key). The same tests ran above against the test server of crates/ssh.
+        timeout-minutes: 10
+        run: |
+          d="$(mktemp -d)"
+          password="$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          sudo useradd --create-home --shell /bin/sh mxt340
+          echo "mxt340:$password" | sudo chpasswd
+          ssh-keygen -q -t ed25519 -N '' -f "$d/key"
+          sudo ssh-keygen -q -t ed25519 -N '' -f "$d/host"
+          sudo install -d -m 700 -o mxt340 ~mxt340/.ssh
+          sudo install -m 600 -o mxt340 "$d/key.pub" ~mxt340/.ssh/authorized_keys
+          printf '%s\n' "Port 22340" "ListenAddress 127.0.0.1" "HostKey $d/host" "PidFile $d/pid" "UsePAM yes" \
+            "PasswordAuthentication yes" "KbdInteractiveAuthentication no" "AllowUsers mxt340" > "$d/conf"
+          sudo mkdir -p /run/sshd
+          sudo /usr/sbin/sshd -t -f "$d/conf"
+          sudo /usr/sbin/sshd -f "$d/conf" -E "$d/log"
+          MXT_SSHD_PORT=22340 MXT_SSHD_USER=mxt340 MXT_SSHD_PASSWORD="$password" MXT_SSHD_KEY="$d/key" \
+            cargo nextest run -p myxterm-sshterm --locked --no-fail-fast --test system_master \
+            || { sudo tail -n 60 "$d/log"; exit 1; }
+          # They really were passwords, and this server's.
+          sudo grep -c "Accepted password for mxt340" "$d/log"
+          sudo grep -c "Failed password for mxt340" "$d/log"
       - name: SSH flow-control release gate at full volume (F-COR-1, 128 MiB, 5 s pause)
         env:
           MXT_FLOW_TEST_BYTES: "134217728"

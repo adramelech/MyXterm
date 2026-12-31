@@ -539,9 +539,9 @@ fn one_engine(cx: &mut TestAppContext) {
     #[cfg(unix)]
     if crate::connect::control_dir().is_some() {
         // A tab of the system's ssh whose session is on the built-in engine by now.
-        let target = target_of(&builtin).expect("target");
+        let mut target = target_of(&builtin).expect("target");
         let mut cmd = target.command();
-        let plan = crate::ssh_tab::system_sign_in(&target, Some(&builtin), false, &mut cmd);
+        let plan = crate::ssh_tab::system_sign_in(&mut target, Some(&builtin), false, &mut cmd);
         assert!(plan.expect("plan").planned().is_none());
     }
     let text = other_engine_text(&builtin, Engine::System).expect("says why");
@@ -573,9 +573,9 @@ fn one_engine(cx: &mut TestAppContext) {
     assert!(text.contains("DC-East") && text.contains("ops"), "{text}");
     #[cfg(unix)]
     if crate::connect::control_dir().is_some() {
-        let target = target_of(&system).expect("target");
+        let mut target = target_of(&system).expect("target");
         let mut cmd = target.command();
-        let plan = crate::ssh_tab::system_sign_in(&target, Some(&system), false, &mut cmd);
+        let plan = crate::ssh_tab::system_sign_in(&mut target, Some(&system), false, &mut cmd);
         let planned = plan.expect("plan").planned().expect("the login");
         assert_eq!(planned.id, ops);
         assert!(planned.still.holds());

@@ -1606,6 +1606,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             container: None,
             team: false,
             files: None,
+            apart: None,
         })
     })
 }
@@ -3124,7 +3125,7 @@ impl Workspace {
             #[cfg_attr(not(unix), allow(unused_mut))]
             let mut cmd = target.command();
             #[cfg(unix)]
-            let plan = crate::ssh_tab::system_sign_in(&target, sign_in_entry, prod, &mut cmd);
+            let plan = crate::ssh_tab::system_sign_in(&mut target, sign_in_entry, prod, &mut cmd);
             #[cfg(not(unix))]
             let plan: Result<(), String> =
                 Err(tr!("Windows OpenSSH can't hand its password prompt to MyXterm").to_owned());
@@ -16036,7 +16037,7 @@ mod tests {
         let src = include_str!("workspace.rs");
         let pane = &src[src.find("fn ssh_view").expect("fn")..];
         let pane = &pane[..pane.find("\n    }\n").expect("end")];
-        assert!(!pane.contains("system_sign_in(&target, entry"));
+        assert!(!pane.contains("system_sign_in(&mut target, entry"));
         assert!(
             !pane.contains("open(&target, entry")
                 && !pane.contains("open_duplicate(&target, entry")

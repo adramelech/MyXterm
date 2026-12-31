@@ -26,10 +26,14 @@ pub struct SshTarget {
     /// value is this connection's own mark: it never shares one with a terminal tab, or with another files tab. Set only
     /// by [`Self::for_files`], never saved: what a tab is stays, whatever its session is set to meanwhile.
     pub files: Option<String>,
+    /// Another tab was signing in at this target's control socket when this one started, or this one has no sign-in
+    /// helper that could take its turn, so it has a socket of its own (BUG-340). Duplicates of the tab share it; never saved.
+    pub apart: Option<String>,
 }
 
-/// A new mark for one files-only connection ([`SshTarget::files`]).
-fn files_mark() -> String {
+/// A new mark for a connection that shares its socket with nobody before it ([`SshTarget::files`],
+/// [`SshTarget::apart`]).
+fn own_mark() -> String {
     use std::sync::atomic::{AtomicU64, Ordering};
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let since = std::time::SystemTime::now()
@@ -113,7 +117,8 @@ impl SshTarget {
     /// stay; what only a terminal needs, or gives the server something of this computer, is left out.
     pub(crate) fn for_files(&self) -> SshTarget {
         let mut t = self.clone();
-        t.files = Some(files_mark());
+        t.files = Some(own_mark());
+        t.apart = None;
         t.container = None;
         t.term = None;
         let o = &mut t.options;
@@ -153,7 +158,7 @@ impl SshTarget {
 
     /// Structured `ssh` invocation. `--` ends options, so a destination can never be read as an option.
     /// Options shared by the terminal and the Files panel, so OpenSSH's `%C` resolves to the same control socket.
-    fn shared_options(&self) -> Vec<String> {
+    pub(crate) fn shared_options(&self) -> Vec<String> {
         let mut args = Vec::new();
         // SSH-010: terminal and Files go through the same proxy (Files never bypasses it). `from_entry` refuses a
         // proxy that can't be expressed (and a proxy with jump hosts), so the fail-closed value is only a backstop:
@@ -218,6 +223,10 @@ impl SshTarget {
             // SFTP-110: a files-only connection is nobody else's.
             let name = match &self.files {
                 Some(mark) => format!("s{}", route_tag(&format!("files\0{mark}\0{name}"))),
+                None => name,
+            };
+            let name = match &self.apart {
+                Some(mark) => format!("a{}", route_tag(&format!("apart\0{mark}\0{name}"))),
                 None => name,
             };
             args.extend([
@@ -577,6 +586,56 @@ impl SshTarget {
                 self.destination()
             )
         })
+    }
+
+    /// Whose sign-in `cmd`, made from this target, is at its control socket (BUG-340): alone there, or beside a master
+    /// that is up. While another tab is signing in at the same socket this one gets a socket of its own: only one of two
+    /// that sign in at once becomes the master, and nobody could tell whether the other one's password was right.
+    #[cfg(unix)]
+    pub(crate) fn sign_in_at(
+        &mut self,
+        dir: &std::path::Path,
+        cmd: &mut Command,
+    ) -> myxterm_sshterm::system::At {
+        use myxterm_sshterm::sole::{Doubt, Place, Turn};
+        let mut at = myxterm_sshterm::system::At {
+            doubt: Some(Doubt::Busy),
+            persists: !cmd.args.iter().any(|a| a == "ControlPersist=no"),
+            ..Default::default()
+        };
+        // Two names can share a lock file: another name then.
+        for _ in 0..4 {
+            let Some(key) = self.control_key() else { break };
+            let here = Place::new(dir, key);
+            let turn = here.turn();
+            if matches!(turn, Turn::Busy) {
+                self.own_socket(cmd);
+                continue;
+            }
+            at.place = Some(here);
+            at.doubt = match turn {
+                Turn::Sole(sole) => {
+                    at.sole = Some(sole);
+                    None
+                }
+                Turn::Unknown => Some(Doubt::NoLocks),
+                // It rides the master and is asked nothing.
+                _ => None,
+            };
+            break;
+        }
+        at
+    }
+
+    /// Gives this tab, and `cmd` made from it, a control socket that no other tab has.
+    #[cfg(unix)]
+    pub(crate) fn own_socket(&mut self, cmd: &mut Command) {
+        self.apart = Some(own_mark());
+        let is_path = |a: &String| a.starts_with("ControlPath=");
+        let new = self.shared_options().into_iter().find(is_path);
+        if let (Some(old), Some(new)) = (cmd.args.iter_mut().find(|a| is_path(a)), new) {
+            *old = new;
+        }
     }
 
     /// `ssh <ControlPath…> -O exit -- dest`: ends the shared master (tab menu Disconnect of its last pane), so a
@@ -1232,6 +1291,7 @@ pub(crate) fn checked(e: &Entry) -> Result<SshTarget, String> {
         container: None,
         team: e.team.is_some(),
         files: None,
+        apart: None,
     };
     if !t.is_builtin() {
         // ssh's own quoting differs between its versions, and newer ones fill in % and ${…} here.
