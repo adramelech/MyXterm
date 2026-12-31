@@ -77,6 +77,7 @@ impl TabWindow {
 
 impl Render for TabWindow {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        crate::share_lock::begin();
         div().size_full().child(self.hub.clone())
     }
 }
@@ -668,6 +669,10 @@ impl Workspace {
 
     /// The OS title of detached strip `s`.
     fn detached_title(&self, s: usize, cx: &App) -> String {
+        // The taskbar and Alt+Tab are in the picture while this screen is shared (SRV-102, review M9).
+        if crate::share_lock::sharing() {
+            return crate::admin::window_title("MyXterm", myxterm_elevation::app_elevated());
+        }
         let Some(tab) = self.tabs.get(self.active_of(s)) else {
             return String::new();
         };
@@ -740,6 +745,7 @@ impl Workspace {
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(None, cx))
             .children(crate::select_text::menu_box(window, cx))
+            .children(crate::share_lock::frame())
             .into_any_element()
     }
 }

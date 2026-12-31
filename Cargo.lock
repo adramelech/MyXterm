@@ -4197,6 +4197,7 @@ dependencies = [
  "myxterm-runon",
  "myxterm-s3",
  "myxterm-s3-mock",
+ "myxterm-screen-share",
  "myxterm-secret-clip",
  "myxterm-serial",
  "myxterm-sessionlog",
@@ -4224,6 +4225,7 @@ dependencies = [
  "myxterm-vnc",
  "myxterm-webview",
  "myxterm-win-key",
+ "myxterm-window-guard",
  "myxterm-x-launch",
  "myxterm-x-server",
  "myxterm-zmodem",
@@ -4737,6 +4739,7 @@ dependencies = [
 name = "myxterm-screen-share"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.3.4",
  "myxterm-remote-display",
  "zeroize",
 ]

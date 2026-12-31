@@ -2827,11 +2827,16 @@ test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_1"
 acceptance = '''
-Built 2026-12-31, used by nothing yet (no listener, no page): crates/rfb-server (sign-in, reader, Raw, Hextile, ZRLE, CopyRect; sans-IO),
-crates/picture (what changed, tile by tile), crates/keysym, crates/screen (Windows: Desktop Duplication, GDI, SendInput and the rules
-around every event). Tests in the crates, also against MyXterm's own VNC client; fuzz targets in crates/rfb-server/fuzz.
-Open: the helper process, X11, the page, the bar, the question for each connection, real VNC programs, the hand tests of the
-security review.
+Built 2026-12-31: crates/rfb-server (sign-in, reader, Raw, Hextile, ZRLE, CopyRect; sans-IO), crates/picture (what changed, tile by
+tile), crates/keysym, crates/screen (Windows: Desktop Duplication, GDI, SendInput and the rules around every event),
+engines/screen-engine (the helper: the door on 127.0.0.1, guests, control, release of keys), crates/screen-share (pipe, who is in, who has
+control), crates/window-guard (MyXterm's own windows out of the picture and switched off), apps/desktop/src/share_*.rs (page, bar, order of
+the steps). Tests in the crates, also against MyXterm's own VNC client; fuzz targets in crates/rfb-server/fuzz.
+The page is there only on Windows and only with the helper's file beside the program; no package has that file yet.
+1. A guest sees nothing before a press on **Only look**; every password is for one guest. Tests: tests/helper.rs, share_screen_tests.rs.
+2. Control is a second press; before the helper hears of it every monitor has a bar and MyXterm takes no input. Tests: share_screen_tests.rs.
+3. Nothing but the bar leads to either. Test: only_the_bar_lets_somebody_in.
+Open: the code review, a run of the whole on Windows, X11, through a server, real VNC programs, the hand tests of the security review.
 '''
 
 [[feature]]

@@ -126,6 +126,10 @@ mod session_icons;
 mod session_log;
 mod session_tree;
 mod setting_help;
+mod share_bar;
+mod share_lock;
+mod share_page;
+mod share_screen;
 mod shell_idle;
 mod shells;
 mod snippet_sheet;
@@ -797,6 +801,7 @@ fn main() {
             keybinds::bind(cx);
             reveal::watch_keys(cx);
             held_key::watch_keys(cx);
+            share_lock::watch_keys(cx);
             menus(cx);
             // The app menu's, on macOS only; without a window in front, too.
             cx.on_action(|_: &HideApp, cx| cx.hide());
@@ -806,7 +811,9 @@ fn main() {
             cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
             // One main window: closing it (after the live-session guard) quits, on every OS.
             cx.on_window_closed(|cx, _| {
-                if cx.windows().is_empty() {
+                let open = cx.windows();
+                share_lock::window_gone(&open, cx);
+                if open.is_empty() {
                     cx.quit();
                 }
             })

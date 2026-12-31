@@ -338,7 +338,8 @@ impl Workspace {
     }
 
     fn drop_pressed(&mut self, cx: &mut Context<Self>) {
-        if !self.drop_on() || self.shut_down {
+        // Also not by a guest who presses the global key (SRV-102, review M2).
+        if !self.drop_on() || self.shut_down || crate::share_lock::on() {
             return;
         }
         let window = match self.drop_strip() {

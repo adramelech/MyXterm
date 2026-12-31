@@ -1,0 +1,394 @@
+//! Sharing the screen with a helper and windows that are only written down: the order of what is said, and who may press.
+
+use super::*;
+use gpui::{Entity, TestAppContext, VisualTestContext};
+use myxterm_screen_share::pipe::Held;
+use std::cell::{Cell, RefCell};
+use std::net::{IpAddr, Ipv4Addr};
+
+#[derive(Default)]
+struct Fake {
+    log: RefCell<Vec<String>>,
+    news: RefCell<Vec<Update<Event>>>,
+    notify: RefCell<Option<Notify>>,
+    /// The bar can't be seen.
+    blind: Cell<bool>,
+}
+
+struct Ends(Rc<Fake>);
+
+impl Fake {
+    fn log(&self, s: impl Into<String>) {
+        self.log.borrow_mut().push(s.into());
+    }
+
+    fn took(&self) -> Vec<String> {
+        std::mem::take(&mut *self.log.borrow_mut())
+    }
+
+    fn says(&self, u: Update<Event>, cx: &mut TestAppContext) {
+        self.news.borrow_mut().push(u);
+        if let Some(n) = &*self.notify.borrow() {
+            n();
+        }
+        cx.run_until_parked();
+    }
+
+    fn event(&self, e: Event, cx: &mut TestAppContext) {
+        self.says(Update::Event(e), cx);
+    }
+}
+
+impl Link for Ends {
+    fn send(&self, c: &Command) -> bool {
+        self.0.log(format!("{c:?}"));
+        true
+    }
+    fn poll(&self, out: &mut Vec<Update<Event>>) {
+        out.append(&mut self.0.news.borrow_mut());
+    }
+    fn end(&self) {
+        self.0.log("end");
+    }
+    fn kill(&self) {
+        self.0.log("kill");
+    }
+}
+
+impl Walls for Ends {
+    fn bars(&self, _: &[Bar]) {}
+    fn lock(&self, on: bool) {
+        self.0.log(format!("lock {on}"));
+    }
+    fn look(&self) -> Look {
+        Look {
+            hidden: true,
+            bars: !self.0.blind.get(),
+        }
+    }
+}
+
+impl Here for Ends {
+    fn helper(&self, first: First, notify: Notify) -> Result<Rc<dyn Link>, String> {
+        match first {
+            First::Share(ours, plan, _) => {
+                assert_eq!(ours.processes, [std::process::id()]);
+                self.0.log(format!("share on {}", plan.port));
+                *self.0.notify.borrow_mut() = Some(notify);
+            }
+            First::Release(_) => self.0.log("release"),
+        }
+        Ok(Rc::new(Ends(Rc::clone(&self.0))))
+    }
+    fn walls(&self) -> Result<Rc<dyn Walls>, String> {
+        self.0.log("walls");
+        Ok(Rc::new(Ends(Rc::clone(&self.0))))
+    }
+}
+
+const GUEST: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
+
+fn started(cx: &mut TestAppContext) -> (Rc<Fake>, Entity<Share>) {
+    cx.update(share_lock::watch_keys);
+    let fake = Rc::new(Fake::default());
+    let share = cx.new(|_| Share::with(Rc::new(Ends(Rc::clone(&fake)))));
+    share.update(cx, Share::start);
+    cx.run_until_parked();
+    fake.event(Event::Listening(PORT), cx);
+    (fake, share)
+}
+
+fn knocks(fake: &Fake, guest: u64, cx: &mut TestAppContext) {
+    fake.event(Event::Used, cx);
+    fake.event(Event::Knock { guest, ip: GUEST }, cx);
+}
+
+/// Somebody who looks.
+fn with_guest(cx: &mut TestAppContext) -> (Rc<Fake>, Entity<Share>) {
+    let (fake, share) = started(cx);
+    knocks(&fake, 7, cx);
+    share.update(cx, |s, cx| s.answer(7, true, cx));
+    cx.run_until_parked();
+    fake.took();
+    (fake, share)
+}
+
+fn with_control(cx: &mut TestAppContext) -> (Rc<Fake>, Entity<Share>) {
+    let (fake, share) = with_guest(cx);
+    share.update(cx, |s, cx| s.give(7, cx));
+    cx.run_until_parked();
+    cx.executor().advance_clock(SOON * 2);
+    cx.run_until_parked();
+    (fake, share)
+}
+
+fn bars(share: &Entity<Share>, cx: &mut TestAppContext) -> usize {
+    share.read_with(cx, |s, _| s.bars.len())
+}
+
+#[gpui::test]
+fn our_windows_are_hidden_before_anything_looks(cx: &mut TestAppContext) {
+    let (fake, share) = started(cx);
+    assert_eq!(fake.took(), ["walls", "share on 5901"]);
+    assert_eq!(
+        share.read_with(cx, |s, _| s.address()).as_deref(),
+        Some("127.0.0.1:5901")
+    );
+    // Nobody there: no bar, and nothing runs.
+    assert_eq!(bars(&share, cx), 0);
+    assert!(share.read_with(cx, |s, _| s.next(Instant::now()).is_none()));
+}
+
+#[gpui::test]
+fn a_person_presses_in_the_bar(cx: &mut TestAppContext) {
+    let (fake, share) = started(cx);
+    fake.took();
+    knocks(&fake, 7, cx);
+    assert!(share.read_with(cx, |s, _| s.password().is_none()));
+    assert_eq!(bars(&share, cx), 1);
+    assert_eq!(fake.took(), Vec::<String>::new());
+    let bar = share.read_with(cx, |s, _| s.bars[0].0);
+    let mut bar = VisualTestContext::from_window(bar.into(), cx);
+    bar.run_until_parked();
+    let press = |name: &'static str, cx: &mut VisualTestContext| {
+        let at = cx.debug_bounds(name).expect(name).center();
+        cx.simulate_click(at, gpui::Modifiers::none());
+        cx.run_until_parked();
+    };
+    // The test's windows don't change their size by themselves.
+    bar.simulate_resize(gpui::size(px(WIDTH), px(200.0)));
+    bar.run_until_parked();
+    // Keys answer nothing, whatever button they reach.
+    for _ in 0..4 {
+        bar.simulate_keystrokes("tab enter space y");
+        assert_eq!(fake.took(), Vec::<String>::new());
+    }
+    press("share-look", &mut bar);
+    assert!(fake.took()[0].starts_with("Answer { guest: 7, look: true"));
+    // Control is a second card.
+    press("share-give-ask", &mut bar);
+    assert!(!share_lock::on());
+    press("share-give", &mut bar);
+    assert!(share_lock::on());
+    press("share-back", &mut bar);
+    // It was taken back before the helper heard of it.
+    bar.executor().advance_clock(SOON * 3);
+    bar.run_until_parked();
+    let log = fake.took();
+    assert!(!log.iter().any(|l| l.contains("Control(Some")), "{log:?}");
+    assert!(log.iter().any(|l| l == "Control(None)"), "{log:?}");
+    press("share-end", &mut bar);
+    assert!(fake.took().contains(&"end".to_string()));
+}
+
+#[gpui::test]
+fn control_comes_after_the_walls_and_goes_before_them(cx: &mut TestAppContext) {
+    let (fake, share) = with_control(cx);
+    let log = fake.took();
+    let at = |s: &str| log.iter().position(|l| l == s);
+    assert!(
+        at("lock true").unwrap() < at("Control(Some(7))").unwrap(),
+        "{log:?}"
+    );
+    assert!(share_lock::on());
+    share.update(cx, |s, cx| s.take_back(cx));
+    cx.run_until_parked();
+    assert!(fake.took().contains(&"Control(None)".to_string()));
+    fake.event(Event::Closed, cx);
+    cx.executor().advance_clock(SOON);
+    cx.run_until_parked();
+    // What was sent before may still be on its way.
+    assert!(share_lock::on());
+    assert!(!fake.took().contains(&"lock false".to_string()));
+    std::thread::sleep(myxterm_screen_share::state::REST + Duration::from_millis(20));
+    cx.executor().advance_clock(SOON * 2);
+    cx.run_until_parked();
+    assert!(!share_lock::on());
+    assert!(fake.took().contains(&"lock false".to_string()));
+    // Still watched.
+    assert_eq!(bars(&share, cx), 1);
+}
+
+/// Taken back while the bars are still being looked for: nobody may switch our windows off after that.
+#[gpui::test]
+fn a_quick_take_back_leaves_no_wall(cx: &mut TestAppContext) {
+    let (fake, share) = with_guest(cx);
+    fake.blind.set(true);
+    share.update(cx, |s, cx| s.give(7, cx));
+    cx.run_until_parked();
+    cx.executor().advance_clock(SOON);
+    cx.run_until_parked();
+    share.update(cx, |s, cx| s.take_back(cx));
+    fake.event(Event::Closed, cx);
+    std::thread::sleep(myxterm_screen_share::state::REST + Duration::from_millis(20));
+    for _ in 0..TRIES + 2 {
+        cx.executor().advance_clock(SOON);
+        cx.run_until_parked();
+    }
+    let locks: Vec<_> = (fake.took().into_iter())
+        .filter(|l| l.starts_with("lock"))
+        .collect();
+    assert_eq!(
+        locks.last().map(String::as_str),
+        Some("lock false"),
+        "{locks:?}"
+    );
+    assert!(!share_lock::on());
+}
+
+#[gpui::test]
+fn end_between_two_ports_is_the_end(cx: &mut TestAppContext) {
+    let (fake, share) = started(cx);
+    fake.took();
+    fake.event(Event::Ended(End::PortTaken), cx);
+    share.update(cx, |s, cx| s.end(cx));
+    fake.says(Update::Exited(None), cx);
+    cx.run_until_parked();
+    assert!(!fake.took().iter().any(|l| l.starts_with("share on")));
+    assert!(!share.read_with(cx, |s, _| s.running()));
+}
+
+#[gpui::test]
+fn no_control_without_a_bar_that_is_seen(cx: &mut TestAppContext) {
+    let (fake, share) = with_guest(cx);
+    fake.blind.set(true);
+    share.update(cx, |s, cx| s.give(7, cx));
+    for _ in 0..TRIES + 2 {
+        cx.run_until_parked();
+        cx.executor().advance_clock(SOON);
+    }
+    cx.run_until_parked();
+    let log = fake.took();
+    assert!(!log.iter().any(|l| l.contains("Control(Some")), "{log:?}");
+    // And no word that the app is alive: the helper covers the picture.
+    assert!(!log.contains(&"Beat".to_string()), "{log:?}");
+    assert!(share.read_with(cx, |s, _| s.note.is_some()));
+}
+
+#[gpui::test]
+fn a_dead_helper_leaves_no_key_down_and_no_wall(cx: &mut TestAppContext) {
+    let (fake, share) = with_control(cx);
+    fake.event(
+        Event::Held(Held {
+            keys: vec![(0x1d, false)],
+            ..Held::default()
+        }),
+        cx,
+    );
+    fake.took();
+    fake.says(Update::Exited(Some("gone".into())), cx);
+    assert!(fake.took().contains(&"release".to_string()));
+    assert!(share_lock::on());
+    cx.executor().advance_clock(Duration::from_secs(2));
+    cx.run_until_parked();
+    assert!(!share_lock::on());
+    assert!(!share_lock::sharing());
+    let log = fake.took();
+    assert!(log.contains(&"lock false".to_string()), "{log:?}");
+    assert_eq!(bars(&share, cx), 0);
+    assert!(!share.read_with(cx, |s, _| s.running()));
+    assert!(cx.windows().is_empty());
+}
+
+#[gpui::test]
+fn a_secret_in_view_covers_the_picture(cx: &mut TestAppContext) {
+    let (fake, share) = started(cx);
+    fake.took();
+    let page = share.clone();
+    let window = cx.add_window(|_, _| Root(page));
+    let mut w = VisualTestContext::from_window(window.into(), cx);
+    w.run_until_parked();
+    assert_eq!(fake.took(), ["Secret(true)"]);
+    assert!(w.debug_bounds("share-secret").is_none());
+    fake.event(Event::Covered, &mut w);
+    assert!(w.debug_bounds("share-secret").is_some());
+    share.update(&mut w, |s, cx| {
+        s.show = false;
+        cx.notify();
+    });
+    w.run_until_parked();
+    assert_eq!(fake.took(), Vec::<String>::new());
+    w.executor().advance_clock(GONE * 2);
+    w.run_until_parked();
+    assert_eq!(fake.took(), ["Secret(false)"]);
+}
+
+struct Root(Entity<Share>);
+
+impl gpui::Render for Root {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut Context<Self>) -> impl IntoElement {
+        share_lock::begin();
+        gpui::div()
+            .size_full()
+            .child(self.0.clone())
+            .children(share_lock::frame())
+    }
+}
+
+#[gpui::test]
+fn a_taken_port_is_not_the_end(cx: &mut TestAppContext) {
+    let (fake, share) = started(cx);
+    fake.took();
+    fake.event(Event::Ended(End::PortTaken), cx);
+    fake.says(Update::Exited(None), cx);
+    cx.run_until_parked();
+    let log = fake.took();
+    assert!(log.contains(&"share on 5902".to_string()), "{log:?}");
+    assert!(share.read_with(cx, |s, _| s.running() && s.error.is_none()));
+}
+
+#[test]
+fn tunnels_do_not_lead_to_the_door() {
+    let at = |s: &str| s.parse().unwrap();
+    for here in [
+        "127.0.0.1:5901",
+        "[::1]:5901",
+        "[::ffff:127.0.0.1]:5901",
+        "0.0.0.0:5901",
+    ] {
+        assert!(leads(at(here), Some(5901)), "{here}");
+    }
+    assert!(!leads(at("127.0.0.1:5902"), Some(5901)));
+    assert!(!leads(at("192.0.2.1:5901"), Some(5901)));
+    assert!(!leads(at("127.0.0.1:5901"), None));
+}
+
+/// Review M5: a guest is let in, and gets control, only by a press in the bar. No action, key, palette entry, link, script
+/// or agent leads there.
+#[test]
+fn only_the_bar_lets_somebody_in() {
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut dirs = vec![src];
+    let mut seen = 0;
+    while let Some(d) = dirs.pop() {
+        for f in std::fs::read_dir(d).unwrap() {
+            let f = f.unwrap().path();
+            if f.is_dir() {
+                dirs.push(f);
+                continue;
+            }
+            let name = f.file_name().unwrap().to_string_lossy().into_owned();
+            if !name.ends_with(".rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&f).unwrap();
+            seen += 1;
+            if !name.starts_with("share_") {
+                assert!(!text.contains("ShareBar"), "{name}");
+                let page = matches!(name.as_str(), "servers_page.rs");
+                assert!(page || !text.contains("share_screen::Share"), "{name}");
+            }
+            if name != "share_bar.rs" && name != "share_screen_tests.rs" {
+                for call in ["s.give(", "s.answer("] {
+                    assert!(
+                        !(name.starts_with("share_") && text.contains(call)),
+                        "{name}: {call}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(seen > 100);
+    let bar = include_str!("share_bar.rs");
+    assert!(!bar.contains("on_action") && !bar.contains("key_context") && !bar.contains("on_key"));
+}

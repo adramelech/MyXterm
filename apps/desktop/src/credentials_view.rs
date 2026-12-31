@@ -2369,6 +2369,7 @@ pub(crate) fn store_name() -> &'static str {
 
 impl Render for CredentialsView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::share_lock::secret();
         let header = div()
             .flex()
             .items_center()

@@ -514,6 +514,10 @@ fn tunnels_row<V: Served>(all: Vec<srv::Tunnel>, cx: &mut Context<V>) -> gpui::D
 pub(crate) fn tunnel_comes(a: myxterm_ssh::Arrival<'_>) -> myxterm_ssh::May {
     use myxterm_ssh::May;
     use srv::doors::May as At;
+    // Nobody could tell this guest from a program on this computer.
+    if crate::share_screen::leads_to(a.to) {
+        return May::No;
+    }
     match srv::doors::tunnel(a.to, a.host, a.port, a.by.map(|b| b.ip())) {
         At::Elsewhere => May::Yes,
         At::Waits => May::No,

@@ -22,6 +22,10 @@ static ALLOC: myxterm_alloc_cap::Capped = myxterm_alloc_cap::Capped::new(512 << 
 
 #[cfg(windows)]
 fn system() -> Option<(Sys, myxterm_screen::win::Watch)> {
+    // The driver's own memory is not in `ALLOC`'s count.
+    if !myxterm_screen::win::cage(1 << 30) {
+        return None;
+    }
     myxterm_screen::win::be_aware();
     let watch = myxterm_screen::win::Watch::start().ok()?;
     let system = myxterm_screen_engine::windows::Windows::default();

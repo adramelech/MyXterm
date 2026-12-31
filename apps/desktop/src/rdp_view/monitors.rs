@@ -312,6 +312,7 @@ impl EntityInputHandler for MonitorWindow {
 
 impl Render for MonitorWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::share_lock::begin();
         let me = cx.entity();
         let body = (self.rdp).update(cx, |v, cx| v.monitor(me, window, cx));
         div()
@@ -319,6 +320,7 @@ impl Render for MonitorWindow {
             .bg(c(color::TERMINAL))
             .children(body.ok().flatten())
             .child(crate::held_key::click_ends_rest())
+            .children(crate::share_lock::frame())
     }
 }
 

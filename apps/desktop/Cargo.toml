@@ -87,6 +87,9 @@ myxterm-telnet = { path = "../../crates/telnet" }
 myxterm-nettools = { path = "../../crates/nettools" }
 myxterm-net-servers = { path = "../../crates/net-servers" }
 myxterm-net-servers-ssh = { path = "../../crates/net-servers-ssh" }
+# Sharing this computer's screen (SRV-102): the app's side. Pictures and keys are only in myxterm-screen-engine.
+myxterm-screen-share = { path = "../../crates/screen-share" }
+myxterm-window-guard = { path = "../../crates/window-guard" }
 myxterm-secret-clip = { path = "../../crates/secret-clip" }
 myxterm-ssh = { path = "../../crates/ssh" }
 # MyXterm's own X server on Windows (SSH-018): starts the caged program; its unsafe stays in that crate.

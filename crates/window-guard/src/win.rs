@@ -1,10 +1,13 @@
 //! The calls to Windows.
 
-use crate::{Look, places};
+use crate::{Bar, Look, places};
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, mpsc};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
+use windows_sys::Win32::Graphics::Gdi::{
+    GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromWindow,
+};
 use windows_sys::Win32::System::Threading::{GetCurrentProcessId, GetCurrentThreadId};
 use windows_sys::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, IsWindowEnabled};
@@ -12,16 +15,16 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     EVENT_OBJECT_CREATE, EVENT_OBJECT_SHOW, EnumWindows, GA_ROOT, GWL_EXSTYLE, GetAncestor,
     GetMessageW, GetWindowDisplayAffinity, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId,
     HWND_TOPMOST, IsIconic, IsWindow, IsWindowVisible, MSG, OBJID_WINDOW, PostThreadMessageW,
-    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSIZE, SetWindowDisplayAffinity,
-    SetWindowPos, WDA_EXCLUDEFROMCAPTURE, WDA_MONITOR, WDA_NONE, WINEVENT_OUTOFCONTEXT, WM_QUIT,
-    WS_EX_TOPMOST, WindowFromPoint,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSIZE, SWP_NOZORDER,
+    SetWindowDisplayAffinity, SetWindowPos, WDA_EXCLUDEFROMCAPTURE, WDA_MONITOR, WDA_NONE,
+    WINEVENT_OUTOFCONTEXT, WM_QUIT, WS_EX_TOPMOST, WindowFromPoint,
 };
 
 #[derive(Default)]
 struct State {
     over: bool,
     locked: bool,
-    bars: Vec<isize>,
+    bars: Vec<Bar>,
     /// Switched off by us. A window that somebody else switched off stays so.
     off: Vec<isize>,
 }
@@ -98,13 +101,64 @@ fn on_screen(w: isize) -> bool {
     seen && cloaked == 0 && rect(w).is_some_and(|r| r.right > r.left && r.bottom > r.top)
 }
 
-fn bar_seen(w: isize) -> bool {
+/// The top of its monitor, in the middle, above the others. Its size and who has the keyboard stay as they are.
+fn put(bar: &Bar) {
+    let mut m = MONITORINFO {
+        cbSize: size_of::<MONITORINFO>() as u32,
+        ..Default::default()
+    };
+    let Some(r) = rect(bar.window) else {
+        return;
+    };
+    // SAFETY: a monitor by number, into a structure that says its size; then a window of this process.
+    unsafe {
+        if GetMonitorInfoW(bar.monitor as HMONITOR, &raw mut m) == 0 {
+            return;
+        }
+        let m = m.rcMonitor;
+        let x = m.left + (m.right - m.left - (r.right - r.left)) / 2;
+        SetWindowPos(
+            h(bar.window),
+            HWND_TOPMOST,
+            x,
+            m.top,
+            0,
+            0,
+            SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
+        );
+    }
+}
+
+pub fn stretch(w: isize, by: f32) {
+    let Some(r) = rect(w).filter(|_| by.is_finite() && by > 0.0) else {
+        return;
+    };
+    let high = ((r.bottom - r.top) as f32 * by).round().clamp(1.0, 2000.0) as i32;
+    // SAFETY: a window of this process; its place, its layer and who has the keyboard stay as they are.
+    unsafe {
+        SetWindowPos(
+            h(w),
+            std::ptr::null_mut(),
+            0,
+            0,
+            r.right - r.left,
+            high,
+            SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
+        )
+    };
+}
+
+fn bar_seen(bar: &Bar) -> bool {
+    let w = bar.window;
     let Some(r) = rect(w).filter(|_| on_screen(w)) else {
         return false;
     };
     // SAFETY: as in `hidden`.
-    let above = unsafe { GetWindowLongW(h(w), GWL_EXSTYLE) } as u32 & WS_EX_TOPMOST != 0;
-    above
+    let there = unsafe {
+        GetWindowLongW(h(w), GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0
+            && MonitorFromWindow(h(w), MONITOR_DEFAULTTONULL) as isize == bar.monitor
+    };
+    there
         && places(r.left, r.top, r.right, r.bottom)
             .iter()
             .all(|&(x, y)| {
@@ -119,7 +173,10 @@ fn off(s: &Mutex<State>, w: isize) {
     {
         let mut s = lock(s);
         // SAFETY: as in `hidden`.
-        if s.bars.contains(&w) || s.off.contains(&w) || unsafe { IsWindowEnabled(h(w)) } == 0 {
+        if s.bars.iter().any(|b| b.window == w)
+            || s.off.contains(&w)
+            || unsafe { IsWindowEnabled(h(w)) } == 0
+        {
             return;
         }
         s.off.push(w);
@@ -220,8 +277,25 @@ impl Guard {
         Ok(guard)
     }
 
-    pub fn bars(&self, windows: &[isize]) {
-        lock(&self.state).bars = windows.to_vec();
+    pub fn bars(&self, bars: &[Bar]) {
+        let was_off = {
+            let mut s = lock(&self.state);
+            s.bars = bars.to_vec();
+            let (mut keep, mut on) = (Vec::new(), Vec::new());
+            for w in std::mem::take(&mut s.off) {
+                match bars.iter().any(|b| b.window == w) {
+                    true => on.push(w),
+                    false => keep.push(w),
+                }
+            }
+            s.off = keep;
+            on
+        };
+        // One that opened while the others were off: "Take back" must work on it.
+        for w in was_off {
+            // SAFETY: a window of this process, without the lock as in `off`.
+            unsafe { EnableWindow(h(w), 1) };
+        }
     }
 
     pub fn lock(&self, on: bool) {
@@ -252,20 +326,7 @@ impl Guard {
             let s = lock(&self.state);
             (s.bars.clone(), s.locked)
         };
-        for w in &bars {
-            // SAFETY: a window of this process; its place, its size and who has the keyboard stay as they are.
-            unsafe {
-                SetWindowPos(
-                    h(*w),
-                    HWND_TOPMOST,
-                    0,
-                    0,
-                    0,
-                    0,
-                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
-                )
-            };
-        }
+        bars.iter().for_each(put);
         let mut all_hidden = true;
         for w in ours() {
             all_hidden &= hide(w) || !on_screen(w);
@@ -275,7 +336,7 @@ impl Guard {
         }
         Look {
             hidden: all_hidden,
-            bars: !bars.is_empty() && bars.iter().all(|w| bar_seen(*w)),
+            bars: !bars.is_empty() && bars.iter().all(bar_seen),
         }
     }
 }

@@ -92,14 +92,16 @@ impl Common {
         self.keys().noes.no(ip);
     }
 
-    /// Whether the guest knows the password. The second: this was the last wrong one that is allowed.
+    /// Whether the guest knows the password. The second: the password is used up now, by a right use or by too many
+    /// wrong ones.
     fn right(&self, hs: &Handshake) -> (bool, bool) {
         let mut k = self.keys();
         let Some(p) = &k.password else {
             return (false, false);
         };
         if hs.response_fits(p.bytes()) {
-            return (true, false);
+            k.password = None;
+            return (true, true);
         }
         k.wrong = k.wrong.saturating_add(1);
         let used = k.wrong >= WRONG;

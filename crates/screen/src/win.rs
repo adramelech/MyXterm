@@ -45,6 +45,11 @@ use windows::Win32::Security::{
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
 };
+use windows::Win32::System::JobObjects::{
+    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_ACTIVE_PROCESS,
+    JOB_OBJECT_LIMIT_PROCESS_MEMORY, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+    JobObjectExtendedLimitInformation, SetInformationJobObject,
+};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::RemoteDesktop::{
     NOTIFY_FOR_THIS_SESSION, WTS_CURRENT_SESSION, WTS_SESSIONSTATE_LOCK, WTSActive, WTSFreeMemory,
@@ -79,7 +84,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SM_YVIRTUALSCREEN, WINDOW_EX_STYLE, WINDOW_STYLE, WINEVENT_OUTOFCONTEXT, WM_QUIT,
     WM_WTSSESSION_CHANGE, WNDCLASSW, WTS_SESSION_LOCK, WTS_SESSION_UNLOCK, WindowFromPoint,
 };
-use windows::core::{Interface, PWSTR, w};
+use windows::core::{Interface, PCWSTR, PWSTR, w};
 
 use crate::input::{Button, Desk, Meets};
 use crate::keys::{Layout, Stroke};
@@ -97,6 +102,31 @@ const MAX_SHAPE: usize = 256 * 256 * 4;
 pub fn be_aware() -> bool {
     // SAFETY: takes a constant.
     unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) }.is_ok()
+}
+
+/// Puts this process into a cage of its own until it ends: it can start no other process, and gets no more memory than
+/// `memory` bytes, the graphics driver's part included. Whoever started it has the job that ends it.
+pub fn cage(memory: usize) -> bool {
+    let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+    limits.BasicLimitInformation.LimitFlags =
+        JOB_OBJECT_LIMIT_ACTIVE_PROCESS | JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+    limits.BasicLimitInformation.ActiveProcessLimit = 1;
+    limits.ProcessMemoryLimit = memory;
+    // SAFETY: a job without a name, given the structure it asks for and its size. The handle stays open: the limits last
+    // as long as the job, and the job as long as this process in it.
+    unsafe {
+        let Ok(job) = CreateJobObjectW(None, PCWSTR::null()) else {
+            return false;
+        };
+        SetInformationJobObject(
+            job,
+            JobObjectExtendedLimitInformation,
+            (&raw const limits).cast(),
+            size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+        )
+        .and_then(|()| AssignProcessToJobObject(job, GetCurrentProcess()))
+        .is_ok()
+    }
 }
 
 /// The program file of the process that started this one. `None` when it is gone: its number may belong to somebody else

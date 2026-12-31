@@ -171,7 +171,9 @@ impl Helper {
         assert!(e.is_err(), "unexpected: {e:?}");
     }
 
+    /// Every right use ends the password.
     fn knock(&self) -> u64 {
+        assert_eq!(self.hears(), Event::Used);
         match self.hears() {
             Event::Knock { guest, ip } => {
                 assert_eq!(ip, Ipv4Addr::LOCALHOST);
@@ -182,6 +184,9 @@ impl Helper {
     }
 
     fn let_in(&self) -> (u64, Client) {
+        self.say(Command::NewPassword(password()));
+        // The commands and the guest come by different ways.
+        std::thread::sleep(Duration::from_millis(100));
         let mut c = Client::knocks(self.port, SECRET);
         let id = self.knock();
         self.say(Command::Answer {
@@ -397,14 +402,11 @@ fn a_no_is_asked_once() {
     h.say(Command::Answer { guest, look: false });
     assert!(c.refused().contains("didn't let you in"));
     assert_eq!(h.hears(), Event::Left(guest));
-    // Everybody on this computer has the same address.
-    assert!(
-        Client::knocks(h.port, SECRET)
-            .refused()
-            .contains("didn't let you in")
-    );
+    // The password is used up, and only the person makes a new one.
+    assert!(Client::knocks(h.port, SECRET).refused().contains("Wrong"));
     h.quiet(0.3);
     h.say(Command::NewPassword(Password::new("another1").unwrap()));
+    std::thread::sleep(Duration::from_millis(100));
     let _c = Client::knocks(h.port, "another1");
     h.knock();
 }
@@ -413,16 +415,21 @@ fn a_no_is_asked_once() {
 fn a_full_house() {
     let h = Helper::new((64, 64));
     let three = [h.let_in(), h.let_in(), h.let_in()];
+    h.say(Command::NewPassword(password()));
+    std::thread::sleep(Duration::from_millis(100));
     assert!(
         Client::knocks(h.port, SECRET)
             .refused()
             .contains("didn't let you in")
     );
+    assert_eq!(h.hears(), Event::Used);
     h.quiet(0.2);
     let [(first, c), ..] = three;
     drop(c);
     assert_eq!(h.hears(), Event::Left(first));
     // That wasn't the person's no.
+    h.say(Command::NewPassword(password()));
+    std::thread::sleep(Duration::from_millis(100));
     let _c = Client::knocks(h.port, SECRET);
     h.knock();
 }
@@ -457,6 +464,7 @@ fn wrong_passwords() {
     assert!(Client::knocks(port, SECRET).refused().contains("Wrong"));
     h.quiet(0.1);
     h.say(Command::NewPassword(password()));
+    std::thread::sleep(Duration::from_millis(100));
     let _c = Client::knocks(port, SECRET);
     h.knock();
 }

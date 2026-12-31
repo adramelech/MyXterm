@@ -1261,6 +1261,12 @@ kind = "plain"
 src = "Pane: {title}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.0999ec83961a10b6]
+kind = "plain"
+src_one = "{n} production session is open."
+src_other = "{n} production sessions are open."
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.09a9952182ac60f4]
 kind = "plain"
 src = "Allow AI agents to use MyXterm"
@@ -1477,6 +1483,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Couldn't save the session: {e}"
 files = ["apps/desktop/src/who_view.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.0ba6044663fa1794]
+kind = "plain"
+src = "Nobody sees this screen now."
+files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.0bacbed3c22ef06e]
 kind = "plain"
@@ -2148,7 +2159,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Copy"
-files = ["apps/desktop/src/nettools_speed.rs", "apps/desktop/src/servers_parts.rs", "apps/desktop/src/servers_stand.rs", "apps/desktop/src/servers_syslog.rs"]
+files = ["apps/desktop/src/nettools_speed.rs", "apps/desktop/src/servers_parts.rs", "apps/desktop/src/servers_stand.rs", "apps/desktop/src/servers_syslog.rs", "apps/desktop/src/share_page.rs"]
 
 [msg.11caddb55cacb645]
 kind = "plain"
@@ -2780,6 +2791,12 @@ kind = "plain"
 src = "Serial port *"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.1682a1469a22df68]
+kind = "plain"
+ctx = "network tools form"
+src = "Screen"
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.168ddde577df4208]
 kind = "safety"
 src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
@@ -3193,6 +3210,11 @@ ctx = "network tools"
 src = "Stop"
 files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_speed.rs", "apps/desktop/src/nettools_view.rs", "apps/desktop/src/servers_stand.rs"]
 
+[msg.1a0b0d5fec06f2f2]
+kind = "safety"
+src = "A guest controls this computer. MyXterm takes no input until you press Take back in the bar at the top of the screen."
+files = ["apps/desktop/src/share_lock.rs"]
+
 [msg.1a2466d9342bfd1e]
 kind = "plain"
 src = "Updates come from the App Store."
@@ -3472,6 +3494,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.1c15ce969dfe9207]
+kind = "plain"
+src = "Give control…"
+files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.1c1a0f50ab32659c]
 kind = "plain"
@@ -4447,6 +4474,12 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "New folder"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.2345f87278ce8dee]
+kind = "safety"
+ctx = "share"
+src = "Take back"
+files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.2358472d9c424dff]
 kind = "plain"
@@ -5585,7 +5618,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Password"
-files = ["apps/desktop/src/servers_parts.rs"]
+files = ["apps/desktop/src/servers_parts.rs", "apps/desktop/src/share_page.rs"]
 
 [msg.2ba8cb4f24bc0810]
 kind = "plain"
@@ -7376,6 +7409,11 @@ kind = "plain"
 src = "e.g. aws ssm start-session --target %h --document-name AWS-StartSSHSession"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.3a3edeb2222a2ae1]
+kind = "safety"
+src = "Give control"
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.3a4381a1210a97f9]
 kind = "plain"
 src = "The remote copied {count} files, more than MyXterm takes at once (4000): nothing was transferred."
@@ -8733,6 +8771,11 @@ kind = "plain"
 src = "“{name}” on {host} was stopped."
 files = ["apps/desktop/src/containers_view.rs"]
 
+[msg.44d66b226f095f47]
+kind = "plain"
+src = "MyXterm's own windows, Windows' own questions, the lock screen"
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.44e539ba4a190307]
 kind = "plain"
 src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
@@ -9191,6 +9234,11 @@ files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "sudo on {host} only works in a terminal (requiretty), so Files as root can't use it."
 files = ["apps/desktop/src/root_conn.rs"]
+
+[msg.47bcfeb2b476063c]
+kind = "safety"
+src = "Control wasn't given: the bar can't be shown on every monitor."
+files = ["apps/desktop/src/share_screen.rs"]
 
 [msg.47c25dd7543bbe33]
 kind = "plain"
@@ -10110,6 +10158,11 @@ kind = "safety"
 src = "It is PROD on the other computer and would not be PROD here."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.4e342a2d739f0303]
+kind = "plain"
+src = "Ready. Nobody sees this screen now."
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.4e3472e72f1e7620]
 kind = "plain"
 src = "Looking who is there: {done} of {all}"
@@ -10287,6 +10340,11 @@ kind = "plain"
 src = "Commands run on many hosts"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.4fe13c0a30399ff2]
+kind = "plain"
+src = "Monitor {n}, {w} × {h}"
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.4fff9e7ebb8a88de]
 kind = "plain"
 src_one = "Changed the icon of {n} session"
@@ -10301,7 +10359,7 @@ files = ["apps/desktop/src/web_session.rs"]
 [msg.50312493c3b7648a]
 kind = "plain"
 src = "not shown any more"
-files = ["apps/desktop/src/servers_parts.rs"]
+files = ["apps/desktop/src/servers_parts.rs", "apps/desktop/src/share_page.rs"]
 
 [msg.503d4e950377f63d]
 kind = "safety"
@@ -11532,7 +11590,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Stops after"
-files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/servers_stand.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/servers_stand.rs", "apps/desktop/src/share_page.rs"]
 
 [msg.595b178fcf5e17d9]
 kind = "plain"
@@ -13067,6 +13125,11 @@ kind = "safety"
 src = "This can't be undone."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/workspaces_view.rs"]
 
+[msg.65e953324cf3d351]
+kind = "safety"
+src = "Somebody on this computer, or behind a tunnel to it, knows the password and wants to see this screen."
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.6604eec3db97e6bd]
 kind = "plain"
 src = "Dark"
@@ -13887,6 +13950,11 @@ kind = "plain"
 src = "Agent's description (unverified)"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.6d031dcb9c742bff]
+kind = "safety"
+src = "Sharing ended because the bar couldn't be shown."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.6d04efdda40992d8]
 kind = "plain"
 src = "All namespaces"
@@ -14225,6 +14293,11 @@ kind = "safety"
 src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 files = ["apps/desktop/src/agents_file.rs"]
 
+[msg.700c8d1dc6c9fa26]
+kind = "plain"
+src = "This screen is shared. The guest sees grey now."
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.70142b3d506283de]
 kind = "plain"
 ctx = "remote desktop"
@@ -14295,6 +14368,12 @@ kind = "plain"
 ctx = "connect stage"
 src = "Connecting…"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+
+[msg.70841f355910f080]
+kind = "plain"
+ctx = "share"
+src = "Starting…"
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.7087991ce20381a5]
 kind = "plain"
@@ -14499,6 +14578,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.71f7ce407fb76065]
+kind = "plain"
+src = "Sharing ended: the chosen time is over."
+files = ["apps/desktop/src/share_screen.rs"]
 
 [msg.71ff717dc437db48]
 kind = "plain"
@@ -16547,6 +16631,11 @@ kind = "safety"
 src = "Change permissions of {full} on {host} from {old} ({old_perms}) to {new} ({new_perms})?"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.81ea5824f4a5e2b4]
+kind = "safety"
+src = "Who controls this computer can do everything you can do here. That includes saved passwords and every server you can reach."
+files = ["apps/desktop/src/share_bar.rs", "apps/desktop/src/share_page.rs"]
+
 [msg.81eb8508fd515f3a]
 kind = "plain"
 src = "Save as template"
@@ -16903,6 +16992,11 @@ kind = "plain"
 src = "{name} got a second connection: its tab wasn't connected."
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.846f382a5c0059f6]
+kind = "plain"
+src = "Guests see grey while a password is shown here."
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.846f9b8f1667835d]
 kind = "safety"
 src = "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
@@ -17026,6 +17120,12 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.85a22c58905426d7]
+kind = "plain"
+ctx = "share"
+src = "No"
+files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.85a9949ca8e9996b]
 kind = "plain"
@@ -17549,6 +17649,11 @@ src_one = "{n} item goes from this computer into the folder."
 src_other = "{n} items go from this computer into the folder."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.89f097116d61d613]
+kind = "plain"
+src = "Sharing ended because of a fault."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.89f34d9816e43e93]
 kind = "plain"
 ctx = "workspace sheet"
@@ -18011,6 +18116,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "The team's folder can't be used: {error}"
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.8e9737f1a29d0e7d]
+kind = "safety"
+src = "The guest doesn't control this computer any more."
+files = ["apps/desktop/src/share_screen.rs"]
 
 [msg.8e9a589ff41a98dc]
 kind = "plain"
@@ -20048,6 +20158,12 @@ kind = "plain"
 src = "Filter keyboard shortcuts"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.9e9cdfc313e49a73]
+kind = "plain"
+src_one = "{n} guest sees this screen."
+src_other = "{n} guests see this screen."
+files = ["apps/desktop/src/share_bar.rs", "apps/desktop/src/share_page.rs"]
+
 [msg.9ea8896e39f270d2]
 kind = "plain"
 src = "Not a saved session"
@@ -20716,6 +20832,11 @@ kind = "plain"
 src = "Nothing deleted in the last 30 days."
 files = ["apps/desktop/src/removed_page.rs"]
 
+[msg.a3b1fdf46df02ca9]
+kind = "plain"
+src = "Stop sharing"
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.a3ca510028c96d85]
 kind = "plain"
 src = "Copies the typed file into your Downloads folder"
@@ -20746,6 +20867,12 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "No folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a4151c7d61f4277d]
+kind = "plain"
+ctx = "share"
+src = "End"
+files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.a4219133af202074]
 kind = "plain"
@@ -21168,6 +21295,11 @@ kind = "plain"
 src = "Count: enter a number from 1 to 100."
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.a714357029439113]
+kind = "safety"
+src = "MyXterm itself takes no input until you take control back."
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.a7165dbb12adda3c]
 kind = "safety"
 src = "You know the name “{name}”, but it led to {place}."
@@ -21250,6 +21382,11 @@ ctx = "session icon"
 src = "Hypervisor or VM host"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.a78beda405edd4fa]
+kind = "plain"
+src = "For somebody far away: a tunnel of your own to this computer."
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.a79527a170fb30ef]
 kind = "plain"
 ctx = "palette search words"
@@ -21309,6 +21446,11 @@ kind = "plain"
 src = "The server's certificate changed: nothing was sent. Refresh the list."
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.a80d4eda604d5cde]
+kind = "plain"
+src = "Only look"
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.a818ccbf6a50a154]
 kind = "plain"
 src = "No grants: agents can reach no profile."
@@ -21356,6 +21498,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Desktop shortcut…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.a854c5bd9ec07ade]
+kind = "plain"
+src = "Sharing ends in 5 minutes."
+files = ["apps/desktop/src/share_bar.rs", "apps/desktop/src/share_page.rs"]
 
 [msg.a85e1d4c0f922342]
 kind = "safety"
@@ -21785,6 +21932,11 @@ kind = "plain"
 src = "this name has no address"
 files = ["apps/desktop/src/speed_rows.rs"]
 
+[msg.ac52b4876e312a1f]
+kind = "plain"
+src = "The part of MyXterm that shares the screen is missing. Install MyXterm again."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.ac63dbf66d38255f]
 kind = "safety"
 src = "sudo on {host} asks something more, for Files as root. The text below is the server's own."
@@ -21912,6 +22064,11 @@ kind = "button"
 ctx = "open in split"
 src = "Move them here"
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.ad28737c4a207723]
+kind = "safety"
+src = "Never share your screen with somebody who called you or wrote to you out of the blue."
+files = ["apps/desktop/src/share_bar.rs", "apps/desktop/src/share_page.rs"]
 
 [msg.ad31b3c3b5be5646]
 kind = "plain"
@@ -23359,6 +23516,11 @@ ctx = "address then stage"
 src = "{address} {stage}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.b7c4e960b4ae3ed8]
+kind = "plain"
+src = "Share this screen"
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.b7df4f5cfab3d6ae]
 kind = "plain"
 src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
@@ -24011,6 +24173,12 @@ ctx = "edit state"
 src = "not changed"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.bcf7a44ebc768bc0]
+kind = "plain"
+ctx = "built-in server"
+src = "This screen (VNC)"
+files = ["apps/desktop/src/servers_page.rs"]
+
 [msg.bcf90f5a833c7615]
 kind = "plain"
 src = "Saved on this computer in settings.toml. No account needed."
@@ -24542,6 +24710,12 @@ kind = "plain"
 src = "Import sessions"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.c0e122c3202089b2]
+kind = "plain"
+ctx = "share"
+src = "Cancel"
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.c0e23c7bee08cd01]
 kind = "safety"
 src = "The file of {names} is older than one seen before, so it is ignored. Somebody may have put an old copy back."
@@ -24562,6 +24736,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "the saved session now points to {now} (this tab was {was}); open it from Hosts to connect there"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.c10db44e784ec2b0]
+kind = "plain"
+src = "30 minutes more"
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.c10e673104f4f22e]
 kind = "button"
@@ -25962,7 +26141,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Hide"
-files = ["apps/desktop/src/servers_parts.rs"]
+files = ["apps/desktop/src/servers_parts.rs", "apps/desktop/src/share_page.rs"]
 
 [msg.caf35112245a9b74]
 kind = "safety"
@@ -27632,6 +27811,11 @@ kind = "safety"
 src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.d725c912fd58a04f]
+kind = "safety"
+src = "A guest controls this computer."
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.d726f0e65227f125]
 kind = "button"
 ctx = "password sheet"
@@ -28224,6 +28408,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.dc5a6018fa4765c6]
+kind = "plain"
+ctx = "network tools form"
+src = "Reached from"
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.dc5d75c08427409b]
 kind = "plain"
@@ -28918,6 +29108,13 @@ kind = "plain"
 ctx = "log if exists"
 src = "Append"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.e1cdf20f94b20111]
+kind = "plain"
+ctx = "share"
+src_one = "{n} minute"
+src_other = "{n} minutes"
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.e1dec3dde0737bcb]
 kind = "plain"
@@ -30500,6 +30697,12 @@ kind = "plain"
 src = "Use a saved session instead"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.ec666986f41d78d9]
+kind = "plain"
+ctx = "network tools form"
+src = "VNC address"
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.ec702852521d0d57]
 kind = "plain"
 ctx = "external tools"
@@ -31021,6 +31224,11 @@ kind = "plain"
 src = "No file chosen"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.f0c37a4ba33bdeb7]
+kind = "plain"
+src = "The ports 5901 to 5909 are in use by other programs."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.f0ce2ccbf1b358f3]
 kind = "safety"
 src = "Delete the file {full} on {host}? This can't be undone."
@@ -31329,6 +31537,11 @@ kind = "plain"
 src = "{keys} does something in most programs, and none of them would get it any more."
 files = ["apps/desktop/src/drop_terminal.rs"]
 
+[msg.f308ad1f2bbe7d6e]
+kind = "safety"
+src = "A guest sees this screen now."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.f30ef2e1a56f715b]
 kind = "plain"
 src = "Plain-text terminal for legacy devices. Unencrypted."
@@ -31374,6 +31587,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "type the characters shown"
 files = ["apps/desktop/src/auth_card/authority.rs", "apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/cert_replace.rs", "apps/desktop/src/keys_view.rs"]
+
+[msg.f36485b65ec334da]
+kind = "plain"
+src = "New password"
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.f36c6c9523e1f924]
 kind = "plain"
@@ -31442,6 +31660,11 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "Network"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f3eb19d326587254]
+kind = "plain"
+src = "You are asked about each guest. A guest only looks until you give control."
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.f3ed8331e6dd990d]
 kind = "plain"
@@ -31747,7 +31970,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 [msg.f5f51ca1664559d0]
 kind = "plain"
 src = "This computer only"
-files = ["apps/desktop/src/servers_stand.rs"]
+files = ["apps/desktop/src/servers_stand.rs", "apps/desktop/src/share_page.rs"]
 
 [msg.f605631b7f2866a9]
 kind = "safety"
@@ -31791,6 +32014,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "the proxy signs in with a stored password"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.f65fe377cca94453]
+kind = "plain"
+ctx = "network tools"
+src = "Show"
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.f6626d11918e9d27]
 kind = "plain"
@@ -32110,6 +32339,12 @@ kind = "plain"
 src = "Workspaces, the last tabs, the window's place"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.f8b89c4cf6ae9a6c]
+kind = "plain"
+ctx = "network tools form"
+src = "Not shown"
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.f8bc45cd6feb585e]
 kind = "plain"
 src = "New local terminal"
@@ -32141,6 +32376,11 @@ files = ["apps/desktop/src/rdp_view/gateway.rs"]
 kind = "plain"
 src = "Left out, can't be read (a letter outside English, or another master password): {names}"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.f8f7c7b29811eb36]
+kind = "plain"
+src = "This screen can't be shared."
+files = ["apps/desktop/src/share_screen.rs"]
 
 [msg.f8fabe8d00825ba6]
 kind = "plain"
@@ -32591,6 +32831,11 @@ files = ["apps/desktop/src/cmd_history.rs"]
 kind = "plain"
 src = "Enter the database password to test."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.fcac964405d34762]
+kind = "plain"
+src = "used up; each one is for one guest"
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.fcb639d533aae685]
 kind = "plain"

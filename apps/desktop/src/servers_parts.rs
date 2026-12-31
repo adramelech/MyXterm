@@ -417,6 +417,9 @@ pub(crate) fn access_rows<V: Guarded>(v: &V, cx: &mut Context<V>) -> [gpui::Div;
             .into_any_element(),
     );
     let gate = a.gate.as_ref().filter(|_| a.shown);
+    if gate.is_some() {
+        crate::share_lock::secret();
+    }
     let row = div().flex().flex_wrap().items_center().gap_2();
     let row = match gate {
         Some(g) => row

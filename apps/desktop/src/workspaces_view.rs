@@ -2403,6 +2403,10 @@ impl Workspace {
             while let Some(r) = requests.next().await {
                 // Counted as done however this ends, also when the window is gone.
                 let done = Done(gate.clone());
+                // A guest who controls this computer can start MyXterm once more: nothing opens here (SRV-102, M2).
+                if crate::share_lock::on() {
+                    continue;
+                }
                 let up = ws.update(cx, |ws, cx| {
                     ws.in_main(cx, move |ws, window, cx| {
                         let _done = done;

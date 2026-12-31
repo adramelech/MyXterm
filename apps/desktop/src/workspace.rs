@@ -3949,6 +3949,18 @@ impl Workspace {
     }
 
     /// Whether pane `p` is PROD now ([`Self::pane_safety`]).
+    /// Open production panes, for the question before a guest gets control of this computer (SRV-102).
+    pub(crate) fn prod_open(&self, cx: &App) -> usize {
+        (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Terminal(t) => Some(&t.panes),
+                _ => None,
+            })
+            .flatten()
+            .filter(|p| self.pane_is_prod(p, cx))
+            .count()
+    }
+
     fn pane_is_prod(&self, p: &Pane, cx: &App) -> bool {
         self.pane_safety(p, cx).prod
     }
@@ -9147,6 +9159,7 @@ impl Render for Workspace {
         // What follows is the main window's.
         self.keep_banners(cx);
         let here = window.window_handle();
+        crate::share_lock::begin();
         if here != self.main {
             return match self.strip_of_handle(here) {
                 Some(s) if s != MAIN_STRIP => self.render_detached(s, window, cx),
@@ -9275,6 +9288,7 @@ impl Render for Workspace {
                 .map(IntoElement::into_any_element),
         );
         overlays.extend(crate::select_text::menu_box(window, cx));
+        overlays.extend(crate::share_lock::frame().map(|d| d.into_any_element()));
         if self.palette.as_ref().is_none_or(|p| p.win == main) {
             overlays.extend(
                 self.palette_box(window, cx)
@@ -9375,6 +9389,15 @@ fn quit_app(cx: &mut App) {
 struct HubGlobal(gpui::WeakEntity<Workspace>);
 
 impl gpui::Global for HubGlobal {}
+
+/// The windows' titles are another set now (SRV-102: neutral while this screen is shared).
+pub(crate) fn titles_changed(cx: &mut App) {
+    cx.defer(|cx| {
+        if let Some(hub) = cx.try_global::<HubGlobal>().and_then(|h| h.0.upgrade()) {
+            hub.update(cx, |ws, cx| ws.sync_windows(cx));
+        }
+    });
+}
 
 /// The Mac App Store edition: why a picked folder was not taken (review M4), or what was forgotten for a new pick. `quit`:
 /// macOS leaves it open until MyXterm quits, so the toast has the button for it.

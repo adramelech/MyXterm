@@ -7,6 +7,7 @@ use crate::servers_speed::SpeedServerView;
 use crate::servers_ssh::SshView;
 use crate::servers_stand::{self, ServeChanged, Served, chip};
 use crate::servers_syslog::SyslogView;
+use crate::share_screen::{self, Share};
 use crate::theme::{c, color};
 use gpui::{App, Context, Entity, EventEmitter, Window, div, prelude::*, px};
 use myxterm_l10n::tr;
@@ -18,9 +19,22 @@ pub(crate) enum Page {
     Ftp,
     Syslog,
     Speed,
+    Screen,
 }
 
-const PAGES: [Page; 5] = [Page::Files, Page::Ssh, Page::Ftp, Page::Syslog, Page::Speed];
+const PAGES: [Page; 6] = [
+    Page::Files,
+    Page::Ssh,
+    Page::Ftp,
+    Page::Syslog,
+    Page::Speed,
+    Page::Screen,
+];
+
+/// Sharing the screen is only where it is part of the program.
+fn pages() -> impl Iterator<Item = Page> {
+    (PAGES.into_iter()).filter(|p| *p != Page::Screen || share_screen::offered())
+}
 
 impl Page {
     fn name(self) -> &'static str {
@@ -30,6 +44,7 @@ impl Page {
             Page::Ftp => "FTP",       // l10n: not-ui a protocol
             Page::Syslog => "Syslog", // l10n: not-ui a protocol
             Page::Speed => tr!(ctx = "built-in server", "Speed test (iperf3)"),
+            Page::Screen => tr!(ctx = "built-in server", "This screen (VNC)"),
         }
     }
 }
@@ -48,6 +63,7 @@ pub struct ServersView {
     ftp: Entity<FtpView>,
     syslog: Entity<SyslogView>,
     speed: Entity<SpeedServerView>,
+    screen: Entity<Share>,
 }
 
 impl EventEmitter<ServeChanged> for ServersView {}
@@ -75,6 +91,22 @@ impl ServersView {
         let speed = cx.new(SpeedServerView::new);
         cx.subscribe(&speed, |_, _, _: &ServeChanged, cx| Self::changed(cx))
             .detach();
+        let screen = cx.new(Share::new);
+        // With the page goes the sharing. It is kept until all is let go: its last steps call our windows back.
+        cx.on_release(|v, cx| {
+            let screen = v.screen.clone();
+            screen.read(cx).stop();
+            cx.spawn(async move |cx| {
+                while screen.read_with(cx, |s, _| s.running()) {
+                    let wait = std::time::Duration::from_millis(100);
+                    cx.background_executor().timer(wait).await;
+                }
+            })
+            .detach();
+        })
+        .detach();
+        cx.subscribe(&screen, |_, _, _: &ServeChanged, cx| Self::changed(cx))
+            .detach();
         ServersView {
             page: Page::Files,
             files,
@@ -82,6 +114,7 @@ impl ServersView {
             ftp,
             syslog,
             speed,
+            screen,
         }
     }
 
@@ -97,6 +130,10 @@ impl ServersView {
             Page::Ftp => lines(&self.ftp, cx),
             Page::Syslog => lines(&self.syslog, cx),
             Page::Speed => lines(&self.speed, cx),
+            Page::Screen => (self.screen.read(cx).address())
+                .map(|at| (format!("vnc://{at}"), false))
+                .into_iter()
+                .collect(),
         }
     }
 
@@ -116,6 +153,7 @@ impl ServersView {
             || self.ftp.read(cx).stand().running()
             || self.syslog.read(cx).stand().running()
             || self.speed.read(cx).stand().running()
+            || self.screen.read(cx).running()
     }
 
     /// Transfers with devices going on: closing the tab would break them off.
@@ -138,6 +176,7 @@ impl ServersView {
             Page::Ftp => self.ftp.update(cx, servers_stand::shown),
             Page::Syslog => self.syslog.update(cx, servers_stand::shown),
             Page::Speed => self.speed.update(cx, servers_stand::shown),
+            Page::Screen => {}
         }
     }
 
@@ -148,6 +187,7 @@ impl ServersView {
         self.ftp.read(cx).stand().stop();
         self.syslog.read(cx).stand().stop();
         self.speed.read(cx).stand().stop();
+        self.screen.read(cx).stop();
     }
 
     #[cfg(test)]
@@ -185,7 +225,7 @@ impl ServersView {
 impl Render for ServersView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut kinds = div().flex().flex_wrap().gap_2();
-        for (i, p) in PAGES.into_iter().enumerate() {
+        for (i, p) in pages().enumerate() {
             let on = !self.open_at(p, cx).is_empty();
             kinds = kinds.child(
                 chip(("srv-kind", i), p == self.page, p.name())
@@ -216,6 +256,7 @@ impl Render for ServersView {
                 Page::Ftp => d.child(self.ftp.clone()),
                 Page::Syslog => d.child(self.syslog.clone()),
                 Page::Speed => d.child(self.speed.clone()),
+                Page::Screen => d.child(self.screen.clone()),
             })
     }
 }

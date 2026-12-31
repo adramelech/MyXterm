@@ -342,3 +342,12 @@ fn a_secret_waits_for_the_cover() {
     assert!(s.may_show_secret());
     assert_eq!(s.secret(false), None);
 }
+
+#[test]
+fn made_passwords() {
+    let one = Password::made().expect("made");
+    assert_eq!(one.show().len(), 8);
+    assert!(!one.show().contains(['0', '1', 'i', 'l', 'o']));
+    assert_ne!(one, Password::made().expect("made"));
+    assert_eq!(format!("{one:?}"), "Password");
+}

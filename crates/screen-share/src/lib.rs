@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod link;
 pub mod pipe;
 pub mod plan;
 pub mod state;

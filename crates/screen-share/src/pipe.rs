@@ -36,6 +36,9 @@ pub struct Held {
     pub buttons: u8,
 }
 
+/// None that looks like another one: the password is read out on the phone.
+const SIGNS: &[u8] = b"23456789abcdefghjkmnpqrstuvwxyz";
+
 /// 1 to 8 signs. `Debug` never shows it.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Password(Zeroizing<String>);
@@ -47,8 +50,27 @@ impl Password {
         fits.then(|| Password(Zeroizing::new(text.to_owned())))
     }
 
+    /// A new one of [`SIGNS`].
+    pub fn made() -> std::io::Result<Password> {
+        let mut text = Zeroizing::new(String::with_capacity(PASSWORD));
+        while text.len() < PASSWORD {
+            let mut b = [0u8; 1];
+            getrandom::fill(&mut b).map_err(|e| std::io::Error::other(e.to_string()))?;
+            // The rest of the range would make the first signs likelier.
+            if usize::from(b[0]) < 256 / SIGNS.len() * SIGNS.len() {
+                text.push(char::from(SIGNS[usize::from(b[0]) % SIGNS.len()]));
+            }
+        }
+        Ok(Password(text))
+    }
+
     pub fn bytes(&self) -> &[u8] {
         self.0.as_bytes()
+    }
+
+    /// Only for the page.
+    pub fn show(&self) -> &str {
+        &self.0
     }
 }
 
@@ -123,7 +145,7 @@ pub enum Event {
     /// Control is over and everything is let go.
     Closed,
     Away(Option<Away>),
-    /// Too many wrong passwords: it is worth nothing any more.
+    /// The password is worth nothing any more: it let somebody knock, or there were too many wrong ones.
     Used,
     /// Five minutes are left.
     Soon,

@@ -58,7 +58,7 @@ pub enum Word {
     /// The monitor has another place or size.
     Moved(Monitor),
     NoScreen,
-    /// Too many wrong passwords.
+    /// The password is worth nothing any more.
     Used,
     Door(servers::Event),
     /// The app closed the pipe, wrote nonsense, or is gone.
@@ -311,7 +311,13 @@ impl Keeper {
     fn told(&mut self, c: Command, now: Instant) -> Result<(), End> {
         match c {
             Command::Answer { guest, look } => self.answer(guest, look, now)?,
-            Command::Control(None) => self.gate.take_back(),
+            Command::Control(None) => {
+                self.gate.take_back();
+                if self.had.is_none() {
+                    // It is over already, or never began. The app waits for this word in every case.
+                    say(&self.events, Event::Closed)?;
+                }
+            }
             Command::Control(Some(guest)) => {
                 let there = self.known.get(&guest).is_some_and(|k| k.stay.is_some());
                 let (system, monitor) = (&self.system, &self.monitor);

@@ -46,8 +46,8 @@ pub enum Do {
     ControlLost,
     /// The helper hangs: kill it, and let go of [`Sharing::held`].
     Kill,
-    /// The password was tried too often: make a new one.
-    MakePassword,
+    /// The password is used up. Only the person makes a new one: so a "No" stays one.
+    PasswordUsed,
     /// Five minutes are left: offer more time.
     Soon,
     Ended(End),
@@ -162,6 +162,11 @@ impl Sharing {
         self.over || self.secret != Some(false)
     }
 
+    /// No guest gets anything of the screen until the secret is taken back.
+    pub fn covered(&self) -> bool {
+        self.secret == Some(true)
+    }
+
     /// Whether the bar must be looked at every [`LOOK`]. Without a guest there is no timer.
     pub fn looks(&self) -> bool {
         !self.over && !self.present.is_empty()
@@ -255,7 +260,7 @@ impl Sharing {
                     act.push(Do::ControlLost);
                 }
             }
-            Event::Used => act.push(Do::MakePassword),
+            Event::Used => act.push(Do::PasswordUsed),
             Event::Soon => act.push(Do::Soon),
             Event::Covered => {
                 // An answer to a page that is closed already says nothing about the next one.

@@ -23,18 +23,29 @@ use win as imp;
 
 #[cfg(not(windows))]
 mod imp {
+    use super::Bar;
+
     pub enum Guard {}
+
+    pub fn stretch(_: isize, _: f32) {}
 
     impl Guard {
         pub fn start() -> std::io::Result<Guard> {
             Err(std::io::ErrorKind::Unsupported.into())
         }
-        pub fn bars(&self, _: &[isize]) {}
+        pub fn bars(&self, _: &[Bar]) {}
         pub fn lock(&self, _: bool) {}
         pub fn look(&self) -> super::Look {
             match *self {}
         }
     }
+}
+
+/// A window that says who is watching, and the monitor it belongs to, by the system's numbers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Bar {
+    pub window: isize,
+    pub monitor: isize,
 }
 
 /// What the system says about our windows.
@@ -46,6 +57,12 @@ pub struct Look {
     pub bars: bool,
 }
 
+/// Makes a window of ours higher or lower by this factor. The keyboard stays where it is: a question that comes up must
+/// not take it from what the person types. To be called as [`Guard::look`].
+pub fn stretch(window: isize, by: f32) {
+    imp::stretch(window, by);
+}
+
 /// While it lives the windows are out of the picture. Dropped: they are as before.
 pub struct Guard(imp::Guard);
 
@@ -54,9 +71,10 @@ impl Guard {
         imp::Guard::start().map(Guard)
     }
 
-    /// The windows that say who is watching, by the system's numbers. They stay above the others and keep their input.
-    pub fn bars(&self, windows: &[isize]) {
-        self.0.bars(windows);
+    /// All bars there are. They keep their input, and [`Guard::look`] keeps them at the top of their monitors, above
+    /// the other windows.
+    pub fn bars(&self, bars: &[Bar]) {
+        self.0.bars(bars);
     }
 
     pub fn lock(&self, on: bool) {
@@ -73,7 +91,11 @@ impl Guard {
 #[cfg_attr(not(windows), allow(dead_code))]
 fn places(left: i32, top: i32, right: i32, bottom: i32) -> [(i32, i32); 3] {
     let (w, y) = (right - left, top + (bottom - top) / 2);
-    [(left + w / 10, y), (left + w / 2, y), (right - 1 - w / 10, y)]
+    [
+        (left + w / 10, y),
+        (left + w / 2, y),
+        (right - 1 - w / 10, y),
+    ]
 }
 
 #[cfg(test)]

@@ -303,6 +303,10 @@ impl Workspace {
         if !self.alerts.limiter.allow(id, Instant::now()) {
             return;
         }
+        // Notifications of the system are in the picture of a shared screen (SRV-102, review M9).
+        if crate::share_lock::sharing() {
+            return;
+        }
         let title = if prod {
             format!("PROD \u{b7} {name}") // l10n: not-ui plate and a session's name
         } else {
@@ -337,6 +341,9 @@ impl Workspace {
     /// The user clicked a notification: its window comes to the front and shows that pane. The only way an alert
     /// moves anything, and it is the user's own act. A question or a name being typed there stays where it is.
     fn notification_clicked(&mut self, tag: &str, cx: &mut Context<Self>) {
+        if crate::share_lock::on() {
+            return;
+        }
         let Some(id) = self.alerts.pane_of(tag) else {
             return;
         };
