@@ -378,3 +378,7 @@ impl One<'_> {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "total_tests.rs"]
+mod total_tests;

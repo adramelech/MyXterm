@@ -405,3 +405,69 @@ impl Guests {
         all
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::clients::{Clients, Net};
+    use std::time::Duration;
+
+    /// Code review R2, S4: a client that is never silent is ended all the same.
+    #[tokio::test(start_paused = true)]
+    async fn the_longest_time_holds_for_the_busiest_client() {
+        let ip = IpAddr::from([127, 0, 0, 1]);
+        let own = Net {
+            addr: ip,
+            prefix: 8,
+        };
+        let hub = Hub::new(
+            Arc::new(|_| {}),
+            Clients::parse("", own, false).expect("clients"),
+            ip,
+            Arc::default(),
+            Arc::new(crate::doors::Tunnels::new(|| {})),
+        );
+        let all = Arc::new(tokio::sync::Semaphore::new(1));
+        let begin = Instant::now();
+        let of = Arc::new(Shared {
+            id: 1,
+            kind: Kind::Iperf,
+            ip,
+            hub: Arc::new(hub),
+            limits: Limits {
+                all: 1,
+                each: 1,
+                sign_in: None,
+                silent: Some(Duration::from_secs(5)),
+                total: Some(Duration::from_secs(3600)),
+            },
+            now: Mutex::new(Now {
+                places: Some(Places {
+                    _all: Arc::clone(&all).try_acquire_owned().expect("place"),
+                    _own: Arc::default(),
+                    unsigned: None,
+                }),
+                began: begin,
+                signed_in: None,
+                came: 0,
+                went: 0,
+                last_came: begin,
+                last: begin,
+                left: None,
+                wait: [None, None],
+            }),
+            look: Notify::new(),
+        });
+        let busy = async {
+            loop {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                of.now().last = Instant::now();
+            }
+        };
+        let done: Option<()> = Leash(Arc::clone(&of)).hold(busy).await;
+        assert!(done.is_none());
+        assert_eq!(begin.elapsed().as_secs(), 3600);
+        assert_eq!(of.now().left, Some(Left::TooLong));
+        assert_eq!(all.available_permits(), 1, "its place is free");
+    }
+}
