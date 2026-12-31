@@ -355,7 +355,9 @@ pub(crate) trait RemoteFs {
     }
 
     /// Creates `path` for writing, exclusively where [`Caps::exclusive_create`] (an existing file is never opened).
-    async fn create_temp(&self, path: &str) -> Result<Self::Handle, FsError>;
+    /// `mode`: what [`RemoteFs::seal`] gives it at the end. Until then nobody else may read it, where the back end can
+    /// say so. `None`: the server's default, now and at the end.
+    async fn create_temp(&self, path: &str, mode: Option<u32>) -> Result<Self::Handle, FsError>;
     /// Opens the **final** name for writing, replacing what is there: only for an in-place write the user chose
     /// explicitly (R1 B6). Back ends that can always write a temporary file first refuse it.
     /// `size` and `mode` are what will be written (SCP announces both before the data; others ignore them).

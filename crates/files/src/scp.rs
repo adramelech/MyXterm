@@ -732,7 +732,7 @@ impl RemoteFs for ScpFs<'_> {
         end_data(&mut reader.io).await
     }
 
-    async fn create_temp(&self, _path: &str) -> Result<ScpWriter, FsError> {
+    async fn create_temp(&self, _path: &str, _mode: Option<u32>) -> Result<ScpWriter, FsError> {
         Err(unsupported("write a temporary file and rename it"))
     }
 

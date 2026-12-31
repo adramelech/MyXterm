@@ -4633,13 +4633,15 @@ async fn create_local_part(dir: &Path, name: &str) -> Result<(PathBuf, tokio::fs
 
 /// Remote counterpart: a fresh random name opened `CREATE | EXCLUDE` (no TRUNCATE: on a server that ignored EXCLUDE a
 /// planted file must not be emptied), then checked to be a regular, empty file. Nothing existing is ever deleted.
+/// `mode`: see [`RemoteFs::create_temp`].
 async fn create_remote_part<F: RemoteFs>(
     fs: &F,
     dir: &str,
     name: &str,
+    mode: Option<u32>,
 ) -> Result<(String, F::Handle), String> {
     if !fs.caps().exclusive_create {
-        return create_remote_part_probed(fs, dir, name).await;
+        return create_remote_part_probed(fs, dir, name, mode).await;
     }
     let mut last = String::new();
     for _ in 0..8 {
@@ -4647,7 +4649,7 @@ async fn create_remote_part<F: RemoteFs>(
         if fs.lstat(&part).await.is_ok() {
             continue; // taken (astronomically unlikely): another random name
         }
-        match fs.create_temp(&part).await {
+        match fs.create_temp(&part, mode).await {
             Ok(f) => {
                 return match fs.lstat(&part).await {
                     Ok(m) if m.is_regular() && m.size.unwrap_or(0) == 0 => Ok((part, f)),
@@ -4669,6 +4671,7 @@ async fn create_remote_part_probed<F: RemoteFs>(
     fs: &F,
     dir: &str,
     name: &str,
+    mode: Option<u32>,
 ) -> Result<(String, F::Handle), String> {
     let mut last = String::new();
     for _ in 0..8 {
@@ -4679,7 +4682,7 @@ async fn create_remote_part_probed<F: RemoteFs>(
             Err(e) if e.kind == ErrorKind::NotFound => {}
             Err(e) => return Err(format!("couldn't check {part}: {e}")),
         }
-        match fs.create_temp(&part).await {
+        match fs.create_temp(&part, mode).await {
             Ok(f) => return Ok((part, f)),
             Err(e) => last = format!("couldn't create {part}: {e}"),
         }
@@ -5748,7 +5751,7 @@ async fn send<F: RemoteFs>(
     if direct || new_in_place {
         return upload_in_place(ctx, &mut src, source, target, approved, id, name).await;
     }
-    let (part, mut dst) = create_remote_part(fs, &dir, &basename(&target)).await?;
+    let (part, mut dst) = create_remote_part(fs, &dir, &basename(&target), mode).await?;
     let result: Result<(Verified, Commit, bool), Stop> = async {
         let mut hasher = ctx
             .control
@@ -7199,6 +7202,59 @@ mod tests {
         h.files.upload(script, h.remote());
         h.done();
         assert_eq!(mode(h.dir.join("remote/run.sh")), 0o700);
+    }
+
+    /// Whatever is on its way: a file, one over another, one of a folder.
+    #[cfg(unix)]
+    #[test]
+    fn a_private_file_is_private_from_its_first_byte() {
+        use std::os::unix::fs::PermissionsExt;
+        let Some(h) = Harness::start("private-parts") else {
+            return;
+        };
+        let private = |p: &Path| {
+            std::fs::write(p, vec![7u8; 12 << 20]).expect("write");
+            std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o600)).expect("chmod");
+        };
+        let key = h.dir.join("key");
+        private(&key);
+        let folder = h.dir.join("folder");
+        std::fs::create_dir_all(&folder).expect("mkdir");
+        private(&folder.join("inside"));
+        private(&h.dir.join("remote/old"));
+        let old = h.dir.join("old");
+        private(&old);
+
+        let over = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let (stop, remote) = (over.clone(), h.dir.join("remote"));
+        let watch = std::thread::spawn(move || {
+            let mut seen = std::collections::BTreeMap::<String, u32>::new();
+            while !stop.load(Ordering::Relaxed) {
+                for dir in [&remote, &remote.join("folder")] {
+                    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                        let name = e.file_name().to_string_lossy().into_owned();
+                        if let Ok(m) = e.metadata()
+                            && is_temp_name(&name)
+                            && m.is_file()
+                        {
+                            *seen.entry(name).or_default() |= m.permissions().mode() & 0o077;
+                        }
+                    }
+                }
+            }
+            seen
+        });
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        for f in [key, old] {
+            h.files.upload(f, h.remote());
+            h.done();
+        }
+        h.files.upload(folder, h.remote());
+        assert!(matches!(h.next(), Event::FolderDone { .. }));
+        over.store(true, Ordering::Relaxed);
+        let seen = watch.join().expect("watch");
+        assert_eq!(seen.len(), 3, "{seen:?}");
+        assert!(seen.values().all(|open| *open == 0), "{seen:?}");
     }
 
     #[cfg(unix)]

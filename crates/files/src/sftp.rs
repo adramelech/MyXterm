@@ -50,6 +50,8 @@ pub(crate) struct SftpFs<'a> {
     /// Checksum commands running at once, each on a channel of its own (M5).
     helpers: tokio::sync::Semaphore,
     root: Option<crate::root::AsRoot>,
+    /// How a new file is closed to everybody else; learned from the first one.
+    closes: std::cell::Cell<Closes>,
     /// Commands may run beside it.
     commands: bool,
 }
@@ -68,6 +70,7 @@ impl<'a> SftpFs<'a> {
             refusals: std::cell::Cell::new(0),
             helpers: tokio::sync::Semaphore::new(HELPERS as usize),
             root: None,
+            closes: std::cell::Cell::new(Closes::Unknown),
             commands: true,
         }
     }
@@ -101,6 +104,57 @@ impl SftpFs<'_> {
             r = request => r.map_err(err),
             () = self.heard.silent_for(STALL_TIMEOUT) => Err(err(crate::TIMED_OUT)),
         }
+    }
+}
+
+/// The mode of a temporary file while it is written.
+const PRIVATE: u32 = 0o600;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Closes {
+    Unknown,
+    /// The server takes the mode when it creates the file.
+    AtOnce,
+    /// It has to be set on the open file, before anything is written.
+    Afterwards,
+    /// The server refuses to change modes: what is private at the end is created that way.
+    Never,
+}
+
+fn only_mode(mode: u32) -> Metadata {
+    let mut attrs = Metadata::empty();
+    attrs.permissions = Some(mode);
+    attrs
+}
+
+impl SftpFs<'_> {
+    async fn create_new(&self, path: &str, mode: Option<u32>) -> Result<File, FsError> {
+        use russh_sftp::protocol::OpenFlags;
+        // No TRUNCATE: on a server that ignored EXCLUDE a planted file must not be emptied.
+        let flags = OpenFlags::WRITE | OpenFlags::CREATE | OpenFlags::EXCLUDE;
+        let attrs = mode.map_or_else(Metadata::empty, only_mode);
+        let open = (self.sftp).open_with_flags_and_attributes(path, flags, attrs);
+        self.asked(open).await
+    }
+
+    /// Makes sure that nobody else can read the empty file `handle`. `false`: the server refuses.
+    async fn close_to_others(&self, handle: &File) -> Result<bool, FsError> {
+        let at_once = if self.closes.get() == Closes::Unknown {
+            let m = self.asked(handle.metadata()).await?;
+            m.permissions.is_some_and(|p| p & 0o077 == 0)
+        } else {
+            false
+        };
+        match self.asked(handle.set_metadata(only_mode(PRIVATE))).await {
+            Ok(()) if self.closes.get() == Closes::Unknown => self.closes.set(match at_once {
+                true => Closes::AtOnce,
+                false => Closes::Afterwards,
+            }),
+            Ok(()) => {}
+            Err(e) if e.kind == ErrorKind::TimedOut => return Err(e),
+            Err(_) => return Ok(false),
+        }
+        Ok(true)
     }
 }
 
@@ -337,11 +391,19 @@ impl RemoteFs for SftpFs<'_> {
         Ok(())
     }
 
-    async fn create_temp(&self, path: &str) -> Result<File, FsError> {
-        use russh_sftp::protocol::OpenFlags;
-        // No TRUNCATE: on a server that ignored EXCLUDE a planted file must not be emptied.
-        let flags = OpenFlags::WRITE | OpenFlags::CREATE | OpenFlags::EXCLUDE;
-        self.asked(self.sftp.open_with_flags(path, flags)).await
+    async fn create_temp(&self, path: &str, mode: Option<u32>) -> Result<File, FsError> {
+        if mode.is_none() || self.closes.get() == Closes::Never {
+            return self.create_new(path, mode).await;
+        }
+        let mut handle = self.create_new(path, Some(PRIVATE)).await?;
+        if self.closes.get() == Closes::AtOnce || self.close_to_others(&handle).await? {
+            return Ok(handle);
+        }
+        // It could never get its own mode: as private as it will be, from the start.
+        self.closes.set(Closes::Never);
+        self.abort(&mut handle).await;
+        self.remove(path).await?;
+        self.create_new(path, mode).await
     }
 
     async fn create_direct(
@@ -373,8 +435,8 @@ impl RemoteFs for SftpFs<'_> {
         let mut attrs = Metadata::empty();
         attrs.mtime = seal.mtime;
         attrs.atime = seal.mtime;
-        attrs.permissions = seal.mode;
-        let set = (seal.mtime.is_some() || seal.mode.is_some())
+        attrs.permissions = seal.mode.filter(|_| self.closes.get() != Closes::Never);
+        let set = (attrs.mtime.is_some() || attrs.permissions.is_some())
             && self.asked(handle.set_metadata(attrs)).await.is_ok();
         let times_set = set && seal.mtime.is_some();
         // fsync@openssh.com where offered (russh-sftp skips it when not); a real fsync error fails the transfer.
@@ -494,6 +556,106 @@ mod tests {
             let start = tokio::time::Instant::now();
             heard.silent_for(limit).await;
             assert!(start.elapsed() >= limit);
+        });
+    }
+
+    /// The machine's own `sftp-server` in a folder of its own: no SSH, no network.
+    #[cfg(unix)]
+    fn with_server(tag: &str, more: &str, work: impl AsyncFnOnce(&SftpFs<'_>, &std::path::Path)) {
+        let Some(server) = [
+            "/usr/libexec/sftp-server",
+            "/usr/lib/openssh/sftp-server",
+            "/usr/libexec/openssh/sftp-server",
+        ]
+        .into_iter()
+        .find(|p| std::path::Path::new(p).exists()) else {
+            eprintln!("no sftp-server on this machine; skipped");
+            return;
+        };
+        let dir = std::env::temp_dir().join(format!("mx-sftp-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("mkdir");
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        rt.block_on(async {
+            let mut child = tokio::process::Command::new("/bin/sh")
+                .args(["-c", &format!("umask 022; exec {server} {more}")])
+                .stdin(std::process::Stdio::piped())
+                .stdout(std::process::Stdio::piped())
+                .kill_on_drop(true)
+                .spawn()
+                .expect("spawn");
+            let io = tokio::io::join(
+                child.stdout.take().expect("stdout"),
+                child.stdin.take().expect("stdin"),
+            );
+            let sftp = SftpSession::new(io).await.expect("sftp");
+            let transport = Transport::Local(server.into());
+            let fs = SftpFs::new(&sftp, &transport, Arc::default());
+            work(&fs, &dir).await;
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    fn mode_of(path: &std::path::Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt;
+        let m = std::fs::symlink_metadata(path).expect("there");
+        m.permissions().mode() & 0o777
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_is_closed_to_others_until_it_is_sealed() {
+        with_server("closed", "", async |fs, dir| {
+            // As learned from the first file, and as if the server had ignored the mode at creation.
+            for (i, learned) in [Closes::Unknown, Closes::AtOnce, Closes::Afterwards]
+                .into_iter()
+                .enumerate()
+            {
+                fs.closes.set(learned);
+                let path = dir.join(i.to_string());
+                let name = path.to_str().expect("name");
+                let mut f = fs.create_temp(name, Some(0o644)).await.expect("create");
+                assert_eq!(mode_of(&path), 0o600, "{learned:?}");
+                assert_ne!(fs.closes.get(), Closes::Unknown);
+                f.write_all(b"secret").await.expect("write");
+                let seal = Seal {
+                    mode: Some(0o644),
+                    ..Seal::default()
+                };
+                fs.seal(&mut f, name, seal).await.expect("seal");
+                assert_eq!(mode_of(&path), 0o644, "{learned:?}");
+            }
+            // Without a mode of its own it is what the server makes of it, as at the end.
+            let path = dir.join("plain");
+            let made = fs.create_temp(path.to_str().expect("name"), None).await;
+            made.expect("create");
+            assert_eq!(mode_of(&path), 0o644);
+        });
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_server_that_changes_no_modes_creates_the_file_as_it_will_be() {
+        with_server("never", "-P fsetstat,setstat", async |fs, dir| {
+            for (name, mode) in [("a", 0o600), ("b", 0o640), ("c", 0o600)] {
+                let path = dir.join(name);
+                let name = path.to_str().expect("name");
+                let mut f = fs.create_temp(name, Some(mode)).await.expect("create");
+                assert_eq!((mode_of(&path), fs.closes.get()), (mode, Closes::Never));
+                f.write_all(b"text").await.expect("write");
+                let seal = Seal {
+                    mode: Some(mode),
+                    mtime: Some(1_500_000_000),
+                    ..Seal::default()
+                };
+                fs.seal(&mut f, name, seal).await.expect("seal");
+                assert_eq!(std::fs::read(&path).expect("read"), b"text");
+                assert_eq!(mode_of(&path), mode);
+            }
         });
     }
 

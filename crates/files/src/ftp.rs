@@ -583,7 +583,7 @@ impl RemoteFs for FtpFs {
         }
     }
 
-    async fn create_temp(&self, path: &str) -> Result<FtpWriter, FsError> {
+    async fn create_temp(&self, path: &str, _mode: Option<u32>) -> Result<FtpWriter, FsError> {
         self.store(path).await
     }
 

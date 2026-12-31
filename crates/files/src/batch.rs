@@ -771,7 +771,7 @@ impl<F: RemoteFs> Run<'_, F> {
             let mode = fs.lstat(&s.path).await.ok()?.permissions?;
             // The setgid bit decides which group the files get: it stays.
             fs.set_mode(&s.path, (mode & 0o7000) | 0o700).await.ok()?;
-            let mut f = fs.create_temp(&s.file(&s.marker)).await.ok()?;
+            let mut f = fs.create_temp(&s.file(&s.marker), None).await.ok()?;
             f.shutdown().await.ok()?;
             Some(fs.lstat(&s.file(&s.marker)).await.ok()?.permissions? & 0o777)
         };
