@@ -394,6 +394,9 @@ pub struct Settings {
     pub board_memory: u8,
     #[serde(default = "ninety")]
     pub board_disk: u8,
+    /// Seconds between two questions to a host of the board; 0: the usual ten.
+    #[serde(default, skip_serializing_if = "is_zero_u16")]
+    pub board_every: u16,
     /// The status bar shows the figures of the host in front, unless its session says no (MON-001).
     #[serde(default = "yes")]
     pub monitor_bar: bool,
@@ -895,6 +898,10 @@ fn yes() -> bool {
     true
 }
 
+fn is_zero_u16(n: &u16) -> bool {
+    *n == 0
+}
+
 fn ninety() -> u8 {
     myxterm_monitor::board::Thresholds::default().cpu
 }
@@ -938,6 +945,7 @@ impl Default for Settings {
             board_cpu: 90,
             board_memory: 90,
             board_disk: 90,
+            board_every: 0,
             monitor_bar: true,
             sidebar_right: false,
             highlight_output: true,

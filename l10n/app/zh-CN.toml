@@ -262,6 +262,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "此版本没有签名密钥：不信任任何更新数据。"
 draft = "machine"
 
+[msg.023c3e1f0144cde1]
+src = "This process is another program now: {name}. Nothing was done; refresh the list."
+tgt = "此进程现在是另一个程序：{name}。未执行任何操作；请刷新列表。"
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -839,6 +844,11 @@ draft = "machine"
 ctx = "panel title"
 src = "Details"
 tgt = "详细信息"
+draft = "machine"
+
+[msg.05e9ccd1e882e8d0]
+src = "Not signed in to: the login “{login}” wasn't taken by {host}."
+tgt = "未登录：{host} 未接受登录信息“{login}”。"
 draft = "machine"
 
 [msg.06187dd75c40d536]
@@ -1464,6 +1474,11 @@ draft = "machine"
 ctx = "state of a process"
 src = "stopped"
 tgt = "已停止"
+draft = "machine"
+
+[msg.0ada7ced0a7a9865]
+src = "{host}, signed in as {account}"
+tgt = "{host}，登录身份为 {account}"
 draft = "machine"
 
 [msg.0ae42db7dbcd4c52]
@@ -3572,6 +3587,11 @@ src = "{keys} already does something in MyXterm's forms, file lists or remote de
 tgt = "{keys} 在 MyXterm 的表单、文件列表或远程桌面中已有用途。"
 draft = "machine"
 
+[msg.1c7237531c956780]
+src = "The hosts log each sign-in, and with auditing also every question. A board that is open all day can look like a scan there: tell those who watch these logs. MyXterm writes its own line about each sign-in to the folder of Run on hosts."
+tgt = "主机会记录每次登录，启用审计时还会记录每次询问。整天打开的面板在那里可能像是扫描：请告知查看这些日志的人。MyXterm 会把每次登录单独记一行，写入“在多台主机上运行”的文件夹。"
+draft = "machine"
+
 [msg.1c765b465153e5ba]
 ctx = "session menu"
 src = "External tools…"
@@ -5019,6 +5039,11 @@ src = "Bring back the last sync…"
 tgt = "恢复到上次同步…"
 draft = "machine"
 
+[msg.275854b5a2301f3c]
+src = "There is a file {file} on this host. Compose would take it for this project's own. Nothing was done."
+tgt = "此主机上有文件 {file}。Compose 会把它当成此项目的文件。未执行任何操作。"
+draft = "machine"
+
 [msg.27599ce0f5925b40]
 src = "invalid host `{host}`"
 tgt = "主机无效 `{host}`"
@@ -5756,11 +5781,6 @@ draft = "machine"
 [msg.2c9a44c084d287b0]
 src = "Session tree unlocked."
 tgt = "会话树已解锁。"
-draft = "machine"
-
-[msg.2cb4c83885e433f9]
-src = "Three sign-ins in a row failed. No other saved password is sent until you try again, so that no account gets locked."
-tgt = "连续三次登录失败。在您重试之前不会再发送其他已保存的密码，以免账户被锁定。"
 draft = "machine"
 
 [msg.2cd875403403d9a0]
@@ -7671,6 +7691,11 @@ src = "Stop"
 tgt = "停止"
 draft = "machine"
 
+[msg.3c6de635f3736683]
+src = "key file {name}"
+tgt = "密钥文件 {name}"
+draft = "machine"
+
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "下载文件夹"
@@ -9310,6 +9335,11 @@ src = "via {jump}"
 tgt = "经由 {jump}"
 draft = "machine"
 
+[msg.48447dc73c0097de]
+src = "Not signed in to: at {host} the SSH agent waited for somebody."
+tgt = "未登录：连接 {host} 时 SSH 代理在等待人工操作。"
+draft = "machine"
+
 [msg.485b5ae1aef71e34]
 src = "“{name}” didn't reach the remote: it changed or couldn't be read on this computer after it was copied. Copy it again."
 tgt = "“{name}”未到达远程：复制后它发生了变化，或在这台计算机上无法读取。请重新复制。"
@@ -10075,6 +10105,12 @@ draft = "machine"
 ctx = "toast action"
 src = "Not now"
 tgt = "暂不"
+draft = "machine"
+
+[msg.4db80540fcd93883]
+ctx = "board of hosts"
+src = "Connect"
+tgt = "连接"
 draft = "machine"
 
 [msg.4dc25114bd760032]
@@ -11402,6 +11438,11 @@ src = "New host key"
 tgt = "新的主机密钥"
 draft = "machine"
 
+[msg.57d21101c4e3c9f9]
+src = "saved login “{login}”"
+tgt = "已保存的登录信息“{login}”"
+draft = "machine"
+
 [msg.57d62a9c5b063309]
 src = "ProxyJump: every host of the chain, nearest first, with commas between them"
 tgt = "ProxyJump：链路中的所有主机，从最近的开始，用逗号分隔"
@@ -11813,6 +11854,11 @@ draft = "machine"
 [msg.5afb6c0ad434b976]
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 tgt = "XQuartz 未运行，因此此连接没有 X11：请启动 XQuartz，然后重新连接此标签页。"
+draft = "machine"
+
+[msg.5afe49293ee0a66b]
+src = "A sign-in failed. What it used isn't sent to any host again until you press the button of one that needs it, so that no account gets locked."
+tgt = "有一次登录失败。在您按下需要它的主机的按钮之前，所用的凭据不会再发送给任何主机，以免账户被锁定。"
 draft = "machine"
 
 [msg.5b0fc3f16bd6318c]
@@ -16684,6 +16730,11 @@ src = "Files isn't connected; reconnect, then press Upload again (the copy is ke
 tgt = "文件功能未连接；请重新连接后再次点击“上传”（已保留副本）"
 draft = "machine"
 
+[msg.820d826de9649837]
+src = "uses your SSH agent"
+tgt = "使用您的 SSH 代理"
+draft = "machine"
+
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "已发送“{label}”的已保存密码"
@@ -17759,6 +17810,11 @@ src = "No"
 tgt = "无"
 draft = "machine"
 
+[msg.8b1c963bf076a7c6]
+src = "From the folder {folder}"
+tgt = "来自文件夹 {folder}"
+draft = "machine"
+
 [msg.8b28d88e9d0fcd2d]
 src = "Processes of this host"
 tgt = "此主机的进程"
@@ -18613,6 +18669,11 @@ src = "run"
 tgt = "执行"
 draft = "machine"
 
+[msg.91f4a47a6cf33154]
+src = "This is the service that takes the connections to this host. Without it nobody can sign in any more, and you can't either, until somebody starts it again at the machine itself."
+tgt = "这是接受到此主机的连接的服务。没有它，任何人都无法再登录，您也不行，直到有人在机器本机上重新启动它。"
+draft = "machine"
+
 [msg.91f57a32863f3cda]
 ctx = "files placeholder heading"
 src = "FILES"
@@ -18936,6 +18997,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.94c26a0005c41f2c]
+src = "Use the SSH agent again"
+tgt = "再次使用 SSH 代理"
+draft = "machine"
+
 [msg.94cfd6784163b6a0]
 src = "agent keys by default, or ~/.ssh/id_ed25519"
 tgt = "默认使用 SSH 代理中的密钥，或 ~/.ssh/id_ed25519"
@@ -19229,6 +19295,11 @@ draft = "machine"
 [msg.9638613e652db811]
 src = "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
 tgt = "mosh 未安装。请用包管理器安装（sudo apt install mosh，sudo dnf install mosh）。"
+draft = "machine"
+
+[msg.964aeadbd0a3757d]
+src = "{names} and {n} more"
+tgt = "{names} 等，另有 {n} 个"
 draft = "machine"
 
 [msg.964af8365beec375]
@@ -19535,6 +19606,11 @@ src = "this session type has no terminal to log"
 tgt = "此会话类型没有可记录日志的终端"
 draft = "machine"
 
+[msg.993b1848598caf1a]
+src = "The runbook has changed. Look at the command again."
+tgt = "运维手册已更改。请重新查看该命令。"
+draft = "machine"
+
 [msg.9940307e9bbe2418]
 src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
 tgt = "{host} 上的 sudo 为以 root 打开文件询问 {other} 的密码，而不是 {user} 的密码。"
@@ -19821,6 +19897,11 @@ draft = "machine"
 [msg.9ae45551f64921bc]
 src = "S3 can't rename a folder. Make a new one and move the files through this computer."
 tgt = "S3 无法重命名文件夹。请新建一个文件夹，并通过这台计算机移动文件。"
+draft = "machine"
+
+[msg.9af28aaa7e7fd1b6]
+src = "Use the login “{login}” again"
+tgt = "再次使用登录信息“{login}”"
 draft = "machine"
 
 [msg.9af5a697b30555f4]
@@ -20747,6 +20828,11 @@ src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a 
 tgt = "按 Enter 添加一行。{asked} 每次都会询问，{filled} 则已填好一个值。"
 draft = "machine"
 
+[msg.a2287748fc7cab90]
+src = "PROD: not signed in to by itself. Open a tab, or press Connect below."
+tgt = "PROD：不会自动登录。请打开标签页，或按下方的“连接”。"
+draft = "machine"
+
 [msg.a248ff113ba4ad5e]
 ctx = "setting search words"
 src = "recent, number, count, home page, hide, last used"
@@ -20784,6 +20870,11 @@ draft = "machine"
 [msg.a286be9a1943e657]
 src = "Save to system store"
 tgt = "保存到系统存储"
+draft = "machine"
+
+[msg.a287676021e68e19]
+src = "No line can be written about the sign-ins ({why})."
+tgt = "无法写入登录记录（{why}）。"
 draft = "machine"
 
 [msg.a29014263607f0f6]
@@ -22211,6 +22302,11 @@ src = "C: copy address   ·   Esc: close"
 tgt = "C：复制地址   ·   Esc：关闭"
 draft = "machine"
 
+[msg.ade1afb7936667c8]
+src = "Ask every {n} s"
+tgt = "每 {n} 秒询问"
+draft = "machine"
+
 [msg.adee39acabbd4da5]
 ctx = "tab menu"
 src = "New session…"
@@ -23111,6 +23207,12 @@ src = "Unlock {host} ({tag})? Press again"
 tgt = "解锁 {host}（{tag}）？再按一次"
 draft = "machine"
 
+[msg.b46884529cc6a902]
+src_one = "{n} network"
+src_other = "{n} networks"
+tgt_other = "{n} 个网络"
+draft = "machine"
+
 [msg.b4700f5e652febd6]
 src = "“{name}” already exists on {host}"
 tgt = "“{name}”在 {host} 上已存在"
@@ -23150,6 +23252,11 @@ draft = "machine"
 [msg.b49fdbf8aa698f0d]
 src = "Plain text (printable output)"
 tgt = "纯文本（可打印的输出）"
+draft = "machine"
+
+[msg.b4a00d292fd8f5c1]
+src = "ID: {id}"
+tgt = "ID：{id}"
 draft = "machine"
 
 [msg.b4b3994895f80823]
@@ -25295,6 +25402,11 @@ src = "App setting (on)"
 tgt = "应用设置（开）"
 draft = "machine"
 
+[msg.c5131db4445a8485]
+src = "{host} · over its open tab"
+tgt = "{host} · 通过已打开的标签页"
+draft = "machine"
+
 [msg.c5168ad8dc2fdf00]
 src = "the connection ended"
 tgt = "连接已结束"
@@ -26197,6 +26309,11 @@ draft = "machine"
 [msg.cbc80393cfc5aff2]
 src = "Couldn't open the save dialog: {e}"
 tgt = "无法打开保存对话框：{e}"
+draft = "machine"
+
+[msg.cbcdbb2104ab5933]
+src = "Nothing is signed in to before you press Watch. Then, while the board is in front, MyXterm connects to these hosts as their rows say and asks each every {n} seconds for its load, with one read-only shell command. Nothing is installed. A host that would ask you something waits until you open its tab, and one of PROD until you press Connect."
+tgt = "在您按“监视”之前不会登录任何主机。之后，只要面板在前台，MyXterm 就按各行所示连接这些主机，每 {n} 秒用一条只读 shell 命令询问负载。不会安装任何东西。需要您回答问题的主机会等到您打开其标签页，PROD 主机则等到您按“连接”。"
 draft = "machine"
 
 [msg.cbcfb82a4cbb61d4]
@@ -28096,6 +28213,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
 tgt = "按键, 热键, 键位绑定, 键盘, 更改快捷键, 重新映射"
+draft = "machine"
+
+[msg.d9cb50e14f6f2fb0]
+src = "{thing} has other containers or networks now than in this list. Nothing was done; refresh the list."
+tgt = "{thing} 现在的容器或网络与此列表不同。未执行任何操作；请刷新列表。"
 draft = "machine"
 
 [msg.d9d1bd7e0cb8d898]
@@ -31487,6 +31609,11 @@ src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "这是驱动器列表，不是文件夹。请先打开一个驱动器。"
 draft = "machine"
 
+[msg.f2c06c5811efb082]
+src = "How often each host is asked. A press takes the next pace: a slower one leaves less in the hosts' own logs."
+tgt = "每台主机的询问频率。按一下切换到下一档：越慢，在主机自己的日志中留下的记录越少。"
+draft = "machine"
+
 [msg.f2c10916dd6a527c]
 src = "The page asked for a Kerberos sign-in; web tabs don't send one."
 tgt = "页面请求 Kerberos 登录；网页标签页不会发送。"
@@ -33116,11 +33243,6 @@ src = "PROD profiles are never granted"
 tgt = "PROD 配置文件永不授予"
 draft = "machine"
 
-[msg.feb02b674e69f727]
-src = "While the board is in front, MyXterm signs in to these hosts with their saved logins and asks each every 10 seconds for its load, with one read-only shell command. Nothing is installed; the hosts may log it. A host that would ask you something waits until you open its tab."
-tgt = "面板位于前台时，MyXterm 会使用已保存的登录信息登录这些主机，并每 10 秒用一条只读的 shell 命令询问每台主机的负载。不会安装任何内容；主机可能会记录此操作。需要向您提问的主机会等待您打开其标签页。"
-draft = "machine"
-
 [msg.feb94dc7bdd91f22]
 ctx = "palette search words"
 src = "top htop ps kill renice task manager"
@@ -33162,6 +33284,11 @@ draft = "machine"
 [msg.ff01e6d6f8c878c1]
 src = "Preferences were damaged ({why}) and were kept as {kept}. MyXterm started with default preferences: session logging is off until you turn it on again in Settings → Logging."
 tgt = "首选项已损坏（{why}），并保存为 {kept}。MyXterm 已使用默认首选项启动：会话日志处于关闭状态，直到你在“设置 → 日志”中重新开启。"
+draft = "machine"
+
+[msg.ff07f7e0fcfc8c7f]
+src = "The sign-in had no answer. It isn't tried again by itself."
+tgt = "登录没有得到响应。不会自动重试。"
 draft = "machine"
 
 [msg.ff113c23f7d7e95f]

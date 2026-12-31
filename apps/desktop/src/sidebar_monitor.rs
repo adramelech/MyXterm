@@ -26,6 +26,35 @@ const REMEMBERED: usize = 500;
 const KEPT: usize = 8;
 
 /// The connection a pane sits on.
+/// An open tab's connection for the board of hosts.
+pub(super) struct Lent {
+    pub link: Arc<dyn Channels>,
+    /// Its mark for a `df` that hangs.
+    pub hangs: Arc<Hangs>,
+    /// "ops@web-1 via bastion": whose connection it is.
+    pub host: String,
+}
+
+/// The account that a session signs in as, as a connection for it would find it out. `None`: its saved login wasn't
+/// read yet.
+fn signs_in_as(e: &Entry) -> Option<String> {
+    let of_login = |id: &String| crate::vault_io::cached(id).map(|c| c.username);
+    let user = match (&e.user, &e.credential) {
+        (Some(u), _) => Some(u.trim().to_owned()),
+        (None, Some(id)) => of_login(id)?,
+        (None, None) => None,
+    };
+    user.or_else(crate::connect::local_user)
+}
+
+/// Whether a tab's target is reached as the session's is now: the same jump hosts, proxy and engine.
+fn same_way(tab: &SshTarget, now: &SshTarget) -> bool {
+    use crate::place::Via;
+    tab.jump == now.jump
+        && Via::of(&tab.options) == Via::of(&now.options)
+        && tab.options.engine() == now.options.engine()
+}
+
 #[derive(Clone)]
 enum Seat {
     Engine(EngineLink),
@@ -282,18 +311,16 @@ impl Workspace {
         prod_allowed(self.monitor_prod, locked)
     }
 
-    /// The signed-in connection of an open tab of this session, for the board of hosts, with its mark for a `df` that
-    /// hangs. None that leads somewhere else than the session does now.
-    pub(super) fn monitor_link(
-        &mut self,
-        session: &Entry,
-        cx: &App,
-    ) -> Option<(Arc<dyn Channels>, Arc<Hangs>)> {
+    /// The signed-in connection of an open tab of this session, for the board of hosts. None that leads somewhere else
+    /// than the session does now, goes another way there, or is another account's.
+    pub(super) fn monitor_link(&mut self, session: &Entry, cx: &App) -> Option<Lent> {
+        let now = crate::connect::checked(session).ok()?;
+        let account = signs_in_as(session)?;
         let panes = self.tabs.iter().filter_map(|t| match t {
             Tab::Terminal(t) => Some(t.panes.iter()),
             _ => None,
         });
-        let seat = panes.flatten().find_map(|p| {
+        let (seat, host) = panes.flatten().find_map(|p| {
             if p.session.as_deref() != Some(session.id.as_str()) {
                 return None;
             }
@@ -301,15 +328,40 @@ impl Workspace {
             let Identity::Ssh(target) = v.identity() else {
                 return None;
             };
-            let same = target.host.eq_ignore_ascii_case(&session.host)
-                && target.port.unwrap_or(22) == session.port.unwrap_or(22);
+            if !same_way(target, &now) {
+                return None;
+            }
             let seat = self.monitor_seat(p)?;
+            // Of the connection itself, not of what the tab was opened with.
+            let (user, host, port) = match &seat {
+                Seat::Engine(link) => link.signed_in_as()?,
+                #[cfg(test)]
+                Seat::Fake(..) => (
+                    target.user.clone()?,
+                    target.host.clone(),
+                    target.port.unwrap_or(22),
+                ),
+            };
+            let same = user == account
+                && host.eq_ignore_ascii_case(&now.host)
+                && port == now.port.unwrap_or(22);
             let link = seat.channels();
             let up = same && !v.link().is_down() && !v.exited() && link.is_ready();
-            (up && crate::monitor::may_ask(link.server_software().as_deref())).then_some(seat)
+            if !up || !crate::monitor::may_ask(link.server_software().as_deref()) {
+                return None;
+            }
+            let there = SshTarget {
+                user: Some(user),
+                ..target.clone()
+            };
+            Some((seat, processes_view::host_words(&there)))
         })?;
         let hangs = self.hangs(&seat);
-        Some((seat.channels(), hangs))
+        Some(Lent {
+            link: seat.channels(),
+            hangs,
+            host,
+        })
     }
 
     /// Why the board of hosts doesn't ask this session's host.

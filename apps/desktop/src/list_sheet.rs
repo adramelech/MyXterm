@@ -170,6 +170,10 @@ pub(super) trait Source: Sized + 'static {
     ) -> bool;
     /// Whether what the question is about belongs to production, read fresh.
     fn prod(&self, act: &Self::Act, cx: &App) -> bool;
+    /// Whether [`Question::name`] is typed first.
+    fn typed(&self, act: &Self::Act, cx: &App) -> bool {
+        self.prod(act, cx)
+    }
     /// The question was answered with yes.
     fn go(v: &mut ListSheet<Self>, act: Self::Act, cx: &mut Context<ListSheet<Self>>);
     /// Whether [`Self::page`] is shown instead of the list: a form, a certificate.
@@ -410,7 +414,7 @@ impl<S: Source> ListSheet<S> {
                 cx.notify();
             });
         });
-        let at = match self.s.prod(&q.act, cx) {
+        let at = match self.s.typed(&q.act, cx) {
             true => At::Name,
             false => At::Cancel,
         };
@@ -432,9 +436,14 @@ impl<S: Source> ListSheet<S> {
     fn may_go(&self, cx: &App) -> bool {
         self.question.as_ref().is_some_and(|q| {
             q.checked == Some(Ok(()))
-                && (!self.s.prod(&q.q.act, cx)
+                && (!self.s.typed(&q.q.act, cx)
                     || !q.q.name.is_empty() && q.typed.read(cx).text().trim() == q.q.name)
         })
+    }
+
+    #[cfg(test)]
+    pub fn question_text(&self) -> String {
+        (self.question.as_ref()).map_or_else(String::new, |q| q.q.text.join("\n"))
     }
 
     #[cfg(test)]
@@ -533,9 +542,9 @@ impl<S: Source> ListSheet<S> {
 
     fn step(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         let next = |i: usize, n: usize| (i + if back { n - 1 } else { 1 }) % n;
-        let prod = (self.question.as_ref()).is_some_and(|q| self.s.prod(&q.q.act, cx));
+        let typed = (self.question.as_ref()).is_some_and(|q| self.s.typed(&q.q.act, cx));
         if let Some(q) = self.question.as_mut() {
-            let stops: &[At] = match prod {
+            let stops: &[At] = match typed {
                 true => &[At::Name, At::Cancel, At::Do],
                 false => &[At::Cancel, At::Do],
             };
@@ -854,6 +863,8 @@ impl<S: Source> ListSheet<S> {
                 tr!(safety, "This belongs to PROD.").into(),
                 color::PROD_TEXT,
             ));
+        }
+        if self.s.typed(&a.q.act, cx) {
             v.push(line(
                 tr!(safety, "Type its name to go on: {name}", name = a.q.name),
                 color::TEXT,

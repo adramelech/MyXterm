@@ -11,7 +11,7 @@ use super::sidebar_monitor::{bytes, percent};
 use super::*;
 use crate::text_input::TextInput;
 use myxterm_files::Channels;
-use myxterm_monitor::procs::{self, Act, Column, NICE, Outcome, Row, Trouble, Word};
+use myxterm_monitor::procs::{self, Act, Column, NICE, Ours, Outcome, Row, Trouble, Word};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -20,9 +20,11 @@ const ANSWER: Duration = Duration::from_secs(20);
 /// The host whose things a sheet lists, and the connection it is asked over.
 #[derive(Clone)]
 pub(super) struct Whose {
-    /// "ops@web-1 via bastion", the identity strip's own text.
+    /// "ops@web-1 via bastion", as the connection was signed in to.
     pub host: String,
     pub env: Option<String>,
+    /// The saved session it came from: when that becomes production, so does this.
+    pub session: Option<String>,
     /// The terminal it was opened from: its PROD state counts, as it is when it is asked for.
     pub view: Option<Entity<TerminalView>>,
     pub link: Arc<dyn Channels>,
@@ -30,8 +32,11 @@ pub(super) struct Whose {
 
 impl Whose {
     pub fn prod(&self, cx: &App) -> bool {
+        let now = self.session.as_deref().and_then(crate::place::environment);
+        let is = |env: Option<&str>| env.is_some_and(myxterm_sessions::is_prod_env);
         (self.view.as_ref()).is_some_and(|v| v.read(cx).link().prod())
-            || (self.env.as_deref()).is_some_and(myxterm_sessions::is_prod_env)
+            || is(self.env.as_deref())
+            || is(now.as_deref())
     }
 
     /// The environment as the plate says it.
@@ -55,9 +60,19 @@ impl Whose {
     }
 }
 
+/// "ops@web-1 via bastion".
+pub(super) fn host_words(target: &SshTarget) -> String {
+    match &target.jump {
+        Some(j) => tr!("{target} via {jump}", target = target.label(), jump = j),
+        None => target.label(),
+    }
+}
+
 pub(super) struct Processes {
     whose: Whose,
     list: Vec<Row>,
+    /// The account that the host says asks: it is what can end a process, whatever the head says.
+    account: String,
     by: Column,
     more: bool,
     trouble: Option<String>,
@@ -89,11 +104,12 @@ fn called(r: &Row) -> String {
     tr!("{name}, process {pid}", name = r.name, pid = r.id.pid)
 }
 
-/// What is typed on production: the name, else, when that can't be typed, the number.
+/// What is typed on production: the name and the number, since a process calls itself what it likes. Only the number
+/// when the name can't be typed.
 fn typed_name(r: &Row) -> String {
     let plain = |c: char| c.is_ascii_graphic() || c == ' ';
     match !r.name.is_empty() && r.name.trim() == r.name && r.name.chars().all(plain) {
-        true => r.name.clone(),
+        true => format!("{} {}", r.name, r.id.pid),
         false => r.id.pid.to_string(),
     }
 }
@@ -141,7 +157,7 @@ fn result(r: &Row, host: &str, act: Act, said: Result<Outcome, String>) -> (bool
             tr!("{name} on {host} has ended.", name = name, host = host),
         ),
         Ok(Outcome::Gone) => (true, format!("{name}: {}", gone())),
-        Ok(Outcome::Still | Outcome::Here) => (
+        Ok(Outcome::Still | Outcome::Here(_)) => (
             true,
             tr!(
                 "{name} was asked to end and still runs. It may need a moment, or it ignores this.",
@@ -189,7 +205,7 @@ fn state(c: char) -> &'static str {
 
 impl Processes {
     fn take(&mut self, l: procs::List) {
-        (self.list, self.more) = (l.rows, l.more);
+        (self.list, self.more, self.account) = (l.rows, l.more, l.account);
         procs::sort(&mut self.list, self.by);
     }
 
@@ -227,7 +243,7 @@ fn submit(v: &mut View, window: &mut Window, cx: &mut Context<View>) {
 
 /// The question before something is done to a process.
 fn ask_first(v: &mut View, r: Row, act: Act, window: &mut Window, cx: &mut Context<View>) {
-    let host = &v.s.whose.host;
+    let host = v.s.whose(cx).1;
     let (title, what, go) = match act {
         Act::Kill => (
             tr!("Force {name} to end?", name = called(&r)),
@@ -253,10 +269,21 @@ fn ask_first(v: &mut View, r: Row, act: Act, window: &mut Window, cx: &mut Conte
         text.push(tr!("Priority: {from} \u{2192} {to}", from = r.nice, to = n));
     }
     text.push(what.into());
-    if r.ours && !matches!(act, Act::Nice(_)) {
-        text.push(
-            tr!("MyXterm's own connection to this host runs through it and ends with it.").into(),
-        );
+    if !matches!(act, Act::Nice(_)) {
+        match r.ours {
+            Ours::Not => {}
+            Ours::Connection => text.push(
+                tr!("MyXterm's own connection to this host runs through it and ends with it.")
+                    .into(),
+            ),
+            Ours::Service => text.push(
+                tr!(
+                    safety,
+                    "This is the service that takes the connections to this host. Without it nobody can sign in any more, and you can't either, until somebody starts it again at the machine itself."
+                )
+                .into(),
+            ),
+        }
     }
     let q = Question {
         title,
@@ -265,6 +292,7 @@ fn ask_first(v: &mut View, r: Row, act: Act, window: &mut Window, cx: &mut Conte
         name: typed_name(&r),
         act: (r.clone(), act),
     };
+    let name = r.name.clone();
     let look = ask_act(
         v.s.whose.clone(),
         r,
@@ -273,7 +301,11 @@ fn ask_first(v: &mut View, r: Row, act: Act, window: &mut Window, cx: &mut Conte
     );
     let look = async move {
         match look.await? {
-            Outcome::Here => Ok(()),
+            Outcome::Here(now) if now == name => Ok(()),
+            Outcome::Here(now) => Err(tr!(
+                "This process is another program now: {name}. Nothing was done; refresh the list.",
+                name = now
+            )),
             Outcome::Gone => Err(gone()),
             _ => Err(unreadable()),
         }
@@ -393,7 +425,16 @@ impl Source for Processes {
     }
 
     fn whose(&self, cx: &App) -> (Option<String>, String) {
-        (self.whose.plate(cx), self.whose.host.clone())
+        let host = &self.whose.host;
+        let text = match self.account.is_empty() {
+            true => host.clone(),
+            false => tr!(
+                "{host}, signed in as {account}",
+                host = host,
+                account = self.account
+            ),
+        };
+        (self.whose.plate(cx), text)
     }
 
     fn of_row(&self, i: usize) -> Vec<Press> {
@@ -489,6 +530,12 @@ impl Source for Processes {
 
     fn prod(&self, _: &Self::Act, cx: &App) -> bool {
         self.whose.prod(cx)
+    }
+
+    /// Without the service nobody gets back in: that is typed everywhere.
+    fn typed(&self, act: &Self::Act, cx: &App) -> bool {
+        let (r, what) = act;
+        self.prod(act, cx) || r.ours == Ours::Service && !matches!(what, Act::Nice(_))
     }
 
     fn go(v: &mut View, (r, act): Self::Act, cx: &mut Context<View>) {
@@ -632,14 +679,16 @@ impl Workspace {
             cx.notify();
             return None;
         };
-        let host = match &target.jump {
-            Some(j) => tr!("{target} via {jump}", target = target.label(), jump = j),
-            None => target.label(),
-        };
+        let mut target = target.clone();
+        // The account that was signed in to, also when the session names none.
+        let real = pane.link.as_ref().and_then(|l| l.signed_in_as());
+        target.user = real.map(|(user, ..)| user).or(target.user);
+        let host = host_words(&target);
         let env = self.pane_env(pane, cx);
         Some(Whose {
             host,
             env,
+            session: pane.session.clone(),
             view: Some(view),
             link,
         })
@@ -660,6 +709,7 @@ impl Workspace {
     ) {
         let s = Processes {
             whose,
+            account: String::new(),
             list: Vec::new(),
             by: Column::default(),
             more: false,

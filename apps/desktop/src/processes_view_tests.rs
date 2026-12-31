@@ -121,7 +121,7 @@ pub(in crate::workspace) fn host(
             one(812, "postgres", 1, 150, 25600),
         );
         format!(
-            "{m} on Linux 50 4096\n{m} a\ncpu  100 0 0 900\ncpu0 1\n{then}{jobs}{m} b\ncpu  200 0 0 1000\ncpu0 1\n\
+            "{m} on Linux 50 4096\n{m} as deploy\n{m} a\ncpu  100 0 0 900\ncpu0 1\n{then}{jobs}{m} b\ncpu  200 0 0 1000\ncpu0 1\n\
              {kernel}{now}{jobs}{m} own\n812 70 postgres\n{m} cmd\n\
              812/cmdline:/usr/bin/postgres\0-D\0/var/lib/db\0\n{}{m} end\n",
             (0..n)
@@ -136,6 +136,7 @@ fn sheet(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Entity<View> {
         let whose = ws.front_host("", window, cx).expect("a host");
         let s = Processes {
             whose,
+            account: String::new(),
             list: Vec::new(),
             by: Column::default(),
             more: false,
@@ -159,7 +160,7 @@ fn end_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 0);
     let h = Scripted::new(host(3000, |a| {
         match a[2] {
-            "look" => "here",
+            "look" => "here\njob-2999",
             "TERM" => "ended",
             "nice" => "nice 5",
             other => panic!("{other}"),
@@ -248,7 +249,7 @@ fn prod_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 0);
     let h = Scripted::new(host(1, |a| {
         match a[2] {
-            "look" => "here",
+            "look" => "here\npostgres",
             _ => "no\nkill: (812) - Operation not permitted",
         }
         .into()
@@ -257,7 +258,13 @@ fn prod_child(cx: &mut TestAppContext) {
     let v = sheet(&ws, cx);
     cx.run_until_parked();
     v.read_with(cx, |v, cx| {
-        assert_eq!(v.s.whose(cx).0.as_deref(), Some("prod"))
+        let (env, host) = v.s.whose(cx);
+        assert_eq!(env.as_deref(), Some("prod"));
+        // The account that the host says, not the one of the session.
+        assert!(
+            host.contains("ops@web-1") && host.ends_with("deploy"),
+            "{host}"
+        );
     });
     // A change of priority asks here too.
     pass(1, cx);
@@ -273,7 +280,11 @@ fn prod_child(cx: &mut TestAppContext) {
     pass(1, cx);
     click("list-sheet-do", cx);
     assert_eq!(h.asked().len(), 1, "only looked at: no name typed");
+    // A process calls itself what it likes: the name alone is not enough.
     cx.simulate_input("postgres");
+    click("list-sheet-do", cx);
+    assert!(h.asked().is_empty());
+    cx.simulate_input(" 812");
     click("list-sheet-do", cx);
     cx.run_until_parked();
     assert_eq!(args(&h.asked()[0])[1..], ["812", "77", "KILL", "0"]);
@@ -290,12 +301,69 @@ fn prod_child(cx: &mut TestAppContext) {
     click("processes-end", cx);
     cx.run_until_parked();
     assert!(v.read_with(cx, |v, _| v.asks() && !v.checked()));
-    cx.simulate_input("postgres");
+    cx.simulate_input("postgres 812");
     pass(1, cx);
     h.asked();
     click("list-sheet-do", cx);
     cx.run_until_parked();
     assert!(h.asked().is_empty());
+    cx.simulate_keystrokes("escape");
+
+    // The same process, but it runs another program since: not what was chosen.
+    h.now(host(1, |_| "here\nbash".into()));
+    click("processes-end", cx);
+    cx.run_until_parked();
+    assert!(v.read_with(cx, |v, _| v.asks() && !v.checked()));
+}
+
+/// The board opened it over its own connection, no tab stands behind it: the session is asked what it is now.
+#[test]
+fn a_session_that_becomes_production_is_one_here_too() {
+    in_profile(&format!("{CHILD}became_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_session_that_becomes_production_is_one_here_too"]
+fn became_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    let h = Scripted::new(host(1, |_| "here\npostgres".into()));
+    in_front(&ws, None, &h, cx);
+    let v = sheet(&ws, cx);
+    cx.run_until_parked();
+    let id = ws.read_with(cx, |ws, _| {
+        ws.store.as_ref().expect("store").entries()[0].id.clone()
+    });
+    v.update(cx, |v, _| {
+        v.s.whose.view = None;
+        assert_eq!(v.s.whose.session.as_ref(), Some(&id));
+    });
+    let act = v.read_with(cx, |v, _| (v.s.list[0].clone(), Act::End));
+    let prod =
+        |cx: &VisualTestContext| v.read_with(cx, |v, cx| (v.s.prod(&act, cx), v.s.typed(&act, cx)));
+    assert_eq!(prod(cx), (false, false));
+    ws.update(cx, |ws, _| {
+        let store = ws.store.as_mut().expect("store");
+        let mut e = store.get(&id).expect("session").clone();
+        e.environment = Some("prod".into());
+        store.update(e).expect("update");
+    });
+    assert_eq!(prod(cx), (true, true));
+    // Without the service nobody gets back in: its name is typed everywhere.
+    ws.update(cx, |ws, _| {
+        let store = ws.store.as_mut().expect("store");
+        let mut e = store.get(&id).expect("session").clone();
+        e.environment = None;
+        store.update(e).expect("update");
+    });
+    let service = Row {
+        ours: Ours::Service,
+        ..act.0.clone()
+    };
+    v.read_with(cx, |v, cx| {
+        assert!(v.s.typed(&(service.clone(), Act::End), cx));
+        assert!(!v.s.typed(&(service, Act::Nice(5)), cx));
+    });
 }
 
 #[test]

@@ -10,10 +10,17 @@ use gpui::{TestAppContext, VisualTestContext};
 const CHILD: &str = "workspace::stock_view::tests::";
 const A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-/// The words behind the command's text: a kind for a list, else engine, kind, name and what it is compared with.
-fn words(command: &str) -> Vec<&str> {
+const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+/// The words behind the command's text: the one of this answer, then a kind for a list, else engine, kind, name and what
+/// it is compared with.
+fn all_words(command: &str) -> Vec<&str> {
     let (_, args) = command.rsplit_once("' myxterm-containers ").expect("ours");
     args.split(' ').collect()
+}
+
+fn words(command: &str) -> Vec<&str> {
+    all_words(command).split_off(1)
 }
 
 fn list_of(kind: &str) -> String {
@@ -26,21 +33,40 @@ fn list_of(kind: &str) -> String {
             .collect(),
         "network" => format!("{A}|bridge|bridge"),
         _ => {
-            format!("{A}|Up 3 hours|shop|web|/srv/shop\n{A}|Exited (0) 1 day ago|shop|db|/srv/shop")
+            let of = |id: &str, up: &str, name: &str, folder: &str| {
+                format!(
+                    "{id}|{up}|{name}|\"shop\"|\"web\"|\"{folder}\"|\"{folder}/compose.yaml\"\n"
+                )
+            };
+            of(A, "Up 3 hours", "shop-web-1", "/srv/shop")
+                + &of(B, "Exited (0) 1 day ago", "shop-db-1", "/srv/shop")
+                + &format!("net|{A}|shop_default|\"shop\"")
         }
     };
-    format!("MYXCONT1 engine docker\n{rows}\nMYXCONT1 rc 0\nMYXCONT1 end\n")
+    format!("M engine docker\n{rows}\nM rc 0\nM end\n")
 }
 
 fn host(command: &str) -> String {
-    match words(command)[..] {
+    let said = match words(command)[..] {
         [kind] => list_of(kind),
-        _ if command.contains("MYXCONT1 text") => {
+        _ if command.contains("m text") => {
             let lines: String = (0..400).map(|i| format!("  line {i}\n")).collect();
-            format!("MYXCONT1 text\n{lines}MYXCONT1 rc 0\n")
+            format!("M text\n{lines}M rc 0\n")
         }
-        _ => "MYXCONT1 rc 0\n".into(),
-    }
+        _ => "M rc 0\n".into(),
+    };
+    marked(command, &said)
+}
+
+/// `said` with the marks that belong to this command.
+fn marked(command: &str, said: &str) -> String {
+    let mark = format!("MYXCONT1 {} ", all_words(command)[0]);
+    (said.lines())
+        .map(|l| match l.strip_prefix("M ") {
+            Some(l) => format!("{mark}{l}\n"),
+            None => format!("{l}\n"),
+        })
+        .collect()
 }
 
 fn sheet(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Entity<View> {
@@ -162,14 +188,29 @@ fn prod_child(cx: &mut TestAppContext) {
     cx.simulate_input("shop");
     click("list-sheet-do", cx);
     cx.run_until_parked();
-    assert_eq!(words(&h.asked()[0])[..3], ["docker", "project", "shop"]);
+    // The host compares the containers and networks that the question was about.
+    let (a, b, n) = (&A[..12], &B[..12], format!("n{}", &A[..12]));
+    assert_eq!(
+        words(&h.asked()[0]),
+        ["docker", "project", "shop", a, b, &n]
+    );
     // To start one asks too, but without its name.
     assert_eq!(ask("stock-start", cx), 2, "done, and the list anew");
 
+    // The question about its end names every part of it.
+    click("stock-remove", cx);
+    cx.run_until_parked();
+    let text = v.read_with(cx, |v, _| v.question_text());
+    for part in ["/srv/shop", "shop-web-1", "shop-db-1", "shop_default"] {
+        assert!(text.contains(part), "{part}: {text}");
+    }
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+
     // Replaced meanwhile: said, and nothing is done.
     h.now(|c| match words(c)[..] {
-        [kind] => list_of(kind),
-        _ => "MYXCONT1 gone\n".into(),
+        [kind] => marked(c, &list_of(kind)),
+        _ => marked(c, "M gone\n"),
     });
     click("stock-remove", cx);
     cx.run_until_parked();

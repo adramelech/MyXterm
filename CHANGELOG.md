@@ -8,7 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
-- **Board of hosts (MON-002)**: the CPU, load, memory, fullest disk and network of up to 100 chosen hosts on one page, with a line of the last three hours and a mark from a percentage you set. It uses the connections of open tabs or the sessions' saved logins, installs nothing, and asks only while you can see it. A host that doesn't answer never holds up the others.
+- **Board of hosts (MON-002)**: the CPU, load, memory, fullest disk and network of up to 100 chosen hosts on one page, with a line of the last three hours and a mark from a percentage you set. It begins with a list that says how each host would be signed in to, uses the connections of open tabs or the sessions' saved logins, installs nothing, and asks only while you can see it. PROD hosts are connected to only by a press, and a login that is refused once isn't sent to other hosts. A host that doesn't answer never holds up the others.
 - **Processes of a host (MON-003)**: "All processes…" in the Monitor panel lists the processes of a Linux host, sorted and searchable. End one or change its priority: the question names host and process, and nothing is done if the number belongs to another process by then.
 - **Graphics cards (MON-004)**: a host with NVIDIA cards shows their load, memory and temperature in the Monitor panel and on the board.
 - **Runbooks (AUTO-106)**: Markdown notes for a session or a folder, in a panel under the session list. A click on a command puts it into the terminal's line; nothing runs by itself, and commands with variables ask for them first.

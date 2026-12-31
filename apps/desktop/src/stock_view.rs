@@ -8,7 +8,9 @@ use super::list_sheet::{Cell, Head, Line, ListSheet, Press, Question, Source};
 use super::processes_view::Whose;
 use super::*;
 use gpui::{ScrollStrategy, UniformListScrollHandle};
-use myxterm_containers::stock::{self, Act, Answer, Done, Found, Item, Kind as Sort, Thing};
+use myxterm_containers::stock::{
+    self, Act, Answer, Done, Found, Item, Kind as Sort, Part, Thing, Word,
+};
 use myxterm_containers::{Engine, MAX_ANSWER, Trouble};
 use std::time::Duration;
 
@@ -69,14 +71,35 @@ fn called(t: &Thing) -> String {
 }
 
 fn gone(t: &Thing) -> String {
-    tr!(
-        "{thing} was removed or replaced meanwhile. Nothing was done.",
-        thing = called(t)
-    )
+    match t.kind() {
+        Sort::Project => tr!(
+            "{thing} has other containers or networks now than in this list. Nothing was done; refresh the list.",
+            thing = called(t)
+        ),
+        _ => tr!(
+            "{thing} was removed or replaced meanwhile. Nothing was done.",
+            thing = called(t)
+        ),
+    }
 }
 
 fn unreadable() -> String {
     tr!("The host's answer can't be read.").into()
+}
+
+fn word() -> Result<Word, String> {
+    Word::new().map_err(|e| e.to_string())
+}
+
+/// The names of what a question is about, all of them up to a number that can be read.
+fn names(parts: &[Part]) -> String {
+    const SHOWN: usize = 12;
+    let first: Vec<&str> = parts.iter().take(SHOWN).map(|p| p.name.as_str()).collect();
+    let first = first.join(", ");
+    match parts.len().saturating_sub(SHOWN) {
+        0 => first,
+        more => tr!("{names} and {n} more", names = first, n = more),
+    }
 }
 
 fn trouble_words(e: Engine, t: &Trouble) -> String {
@@ -118,6 +141,10 @@ fn no(t: &Thing, done: Done) -> String {
             "This host has docker without its compose plugin, which is what removes a project. Nothing was done."
         )
         .into(),
+        Done::File(file) => tr!(
+            "There is a file {file} on this host. Compose would take it for this project's own. Nothing was done.",
+            file = file
+        ),
         Done::Not(why) => trouble_words(t.engine, &why),
         Done::Ok | Done::NotUnderstood => unreadable(),
     }
@@ -142,11 +169,12 @@ impl Stock {
     fn look_into(v: &mut View, t: Thing, cx: &mut Context<View>) {
         let (whose, exec) = (v.s.whose.clone(), cx.background_executor().clone());
         (v.s.asking, v.s.trouble) = (true, None);
-        let command = stock::inspect(&t);
         v.ask(
             async move {
+                let word = word()?;
+                let command = stock::inspect(&word, &t);
                 let said = whose.ask(command, MAX_ANSWER, ANSWER, exec).await?;
-                stock::parse_inspect(said.as_bytes())
+                stock::parse_inspect(&word, said.as_bytes())
                     .map_err(|d| no(&t, d))
                     .map(|l| (called(&t), l))
             },
@@ -205,6 +233,13 @@ fn ask_first(v: &mut View, t: Thing, act: Act, window: &mut Window, cx: &mut Con
         ),
     };
     let mut text = vec![tr!("On {host}", host = v.s.whose.host)];
+    // Two networks can have one name, and an image several.
+    let id = match &t.item {
+        Item::Image(i) => Some(i.id.short()),
+        Item::Network(n) => Some(n.id.short()),
+        Item::Volume(_) | Item::Project(_) => None,
+    };
+    text.extend(id.map(|id| tr!("ID: {id}", id = id)));
     match (&t.item, act) {
         (Item::Image(_), _) => text.push(
             tr!(
@@ -223,11 +258,22 @@ fn ask_first(v: &mut View, t: Thing, act: Act, window: &mut Window, cx: &mut Con
                 .into(),
         ),
         (Item::Project(p), _) => {
-            text.push(trn!(n = p.all, one = "{n} container", other = "{n} containers"));
-            if !p.services.is_empty() {
-                text.push(p.services.join(", "));
+            if !p.folder.is_empty() {
+                text.push(tr!("From the folder {folder}", folder = p.folder));
             }
+            text.push(format!(
+                "{}: {}", // l10n: not-ui put together from translated parts
+                trn!(n = p.parts.len(), one = "{n} container", other = "{n} containers"),
+                names(&p.parts)
+            ));
             if act == Act::Remove {
+                if !p.networks.is_empty() {
+                    text.push(format!(
+                        "{}: {}", // l10n: not-ui put together from translated parts
+                        trn!(n = p.networks.len(), one = "{n} network", other = "{n} networks"),
+                        names(&p.networks)
+                    ));
+                }
                 text.push(
                     tr!("Its containers and networks are removed, and what was changed inside the containers is lost. Its volumes stay.")
                         .into(),
@@ -260,10 +306,11 @@ fn run(
 ) -> impl Future<Output = Result<Done, String>> + Send + 'static {
     let exec = cx.background_executor().clone();
     async move {
-        let command = stock::act(act, &t).ok_or_else(unreadable)?;
+        let word = word()?;
+        let command = stock::act(&word, act, &t).ok_or_else(unreadable)?;
         let within = if act == Act::Look { ANSWER } else { ACT };
         let said = whose.ask(command, MAX_ANSWER, within, exec).await?;
-        Ok(stock::parse_act(said.as_bytes()))
+        Ok(stock::parse_act(&word, said.as_bytes()))
     }
 }
 
@@ -271,8 +318,8 @@ fn run(
 fn running(p: &stock::Project) -> String {
     match p.running {
         0 => tr!(ctx = "containers of a host", "stopped").into(),
-        n if n == p.all => tr!(ctx = "containers of a host", "running").into(),
-        n => tr!("{n} of {all} running", n = n, all = p.all),
+        n if n == p.parts.len() => tr!(ctx = "containers of a host", "running").into(),
+        n => tr!("{n} of {all} running", n = n, all = p.parts.len()),
     }
 }
 
@@ -296,10 +343,11 @@ impl Source for Stock {
         );
         v.ask(
             async move {
+                let word = word()?;
                 let said = whose
-                    .ask(stock::list(sort), MAX_ANSWER, ANSWER, exec)
+                    .ask(stock::list(&word, sort), MAX_ANSWER, ANSWER, exec)
                     .await?;
-                match stock::parse(sort, said.as_bytes()) {
+                match stock::parse(&word, sort, said.as_bytes()) {
                     Answer::Found(f) => Ok(f),
                     Answer::NoEngine => {
                         Err(tr!("This host has neither docker nor podman.").to_owned())
@@ -340,7 +388,7 @@ impl Source for Stock {
                     Item::Project(p) => {
                         let col = match p.running {
                             0 => color::TEXT_TERTIARY,
-                            n if n == p.all => color::OK,
+                            n if n == p.parts.len() => color::OK,
                             _ => color::WARN,
                         };
                         (
@@ -351,9 +399,15 @@ impl Source for Stock {
                         )
                     }
                 };
+                let same = match &t.item {
+                    Item::Image(i) => i.id.short(),
+                    Item::Network(n) => n.id.short(),
+                    Item::Project(p) => p.files.as_str(),
+                    Item::Volume(_) => "",
+                };
                 Line {
-                    // An image can have several names, a name one image.
-                    key: format!("{engine} {}", t.name()), // l10n: not-ui a key
+                    // An image can have several names, and a name several networks or projects.
+                    key: format!("{engine} {} {same}", t.name()), // l10n: not-ui a key
                     dot,
                     env: None,
                     whole: [t.name(), engine, &a, &b, &c]

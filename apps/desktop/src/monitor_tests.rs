@@ -313,10 +313,11 @@ fn graphics_cards_are_asked_for_only_where_there_are_some(cx: &mut TestAppContex
 #[gpui::test]
 fn a_slower_pace_has_its_second_answer_soon(cx: &mut TestAppContext) {
     let host = Host::new(cx);
-    let m = cx.new(|_| {
-        Monitor::new(Arc::new(Link(host.clone())), Arc::default()).every(Duration::from_secs(10))
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
+    m.update(cx, |m, cx| {
+        m.look.every(Duration::from_secs(10));
+        m.start(cx)
     });
-    m.update(cx, |m, cx| m.start(cx));
     watched(&m, 3, cx);
     assert_eq!(host.asked(), "(csmds");
     m.read_with(cx, |m, _| {
@@ -324,6 +325,32 @@ fn a_slower_pace_has_its_second_answer_soon(cx: &mut TestAppContext) {
     });
     watched(&m, 24, cx);
     assert_eq!(host.asked(), "ss");
+    // Slower still from the next question on.
+    m.update(cx, |m, _| m.look.every(Duration::from_secs(60)));
+    watched(&m, 12, cx);
+    host.asked();
+    watched(&m, 180, cx);
+    let asked = host.asked().matches('s').count();
+    assert!((2..=3).contains(&asked), "{asked}");
+}
+
+/// `nvidia-smi` wakes the cards: at the pace of many hosts it runs once a minute.
+#[gpui::test]
+fn a_slower_pace_asks_the_cards_once_a_minute(cx: &mut TestAppContext) {
+    let host = Host::new(cx);
+    *host.says.lock().expect("says") = Some(Box::new(|q| match q {
+        "c" => Some("2\n\n\ncards\n".into()),
+        "g" => Some("0, RTX 3090, 97, 10240, 24576, 71\n".into()),
+        _ => None,
+    }));
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
+    m.update(cx, |m, cx| {
+        m.look.every(Duration::from_secs(10));
+        m.start(cx)
+    });
+    watched(&m, 300, cx);
+    let asked = host.asked().matches('g').count();
+    assert!((1..=6).contains(&asked), "{asked}");
 }
 
 /// Fable's review M4: `df` may hang for ever, and what hangs stays on the host.

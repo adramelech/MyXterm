@@ -267,6 +267,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "In diesem Build gibt es keine Signaturschlüssel: Er vertraut keinen Update-Daten."
 draft = "machine"
 
+[msg.023c3e1f0144cde1]
+src = "This process is another program now: {name}. Nothing was done; refresh the list."
+tgt = "Dieser Prozess ist jetzt ein anderes Programm: {name}. Es wurde nichts getan; aktualisieren Sie die Liste."
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -852,6 +857,11 @@ draft = "machine"
 ctx = "panel title"
 src = "Details"
 tgt = "Details"
+draft = "machine"
+
+[msg.05e9ccd1e882e8d0]
+src = "Not signed in to: the login “{login}” wasn't taken by {host}."
+tgt = "Nicht angemeldet: Die Anmeldung „{login}“ wurde von {host} nicht angenommen."
 draft = "machine"
 
 [msg.06187dd75c40d536]
@@ -1483,6 +1493,11 @@ draft = "machine"
 ctx = "state of a process"
 src = "stopped"
 tgt = "angehalten"
+draft = "machine"
+
+[msg.0ada7ced0a7a9865]
+src = "{host}, signed in as {account}"
+tgt = "{host}, angemeldet als {account}"
 draft = "machine"
 
 [msg.0ae42db7dbcd4c52]
@@ -3612,6 +3627,11 @@ src = "{keys} already does something in MyXterm's forms, file lists or remote de
 tgt = "{keys} hat in den Formularen, Dateilisten oder Remotedesktops von MyXterm schon eine Aufgabe."
 draft = "machine"
 
+[msg.1c7237531c956780]
+src = "The hosts log each sign-in, and with auditing also every question. A board that is open all day can look like a scan there: tell those who watch these logs. MyXterm writes its own line about each sign-in to the folder of Run on hosts."
+tgt = "Die Hosts protokollieren jede Anmeldung und mit Auditing auch jede Frage. Eine Übersicht, die den ganzen Tag offen ist, kann dort wie ein Scan aussehen: Sagen Sie denen Bescheid, die diese Protokolle beobachten. MyXterm schreibt zu jeder Anmeldung eine eigene Zeile in den Ordner von „Auf Hosts ausführen“."
+draft = "machine"
+
 [msg.1c765b465153e5ba]
 ctx = "session menu"
 src = "External tools…"
@@ -5074,6 +5094,11 @@ src = "Bring back the last sync…"
 tgt = "Letzten Sync-Stand zurückholen…"
 draft = "machine"
 
+[msg.275854b5a2301f3c]
+src = "There is a file {file} on this host. Compose would take it for this project's own. Nothing was done."
+tgt = "Auf diesem Host gibt es eine Datei {file}. Compose würde sie für die dieses Projekts halten. Es wurde nichts getan."
+draft = "machine"
+
 [msg.27599ce0f5925b40]
 src = "invalid host `{host}`"
 tgt = "ungültiger Host `{host}`"
@@ -5820,11 +5845,6 @@ draft = "machine"
 [msg.2c9a44c084d287b0]
 src = "Session tree unlocked."
 tgt = "Sitzungsbaum entsperrt."
-draft = "machine"
-
-[msg.2cb4c83885e433f9]
-src = "Three sign-ins in a row failed. No other saved password is sent until you try again, so that no account gets locked."
-tgt = "Drei Anmeldungen hintereinander sind fehlgeschlagen. Es wird kein weiteres gespeichertes Passwort gesendet, bis Sie es erneut versuchen, damit kein Konto gesperrt wird."
 draft = "machine"
 
 [msg.2cd875403403d9a0]
@@ -7751,6 +7771,11 @@ src = "Stop"
 tgt = "Anhalten"
 draft = "machine"
 
+[msg.3c6de635f3736683]
+src = "key file {name}"
+tgt = "Schlüsseldatei {name}"
+draft = "machine"
+
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "Download-Ordner"
@@ -9409,6 +9434,11 @@ src = "via {jump}"
 tgt = "über {jump}"
 draft = "machine"
 
+[msg.48447dc73c0097de]
+src = "Not signed in to: at {host} the SSH agent waited for somebody."
+tgt = "Nicht angemeldet: Bei {host} hat der SSH-Agent auf jemanden gewartet."
+draft = "machine"
+
 [msg.485b5ae1aef71e34]
 src = "“{name}” didn't reach the remote: it changed or couldn't be read on this computer after it was copied. Copy it again."
 tgt = "„{name}“ ist nicht auf dem Remotecomputer angekommen: Er wurde nach dem Kopieren geändert oder ließ sich auf diesem Computer nicht lesen. Kopieren Sie ihn erneut."
@@ -10179,6 +10209,12 @@ draft = "machine"
 ctx = "toast action"
 src = "Not now"
 tgt = "Nicht jetzt"
+draft = "machine"
+
+[msg.4db80540fcd93883]
+ctx = "board of hosts"
+src = "Connect"
+tgt = "Verbinden"
 draft = "machine"
 
 [msg.4dc25114bd760032]
@@ -11517,6 +11553,11 @@ src = "New host key"
 tgt = "Neuer Hostschlüssel"
 draft = "machine"
 
+[msg.57d21101c4e3c9f9]
+src = "saved login “{login}”"
+tgt = "gespeicherte Anmeldung „{login}“"
+draft = "machine"
+
 [msg.57d62a9c5b063309]
 src = "ProxyJump: every host of the chain, nearest first, with commas between them"
 tgt = "ProxyJump: alle Hosts der Kette, der nächste zuerst, durch Kommas getrennt"
@@ -11933,6 +11974,11 @@ draft = "machine"
 [msg.5afb6c0ad434b976]
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 tgt = "XQuartz läuft nicht, daher hat diese Verbindung kein X11: Starten Sie XQuartz und verbinden Sie den Tab dann neu."
+draft = "machine"
+
+[msg.5afe49293ee0a66b]
+src = "A sign-in failed. What it used isn't sent to any host again until you press the button of one that needs it, so that no account gets locked."
+tgt = "Eine Anmeldung ist fehlgeschlagen. Was sie verwendet hat, wird an keinen Host mehr gesendet, bis Sie bei einem, der es braucht, auf die Schaltfläche drücken, damit kein Konto gesperrt wird."
 draft = "machine"
 
 [msg.5b0fc3f16bd6318c]
@@ -16853,6 +16899,11 @@ src = "Files isn't connected; reconnect, then press Upload again (the copy is ke
 tgt = "Dateien ist nicht verbunden; neu verbinden, dann erneut „Hochladen“ drücken (die Kopie bleibt erhalten)"
 draft = "machine"
 
+[msg.820d826de9649837]
+src = "uses your SSH agent"
+tgt = "verwendet Ihren SSH-Agent"
+draft = "machine"
+
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "Das gespeicherte Passwort von „{label}“ wurde gesendet"
@@ -17937,6 +17988,11 @@ src = "No"
 tgt = "Nein"
 draft = "machine"
 
+[msg.8b1c963bf076a7c6]
+src = "From the folder {folder}"
+tgt = "Aus dem Ordner {folder}"
+draft = "machine"
+
 [msg.8b28d88e9d0fcd2d]
 src = "Processes of this host"
 tgt = "Prozesse dieses Hosts"
@@ -18796,6 +18852,11 @@ src = "run"
 tgt = "ausführen"
 draft = "machine"
 
+[msg.91f4a47a6cf33154]
+src = "This is the service that takes the connections to this host. Without it nobody can sign in any more, and you can't either, until somebody starts it again at the machine itself."
+tgt = "Das ist der Dienst, der die Verbindungen zu diesem Host annimmt. Ohne ihn kann sich niemand mehr anmelden, auch Sie nicht, bis ihn jemand an der Maschine selbst wieder startet."
+draft = "machine"
+
 [msg.91f57a32863f3cda]
 ctx = "files placeholder heading"
 src = "FILES"
@@ -19122,6 +19183,11 @@ src = "Close"
 tgt = "Schließen"
 draft = "machine"
 
+[msg.94c26a0005c41f2c]
+src = "Use the SSH agent again"
+tgt = "SSH-Agent wieder verwenden"
+draft = "machine"
+
 [msg.94cfd6784163b6a0]
 src = "agent keys by default, or ~/.ssh/id_ed25519"
 tgt = "standardmäßig Agent-Schlüssel, oder ~/.ssh/id_ed25519"
@@ -19417,6 +19483,11 @@ draft = "machine"
 [msg.9638613e652db811]
 src = "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
 tgt = "mosh ist nicht installiert. Installieren Sie es mit Ihrem Paketmanager (sudo apt install mosh, sudo dnf install mosh)."
+draft = "machine"
+
+[msg.964aeadbd0a3757d]
+src = "{names} and {n} more"
+tgt = "{names} und {n} weitere"
 draft = "machine"
 
 [msg.964af8365beec375]
@@ -19727,6 +19798,11 @@ src = "this session type has no terminal to log"
 tgt = "dieser Sitzungstyp hat kein Terminal zum Protokollieren"
 draft = "machine"
 
+[msg.993b1848598caf1a]
+src = "The runbook has changed. Look at the command again."
+tgt = "Das Runbook hat sich geändert. Sehen Sie sich den Befehl noch einmal an."
+draft = "machine"
+
 [msg.9940307e9bbe2418]
 src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
 tgt = "sudo auf {host} fragt nach dem Passwort von {other}, nicht von {user}, für „Dateien als root“."
@@ -20014,6 +20090,11 @@ draft = "machine"
 [msg.9ae45551f64921bc]
 src = "S3 can't rename a folder. Make a new one and move the files through this computer."
 tgt = "S3 kann keinen Ordner umbenennen. Legen Sie einen neuen an und verschieben Sie die Dateien über diesen Computer."
+draft = "machine"
+
+[msg.9af28aaa7e7fd1b6]
+src = "Use the login “{login}” again"
+tgt = "Anmeldung „{login}“ wieder verwenden"
 draft = "machine"
 
 [msg.9af5a697b30555f4]
@@ -20948,6 +21029,11 @@ src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a 
 tgt = "Enter fügt eine Zeile hinzu. Nach {asked} wird jedes Mal gefragt, {filled} kommt mit einem ausgefüllten Wert."
 draft = "machine"
 
+[msg.a2287748fc7cab90]
+src = "PROD: not signed in to by itself. Open a tab, or press Connect below."
+tgt = "PROD: Es wird nicht von selbst angemeldet. Öffnen Sie einen Tab oder drücken Sie unten auf Verbinden."
+draft = "machine"
+
 [msg.a248ff113ba4ad5e]
 ctx = "setting search words"
 src = "recent, number, count, home page, hide, last used"
@@ -20985,6 +21071,11 @@ draft = "machine"
 [msg.a286be9a1943e657]
 src = "Save to system store"
 tgt = "Im Systemspeicher sichern"
+draft = "machine"
+
+[msg.a287676021e68e19]
+src = "No line can be written about the sign-ins ({why})."
+tgt = "Zu den Anmeldungen kann keine Zeile geschrieben werden ({why})."
 draft = "machine"
 
 [msg.a29014263607f0f6]
@@ -22432,6 +22523,11 @@ src = "C: copy address   ·   Esc: close"
 tgt = "C: Adresse kopieren   ·   Esc: schließen"
 draft = "machine"
 
+[msg.ade1afb7936667c8]
+src = "Ask every {n} s"
+tgt = "Alle {n} s fragen"
+draft = "machine"
+
 [msg.adee39acabbd4da5]
 ctx = "tab menu"
 src = "New session…"
@@ -23340,6 +23436,13 @@ src = "Unlock {host} ({tag})? Press again"
 tgt = "{host} ({tag}) entsperren? Erneut drücken"
 draft = "machine"
 
+[msg.b46884529cc6a902]
+src_one = "{n} network"
+src_other = "{n} networks"
+tgt_one = "{n} Netzwerk"
+tgt_other = "{n} Netzwerke"
+draft = "machine"
+
 [msg.b4700f5e652febd6]
 src = "“{name}” already exists on {host}"
 tgt = "„{name}“ existiert auf {host} bereits"
@@ -23379,6 +23482,11 @@ draft = "machine"
 [msg.b49fdbf8aa698f0d]
 src = "Plain text (printable output)"
 tgt = "Reiner Text (druckbare Ausgabe)"
+draft = "machine"
+
+[msg.b4a00d292fd8f5c1]
+src = "ID: {id}"
+tgt = "ID: {id}"
 draft = "machine"
 
 [msg.b4b3994895f80823]
@@ -25548,6 +25656,11 @@ src = "App setting (on)"
 tgt = "App-Einstellung (an)"
 draft = "machine"
 
+[msg.c5131db4445a8485]
+src = "{host} · over its open tab"
+tgt = "{host} · über den offenen Tab"
+draft = "machine"
+
 [msg.c5168ad8dc2fdf00]
 src = "the connection ended"
 tgt = "die Verbindung wurde beendet"
@@ -26456,6 +26569,11 @@ draft = "machine"
 [msg.cbc80393cfc5aff2]
 src = "Couldn't open the save dialog: {e}"
 tgt = "Der Speichern-Dialog konnte nicht geöffnet werden: {e}"
+draft = "machine"
+
+[msg.cbcdbb2104ab5933]
+src = "Nothing is signed in to before you press Watch. Then, while the board is in front, MyXterm connects to these hosts as their rows say and asks each every {n} seconds for its load, with one read-only shell command. Nothing is installed. A host that would ask you something waits until you open its tab, and one of PROD until you press Connect."
+tgt = "Bevor Sie auf Beobachten drücken, wird nirgends angemeldet. Solange die Übersicht vorn ist, verbindet sich MyXterm dann mit diesen Hosts, wie es in ihren Zeilen steht, und fragt jeden alle {n} Sekunden mit einem nur lesenden Shell-Befehl nach seiner Last. Es wird nichts installiert. Ein Host, der Sie etwas fragen würde, wartet, bis Sie seinen Tab öffnen, und einer von PROD, bis Sie auf Verbinden drücken."
 draft = "machine"
 
 [msg.cbcfb82a4cbb61d4]
@@ -28374,6 +28492,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
 tgt = "Tasten, Hotkey, Tastenbelegung, Tastatur, Tastenkürzel ändern, umbelegen"
+draft = "machine"
+
+[msg.d9cb50e14f6f2fb0]
+src = "{thing} has other containers or networks now than in this list. Nothing was done; refresh the list."
+tgt = "{thing} hat jetzt andere Container oder Netzwerke als in dieser Liste. Es wurde nichts getan; aktualisieren Sie die Liste."
 draft = "machine"
 
 [msg.d9d1bd7e0cb8d898]
@@ -31800,6 +31923,11 @@ src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "Das ist die Laufwerksliste, kein Ordner. Öffnen Sie zuerst ein Laufwerk."
 draft = "machine"
 
+[msg.f2c06c5811efb082]
+src = "How often each host is asked. A press takes the next pace: a slower one leaves less in the hosts' own logs."
+tgt = "Wie oft jeder Host gefragt wird. Ein Druck wählt das nächste Tempo: Ein langsameres hinterlässt weniger in den Protokollen der Hosts."
+draft = "machine"
+
 [msg.f2c10916dd6a527c]
 src = "The page asked for a Kerberos sign-in; web tabs don't send one."
 tgt = "Die Seite hat eine Kerberos-Anmeldung angefordert; Web-Tabs senden keine."
@@ -33447,11 +33575,6 @@ src = "PROD profiles are never granted"
 tgt = "PROD-Profile werden nie freigegeben"
 draft = "machine"
 
-[msg.feb02b674e69f727]
-src = "While the board is in front, MyXterm signs in to these hosts with their saved logins and asks each every 10 seconds for its load, with one read-only shell command. Nothing is installed; the hosts may log it. A host that would ask you something waits until you open its tab."
-tgt = "Solange die Übersicht vorn ist, meldet sich MyXterm mit den gespeicherten Anmeldungen bei diesen Hosts an und fragt jeden alle 10 Sekunden nach seiner Auslastung, mit einem einzigen Shell-Befehl, der nur liest. Es wird nichts installiert; die Hosts können es protokollieren. Ein Host, der Sie etwas fragen würde, wartet, bis Sie seinen Tab öffnen."
-draft = "machine"
-
 [msg.feb94dc7bdd91f22]
 ctx = "palette search words"
 src = "top htop ps kill renice task manager"
@@ -33493,6 +33616,11 @@ draft = "machine"
 [msg.ff01e6d6f8c878c1]
 src = "Preferences were damaged ({why}) and were kept as {kept}. MyXterm started with default preferences: session logging is off until you turn it on again in Settings → Logging."
 tgt = "Die Einstellungen waren beschädigt ({why}) und wurden als {kept} aufbewahrt. MyXterm wurde mit Standardeinstellungen gestartet: Die Sitzungsprotokollierung ist aus, bis Sie sie unter Einstellungen → Protokollierung wieder einschalten."
+draft = "machine"
+
+[msg.ff07f7e0fcfc8c7f]
+src = "The sign-in had no answer. It isn't tried again by itself."
+tgt = "Auf die Anmeldung kam keine Antwort. Sie wird nicht von selbst wiederholt."
 draft = "machine"
 
 [msg.ff113c23f7d7e95f]

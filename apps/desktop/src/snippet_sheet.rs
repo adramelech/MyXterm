@@ -433,7 +433,7 @@ impl SnippetSheet {
                 lines,
                 runbook,
                 ..
-            } => (Some(name).filter(|_| runbook.is_none()).into_iter())
+            } => (runbook.is_none().then_some(name).into_iter())
                 .chain(lines)
                 .cloned()
                 .collect(),

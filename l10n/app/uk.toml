@@ -272,6 +272,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "У цій збірці немає ключів підпису: вона не довіряє жодним даним оновлення."
 draft = "machine"
 
+[msg.023c3e1f0144cde1]
+src = "This process is another program now: {name}. Nothing was done; refresh the list."
+tgt = "Цей процес тепер інша програма: {name}. Нічого не зроблено; оновіть список."
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -865,6 +870,11 @@ draft = "machine"
 ctx = "panel title"
 src = "Details"
 tgt = "Подробиці"
+draft = "machine"
+
+[msg.05e9ccd1e882e8d0]
+src = "Not signed in to: the login “{login}” wasn't taken by {host}."
+tgt = "Вхід не виконано: {host} не прийняв облікові дані «{login}»."
 draft = "machine"
 
 [msg.06187dd75c40d536]
@@ -1502,6 +1512,11 @@ draft = "machine"
 ctx = "state of a process"
 src = "stopped"
 tgt = "зупинено"
+draft = "machine"
+
+[msg.0ada7ced0a7a9865]
+src = "{host}, signed in as {account}"
+tgt = "{host}, вхід виконано як {account}"
 draft = "machine"
 
 [msg.0ae42db7dbcd4c52]
@@ -3652,6 +3667,11 @@ src = "{keys} already does something in MyXterm's forms, file lists or remote de
 tgt = "{keys} уже щось робить у формах, списках файлів або віддалених робочих столах MyXterm."
 draft = "machine"
 
+[msg.1c7237531c956780]
+src = "The hosts log each sign-in, and with auditing also every question. A board that is open all day can look like a scan there: tell those who watch these logs. MyXterm writes its own line about each sign-in to the folder of Run on hosts."
+tgt = "Хости записують у журнал кожен вхід, а з увімкненим аудитом і кожен запит. Панель, відкрита весь день, може виглядати там як сканування: попередьте тих, хто стежить за цими журналами. MyXterm записує про кожен вхід власний рядок у папку «Виконати на хостах»."
+draft = "machine"
+
 [msg.1c765b465153e5ba]
 ctx = "session menu"
 src = "External tools…"
@@ -5129,6 +5149,11 @@ src = "Bring back the last sync…"
 tgt = "Повернути останню синхронізацію…"
 draft = "machine"
 
+[msg.275854b5a2301f3c]
+src = "There is a file {file} on this host. Compose would take it for this project's own. Nothing was done."
+tgt = "На цьому хості є файл {file}. Compose сприйняв би його за файл цього проєкту. Нічого не зроблено."
+draft = "machine"
+
 [msg.27599ce0f5925b40]
 src = "invalid host `{host}`"
 tgt = "недійсний хост `{host}`"
@@ -5884,11 +5909,6 @@ draft = "machine"
 [msg.2c9a44c084d287b0]
 src = "Session tree unlocked."
 tgt = "Дерево сеансів розблоковано."
-draft = "machine"
-
-[msg.2cb4c83885e433f9]
-src = "Three sign-ins in a row failed. No other saved password is sent until you try again, so that no account gets locked."
-tgt = "Три входи поспіль не вдалися. Інші збережені паролі не надсилаються, доки ви не повторите спробу, щоб облікові записи не заблокувалися."
 draft = "machine"
 
 [msg.2cd875403403d9a0]
@@ -7831,6 +7851,11 @@ src = "Stop"
 tgt = "Зупинити"
 draft = "machine"
 
+[msg.3c6de635f3736683]
+src = "key file {name}"
+tgt = "файл ключа {name}"
+draft = "machine"
+
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "Тека завантажень"
@@ -9508,6 +9533,11 @@ src = "via {jump}"
 tgt = "через {jump}"
 draft = "machine"
 
+[msg.48447dc73c0097de]
+src = "Not signed in to: at {host} the SSH agent waited for somebody."
+tgt = "Вхід не виконано: для {host} агент SSH чекав на дію людини."
+draft = "machine"
+
 [msg.485b5ae1aef71e34]
 src = "“{name}” didn't reach the remote: it changed or couldn't be read on this computer after it was copied. Copy it again."
 tgt = "«{name}» не дійшов до віддаленого комп’ютера: після копіювання він змінився або його не вдалося прочитати на цьому комп’ютері. Скопіюйте його знову."
@@ -10283,6 +10313,12 @@ draft = "machine"
 ctx = "toast action"
 src = "Not now"
 tgt = "Не зараз"
+draft = "machine"
+
+[msg.4db80540fcd93883]
+ctx = "board of hosts"
+src = "Connect"
+tgt = "Підключитися"
 draft = "machine"
 
 [msg.4dc25114bd760032]
@@ -11632,6 +11668,11 @@ src = "New host key"
 tgt = "Новий ключ хоста"
 draft = "machine"
 
+[msg.57d21101c4e3c9f9]
+src = "saved login “{login}”"
+tgt = "збережені облікові дані «{login}»"
+draft = "machine"
+
 [msg.57d62a9c5b063309]
 src = "ProxyJump: every host of the chain, nearest first, with commas between them"
 tgt = "ProxyJump: усі хости ланцюжка через кому, починаючи з найближчого"
@@ -12053,6 +12094,11 @@ draft = "machine"
 [msg.5afb6c0ad434b976]
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 tgt = "XQuartz не запущено, тому це підключення не має X11: запустіть XQuartz, потім перепідключіть вкладку."
+draft = "machine"
+
+[msg.5afe49293ee0a66b]
+src = "A sign-in failed. What it used isn't sent to any host again until you press the button of one that needs it, so that no account gets locked."
+tgt = "Один вхід не вдався. Використані в ньому дані не надсилаються більше жодному хосту, доки ви не натиснете кнопку біля хоста, якому вони потрібні, щоб не заблокувати обліковий запис."
 draft = "machine"
 
 [msg.5b0fc3f16bd6318c]
@@ -17022,6 +17068,11 @@ src = "Files isn't connected; reconnect, then press Upload again (the copy is ke
 tgt = "«Файли» не підключені; перепідключіться й знову натисніть «Вивантажити» (копію збережено)"
 draft = "machine"
 
+[msg.820d826de9649837]
+src = "uses your SSH agent"
+tgt = "використовує ваш агент SSH"
+draft = "machine"
+
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "Надіслано збережений пароль «{label}»"
@@ -18115,6 +18166,11 @@ src = "No"
 tgt = "Ні"
 draft = "machine"
 
+[msg.8b1c963bf076a7c6]
+src = "From the folder {folder}"
+tgt = "З папки {folder}"
+draft = "machine"
+
 [msg.8b28d88e9d0fcd2d]
 src = "Processes of this host"
 tgt = "Процеси цього хоста"
@@ -18979,6 +19035,11 @@ src = "run"
 tgt = "виконання"
 draft = "machine"
 
+[msg.91f4a47a6cf33154]
+src = "This is the service that takes the connections to this host. Without it nobody can sign in any more, and you can't either, until somebody starts it again at the machine itself."
+tgt = "Це служба, яка приймає підключення до цього хоста. Без неї ніхто більше не зможе увійти, і ви теж, доки хтось не запустить її знову на самій машині."
+draft = "machine"
+
 [msg.91f57a32863f3cda]
 ctx = "files placeholder heading"
 src = "FILES"
@@ -19308,6 +19369,11 @@ src = "Close"
 tgt = "Закрити"
 draft = "machine"
 
+[msg.94c26a0005c41f2c]
+src = "Use the SSH agent again"
+tgt = "Знову використовувати агент SSH"
+draft = "machine"
+
 [msg.94cfd6784163b6a0]
 src = "agent keys by default, or ~/.ssh/id_ed25519"
 tgt = "типово ключі агента або ~/.ssh/id_ed25519"
@@ -19605,6 +19671,11 @@ draft = "machine"
 [msg.9638613e652db811]
 src = "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
 tgt = "mosh не встановлено. Установіть його через менеджер пакетів (sudo apt install mosh, sudo dnf install mosh)."
+draft = "machine"
+
+[msg.964aeadbd0a3757d]
+src = "{names} and {n} more"
+tgt = "{names} і ще {n}"
 draft = "machine"
 
 [msg.964af8365beec375]
@@ -19919,6 +19990,11 @@ src = "this session type has no terminal to log"
 tgt = "цей тип сеансу не має термінала для журналу"
 draft = "machine"
 
+[msg.993b1848598caf1a]
+src = "The runbook has changed. Look at the command again."
+tgt = "Ранбук змінився. Погляньте на команду ще раз."
+draft = "machine"
+
 [msg.9940307e9bbe2418]
 src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
 tgt = "sudo на {host} питає пароль {other}, а не {user}, для «Файлів від root»."
@@ -20207,6 +20283,11 @@ draft = "machine"
 [msg.9ae45551f64921bc]
 src = "S3 can't rename a folder. Make a new one and move the files through this computer."
 tgt = "S3 не вміє перейменовувати папки. Створіть нову й перемістіть файли через цей комп’ютер."
+draft = "machine"
+
+[msg.9af28aaa7e7fd1b6]
+src = "Use the login “{login}” again"
+tgt = "Знову використовувати облікові дані «{login}»"
 draft = "machine"
 
 [msg.9af5a697b30555f4]
@@ -21149,6 +21230,11 @@ src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a 
 tgt = "Enter додає рядок. {asked} запитується щоразу, {filled} приходить з уже підставленим значенням."
 draft = "machine"
 
+[msg.a2287748fc7cab90]
+src = "PROD: not signed in to by itself. Open a tab, or press Connect below."
+tgt = "PROD: вхід сам не виконується. Відкрийте вкладку або натисніть «Підключитися» нижче."
+draft = "machine"
+
 [msg.a248ff113ba4ad5e]
 ctx = "setting search words"
 src = "recent, number, count, home page, hide, last used"
@@ -21186,6 +21272,11 @@ draft = "machine"
 [msg.a286be9a1943e657]
 src = "Save to system store"
 tgt = "Зберегти в системному сховищі"
+draft = "machine"
+
+[msg.a287676021e68e19]
+src = "No line can be written about the sign-ins ({why})."
+tgt = "Не вдається записати рядок про входи ({why})."
 draft = "machine"
 
 [msg.a29014263607f0f6]
@@ -22653,6 +22744,11 @@ src = "C: copy address   ·   Esc: close"
 tgt = "C: копіювати адресу   ·   Esc: закрити"
 draft = "machine"
 
+[msg.ade1afb7936667c8]
+src = "Ask every {n} s"
+tgt = "Опитування кожні {n} с"
+draft = "machine"
+
 [msg.adee39acabbd4da5]
 ctx = "tab menu"
 src = "New session…"
@@ -23569,6 +23665,14 @@ src = "Unlock {host} ({tag})? Press again"
 tgt = "Розблокувати {host} ({tag})? Натисніть ще раз"
 draft = "machine"
 
+[msg.b46884529cc6a902]
+src_one = "{n} network"
+src_other = "{n} networks"
+tgt_one = "{n} мережа"
+tgt_few = "{n} мережі"
+tgt_many = "{n} мереж"
+draft = "machine"
+
 [msg.b4700f5e652febd6]
 src = "“{name}” already exists on {host}"
 tgt = "«{name}» уже є на {host}"
@@ -23608,6 +23712,11 @@ draft = "machine"
 [msg.b49fdbf8aa698f0d]
 src = "Plain text (printable output)"
 tgt = "Звичайний текст (символи, що друкуються)"
+draft = "machine"
+
+[msg.b4a00d292fd8f5c1]
+src = "ID: {id}"
+tgt = "ID: {id}"
 draft = "machine"
 
 [msg.b4b3994895f80823]
@@ -25801,6 +25910,11 @@ src = "App setting (on)"
 tgt = "Налаштування застосунку (увімкнено)"
 draft = "machine"
 
+[msg.c5131db4445a8485]
+src = "{host} · over its open tab"
+tgt = "{host} · через відкриту вкладку"
+draft = "machine"
+
 [msg.c5168ad8dc2fdf00]
 src = "the connection ended"
 tgt = "підключення завершилося"
@@ -26715,6 +26829,11 @@ draft = "machine"
 [msg.cbc80393cfc5aff2]
 src = "Couldn't open the save dialog: {e}"
 tgt = "Не вдалося відкрити діалог збереження: {e}"
+draft = "machine"
+
+[msg.cbcdbb2104ab5933]
+src = "Nothing is signed in to before you press Watch. Then, while the board is in front, MyXterm connects to these hosts as their rows say and asks each every {n} seconds for its load, with one read-only shell command. Nothing is installed. A host that would ask you something waits until you open its tab, and one of PROD until you press Connect."
+tgt = "До натискання «Стежити» вхід нікуди не виконується. Потім, поки панель попереду, MyXterm підключається до цих хостів так, як зазначено в їхніх рядках, і кожні {n} секунд запитує в кожного його навантаження однією командою оболонки лише для читання. Нічого не встановлюється. Хост, який поставив би вам запитання, чекає, доки ви не відкриєте його вкладку, а хост PROD — доки ви не натиснете «Підключитися»."
 draft = "machine"
 
 [msg.cbcfb82a4cbb61d4]
@@ -28652,6 +28771,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
 tgt = "клавіші, гарячі клавіші, призначення клавіш, клавіатура, змінити сполучення, перепризначити"
+draft = "machine"
+
+[msg.d9cb50e14f6f2fb0]
+src = "{thing} has other containers or networks now than in this list. Nothing was done; refresh the list."
+tgt = "{thing}: контейнери або мережі тепер не ті, що в цьому списку. Нічого не зроблено; оновіть список."
 draft = "machine"
 
 [msg.d9d1bd7e0cb8d898]
@@ -32113,6 +32237,11 @@ src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "Це список дисків, а не тека. Спочатку відкрийте диск."
 draft = "machine"
 
+[msg.f2c06c5811efb082]
+src = "How often each host is asked. A press takes the next pace: a slower one leaves less in the hosts' own logs."
+tgt = "Як часто опитується кожен хост. Натискання вибирає наступний темп: що повільніше, то менше записів у журналах хостів."
+draft = "machine"
+
 [msg.f2c10916dd6a527c]
 src = "The page asked for a Kerberos sign-in; web tabs don't send one."
 tgt = "Сторінка запросила вхід через Kerberos; вебвкладки його не виконують."
@@ -33778,11 +33907,6 @@ src = "PROD profiles are never granted"
 tgt = "Профілі PROD ніколи не дозволяються"
 draft = "machine"
 
-[msg.feb02b674e69f727]
-src = "While the board is in front, MyXterm signs in to these hosts with their saved logins and asks each every 10 seconds for its load, with one read-only shell command. Nothing is installed; the hosts may log it. A host that would ask you something waits until you open its tab."
-tgt = "Поки панель попереду, MyXterm входить на ці хости зі збереженими даними й кожні 10 секунд питає в кожного його навантаження однією командою оболонки, яка лише читає. Нічого не встановлюється; хости можуть записати це в журнал. Хост, який щось запитав би у вас, чекає, доки ви не відкриєте його вкладку."
-draft = "machine"
-
 [msg.feb94dc7bdd91f22]
 ctx = "palette search words"
 src = "top htop ps kill renice task manager"
@@ -33824,6 +33948,11 @@ draft = "machine"
 [msg.ff01e6d6f8c878c1]
 src = "Preferences were damaged ({why}) and were kept as {kept}. MyXterm started with default preferences: session logging is off until you turn it on again in Settings → Logging."
 tgt = "Налаштування було пошкоджено ({why}), їх збережено як {kept}. MyXterm запущено з типовими налаштуваннями: журналювання сеансів вимкнено, доки ви знову не увімкнете його в «Налаштування» → «Журналювання»."
+draft = "machine"
+
+[msg.ff07f7e0fcfc8c7f]
+src = "The sign-in had no answer. It isn't tried again by itself."
+tgt = "На вхід не надійшло відповіді. Сам він не повторюється."
 draft = "machine"
 
 [msg.ff113c23f7d7e95f]

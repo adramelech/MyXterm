@@ -67,6 +67,13 @@ pub(crate) fn still_target(target: &myxterm_file_login::Target) -> Still {
     })
 }
 
+/// The environment that the saved session `id` has now, as its file says it: for a view that was opened from it a while
+/// ago. `None`: there is none, or no such session.
+pub(crate) fn environment(id: &str) -> Option<String> {
+    let now = NOW.read().unwrap_or_else(|p| p.into_inner()).clone();
+    now?.get(id)?.environment
+}
+
 /// How the first hop is reached. The proxy's own user name and credential are no part of the way.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Via<'a> {

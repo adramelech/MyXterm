@@ -45,6 +45,9 @@ struct Drawn {
     at: Rc<Cell<Option<usize>>>,
 }
 
+/// The lines, the list over them, and the command chosen in it.
+type Shown = (Rc<Vec<Line>>, ListState, Rc<Cell<Option<usize>>>);
+
 enum Line {
     /// Whose note begins here, and whether there is one.
     Head(Part, bool),
@@ -84,7 +87,7 @@ impl RunbookPanel {
     }
 
     /// The rows for `parts`: as last time when nothing changed, so that the list stays where it was scrolled to.
-    fn lines(&self, parts: Vec<Part>) -> (Rc<Vec<Line>>, ListState, Rc<Cell<Option<usize>>>) {
+    fn lines(&self, parts: Vec<Part>) -> Shown {
         let mut d = self.drawn.borrow_mut();
         let of = Some((parts, self.revision));
         if d.of != of {
@@ -280,15 +283,19 @@ impl Workspace {
         Ok(())
     }
 
-    /// Puts the command of row `row` into the terminal the row was drawn for.
+    /// Puts `command`, drawn as row `row`, into the terminal the row was drawn for. The note may be another one by now,
+    /// from a second window or a sync: then nothing is put there, not whatever has the row's place.
     fn use_runbook_command(
         &mut self,
-        row: usize,
+        (row, command): (usize, &str),
         target: Target,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some(s) = self.runbook_command(row) else {
+        let Some(s) = self.runbook_command(row).filter(|s| s.text == command) else {
+            let text = tr!("The runbook has changed. Look at the command again.");
+            self.runbook.note = Some(text.into());
+            cx.notify();
             return;
         };
         self.runbook.note = (self.insert_or_ask(s, target, window, cx))
@@ -366,7 +373,9 @@ impl Workspace {
             "escape" => self.refocus_active(window, cx),
             "enter" => {
                 if let (Some(i), Some(t), false) = (at.get(), target, ev.is_held) {
-                    self.use_runbook_command(i, t.clone(), window, cx);
+                    // What is drawn now is what was seen: the lines change only in a draw.
+                    let command = self.runbook_command(i).map(|s| s.text).unwrap_or_default();
+                    self.use_runbook_command((i, &command), t.clone(), window, cx);
                 }
             }
             _ => return,
@@ -513,7 +522,7 @@ fn words(spans: &[Span]) -> StyledText {
                 from..text.len(),
                 HighlightStyle {
                     font_weight: (s.style == Style::Bold).then_some(FontWeight::SEMIBOLD),
-                    background_color: (s.style == Style::Code).then(|| c(color::HOVER).into()),
+                    background_color: (s.style == Style::Code).then(|| c(color::HOVER)),
                     ..HighlightStyle::default()
                 },
             ));
@@ -591,7 +600,7 @@ fn runbook_line(
             .into_any_element(),
         Row::Command(t) => {
             let shown = myxterm_runon::command::visible_command(t);
-            let target = target.cloned();
+            let (target, drawn) = (target.cloned(), t.clone());
             div()
                 .id(("runbook-command", i))
                 .debug_selector(move || format!("runbook-command-{i}"))
@@ -625,7 +634,7 @@ fn runbook_line(
                     ws.runbook.drawn.borrow().at.set(Some(i));
                     // The second click of a double-click would put it there twice.
                     if let Some(t) = target.clone().filter(|_| ev.click_count() < 2) {
-                        ws.use_runbook_command(i, t, window, cx);
+                        ws.use_runbook_command((i, &drawn), t, window, cx);
                     }
                 }))
                 .into_any_element()

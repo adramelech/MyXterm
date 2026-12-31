@@ -1226,6 +1226,7 @@ pub struct Workspace {
     /// The sessions on the board of hosts, and from where on it marks a figure (MON-002).
     board_hosts: Vec<String>,
     board_limits: myxterm_monitor::board::Thresholds,
+    board_every: u16,
     /// Figures of the host in front in the status bar.
     monitor_bar: bool,
     /// The Files panel's width, set by the user (side_handle.rs).
@@ -1882,6 +1883,7 @@ impl Workspace {
             monitor_prod: settings.monitor_prod,
             board_hosts: settings.board_hosts.clone(),
             board_limits: settings.board_limits(),
+            board_every: settings.board_every,
             monitor_bar: settings.monitor_bar,
             history: sidebar_history::HistoryPanel::new(
                 settings.history_panel,
@@ -11785,6 +11787,7 @@ impl Workspace {
             board_cpu: self.board_limits.cpu,
             board_memory: self.board_limits.memory,
             board_disk: self.board_limits.disk,
+            board_every: self.board_every,
             monitor_bar: self.monitor_bar,
             home_list: self.home_list,
             highlight_output: self.highlight,

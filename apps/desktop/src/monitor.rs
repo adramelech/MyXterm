@@ -16,7 +16,7 @@ use myxterm_monitor::{
     Ask, Brief, COMMAND, Client, Figures, Limits, Model, Point, Processes, Stop,
 };
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 /// Between two samples. On a slow link longer: at most a tenth of the time goes into answers.
@@ -24,8 +24,9 @@ const EVERY: Duration = Duration::from_secs(2);
 const SLOWEST: Duration = Duration::from_secs(60);
 const DISKS_EVERY: Duration = Duration::from_secs(30);
 const PROCESSES_EVERY: Duration = Duration::from_secs(5);
-/// `nvidia-smi` wakes the cards and can take a second.
+/// `nvidia-smi` wakes the cards and can take a second. At the slower pace of many hosts it is asked less often still.
 const CARDS_EVERY: Duration = Duration::from_secs(10);
+const CARDS_SLOWLY: Duration = Duration::from_secs(60);
 /// The host has this long for one answer.
 const ANSWER: Duration = Duration::from_secs(10);
 /// The channel is closed when nobody has looked for this long.
@@ -105,10 +106,19 @@ struct Shared {
     seen: AtomicBool,
     /// Somebody looks at the process list.
     processes: AtomicBool,
+    /// Seconds between two samples; 0: the usual pace.
+    every: AtomicU64,
     wake: tokio::sync::Notify,
 }
 
 impl Shared {
+    fn every(&self) -> Duration {
+        match self.every.load(Ordering::Acquire) {
+            0 => EVERY,
+            n => Duration::from_secs(n),
+        }
+    }
+
     async fn seen(&self) {
         while !self.seen.load(Ordering::Acquire) {
             self.wake.notified().await;
@@ -142,6 +152,11 @@ impl Look {
         self.0.seen.store(false, Ordering::Release);
     }
 
+    /// The time between two samples from the next one on.
+    pub(crate) fn every(&self, every: Duration) {
+        self.0.every.store(every.as_secs(), Ordering::Release);
+    }
+
     pub(crate) fn want_processes(&self, on: bool) {
         self.0.processes.store(on, Ordering::Release);
     }
@@ -156,7 +171,6 @@ pub(crate) struct Monitor {
     pub(crate) shot: Option<Arc<Shot>>,
     /// `shot` came since the monitor last began to run.
     fresh: bool,
-    every: Duration,
     _tasks: Option<(Task<()>, Task<()>)>,
 }
 
@@ -169,15 +183,8 @@ impl Monitor {
             phase: Phase::Off,
             shot: None,
             fresh: false,
-            every: EVERY,
             _tasks: None,
         }
-    }
-
-    /// The time between two samples, before [`Self::start`].
-    pub(crate) fn every(mut self, every: Duration) -> Monitor {
-        self.every = every;
-        self
     }
 
     /// Sends the command. Also Retry.
@@ -187,18 +194,17 @@ impl Monitor {
         self.phase = Phase::Starting;
         (self.shot, self.fresh) = (None, false);
         self.look.0.seen.store(true, Ordering::Release);
-        let (exec, link, shared, hangs, every) = (
+        let (exec, link, shared, hangs) = (
             cx.background_executor().clone(),
             self.link.clone(),
             self.look.0.clone(),
             self.hangs.clone(),
-            self.every,
         );
         let asking = cx.background_executor().spawn(async move {
             let say = |u| {
                 let _ = tx.unbounded_send(u);
             };
-            let why = watch(&exec, &*link, &shared, &hangs, every, &say).await;
+            let why = watch(&exec, &*link, &shared, &hangs, &say).await;
             say(Update::Phase(Phase::Stopped(why)));
         });
         let drawing = cx.spawn(async move |this, cx| {
@@ -263,14 +269,12 @@ async fn watch(
     link: &dyn Channels,
     shared: &Shared,
     hangs: &Hangs,
-    every: Duration,
     say: &(impl Fn(Update) + Send + Sync),
 ) -> Stopped {
     let mut w = Watch {
         exec,
         shared,
         hangs,
-        every,
         say,
         model: Model::default(),
         shot: Shot::default(),
@@ -304,7 +308,6 @@ struct Watch<'a, S> {
     exec: &'a BackgroundExecutor,
     shared: &'a Shared,
     hangs: &'a Hangs,
-    every: Duration,
     say: &'a S,
     model: Model,
     shot: Shot,
@@ -412,7 +415,11 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
                         self.show();
                         return End::Without;
                     }
-                    cards_at = self.exec.now() + CARDS_EVERY;
+                    let every = match self.shared.every() > EVERY {
+                        true => CARDS_SLOWLY,
+                        false => CARDS_EVERY,
+                    };
+                    cards_at = self.exec.now() + every;
                 }
             }
             if !self.shared.processes.load(Ordering::Acquire) {
@@ -433,8 +440,8 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
             let took = self.exec.now().duration_since(from);
             // The load of the CPUs needs two samples: the second one doesn't wait for a slower pace.
             let every = match self.shot.figures.cpu {
-                None => EVERY.min(self.every),
-                Some(_) => self.every,
+                None => EVERY,
+                Some(_) => self.shared.every(),
             };
             (self.exec).timer((took * 10).clamp(every, SLOWEST)).await;
             if self.shared.seen.load(Ordering::Acquire) {

@@ -253,6 +253,11 @@ kind = "safety"
 src = "No signing keys in this build: it trusts no update data."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.023c3e1f0144cde1]
+kind = "plain"
+src = "This process is another program now: {name}. Nothing was done; refresh the list."
+files = ["apps/desktop/src/processes_view.rs"]
+
 [msg.02625825eeed7cb5]
 kind = "plain"
 ctx = "transfers header"
@@ -831,6 +836,11 @@ kind = "plain"
 ctx = "panel title"
 src = "Details"
 files = ["apps/desktop/src/sidebar_history.rs"]
+
+[msg.05e9ccd1e882e8d0]
+kind = "plain"
+src = "Not signed in to: the login “{login}” wasn't taken by {host}."
+files = ["apps/desktop/src/board_view.rs"]
 
 [msg.06187dd75c40d536]
 kind = "plain"
@@ -1455,6 +1465,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 ctx = "state of a process"
 src = "stopped"
+files = ["apps/desktop/src/processes_view.rs"]
+
+[msg.0ada7ced0a7a9865]
+kind = "plain"
+src = "{host}, signed in as {account}"
 files = ["apps/desktop/src/processes_view.rs"]
 
 [msg.0ae42db7dbcd4c52]
@@ -3563,6 +3578,11 @@ kind = "plain"
 src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.1c7237531c956780]
+kind = "plain"
+src = "The hosts log each sign-in, and with auditing also every question. A board that is open all day can look like a scan there: tell those who watch these logs. MyXterm writes its own line about each sign-in to the folder of Run on hosts."
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.1c765b465153e5ba]
 kind = "plain"
 ctx = "session menu"
@@ -5012,6 +5032,11 @@ kind = "button"
 src = "Bring back the last sync…"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.275854b5a2301f3c]
+kind = "plain"
+src = "There is a file {file} on this host. Compose would take it for this project's own. Nothing was done."
+files = ["apps/desktop/src/stock_view.rs"]
+
 [msg.27599ce0f5925b40]
 kind = "plain"
 src = "invalid host `{host}`"
@@ -5750,11 +5775,6 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Session tree unlocked."
 files = ["apps/desktop/src/sidebar_tree.rs"]
-
-[msg.2cb4c83885e433f9]
-kind = "plain"
-src = "Three sign-ins in a row failed. No other saved password is sent until you try again, so that no account gets locked."
-files = ["apps/desktop/src/board_view.rs"]
 
 [msg.2cd875403403d9a0]
 kind = "plain"
@@ -6679,7 +6699,7 @@ files = ["apps/desktop/src/update_view.rs"]
 [msg.346cb459f35217fe]
 kind = "plain"
 src = "{target} via {jump}"
-files = ["apps/desktop/src/command_bar.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/teams_words.rs"]
+files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/command_bar.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/teams_words.rs"]
 
 [msg.347dc6eaefb2d161]
 kind = "plain"
@@ -7664,6 +7684,11 @@ kind = "button"
 ctx = "slow paste"
 src = "Stop"
 files = ["apps/desktop/src/slow_paste.rs"]
+
+[msg.3c6de635f3736683]
+kind = "plain"
+src = "key file {name}"
+files = ["apps/desktop/src/board_view.rs"]
 
 [msg.3c76ec088bfc8737]
 kind = "plain"
@@ -9304,6 +9329,11 @@ ctx = "identity strip"
 src = "via {jump}"
 files = ["apps/desktop/src/agent_tab_view.rs", "apps/desktop/src/agents_ws.rs", "apps/desktop/src/reconnect.rs", "apps/desktop/src/terminal_view.rs"]
 
+[msg.48447dc73c0097de]
+kind = "plain"
+src = "Not signed in to: at {host} the SSH agent waited for somebody."
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.485b5ae1aef71e34]
 kind = "plain"
 src = "“{name}” didn't reach the remote: it changed or couldn't be read on this computer after it was copied. Copy it again."
@@ -10070,6 +10100,12 @@ kind = "plain"
 ctx = "toast action"
 src = "Not now"
 files = ["apps/desktop/src/toasts.rs"]
+
+[msg.4db80540fcd93883]
+kind = "button"
+ctx = "board of hosts"
+src = "Connect"
+files = ["apps/desktop/src/board_view.rs"]
 
 [msg.4dc25114bd760032]
 kind = "plain"
@@ -11396,6 +11432,11 @@ kind = "safety"
 src = "New host key"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.57d21101c4e3c9f9]
+kind = "plain"
+src = "saved login “{login}”"
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.57d62a9c5b063309]
 kind = "plain"
 src = "ProxyJump: every host of the chain, nearest first, with commas between them"
@@ -11808,6 +11849,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.5afe49293ee0a66b]
+kind = "plain"
+src = "A sign-in failed. What it used isn't sent to any host again until you press the button of one that needs it, so that no account gets locked."
+files = ["apps/desktop/src/board_view.rs"]
 
 [msg.5b0fc3f16bd6318c]
 kind = "plain"
@@ -16682,6 +16728,11 @@ kind = "plain"
 src = "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
 files = ["apps/desktop/src/file_conn.rs"]
 
+[msg.820d826de9649837]
+kind = "plain"
+src = "uses your SSH agent"
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.821081dad56d3156]
 kind = "plain"
 src = "Sent the saved password of “{label}”"
@@ -17761,6 +17812,11 @@ ctx = "no remote command"
 src = "No"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.8b1c963bf076a7c6]
+kind = "plain"
+src = "From the folder {folder}"
+files = ["apps/desktop/src/stock_view.rs"]
+
 [msg.8b28d88e9d0fcd2d]
 kind = "plain"
 src = "Processes of this host"
@@ -18615,6 +18671,11 @@ ctx = "permission bit"
 src = "run"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.91f4a47a6cf33154]
+kind = "safety"
+src = "This is the service that takes the connections to this host. Without it nobody can sign in any more, and you can't either, until somebody starts it again at the machine itself."
+files = ["apps/desktop/src/processes_view.rs"]
+
 [msg.91f57a32863f3cda]
 kind = "plain"
 ctx = "files placeholder heading"
@@ -18938,6 +18999,11 @@ ctx = "zmodem"
 src = "Close"
 files = ["apps/desktop/src/paste_upload.rs", "apps/desktop/src/zmodem_card.rs"]
 
+[msg.94c26a0005c41f2c]
+kind = "plain"
+src = "Use the SSH agent again"
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.94cfd6784163b6a0]
 kind = "plain"
 src = "agent keys by default, or ~/.ssh/id_ed25519"
@@ -19232,6 +19298,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.964aeadbd0a3757d]
+kind = "plain"
+src = "{names} and {n} more"
+files = ["apps/desktop/src/stock_view.rs"]
 
 [msg.964af8365beec375]
 kind = "safety"
@@ -19537,6 +19608,11 @@ kind = "plain"
 src = "this session type has no terminal to log"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.993b1848598caf1a]
+kind = "plain"
+src = "The runbook has changed. Look at the command again."
+files = ["apps/desktop/src/runbook_panel.rs"]
+
 [msg.9940307e9bbe2418]
 kind = "safety"
 src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
@@ -19824,6 +19900,11 @@ files = ["apps/desktop/src/nettools_serve.rs"]
 kind = "plain"
 src = "S3 can't rename a folder. Make a new one and move the files through this computer."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.9af28aaa7e7fd1b6]
+kind = "plain"
+src = "Use the login “{login}” again"
+files = ["apps/desktop/src/board_view.rs"]
 
 [msg.9af5a697b30555f4]
 kind = "plain"
@@ -20749,6 +20830,11 @@ kind = "plain"
 src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in."
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.a2287748fc7cab90]
+kind = "safety"
+src = "PROD: not signed in to by itself. Open a tab, or press Connect below."
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.a248ff113ba4ad5e]
 kind = "plain"
 ctx = "setting search words"
@@ -20787,6 +20873,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "button"
 src = "Save to system store"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.a287676021e68e19]
+kind = "plain"
+src = "No line can be written about the sign-ins ({why})."
+files = ["apps/desktop/src/board_view.rs"]
 
 [msg.a29014263607f0f6]
 kind = "plain"
@@ -22213,6 +22304,11 @@ kind = "safety"
 src = "C: copy address   ·   Esc: close"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.ade1afb7936667c8]
+kind = "plain"
+src = "Ask every {n} s"
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.adee39acabbd4da5]
 kind = "plain"
 ctx = "tab menu"
@@ -23113,6 +23209,12 @@ ctx = "identity strip: second press that unlocks a watch-only pane"
 src = "Unlock {host} ({tag})? Press again"
 files = ["apps/desktop/src/strip_fit.rs"]
 
+[msg.b46884529cc6a902]
+kind = "plain"
+src_one = "{n} network"
+src_other = "{n} networks"
+files = ["apps/desktop/src/stock_view.rs"]
+
 [msg.b4700f5e652febd6]
 kind = "safety"
 src = "“{name}” already exists on {host}"
@@ -23153,6 +23255,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "Plain text (printable output)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b4a00d292fd8f5c1]
+kind = "plain"
+src = "ID: {id}"
+files = ["apps/desktop/src/stock_view.rs"]
 
 [msg.b4b3994895f80823]
 kind = "plain"
@@ -25298,6 +25405,11 @@ kind = "plain"
 src = "App setting (on)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.c5131db4445a8485]
+kind = "plain"
+src = "{host} · over its open tab"
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.c5168ad8dc2fdf00]
 kind = "plain"
 src = "the connection ended"
@@ -26201,6 +26313,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "Couldn't open the save dialog: {e}"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.cbcdbb2104ab5933]
+kind = "plain"
+src = "Nothing is signed in to before you press Watch. Then, while the board is in front, MyXterm connects to these hosts as their rows say and asks each every {n} seconds for its load, with one read-only shell command. Nothing is installed. A host that would ask you something waits until you open its tab, and one of PROD until you press Connect."
+files = ["apps/desktop/src/board_view.rs"]
 
 [msg.cbcfb82a4cbb61d4]
 kind = "plain"
@@ -28100,6 +28217,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.d9cb50e14f6f2fb0]
+kind = "plain"
+src = "{thing} has other containers or networks now than in this list. Nothing was done; refresh the list."
+files = ["apps/desktop/src/stock_view.rs"]
 
 [msg.d9d1bd7e0cb8d898]
 kind = "button"
@@ -31492,6 +31614,11 @@ kind = "plain"
 src = "This is the list of drives, not a folder. Open a drive first."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.f2c06c5811efb082]
+kind = "plain"
+src = "How often each host is asked. A press takes the next pace: a slower one leaves less in the hosts' own logs."
+files = ["apps/desktop/src/board_view.rs"]
+
 [msg.f2c10916dd6a527c]
 kind = "plain"
 src = "The page asked for a Kerberos sign-in; web tabs don't send one."
@@ -33121,11 +33248,6 @@ kind = "plain"
 src = "PROD profiles are never granted"
 files = ["apps/desktop/src/agents_grant.rs"]
 
-[msg.feb02b674e69f727]
-kind = "plain"
-src = "While the board is in front, MyXterm signs in to these hosts with their saved logins and asks each every 10 seconds for its load, with one read-only shell command. Nothing is installed; the hosts may log it. A host that would ask you something waits until you open its tab."
-files = ["apps/desktop/src/board_view.rs"]
-
 [msg.feb94dc7bdd91f22]
 kind = "plain"
 ctx = "palette search words"
@@ -33168,6 +33290,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Preferences were damaged ({why}) and were kept as {kept}. MyXterm started with default preferences: session logging is off until you turn it on again in Settings → Logging."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.ff07f7e0fcfc8c7f]
+kind = "plain"
+src = "The sign-in had no answer. It isn't tried again by itself."
+files = ["apps/desktop/src/board_view.rs"]
 
 [msg.ff113c23f7d7e95f]
 kind = "plain"

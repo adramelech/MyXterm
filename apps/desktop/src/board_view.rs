@@ -4,8 +4,14 @@
 //!
 //! A host is asked over the connection of its open tab, else over one of the board's own, which signs in by the rules
 //! of Run on hosts: only with what needs no question, only to a host key that is trusted. What needs a person says so
-//! in its row. Everything begins with a draw of the page: a board nobody sees starts nothing, its questions end with
-//! the next answer, and its own connections are closed within two minutes.
+//! in its row. Nothing begins before "Watch" on the page with the list, and then with a draw of the page: a board nobody
+//! sees starts nothing, its questions end with the next answer, and its own connections are closed after ten minutes.
+//!
+//! PROD (UI_SPEC §5): never signed in to by itself. An open tab's connection is used; else one is opened by a press for
+//! that host, and after a fault, or when nobody looked for long, by the next press.
+//!
+//! A saved login that was refused once isn't sent to another host by itself, whatever the board does
+//! ([`myxterm_runon::ledger`]); each sign-in of its own is a line in the folder of Run on hosts.
 
 use super::*;
 use crate::list_picker::moved;
@@ -22,24 +28,28 @@ use myxterm_monitor::board::{
     Trail,
 };
 use myxterm_monitor::proc;
-use myxterm_runon::{Exclusion, ExecSettings, Failure, HostState, RunPlan, Target};
+use myxterm_runon::ledger::{Key, Ledger, Stopped as StoppedKey, uses};
+use myxterm_runon::runner::{Gate, NotIn};
+use myxterm_runon::{AuthPlan, Exclusion, ExecSettings, Failure, HostState, RunPlan, Target};
 use myxterm_sessions::query::Query;
 use myxterm_sshterm::EngineLink;
-use sidebar_monitor::{card_figures, percent, rate, why_stopped};
+use sidebar_monitor::{Lent, card_figures, percent, rate, why_stopped};
+use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-/// Between two questions to one host. The page looks at many; the panel, at one, asks every two seconds.
-const EVERY: Duration = Duration::from_secs(10);
+/// Seconds between two questions to one host, to choose from. The page looks at many; the panel, at one, asks every two.
+const PACES: [u16; 3] = [10, 30, 60];
 /// Answers of many hosts are drawn together.
 const TOGETHER: Duration = Duration::from_millis(300);
 /// The chosen sessions are looked at again by a draw that comes this long after the last look, and after any news.
 const LOOK: Duration = Duration::from_millis(250);
-/// A board that wasn't drawn for this long is asked whether somebody looks.
-const UNSEEN: Duration = Duration::from_secs(60);
+/// The board's own connections stay this long when nobody looks: a short look at a tab isn't a new sign-in at each host.
+/// The hosts are asked nothing meanwhile.
+const UNSEEN: Duration = Duration::from_secs(600);
 const ROW_H: f32 = 34.0;
 /// One pixel a minute.
 const LINE_W: f32 = MINUTES as f32;
@@ -82,12 +92,59 @@ impl Channels for Own {
     }
 }
 
+/// What was refused, for all windows and until the app ends: a board that is closed and opened sends nothing again.
+fn ledger() -> Arc<Ledger> {
+    static ALL: OnceLock<Arc<Ledger>> = OnceLock::new();
+    ALL.get_or_init(Arc::default).clone()
+}
+
+/// A login that isn't used any more until somebody says so.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Again {
+    keys: Vec<Key>,
+    /// The saved login's name; `None`: the SSH agent.
+    login: Option<String>,
+}
+
+impl Again {
+    /// `s`: what of all that `t` uses is stopped.
+    fn of(t: &Target, s: &StoppedKey) -> Again {
+        Again {
+            keys: used(t),
+            login: match (&s.key, &t.auth) {
+                // On the way to a host with a password the agent signs in to the jump hosts.
+                (Key::Agent, _) => None,
+                (_, AuthPlan::StoredPassword { label, .. }) => Some(label.clone()),
+                (_, AuthPlan::Agent | AuthPlan::KeyFiles { .. }) => None,
+            },
+        }
+    }
+
+    fn button(&self) -> String {
+        match &self.login {
+            Some(l) => tr!("Use the login \u{201C}{login}\u{201D} again", login = l),
+            None => tr!("Use the SSH agent again").into(),
+        }
+    }
+}
+
+/// What the whole way to a host uses.
+fn used(t: &Target) -> Vec<Key> {
+    let mut all = uses(&t.auth, &t.endpoint);
+    all.extend(t.jumps.iter().flat_map(|j| uses(&j.auth, &j.endpoint)));
+    all
+}
+
 /// Why a host isn't connected: in a few words, and whatever else was said about it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Why {
     fault: Fault,
     text: String,
     more: String,
+    /// A press on this host's button lets this be used again.
+    again: Option<Again>,
+    /// It can't be watched at all: remembered, so that it isn't signed in to another time.
+    unfit: bool,
 }
 
 impl Why {
@@ -96,6 +153,8 @@ impl Why {
             fault,
             text: text.into(),
             more: String::new(),
+            again: None,
+            unfit: false,
         }
     }
 
@@ -106,7 +165,53 @@ impl Why {
         }
     }
 
-    fn of(state: HostState) -> Why {
+    /// It would use what was refused elsewhere: nothing was sent.
+    fn held(t: &Target, s: &StoppedKey) -> Why {
+        let (again, at) = (Again::of(t, s), &s.at);
+        let text = match &again.login {
+            Some(l) => tr!(
+                "Not signed in to: the login \u{201C}{login}\u{201D} wasn't taken by {host}.",
+                login = l,
+                host = at
+            ),
+            None => tr!(
+                "Not signed in to: at {host} the SSH agent waited for somebody.",
+                host = at
+            ),
+        };
+        Why {
+            again: Some(again),
+            ..Why::new(Fault::Held, text)
+        }
+    }
+
+    /// What became of a sign-in to `t`.
+    fn of(n: NotIn, t: &Target) -> Why {
+        if let Some(s) = n.held {
+            return Why::held(t, &s);
+        }
+        if n.other_server {
+            let text = tr!(
+                "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
+            );
+            return Why {
+                unfit: true,
+                ..Why::new(Fault::Final, text)
+            };
+        }
+        let mut why = Why::failed(n.state);
+        if n.signing_in {
+            // However it ended: the next try would be another sign-in.
+            if why.fault == Fault::Network {
+                why.text = tr!("The sign-in had no answer. It isn't tried again by itself.").into();
+            }
+            why.fault = Fault::SignIn;
+            why.again = ledger().stopped(&used(t)).map(|s| Again::of(t, &s));
+        }
+        why
+    }
+
+    fn failed(state: HostState) -> Why {
         let failure = match state {
             HostState::NotStarted { failure } => failure,
             HostState::TimedOut { .. } => {
@@ -163,6 +268,12 @@ impl Why {
     }
 }
 
+/// The pace in the settings; one that can't be chosen is the usual one.
+fn pace(secs: u16) -> Duration {
+    let known = PACES.contains(&secs);
+    Duration::from_secs(if known { secs } else { PACES[0] }.into())
+}
+
 /// Ends a sign-in that is under way when nobody waits for it any more.
 struct Under(futures::future::AbortHandle);
 
@@ -172,7 +283,65 @@ impl Drop for Under {
     }
 }
 
-type Opened = Result<Arc<dyn Channels>, Why>;
+/// A connection, and whose it is: "ops@web-1 via bastion".
+type Opened = Result<(Arc<dyn Channels>, String), Why>;
+
+/// "ops@web-1 via ops@bastion", from what is signed in to.
+fn whose(t: &Target) -> String {
+    let at = |e: &myxterm_runon::Endpoint| {
+        let host = match e.host.contains(':') {
+            true => format!("[{}]", e.host),
+            false => e.host.clone(),
+        };
+        match e.port {
+            22 => format!("{}@{host}", e.user),
+            p => format!("{}@{host}:{p}", e.user),
+        }
+    };
+    let way: Vec<String> = t.jumps.iter().map(|j| at(&j.endpoint)).collect();
+    match way.is_empty() {
+        true => at(&t.endpoint),
+        false => tr!(
+            "{target} via {jump}",
+            target = at(&t.endpoint),
+            jump = way.join(",")
+        ),
+    }
+}
+
+/// How it is signed in to, for the page with the list.
+fn method(a: &AuthPlan) -> String {
+    match a {
+        AuthPlan::Agent => tr!("uses your SSH agent").into(),
+        AuthPlan::KeyFiles { files } => {
+            let name = files.first().and_then(|f| f.file_name());
+            let name = name.map(|n| n.to_string_lossy().into_owned());
+            tr!("key file {name}", name = name.unwrap_or_default())
+        }
+        AuthPlan::StoredPassword { label, .. } => {
+            tr!("saved login \u{201C}{login}\u{201D}", login = label)
+        }
+    }
+}
+
+/// The line about one sign-in, written when this ends, also when nobody waited for its result.
+struct Record {
+    root: Result<PathBuf, String>,
+    of: Target,
+    result: &'static str,
+}
+
+impl Drop for Record {
+    fn drop(&mut self) {
+        // The folder was tried before the first sign-in, and what it said is on the page with the list.
+        let Ok(root) = self.root.clone() else { return };
+        let (of, result) = (self.of.clone(), self.result);
+        // Nobody waits for it; it runs all the same.
+        drop(vault_io::spawn(move || {
+            myxterm_runon::audit::signed_in(&root, "board", &of, result).ok()
+        }));
+    }
+}
 
 /// What a sign-in without a question needs, or why there can't be one. Reads the credential store: never on the UI
 /// thread.
@@ -191,7 +360,7 @@ fn planned(e: &Entry) -> Result<(Target, Vec<PathBuf>), Why> {
     }
 }
 
-async fn sign_in(e: Entry, late: Task<()>) -> Opened {
+async fn sign_in(e: Entry, log: Result<PathBuf, String>, late: Task<()>) -> Opened {
     let entry = e.clone();
     let waited = vault_io::first_or_late(vault_io::spawn(move || planned(&entry)), late).await;
     let (target, known) = match waited {
@@ -210,37 +379,54 @@ async fn sign_in(e: Entry, late: Task<()>) -> Opened {
     let rt = myxterm_sshterm::runtime().map_err(|e| {
         Why::new(Fault::Final, tr!("It can't be connected to.")).more(&e.to_string())
     })?;
+    // Before a connection is made for nothing.
+    if let Some(s) = ledger().stopped(&used(&target)) {
+        return Err(Why::held(&target, &s));
+    }
     let secrets = Arc::new(RunSecrets::of(
         std::slice::from_ref(&e.id),
         std::slice::from_ref(&e),
     ));
     let settings = ExecSettings::new(known);
+    let gate = Gate {
+        ledger: ledger(),
+        server: |name| crate::monitor::may_ask(Some(name)),
+    };
+    let record = Record {
+        root: log,
+        of: target.clone(),
+        result: "given up before its end",
+    };
+    let to = target.clone();
     let (work, abort) = futures::future::abortable(async move {
-        myxterm_runon::runner::sign_in(&target, &settings, secrets).await
+        // All of it: this writes the line when it ends or is given up.
+        let mut record = record;
+        let r = myxterm_runon::runner::sign_in(&to, &settings, secrets, Some(gate)).await;
+        record.result = match &r {
+            Ok(_) => "signed in",
+            Err(n) if n.signing_in => "not signed in",
+            Err(_) => "no sign-in was sent",
+        };
+        r
     });
     let _under = Under(abort);
     let conn = match rt.spawn(work).await {
-        Ok(Ok(r)) => r.map_err(Why::of)?,
+        Ok(Ok(r)) => r.map_err(|n| Why::of(n, &target))?,
         _ => return Err(Why::new(Fault::Network, tr!("The connection has ended."))),
     };
     let conn = Arc::new(conn);
     let link = EngineLink::for_connection(&conn, rt.handle().clone());
-    let own = Own { conn, link };
-    if !crate::monitor::may_ask(own.server_software().as_deref()) {
-        return Err(Why::new(
-            Fault::Final,
-            tr!(
-                "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
-            ),
-        ));
-    }
-    Ok(Arc::new(own))
+    Ok((Arc::new(Own { conn, link }), whose(&target)))
 }
 
 // ------------------------------------------------------------------------------------------------ the rows
 
 struct Up {
     link: Arc<dyn Channels>,
+    /// Whose connection it is, for the pages that are opened over it.
+    host: String,
+    /// The board's own one, not an open tab's.
+    own: bool,
     monitor: Entity<Monitor>,
     look: Look,
     _sub: Subscription,
@@ -291,6 +477,11 @@ impl Row {
         self.phase = Phase::Off;
     }
 
+    /// The board signed in to it, or does so now.
+    fn own(&self) -> bool {
+        self.task.is_some() || self.up.as_ref().is_some_and(|u| u.own)
+    }
+
     /// Whether `e` leads to the same account of the same host in the same way.
     fn leads_to(&self, e: &Entry) -> bool {
         let old = &self.entry;
@@ -315,6 +506,14 @@ struct Choice {
     /// Indexes into `all` that fit the filter.
     found: Vec<usize>,
     picked: Vec<String>,
+    /// How each ticked one would be signed in to, once that is known.
+    plans: HashMap<String, Result<String, String>>,
+    /// Reads the plans that aren't known yet.
+    planning: Option<Task<()>>,
+    /// Those of an open tab, which needs no sign-in.
+    lent: HashSet<String>,
+    /// Why no line can be written about a sign-in.
+    unlogged: Option<String>,
     at: usize,
     filter: Entity<TextInput>,
     scroll: UniformListScrollHandle,
@@ -335,6 +534,8 @@ struct Choosable {
 pub(super) enum Fake {
     Host(Arc<crate::monitor::tests::Host>),
     Fails(Fault),
+    /// It is signed in to with this saved login; whether that is right.
+    Login(&'static str, Option<Arc<crate::monitor::tests::Host>>),
     /// It never answers.
     Hangs,
 }
@@ -349,6 +550,9 @@ pub(super) struct Board {
     order: Vec<usize>,
     by: Column,
     limits: Thresholds,
+    every: Duration,
+    /// PROD hosts that somebody pressed "Connect" for: until they fail, or nobody looks.
+    pressed: HashSet<String>,
     /// The highlighted host, by session: it follows the host when the order changes.
     at: Option<String>,
     /// The pointer is over the rows: they stay where they are.
@@ -383,8 +587,9 @@ impl Focusable for Board {
 }
 
 impl Workspace {
-    /// The board of hosts, one tab. `add`: these sessions come onto it. An empty board opens with the choice, where the
-    /// sidebar's selection is ticked already; nothing is asked before "Watch".
+    /// The board of hosts, one tab. It begins with the page with the list, where the chosen hosts and those of `add`, or
+    /// else the sidebar's selection, are ticked: nothing is signed in to before "Watch". Without anything new a board
+    /// that runs only comes to the front.
     pub(super) fn open_board(
         &mut self,
         add: Vec<String>,
@@ -399,26 +604,41 @@ impl Workspace {
                 hosts.push(id);
             }
         }
-        if hosts != self.board_hosts {
-            self.choose_board_hosts(hosts, cx);
+        let more = hosts.len() > self.board_hosts.len();
+        if hosts.is_empty() {
+            hosts = self.run_on_selection();
         }
-        let (i, view) = match self.tabs.iter().enumerate().find_map(|(i, t)| match t {
+        let there = self.tabs.iter().enumerate().find_map(|(i, t)| match t {
             Tab::Board(v) => Some((i, v.clone())),
             _ => None,
-        }) {
-            Some(found) => found,
-            None => {
-                let hub = cx.weak_entity();
-                let limits = self.board_limits;
-                let view = cx.new(|cx| Board::new(hub, limits, cx));
-                (self.push_tab(MAIN_STRIP, Tab::Board(view.clone())), view)
-            }
-        };
-        if self.board_hosts.is_empty() {
-            let (all, picked) = (self.board_choosable(), self.run_on_selection());
-            view.update(cx, |v, cx| v.choose(all, picked, cx));
+        });
+        let new = there.is_none();
+        let (i, view) = there.unwrap_or_else(|| {
+            let hub = cx.weak_entity();
+            let limits = self.board_limits;
+            let view = cx.new(|cx| Board::new(hub, limits, cx));
+            (self.push_tab(MAIN_STRIP, Tab::Board(view.clone())), view)
+        });
+        if new || more || self.board_hosts.is_empty() {
+            self.choose_for(&view, hosts, cx);
         }
         self.activate(i, window, cx);
+    }
+
+    /// The page with the list, `picked` ticked and first in it.
+    fn choose_for(&mut self, view: &Entity<Board>, picked: Vec<String>, cx: &mut Context<Self>) {
+        let mut all = self.board_choosable();
+        let first: HashSet<&str> = picked.iter().map(String::as_str).collect();
+        all.sort_by_key(|x| !first.contains(x.id.as_str()));
+        let ticked: Vec<Entry> = (picked.iter().take(MAX_HOSTS))
+            .filter_map(|id| self.entry_by_id(id).cloned())
+            .collect();
+        let lent = (ticked.iter())
+            .filter(|e| self.monitor_link(e, cx).is_some())
+            .map(|e| e.id.clone())
+            .collect();
+        let log = self.log_settings.root();
+        view.update(cx, |v, cx| v.choose(all, picked, lent, log, cx));
     }
 
     fn choose_board_hosts(&mut self, mut hosts: Vec<String>, cx: &mut Context<Self>) {
@@ -464,6 +684,8 @@ impl Board {
             order: Vec::new(),
             by: Column::Name,
             limits,
+            every: pace(0),
+            pressed: HashSet::new(),
             at: None,
             held: false,
             choice: None,
@@ -548,6 +770,7 @@ impl Board {
         };
         let ws = hub.read(cx);
         self.limits = ws.board_limits;
+        self.every = pace(ws.board_every);
         let mut old = std::mem::take(&mut self.rows);
         for id in &ws.board_hosts {
             let Some(e) = ws.entry_by_id(id) else {
@@ -566,8 +789,13 @@ impl Board {
             row.entry = e.clone();
             row.prod = ws.session_is_prod(Some(id));
             row.quiet = ws.board_quiet(e);
-            if row.quiet.is_some() {
+            // It is production since: only a tab's connection, or a press for it.
+            let left = row.prod && row.own() && !self.pressed.contains(id);
+            if row.quiet.is_some() || left {
                 row.down();
+            }
+            if left {
+                self.roll.again(id);
             }
             self.rows.push(row);
         }
@@ -587,9 +815,10 @@ impl Board {
                 Some(At::Waiting | At::Later(_)) => true,
                 Some(At::Stopped) => {
                     let why = r.why.as_ref().map(|w| w.fault);
-                    matches!(why, Some(Fault::SignIn | Fault::Person))
+                    // Production is never tried again by itself: a tab may be there since.
+                    r.prod || matches!(why, Some(Fault::SignIn | Fault::Person | Fault::Held))
                 }
-                Some(At::Connecting { .. } | At::Up) | None => false,
+                Some(At::Connecting | At::Up) | None => false,
             };
             if !free {
                 continue;
@@ -599,16 +828,16 @@ impl Board {
                 .update(cx, |ws, cx| ws.monitor_link(&entry, cx))
                 .ok()
                 .flatten();
-            if let Some((link, hangs)) = lent {
-                self.watch(&id, link, hangs, cx);
+            if let Some(Lent { link, hangs, host }) = lent {
+                self.watch(&id, (link, host), false, hangs, cx);
             }
         }
-        let rows = &self.rows;
-        let password = |id: &str| {
+        let (rows, pressed) = (&self.rows, &self.pressed);
+        let may = |id: &str| {
             let row = rows.iter().find(|r| r.entry.id == id);
-            row.is_some_and(|r| r.entry.credential.is_some())
+            row.is_some_and(|r| !r.prod || pressed.contains(id))
         };
-        for id in self.roll.next(at, password) {
+        for id in self.roll.next(at, may) {
             self.connect(&id, cx);
         }
     }
@@ -618,23 +847,25 @@ impl Board {
             return;
         };
         let late = cx.background_executor().timer(vault_io::STORE_TIMEOUT);
+        let log = (self.hub)
+            .read_with(cx, |ws, _| ws.log_settings.root())
+            .unwrap_or_else(|e| Err(e.to_string()));
         #[cfg(test)]
         let opening = {
             self.tries.push(entry.name.clone());
             let fake = self.fakes.get(&entry.name).cloned();
             async move {
                 match fake {
-                    Some(Fake::Host(h)) => {
-                        Ok(Arc::new(crate::monitor::tests::Link(h)) as Arc<dyn Channels>)
-                    }
+                    Some(Fake::Host(h)) => Ok(tests::linked(h)),
+                    Some(Fake::Login(login, right)) => tests::log_in(login, right).await,
                     Some(Fake::Fails(fault)) => Err(Why::new(fault, "made up")),
                     Some(Fake::Hangs) => std::future::pending().await,
-                    None => sign_in(entry, late).await,
+                    None => sign_in(entry, log, late).await,
                 }
             }
         };
         #[cfg(not(test))]
-        let opening = sign_in(entry, late);
+        let opening = sign_in(entry, log, late);
         let of = id.to_owned();
         let task = cx.spawn(async move |this, cx| {
             let opened = opening.await;
@@ -642,7 +873,8 @@ impl Board {
                 match opened {
                     Ok(link) => {
                         let hangs = v.row(&of).map(|r| r.hangs.clone());
-                        v.watch(&of, link, hangs.unwrap_or_default(), cx)
+                        v.watch(&of, link, true, hangs.unwrap_or_default(), cx);
+                        v.release();
                     }
                     Err(why) => v.failed(&of, why, cx),
                 }
@@ -656,33 +888,59 @@ impl Board {
 
     fn failed(&mut self, id: &str, why: Why, cx: &mut Context<Self>) {
         let at = self.now(cx);
-        self.roll.failed(id, why.fault, at);
-        if let Some(r) = self.row(id) {
-            r.down();
-            r.why = Some(why);
+        let prod = self.row(id).is_some_and(|r| r.prod);
+        // Production: one try for one press.
+        self.pressed.remove(id);
+        self.roll.failed(id, why.fault, prod, at);
+        let (hub, unfit) = (self.hub.clone(), why.unfit);
+        let Some(r) = self.row(id) else { return };
+        r.down();
+        r.why = Some(why);
+        if unfit {
+            let e = r.entry.clone();
+            cx.defer(move |cx| {
+                let _ = hub.update(cx, |ws, _| ws.board_not_linux(&e, true));
+            });
+        }
+    }
+
+    /// A sign-in was taken: the hosts that only waited for its login have their turn.
+    fn release(&mut self) {
+        let ledger = ledger();
+        for r in &mut self.rows {
+            let again = r.why.as_ref().filter(|w| w.fault == Fault::Held);
+            let again = again.and_then(|w| w.again.as_ref());
+            if again.is_some_and(|a| ledger.stopped(&a.keys).is_none()) {
+                r.why = None;
+                self.roll.again(&r.entry.id);
+            }
         }
     }
 
     fn watch(
         &mut self,
         id: &str,
-        link: Arc<dyn Channels>,
+        (link, host): (Arc<dyn Channels>, String),
+        own: bool,
         hangs: Arc<Hangs>,
         cx: &mut Context<Self>,
     ) {
         // Signed in while somebody still looks, or for nobody.
-        let seen = self.now(cx) - self.seen_at < UNSEEN;
+        let (seen, every) = (self.now(cx) - self.seen_at < UNSEEN, self.every);
         let of = id.to_owned();
         let Some(r) = self.row(id).filter(|_| seen) else {
             self.roll.again(id);
             return;
         };
-        let monitor = cx.new(|_| Monitor::new(link.clone(), hangs).every(EVERY));
+        let monitor = cx.new(|_| Monitor::new(link.clone(), hangs));
         let sub = cx.observe(&monitor, move |v: &mut Board, m, cx| v.heard(&of, &m, cx));
         let look = monitor.read(cx).look.clone();
+        look.every(every);
         monitor.update(cx, |m, cx| m.start(cx));
         r.up = Some(Up {
             link,
+            host,
+            own,
             monitor,
             look,
             _sub: sub,
@@ -765,19 +1023,18 @@ impl Board {
         self.leaving = Some(cx.spawn(async move |this, cx| {
             let unseen = |v: &Board, cx: &App| v.now(cx) - v.seen_at >= UNSEEN;
             loop {
-                cx.background_executor().timer(UNSEEN).await;
-                let Ok(maybe) = this.update(cx, |v, cx| {
-                    let maybe = unseen(v, cx);
-                    if maybe {
-                        // Hosts that say nothing cause no draw: this one shows whether the page is in front.
-                        cx.notify();
-                    }
-                    maybe
-                }) else {
+                let Ok(left) =
+                    this.update(cx, |v, cx| UNSEEN - (v.now(cx) - v.seen_at).min(UNSEEN))
+                else {
                     return;
                 };
-                if !maybe {
+                if !left.is_zero() {
+                    cx.background_executor().timer(left).await;
                     continue;
+                }
+                // Hosts that say nothing cause no draw: this one shows whether the page is in front.
+                if this.update(cx, |_, cx| cx.notify()).is_err() {
+                    return;
                 }
                 cx.background_executor().timer(Duration::from_secs(1)).await;
                 let Ok(gone) = this.update(cx, |v, cx| {
@@ -799,29 +1056,53 @@ impl Board {
     /// Nobody looks: all connections of its own are closed. The figures stay, marked as old.
     fn park(&mut self) {
         self.roll.park();
+        self.pressed.clear();
         for r in &mut self.rows {
             r.down();
         }
         (self.leaving, self.due, self.stale) = (None, None, true);
     }
 
-    fn retry(&mut self, id: Option<&str>, cx: &mut Context<Self>) {
-        self.roll.retry(id);
+    /// The button of one host. The press is for this host, and for the login that was refused before it.
+    fn retry(&mut self, id: &str, cx: &mut Context<Self>) {
+        let Some(r) = self.row(id) else { return };
+        // What hung on the host may still be there: no second one.
+        let (e, prod, why) = (r.entry.clone(), r.prod, r.why.take());
+        if let Some(a) = why.and_then(|w| w.again) {
+            ledger().allow(&a.keys);
+        }
+        if prod {
+            self.pressed.insert(id.to_owned());
+        }
+        if !matches!(self.roll.at(id), Some(At::Connecting | At::Up)) {
+            self.roll.again(id);
+        }
         // "Not a Linux host" was remembered: asked for by name, it is asked again.
-        let row = id.and_then(|id| self.rows.iter().find(|r| r.entry.id == id));
-        if let Some(e) = row.map(|r| r.entry.clone()) {
-            let hub = self.hub.clone();
-            cx.defer(move |cx| {
-                let _ = hub.update(cx, |ws, _| ws.board_not_linux(&e, false));
-            });
-        }
-        for r in &mut self.rows {
-            if id.is_none_or(|id| id == r.entry.id) {
-                (r.why, r.hangs) = (None, Arc::default());
-            }
-        }
+        let hub = self.hub.clone();
+        cx.defer(move |cx| {
+            let _ = hub.update(cx, |ws, _| ws.board_not_linux(&e, false));
+        });
         self.stale = true;
         cx.notify();
+    }
+
+    /// Hosts that "Try all again" is for: none of production, and none whose login was refused.
+    fn retried_together(&self) -> Vec<String> {
+        let down = |r: &&Row| {
+            let at = self.roll.at(&r.entry.id);
+            matches!(at, Some(At::Later(_) | At::Stopped))
+                && !r.prod
+                && r.quiet.is_none()
+                && r.why.as_ref().is_none_or(|w| w.again.is_none())
+        };
+        let down = self.rows.iter().filter(down);
+        down.map(|r| r.entry.id.clone()).collect()
+    }
+
+    fn retry_all(&mut self, cx: &mut Context<Self>) {
+        for id in self.retried_together() {
+            self.retry(&id, cx);
+        }
     }
 
     /// Opens the session of a row, or comes to its tab.
@@ -845,8 +1126,9 @@ impl Board {
             return;
         };
         let whose = processes_view::Whose {
-            host: r.entry.label(),
+            host: up.host.clone(),
             env: r.entry.environment.clone(),
+            session: Some(r.entry.id.clone()),
             view: None,
             link: up.link.clone(),
         };
@@ -860,6 +1142,24 @@ impl Board {
         (self.by, self.held) = (by, false);
         self.arrange();
         self.scroll.scroll_to_item(0, ScrollStrategy::Top);
+        cx.notify();
+    }
+
+    /// The next pace; kept in the settings.
+    fn next_pace(&mut self, cx: &mut Context<Self>) {
+        let at = (PACES.iter()).position(|p| pace(*p) == self.every);
+        let next = PACES[at.map_or(0, |i| (i + 1) % PACES.len())];
+        self.every = pace(next);
+        for up in self.rows.iter().filter_map(|r| r.up.as_ref()) {
+            up.look.every(self.every);
+        }
+        let hub = self.hub.clone();
+        cx.defer(move |cx| {
+            let _ = hub.update(cx, |ws, _| {
+                ws.board_every = next;
+                ws.save_settings();
+            });
+        });
         cx.notify();
     }
 
@@ -892,7 +1192,14 @@ impl Board {
 
     // ---------------------------------------------------------------- the choice
 
-    fn choose(&mut self, all: Vec<Choosable>, picked: Vec<String>, cx: &mut Context<Self>) {
+    fn choose(
+        &mut self,
+        all: Vec<Choosable>,
+        picked: Vec<String>,
+        lent: HashSet<String>,
+        log: Result<PathBuf, String>,
+        cx: &mut Context<Self>,
+    ) {
         let filter = cx.new(|cx| {
             TextInput::new(tr!("Filter SSH sessions to add"), "", cx)
                 .first_line_paste()
@@ -908,12 +1215,72 @@ impl Board {
             found: (0..all.len()).collect(),
             all,
             picked,
+            plans: HashMap::new(),
+            planning: None,
+            lent,
+            unlogged: None,
             at: 0,
             filter,
             scroll: UniformListScrollHandle::new(),
             _sub: sub,
         });
+        self.plan(Some(log), cx);
         cx.notify();
+    }
+
+    /// Finds out how the ticked hosts would be signed in to: what is saved, no secret and nothing of the hosts. With
+    /// `log` also whether a line can be written about it.
+    fn plan(&mut self, log: Option<Result<PathBuf, String>>, cx: &mut Context<Self>) {
+        let Some(ch) = &mut self.choice else { return };
+        let new = |id: &&String| !ch.plans.contains_key(*id);
+        let ids: Vec<String> = (ch.picked.iter().take(MAX_HOSTS).filter(new))
+            .cloned()
+            .collect();
+        // One at a time: the end of this one looks again.
+        if ch.planning.is_some() || ids.is_empty() && log.is_none() {
+            return;
+        }
+        let entries: Vec<Entry> = match self.hub.upgrade() {
+            Some(hub) => {
+                let ws = hub.read(cx);
+                ids.iter()
+                    .filter_map(|id| ws.entry_by_id(id).cloned())
+                    .collect()
+            }
+            None => return,
+        };
+        let work = vault_io::spawn(move || {
+            let how = |e: &Entry| match planned(e) {
+                Ok((t, _)) => Ok(format!("{} \u{b7} {}", whose(&t), method(&t.auth))), // l10n: not-ui put together from translated parts
+                Err(w) => Err(w.text),
+            };
+            let plans: Vec<_> = entries.iter().map(|e| (e.id.clone(), how(e))).collect();
+            let log = log.map(|root| {
+                let there = |r: PathBuf| match myxterm_runon::audit::ensure_dir(&r) {
+                    Ok(_) => Ok(()),
+                    Err(e) => Err(format!("{}: {e}", r.display())), // l10n: not-ui a path and the system's words
+                };
+                root.and_then(there).err()
+            });
+            (plans, log)
+        });
+        ch.planning = Some(cx.spawn(async move |this, cx| {
+            let done = work.await;
+            let _ = this.update(cx, |v, cx| {
+                let Some(ch) = &mut v.choice else { return };
+                ch.planning = None;
+                // Those it said nothing about aren't asked for again.
+                for id in ids {
+                    ch.plans.entry(id).or_insert(Err(String::new()));
+                }
+                if let Ok((plans, log)) = done {
+                    ch.plans.extend(plans);
+                    ch.unlogged = log.unwrap_or(ch.unlogged.take());
+                }
+                v.plan(None, cx);
+                cx.notify();
+            });
+        }));
     }
 
     fn filter_choice(&mut self, cx: &App) {
@@ -929,10 +1296,15 @@ impl Board {
         let Some(hub) = self.hub.upgrade() else {
             return;
         };
-        let ws = hub.read(cx);
-        let (all, picked) = (ws.board_choosable(), ws.board_hosts.clone());
-        self.choose(all, picked, cx);
-        window.focus(&self.focus_handle(cx), cx);
+        let this = cx.entity();
+        window.defer(cx, move |window, cx| {
+            hub.update(cx, |ws, cx| {
+                let picked = ws.board_hosts.clone();
+                ws.choose_for(&this, picked, cx);
+            });
+            let to = this.focus_handle(cx);
+            window.focus(&to, cx);
+        });
     }
 
     fn tick(&mut self, pos: usize, cx: &mut Context<Self>) {
@@ -947,6 +1319,7 @@ impl Board {
             None => ch.picked.push(x.id.clone()),
         }
         ch.at = pos;
+        self.plan(None, cx);
         cx.notify();
     }
 
@@ -1081,15 +1454,23 @@ impl Board {
                 ),
                 _ => say(quiet, tr!("Asking the host\u{2026}").to_owned()),
             },
-            Some(At::Connecting { .. }) => say(
+            Some(At::Connecting) => say(
                 quiet,
                 tr!(ctx = "board of hosts", "Connecting\u{2026}").to_owned(),
             ),
             Some(At::Later(_)) => failed((color::ERROR, false), true),
             Some(At::Stopped) => match r.why.as_ref().map(|w| w.fault) {
-                Some(Fault::Person) => failed((color::WARN, false), false),
+                Some(Fault::Person | Fault::Held) => failed((color::WARN, false), false),
                 _ => failed((color::ERROR, false), false),
             },
+            Some(At::Waiting) if r.prod && !self.pressed.contains(&r.entry.id) => say(
+                quiet,
+                tr!(
+                    safety,
+                    "PROD: not signed in to by itself. Open a tab, or press Connect below."
+                )
+                .to_owned(),
+            ),
             Some(At::Waiting) | None => say(
                 quiet,
                 tr!(ctx = "board of hosts", "Waiting for its turn").to_owned(),
@@ -1145,7 +1526,9 @@ impl Board {
                     ))
                     .on_click(cx.listener(move |v, _, _, cx| v.next_limit(of, cx)))
             };
-        let down = self.counts()[3] > 0;
+        let down = !self.retried_together().is_empty();
+        let held = (self.rows.iter()).any(|r| r.why.as_ref().is_some_and(|w| w.again.is_some()));
+        let pace = tr!("Ask every {n} s", n = self.every.as_secs().max(1));
         div()
             .flex_none()
             .flex()
@@ -1182,7 +1565,7 @@ impl Board {
                                 tr!(button, "Try all again"),
                                 ButtonKind::Ghost,
                             )
-                            .on_click(cx.listener(|v, _, _, cx| v.retry(None, cx))),
+                            .on_click(cx.listener(|v, _, _, cx| v.retry_all(cx))),
                         )
                     })
                     .child(
@@ -1225,9 +1608,20 @@ impl Board {
                         tr!(ctx = "host monitor", "Disk"),
                         self.limits.disk,
                         cx,
-                    )),
+                    ))
+                    .child(
+                        small("board-pace", pace)
+                            .debug_selector(|| "board-pace".into())
+                            .tooltip(crate::files_panel::tip(
+                                tr!(
+                                    "How often each host is asked. A press takes the next pace: a slower one leaves less in the hosts' own logs."
+                                ),
+                                &[],
+                            ))
+                            .on_click(cx.listener(|v, _, _, cx| v.next_pace(cx))),
+                    ),
             )
-            .when(self.roll.held(), |d| {
+            .when(held, |d| {
                 d.child(
                     div()
                         .id("board-held")
@@ -1236,7 +1630,7 @@ impl Board {
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::WARN))
                         .child(tr!(
-                            "Three sign-ins in a row failed. No other saved password is sent until you try again, so that no account gets locked."
+                            "A sign-in failed. What it used isn't sent to any host again until you press the button of one that needs it, so that no account gets locked."
                         )),
                 )
             })
@@ -1537,8 +1931,17 @@ impl Board {
         let id = r.entry.id.clone();
         let (open, again, processes) = (id.clone(), id.clone(), id.clone());
         let not_linux = r.quiet.is_some() && !r.entry.ssh.no_monitor && !r.prod;
-        let stopped = matches!(self.roll.at(&id), Some(At::Later(_) | At::Stopped));
-        let mut text = vec![r.entry.label()];
+        let at = self.roll.at(&id);
+        let ask =
+            r.prod && r.quiet.is_none() && at == Some(At::Waiting) && !self.pressed.contains(&id);
+        let stopped = ask || matches!(at, Some(At::Later(_) | At::Stopped));
+        let again_words = match r.why.as_ref().and_then(|w| w.again.as_ref()) {
+            Some(a) => a.button(),
+            None if r.prod => tr!(button, ctx = "board of hosts", "Connect").into(),
+            None => tr!(ctx = "host monitor", "Try again").into(),
+        };
+        let host = r.up.as_ref().map(|u| u.host.clone());
+        let mut text = vec![host.unwrap_or_else(|| r.entry.label())];
         match (&s.text, &r.brief) {
             (Some(t), _) => text.push(t.clone()),
             (None, Some(b)) => {
@@ -1598,11 +2001,11 @@ impl Board {
                         Workspace::button_kind(
                             "board-retry",
                             "",
-                            tr!(ctx = "host monitor", "Try again"),
+                            again_words,
                             ButtonKind::Secondary,
                         )
                         .debug_selector(|| "board-retry".into())
-                        .on_click(cx.listener(move |v, _, _, cx| v.retry(Some(&again), cx))),
+                        .on_click(cx.listener(move |v, _, _, cx| v.retry(&again, cx))),
                     )
                 })
                 .when(r.up.is_some() && r.phase == Phase::Running, |d| {
@@ -1701,9 +2104,27 @@ impl Board {
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::TEXT_TERTIARY))
                     .child(tr!(
-                        "While the board is in front, MyXterm signs in to these hosts with their saved logins and asks each every 10 seconds for its load, with one read-only shell command. Nothing is installed; the hosts may log it. A host that would ask you something waits until you open its tab."
+                        "Nothing is signed in to before you press Watch. Then, while the board is in front, MyXterm connects to these hosts as their rows say and asks each every {n} seconds for its load, with one read-only shell command. Nothing is installed. A host that would ask you something waits until you open its tab, and one of PROD until you press Connect.",
+                        n = self.every.as_secs()
                     )),
             )
+            .child(
+                div()
+                    .flex_none()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child(tr!(
+                        "The hosts log each sign-in, and with auditing also every question. A board that is open all day can look like a scan there: tell those who watch these logs. MyXterm writes its own line about each sign-in to the folder of Run on hosts."
+                    )),
+            )
+            .children(ch.unlogged.as_ref().map(|e| {
+                div()
+                    .debug_selector(|| "board-unlogged".into())
+                    .flex_none()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::WARN))
+                    .child(tr!("No line can be written about the sign-ins ({why}).", why = e))
+            }))
             .child(ch.filter.clone())
             .child(
                 div()
@@ -1762,6 +2183,7 @@ impl Board {
                                     }
                                 }
                             }
+                            v.plan(None, cx);
                             cx.notify();
                         })),
                     )
@@ -1810,12 +2232,21 @@ impl Board {
         let ch = self.choice.as_ref()?;
         let x = &ch.all[*ch.found.get(pos)?];
         let (on, here, tints) = (ch.picked.contains(&x.id), ch.at == pos, theme::tints());
+        // The account, the way and what is used, as far as it is known.
+        let how = match ch.plans.get(&x.id).filter(|_| on) {
+            _ if on && ch.lent.contains(&x.id) => {
+                tr!("{host} \u{b7} over its open tab", host = x.place)
+            }
+            Some(Ok(how)) => how.clone(),
+            Some(Err(why)) if !why.is_empty() => format!("{} \u{b7} {why}", x.place), // l10n: not-ui put together from translated parts
+            _ => x.place.clone(),
+        };
         Some(
             div()
                 .id(("board-pick", pos))
                 .debug_selector(move || format!("board-pick-{pos}"))
                 .role(gpui::Role::CheckBox)
-                .aria_label(format!("{}, {}", x.name, x.place)) // l10n: not-ui names
+                .aria_label(format!("{}, {how}", x.name)) // l10n: not-ui put together from translated parts
                 .aria_selected(on)
                 .w_full()
                 .h(px(28.0))
@@ -1857,11 +2288,11 @@ impl Board {
                 .children(env_marker(x.env.as_deref()))
                 .child(
                     div()
-                        .max_w(gpui::relative(0.5))
+                        .max_w(gpui::relative(0.65))
                         .truncate()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child(x.place.clone()),
+                        .child(how),
                 )
                 .into_any_element(),
         )

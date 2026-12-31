@@ -54,6 +54,9 @@ Pods of a Kubernetes cluster have a list of their own: [Kubernetes pods](KUBERNE
 - **Remove…** says what is lost and asks first; on a PROD host you type the name. Nothing is removed by force: what a container
   uses stays, and the list says so. If the image, volume or network was replaced by another of the same name, nothing is done.
 - A Compose project can be started, stopped and restarted. Removing one takes its containers and networks away; its volumes stay.
+  The question lists them. If the project has others by the time you answer, nothing is done.
+- Two projects of one name in different folders stand in two rows. Compose can't tell them apart when it removes one, so MyXterm
+  doesn't offer that. Nor does it remove one while a compose file or `.env` lies in the root folder `/` of the host.
   With docker that needs the compose plugin on the host.
 
 Not in this version: the containers of your own computer, deleting single containers.

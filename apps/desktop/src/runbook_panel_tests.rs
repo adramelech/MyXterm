@@ -33,6 +33,7 @@ fn paste(text: &str, cx: &mut VisualTestContext) {
     keys(crate::platform::key("cmd-v", "ctrl-v"), cx);
 }
 
+#[cfg(target_os = "macos")]
 impl Workspace {
     /// A session with a runbook, its panel open.
     pub(in crate::workspace) fn runbook_for_picture(
@@ -139,6 +140,19 @@ fn write_child(cx: &mut TestAppContext) {
         click_count: 2,
     });
     cx.run_until_parked();
+    assert_eq!(written(&v, cx), "uptime");
+
+    // Drawn as another command than the row holds now: nothing is put there, and it says so.
+    ws.update_in(cx, |ws, window, cx| {
+        let target = crate::snippet_sheet::Target {
+            view: v.downgrade(),
+            label: "web-1".into(),
+            prod: false,
+        };
+        assert!(ws.runbook.note.is_none());
+        ws.use_runbook_command((at, "reboot"), target, window, cx);
+        assert!(ws.runbook.note.take().is_some());
+    });
     assert_eq!(written(&v, cx), "uptime");
 
     // By keys; a variable is asked for first.

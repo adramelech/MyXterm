@@ -7,7 +7,8 @@ use super::super::sidebar_monitor::tests::{click, fake, front, pass};
 use super::*;
 use crate::monitor::tests::Host as FakeHost;
 use gpui::{Modifiers, TestAppContext, VisualTestContext};
-use std::sync::atomic::Ordering;
+use myxterm_runon::plan::{Candidate, Endpoint, Resolved};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 const CHILD: &str = "workspace::board_view::tests::";
 
@@ -26,6 +27,67 @@ fn ids(ws: &Entity<Workspace>, cx: &VisualTestContext) -> Vec<String> {
         let store = ws.store.as_ref().expect("store");
         store.entries().iter().map(|e| e.id.clone()).collect()
     })
+}
+
+/// Sign-ins that made-up hosts were sent.
+static SENT: AtomicUsize = AtomicUsize::new(0);
+
+fn sent() -> usize {
+    SENT.swap(0, Ordering::AcqRel)
+}
+
+pub(super) fn linked(h: Arc<FakeHost>) -> (Arc<dyn Channels>, String) {
+    let link = Arc::new(crate::monitor::tests::Link(h));
+    (link, "ops@made-up.example.test".into())
+}
+
+/// A sign-in with a saved login, each to an account of its own, past the ledger that the real one is asked from.
+pub(super) async fn log_in(login: &'static str, right: Option<Arc<FakeHost>>) -> Opened {
+    static HOSTS: AtomicUsize = AtomicUsize::new(0);
+    let host = format!("h{}.example.test", HOSTS.fetch_add(1, Ordering::AcqRel));
+    let auth = AuthPlan::StoredPassword {
+        credential: login.into(),
+        label: login.into(),
+    };
+    let plan = RunPlan::build(
+        "t",
+        "true",
+        vec![Candidate {
+            session_id: host.clone(),
+            name: host.clone(),
+            folder: Vec::new(),
+            env: myxterm_runon::plan::Env::from_tag(Some("lab")),
+            resolved: Ok(Resolved {
+                endpoint: Endpoint::new(host.clone(), 22, "ops"),
+                jumps: Vec::new(),
+                auth,
+                certificates: Vec::new(),
+            }),
+        }],
+    );
+    let t = plan.targets[0].clone();
+    let pass = ledger().enter(used(&t), host).await;
+    let pass = pass.map_err(|s| Why::held(&t, &s))?;
+    SENT.fetch_add(1, Ordering::AcqRel);
+    match right {
+        Some(h) => {
+            pass.fine();
+            Ok(linked(h))
+        }
+        None => {
+            drop(pass);
+            let state = HostState::NotStarted {
+                failure: Failure::Auth("made up".into()),
+            };
+            let n = NotIn {
+                state,
+                signing_in: true,
+                held: None,
+                other_server: false,
+            };
+            Err(Why::of(n, &t))
+        }
+    }
 }
 
 /// The board with all saved sessions, behind each what `behind` says by its name. Nothing was asked before "Watch".
@@ -123,12 +185,24 @@ fn seen_child(cx: &mut TestAppContext) {
     pass(15, cx);
     assert_eq!(tries(&v, cx), ["imported-001"]);
 
-    // Another tab in front: one answer may be on its way, then nothing at all; the connections go.
+    // Another tab in front: one answer may be on its way, then nothing at all. The connections stay a while: a short
+    // look elsewhere isn't a new sign-in at each host.
     front(&ws, 0, cx);
     pass(12, cx);
-    (a.asked(), b.asked());
+    a.asked();
+    b.asked();
     pass(150, cx);
     assert_eq!((a.asked(), b.asked()), (")".into(), ")".into()));
+    assert!(v.read_with(cx, |v, _| v.rows[0].up.is_some()));
+    front(&ws, v.entity_id().as_u64(), cx);
+    pass(2, cx);
+    assert!(a.asked().starts_with("(cs"));
+    assert!(!tries(&v, cx).contains(&"imported-000".to_owned()));
+    front(&ws, 0, cx);
+    pass(100, cx);
+    a.asked();
+    b.asked();
+    pass(520, cx);
     v.read_with(cx, |v, _| {
         assert!(v.rows.iter().all(|r| r.up.is_none() && r.task.is_none()));
         assert!(v.leaving.is_none() && v.rows[0].brief.is_some());
@@ -213,7 +287,7 @@ fn quiet_child(cx: &mut TestAppContext) {
         "a person has to do something first"
     );
     let id = ids(&ws, cx)[2].clone();
-    v.update(cx, |v, cx| v.retry(Some(&id), cx));
+    v.update(cx, |v, cx| v.retry(&id, cx));
     pass(2, cx);
     assert_eq!(tries(&v, cx), ["imported-002"]);
 
@@ -229,7 +303,7 @@ fn quiet_child(cx: &mut TestAppContext) {
     assert!(v.read_with(cx, |v, _| v.rows[3].brief.is_none()));
     assert!(moved.asked().ends_with(')'));
 
-    // PROD hosts are watched once the setting says so; a deleted session leaves the board.
+    // Also where the setting allows it a PROD host is signed in to only by a press; a deleted session leaves the board.
     ws.update(cx, |ws, cx| {
         ws.monitor_prod = true;
         let id = ws.store.as_ref().expect("store").entries()[4].id.clone();
@@ -244,9 +318,167 @@ fn quiet_child(cx: &mut TestAppContext) {
         v.fakes.insert("imported-000".into(), Fake::Hangs);
         v.news(cx);
     });
+    pass(60, cx);
+    assert!(tries(&v, cx).is_empty());
+    assert_eq!(v.read_with(cx, |v, _| v.rows.len()), 4);
+    let id = ids(&ws, cx)[0].clone();
+    v.update(cx, |v, cx| v.retry(&id, cx));
     pass(1, cx);
     assert_eq!(tries(&v, cx), ["imported-000"]);
-    assert_eq!(v.read_with(cx, |v, _| v.rows.len()), 4);
+}
+
+/// UI_SPEC §5: nothing signs in to production by itself. One press, one try.
+#[test]
+fn production_is_signed_in_to_by_a_press() {
+    in_profile(&format!("{CHILD}production_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by production_is_signed_in_to_by_a_press"]
+fn production_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 2);
+    ws.update(cx, |ws, _| ws.monitor_prod = true);
+    edit(&ws, "imported-000", cx, |e| {
+        e.environment = Some("prod".into())
+    });
+    let (p, other) = (host(cx), host(cx));
+    let v = watching(
+        &ws,
+        &[
+            ("imported-000", Fake::Fails(Fault::Network)),
+            ("imported-001", Fake::Host(other.clone())),
+        ],
+        cx,
+    );
+    assert_eq!(tries(&v, cx), ["imported-001"]);
+    pass(700, cx);
+    assert!(tries(&v, cx).is_empty());
+    let id = ids(&ws, cx)[0].clone();
+    let says_prod = |cx: &VisualTestContext| says(&v, "imported-000", cx).expect("words");
+    assert!(says_prod(cx).contains("PROD"), "{}", says_prod(cx));
+    // "Try all again" isn't for it.
+    v.update(cx, |v, cx| {
+        assert!(v.retried_together().is_empty());
+        v.retry_all(cx)
+    });
+    pass(5, cx);
+    assert!(tries(&v, cx).is_empty());
+
+    // The button in its detail: one try, which fails, and none after it.
+    v.update(cx, |v, cx| {
+        v.at = Some(id.clone());
+        cx.notify();
+    });
+    cx.run_until_parked();
+    click("board-retry", cx);
+    pass(2000, cx);
+    assert_eq!(tries(&v, cx), ["imported-000"]);
+    v.update(cx, |v, _| {
+        v.fakes.insert("imported-000".into(), Fake::Host(p.clone()));
+    });
+    click("board-retry", cx);
+    pass(5, cx);
+    assert_eq!(tries(&v, cx), ["imported-000"]);
+    assert!(p.asked().starts_with("(cs"));
+
+    // Nobody looked for long: the press is over with the connection.
+    let key = v.entity_id().as_u64();
+    front(&ws, 0, cx);
+    pass(700, cx);
+    front(&ws, key, cx);
+    pass(5, cx);
+    assert_eq!(tries(&v, cx), ["imported-001"]);
+
+    // One that becomes production while the board watches it by itself is left.
+    other.asked();
+    edit(&ws, "imported-001", cx, |e| {
+        e.environment = Some("prod".into())
+    });
+    pass(15, cx);
+    assert!(other.asked().ends_with(')'));
+    assert!(tries(&v, cx).is_empty());
+}
+
+/// The menu of a folder adds hosts: they are listed first, nothing is connected to and nothing kept before "Watch".
+#[test]
+fn added_hosts_are_shown_before_anything_begins() {
+    in_profile(&format!("{CHILD}added_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by added_hosts_are_shown_before_anything_begins"]
+fn added_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 4);
+    let all = ids(&ws, cx);
+    let kept = |cx: &VisualTestContext| ws.read_with(cx, |ws, _| ws.board_hosts.clone());
+    let add = |ids: &[String], cx: &mut VisualTestContext| {
+        ws.update_in(cx, |ws, window, cx| ws.open_board(ids.to_vec(), window, cx));
+        pass(3, cx);
+        board(&ws, cx)
+    };
+    let picked = |v: &Entity<Board>, cx: &VisualTestContext| {
+        v.read_with(cx, |v, _| {
+            v.choice
+                .as_ref()
+                .map(|c| (c.picked.clone(), c.all[0].id.clone()))
+        })
+    };
+    let v = add(&all[2..3], cx);
+    assert_eq!(picked(&v, cx), Some((all[2..3].to_vec(), all[2].clone())));
+    assert!(kept(cx).is_empty() && tries(&v, cx).is_empty());
+    // How it would be signed in to stands beside it.
+    v.read_with(cx, |v, _| {
+        let ch = v.choice.as_ref().expect("choice");
+        assert!(ch.plans.contains_key(&all[2]) && ch.plans.len() == 1);
+    });
+    v.update(cx, |v, _| {
+        for n in 0..4 {
+            v.fakes.insert(format!("imported-{n:03}"), Fake::Hangs);
+        }
+    });
+    click("board-watch", cx);
+    pass(2, cx);
+    assert_eq!((kept(cx), tries(&v, cx).len()), (all[2..3].to_vec(), 1));
+
+    // More for the board that runs: the page again. Escape: as it was.
+    add(&all[0..1], cx);
+    let both = vec![all[2].clone(), all[0].clone()];
+    assert_eq!(picked(&v, cx).expect("choice").0, both);
+    assert_eq!(kept(cx), all[2..3]);
+    cx.simulate_keystrokes("escape");
+    pass(3, cx);
+    assert!(kept(cx) == all[2..3] && tries(&v, cx).is_empty());
+    // Nothing new: it only comes to the front.
+    add(&all[2..3], cx);
+    assert!(picked(&v, cx).is_none());
+}
+
+#[test]
+fn the_pace_is_chosen_and_kept() {
+    in_profile(&format!("{CHILD}pace_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_pace_is_chosen_and_kept"]
+fn pace_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 1);
+    let h = host(cx);
+    let v = watching(&ws, &[("imported-000", Fake::Host(h.clone()))], cx);
+    pass(5, cx);
+    click("board-pace", cx);
+    click("board-pace", cx);
+    assert_eq!(crate::app_settings::load().0.board_every, 60);
+    pass(12, cx);
+    h.asked();
+    pass(180, cx);
+    let asked = h.asked().matches('s').count();
+    assert!((2..=3).contains(&asked), "{asked}");
+    click("board-pace", cx);
+    assert_eq!(v.read_with(cx, |v, _| v.every), pace(10));
+    assert_eq!((pace(0), pace(7)), (pace(10), pace(10)));
 }
 
 #[test]
@@ -268,6 +500,34 @@ fn tab_child(cx: &mut TestAppContext) {
         };
         ["one", "two"].into_iter().zip(&hosts).map(make).collect()
     });
+    // The tabs are signed in as "ops". A session that is another account's doesn't get their connection.
+    for name in ["one", "two"] {
+        edit(&ws, name, cx, |e| e.user = Some("ops".into()));
+    }
+    let lent = |name: &str, cx: &mut VisualTestContext| {
+        ws.update(cx, |ws, cx| {
+            let store = ws.store.as_ref().expect("store");
+            let e = store.entries().iter().find(|e| e.name == name);
+            let e = e.expect("session").clone();
+            ws.monitor_link(&e, cx).map(|l| l.host)
+        })
+    };
+    assert_eq!(lent("one", cx).as_deref(), Some("ops@one.example.test"));
+    for other in [
+        |e: &mut Entry| e.user = Some("admin".into()),
+        |e: &mut Entry| e.port = Some(2222),
+        |e: &mut Entry| e.jump = Some("bastion.example.test".into()),
+        |e: &mut Entry| e.host = "other.example.test".into(),
+    ] {
+        let before = ws.read_with(cx, |ws, _| {
+            let store = ws.store.as_ref().expect("store");
+            let e = store.entries().iter().find(|e| e.name == "one");
+            e.expect("session").clone()
+        });
+        edit(&ws, "one", cx, other);
+        assert_eq!(lent("one", cx), None);
+        edit(&ws, "one", cx, |e| *e = before.clone());
+    }
     let v = watching(&ws, &[], cx);
     assert!(tries(&v, cx).is_empty(), "no sign-in of its own");
     pass(3, cx);
@@ -310,30 +570,79 @@ fn tab_child(cx: &mut TestAppContext) {
 }
 
 #[test]
-fn wrong_passwords_stop_after_three() {
+fn a_wrong_password_goes_out_once() {
     in_profile(&format!("{CHILD}password_child"));
 }
 
 #[gpui::test]
-#[ignore = "runs in a throw-away profile, started by wrong_passwords_stop_after_three"]
+#[ignore = "runs in a throw-away profile, started by a_wrong_password_goes_out_once"]
 fn password_child(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
-    let (ws, cx) = open(cx, 6);
-    let names: Vec<String> = (0..6).map(|i| format!("imported-{i:03}")).collect();
-    for n in &names {
-        edit(&ws, n, cx, |e| e.credential = Some("shared".into()));
-    }
-    let behind: Vec<_> = (names.iter())
-        .map(|n| (n.as_str(), Fake::Fails(Fault::SignIn)))
-        .collect();
-    let v = watching(&ws, &behind, cx);
+    let (ws, cx) = open(cx, 8);
+    let right = host(cx);
+    let names: Vec<String> = (0..8).map(|i| format!("imported-{i:03}")).collect();
+    // Six hosts of a login whose password is wrong, two of another that is right.
+    let behind = |a: Option<&Arc<FakeHost>>| -> Vec<(&str, Fake)> {
+        (names.iter().enumerate())
+            .map(|(i, n)| {
+                let fake = match i {
+                    2 | 5 => Fake::Login("good", Some(right.clone())),
+                    _ => Fake::Login("shared", a.cloned()),
+                };
+                (n.as_str(), fake)
+            })
+            .collect()
+    };
+    let v = watching(&ws, &behind(None), cx);
     pass(2000, cx);
-    assert_eq!(tries(&v, cx), names[..3]);
+    assert_eq!(sent(), 3, "the wrong one once, the right one at both");
     assert!(cx.debug_bounds("board-held").is_some());
-    // By hand three more, not six.
-    v.update(cx, |v, cx| v.retry(None, cx));
+    let faults = |v: &Entity<Board>, cx: &VisualTestContext| {
+        v.read_with(cx, |v, _| {
+            let of = |f: Fault| {
+                let why = v.rows.iter().filter_map(|r| r.why.as_ref());
+                why.filter(|w| w.fault == f && w.again.is_some()).count()
+            };
+            (of(Fault::SignIn), of(Fault::Held))
+        })
+    };
+    assert_eq!(faults(&v, cx), (1, 5));
+    // The button for all doesn't send it again, nor does another board.
+    v.update(cx, |v, cx| v.retry_all(cx));
     pass(60, cx);
-    assert_eq!(tries(&v, cx).len(), 3);
+    ws.update_in(cx, |ws, window, cx| {
+        let i = ws.tab_index(v.entity_id().as_u64()).expect("tab");
+        ws.request_close(vec![i], window, cx)
+    });
+    drop(v);
+    cx.run_until_parked();
+    let v = watching(&ws, &behind(None), cx);
+    pass(60, cx);
+    assert_eq!(sent(), 2, "only the right one");
+    assert_eq!(faults(&v, cx), (0, 6));
+
+    // The button of one host: once more, for this host.
+    let press = |v: &Entity<Board>, cx: &mut VisualTestContext| {
+        let id = ids(&ws, cx)[0].clone();
+        v.update(cx, |v, cx| {
+            v.at = Some(id);
+            cx.notify();
+        });
+        cx.run_until_parked();
+        click("board-retry", cx);
+        pass(60, cx);
+    };
+    press(&v, cx);
+    assert_eq!((sent(), faults(&v, cx)), (1, (1, 5)));
+    // The password is right now: the others follow.
+    v.update(cx, |v, _| {
+        v.fakes = (behind(Some(&right)).into_iter())
+            .map(|(n, f)| (n.to_owned(), f))
+            .collect();
+    });
+    press(&v, cx);
+    assert_eq!((sent(), faults(&v, cx)), (6, (0, 0)));
+    assert!(cx.debug_bounds("board-held").is_none());
 }
 
 /// On QA's small window everything can be reached, and with hosts that show figures the page has its columns.
@@ -406,9 +715,9 @@ impl Board {
         for (i, r) in self.rows.iter_mut().enumerate() {
             r.down();
             if i % 7 == 3 {
-                self.roll.next(now, |_| false);
+                self.roll.next(now, |_| true);
                 r.why = Some(Why::new(Fault::Network, tr!("It can't be reached.")));
-                self.roll.failed(&r.entry.id, Fault::Network, now);
+                self.roll.failed(&r.entry.id, Fault::Network, false, now);
                 continue;
             }
             let wave = |m: usize| ((m * (i + 3)) as f32 / 23.0).sin().abs() * 0.6;
@@ -437,7 +746,7 @@ impl Board {
                 r.brief = Some(b);
             }
             (r.fresh, r.phase) = (true, Phase::Running);
-            self.roll.next(now, |_| false);
+            self.roll.next(now, |_| true);
             self.roll.up(&r.entry.id);
         }
         self.at = ids.get(4).cloned();
@@ -446,6 +755,7 @@ impl Board {
     }
 }
 
+#[cfg(target_os = "macos")]
 impl Workspace {
     /// The board with made-up figures of the saved sessions.
     pub(in crate::workspace) fn board_for_picture(

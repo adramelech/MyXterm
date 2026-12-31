@@ -59,11 +59,21 @@ Tabs in a window of their own have neither the button nor the figures yet.
 list. You choose up to 100 saved SSH sessions; the choice is kept. Each host has a row with its state, CPU, load, memory,
 fullest disk and network, and a line of the last three hours. A click on a column's title sorts: the highest figure comes first.
 
-- MyXterm uses the connection of an open tab to the host. Without one, the board signs in by itself with the session's saved
-  login. It never asks you anything and never accepts a host key: a host that needs you says so in its row, and **Open tab**
-  signs in there as usual. After three refused sign-ins in a row it stops sending saved passwords until you press **Try all again**.
+- The board begins with the list of hosts. Beside each one you chose it says how it would be signed in to: the account, the way
+  there, and the key, agent or saved login. Nothing is connected to before you press **Watch**.
+- MyXterm uses the connection of an open tab to the host, if the tab is signed in as the account of the session. Without one, the
+  board signs in with what the session has saved. It never asks you anything and never accepts a host key: a host that needs you
+  says so in its row, and **Open tab** signs in there as usual.
+- A host of **PROD** is never signed in to by itself: open a tab to it, or press **Connect** below its row. One press is one try;
+  when the connection ends, the next one needs a press again.
+- A saved login that one host refuses, or leaves without an answer, isn't sent to any other host. The button of a host that needs it,
+  "Use the login … again", allows it once more. The same holds for an SSH agent that waits for a touch or a confirmation.
 - Each host is asked every 10 seconds, by the same command that only reads as in the panel, and only while the board can be
-  seen. Behind another tab or in a minimized window nothing is asked, and the board's own connections close within two minutes.
+  seen. The button **Ask every 10 s** takes 30 or 60 seconds instead. Behind another tab or in a minimized window nothing is
+  asked, and the board's own connections close after ten minutes.
+- The hosts log each sign-in, and a host with auditing also each question. MyXterm writes a line of its own about each sign-in
+  into the folder of the records of "Run command on hosts", `run-on-hosts/board-<year>-<month>.jsonl`: time,
+  session, host, account, way, kind of sign-in and result, never a password.
 - A host that doesn't answer keeps its row, marked, and is tried again more and more rarely. The others don't wait for it.
 - **Mark from** sets from which percentage CPU, memory and disk get a mark. The CPU has to stay over it for a minute. There is
   no sound and no notification.
@@ -77,11 +87,13 @@ and when you press Refresh.
 
 - **End process…** asks the process to end, so that it can save its work. **Force to end…** ends it at once.
 - **Priority…** changes its nice value: the lower the number, the more of the CPUs it gets. Only root may lower it.
-- The question names the host, the process and its number. If that number belongs to another process by then, nothing is done.
-- On a PROD host you type the name of the process first.
+- The question names the host, the account that is signed in there, the process and its number. If that number belongs to another
+  process by then, or the process runs another program, nothing is done.
+- On a PROD host you type the name and the number of the process first. To end the service that takes the connections to the host you
+  type them everywhere: without it nobody can sign in any more.
 - MyXterm doesn't use sudo: other accounts' processes can be changed when you are signed in as root only.
 
 ## Graphics cards
 
-A host with NVIDIA cards and `nvidia-smi` also shows each card's load, memory and temperature, read every 10 seconds. Other hosts
-aren't asked for it and show nothing.
+A host with NVIDIA cards and `nvidia-smi` also shows each card's load, memory and temperature, read every 10 seconds in the panel and
+every minute on the board. Other hosts aren't asked for it and show nothing.
