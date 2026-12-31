@@ -44,7 +44,7 @@ sources() {
   cd "$(dirname "$0")/../.."
   local named
   # ci.yml keeps the helper's crates out of the app and calls this script.
-  named=$(grep -rlIiE --exclude=ci.yml --exclude=screen-probe.yml --exclude="$(basename "$0")" -e "$name" \
+  named=$(grep -rlIiE --exclude=ci.yml --exclude="$(basename "$0")" -e "$name" \
     .github/workflows packaging scripts || true)
   [ -z "$named" ] || fail "the helper that shares the screen is named in: $named"
   grep -q 'no-screen-sharing.sh built' .github/workflows/release-build.yml || fail "release-build.yml doesn't check what it built"
