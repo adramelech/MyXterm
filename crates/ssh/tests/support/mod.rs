@@ -97,6 +97,8 @@ pub struct ServerOpts {
     pub second_host_key: Option<PrivateKey>,
     /// End the connection instead of answering a password.
     pub hang_up_on_password: bool,
+    /// Take this long over a password, as a slow directory or a fail delay does.
+    pub password_after: Option<Duration>,
     /// What an account made for files gets for a shell; exec requests go the same way.
     pub no_shell: Option<NoShell>,
 }
@@ -370,6 +372,10 @@ impl server::Handler for Handler {
     async fn auth_password(&mut self, user: &str, password: &str) -> Result<Auth, Self::Error> {
         if self.opts.hang_up_on_password {
             return Err(russh::Error::Disconnect);
+        }
+        if let Some(d) = self.opts.password_after {
+            self.log(format!("auth:password:{user}:waits"));
+            tokio::time::sleep(d).await;
         }
         let ok = self.opts.password.as_deref() == Some(password);
         self.log(format!(

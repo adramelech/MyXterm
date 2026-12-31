@@ -1335,6 +1335,19 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             message: "host key was not verified".into(),
         })?;
 
+    let server = shared.lock().ok().and_then(|s| {
+        let n = s.negotiated.as_ref()?;
+        Some(n.server_id.clone())
+    });
+    if !broker
+        .admit_dyn(&label, server.as_deref().unwrap_or_default())
+        .await
+    {
+        let bye = handle.disconnect(russh::Disconnect::ByApplication, "", "en");
+        let _ = tokio::time::timeout(Duration::from_secs(2), bye).await;
+        return Err(Error::Cancelled { hop: label.into() });
+    }
+
     phase(ConnectPhase::Authenticating);
     let mut asker = Asker {
         label: label.clone(),
