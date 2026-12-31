@@ -990,53 +990,60 @@ impl DbView {
             if !open {
                 continue;
             }
-            for r in branches(&node, &find)
-                .iter()
-                .flat_map(|b| fill(1, b, &mut v))
-            {
-                let Leaf::Relation {
-                    name: rel,
-                    rows,
-                    kind,
-                } = r
-                else {
-                    continue;
-                };
-                let node = Node::Relation(name.clone(), rel.clone());
-                let open = t.open.contains(&node);
-                v.push(twig(
-                    1,
-                    "grid",
-                    &rel,
-                    page::kind_words(kind, rows),
-                    Some(node.clone()),
-                ));
-                if !open {
-                    continue;
-                }
-                for l in branches(&node, &find)
-                    .iter()
-                    .flat_map(|b| fill(2, b, &mut v))
-                {
-                    match l {
-                        Leaf::Column {
-                            name,
-                            kind,
-                            required,
-                            key,
-                        } => {
-                            let mut more = shown(&kind);
-                            if key {
-                                more += &format!(" \u{b7} {}", tr!(ctx = "database column", "key"));
-                            } else if required {
-                                more += " \u{b7} NOT NULL"; // l10n: not-ui SQL
+            for b in branches(&node, &find) {
+                for r in fill(1, &b, &mut v) {
+                    let Leaf::Relation {
+                        name: rel,
+                        rows,
+                        kind,
+                    } = r
+                    else {
+                        continue;
+                    };
+                    let node = Node::Relation(name.clone(), rel.clone());
+                    let open = t.open.contains(&node);
+                    v.push(twig(
+                        1,
+                        "grid",
+                        &rel,
+                        page::kind_words(kind, rows),
+                        Some(node.clone()),
+                    ));
+                    if !open {
+                        continue;
+                    }
+                    for b in branches(&node, &find) {
+                        for l in fill(2, &b, &mut v) {
+                            match l {
+                                Leaf::Column {
+                                    name,
+                                    kind,
+                                    required,
+                                    key,
+                                } => {
+                                    let mut more = shown(&kind);
+                                    if key {
+                                        more += &format!(
+                                            " \u{b7} {}",
+                                            tr!(ctx = "database column", "key")
+                                        );
+                                    } else if required {
+                                        more += " \u{b7} NOT NULL"; // l10n: not-ui SQL
+                                    }
+                                    v.push(twig(
+                                        2,
+                                        if key { "key" } else { "" },
+                                        &name,
+                                        more,
+                                        None,
+                                    ));
+                                }
+                                Leaf::Index { name, is } => {
+                                    v.push(twig(2, "link", &name, shown(&is), None))
+                                }
+                                _ => {}
                             }
-                            v.push(twig(2, if key { "key" } else { "" }, &name, more, None));
                         }
-                        Leaf::Index { name, is } => {
-                            v.push(twig(2, "link", &name, shown(&is), None))
-                        }
-                        _ => {}
                     }
                 }
             }
