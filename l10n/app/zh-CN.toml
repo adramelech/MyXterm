@@ -2045,6 +2045,11 @@ src = "Signed in"
 tgt = "已登录"
 draft = "machine"
 
+[msg.0e1686d9fc209cf1]
+src = "A button puts a snippet into the terminal in front. A right-click changes it."
+tgt = "点击按钮会把命令片段插入前台终端，右键点击可修改。"
+draft = "machine"
+
 [msg.0e1facac884344eb]
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 tgt = "尚未为“+”选择已保存的会话（设置 → 新建标签页按钮）：请选择主机"
@@ -4260,6 +4265,11 @@ src_other = "Not kept: {n} container tabs. Open them again from the containers o
 tgt_other = "未保存：{n} 个容器标签页。请从其主机的容器列表中重新打开。"
 draft = "machine"
 
+[msg.1de6ef270cd1e795]
+src = "A paste waits for your answer in that terminal: nothing was inserted."
+tgt = "该终端中有一个粘贴正在等待您的回答：未插入任何内容。"
+draft = "machine"
+
 [msg.1e0299c72268e390]
 ctx = "tab menu"
 src = "Move pane to new tab"
@@ -5751,6 +5761,11 @@ src = "The gateway's address, port or user name can't be used."
 tgt = "网关的地址、端口或用户名无法使用。"
 draft = "machine"
 
+[msg.277cba9a2b50bb62]
+src = "The snippet is empty: nothing was inserted."
+tgt = "该命令片段为空：未插入任何内容。"
+draft = "machine"
+
 [msg.27814f051078d380]
 src_one = "Watch {n} host"
 src_other = "Watch {n} hosts"
@@ -5846,6 +5861,11 @@ draft = "machine"
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
 tgt_other = "{n} 项传输正在进行（已取消，未完成的文件已删除）"
+draft = "machine"
+
+[msg.280ea29e55640237]
+src = "Only this pane got this line. Enter goes to the whole group."
+tgt = "只有此窗格收到了这一行。Enter 会发送到整个组。"
 draft = "machine"
 
 [msg.280fbd5a93126f5d]
@@ -9988,6 +10008,11 @@ src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "VNC 密码只使用前 8 个字节；其余部分会被忽略。"
 draft = "machine"
 
+[msg.454c06dacbaadacf]
+src = "The values are empty: nothing was inserted."
+tgt = "值为空：未插入任何内容。"
+draft = "machine"
+
 [msg.454e38d3de63601e]
 src = "This file can't be read as {encoding}."
 tgt = "无法以 {encoding} 读取此文件。"
@@ -11734,6 +11759,12 @@ draft = "machine"
 [msg.508051a99660f818]
 src = "Sign in to the gateway as the same user as on the computer"
 tgt = "使用与计算机相同的用户登录网关"
+draft = "machine"
+
+[msg.5090d69620fd3919]
+ctx = "setting search words"
+src = "quick commands, command buttons, macro, toolbar, bottom"
+tgt = "快捷命令, 命令按钮, 宏, 工具栏, 底部"
 draft = "machine"
 
 [msg.5094b960d14e17f5]
@@ -13554,6 +13585,11 @@ src = "nothing listens on port {port}"
 tgt = "端口 {port} 没有程序监听"
 draft = "machine"
 
+[msg.5c6e12213c15a3d9]
+src = "The snippet bar has {n} buttons already."
+tgt = "命令片段栏已有 {n} 个按钮。"
+draft = "machine"
+
 [msg.5c8566450173247d]
 src = "Put the old file back"
 tgt = "放回旧文件"
@@ -13812,6 +13848,11 @@ draft = "machine"
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "从 MobaXterm 导入…"
+draft = "machine"
+
+[msg.5eb8c72c703039e2]
+src = "A row of buttons above the status bar for the snippets you give one. A button puts its text into the terminal in front."
+tgt = "状态栏上方的一排按钮，用于您为其添加按钮的命令片段。点击按钮会把其文本插入前台终端。"
 draft = "machine"
 
 [msg.5ebe1ffbe39bc6c4]
@@ -16285,6 +16326,11 @@ src = "Its system is asked to shut down; everybody who works on it loses the con
 tgt = "将请求其系统关机；所有正在使用它的人都会断开连接。"
 draft = "machine"
 
+[msg.7099a36c9a99089b]
+src = "The “Compose text” box is open in that terminal: nothing was inserted."
+tgt = "该终端中已打开“撰写文本”框：未插入任何内容。"
+draft = "machine"
+
 [msg.70a031c700ccb921]
 src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
 tgt = "与 Xshell 相同：Shift+左 和 Shift+右 切换到上一个和下一个标签页，Shift+上 和 Shift+下 将终端滚动一行。关闭后，按键会发送给终端中的程序（vim、mc、tmux）。在文本字段中，这些按键始终用于选择文本。"
@@ -17091,6 +17137,11 @@ draft = "machine"
 [msg.75c20d2dae823c11]
 src = "through {server}: {address}"
 tgt = "经由 {server}：{address}"
+draft = "machine"
+
+[msg.75c63ee3c254ea14]
+src = "Save or close the snippet that is open in another window first."
+tgt = "请先保存或关闭在另一个窗口中打开的命令片段。"
 draft = "machine"
 
 [msg.75d5ca9b5824b53e]
@@ -20607,6 +20658,12 @@ src = "autocomplete complete completion autosuggestion history snippet"
 tgt = "自动补全 补全 建议 历史 命令片段"
 draft = "machine"
 
+[msg.8eb14a82be9b74d9]
+ctx = "snippets"
+src = "Snippet bar"
+tgt = "命令片段栏"
+draft = "machine"
+
 [msg.8ebc5dfa6ecf3387]
 src = "This session's tunnel host no longer exists. Pick another or Direct."
 tgt = "此会话的隧道主机已不存在。请另选一个或选“直连”。"
@@ -22597,6 +22654,11 @@ src = "Old, weak algorithms"
 tgt = "旧的弱算法"
 draft = "machine"
 
+[msg.9bd64ae501bb7400]
+src = "A paste is still running in that terminal: nothing was inserted."
+tgt = "该终端中仍有粘贴正在进行：未插入任何内容。"
+draft = "machine"
+
 [msg.9bd9d8911eba1853]
 ctx = "list name"
 src = "Files in the left half"
@@ -24365,6 +24427,11 @@ draft = "machine"
 [msg.a7a1851550cdb92a]
 src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "您的团队已移动它：MyXterm 会在连接前询问。"
+draft = "machine"
+
+[msg.a7aa3c1f89b7f2ba]
+src = "More snippets"
+tgt = "更多命令片段"
 draft = "machine"
 
 [msg.a7abaef62c9dbd1f]
@@ -26981,6 +27048,11 @@ draft = "machine"
 [msg.b9c26649dec1ce90]
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
 tgt = "给代理的备注中含有机密或私钥。请从会话中删除后重试。"
+draft = "machine"
+
+[msg.b9ce10349ccff402]
+src = "Another window asks for the values of a snippet: insert or close that one first."
+tgt = "另一个窗口正在询问命令片段的值：请先插入或关闭它。"
 draft = "machine"
 
 [msg.ba0f942a4df00ff6]
@@ -29897,6 +29969,11 @@ src = "Remote host *"
 tgt = "远程主机 *"
 draft = "machine"
 
+[msg.cd1e00eed0b930f0]
+src = "Click to hide this"
+tgt = "点击隐藏此提示"
+draft = "machine"
+
 [msg.cd36d84200332eac]
 src = "Asking the agent…"
 tgt = "正在询问 SSH 代理…"
@@ -30602,6 +30679,11 @@ draft = "machine"
 [msg.d178e23e147bfa59]
 src = "No home directory: runbooks are unavailable."
 tgt = "没有主目录：运维手册不可用。"
+draft = "machine"
+
+[msg.d18163ea564d0bcf]
+src = "Button in the snippet bar"
+tgt = "在命令片段栏中显示按钮"
 draft = "machine"
 
 [msg.d1872f02362816a4]
@@ -31959,6 +32041,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "default login, credential, password, new session, sign in, user"
 tgt = "默认凭据, 凭据, 密码, 新建会话, 登录, 用户, login, password"
+draft = "machine"
+
+[msg.da947fea8a49d9c5]
+src = "New snippet with a button"
+tgt = "新建带按钮的命令片段"
 draft = "machine"
 
 [msg.daa58033bd0fca32]
@@ -34183,6 +34270,12 @@ src = "Connections go on in the background."
 tgt = "连接在后台继续。"
 draft = "machine"
 
+[msg.e9340c75afd04dbf]
+ctx = "slow paste"
+src = "This pane only"
+tgt = "仅此窗格"
+draft = "machine"
+
 [msg.e9416139916f7d4d]
 ctx = "session list"
 src = "Roomy"
@@ -34207,6 +34300,11 @@ draft = "machine"
 [msg.e9809482a0812ca6]
 src = "Become root as the folder says, not done there yet:"
 tgt = "按文件夹的设置切换为 root，尚未在这些主机上执行过："
+draft = "machine"
+
+[msg.e98959bbcbe5024b]
+src = "What came from the other panes during this paste was not sent here."
+tgt = "粘贴期间来自其他窗格的内容未发送到此处。"
 draft = "machine"
 
 [msg.e98fbb96234585a7]

@@ -416,6 +416,11 @@ pub struct Settings {
     /// What the panel shows: "monitor" (MON-001), "snippets" (AUTO-001), anything else the commands.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub side_panel: String,
+    /// The row of buttons above the status bar, and the ids of the snippets that have one (AUTO-001).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub snippet_bar: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub snippet_buttons: Vec<String>,
     /// Saved sessions whose host didn't answer as a Linux host does: "session-id host:port". Not asked again by itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub monitor_not: Vec<String>,
@@ -1033,6 +1038,8 @@ impl Default for Settings {
             board_disk: 90,
             board_every: 0,
             monitor_bar: true,
+            snippet_bar: false,
+            snippet_buttons: Vec::new(),
             sidebar_right: false,
             files_left: false,
             own_title_bar: false,

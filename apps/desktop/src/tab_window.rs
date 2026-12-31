@@ -767,6 +767,7 @@ impl Workspace {
         Self::bind_actions(root, cx)
             .children(self.tab_bar(s, window, cx))
             .child(self.with_tab_list(s, self.with_dock(s, content, window, cx), window, cx))
+            .children(self.snippet_bar_row(s, window, cx))
             .child(self.status_bar(window, cx))
             .children(edges)
             .child(self.input_watch())

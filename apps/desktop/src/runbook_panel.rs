@@ -395,7 +395,7 @@ impl Workspace {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> (String, bool, Vec<gpui::AnyElement>) {
-        let target = self.snippet_target(MAIN_STRIP, cx);
+        let target = self.snippet_target(MAIN_STRIP, false, cx);
         let (label, prod) =
             (target.as_ref()).map_or_else(Default::default, |t| (t.label.clone(), t.prod));
         let says = |t: String| {

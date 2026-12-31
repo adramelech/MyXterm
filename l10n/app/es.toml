@@ -2097,6 +2097,11 @@ src = "Signed in"
 tgt = "Conectados"
 draft = "machine"
 
+[msg.0e1686d9fc209cf1]
+src = "A button puts a snippet into the terminal in front. A right-click changes it."
+tgt = "Un botón inserta un snippet en el terminal que está delante. Con clic derecho se modifica."
+draft = "machine"
+
 [msg.0e1facac884344eb]
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 tgt = "Aún no hay una sesión guardada elegida para «+» (Configuración → Botón de nueva pestaña): elija un host"
@@ -4352,6 +4357,11 @@ tgt_many = "No se guardan: {n} pestañas de contenedor. Ábralas de nuevo desde 
 tgt_other = "No se guardan: {n} pestañas de contenedor. Ábralas de nuevo desde los contenedores de su host."
 draft = "machine"
 
+[msg.1de6ef270cd1e795]
+src = "A paste waits for your answer in that terminal: nothing was inserted."
+tgt = "En ese terminal un pegado espera su respuesta: no se insertó nada."
+draft = "machine"
+
 [msg.1e0299c72268e390]
 ctx = "tab menu"
 src = "Move pane to new tab"
@@ -5873,6 +5883,11 @@ src = "The gateway's address, port or user name can't be used."
 tgt = "La dirección, el puerto o el usuario de la puerta de enlace no se pueden usar."
 draft = "machine"
 
+[msg.277cba9a2b50bb62]
+src = "The snippet is empty: nothing was inserted."
+tgt = "El snippet está vacío: no se insertó nada."
+draft = "machine"
+
 [msg.27814f051078d380]
 src_one = "Watch {n} host"
 src_other = "Watch {n} hosts"
@@ -5972,6 +5987,11 @@ src_other = "{n} transfers in progress (cancelled, partial files removed)"
 tgt_one = "{n} transferencia en curso (se cancela y se eliminan los archivos parciales)"
 tgt_many = "{n} transferencias en curso (se cancelan y se eliminan los archivos parciales)"
 tgt_other = "{n} transferencias en curso (se cancelan y se eliminan los archivos parciales)"
+draft = "machine"
+
+[msg.280ea29e55640237]
+src = "Only this pane got this line. Enter goes to the whole group."
+tgt = "Solo este panel recibió esta línea. Enter va a todo el grupo."
 draft = "machine"
 
 [msg.280fbd5a93126f5d]
@@ -10196,6 +10216,11 @@ src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "Las contraseñas VNC solo usan los primeros 8 bytes; el resto se ignora."
 draft = "machine"
 
+[msg.454c06dacbaadacf]
+src = "The values are empty: nothing was inserted."
+tgt = "Los valores están vacíos: no se insertó nada."
+draft = "machine"
+
 [msg.454e38d3de63601e]
 src = "This file can't be read as {encoding}."
 tgt = "Este archivo no se puede leer como {encoding}."
@@ -11966,6 +11991,12 @@ draft = "machine"
 [msg.508051a99660f818]
 src = "Sign in to the gateway as the same user as on the computer"
 tgt = "Iniciar sesión en la puerta de enlace con el mismo usuario que en el equipo"
+draft = "machine"
+
+[msg.5090d69620fd3919]
+ctx = "setting search words"
+src = "quick commands, command buttons, macro, toolbar, bottom"
+tgt = "comandos rápidos, botones de comandos, macro, barra de herramientas, abajo"
 draft = "machine"
 
 [msg.5094b960d14e17f5]
@@ -13822,6 +13853,11 @@ src = "nothing listens on port {port}"
 tgt = "nada escucha en el puerto {port}"
 draft = "machine"
 
+[msg.5c6e12213c15a3d9]
+src = "The snippet bar has {n} buttons already."
+tgt = "La barra de snippets ya tiene {n} botones."
+draft = "machine"
+
 [msg.5c8566450173247d]
 src = "Put the old file back"
 tgt = "Restaurar el archivo antiguo"
@@ -14086,6 +14122,11 @@ draft = "machine"
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "Importar desde MobaXterm…"
+draft = "machine"
+
+[msg.5eb8c72c703039e2]
+src = "A row of buttons above the status bar for the snippets you give one. A button puts its text into the terminal in front."
+tgt = "Una fila de botones sobre la barra de estado para los snippets a los que se les dé uno. Un botón inserta su texto en el terminal que está delante."
 draft = "machine"
 
 [msg.5ebe1ffbe39bc6c4]
@@ -16619,6 +16660,11 @@ src = "Its system is asked to shut down; everybody who works on it loses the con
 tgt = "Se pide a su sistema que se apague; quienes trabajan en ella pierden la conexión."
 draft = "machine"
 
+[msg.7099a36c9a99089b]
+src = "The “Compose text” box is open in that terminal: nothing was inserted."
+tgt = "El cuadro «Redactar texto» está abierto en ese terminal: no se insertó nada."
+draft = "machine"
+
 [msg.70a031c700ccb921]
 src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
 tgt = "Como en Xshell: Shift+Izquierda y Shift+Derecha van a la pestaña anterior y a la siguiente; Shift+Arriba y Shift+Abajo desplazan el terminal una línea. Desactivado, las teclas van al programa del terminal (vim, mc, tmux). En los campos de texto siempre seleccionan texto."
@@ -17431,6 +17477,11 @@ draft = "machine"
 [msg.75c20d2dae823c11]
 src = "through {server}: {address}"
 tgt = "a través de {server}: {address}"
+draft = "machine"
+
+[msg.75c63ee3c254ea14]
+src = "Save or close the snippet that is open in another window first."
+tgt = "Guarde o cierre primero el snippet que está abierto en otra ventana."
 draft = "machine"
 
 [msg.75d5ca9b5824b53e]
@@ -21009,6 +21060,12 @@ src = "autocomplete complete completion autosuggestion history snippet"
 tgt = "autocompletar completar sugerencia historial snippet"
 draft = "machine"
 
+[msg.8eb14a82be9b74d9]
+ctx = "snippets"
+src = "Snippet bar"
+tgt = "Barra de snippets"
+draft = "machine"
+
 [msg.8ebc5dfa6ecf3387]
 src = "This session's tunnel host no longer exists. Pick another or Direct."
 tgt = "El host de túnel de esta sesión ya no existe. Elija otro o Directo."
@@ -23031,6 +23088,11 @@ src = "Old, weak algorithms"
 tgt = "Algoritmos antiguos y débiles"
 draft = "machine"
 
+[msg.9bd64ae501bb7400]
+src = "A paste is still running in that terminal: nothing was inserted."
+tgt = "Todavía hay un pegado en curso en ese terminal: no se insertó nada."
+draft = "machine"
+
 [msg.9bd9d8911eba1853]
 ctx = "list name"
 src = "Files in the left half"
@@ -24839,6 +24901,11 @@ draft = "machine"
 [msg.a7a1851550cdb92a]
 src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "Su equipo la ha llevado a otro destino: MyXterm pregunta antes de conectar."
+draft = "machine"
+
+[msg.a7aa3c1f89b7f2ba]
+src = "More snippets"
+tgt = "Más snippets"
 draft = "machine"
 
 [msg.a7abaef62c9dbd1f]
@@ -27509,6 +27576,11 @@ draft = "machine"
 [msg.b9c26649dec1ce90]
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
 tgt = "Las notas para agentes contienen un secreto o una clave privada. Elimínalo de la sesión e inténtalo de nuevo."
+draft = "machine"
+
+[msg.b9ce10349ccff402]
+src = "Another window asks for the values of a snippet: insert or close that one first."
+tgt = "Otra ventana pide los valores de un snippet: insértelo o ciérrelo primero."
 draft = "machine"
 
 [msg.ba0f942a4df00ff6]
@@ -30485,6 +30557,11 @@ src = "Remote host *"
 tgt = "Host remoto *"
 draft = "machine"
 
+[msg.cd1e00eed0b930f0]
+src = "Click to hide this"
+tgt = "Haga clic para ocultar esto"
+draft = "machine"
+
 [msg.cd36d84200332eac]
 src = "Asking the agent…"
 tgt = "Preguntando al agente…"
@@ -31204,6 +31281,11 @@ draft = "machine"
 [msg.d178e23e147bfa59]
 src = "No home directory: runbooks are unavailable."
 tgt = "No hay directorio personal: los runbooks no están disponibles."
+draft = "machine"
+
+[msg.d18163ea564d0bcf]
+src = "Button in the snippet bar"
+tgt = "Botón en la barra de snippets"
 draft = "machine"
 
 [msg.d1872f02362816a4]
@@ -32595,6 +32677,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "default login, credential, password, new session, sign in, user"
 tgt = "credencial predeterminada, credencial, contraseña, nueva sesión, iniciar sesión, usuario"
+draft = "machine"
+
+[msg.da947fea8a49d9c5]
+src = "New snippet with a button"
+tgt = "Nuevo snippet con botón"
 draft = "machine"
 
 [msg.daa58033bd0fca32]
@@ -34863,6 +34950,12 @@ src = "Connections go on in the background."
 tgt = "Las conexiones siguen en segundo plano."
 draft = "machine"
 
+[msg.e9340c75afd04dbf]
+ctx = "slow paste"
+src = "This pane only"
+tgt = "Solo este panel"
+draft = "machine"
+
 [msg.e9416139916f7d4d]
 ctx = "session list"
 src = "Roomy"
@@ -34887,6 +34980,11 @@ draft = "machine"
 [msg.e9809482a0812ca6]
 src = "Become root as the folder says, not done there yet:"
 tgt = "Convertirse en root como indica la carpeta, aún no hecho allí:"
+draft = "machine"
+
+[msg.e98959bbcbe5024b]
+src = "What came from the other panes during this paste was not sent here."
+tgt = "Lo que llegó de los otros paneles durante este pegado no se envió aquí."
 draft = "machine"
 
 [msg.e98fbb96234585a7]

@@ -579,7 +579,9 @@ impl Workspace {
             .debug_selector(|| "toasts".into())
             .right(px(16.0 + room))
             .when_some(top, |d, t| d.top(t))
-            .when(top.is_none(), |d| d.bottom(px(size::STATUS_BAR + 12.0)))
+            .when(top.is_none(), |d| {
+                d.bottom(px(size::STATUS_BAR + 12.0 + self.snippet_bar.height()))
+            })
             .flex()
             .flex_col()
             .gap_2()

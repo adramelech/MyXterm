@@ -127,6 +127,7 @@ fn write_child(cx: &mut TestAppContext) {
             view: v.downgrade(),
             label: "web-1".into(),
             prod: false,
+            alone: false,
         };
         assert!(ws.runbook.note.is_none());
         ws.use_runbook_command((at, "reboot"), target, window, cx);

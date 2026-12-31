@@ -133,6 +133,8 @@ mod sidebar_tree;
 pub(crate) mod tray_view;
 use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
+#[path = "snippet_bar.rs"]
+mod snippet_bar;
 #[path = "status_monitor.rs"]
 mod status_monitor;
 pub(crate) use drop_terminal::{SETTING as DROP_SETTING, SWITCH as DROP_SWITCH};
@@ -858,6 +860,8 @@ enum MenuTarget {
     Pane(gpui::EntityId),
     /// The Files list's right-click menu: that panel, and what was selected when it opened.
     Files(gpui::WeakEntity<FilesPanel>, crate::files_menu::MenuFor),
+    /// The snippet bar's "»": the snippets whose buttons didn't fit.
+    SnippetButtons(Vec<String>),
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
@@ -880,6 +884,7 @@ const CHECKED_COMMANDS: &[&str] = &[
     "a-line-times",
     "a-long-lines",
     "a-bar-pin",
+    "a-snippet-bar",
     "a-bar-labels",
     "a-multi",
     "a-log",
@@ -1321,6 +1326,7 @@ pub struct Workspace {
     /// And its third: saved commands (AUTO-001).
     snip: sidebar_snippets::SnippetsPanel,
     runbook: runbook_panel::RunbookPanel,
+    snippet_bar: snippet_bar::SnippetBar,
     monitor_not: Vec<String>,
     monitor_prod: bool,
     /// The sessions on the board of hosts, and from where on it marks a figure (MON-002).
@@ -2017,6 +2023,7 @@ impl Workspace {
             containers_fake: None,
             snip: sidebar_snippets::SnippetsPanel::new(cx),
             runbook: runbook_panel::RunbookPanel::new(cx),
+            snippet_bar: snippet_bar::SnippetBar::new(&settings),
             monitor_not: settings.monitor_not.clone(),
             monitor_prod: settings.monitor_prod,
             board_hosts: settings.board_hosts.clone(),
@@ -3931,7 +3938,7 @@ impl Workspace {
                 TerminalEvent::Pasted { text, mouse } => {
                     ws.mirror(view, cx, |v, cx| v.send_paste(text, *mouse, cx))
                 }
-                TerminalEvent::PasteStopped => ws.mirror(view, cx, |v, cx| v.stop_slow(cx)),
+                TerminalEvent::PasteStopped => ws.mirror(view, cx, |v, cx| v.stop_group_paste(cx)),
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(view, req, cx),
                 TerminalEvent::AutoUp(token) => ws.auto_up(view, *token, cx),
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
@@ -4232,6 +4239,11 @@ impl Workspace {
         multi_input::receives(t.broadcast, p.member) && p.view.read(cx).can_take_input(cx)
     }
 
+    /// What is typed in the focused pane goes to the group. A paste for that pane only keeps it there while it runs.
+    fn typing_goes(&self, t: &TermTab, cx: &App) -> bool {
+        self.pane_receives(t, t.pane(), cx) && !t.pane().view.read(cx).pastes_alone()
+    }
+
     /// The index of the terminal tab that holds `view`.
     fn tab_of_view(&self, view: &Entity<TerminalView>) -> Option<usize> {
         self.tabs
@@ -4412,7 +4424,7 @@ impl Workspace {
             .count();
         let n = t.panes.len();
         Some(if active {
-            multi_input_sentence(self.pane_receives(t, t.pane(), cx), r, n)
+            multi_input_sentence(self.typing_goes(t, cx), r, n)
         } else {
             trn!(
                 safety,
@@ -9119,7 +9131,9 @@ impl Workspace {
                     && !(m.control || m.alt || m.platform || m.shift)
                     && matches!(
                         ws.menu.as_ref().map(|m| &m.target),
-                        Some(MenuTarget::Menu(_) | MenuTarget::Menus)
+                        Some(
+                            MenuTarget::Menu(_) | MenuTarget::Menus | MenuTarget::SnippetButtons(_)
+                        )
                     )
                 {
                     if ws.menu.as_ref().is_some_and(|m| m.side.is_some()) {
@@ -9661,6 +9675,9 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &ToggleRunbookPanel, _, cx| {
                 ws.toggle_side_panel(sidebar_history::Side::Runbook, cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleSnippetBar, _, cx| {
+                ws.toggle_snippet_bar(cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleSnippetsPanel, _, cx| {
                 ws.toggle_side_panel(sidebar_history::Side::Snippets, cx)
             }))
@@ -9935,6 +9952,8 @@ impl Render for Workspace {
                     .map(IntoElement::into_any_element),
             );
         }
+        // Before the menu of its buttons, which has its rows from the bar.
+        let snippet_bar = self.snippet_bar_row(strip, window, cx);
         overlays.extend(
             self.context_menu(strip, cx)
                 .map(IntoElement::into_any_element),
@@ -9999,6 +10018,7 @@ impl Render for Workspace {
                                 .children(self.rescue_bar(cx))
                                 .children(self.restore_bar(cx))
                                 .child(self.with_dock(strip, content, window, cx))
+                                .children(snippet_bar)
                                 .child(self.status_bar(window, cx)),
                             window,
                             cx,
@@ -12462,6 +12482,8 @@ impl Workspace {
             board_disk: self.board_limits.disk,
             board_every: self.board_every,
             monitor_bar: self.monitor_bar,
+            snippet_bar: self.snippet_bar.on,
+            snippet_buttons: self.snippet_bar.saved(),
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
@@ -12613,6 +12635,7 @@ impl Workspace {
             {
                 Some(tr!("Not on in this pane"))
             }
+            "a-snippet-bar" => settings_page::Policy::current().lock_of(snippet_bar::SETTING),
             "a-xquartz" if !crate::platform::IS_MAC => Some(tr!("XQuartz is for macOS")),
             "a-xquartz" if term.is_none() => Some(tr!("Needs a terminal tab")),
             "a-layout" | "a-size-eq" | "a-next" | "a-prev" | "a-multi"
@@ -12718,6 +12741,7 @@ impl Workspace {
                 .and_then(|t| self.groups.group_of(t.key()))
                 .is_some_and(|g| g.folded),
             "a-bar-pin" => self.bar_pinned,
+            "a-snippet-bar" => self.snippet_bar.on,
             "a-bar-labels" => self.bar_labels,
             "a-drop-terminal" => self.drop_shown(),
             "a-multi" => {
@@ -13978,6 +14002,9 @@ impl Workspace {
                     );
                 }
             }
+            MenuTarget::SnippetButtons(ids) => {
+                items = items.child(self.snippet_menu_rows(ids, cx));
+            }
             MenuTarget::Pane(pane) => {
                 let pane = *pane;
                 let cmds = crate::palette::commands();
@@ -14241,6 +14268,10 @@ impl Workspace {
             gpui::deferred(
                 gpui::anchored()
                     .position(m.at)
+                    // Its bar is at the bottom: over its own button, a second click would press a row.
+                    .when(matches!(m.target, MenuTarget::SnippetButtons(_)), |d| {
+                        d.anchor(gpui::Anchor::BottomLeft)
+                    })
                     .snap_to_window()
                     .child(items),
             )
@@ -14544,7 +14575,7 @@ impl Workspace {
             .map(|p| p.view.read(cx).identity().default_title())
             .collect();
         let sentence = multi_input_strip_text(
-            multi_input_sentence(self.pane_receives(t, t.pane(), cx), receiving, n),
+            multi_input_sentence(self.typing_goes(t, cx), receiving, n),
             signing,
             (out_prod, out_admin),
             (in_prod, in_admin),

@@ -232,7 +232,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 95] = [
+pub(crate) const SETTINGS: [SettingDef; 96] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -358,6 +358,21 @@ pub(crate) const SETTINGS: [SettingDef; 95] = [
             tr!(
                 ctx = "setting search words",
                 "monitoring, performance, load, cpu, memory, ram, disk, network, bottom, server status"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: snippet_bar::SETTING,
+        section: "Appearance", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "snippets", "Snippet bar").into()),
+        help: Msg(|| {
+            tr!("A row of buttons above the status bar for the snippets you give one. A button puts its text into the terminal in front.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "quick commands, command buttons, macro, toolbar, bottom"
             )
         }),
         needs: Needs::Now,
@@ -2027,6 +2042,7 @@ impl Workspace {
             app_lock::SETTING => self.lock.minutes != d.app_lock_minutes,
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
+            snippet_bar::SETTING => self.snippet_bar.on != d.snippet_bar,
             "terminal_font" => self.term_look.font != d.terminal_font,
             "terminal_font_size" => self.term_look.size != d.terminal_font_size,
             "terminal_scheme" => self.term_look.scheme != d.terminal_scheme,
@@ -2167,6 +2183,7 @@ impl Workspace {
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
             sidebar_monitor::SETTING => self.monitor_prod = d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar = d.monitor_bar,
+            snippet_bar::SETTING => self.snippet_bar.on = d.snippet_bar,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
                 self.sync_host_key_rule(cx);
@@ -3240,6 +3257,15 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, _, cx| ws.toggle_monitor_bar(cx),
+                )
+                .into_any_element(),
+            snippet_bar::SETTING => self
+                .switch(
+                    "set-snippet-bar",
+                    self.snippet_bar.on,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.toggle_snippet_bar(cx),
                 )
                 .into_any_element(),
             sidebar_monitor::SETTING => self
@@ -4439,7 +4465,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 95] = [
+const SETTING_RESET_IDS: [&str; 96] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4449,6 +4475,7 @@ const SETTING_RESET_IDS: [&str; 95] = [
     "reset-session-list",
     "reset-ui-font",
     "reset-monitor-bar",
+    "reset-snippet-bar",
     "reset-term-font",
     "reset-term-size",
     "reset-term-scheme",

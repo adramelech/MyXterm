@@ -2097,6 +2097,11 @@ src = "Signed in"
 tgt = "Увійшли"
 draft = "machine"
 
+[msg.0e1686d9fc209cf1]
+src = "A button puts a snippet into the terminal in front. A right-click changes it."
+tgt = "Кнопка вставляє сніпет у термінал на передньому плані. Клацання правою кнопкою — змінити."
+draft = "machine"
+
 [msg.0e1facac884344eb]
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 tgt = "Для «+» ще не вибрано збережений сеанс (Налаштування → Кнопка нової вкладки): виберіть хост"
@@ -4352,6 +4357,11 @@ tgt_few = "Не збережено: {n} вкладки контейнерів. �
 tgt_many = "Не збережено: {n} вкладок контейнерів. Відкрийте їх знову зі списку контейнерів хоста."
 draft = "machine"
 
+[msg.1de6ef270cd1e795]
+src = "A paste waits for your answer in that terminal: nothing was inserted."
+tgt = "У цьому терміналі вставлення чекає на вашу відповідь: нічого не вставлено."
+draft = "machine"
+
 [msg.1e0299c72268e390]
 ctx = "tab menu"
 src = "Move pane to new tab"
@@ -5873,6 +5883,11 @@ src = "The gateway's address, port or user name can't be used."
 tgt = "Адресу, порт або ім’я користувача шлюзу використати не можна."
 draft = "machine"
 
+[msg.277cba9a2b50bb62]
+src = "The snippet is empty: nothing was inserted."
+tgt = "Сніпет порожній: нічого не вставлено."
+draft = "machine"
+
 [msg.27814f051078d380]
 src_one = "Watch {n} host"
 src_other = "Watch {n} hosts"
@@ -5972,6 +5987,11 @@ src_other = "{n} transfers in progress (cancelled, partial files removed)"
 tgt_one = "{n} передавання виконується (скасовано, часткові файли видалено)"
 tgt_few = "{n} передавання виконуються (скасовано, часткові файли видалено)"
 tgt_many = "{n} передавань виконуються (скасовано, часткові файли видалено)"
+draft = "machine"
+
+[msg.280ea29e55640237]
+src = "Only this pane got this line. Enter goes to the whole group."
+tgt = "Цей рядок отримала лише ця панель. Enter піде всій групі."
 draft = "machine"
 
 [msg.280fbd5a93126f5d]
@@ -10196,6 +10216,11 @@ src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "Паролі VNC використовують лише перші 8 байтів; решта ігнорується."
 draft = "machine"
 
+[msg.454c06dacbaadacf]
+src = "The values are empty: nothing was inserted."
+tgt = "Значення порожні: нічого не вставлено."
+draft = "machine"
+
 [msg.454e38d3de63601e]
 src = "This file can't be read as {encoding}."
 tgt = "Цей файл не можна прочитати як {encoding}."
@@ -11966,6 +11991,12 @@ draft = "machine"
 [msg.508051a99660f818]
 src = "Sign in to the gateway as the same user as on the computer"
 tgt = "Входити на шлюз тим самим користувачем, що й на комп’ютер"
+draft = "machine"
+
+[msg.5090d69620fd3919]
+ctx = "setting search words"
+src = "quick commands, command buttons, macro, toolbar, bottom"
+tgt = "швидкі команди, кнопки команд, макрос, панель інструментів, внизу"
 draft = "machine"
 
 [msg.5094b960d14e17f5]
@@ -13822,6 +13853,11 @@ src = "nothing listens on port {port}"
 tgt = "порт {port} ніхто не слухає"
 draft = "machine"
 
+[msg.5c6e12213c15a3d9]
+src = "The snippet bar has {n} buttons already."
+tgt = "На панелі сніпетів уже стільки кнопок: {n}."
+draft = "machine"
+
 [msg.5c8566450173247d]
 src = "Put the old file back"
 tgt = "Повернути старий файл"
@@ -14086,6 +14122,11 @@ draft = "machine"
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "Імпортувати з MobaXterm…"
+draft = "machine"
+
+[msg.5eb8c72c703039e2]
+src = "A row of buttons above the status bar for the snippets you give one. A button puts its text into the terminal in front."
+tgt = "Ряд кнопок над рядком стану для сніпетів, яким ви дали кнопку. Кнопка вставляє свій текст у термінал на передньому плані."
 draft = "machine"
 
 [msg.5ebe1ffbe39bc6c4]
@@ -16619,6 +16660,11 @@ src = "Its system is asked to shut down; everybody who works on it loses the con
 tgt = "Її система отримає прохання вимкнутися; усі, хто на ній працює, втратять з’єднання."
 draft = "machine"
 
+[msg.7099a36c9a99089b]
+src = "The “Compose text” box is open in that terminal: nothing was inserted."
+tgt = "У цьому терміналі відкрито вікно «Набрати текст»: нічого не вставлено."
+draft = "machine"
+
 [msg.70a031c700ccb921]
 src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
 tgt = "Як у Xshell: Shift+Ліворуч і Shift+Праворуч переходять на попередню й наступну вкладку, Shift+Вгору і Shift+Вниз прокручують термінал на рядок. Якщо вимкнено, клавіші отримує програма в терміналі (vim, mc, tmux). У текстових полях вони в будь-якому разі виділяють текст."
@@ -17431,6 +17477,11 @@ draft = "machine"
 [msg.75c20d2dae823c11]
 src = "through {server}: {address}"
 tgt = "через {server}: {address}"
+draft = "machine"
+
+[msg.75c63ee3c254ea14]
+src = "Save or close the snippet that is open in another window first."
+tgt = "Спочатку збережіть або закрийте сніпет, відкритий в іншому вікні."
 draft = "machine"
 
 [msg.75d5ca9b5824b53e]
@@ -21009,6 +21060,12 @@ src = "autocomplete complete completion autosuggestion history snippet"
 tgt = "автодоповнення доповнити підказка історія сніпет"
 draft = "machine"
 
+[msg.8eb14a82be9b74d9]
+ctx = "snippets"
+src = "Snippet bar"
+tgt = "Панель сніпетів"
+draft = "machine"
+
 [msg.8ebc5dfa6ecf3387]
 src = "This session's tunnel host no longer exists. Pick another or Direct."
 tgt = "Хоста тунелю цього сеансу більше не існує. Виберіть інший або «Напряму»."
@@ -23031,6 +23088,11 @@ src = "Old, weak algorithms"
 tgt = "Старі слабкі алгоритми"
 draft = "machine"
 
+[msg.9bd64ae501bb7400]
+src = "A paste is still running in that terminal: nothing was inserted."
+tgt = "У цьому терміналі ще триває вставлення: нічого не вставлено."
+draft = "machine"
+
 [msg.9bd9d8911eba1853]
 ctx = "list name"
 src = "Files in the left half"
@@ -24839,6 +24901,11 @@ draft = "machine"
 [msg.a7a1851550cdb92a]
 src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "Команда перенесла його: MyXterm запитає перед підключенням."
+draft = "machine"
+
+[msg.a7aa3c1f89b7f2ba]
+src = "More snippets"
+tgt = "Ще сніпети"
 draft = "machine"
 
 [msg.a7abaef62c9dbd1f]
@@ -27509,6 +27576,11 @@ draft = "machine"
 [msg.b9c26649dec1ce90]
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
 tgt = "У нотатках для агентів є секрет або закритий ключ. Видаліть його із сеансу та спробуйте ще раз."
+draft = "machine"
+
+[msg.b9ce10349ccff402]
+src = "Another window asks for the values of a snippet: insert or close that one first."
+tgt = "Інше вікно запитує значення для сніпета: спочатку вставте або закрийте його."
 draft = "machine"
 
 [msg.ba0f942a4df00ff6]
@@ -30485,6 +30557,11 @@ src = "Remote host *"
 tgt = "Віддалений хост *"
 draft = "machine"
 
+[msg.cd1e00eed0b930f0]
+src = "Click to hide this"
+tgt = "Клацніть, щоб сховати"
+draft = "machine"
+
 [msg.cd36d84200332eac]
 src = "Asking the agent…"
 tgt = "Запит до агента…"
@@ -31204,6 +31281,11 @@ draft = "machine"
 [msg.d178e23e147bfa59]
 src = "No home directory: runbooks are unavailable."
 tgt = "Немає домашнього каталогу: ранбуки недоступні."
+draft = "machine"
+
+[msg.d18163ea564d0bcf]
+src = "Button in the snippet bar"
+tgt = "Кнопка на панелі сніпетів"
 draft = "machine"
 
 [msg.d1872f02362816a4]
@@ -32595,6 +32677,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "default login, credential, password, new session, sign in, user"
 tgt = "облікові дані за замовчуванням, пароль, новий сеанс, вхід, логін, користувач"
+draft = "machine"
+
+[msg.da947fea8a49d9c5]
+src = "New snippet with a button"
+tgt = "Новий сніпет із кнопкою"
 draft = "machine"
 
 [msg.daa58033bd0fca32]
@@ -34863,6 +34950,12 @@ src = "Connections go on in the background."
 tgt = "Підключення тривають у фоні."
 draft = "machine"
 
+[msg.e9340c75afd04dbf]
+ctx = "slow paste"
+src = "This pane only"
+tgt = "Лише ця панель"
+draft = "machine"
+
 [msg.e9416139916f7d4d]
 ctx = "session list"
 src = "Roomy"
@@ -34887,6 +34980,11 @@ draft = "machine"
 [msg.e9809482a0812ca6]
 src = "Become root as the folder says, not done there yet:"
 tgt = "Стати користувачем root, як задано в теці; там цього ще не було:"
+draft = "machine"
+
+[msg.e98959bbcbe5024b]
+src = "What came from the other panes during this paste was not sent here."
+tgt = "Те, що надійшло з інших панелей під час цього вставлення, сюди не надіслано."
 draft = "machine"
 
 [msg.e98fbb96234585a7]

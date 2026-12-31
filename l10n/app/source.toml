@@ -2036,6 +2036,11 @@ ctx = "network tools form"
 src = "Signed in"
 files = ["apps/desktop/src/servers_parts.rs"]
 
+[msg.0e1686d9fc209cf1]
+kind = "plain"
+src = "A button puts a snippet into the terminal in front. A right-click changes it."
+files = ["apps/desktop/src/snippet_bar.rs"]
+
 [msg.0e1facac884344eb]
 kind = "plain"
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
@@ -4251,6 +4256,11 @@ src_one = "Not kept: {n} container tab. Open it again from the containers of its
 src_other = "Not kept: {n} container tabs. Open them again from the containers of their host."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.1de6ef270cd1e795]
+kind = "plain"
+src = "A paste waits for your answer in that terminal: nothing was inserted."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.1e0299c72268e390]
 kind = "plain"
 ctx = "tab menu"
@@ -5739,6 +5749,11 @@ kind = "plain"
 src = "The gateway's address, port or user name can't be used."
 files = ["apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor/gateway.rs"]
 
+[msg.277cba9a2b50bb62]
+kind = "plain"
+src = "The snippet is empty: nothing was inserted."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.27814f051078d380]
 kind = "plain"
 src_one = "Watch {n} host"
@@ -5835,6 +5850,11 @@ kind = "safety"
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.280ea29e55640237]
+kind = "safety"
+src = "Only this pane got this line. Enter goes to the whole group."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.280fbd5a93126f5d]
 kind = "plain"
@@ -7837,7 +7857,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 ctx = "sync mark"
 src = "New"
-files = ["apps/desktop/src/sync_run.rs", "apps/desktop/src/teams_run.rs"]
+files = ["apps/desktop/src/snippet_bar.rs", "apps/desktop/src/sync_run.rs", "apps/desktop/src/teams_run.rs"]
 
 [msg.3658479862d37125]
 kind = "safety"
@@ -9962,6 +9982,11 @@ kind = "plain"
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.454c06dacbaadacf]
+kind = "plain"
+src = "The values are empty: nothing was inserted."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.454e38d3de63601e]
 kind = "plain"
 src = "This file can't be read as {encoding}."
@@ -11709,6 +11734,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Sign in to the gateway as the same user as on the computer"
 files = ["apps/desktop/src/session_editor/gateway.rs"]
+
+[msg.5090d69620fd3919]
+kind = "plain"
+ctx = "setting search words"
+src = "quick commands, command buttons, macro, toolbar, bottom"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5094b960d14e17f5]
 kind = "button"
@@ -13523,6 +13554,11 @@ kind = "plain"
 src = "nothing listens on port {port}"
 files = ["apps/desktop/src/reach_view.rs"]
 
+[msg.5c6e12213c15a3d9]
+kind = "plain"
+src = "The snippet bar has {n} buttons already."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.5c8566450173247d]
 kind = "button"
 src = "Put the old file back"
@@ -13783,6 +13819,11 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "Import from MobaXterm…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.5eb8c72c703039e2]
+kind = "plain"
+src = "A row of buttons above the status bar for the snippets you give one. A button puts its text into the terminal in front."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5ebe1ffbe39bc6c4]
 kind = "safety"
@@ -16257,6 +16298,11 @@ kind = "plain"
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.7099a36c9a99089b]
+kind = "plain"
+src = "The “Compose text” box is open in that terminal: nothing was inserted."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.70a031c700ccb921]
 kind = "plain"
 src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
@@ -17064,6 +17110,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "safety"
 src = "through {server}: {address}"
 files = ["apps/desktop/src/servers_stand.rs"]
+
+[msg.75c63ee3c254ea14]
+kind = "plain"
+src = "Save or close the snippet that is open in another window first."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.75d5ca9b5824b53e]
 kind = "plain"
@@ -20573,6 +20624,12 @@ ctx = "palette search words"
 src = "autocomplete complete completion autosuggestion history snippet"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.8eb14a82be9b74d9]
+kind = "plain"
+ctx = "snippets"
+src = "Snippet bar"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs", "apps/desktop/src/snippet_bar.rs"]
+
 [msg.8ebc5dfa6ecf3387]
 kind = "plain"
 src = "This session's tunnel host no longer exists. Pick another or Direct."
@@ -22563,6 +22620,11 @@ ctx = "session field"
 src = "Old, weak algorithms"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.9bd64ae501bb7400]
+kind = "plain"
+src = "A paste is still running in that terminal: nothing was inserted."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.9bd9d8911eba1853]
 kind = "plain"
 ctx = "list name"
@@ -24332,6 +24394,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "Your team has moved it: MyXterm asks before it connects."
 files = ["apps/desktop/src/teams_run.rs"]
+
+[msg.a7aa3c1f89b7f2ba]
+kind = "plain"
+src = "More snippets"
+files = ["apps/desktop/src/snippet_bar.rs"]
 
 [msg.a7abaef62c9dbd1f]
 kind = "plain"
@@ -26948,6 +27015,11 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "plain"
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.b9ce10349ccff402]
+kind = "plain"
+src = "Another window asks for the values of a snippet: insert or close that one first."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.ba0f942a4df00ff6]
 kind = "plain"
@@ -29859,6 +29931,11 @@ kind = "plain"
 src = "Remote host *"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.cd1e00eed0b930f0]
+kind = "plain"
+src = "Click to hide this"
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.cd36d84200332eac]
 kind = "plain"
 src = "Asking the agent…"
@@ -30565,6 +30642,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "No home directory: runbooks are unavailable."
 files = ["apps/desktop/src/runbook_panel.rs"]
+
+[msg.d18163ea564d0bcf]
+kind = "plain"
+src = "Button in the snippet bar"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.d1872f02362816a4]
 kind = "plain"
@@ -31922,6 +32004,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "default login, credential, password, new session, sign in, user"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.da947fea8a49d9c5]
+kind = "plain"
+src = "New snippet with a button"
+files = ["apps/desktop/src/snippet_bar.rs"]
 
 [msg.daa58033bd0fca32]
 kind = "plain"
@@ -34146,6 +34233,12 @@ kind = "plain"
 src = "Connections go on in the background."
 files = ["apps/desktop/src/app_lock.rs"]
 
+[msg.e9340c75afd04dbf]
+kind = "safety"
+ctx = "slow paste"
+src = "This pane only"
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.e9416139916f7d4d]
 kind = "plain"
 ctx = "session list"
@@ -34171,6 +34264,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "Become root as the folder says, not done there yet:"
 files = ["apps/desktop/src/folder_login.rs"]
+
+[msg.e98959bbcbe5024b]
+kind = "plain"
+src = "What came from the other panes during this paste was not sent here."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.e98fbb96234585a7]
 kind = "plain"

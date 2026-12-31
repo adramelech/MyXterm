@@ -24,6 +24,8 @@ pub enum SheetEvent {
         id: Option<String>,
         name: String,
         text: String,
+        /// It has a button in the snippet bar.
+        button: bool,
     },
     Remove(String),
     /// Keep this as the runbook of that session or folder (AUTO-106); empty: there is none any more.
@@ -45,6 +47,28 @@ pub struct Target {
     pub view: WeakEntity<TerminalView>,
     pub label: String,
     pub prod: bool,
+    /// Not into the other panes of its multi-input group.
+    pub alone: bool,
+}
+
+impl Target {
+    /// Puts `text` there, by the way of a paste and without Enter: also without the line breaks at its end, whatever the
+    /// file or a value of a variable brought.
+    pub fn insert(&self, text: &str, cx: &mut App) -> Result<(), &'static str> {
+        let text = myxterm_snippets::without_end(text);
+        if text.is_empty() {
+            return Err(tr!("The snippet is empty: nothing was inserted."));
+        }
+        let put = |v: &mut TerminalView, cx: &mut Context<TerminalView>| {
+            if self.alone {
+                v.insert_here(text, cx)
+            } else {
+                v.insert_command(text, cx)
+            }
+        };
+        (self.view.update(cx, put))
+            .unwrap_or(Err(tr!("The terminal it was opened from is closed.")))
+    }
 }
 
 /// What the filled-in text is for.
@@ -70,6 +94,8 @@ enum Mode {
         opened: (String, String),
         /// Esc was pressed over changes once.
         leaving: bool,
+        /// "Button in the snippet bar".
+        button: bool,
     },
     Fill {
         snippet: Snippet,
@@ -82,6 +108,7 @@ pub struct SnippetSheet {
     mode: Mode,
     note: Option<String>,
     focus: FocusHandle,
+    button_focus: FocusHandle,
     scroll: ScrollHandle,
     /// Of a runbook's lines.
     rows: UniformListScrollHandle,
@@ -102,6 +129,7 @@ impl SnippetSheet {
             mode,
             note: None,
             focus: cx.focus_handle(),
+            button_focus: cx.focus_handle(),
             scroll: ScrollHandle::new(),
             rows: UniformListScrollHandle::new(),
             subs: Vec::new(),
@@ -113,6 +141,7 @@ impl SnippetSheet {
         id: Option<String>,
         name: &str,
         text: &str,
+        button: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> SnippetSheet {
@@ -133,6 +162,7 @@ impl SnippetSheet {
                 removing: false,
                 opened: (name.to_owned(), text.to_owned()),
                 leaving: false,
+                button,
             },
             cx,
         );
@@ -151,7 +181,7 @@ impl SnippetSheet {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> SnippetSheet {
-        let mut s = Self::edit(None, "", text, window, cx);
+        let mut s = Self::edit(None, "", text, false, window, cx);
         if let Mode::Edit { runbook, lines, .. } = &mut s.mode {
             *runbook = Some((owner, of));
             if let Some(l) = lines.first() {
@@ -225,6 +255,11 @@ impl SnippetSheet {
                 }
                 cx.notify();
             }));
+    }
+
+    /// It asks for the variables of a snippet; else it is open for writing.
+    pub fn fills(&self) -> bool {
+        matches!(self.mode, Mode::Fill { .. })
     }
 
     /// What went wrong with saving; the sheet stays with what was typed.
@@ -306,7 +341,10 @@ impl SnippetSheet {
                 return;
             }
         };
-        let Mode::Edit { id, warned, .. } = &mut self.mode else {
+        let Mode::Edit {
+            id, warned, button, ..
+        } = &mut self.mode
+        else {
             return;
         };
         let secret = text
@@ -322,8 +360,13 @@ impl SnippetSheet {
             cx.notify();
             return;
         }
-        let id = id.clone();
-        cx.emit(SheetEvent::Save { id, name, text });
+        let (id, button) = (id.clone(), *button);
+        cx.emit(SheetEvent::Save {
+            id,
+            name,
+            text,
+            button,
+        });
     }
 
     fn save_runbook(&mut self, owner: Owner, text: &str, cx: &mut Context<Self>) {
@@ -392,19 +435,20 @@ impl SnippetSheet {
         let (Some(text), Mode::Fill { to, .. }) = (self.filled(cx), &self.mode) else {
             return;
         };
+        let text = myxterm_snippets::without_end(&text);
+        if text.is_empty() {
+            self.note = Some(tr!("The values are empty: nothing was inserted.").into());
+            return cx.notify();
+        }
         match to {
-            Use::RunOn => cx.emit(SheetEvent::RunOn(text)),
-            Use::Insert(t) => {
-                let sent = (t.view.update(cx, |v, cx| v.insert_command(&text, cx)))
-                    .unwrap_or(Err(tr!("The terminal it was opened from is closed.")));
-                match sent {
-                    Ok(()) => cx.emit(SheetEvent::Inserted),
-                    Err(why) => {
-                        self.note = Some(why.into());
-                        cx.notify();
-                    }
+            Use::RunOn => cx.emit(SheetEvent::RunOn(text.to_owned())),
+            Use::Insert(t) => match t.insert(text, cx) {
+                Ok(()) => cx.emit(SheetEvent::Inserted),
+                Err(why) => {
+                    self.note = Some(why.into());
+                    cx.notify();
                 }
-            }
+            },
         }
     }
 
@@ -646,6 +690,7 @@ impl SnippetSheet {
             name,
             lines,
             runbook,
+            button,
             ..
         } = &self.mode
         else {
@@ -674,6 +719,11 @@ impl SnippetSheet {
                 .text_color(c(color::TEXT_TERTIARY))
                 .child(tr!("Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in.", asked = "{{name}}", filled = "{{name=value}}"))
                 .into_any_element(),
+            tick("snippet-in-bar", &self.button_focus, *button, tr!("Button in the snippet bar"), |m| {
+                if let Mode::Edit { button, .. } = m {
+                    *button = !*button;
+                }
+            }, cx),
         ]
     }
 
@@ -756,9 +806,31 @@ impl SnippetSheet {
     }
 
     #[cfg(test)]
+    pub fn note_for_test(&self) -> Option<&str> {
+        self.note.as_deref()
+    }
+
+    #[cfg(test)]
     pub fn filled_for_test(&self, cx: &App) -> String {
         self.filled(cx).expect("filling in")
     }
+}
+
+/// A box to tick in the editor.
+fn tick(
+    id: &'static str,
+    focus: &FocusHandle,
+    on: bool,
+    text: &'static str,
+    toggle: fn(&mut Mode),
+    cx: &mut Context<SnippetSheet>,
+) -> gpui::AnyElement {
+    let toggle = move |v: &mut SnippetSheet, _: &mut Context<SnippetSheet>| toggle(&mut v.mode);
+    let tick = crate::rdp_view::checkbox(id, focus, on, text.into(), toggle, cx);
+    div()
+        .debug_selector(move || id.into())
+        .child(tick)
+        .into_any_element()
 }
 
 impl gpui::Render for SnippetSheet {

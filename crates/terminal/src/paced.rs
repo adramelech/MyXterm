@@ -162,6 +162,10 @@ pub struct Paced {
     /// The last character of the prompt the paste began at, if it isn't a letter or a digit.
     prompt_end: Option<char>,
     follow: usize,
+    /// How many of the last items, and of the lines, came with that.
+    later: (usize, usize),
+    /// The bytes sent last were of the first text.
+    sent_first: bool,
     line: usize,
     lines: usize,
 }
@@ -201,6 +205,8 @@ impl Paced {
             open: false,
             prompt_end,
             follow: 0,
+            later: (0, 0),
+            sent_first: false,
             line: 0,
             lines: 0,
         };
@@ -239,9 +245,29 @@ impl Paced {
     pub fn follow_text(&mut self, text: &str, bracketed: bool) -> bool {
         let ok = self.room(text.len());
         if ok {
+            let before = (self.queue.len(), self.lines);
             self.push(clean(text), bracketed);
+            self.later.0 += self.queue.len() - before.0;
+            self.later.1 += self.lines - before.1;
         }
         ok
+    }
+
+    /// The first text is being sent, or what it waits for belongs to it.
+    pub fn first_runs(&self) -> bool {
+        self.queue.len() > self.later.0 || (self.sent_first && self.waiting.is_some())
+    }
+
+    /// Takes back what follows the first text while that runs. Whether there was anything.
+    pub fn drop_later(&mut self) -> bool {
+        let any = self.first_runs() && self.later.0 > 0;
+        if any {
+            let own = self.queue.len().saturating_sub(self.later.0);
+            self.queue.truncate(own);
+            self.lines -= self.later.1;
+            (self.later, self.follow) = ((0, 0), 0);
+        }
+        any
     }
 
     /// Keys, sent after the paste. `false`: there is no room for them.
@@ -250,6 +276,7 @@ impl Paced {
         let ok = self.room(keys.len());
         if ok {
             self.queue.push_back(Item::Keys(keys.to_vec()));
+            self.later.0 += 1;
         }
         ok
     }
@@ -259,9 +286,24 @@ impl Paced {
         (self.line, self.lines)
     }
 
+    /// The same for the first text while it runs, and then for what follows it.
+    pub fn progress_apart(&self) -> (usize, usize) {
+        let own = self.lines - self.later.1;
+        if self.first_runs() || self.later.1 == 0 {
+            (self.line.min(own), own)
+        } else {
+            (self.line.saturating_sub(own), self.later.1)
+        }
+    }
+
     /// Whether a part of the next line was sent already.
     pub fn in_a_line(&self) -> bool {
         self.typed > 0
+    }
+
+    /// Inside a bracketed paste: what was sent waits at the prompt, its line breaks run nothing.
+    pub fn in_a_block(&self) -> bool {
+        self.open
     }
 
     /// What it waits for is overdue.
@@ -347,6 +389,7 @@ impl Paced {
     /// The bytes of the last [`Next::Send`] were taken at `now`.
     pub fn sent(&mut self, now: Instant) {
         let waits = self.waits();
+        self.sent_first = self.queue.len() > self.later.0;
         let n = self.bytes().len();
         let enter = self.bytes().ends_with(b"\r");
         self.pause = Some(if enter {
@@ -700,6 +743,56 @@ mod tests {
         assert_eq!(sent(&out), ["on", "e\r", "\x1b[A", "\r", "tw", "o"]);
         assert!(!p.follow_text(&"x".repeat(MAX_FOLLOW), false));
         assert_eq!(p.next(now, &c), Next::Done, "refused as a whole");
+    }
+
+    /// Stopped where it came from, what follows is taken back; the first text goes on.
+    #[test]
+    fn what_follows_can_be_taken_back() {
+        let c = Console::default();
+        let mut now = Instant::now();
+        let start = |now| Paced::new("one\ntwo\n", true, pace(10, 0, 0, Wait::Nothing), now, &c);
+        let mut p = start(now);
+        assert!(p.follow_text("three\n", true) && p.follow_keys(b"x"));
+        assert_eq!(p.progress(), (0, 3));
+        assert!(p.drop_later());
+        assert_eq!(p.progress(), (0, 2));
+        assert!(p.follow_keys(b"y"), "and there is room again");
+        let out = run(&mut p, &mut now, &c, LONG);
+        assert_eq!(
+            sent(&out),
+            ["\x1b[200~", "one\r", "two\r", "\x1b[201~", "y"]
+        );
+        // Only the later one is left: that is no longer the first text's.
+        let mut p = start(now);
+        assert!(p.follow_text("three\nfour\n", false));
+        while p.progress().0 < 3 {
+            run(&mut p, &mut now, &c, Duration::ZERO);
+            now += Duration::from_millis(10);
+        }
+        assert!(!p.drop_later());
+        assert_eq!(p.progress(), (3, 4));
+    }
+
+    /// The first text is over when its last answer came, not when its last line left.
+    #[test]
+    fn the_first_text_ends_with_its_last_wait() {
+        let c = Console::default();
+        c.show("r1#");
+        let mut now = Instant::now();
+        let mut p = Paced::new("erase\n", false, pace(0, 0, 0, Wait::Prompt), now, &c);
+        assert!(p.follow_text("one\ntwo", false));
+        assert_eq!(p.progress_apart(), (0, 1));
+        run(&mut p, &mut now, &c, MS);
+        c.show("erase");
+        run(&mut p, &mut now, &c, MS);
+        c.show("\nErase all? ");
+        run(&mut p, &mut now, &c, PATIENCE * 2);
+        assert_eq!(p.stuck(now), Some(Stuck::Prompt));
+        assert!(p.first_runs(), "its own program asks");
+        assert_eq!((p.progress(), p.progress_apart()), ((1, 3), (1, 1)));
+        p.go_on();
+        assert!(!p.first_runs());
+        assert_eq!(p.progress_apart(), (0, 2));
     }
 
     /// Whatever the pace, exactly the text arrives.

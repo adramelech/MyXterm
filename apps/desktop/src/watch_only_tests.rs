@@ -211,7 +211,7 @@ fn locking_ends_a_slow_paste(cx: &mut TestAppContext) {
             ..Default::default()
         };
         t.set_options(options, cx);
-        t.pasted("one\ntwo", false, cx);
+        t.pasted("one\ntwo", false, false, cx);
     });
     for _ in 0..20 {
         // The writer is a real thread.

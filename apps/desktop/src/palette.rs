@@ -51,6 +51,7 @@ const MENU_GROUPS: &[&[&str]] = &[
         "a-ssh-config",
         "a-files",
         "a-history-panel",
+        "a-snippet-bar",
         "a-bar-pin",
     ],
     &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
@@ -212,7 +213,9 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "dark terminal light terminal colour scheme color theme palette background"
         ),
-        "a-snippets-panel" => tr!(ctx = "palette search words", "macro saved command"),
+        "a-snippets-panel" | "a-snippet-bar" => {
+            tr!(ctx = "palette search words", "macro saved command")
+        }
         "a-runbook" => tr!(
             ctx = "palette search words",
             "runbooks notes markdown documentation how to playbook"
@@ -862,6 +865,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "panel-right",
             tr!("Open Files automatically"),
             ToggleFilesAuto
+        ),
+        c!(
+            "a-snippet-bar",
+            VIEW,
+            "list",
+            tr!(ctx = "snippets", "Snippet bar"),
+            ToggleSnippetBar
         ),
         // SFTP-006: palette only (F4 and the Edit button in the Files panel; the View menu has no room).
         p!(
