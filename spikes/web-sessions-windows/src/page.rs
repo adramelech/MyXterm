@@ -81,6 +81,7 @@ pub enum Trust {
     /// Cancel every bad certificate, as before the user's answer.
     Never,
     /// AlwaysAllow, as after "trust this certificate" for this port.
+    #[cfg_attr(not(feature = "tls"), allow(dead_code))]
     Port(u16),
 }
 
@@ -162,9 +163,6 @@ impl Page {
             .filter(|s| s.starts_with(&k))
             .count()
     }
-    pub fn ready(&self) -> bool {
-        self.web.borrow().is_some()
-    }
 
     fn connected(self: &Rc<Self>, c: ICoreWebView2CompositionController) -> Result<()> {
         self.say("created", "");
@@ -194,6 +192,8 @@ impl Page {
             }
         }
         unsafe {
+            // Until a page has something to show, ours is seen, not the engine's white.
+            self.behind(&controller, crate::view::WAITING);
             controller.SetIsVisible(self.shown.get())?;
             if let Ok(c3) = controller.cast::<ICoreWebView2Controller3>() {
                 c3.SetBoundsMode(COREWEBVIEW2_BOUNDS_MODE_USE_RAW_PIXELS)?;
@@ -233,6 +233,21 @@ impl Page {
             self.go(&first);
         }
         Ok(())
+    }
+
+    /// The colour where the page draws nothing.
+    fn behind(&self, controller: &ICoreWebView2Controller, [r, g, b]: [u8; 3]) {
+        let colour = COREWEBVIEW2_COLOR {
+            A: 255,
+            R: r,
+            G: g,
+            B: b,
+        };
+        let done = (controller.cast::<ICoreWebView2Controller2>())
+            .and_then(|c| unsafe { c.SetDefaultBackgroundColor(colour) });
+        if let Err(e) = done {
+            self.say("background", e);
+        }
     }
 
     fn listen(
@@ -294,6 +309,19 @@ impl Page {
                 })),
                 &mut token,
             )?;
+            // A page without a background of its own expects white.
+            if let Ok(web2) = web.cast::<ICoreWebView2_2>() {
+                let (me, c) = (weak(), controller.clone());
+                web2.add_DOMContentLoaded(
+                    &DOMContentLoadedEventHandler::create(Box::new(move |_, _| {
+                        if let Some(me) = me.upgrade() {
+                            me.behind(&c, [255; 3]);
+                        }
+                        Ok(())
+                    })),
+                    &mut token,
+                )?;
+            }
             let me = weak();
             web.add_ProcessFailed(
                 &ProcessFailedEventHandler::create(Box::new(move |_, args| {
@@ -428,6 +456,7 @@ impl Page {
     }
 
     /// Forgets the engine's answers about certificates; says `cleared` when it is done.
+    #[cfg_attr(not(feature = "tls"), allow(dead_code))]
     pub fn clear_certificates(self: &Rc<Self>) {
         let me = Rc::downgrade(self);
         let done = ClearServerCertificateErrorActionsCompletedHandler::create(Box::new(move |r| {

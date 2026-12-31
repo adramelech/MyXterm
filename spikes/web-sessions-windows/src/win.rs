@@ -60,7 +60,9 @@ pub fn screen(r: RECT) -> Option<image::RgbImage> {
         image::RgbImage::from_raw(
             w as u32,
             h as u32,
-            data.chunks_exact(4)
+            data.as_chunks::<4>()
+                .0
+                .iter()
                 .flat_map(|p| [p[2], p[1], p[0]])
                 .collect(),
         )

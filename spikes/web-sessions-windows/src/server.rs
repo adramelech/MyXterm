@@ -4,12 +4,11 @@ use std::{
     io::{Read, Write},
     net::TcpListener,
     sync::{Arc, Mutex},
-    time::Instant,
 };
 
 #[derive(Clone, Debug)]
 pub struct Hit {
-    pub at: Instant,
+    #[cfg_attr(not(feature = "tls"), allow(dead_code))]
     pub port: u16,
     /// Path with its query.
     pub path: String,
@@ -142,7 +141,6 @@ fn serve(s: &mut (impl Read + Write), port: u16, hits: &Hits) {
     let head = String::from_utf8_lossy(&buf).into_owned();
     let path = head.split(' ').nth(1).unwrap_or("/").to_owned();
     hits.0.lock().unwrap().push(Hit {
-        at: Instant::now(),
         port,
         path: path.replace("%20", " "),
         head: head.clone(),

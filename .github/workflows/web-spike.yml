@@ -79,7 +79,7 @@ jobs:
       - name: Whom the engine talks to
         if: "!cancelled()"
         working-directory: out
-        timeout-minutes: 8
+        timeout-minutes: 12
         shell: pwsh
         run: |
           # Pages from 127.0.0.1 only: every other connection of the engine is its own.
@@ -87,7 +87,8 @@ jobs:
           pktmon filter add dns -p 53 | Out-Null
           pktmon start --capture --pkt-size 0 --file-name dns.etl | Out-Null
           Clear-DnsClientCache
-          $env:MXSPIKE_SECONDS = '150'
+          $env:MXSPIKE_SECONDS = '240'
+          $env:MXSPIKE_NET = Join-Path $env:RUNNER_TEMP 'net.json'
           $p = Start-Process ./web-spike.exe quiet -PassThru
           $seen = @{}
           while (-not $p.HasExited) {
@@ -109,6 +110,8 @@ jobs:
             Add-Content results.txt "INFO contacts: $a $($names[$ip])"
           }
           Add-Content results.txt "INFO contacts.count: $($seen.Count)"
+          python "$env:GITHUB_WORKSPACE/spikes/web-sessions-windows/sent.py" $env:MXSPIKE_NET >> results.txt
+          Get-Content results.txt -Tail 40
       - name: Accounts under an administrator's policy
         if: "!cancelled()"
         working-directory: out

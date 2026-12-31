@@ -458,7 +458,8 @@ impl Run {
                 left: self.inner().left + 10,
                 top: self.inner().top + 10,
                 right: self.inner().left + 500,
-                bottom: self.inner().top + 350,
+                // Inside the window at its smallest: 400 high with its title bar.
+                bottom: self.inner().top + 300,
             },
             "resize",
         );
@@ -1198,18 +1199,34 @@ impl Run {
     }
 
     /// One page of our own server for a while, with nothing that needs the network.
+    /// The engine writes down its own network traffic (`MXSPIKE_NET`), so that what it sends can be searched for the
+    /// address of the page: `mxspikecanary`.
     async fn quiet(&self) {
-        let Some(env) = self.env(&Self::folder("quiet"), "").await else {
+        let log = (std::env::var("MXSPIKE_NET").ok())
+            .map(|f| format!("--log-net-log={f} --net-log-capture-mode=Everything --disable-quic"));
+        let folder = Self::folder("quiet");
+        let Some(env) = self.env(&folder, log.as_deref().unwrap_or("")).await else {
             return;
         };
-        let Some(p) = self.page(&env, "a", true, &self.url("/green")).await else {
+        let Some(p) = self
+            .page(&env, "a", true, &self.url("/green?mxspikecanary"))
+            .await
+        else {
             return;
         };
         self.loaded(&p, 1).await;
         let s = std::env::var("MXSPIKE_SECONDS").ok();
-        self.wait(s.and_then(|s| s.parse().ok()).unwrap_or(60_u64) * 1_000)
-            .await;
+        let s = s.and_then(|s| s.parse().ok()).unwrap_or(60_u64);
+        self.wait(s * 500).await;
+        // By a name, and one that nobody serves.
+        for (n, host) in [(2, "mxspikecanary.localhost"), (3, "mxspikecanary.test")] {
+            p.go(&format!("http://{host}:{}/blue?mxspikecanary", self.port));
+            self.loaded(&p, n).await;
+        }
+        self.info("contacts.pages", format!("{:?}", p.said.borrow()));
+        self.wait(s * 500).await;
         self.drop_page(&p);
+        self.wait(5_000).await;
     }
 
     fn new_windows(before: &[(isize, String, String, RECT, u32)]) -> Vec<(isize, String, String)> {
