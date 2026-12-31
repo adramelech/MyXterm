@@ -1,0 +1,21 @@
+[package]
+name = "myxterm-window-guard"
+version = "0.1.0"
+publish = false
+description = "MyXterm while its screen is shared (Windows): its own windows out of the picture, no input into them, and whether the bar is really on the screen"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# The windows-sys version already in the graph. The reviewed unsafe surface is src/win.rs.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }

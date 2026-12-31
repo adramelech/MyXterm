@@ -76,6 +76,8 @@ pub enum Command {
     Secret(bool),
     Drop(u64),
     NewPassword(Password),
+    /// More time, as long as all of it together stays below [`crate::plan::LONGEST`].
+    Longer(Duration),
     /// Lets these go and ends. Instead of [`Command::Start`]: no door, no picture.
     Release(Held),
     End,
@@ -123,6 +125,10 @@ pub enum Event {
     Away(Option<Away>),
     /// Too many wrong passwords: it is worth nothing any more.
     Used,
+    /// Five minutes are left.
+    Soon,
+    /// The answer to every `Secret(true)`: from here on no guest gets anything of the screen. Only now the app shows it.
+    Covered,
     Ended(End),
 }
 
@@ -230,6 +236,11 @@ impl Command {
                 w.finish()
             }
             Command::End => w(11).finish(),
+            Command::Longer(by) => {
+                let mut w = w(12);
+                w.u32(u32::try_from(by.as_secs()).unwrap_or(u32::MAX));
+                w.finish()
+            }
         }
     }
 
@@ -271,6 +282,7 @@ impl Command {
             9 => Command::NewPassword(password(r)?),
             10 => Command::Release(Held::get(r)?),
             11 => Command::End,
+            12 => Command::Longer(Duration::from_secs(u64::from(r.u32()?))),
             _ => return Err(DecodeError("unknown command")),
         };
         r.end()?;
@@ -325,6 +337,8 @@ impl Event {
                 w.finish()
             }
             Event::Used => w(9).finish(),
+            Event::Soon => w(11).finish(),
+            Event::Covered => w(12).finish(),
             Event::Ended(end) => {
                 let mut w = w(10);
                 w.u8(match end {
@@ -378,6 +392,8 @@ impl Event {
                 5 => End::Failed,
                 _ => return Err(DecodeError("bad end")),
             }),
+            11 => Event::Soon,
+            12 => Event::Covered,
             _ => return Err(DecodeError("unknown event")),
         };
         r.end()?;

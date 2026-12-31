@@ -1,0 +1,295 @@
+//! The calls to Windows.
+
+use crate::{Look, places};
+use std::io;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, mpsc};
+use windows_sys::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
+use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
+use windows_sys::Win32::System::Threading::{GetCurrentProcessId, GetCurrentThreadId};
+use windows_sys::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, IsWindowEnabled};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    EVENT_OBJECT_CREATE, EVENT_OBJECT_SHOW, EnumWindows, GA_ROOT, GWL_EXSTYLE, GetAncestor,
+    GetMessageW, GetWindowDisplayAffinity, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId,
+    HWND_TOPMOST, IsIconic, IsWindow, IsWindowVisible, MSG, OBJID_WINDOW, PostThreadMessageW,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSIZE, SetWindowDisplayAffinity,
+    SetWindowPos, WDA_EXCLUDEFROMCAPTURE, WDA_MONITOR, WDA_NONE, WINEVENT_OUTOFCONTEXT, WM_QUIT,
+    WS_EX_TOPMOST, WindowFromPoint,
+};
+
+#[derive(Default)]
+struct State {
+    over: bool,
+    locked: bool,
+    bars: Vec<isize>,
+    /// Switched off by us. A window that somebody else switched off stays so.
+    off: Vec<isize>,
+}
+
+/// The one guard there may be: the system calls back without a word of ours.
+static NOW: Mutex<Option<Arc<Mutex<State>>>> = Mutex::new(None);
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn h(window: isize) -> HWND {
+    window as HWND
+}
+
+/// Every top-level window of this process.
+fn ours() -> Vec<isize> {
+    unsafe extern "system" fn one(w: HWND, to: LPARAM) -> i32 {
+        let mut process = 0;
+        // SAFETY: asks about a window by number, into a local; `to` is the list below, alive during the call.
+        unsafe {
+            GetWindowThreadProcessId(w, &raw mut process);
+            if process == GetCurrentProcessId() {
+                (*(to as *mut Vec<isize>)).push(w as isize);
+            }
+        }
+        1
+    }
+    let mut all: Vec<isize> = Vec::new();
+    // SAFETY: calls `one` for each window before it returns.
+    unsafe { EnumWindows(Some(one), &raw mut all as LPARAM) };
+    all
+}
+
+/// Takes a window out of every picture. Before Windows 10 2004 it is black there instead.
+fn hide(w: isize) -> bool {
+    // SAFETY: windows by number; one that is gone is an error, not undefined behaviour.
+    unsafe {
+        if hidden(w) {
+            return true;
+        }
+        if SetWindowDisplayAffinity(h(w), WDA_EXCLUDEFROMCAPTURE) == 0 {
+            SetWindowDisplayAffinity(h(w), WDA_MONITOR);
+        }
+    }
+    hidden(w)
+}
+
+fn hidden(w: isize) -> bool {
+    let mut how = 0;
+    // SAFETY: as in `hide`, into a local.
+    unsafe { GetWindowDisplayAffinity(h(w), &raw mut how) != 0 && how != WDA_NONE }
+}
+
+fn rect(w: isize) -> Option<RECT> {
+    let mut r = RECT::default();
+    // SAFETY: as in `hidden`.
+    (unsafe { GetWindowRect(h(w), &raw mut r) } != 0).then_some(r)
+}
+
+/// On the screen: visible, not minimized, not held back by the system, and with a size.
+fn on_screen(w: isize) -> bool {
+    let mut cloaked = 0u32;
+    // SAFETY: as in `hidden`; the attribute is a u32.
+    let seen = unsafe {
+        DwmGetWindowAttribute(
+            h(w),
+            DWMWA_CLOAKED as u32,
+            (&raw mut cloaked).cast(),
+            size_of::<u32>() as u32,
+        );
+        IsWindowVisible(h(w)) != 0 && IsIconic(h(w)) == 0
+    };
+    seen && cloaked == 0 && rect(w).is_some_and(|r| r.right > r.left && r.bottom > r.top)
+}
+
+fn bar_seen(w: isize) -> bool {
+    let Some(r) = rect(w).filter(|_| on_screen(w)) else {
+        return false;
+    };
+    // SAFETY: as in `hidden`.
+    let above = unsafe { GetWindowLongW(h(w), GWL_EXSTYLE) } as u32 & WS_EX_TOPMOST != 0;
+    above
+        && places(r.left, r.top, r.right, r.bottom)
+            .iter()
+            .all(|&(x, y)| {
+                // SAFETY: plain values.
+                let top = unsafe { GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) };
+                top as isize == w
+            })
+}
+
+/// Switches a window off, once.
+fn off(s: &Mutex<State>, w: isize) {
+    {
+        let mut s = lock(s);
+        // SAFETY: as in `hidden`.
+        if s.bars.contains(&w) || s.off.contains(&w) || unsafe { IsWindowEnabled(h(w)) } == 0 {
+            return;
+        }
+        s.off.push(w);
+    }
+    // Without the lock: the window's own code runs before this returns.
+    // SAFETY: a window of this process.
+    unsafe { EnableWindow(h(w), 0) };
+}
+
+/// A window of this process was made or shown.
+unsafe extern "system" fn came(
+    _: HWINEVENTHOOK,
+    _: u32,
+    w: HWND,
+    object: i32,
+    child: i32,
+    _: u32,
+    _: u32,
+) {
+    // SAFETY: as in `hidden`.
+    if object != OBJID_WINDOW || child != 0 || unsafe { GetAncestor(w, GA_ROOT) } != w {
+        return;
+    }
+    let Some(s) = lock(&NOW).clone() else {
+        return;
+    };
+    let locked = {
+        let s = lock(&s);
+        if s.over {
+            return;
+        }
+        // Under the lock, so that nothing is hidden after the guard has gone.
+        hide(w as isize);
+        s.locked
+    };
+    if locked {
+        off(&s, w as isize);
+    }
+}
+
+pub struct Guard {
+    state: Arc<Mutex<State>>,
+    thread: u32,
+}
+
+impl Guard {
+    pub fn start() -> io::Result<Guard> {
+        let state = Arc::new(Mutex::new(State::default()));
+        {
+            let mut now = lock(&NOW);
+            if now.is_some() {
+                return Err(io::ErrorKind::AlreadyExists.into());
+            }
+            *now = Some(Arc::clone(&state));
+        }
+        let (tx, rx) = mpsc::sync_channel(1);
+        let spawned = std::thread::Builder::new()
+            .name("window-guard".into())
+            .spawn(move || {
+                // SAFETY: a hook out of context: nothing is loaded into another program, and only this process is asked
+                // about. It is called by `GetMessageW` below, on this thread, and taken away before the thread ends.
+                unsafe {
+                    let hook = SetWinEventHook(
+                        EVENT_OBJECT_CREATE,
+                        EVENT_OBJECT_SHOW,
+                        std::ptr::null_mut(),
+                        Some(came),
+                        GetCurrentProcessId(),
+                        0,
+                        WINEVENT_OUTOFCONTEXT,
+                    );
+                    let mut msg = MSG::default();
+                    // The thread has a queue from here on, so a message to it can't be lost.
+                    windows_sys::Win32::UI::WindowsAndMessaging::PeekMessageW(
+                        &raw mut msg,
+                        std::ptr::null_mut(),
+                        0,
+                        0,
+                        0,
+                    );
+                    let _ = tx.send((!hook.is_null()).then(|| GetCurrentThreadId()));
+                    if hook.is_null() {
+                        return;
+                    }
+                    while GetMessageW(&raw mut msg, std::ptr::null_mut(), 0, 0) > 0 {}
+                    UnhookWinEvent(hook);
+                }
+            });
+        let thread = spawned.ok().and_then(|_| rx.recv().ok()).flatten();
+        let Some(thread) = thread else {
+            *lock(&NOW) = None;
+            return Err(io::Error::other("no news of windows"));
+        };
+        let guard = Guard { state, thread };
+        for w in ours() {
+            hide(w);
+        }
+        Ok(guard)
+    }
+
+    pub fn bars(&self, windows: &[isize]) {
+        lock(&self.state).bars = windows.to_vec();
+    }
+
+    pub fn lock(&self, on: bool) {
+        lock(&self.state).locked = on;
+        if on {
+            for w in ours() {
+                off(&self.state, w);
+            }
+        } else {
+            self.enable();
+        }
+    }
+
+    fn enable(&self) {
+        let off = std::mem::take(&mut lock(&self.state).off);
+        for w in off {
+            // SAFETY: the number may belong to a new window by now; switching that one on does no harm.
+            unsafe {
+                if IsWindow(h(w)) != 0 {
+                    EnableWindow(h(w), 1);
+                }
+            }
+        }
+    }
+
+    pub fn look(&self) -> Look {
+        let (bars, locked) = {
+            let s = lock(&self.state);
+            (s.bars.clone(), s.locked)
+        };
+        for w in &bars {
+            // SAFETY: a window of this process; its place, its size and who has the keyboard stay as they are.
+            unsafe {
+                SetWindowPos(
+                    h(*w),
+                    HWND_TOPMOST,
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
+                )
+            };
+        }
+        let mut all_hidden = true;
+        for w in ours() {
+            all_hidden &= hide(w) || !on_screen(w);
+            if locked {
+                off(&self.state, w);
+            }
+        }
+        Look {
+            hidden: all_hidden,
+            bars: !bars.is_empty() && bars.iter().all(|w| bar_seen(*w)),
+        }
+    }
+}
+
+impl Drop for Guard {
+    fn drop(&mut self) {
+        lock(&self.state).over = true;
+        *lock(&NOW) = None;
+        // SAFETY: a thread of ours. Nobody waits for it: it may be waiting for this one.
+        unsafe { PostThreadMessageW(self.thread, WM_QUIT, 0, 0) };
+        self.enable();
+        for w in ours() {
+            // SAFETY: a window of this process.
+            unsafe { SetWindowDisplayAffinity(h(w), WDA_NONE) };
+        }
+    }
+}

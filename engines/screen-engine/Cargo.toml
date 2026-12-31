@@ -7,8 +7,24 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[[bin]]
+name = "myxterm-screen-engine"
+path = "src/main.rs"
+
 [dependencies]
 myxterm-screen = { path = "../../crates/screen" }
+myxterm-screen-share = { path = "../../crates/screen-share" }
+myxterm-picture = { path = "../../crates/picture" }
+myxterm-rfb-server = { path = "../../crates/rfb-server" }
+# The port, its limits, and the end of a connection from outside: the same for every built-in server.
+myxterm-net-servers = { path = "../../crates/net-servers" }
+# Lifetime rules shared with the RDP and VNC helpers, and the memory ceiling.
+myxterm-helper = { path = "../../crates/helper" }
+myxterm-alloc-cap = { path = "../../crates/alloc-cap" }
+tokio = { version = "1", features = ["rt", "io-util", "time", "sync", "macros"] }
+getrandom = "0.3"
 
 [dev-dependencies]
 myxterm-keysym = { path = "../../crates/keysym" }
+myxterm-rfb = { path = "../../crates/rfb" }
+miniz_oxide = "0.9"

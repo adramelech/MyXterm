@@ -247,6 +247,7 @@ fn commands() -> Vec<Command> {
         Command::Secret(true),
         Command::Drop(4),
         Command::NewPassword(p()),
+        Command::Longer(Duration::from_secs(1800)),
         Command::Release(Held {
             keys: vec![(0x41, false), (0xa3, true)],
             buttons: 5,
@@ -270,6 +271,8 @@ fn events() -> Vec<Event> {
         Event::Closed,
         Event::Away(None),
         Event::Used,
+        Event::Soon,
+        Event::Covered,
     ];
     let away = [
         Away::Question,
@@ -315,4 +318,27 @@ fn the_pipe() {
     assert!(Command::decode(6, &[0xff, 0xff]).is_err());
     assert!(Event::decode(6, &[17, 0]).is_err());
     assert!(Command::decode(99, &[]).is_err());
+}
+
+#[test]
+fn a_secret_waits_for_the_cover() {
+    let now = Instant::now();
+    let (mut act, mut send) = (Vec::new(), Vec::new());
+    let mut s = Sharing::default();
+    assert!(s.may_show_secret());
+    assert_eq!(s.secret(true), Some(Command::Secret(true)));
+    assert!(!s.may_show_secret());
+    // Grey for another reason isn't the answer.
+    s.event(Event::Away(Some(Away::App)), now, &mut act, &mut send);
+    assert!(!s.may_show_secret());
+    assert_eq!(s.secret(true), None);
+    s.event(Event::Covered, now, &mut act, &mut send);
+    assert!(s.may_show_secret());
+    assert_eq!(s.secret(false), Some(Command::Secret(false)));
+    assert_eq!(s.secret(true), Some(Command::Secret(true)));
+    assert!(!s.may_show_secret());
+    // Without a helper nobody sees anything.
+    s.gone(now);
+    assert!(s.may_show_secret());
+    assert_eq!(s.secret(false), None);
 }

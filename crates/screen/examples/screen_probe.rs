@@ -2,6 +2,7 @@
 //!
 //! ```text
 //! screen_probe look SECONDS PICTURE.bmp [gdi]    what changed, how long it took, and the last picture as a file
+//! screen_probe refused SECONDS PICTURE.bmp N     the same, while Desktop Duplication says no for the first N seconds
 //! screen_probe type PROCESS X Y TEXT             clicks at X, Y and types, only into windows of that process
 //! screen_probe away SECONDS                      prints when the screen goes away and comes back
 //! ```
@@ -38,9 +39,15 @@ mod windows {
         match args[..] {
             ["look", secs, file] => look(Screen::new(first), secs, file),
             ["look", secs, file, "gdi"] => look(Screen::with_gdi(first), secs, file),
+            ["refused", secs, file, no] => {
+                myxterm_screen::win::refuse_duplication(Duration::from_secs(
+                    no.parse().expect("seconds"),
+                ));
+                look(Screen::new(first), secs, file);
+            }
             ["type", process, x, y, text] => typed(first, process, x, y, text),
             ["away", secs] => away(first, secs),
-            _ => println!("look | type | away"),
+            _ => println!("look | refused | type | away"),
         }
     }
 

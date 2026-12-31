@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo test -p myxterm-screen -p myxterm-picture -p myxterm-keysym -p myxterm-rfb-server --locked
-      - run: cargo build --release -p myxterm-screen --example screen_probe --locked
+      - run: cargo build --release -p myxterm-screen --example screen_probe --features test-hooks --locked
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screen-probe

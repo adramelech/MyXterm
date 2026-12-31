@@ -48,6 +48,8 @@ pub enum Do {
     Kill,
     /// The password was tried too often: make a new one.
     MakePassword,
+    /// Five minutes are left: offer more time.
+    Soon,
     Ended(End),
 }
 
@@ -58,6 +60,8 @@ pub struct Sharing {
     held: Held,
     away: Option<Away>,
     port: Option<u16>,
+    /// A page with a secret is in view; the second: the helper covered the picture.
+    secret: Option<bool>,
     over: bool,
 }
 
@@ -70,6 +74,7 @@ impl Default for Sharing {
             held: Held::default(),
             away: None,
             port: None,
+            secret: None,
             over: false,
         }
     }
@@ -141,6 +146,20 @@ impl Sharing {
         self.in_control()?;
         self.control = Control::Closing(now);
         Some(Command::Control(None))
+    }
+
+    /// A page with a secret wants to be shown, or isn't in view any more. It is shown when [`Sharing::may_show_secret`]
+    /// says so, also when nobody is in: somebody may come while it is open.
+    pub fn secret(&mut self, on: bool) -> Option<Command> {
+        if self.over || on == self.secret.is_some() {
+            return None;
+        }
+        self.secret = on.then_some(false);
+        Some(Command::Secret(on))
+    }
+
+    pub fn may_show_secret(&self) -> bool {
+        self.over || self.secret != Some(false)
     }
 
     /// Whether the bar must be looked at every [`LOOK`]. Without a guest there is no timer.
@@ -237,6 +256,13 @@ impl Sharing {
                 }
             }
             Event::Used => act.push(Do::MakePassword),
+            Event::Soon => act.push(Do::Soon),
+            Event::Covered => {
+                // An answer to a page that is closed already says nothing about the next one.
+                if let Some(covered) = &mut self.secret {
+                    *covered = true;
+                }
+            }
             Event::Ended(end) => act.push(Do::Ended(end)),
         }
     }

@@ -133,3 +133,21 @@ pub trait Hand {
     /// What is down now, for whoever must let it go if this process can't.
     fn held(&self) -> input::Held;
 }
+
+impl<H: Hand + ?Sized> Hand for Box<H> {
+    fn key(&mut self, sym: u32, down: bool) -> Hit {
+        (**self).key(sym, down)
+    }
+
+    fn pointer(&mut self, x: u16, y: u16, buttons: u8) -> Hit {
+        (**self).pointer(x, y, buttons)
+    }
+
+    fn release_all(&mut self) {
+        (**self).release_all();
+    }
+
+    fn held(&self) -> input::Held {
+        (**self).held()
+    }
+}

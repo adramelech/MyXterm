@@ -13,7 +13,8 @@ use std::time::{Duration, Instant};
 
 use myxterm_picture::{Move, Pointer, Rect, View, size_ok};
 use windows::Win32::Foundation::{
-    CloseHandle, E_ACCESSDENIED, HANDLE, HMODULE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM,
+    CloseHandle, E_ACCESSDENIED, FILETIME, HANDLE, HMODULE, HWND, LPARAM, LRESULT, POINT, RECT,
+    WPARAM,
 };
 use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_UNKNOWN;
 use windows::Win32::Graphics::Direct3D11::{
@@ -41,6 +42,9 @@ use windows::Win32::Security::{
     GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, TOKEN_MANDATORY_LABEL,
     TOKEN_QUERY, TokenIntegrityLevel,
 };
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
+};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::RemoteDesktop::{
     NOTIFY_FOR_THIS_SESSION, WTS_CURRENT_SESSION, WTS_SESSIONSTATE_LOCK, WTSActive, WTSFreeMemory,
@@ -51,8 +55,8 @@ use windows::Win32::System::StationsAndDesktops::{
     CloseDesktop, DESKTOP_CONTROL_FLAGS, DESKTOP_READOBJECTS, OpenInputDesktop,
 };
 use windows::Win32::System::Threading::{
-    GetCurrentProcess, GetCurrentThreadId, OpenProcess, OpenProcessToken,
-    PROCESS_QUERY_LIMITED_INFORMATION,
+    GetCurrentProcess, GetCurrentThreadId, GetProcessTimes, OpenProcess, OpenProcessToken,
+    PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::HiDpi::{
@@ -93,6 +97,77 @@ const MAX_SHAPE: usize = 256 * 256 * 4;
 pub fn be_aware() -> bool {
     // SAFETY: takes a constant.
     unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) }.is_ok()
+}
+
+/// The program file of the process that started this one. `None` when it is gone: its number may belong to somebody else
+/// by now, so a "parent" that is younger than this process isn't one.
+pub fn parent() -> Option<std::path::PathBuf> {
+    use std::os::windows::ffi::OsStringExt;
+
+    /// Closes it.
+    struct Open(HANDLE);
+    impl Drop for Open {
+        fn drop(&mut self) {
+            // SAFETY: a handle that `parent` opened, once.
+            let _ = unsafe { CloseHandle(self.0) };
+        }
+    }
+    fn born(process: HANDLE) -> Option<u64> {
+        let mut times = [FILETIME::default(); 4];
+        let [made, ended, kernel, user] = &mut times;
+        // SAFETY: an open process, and four places for times.
+        unsafe { GetProcessTimes(process, made, ended, kernel, user) }.ok()?;
+        Some(u64::from(made.dwHighDateTime) << 32 | u64::from(made.dwLowDateTime))
+    }
+
+    // SAFETY: a list of all processes, closed at the end; `one` says its own size, and is read only after success.
+    let id = unsafe {
+        let list = Open(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?);
+        let mut one = PROCESSENTRY32W {
+            dwSize: size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        Process32FirstW(list.0, &raw mut one).ok()?;
+        while one.th32ProcessID != std::process::id() {
+            Process32NextW(list.0, &raw mut one).ok()?;
+        }
+        one.th32ParentProcessID
+    };
+    // SAFETY: opens by number and only to ask; may fail.
+    let up = Open(unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id) }.ok()?);
+    // SAFETY: the pseudo handle of this process needs no closing.
+    if born(up.0)? > born(unsafe { GetCurrentProcess() })? {
+        return None;
+    }
+    let mut name = [0u16; 1024];
+    let mut len = name.len() as u32;
+    // SAFETY: the buffer and its length; on success `len` is the length of the name in it.
+    unsafe {
+        QueryFullProcessImageNameW(
+            up.0,
+            PROCESS_NAME_WIN32,
+            PWSTR(name.as_mut_ptr()),
+            &raw mut len,
+        )
+    }
+    .ok()?;
+    let name = name.get(..len as usize)?;
+    Some(std::ffi::OsString::from_wide(name).into())
+}
+
+/// Tests: for so long Desktop Duplication says no, as Windows does now and then.
+#[cfg(feature = "test-hooks")]
+pub fn refuse_duplication(so_long: Duration) {
+    *REFUSED.lock().unwrap_or_else(PoisonError::into_inner) = Some(Instant::now() + so_long);
+}
+
+#[cfg(feature = "test-hooks")]
+static REFUSED: Mutex<Option<Instant>> = Mutex::new(None);
+
+#[cfg(feature = "test-hooks")]
+fn refused() -> bool {
+    let until = *REFUSED.lock().unwrap_or_else(PoisonError::into_inner);
+    until.is_some_and(|t| Instant::now() < t)
 }
 
 // ---- monitors ----
@@ -543,6 +618,10 @@ fn rect(r: &RECT, width: u16, height: u16) -> Rect {
 impl Copied {
     /// `None` when this monitor can't be duplicated as it is (turned).
     fn open(m: &Monitor) -> windows::core::Result<Option<Copied>> {
+        #[cfg(feature = "test-hooks")]
+        if refused() {
+            return Err(E_ACCESSDENIED.into());
+        }
         // SAFETY: calls with constants and with interfaces that this function holds; out pointers are locals that are
         // looked at only after success.
         unsafe {

@@ -196,6 +196,10 @@ jobs:
           # The app-side VNC crate never links the parser either.
           vnc=$(cargo tree -p myxterm-vnc -e normal,build --target all --locked --prefix none)
           if grep -q "^myxterm-rfb v" <<<"$vnc"; then echo "myxterm-vnc links myxterm-rfb"; exit 1; fi
+          # The switch that makes the screen's capture fail is for tests only.
+          if cargo tree -p myxterm-screen-engine -e features --target all --locked | grep -q 'myxterm-screen feature "test-hooks"'; then
+            echo "myxterm-screen-engine has myxterm-screen/test-hooks"; exit 1
+          fi
           # Nor does the app's side of screen sharing.
           share=$(cargo tree -p myxterm-screen-share -e normal,build --target all --locked --prefix none)
           if grep -qE "^myxterm-(rfb|rfb-server|screen) v" <<<"$share"; then echo "myxterm-screen-share links the server"; exit 1; fi

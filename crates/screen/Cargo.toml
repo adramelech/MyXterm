@@ -7,6 +7,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+# A switch that makes Windows' capture fail on purpose. Never in the helper (CI checks it).
+test-hooks = []
+
 [dependencies]
 myxterm-keysym = { path = "../keysym" }
 myxterm-picture = { path = "../picture" }
@@ -21,6 +25,7 @@ windows = { version = "0.62", features = [
     "Win32_Graphics_Dxgi_Common",
     "Win32_Graphics_Gdi",
     "Win32_Security",
+    "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_LibraryLoader",
     "Win32_System_RemoteDesktop",
     "Win32_System_StationsAndDesktops",
@@ -31,3 +36,7 @@ windows = { version = "0.62", features = [
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+[[example]]
+name = "screen_probe"
+required-features = ["test-hooks"]
