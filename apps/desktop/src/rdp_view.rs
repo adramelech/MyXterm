@@ -199,7 +199,7 @@ fn system_keys() -> RdpSystemKeys {
         .unwrap_or_default()
 }
 
-/// Settings > Remote desktop > "Clipboard in RDP tabs" (RDP_CLIPBOARD.md §6). Off: the channel isn't even registered.
+/// Settings > Remote desktop > "Clipboard in RDP and VNC tabs" (RDP_CLIPBOARD.md §6). Off: the channel isn't even registered.
 static CLIPBOARD_ALLOWED: AtomicBool = AtomicBool::new(true);
 
 /// Applies the clipboard setting to RDP tabs connected from now on.
@@ -207,23 +207,28 @@ pub fn set_clipboard_allowed(on: bool) {
     CLIPBOARD_ALLOWED.store(on, Ordering::Relaxed);
 }
 
+/// Settings allow remote desktops to share the clipboard.
+pub(crate) fn clipboard_allowed() -> bool {
+    CLIPBOARD_ALLOWED.load(Ordering::Relaxed)
+}
+
 /// Remote text reaches the local clipboard only this soon after the user's last input in that pane
 /// (RDP_CLIPBOARD_R1 Q1): a remote that copies on its own can't swap the clipboard behind the user's back.
 const REMOTE_COPY_WINDOW: Duration = Duration::from_secs(3);
 
 /// A second paste press confirming a multi-line paste into a PROD host must come this soon (RDP_CLIPBOARD_R1 B7).
-const PROD_CONFIRM_WINDOW: Duration = Duration::from_secs(5);
+pub(crate) const PROD_CONFIRM_WINDOW: Duration = Duration::from_secs(5);
 
 /// What remote text may do on arrival.
 #[derive(Debug, PartialEq, Eq)]
-enum RemoteCopy {
+pub(crate) enum RemoteCopy {
     /// Straight to the OS clipboard.
     Write,
     /// Kept in the pane; "Copy remote text" in the strip puts it on the clipboard.
     Hold,
 }
 
-fn remote_copy(captured: bool, since_input: Option<Duration>) -> RemoteCopy {
+pub(crate) fn remote_copy(captured: bool, since_input: Option<Duration>) -> RemoteCopy {
     match since_input {
         Some(d) if captured && d <= REMOTE_COPY_WINDOW => RemoteCopy::Write,
         _ => RemoteCopy::Hold,
@@ -318,7 +323,7 @@ fn skipped_text(skipped: &[(String, &'static str)]) -> String {
     }
 }
 
-fn text_hash(s: &str) -> u64 {
+pub(crate) fn text_hash(s: &str) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     s.hash(&mut h);
@@ -443,7 +448,7 @@ pub(crate) fn card_tab(stops: &[CardStop], from: Option<CardStop>, back: bool) -
 
 /// Whether a keep-alive wake sends its nudge (issue #288): only while connected, idle for the whole interval, and
 /// never in the middle of a drag.
-fn keep_alive_due(connected: bool, button_held: bool, idle: bool) -> bool {
+pub(crate) fn keep_alive_due(connected: bool, button_held: bool, idle: bool) -> bool {
     connected && !button_held && idle
 }
 
@@ -1036,10 +1041,10 @@ fn update_default(prod: bool, sessions: usize) -> bool {
 }
 
 /// The first press of a multi-line paste into a PROD host: it asks, and the same text pasted again answers.
-struct ProdPaste {
-    text: u64,
-    at: Instant,
-    again: crate::held_key::Again,
+pub(crate) struct ProdPaste {
+    pub(crate) text: u64,
+    pub(crate) at: Instant,
+    pub(crate) again: crate::held_key::Again,
 }
 
 pub struct RdpView {
@@ -3015,7 +3020,7 @@ impl RdpView {
             username,
             domain,
             legacy_graphics,
-            clipboard: if !CLIPBOARD_ALLOWED.load(Ordering::Relaxed) {
+            clipboard: if !clipboard_allowed() {
                 ClipboardMode::Off
             } else if self.prod {
                 ClipboardMode::Text
@@ -5519,7 +5524,8 @@ impl Render for RdpView {
                 let device = window.scale_factor();
                 let moved = device_cell.replace(device) != device;
                 if connected && !elsewhere && uploaded.outdated(bounds, remote, device) {
-                    cx.notify(me);
+                    // Not now: while a frame is being drawn GPUI drops it.
+                    cx.defer(move |cx| cx.notify(me));
                 }
                 if old.size != bounds.size || moved {
                     let weak = weak.clone();

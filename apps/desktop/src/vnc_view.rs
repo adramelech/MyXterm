@@ -9,6 +9,10 @@
 //! (a password card) → the desktop. PROD never connects without TLS and opens view-only. A failure is a card in
 //! MyXterm's words, with what the server said under Details.
 
+mod clip;
+mod keep;
+mod zoom;
+
 use crate::remote_view::capture::{is_release_chord, mods, os_reserved, plain_tab};
 use crate::remote_view::chrome::{self, strip_button};
 #[cfg(test)]
@@ -209,6 +213,8 @@ pub(crate) fn strip_level(width: f32, extra: f32) -> StripLevel {
 /// About how wide the environment plate and the armed Control label (in English) are, for [`strip_level`].
 const ENV_PLATE_W: f32 = 60.0;
 const ARMED_LABEL_W: f32 = 110.0;
+/// The size button; the keep-alive plate and "Copy remote text" are measured.
+const SIZE_BUTTON_W: f32 = 64.0;
 
 /// The Control button when armed: a second press takes control (a button on a safety surface: reviewed or English).
 fn armed_label() -> &'static str {
@@ -349,6 +355,7 @@ enum Dial {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Menu {
     Keys,
+    Size,
     More,
 }
 
@@ -465,6 +472,11 @@ pub struct VncView {
     details_open: bool,
     keyboard: Keyboard,
     mouse: Mouse,
+    /// The user's last input to the desktop.
+    last_input: Option<Instant>,
+    clip: clip::Clip,
+    keep: keep::Keep,
+    zoom: zoom::Zoom,
     captured: bool,
     /// Enter did it and has not come up yet.
     captured_by: Option<crate::held_key::Again>,
@@ -475,8 +487,9 @@ pub struct VncView {
     /// The menu items' focus handles; the first is focused when a menu opens.
     menu_stops: Vec<FocusHandle>,
     focus_menu: bool,
-    /// Where "Send keys" and "⋯" were drawn, for their menus.
+    /// Where "Send keys", the size and "⋯" were drawn, for their menus.
     keys_anchor: Rc<Cell<Bounds<Pixels>>>,
+    size_anchor: Rc<Cell<Bounds<Pixels>>>,
     more_anchor: Rc<Cell<Bounds<Pixels>>>,
     visible: bool,
     shown_once: bool,
@@ -718,14 +731,19 @@ impl VncView {
             details_open: false,
             keyboard: Keyboard::new(),
             mouse: Mouse::new(),
+            last_input: None,
+            clip: clip::Clip::default(),
+            keep: keep::Keep::default(),
+            zoom: zoom::Zoom::default(),
             captured: false,
             captured_by: None,
             view_only: prod,
             armed: None,
             menu: None,
-            menu_stops: (0..4).map(|_| cx.focus_handle()).collect(),
+            menu_stops: (0..10).map(|_| cx.focus_handle()).collect(),
             focus_menu: false,
             keys_anchor: Rc::new(Cell::new(Bounds::default())),
+            size_anchor: Rc::new(Cell::new(Bounds::default())),
             more_anchor: Rc::new(Cell::new(Bounds::default())),
             visible: false,
             shown_once: false,
@@ -981,6 +999,8 @@ impl VncView {
             s.disconnect();
         }
         self.session = None;
+        self.clip = clip::Clip::default();
+        self.keep = keep::Keep::default();
         self.forget_picture();
         self.close_tunnel();
         self.detail_from_ssh = false;
@@ -1621,6 +1641,8 @@ impl VncView {
                     DEFAULT_MAX_PIXELS
                 },
                 pin,
+                fast: self.entry.desktop.fast_picture,
+                clipboard: self.clip_wanted(),
             },
             None => Request {
                 transport: Transport::Tcp,
@@ -1636,6 +1658,8 @@ impl VncView {
                     DEFAULT_MAX_PIXELS
                 },
                 pin,
+                fast: self.entry.desktop.fast_picture,
+                clipboard: self.clip_wanted(),
             },
         };
         // ssh starts exactly when the helper is told to speak through it: a direct request under a tunnel (or the
@@ -1851,6 +1875,7 @@ impl VncView {
                 width, height, tls, ..
             } => {
                 self.connected(width, height, tls);
+                self.start_keep_alive(cx);
                 // Nothing typed for a card outlives the connection (round 2, N2); the pane takes the focus (N3).
                 self.password.update(cx, |p, cx| p.clear(cx));
                 self.focus_card = true;
@@ -1871,12 +1896,16 @@ impl VncView {
                 if !self.cut_text_noted {
                     self.cut_text_noted = true;
                     self.notice = Some((
-                        tr!("The remote copied text; the VNC tab doesn't take the remote clipboard yet.")
-                            .into(),
+                        tr!("The remote copied text; this session doesn't share its clipboard.").into(),
                         false,
                     ));
                 }
             }
+            Event::ClipboardReady { asks } => self.clip_ready(asks, cx),
+            Event::NeedText => self.answer_need_text(cx),
+            Event::RemoteText(t) => self.remote_text(&t, cx),
+            Event::RemoteTextTooLong => self.remote_text_too_long(),
+            Event::TextNotSent => self.text_not_sent(),
             // Input waits for the picture: `refreshing()` and `input_on()` read the sequence.
             Event::Refreshed { .. } => {}
             Event::Closed { .. } => self.end(
@@ -1966,6 +1995,8 @@ impl VncView {
 
     fn connected(&mut self, width: u16, height: u16, tls: bool) {
         self.phase = Phase::Connected;
+        self.clip = clip::Clip::default();
+        self.last_input = None;
         self.remote = (width, height);
         self.asking = None;
         self.stopped_waiting = None;
@@ -2371,6 +2402,7 @@ impl VncView {
         #[cfg(test)]
         self.sent_for_test
             .extend(cmds.iter().map(|c| format!("{c:?}")));
+        self.last_input = Some(Instant::now());
         let Some(s) = &mut self.session else { return };
         if !s.input(cmds) {
             let reset = self.keyboard.release_all();
@@ -2440,6 +2472,9 @@ impl VncView {
         if is_text_key(&k.key, k.key_char.as_deref(), mods(&k.modifiers)) {
             return false;
         }
+        if clip::is_paste(k) && !self.before_paste(cx) {
+            return true; // several lines for PROD wait for the second press
+        }
         let out = self
             .keyboard
             .key_down(&k.key, k.key_char.as_deref(), mods(&k.modifiers));
@@ -2452,6 +2487,7 @@ impl VncView {
         if self.input_on() && !self.captured {
             self.captured = true;
             self.keyboard.begin_capture();
+            self.offer_clipboard(false, cx);
             cx.notify();
         }
     }
@@ -2475,7 +2511,7 @@ impl VncView {
         if !matches!(self.phase, Phase::Connected) || self.remote.0 == 0 {
             return None;
         }
-        Some(tiles::place(self.bounds.get(), self.remote, self.device.get()).to_remote(pos))
+        Some(self.placed().to_remote(pos))
     }
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -2483,6 +2519,7 @@ impl VncView {
         if matches!(self.phase, Phase::Connected) || !self.focus.contains_focused(window, cx) {
             window.focus(&self.focus, cx);
         }
+        self.pan(ev.position, cx);
         let Some((x, y)) = self.remote_point(ev.position) else {
             return;
         };
@@ -2513,7 +2550,9 @@ impl VncView {
         cx.stop_propagation();
     }
 
-    fn mouse_move(&mut self, ev: &MouseMoveEvent, _: &mut Window, _: &mut Context<Self>) {
+    fn mouse_move(&mut self, ev: &MouseMoveEvent, _: &mut Window, cx: &mut Context<Self>) {
+        // Only the picture here moves: also for who just looks.
+        self.pan(ev.position, cx);
         // No hover moves before capture (VNC-UI-R4 M1): passing over a tab never moves the remote pointer.
         if !self.captured || !self.input_on() {
             return;
@@ -2576,6 +2615,7 @@ impl VncView {
     }
 
     fn key_up(&mut self, ev: &KeyUpEvent, window: &mut Window, _: &mut Context<Self>) {
+        self.paste_keys_released();
         self.captured_by = None;
         if !self.captured
             || self.marked.is_some()
@@ -2596,6 +2636,7 @@ impl VncView {
         _: &mut Window,
         _: &mut Context<Self>,
     ) {
+        self.paste_keys_released();
         if self.captured && self.input_on() {
             let out = self.keyboard.modifiers_changed(mods(&ev.modifiers));
             self.send(&out);
@@ -2722,7 +2763,9 @@ impl VncView {
         let tiles = &mut self.tiles;
         let retired = &mut self.retired;
         let uploaded = &mut self.uploaded;
-        let exact = tiles::place(self.bounds.get(), self.remote, self.device.get()).exact;
+        let exact = (self.zoom)
+            .place(self.bounds.get(), self.remote, self.device.get())
+            .exact;
         s.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, uploaded, exact));
     }
 
@@ -3593,7 +3636,16 @@ impl VncView {
         } else {
             0.0
         };
-        env + armed
+        let connected = matches!(self.phase, Phase::Connected);
+        let size = if connected { SIZE_BUTTON_W } else { 0.0 };
+        // Padding, border and gap of a plate or button.
+        let mut part = |text: &str| m.width(text, crate::strip_fit::Face::Ui, 11.0) + 26.0;
+        let keep = (self.keep_alive_now()).map_or(0.0, |m| part(&keep_alive_text(m)));
+        let held = match self.holds_text() {
+            true => part(tr!("Copy remote text")),
+            false => 0.0,
+        };
+        env + armed + size + keep + held
     }
 
     fn view_only_label(&self) -> &'static str {
@@ -3698,6 +3750,27 @@ impl VncView {
                     false,
                 ))
             })
+            .when_some(
+                self.keep_alive_now().filter(|_| level != StripLevel::Overflow),
+                |d, m| {
+                    d.child(
+                        crate::workspace::plate(
+                            keep_alive_text(m),
+                            if self.prod { color::WARN } else { color::TEXT_TERTIARY },
+                            false,
+                        )
+                        .id("vnc-keep-alive")
+                        .debug_selector(|| "vnc-keep-alive".into())
+                        .tooltip(crate::files_panel::tip(
+                            tr!(
+                                "Every {m} min without input, the remote pointer moves one pixel and back, so the remote session doesn't lock or log off. No keys are sent. Edit the session to turn it off.",
+                                m = m
+                            ),
+                            &[],
+                        )),
+                    )
+                },
+            )
             .when(bell, |d| {
                 d.child(crate::workspace::plate(
                     tr!(ctx = "strip plate", "Bell").into(),
@@ -3735,6 +3808,18 @@ impl VncView {
             } else {
                 // View only for every tab, at every width (VNC-UI-R4 M8); turning it off on PROD takes two presses.
                 row = row
+                    .when(self.holds_text(), |d| {
+                        d.child(
+                            strip_button("vnc-copy-remote", tr!("Copy remote text"))
+                                .flex_none()
+                                .debug_selector(|| "vnc-copy-remote".into())
+                                .tooltip(crate::files_panel::tip(
+                                    tr!("The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."),
+                                    &[],
+                                ))
+                                .on_click(cx.listener(|this, _, _, cx| this.copy_held(cx))),
+                        )
+                    })
                     .child(
                         strip_button("vnc-view-only", self.view_only_label())
                             .flex_none()
@@ -3751,6 +3836,16 @@ impl VncView {
                                 if this.input_on() {
                                     this.open_menu(Menu::Keys, cx);
                                 }
+                            })),
+                    ))
+                    .child(anchored(
+                        self.size_anchor.clone(),
+                        strip_button("vnc-size", format!("{} \u{25be}", self.zoom_label()))
+                            .flex_none()
+                            .debug_selector(|| "vnc-size".into())
+                            .aria_label(tr!(ctx = "remote desktop", "Size"))
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.open_menu(Menu::Size, cx);
                             })),
                     ))
                     .child(
@@ -3830,6 +3925,7 @@ impl VncView {
         let root = self.bounds.get();
         let anchor = match which {
             Menu::Keys => self.keys_anchor.get(),
+            Menu::Size => self.size_anchor.get(),
             Menu::More => self.more_anchor.get(),
         };
         let mut d = div()
@@ -3839,6 +3935,7 @@ impl VncView {
             .role(Role::Menu)
             .aria_label(match which {
                 Menu::Keys => tr!("Send keys"),
+                Menu::Size => tr!(ctx = "remote desktop", "Size"),
                 Menu::More => tr!(ctx = "menu", "More"),
             })
             .p_1()
@@ -3859,7 +3956,7 @@ impl VncView {
             }));
         d = if anchor.size.width > px(0.0) {
             match which {
-                Menu::Keys => d.left(anchor.origin.x - root.origin.x),
+                Menu::Keys | Menu::Size => d.left(anchor.origin.x - root.origin.x),
                 Menu::More => d.right(
                     (root.origin.x + root.size.width) - (anchor.origin.x + anchor.size.width),
                 ),
@@ -3867,6 +3964,25 @@ impl VncView {
         } else {
             d.right(px(8.0))
         };
+        let sizes = |d: gpui::Stateful<gpui::Div>, first: usize, cx: &mut Context<Self>| {
+            let mut d = d;
+            for (i, (id, percent)) in zoom::SIZES.into_iter().enumerate() {
+                let on = self.zoomed() == percent;
+                let row = item(first + i, id, zoom::label(percent))
+                    .role(Role::MenuItemRadio)
+                    .aria_toggled(if on { Toggled::True } else { Toggled::False })
+                    .when(on, |d| d.text_color(c(color::ACCENT)))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.set_zoom(percent, cx);
+                        this.after_menu_item(window, cx);
+                    }));
+                d = d.child(row);
+            }
+            d
+        };
+        if which == Menu::Size {
+            return sizes(d, 0, cx);
+        }
         d = d.child(
             item(0, "vnc-menu-cad", cad)
                 .when(!self.input_on(), |d| d.opacity(0.5))
@@ -3909,10 +4025,33 @@ impl VncView {
                         tr!(ctx = "remote desktop", "Disconnect").into(),
                     )
                     .on_click(cx.listener(|this, _, _, cx| this.disconnect(cx))),
+                )
+                .when(self.holds_text(), |d| {
+                    d.child(
+                        item(4, "vnc-menu-copy", tr!("Copy remote text").into()).on_click(
+                            cx.listener(|this, _, window, cx| {
+                                this.copy_held(cx);
+                                this.after_menu_item(window, cx);
+                            }),
+                        ),
+                    )
+                })
+                .child(
+                    div()
+                        .px_3()
+                        .pt_1()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(tr!(ctx = "remote desktop", "Size")),
                 );
+            d = sizes(d, 5, cx);
         }
         d
     }
+}
+
+fn keep_alive_text(mins: u16) -> String {
+    tr!("keep-alive · {m} min", m = mins)
 }
 
 /// `button` with its drawn bounds noted in `cell` (where its menu opens).
@@ -3949,6 +4088,7 @@ impl Render for VncView {
         let bounds_cell = self.bounds.clone();
         let device_cell = self.device.clone();
         let uploaded = self.uploaded;
+        let zoom = self.zoom;
         // The strip's level from the last frame's width; a new width that changes it draws once more (review
         // VNC-VIEW-R1 M6).
         let extra = self.strip_extra(&mut crate::strip_fit::Shaper { window });
@@ -3961,11 +4101,12 @@ impl Render for VncView {
                 bounds_cell.set(bounds);
                 let device = window.scale_factor();
                 device_cell.set(device);
-                if connected && uploaded.outdated(bounds, remote, device) {
-                    cx.notify(me);
+                if connected && uploaded.other_than(zoom.place(bounds, remote, device)) {
+                    // Not now: while a frame is being drawn GPUI drops it.
+                    cx.defer(move |cx| cx.notify(me));
                 }
                 if strip_level(f32::from(bounds.size.width), extra) != level {
-                    cx.notify(me);
+                    cx.defer(move |cx| cx.notify(me));
                 }
             },
             move |bounds, _, window, cx| {
@@ -3975,7 +4116,11 @@ impl Render for VncView {
                     ElementInputHandler::new(bounds, input_entity),
                     cx,
                 );
-                tiles::paint(bounds, remote, tiles, window);
+                let (w, h) = remote;
+                let at = zoom.place(bounds, remote, window.scale_factor());
+                if w != 0 && h != 0 {
+                    tiles::paint_at(at, Rect { x: 0, y: 0, w, h }, tiles, window);
+                }
             },
         )
         .absolute()
@@ -4615,6 +4760,219 @@ mod tests {
         assert!(!cx.update(|_, cx| vnc.read(cx).view_only));
         click(&vnc, cx);
         assert!(cx.update(|_, cx| vnc.read(cx).captured));
+    }
+
+    fn clip(cx: &mut VisualTestContext) -> Option<String> {
+        cx.update(|_, cx| cx.read_from_clipboard().and_then(|i| i.text()))
+    }
+
+    fn copy(text: &str, cx: &mut VisualTestContext) {
+        cx.update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string(text.into())));
+    }
+
+    fn remote(text: &str) -> Event {
+        Event::RemoteText(myxterm_vnc::proto::ClipText::new(text.into()).unwrap())
+    }
+
+    /// The clipboard commands the helper got since the last look: "?" announced, "-" nothing, else the text.
+    fn crossed(h: &Helper) -> Vec<String> {
+        let sent = std::mem::take(&mut *h.sent.borrow_mut());
+        (sent.into_iter())
+            .filter_map(|c| match c {
+                Command::ClipboardAvailable => Some("?".into()),
+                Command::ClipboardText(None) => Some("-".into()),
+                Command::ClipboardText(Some(t)) => Some(t.expose().into()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn notice(vnc: &Entity<VncView>, cx: &mut VisualTestContext) -> String {
+        cx.update(|_, cx| vnc.read(cx).notice.clone())
+            .map_or(String::new(), |n| n.0)
+    }
+
+    fn key_up(key: &'static str, cx: &mut VisualTestContext) {
+        cx.simulate_event(KeyUpEvent {
+            keystroke: Keystroke::parse(key).expect("a key"),
+        });
+    }
+
+    /// PROTO-114: text goes to a desktop that asks for it while it has the keyboard, and to no other.
+    #[gpui::test]
+    fn clipboard_text_goes_to_the_desktop_that_has_the_keyboard(cx: &mut TestAppContext) {
+        let lab = Lab::new("clip-out");
+        let (vnc, cx) = connected(cx, &lab, false);
+        assert!(lab.request(0).clipboard);
+        let h = lab.helper(0);
+        copy("Привет", cx);
+        feed(&h, &vnc, cx, [Event::ClipboardReady { asks: true }]);
+        feed(&h, &vnc, cx, [Event::NeedText]);
+        assert_eq!(crossed(&h), ["-"], "nobody works in the tab");
+        click(&vnc, cx);
+        feed(&h, &vnc, cx, [Event::NeedText]);
+        assert_eq!(crossed(&h), ["?", "Привет"]);
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.release_keyboard(cx)));
+        feed(&h, &vnc, cx, [Event::NeedText]);
+        assert_eq!(crossed(&h), ["-"]);
+        // A server that can't ask gets it with the keyboard, once.
+        feed(&h, &vnc, cx, [Event::ClipboardReady { asks: false }]);
+        assert!(crossed(&h).is_empty());
+        click(&vnc, cx);
+        cx.simulate_keystrokes("ctrl-v");
+        assert_eq!(crossed(&h), ["Привет"]);
+        feed(&h, &vnc, cx, [Event::TextNotSent]);
+        assert!(notice(&vnc, cx).contains("Western European"));
+    }
+
+    /// PROTO-114: the desktop's text is put on the clipboard right after input in the tab; else it waits for a click, and
+    /// it never goes back to the desktop it came from.
+    #[gpui::test]
+    fn the_desktops_text_cant_replace_the_clipboard_by_itself(cx: &mut TestAppContext) {
+        let lab = Lab::new("clip-in");
+        let (vnc, cx) = connected(cx, &lab, false);
+        let h = lab.helper(0);
+        copy("mine", cx);
+        feed(
+            &h,
+            &vnc,
+            cx,
+            [Event::ClipboardReady { asks: true }, remote("theirs")],
+        );
+        assert_eq!(clip(cx).as_deref(), Some("mine"));
+        click_on("vnc-copy-remote", cx);
+        assert_eq!(clip(cx).as_deref(), Some("theirs"));
+        assert!(cx.debug_bounds("vnc-copy-remote").is_none());
+        crossed(&h);
+        click(&vnc, cx);
+        assert!(crossed(&h).is_empty(), "no echo");
+        feed(&h, &vnc, cx, [remote("later")]);
+        assert_eq!(clip(cx).as_deref(), Some("later"), "right after a click");
+        feed(&h, &vnc, cx, [Event::RemoteTextTooLong]);
+        assert!(notice(&vnc, cx).contains("1 MB"));
+    }
+
+    /// PROTO-114: PROD shares nothing unless the session says so; then its text is what the user pastes, and several lines
+    /// need a second press.
+    #[gpui::test]
+    fn a_prod_desktop_gets_only_what_is_pasted(cx: &mut TestAppContext) {
+        let lab = Lab::new("clip-prod");
+        let (vnc, cx) = connected(cx, &lab, true);
+        assert!(!lab.request(0).clipboard, "off for PROD");
+        let h = lab.helper(0);
+        let said = Event::CutTextDropped { count: 1, bytes: 3 };
+        feed(&h, &vnc, cx, [said]);
+        assert!(notice(&vnc, cx).contains("doesn't share"));
+        cx.update(|window, cx| {
+            vnc.update(cx, |v, cx| {
+                v.entry.desktop.clipboard = Some(true);
+                v.start(Attempt::New { arm: false }, window, cx);
+            })
+        });
+        cx.run_until_parked();
+        assert!(lab.request(1).clipboard, "the session's own choice");
+        let h = lab.helper(1);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        let there = [subtype(security::X509_NONE), verified(), up(Auth::X509None)];
+        feed(&h, &vnc, cx, there);
+        feed(&h, &vnc, cx, [Event::ClipboardReady { asks: true }]);
+        copy("one\ntwo", cx);
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.view_only = false));
+        click(&vnc, cx);
+        feed(&h, &vnc, cx, [Event::NeedText]);
+        assert_eq!(crossed(&h), ["-"], "nothing was pasted");
+        sent(&vnc, cx);
+        cx.simulate_keystrokes("ctrl-v ctrl-v");
+        assert!(notice(&vnc, cx).contains("press paste again"));
+        assert!(
+            !sent(&vnc, cx).iter().any(|c| c.contains("Key")),
+            "held back"
+        );
+        feed(&h, &vnc, cx, [Event::NeedText]);
+        assert_eq!(crossed(&h), ["-"]);
+        key_up("ctrl-v", cx);
+        cx.simulate_keystrokes("ctrl-v");
+        feed(&h, &vnc, cx, [Event::NeedText]);
+        assert_eq!(crossed(&h), ["?", "one\ntwo"]);
+        copy("another", cx);
+        feed(&h, &vnc, cx, [Event::NeedText]);
+        assert_eq!(crossed(&h), ["-"], "not what was confirmed");
+    }
+
+    /// Issue #288: the pointer is nudged in an idle tab, a hidden one too; never in view only or with a button down, and
+    /// a nudge is no input.
+    #[gpui::test]
+    fn keep_alive_nudges_an_idle_desktop_only(cx: &mut TestAppContext) {
+        let lab = Lab::new("keep");
+        let (vnc, cx) = connected(cx, &lab, false);
+        let h = lab.helper(0);
+        assert!(cx.debug_bounds("vnc-keep-alive").is_none());
+        cx.update(|_, cx| {
+            vnc.update(cx, |v, cx| {
+                v.entry.desktop.keep_alive_mins = Some(4);
+                v.start_keep_alive(cx);
+                cx.notify();
+            })
+        });
+        cx.run_until_parked();
+        assert!(
+            cx.debug_bounds("vnc-keep-alive").is_some(),
+            "the strip says so"
+        );
+        let nudges = || h.sent(|c| matches!(c, Command::Nudge));
+        let wait = |cx: &mut VisualTestContext| {
+            cx.executor().advance_clock(Duration::from_secs(4 * 60 + 1));
+            cx.run_until_parked();
+        };
+        wait(cx);
+        assert_eq!(nudges(), 1);
+        assert!(cx.update(|_, cx| vnc.read(cx).last_input.is_none()));
+        let tick = |every: u64, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| vnc.update(cx, |v, _| v.keep_alive_tick(Duration::from_secs(every))));
+        };
+        tick(240, cx);
+        assert_eq!(nudges(), 1, "one just went");
+        show(&vnc, cx, false);
+        tick(0, cx);
+        assert_eq!(nudges(), 2, "a hidden tab too");
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.view_only = true));
+        tick(0, cx);
+        assert_eq!(nudges(), 2, "view only sends nothing");
+    }
+
+    /// PROTO-114: at a size of its own the desktop follows the pointer, and a click hits what is drawn below it.
+    #[gpui::test]
+    fn a_zoomed_desktop_is_moved_by_the_pointer(cx: &mut TestAppContext) {
+        let lab = Lab::new("zoom");
+        let (vnc, cx) = connected(cx, &lab, false);
+        click_on("vnc-size", cx);
+        cx.update(|window, cx| {
+            vnc.update(cx, |v, cx| {
+                v.set_zoom(Some(200), cx);
+                v.after_menu_item(window, cx);
+            })
+        });
+        cx.run_until_parked();
+        let (b, fits) = cx.update(|_, cx| {
+            let v = vnc.read(cx);
+            (v.bounds.get(), v.device.get())
+        });
+        assert!(fits > 0.0);
+        let hit = |at: gpui::Point<Pixels>, cx: &mut VisualTestContext| {
+            cx.simulate_mouse_move(at, None, gpui::Modifiers::none());
+            sent(&vnc, cx);
+            cx.simulate_mouse_down(at, MouseButton::Left, gpui::Modifiers::none());
+            cx.simulate_mouse_up(at, MouseButton::Left, gpui::Modifiers::none());
+            sent(&vnc, cx).join(" ")
+        };
+        let first = hit(b.origin + gpui::point(px(0.5), px(0.5)), cx);
+        assert!(first.contains("x: 0, y: 0"), "{first}");
+        let last = hit(b.bottom_right() - gpui::point(px(0.5), px(0.5)), cx);
+        assert!(last.contains("x: 1279, y: 719"), "{last}");
+        cx.simulate_resize(gpui::size(px(500.0), px(400.0)));
+        cx.run_until_parked();
+        click_on("vnc-more", cx);
+        assert!(cx.update(|_, cx| vnc.read(cx).menu == Some(Menu::More)));
     }
 
     #[gpui::test]

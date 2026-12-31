@@ -513,7 +513,7 @@ pub struct Settings {
     /// shell's literal next character. Never in a PROD pane.
     #[serde(default)]
     pub ctrl_v_pastes: bool,
-    /// "Clipboard in RDP tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
+    /// "Clipboard in RDP and VNC tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
     #[serde(default = "yes")]
     pub rdp_clipboard: bool,
     /// What versions up to 1.0 read instead of `rdp_system_keys`: false for "Never".

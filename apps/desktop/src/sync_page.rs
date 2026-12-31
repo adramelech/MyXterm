@@ -208,6 +208,8 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "desktop.nla" => tr!(ctx = "session field", "Network Level Authentication"),
         "desktop.legacy_graphics" => tr!(ctx = "session field", "Old graphics mode"),
         "desktop.require_tls" => tr!(ctx = "session field", "Require TLS"),
+        "desktop.clipboard" => tr!(ctx = "session field", "Shared clipboard"),
+        "desktop.fast_picture" => tr!(ctx = "session field", "Picture"),
         "desktop.keep_alive_mins" => tr!(ctx = "session field", "Keep alive"),
         "desktop.blank_password" => tr!(ctx = "session field", "Blank password"),
         "desktop.sharp_picture" => tr!("Sharp picture on scaled displays"),

@@ -1266,14 +1266,14 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
     SettingDef {
         id: "rdp_clipboard",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
-        label: Msg(|| tr!("Clipboard in RDP tabs").into()),
+        label: Msg(|| tr!("Clipboard in RDP and VNC tabs").into()),
         help: Msg(|| {
-            tr!("Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise \u{201c}Copy remote text\u{201d} appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, \u{2318}C, \u{2318}X and \u{2318}V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as \u{201c}Save N remote files\u{2026}\u{201d} and download only when you choose a folder, never replacing a file; your files go over with \u{201c}Send files\u{2026}\u{201d}, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet.").into()
+            tr!("Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise \u{201c}Copy remote text\u{201d} appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, \u{2318}C, \u{2318}X and \u{2318}V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as \u{201c}Save N remote files\u{2026}\u{201d} and download only when you choose a folder, never replacing a file; your files go over with \u{201c}Send files\u{2026}\u{201d}, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off).").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "clipboard, copy, paste, rdp, remote desktop"
+                "clipboard, copy, paste, rdp, vnc, remote desktop"
             )
         }),
         needs: Needs::Reconnect,

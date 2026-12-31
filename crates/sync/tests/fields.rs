@@ -88,6 +88,8 @@ fn full() -> Entry {
             nla: RdpNla::Require,
             legacy_graphics: true,
             require_tls: true,
+            clipboard: Some(true),
+            fast_picture: true,
             keep_alive_mins: Some(4),
             blank_password: true,
             sharp_picture: Some(true),

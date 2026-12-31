@@ -22,7 +22,12 @@ impl Uploaded {
     /// Whether a pane now at `bounds` needs another frame: the tiles about to be painted were uploaded for a picture
     /// drawn pixel for pixel and are stretched now, or the other way round (review RDP_WIN_KEY_462_R1 A2).
     pub fn outdated(&self, bounds: Bounds<Pixels>, remote: (u16, u16), device: f32) -> bool {
-        remote.0 != 0 && place(bounds, remote, device).exact != self.exact
+        self.other_than(place(bounds, remote, device))
+    }
+
+    /// [`Self::outdated`] for a picture placed `at`.
+    pub fn other_than(&self, at: Placed) -> bool {
+        at.remote.0 != 0 && at.exact != self.exact
     }
 }
 
@@ -181,8 +186,13 @@ pub fn paint_part(
     if part.is_empty() {
         return;
     }
+    let at = place(bounds, (part.w, part.h), window.scale_factor());
+    paint_at(at, part, tiles, window);
+}
+
+/// [`paint_part`] with the part placed `at`.
+pub fn paint_at(at: Placed, part: Rect, tiles: Vec<(Rect, Arc<RenderImage>)>, window: &mut Window) {
     let device = window.scale_factor();
-    let at = place(bounds, (part.w, part.h), device);
     let across = |start, len| at.span(at.x, part.x, device, start, len);
     let down = |start, len| at.span(at.y, part.y, device, start, len);
     let area = |r: Rect| {
@@ -248,6 +258,41 @@ pub fn place(bounds: Bounds<Pixels>, remote: (u16, u16), device: f32) -> Placed 
         scale: fit.w / f32::from(remote.0.max(1)),
         remote,
         exact: false,
+    }
+}
+
+/// How much of the pane's edge shows the edge of a picture larger than the pane: nobody has to reach the last pixel.
+const PAN_MARGIN: f32 = 0.1;
+
+/// Places a `remote` desktop with `percent` device pixels per remote pixel. A side larger than the pane is moved by
+/// `pointer`, a point of the window: at the pane's edge it shows the desktop's edge, in between it moves along, so every
+/// part is reached without a scroll bar and nothing moves by itself. A smaller side is centred.
+pub fn place_zoomed(
+    bounds: Bounds<Pixels>,
+    remote: (u16, u16),
+    device: f32,
+    percent: u16,
+    pointer: gpui::Point<Pixels>,
+) -> Placed {
+    let device = if device > 0.0 { device } else { 1.0 };
+    let scale = f32::from(percent.max(1)) / 100.0 / device;
+    let along = |start: Pixels, pane: Pixels, at: Pixels, remote: u16| {
+        let (start, pane, at) = (f32::from(start), f32::from(pane), f32::from(at));
+        let spare = pane - f32::from(remote) * scale;
+        let share = if spare >= 0.0 || pane <= 0.0 {
+            0.5
+        } else {
+            (((at - start) / pane - PAN_MARGIN) / (1.0 - 2.0 * PAN_MARGIN)).clamp(0.0, 1.0)
+        };
+        ((start + spare * share) * device).round() / device
+    };
+    let (o, s) = (bounds.origin, bounds.size);
+    Placed {
+        x: along(o.x, s.width, pointer.x, remote.0),
+        y: along(o.y, s.height, pointer.y, remote.1),
+        scale,
+        remote,
+        exact: percent == 100,
     }
 }
 
@@ -396,6 +441,41 @@ mod snap_tests {
         assert_eq!((at.x, at.y, at.scale, at.exact), (0.0, 0.0, 0.5, false));
         let at = place(pane(0.0, 0.0, 800.0, 600.0), (1600, 1000), 1.0);
         assert_eq!((at.x, at.y, at.scale, at.exact), (0.0, 50.0, 0.5, false));
+    }
+
+    /// PROTO-114: at a size of its own the picture is moved by the pointer, reaches all its edges before the pane's, and
+    /// the pointer hits what is drawn below it.
+    #[test]
+    fn a_zoomed_desktop_follows_the_pointer_and_shows_all_its_edges() {
+        let bounds = pane(240.0, 32.0, 1000.0, 600.0);
+        for device in [1.0_f32, 1.25, 1.5, 2.0] {
+            for percent in [50, 100, 150, 200] {
+                let remote = (2560, 1440);
+                let at = |x: f32, y: f32| {
+                    let p = point(px(240.0 + x), px(32.0 + y));
+                    let at = place_zoomed(bounds, remote, device, percent, p);
+                    assert_eq!(at.exact, percent == 100);
+                    (at, p)
+                };
+                let wide = 2560.0 * f32::from(percent) / 100.0 / device;
+                let (first, p) = at(0.0, 0.0);
+                if wide > 1000.0 {
+                    assert_eq!((first.x, first.to_remote(p).0), (240.0, 0));
+                    let (last, p) = at(999.9, 599.9);
+                    assert!((last.x + wide - 1240.0).abs() < 1.0, "{device} {percent}");
+                    assert_eq!(last.to_remote(p).0, 2559, "{device} {percent}");
+                    let mut before = 0;
+                    for x in 0..1000 {
+                        let (now, p) = at(x as f32, 300.0);
+                        let hit = now.to_remote(p).0;
+                        assert!(hit >= before, "never backwards");
+                        before = hit;
+                    }
+                } else {
+                    assert!((first.x + wide / 2.0 - 740.0).abs() < 1.0, "centred");
+                }
+            }
+        }
     }
 
     /// The mouse hits the pixel that is drawn under it, exact or fitted, and stays on the desktop outside it.

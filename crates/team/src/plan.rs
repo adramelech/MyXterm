@@ -325,6 +325,10 @@ fn powers(from: &Entry, to: &mut Entry) {
     }
     (b.cert_tofu, b.blank_password) = (a.cert_tofu, a.blank_password);
     b.play_sound = a.play_sound;
+    // "Never" is no power: it stays.
+    if b.clipboard != Some(false) {
+        b.clipboard = a.clipboard;
+    }
     b.shared_folders.clone_from(&a.shared_folders);
 }
 

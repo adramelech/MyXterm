@@ -8,6 +8,7 @@ mod gateway;
 mod keyboard;
 mod monitors;
 mod shares;
+mod vnc;
 
 use crate::assets::icon;
 use crate::connect;
@@ -253,6 +254,9 @@ enum Group {
     OpenAs,
     Become,
     KeepAlive,
+    /// VNC: the picture's exactness (issue #422) and the clipboard (PROTO-114).
+    VncPicture,
+    VncClipboard,
     Sharp,
     /// RDP: whose keyboard layout counts (issue #544).
     RdpKeyboard,
@@ -300,6 +304,8 @@ impl Group {
             Group::Become => "g-become",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
+            Group::VncPicture => "g-vnc-picture",
+            Group::VncClipboard => "g-vnc-clipboard",
             Group::Sharp => "g-sharp",
             Group::RdpKeyboard => "g-rdp-keyboard",
             Group::Monitors => "g-monitors",
@@ -665,6 +671,9 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                 }
                 if s.tls_forget {
                     o.push(B::TlsForget.into());
+                }
+                if s.vnc_tls {
+                    o.extend([G::VncPicture, G::VncClipboard, G::KeepAlive].map(Stop::from));
                 }
             }
         }
@@ -1275,8 +1284,11 @@ pub struct SessionEditor {
     /// RDP in a tab: folders of this computer the remote computer sees (PROTO-107).
     shares: shares::Shares,
     gateway: gateway::GatewayForm,
-    /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
+    /// RDP and VNC in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
+    /// VNC in a tab: JPEG pictures (issue #422); the shared clipboard (PROTO-114), None = on unless PROD.
+    fast_picture: bool,
+    vnc_clipboard: Option<bool>,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
     sharp_picture: Option<bool>,
     /// RDP in a tab: whose keyboard layout counts (issue #544), and the open list of layouts.
@@ -2141,6 +2153,8 @@ impl SessionEditor {
             shares: shares::Shares::new(&base.desktop.shared_folders),
             gateway,
             keep_alive: base.desktop.keep_alive(),
+            fast_picture: base.desktop.fast_picture,
+            vnc_clipboard: base.desktop.clipboard,
             sharp_picture: base.desktop.sharp_picture,
             rdp_keyboard: base.desktop.keyboard,
             layout_menu: None,
@@ -2743,7 +2757,9 @@ impl SessionEditor {
                     gateway: if rdp { self.build_gateway(cx)? } else { None },
                     shared_folders: if rdp { self.shares.saved() } else { Vec::new() },
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
-                    keep_alive_mins: self.keep_alive.filter(|_| rdp),
+                    keep_alive_mins: self.keep_alive,
+                    clipboard: self.vnc_clipboard.filter(|_| !rdp),
+                    fast_picture: !rdp && self.fast_picture,
                     sharp_picture: self.sharp_picture.filter(|_| rdp),
                     keyboard: self.rdp_keyboard.filter(|_| rdp),
                     monitors: self.monitors.clone().filter(|_| rdp),
@@ -7423,7 +7439,7 @@ impl SessionEditor {
                     .child(t.clone()),
             );
         }
-        col
+        col.when(self.vnc_security_shown(), |d| d.child(self.vnc_choices(cx)))
     }
 
     /// Local shell picker (TERM-111, issue #456): a list of the platform default, every detected shell, WSL
@@ -8609,6 +8625,9 @@ mod tests {
                     g(G::Via),
                     g(G::OpenIn),
                     c(C::RequireTls),
+                    g(G::VncPicture),
+                    g(G::VncClipboard),
+                    g(G::KeepAlive),
                     f(F::Name),
                     g(G::Env),
                     f(F::Folder),
@@ -9004,6 +9023,8 @@ mod tests {
                 G::OpenAs,
                 G::Become,
                 G::KeepAlive,
+                G::VncPicture,
+                G::VncClipboard,
                 G::Monitors,
                 G::Sharp,
                 G::RdpKeyboard,
@@ -10221,7 +10242,7 @@ mod env_custom_ui_tests {
     }
 
     /// Issue #288: RDP keep-alive is off for a new session, a chip saves the interval, Off clears it, and a session
-    /// turned into VNC drops it.
+    /// turned into VNC keeps it.
     #[gpui::test]
     fn rdp_keep_alive_is_picked_in_the_editor_and_saved(cx: &mut TestAppContext) {
         let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
@@ -10252,12 +10273,41 @@ mod env_custom_ui_tests {
         ed.update(cx, |e, _| {
             e.keep_alive = Some(4);
             e.kind = Kind::Vnc;
+            e.vnc_tab_possible = true;
         });
-        assert_eq!(saved(&ed, cx), None, "VNC has no keep-alive");
+        assert_eq!(saved(&ed, cx), Some(4), "VNC has it too");
         assert!(
-            !cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)))
+            cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)))
                 .contains(&Stop::Group(Group::KeepAlive))
         );
+    }
+
+    /// Issue #422 and PROTO-114: the picture and the clipboard of a VNC session are picked with the keyboard and saved, for
+    /// VNC only.
+    #[gpui::test]
+    fn vnc_picture_and_clipboard_are_picked_in_the_editor_and_saved(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", None, None);
+        e.kind = Kind::Vnc;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        ed.update(cx, |e, _| e.vnc_tab_possible = true);
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            (e.desktop.fast_picture, e.desktop.clipboard)
+        };
+        assert_eq!(saved(cx), (false, None));
+        focus(&ed, Stop::Group(Group::VncPicture), cx);
+        cx.simulate_keystrokes("right");
+        focus(&ed, Stop::Group(Group::VncClipboard), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), (true, Some(true)));
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), (true, Some(false)));
+        ed.update(cx, |e, _| e.kind = Kind::Rdp);
+        assert_eq!(saved(cx), (false, None), "not for RDP");
     }
 
     /// Issue #354: a session's own answer to "sharp picture" is picked and saved, for RDP only.

@@ -1050,7 +1050,14 @@ pub struct DesktopOptions {
     /// becomes unreadable for an older build when the user really set it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub require_tls: bool,
-    /// RDP in a tab (issue #288): every this many minutes without input, nudge the remote pointer one pixel and
+    /// VNC in a tab (PROTO-114): `Some(true)` shares clipboard text with the desktop, `Some(false)` never, `None`: shared
+    /// unless the session is PROD. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clipboard: Option<bool>,
+    /// VNC in a tab (issue #422): JPEG pictures, less exact and with less to send. Written only when chosen.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub fast_picture: bool,
+    /// RDP and VNC in a tab (issue #288): every this many minutes without input, nudge the remote pointer one pixel and
     /// back, so the remote session doesn't lock or log off on its idle timeout. `None`: off (the default). Never
     /// a key. Written only when set. Values are clamped to [`KEEP_ALIVE_MINS`] when used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1132,6 +1139,10 @@ struct DesktopOptionsFile {
     #[serde(default)]
     require_tls: bool,
     #[serde(default)]
+    clipboard: Option<bool>,
+    #[serde(default)]
+    fast_picture: bool,
+    #[serde(default)]
     keep_alive_mins: Option<u16>,
     #[serde(default)]
     blank_password: bool,
@@ -1169,6 +1180,8 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             nla,
             legacy_graphics: f.legacy_graphics,
             require_tls: f.require_tls,
+            clipboard: f.clipboard,
+            fast_picture: f.fast_picture,
             keep_alive_mins: f.keep_alive_mins,
             blank_password: f.blank_password,
             sharp_picture: f.sharp_picture,
@@ -5066,6 +5079,23 @@ folder = "2026/december"
         };
         assert_eq!(d(0).keep_alive(), None, "0 is off");
         assert_eq!(d(1000).keep_alive(), Some(29));
+    }
+
+    /// Issue #422 and PROTO-114: a VNC session's picture and clipboard are written only when chosen.
+    #[test]
+    fn vnc_picture_and_clipboard_round_trip_and_are_absent_by_default() {
+        let p = tmp("vnc-choices");
+        let mut s = Store::load(&p).expect("load");
+        let mut vnc = entry("desk", "desk01.lab.example", None, None);
+        vnc.kind = Kind::Vnc;
+        s.add(vnc.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("clipboard") && !text.contains("fast_picture"));
+        vnc.desktop.clipboard = Some(false);
+        vnc.desktop.fast_picture = true;
+        let id = s.add(vnc.clone()).expect("add");
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(r.get(&id).expect("vnc").desktop, vnc.desktop);
     }
 
     /// Issue #354: the session's own answer to "sharp picture" is written only when it has one.

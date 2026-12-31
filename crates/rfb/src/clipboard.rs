@@ -161,7 +161,7 @@ mod tests {
     fn body(m: &[u8]) -> &[u8] {
         assert_eq!(m[0], 6);
         let len = i32::from_be_bytes([m[4], m[5], m[6], m[7]]);
-        assert_eq!(len.unsigned_abs() as usize, m.len() - 8);
+        assert_eq!(Some(len.unsigned_abs() as usize), m.len().checked_sub(8));
         assert!(len < 0);
         &m[8..]
     }

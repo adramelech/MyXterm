@@ -1049,6 +1049,12 @@ src = "These are the files of {host}, also when the terminal has gone on to anot
 tgt = "Це файли {host}, навіть якщо термінал уже перейшов на інший сервер."
 draft = "machine"
 
+[msg.07b1d9babea1a2e7]
+ctx = "session field"
+src = "Picture"
+tgt = "Зображення"
+draft = "machine"
+
 [msg.07ca16b758ba2738]
 src = "Restore from a backup file"
 tgt = "Відновлення з файла резервної копії"
@@ -2333,11 +2339,6 @@ src = "Import passwords"
 tgt = "Імпорт паролів"
 draft = "machine"
 
-[msg.12c742dad1acd9da]
-src = "Clipboard in RDP tabs"
-tgt = "Буфер обміну у вкладках RDP"
-draft = "machine"
-
 [msg.12d7653a8c38e610]
 src = "Password"
 tgt = "Пароль"
@@ -2672,11 +2673,6 @@ src = "Not connected. ↩ connects."
 tgt = "Немає підключення. ↩ підключає."
 draft = "machine"
 
-[msg.156bb8c1ff0300df]
-src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
-tgt = "Віддалений комп’ютер скопіював текст; вкладка VNC поки не приймає буфер обміну віддаленого комп’ютера."
-draft = "machine"
-
 [msg.1571a8f9647dc15e]
 ctx = "serial line"
 src = "off"
@@ -3006,6 +3002,12 @@ draft = "machine"
 [msg.181fb8fe761f472a]
 src = "Not set up: {e}."
 tgt = "Не налаштовано: {e}."
+draft = "machine"
+
+[msg.18231b4635410d8e]
+ctx = "remote desktop"
+src = "Size"
+tgt = "Розмір"
 draft = "machine"
 
 [msg.1823ed92470f5902]
@@ -7284,11 +7286,6 @@ src = "parts of an unfinished upload may still use space on the server; they cou
 tgt = "частини незавершеного завантаження, можливо, ще займають місце на сервері; видалити їх не вдалося: {why}"
 draft = "machine"
 
-[msg.396b56b648f38606]
-src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
-tgt = "Копіюйте й вставляйте текст між цим комп’ютером і віддаленим сеансом. Ваш текст надходить на віддалений бік лише тоді, коли той його запитує, поки ви працюєте в цій вкладці; текст, який копіює віддалений бік, потрапляє до вашого буфера обміну лише одразу після того, як ви скористалися вкладкою (інакше з’являється «Копіювати віддалений текст»). Хости PROD отримують ваш текст лише під час вставляння, а багаторядковий текст потребує другого натискання вставляння. У macOS ⌘C, ⌘X і ⌘V надсилаються як Ctrl. Файли (не для хостів PROD): файли, які копіює віддалений бік, з’являються як «Зберегти N віддалених файлів…» і завантажуються лише після вибору папки, ніколи не замінюючи файл; ваші файли передаються через «Надіслати файли…», перетягуванням на робочий стіл або вставленням файлів, скопійованих у Finder чи Провіднику, і прибираються з віддаленого буфера обміну, коли ви залишаєте вкладку. Папки: ще ні."
-draft = "machine"
-
 [msg.39731759cab71650]
 src = "Multi-input sends it to the other panes too."
 tgt = "Мультивведення надішле це і в інші панелі."
@@ -8393,6 +8390,12 @@ tgt_few = "{n} символи не з ASCII (схожі символи пока�
 tgt_many = "{n} символів не з ASCII (схожі символи показано як ⟨U+…⟩)"
 draft = "machine"
 
+[msg.41d23fff8579432c]
+ctx = "session field"
+src = "Shared clipboard"
+tgt = "Спільний буфер обміну"
+draft = "machine"
+
 [msg.41d340ba8ae2fb73]
 src = "Run command on hosts"
 tgt = "Виконати команду на хостах"
@@ -9253,6 +9256,12 @@ draft = "machine"
 [msg.47fce1f461209a2a]
 src = "Files are being transferred: let that finish, or cancel it, before restarting."
 tgt = "Триває передавання файлів: дочекайтеся його завершення або скасуйте перед перезапуском."
+draft = "machine"
+
+[msg.48051fb295fd74e7]
+ctx = "desktop size"
+src = "Fit"
+tgt = "Вписати"
 draft = "machine"
 
 [msg.48120db0f5d6358c]
@@ -10728,6 +10737,12 @@ src = "Windows doesn't let the Store version add an entry to the menu of a folde
 tgt = "Windows не дає версії зі Store додати пункт у меню папки."
 draft = "machine"
 
+[msg.5348260707616932]
+ctx = "vnc clipboard"
+src = "Always on"
+tgt = "Завжди"
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh не може використовувати jump-хости: його трафік UDP іде прямо до хоста"
@@ -11738,6 +11753,11 @@ src = "Choose a host with an open SSH tab first."
 tgt = "Спочатку виберіть хост із відкритою вкладкою SSH."
 draft = "machine"
 
+[msg.5aaedec8c67186f2]
+src = "Clipboard in RDP and VNC tabs"
+tgt = "Буфер обміну у вкладках RDP і VNC"
+draft = "machine"
+
 [msg.5ab775b68139d0c6]
 src = "e.g. DC-East/Firewalls   (empty = top level)"
 tgt = "наприклад, DC-East/Firewalls   (порожньо = верхній рівень)"
@@ -12711,6 +12731,12 @@ src = "Created folder {place}."
 tgt = "Створено папку {place}."
 draft = "machine"
 
+[msg.62ea0a3afb3c4fcb]
+ctx = "setting search words"
+src = "clipboard, copy, paste, rdp, vnc, remote desktop"
+tgt = "буфер обміну, копіювати, вставити, rdp, vnc, віддалений робочий стіл"
+draft = "machine"
+
 [msg.62f090530d6ee337]
 src = "environment variables: at most {n}"
 tgt = "змінні середовища: не більше {n}"
@@ -13086,6 +13112,12 @@ draft = "machine"
 [msg.65d56791d37aeb02]
 src = "This can't be undone."
 tgt = "Цю дію не можна скасувати."
+draft = "machine"
+
+[msg.6600e17157d3b016]
+ctx = "vnc picture"
+src = "Faster (JPEG)"
+tgt = "Швидше (JPEG)"
 draft = "machine"
 
 [msg.6604eec3db97e6bd]
@@ -14154,6 +14186,11 @@ src = "{n} of the tab's panes couldn't start: {why}"
 tgt = "Не вдалося запустити панелі вкладки ({n}): {why}"
 draft = "machine"
 
+[msg.6efb34791a701063]
+src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off)."
+tgt = "Копіюйте й вставляйте текст між цим комп’ютером і віддаленим сеансом. Ваш текст надходить на віддалений бік лише тоді, коли той його запитує, поки ви працюєте в цій вкладці; текст, який копіює віддалений бік, потрапляє до вашого буфера обміну лише одразу після того, як ви скористалися вкладкою (інакше з’являється «Копіювати віддалений текст»). Хости PROD отримують ваш текст лише під час вставляння, а багаторядковий текст потребує другого натискання вставляння. У macOS ⌘C, ⌘X і ⌘V надсилаються як Ctrl. Файли (не для хостів PROD): файли, які копіює віддалений бік, з’являються як «Зберегти N віддалених файлів…» і завантажуються лише після вибору папки, ніколи не замінюючи файл; ваші файли передаються через «Надіслати файли…», перетягуванням на робочий стіл або вставленням файлів, скопійованих у Finder чи Провіднику, і прибираються з віддаленого буфера обміну, коли ви залишаєте вкладку. Папки: ще ні. VNC: лише текст, для кожного сеансу за його налаштуваннями (PROD: вимк.)."
+draft = "machine"
+
 [msg.6f01a193e54b49b0]
 src = "Start XQuartz"
 tgt = "Запустити XQuartz"
@@ -14178,12 +14215,6 @@ draft = "machine"
 [msg.6f4238dd539ff475]
 src = "This is the passphrase of the sync folder. Every other computer needs it once. Keep it in a password manager: whoever has it and the folder can read your sessions and send changes to your computers."
 tgt = "Це парольна фраза папки синхронізації. Кожному іншому комп’ютеру вона потрібна один раз. Зберігайте її в менеджері паролів: хто має фразу й папку, той може читати ваші сеанси та надсилати зміни на ваші комп’ютери."
-draft = "machine"
-
-[msg.6f4771d1defde3fa]
-ctx = "setting search words"
-src = "clipboard, copy, paste, rdp, remote desktop"
-tgt = "буфер обміну, копіювати, вставити, rdp, віддалений робочий стіл"
 draft = "machine"
 
 [msg.6f5034791d7491bb]
@@ -15265,6 +15296,11 @@ draft = "machine"
 [msg.7768700a059a210a]
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 tgt = "Кожен файл записується під тимчасовою назвою, перевіряється, а потім переміщується на місце; щодо наявних файлів буде запит."
+draft = "machine"
+
+[msg.777619bd216f723a]
+src = "Text only, both ways, up to 1 MB. Older servers get your text as soon as you work in the tab, and take Western European letters only. MyXterm tab only."
+tgt = "Лише текст, в обидва боки, до 1 МБ. Старі сервери отримують ваш текст, щойно ви починаєте працювати у вкладці, і приймають лише західноєвропейські літери. Лише у вкладці MyXterm."
 draft = "machine"
 
 [msg.7777bf0f06610e0d]
@@ -17163,6 +17199,11 @@ src = "The node {name} is offline."
 tgt = "Вузол {name} не в мережі."
 draft = "machine"
 
+[msg.8667b6ce515ab34d]
+src = "PROD: your text goes there only when you paste, and several lines need a second paste press."
+tgt = "PROD: ваш текст передається лише під час вставлення, а для кількох рядків вставлення треба натиснути вдруге."
+draft = "machine"
+
 [msg.867e8f2512d22c88]
 src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
 tgt = "Порожньо: колір зі схеми. Стає світлішим або темнішим там, де його не було б видно; у режимі високого контрасту не застосовується."
@@ -17936,6 +17977,12 @@ src = "No verified host key for {host}:{port} yet. Connect to this session once 
 tgt = "Для {host}:{port} ще немає перевіреного ключа хоста. Під’єднайтеся до цього сеансу один раз у звичайній вкладці в цьому запуску MyXterm."
 draft = "machine"
 
+[msg.8d4df6204074d53f]
+ctx = "vnc picture"
+src = "Exact"
+tgt = "Точне"
+draft = "machine"
+
 [msg.8d52744092d79839]
 src = "Duplicate tab"
 tgt = "Дублювати вкладку"
@@ -18007,6 +18054,12 @@ src = "Demo mode: invented hosts on documentation networks. Your saved sessions 
 tgt = "Демо-режим: вигадані хости в мережах, призначених для документації. Ваші збережені сеанси не завантажуються."
 draft = "machine"
 
+[msg.8df0c6f05368b650]
+ctx = "vnc clipboard"
+src = "On, unless PROD"
+tgt = "Увімк., крім PROD"
+draft = "machine"
+
 [msg.8e0bb83f8ffbf3d2]
 ctx = "session field"
 src = "S3 encryption"
@@ -18065,6 +18118,12 @@ draft = "machine"
 [msg.8ea3959eaa161e70]
 src = "{name} is a file. F5 copies it to this computer."
 tgt = "{name} — це файл. F5 копіює його на цей комп’ютер."
+draft = "machine"
+
+[msg.8ea779619eae6917]
+ctx = "vnc clipboard"
+src = "Off (PROD)"
+tgt = "Вимк. (PROD)"
 draft = "machine"
 
 [msg.8ea84fd3930c271b]
@@ -26545,6 +26604,12 @@ src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
 tgt = "Процеси, які працюють або чекають, у середньому за 1, 5 і 15 хвилин"
 draft = "machine"
 
+[msg.cf0f0a34529ea6c5]
+ctx = "vnc clipboard"
+src = "Off"
+tgt = "Вимк."
+draft = "machine"
+
 [msg.cf0fb7465b599c1b]
 src = "uses a jump host: not in the VNC tab of a portable install yet"
 tgt = "використовує jump-хост: у вкладці VNC портативного встановлення поки не підтримується"
@@ -29259,6 +29324,12 @@ src = "CPU, memory, fullest disk and network of the Linux host whose SSH tab is 
 tgt = "Процесор, пам’ять, найзаповненіший диск і мережа Linux-хоста, чия вкладка SSH попереду. MyXterm запускає там через з’єднання вкладки одну команду, яка лише читає, і опитує її кожні дві секунди, поки вікно видно. Вимкнено: хост опитується, лише поки відкрито панель «Монітор». Кожен сеанс має власний прапорець, його змінює і «Зупинити» на панелі."
 draft = "machine"
 
+[msg.e366f650c3ed898a]
+ctx = "session editor"
+src = "Picture"
+tgt = "Зображення"
+draft = "machine"
+
 [msg.e3767eca9f4ef5fe]
 src = "Go to the last tab"
 tgt = "Перейти до останньої вкладки"
@@ -31199,6 +31270,11 @@ src = "Approved by you"
 tgt = "Схвалено вами"
 draft = "machine"
 
+[msg.f1593a098ec1abe5]
+src = "Faster sends photos and videos as JPEG, for slow lines and servers such as TurboVNC and TigerVNC; small text can look a little soft. Used from the next connection. MyXterm tab only."
+tgt = "«Швидше» передає фото й відео у JPEG, для повільних ліній і серверів на кшталт TurboVNC і TigerVNC; дрібний текст може виглядати трохи розмитим. З наступного підключення. Лише у вкладці MyXterm."
+draft = "machine"
+
 [msg.f15c9abcdc8ac13a]
 src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pane in the group"
 src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} panes in the group"
@@ -32503,6 +32579,11 @@ src = "{setting} names no program"
 tgt = "{setting} не вказує жодної програми"
 draft = "machine"
 
+[msg.fb1bfdfd0d2b1e33]
+src = "The remote copied text; this session doesn't share its clipboard."
+tgt = "Віддалений комп’ютер скопіював текст; у цього сеансу буфер обміну не спільний."
+draft = "machine"
+
 [msg.fb1f35a050bac472]
 ctx = "session editor"
 src = "Never"
@@ -32689,6 +32770,11 @@ draft = "machine"
 [msg.fc977e609c40675f]
 src = "Enter the database password to test."
 tgt = "Введіть пароль бази даних для перевірки."
+draft = "machine"
+
+[msg.fca5099c64408196]
+src = "This VNC server takes Western European letters only, so the text on your clipboard wasn't sent. “Type clipboard as keys” types it instead."
+tgt = "Цей VNC-сервер приймає лише західноєвропейські літери, тому текст із вашого буфера обміну не надіслано. «Набрати буфер клавішами» набере його."
 draft = "machine"
 
 [msg.fcb639d533aae685]

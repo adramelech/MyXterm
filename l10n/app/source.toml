@@ -1010,6 +1010,12 @@ kind = "safety"
 src = "These are the files of {host}, also when the terminal has gone on to another server."
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.07b1d9babea1a2e7]
+kind = "plain"
+ctx = "session field"
+src = "Picture"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.07ca16b758ba2738]
 kind = "plain"
 src = "Restore from a backup file"
@@ -2260,11 +2266,6 @@ kind = "button"
 src = "Import passwords"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
-[msg.12c742dad1acd9da]
-kind = "plain"
-src = "Clipboard in RDP tabs"
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.12d7653a8c38e610]
 kind = "plain"
 src = "Password"
@@ -2595,11 +2596,6 @@ kind = "plain"
 src = "Not connected. ↩ connects."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
-[msg.156bb8c1ff0300df]
-kind = "plain"
-src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
-files = ["apps/desktop/src/vnc_view.rs"]
-
 [msg.1571a8f9647dc15e]
 kind = "plain"
 ctx = "serial line"
@@ -2924,6 +2920,12 @@ files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/sidebar_monito
 kind = "plain"
 src = "Not set up: {e}."
 files = ["apps/desktop/src/session_editor/code.rs"]
+
+[msg.18231b4635410d8e]
+kind = "plain"
+ctx = "remote desktop"
+src = "Size"
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.1823ed92470f5902]
 kind = "safety"
@@ -6056,7 +6058,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.30517ce672034a38]
 kind = "plain"
 src = "keep-alive · {m} min"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.306aa08519a2cf7e]
 kind = "button"
@@ -7126,11 +7128,6 @@ kind = "plain"
 src = "parts of an unfinished upload may still use space on the server; they couldn't be removed: {why}"
 files = ["apps/desktop/src/commander_queue.rs"]
 
-[msg.396b56b648f38606]
-kind = "plain"
-src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.39731759cab71650]
 kind = "safety"
 src = "Multi-input sends it to the other panes too."
@@ -7628,7 +7625,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.3db668c263e556b5]
 kind = "plain"
 src = "Copy remote text"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.3dbf13b26d7f5967]
 kind = "plain"
@@ -8204,6 +8201,12 @@ kind = "plain"
 src_one = "{n} non-ASCII character (look-alikes shown as ⟨U+…⟩)"
 src_other = "{n} non-ASCII characters (look-alikes shown as ⟨U+…⟩)"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.41d23fff8579432c]
+kind = "plain"
+ctx = "session field"
+src = "Shared clipboard"
+files = ["apps/desktop/src/session_editor/vnc.rs", "apps/desktop/src/sync_page.rs"]
 
 [msg.41d340ba8ae2fb73]
 kind = "plain"
@@ -9052,6 +9055,12 @@ files = ["apps/desktop/src/agents_ws.rs"]
 kind = "safety"
 src = "Files are being transferred: let that finish, or cancel it, before restarting."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.48051fb295fd74e7]
+kind = "plain"
+ctx = "desktop size"
+src = "Fit"
+files = ["apps/desktop/src/vnc_view/zoom.rs"]
 
 [msg.48120db0f5d6358c]
 kind = "plain"
@@ -10506,6 +10515,12 @@ kind = "plain"
 src = "Windows doesn't let the Store version add an entry to the menu of a folder."
 files = ["apps/desktop/src/folder_menu.rs"]
 
+[msg.5348260707616932]
+kind = "plain"
+ctx = "vnc clipboard"
+src = "Always on"
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.53501909f64454db]
 kind = "plain"
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
@@ -11494,6 +11509,11 @@ kind = "plain"
 src = "Choose a host with an open SSH tab first."
 files = ["apps/desktop/src/nettools_capture.rs"]
 
+[msg.5aaedec8c67186f2]
+kind = "plain"
+src = "Clipboard in RDP and VNC tabs"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.5ab775b68139d0c6]
 kind = "plain"
 src = "e.g. DC-East/Firewalls   (empty = top level)"
@@ -12252,7 +12272,7 @@ files = ["apps/desktop/src/session_details.rs"]
 [msg.615294d6a41db35c]
 kind = "plain"
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.617d0dd46de91b16]
 kind = "plain"
@@ -12448,6 +12468,12 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 src = "Created folder {place}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.62ea0a3afb3c4fcb]
+kind = "plain"
+ctx = "setting search words"
+src = "clipboard, copy, paste, rdp, vnc, remote desktop"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.62f090530d6ee337]
 kind = "plain"
@@ -12819,6 +12845,12 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "safety"
 src = "This can't be undone."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/workspaces_view.rs"]
+
+[msg.6600e17157d3b016]
+kind = "plain"
+ctx = "vnc picture"
+src = "Faster (JPEG)"
+files = ["apps/desktop/src/session_editor/vnc.rs"]
 
 [msg.6604eec3db97e6bd]
 kind = "plain"
@@ -13857,6 +13889,11 @@ kind = "plain"
 src = "{n} of the tab's panes couldn't start: {why}"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.6efb34791a701063]
+kind = "plain"
+src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off)."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.6f01a193e54b49b0]
 kind = "plain"
 src = "Start XQuartz"
@@ -13882,12 +13919,6 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "safety"
 src = "This is the passphrase of the sync folder. Every other computer needs it once. Keep it in a password manager: whoever has it and the folder can read your sessions and send changes to your computers."
 files = ["apps/desktop/src/sync_page.rs"]
-
-[msg.6f4771d1defde3fa]
-kind = "plain"
-ctx = "setting search words"
-src = "clipboard, copy, paste, rdp, remote desktop"
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.6f5034791d7491bb]
 kind = "plain"
@@ -14198,7 +14229,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.71b0e71d20781ca9]
 kind = "plain"
 src = "Every {m} min without input, the remote pointer moves one pixel and back, so the remote session doesn't lock or log off. No keys are sent. Edit the session to turn it off."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.71cd2e5a7447f3c4]
 kind = "plain"
@@ -14953,6 +14984,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.777619bd216f723a]
+kind = "plain"
+src = "Text only, both ways, up to 1 MB. Older servers get your text as soon as you work in the tab, and take Western European letters only. MyXterm tab only."
+files = ["apps/desktop/src/session_editor/vnc.rs"]
 
 [msg.7777bf0f06610e0d]
 kind = "button"
@@ -16820,6 +16856,11 @@ kind = "plain"
 src = "The node {name} is offline."
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.8667b6ce515ab34d]
+kind = "safety"
+src = "PROD: your text goes there only when you paste, and several lines need a second paste press."
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.867e8f2512d22c88]
 kind = "plain"
 src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
@@ -17586,6 +17627,12 @@ kind = "plain"
 src = "No verified host key for {host}:{port} yet. Connect to this session once in a normal tab in this MyXterm run."
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.8d4df6204074d53f]
+kind = "plain"
+ctx = "vnc picture"
+src = "Exact"
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.8d52744092d79839]
 kind = "plain"
 src = "Duplicate tab"
@@ -17655,6 +17702,12 @@ kind = "plain"
 src = "Demo mode: invented hosts on documentation networks. Your saved sessions are not loaded."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.8df0c6f05368b650]
+kind = "plain"
+ctx = "vnc clipboard"
+src = "On, unless PROD"
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.8e0bb83f8ffbf3d2]
 kind = "plain"
 ctx = "session field"
@@ -17714,6 +17767,12 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "plain"
 src = "{name} is a file. F5 copies it to this computer."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.8ea779619eae6917]
+kind = "plain"
+ctx = "vnc clipboard"
+src = "Off (PROD)"
+files = ["apps/desktop/src/session_editor/vnc.rs"]
 
 [msg.8ea84fd3930c271b]
 kind = "plain"
@@ -18869,7 +18928,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 [msg.97ee5d20845b72f0]
 kind = "plain"
 src = "The clipboard holds more than 1 MB of text: it wasn't offered to the remote."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view/clip.rs"]
 
 [msg.981bc7d01572425f]
 kind = "plain"
@@ -26024,6 +26083,12 @@ kind = "plain"
 src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.cf0f0a34529ea6c5]
+kind = "plain"
+ctx = "vnc clipboard"
+src = "Off"
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.cf0fb7465b599c1b]
 kind = "plain"
 src = "uses a jump host: not in the VNC tab of a portable install yet"
@@ -28684,6 +28749,12 @@ kind = "plain"
 src = "CPU, memory, fullest disk and network of the Linux host whose SSH tab is in front. MyXterm runs one read-only command there over the tab's own connection and asks it every two seconds while the window can be seen. Off: a host is asked only while the Monitor panel is open. A session has its own switch, and Stop in the panel sets it."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.e366f650c3ed898a]
+kind = "plain"
+ctx = "session editor"
+src = "Picture"
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.e3767eca9f4ef5fe]
 kind = "plain"
 src = "Go to the last tab"
@@ -28703,7 +28774,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src_one = "PROD host: press paste again within 5 s to paste {n} line into {host}."
 src_other = "PROD host: press paste again within 5 s to paste {n} lines into {host}."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view/clip.rs"]
 
 [msg.e3b3f5e5eda56085]
 kind = "plain"
@@ -30588,6 +30659,11 @@ ctx = "agent log"
 src = "Approved by you"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.f1593a098ec1abe5]
+kind = "plain"
+src = "Faster sends photos and videos as JPEG, for slow lines and servers such as TurboVNC and TigerVNC; small text can look a little soft. Used from the next connection. MyXterm tab only."
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.f15c9abcdc8ac13a]
 kind = "safety"
 src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pane in the group"
@@ -30770,7 +30846,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.f2eae282a99ccd99]
 kind = "plain"
 src = "The remote copied more than 1 MB of text: it wasn't transferred."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view/clip.rs"]
 
 [msg.f2ec439da8bf5125]
 kind = "plain"
@@ -31862,6 +31938,11 @@ kind = "plain"
 src = "{setting} names no program"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.fb1bfdfd0d2b1e33]
+kind = "plain"
+src = "The remote copied text; this session doesn't share its clipboard."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.fb1f35a050bac472]
 kind = "plain"
 ctx = "session editor"
@@ -32043,6 +32124,11 @@ files = ["apps/desktop/src/cmd_history.rs"]
 kind = "plain"
 src = "Enter the database password to test."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.fca5099c64408196]
+kind = "plain"
+src = "This VNC server takes Western European letters only, so the text on your clipboard wasn't sent. “Type clipboard as keys” types it instead."
+files = ["apps/desktop/src/vnc_view/clip.rs"]
 
 [msg.fcb639d533aae685]
 kind = "plain"

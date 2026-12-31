@@ -86,6 +86,8 @@ fn full() -> Entry {
             nla: RdpNla::Require,
             legacy_graphics: true,
             require_tls: true,
+            clipboard: Some(true),
+            fast_picture: true,
             keep_alive_mins: Some(4),
             blank_password: true,
             sharp_picture: Some(true),
@@ -187,7 +189,7 @@ const STAYS: &[(&str, &str)] = &[
         "how it looks and is found here",
         "agent_notes favorite order files_auto look.background look.cursor look.future look.icon look.tint terminal.bell \
          terminal.picture.file terminal.picture.fit terminal.picture.strength desktop.embed desktop.fullscreen \
-         desktop.monitors desktop.sharp_picture desktop.legacy_graphics desktop.keyboard",
+         desktop.monitors desktop.fast_picture desktop.sharp_picture desktop.legacy_graphics desktop.keyboard",
     ),
     (
         "how fast and how long",

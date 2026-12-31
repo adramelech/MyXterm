@@ -3,7 +3,7 @@
 //!
 //! A pixel here is R, G, B, the other way round than in the encodings with 32-bit pixels. A rectangle is at most
 //! [`MAX_WIDTH`] wide (the encoding's own rule), so every row fits a fixed buffer; only a JPEG picture is collected whole,
-//! at most [`MAX_JPEG`] bytes, and its size must be the rectangle's before a pixel of it is decoded.
+//! at most 4 MiB (its length has 22 bits), and its size must be the rectangle's before a pixel of it is decoded.
 
 use super::{Canvas, DecodeError, Decoder, Progress, Rect, State, ZBUF};
 use miniz_oxide::inflate::stream::{InflateState, inflate};
@@ -15,8 +15,6 @@ use zune_jpeg::zune_core::options::DecoderOptions;
 
 /// The widest Tight rectangle.
 pub const MAX_WIDTH: u16 = 2048;
-/// The longest compressed piece its length field can name (22 bits).
-pub const MAX_JPEG: usize = (1 << 22) - 1;
 /// The largest JPEG picture in pixels; servers send 65,536 at most. It bounds the memory one picture can take.
 const MAX_JPEG_AREA: u64 = 1 << 22;
 /// Data shorter than this comes uncompressed and without a length.
@@ -405,7 +403,7 @@ impl Tight {
                 for (i, d) in dst.iter_mut().enumerate() {
                     let index = if colours == 2 {
                         let byte = src.get(i >> 3).copied().unwrap_or(0);
-                        (byte >> (7 - (i & 7))) & 1
+                        (byte >> ((i & 7) ^ 7)) & 1
                     } else {
                         src.get(i).copied().unwrap_or(0)
                     };
