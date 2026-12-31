@@ -219,6 +219,15 @@ impl Snapshot {
         Snapshot::parse(&bytes)
     }
 
+    /// The same backup with another text for file `name`, if it holds that file.
+    pub fn with_text(mut self, name: &str, text: String) -> Snapshot {
+        if let Some(f) = self.files.iter_mut().find(|f| f.name == name) {
+            f.sha256 = hex(text.as_bytes());
+            f.text = text;
+        }
+        self
+    }
+
     /// The backup file.
     pub fn to_bytes(&self) -> Result<Vec<u8>, Error> {
         let bytes = serde_json::to_vec(self).map_err(|e| Error::Io(e.to_string()))?;

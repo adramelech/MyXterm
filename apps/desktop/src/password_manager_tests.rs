@@ -17,7 +17,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-fn known(server: &TestServer) {
+pub(super) fn known(server: &TestServer) {
     let file = crate::keys_view::known_hosts_path().expect("a home");
     std::fs::create_dir_all(file.parent().expect("a folder")).expect("made");
     let key = server.host_key.to_openssh();
@@ -32,7 +32,7 @@ fn session(server: &TestServer) -> Entry {
     e
 }
 
-fn item() -> ExternalRef {
+pub(super) fn item() -> ExternalRef {
     ExternalRef::OnePassword {
         item_ref: "op://Lab/db/password".into(),
     }
@@ -197,7 +197,18 @@ fn prod_child() {
 }
 
 /// Connects `e` as a press on Connect does and gives the first card its password manager shows.
-fn first_card(e: &Entry, prod: bool) -> ManagerCard {
+pub(super) fn first_card(e: &Entry, prod: bool) -> ManagerCard {
+    match first_question(e, prod, Some(Managers::OnConnect)) {
+        Some(Request::Card(card)) => match card.ask {
+            Ask::Manager(m) => *m,
+            other => panic!("{other:?}"),
+        },
+        _ => panic!("it ended without a question"),
+    }
+}
+
+/// The first question when `e` connects, or its end. `by`: who is there ([`crate::ssh_tab::prepare`]).
+pub(super) fn first_question(e: &Entry, prod: bool, by: Option<Managers>) -> Option<Request> {
     let target = target_of(e).expect("a target");
     let (_, spec, mut requests) = crate::ssh_tab::prepare(
         &target,
@@ -206,7 +217,7 @@ fn first_card(e: &Entry, prod: bool) -> ManagerCard {
         prod,
         (80, 24),
         Default::default(),
-        Some(Managers::OnConnect),
+        by,
     )
     .expect("prepared");
     let size = myxterm_terminal::Size {
@@ -217,12 +228,9 @@ fn first_card(e: &Entry, prod: bool) -> ManagerCard {
     };
     let _session = myxterm_terminal::Session::spawn_stream(spec, size, |_| {}).expect("started");
     while let Some(r) = requests.blocking_recv() {
-        if let Request::Card(card) = r {
-            match &card.ask {
-                Ask::Manager(m) => return (**m).clone(),
-                other => panic!("{other:?}"),
-            }
+        if matches!(r, Request::Card(_) | Request::Failed(_)) {
+            return Some(r);
         }
     }
-    panic!("it ended without a question")
+    None
 }

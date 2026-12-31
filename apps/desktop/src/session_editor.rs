@@ -4,6 +4,7 @@
 //! Nothing here stores a secret: credentials come from the vault (VAULT-001), never from this form.
 
 mod code;
+mod from_folder;
 mod gateway;
 mod monitors;
 mod shares;
@@ -428,6 +429,8 @@ enum Button {
     Folders,
     /// "Sign in with" and the proxy's password: the list of saved logins.
     SignIn,
+    /// "Use the folder's" (SESS-002).
+    UseFolders,
     ProxyCred,
     PickLogFolder,
     /// Terminal page: the session's own background image.
@@ -495,6 +498,8 @@ struct Shape {
     via_search: bool,
     /// The chosen credential is in the index: Change / Forget password show.
     pw_listed: bool,
+    /// "Use the folder's" shows under the login (SESS-002).
+    use_folders: bool,
     /// The Change password fields are open.
     pw_fields: bool,
     /// Windows: the "stored passwords need the built-in engine" link shows.
@@ -712,6 +717,9 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
     }
     if signs_in(s.kind, s.anonymous) {
         o.push(B::SignIn.into());
+        if s.use_folders {
+            o.push(B::UseFolders.into());
+        }
         if s.kind == Kind::Ssh {
             o.extend([Stop::from(F::Key), B::PickKey.into()]);
             o.extend([C::AskSignIn, C::Monitor].map(Stop::Check));
@@ -1343,6 +1351,8 @@ pub struct SessionEditor {
     /// Ids that name the passphrase of a key: no login, never sent to a host.
     key_passphrases: Vec<String>,
     credential: Option<String>,
+    /// What the session's folder has for signing in (SESS-002).
+    from_folder: from_folder::FromFolder,
     /// "Change password" fields for the chosen credential, while open.
     pw_change: Option<PasswordChange>,
     /// "Forget password" pressed once: the next press deletes it.
@@ -1589,6 +1599,17 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         "credential",
         old.credential.as_deref(),
         new.credential.as_deref(),
+    );
+    let own = |on: bool| Some(if on { "not used" } else { "used" }); // l10n: not-ui change list: an English diff
+    diff(
+        "the folder's sign-in", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        own(old.own.sign_in),
+        own(new.own.sign_in),
+    );
+    diff(
+        "the folder's \"become root\"", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        own(old.own.root),
+        own(new.own.root),
     );
     let proxy = |e: &Entry| match (&e.ssh.proxy, e.ssh.proxy_command.is_empty()) {
         (Some(p), _) => Some(format!(
@@ -2187,6 +2208,11 @@ impl SessionEditor {
             env_text,
             folders: folders.into_iter().map(|f| f.join("/")).collect(),
             credential: base.credential.clone(),
+            from_folder: from_folder::FromFolder {
+                own_sign_in: base.own.sign_in,
+                own_root: base.own.root,
+                ..Default::default()
+            },
             pw_change: None,
             pw_forget_armed: false,
             pw_busy: None,
@@ -2640,13 +2666,10 @@ impl SessionEditor {
         if self.agent_notes_shown() {
             e.agent_notes = none_if_empty(self.text(&self.agent_notes, cx));
         }
-        e.folder = self
-            .text(&self.folder, cx)
-            .split('/')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_string)
-            .collect();
+        e.folder = self.folder_path(cx);
+        // Only these two types take something from a folder.
+        e.own.sign_in = self.from_folder.own_sign_in && matches!(self.kind, Kind::Ssh | Kind::Rdp);
+        e.own.root = self.from_folder.own_root && self.kind == Kind::Ssh;
         e.log = if has_terminal_page(self.kind) {
             self.build_log(cx)?
         } else {
@@ -3244,6 +3267,7 @@ impl SessionEditor {
                 .as_deref()
                 .is_some_and(|id| self.tunnel_hosts.iter().any(|h| h.id == *id)),
             pw_listed,
+            use_folders: self.may_use_folders(cx),
             pw_fields: pw_shown && self.pw_change.is_some(),
             engine_hint: cfg!(windows)
                 && self.kind == Kind::Ssh
@@ -4073,6 +4097,7 @@ impl SessionEditor {
         }
         self.kind = kind;
         self.error = None;
+        self.start_login(cx);
         // Switching type while on the Logging page stays there when the new type logs too.
         let keep = self.page == Page::Logging && has_terminal_page(kind);
         match kind {
@@ -4200,13 +4225,26 @@ impl SessionEditor {
         let current = self.remote_cmd.read(cx).text();
         let current = current.trim();
         let mut items = Vec::new();
+        let folder = self.root_chip(cx);
+        let from_folder = folder.as_ref().is_some_and(|(_, on)| *on);
+        let folder_has = folder.is_some();
+        if let Some((label, on)) = folder {
+            items.push((
+                Self::chip("become-folder".into(), label, on, cx),
+                on,
+                pick(move |this, _, cx| {
+                    this.from_folder.own_root = false;
+                    this.remote_cmd.update(cx, |t, cx| t.set_text("", cx));
+                }),
+            ));
+        }
         for (key, label, cmd) in [
             ("become-none", tr!(ctx = "no remote command", "No"), ""),
             ("become-su", "su -", BECOME_SU),
             ("become-sudo", "sudo -i", BECOME_SUDO),
         ] {
             let on = if cmd.is_empty() {
-                current != BECOME_SU && current != BECOME_SUDO
+                current != BECOME_SU && current != BECOME_SUDO && !from_folder
             } else {
                 current == cmd
             };
@@ -4214,6 +4252,7 @@ impl SessionEditor {
                 Self::chip(key.into(), label.to_string(), on, cx),
                 on,
                 pick(move |this, _, cx| {
+                    this.from_folder.own_root = cmd.is_empty() && folder_has;
                     let now = this.remote_cmd.read(cx).text();
                     // "No" clears only a command it set; a custom one stays.
                     if !cmd.is_empty() || matches!(now.trim(), BECOME_SU | BECOME_SUDO) {
@@ -5444,15 +5483,22 @@ impl SessionEditor {
         }
     }
 
-    /// The button that shows the chosen login and opens the list of all saved ones.
-    fn login_button(&self, which: Button, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let label = match self.chosen_login(which) {
-            None => self.no_login(which).to_string(),
+    fn login_label(&self, which: Button, cx: &App) -> String {
+        let folder = (which == Button::SignIn && !self.own_sign_in(cx))
+            .then(|| self.folder_label(cx))
+            .flatten();
+        match self.chosen_login(which) {
+            None => folder.unwrap_or_else(|| self.no_login(which).to_string()),
             Some(id) => {
                 let known = self.credentials.iter().find(|(i, _)| i == id);
                 known.map_or_else(|| tr!("(not a saved login)").to_string(), |l| l.1.clone())
             }
-        };
+        }
+    }
+
+    /// The button that shows the chosen login and opens the list of all saved ones.
+    fn login_button(&self, which: Button, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let label = self.login_label(which, cx);
         let open = self.login_list.as_ref().filter(|(w, _)| *w == which);
         let (id, toggle): (_, fn(&mut Self, &mut Window, &mut Context<Self>)) = match which {
             Button::ProxyCred => ("se-proxy-login", |this, window, cx| {
@@ -5489,9 +5535,19 @@ impl SessionEditor {
         };
         let mut logins: Vec<_> = self.credentials.iter().collect();
         logins.sort_by_key(|(_, label)| label.to_lowercase());
-        let mut items = vec![row("", self.no_login(which), None)];
+        let folder = (which == Button::SignIn)
+            .then(|| self.folder_label(cx))
+            .flatten();
+        let from_folder = folder.is_some() && !self.own_sign_in(cx);
+        let mut items: Vec<_> = (folder.iter())
+            .map(|l| row(from_folder::ROW, l, Some("folder".into())))
+            .collect();
+        items.push(row("", self.no_login(which), None));
         items.extend(logins.iter().map(|(id, l)| row(id, l, Some("key".into()))));
-        let now = self.chosen_login(which).cloned().unwrap_or_default();
+        let now = match self.chosen_login(which) {
+            None if from_folder => from_folder::ROW.to_owned(),
+            login => login.cloned().unwrap_or_default(),
+        };
         let name = tr!(ctx = "list name", "Login");
         let list =
             cx.new(|cx| crate::list_picker::ListPicker::new(name, items, now.into(), true, cx));
@@ -5501,6 +5557,9 @@ impl SessionEditor {
             move |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
                 this.close_logins(window, cx);
                 if let crate::list_picker::PickerEvent::Picked(id) = ev {
+                    if id == from_folder::ROW {
+                        return this.use_folders(window, cx);
+                    }
                     let id = (!id.is_empty()).then(|| id.to_string());
                     this.pick_login(which, id, window, cx);
                 }
@@ -5542,6 +5601,9 @@ impl SessionEditor {
             }
             // A saved password and "no password" exclude each other.
             self.blank_password &= id.is_none();
+            // "SSH keys / agent" is an answer only where the folder has another one.
+            self.from_folder.own_sign_in = id.is_none() && self.folder_with(cx).is_some();
+            self.from_folder.touched = true;
             self.credential = id;
             self.read_key_name(cx);
         }
@@ -5567,6 +5629,7 @@ impl SessionEditor {
                     .when(ssh && self.ask_sign_in, |d| d.opacity(0.5))
                     .child(row),
             )
+            .children(self.folder_line(cx))
             .when(ssh, |d| {
                 d.child(self.key_row(cx)).child(self.checkbox(
                     Check::AskSignIn,
@@ -8367,6 +8430,7 @@ mod tests {
             ports_listed: false,
             via_search: true,
             pw_listed: false,
+            use_folders: false,
             pw_fields: false,
             engine_hint: false,
             code: (false, false, false),
@@ -8864,6 +8928,8 @@ mod tests {
                             raw_log: bit(9),
                             copy_cmd: bit(10),
                             env_custom: bit(11),
+                            // Only SSH and RDP read it, on the first page: neither has the bit's own control there.
+                            use_folders: bit(9),
                             // Only Local reads it; via_search is not on that form.
                             shell_other: bit(1),
                             // Only VNC reads these; the bits of controls VNC doesn't have are reused.
@@ -9069,6 +9135,7 @@ mod tests {
                 B::Shell,
                 B::Folders,
                 B::SignIn,
+                B::UseFolders,
                 B::ProxyCred,
                 B::PickLogFolder,
                 B::PickPicture,

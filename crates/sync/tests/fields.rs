@@ -156,6 +156,17 @@ fn full() -> Entry {
             ]
             .into(),
         },
+        own: Own {
+            sign_in: true,
+            root: true,
+        },
+        agreed: Some(Agreed {
+            v: 1,
+            credential: s("MARKagreed"),
+            root: Some(BecomeRoot::Sudo),
+            place: "MARK".into(),
+            prod: true,
+        }),
         origin: Origin::Saved,
     }
 }

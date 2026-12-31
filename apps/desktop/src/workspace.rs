@@ -83,6 +83,9 @@ mod password_manager_tests;
 #[cfg(all(test, target_os = "macos"))]
 #[path = "picture_tests.rs"]
 mod picture_tests;
+#[cfg(test)]
+#[path = "rdp_remember_tests.rs"]
+mod rdp_remember_tests;
 #[path = "reach_view.rs"]
 mod reach_view;
 #[path = "removed_page.rs"]
@@ -152,8 +155,12 @@ mod desktop_shortcut;
 mod edition_sheet;
 #[path = "external_tools.rs"]
 mod external_tools;
+#[path = "folder_login.rs"]
+pub(crate) mod folder_login;
 #[path = "folder_menu.rs"]
 mod folder_menu;
+#[path = "folder_sheet.rs"]
+mod folder_sheet;
 #[path = "ftp_open.rs"]
 mod ftp_open;
 #[path = "kube_view.rs"]
@@ -977,6 +984,8 @@ pub struct Workspace {
     rdp_win_key: bool,
     /// "Sharp RDP picture on scaled displays" (issue #354).
     rdp_sharp: crate::app_settings::RdpSharp,
+    /// "Remember RDP passwords" (issue #539).
+    rdp_remember: bool,
     /// "Option as Meta" in Settings (S14.02); the terminals read the app-wide copy in `terminal_view`.
     pub(crate) option_as_meta: crate::app_settings::OptionAsMeta,
     /// Saved session id of each RDP tab (by view entity).
@@ -1145,6 +1154,8 @@ pub struct Workspace {
     auto_reconnect: bool,
     /// Settings > Hosts > "Ask for the user name of a typed host" (issue #465).
     ask_quick_user: bool,
+    /// Settings, "Login for new sessions" (SESS-002).
+    new_session_login: Option<String>,
     /// The names that signed in on hosts that ask, in this run.
     who_names: crate::who::Names,
     /// "Always type the fingerprint" (host_key_rule.rs).
@@ -1162,6 +1173,8 @@ pub struct Workspace {
     /// The banners the notification center already has.
     banners_kept: [Option<String>; 2],
     sheet: Option<notices::OpenSheet>,
+    /// The logins' names for what this window draws itself ("Login for new sessions").
+    login_names: folder_login::Logins,
     /// The banner about a VNC viewer that couldn't be started, while it may be shown: a new viewer in Settings takes
     /// it away (issue #422).
     viewer_banner: Option<String>,
@@ -1546,25 +1559,31 @@ fn add_moved_note(view: &Entity<TerminalView>, cx: &mut App) {
 
 /// Whether the saved login of `e` is known to name a user.
 fn login_names_user(e: &Entry) -> bool {
-    !e.ssh.ask_sign_in
-        && (e.credential.as_ref())
-            .and_then(|id| crate::vault_io::cached(id))
-            .is_some_and(|c| c.username.is_some())
+    user_of_login(&crate::place::signs(e)).is_some()
 }
 
+/// The login's own user name (from the keychain record, the authoritative copy, read off the UI thread before the session
+/// opens: BUG-019).
+fn user_of_login(signs: &myxterm_sessions::Resolved) -> Option<String> {
+    crate::vault_io::cached(signs.credential.as_ref()?)?.username
+}
+
+/// Where saved session `e` connects to, with what its folder gives (SESS-002).
 fn target_of(e: &Entry) -> Result<SshTarget, String> {
-    if e.user.is_none()
-        && !e.ssh.ask_sign_in
-        && let Some(id) = &e.credential
-        && let Some(user) = crate::vault_io::cached(id).and_then(|c| c.username)
-    {
-        // The credential's login name (from the keychain record, the authoritative copy, read off the UI thread
-        // before the session opens: BUG-019).
-        let mut e = e.clone();
-        e.user = Some(user);
-        return target_of(&e);
+    let signs = crate::place::signs(e);
+    let named = (e.user.is_none())
+        .then(|| user_of_login(&signs))
+        .flatten()
+        .map(|user| Entry {
+            user: Some(user),
+            ..e.clone()
+        });
+    let mut target = target_from_entry(named.as_ref().unwrap_or(e))?;
+    // The session's own command has been checked by now; a folder's is one of two fixed ones.
+    if matches!(signs.root, myxterm_sessions::Source::Folder { .. }) {
+        target.options.remote_command = signs.remote_command;
     }
-    target_from_entry(e)
+    Ok(target)
 }
 
 /// The SSH target of a saved session. Entries are validated when edited; one that still fails (hand-edited or synced
@@ -1670,14 +1689,15 @@ impl Workspace {
             }
             (store, banner)
         };
-        if let Some(s) = &store {
-            crate::place::follow(s.now());
-        }
-        // Custom environment labels (discussion #86), before anything is drawn or gated.
+        // Custom environment labels (discussion #86), before anything is drawn or gated, and before the first look at what
+        // signs a session in: an agreement given for a session that wasn't PROD ends when its label says it is (SESS-002).
         let banner = match (load_env_labels(), banner) {
             (Some(l), Some(b)) => Some(format!("{l} {b}")),
             (l, b) => l.or(b),
         };
+        if let Some(s) = &store {
+            crate::place::follow(s.now());
+        }
         let (imported, sshcfg_note) = if demo {
             (Vec::new(), None)
         } else {
@@ -1737,6 +1757,10 @@ impl Workspace {
             rdp_sharp: {
                 crate::rdp_view::set_sharp(settings.rdp_sharp);
                 settings.rdp_sharp
+            },
+            rdp_remember: {
+                crate::rdp_view::set_remember(settings.rdp_remember);
+                settings.rdp_remember
             },
             option_as_meta: {
                 crate::terminal_view::set_option_as_meta(settings.option_as_meta);
@@ -1798,6 +1822,7 @@ impl Workspace {
             history_sheet: None,
             banners_kept: Default::default(),
             sheet: None,
+            login_names: Default::default(),
             pending_disconnect: false,
             pending_tmux_kill: false,
             reconnect_after: None,
@@ -1819,6 +1844,7 @@ impl Workspace {
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
             ask_quick_user: settings.ask_quick_user,
+            new_session_login: settings.new_session_login.clone(),
             who_names: Default::default(),
             always_type_fingerprint: settings.always_type_fingerprint,
             // Before the updater below, which reads it.
@@ -2669,6 +2695,11 @@ impl Workspace {
                 self.open_asking_session(entry, window, cx);
                 return;
             }
+            // SESS-002: the same tab asks whether its folder's login may be used there.
+            Kind::Ssh if self.folder_asks(entry) => {
+                self.open_asking_session(entry, window, cx);
+                return;
+            }
             Kind::Ssh | Kind::Local => {}
         }
         let target = match target_of(entry) {
@@ -3079,7 +3110,10 @@ impl Workspace {
             .as_ref()
             .and_then(|e| e.environment.as_deref())
             .is_some_and(myxterm_sessions::is_prod_env);
-        if entry.as_ref().is_some_and(|e| e.credential.is_some()) {
+        if entry
+            .as_ref()
+            .is_some_and(|e| crate::place::signs(e).credential.is_some())
+        {
             // For "used by N sessions" when the card offers to update a refused saved password.
             self.credential_usage();
         }
@@ -3126,6 +3160,8 @@ impl Workspace {
             }
             if moved {
                 add_moved_note(&view, cx);
+            } else if let Some(e) = &entry {
+                folder_login::add_note(&view, e, cx);
             }
             return Ok((view, None));
         }
@@ -3157,6 +3193,8 @@ impl Workspace {
         let (view, link) = opened.map_err(std::io::Error::other)?;
         if moved {
             add_moved_note(&view, cx);
+        } else if let Some(e) = &entry {
+            folder_login::add_note(&view, e, cx);
         }
         Ok((view, Some(link)))
     }
@@ -3388,34 +3426,45 @@ impl Workspace {
             .store
             .as_ref()
             .is_some_and(|s| s.get(&entry.id).is_some());
-        if entry.credential.is_some() {
+        if crate::place::signs(entry).credential.is_some() {
             // For "used by N sessions" when the card offers to update a refused saved password.
             self.credential_usage();
         }
         let view = cx.new(|cx| crate::rdp_view::RdpView::new(entry, saved, window, cx));
         let last = self.watch_last(&view, &entry.id, crate::rdp_view::RdpView::link_now, cx);
         self._subs.push(last);
-        let sub =
-            self.hub_subscribe(
-                &view,
-                cx,
-                |ws, _, ev: &crate::rdp_view::RdpEvent, _, cx| match ev {
-                    // Asked for from the tab itself: a missing client is reported, never answered with another tab.
-                    crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
-                        ws.open_in_system_client(e, false, cx)
+        let sub = self.hub_subscribe(
+            &view,
+            cx,
+            |ws, view, ev: &crate::rdp_view::RdpEvent, _, cx| match ev {
+                crate::rdp_view::RdpEvent::FolderLogin { offer, use_it } => {
+                    let done = match use_it {
+                        // Asked for this one session, by name, with its environment in sight.
+                        true => ws.folder_agree(vec![(**offer).clone()], offer.prod),
+                        false => ws.folder_never(offer),
+                    };
+                    if let Err(why) = done {
+                        view.update(cx, |v, cx| v.folder_refused(why, cx));
                     }
-                    crate::rdp_view::RdpEvent::AssignCredential {
-                        session,
-                        made_for,
-                        credential,
-                        label,
-                        gateway,
-                    } => {
-                        let at = gateway.as_deref();
-                        ws.assign_login(session, made_for, credential, label, at, cx)
-                    }
-                },
-            );
+                    // The open tabs follow the saved sessions before the next picture.
+                    cx.notify();
+                }
+                // Asked for from the tab itself: a missing client is reported, never answered with another tab.
+                crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
+                    ws.open_in_system_client(e, false, cx)
+                }
+                crate::rdp_view::RdpEvent::AssignCredential {
+                    session,
+                    made_for,
+                    credential,
+                    label,
+                    gateway,
+                } => {
+                    let at = gateway.as_deref();
+                    ws.assign_login(session, made_for, credential, label, at, cx)
+                }
+            },
+        );
         self._subs.push(sub);
         self.rdp_ids.insert(view.entity_id(), entry.id.clone());
         Ok(view)
@@ -6281,7 +6330,16 @@ impl Workspace {
     /// Saved sessions per credential id. Also published for the sign-in cards' "used by N sessions"
     /// ([`crate::vault_io::sessions_using`]).
     fn credential_usage(&self) -> std::collections::HashMap<String, usize> {
-        let m = credential_usage_of(self.store.iter().flat_map(|s| s.entries()));
+        let mut m = credential_usage_of(self.store.iter().flat_map(|s| s.entries()));
+        // A session that gets the login from its folder uses it as well (SESS-002).
+        let mut folders: std::collections::HashMap<String, Vec<(String, usize)>> =
+            std::collections::HashMap::new();
+        for (id, path, n) in (self.store.iter()).flat_map(|s| s.folder_logins()) {
+            *m.entry(id.clone()).or_insert(0) += n;
+            let name = folder_login::folder_name(&path);
+            folders.entry(id).or_default().push((name, n));
+        }
+        crate::vault_io::set_folders(folders);
         crate::vault_io::set_usage(m.clone());
         m
     }
@@ -6888,6 +6946,11 @@ impl Workspace {
                 v.update(cx, |v, cx| v.reload(usage.clone(), cx));
             }
         }
+        self.login_names = Default::default();
+        if let Some(ed) = &self.editor {
+            ed.update(cx, |ed, cx| ed.logins_changed(cx));
+        }
+        self.folder_sheet_again(cx);
         cx.notify();
     }
 
@@ -11271,8 +11334,14 @@ impl Workspace {
         let agents_on = self.agents_enabled;
         let update_checks = self.upd.checks_by_itself();
         let team_notes = entry.as_ref().and_then(|e| self.team_notes_text(e));
+        let sign_ins = (self.store.as_ref())
+            .map(|s| s.folder_sign_ins().to_vec())
+            .unwrap_or_default();
+        let creds = crate::credentials_view::labels();
+        // One that was deleted counts as none.
+        let start_login = (self.new_session_login.clone())
+            .filter(|id| entry.is_none() && creds.iter().any(|(c, _)| c == id));
         let editor = cx.new(|cx| {
-            let creds = crate::credentials_view::labels();
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
             ed.set_key_passphrases(crate::credentials_view::key_passphrases());
             ed.set_tunnel_hosts(ssh_hosts, cx);
@@ -11287,16 +11356,18 @@ impl Workspace {
             if entry.as_ref().is_some_and(|e| e.id.is_empty()) {
                 ed.mark_new();
             }
+            ed.set_folder_sign_ins(sign_ins, start_login, cx);
             ed
         });
         let sub = self.hub_subscribe(
             &editor,
             cx,
-            |ws, _, ev: &EditorEvent, window, cx| match ev {
+            |ws, ed, ev: &EditorEvent, window, cx| match ev {
                 EditorEvent::Cancel => ws.close_editor(window, cx),
                 EditorEvent::CredentialsChanged => ws.credentials_changed(cx),
                 EditorEvent::Save { entry, connect } => {
                     let entry = (**entry).clone();
+                    let shown = ed.read(cx).agrees(&entry, cx);
                     let Some(store) = ws.store.as_mut() else {
                         return;
                     };
@@ -11308,6 +11379,16 @@ impl Workspace {
                     match result {
                         Ok(id) => {
                             ws.sync_unbind(&id);
+                            // SESS-002: the form named the folder's login and the way to the host. Whatever it didn't
+                            // show, or a failure here, is asked in the pane.
+                            if let Some(shown) = shown
+                                && let Some(offer) = (ws.folder_offer(&id))
+                                    .filter(|o| (&o.credential, &o.root) == (&shown.0, &shown.1))
+                                    .filter(|_| !ws.leads_to_prod(&entry))
+                                && let Err(e) = ws.folder_agree(vec![offer], false)
+                            {
+                                eprintln!("myxterm: a folder's login stays unused: {e}"); // l10n: not-ui stderr log
+                            }
                             // Issue #335: network listeners ticked in the editor are allowed on this machine only.
                             if ws.forward_consent.set_session(&id, &entry.ssh.forwards)
                                 && let Err(e) = ws.forward_consent.save()
@@ -11321,7 +11402,7 @@ impl Workspace {
                             if entry.id.is_empty() {
                                 ws.show_folder(&entry.folder);
                             }
-                            if entry.credential.is_some() {
+                            if entry.credential.is_some() || !entry.folder.is_empty() {
                                 // "used by N sessions" on the sign-in cards stays right.
                                 ws.credential_usage();
                             }
@@ -11798,6 +11879,7 @@ impl Workspace {
             rdp_clipboard: self.rdp_clipboard,
             rdp_win_key: self.rdp_win_key,
             rdp_sharp: self.rdp_sharp,
+            rdp_remember: self.rdp_remember,
             restore_last_session: self.restore_last,
             option_as_meta: self.option_as_meta,
             connect_restored: self.connect_restored,
@@ -11814,6 +11896,7 @@ impl Workspace {
             prod_socks_proxy: self.prod_socks_proxy,
             auto_reconnect: self.auto_reconnect,
             ask_quick_user: self.ask_quick_user,
+            new_session_login: self.new_session_login.clone(),
             always_type_fingerprint: self.always_type_fingerprint,
             offline: self.offline,
             terminal_font: self.term_look.font.clone(),
@@ -15080,6 +15163,9 @@ impl Workspace {
             }
         });
         if !view.read(cx).exited() {
+            if let Some(e) = &entry {
+                folder_login::add_note(view, e, cx);
+            }
             self.forwards_started(view, req.session.as_deref(), forwards, cx);
         }
         if view.read(cx).carries_files() {
@@ -15225,10 +15311,14 @@ impl Workspace {
         let container = v.identity().container().is_some();
         let saved = (p.session.as_deref())
             .and_then(|id| self.entry_by_id(id))
-            .and_then(|e| e.ssh.remote_command.as_deref());
+            .and_then(|e| self.signs_shown(e).remote_command);
         if self.pane_is_prod(p, cx) || v.link().prod() {
             found.prod += 1;
-        } else if container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
+        } else if container
+            || command
+                .or(saved.as_deref())
+                .is_some_and(|c| !c.trim().is_empty())
+        {
             found.startup += 1;
         } else {
             found.views.push(p.view.clone());

@@ -39,6 +39,27 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("tunnels", |ws, w, cx| ws.open_tunnels(w, cx)),
     ("nettools", |ws, w, cx| ws.open_nettools(w, cx)),
     ("folder-menu", |ws, w, cx| ws.folder_menu_for_picture(w, cx)),
+    ("folder-login-sheet", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("sheet", w, cx)
+    }),
+    ("folder-login-editor", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("editor", w, cx)
+    }),
+    ("folder-login-pane", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("pane", w, cx)
+    }),
+    ("folder-login-prod", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("prod", w, cx)
+    }),
+    ("folder-login-rdp", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("rdp", w, cx)
+    }),
+    ("folder-login-open", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("open", w, cx)
+    }),
+    ("folder-login-page", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("page", w, cx)
+    }),
     ("ports", |ws, w, cx| {
         ws.open_nettools(w, cx);
         let page = ws.tabs.iter().find_map(|t| match t {

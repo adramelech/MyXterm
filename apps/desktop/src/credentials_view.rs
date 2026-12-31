@@ -2296,7 +2296,13 @@ impl CredentialsView {
 
 /// The grey line under a credential's name: its kind, where its secret comes from, how many sessions use it and
 /// whether a server rejected it. The parts are joined here with the " · " separator.
-fn credential_line(kind: Kind, provider: Option<&str>, used: usize, rejected: bool) -> String {
+fn credential_line(
+    kind: Kind,
+    provider: Option<&str>,
+    used: usize,
+    folders: &[(String, usize)],
+    rejected: bool,
+) -> String {
     let mut line = String::from(if kind == Kind::Password {
         tr!(ctx = "credential kind", "login password")
     } else {
@@ -2311,6 +2317,16 @@ fn credential_line(kind: Kind, provider: Option<&str>, used: usize, rejected: bo
         one = "used by {n} session",
         other = "used by {n} sessions"
     ));
+    let through: usize = folders.iter().map(|f| f.1).sum();
+    if through > 0 {
+        line.push_str(", ");
+        line.push_str(&trn!(
+            n = through,
+            one = "{n} of them through its folder {folders}",
+            other = "{n} of them through folders: {folders}",
+            folders = folder_names(folders.iter().filter(|f| f.1 > 0))
+        ));
+    }
     if rejected {
         line.push_str(" \u{b7} ");
         line.push_str(tr!(
@@ -2318,6 +2334,35 @@ fn credential_line(kind: Kind, provider: Option<&str>, used: usize, rejected: bo
         ));
     }
     line
+}
+
+/// At most three names; how many more.
+fn folder_names<'a>(folders: impl Iterator<Item = &'a (String, usize)>) -> String {
+    let all: Vec<String> = folders
+        .map(|(name, _)| format!("\u{201c}{name}\u{201d}")) // l10n: not-ui a name in quotation marks
+        .collect();
+    let some = all[..all.len().min(3)].join(", ");
+    match all.len().saturating_sub(3) {
+        0 => some,
+        n => tr!(
+            ctx = "names of folders",
+            "{names} and {n} more",
+            names = some,
+            n = n
+        ),
+    }
+}
+
+/// Before a login is forgotten: the folders that have it (SESS-002).
+fn folders_lose(folders: &[(String, usize)]) -> Option<String> {
+    (!folders.is_empty()).then(|| {
+        trn!(
+            n = folders.len(),
+            one = "It is the sign-in of {n} folder: {folders}. Its sessions ask for the password then.",
+            other = "It is the sign-in of {n} folders: {folders}. Their sessions ask for the password then.",
+            folders = folder_names(folders.iter())
+        )
+    })
 }
 
 /// On a sign-in card, under an imported password that no server has accepted yet (VAULT-103): the person who presses is
@@ -2366,6 +2411,14 @@ fn index_writable() -> Result<(), String> {
         return Ok(());
     }
     myxterm_sessions::data_writable()
+}
+
+/// Whether a password can be stored here at all: the folder of the index is writable and the system's store answers.
+/// Nothing is read or written there. May take a while on Linux: never on the UI thread.
+pub(crate) fn can_store() -> bool {
+    index_writable().is_ok()
+        && (std::env::var_os("MYXTERM_DEMO").is_some()
+            || myxterm_vault::probe_platform_store().is_ok())
 }
 
 pub(crate) fn store_name() -> &'static str {
@@ -2630,6 +2683,7 @@ impl Render for CredentialsView {
                     .overflow_hidden();
                 for (i, e) in store.list().iter().enumerate() {
                     let used = self.usage.get(&e.id).copied().unwrap_or(0);
+                    let folders = crate::vault_io::folders_using(&e.id);
                     let (id1, id2, label) = (e.id.clone(), e.id.clone(), e.label.clone());
                     let confirming = self.confirm_delete.as_deref() == Some(e.id.as_str());
                     list = list.child(
@@ -2667,9 +2721,17 @@ impl Render for CredentialsView {
                                                 e.kind,
                                                 e.provider.map(ProviderKind::name),
                                                 used,
+                                                &folders,
                                                 crate::ssh_tab::is_rejected(&e.id),
                                             ) + imported_note(e.imported.is_some()))),
-                                    ),
+                                    )
+                                    .children(folders_lose(&folders).filter(|_| confirming).map(|t| {
+                                        div()
+                                            .debug_selector(|| "cred-folders".into())
+                                            .text_size(px(size::UI_SECONDARY))
+                                            .text_color(c(color::WARN))
+                                            .child(t)
+                                    })),
                             )
                             .when_some(e.provider, |d, p| {
                                 d.child(plate(p.name().to_uppercase(), color::TEXT_SECONDARY, false))

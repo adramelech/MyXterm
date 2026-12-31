@@ -117,6 +117,8 @@ pub struct SessionFacts<'a> {
 /// The facts, read fresh (at the drop, and again when the timer fires: Fable M11).
 pub fn facts(setting_on: bool, locked_off: bool, s: &SessionFacts) -> Facts {
     let e = s.entry;
+    // With what its folder gives (SESS-002): a folder's login is a stored secret and its "become root" runs a command.
+    let signs = e.map(crate::place::signs).unwrap_or_default();
     Facts {
         setting_on,
         locked_off,
@@ -124,32 +126,29 @@ pub fn facts(setting_on: bool, locked_off: bool, s: &SessionFacts) -> Facts {
         saved: e.is_some(),
         prod: s.prod,
         remote_command: s.container
-            || e.is_some_and(|e| {
-                e.ssh
-                    .remote_command
-                    .as_deref()
-                    .is_some_and(|c| !c.trim().is_empty())
-            }),
+            || (signs.remote_command.as_deref()).is_some_and(|c| !c.trim().is_empty()),
         legacy: e.is_some_and(|e| !e.ssh.legacy.is_off()),
         proxy_command: e.is_some_and(|e| !e.ssh.proxy_command.is_empty())
             || s.jumps.iter().any(|j| !j.ssh.proxy_command.is_empty()),
         builtin_engine: s.builtin_engine,
         // Any stored secret on the way, the proxy's and the jump hosts' included (Fable M5): the first step signs in
         // with keys and the agent only.
-        stored_password: e.is_some_and(|e| {
-            e.credential.is_some() || e.ssh.proxy.as_ref().is_some_and(|p| p.credential.is_some())
-        }) || s.jumps.iter().any(|j| j.credential.is_some()),
+        stored_password: signs.credential.is_some()
+            || e.and_then(|e| e.ssh.proxy.as_ref())
+                .is_some_and(|p| p.credential.is_some())
+            || s.jumps.iter().any(|j| j.credential.is_some()),
         passwords_allowed: false,
         was_up: s.was_up,
     }
 }
 
 /// A fingerprint of everything a reconnect takes from the saved session and its jump hosts' sessions (Fable M11): a
-/// change while the pane waits stops automatic mode. Conservative: any edit counts, a rename included.
+/// change while the pane waits stops automatic mode. Conservative: any edit counts, a rename included. What its folders
+/// give is part of it.
 pub fn revision(entry: Option<&Entry>, jumps: &[Entry]) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    format!("{entry:?}").hash(&mut h);
+    format!("{entry:?}{:?}", entry.map(crate::place::signs)).hash(&mut h);
     for j in jumps {
         format!("{j:?}").hash(&mut h);
     }

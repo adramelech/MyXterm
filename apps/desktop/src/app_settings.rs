@@ -494,6 +494,9 @@ pub struct Settings {
     /// "Sharp RDP picture on scaled displays" (issue #354).
     #[serde(default)]
     pub rdp_sharp: RdpSharp,
+    /// "Remember RDP passwords" (issue #539): the sign-in card's box starts ticked, never for PROD. Off by default.
+    #[serde(default)]
+    pub rdp_remember: bool,
     /// Workspaces (WS-001): reopen the tabs of the last run as cold tabs (nothing connects). Off by default; turning it
     /// off deletes `last-session.toml`.
     #[serde(default)]
@@ -545,6 +548,10 @@ pub struct Settings {
     /// Quick Connect asks for a user name when the address has none (issue #465); off = the local name, as before.
     #[serde(default = "yes")]
     pub ask_quick_user: bool,
+    /// "Login for new sessions" (SESS-002): the id of the saved login the editor starts a new SSH or RDP session with.
+    /// Nothing else reads it. One that was deleted counts as none.
+    #[serde(default)]
+    pub new_session_login: Option<String>,
     /// "Always type the fingerprint" (UI_SPEC §5): replacing or removing a recorded host key asks for the end of the
     /// fingerprint on every host, not only on PROD ones. Off by default.
     #[serde(default)]
@@ -942,6 +949,7 @@ impl Default for Settings {
             rdp_clipboard: true,
             rdp_win_key: true,
             rdp_sharp: RdpSharp::Auto,
+            rdp_remember: false,
             restore_last_session: false,
             option_as_meta: default_option_as_meta(),
             connect_restored: false,
@@ -958,6 +966,7 @@ impl Default for Settings {
             prod_socks_proxy: true,
             auto_reconnect: false,
             ask_quick_user: true,
+            new_session_login: None,
             always_type_fingerprint: false,
             offline: false,
             terminal_font: None,

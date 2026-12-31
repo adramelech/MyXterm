@@ -44,6 +44,8 @@ pub(crate) enum Exclusion {
     Asks,
     /// A pane's session came new from a team folder, or the team has moved it (TEAM-001): a person decides first.
     Team,
+    /// A pane's folder gives it a login or a command that the person hasn't agreed to for this session yet (SESS-002).
+    FolderLogin,
     /// A pane is an unsaved destination: nothing ever classified it (R1 M9).
     Unsaved,
     /// A remote desktop that opens in another application (the system RDP/VNC client): a background queue never
@@ -86,6 +88,12 @@ impl Exclusion {
                 one = "{n} asking who signs in",
                 other = "{n} asking who signs in"
             ),
+            Exclusion::FolderLogin => trn!(
+                ctx = "restore bar",
+                n = n,
+                one = "{n} asking about its folder's login",
+                other = "{n} asking about their folder's login"
+            ),
             Exclusion::Unsaved => trn!(
                 ctx = "restore bar",
                 n = n,
@@ -114,6 +122,8 @@ pub(crate) struct PaneFacts {
     pub asks: bool,
     /// Its session has a question of a team folder open.
     pub team: bool,
+    /// What its folder gives it waits for the person's yes.
+    pub folder_login: bool,
     pub unsaved: bool,
     /// Opening it may start the system RDP/VNC client.
     pub system_client: bool,
@@ -133,6 +143,8 @@ pub(crate) fn exclusion(panes: &[PaneFacts]) -> Option<Exclusion> {
         Some(Exclusion::Team)
     } else if panes.iter().any(|p| p.asks) {
         Some(Exclusion::Asks)
+    } else if panes.iter().any(|p| p.folder_login) {
+        Some(Exclusion::FolderLogin)
     } else if panes.iter().any(|p| p.unsaved) {
         Some(Exclusion::Unsaved)
     } else if panes.iter().any(|p| p.system_client) {
@@ -858,6 +870,7 @@ mod tests {
             missing,
             system_client: false,
             team: false,
+            folder_login: false,
         }
     }
 
@@ -1031,6 +1044,14 @@ mod tests {
             exclusion(&[f(false, false, true, false)]),
             Some(Exclusion::Unsaved)
         );
+        // SESS-002, rule 4: what nobody has agreed to never connects in a queue.
+        let folder = PaneFacts {
+            folder_login: true,
+            ..PaneFacts::default()
+        };
+        assert_eq!(exclusion(&[folder]), Some(Exclusion::FolderLogin));
+        assert!(!may_start(Trigger::Queue, false, exclusion(&[folder])));
+        assert!(may_start(Trigger::Asked, false, exclusion(&[folder])));
         let asks = PaneFacts {
             asks: true,
             ..PaneFacts::default()

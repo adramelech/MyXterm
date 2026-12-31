@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 85] = [
+pub(crate) const SETTINGS: [SettingDef; 87] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1163,6 +1163,22 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
         }),
         needs: Needs::Now,
     },
+    // SESS-002, design part 9.
+    SettingDef {
+        id: "new_session_login",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Login for new sessions").into()),
+        help: Msg(|| {
+            tr!("The saved login that a new SSH or RDP session starts with in the session window. You see it there and can change it before you save. In a folder that has its own sign-in, the folder\u{2019}s is shown instead. Quick connect, imports, sync and team folders never use it, and sessions you have already don\u{2019}t change.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "default login, credential, password, new session, sign in, user"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "backups",
         section: "Backups", // l10n: not-ui section key; shown through section_title()
@@ -1300,6 +1316,25 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
             )
         }),
         needs: Needs::Reconnect,
+    },
+    // Issue #539.
+    SettingDef {
+        id: "rdp_remember",
+        section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Remember RDP passwords").into()),
+        help: Msg(|| {
+            tr!(
+                "The box \u{201c}Remember this password\u{201d} starts ticked when you sign in to a saved RDP session. The password is stored in the {store} once the sign-in has worked, and you can untick the box each time. The box never starts ticked for PROD, for a gateway's password, or on a computer without a keychain.",
+                store = crate::credentials_view::store_name()
+            ).into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "rdp, remote desktop, password, remember, save, store, keychain, credentials, sign in"
+            )
+        }),
+        needs: Needs::Now,
     },
     // Issue #356.
     SettingDef {
@@ -1686,6 +1721,7 @@ pub(super) fn apply_prod_right_paste(setting: bool) {
 impl Workspace {
     pub(super) fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
+        self.login_names = Default::default();
         self.prod_right_paste_ask = None;
         self.env_labels_init(cx);
         self.backups_refresh(cx);
@@ -1816,6 +1852,7 @@ impl Workspace {
             "rdp_clipboard" => self.rdp_clipboard != d.rdp_clipboard,
             "rdp_win_key" => self.rdp_win_key != d.rdp_win_key,
             "rdp_sharp" => self.rdp_sharp != d.rdp_sharp,
+            "rdp_remember" => self.rdp_remember != d.rdp_remember,
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
@@ -1831,6 +1868,7 @@ impl Workspace {
             "alert_notify" => self.alert_notify != d.alert_notify,
             "open_many_cold" => self.open_many_cold != d.open_many_cold,
             "ask_quick_user" => self.ask_quick_user != d.ask_quick_user,
+            "new_session_login" => self.new_session_login != d.new_session_login,
             "auto_reconnect" => self.auto_reconnect != d.auto_reconnect,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint != d.always_type_fingerprint
@@ -1941,6 +1979,10 @@ impl Workspace {
                 self.rdp_sharp = d.rdp_sharp;
                 crate::rdp_view::set_sharp(self.rdp_sharp);
             }
+            "rdp_remember" => {
+                self.rdp_remember = d.rdp_remember;
+                crate::rdp_view::set_remember(self.rdp_remember);
+            }
             "restore_last_session" => self.set_restore_last(d.restore_last_session),
             "option_as_meta" => {
                 self.option_as_meta = d.option_as_meta;
@@ -1961,6 +2003,7 @@ impl Workspace {
             "alert_notify" => self.set_alert_notify(d.alert_notify, cx),
             "open_many_cold" => self.open_many_cold = d.open_many_cold,
             "ask_quick_user" => self.ask_quick_user = d.ask_quick_user,
+            "new_session_login" => self.new_session_login = d.new_session_login,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
             sidebar_monitor::SETTING => self.monitor_prod = d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar = d.monitor_bar,
@@ -2781,6 +2824,20 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "rdp_remember" => self
+                .switch(
+                    "set-rdp-remember",
+                    self.rdp_remember,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.rdp_remember = !ws.rdp_remember;
+                        crate::rdp_view::set_remember(ws.rdp_remember);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
             "rdp_sharp" => self
                 .segments(
                     "set-rdp-sharp",
@@ -2896,6 +2953,7 @@ impl Workspace {
                 .into_any_element()
             }
             "alert_notify" => self.alert_notify_control(locked.is_none(), cx),
+            "new_session_login" => self.new_login_control(locked.is_none(), cx),
             "ask_quick_user" => self
                 .switch(
                     "set-ask-quick-user",
@@ -4102,7 +4160,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 85] = [
+const SETTING_RESET_IDS: [&str; 87] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4163,6 +4221,7 @@ const SETTING_RESET_IDS: [&str; 85] = [
     "reset-sidebar-side",
     "reset-prod-socks",
     "reset-ask-quick-user",
+    "reset-new-session-login",
     "reset-backups",
     "reset-sync",
     "reset-teams",
@@ -4172,6 +4231,7 @@ const SETTING_RESET_IDS: [&str; 85] = [
     "reset-rdp-clipboard",
     "reset-rdp-win-key",
     "reset-rdp-sharp",
+    "reset-rdp-remember",
     "reset-plus",
     "reset-tab-width",
     "reset-tab-title",

@@ -80,11 +80,13 @@ fn usual_port(e: &Entry) -> Option<u16> {
     }
 }
 
-/// Whether a saved login is sent for this session: its own, its proxy's or its Remote Desktop Gateway's.
-fn has_login(e: &Entry) -> bool {
+/// Whether a saved login is sent for this session: its own or the one its folder gives it (`signs`, SESS-002), its proxy's
+/// or its Remote Desktop Gateway's.
+fn has_login(e: &Entry, signs: &myxterm_sessions::Resolved) -> bool {
     let proxy = e.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref());
     let gateway = (e.desktop.gateway.as_ref()).and_then(|g| g.credential.as_ref());
-    e.credential.as_ref().or(proxy).or(gateway).is_some()
+    let own = e.credential.as_ref().or(signs.credential.as_ref());
+    own.or(proxy).or(gateway).is_some()
 }
 
 /// The lines of a session, always the same six, so the pane keeps its height. `edits`: it is a saved one.
@@ -692,7 +694,7 @@ impl Workspace {
         }
         let new = SessionEditor::with_detail(&old, detail, text, window, cx)?;
         // A saved login belongs to one place and one user (GHSA-46cm-f6wh-mw2h): the window shows it beside them.
-        let moves = detail.leads() && has_login(&old);
+        let moves = detail.leads() && has_login(&old, &self.signs_shown(&old));
         if moves || !crate::session_editor::risky_changes(&old, &new, false).is_empty() {
             if let Some(why) = self.tree_lock_reason() {
                 return Err(why.into());

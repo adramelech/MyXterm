@@ -286,11 +286,8 @@ impl RunOnView {
         // The credentials' keychain records (login names) are read off the UI thread first (BUG-019); the preview
         // is built when they are in.
         let sessions = (self.sessions)(cx);
-        let unread: Vec<String> = sessions
-            .iter()
-            .filter(|e| self.selected.contains(&e.id))
-            .flat_map(|e| crate::vault_io::uncached_for(e, &[]))
-            .collect();
+        let selected = sessions.iter().filter(|e| self.selected.contains(&e.id));
+        let unread = crate::vault_io::uncached_of(&crate::place::signs_all(selected), &[]);
         if !unread.is_empty() {
             if self._read.is_some() {
                 return;

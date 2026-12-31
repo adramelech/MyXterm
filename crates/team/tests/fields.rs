@@ -154,6 +154,17 @@ fn full() -> Entry {
             ]
             .into(),
         },
+        own: Own {
+            sign_in: true,
+            root: true,
+        },
+        agreed: Some(Agreed {
+            v: 1,
+            credential: s("MARKagreed"),
+            root: Some(BecomeRoot::Sudo),
+            place: "MARK".into(),
+            prod: true,
+        }),
         origin: Origin::Saved,
     }
 }
@@ -196,6 +207,10 @@ const STAYS: &[(&str, &str)] = &[
     (
         "makes it stricter; the engine's config is asked before it connects",
         "ssh.ask_sign_in ssh.engine ssh.files_only desktop.nla desktop.require_tls",
+    ),
+    (
+        "keeps this person's folder from giving it a login or root (SESS-002)",
+        "own.sign_in own.root",
     ),
     (
         "a signature tells a host nothing it could use elsewhere (review M4)",

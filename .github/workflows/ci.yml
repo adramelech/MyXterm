@@ -199,6 +199,12 @@ jobs:
       - name: Vault KDF timings (informational, never a gate)
         continue-on-error: true
         run: cargo run --profile fast -p vault-kdf --locked -- --quick
+      # SESS-002: a move in a list of 10,000 sessions that use their folder's login. 50 ms on the reference Mac; this
+      # runner may take three times that.
+      - name: Cost of a save with folder logins (optimized)
+        env:
+          MYXTERM_COST_FACTOR: "3"
+        run: cargo test --profile fast -p myxterm-sessions --lib --locked -- --nocapture --test-threads 1 _cost_at_10k
       - name: Build the desktop app (fast profile)
         run: |
           cargo build --profile fast -p myxterm-desktop -p myxterm-vnc-engine --locked

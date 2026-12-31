@@ -186,6 +186,20 @@ fn readable(s: &Snapshot) -> bool {
         .is_none_or(|t| myxterm_sessions::sessions_in(t).is_some())
 }
 
+/// A backup out of a file: what was agreed to about the folders' logins isn't taken over (SESS-002). A file can say that it
+/// is from this computer, but nobody can check that, so it always counts as one from another. Sessions that can't be read
+/// stay as they are here: [`readable`] refuses them. With whether there is a folder with a sign-in in it.
+fn from_elsewhere(s: Snapshot) -> (Snapshot, bool) {
+    const NAME: &str = "sessions.toml";
+    let folders = s
+        .text(NAME)
+        .is_some_and(myxterm_sessions::has_folder_sign_in);
+    match s.text(NAME).and_then(myxterm_sessions::without_agreements) {
+        Some(text) => (s.with_text(NAME, text), folders),
+        None => (s, folders),
+    }
+}
+
 /// The sessions that are PROD now and would have no PROD guards after the restore.
 fn prod_lost(now: &[Entry], s: &Snapshot) -> usize {
     let next = s
@@ -197,8 +211,9 @@ fn prod_lost(now: &[Entry], s: &Snapshot) -> usize {
     env_labels::guards_lost(now, next.as_deref().unwrap_or(now), labels.as_ref())
 }
 
-/// The question before a restore is prepared. `file`: it came from a file, not from this computer's history.
-fn restore_card(s: &Snapshot, file: bool, prod: usize) -> sidebar_tree::Confirm {
+/// The question before a restore is prepared. `file`: it came from a file, not from this computer's history; `asks_again`:
+/// folders in it have a login, which each session is asked about anew ([`from_elsewhere`]).
+fn restore_card(s: &Snapshot, file: bool, asks_again: bool, prod: usize) -> sidebar_tree::Confirm {
     let mut lines = vec![
         tr!(
             safety,
@@ -216,6 +231,15 @@ fn restore_card(s: &Snapshot, file: bool, prod: usize) -> sidebar_tree::Confirm 
         )
         .into(),
     ];
+    if asks_again {
+        lines.push(
+            tr!(
+                safety,
+                "Which sessions may use the login of their folder isn't taken from the file: MyXterm asks again before the first use."
+            )
+            .into(),
+        );
+    }
     if file {
         lines.push(
             tr!(
@@ -465,25 +489,30 @@ impl Workspace {
 
     /// Reads a backup, then asks before anything is prepared.
     fn restore_from(&mut self, path: PathBuf, file: bool, cx: &mut Context<Self>) {
-        let read = cx.background_spawn(async move { Snapshot::read(&path) });
+        let read = cx.background_spawn(async move {
+            Snapshot::read(&path).map(|s| match file {
+                true => from_elsewhere(s),
+                false => (s, false),
+            })
+        });
         cx.spawn(async move |this, cx| {
             let s = read.await;
             let _ = this.update(cx, |ws, cx| match s {
-                Ok(s) => ws.ask_restore(s, file, cx),
+                Ok((s, asks_again)) => ws.ask_restore(s, file, asks_again, cx),
                 Err(e) => ws.backups_say(tr!("Not restored: {e}.", e = e), true, cx),
             });
         })
         .detach();
     }
 
-    fn ask_restore(&mut self, s: Snapshot, file: bool, cx: &mut Context<Self>) {
+    fn ask_restore(&mut self, s: Snapshot, file: bool, asks_again: bool, cx: &mut Context<Self>) {
         if !readable(&s) {
             let text = tr!("Not restored: this version of MyXterm can't read the sessions in it.");
             return self.backups_say(text.into(), true, cx);
         }
         let prod = prod_lost(self.store.as_ref().map_or(&[], |s| s.entries()), &s);
         self.in_main(cx, move |ws, window, cx| {
-            ws.ask_modal(|| restore_card(&s, file, prod), window, cx)
+            ws.ask_modal(|| restore_card(&s, file, asks_again, prod), window, cx)
         });
     }
 
@@ -830,7 +859,7 @@ impl Workspace {
                 .h(px(22.0))
                 .on_click(cx.listener(|ws, _, _, cx| {
                     if let Some(s) = ws.backups.rescue.clone() {
-                        ws.ask_restore(*s, false, cx);
+                        ws.ask_restore(*s, false, false, cx);
                     }
                 })),
             )

@@ -17,6 +17,10 @@ pub(super) struct Asking {
     pub names: std::collections::HashMap<usize, (Dest, Option<String>)>,
     /// The question on the card now.
     pub who: Option<Question>,
+    /// Whether what a pane's folder gives may be used there (SESS-002). It comes before the user name.
+    pub folder: Option<folder_login::Question>,
+    /// "Not now" was said to these, for the connect that follows.
+    pub not_now: folder_login::NotNow,
     /// A quick connection that waits for its user name.
     pub quick: Option<Quick>,
 }
@@ -310,6 +314,7 @@ impl Workspace {
         if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
             t.ask.who = None;
             t.ask.names.clear();
+            t.ask.not_now.clear();
             t.ready_asked = false;
             window.focus(&t.connect_focus, cx);
         }
@@ -329,6 +334,9 @@ impl Workspace {
         let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) else {
             return;
         };
+        if t.ask.folder.is_some() {
+            return self.folder_key(key, ev, window, cx);
+        }
         let Some(q) = &t.ask.who else { return };
         let mut guard = q.guard.borrow_mut();
         if k.modifiers.platform || k.modifiers.control {
