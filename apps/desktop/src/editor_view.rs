@@ -1300,6 +1300,8 @@ impl EditorView {
         let Some(before) = self.before.take() else {
             return;
         };
+        // The button goes away. A new question takes the keyboard again.
+        window.focus(&self.focus, cx);
         if let Some((fc, way)) = before.through {
             // Agreed was to that way, not to what it may have become since.
             if !way.same(&fc.read(cx).way()) {
@@ -1312,7 +1314,6 @@ impl EditorView {
                 *now = way;
             }
         }
-        window.focus(&self.focus, cx);
         self.go_on(cx);
     }
 
@@ -3278,6 +3279,13 @@ impl Render for EditorView {
             .on_action(cx.listener(|v, _: &crate::Paste, w, cx| v.paste(w, cx)))
             .on_action(cx.listener(|v, _: &crate::Find, w, cx| v.open_find(w, cx)))
             .on_action(cx.listener(|v, k: &Key, w, cx| v.act(k, w, cx)))
+            // On a question's buttons: in the text Escape is one of its keys.
+            .on_key_down(cx.listener(|v, ev: &KeyDownEvent, w, cx| {
+                if crate::files_panel::combo(&ev.keystroke) == "escape" {
+                    v.escape(w, cx);
+                    cx.stop_propagation();
+                }
+            }))
             .child(self.strip(cx))
             .children(self.bar(cx))
             .children(self.asks(cx))

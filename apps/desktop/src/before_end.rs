@@ -41,6 +41,7 @@ pub(crate) fn goes() {
 }
 
 /// Whether MyXterm has to stay open. It asks then, as soon as it can.
+#[cfg(any(target_os = "macos", windows, test))]
 fn waits() -> bool {
     let unsaved = UNSAVED.lock().unwrap_or_else(PoisonError::into_inner);
     let stays =

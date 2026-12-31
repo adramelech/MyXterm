@@ -80,9 +80,14 @@ impl Open<'_> {
         self.cx.run_until_parked();
     }
 
-    fn keys(&mut self, mac: &str, other: &str) {
+    fn keys(&mut self, mac: &'static str, other: &'static str) {
         let keys = if crate::platform::IS_MAC { mac } else { other };
-        self.cx.simulate_keystrokes(keys);
+        for key in keys.split(' ') {
+            self.cx.simulate_keystrokes(key);
+            // A button is pressed when the key comes up again.
+            let keystroke = gpui::Keystroke::parse(key).expect("a key");
+            self.cx.simulate_event(gpui::KeyUpEvent { keystroke });
+        }
         self.rest();
     }
 
@@ -300,6 +305,9 @@ fn a_lost_connection_keeps_the_text(cx: &mut TestAppContext) {
     offer(o, vec![elsewhere.clone(), same.clone()]);
     o.fc = Some(same);
     assert!(!o.sees("editor-save-now"));
+    // The save that was cut off may have arrived: a look comes first.
+    assert!(matches!(o.last(), TestTab::Look(None)) && o.sent().is_empty());
+    o.said(TabEdit::Looked(myxterm_files::EditFound::Old));
     assert_eq!(o.sent(), [b"xa=1\n"]);
     o.saved();
     assert!(!o.unsaved());
@@ -396,7 +404,9 @@ fn production_and_an_emptied_file_take_the_button(cx: &mut TestAppContext) {
     o.keys("escape", "escape");
     assert!(!o.sees("editor-save-now"));
     o.save();
-    o.keys("tab enter", "tab enter");
+    // Tab, which the workspace binds.
+    o.cx.update(|w, cx| w.focus_next(cx));
+    o.keys("enter", "enter");
     assert_eq!(o.sent().len(), 1);
 }
 
