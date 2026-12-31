@@ -38,6 +38,7 @@ mod times;
 
 pub use feed::Feeder;
 pub use filter::{OutputFilter, RawWriter};
+pub mod picture;
 pub use grid::{Grid, MAX_COLS, MAX_ROWS};
 pub use links::{LinkAction, LinkTable, Why};
 pub use long_lines::Sideways;
@@ -773,6 +774,7 @@ impl Session {
             size: size_cell.clone(),
             output: output_since_find.clone(),
             quiet,
+            listener: listener.clone(),
         };
         let handle = stream::start(
             spec,
@@ -1077,6 +1079,13 @@ impl Session {
 
     /// The size of the view. No effect once the stream decides it ([`Grid::resize`]).
     pub fn resize(&mut self, size: Size) {
+        if size.cols >= 2
+            && size.rows >= 1
+            && self.size.remote()
+            && let Io::Stream(h) = &self.io
+        {
+            h.wanted(size);
+        }
         if size == self.size() || size.cols < 2 || size.rows < 1 {
             return;
         }

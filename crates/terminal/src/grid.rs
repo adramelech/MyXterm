@@ -43,6 +43,11 @@ impl SizeCell {
         self.packed.store(v, Ordering::Release);
     }
 
+    /// From now on the stream decides the size.
+    pub(crate) fn take_over(&self) {
+        self.remote.store(true, Ordering::Release);
+    }
+
     pub(crate) fn remote(&self) -> bool {
         self.remote.load(Ordering::Acquire)
     }
@@ -68,7 +73,7 @@ pub(crate) fn from_view(
     true
 }
 
-fn apply(t: &mut Term<Listener>, long: &LongLines, size: Size) {
+pub(crate) fn apply(t: &mut Term<Listener>, long: &LongLines, size: Size) {
     let kept = (long.active(t.mode())).then(|| long_lines::before_resize(t, &mut long.state()));
     t.resize(size);
     feed::drop_blank_history(t);
@@ -85,13 +90,14 @@ pub struct Grid {
     pub(crate) size: Arc<SizeCell>,
     pub(crate) output: Arc<AtomicBool>,
     pub(crate) quiet: Arc<AtomicBool>,
+    pub(crate) listener: Listener,
 }
 
 impl Grid {
     /// From now on the stream decides the size: [`crate::Session::resize`] has no effect any more.
     pub fn resize(&self, cols: u16, rows: u16) {
         let mut t = self.term.lock();
-        self.size.remote.store(true, Ordering::Release);
+        self.size.take_over();
         let old = self.size.get();
         let size = Size {
             cols: cols.clamp(2, MAX_COLS),
