@@ -225,6 +225,12 @@ pub(crate) fn uncached_of(
     for (entry, signs) in entries {
         // Its own or its folder's; none when it asks each time (issue #465).
         add(signs.credential.as_ref());
+        // Issue #539: without one, the card may name the login of another session for the same computer and account.
+        if signs.credential.is_none() {
+            for id in crate::same_login::logins(entry) {
+                add(Some(&id));
+            }
+        }
         add(entry.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref()));
         let gateway = entry.desktop.gateway.as_ref();
         add(gateway.and_then(|g| g.credential.as_ref()));

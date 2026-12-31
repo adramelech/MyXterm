@@ -5172,6 +5172,11 @@ src = "Pause or resume transfers"
 tgt = "Pausar ou retomar transferências"
 draft = "machine"
 
+[msg.280fc9521b89df0c]
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+tgt = "Com “Lembrar esta senha” marcada, esta sessão passa a entrar com ela; nada é salvo duas vezes."
+draft = "machine"
+
 [msg.281ef7c9702c4714]
 src = "Log automatically"
 tgt = "Registrar automaticamente"
@@ -6244,6 +6249,11 @@ draft = "machine"
 [msg.306aa08519a2cf7e]
 src = "Discard changes to {name}"
 tgt = "Descartar alterações em {name}"
+draft = "machine"
+
+[msg.306bbb244a26b0f7]
+src = "Always sign in to this session with it (after a successful sign-in)"
+tgt = "Sempre entrar nesta sessão com ela (após uma entrada bem-sucedida)"
 draft = "machine"
 
 [msg.306c780d5e8b7783]
@@ -9835,6 +9845,11 @@ src = "Height"
 tgt = "Altura"
 draft = "machine"
 
+[msg.4bd34752ef047a25]
+src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
+tgt = "“{label}” está salva para este computador e esta conta (sessão “{session}”). Ela só é usada se você a escolher."
+draft = "machine"
+
 [msg.4be001110e9ad039]
 src = "The token ID looks like this: user@pve!name"
 tgt = "O ID do token tem este formato: user@pve!name"
@@ -13344,6 +13359,11 @@ src = "Not saved: {e}."
 tgt = "Não salvo: {e}."
 draft = "machine"
 
+[msg.6751280079bbb7a7]
+src = "This computer is PROD: Connect asks once more."
+tgt = "Este computador é PROD: Conectar pergunta mais uma vez."
+draft = "machine"
+
 [msg.6756680e54832208]
 src_one = "Saved {n} file to {dir}."
 src_other = "Saved {n} files to {dir}."
@@ -14451,6 +14471,11 @@ src_other = "{n} items are the same on both sides."
 tgt_one = "{n} item é igual nos dois lados."
 tgt_many = "{n} itens são iguais nos dois lados."
 tgt_other = "{n} itens são iguais nos dois lados."
+draft = "machine"
+
+[msg.7070f36d6bcdbc23]
+src = "Use “{label}”"
+tgt = "Usar “{label}”"
 draft = "machine"
 
 [msg.707682d089bdf3c4]

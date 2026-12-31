@@ -5172,6 +5172,11 @@ src = "Pause or resume transfers"
 tgt = "Suspendre ou reprendre les transferts"
 draft = "machine"
 
+[msg.280fc9521b89df0c]
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+tgt = "Si « Mémoriser ce mot de passe » est coché, cette session l’utilisera désormais ; rien n’est enregistré deux fois."
+draft = "machine"
+
 [msg.281ef7c9702c4714]
 src = "Log automatically"
 tgt = "Journaliser automatiquement"
@@ -6244,6 +6249,11 @@ draft = "machine"
 [msg.306aa08519a2cf7e]
 src = "Discard changes to {name}"
 tgt = "Abandonner les modifications de {name}"
+draft = "machine"
+
+[msg.306bbb244a26b0f7]
+src = "Always sign in to this session with it (after a successful sign-in)"
+tgt = "Toujours ouvrir cette session avec lui (après une connexion réussie)"
 draft = "machine"
 
 [msg.306c780d5e8b7783]
@@ -9835,6 +9845,11 @@ src = "Height"
 tgt = "Hauteur"
 draft = "machine"
 
+[msg.4bd34752ef047a25]
+src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
+tgt = "« {label} » est enregistré pour cet ordinateur et ce compte (session « {session} »). Il n’est utilisé que si vous le choisissez."
+draft = "machine"
+
 [msg.4be001110e9ad039]
 src = "The token ID looks like this: user@pve!name"
 tgt = "L’ID du jeton a cette forme : user@pve!name"
@@ -13344,6 +13359,11 @@ src = "Not saved: {e}."
 tgt = "Non enregistré : {e}."
 draft = "machine"
 
+[msg.6751280079bbb7a7]
+src = "This computer is PROD: Connect asks once more."
+tgt = "Cet ordinateur est PROD : Connecter demande une confirmation de plus."
+draft = "machine"
+
 [msg.6756680e54832208]
 src_one = "Saved {n} file to {dir}."
 src_other = "Saved {n} files to {dir}."
@@ -14451,6 +14471,11 @@ src_other = "{n} items are the same on both sides."
 tgt_one = "{n} élément est identique des deux côtés."
 tgt_many = "{n} éléments sont identiques des deux côtés."
 tgt_other = "{n} éléments sont identiques des deux côtés."
+draft = "machine"
+
+[msg.7070f36d6bcdbc23]
+src = "Use “{label}”"
+tgt = "Utiliser « {label} »"
 draft = "machine"
 
 [msg.707682d089bdf3c4]

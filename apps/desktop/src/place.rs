@@ -144,6 +144,82 @@ pub(crate) fn still_on(e: &Entry, engine: Engine, credential: &str) -> Still {
     })
 }
 
+/// Another saved session that leads to the same computer the same way, and its own login (issue #539).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Twin {
+    pub(crate) session: String,
+    pub(crate) name: String,
+    pub(crate) credential: String,
+    pub(crate) prod: bool,
+}
+
+/// The saved sessions whose login could be offered to `e`, which has none: same kind and engine, same computer, same way,
+/// same account. A folder's login is no such login: that one is agreed to by itself (SESS-002). Without a user in `e` a
+/// remote desktop's twins may have any; the caller offers one only when there is a single account.
+pub(crate) fn twins(e: &Entry) -> Vec<Twin> {
+    now().map_or_else(Vec::new, |now| now.look(|all| twins_in(e, all)))
+}
+
+fn twins_in(e: &Entry, all: &[Entry]) -> Vec<Twin> {
+    // Nothing is offered to a host that isn't saved here, nor where the person wants to be asked each time (#465).
+    if !is_saved(e) || !matches!(e.kind, Kind::Ssh | Kind::Rdp) || e.ssh.ask_sign_in {
+        return Vec::new();
+    }
+    let host = e.host.trim();
+    all.iter()
+        // The cheap looks first: this runs over every saved session.
+        .filter(|t| t.kind == e.kind && t.id != e.id && t.credential.is_some())
+        .filter(|t| t.host.trim().eq_ignore_ascii_case(host))
+        .filter(|t| is_twin(e, t))
+        .filter_map(|t| {
+            Some(Twin {
+                session: t.id.clone(),
+                name: t.name.clone(),
+                credential: Resolved::own(t).credential?,
+                prod: t.is_prod(),
+            })
+        })
+        .collect()
+}
+
+fn is_twin(e: &Entry, t: &Entry) -> bool {
+    let user = |e: &Entry| {
+        let user = e.user.as_deref().map(str::trim).filter(|u| !u.is_empty());
+        user.map(|u| match e.kind {
+            // Windows' names don't care about capitals.
+            Kind::Rdp => u.to_lowercase(),
+            _ => u.to_string(),
+        })
+    };
+    let (own, other) = (user(e), user(t));
+    let same_user = own == other || (e.kind == Kind::Rdp && own.is_none());
+    let mut there = t.clone();
+    there.user.clone_from(&e.user);
+    same_user && t.ssh.engine() == e.ssh.engine() && of(&there) == of(e)
+}
+
+/// Whether the login of `twin` may still go out for `e`: both sessions lead where they led when it was offered, `twin`'s is
+/// still that login, and `e` got no other one meanwhile.
+pub(crate) fn still_twin(e: &Entry, twin: &Twin) -> Still {
+    let (e, twin) = (e.clone(), twin.clone());
+    Still::new(move || {
+        now().is_some_and(|now| {
+            now.look(|all| {
+                let e_now = all.iter().find(|n| n.id == e.id);
+                e_now.is_some_and(|n| {
+                    of(n) == of(&e)
+                        && n.ssh.engine() == e.ssh.engine()
+                        && (n.credential.is_none()
+                            || n.credential.as_ref() == Some(&twin.credential))
+                        && twins_in(n, all)
+                            .iter()
+                            .any(|t| t.session == twin.session && t.credential == twin.credential)
+                })
+            })
+        })
+    })
+}
+
 /// [`still`] for the login of the session's proxy.
 pub(crate) fn still_proxy(e: &Entry, credential: &str) -> Still {
     still_named(e, credential, |e| {
@@ -347,8 +423,42 @@ mod tests {
             }
             assert!(still.holds());
         }
+        // Another session's login (issue #539): offered as long as both sessions lead there and it is still that one's.
+        let mut twin = Entry {
+            name: "db again".into(),
+            credential: None,
+            ..e.clone()
+        };
+        twin.id = String::new();
+        twin.id = store.add(twin.clone()).expect("add");
+        let twin = store.get(&twin.id).expect("session").clone();
+        let from = twins(&twin);
+        assert_eq!(from.len(), 1);
+        assert_eq!((&*from[0].name, &*from[0].credential), ("db", "c-1"));
+        let still_offered = still_twin(&twin, &from[0]);
+        assert!(still_offered.holds());
+        let edits: [(bool, bool, Edit); 8] = [
+            (false, true, |e| e.name = "renamed".into()),
+            (false, false, |e| e.host = "10.0.0.6".into()),
+            (false, false, |e| e.credential = Some("c-2".into())),
+            (false, false, |e| e.credential = None),
+            (true, true, |e| e.name = "renamed too".into()),
+            (true, false, |e| e.port = Some(2222)),
+            (true, false, |e| e.credential = Some("c-2".into())),
+            // What "always" saves: the connection it was pressed for goes on.
+            (true, true, |e| e.credential = Some("c-1".into())),
+        ];
+        for (n, (own, holds, edit)) in edits.iter().enumerate() {
+            let was = if *own { &twin } else { &e };
+            let mut now = was.clone();
+            edit(&mut now);
+            store.update(now).expect("update");
+            assert_eq!(still_offered.holds(), *holds, "twin edit {n}");
+            store.update(was.clone()).expect("back");
+            assert!(still_offered.holds(), "twin back {n}");
+        }
         store.remove(&e.id).expect("remove");
-        assert!(!still.holds(), "deleted");
+        assert!(!still.holds() && !still_offered.holds(), "deleted");
         let host = Entry {
             origin: Origin::SshConfig,
             ..e
@@ -357,6 +467,86 @@ mod tests {
             super::still(&host, "c-1").holds(),
             "nothing here can edit it"
         );
+    }
+
+    #[test]
+    fn only_the_same_computer_way_engine_and_account_is_a_twin() {
+        let session = |id: &str| {
+            let mut e = Entry {
+                id: id.into(),
+                name: id.into(),
+                host: "db.lab".into(),
+                user: Some("ops".into()),
+                ..Entry::default()
+            };
+            // The system's ssh may read another port from ~/.ssh/config: there 22 isn't the same as no port.
+            e.ssh.engine = Some(Engine::Builtin);
+            e
+        };
+        let e = session("new");
+        let mut good = session("old");
+        good.credential = Some("c-1".into());
+        let names = |e: &Entry, t: Entry| {
+            let found = twins_in(e, &[e.clone(), t]);
+            found.into_iter().map(|t| t.credential).collect::<Vec<_>>()
+        };
+        assert_eq!(names(&e, good.clone()), ["c-1"]);
+        type Edit = fn(&mut Entry);
+        let same: [(&str, Edit); 3] = [
+            ("capitals and spaces in the host", |t| {
+                t.host = " DB.LAB ".into()
+            }),
+            ("the usual port written out", |t| t.port = Some(22)),
+            ("folder and environment", |t| {
+                t.folder = vec!["Rack".into()];
+                t.environment = Some("PROD".into());
+            }),
+        ];
+        for (what, edit) in same {
+            let mut t = good.clone();
+            edit(&mut t);
+            assert_eq!(names(&e, t), ["c-1"], "{what}");
+        }
+        let other: [(&str, Edit); 9] = [
+            ("host", |t| t.host = "db2.lab".into()),
+            ("port", |t| t.port = Some(2222)),
+            ("user", |t| t.user = Some("root".into())),
+            ("capitals in an SSH user", |t| t.user = Some("OPS".into())),
+            ("no user", |t| t.user = None),
+            ("way", |t| t.jump = Some("ops@gw.lab".into())),
+            ("kind", |t| t.kind = Kind::Rdp),
+            ("engine", |t| {
+                t.ssh.engine = Some(match t.ssh.engine() {
+                    Engine::Builtin => Engine::System,
+                    Engine::System => Engine::Builtin,
+                })
+            }),
+            ("no login", |t| t.credential = None),
+        ];
+        for (what, edit) in other {
+            let mut t = good.clone();
+            edit(&mut t);
+            assert!(names(&e, t).is_empty(), "{what}");
+        }
+        // Asked each time, or not saved here: nothing is offered.
+        let mut asks = e.clone();
+        asks.ssh.ask_sign_in = true;
+        assert!(names(&asks, good.clone()).is_empty());
+        let host = Entry {
+            origin: Origin::SshConfig,
+            ..e.clone()
+        };
+        assert!(names(&host, good.clone()).is_empty());
+        // Remote desktops: names without capitals; without a user the caller looks at every account.
+        let rdp = |e: &Entry, user: Option<&str>| Entry {
+            kind: Kind::Rdp,
+            user: user.map(Into::into),
+            ..e.clone()
+        };
+        let win = rdp(&good, Some("LAB\\Ops"));
+        assert_eq!(names(&rdp(&e, Some("lab\\ops")), win.clone()), ["c-1"]);
+        assert_eq!(names(&rdp(&e, None), win.clone()), ["c-1"]);
+        assert!(names(&rdp(&e, Some("admin")), win).is_empty());
     }
 
     #[test]

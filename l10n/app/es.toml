@@ -5172,6 +5172,11 @@ src = "Pause or resume transfers"
 tgt = "Pausar o reanudar transferencias"
 draft = "machine"
 
+[msg.280fc9521b89df0c]
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+tgt = "Con «Recordar esta contraseña» marcada, esta sesión la usará a partir de ahora; no se guarda nada dos veces."
+draft = "machine"
+
 [msg.281ef7c9702c4714]
 src = "Log automatically"
 tgt = "Registrar automáticamente"
@@ -6244,6 +6249,11 @@ draft = "machine"
 [msg.306aa08519a2cf7e]
 src = "Discard changes to {name}"
 tgt = "Descartar cambios de {name}"
+draft = "machine"
+
+[msg.306bbb244a26b0f7]
+src = "Always sign in to this session with it (after a successful sign-in)"
+tgt = "Iniciar siempre esta sesión con ella (tras un inicio de sesión correcto)"
 draft = "machine"
 
 [msg.306c780d5e8b7783]
@@ -9835,6 +9845,11 @@ src = "Height"
 tgt = "Alto"
 draft = "machine"
 
+[msg.4bd34752ef047a25]
+src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
+tgt = "«{label}» está guardada para este equipo y esta cuenta (sesión «{session}»). No se usa si no la elige."
+draft = "machine"
+
 [msg.4be001110e9ad039]
 src = "The token ID looks like this: user@pve!name"
 tgt = "El ID del token tiene esta forma: user@pve!name"
@@ -13344,6 +13359,11 @@ src = "Not saved: {e}."
 tgt = "No guardado: {e}."
 draft = "machine"
 
+[msg.6751280079bbb7a7]
+src = "This computer is PROD: Connect asks once more."
+tgt = "Este equipo es PROD: Conectar pregunta una vez más."
+draft = "machine"
+
 [msg.6756680e54832208]
 src_one = "Saved {n} file to {dir}."
 src_other = "Saved {n} files to {dir}."
@@ -14451,6 +14471,11 @@ src_other = "{n} items are the same on both sides."
 tgt_one = "{n} elemento es igual en ambos lados."
 tgt_many = "{n} elementos son iguales en ambos lados."
 tgt_other = "{n} elementos son iguales en ambos lados."
+draft = "machine"
+
+[msg.7070f36d6bcdbc23]
+src = "Use “{label}”"
+tgt = "Usar «{label}»"
 draft = "machine"
 
 [msg.707682d089bdf3c4]

@@ -5049,6 +5049,11 @@ kind = "plain"
 src = "Pause or resume transfers"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.280fc9521b89df0c]
+kind = "plain"
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.281ef7c9702c4714]
 kind = "plain"
 src = "Log automatically"
@@ -6100,6 +6105,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "button"
 src = "Discard changes to {name}"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.306bbb244a26b0f7]
+kind = "plain"
+src = "Always sign in to this session with it (after a successful sign-in)"
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.306c780d5e8b7783]
 kind = "plain"
@@ -9619,6 +9629,11 @@ ctx = "drop-down terminal"
 src = "Height"
 files = ["apps/desktop/src/drop_terminal.rs"]
 
+[msg.4bd34752ef047a25]
+kind = "safety"
+src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
+files = ["apps/desktop/src/same_login.rs"]
+
 [msg.4be001110e9ad039]
 kind = "plain"
 src = "The token ID looks like this: user@pve!name"
@@ -13060,6 +13075,11 @@ kind = "plain"
 src = "Not saved: {e}."
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/sidebar_snippets.rs"]
 
+[msg.6751280079bbb7a7]
+kind = "safety"
+src = "This computer is PROD: Connect asks once more."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.6756680e54832208]
 kind = "plain"
 src_one = "Saved {n} file to {dir}."
@@ -14135,6 +14155,11 @@ kind = "plain"
 src_one = "{n} item is the same on both sides."
 src_other = "{n} items are the same on both sides."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.7070f36d6bcdbc23]
+kind = "safety"
+src = "Use “{label}”"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.707682d089bdf3c4]
 kind = "plain"

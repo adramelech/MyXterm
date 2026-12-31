@@ -60,6 +60,12 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("folder-login-page", |ws, w, cx| {
         ws.folder_sign_in_for_picture("page", w, cx)
     }),
+    ("same-login-ssh", |ws, w, cx| {
+        ws.same_login_for_picture(Kind::Ssh, w, cx)
+    }),
+    ("same-login-rdp", |ws, w, cx| {
+        ws.same_login_for_picture(Kind::Rdp, w, cx)
+    }),
     ("ports", |ws, w, cx| {
         ws.open_nettools(w, cx);
         let page = ws.tabs.iter().find_map(|t| match t {

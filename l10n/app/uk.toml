@@ -5172,6 +5172,11 @@ src = "Pause or resume transfers"
 tgt = "Призупинити або продовжити передачі"
 draft = "machine"
 
+[msg.280fc9521b89df0c]
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+tgt = "Якщо позначено «Запам’ятати цей пароль», цей сеанс і надалі входитиме з ним; удруге нічого не зберігається."
+draft = "machine"
+
 [msg.281ef7c9702c4714]
 src = "Log automatically"
 tgt = "Вести журнал автоматично"
@@ -6244,6 +6249,11 @@ draft = "machine"
 [msg.306aa08519a2cf7e]
 src = "Discard changes to {name}"
 tgt = "Відкинути зміни в {name}"
+draft = "machine"
+
+[msg.306bbb244a26b0f7]
+src = "Always sign in to this session with it (after a successful sign-in)"
+tgt = "Завжди входити в цей сеанс із ним (після успішного входу)"
 draft = "machine"
 
 [msg.306c780d5e8b7783]
@@ -9835,6 +9845,11 @@ src = "Height"
 tgt = "Висота"
 draft = "machine"
 
+[msg.4bd34752ef047a25]
+src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
+tgt = "«{label}» збережено для цього комп’ютера й цього облікового запису (сеанс «{session}»). Він використовується, лише якщо ви його виберете."
+draft = "machine"
+
 [msg.4be001110e9ad039]
 src = "The token ID looks like this: user@pve!name"
 tgt = "ID токена має такий вигляд: user@pve!name"
@@ -13344,6 +13359,11 @@ src = "Not saved: {e}."
 tgt = "Не збережено: {e}."
 draft = "machine"
 
+[msg.6751280079bbb7a7]
+src = "This computer is PROD: Connect asks once more."
+tgt = "Цей комп’ютер — PROD: «Підключитися» запитає ще раз."
+draft = "machine"
+
 [msg.6756680e54832208]
 src_one = "Saved {n} file to {dir}."
 src_other = "Saved {n} files to {dir}."
@@ -14451,6 +14471,11 @@ src_other = "{n} items are the same on both sides."
 tgt_one = "{n} елемент однаковий з обох боків."
 tgt_few = "{n} елементи однакові з обох боків."
 tgt_many = "{n} елементів однакові з обох боків."
+draft = "machine"
+
+[msg.7070f36d6bcdbc23]
+src = "Use “{label}”"
+tgt = "Використати «{label}»"
 draft = "machine"
 
 [msg.707682d089bdf3c4]

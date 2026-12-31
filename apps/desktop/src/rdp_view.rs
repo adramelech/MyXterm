@@ -33,6 +33,7 @@ pub use monitors::{Display, displays};
 
 use crate::app_settings::RdpSharp;
 use crate::rdp_files::{Download, Next, Offer, OfferedFile, Sending};
+use crate::same_login::SameLogin;
 use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
@@ -1088,6 +1089,12 @@ pub struct RdpView {
     credential: Named,
     /// Whether the session still leads here and names `credential`.
     still: myxterm_sshterm::broker::Still,
+    /// `credential` is another session's for this computer and account (issue #539), offered by name.
+    same: Option<SameLogin>,
+    /// "Always sign in to this session with it" is ticked.
+    always: bool,
+    /// This connection signs in with it, and it becomes this session's own if the server takes it.
+    pending_assign: bool,
     /// What `still` said, while the sign-in card is being drawn: it reads the sessions file, and drawing asks about ten
     /// times. `None` at every other moment, so whatever sends a password asks anew.
     drawing: std::cell::Cell<Option<bool>>,
@@ -1344,6 +1351,8 @@ struct Login {
     users: usize,
     blank: bool,
     update_saved: bool,
+    /// `credential` is another session's (issue #539): named, not ticked.
+    same: Option<SameLogin>,
 }
 
 /// Whether `entry` still leads to the same computer and names `credential`, asked anew at every use.
@@ -1354,6 +1363,32 @@ fn still_of(entry: &Entry, credential: &Named) -> myxterm_sshterm::broker::Still
 impl Login {
     fn of(entry: &Entry, saved: bool, prod: bool) -> Login {
         let credential = crate::ssh_tab::credential_label(entry);
+        // Not for a session with a login that can't be used, nor while its folder's waits for an answer.
+        let asks = || {
+            saved
+                && !entry.has_no_password()
+                && crate::place::signs(entry).credential.is_none()
+                && crate::place::offered(entry).is_none()
+        };
+        if credential.is_none()
+            && asks()
+            && let Some(same) = crate::same_login::find(entry, entry.user.as_deref())
+        {
+            return Login {
+                use_credential: false,
+                new_place: false,
+                unproven: same.unproven,
+                users: crate::vault_io::sessions_using(&same.twin.credential),
+                blank: false,
+                update_saved: false,
+                credential: Some((
+                    same.twin.credential.clone(),
+                    same.label.clone(),
+                    Some(same.user.clone()),
+                )),
+                same: Some(same),
+            };
+        }
         // Refused earlier in this run (the password was changed on the server): the card asks for the new one.
         let refused = (credential.as_ref()).is_some_and(|c| crate::ssh_tab::is_rejected(&c.0));
         let users = (credential.as_ref()).map_or(0, |c| crate::vault_io::sessions_using(&c.0));
@@ -1369,7 +1404,24 @@ impl Login {
             blank: saved && entry.has_no_password(),
             update_saved: refused && update_default(prod, users),
             credential,
+            same: None,
         }
+    }
+
+    /// Whether the login may still go out, asked anew at every use.
+    fn still(&self, entry: &Entry) -> myxterm_sshterm::broker::Still {
+        match &self.same {
+            Some(same) => same.still(entry),
+            None => still_of(entry, &self.credential),
+        }
+    }
+
+    /// Who signs in, for the user's field: another session's account isn't filled in before its login is chosen.
+    fn user(&self, entry: &Entry) -> String {
+        let own = self.credential.as_ref().filter(|_| self.same.is_none());
+        (entry.user.clone())
+            .or_else(|| own.and_then(|c| c.2.clone()))
+            .unwrap_or_default()
     }
 }
 
@@ -1382,11 +1434,7 @@ impl RdpView {
             .as_deref()
             .is_some_and(myxterm_sessions::is_prod_env);
         let login = Login::of(entry, saved, prod);
-        let user_value = entry
-            .user
-            .clone()
-            .or_else(|| login.credential.as_ref().and_then(|c| c.2.clone()))
-            .unwrap_or_default();
+        let user_value = login.user(entry);
         let user = cx.new(|cx| {
             TextInput::new(
                 tr!("User name (DOMAIN\\user or user@domain)"),
@@ -1490,7 +1538,10 @@ impl RdpView {
             vault_task: None,
             save_task: None,
             sequence: None,
-            still: still_of(entry, &login.credential),
+            still: login.still(entry),
+            same: login.same,
+            always: false,
+            pending_assign: false,
             drawing: std::cell::Cell::new(None),
             credential: login.credential,
             signs,
@@ -1681,9 +1732,7 @@ impl RdpView {
         let other = id(&self.credential) != id(&login.credential)
             || self.entry.desktop.gateway != entry.desktop.gateway;
         if other || self.entry.user != entry.user {
-            let user = (entry.user.clone())
-                .or_else(|| login.credential.as_ref().and_then(|c| c.2.clone()))
-                .unwrap_or_default();
+            let user = login.user(&entry);
             self.user.update(cx, |u, cx| u.set_text(&user, cx));
         }
         if other || self.entry.has_no_password() != entry.has_no_password() {
@@ -1696,8 +1745,10 @@ impl RdpView {
         self.credential_new_place = login.new_place;
         self.gateway.set(&entry, cx);
         self.credential_users = login.users;
-        self.still = still_of(&entry, &login.credential);
+        self.still = login.still(&entry);
         self.credential = login.credential;
+        self.same = login.same;
+        self.always &= self.same.is_some();
         self.signs = crate::place::signs(&entry);
         self.folder.set(&entry, &self.signs, cx);
         self.entry = *entry;
@@ -2046,7 +2097,8 @@ impl RdpView {
     fn offer_update(&mut self) {
         self.credential_users =
             (self.credential.as_ref()).map_or(0, |c| crate::vault_io::sessions_using(&c.0));
-        self.update_saved = update_default(self.prod, self.credential_users);
+        // Another session's password is replaced only by the person's own tick.
+        self.update_saved = self.same.is_none() && update_default(self.prod, self.credential_users);
     }
 
     fn paste_keys_released(&mut self) {
@@ -2841,6 +2893,7 @@ impl RdpView {
         self.notice = None;
         self.ended_system_first = false;
         self.pending_remember = None;
+        self.pending_assign = false;
         self.vault_task = None;
         // An edit that waited: the card shows where the session leads now, and Connect is pressed for that.
         let was = self.endpoint.clone();
@@ -2865,7 +2918,12 @@ impl RdpView {
                 return;
             }
         };
-        if self.prod && !prod_confirmed(self.armed, std::time::Instant::now()) {
+        // Another session's login goes to a PROD computer only after a yes of its own, whatever this session says.
+        let prod = self.prod
+            || self.use_credential
+                && self.same.as_ref().is_some_and(|s| s.prod)
+                && self.login().is_some();
+        if prod && !prod_confirmed(self.armed, std::time::Instant::now()) {
             self.armed = Some(std::time::Instant::now());
             self.card_error = Some(tr!(
                 safety,
@@ -2954,6 +3012,7 @@ impl RdpView {
             }
         };
         self.gate = PasswordGate::new(self.source());
+        self.pending_assign = use_credential && self.offers_always() && self.always;
         self.connect_user = user.clone();
         let (domain, username) = split_domain(&user);
         self.sharp = sharp_for(self.sharp_own);
@@ -3036,7 +3095,9 @@ impl RdpView {
             // With the saved credential ticked the password's place is the hint, not a field.
             password: !(self.use_credential && self.login().is_some()) && !self.signs_in_blank(),
             blank: self.offers_blank(),
-            remember: self.refused_credential().is_some() || self.can_remember(),
+            remember: self.refused_credential().is_some()
+                || self.can_remember()
+                || self.offers_always(),
             connect: tab_supported(&self.entry).is_ok(),
         }
     }
@@ -3171,6 +3232,15 @@ impl RdpView {
             && !self.signs_in_blank()
     }
 
+    /// Whether the card offers to give this session the login of the other one that is ticked.
+    fn offers_always(&self) -> bool {
+        self.saved
+            && self.same.is_some()
+            && self.use_credential
+            && self.login().is_some()
+            && self.refused_credential().is_none()
+    }
+
     /// Whether the card shows "This account has no password": not while a saved credential signs in or is refused.
     fn offers_blank(&self) -> bool {
         !(self.use_credential && self.login().is_some()) && self.refused_credential().is_none()
@@ -3205,6 +3275,29 @@ impl RdpView {
         self.credential
             .as_ref()
             .filter(|_| self.drawing.get().unwrap_or_else(|| self.still.holds()))
+    }
+
+    /// The server takes the login that is ticked: what the tab does then, without a server.
+    #[cfg(test)]
+    pub(crate) fn accepted_for_test(&mut self, cx: &mut Context<Self>) {
+        self.pending_assign = self.offers_always() && self.always;
+        let connected = Event::Connected {
+            width: 800,
+            height: 600,
+            nla: true,
+        };
+        self.settle_always(&Update::Event(connected), cx);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn tick_saved_for_test(&mut self) {
+        self.use_credential = true;
+    }
+
+    /// Connect waits for its second press.
+    #[cfg(test)]
+    pub(crate) fn asks_again_for_test(&self) -> bool {
+        self.armed.is_some()
     }
 
     /// The login the next Connect uses.
@@ -3402,6 +3495,7 @@ impl RdpView {
                 let prod = self.prod;
                 let generation = self.gate.generation();
                 let still = self.still.clone();
+                let exact_scope = self.same.is_some();
                 // The record says whose it is; the tab may have been opened before that could be read.
                 let (user, known) = (self.connect_user.clone(), of.is_some());
                 let own = self.entry.user.clone();
@@ -3416,7 +3510,7 @@ impl RdpView {
                             host: &host,
                             encrypted: true,
                             prod,
-                            exact_scope: false,
+                            exact_scope,
                             // Connect on the card that names the credential, each time (never by itself).
                             confirmed: true,
                         },
@@ -3603,6 +3697,25 @@ impl RdpView {
         self.gate = PasswordGate::new(self.gate.source());
     }
 
+    /// The server took another session's login, or not: with "Always" ticked it becomes this session's own.
+    fn settle_always(&mut self, u: &Update, cx: &mut Context<Self>) {
+        if !self.pending_assign || matches!(remember_step(u), RememberStep::Wait) {
+            return;
+        }
+        self.pending_assign = false;
+        if matches!(remember_step(u), RememberStep::Store)
+            && let Some((id, label, _)) = self.login().cloned()
+        {
+            cx.emit(RdpEvent::AssignCredential {
+                session: self.entry.id.clone(),
+                made_for: crate::place::of(&self.entry),
+                credential: id,
+                label,
+                gateway: None,
+            });
+        }
+    }
+
     /// The sign-in outcome for a held password: store it (success) or wipe it (anything else).
     fn settle_remember(&mut self, u: &Update, cx: &mut Context<Self>) {
         if self.pending_remember.is_none() {
@@ -3666,6 +3779,7 @@ impl RdpView {
                     if crate::place::of(&v.entry) == made_for {
                         v.credential = Some((id.clone(), label.clone(), Some(username)));
                         v.still = still_of(&v.entry, &v.credential);
+                        v.same = None;
                         v.credential_unproven = false;
                         v.credential_new_place = false;
                         v.use_credential = true;
@@ -3929,6 +4043,7 @@ impl RdpView {
                 self.password_requested(source, nonce, nla, cx);
             }
             self.settle_remember(&u, cx);
+            self.settle_always(&u, cx);
             if matches!(u, Update::Event(Event::Connected { nla: true, .. }))
                 && self.gate.source() == Source::Credential
                 && let Some((id, _, _)) = self.login().cloned()
@@ -4806,6 +4921,17 @@ impl RdpView {
                         },
                         cx,
                     ));
+                    if let Some(same) = &self.same {
+                        body = body.child(
+                            Self::note(same.says(), color::TEXT_SECONDARY)
+                                .debug_selector(|| "rdp-same-login".into()),
+                        );
+                        if on && same.prod {
+                            let text =
+                                tr!(safety, "This computer is PROD: Connect asks once more.");
+                            body = body.child(Self::note(text, color::WARN));
+                        }
+                    }
                     if self.credential_new_place {
                         let text = tr!(
                             safety,
@@ -4893,6 +5019,17 @@ impl RdpView {
                         color::TEXT_SECONDARY,
                     ));
                 }
+            } else if self.offers_always() {
+                body = body.child(checkbox(
+                    "rdp-always",
+                    // In Remember's place, so it takes Remember's Tab stop.
+                    &self.card_focus.remember,
+                    self.always,
+                    tr!("Always sign in to this session with it (after a successful sign-in)")
+                        .to_string(),
+                    |this, _| this.always = !this.always,
+                    cx,
+                ));
             } else if self.can_remember() {
                 let on = self.remember;
                 body = body.child(checkbox(

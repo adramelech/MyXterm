@@ -504,6 +504,13 @@ pub(crate) fn sign_in(
             target: true,
         });
         s.codes.extend(code_for(&t.hop));
+        // Issue #539. Not while the folder's login waits for its own answer: one question at a time.
+        if s.target.is_none()
+            && e.ssh.engine() == myxterm_sessions::Engine::Builtin
+            && crate::place::offered(e).is_none()
+        {
+            s.offered = crate::same_login::find(e, Some(&t.hop.user)).map(|l| l.for_ssh(e));
+        }
     }
     for (i, hop) in t.jumps.iter().enumerate() {
         let Some((e, plan)) = jump_session(t, i, sessions, local.as_deref()) else {
@@ -648,6 +655,13 @@ pub fn system_sign_in(
             made_for: crate::place::of(e),
             target: true,
         });
+    }
+    // Issue #539, as in [`sign_in`].
+    if plan.target.is_none()
+        && let Some(e) = entry.filter(|e| e.ssh.engine() == myxterm_sessions::Engine::System)
+        && crate::place::offered(e).is_none()
+    {
+        plan.offered = crate::same_login::find(e, target.user.as_deref()).map(|l| l.for_ssh(e));
     }
     Ok(SystemPlan {
         sign_in,

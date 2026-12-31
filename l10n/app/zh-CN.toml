@@ -5056,6 +5056,11 @@ src = "Pause or resume transfers"
 tgt = "暂停或继续传输"
 draft = "machine"
 
+[msg.280fc9521b89df0c]
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+tgt = "勾选“记住此密码”后，此会话今后都用它登录；不会重复保存。"
+draft = "machine"
+
 [msg.281ef7c9702c4714]
 src = "Log automatically"
 tgt = "自动记录日志"
@@ -6106,6 +6111,11 @@ draft = "machine"
 [msg.306aa08519a2cf7e]
 src = "Discard changes to {name}"
 tgt = "放弃对 {name} 的更改"
+draft = "machine"
+
+[msg.306bbb244a26b0f7]
+src = "Always sign in to this session with it (after a successful sign-in)"
+tgt = "以后始终用它登录此会话（成功登录后生效）"
 draft = "machine"
 
 [msg.306c780d5e8b7783]
@@ -9625,6 +9635,11 @@ src = "Height"
 tgt = "高度"
 draft = "machine"
 
+[msg.4bd34752ef047a25]
+src = "“{label}” is saved for this computer and account (session “{session}”). It isn't used unless you choose it."
+tgt = "已为这台计算机和此账户保存“{label}”（会话“{session}”）。只有您选择后才会使用。"
+draft = "machine"
+
 [msg.4be001110e9ad039]
 src = "The token ID looks like this: user@pve!name"
 tgt = "令牌 ID 的格式为：user@pve!name"
@@ -13064,6 +13079,11 @@ src = "Not saved: {e}."
 tgt = "未保存：{e}。"
 draft = "machine"
 
+[msg.6751280079bbb7a7]
+src = "This computer is PROD: Connect asks once more."
+tgt = "这台计算机是 PROD：“连接”会再确认一次。"
+draft = "machine"
+
 [msg.6756680e54832208]
 src_one = "Saved {n} file to {dir}."
 src_other = "Saved {n} files to {dir}."
@@ -14137,6 +14157,11 @@ draft = "machine"
 src_one = "{n} item is the same on both sides."
 src_other = "{n} items are the same on both sides."
 tgt_other = "两边有 {n} 项相同。"
+draft = "machine"
+
+[msg.7070f36d6bcdbc23]
+src = "Use “{label}”"
+tgt = "使用“{label}”"
 draft = "machine"
 
 [msg.707682d089bdf3c4]

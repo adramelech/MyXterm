@@ -87,6 +87,129 @@ fn the_box(cx: &mut TestAppContext) {
     assert!(!set(cx, Some("DEV")));
 }
 
+#[test]
+fn another_sessions_password_is_offered_by_name() {
+    in_profile_with(
+        "workspace::rdp_remember_tests::another_session",
+        &[("MYXTERM_DEMO", "1")],
+    );
+}
+
+/// The second session for a computer whose password is saved with the first: named, not ticked; used after the tick; the
+/// session's own only with "Always" and once the server took it. Nothing is stored twice.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by another_sessions_password_is_offered_by_name"]
+fn another_session(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    cx.update(|window, _| window.activate_window());
+    let login = {
+        let mut dir = crate::credentials_view::open_store().expect("credentials");
+        let mut c = myxterm_vault::Credential::new("RDP first", myxterm_vault::Kind::Password);
+        c.username = Some("LAB\\ops".into());
+        c.hosts = vec!["127.0.0.1".into()];
+        dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
+            .expect("credential")
+    };
+    let add = |cx: &mut VisualTestContext, name: &str, change: &dyn Fn(&mut Entry)| {
+        let mut e = Entry {
+            name: name.into(),
+            host: "127.0.0.1".into(),
+            port: Some(1),
+            kind: Kind::Rdp,
+            ..Entry::default()
+        };
+        e.desktop.embed = Some(true);
+        change(&mut e);
+        ws.update(cx, |ws, _| {
+            ws.store.as_mut().expect("store").add(e).expect("add")
+        })
+    };
+    let settle = |cx: &mut VisualTestContext| {
+        for _ in 0..20 {
+            cx.run_until_parked();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        cx.run_until_parked();
+    };
+    // As a double-click does: the login's record is read first.
+    let show = |cx: &mut VisualTestContext, id: &str| {
+        ws.update_in(cx, |ws, window, cx| {
+            let e = ws.entry_by_id(id).cloned().expect("entry");
+            ws.open_entry(&e, true, window, cx);
+        });
+        settle(cx);
+        ws.read_with(cx, |ws, _| match ws.tabs.last() {
+            Some(Tab::Rdp(v)) => v.clone(),
+            _ => panic!("an RDP tab"),
+        })
+    };
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let at = cx.debug_bounds(id).expect(id).center();
+        cx.simulate_click(at, gpui::Modifiers::default());
+        settle(cx);
+    };
+    let of = |cx: &mut VisualTestContext, id: &str| {
+        ws.read_with(cx, |ws, _| {
+            ws.entry_by_id(id).expect("entry").credential.clone()
+        })
+    };
+    add(cx, "first", &|e| {
+        e.user = Some("LAB\\ops".into());
+        e.credential = Some(login.clone());
+    });
+    let second = add(cx, "second", &|_| {});
+    let root = add(cx, "root", &|e| e.user = Some("root".into()));
+
+    let v = show(cx, &root);
+    assert!(cx.debug_bounds("rdp-use-cred").is_none(), "another account");
+    assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+
+    let v = show(cx, &second);
+    assert!(cx.debug_bounds("rdp-same-login").is_some(), "named");
+    assert!(cx.debug_bounds("rdp-always").is_none());
+    assert_eq!(
+        v.read_with(cx, |v, _| v.login_id_for_test()),
+        None,
+        "not ticked"
+    );
+    click(cx, "rdp-use-cred");
+    assert_eq!(
+        v.read_with(cx, |v, _| v.login_id_for_test()),
+        Some(login.clone())
+    );
+    // Used once: the session stays as it is.
+    v.update(cx, |v, cx| v.accepted_for_test(cx));
+    settle(cx);
+    assert_eq!(of(cx, &second), None);
+    click(cx, "rdp-always");
+    v.update(cx, |v, cx| v.accepted_for_test(cx));
+    settle(cx);
+    assert_eq!(of(cx, &second), Some(login.clone()));
+    assert!(cx.debug_bounds("rdp-same-login").is_none(), "its own now");
+    let stored = crate::credentials_view::open_store().expect("credentials");
+    assert_eq!(stored.list().len(), 1, "nothing stored twice");
+
+    // A PROD session leads there too: Connect asks once more, although this session isn't PROD.
+    add(cx, "pay", &|e| {
+        (e.user, e.environment) = (Some("audit".into()), Some("PROD".into()));
+    });
+    let third = add(cx, "third", &|_| {});
+    let v = show(cx, &third);
+    click(cx, "rdp-use-cred");
+    click(cx, "rdp-connect");
+    assert!(v.read_with(cx, |v, _| v.asks_again_for_test()));
+    // The session leads elsewhere now: nothing is offered for the new place.
+    ws.update(cx, |ws, cx| {
+        let mut e = ws.entry_by_id(&third).cloned().expect("entry");
+        e.port = Some(2);
+        ws.store.as_mut().expect("store").update(e).expect("update");
+        cx.notify();
+    });
+    settle(cx);
+    assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+}
+
 /// The setting is only for where a password can be kept: the system's store is asked first, off the UI thread.
 #[test]
 fn the_store_is_asked_before_the_box_is_ticked() {
@@ -99,4 +222,76 @@ fn the_store_is_asked_before_the_box_is_ticked() {
     let view = include_str!("credentials_view.rs");
     let f = &view[view.find("fn can_store(").expect("fn")..];
     assert!(f[..300].contains("probe_platform_store().is_ok()"));
+}
+
+impl Workspace {
+    /// A second session for a computer whose login is saved with the first, with its sign-in card up.
+    #[cfg(target_os = "macos")]
+    pub(super) fn same_login_for_picture(
+        &mut self,
+        kind: Kind,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let login = {
+            let mut dir = crate::credentials_view::open_store().expect("credentials");
+            let mut c = myxterm_vault::Credential::new("ops@db", myxterm_vault::Kind::Password);
+            c.username = Some("ops".into());
+            c.hosts = vec!["127.0.0.1".into()];
+            dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
+                .expect("credential")
+        };
+        crate::vault_io::read_details_blocking(std::slice::from_ref(&login)).expect("read");
+        let store = self.store.as_mut().expect("store");
+        let mut add = |name: &str, credential: Option<String>, env: Option<&str>| {
+            let mut e = Entry {
+                name: name.into(),
+                host: "127.0.0.1".into(),
+                port: Some(9),
+                user: Some("ops".into()),
+                kind,
+                credential,
+                environment: env.map(Into::into),
+                ..Entry::default()
+            };
+            e.desktop.embed = (kind == Kind::Rdp).then_some(true);
+            e.ssh.engine = (kind == Kind::Ssh).then_some(myxterm_sessions::Engine::Builtin);
+            store.add(e).expect("add")
+        };
+        add("database", Some(login), Some("PROD"));
+        let id = add("database, reports", None, None);
+        let e = self.entry_by_id(&id).cloned().expect("entry");
+        if kind == Kind::Rdp {
+            self.open_rdp_tab(&e, w, cx);
+            if let Some(Tab::Rdp(v)) = self.tabs.last() {
+                v.update(cx, |v, _| v.tick_saved_for_test());
+            }
+            return;
+        }
+        self.open_entry(&e, true, w, cx);
+        let hop = myxterm_ssh::HopLabel {
+            index: 0,
+            count: 1,
+            host: "127.0.0.1".into(),
+            port: 9,
+            user: "ops".into(),
+        };
+        let (card, reply) = myxterm_sshterm::Card::for_test(
+            myxterm_sshterm::Ask::SystemPassword { hop },
+            None,
+            myxterm_sshterm::RememberOffer::Offered {
+                label: "ops@127.0.0.1:9".into(),
+                store: "system keychain".into(),
+            },
+        );
+        // Somebody waits for the answer as long as the picture is taken.
+        std::mem::forget(reply);
+        let card = card.with_login(myxterm_sshterm::LoginOffer {
+            label: "ops@db".into(),
+            from: "database".into(),
+        });
+        if let Some(Tab::Terminal(t)) = self.tabs.last() {
+            t.panes[0].view.update(cx, |v, cx| v.ask_for_test(card, cx));
+        }
+    }
 }
