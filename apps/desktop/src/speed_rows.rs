@@ -102,9 +102,13 @@ pub(crate) fn text(t: &Test) -> String {
     }
     match &t.now {
         Now::Done { sent, received } => {
-            out += &tr!("sent: {rate}", rate = bits(sent.rate()));
+            out += &tr!(ctx = "speed test", "sent: {rate}", rate = bits(sent.rate()));
             out.push('\n');
-            out += &tr!("received: {rate}", rate = result(t.plan.udp, received));
+            out += &tr!(
+                ctx = "speed test",
+                "received: {rate}",
+                rate = result(t.plan.udp, received)
+            );
         }
         Now::Failed(w) => out += &why(w),
         Now::Running => {}
@@ -192,7 +196,11 @@ pub(crate) fn row(t: &Test, seconds: bool) -> gpui::Div {
             && sent.bytes > received.bytes
             && t.plan.udp
         {
-            all = all.child(caption(tr!("sent: {rate}", rate = bits(sent.rate()))));
+            all = all.child(caption(tr!(
+                ctx = "speed test",
+                "sent: {rate}",
+                rate = bits(sent.rate())
+            )));
         }
     }
     all
