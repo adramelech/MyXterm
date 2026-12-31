@@ -4270,7 +4270,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 89] = [
+const SETTING_RESET_IDS: [&str; 90] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4301,6 +4301,7 @@ const SETTING_RESET_IDS: [&str; 89] = [
     "reset-primary-selection",
     "reset-text-pointer",
     "reset-long-lines",
+    "reset-scrollback",
     "reset-mouse-paste",
     "reset-prod-right-paste",
     "reset-ctrl-page-tabs",
