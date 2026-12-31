@@ -1,0 +1,25 @@
+# brush-core 0.6.0, vendored and patched by MyXterm
+
+Source: the published crate brush-core 0.6.0 (MIT, Copyright (c) 2024 reuben olinsky, <https://github.com/reubeno/brush>).
+The patch was written for MyXterm and is offered under the same licence. Decision: `docs/architecture/adr/ADR-0023-unix-tools-windows.md`.
+
+`scripts/vendor/unix-tools.sh check` fetches the source again, checks its hash (`scripts/vendor/unix-tools.env`), leaves out
+what is not built (tests, benches, `main.rs`), applies `myxterm.patch` and compares the result with this directory file by
+file. CI runs it on every push (`security.yml`). Every file that the patch touches says so in its first line.
+
+## What the patch does
+
+1. **Ctrl+C on Windows** (`src/interrupt.rs`, `src/interp.rs`, `src/results.rs`, `src/sys/windows.rs`). Upstream has no
+   signals on Windows: Ctrl+C ended the program that was running and the shell went on with the next command, so a loop could
+   not be stopped at all. Now the program that holds the shell tells it of the key (`interrupt::pressed()`), and the command
+   line ends with status 130 as in bash: before the next command, or when the running program has ended from the key. Programs
+   that handle Ctrl+C themselves and end normally don't stop a script. Background lists don't look at the key.
+   `ExecutionSpawnResult::wait_in_foreground` gives the same wait to a builtin that starts a program.
+2. **Scripts with CRLF line ends** (`src/crlf.rs`, `src/shell/execution.rs`), on Windows only: `\r\n` is read as `\n`.
+3. **Redirects to names that Windows changes** (`src/sys/windows/fs.rs`): `> "file."` would empty `file`; it is an error now.
+4. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
+
+## How to leave it
+
+Upstream issue for 1: none that we could take over; <https://github.com/reubeno/brush/pull/1485> solves a part of it in
+another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 and 3 can go upstream as they are.

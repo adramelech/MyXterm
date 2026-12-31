@@ -1,0 +1,113 @@
+//! Ctrl+C in a real console: it ends the command line, whatever that is made of, with status 130, and the shell stays.
+#![cfg(windows)]
+
+mod common;
+
+use std::time::Duration;
+
+use common::{Console, PROMPT, Place};
+
+/// Types `line`, waits until it runs, presses Ctrl+C and looks at what is left.
+#[track_caller]
+fn stops(place: &Place, line: &str) {
+    let mut console = place.console();
+    console.enter(line);
+    std::thread::sleep(Duration::from_millis(1500));
+    interrupt(&mut console, line);
+}
+
+#[track_caller]
+fn interrupt(console: &mut Console, line: &str) {
+    console.clear();
+    console.press("\x03");
+    assert!(
+        console.shows(PROMPT, Duration::from_secs(5)),
+        "{line}: no prompt after Ctrl+C:\n{}",
+        console.text()
+    );
+    assert_eq!(console.status(), 130, "{line}:\n{}", console.text());
+    // Nothing of the command line goes on in the background.
+    console.clear();
+    std::thread::sleep(Duration::from_millis(1500));
+    let text = console.text();
+    assert!(!text.contains("tick"), "{line}: still running:\n{text}");
+    assert!(console.is_alive(), "{line}: the shell is gone");
+}
+
+macro_rules! cases {
+    ($($name:ident: $line:expr;)*) => {
+        $(#[test]
+        fn $name() {
+            stops(&Place::new(), $line);
+        })*
+    };
+}
+
+cases! {
+    a_command: "sleep 20";
+    a_loop_of_nothing: "while :; do :; done";
+    a_while_loop: "while true; do sleep 1; echo tick; done";
+    a_for_loop: "for i in 1 2 3 4 5 6 7 8 9; do sleep 1; echo tick; done";
+    an_arithmetic_loop: "for ((;;)); do ((i++)); done";
+    a_loop_of_a_windows_program: "while true; do ping.exe -n 2 127.0.0.1 >/dev/null; echo tick; done";
+    a_function: "f() { while :; do :; done; }; f; echo tick";
+    a_loop_into_a_pipe: "(while true; do sleep 1; echo tick; done) | cat";
+    a_shell_in_the_shell: "sh -c 'while true; do sleep 1; echo tick; done'; echo tick";
+    a_loop_in_a_substitution: "x=$(while :; do :; done); echo tick";
+    a_list: "sleep 20; echo tick";
+    a_list_with_or: "sleep 20 || echo tick";
+    find_with_a_command: "find . -exec sleep 20 ';'; echo tick";
+}
+
+#[test]
+fn a_script() {
+    let place = Place::new();
+    place.file(
+        "loop.sh",
+        "while true; do sleep 1; echo tick; done\necho tick\n",
+    );
+    stops(&place, "sh loop.sh");
+}
+
+/// A program that takes Ctrl+C for itself and ends normally doesn't end the script around it, as in bash.
+#[test]
+fn a_program_with_its_own_ctrl_c() {
+    let place = Place::new();
+    let mut console = place.console();
+    let catch = "powershell.exe -NoProfile -Command \"[Console]::TreatControlCAsInput=$true; 'waiting'; \
+                 while([Console]::ReadKey($true).Key -ne 'C'){}; exit 0\"";
+    console.enter(&format!(
+        "for i in 1; do {}; echo after=$i.; done",
+        catch.replace('$', "\\$")
+    ));
+    console.wait_for("waiting\r\n");
+    std::thread::sleep(Duration::from_millis(300));
+    console.press("\x03");
+    console.wait_for("after=1.");
+}
+
+/// The prompt itself: Ctrl+C drops the line that is being typed.
+#[test]
+fn at_the_prompt() {
+    let place = Place::new();
+    let mut console = place.console();
+    console.press("echo never");
+    std::thread::sleep(Duration::from_millis(300));
+    console.clear();
+    console.press("\x03");
+    console.wait_for(PROMPT);
+    console.enter("echo still=$((40+2)).");
+    console.wait_for("still=42.");
+}
+
+/// A trap for the end of the script runs, and a script can't be made deaf by `||`.
+#[test]
+fn the_exit_trap_runs() {
+    let place = Place::new();
+    place.file(
+        "t.sh",
+        "trap 'echo cleaned > done.txt' EXIT\nwhile true; do sleep 1 || true; done\n",
+    );
+    stops(&place, "sh t.sh");
+    assert_eq!(place.read("done.txt"), "cleaned\n");
+}
