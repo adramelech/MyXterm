@@ -225,6 +225,7 @@ impl Grab {
 /// the hook). Waits for `loginctl`: not for the UI thread. Whether a locker listens is the desktop's affair.
 #[cfg(target_os = "linux")]
 pub fn lock_here() -> std::io::Result<()> {
+    use myxterm_spawn_lock::RunElsewhere;
     let mut c = std::process::Command::new("loginctl");
     c.arg("lock-session");
     // Programs a desktop starts may run outside the session's own scope, where logind can't tell which one is meant.
@@ -234,7 +235,7 @@ pub fn lock_here() -> std::io::Result<()> {
     {
         c.arg(id);
     }
-    let out = c.stdin(std::process::Stdio::null()).output()?;
+    let out = c.stdin(std::process::Stdio::null()).output_elsewhere()?;
     if out.status.success() {
         return Ok(());
     }

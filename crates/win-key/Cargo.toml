@@ -18,4 +18,5 @@ raw-window-handle = "0.6"
 x11rb = { version = "0.13", features = ["allow-unsafe-code"] }
 wayland-backend = { version = "0.3", features = ["client_system", "dlopen"] }
 wayland-client = "0.31"
+myxterm-spawn-lock = { path = "../spawn-lock" }
 wayland-protocols = { version = "0.32", features = ["client", "unstable"] }
