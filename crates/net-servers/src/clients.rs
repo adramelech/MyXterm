@@ -29,8 +29,9 @@ impl Net {
 /// See the module.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Clients {
-    /// Private addresses and the server's own network.
-    Near(Net),
+    /// Private addresses and the server's own network. `tailnet`: also 100.64.0.0/10, which is private only there; on a
+    /// phone's or provider's line these are strangers.
+    Near { own: Net, tailnet: bool },
     /// Only these.
     Only(Vec<Net>),
 }
@@ -39,7 +40,7 @@ pub enum Clients {
 const MAX: usize = 32;
 
 /// An IPv4 address that came as IPv6.
-fn plain(ip: IpAddr) -> IpAddr {
+pub(crate) fn plain(ip: IpAddr) -> IpAddr {
     match ip {
         IpAddr::V6(a) => a.to_ipv4_mapped().map_or(ip, IpAddr::V4),
         v4 => v4,
@@ -48,10 +49,7 @@ fn plain(ip: IpAddr) -> IpAddr {
 
 fn private(ip: IpAddr) -> bool {
     match plain(ip) {
-        IpAddr::V4(a) => {
-            let [x, y, ..] = a.octets();
-            a.is_private() || a.is_loopback() || a.is_link_local() || (x == 100 && y & 0xC0 == 64)
-        }
+        IpAddr::V4(a) => a.is_private() || a.is_loopback() || a.is_link_local(),
         IpAddr::V6(a) => {
             let first = a.segments()[0];
             a.is_loopback() || first & 0xFE00 == 0xFC00 || first & 0xFFC0 == 0xFE80
@@ -59,16 +57,24 @@ fn private(ip: IpAddr) -> bool {
     }
 }
 
+/// 100.64.0.0/10 (RFC 6598).
+fn shared(ip: IpAddr) -> bool {
+    matches!(plain(ip), IpAddr::V4(a) if a.octets()[0] == 100 && a.octets()[1] & 0xC0 == 64)
+}
+
 impl Clients {
     pub fn allow(&self, ip: IpAddr) -> bool {
         match self {
-            Clients::Near(net) => private(ip) || net.holds(ip),
+            Clients::Near { own, tailnet } => {
+                private(ip) || own.holds(ip) || (*tailnet && shared(ip))
+            }
             Clients::Only(nets) => nets.iter().any(|n| n.holds(ip)),
         }
     }
 
-    /// `192.0.2.7, 10.0.0.0/8`; empty: [`Clients::Near`]. The error is the part that isn't an address.
-    pub fn parse(text: &str, own: Net) -> Result<Clients, String> {
+    /// `192.0.2.7, 10.0.0.0/8`; empty: [`Clients::Near`]. `tunnel`: `own` is the address of a VPN's card. The error is
+    /// the part that isn't an address.
+    pub fn parse(text: &str, own: Net, tunnel: bool) -> Result<Clients, String> {
         let mut nets = Vec::new();
         for part in text
             .split([',', ';', ' '])
@@ -89,7 +95,8 @@ impl Clients {
             nets.push(Net { addr, prefix });
         }
         Ok(if nets.is_empty() {
-            Clients::Near(own)
+            let tailnet = tunnel && shared(own.addr);
+            Clients::Near { own, tailnet }
         } else {
             Clients::Only(nets)
         })
@@ -118,14 +125,13 @@ mod tests {
             addr: ip("203.0.113.9"),
             prefix: 25,
         };
-        let near = Clients::parse("  ", own).expect("empty");
+        let near = Clients::parse("  ", own, false).expect("empty");
         for yes in [
             "10.1.2.3",
             "192.168.0.7",
             "172.31.0.1",
             "127.0.0.1",
             "169.254.3.4",
-            "100.64.0.1",
             "203.0.113.100",
             "::ffff:10.0.0.1",
             "::1",
@@ -137,6 +143,7 @@ mod tests {
         for no in [
             "203.0.113.200",
             "198.51.100.1",
+            "100.64.0.1",
             "100.128.0.1",
             "172.32.0.1",
             "2001:db8::1",
@@ -146,23 +153,40 @@ mod tests {
         }
     }
 
+    /// 100.64.0.0/10 is one's own only in a tailnet: the address there and on a VPN's card.
+    #[test]
+    fn a_providers_line_is_no_tailnet() {
+        let on = |a: &str, tunnel| {
+            let own = Net {
+                addr: ip(a),
+                prefix: 32,
+            };
+            let c = Clients::parse("", own, tunnel).expect("empty");
+            (c.allow(ip("100.64.0.1")), c.allow(ip("100.128.0.1")))
+        };
+        assert_eq!(on("100.101.1.2", true), (true, false));
+        assert_eq!(on("100.101.1.2", false), (false, false), "a phone's line");
+        assert_eq!(on("10.8.0.2", true), (false, false), "another VPN");
+    }
+
     #[test]
     fn a_list_is_exactly_that_list() {
         let own = Net {
             addr: ip("10.0.0.1"),
             prefix: 24,
         };
-        let only = Clients::parse("192.0.2.7, 198.51.100.0/24 2001:db8::/32", own).expect("list");
+        let only =
+            Clients::parse("192.0.2.7, 198.51.100.0/24 2001:db8::/32", own, false).expect("list");
         assert!(only.allow(ip("192.0.2.7")) && only.allow(ip("198.51.100.200")));
         assert!(only.allow(ip("2001:db8:1::5")));
         assert!(!only.allow(ip("192.0.2.8")) && !only.allow(ip("10.0.0.2")));
         assert!(
-            Clients::parse("0.0.0.0/0", own)
+            Clients::parse("0.0.0.0/0", own, false)
                 .expect("all")
                 .allow(ip("8.8.8.8"))
         );
         for bad in ["router1", "10.0.0.0/33", "10.0.0.0/x", "10.0.0", "1.2.3.4/"] {
-            assert!(Clients::parse(bad, own).is_err(), "{bad}");
+            assert!(Clients::parse(bad, own, false).is_err(), "{bad}");
         }
     }
 

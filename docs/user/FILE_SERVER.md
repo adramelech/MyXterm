@@ -1,6 +1,6 @@
 # File server for switches and other devices (TFTP, HTTP)
 
-Network tools > **File server** hands out one folder to the devices in your network, for firmware images and configuration
+Network tools > **Servers** > **Files (TFTP, HTTP)** hands out one folder to the devices in your network, for firmware images and configuration
 files. It is off until you press **Start**, and nothing of it is saved: after a restart of MyXterm nothing listens.
 
 1. **Folder**: choose a folder that has only the files for your devices. A whole disk, a home folder and folders with settings
@@ -8,7 +8,8 @@ files. It is off until you press **Start**, and nothing of it is saved: after a 
 2. **Address**: "This computer only" at first. Choose the address the device can reach; a warning says that everybody who
    reaches it can read the folder. TFTP and HTTP have no sign-in and no encryption.
 3. **Servers**: TFTP (port 69), HTTP (port 8080), or both.
-4. Press **Start**. The page shows the address to type on the device, for example on a Cisco switch:
+4. Press **Start**. The first start on a network address after MyXterm was opened asks once more, because nothing is
+   encrypted. The page then shows the address to type on the device, for example on a Cisco switch:
 
        copy tftp://192.0.2.17/c2960.bin flash:
        copy http://192.0.2.17:8080/c2960.bin flash:
@@ -16,8 +17,10 @@ files. It is off until you press **Start**, and nothing of it is saved: after a 
    Below it, every transfer is listed with the device's address, how far it is, and why one was refused.
 
 It stops with **Stop**, when the chosen time is over (an hour at first), when you close the Network tools tab, and with MyXterm.
+Five minutes before that end the page offers **One hour more**. On a network address it never runs longer than 8 hours at a time.
 It also stops when this computer loses the chosen address or was asleep: it may be in another network then.
-While it listens, the status bar of every window says **SERVING**; a click on it leads to the page. Closing the tab in the
+While it listens, the status bar of every window says **SERVING**, in another color when only this computer can reach it; a click on it leads to the
+page. Closing the tab in the
 middle of a transfer asks first.
 
 ## Receiving files
@@ -31,7 +34,8 @@ middle of one, a file `.myxterm-upload-...` stays in the folder; you can delete 
 
 ## Who may ask
 
-Empty means private addresses and the network of the chosen address; requests from the internet get no answer. You can write
+Empty means private addresses and the network of the chosen address; requests from the internet get no answer, and neither do
+private addresses that this computer would answer over another network card, such as a VPN. You can write
 your own list, such as `192.0.2.31, 198.51.100.0/24`.
 
 Never handed out: anything outside the folder, links (symbolic links and junctions), and names that start with a dot. Names with a

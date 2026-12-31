@@ -8,6 +8,7 @@ use myxterm_rdp_folders::fs::{Folder, Fs, Kind, Make, Want};
 use myxterm_rdp_folders::places::Env;
 use myxterm_rdp_folders::{OpenFailure, Spec, names, open_all};
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -248,12 +249,11 @@ impl Drop for Room {
 }
 
 impl Incoming {
-    /// `size`: as the client announces it. `id`: makes the temporary name the only one.
+    /// `size`: as the client announces it.
     pub fn new(
         share: &Arc<Share>,
         name: Vec<String>,
         size: Option<u64>,
-        id: u64,
     ) -> Result<Incoming, Refusal> {
         if !share.uploads {
             return Err(Refusal::ReadOnly);
@@ -278,9 +278,7 @@ impl Incoming {
             Err(e) => return Err(e.into()),
         }
         let room = Room::new(share, size.unwrap_or(0))?;
-        let mut part = way.to_vec();
-        part.push(format!(".myxterm-upload-{}-{id}", std::process::id()));
-        let (node, _) = share.folder.open(&part, Self::new_file())?;
+        let (node, part) = Self::part(share, way)?;
         Ok(Incoming {
             share: Arc::clone(share),
             node,
@@ -289,6 +287,24 @@ impl Incoming {
             placed: false,
             room,
         })
+    }
+
+    /// The temporary file, beside the place of the whole one.
+    fn part(share: &Share, way: &[String]) -> Result<(Node, Vec<String>), Refusal> {
+        // For the whole program: two runs may hand out one folder.
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        let mut tries = 0;
+        loop {
+            let id = NEXT.fetch_add(1, Ordering::Relaxed);
+            let mut part = way.to_vec();
+            part.push(format!(".myxterm-upload-{}-{id}", std::process::id()));
+            match share.folder.open(&part, Self::new_file()) {
+                Ok((node, _)) => return Ok((node, part)),
+                // Left by a program that was killed, or another computer's in a folder on the network.
+                Err(Status::OBJECT_NAME_COLLISION) if tries < 20 => tries += 1,
+                Err(e) => return Err(e.into()),
+            }
+        }
     }
 
     fn new_file() -> Want {
@@ -425,7 +441,7 @@ mod tests {
         *share.left.get_mut().expect("lock") = (2, 100);
         let share = Arc::new(share);
         let up = |name: &str, size, n: usize, whole: bool| {
-            let mut f = Incoming::new(&share, vec![name.into()], size, 1)?;
+            let mut f = Incoming::new(&share, vec![name.into()], size)?;
             f.write(0, &vec![7; n])?;
             if whole { f.place() } else { Ok(()) }
         };

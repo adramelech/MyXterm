@@ -3,6 +3,7 @@
 use super::hosts_ui_tests::{in_profile, open};
 use super::sidebar_monitor::tests::click;
 use super::*;
+use crate::servers_stand::Served as _;
 use gpui::{TestAppContext, VisualTestContext};
 use std::time::{Duration, Instant};
 
@@ -52,7 +53,7 @@ fn mark_child(cx: &mut TestAppContext) {
         ws.open_nettools(w, cx);
         let page = ws.nettools_page().expect("the page");
         page.update(cx, |v, cx| v.show_servers(w, cx));
-        let serve = page.read(cx).serve_for_test();
+        let serve = page.read(cx).serve_for_test(cx);
         serve.update(cx, |v, cx| {
             v.http_only_for_test(dir.path().to_path_buf(), port, cx);
             v.start(cx);
@@ -119,7 +120,7 @@ fn pressed_child(cx: &mut TestAppContext) {
         ws.open_nettools(w, cx);
         let page = ws.nettools_page().expect("the page");
         page.update(cx, |v, cx| v.show_servers(w, cx));
-        let serve = page.read(cx).serve_for_test();
+        let serve = page.read(cx).serve_for_test(cx);
         serve.update(cx, |v, cx| {
             v.http_only_for_test(dir.path().to_path_buf(), port, cx);
         });
@@ -189,7 +190,7 @@ fn busy_child(cx: &mut TestAppContext) {
             .nettools_page()
             .expect("the page")
             .read(cx)
-            .serve_for_test();
+            .serve_for_test(cx);
         serve.update(cx, |v, cx| v.show_for_test(true, cx));
         for confirm in [true, false] {
             ws.confirm_close = confirm;

@@ -2,53 +2,105 @@
 //!
 //! macOS lets every user open a port below 1024, but only on all addresses at once; on one address it wants an
 //! administrator. All addresses is what nobody chose. So there every TFTP packet that wasn't sent to the chosen address, on
-//! its network card, is dropped unread ([`Door`]), and HTTP looks at the address of every connection. Tying the socket to
+//! its network card, is dropped unread ([`UdpDoor`]), and the address of every TCP connection is looked at ([`TcpDoor`]). Tying the socket to
 //! the card (`IP_BOUND_IF`) alone is not enough.
 
-use crate::{Proto, StartError};
+use crate::guest::{Guest, Places};
+use crate::hub::{Hub, whom};
+use crate::{Kind, Refusal, StartError};
 use socket2::{Domain, Protocol, Socket, Type};
+use std::collections::HashMap;
 use std::io::{self, ErrorKind};
 use std::net::{IpAddr, SocketAddr};
-use tokio::net::UdpSocket;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
+use tokio::net::{TcpListener, UdpSocket};
+use tokio::sync::Semaphore;
 
-fn why(e: io::Error, proto: Proto, ip: IpAddr, port: u16) -> StartError {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Via {
+    Tcp,
+    Udp,
+}
+
+/// An open port. Only [`crate::start`] opens them, so what it checks holds for every server.
+pub enum Door {
+    Tcp(TcpDoor),
+    Udp(UdpDoor),
+}
+
+impl Door {
+    pub(crate) fn local_addr(&self) -> io::Result<SocketAddr> {
+        match self {
+            Door::Tcp(d) => d.listener.local_addr(),
+            Door::Udp(d) => d.local_addr(),
+        }
+    }
+}
+
+pub(crate) fn open(
+    ip: IpAddr,
+    card: &str,
+    kind: Kind,
+    via: Via,
+    port: u16,
+) -> Result<Door, StartError> {
+    let door = || match via {
+        Via::Udp => {
+            let (s, everywhere) = socket(ip, port, card, via)?;
+            Ok(Door::Udp(UdpDoor::new(s, ip, card, everywhere)?))
+        }
+        Via::Tcp => {
+            let (s, _) = socket(ip, port, card, via)?;
+            s.listen(64)?;
+            let listener = TcpListener::from_std(s.into())?;
+            Ok(Door::Tcp(TcpDoor::new(kind, listener)))
+        }
+    };
+    door().map_err(|e| why(e, kind, ip, port))
+}
+
+fn why(e: io::Error, kind: Kind, ip: IpAddr, port: u16) -> StartError {
     match e.kind() {
         // Windows also says "denied" (10013) for a port that Hyper-V or another service has set aside.
-        ErrorKind::PermissionDenied => StartError::PortReserved(proto, port),
-        ErrorKind::AddrInUse => StartError::PortTaken(proto, port),
+        ErrorKind::PermissionDenied => StartError::PortReserved(kind, port),
+        ErrorKind::AddrInUse => StartError::PortTaken(kind, port),
         ErrorKind::AddrNotAvailable => StartError::NoAddress(ip),
         _ => StartError::Other(e.to_string()),
     }
 }
 
-fn make(ip: IpAddr, proto: Proto) -> io::Result<Socket> {
+fn make(ip: IpAddr, via: Via) -> io::Result<Socket> {
     let domain = if ip.is_ipv4() {
         Domain::IPV4
     } else {
         Domain::IPV6
     };
-    let s = match proto {
-        Proto::Tftp => Socket::new(domain, Type::DGRAM, Some(Protocol::UDP))?,
-        Proto::Http => Socket::new(domain, Type::STREAM, Some(Protocol::TCP))?,
+    let s = match via {
+        Via::Udp => Socket::new(domain, Type::DGRAM, Some(Protocol::UDP))?,
+        Via::Tcp => Socket::new(domain, Type::STREAM, Some(Protocol::TCP))?,
     };
     if ip.is_ipv6() {
         s.set_only_v6(true)?;
     }
     // Not on Windows, where it would let another program take the port over.
     #[cfg(unix)]
-    if proto == Proto::Http {
+    if via == Via::Tcp {
         s.set_reuse_address(true)?;
     }
+    // Nor may another program open the same port on purpose.
+    #[cfg(windows)]
+    s.set_exclusive_address(true)?;
     s.set_nonblocking(true)?;
     Ok(s)
 }
 
 /// `true`: open on all addresses, because the system gives this port only so.
-fn socket(ip: IpAddr, port: u16, card: &str, proto: Proto) -> io::Result<(Socket, bool)> {
-    let s = make(ip, proto)?;
+fn socket(ip: IpAddr, port: u16, card: &str, via: Via) -> io::Result<(Socket, bool)> {
+    let s = make(ip, via)?;
     match s.bind(&SocketAddr::new(ip, port).into()) {
         Err(e) if e.kind() == ErrorKind::PermissionDenied && cfg!(target_os = "macos") => {
-            match everywhere(ip, port, card, proto)? {
+            match everywhere(ip, port, card, via)? {
                 Some(s) => Ok((s, true)),
                 None => Err(e),
             }
@@ -59,11 +111,11 @@ fn socket(ip: IpAddr, port: u16, card: &str, proto: Proto) -> io::Result<(Socket
 
 /// Open on all addresses and tied to `card`; `None`: there is no such card. What comes in must still be checked.
 #[cfg(target_os = "macos")]
-fn everywhere(ip: IpAddr, port: u16, card: &str, proto: Proto) -> io::Result<Option<Socket>> {
+fn everywhere(ip: IpAddr, port: u16, card: &str, via: Via) -> io::Result<Option<Socket>> {
     let Some(n) = card_number(card) else {
         return Ok(None);
     };
-    let s = make(ip, proto)?;
+    let s = make(ip, via)?;
     let all: IpAddr = match ip {
         IpAddr::V4(_) => {
             s.bind_device_by_index_v4(Some(n))?;
@@ -79,7 +131,7 @@ fn everywhere(ip: IpAddr, port: u16, card: &str, proto: Proto) -> io::Result<Opt
 }
 
 #[cfg(not(target_os = "macos"))]
-fn everywhere(_: IpAddr, _: u16, _: &str, _: Proto) -> io::Result<Option<Socket>> {
+fn everywhere(_: IpAddr, _: u16, _: &str, _: Via) -> io::Result<Option<Socket>> {
     Ok(None)
 }
 
@@ -90,15 +142,122 @@ fn card_number(card: &str) -> Option<std::num::NonZeroU32> {
         .and_then(std::num::NonZeroU32::new)
 }
 
-/// The TFTP port. It gives only what was sent to the chosen address.
-pub struct Door {
+/// What a server lets one client have before it signed in.
+#[derive(Clone, Copy, Debug)]
+pub struct SignIn {
+    pub time: Duration,
+    /// Bytes at most, each way.
+    pub bytes: u64,
+    /// Such connections with one client.
+    pub each: usize,
+}
+
+/// Open connections and their time. Those that never said a word are among them.
+#[derive(Clone, Copy, Debug)]
+pub struct Limits {
+    pub all: usize,
+    pub each: usize,
+    /// `None`: this protocol has no sign-in.
+    pub sign_in: Option<SignIn>,
+    /// Without a byte either way.
+    pub silent: Option<Duration>,
+    pub total: Option<Duration>,
+}
+
+/// Each connection holds a copy of its client's mark; no longer than there are connections.
+#[derive(Default)]
+struct Marks(Mutex<HashMap<IpAddr, Arc<()>>>);
+
+impl Marks {
+    /// `None`: this client has `most` already.
+    fn take(&self, whom: IpAddr, most: usize) -> Option<Arc<()>> {
+        let mut all = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        all.retain(|_, m| Arc::strong_count(m) > 1);
+        let mark = Arc::clone(all.entry(whom).or_default());
+        (Arc::strong_count(&mark) <= most + 1).then_some(mark)
+    }
+}
+
+/// A TCP port. It gives only clients that may come, to the chosen address.
+pub struct TcpDoor {
+    kind: Kind,
+    listener: TcpListener,
+    all: OnceLock<Arc<Semaphore>>,
+    each: Marks,
+    unsigned: Marks,
+}
+
+impl TcpDoor {
+    fn new(kind: Kind, listener: TcpListener) -> TcpDoor {
+        TcpDoor {
+            kind,
+            listener,
+            all: OnceLock::new(),
+            each: Marks::default(),
+            unsigned: Marks::default(),
+        }
+    }
+
+    /// The next client; `limits` are the same for all. While every place is taken later ones wait in the system's own
+    /// queue. An error: it is broken for good.
+    pub async fn accept(&self, hub: &Arc<Hub>, limits: &Limits) -> io::Result<Guest> {
+        let all = self
+            .all
+            .get_or_init(|| Arc::new(Semaphore::new(limits.all)));
+        let mut broken = 0;
+        loop {
+            let place = Arc::clone(all).acquire_owned().await;
+            let place = place.map_err(io::Error::other)?;
+            let (stream, peer) = match self.listener.accept().await {
+                Ok(r) => r,
+                Err(e) => {
+                    broken += 1;
+                    if broken > 100 {
+                        return Err(e);
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                    continue;
+                }
+            };
+            broken = 0;
+            let ip = peer.ip();
+            // macOS, a port below 1024: the socket is open on all addresses.
+            if !stream.local_addr().is_ok_and(|a| a.ip() == hub.ip) {
+                continue;
+            }
+            if !hub.may_come(ip) {
+                hub.refused(self.kind, ip, "", false, Refusal::Outside);
+                continue;
+            }
+            let Some(own) = self.each.take(whom(ip), limits.each) else {
+                continue;
+            };
+            let unsigned = match &limits.sign_in {
+                Some(s) => match self.unsigned.take(whom(ip), s.each) {
+                    Some(m) => Some(m),
+                    None => continue,
+                },
+                None => None,
+            };
+            let places = Places {
+                _all: place,
+                _own: own,
+                unsigned,
+            };
+            return Ok(Guest::new(hub, self.kind, ip, stream, *limits, places));
+        }
+    }
+}
+
+/// A UDP port. It gives only what was sent to the chosen address.
+pub struct UdpDoor {
     sock: UdpSocket,
     #[cfg(target_os = "macos")]
     only: Option<only::Only>,
 }
 
-impl Door {
-    fn new(s: Socket, ip: IpAddr, card: &str, everywhere: bool) -> io::Result<Door> {
+impl UdpDoor {
+    fn new(s: Socket, ip: IpAddr, card: &str, everywhere: bool) -> io::Result<UdpDoor> {
         #[cfg(target_os = "macos")]
         let only = match everywhere {
             true => Some(only::Only::new(&s, ip, card)?),
@@ -106,7 +265,7 @@ impl Door {
         };
         #[cfg(not(target_os = "macos"))]
         let _ = (ip, card, everywhere);
-        Ok(Door {
+        Ok(UdpDoor {
             sock: UdpSocket::from_std(s.into())?,
             #[cfg(target_os = "macos")]
             only,
@@ -247,27 +406,11 @@ mod only {
     }
 }
 
-pub fn udp(ip: IpAddr, port: u16, card: &str) -> Result<Door, StartError> {
-    socket(ip, port, card, Proto::Tftp)
-        .and_then(|(s, everywhere)| Door::new(s, ip, card, everywhere))
-        .map_err(|e| why(e, Proto::Tftp, ip, port))
-}
-
-/// Of its connections only those to the chosen address may be answered: see `http::serve`.
-pub fn tcp(ip: IpAddr, port: u16, card: &str) -> Result<tokio::net::TcpListener, StartError> {
-    socket(ip, port, card, Proto::Http)
-        .and_then(|(s, _)| {
-            s.listen(64)?;
-            tokio::net::TcpListener::from_std(s.into())
-        })
-        .map_err(|e| why(e, Proto::Http, ip, port))
-}
-
-/// As [`udp`] opens a port below 1024 on macOS, for any port.
+/// As [`open`] opens a port below 1024 on macOS, for any port.
 #[cfg(all(test, target_os = "macos"))]
-pub fn udp_everywhere(ip: IpAddr, card: &str) -> Door {
-    let s = everywhere(ip, 0, card, Proto::Tftp).expect("socket");
-    Door::new(s.expect("card"), ip, card, true).expect("door")
+pub fn udp_everywhere(ip: IpAddr, card: &str) -> UdpDoor {
+    let s = everywhere(ip, 0, card, Via::Udp).expect("socket");
+    UdpDoor::new(s.expect("card"), ip, card, true).expect("door")
 }
 
 #[cfg(test)]
@@ -278,14 +421,14 @@ mod tests {
     #[test]
     fn a_failed_open_says_what_to_do() {
         let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
-        let e = |k: ErrorKind| why(io::Error::from(k), Proto::Tftp, ip, 69);
+        let e = |k: ErrorKind| why(io::Error::from(k), Kind::Tftp, ip, 69);
         assert_eq!(
             e(ErrorKind::PermissionDenied),
-            StartError::PortReserved(Proto::Tftp, 69)
+            StartError::PortReserved(Kind::Tftp, 69)
         );
         assert_eq!(
             e(ErrorKind::AddrInUse),
-            StartError::PortTaken(Proto::Tftp, 69)
+            StartError::PortTaken(Kind::Tftp, 69)
         );
         assert_eq!(e(ErrorKind::AddrNotAvailable), StartError::NoAddress(ip));
     }
@@ -294,8 +437,10 @@ mod tests {
     #[tokio::test]
     async fn port_69_works_on_macos_without_an_administrator() {
         let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
-        let s = match udp(ip, 69, "lo0") {
-            Ok(s) => s,
+        let udp = |card| open(ip, card, Kind::Tftp, Via::Udp, 69);
+        let s = match udp("lo0") {
+            Ok(Door::Udp(s)) => s,
+            Ok(Door::Tcp(_)) => panic!("not asked for"),
             Err(StartError::PortTaken(..)) => return,
             Err(e) => panic!("{e:?}"),
         };
@@ -304,6 +449,23 @@ mod tests {
         let mut b = [0; 4];
         let got = tokio::time::timeout(std::time::Duration::from_secs(5), s.recv_from(&mut b));
         assert_eq!(got.await.expect("in time").expect("packet").0, 1);
-        assert!(udp(ip, 69, "no-such-card").is_err());
+        assert!(udp("no-such-card").is_err());
+    }
+
+    /// Windows: another program that asks for it could else open the same port and take the clients.
+    #[tokio::test]
+    async fn nobody_shares_the_port() {
+        let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
+        for via in [Via::Tcp, Via::Udp] {
+            let door = open(ip, "lo0", Kind::Http, via, 0).expect("door");
+            let at = door.local_addr().expect("address");
+            let s = make(ip, via).expect("socket");
+            #[cfg(windows)]
+            {
+                s.set_exclusive_address(false).expect("option");
+                s.set_reuse_address(true).expect("option");
+            }
+            assert!(s.bind(&at.into()).is_err(), "{via:?}");
+        }
     }
 }

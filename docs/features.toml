@@ -1889,12 +1889,15 @@ test_status = "partial"
 mobaxterm = "both"
 source = "M11 T11.4"
 acceptance = '''
-Built 2026-12-26 (crates/net-servers, apps/desktop/src/nettools_serve.rs): TFTP with RFC 2347, 2348, 2349 and 7440, and HTTP
+Built 2026-12-26 (crates/net-servers, apps/desktop/src/servers_page.rs, servers_stand.rs, nettools_serve.rs): TFTP with RFC 2347, 2348, 2349 and 7440, and HTTP
 GET/HEAD with ranges, for one folder on one address. Tried: tftp-hpa, BusyBox, curl and wget against Linux, also between two
 computers and with 5 % packet loss; the tftp of macOS and curl against macOS on its own address. By hand in 1.0.0-rc.11: macOS
 with whole downloads by TFTP on port 69 and HTTP over the network, checksums equal; Windows on loopback.
 Open: no real switch yet; Windows from another computer not tried (its firewall asks first); receiving files only by automatic
-tests; FTP and SSH servers not planned.
+tests.
+Since 2026-12-31 one frame for all built-in servers (Network tools > Servers): who may ask, the chosen address and card, places
+for connections, the end and one hour more, a question before the first start on a network address. Tests in the crate and in
+nettools_serve_tests.rs. FTP, SSH, syslog and iperf3 are being built on it.
 '''
 
 [[feature]]

@@ -29,6 +29,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Changed
 
+- **Network tools > Servers (SRV-001)**: the file server is now on a page for all built-in servers, as "Files (TFTP, HTTP)". The first start on a network address after MyXterm was opened asks once more, because nothing is encrypted. Five minutes before the chosen time is over the page offers one hour more, and on a network address the longest time is 8 hours at once. SERVING in the status bar has another color when only this computer can reach the server. It stops when the main window closes, also while a detached window stays open. Private addresses that come in over another network card than the chosen one get no answer.
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
 
 ### Security
@@ -37,6 +38,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- File server: with the page open in two tabs on the same folder, a device can send a file while another one sends one in the other tab. Before, the second one was told that the file exists already (BUG-327).
 - **SSH servers that are slow to answer the sign-in (BUG-325)**: the built-in SSH engine gave up 15 seconds after the start of the sign-in ("no answer in time"). Servers that look up the client's name first, as Red Hat and CentOS 7 do by default, need longer when their name server can't be reached. MyXterm now waits up to two minutes there, as long as OpenSSH servers allow. Reaching the server still has 15 seconds, or the "Connect timeout" of the session.
 - MobaXterm import: SSH bookmarks with the login in the host field (`alice@192.0.2.10`) are imported, with `alice` as the user name. Before, they were left out. A bookmark whose user name field names somebody else, or with more than one `@`, still stays out, and the list says why (BUG-324, issue #538).
 - **Remote Desktop in a tab to Windows Server 2012 R2 and 2008 R2 (BUG-323)**: these servers closed the connection during the TLS handshake, because the only ciphers they offer with their own certificate were missing in MyXterm. One of them is offered now, as the last choice, so newer servers go on using the better ones. Tried with Windows Server 2022 that was given the ciphers of 2012 R2. Windows Server 2008 R2 needs Microsoft's update KB3080079, which brings TLS 1.2 to its Remote Desktop. When a server closes the connection at that point, the message says what that usually means.
