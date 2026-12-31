@@ -14,7 +14,7 @@ would lose their names, and a session that is saved already isn't changed by a s
 
 | Program | Where the file is | What comes over | What doesn't |
 |---|---|---|---|
-| mRemoteNG | `%APPDATA%\mRemoteNG\confCons.xml`, or File > Export to File (XML) | Folders, inherited settings; SSH (version 2), Telnet, RDP, VNC, HTTP and HTTPS; host, port, user (with domain for RDP), description; the RD gateway of an RDP entry | Rlogin, RAW and other kinds, SSH version 1, PuTTY session settings, SSH tunnels, external tools |
+| mRemoteNG | `%APPDATA%\mRemoteNG\confCons.xml`, or File > Export to File (XML) | Folders, inherited settings; SSH (version 2), Telnet, Rlogin, RDP, VNC, HTTP and HTTPS; host, port, user (with domain for RDP), description; the RD gateway of an RDP entry | RAW and other kinds, SSH version 1, PuTTY session settings, SSH tunnels, external tools |
 | Remmina | Linux: `~/.local/share/remmina` (the whole folder, or one `.remmina` file) | Groups; SSH, SFTP (as SSH), RDP, VNC; server, port, user, domain, key path; the RD gateway of an RDP entry | SSH tunnels (a tunnel on the server itself: the whole entry), shared folders, commands |
 | Tabby | `config.yaml` in `%APPDATA%\tabby`, `~/.config/tabby` or `~/Library/Application Support/tabby` | SSH and Telnet profiles, groups, jump hosts, key file, agent and X11 forwarding | Serial and local profiles, defaults of groups and profiles, proxies, scripts, forwardings. With "Encrypt config file" on, nothing: turn it off in Settings > Vault |
 | electerm | The JSON file made by exporting the bookmarks | Groups; SSH (with jump hosts), Telnet, RDP, VNC, serial, web | FTP, SPICE and local bookmarks, keys kept inside the file, proxies, tunnels, commands |

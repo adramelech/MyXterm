@@ -6,6 +6,7 @@
 mod code;
 mod gateway;
 mod monitors;
+mod rlogin;
 mod shares;
 
 use crate::assets::icon;
@@ -86,7 +87,7 @@ enum Page {
 /// shells get as TERM (not on Windows, where ConPTY programs don't read TERM).
 fn has_term_type(k: Kind) -> bool {
     match k {
-        Kind::Ssh | Kind::Mosh | Kind::Telnet => true,
+        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Rlogin => true,
         Kind::Local => !cfg!(windows),
         Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => false,
     }
@@ -96,7 +97,7 @@ fn has_term_type(k: Kind) -> bool {
 fn has_terminal_page(k: Kind) -> bool {
     matches!(
         k,
-        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Serial | Kind::Local
+        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Rlogin | Kind::Serial | Kind::Local
     )
 }
 
@@ -181,6 +182,10 @@ enum Field {
     User,
     Port,
     TelnetPort,
+    /// rlogin and rsh (PROTO-101).
+    RloginPort,
+    RloginLocalUser,
+    RloginCommand,
     RdpPort,
     /// RDP: its Remote Desktop Gateway (PROTO-106).
     GatewayHost,
@@ -246,6 +251,9 @@ enum Group {
     Parity,
     StopBits,
     Flow,
+    /// Telnet, rlogin or rsh (PROTO-101).
+    Cleartext,
+    RloginSize,
     Via,
     OpenIn,
     /// SSH: a terminal, or files only (SFTP-110).
@@ -291,6 +299,8 @@ impl Group {
             Group::Parity => "g-par",
             Group::StopBits => "g-sb",
             Group::Flow => "g-flow",
+            Group::Cleartext => "g-cleartext",
+            Group::RloginSize => "g-rlogin-size",
             Group::Via => "g-via",
             Group::OpenIn => "g-open-in",
             Group::OpenAs => "g-open-as",
@@ -358,6 +368,8 @@ enum Check {
     Sound,
     /// FTP: the public login, without a user name or a password.
     Anonymous,
+    /// rlogin, rsh: "Allow for this production host" (PROTO-101).
+    RloginProd,
     /// RDP: "Allow changes" of a shared folder, by its place in the list (PROTO-107).
     ShareChanges(u8),
     /// RDP: a monitor of this computer, by its place in the list (PROTO-105).
@@ -374,6 +386,7 @@ impl Check {
             Check::RequireNla => "o-require-nla",
             Check::LegacyGraphics => "o-legacy-graphics",
             Check::Sound => "o-sound",
+            Check::RloginProd => "o-rlogin-prod",
             Check::ShareChanges(i) => shares::changes_id(i),
             Check::Screen(i) => monitors::screen_id(i),
             Check::RequireTls => "o-require-tls",
@@ -491,6 +504,10 @@ struct Shape {
     page: Page,
     /// Serial: the last scan found ports (one chip each).
     ports_listed: bool,
+    /// Telnet or rlogin: the choice between them shows (PROTO-101).
+    protocol: bool,
+    /// rlogin: with a command, and with the switch for a production host.
+    rlogin: (bool, bool),
     /// RDP/VNC: no tunnel host chosen, so the search field shows.
     via_search: bool,
     /// The chosen credential is in the index: Change / Forget password show.
@@ -561,6 +578,8 @@ fn signs_in(kind: Kind, anonymous: bool) -> bool {
     match kind {
         Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial | Kind::S3 => true,
         Kind::Ftp => !anonymous,
+        // Never a saved password: whoever is on the way could ask for it.
+        Kind::Rlogin => false,
         Kind::Mosh | Kind::Vnc | Kind::Local | Kind::Web => false,
     }
 }
@@ -595,12 +614,31 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                 o.push(G::OpenAs.into());
             }
         }
-        Kind::Telnet => {
-            o.extend([Stop::from(F::Host), F::TelnetPort.into()]);
+        Kind::Telnet | Kind::Rlogin => {
+            let (rlogin, (rsh, prod)) = (s.kind == Kind::Rlogin, s.rlogin);
+            if s.protocol {
+                o.push(G::Cleartext.into());
+            }
+            o.push(F::Host.into());
+            if rlogin {
+                o.extend([Stop::from(F::User), F::RloginPort.into()]);
+                if rsh {
+                    o.push(F::RloginCommand.into());
+                }
+                o.push(F::RloginLocalUser.into());
+                if !rsh {
+                    o.push(G::RloginSize.into());
+                }
+            } else {
+                o.push(F::TelnetPort.into());
+            }
             if s.via_search {
                 o.push(F::ViaQuery.into());
             }
             o.push(G::Via.into());
+            if rlogin && prod {
+                o.push(C::RloginProd.into());
+            }
         }
         Kind::Rdp | Kind::Vnc => {
             let rdp = s.kind == Kind::Rdp;
@@ -898,7 +936,14 @@ fn pages_for(kind: Kind) -> Vec<(Page, &'static str)> {
         ]),
         Kind::Mosh => v.push((Page::Advanced, tr!("SSH login"))),
         Kind::Serial => v.push((Page::Serial, tr!("Serial settings"))),
-        Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Local | Kind::Web | Kind::Ftp | Kind::S3 => {}
+        Kind::Telnet
+        | Kind::Rlogin
+        | Kind::Rdp
+        | Kind::Vnc
+        | Kind::Local
+        | Kind::Web
+        | Kind::Ftp
+        | Kind::S3 => {}
     }
     if has_terminal_page(kind) {
         v.push((Page::Terminal, tr!("Terminal")));
@@ -1015,6 +1060,7 @@ fn kind_blurb(k: Kind) -> &'static str {
         Kind::Ssh => tr!("Terminal and files over SSH."),
         Kind::Mosh => tr!("SSH that survives roaming and sleep (needs mosh on both ends)."),
         Kind::Telnet => tr!("Plain-text terminal for legacy devices. Unencrypted."),
+        Kind::Rlogin => tr!("Old Unix remote terminal or command. Unencrypted."),
         Kind::Serial => tr!("A console port on this computer (USB or built-in)."),
         Kind::Rdp => {
             tr!(
@@ -1266,6 +1312,7 @@ pub struct SessionEditor {
     /// RDP in a tab: folders of this computer the remote computer sees (PROTO-107).
     shares: shares::Shares,
     gateway: gateway::GatewayForm,
+    rlogin: rlogin::RloginForm,
     /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
@@ -1969,7 +2016,7 @@ impl SessionEditor {
             cx,
         );
         let paste_pause = field("0", &num(e.terminal.paste_block_ms), true, 5, cx);
-        let (term_pick, typed_term) = term_pick_of(e.term.as_deref());
+        let (term_pick, typed_term) = rlogin::term_pick_of(e);
         let tint = if e.look.tint_off() {
             TintPick::Plain
         } else if e.look.background().is_some() {
@@ -2002,6 +2049,7 @@ impl SessionEditor {
         };
         let rdp_port = field("3389", &kind_port(Kind::Rdp), true, 5, cx);
         let vnc_port = field("5900", &kind_port(Kind::Vnc), true, 5, cx);
+        let rlogin = rlogin::RloginForm::new(e, |ph, v, max| field(ph, v, true, max, cx));
         let gateway = gateway::GatewayForm::new(e.desktop.gateway.as_ref(), |ph, v, max| {
             field(ph, v, true, max, cx)
         });
@@ -2061,6 +2109,7 @@ impl SessionEditor {
             Kind::S3 if s3.service == S3Service::Aws => &s3.region,
             Kind::Ssh
             | Kind::Telnet
+            | Kind::Rlogin
             | Kind::Rdp
             | Kind::Vnc
             | Kind::Mosh
@@ -2084,6 +2133,7 @@ impl SessionEditor {
                 Kind::Serial => Page::Serial,
                 Kind::Local
                 | Kind::Telnet
+                | Kind::Rlogin
                 | Kind::Rdp
                 | Kind::Vnc
                 | Kind::Web
@@ -2115,6 +2165,7 @@ impl SessionEditor {
             press_closes: false,
             login_list: None,
             telnet_port,
+            rlogin,
             rdp_port,
             vnc_port,
             ftp_port,
@@ -2465,6 +2516,13 @@ impl SessionEditor {
                 port: e.port.unwrap_or(myxterm_sessions::TELNET_PORT),
                 via: None,
             },
+            Kind::Rlogin => {
+                // The way there isn't in the name of a log.
+                let mut direct = e.clone();
+                direct.desktop.tunnel_via = None;
+                let plan = crate::rlogin::Plan::of(&direct, &[])?;
+                crate::terminal_view::Identity::Rlogin(Box::new(plan))
+            }
             Kind::Ssh | Kind::Mosh => crate::terminal_view::Identity::Ssh(connect::checked(&e)?),
             // No terminal, so no log (the Logging page isn't offered for these).
             Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
@@ -2605,6 +2663,9 @@ impl SessionEditor {
             // Nothing of another type may make the file need a newer version (`[session.s3]` does).
             e.s3 = Default::default();
         }
+        if self.kind != Kind::Rlogin {
+            e.rlogin = Default::default();
+        }
         e.kind = self.kind;
         if self.env_custom
             && let Some(env) = &self.env
@@ -2744,6 +2805,7 @@ impl SessionEditor {
                 e.name = none_if_empty(self.text(&self.name, cx))
                     .unwrap_or_else(|| format!("{} {}", kind_name(self.kind), t.host));
             }
+            Kind::Rlogin => self.build_rlogin(&mut e, cx)?,
             Kind::Ftp => self.build_ftp(&mut e, cx)?,
             Kind::S3 => self.build_s3(&mut e, cx)?,
             Kind::Web => {
@@ -3094,6 +3156,7 @@ impl SessionEditor {
             Detail::User => &self.user,
             Detail::Port => match self.kind {
                 Kind::Telnet => &self.telnet_port,
+                Kind::Rlogin => &self.rlogin.port,
                 Kind::Rdp => &self.rdp_port,
                 Kind::Vnc => &self.vnc_port,
                 Kind::Ftp => &self.ftp_port,
@@ -3280,6 +3343,8 @@ impl SessionEditor {
             anonymous: self.ftp_anonymous,
             s3_server: self.s3.service == S3Service::Custom,
             shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
+            protocol: self.protocol_shown(),
+            rlogin: (self.rlogin.rsh, self.rlogin_prod_shown()),
             gateway: (self.gateway.on, self.gateway.same_user),
             monitors: self.monitors_listed(cx),
         }
@@ -3295,11 +3360,11 @@ impl SessionEditor {
     /// A tunnel in the VNC tab or of a Telnet session: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
     /// S4), or nothing.
     fn via_mark(&self, h: &TunnelHost) -> Option<&'static str> {
-        if self.kind == Kind::Telnet && !h.proxied {
+        if matches!(self.kind, Kind::Telnet | Kind::Rlogin) && !h.proxied {
             return Self::telnet_jump_refused(h)
                 .then(|| tr!("uses a jump host: not possible here yet"));
         }
-        if !matches!(self.kind, Kind::Vnc | Kind::Telnet) {
+        if !matches!(self.kind, Kind::Vnc | Kind::Telnet | Kind::Rlogin) {
             return None;
         }
         if h.proxied {
@@ -3503,6 +3568,9 @@ impl SessionEditor {
             Field::User => &self.user,
             Field::Port => &self.port,
             Field::TelnetPort => &self.telnet_port,
+            Field::RloginPort => &self.rlogin.port,
+            Field::RloginLocalUser => &self.rlogin.local_user,
+            Field::RloginCommand => &self.rlogin.command,
             Field::RdpPort => &self.rdp_port,
             Field::GatewayHost => &self.gateway.host,
             Field::GatewayPort => &self.gateway.port,
@@ -4004,10 +4072,11 @@ impl SessionEditor {
                 tr!(ctx = "session type", "Serial"),
                 "console port", // l10n: not-ui unused
             ),
-            Kind::Telnet => ("kind-telnet", "Telnet", "unencrypted"), // l10n: not-ui protocol name
-            Kind::Mosh => ("kind-mosh", "Mosh", "roaming SSH"),       // l10n: not-ui protocol name
-            Kind::Rdp => ("kind-rdp", "RDP", "system client"),        // l10n: not-ui unused
-            Kind::Vnc => ("kind-vnc", "VNC", "system viewer"),        // l10n: not-ui unused
+            // rlogin and rsh are choices under it.
+            Kind::Telnet | Kind::Rlogin => ("kind-telnet", "Telnet", "unencrypted"), // l10n: not-ui protocol name
+            Kind::Mosh => ("kind-mosh", "Mosh", "roaming SSH"), // l10n: not-ui protocol name
+            Kind::Rdp => ("kind-rdp", "RDP", "system client"),  // l10n: not-ui unused
+            Kind::Vnc => ("kind-vnc", "VNC", "system viewer"),  // l10n: not-ui unused
             Kind::Web => (
                 "kind-web",
                 tr!(ctx = "session type", "Web"),
@@ -4017,7 +4086,7 @@ impl SessionEditor {
             Kind::S3 => ("kind-s3", "S3", "files only"),    // l10n: not-ui protocol name
         };
         let icon_name = crate::workspace::kind_icon(kind);
-        let on = self.kind == kind;
+        let on = self.kind == kind || (kind == Kind::Telnet && self.kind == Kind::Rlogin);
         let _ = sub; // shown once, under the control, for the selected type
         let named = on || !compact;
         // DES-007 §5.9: one segmented control (icon + name) instead of seven outlined two-line tiles.
@@ -4076,6 +4145,7 @@ impl SessionEditor {
         if self.kind == kind {
             return;
         }
+        self.usual_term(self.kind, kind);
         self.kind = kind;
         self.error = None;
         // Switching type while on the Logging page stays there when the new type logs too.
@@ -4093,7 +4163,13 @@ impl SessionEditor {
                 }
                 self.scan_ports(cx);
             }
-            Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
+            Kind::Telnet
+            | Kind::Rlogin
+            | Kind::Rdp
+            | Kind::Vnc
+            | Kind::Web
+            | Kind::Ftp
+            | Kind::S3 => {
                 if !keep {
                     self.page = Page::Bookmark;
                 }
@@ -4124,6 +4200,7 @@ impl SessionEditor {
             Kind::S3 if self.s3.service == S3Service::Aws => &self.s3.region,
             Kind::Ssh
             | Kind::Telnet
+            | Kind::Rlogin
             | Kind::Rdp
             | Kind::Vnc
             | Kind::Mosh
@@ -4488,6 +4565,9 @@ impl SessionEditor {
                 let hint = match self.kind {
                     Kind::Telnet => tr!(
                         "Sent when the server asks for the terminal type. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
+                    ),
+                    Kind::Rlogin => tr!(
+                        "Sent to the server at the start; rsh sends none. xterm is the usual one here, as old systems know it; choose vt100 if the screen looks wrong. MyXterm still behaves as xterm. Applies the next time the session opens."
                     ),
                     Kind::Local => tr!(
                         "Set as TERM for the shell. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
@@ -5435,7 +5515,13 @@ impl SessionEditor {
             Kind::Ssh => tr!("SSH keys / agent"),
             Kind::S3 => tr!("Type the secret key"),
             Kind::Rdp | Kind::Ftp => tr!("Type the password"),
-            Kind::Telnet | Kind::Serial | Kind::Local | Kind::Vnc | Kind::Mosh | Kind::Web => {
+            Kind::Telnet
+            | Kind::Rlogin
+            | Kind::Serial
+            | Kind::Local
+            | Kind::Vnc
+            | Kind::Mosh
+            | Kind::Web => {
                 tr!("None (type it)")
             }
         }
@@ -6585,7 +6671,7 @@ impl SessionEditor {
     fn via_refused(&self, h: &TunnelHost) -> bool {
         match self.kind {
             Kind::Vnc => h.proxied,
-            Kind::Telnet => h.proxied || Self::telnet_jump_refused(h),
+            Kind::Telnet | Kind::Rlogin => h.proxied || Self::telnet_jump_refused(h),
             Kind::Ssh
             | Kind::Mosh
             | Kind::Serial
@@ -6687,7 +6773,7 @@ impl SessionEditor {
             tr!("This session's tunnel host no longer exists. Pick another or Direct.")
         } else if self.tunnel_hosts.is_empty() {
             tr!("Save an SSH session first to tunnel through it.")
-        } else if self.vnc_security_shown() || self.kind == Kind::Telnet {
+        } else if self.vnc_security_shown() || matches!(self.kind, Kind::Telnet | Kind::Rlogin) {
             // The VNC tab and a Telnet session run `ssh -W` themselves (review VNC-TUNNEL-R1 §6.4).
             tr!(
                 "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
@@ -7705,6 +7791,7 @@ impl Render for SessionEditor {
                 .child(self.field(tr!("Start directory"), Field::Workdir))
                 .child(self.shell_picker(cx)),
             Kind::Serial => self.serial_basic(cx),
+            Kind::Rlogin => self.rlogin_basic(cx),
             Kind::Telnet => div()
                 .flex()
                 .flex_col()
@@ -7742,10 +7829,12 @@ impl Render for SessionEditor {
                 ),
         };
         let picker = signs_in(self.kind, self.ftp_anonymous).then(|| self.credential_picker(cx));
+        let protocol = self.protocol_shown().then(|| self.protocol_choice(cx));
         let basic = div()
             .flex()
             .flex_col()
             .gap_3()
+            .children(protocol)
             .child(basic)
             .when(self.kind == Kind::Ssh, |d| {
                 d.child(self.open_as_choices(cx))
@@ -8398,6 +8487,7 @@ mod tests {
                 Kind::Serial => Page::Serial,
                 Kind::Local
                 | Kind::Telnet
+                | Kind::Rlogin
                 | Kind::Rdp
                 | Kind::Vnc
                 | Kind::Web
@@ -8405,6 +8495,8 @@ mod tests {
                 | Kind::S3 => Page::Bookmark,
             },
             ports_listed: false,
+            protocol: false,
+            rlogin: (false, false),
             via_search: true,
             pw_listed: false,
             pw_fields: false,
@@ -8884,6 +8976,8 @@ mod tests {
                             kind,
                             page,
                             ports_listed: bit(0),
+                            protocol: bit(7),
+                            rlogin: (bit(8), bit(9)),
                             via_search: bit(1),
                             pw_listed: bit(2),
                             pw_fields: bit(3),

@@ -109,6 +109,7 @@ pub(crate) fn refusal(store: bool, e: &Entry) -> Option<String> {
         | Kind::Ssh
         | Kind::Serial
         | Kind::Telnet
+        | Kind::Rlogin
         | Kind::Rdp
         | Kind::Vnc
         | Kind::Web

@@ -17,6 +17,7 @@ tells you: [SSH host keys](HOST_KEYS.md).
 
 - PowerShell on Windows computers: [PowerShell on another Windows computer](WINDOWS_POWERSHELL.md).
 - Equipment that speaks only Telnet behind a jump server: [Telnet through an SSH server](TELNET_THROUGH_SSH.md).
+- Old Unix systems that offer nothing but [rlogin or rsh](RLOGIN_RSH.md).
 - The search box (⌘K / Ctrl+Shift+K) finds every command, open tab and saved session. You don't need to know where a
   command is in the menus.
 - Right-click a terminal for copy, paste, splitting and more. The [keyboard shortcuts](KEYBOARD_SHORTCUTS.md) can all

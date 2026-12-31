@@ -360,6 +360,8 @@ pub enum Identity {
         /// Carried by this SSH session as far as its server (TUN-101).
         via: Option<Box<crate::telnet_via::Through>>,
     },
+    /// rlogin, or one command over rsh (PROTO-101). Always cleartext, as Telnet.
+    Rlogin(Box<crate::rlogin::Plan>),
     /// Mosh through the external client (PROTO-002): `user@host[:port]` and the command, reused by splits.
     Mosh {
         label: String,
@@ -381,6 +383,10 @@ impl Identity {
                 port.rsplit(['/', '\\']).next().unwrap_or(port).to_string()
             }
             Identity::Telnet { host, port, .. } => format!("telnet {host}:{port}"),
+            Identity::Rlogin(p) => match &p.command {
+                Some(c) => format!("rsh {}: {c}", p.host),
+                None => format!("rlogin {}", p.host),
+            },
             Identity::Mosh { label, .. } => label.clone(),
             Identity::Pod { place } => crate::connect::container_words(place),
         }
@@ -398,7 +404,7 @@ impl Identity {
     /// Serial, telnet or built-in-engine SSH: a byte stream, not a PTY.
     pub fn is_stream(&self) -> bool {
         match self {
-            Identity::Serial { .. } | Identity::Telnet { .. } => true,
+            Identity::Serial { .. } | Identity::Telnet { .. } | Identity::Rlogin(_) => true,
             Identity::Ssh(t) => t.is_builtin(),
             _ => false,
         }
@@ -439,7 +445,9 @@ pub fn saved_password_host(e: &myxterm_sessions::Entry) -> Option<String> {
         | myxterm_sessions::Kind::Mosh
         | myxterm_sessions::Kind::Web
         | myxterm_sessions::Kind::Ftp
-        | myxterm_sessions::Kind::S3 => return None,
+        | myxterm_sessions::Kind::S3
+        // Never: whoever is on the way could ask for it.
+        | myxterm_sessions::Kind::Rlogin => return None,
     };
     (!h.is_empty()).then_some(h)
 }
@@ -468,6 +476,7 @@ pub fn is_device_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
         Identity::Local { .. }
         | Identity::Ssh(_)
         | Identity::Mosh { .. }
+        | Identity::Rlogin(_)
         | Identity::Pod { .. } => false,
     }
 }
@@ -490,6 +499,7 @@ pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {
         Identity::Local { .. }
         | Identity::Ssh(_)
         | Identity::Mosh { .. }
+        | Identity::Rlogin(_)
         | Identity::Pod { .. } => false,
     }
 }
@@ -3892,7 +3902,7 @@ impl TerminalView {
             Some(EndKind::ClosedByPeer) => reason == myxterm_terminal::CLOSED_BY_REMOTE,
             // Telnet doesn't classify its ends.
             Some(EndKind::Unknown) => {
-                matches!(self.identity, Identity::Telnet { .. })
+                matches!(self.identity, Identity::Telnet { .. } | Identity::Rlogin(_))
                     && reason == myxterm_terminal::CLOSED_BY_REMOTE
             }
             Some(EndKind::Lost | EndKind::ByUser | EndKind::Failed) | None => false,
@@ -4868,6 +4878,14 @@ impl TerminalView {
                 crate::platform::local_label()
             ),
             Identity::Serial { port, settings, .. } => format!("{port}  {settings}"),
+            Identity::Rlogin(p) => match &p.via {
+                Some(v) => format!(
+                    "{}  ·  {}",
+                    p.place(),
+                    myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = v.shown())
+                ),
+                None => p.place(),
+            },
             Identity::Telnet { host, port, via } => {
                 let at = if *port == myxterm_sessions::TELNET_PORT {
                     host.clone()
@@ -4914,6 +4932,10 @@ impl TerminalView {
             }
             Identity::Mosh { .. } => Some("MOSH"),
             Identity::Serial { .. } => Some("SERIAL"),
+            Identity::Rlogin(p) => {
+                plate(p.plate());
+                None
+            }
             Identity::Telnet { .. } => {
                 plate("TELNET"); // l10n: not-ui a plate: English in every language
                 None
@@ -6345,6 +6367,13 @@ impl TerminalView {
             // The plate and the pod come from the container the pane is in.
             Identity::Pod { .. } => ("", format!("kubectl · {}", crate::platform::local_label())),
             Identity::Serial { port, settings, .. } => ("SERIAL", format!("{port}  {settings}")),
+            Identity::Rlogin(p) => {
+                via_text = (p.via.as_ref())
+                    .map(|v| via_words(&v.shown()))
+                    .unwrap_or_default();
+                warn_text = Some(crate::strip_fit::words::unencrypted());
+                (p.plate(), p.place())
+            }
             Identity::Telnet { host, port, via } => {
                 via_text = via
                     .as_ref()
@@ -9393,7 +9422,7 @@ pub(crate) fn strip_spec(identity: &Identity, environment: Option<&str>) -> Stri
         // A local shell is never PROD: quiet band (R3 T3), no environment plate.
         Identity::Local { .. } => StripBand::Plain(color::BORDER).into_spec(None),
         // Telnet is unencrypted first; a classified Telnet session still shows its environment plate.
-        Identity::Telnet { .. } => StripSpec {
+        Identity::Telnet { .. } | Identity::Rlogin(_) => StripSpec {
             env: classified.map(str::to_string),
             band: if classified.is_some() {
                 StripBand::Env

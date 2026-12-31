@@ -68,6 +68,7 @@ fn usual_port(e: &Entry) -> Option<u16> {
     match e.kind {
         Kind::Ssh | Kind::Mosh => Some(22),
         Kind::Telnet => Some(myxterm_sessions::TELNET_PORT),
+        Kind::Rlogin => Some(e.rlogin.default_port()),
         Kind::Rdp => Some(myxterm_sessions::RDP_PORT),
         Kind::Vnc => Some(myxterm_sessions::VNC_PORT),
         Kind::Ftp => Some(myxterm_sessions::ftp::DEFAULT_PORT),
@@ -97,9 +98,13 @@ fn lines(e: &Entry, edits: bool) -> [Line; 6] {
     };
     let host = tr!(ctx = "session details", "Host");
     let (place, at, place_edits) = match e.kind {
-        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Ftp => {
-            (host, e.host.clone(), Some(Detail::Host))
-        }
+        Kind::Ssh
+        | Kind::Mosh
+        | Kind::Telnet
+        | Kind::Rlogin
+        | Kind::Rdp
+        | Kind::Vnc
+        | Kind::Ftp => (host, e.host.clone(), Some(Detail::Host)),
         Kind::S3 if e.s3.service == S3Service::Custom => (host, e.host.clone(), Some(Detail::Host)),
         // Amazon's address is the region: a choice of the session window.
         Kind::S3 => (tr!(ctx = "session details", "Address"), e.label(), None),
@@ -114,7 +119,7 @@ fn lines(e: &Entry, edits: bool) -> [Line; 6] {
     };
     let has_user = match e.kind {
         // With S3 it is the access key ID.
-        Kind::Ssh | Kind::Mosh | Kind::Rdp | Kind::Web | Kind::S3 => true,
+        Kind::Ssh | Kind::Mosh | Kind::Rlogin | Kind::Rdp | Kind::Web | Kind::S3 => true,
         // The public login has a name of its own.
         Kind::Ftp => !e.ftp.anonymous,
         Kind::Telnet | Kind::Vnc | Kind::Serial | Kind::Local => false,

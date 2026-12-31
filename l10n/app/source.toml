@@ -398,6 +398,11 @@ kind = "safety"
 src = "{client} and its model provider will receive the output."
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.033819dcc0f80f18]
+kind = "plain"
+src = "Connecting to {host} ({kind}) through {via}…"
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.03448e0f41907758]
 kind = "plain"
 ctx = "reconnect bar"
@@ -521,6 +526,11 @@ kind = "plain"
 ctx = "run on section"
 src = "Preview"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.040f33ab274f5602]
+kind = "plain"
+src = '{host} refused: "{said}".'
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.04116da23bc7148a]
 kind = "plain"
@@ -2218,6 +2228,11 @@ ctx = "agent card"
 src = "Reject"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.129db72dabf57463]
+kind = "plain"
+src = "At the start"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.129f3a97d2f51e57]
 kind = "plain"
 src = "{client} closed right away (exit code {code})"
@@ -3471,6 +3486,11 @@ kind = "plain"
 src = "That terminal has ended: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.1c6b0abf5be124b2]
+kind = "plain"
+src = 'rlogin and rsh are turned off on this computer. Settings > Hosts > "Allow rlogin and rsh" turns them on.'
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.1c6f7efecc68b2bb]
 kind = "plain"
 src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
@@ -3812,6 +3832,11 @@ kind = "plain"
 src = "Built-in: not included in this build"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.1f17b55b0180dab8]
+kind = "plain"
+src = "The command gets no input, and Ctrl+C doesn't reach it: after you close this tab it may still be running on the server."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.1f1a31798ecdbeb0]
 kind = "plain"
 ctx = "text field menu name"
@@ -4120,7 +4145,7 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 [msg.21562b6848f1ac4a]
 kind = "plain"
 src = "host is required"
-files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs"]
+files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.215c5cb815b0dcae]
 kind = "plain"
@@ -4130,7 +4155,7 @@ files = ["apps/desktop/src/teams_ask.rs"]
 [msg.21611639faf2ec22]
 kind = "plain"
 src = "the saved session no longer exists; open the host again from Hosts or the sidebar"
-files = ["apps/desktop/src/reconnect.rs"]
+files = ["apps/desktop/src/reconnect.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.2163dead528d614f]
 kind = "plain"
@@ -4888,6 +4913,11 @@ kind = "plain"
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 files = ["apps/desktop/src/session_editor/monitors.rs"]
 
+[msg.271f671721638a1c]
+kind = "plain"
+src = "The name of this computer's user can't be sent: it needs letters, digits and . _ - $ + only, and must start with a letter, a digit or _."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.27341a8abf125146]
 kind = "button"
 src = "Bring back the last sync…"
@@ -4896,7 +4926,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 [msg.27599ce0f5925b40]
 kind = "plain"
 src = "invalid host `{host}`"
-files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs"]
+files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.276245d9709afa06]
 kind = "plain"
@@ -5391,6 +5421,11 @@ ctx = "button: start a container, asks first"
 src = "Start…"
 files = ["apps/desktop/src/containers_view.rs"]
 
+[msg.2b1359be087eefcf]
+kind = "plain"
+src = "the same as the user name"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.2b18b0ee6f1958db]
 kind = "plain"
 src = "Moved to the new folder {place}."
@@ -5789,6 +5824,11 @@ kind = "plain"
 src = "queued"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.2dc8267682b90efb]
+kind = "plain"
+src = "rlogin and rsh sessions open one at a time, from the session list"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.2dc941f106afde18]
 kind = "plain"
 src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
@@ -5979,6 +6019,12 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "safety"
 src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.2fb2dbeeb543a612]
+kind = "plain"
+ctx = "setting search words"
+src = "rlogin, rsh, remote shell, old, legacy, unix, telnet, unencrypted, plain text"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.2fc48b95993c556a]
 kind = "plain"
@@ -6284,6 +6330,11 @@ files = ["apps/desktop/src/transfers_pane.rs"]
 kind = "plain"
 src = "Session list"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.324f5fe99c3457b4]
+kind = "plain"
+src = "The command is empty, too long or has control characters."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.32621b7a85fae938]
 kind = "plain"
@@ -7308,6 +7359,11 @@ kind = "safety"
 src = "Typing was paused for a moment when this card appeared: nothing typed was sent."
 files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/who_view.rs"]
 
+[msg.3adbbaa2d5e7e7f1]
+kind = "plain"
+src = "Either the server doesn't trust this computer and this user name, or it accepts only connections from ports below 1024, which this one didn't have."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.3aed44d829e616de]
 kind = "plain"
 src = "SSH agent from the environment"
@@ -7907,6 +7963,11 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.3fbaa797cb8981be]
+kind = "plain"
+src = "{host} closed the connection at once. {why}"
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.3fc0c2fb94aaabb8]
 kind = "plain"
@@ -8716,6 +8777,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "environment variables: a quotation mark isn't closed"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4624ecf25dd8d00a]
+kind = "plain"
+src = "rsh runs this one command and shows its output, errors included. It gets no input, and Ctrl+C doesn't reach it: after you close the tab it may still be running."
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.464eb5f998aa449d]
 kind = "plain"
@@ -9578,6 +9644,11 @@ src_one = "It ends after {n} minute without use, when the connection ends, when 
 src_other = "It ends after {n} minutes without use, when the connection ends, when this computer sleeps, or with End."
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.4bed6dcc0fb68630]
+kind = "plain"
+src = "Allow for this production host"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.4beed4eaae1b2a5f]
 kind = "plain"
 src = "Snippets"
@@ -9711,6 +9782,11 @@ kind = "plain"
 ctx = "network tools"
 src = "Start"
 files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs"]
+
+[msg.4cb38c354995cc81]
+kind = "plain"
+src = "the saved session was changed; open it from Hosts"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.4cc38b9f61fda133]
 kind = "safety"
@@ -9874,7 +9950,7 @@ files = ["apps/desktop/src/keybinds.rs"]
 kind = "plain"
 ctx = "field named in an error"
 src = "port"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.4de5f098c33c6b44]
 kind = "plain"
@@ -10065,6 +10141,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "SOCKS proxy (this tab)"
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.4f8275f3dd407b7d]
+kind = "plain"
+src = "Protocol"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.4f8b621178cb9b21]
 kind = "plain"
@@ -10515,6 +10596,16 @@ kind = "plain"
 src = "Windows doesn't let the Store version add an entry to the menu of a folder."
 files = ["apps/desktop/src/folder_menu.rs"]
 
+[msg.5342c3f4df59719a]
+kind = "plain"
+src = "User name on this computer, as the server is told"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
+[msg.5343a18744bc693c]
+kind = "plain"
+src = "Command *"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.53501909f64454db]
 kind = "plain"
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
@@ -10571,6 +10662,11 @@ files = ["apps/desktop/src/root_panel.rs"]
 kind = "plain"
 src = "Remote command"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.53cc8ac6abc965f1]
+kind = "plain"
+src = "Never"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.53cea0dad3b4a352]
 kind = "plain"
@@ -11729,6 +11825,11 @@ ctx = "list"
 src = "{list}; {item}"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.5caf4bbd05761eb9]
+kind = "plain"
+src = "When the server asks"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.5cc4cea2aa237be0]
 kind = "plain"
 src = "X11 forwarding"
@@ -11777,6 +11878,11 @@ kind = "plain"
 ctx = "messages of this run"
 src = "Notifications"
 files = ["apps/desktop/src/notices.rs"]
+
+[msg.5d582787735ee4d7]
+kind = "plain"
+src = "The command would run a second time"
+files = ["apps/desktop/src/tab_menu_view.rs"]
 
 [msg.5d64b8b8da894393]
 kind = "safety"
@@ -11856,6 +11962,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "May be sent unencrypted (plain FTP, Telnet, serial consoles)"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.5e3f2eac144b0a26]
+kind = "safety"
+src = "Through {via}: SSH protects the way to it; from there to {host} nothing is encrypted: everything you type, passwords included, can be read and changed on the way."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.5e3ffca8463f16b5]
 kind = "plain"
@@ -12750,6 +12861,11 @@ kind = "button"
 src = "Don't upload"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.654ed31d235d0b34]
+kind = "safety"
+src = "everything you type there, passwords included, can be read and changed on the way; this computer only, until host, port, names, command or way change"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.6564fd6b6d1bd626]
 kind = "plain"
 src = "-J needs a jump host"
@@ -13103,6 +13219,11 @@ files = ["apps/desktop/src/nettools_scan.rs"]
 kind = "plain"
 src = "{what}: `{s}` is not a number"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.684e68b2a299bda4]
+kind = "safety"
+src = "Nothing is encrypted and nothing proves the server: the names, everything you type, passwords included, and everything shown can be read and changed on the way. Use SSH where the device has it."
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.68536c05a393a5c3]
 kind = "safety"
@@ -14048,6 +14169,11 @@ ctx = "sync row"
 src = "Environment label"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.7089ecb1bfcfcbe9]
+kind = "plain"
+src = "Send the window size"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.7095b18c7afeff4a]
 kind = "plain"
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
@@ -14255,6 +14381,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Paste the line here"
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.7217998612a831c9]
+kind = "plain"
+src = "This terminal type can't be sent."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.721a7c7b9a3ace42]
 kind = "plain"
@@ -14675,6 +14806,11 @@ ctx = "files menu"
 src = "Copy path"
 files = ["apps/desktop/src/files_menu.rs"]
 
+[msg.7549198fe3c16bfa]
+kind = "plain"
+src = "Sent to the server at the start; rsh sends none. xterm is the usual one here, as old systems know it; choose vt100 if the screen looks wrong. MyXterm still behaves as xterm. Applies the next time the session opens."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.75542eaca3b50fcc]
 kind = "plain"
 ctx = "tunnel form"
@@ -14847,7 +14983,7 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 ctx = "session editor"
 src = "Username"
-files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/who_view.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/rlogin.rs", "apps/desktop/src/who_view.rs"]
 
 [msg.765cfe0435d32d21]
 kind = "safety"
@@ -14909,7 +15045,7 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 kind = "plain"
 ctx = "session editor"
 src = "Port"
-files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/gateway.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/gateway.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.76df0ed838b7ff8c]
 kind = "plain"
@@ -15347,6 +15483,11 @@ files = ["apps/desktop/src/keys_page.rs"]
 kind = "plain"
 src = "Records were removed from the end: {reason}"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.7a49df19110a5a79]
+kind = "plain"
+src = 'MyXterm left out an "s": rlogin takes the characters before it, with it, as a window size.'
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.7a79846b6f32568d]
 kind = "plain"
@@ -16606,6 +16747,11 @@ kind = "plain"
 src = "address: {why}"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.8483c44e27ac32e1]
+kind = "safety"
+src = 'it is a production host, where everything you type, passwords included, could be read and changed on the way. If you want that, edit the session and turn on "Allow for this production host". A change of host, port, names, command or way turns it off again.'
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.84864959259c40a5]
 kind = "plain"
 src = "Can't connect as saved: see below."
@@ -17038,6 +17184,11 @@ kind = "plain"
 src = "PROD: press again"
 files = ["apps/desktop/src/port_lines.rs"]
 
+[msg.88620f39e840c920]
+kind = "safety"
+src = "Connected to {host}. Nothing is encrypted and nothing proves the server: everything you type, passwords included, can be read and changed on the way."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.886ee2ba00885350]
 kind = "plain"
 ctx = "data page"
@@ -17247,6 +17398,11 @@ files = ["apps/desktop/src/tab_window.rs"]
 kind = "plain"
 src = "Fonts you added"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.8a466342ee795c54]
+kind = "safety"
+src = "Through SSH only the way from that server on is readable. The connection comes from an ordinary port there, which strict servers refuse, and from that server's address: everybody on it is trusted like you. The window size is sent at the start."
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.8a677edebb7c6da8]
 kind = "plain"
@@ -17832,6 +17988,11 @@ files = ["apps/desktop/src/teams_run.rs"]
 kind = "plain"
 src = "Works on one item: select just that one"
 files = ["apps/desktop/src/files_menu.rs"]
+
+[msg.900460ecf1cc060f]
+kind = "plain"
+src = "An rsh tab can't be split: its command would run again."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.901e4227407f76ad]
 kind = "plain"
@@ -18906,6 +19067,11 @@ kind = "plain"
 src = "Windows and macOS may ask a certificate's issuer whether it is still valid when you connect to a server with a certificate."
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.98624f4be2927a98]
+kind = "plain"
+src = "The user name can't be sent: it needs letters, digits and . _ - $ + only, and must start with a letter, a digit or _."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.98699e8dc5fa387b]
 kind = "plain"
 src = "(random)"
@@ -18973,6 +19139,11 @@ kind = "safety"
 src_one = "Quit with {n} edited file not uploaded?"
 src_other = "Quit with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.98e7588d636cb370]
+kind = "plain"
+src = "this tab has no saved session to reopen"
+files = ["apps/desktop/src/reconnect.rs"]
 
 [msg.98f04b84fbc160c9]
 kind = "plain"
@@ -19567,6 +19738,16 @@ kind = "plain"
 src = "Background tint"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.9d266f361bc1eda3]
+kind = "plain"
+src = "{host} took the connection but doesn't answer. Is it an rlogin or rsh server?"
+files = ["apps/desktop/src/rlogin.rs"]
+
+[msg.9d2ce9301ddeaa3b]
+kind = "plain"
+src = "{kind} · unencrypted"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.9d2e0aa5e532a7c7]
 kind = "plain"
 ctx = "session details"
@@ -19656,6 +19837,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "Folder name"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.9dc3ee4109aa735b]
+kind = "plain"
+src = "{host} refused."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.9dd11b31a32d372a]
 kind = "safety"
@@ -20472,6 +20658,11 @@ kind = "plain"
 ctx = "run stage"
 src = "the rest of PROD"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.a4d3bf9500a29305]
+kind = "plain"
+src = "Connecting to {host} ({kind})…"
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.a4dc9c6431a2b0d7]
 kind = "plain"
@@ -21317,6 +21508,12 @@ files = ["apps/desktop/src/file_list.rs"]
 kind = "plain"
 src = "Change shortcuts…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.ab39fec85e80a000]
+kind = "plain"
+ctx = "settings"
+src = "Allow rlogin and rsh"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.ab3c7eeea5071462]
 kind = "plain"
@@ -22262,7 +22459,7 @@ files = ["apps/desktop/src/rdp_view/gateway.rs"]
 [msg.b1e2739fee8ee37e]
 kind = "plain"
 src = "port must be 1–65535"
-files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor.rs", "apps/desktop/src/web_session.rs"]
+files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/rlogin.rs", "apps/desktop/src/web_session.rs"]
 
 [msg.b23c83abb9a299ec]
 kind = "plain"
@@ -22563,6 +22760,11 @@ files = ["apps/desktop/src/strip_fit.rs"]
 kind = "safety"
 src = "“{name}” already exists on {host}"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.b4745f733231e68a]
+kind = "plain"
+src = "rsh knows no password: the server decides by address and name."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.b4748278a1db6891]
 kind = "safety"
@@ -22945,6 +23147,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Join a team…"
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.b7a0d0fde3548955]
+kind = "plain"
+src = "Couldn't record on this computer that this production host is allowed: {e}"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.b7a19b21a62de3e6]
 kind = "plain"
@@ -23730,6 +23937,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "safety"
 src = "It is a lab here, where AI agents may do more without asking."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.bdb24a13b237809a]
+kind = "plain"
+src = """rlogin and rsh are turned off on this computer, so this session doesn't open. Settings > Hosts > "Allow rlogin and rsh" turns them on."""
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.bdb58fb65b9b7346]
 kind = "plain"
@@ -24805,6 +25017,11 @@ kind = "plain"
 src = "Narrow the Files panel"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.c59c78da6311af5e]
+kind = "plain"
+src = "rlogin and rsh need the user name on the server"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.c59dc66c57abf5a8]
 kind = "plain"
 ctx = "toast action"
@@ -25103,6 +25320,11 @@ kind = "safety"
 src = "Your sessions to this host: {names}."
 files = ["apps/desktop/src/teams_ask.rs"]
 
+[msg.c7d830cec384c62e]
+kind = "plain"
+src = "rlogin/rsh · not encrypted"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.c7da1e64e60fe1a8]
 kind = "plain"
 ctx = "sidebar position"
@@ -25119,6 +25341,12 @@ files = ["apps/desktop/src/removed_page.rs"]
 kind = "plain"
 src = "Sessions of this type can't be shared with a team yet."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.c7f101a40d34b4ce]
+kind = "safety"
+ctx = "settings"
+src = "For old Unix systems and console servers that offer nothing else; the session editor then shows both under Telnet. Nothing is encrypted and nothing proves the server: everything you type, passwords included, can be read and changed on the way. The server believes the address and the user name it is told, so a connection from this computer may sign in as any user the server trusts from here, without a password. Off: no such session opens. Telnet isn't changed by this."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.c7f275a430f2c612]
 kind = "plain"
@@ -25799,7 +26027,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 [msg.cd16bb99f286a391]
 kind = "plain"
 src = "Remote host *"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.cd36d84200332eac]
 kind = "plain"
@@ -25848,7 +26076,7 @@ files = ["apps/desktop/src/sidebar_snippets.rs"]
 [msg.cd96b97b615b7387]
 kind = "plain"
 src = "the session has no host"
-files = ["apps/desktop/src/ftp_conn.rs"]
+files = ["apps/desktop/src/ftp_conn.rs", "apps/desktop/src/rlogin.rs"]
 
 [msg.cdb99e047e50a2d9]
 kind = "safety"
@@ -26485,6 +26713,11 @@ files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Server *"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.d20a87183afa7506]
+kind = "plain"
+src = "rlogin and rsh carry only the terminal, so nothing was uploaded."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.d211a0011e0c0184]
 kind = "plain"
@@ -27214,6 +27447,11 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 kind = "plain"
 src = "{check} · written in place, not atomic"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.d75beb3523648285]
+kind = "plain"
+src = "Old Unix remote terminal or command. Unencrypted."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.d7628c050d8df476]
 kind = "plain"
@@ -28376,6 +28614,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "File name"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.e0fe96c9b9c26f2e]
+kind = "plain"
+src = "rsh needs a command; without one, choose rlogin"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.e1079c5642d89119]
 kind = "plain"
@@ -29837,6 +30080,11 @@ kind = "plain"
 src_one = "{n} ended PROD tab was not reconnected: press Reconnect in it"
 src_other = "{n} ended PROD tabs were not reconnected: press Reconnect in each"
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.eb62fe19a471e325]
+kind = "plain"
+src = "The server may not trust this computer and this user name."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.eb63b9d0f7dd16c8]
 kind = "plain"

@@ -369,6 +369,7 @@ pub fn same_destination(a: &Identity, b: &Identity) -> bool {
         (Identity::Mosh { label: x, .. }, Identity::Mosh { label: y, .. }) => x == y,
         (Identity::Pod { place: x }, Identity::Pod { place: y }) => x == y,
         (Identity::Serial { port: x, .. }, Identity::Serial { port: y, .. }) => x == y,
+        (Identity::Rlogin(x), Identity::Rlogin(y)) => x.same_destination(y),
         (
             Identity::Telnet {
                 host: hx,
@@ -393,6 +394,17 @@ fn describe(id: &Identity) -> String {
         Identity::Mosh { label, .. } => format!("mosh {label}"),
         Identity::Pod { place } => place.name.clone(),
         Identity::Serial { port, .. } => port.clone(),
+        Identity::Rlogin(p) => {
+            let how = if p.is_command() { "rsh" } else { "rlogin" };
+            match &p.via {
+                Some(v) => format!(
+                    "{how} {} {}",
+                    p.place(),
+                    tr!(ctx = "identity strip", "via {jump}", jump = v.name)
+                ),
+                None => format!("{how} {}", p.place()),
+            }
+        }
         Identity::Telnet { host, port, via } => match via {
             Some(v) => format!(
                 "telnet {host}:{port} {}",
@@ -419,6 +431,8 @@ pub enum Relaunch {
         via: Option<Box<crate::telnet_via::Through>>,
     },
     Serial(Box<Entry>),
+    /// rlogin, rsh: opened from the saved session like the first time, so its switches are asked again (PROTO-101).
+    Rlogin(Box<crate::rlogin::Plan>),
     /// Built-in SSH engine: a new connection and a new broker. Only the destination is carried over (the target has
     /// no secret fields); the sign-in runs again in the pane.
     Engine {
@@ -444,6 +458,7 @@ impl Relaunch {
                 settings: crate::backends::line_words(&e.serial),
                 break_len: crate::backends::break_duration(&e.serial),
             },
+            Relaunch::Rlogin(p) => Identity::Rlogin(p.clone()),
             Relaunch::Engine { target } => Identity::Ssh(target.clone()),
         }
     }
@@ -522,6 +537,12 @@ pub fn plan(
             term: myxterm_sessions::DEFAULT_TERM.to_string(),
             via: via.clone(),
         },
+        (Identity::Rlogin(_), Some(e)) if e.kind == Kind::Rlogin => {
+            Relaunch::Rlogin(Box::new(crate::rlogin::Plan::of(e, sessions)?))
+        }
+        (Identity::Rlogin(_), None) => {
+            return Err(tr!("this tab has no saved session to reopen").into());
+        }
         (Identity::Serial { .. }, Some(e)) if e.kind == Kind::Serial => {
             if e.serial.port.trim().is_empty() {
                 return Err(tr!("the saved session has no serial port any more").into());
@@ -606,6 +627,11 @@ pub fn launch(
                 identity,
                 None,
             )
+        }
+        Relaunch::Rlogin(_) => {
+            let e = entry.ok_or_else(|| tr!("this tab has no saved session to reopen"))?;
+            let (spec, identity) = crate::rlogin::spec(e, sessions, size)?;
+            (Launch::Stream(spec), identity, None)
         }
         Relaunch::Engine { target } => {
             // A fresh connection seat; the workspace hands it to the pane's Files connection.

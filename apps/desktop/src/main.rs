@@ -106,6 +106,7 @@ mod reconnect;
 mod remote_desktop;
 mod remote_view;
 mod reveal;
+mod rlogin;
 mod run_on;
 mod run_on_view;
 mod secure_input;

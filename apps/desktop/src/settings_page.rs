@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 85] = [
+pub(crate) const SETTINGS: [SettingDef; 86] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1149,6 +1149,21 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
         needs: Needs::Now,
     },
     SettingDef {
+        id: crate::rlogin::SETTING,
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "settings", "Allow rlogin and rsh").into()),
+        help: Msg(|| {
+            tr!(safety, ctx = "settings", "For old Unix systems and console servers that offer nothing else; the session editor then shows both under Telnet. Nothing is encrypted and nothing proves the server: everything you type, passwords included, can be read and changed on the way. The server believes the address and the user name it is told, so a connection from this computer may sign in as any user the server trusts from here, without a password. Off: no such session opens. Telnet isn't changed by this.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "rlogin, rsh, remote shell, old, legacy, unix, telnet, unencrypted, plain text"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
         id: "ask_quick_user",
         section: "Hosts", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Ask for the user name of a typed host").into()),
@@ -1657,7 +1672,7 @@ pub(crate) struct Policy {
 type TestPolicy = Option<(&'static str, Vec<(&'static str, &'static str)>)>;
 #[cfg(test)]
 thread_local! {
-    pub(super) static TEST_POLICY: std::cell::RefCell<TestPolicy> = const { std::cell::RefCell::new(None) };
+    pub(crate) static TEST_POLICY: std::cell::RefCell<TestPolicy> = const { std::cell::RefCell::new(None) };
 }
 
 impl Policy {
@@ -1810,6 +1825,7 @@ impl Workspace {
             "show_ssh_config" => self.tree.show_ssh_config != d.show_ssh_config,
             "sidebar_right" => self.sidebar_right != d.sidebar_right,
             "prod_socks_proxy" => self.prod_socks_proxy != d.prod_socks_proxy,
+            "rlogin_rsh_allowed" => self.rlogin_rsh != d.rlogin_rsh_allowed,
             "rdp_client" => self.rdp_client != d.rdp_client,
             "vnc_client" => self.vnc_client != d.vnc_client,
             "vnc_viewer" => crate::remote_desktop::vnc_viewer() != d.vnc_viewer,
@@ -2025,6 +2041,7 @@ impl Workspace {
             "show_ssh_config" => self.tree.show_ssh_config = d.show_ssh_config,
             "sidebar_right" => self.sidebar_right = d.sidebar_right,
             "prod_socks_proxy" => self.prod_socks_proxy = d.prod_socks_proxy,
+            "rlogin_rsh_allowed" => self.set_rlogin_rsh(d.rlogin_rsh_allowed),
             "lock_arrangement" => {
                 if self.tree.locked != d.lock_arrangement {
                     self.toggle_tree_lock(cx);
@@ -3022,6 +3039,19 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, i| ws.prod_socks_proxy = i == 0,
+                )
+                .into_any_element(),
+            "rlogin_rsh_allowed" => self
+                .switch(
+                    "set-rlogin-rsh",
+                    self.rlogin_rsh,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.set_rlogin_rsh(!ws.rlogin_rsh);
+                        ws.save_settings();
+                        cx.notify();
+                    },
                 )
                 .into_any_element(),
             "lock_arrangement" => self

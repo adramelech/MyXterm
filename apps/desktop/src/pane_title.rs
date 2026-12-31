@@ -17,6 +17,10 @@ impl TerminalView {
         let Some(reported) = self.session.take_title() else {
             return;
         };
+        // Text of a command, not of a shell that names its place.
+        if matches!(&self.identity, crate::terminal_view::Identity::Rlogin(p) if p.is_command()) {
+            return;
+        }
         let default = || self.identity.default_title();
         if let Some(title) = next_title(&self.title, reported, default) {
             self.title = title;

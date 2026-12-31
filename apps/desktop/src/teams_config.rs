@@ -76,6 +76,7 @@ fn names(e: &Entry) -> Vec<String> {
         // The App Store edition has no Mosh and starts no ssh.
         Kind::Mosh => !crate::edition::STORE,
         Kind::Telnet
+        | Kind::Rlogin
         | Kind::Rdp
         | Kind::Vnc
         | Kind::Web

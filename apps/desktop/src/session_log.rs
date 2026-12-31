@@ -153,6 +153,7 @@ pub fn names_for(identity: &Identity, entry: Option<&Entry>, title: &str) -> Nam
             String::new(),
         ),
         Identity::Telnet { host, .. } => (host.clone(), String::new()),
+        Identity::Rlogin(p) => (p.host.clone(), p.user.clone()),
         Identity::Mosh { label, .. } => match label.rsplit_once('@') {
             Some((u, h)) => (h.to_string(), u.to_string()),
             None => (label.clone(), String::new()),
@@ -162,6 +163,7 @@ pub fn names_for(identity: &Identity, entry: Option<&Entry>, title: &str) -> Nam
     let port = match identity {
         Identity::Ssh(t) => t.port.unwrap_or(22).to_string(),
         Identity::Telnet { port, .. } => port.to_string(),
+        Identity::Rlogin(p) => p.port.to_string(),
         Identity::Mosh { .. } => entry.and_then(|e| e.port).unwrap_or(22).to_string(),
         Identity::Local { .. } | Identity::Pod { .. } | Identity::Serial { .. } => String::new(),
     };

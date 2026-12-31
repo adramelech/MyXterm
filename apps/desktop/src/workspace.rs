@@ -742,6 +742,7 @@ impl Tab {
                 Identity::Ssh(_) => kind_icon(Kind::Ssh),
                 Identity::Serial { .. } => kind_icon(Kind::Serial),
                 Identity::Telnet { .. } => kind_icon(Kind::Telnet),
+                Identity::Rlogin(_) => kind_icon(Kind::Rlogin),
                 Identity::Mosh { .. } => kind_icon(Kind::Mosh),
             },
         }
@@ -1133,6 +1134,8 @@ pub struct Workspace {
     open_many_cold: bool,
     /// Settings > Hosts > "One-click SOCKS proxy on PROD" (issue #335): ask twice (true) or off.
     pub(super) prod_socks_proxy: bool,
+    /// Settings > Hosts > "Allow rlogin and rsh" (PROTO-101); change it with `set_rlogin_rsh`.
+    pub(super) rlogin_rsh: bool,
     /// Settings → Workspaces → "Reconnect lost sessions automatically" (issue #327). Off by default; a policy can only
     /// keep it off.
     auto_reconnect: bool,
@@ -1397,7 +1400,8 @@ pub(crate) fn kind_icon(k: Kind) -> &'static str {
     match k {
         Kind::Ssh => "kind-ssh",
         Kind::Mosh => "kind-mosh",
-        Kind::Telnet => "kind-telnet",
+        // The same family; which one it is, is said in words.
+        Kind::Telnet | Kind::Rlogin => "kind-telnet",
         Kind::Local => "kind-local",
         Kind::Serial => "kind-serial",
         Kind::Rdp => "kind-rdp",
@@ -1431,6 +1435,7 @@ pub(crate) fn credential_usage_of<'a>(
 pub(crate) fn kind_note(k: Kind) -> Option<&'static str> {
     match k {
         Kind::Telnet => Some(tr!("Telnet · not encrypted")),
+        Kind::Rlogin => Some(tr!("rlogin/rsh · not encrypted")),
         // Per session, not per kind: an `http://` web session's row says so ([`web_cleartext_note`]), and a plain FTP
         // session's too.
         Kind::Ssh
@@ -1809,6 +1814,7 @@ impl Workspace {
             drop: drop_terminal::DropTerminal::new(&settings),
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
+            rlogin_rsh: settings.rlogin_rsh_allowed,
             auto_reconnect: settings.auto_reconnect,
             ask_quick_user: settings.ask_quick_user,
             who_names: Default::default(),
@@ -1910,6 +1916,7 @@ impl Workspace {
             },
             prod_right_paste: {
                 settings_page::apply_prod_right_paste(settings.prod_right_paste);
+                crate::rlogin::set_switch(settings.rlogin_rsh_allowed);
                 settings.prod_right_paste
             },
             prod_right_paste_ask: None,
@@ -2676,6 +2683,22 @@ impl Workspace {
                 self.open_stream(spec, identity, Some(entry.id.clone()), window, cx);
                 return;
             }
+            Kind::Rlogin => {
+                match crate::rlogin::spec(entry, &self.via_session_of(entry), (100, 30)) {
+                    Ok((spec, identity)) => {
+                        self.open_stream(spec, identity, Some(entry.id.clone()), window, cx);
+                    }
+                    Err(why) => {
+                        self.banner = Some(tr!(
+                            "Can't open \"{name}\": {why}",
+                            name = entry.name,
+                            why = why
+                        ));
+                        cx.notify();
+                    }
+                }
+                return;
+            }
             // Its own web tab (normally handled in `open_entry` before any credential read).
             Kind::Web => {
                 self.open_web(entry, window, cx);
@@ -2907,6 +2930,33 @@ impl Workspace {
             return Err(tr!("PROD: allow network listeners for this app run first"));
         }
         Ok(())
+    }
+
+    /// "Allow for this production host" of rlogin session `e` is on, for the place it has now.
+    fn rlogin_prod_allowed(&self, e: &Entry) -> bool {
+        e.kind == Kind::Rlogin
+            && crate::rlogin::Plan::of(e, &self.via_session_of(e))
+                .is_ok_and(|p| crate::rlogin::Allowed::load().allows(&e.id, &p))
+    }
+
+    /// Keeps it on this computer, for session `id` as it was just saved.
+    fn keep_rlogin_prod(&mut self, id: &str, on: bool) {
+        let mut allowed = crate::rlogin::Allowed::load();
+        let plan = (on.then(|| self.entry_by_id(id)).flatten())
+            .and_then(|e| crate::rlogin::Plan::of(e, &self.via_session_of(e)).ok());
+        if allowed.set(id, plan.as_ref())
+            && let Err(e) = allowed.save()
+        {
+            self.banner = Some(tr!(
+                "Couldn't record on this computer that this production host is allowed: {e}",
+                e = e
+            ));
+        }
+    }
+
+    pub(super) fn set_rlogin_rsh(&mut self, on: bool) {
+        self.rlogin_rsh = on;
+        crate::rlogin::set_switch(on);
     }
 
     /// Whether "Open a SOCKS proxy" may be used on a PROD pane (issue #335, Fable MUST 5): the administrator's lock
@@ -4436,6 +4486,27 @@ impl Workspace {
                     port = port
                 ),
             )),
+            // Another connection to the same host; a command isn't run a second time by a split.
+            Identity::Rlogin(plan) => {
+                let entry = (session.as_deref()).and_then(|id| self.entry_by_id(id));
+                let made = match entry {
+                    _ if plan.is_command() => {
+                        Err(tr!("An rsh tab can't be split: its command would run again.").into())
+                    }
+                    Some(e) => crate::rlogin::spec(e, &self.via_session_of(e), (100, 30)),
+                    None => Err(tr!("the saved session no longer exists; open the host again from Hosts or the sidebar").into()),
+                };
+                match made {
+                    Ok((spec, Identity::Rlogin(now))) if now.same_destination(plan) => {
+                        TerminalView::open_stream(spec, Identity::Rlogin(now), cx)
+                            .map(|view| self.wire_pane(view, session, window, cx))
+                    }
+                    Ok(_) => Err(std::io::Error::other(tr!(
+                        "the saved session was changed; open it from Hosts"
+                    ))),
+                    Err(why) => Err(std::io::Error::other(why)),
+                }
+            }
             // Another telnet connection to the same host.
             Identity::Telnet { host, port, via } => {
                 // The split's saved session, if any, says which terminal type to announce (TERM-126).
@@ -4559,7 +4630,7 @@ impl Workspace {
                 cx.notify();
                 return;
             }
-            Identity::Telnet { .. } => {
+            Identity::Telnet { .. } | Identity::Rlogin(_) => {
                 // Stream sessions reopen through their saved entry (a new TCP connection).
                 match session
                     .as_deref()
@@ -4613,6 +4684,11 @@ impl Workspace {
                     format!("{host}:{port} (Telnet)")
                 },
                 jump: via.as_ref().map(|v| v.name.clone()),
+            }),
+            Identity::Rlogin(p) => Some(Remote {
+                name: saved.unwrap_or_else(|| p.host.clone()),
+                address: format!("{} ({})", p.place(), p.plate()),
+                jump: p.via.as_ref().map(|v| v.name.clone()),
             }),
             Identity::Serial { port, settings, .. } => Some(Remote {
                 name: saved.unwrap_or_else(|| port.clone()),
@@ -6454,6 +6530,7 @@ impl Workspace {
             Some(Tab::Terminal(t)) => match t.pane().view.read(cx).identity() {
                 Identity::Ssh(s) => Some(s.host.clone()),
                 Identity::Telnet { host, .. } => Some(host.clone()),
+                Identity::Rlogin(p) => Some(p.host.clone()),
                 _ => None,
             },
             _ => None,
@@ -8320,6 +8397,17 @@ impl Workspace {
                             .child(mono_cut(port.clone()))
                             .child(mono_cut(settings.clone()))
                             .child("SERIAL"); // l10n: not-ui protocol name
+                    }
+                    Identity::Rlogin(p) => {
+                        if let Some(env) = focused_env.clone() {
+                            left = left.child(env_plate(&env, true));
+                        }
+                        left = left.child(mono_cut(p.place())).child(
+                            div().text_color(c(color::WARN)).child(page_text(
+                                STATUS_BAR,
+                                tr!("{kind} · unencrypted", kind = p.plate()),
+                            )),
+                        );
                     }
                     Identity::Telnet { host, port, .. } => {
                         if let Some(env) = focused_env.clone() {
@@ -11280,6 +11368,7 @@ impl Workspace {
         let log_settings = self.log_settings.clone();
         let vnc_tab_possible = self.vnc_client == crate::app_settings::VncClient::Builtin
             && myxterm_vnc::engine_path().is_some();
+        let rlogin_prod = (entry.as_ref()).is_some_and(|e| self.rlogin_prod_allowed(e));
         let consent = self.forward_consent.clone();
         let agents_on = self.agents_enabled;
         let update_checks = self.upd.checks_by_itself();
@@ -11293,6 +11382,7 @@ impl Workspace {
             ed.set_vnc_tab_possible(vnc_tab_possible);
             ed.set_agent_notes_allowed(cfg!(feature = "agents") && agents_on);
             ed.set_forward_consent(&consent);
+            ed.set_rlogin_prod(rlogin_prod, cx);
             ed.set_update_checks(update_checks);
             if let Some((text, changed)) = team_notes {
                 ed.set_team_notes(text, changed);
@@ -11330,6 +11420,9 @@ impl Workspace {
                                     e = e
                                 ));
                             }
+                            let ticked =
+                                (ws.editor.as_ref()).is_some_and(|ed| ed.read(cx).rlogin_prod(cx));
+                            ws.keep_rlogin_prod(&id, ticked);
                             ws.selected = Some(id.clone());
                             if entry.id.is_empty() {
                                 ws.show_folder(&entry.folder);
@@ -11825,6 +11918,7 @@ impl Workspace {
             alert_notify: self.alert_notify,
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
+            rlogin_rsh_allowed: self.rlogin_rsh,
             auto_reconnect: self.auto_reconnect,
             ask_quick_user: self.ask_quick_user,
             always_type_fingerprint: self.always_type_fingerprint,
@@ -15239,9 +15333,10 @@ impl Workspace {
         let saved = (p.session.as_deref())
             .and_then(|id| self.entry_by_id(id))
             .and_then(|e| e.ssh.remote_command.as_deref());
+        let rsh = matches!(v.identity(), Identity::Rlogin(p) if p.is_command());
         if self.pane_is_prod(p, cx) || v.link().prod() {
             found.prod += 1;
-        } else if container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
+        } else if rsh || container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
             found.startup += 1;
         } else {
             found.views.push(p.view.clone());
@@ -16128,10 +16223,12 @@ mod tests {
         use gpui::AssetSource;
         use myxterm_sessions::Kind::*;
         // Listing every variant through a match keeps this test exhaustive when a kind is added.
+        // rlogin and rsh are choices under Telnet and have its glyph.
+        assert_eq!(kind_icon(Rlogin), kind_icon(Telnet));
         let all = [Ssh, Local, Serial, Telnet, Rdp, Vnc, Mosh, Web, Ftp, S3];
         for k in all {
             match k {
-                Ssh | Local | Serial | Telnet | Rdp | Vnc | Mosh | Web | Ftp | S3 => {}
+                Ssh | Local | Serial | Telnet | Rdp | Vnc | Mosh | Web | Ftp | S3 | Rlogin => {}
             }
         }
         let names: Vec<&str> = all.iter().map(|k| kind_icon(*k)).collect();
@@ -17012,6 +17109,7 @@ pub(crate) mod hosts_ui_tests {
                     }
                     Kind::Ssh | Kind::Local | Kind::Telnet | Kind::Mosh | Kind::Vnc | Kind::Ftp => {
                     }
+                    Kind::Rlogin => unreachable!("never opened by itself"),
                 }
                 store.add(e).expect(name);
             }

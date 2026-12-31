@@ -161,6 +161,7 @@ pub fn protocol_mark(kind: Kind) -> Option<&'static str> {
         Kind::Ssh => None,
         Kind::Mosh => Some("MOSH"),     // l10n: not-ui protocol name
         Kind::Telnet => Some("TELNET"), // l10n: not-ui protocol name
+        Kind::Rlogin => Some("RLOGIN"), // l10n: not-ui protocol name
         Kind::Serial => Some("SERIAL"), // l10n: not-ui protocol name
         Kind::Rdp => Some("RDP"),       // l10n: not-ui protocol name
         Kind::Vnc => Some("VNC"),       // l10n: not-ui protocol name
