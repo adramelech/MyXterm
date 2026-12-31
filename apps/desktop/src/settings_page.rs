@@ -28,6 +28,15 @@ fn suggestion_labels() -> [&'static str; crate::app_settings::CommandSuggestions
     ]
 }
 
+/// The "Pictures in the terminal" choices, in [`crate::app_settings::TermPictures::ALL`] order.
+fn term_pictures_labels() -> [&'static str; crate::app_settings::TermPictures::ALL.len()] {
+    [
+        tr!(ctx = "pictures in the terminal", "Not in PROD"),
+        tr!(ctx = "pictures in the terminal", "Everywhere"),
+        tr!(ctx = "setting value", "Off"),
+    ]
+}
+
 /// The "Paste with the mouse" choices, in [`crate::app_settings::MousePaste::ALL`] order (one per value: the length
 /// is checked when compiling).
 fn mouse_paste_labels() -> [&'static str; crate::app_settings::MousePaste::ALL.len()] {
@@ -222,7 +231,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 91] = [
+pub(crate) const SETTINGS: [SettingDef; 92] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -660,6 +669,21 @@ pub(crate) const SETTINGS: [SettingDef; 91] = [
             tr!(
                 ctx = "setting search words",
                 "right to left, rtl, bidi, hebrew, arabic, persian, urdu"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "term_pictures",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Pictures in the terminal").into()),
+        help: Msg(|| {
+            tr!("Programs can show pictures between the lines, sent as sixel or with kitty's graphics protocol: chafa, img2sixel, timg, a chart from gnuplot. MyXterm takes only what is in the output itself, never a file name, and limits how much. Not in a local shell on Windows.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "image, picture, sixel, kitty, graphics, chafa, plot, inline"
             )
         }),
         needs: Needs::Now,
@@ -1881,6 +1905,7 @@ impl Workspace {
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "primary_selection" => self.primary_selection != d.primary_selection,
             "right_to_left" => self.right_to_left != d.right_to_left,
+            "term_pictures" => self.term_pictures != d.term_pictures,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             SUGGESTIONS => self.suggestions != d.command_suggestions,
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
@@ -2094,6 +2119,10 @@ impl Workspace {
                 self.highlight = d.highlight_output;
                 crate::terminal_view::set_highlight(self.highlight);
                 window.refresh();
+            }
+            "term_pictures" => {
+                self.term_pictures = d.term_pictures;
+                crate::terminal_view::term_images::set(self.term_pictures);
             }
             "right_to_left" => {
                 self.right_to_left = d.right_to_left;
@@ -2735,6 +2764,25 @@ impl Workspace {
                         ws.sync_suggestions(cx);
                         ws.save_settings();
                         window.refresh();
+                    },
+                )
+                .into_any_element(),
+            "term_pictures" => self
+                .segments(
+                    "set-term-pictures",
+                    &term_pictures_labels(),
+                    crate::app_settings::TermPictures::ALL
+                        .iter()
+                        .position(|c| *c == self.term_pictures)
+                        .unwrap_or(0),
+                    locked.is_none(),
+                    cx,
+                    |ws, i| {
+                        ws.term_pictures = crate::app_settings::TermPictures::ALL
+                            .get(i)
+                            .copied()
+                            .unwrap_or_default();
+                        crate::terminal_view::term_images::set(ws.term_pictures);
                     },
                 )
                 .into_any_element(),
@@ -4305,7 +4353,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 91] = [
+const SETTING_RESET_IDS: [&str; 92] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4335,6 +4383,7 @@ const SETTING_RESET_IDS: [&str; 91] = [
     "reset-copy-on-select",
     "reset-primary-selection",
     "reset-right-to-left",
+    "reset-term-pictures",
     "reset-text-pointer",
     "reset-long-lines",
     "reset-scrollback",

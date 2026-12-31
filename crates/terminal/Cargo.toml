@@ -18,6 +18,10 @@ memchr = "2"
 unicode-width = "0.2"
 # The order in which text from right to left is shown (TERM-150; already in the graph through GPUI's text layout).
 unicode-bidi = "0.3"
+# Pictures in the output (TERM-116): what kitty's protocol wraps them in. All three already in the graph.
+base64 = "0.22"
+miniz_oxide = "0.8"
+png = "0.18"
 # Pinned (design review OSC8_OSC133_R1 S10): the PTY tap parses inside alacritty 0.26's pty_read (lease-only during read).
 alacritty_terminal = "=0.26.0"
 # Charsets other than UTF-8 (TERM-016; already in the graph through myxterm-sessions and the editor).

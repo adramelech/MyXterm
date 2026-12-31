@@ -1306,6 +1306,7 @@ pub struct Workspace {
     /// The Rich highlighting profile (ENV_COLOUR_R1 §4.2), app-wide.
     highlight_rich: bool,
     right_to_left: bool,
+    term_pictures: crate::app_settings::TermPictures,
     highlight_rules: Vec<crate::app_settings::HighlightRule>,
     external_tools: Vec<crate::app_settings::ExternalTool>,
     /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
@@ -1979,6 +1980,10 @@ impl Workspace {
             right_to_left: {
                 crate::terminal_view::set_right_to_left(settings.right_to_left);
                 settings.right_to_left
+            },
+            term_pictures: {
+                crate::terminal_view::term_images::set(settings.term_pictures);
+                settings.term_pictures
             },
             copy_on_select: {
                 crate::terminal_view::set_copy_on_select(settings.copy_on_select);
@@ -12156,6 +12161,7 @@ impl Workspace {
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
             right_to_left: self.right_to_left,
+            term_pictures: self.term_pictures,
             highlight_rules: self.highlight_rules.clone(),
             external_tools: self.external_tools.clone(),
             copy_on_select: self.copy_on_select,

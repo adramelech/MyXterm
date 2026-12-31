@@ -3034,9 +3034,16 @@ id = "TERM-116"
 name = "Inline images (sixel / kitty graphics) with byte caps; off for PROD by default"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+acceptance = '''
+1. sixel and kitty pictures are shown at the cursor, scroll with their lines and go when the lines are cleared. [all]
+2. Size, memory and drawing work are capped per picture, per session and for all sessions; a file name from the server is refused. [all]
+3. Off in PROD sessions unless the user chooses otherwise; where off, programs aren't told of it. [all]
+Built 2026-12-31 (feature/window-2): `crates/terminal/src/pictures/`, `apps/desktop/src/term_images.rs`,
+docs/user/TERMINAL_PICTURES.md. Open: local shells on Windows, the view without wrapping, recordings; not tried by hand with real programs.
+'''
 
 [[feature]]
 id = "TERM-117"

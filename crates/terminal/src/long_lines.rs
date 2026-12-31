@@ -859,6 +859,8 @@ impl Session {
                 total: view.total,
             }),
             copy_mode: false,
+            // Their rows aren't the lines shown here.
+            pictures: Vec::new(),
         }
     }
 

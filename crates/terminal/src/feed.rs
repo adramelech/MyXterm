@@ -9,6 +9,7 @@ use crate::kitty::Keyboard;
 use crate::links::LinkTable;
 use crate::marks::Marks;
 use crate::osc_filter::{FilterStats, Mark, OscFilter, Sink};
+use crate::pictures::{self, Kind};
 use crate::times::{self, Carrier, LineTimes};
 use alacritty_terminal::event::EventListener;
 use alacritty_terminal::grid::Dimensions;
@@ -30,6 +31,8 @@ pub struct Feeder {
     alerts: Arc<AlertSlot>,
     /// What programs asked of the keyboard (TERM-115).
     keyboard: Keyboard,
+    /// Pictures in the output (TERM-116), where a session takes them.
+    pictures: Option<pictures::Reader>,
 }
 
 struct FeedSink<'a, T: EventListener> {
@@ -40,6 +43,16 @@ struct FeedSink<'a, T: EventListener> {
     watch: &'a mut Watch,
     alerts: &'a AlertSlot,
     keyboard: &'a mut Keyboard,
+    pictures: &'a mut Option<pictures::Reader>,
+}
+
+impl<T: EventListener> FeedSink<'_, T> {
+    /// Inside a synchronized update vte hasn't applied the buffered bytes yet: the cursor would be stale (M3).
+    fn settle(&mut self) {
+        if self.parser.sync_bytes_count() > 0 {
+            self.parser.stop_sync(&mut self.keyboard.watch(self.term));
+        }
+    }
 }
 
 impl<T: EventListener> Sink for FeedSink<'_, T> {
@@ -50,10 +63,7 @@ impl<T: EventListener> Sink for FeedSink<'_, T> {
     }
 
     fn mark(&mut self, mark: Mark) {
-        // Inside a synchronized update vte hasn't applied the buffered bytes yet: the cursor would be stale (M3).
-        if self.parser.sync_bytes_count() > 0 {
-            self.parser.stop_sync(&mut self.keyboard.watch(self.term));
-        }
+        self.settle();
         self.marks.on_mark(self.term, mark);
         self.watch.mark(mark, self.alerts, Instant::now);
     }
@@ -64,6 +74,29 @@ impl<T: EventListener> Sink for FeedSink<'_, T> {
 
     fn link(&mut self, id: Option<&str>, uri: &str) -> u64 {
         self.links.insert(id, uri)
+    }
+
+    fn pictures(&self) -> bool {
+        self.pictures.as_ref().is_some_and(|p| p.on())
+    }
+
+    fn picture_begin(&mut self, kind: Kind) {
+        if let Some(p) = self.pictures {
+            p.begin(kind);
+        }
+    }
+
+    fn picture_bytes(&mut self, kind: Kind, bytes: &[u8]) {
+        if let Some(p) = self.pictures {
+            p.feed(kind, bytes);
+        }
+    }
+
+    fn picture_end(&mut self, kind: Kind, whole: bool) {
+        self.settle();
+        if let Some(p) = self.pictures {
+            p.end(kind, whole, self.term);
+        }
     }
 }
 
@@ -79,7 +112,18 @@ impl Feeder {
             watch: Watch::default(),
             alerts: Arc::default(),
             keyboard: Keyboard::default(),
+            pictures: None,
         }
+    }
+
+    /// Shows pictures while `pictures` is on (TERM-116); answers to programs go to `reply`.
+    pub(crate) fn with_pictures(
+        mut self,
+        pictures: Arc<pictures::Pictures>,
+        reply: impl Fn(String) + Send + Sync + 'static,
+    ) -> Feeder {
+        self.pictures = Some(pictures::Reader::new(pictures, Arc::new(reply)));
+        self
     }
 
     /// Offers programs the kitty keyboard protocol (TERM-115): what they ask for goes to `slot`, answers to `reply`.
@@ -128,6 +172,7 @@ impl Feeder {
             watch: &mut self.watch,
             alerts: &self.alerts,
             keyboard: &mut self.keyboard,
+            pictures: &mut self.pictures,
         };
         self.filter.feed(bytes, &mut sink);
         if self.parser.sync_bytes_count() == 0 {

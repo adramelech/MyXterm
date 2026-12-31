@@ -257,6 +257,32 @@ impl MousePaste {
     }
 }
 
+/// Settings → Terminal → "Pictures in the terminal" (TERM-116): where programs may show pictures.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum TermPictures {
+    #[default]
+    NotProd,
+    Everywhere,
+    Off,
+}
+
+impl TermPictures {
+    pub const ALL: [TermPictures; 3] = [
+        TermPictures::NotProd,
+        TermPictures::Everywhere,
+        TermPictures::Off,
+    ];
+
+    pub fn shows(self, prod: bool) -> bool {
+        match self {
+            TermPictures::NotProd => !prod,
+            TermPictures::Everywhere => true,
+            TermPictures::Off => false,
+        }
+    }
+}
+
 /// Settings → Remote desktop → "Sharp RDP picture on scaled displays" (issue #354): whether an RDP desktop gets the
 /// display's own pixels and its scale. `Auto`: where stretching blurs (125 %, 150 %, 175 %), not at 200 %.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -467,6 +493,9 @@ pub struct Settings {
     /// Hebrew, Arabic and the like are drawn in their reading order (TERM-150).
     #[serde(default = "yes")]
     pub right_to_left: bool,
+    /// Where programs may show pictures (TERM-116).
+    #[serde(default)]
+    pub term_pictures: TermPictures,
     /// The user's own highlighting (HL-001).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub highlight_rules: Vec<HighlightRule>,
@@ -1009,6 +1038,7 @@ impl Default for Settings {
             highlight_output: true,
             highlight_rich: false,
             right_to_left: true,
+            term_pictures: TermPictures::NotProd,
             highlight_rules: Vec::new(),
             external_tools: Vec::new(),
             recent: Vec::new(),
@@ -2177,9 +2207,12 @@ mod tests {
         std::fs::remove_file(&p).expect("rm");
         s2.highlight_rich = true;
         s2.right_to_left = false;
+        s2.term_pictures = TermPictures::Off;
         g.save(&s2).expect("save after the file went away");
         let (_, again, _) = SettingsFile::open(p);
         assert!(again.logging.enabled && again.highlight_rich && !again.right_to_left);
+        assert_eq!(again.term_pictures, TermPictures::Off);
+        assert!(!TermPictures::default().shows(true) && TermPictures::default().shows(false));
     }
 
     /// A value this build can't read (a newer MyXterm's theme) costs that key only, never logging; the file keeps it.

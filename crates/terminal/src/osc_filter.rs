@@ -22,9 +22,13 @@
 //! through), then the terminator's own effect, so what follows parses exactly as it would have. A differential test
 //! checks `filter → vte` against `vte` under random chunking.
 //!
+//! A sixel picture (`DCS … q`) and kitty's graphics (`APC G`) pass through as well, and with a sink that takes them
+//! ([`Sink::pictures`], TERM-116) they are told to it on the way: the parser ignores them.
+//!
 //! No allocation: one fixed hold buffer per filter, `memchr` over plain text, one pass-through slice per run.
 
 use crate::alerts::{MAX_MESSAGE, Source};
+use crate::pictures::Kind;
 
 /// Longest OSC 8 URI kept, in bytes (the common browser limit).
 pub const MAX_URI: usize = 2083;
@@ -68,6 +72,15 @@ pub trait Sink {
     /// What follows `9;` or `777;` in such an OSC, at most [`MAX_MESSAGE`] bytes. Not every one is a message
     /// ([`crate::alerts::is_message`]).
     fn message(&mut self, _source: Source, _payload: &[u8]) {}
+    /// Whether the sink takes pictures; asked once per call of [`OscFilter::feed`].
+    fn pictures(&self) -> bool {
+        false
+    }
+    /// A picture begins, its bytes come in pieces, and it ends: `whole` unless it was broken off. By then everything
+    /// up to its end has been passed to [`Sink::bytes`].
+    fn picture_begin(&mut self, _kind: Kind) {}
+    fn picture_bytes(&mut self, _kind: Kind, _bytes: &[u8]) {}
+    fn picture_end(&mut self, _kind: Kind, _whole: bool) {}
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,6 +101,11 @@ enum St {
     Other,
     /// Swallowing the rest of an over-long OSC until its terminator.
     Swallow,
+    /// After `ESC P`: its numbers, up to the letter that says what it is. `bad` once it can't be sixel.
+    Dcs,
+    /// After `ESC _`: the first character says whether it is kitty's.
+    Apc,
+    Picture(Kind),
 }
 
 /// Counters for diagnostics.
@@ -181,6 +199,7 @@ impl OscFilter {
     /// Filters `input` into `sink`. Sequences may be split anywhere across calls.
     pub fn feed(&mut self, input: &[u8], sink: &mut impl Sink) {
         let len = input.len();
+        let pictures = sink.pictures();
         let mut i = 0usize;
         // Start of the pass-through range not yet given to the sink.
         let mut pass = 0usize;
@@ -192,7 +211,13 @@ impl OscFilter {
                         i += k + 1;
                         // Almost every escape is CSI: settle it here instead of another trip round the loop.
                         match input.get(i) {
-                            Some(&b) if b != b']' && !keeps_escape(b) => i += 1,
+                            Some(&b)
+                                if b != b']'
+                                    && !keeps_escape(b)
+                                    && !(pictures && matches!(b, b'P' | b'_')) =>
+                            {
+                                i += 1
+                            }
                             _ => self.st = St::Escape,
                         }
                     }
@@ -209,8 +234,56 @@ impl OscFilter {
                         self.st = St::Prefix;
                     } else {
                         i += 1;
-                        if !keeps_escape(b) {
+                        if pictures && b == b'P' {
+                            self.bad = false;
+                            self.st = St::Dcs;
+                        } else if pictures && b == b'_' {
+                            self.st = St::Apc;
+                        } else if !keeps_escape(b) {
                             self.st = St::Ground;
+                        }
+                    }
+                }
+                St::Dcs => {
+                    let b = input[i];
+                    i += 1;
+                    match b {
+                        ESC | 0x18 | 0x1A => self.st = after(b),
+                        b'0'..=b'9' | b';' => {}
+                        b'q' if !self.bad => {
+                            sink.picture_begin(Kind::Sixel);
+                            self.st = St::Picture(Kind::Sixel);
+                        }
+                        0x40..=0x7E => self.st = St::Ground,
+                        0x20..=0x3F => self.bad = true,
+                        _ => {}
+                    }
+                }
+                St::Apc => {
+                    let b = input[i];
+                    i += 1;
+                    self.st = match b {
+                        ESC | 0x18 | 0x1A => after(b),
+                        b'G' => {
+                            sink.picture_begin(Kind::Kitty);
+                            St::Picture(Kind::Kitty)
+                        }
+                        _ => St::Ground,
+                    };
+                }
+                St::Picture(kind) => {
+                    let rest = &input[i..];
+                    let end = rest.iter().position(|b| matches!(*b, ESC | 0x18 | 0x1A));
+                    sink.picture_bytes(kind, &rest[..end.unwrap_or(rest.len())]);
+                    match end {
+                        None => i = len,
+                        Some(k) => {
+                            let b = rest[k];
+                            i += k + 1;
+                            sink.bytes(&input[pass..i]);
+                            pass = i;
+                            sink.picture_end(kind, b == ESC);
+                            self.st = after(b);
                         }
                     }
                 }

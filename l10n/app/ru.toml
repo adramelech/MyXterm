@@ -5175,6 +5175,12 @@ src = "No sudo that can be trusted on {host}: it isn't installed, or someone oth
 tgt = "На {host} нет sudo, которому можно доверять: он не установлен, или кто-то кроме root может изменить его либо папку, где он лежит."
 draft = "machine"
 
+[msg.26bd445ad161029b]
+ctx = "pictures in the terminal"
+src = "Not in PROD"
+tgt = "Кроме PROD"
+draft = "machine"
+
 [msg.26cc461884fc1ad1]
 src = "Delete it here too"
 tgt = "Удалить и здесь"
@@ -8063,6 +8069,12 @@ draft = "machine"
 [msg.3cf0607ce62b3620]
 src = "kubectl failed."
 tgt = "kubectl завершился с ошибкой."
+draft = "machine"
+
+[msg.3cf7c37584227a10]
+ctx = "pictures in the terminal"
+src = "Everywhere"
+tgt = "Везде"
 draft = "machine"
 
 [msg.3d0670d9fba3778a]
@@ -12001,6 +12013,12 @@ draft = "machine"
 [msg.58a5fb6ba63a4f33]
 src = "{p} PROD and {a} ADMIN"
 tgt = "{p} PROD и {a} ADMIN"
+draft = "machine"
+
+[msg.58c5d9cfffeef031]
+ctx = "setting search words"
+src = "image, picture, sixel, kitty, graphics, chafa, plot, inline"
+tgt = "картинка, изображение, графика, sixel, kitty, chafa, график"
 draft = "machine"
 
 [msg.58e902d369931946]
@@ -21334,6 +21352,11 @@ draft = "machine"
 [msg.a01ee46561b59f06]
 src = "Written by a newer MyXterm. Update this one."
 tgt = "Записан более новым MyXterm. Обновите этот."
+draft = "machine"
+
+[msg.a024dfe975a1ace6]
+src = "Pictures in the terminal"
+tgt = "Картинки в терминале"
 draft = "machine"
 
 [msg.a03961c0976dfec0]
@@ -32412,6 +32435,11 @@ draft = "machine"
 [msg.ef3961a736ad2043]
 src = "Finish the open close dialog or tab rename first"
 tgt = "Сначала завершите открытый диалог закрытия или переименование вкладки"
+draft = "machine"
+
+[msg.ef3d0a9c03167bc4]
+src = "Programs can show pictures between the lines, sent as sixel or with kitty's graphics protocol: chafa, img2sixel, timg, a chart from gnuplot. MyXterm takes only what is in the output itself, never a file name, and limits how much. Not in a local shell on Windows."
+tgt = "Программы могут показывать картинки между строками, в формате sixel или по графическому протоколу kitty: chafa, img2sixel, timg, график из gnuplot. MyXterm берёт только то, что есть в самом выводе, никогда не имя файла, и ограничивает объём. Не в локальной оболочке Windows."
 draft = "machine"
 
 [msg.ef3fb729afb53973]

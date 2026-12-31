@@ -4979,12 +4979,15 @@ name = "myxterm-terminal"
 version = "0.1.0"
 dependencies = [
  "alacritty_terminal",
+ "base64 0.22.1",
  "encoding_rs",
  "memchr",
+ "miniz_oxide 0.8.9",
  "myxterm-alloc-count",
  "myxterm-elevation",
  "myxterm-pty-tap",
  "myxterm-sessionlog",
+ "png",
  "rustix",
  "tempfile",
  "unicode-bidi",

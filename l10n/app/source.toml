@@ -5076,6 +5076,12 @@ kind = "plain"
 src = "No sudo that can be trusted on {host}: it isn't installed, or someone other than root can change it or a folder it is in."
 files = ["apps/desktop/src/root_conn.rs"]
 
+[msg.26bd445ad161029b]
+kind = "plain"
+ctx = "pictures in the terminal"
+src = "Not in PROD"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.26cc461884fc1ad1]
 kind = "button"
 src = "Delete it here too"
@@ -7911,6 +7917,12 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "kubectl failed."
 files = ["apps/desktop/src/kube_view.rs"]
+
+[msg.3cf7c37584227a10]
+kind = "plain"
+ctx = "pictures in the terminal"
+src = "Everywhere"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3d0670d9fba3778a]
 kind = "safety"
@@ -11768,6 +11780,12 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "safety"
 src = "{p} PROD and {a} ADMIN"
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.58c5d9cfffeef031]
+kind = "plain"
+ctx = "setting search words"
+src = "image, picture, sixel, kitty, graphics, chafa, plot, inline"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.58e902d369931946]
 kind = "safety"
@@ -20921,6 +20939,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Written by a newer MyXterm. Update this one."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.a024dfe975a1ace6]
+kind = "plain"
+src = "Pictures in the terminal"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a03961c0976dfec0]
 kind = "plain"
@@ -31777,6 +31800,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "Finish the open close dialog or tab rename first"
 files = ["apps/desktop/src/pane_move.rs"]
+
+[msg.ef3d0a9c03167bc4]
+kind = "plain"
+src = "Programs can show pictures between the lines, sent as sixel or with kitty's graphics protocol: chafa, img2sixel, timg, a chart from gnuplot. MyXterm takes only what is in the output itself, never a file name, and limits how much. Not in a local shell on Windows."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.ef3fb729afb53973]
 kind = "plain"

@@ -404,7 +404,8 @@ fn reader(
     let mut parser = Feeder::new(links)
         .with_times(times)
         .with_alerts(alerts)
-        .with_keyboard(asked, listener.replies());
+        .with_keyboard(asked, listener.replies())
+        .with_pictures(listener.pictures.clone(), listener.replies());
     if let Some(msg) = &spec.connecting {
         local_line(&mut parser, &term, &listener, "\x1b[2m", msg);
     }

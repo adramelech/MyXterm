@@ -74,6 +74,8 @@ pub(crate) mod replay_view;
 mod slow_paste;
 #[path = "suggest_view.rs"]
 pub(crate) mod suggest_view;
+#[path = "term_images.rs"]
+pub(crate) mod term_images;
 #[path = "x_offer.rs"]
 mod x_offer;
 #[path = "zmodem_card.rs"]
@@ -752,6 +754,8 @@ pub struct TerminalView {
     last_cursor: Option<(u16, u16)>,
     /// The drawn rows with text from right to left (TERM-150).
     from_right: Vec<(u16, myxterm_terminal::bidi::Columns)>,
+    /// Pictures of programs (TERM-116).
+    images: term_images::Ready,
     /// Per painted frame: the grid size of the screen drawn and the session's grid size then (tests only).
     #[cfg(test)]
     drawn_frames: Vec<((u16, u16), (u16, u16))>,
@@ -1630,6 +1634,7 @@ impl TerminalView {
             marked: None,
             last_cursor: None,
             from_right: Vec::new(),
+            images: Default::default(),
             #[cfg(test)]
             drawn_frames: Vec::new(),
             member: false,
@@ -7823,6 +7828,7 @@ impl Render for TerminalView {
             + f32::from(window.text_system().descent(font_id, font_size)).abs();
         let line_h = px(line_height(self.font_size, glyph_h, scale));
         self.apply_long_lines();
+        self.apply_pictures();
         self.take_frame_damage(cx);
         self.upload_keeps_focus(window, cx);
         if self.mouse_subs.is_empty() {
@@ -7846,6 +7852,7 @@ impl Render for TerminalView {
         self.suggest_check_list(focused, cx);
         let grey = self.suggest_grey(&snapshot, focused, cx);
         let snapshot = self.arranged(snapshot);
+        let images = self.pictures_of(&snapshot, cx);
         let labels = self.pick_labels();
         let entity = cx.entity();
         let input_entity = cx.entity();
@@ -8022,6 +8029,16 @@ impl Render for TerminalView {
                                     &input_focus,
                                     ElementInputHandler::new(bounds, input_entity),
                                     cx,
+                                );
+                                term_images::paint(
+                                    &images,
+                                    snapshot,
+                                    &crate::line_times::Cells {
+                                        origin: bounds.origin + point(pad.0, pad.1),
+                                        width: cell_w,
+                                        height: line_h,
+                                    },
+                                    window,
                                 );
                                 paint_grid(
                                     snapshot,

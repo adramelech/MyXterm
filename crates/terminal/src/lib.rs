@@ -34,6 +34,7 @@ mod osc7;
 pub mod osc_filter;
 pub mod paced;
 mod palette;
+pub mod pictures;
 mod readable;
 mod replay;
 mod search;
@@ -197,6 +198,8 @@ struct Listener {
     quiet: Arc<AtomicBool>,
     /// "Tell me when it goes quiet" hears of output here: every kind of session passes this point (TERM-145).
     alerts: Arc<alerts::AlertSlot>,
+    /// What a program is told of this terminal depends on whether it may show pictures.
+    pictures: Arc<pictures::Pictures>,
 }
 
 /// "exit code N" or "killed by signal N" for a child's exit status.
@@ -259,15 +262,18 @@ impl EventListener for Listener {
             // Replies the terminal must send back to the application (DSR, DA, …).
             Event::PtyWrite(_) if self.quiet.load(Ordering::Relaxed) => {}
             Event::PtyWrite(t) if tee::locked(&self.input_lock) || self.gate.blocks(t.len()) => {}
-            Event::PtyWrite(text) => match self.sender.get() {
-                Some(ReplySink::Pty(s)) => {
-                    let _ = s.send(Msg::Input(Cow::Owned(text.into_bytes())));
+            Event::PtyWrite(text) => {
+                let text = Cow::Owned(self.pictures.device(text).into_bytes());
+                match self.sender.get() {
+                    Some(ReplySink::Pty(s)) => {
+                        let _ = s.send(Msg::Input(text));
+                    }
+                    Some(ReplySink::Stream(s)) => {
+                        let _ = s.try_send(stream::Out::Bytes(text));
+                    }
+                    None => {}
                 }
-                Some(ReplySink::Stream(s)) => {
-                    let _ = s.try_send(stream::Out::Bytes(Cow::Owned(text.into_bytes())));
-                }
-                None => {}
-            },
+            }
             // OSC 52 clipboard *writes* from remote programs are held for the UI to confirm; they're never applied silently.
             // Its own notice, not tied to drawing: a tab that isn't shown still has its request judged when it arrives.
             Event::ClipboardStore(_, text) => {
@@ -352,6 +358,8 @@ pub struct Snapshot {
     pub alt_screen: bool,
     /// Set while long lines are shown without wrapping (TERM-146).
     pub sideways: Option<Sideways>,
+    /// The pictures in view (TERM-116).
+    pub pictures: Vec<pictures::Shown>,
     /// The cursor is the one of copy mode ([`copy_mode`]), wherever the view is.
     pub copy_mode: bool,
 }
@@ -534,6 +542,8 @@ pub struct Session {
     erase: Mutex<keys::EraseKeys>,
     /// What the program in front asked of the keyboard (TERM-115).
     asked: Arc<kitty::Slot>,
+    /// Pictures in the output (TERM-116); never on where output isn't filtered (Windows local shells).
+    pictures: Arc<pictures::Pictures>,
     gate: Arc<filter::WireGate>,
     /// The PTY tap's feeder (local PTYs on Unix), for flushing a synchronized update from the UI.
     feeder: Option<Arc<Mutex<Feeder>>>,
@@ -618,6 +628,7 @@ impl Session {
         let input_lock = InputLock::default();
         let gate = Arc::new(filter::WireGate::default());
         let alerts = alert_slot(&notify);
+        let images = Arc::new(pictures::Pictures::new(size));
         let listener = Listener {
             notify,
             sender: sender_cell.clone(),
@@ -628,6 +639,7 @@ impl Session {
             gate: gate.clone(),
             quiet: Default::default(),
             alerts: alerts.clone(),
+            pictures: images.clone(),
         };
 
         let env = child_env(cmd);
@@ -677,7 +689,8 @@ impl Session {
             let feeder = Feeder::new(links.clone())
                 .with_times(times.clone())
                 .with_alerts(alerts.clone())
-                .with_keyboard(asked.clone(), listener.replies());
+                .with_keyboard(asked.clone(), listener.replies())
+                .with_pictures(listener.pictures.clone(), listener.replies());
             (Some(Arc::new(Mutex::new(feeder))), Some(links), Some(times))
         } else {
             (None, None, None)
@@ -739,6 +752,7 @@ impl Session {
             unsent: Mutex::new(None),
             erase: Default::default(),
             asked,
+            pictures: images,
             gate,
             feeder,
             links,
@@ -777,6 +791,7 @@ impl Session {
         let gate = Arc::new(filter::WireGate::default());
         let alerts = alert_slot(&notify);
         let quiet = Arc::new(AtomicBool::new(false));
+        let images = Arc::new(pictures::Pictures::new(size));
         let listener = Listener {
             notify,
             sender: sender_cell.clone(),
@@ -787,6 +802,7 @@ impl Session {
             gate: gate.clone(),
             quiet: quiet.clone(),
             alerts: alerts.clone(),
+            pictures: images.clone(),
         };
         let kept = scrollback();
         let config = engine_config(kept);
@@ -855,6 +871,7 @@ impl Session {
             unsent: Mutex::new(None),
             erase: Default::default(),
             asked,
+            pictures: images,
             gate,
             feeder: None,
             links: Some(links),
@@ -1224,6 +1241,7 @@ impl Session {
         if !grid::from_view(&self.term, &self.long, &self.size, size) {
             return;
         }
+        self.pictures.set_cell(size);
         // Reflow moves every cell: an active find recounts on its next step.
         self.output_since_find.store(true, Ordering::Relaxed);
         match &self.io {
@@ -1422,6 +1440,11 @@ impl Session {
         self.times.as_ref().is_some_and(|t| t.on())
     }
 
+    /// Whether programs may show pictures (TERM-116). Off: those there go, and programs are told of a terminal without.
+    pub fn set_pictures(&self, on: bool) {
+        self.pictures.set(on && self.links.is_some());
+    }
+
     /// Starts or stops storing when each line was received. Lines from before have no time.
     pub fn set_line_times(&self, on: bool) {
         if let Some(times) = &self.times {
@@ -1549,6 +1572,10 @@ impl Session {
             bracketed_paste: mode.contains(TermMode::BRACKETED_PASTE),
             alt_screen: mode.contains(TermMode::ALT_SCREEN),
             sideways: None,
+            pictures: (self.pictures).shown((0..rows).map(|row| {
+                let line = row as i32 - i32::try_from(display_offset).unwrap_or(0);
+                &t.grid()[Line(line)][..]
+            })),
             copy_mode: mode.contains(TermMode::VI),
         }
     }

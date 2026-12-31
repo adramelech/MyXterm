@@ -59,6 +59,7 @@ impl Session {
             quiet: Default::default(),
             alerts: alert_slot(&notify),
             notify,
+            pictures: Default::default(),
         };
         let term = Arc::new(FairMutex::new(Term::new(config(), &size, listener.clone())));
         let links = Arc::new(crate::LinkTable::new());
@@ -86,6 +87,7 @@ impl Session {
             links: None,
             times: None,
             alerts: listener.alerts.clone(),
+            pictures: listener.pictures.clone(),
             hover: Mutex::new(None),
             long: Default::default(),
             watch: AtomicBool::new(true),
