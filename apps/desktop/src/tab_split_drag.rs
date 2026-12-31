@@ -1,7 +1,7 @@
 //! Issue #213: a tab dragged onto the terminal joins the tab shown there as a split (TAB_DETACH_342 §8.3). Nothing
 //! reconnects; it is [`Workspace::join_tab_into`] with a place. The half of the pane that lights up is where the
 //! dragged tab goes. Holding the dragged tab on another tab shows that tab, so one can join a tab that wasn't shown.
-//! Without a mouse: tab menu > Move or split tab > Join into, or "Split with an open tab…" in the palette.
+//! Without a mouse: tab menu > Pin, group or move tab > Join into, or "Split with an open tab…" in the palette.
 
 use super::tab_menu_view::DraggedTab;
 use super::*;

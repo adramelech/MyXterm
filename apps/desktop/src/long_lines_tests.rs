@@ -302,12 +302,12 @@ fn a_clicked_address_offers_its_ways_and_opens_none(cx: &mut TestAppContext) {
     };
     click(cx);
     assert_eq!(card(cx).as_deref(), Some("192.0.2.7:2222"));
-    for row in ["ssh", "telnet", "web", "ping"] {
+    for row in ["enter", "t", "w", "p"] {
         let name: &'static str = Box::leak(format!("address-choice-{row}").into_boxed_str());
         assert!(cx.debug_bounds(name).is_some(), "{row}");
     }
     // The second click of a double one, and what was typed on.
-    let row = cx.debug_bounds("address-choice-telnet").unwrap().center();
+    let row = cx.debug_bounds("address-choice-t").unwrap().center();
     cx.simulate_click(row, Modifiers::none());
     cx.simulate_keystrokes("w");
     assert!(told.borrow().is_empty() && card(cx).is_some());

@@ -487,7 +487,7 @@ impl Workspace {
                 .when(!theme::tints(), |d| d.border_1().border_color(c(role)))
                 .hover(|s| s.bg(c(color::HOVER)))
                 .when(targeted, |d| {
-                    d.bg(c(color::HOVER)).shadow(theme::focus_ring())
+                    d.bg(c(color::HOVER)).shadow(theme::focus_ring_inside())
                 })
                 .when(!is_naming, |d| {
                     d.on_click(cx.listener(move |ws, _, _, cx| ws.toggle_fold(id, cx)))

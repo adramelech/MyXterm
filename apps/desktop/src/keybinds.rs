@@ -265,6 +265,12 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         // the remote program inside a terminal). Shift-qualified, so a terminal never loses a chord (UI_SPEC §6).
         def!("rename-tab", "a-rename-tab", ["cmd-shift-r"], ["ctrl-shift-f2"], RenameTab),
         def!("lock-tab-title", "a-lock-title", [], [], ToggleTitleLock),
+        def!("pin-tab", "a-tab-pin", [], [], TogglePinTab),
+        def!("new-tab-group", "a-group-new", [], [], NewTabGroup),
+        def!("add-to-tab-group", "a-group-add", [], [], AddTabToGroup),
+        def!("fold-tab-group", "a-group-fold", [], [], FoldTabGroup),
+        def!("tab-group-actions", "a-group-actions", [], [], TabGroupActions),
+        def!("tabs-at-the-side", "a-tabs-side", [], [], ToggleTabsSide),
         def!("tab-actions", "a-tab-actions", [], [], TabActions),
         // ⌘1…⌘9 on macOS; Alt+1…Alt+9 on Windows/Linux (GNOME Terminal, Konsole).
         def!("tab-1", "", ["cmd-1"], ["alt-1"], SelectTab1),

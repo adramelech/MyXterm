@@ -974,7 +974,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Split with an open tab\u{2026}"),
             SplitWithTab
         ),
-        // Issue #342: the tab menu has them too (Move or split tab ›).
+        // Issue #342: the tab menu has them too (Pin, group or move tab ›).
         p!(
             "a-tab-new-window",
             PANE,

@@ -16687,7 +16687,7 @@ mod tests {
             (
                 "tab",
                 code(include_str!("workspace.rs")),
-                ".when(prod && !size.dot, |d| {\n                        d.child(plate(\"PROD\".into(), color::PROD, false))\n                    })",
+                ".when(prod && !size.dot, |d| {\n                    d.child(plate(\"PROD\".into(), color::PROD, false))\n                })",
             ),
             // Palette rows: filled for PROD (Enter would connect there).
             (
