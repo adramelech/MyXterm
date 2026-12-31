@@ -1587,6 +1587,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             container: None,
             team: false,
             files: None,
+            apart: None,
         })
     })
 }
@@ -3090,7 +3091,7 @@ impl Workspace {
             #[cfg_attr(not(unix), allow(unused_mut))]
             let mut cmd = target.command();
             #[cfg(unix)]
-            let plan = crate::ssh_tab::system_sign_in(&target, sign_in_entry, prod, &mut cmd);
+            let plan = crate::ssh_tab::system_sign_in(&mut target, sign_in_entry, prod, &mut cmd);
             #[cfg(not(unix))]
             let plan: Result<(), String> =
                 Err(tr!("Windows OpenSSH can't hand its password prompt to MyXterm").to_owned());

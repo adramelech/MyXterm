@@ -7114,3 +7114,16 @@ verification = "confirmed"
 severity = "high"
 status = "fixed"
 notes = "The limit for reaching a server (15 s) also covered the whole sign-in. Repeated with OpenSSH 7.4 on CentOS 7 (UseDNS yes, the distribution's default) and name servers that never answer: the system ssh signs in after a wait, the built-in engine stopped at 15 s, and signs in at once where the lookup works. The sign-in now has its own limit of 120 s, OpenSSH's LoginGraceTime. Test: a_server_that_is_slow_to_answer_the_sign_in_gets_the_time."
+
+[[bug]]
+id = "BUG-340"
+title = "macOS, Linux: a password typed with \"Remember this password\" is not stored with the system's ssh"
+source = "GitHub issue #523, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: MyXterm accepted the ControlMaster as the tab's own only if it was the tab's ssh or a child of it. With
+# ControlPersist OpenSSH makes it a daemon (parent 1), so no sign-in was ever seen as finished.
+notes = "Measured on macOS with OpenSSH 10.3p1: the master's parent is process 1 from the start. The typed password was wiped after two minutes without a word, and a stored one was asked about again (\"The last sign-in with it didn't finish\"). Opened again within 15 s the tab rode the old connection, which hid it. Now a master that isn't the tab's ssh counts as its own only if all of this holds: only this tab was signing in at that control socket (file lock in the app's own 0700 folder), ssh -O check didn't name that process before the password was sent, and process and socket belong to this user and are younger than the password. Of two tabs that sign in to the same host at once the second one gets a control socket of its own, because ssh gives only one of them a master. Nothing is stored when another question came after the password, or when PreferredAuthentications has a method after it that needs no question (ssh could have used a key after a wrong password). Whenever a ticked password isn't stored the pane says so. Tests with the real ssh: crates/sshterm/tests/system_master.rs, in CI on Linux also against a real sshd with an account of its own; every single condition: a_daemon_master_is_the_panes_own_only_when_everything_speaks_for_it. Not tried by hand in the app yet."

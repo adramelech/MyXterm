@@ -19,10 +19,14 @@
 //!   the card) is asked by the helper in the terminal, as ssh would ask it without a helper.
 //!
 //! Success is read from OpenSSH itself: the pane's connection is a ControlMaster, and `ssh -O check` names the
-//! master's pid, which must be the pane's `ssh` or its ControlPersist child. A password is never stored when any
-//! other question came after it (the server may have refused it and moved to another method).
+//! master's pid. It is the pane's own when it is the pane's `ssh`, or when it came up after the answer at a control socket
+//! where only this pane was signing in ([`crate::sole`]): the ControlPersist master is a daemon and has no parent to go by.
+//! That the connection is up doesn't say yet that the password was right. With OpenSSH's own order nothing comes after a
+//! wrong one but another question; where the config puts silent methods after it ([`Resolved::silent_after`]), and when
+//! any other question came, nothing is stored. Whenever a ticked password isn't, the pane says so (issue #523).
 
 use crate::broker::{Ask, Card, Note, NoteLevel, RememberOffer, Reply, Request, SignIn, Vault};
+use crate::sole::{Place, Process, Socket, Sole, Turn};
 use myxterm_spawn_lock::SpawnAlone as _;
 use myxterm_ssh::{Answer, HopLabel, Secret};
 use myxterm_vault::Destination;
@@ -30,7 +34,7 @@ use myxterm_vault::askpass::{self, Accepted, Canceller, Expected, Incoming, List
 use myxterm_vault::remember::{Held, HeldUpdate};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 use tokio::sync::{mpsc, oneshot};
 
 /// Requests queued for the pane at most (cards wait for the user, so this is only a bound).
@@ -41,6 +45,10 @@ const CHECK_FIRST: Duration = Duration::from_millis(250);
 const CHECK_MAX: Duration = Duration::from_secs(2);
 /// An answer whose outcome isn't known after this long is dropped (a held password is wiped, never stored).
 const OUTCOME_WINDOW: Duration = Duration::from_secs(120);
+/// The same while the master at the control socket is another `ssh`'s.
+const OUTCOME_BESIDE: Duration = Duration::from_secs(10);
+/// How far a file's date may be behind the clock.
+const CLOCK_TICK: Duration = Duration::from_millis(20);
 /// A sign-in nobody answered anything for is watched this long after ssh started or the last prompt was answered
 /// (checks back off to one per 2 s; while the control socket doesn't exist a check is a `stat`, no process).
 const WATCH_WINDOW: Duration = Duration::from_secs(120);
@@ -79,14 +87,21 @@ pub struct Resolved {
     /// The ControlMaster socket, when `ssh -G` printed it fully expanded (absolute, no `%` token left). OpenSSH
     /// creates it only once the connection is signed in, so while it is missing `ssh -O check` isn't run (F-PERF-7).
     pub control_path: Option<PathBuf>,
+    /// `PreferredAuthentications` has a method after "password" that can sign in without a question (a key, Kerberos,
+    /// the computer itself). ssh then may go on to it after a wrong password without asking again.
+    pub silent_after: bool,
 }
 
 /// The two questions put to OpenSSH; a trait so tests can answer them.
 pub trait Probe: Send + 'static {
     /// `ssh -G`: the user, host name and port the password prompt will name.
     fn resolve(&self) -> Result<Resolved, String>;
-    /// Whether this pane's connection is signed in: its ControlMaster runs and is `ssh_pid` or a child of it.
-    fn signed_in(&self, ssh_pid: u32) -> bool;
+    /// The pid of the ControlMaster at the pane's control socket. OpenSSH opens that socket only when it is signed in.
+    fn master(&self) -> Option<u32>;
+    /// Whose process `pid` is, and how old.
+    fn process(&self, pid: u32) -> Option<Process> {
+        Process::of(pid)
+    }
     /// Whether `ssh_pid` still runs.
     fn alive(&self, ssh_pid: u32) -> bool {
         askpass::process_alive(ssh_pid)
@@ -137,6 +152,9 @@ pub fn parse_resolved(
     let mut alias = None;
     let mut control_path = None;
     let mut files: Vec<PathBuf> = Vec::new();
+    // OpenSSH's own values. "password" is the last of its methods, so nothing comes after it without the setting.
+    let mut preferred: Option<String> = None;
+    let (mut keys, mut host_based, mut kerberos, mut interactive) = (true, true, true, true);
     for line in text.lines() {
         let Some((k, v)) = line.split_once(' ') else {
             continue;
@@ -147,6 +165,13 @@ pub fn parse_resolved(
             "port" => port = v.parse().map_err(|_| "ssh -G: bad port")?,
             "stricthostkeychecking" => strict = matches!(v, "true" | "yes" | "ask"),
             "hostkeyalias" => alias = Some(v.to_string()),
+            "preferredauthentications" => preferred = Some(v.to_ascii_lowercase()),
+            "pubkeyauthentication" => keys = !matches!(v, "no" | "false"),
+            "hostbasedauthentication" => host_based = !matches!(v, "no" | "false"),
+            "gssapiauthentication" => kerberos = !matches!(v, "no" | "false"),
+            "kbdinteractiveauthentication" | "challengeresponseauthentication" => {
+                interactive = !matches!(v, "no" | "false")
+            }
             // Older OpenSSH prints the path unexpanded: then it is not used.
             "controlpath" if !v.contains('%') && Path::new(v).is_absolute() => {
                 control_path = Some(PathBuf::from(v));
@@ -162,6 +187,18 @@ pub fn parse_resolved(
     let (Some(user), Some(host)) = (user, host) else {
         return Err("ssh -G didn't name the user and host".into());
     };
+    let silent_after = preferred.is_some_and(|list| {
+        (list.split(',').map(str::trim))
+            .skip_while(|m| *m != "password")
+            .any(|m| match m {
+                "publickey" => keys,
+                "hostbased" => host_based,
+                "gssapi-with-mic" | "gssapi-keyex" => kerberos,
+                // A server may accept it without a question.
+                "keyboard-interactive" => interactive,
+                _ => false,
+            })
+    });
     let known_keys = known(&files, alias.as_deref().unwrap_or(&host), port);
     Ok(Resolved {
         user,
@@ -172,6 +209,7 @@ pub fn parse_resolved(
         host_key_known: known_keys > 0,
         known_keys,
         control_path,
+        silent_after,
     })
 }
 
@@ -205,8 +243,8 @@ impl Probe for OpenSsh {
         )
     }
 
-    fn signed_in(&self, ssh_pid: u32) -> bool {
-        let Some(out) = run_bounded(
+    fn master(&self) -> Option<u32> {
+        let out = run_bounded(
             std::process::Command::new(&self.program)
                 .args(&self.options)
                 .args([
@@ -218,13 +256,10 @@ impl Probe for OpenSsh {
                     &self.destination,
                 ]),
             Duration::from_secs(3),
-        ) else {
-            return false;
-        };
-        let text = String::from_utf8_lossy(&out.stderr);
-        out.status.success()
-            && master_pid(&text)
-                .is_some_and(|m| m == ssh_pid || askpass::parent_pid(m) == Some(ssh_pid))
+        )?;
+        (out.status.success())
+            .then(|| master_pid(&String::from_utf8_lossy(&out.stderr)))
+            .flatten()
     }
 }
 
@@ -272,6 +307,7 @@ impl SystemSignIn {
         ssh_pid: u32,
         probe: impl Probe,
         plan: SignIn,
+        at: At,
         vault: Option<Arc<dyn Vault>>,
     ) -> (SystemGuard, mpsc::Receiver<Request>) {
         let (tx, rx) = mpsc::channel(QUEUE);
@@ -281,6 +317,7 @@ impl SystemSignIn {
             .name("ssh-askpass".into())
             .spawn(move || {
                 let mut core = Core::new(plan, vault, tx);
+                core.at = at;
                 core.resolve(&probe);
                 serve(&mut listener, &mut core, &probe, ssh_pid);
             });
@@ -296,6 +333,13 @@ enum Keep {
     New(Held),
     /// "Update the saved password": the new secret of the session's own credential.
     Update(HeldUpdate, crate::broker::Still),
+}
+
+/// Where the pane's `ssh` signs in, and whether it is alone there.
+#[derive(Debug, Default)]
+pub struct At {
+    pub place: Option<Place>,
+    pub sole: Option<Sole>,
 }
 
 /// The pane's answers and what is pending, for one `ssh` process.
@@ -325,6 +369,11 @@ pub struct Core {
     watch_from: Instant,
     /// Nothing more to watch: ssh ended, or the control socket belongs to another `ssh`.
     watch_done: bool,
+    at: At,
+    /// The masters that were at the control socket before the last answer: another `ssh`'s.
+    before: Vec<u32>,
+    /// The clock when the last answer was sent, or when the pane's `ssh` had just started.
+    since: SystemTime,
 }
 
 impl Core {
@@ -345,6 +394,9 @@ impl Core {
             confirmed: false,
             watch_from: Instant::now(),
             watch_done: false,
+            at: At::default(),
+            before: Vec::new(),
+            since: SystemTime::now(),
         }
     }
 
@@ -377,6 +429,80 @@ impl Core {
         self.pending() || self.watching()
     }
 
+    /// A prompt came, and nothing is answered yet: whoever is master now isn't this `ssh`. A pane that meant to ride a
+    /// master which is gone takes its turn now.
+    pub fn before_answer(&mut self, probe: &dyn Probe) {
+        if self.at.sole.is_none()
+            && let Some(place) = &self.at.place
+            && let Turn::Sole(sole) = place.lock()
+        {
+            self.at.sole = Some(sole);
+        }
+        self.before.clear();
+        self.see_master(probe);
+    }
+
+    /// The answer is about to be sent. The card may have been up for minutes: what came meanwhile isn't this `ssh`'s
+    /// either, and what is this `ssh`'s is younger than now.
+    pub fn sending(&mut self, probe: &dyn Probe) {
+        self.see_master(probe);
+        self.since = SystemTime::now();
+        if self.answered_at.is_some() {
+            self.answered_at = Some(Instant::now());
+        }
+    }
+
+    fn see_master(&mut self, probe: &dyn Probe) {
+        let up = (!self.socket_absent()).then(|| probe.master()).flatten();
+        self.before.extend(up);
+    }
+
+    /// Whether `master` is this pane's connection ([`crate::sole`]). What can't be found out counts as no.
+    fn is_own(&self, master: u32, ssh_pid: u32, probe: &dyn Probe) -> bool {
+        if master == ssh_pid {
+            return true;
+        }
+        let (Some(place), Some(_)) = (&self.at.place, &self.at.sole) else {
+            return false;
+        };
+        let (Some(me), Some(p)) = (place.owner(), probe.process(master)) else {
+            return false;
+        };
+        // A clock that was set back says nothing either.
+        let Ok(passed) = self.since.elapsed() else {
+            return false;
+        };
+        // Some file systems date a file by the last tick of a slower clock.
+        let earliest = self.since.checked_sub(CLOCK_TICK).unwrap_or(self.since);
+        let socket = (self.resolved.as_ref())
+            .and_then(|r| r.control_path.as_deref())
+            .is_none_or(|at| Socket::at(at).is_some_and(|s| s.owner == me && s.made >= earliest));
+        !self.before.contains(&master) && p.owner == me && p.age <= passed + CLOCK_TICK && socket
+    }
+
+    /// Whether a connection that is up now means that the last password was right. Another question after it is dealt
+    /// with where it is asked ([`Self::another_question`]).
+    fn password_was_right(&self) -> bool {
+        self.resolved.as_ref().is_some_and(|r| !r.silent_after)
+    }
+
+    /// Something else was asked after our answer (a second factor, or the server moved on to another method after
+    /// refusing it): the password's outcome can't be known, so it is neither stored nor marked.
+    fn another_question(&mut self, what: &str) {
+        if self.pending() && self.answered_at.is_some() {
+            self.not_saved(what);
+            self.released = None;
+            self.answered_at = None;
+        }
+    }
+
+    /// The ticked password isn't stored: `why`.
+    fn not_saved(&mut self, why: &str) {
+        if self.held.take().is_some() {
+            self.note(NoteLevel::Warn, format!("Password not saved: {why}"));
+        }
+    }
+
     fn note(&self, level: NoteLevel, text: impl Into<String>) {
         let _ = self.tx.try_send(Request::Note(Note {
             level,
@@ -389,6 +515,8 @@ impl Core {
     /// question, so nothing is released automatically on this connection (fail closed, R2 B1).
     pub fn unclassified(&mut self) {
         self.host_key_asked = true;
+        // It may also have been the same question again.
+        self.another_question("ssh asked something after it that MyXterm couldn't read.");
     }
 
     /// Before the first automatic release: known_hosts must still hold the same keys as when ssh started (a key added
@@ -405,7 +533,12 @@ impl Core {
 
     pub fn resolve(&mut self, probe: &dyn Probe) {
         match probe.resolve() {
-            Ok(r) => self.resolved = Some(r),
+            Ok(r) => {
+                if let (Some(place), Some(path)) = (&self.at.place, &r.control_path) {
+                    place.socket_is(Some(path));
+                }
+                self.resolved = Some(r);
+            }
             Err(e) => {
                 // Nothing is answered without knowing the exact prompt: the terminal asks everything.
                 if self.plan.target.is_some() || !self.plan.remember.is_empty() {
@@ -445,9 +578,11 @@ impl Core {
             // A host-key question (also a jump hop's, or one whose parent couldn't be checked): whatever the answer,
             // a key wasn't known before this run, so nothing is released automatically on this connection.
             self.host_key_asked = true;
+            self.another_question("ssh asked further questions after it.");
             return None;
         }
         if !trusted {
+            self.another_question("ssh asked further questions after it.");
             // A jump hop's ssh (a grandchild), or a request without our token: never anything but the terminal.
             return None;
         }
@@ -457,18 +592,7 @@ impl Core {
             .as_ref()
             .map_or(hop.host.clone(), |r| r.prompt_host.clone());
         if !Expected::new(&hop.user, &prompt_host).matches(prompt) {
-            if self.pending() && self.answered_at.is_some() {
-                // Another question after our answer (a second factor, or the server moved on to another method after
-                // refusing it): the password's outcome can't be known, so it is neither stored nor marked.
-                if self.held.take().is_some() {
-                    self.note(
-                        NoteLevel::Info,
-                        "The password wasn't remembered: the server asked further questions after it.",
-                    );
-                }
-                self.released = None;
-                self.answered_at = None;
-            }
+            self.another_question("the server asked further questions after it.");
             return None;
         }
         self.attempts += 1;
@@ -734,9 +858,14 @@ impl Core {
         if !self.confirmed {
             // The pane learns it once (bulk connect frees the tab's place in the queue).
             self.confirmed = true;
+            self.leave_place();
             let _ = self.tx.blocking_send(Request::SignedIn);
         }
-        if let Some((id, _)) = self.released.take() {
+        let right = self.password_was_right();
+        if !right {
+            self.not_saved("ssh may have signed in another way after it (PreferredAuthentications in the ssh config has other methods after the password).");
+        }
+        if let Some((id, _)) = self.released.take().filter(|_| right) {
             incomplete().remove(&id);
             // The pane's own sign-in thread: it may write a file.
             if let (Some(vault), Some(plan)) = (&self.vault, &self.plan.target)
@@ -783,6 +912,10 @@ impl Core {
         let (Some(vault), Some(slot), Some(hop)) =
             (self.vault.clone(), self.plan.remember.first(), self.hop())
         else {
+            self.note(
+                NoteLevel::Warn,
+                "Password not saved: there is no saved session or no keychain to keep it in.",
+            );
             return;
         };
         let store = vault.store_name();
@@ -810,13 +943,31 @@ impl Core {
         }
     }
 
-    /// The outcome never became known (ssh ended, or too long): a held password is wiped, never stored.
+    /// ssh ended, or the pane did, before the sign-in was confirmed: a held password is wiped, never stored.
     pub fn give_up(&mut self) {
-        self.held = None;
+        self.not_saved("ssh ended before the sign-in was confirmed.");
         if let Some((id, _)) = self.released.take() {
             incomplete().insert(id);
         }
         self.answered_at = None;
+    }
+
+    /// `ssh` still runs, but whether it signed in with this password can't be found out. A stored one isn't suspect, for
+    /// the server didn't ask again.
+    fn never_known(&mut self) {
+        self.not_saved("MyXterm couldn't find out from ssh whether the sign-in worked.");
+        self.released = None;
+        self.answered_at = None;
+    }
+
+    /// Nobody waits for this pane's sign-in any more: the next one rides the master, or signs in itself.
+    fn leave_place(&mut self) {
+        if let Some(place) = &self.at.place
+            && (self.resolved.as_ref()).is_none_or(|r| r.control_path.is_none())
+        {
+            place.socket_is(None);
+        }
+        self.at.sole = None;
     }
 
     /// How long to wait before asking OpenSSH again: 250 ms right after the answer, doubling to 2 s (F-PERF-7).
@@ -910,10 +1061,12 @@ fn serve(listener: &mut Listener, core: &mut Core, probe: &dyn Probe, ssh_pid: u
         if incoming.trusted() {
             core.recheck(probe);
         }
+        core.before_answer(probe);
         let trusted = incoming.trusted();
         let answer = core.on_prompt(&prompt, trusted, &mut |card| ask_pane(&tx, &incoming, card));
         let sent = match answer {
             Some(s) => {
+                core.sending(probe);
                 let secret = myxterm_vault::Secret::from_slice(s.expose().as_bytes());
                 incoming.answer(&secret).is_ok()
             }
@@ -935,7 +1088,8 @@ fn check(core: &mut Core, probe: &dyn Probe, ssh_pid: u32) {
     if !core.checking() {
         return;
     }
-    if !core.socket_absent() && probe.signed_in(ssh_pid) {
+    let master = (!core.socket_absent()).then(|| probe.master()).flatten();
+    if master.is_some_and(|m| core.is_own(m, ssh_pid, probe)) {
         core.signed_in();
         return;
     }
@@ -944,13 +1098,19 @@ fn check(core: &mut Core, probe: &dyn Probe, ssh_pid: u32) {
         core.stop_watching();
         return;
     }
-    if core.outcome_overdue() {
-        core.give_up();
+    // With another `ssh`'s master there, this one has none, now or later.
+    let beside = master.is_some()
+        && core
+            .answered_at
+            .is_some_and(|t| t.elapsed() > OUTCOME_BESIDE);
+    if core.outcome_overdue() || beside {
+        core.never_known();
     }
     if !core.pending() && core.watching() && !core.socket_absent() {
         // The socket exists but isn't this ssh's master: it rides another tab's connection (no sign-in of its own)
         // or signs in without a master. The pane then goes by what it sees (bulk connect waits a while instead).
         core.stop_watching();
+        core.leave_place();
     }
 }
 
@@ -1007,6 +1167,7 @@ mod tests {
             known_keys: usize::from(known),
             prompt_host: "db1.lab".into(),
             control_path: None,
+            silent_after: false,
         }
     }
 
@@ -1426,8 +1587,8 @@ mod tests {
                     ..resolved(true)
                 })
             }
-            fn signed_in(&self, _: u32) -> bool {
-                false
+            fn master(&self) -> Option<u32> {
+                None
             }
         }
         let (mut c, _rx) = core(sign_in, Some(store), resolved(true));
@@ -1486,7 +1647,7 @@ mod tests {
         c.signed_in();
         let notes = drain(&mut rx);
         assert_eq!(notes.len(), 1, "{notes:?}");
-        assert!(notes[0].contains("wasn't remembered"));
+        assert!(notes[0].contains("Password not saved: the server asked further questions"));
 
         // ssh ended before signing in: wiped.
         let (mut c, mut rx) = core(sign_in, Some(store.clone()), resolved(true));
@@ -1494,7 +1655,11 @@ mod tests {
         c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
         c.give_up();
         c.signed_in();
-        assert!(drain(&mut rx).is_empty());
+        let notes = drain(&mut rx);
+        assert!(
+            notes.len() == 1 && notes[0].contains("Password not saved: ssh ended"),
+            "{notes:?}"
+        );
         assert_eq!(store.lock().unwrap().list().len(), 1);
     }
 
@@ -1543,8 +1708,9 @@ mod tests {
         fn resolve(&self) -> Result<Resolved, String> {
             Ok(resolved(true))
         }
-        fn signed_in(&self, _: u32) -> bool {
-            self.signed_in.load(Ordering::SeqCst)
+        fn master(&self) -> Option<u32> {
+            let ssh = std::os::unix::process::parent_id();
+            self.signed_in.load(Ordering::SeqCst).then_some(ssh)
         }
         fn alive(&self, _: u32) -> bool {
             true
@@ -1590,6 +1756,7 @@ mod tests {
                 remember: vec![slot()],
                 ..SignIn::default()
             },
+            At::default(),
             Some(store.clone()),
         );
         let helper = std::thread::spawn(move || {
@@ -1639,6 +1806,7 @@ mod tests {
                 known_keys: 1,
                 prompt_host: "db1.lab.example".into(),
                 control_path: None,
+                silent_after: false,
             }
         );
         // ControlPath: used only when fully expanded and absolute.
@@ -1698,7 +1866,7 @@ mod tests {
                     ..resolved(true)
                 })
             }
-            fn signed_in(&self, _: u32) -> bool {
+            fn master(&self) -> Option<u32> {
                 unreachable!()
             }
         }
@@ -1735,9 +1903,13 @@ mod tests {
                     ..resolved(true)
                 })
             }
-            fn signed_in(&self, _: u32) -> bool {
+            fn master(&self) -> Option<u32> {
                 self.asked.fetch_add(1, Ordering::SeqCst);
-                self.ours.load(Ordering::SeqCst)
+                Some(if self.ours.load(Ordering::SeqCst) {
+                    1
+                } else {
+                    2
+                })
             }
             fn alive(&self, _: u32) -> bool {
                 self.alive.load(Ordering::SeqCst)
@@ -1805,6 +1977,285 @@ mod tests {
         check(&mut c, &p, 1);
         assert_eq!(p.asked.load(Ordering::SeqCst), 0);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// BUG-340, issue #523: the ControlPersist master is a daemon, so nothing leads from its pid to the pane's `ssh`. It
+    /// is the pane's own only if everything speaks for it; else nothing is stored and the pane says so.
+    #[test]
+    fn a_daemon_master_is_the_panes_own_only_when_everything_speaks_for_it() {
+        use std::sync::atomic::AtomicU32;
+        const PANE: u32 = 100;
+        const DAEMON: u32 = 200;
+        struct Master {
+            pid: AtomicU32,
+            process: Option<Process>,
+        }
+        impl Probe for Master {
+            fn resolve(&self) -> Result<Resolved, String> {
+                Ok(resolved(true))
+            }
+            fn master(&self) -> Option<u32> {
+                Some(self.pid.load(Ordering::SeqCst)).filter(|m| *m != 0)
+            }
+            fn process(&self, _: u32) -> Option<Process> {
+                self.process
+            }
+            fn alive(&self, _: u32) -> bool {
+                true
+            }
+        }
+        #[derive(Clone, Copy)]
+        struct Case {
+            alone: bool,
+            /// Master when the prompt came, when the password was sent, and afterwards.
+            masters: [u32; 3],
+            /// Whose process it is (this user's, another's, unknown) and its age.
+            process: Option<(bool, u64)>,
+            /// The socket is there from before the answer.
+            old_socket: bool,
+            stored: bool,
+        }
+        let good = Case {
+            alone: true,
+            masters: [0, 0, DAEMON],
+            process: Some((true, 0)),
+            old_socket: false,
+            stored: true,
+        };
+        let bad = Case {
+            stored: false,
+            ..good
+        };
+        let cases = [
+            ("its own daemon", good),
+            (
+                "the pane's ssh itself",
+                Case {
+                    alone: false,
+                    masters: [0, 0, PANE],
+                    process: None,
+                    ..good
+                },
+            ),
+            (
+                "a daemon after another ssh's",
+                Case {
+                    masters: [300, 300, DAEMON],
+                    ..good
+                },
+            ),
+            (
+                "another tab signs in there too",
+                Case {
+                    alone: false,
+                    ..bad
+                },
+            ),
+            (
+                "a master that takes no more sessions",
+                Case {
+                    masters: [DAEMON; 3],
+                    ..bad
+                },
+            ),
+            (
+                "one that came while the card was up",
+                Case {
+                    masters: [0, DAEMON, DAEMON],
+                    ..bad
+                },
+            ),
+            (
+                "an older process",
+                Case {
+                    process: Some((true, 60)),
+                    ..bad
+                },
+            ),
+            (
+                "another user's process",
+                Case {
+                    process: Some((false, 0)),
+                    ..bad
+                },
+            ),
+            (
+                "a process nobody knows",
+                Case {
+                    process: None,
+                    ..bad
+                },
+            ),
+            (
+                "an older socket",
+                Case {
+                    old_socket: true,
+                    ..bad
+                },
+            ),
+        ];
+        for (what, case) in cases {
+            let dir = tempfile::tempdir().unwrap();
+            let place = Place::new(dir.path(), format!("{what} {}", dir.path().display()));
+            let me = place.owner().unwrap();
+            let socket = dir.path().join("cm");
+            let bind = || std::os::unix::net::UnixListener::bind(&socket).unwrap();
+            // Somebody else signs in at the same name.
+            let _other = (!case.alone).then(|| place.turn());
+            let (store, _) = store(&["other.lab"]);
+            let sign_in = SignIn {
+                remember: vec![slot()],
+                ..SignIn::default()
+            };
+            let r = Resolved {
+                control_path: Some(socket.clone()),
+                ..resolved(true)
+            };
+            let (mut c, mut rx) = core(sign_in, Some(store.clone()), r);
+            c.at.place = Some(place.clone());
+            let probe = Master {
+                pid: AtomicU32::new(case.masters[0]),
+                process: case.process.map(|(mine, age)| Process {
+                    owner: if mine { me } else { me + 1 },
+                    age: Duration::from_secs(age),
+                }),
+            };
+            // A socket has to be there for a master to be asked.
+            let mut listener = (case.masters[1] != 0 || case.old_socket).then(bind);
+            c.before_answer(&probe);
+            assert_eq!(c.at.sole.is_some(), case.alone, "{what}");
+            let mut pane = Pane::new(vec![typed_remember("pw")]);
+            c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+            probe.pid.store(case.masters[1], Ordering::SeqCst);
+            if case.old_socket {
+                std::thread::sleep(CLOCK_TICK * 5);
+            }
+            c.sending(&probe);
+            if !case.old_socket && case.masters[1] != case.masters[2] {
+                // The old one is gone, ssh made a new one.
+                drop(listener.take());
+                let _ = std::fs::remove_file(&socket);
+                listener = Some(bind());
+            }
+            probe.pid.store(case.masters[2], Ordering::SeqCst);
+            check(&mut c, &probe, PANE);
+            assert_eq!(
+                store.lock().unwrap().list().len() == 2,
+                case.stored,
+                "{what}"
+            );
+            assert_eq!(c.pending(), !case.stored, "{what}");
+            if case.stored {
+                assert!(c.at.sole.is_none(), "{what}: the next pane's turn");
+                continue;
+            }
+            drain(&mut rx);
+            // It stays unknown: said soon, and never stored.
+            if let Some(t) = Instant::now().checked_sub(OUTCOME_BESIDE * 2) {
+                c.answered_at = Some(t);
+                check(&mut c, &probe, PANE);
+                let notes = drain(&mut rx);
+                assert!(
+                    notes
+                        .iter()
+                        .any(|n| n.contains("Password not saved: MyXterm couldn't find out")),
+                    "{what}: {notes:?}"
+                );
+                assert!(!c.pending(), "{what}");
+            }
+            assert_eq!(store.lock().unwrap().list().len(), 1, "{what}");
+            drop(listener);
+        }
+    }
+
+    /// The connection is up, but where silent methods come after the password, a key may have followed a wrong one.
+    #[test]
+    fn a_password_that_a_key_may_have_followed_is_not_stored() {
+        for silent_after in [false, true] {
+            for typed_in in [1, 3] {
+                let (store, _) = store(&["other.lab"]);
+                let sign_in = SignIn {
+                    remember: vec![slot()],
+                    ..SignIn::default()
+                };
+                let r = Resolved {
+                    silent_after,
+                    ..resolved(true)
+                };
+                let (mut c, mut rx) = core(sign_in, Some(store.clone()), r);
+                let mut pane = Pane::new((0..typed_in).map(|_| typed_remember("pw")).collect());
+                for _ in 0..typed_in {
+                    c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+                }
+                c.signed_in();
+                let what = format!("{silent_after} {typed_in}");
+                assert_eq!(
+                    store.lock().unwrap().list().len() == 2,
+                    !silent_after,
+                    "{what}"
+                );
+                let notes = drain(&mut rx);
+                let said = notes
+                    .iter()
+                    .any(|n| n.contains("Password not saved: ssh may have signed in another way"));
+                assert_eq!(said, silent_after, "{what}: {notes:?}");
+            }
+        }
+    }
+
+    /// Any question after the answer: the password before it is not stored, and the pane says so.
+    #[test]
+    fn a_question_after_the_password_ends_the_wait_with_a_word() {
+        for case in 0..3 {
+            let (store, _) = store(&["other.lab"]);
+            let sign_in = SignIn {
+                remember: vec![slot()],
+                ..SignIn::default()
+            };
+            let (mut c, mut rx) = core(sign_in, Some(store.clone()), resolved(true));
+            let mut pane = Pane::new(vec![typed_remember("wrong")]);
+            c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+            let next = match case {
+                0 => {
+                    c.unclassified();
+                    None
+                }
+                // The parent couldn't be read.
+                1 => c.on_prompt(PROMPT, false, &mut pane.ask()),
+                _ => c.on_prompt(
+                    "Are you sure you want to continue connecting (yes/no)? ",
+                    true,
+                    &mut pane.ask(),
+                ),
+            };
+            assert!(next.is_none());
+            c.signed_in();
+            assert_eq!(store.lock().unwrap().list().len(), 1, "{case}");
+            assert!(drain(&mut rx)[0].contains("Password not saved"), "{case}");
+        }
+    }
+
+    #[test]
+    fn methods_after_the_password_are_read_from_the_config() {
+        let after = |more: &str| {
+            let r = parse_resolved(&format!("user a\nhostname h\n{more}"), |_, _, _| 0).unwrap();
+            r.silent_after
+        };
+        let after_password =
+            |methods: &str| after(&format!("preferredauthentications password,{methods}\n"));
+        assert!(!after(""), "OpenSSH's own order ends with the password");
+        assert!(!after("preferredauthentications publickey,password\n"));
+        assert!(!after("preferredauthentications publickey\n"));
+        for (method, off) in [
+            ("publickey", "pubkeyauthentication false"),
+            ("hostbased", "hostbasedauthentication no"),
+            ("gssapi-with-mic", "gssapiauthentication no"),
+            ("keyboard-interactive", "kbdinteractiveauthentication no"),
+        ] {
+            assert!(after_password(method), "{method}");
+            assert!(!after_password(&format!("{method}\n{off}")), "{method}");
+        }
+        assert!(after_password("publickey\npubkeyauthentication unbound"));
     }
 
     #[test]
