@@ -2436,10 +2436,10 @@ fn shape_in(
     let run = |len: usize, under: bool, col: u32| TextRun {
         len,
         font: gpui::font(theme::MONO_FONT),
-        color: c(col).into(),
+        color: c(col),
         background_color: None,
         underline: under.then(|| UnderlineStyle {
-            color: Some(c(col).into()),
+            color: Some(c(col)),
             thickness: px(1.0),
             wavy: false,
         }),

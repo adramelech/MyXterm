@@ -266,12 +266,10 @@ impl PreviewView {
                 cx.notify();
             }
             // No answer comes over a connection that ended.
-            ConnEvent::State if matches!(self.state, State::Loading) => {
-                if !self.ready(cx) {
-                    self.state =
-                        State::Failed(tr!("The connection ended before the file was read.").into());
-                    cx.notify();
-                }
+            ConnEvent::State if matches!(self.state, State::Loading) && !self.ready(cx) => {
+                self.state =
+                    State::Failed(tr!("The connection ended before the file was read.").into());
+                cx.notify();
             }
             _ => {}
         }
