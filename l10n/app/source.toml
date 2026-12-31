@@ -1381,11 +1381,6 @@ kind = "plain"
 src = "Copy this text"
 files = ["apps/desktop/src/help_view.rs", "apps/desktop/src/notices.rs"]
 
-[msg.0ab1bb44609136b4]
-kind = "plain"
-src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
-files = ["apps/desktop/src/edition.rs"]
-
 [msg.0abf4a99bad88cc8]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -1466,6 +1461,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Couldn't save the session: {e}"
 files = ["apps/desktop/src/who_view.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.0b9a344c1c4fe003]
+kind = "plain"
+src = "The host's answer isn't that of a mosh-server."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.0bacbed3c22ef06e]
 kind = "plain"
@@ -2152,6 +2152,12 @@ kind = "plain"
 src = "Files and folders"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.122a31cec2ee0f6b]
+kind = "safety"
+ctx = "Mosh: the host doesn't answer"
+src = "Keys aren't taken."
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.122f44856b8797d2]
 kind = "plain"
 ctx = "setting search words"
@@ -2389,6 +2395,11 @@ src_one = "Shares {n} folder"
 src_other = "Shares {n} folders"
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.13fa44cdc58b63bd]
+kind = "plain"
+src = "mosh-server ended without saying why."
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.140624db8e23eb7d]
 kind = "button"
 src = "Open {n}"
@@ -2435,6 +2446,11 @@ kind = "plain"
 ctx = "network tools form"
 src = "port"
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.147fc1fe4dbdec5d]
+kind = "plain"
+src = "Agents can't use Mosh sessions: MyXterm doesn't record their host keys for agents yet. Use an SSH session to the same host."
+files = ["apps/desktop/src/agents_profiles.rs"]
 
 [msg.148406267623a66a]
 kind = "plain"
@@ -2511,6 +2527,12 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Import Xshell sessions (.xsh or Sessions folder)"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.14f6a04cf47f7a0b]
+kind = "plain"
+ctx = "Mosh: a paste is still going out"
+src = "Keys aren't taken. Esc stops it."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.150741a5e806ec1d]
 kind = "plain"
@@ -4757,6 +4779,11 @@ ctx = "plate"
 src = "Copy mode"
 files = ["apps/desktop/src/copy_view.rs"]
 
+[msg.2605693cc07f0a9b]
+kind = "plain"
+src = "mosh-server needs a UTF-8 locale on the host: {said}"
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.26067813809133d2]
 kind = "plain"
 src = "{n} older ones not shown"
@@ -4798,6 +4825,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 src = "New passphrase…"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.26856e6bba0b163d]
+kind = "plain"
+ctx = "tooltip of the identity strip"
+src = "Mosh over UDP to {address} port {port}"
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.2689f4cac126f7c2]
 kind = "plain"
@@ -4883,6 +4916,11 @@ kind = "plain"
 ctx = "file dialog"
 src = "Upload"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.277033d3e4789f25]
+kind = "plain"
+src = "the host's firewall must let them in"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.2770844cca808dc8]
 kind = "plain"
@@ -6069,6 +6107,11 @@ kind = "plain"
 src = "Restarting “{name}”…"
 files = ["apps/desktop/src/containers_view.rs"]
 
+[msg.30aaabe4863604d6]
+kind = "plain"
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.30b2c19c772c06f6]
 kind = "plain"
 ctx = "drag out"
@@ -7230,6 +7273,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Hide Sessions"
 files = ["apps/desktop/src/side_handle.rs"]
+
+[msg.3a693a8489ba731f]
+kind = "plain"
+src = "Mosh sends the screen, not all output, so a log or recording would have gaps. Use SSH for that."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.3a78cadcecec7621]
 kind = "plain"
@@ -8618,6 +8666,11 @@ ctx = "sync: this computer adds"
 src = "a saved proxy password"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.45aace9a93ec0f36]
+kind = "safety"
+src = "Paste cut off: {sent} of {of} bytes went out, the rest was dropped."
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.45af17930ba492fc]
 kind = "plain"
 src = "The terminal's colours, separate from the app's theme. Automatic follows the theme. Session and production markings keep their colours whatever you choose."
@@ -8903,6 +8956,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "system default"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.47642ba1a0805193]
+kind = "plain"
+src = "Still sending a paste, {n} KB left."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.47717d96184d5cb3]
 kind = "plain"
@@ -9195,6 +9253,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "With the new place this goes off here: {what}."
 files = ["apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_page.rs"]
+
+[msg.4944dbf5847e1ebf]
+kind = "plain"
+src = "only if the host doesn't find it by itself"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.494c080cc5a86f36]
 kind = "plain"
@@ -10875,6 +10938,12 @@ ctx = "snippet sheet"
 src = "Cancel"
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.566b2957430425fc]
+kind = "plain"
+ctx = "which Mosh client"
+src = "Built in (preview)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.56751bea94371b93]
 kind = "plain"
 src = "Updating “{label}” in the {store}…"
@@ -11097,6 +11166,11 @@ files = ["apps/desktop/src/virt_view.rs"]
 [msg.57fd8f1e05d7138f]
 kind = "plain"
 src = "Speed (baud)"
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.5801c79eea182152]
+kind = "plain"
+src = "Path of mosh-server"
 files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.58068bdc718b808e]
@@ -11642,11 +11716,6 @@ kind = "plain"
 src = "user@bastion:22, user@inner   (in order)"
 files = ["apps/desktop/src/session_editor.rs"]
 
-[msg.5c5afbdbb3720513]
-kind = "plain"
-src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
-files = ["apps/desktop/src/edition.rs"]
-
 [msg.5c5ba2bd4c473bf8]
 kind = "plain"
 src = "shell `{path}` isn't an absolute path"
@@ -11763,6 +11832,11 @@ files = ["apps/desktop/src/ftp_open.rs"]
 kind = "plain"
 src = "Opens in another app, so it never opens by itself. ↩ opens it."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.5dacc8addbb7eb26]
+kind = "safety"
+src = "{host} can't be reached now. The shell there stays open until mosh-server gives up, after 7 days unless the host sets another time."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.5daeb68704d60e45]
 kind = "plain"
@@ -11911,6 +11985,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Another session with its name waits."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.5f645e90d7482c8e]
+kind = "plain"
+src = "UDP ports: one port or a range like 60000-61000, from 1024"
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.5f7188e2b865423e]
 kind = "safety"
@@ -12200,6 +12279,11 @@ files = ["apps/desktop/src/session_details.rs"]
 kind = "plain"
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.616c6bc25669eeb3]
+kind = "safety"
+src = "Not confirmed for {time}."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.617d0dd46de91b16]
 kind = "plain"
@@ -12767,6 +12851,11 @@ kind = "safety"
 src = "This can't be undone."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/workspaces_view.rs"]
 
+[msg.66003b8affdc8aa3]
+kind = "safety"
+src = "{host} hasn't confirmed your last input. What you typed before may still arrive when the connection is back. The screen is {time} old."
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.6604eec3db97e6bd]
 kind = "plain"
 src = "Dark"
@@ -13261,6 +13350,12 @@ ctx = "remote desktop"
 src = "Sharing stopped"
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.6a56e7a6179c1e8b]
+kind = "plain"
+ctx = "which Mosh client"
+src = "Automatic"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.6a57a56be0b88596]
 kind = "plain"
 src = "Change password…"
@@ -13307,6 +13402,11 @@ kind = "plain"
 src_one = "{n} more line"
 src_other = "{n} more lines"
 files = ["apps/desktop/src/paste_history.rs"]
+
+[msg.6aa7e3a893ab4e7c]
+kind = "plain"
+src = "mosh-server started, but no answer came over UDP port {port}. A firewall may block it."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.6aab96da65140dee]
 kind = "plain"
@@ -16610,6 +16710,11 @@ kind = "plain"
 src = "not renamed to “{to}”, or not completely: {why}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.85460322de7b5dee]
+kind = "plain"
+src = "Automatic: this computer's mosh if it is installed"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.856da1227b69feef]
 kind = "plain"
 src = "→ can't log: {e}"
@@ -17019,6 +17124,12 @@ kind = "safety"
 src = "Start when MyXterm opens (never for PROD sessions)"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.88bc56a79e64ac66]
+kind = "plain"
+ctx = "a length of time"
+src = "{n} min"
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.88c7cc283e8c9483]
 kind = "plain"
 src = "Tailscale isn't signed in on this computer."
@@ -17168,6 +17279,11 @@ kind = "plain"
 ctx = "colour scheme kind"
 src = "Dark"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.8a064a12b2914a93]
+kind = "plain"
+src = "Couldn't open a UDP socket: {said}"
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.8a0a3402cf7d560b]
 kind = "plain"
@@ -17443,6 +17559,11 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 kind = "plain"
 src = "A copy of “{name}” is on this computer until Files as root ends."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.8d04100ec929d945]
+kind = "safety"
+src = "The connection is back. Input you typed {time} ago ({n} bytes) was delivered now."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.8d0c452e3a7593fc]
 kind = "plain"
@@ -17896,6 +18017,18 @@ src_one = "{n} grant is suspended: its profile changed since it was granted."
 src_other = "{n} grants are suspended: their profiles changed since they were granted."
 files = ["apps/desktop/src/agents_ws.rs"]
 
+[msg.90fe72a6892c5d93]
+kind = "plain"
+ctx = "a length of time"
+src = "{n} s"
+files = ["apps/desktop/src/mosh_tab.rs"]
+
+[msg.90fe8ba6892c880e]
+kind = "plain"
+ctx = "a length of time"
+src = "{n} h"
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.9103faecf4345554]
 kind = "plain"
 ctx = "palette hint"
@@ -17949,6 +18082,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "VNC client"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.9137a0f10ddbc8fe]
+kind = "plain"
+src = "mosh-server isn't installed on the host. Install the package “mosh” there, or give its path in the session."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.913db2bcf2439143]
 kind = "plain"
@@ -19670,6 +19808,11 @@ kind = "plain"
 src = "Tab width"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.9ee8edf674f191ad]
+kind = "plain"
+src = "mosh-server didn't start: {said}"
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.9eefc75083dc5e83]
 kind = "safety"
 src = "First connection to {host}:{port} from this computer: its identity can't be checked yet. Compare the fingerprint with one from the host's owner before trusting it."
@@ -19743,6 +19886,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "the host took too long."
 files = ["apps/desktop/src/agents_file.rs"]
+
+[msg.9f6c7a492f79f7f7]
+kind = "plain"
+src = "path of mosh-server: a name or a full path, without quotes, backslashes or exclamation marks"
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.9f80af7e52cf2a39]
 kind = "plain"
@@ -20539,6 +20687,11 @@ ctx = "preview"
 src = "Close"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.a5a9e27f29b92ac6]
+kind = "plain"
+src = "Mosh sends UDP straight to the host, and UDP can't go through a jump host or proxy."
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.a5bdb51e2a28e356]
 kind = "plain"
 src = "The encrypted password file, if you made one"
@@ -20709,6 +20862,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "safety"
 src = "Sharing stopped: the remote computer sent something unexpected. The desktop works as usual."
 files = ["apps/desktop/src/rdp_shares.rs"]
+
+[msg.a6b9a58e0271ffdf]
+kind = "plain"
+src = "Goes on after sleep and a change of network: with this computer's mosh, or with MyXterm's own Mosh-compatible client (preview)."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.a6c0fda7497cdded]
 kind = "plain"
@@ -22336,6 +22494,11 @@ ctx = "setting search words"
 src = "zoom, scale, ui size, ui scale, dpi, hidpi, bigger, larger, smaller, small text, magnify, accessibility"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.b3a32c9c59a40144]
+kind = "plain"
+src = "UDP ports"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.b3af7982c3480098]
 kind = "safety"
 src = "Send stored password?"
@@ -22522,6 +22685,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "button"
 src = "Press again: {label} on PROD"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/ftp_card.rs"]
+
+[msg.b4bac1f501916481]
+kind = "plain"
+src = "Mosh client"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.b4bda1603a3e26b4]
 kind = "plain"
@@ -22786,6 +22954,11 @@ kind = "plain"
 src = 'Opened "{name}" in {client} through an SSH tunnel via "{via}" (127.0.0.1:{port}; it closes with the client, or when MyXterm quits).'
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.b68f191bbe367ea3]
+kind = "safety"
+src = "last heard from {host} {time} ago."
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.b690e98d815501fc]
 kind = "plain"
 src = "Looking for fixed-width fonts…"
@@ -22937,6 +23110,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Move tab left"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.b84dfaebef4b62e2]
+kind = "safety"
+src = "The connection is back. {n} bytes of input weren't taken while the host didn't answer."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.b850c38341b12709]
 kind = "safety"
@@ -23090,6 +23268,11 @@ kind = "plain"
 src = "Add at least one SSH session."
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.b9b8d46e6a9ea702]
+kind = "plain"
+src = "Mosh-compatible (preview). The session goes on after sleep and a change of network, but it ends when MyXterm closes or updates. The host needs mosh-server and an open UDP port. No local echo yet, no scrollback, no log, no files, no tunnels."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.b9b9c2b5a530e7c1]
 kind = "safety"
 src = "The server's certificate is signed with {algorithm}, which is not accepted any more."
@@ -23206,6 +23389,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Runs once per host as an SSH exec request in the account's login shell, without a terminal: no rc files, a minimal PATH, nothing can prompt, sudo with requiretty fails. The command text is written to the local audit record unless you tick the box below."
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.bab14c7f30cad6a8]
+kind = "safety"
+src = "The last of them may not have arrived. Look at the screen before you paste again."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.babbfd800e004e8a]
 kind = "plain"
@@ -26848,6 +27036,11 @@ kind = "plain"
 src = "Choose a folder first."
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.d54aa7a6f8727839]
+kind = "plain"
+src = "The path of mosh-server can't have quotes, backslashes or exclamation marks."
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.d54fba12cc6afc3f]
 kind = "plain"
 src = "The file is empty."
@@ -29236,11 +29429,6 @@ ctx = "tab menu"
 src = "Disconnect"
 files = ["apps/desktop/src/tab_menu.rs"]
 
-[msg.e80a15b2635e3291]
-kind = "plain"
-src = "SSH that survives roaming and sleep (needs mosh on both ends)."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.e80be28b99e15ec8]
 kind = "plain"
 src = "Stop “{name}”?"
@@ -31062,6 +31250,11 @@ kind = "plain"
 src = "Line times aren't available for programs that run on this Windows computer"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.f5a58c7f639136aa]
+kind = "plain"
+src = "The paste stopped. Its last {n} bytes weren't sent; what was sent before may still arrive."
+files = ["apps/desktop/src/mosh_tab.rs"]
+
 [msg.f5ce30670504a349]
 kind = "plain"
 src = "Save visible screen to file…"
@@ -31717,6 +31910,12 @@ files = ["apps/desktop/src/conn_details.rs"]
 kind = "plain"
 src = "key file can't contain control characters"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.fac9cb8e4b64a0f5]
+kind = "plain"
+ctx = "which Mosh client"
+src = "mosh on this computer"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.fada4036b4303f73]
 kind = "plain"

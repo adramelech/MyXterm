@@ -2,7 +2,7 @@
 
 MyXterm can write what a terminal session receives to a file while the session runs (a **session log**). It can
 also save the scrollback or the screen to a file whenever you want (**Save output**). Both work for SSH, Telnet,
-Serial, Mosh and local shells. Local shells on Windows can't be logged yet.
+Serial, Mosh and local shells. Local shells on Windows and MyXterm's built-in Mosh client ([MOSH.md](MOSH.md)) can't be logged.
 
 ## Logging every session: Settings › Logging
 

@@ -79,6 +79,7 @@ mod line_times;
 mod list_picker;
 mod moba_passwords;
 mod monitor;
+mod mosh_tab;
 mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;

@@ -1115,7 +1115,7 @@ impl Workspace {
                 }
                 match e.kind {
                     Kind::Ssh => target_of(&e).map(|_| ())?,
-                    Kind::Mosh => connect::mosh_session(&e).map(|_| ())?,
+                    Kind::Mosh => crate::mosh_tab::identity(&e).map(|_| ())?,
                     Kind::Serial if e.serial.port.trim().is_empty() => {
                         return Err(tr!("No serial port: edit the session and pick one").to_owned());
                     }
@@ -1153,15 +1153,9 @@ impl Workspace {
                     .map_err(|err| err.to_string())
             }
             Kind::Mosh => {
-                let (cmd, label) = connect::mosh_session(e)?;
-                self.new_pane(
-                    cmd.clone(),
-                    Identity::Mosh { label, launch: cmd },
-                    session,
-                    window,
-                    cx,
-                )
-                .map_err(|err| err.to_string())
+                let identity = crate::mosh_tab::identity(e)?;
+                self.mosh_pane(identity, session, window, cx)
+                    .map_err(|err| err.to_string())
             }
             Kind::Serial => {
                 let identity = Identity::Serial {

@@ -125,6 +125,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("s3.folder", Col::Route),
     ("favorite", Col::Free),
     ("log", Col::Local),
+    // What this computer has installed, and a program that runs on the host.
+    ("mosh", Col::Local),
     ("terminal.bell", Col::Free),
     ("terminal.paste_line_ms", Col::Free),
     ("terminal.paste_block", Col::Free),

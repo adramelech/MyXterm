@@ -263,7 +263,7 @@ fn terminals_child(cx: &mut TestAppContext) {
     let mosh = add(&ws, session(Kind::Mosh), cx);
     let identity = Identity::Mosh {
         label: "admin@192.0.2.10".into(),
-        launch: Command::default(),
+        run: crate::mosh_tab::MoshRun::System(Command::default()),
     };
     terminal(&ws, &mosh.id, identity, cx);
     let user = |e: &mut Entry| e.user = Some("root".into());

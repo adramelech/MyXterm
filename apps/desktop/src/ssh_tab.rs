@@ -745,7 +745,7 @@ pub fn open_duplicate(
 /// `prod`: the tab is PROD, whatever the session says now. `unattended`: nobody is there to answer (a tunnel's automatic
 /// attempt): the broker asks no question.
 #[allow(clippy::type_complexity)]
-fn sign_in_parts(
+pub(crate) fn sign_in_parts(
     target: &SshTarget,
     entry: Option<&Entry>,
     sessions: &[Entry],
