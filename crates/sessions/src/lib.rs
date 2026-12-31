@@ -50,6 +50,7 @@ mod yaml;
 pub use agent_class::{EnvClass, LabelState, agent_class};
 pub use folder_sign_in::{
     Agreed, BecomeRoot, FolderSignIn, Offer, Own, Preview, Resolved, SignInWith, Source, State,
+    folder_says,
 };
 pub use gateway::{RDP_GATEWAY_PORT, RdpGateway};
 
@@ -2889,6 +2890,8 @@ impl Store {
                 let Some(e) = self.entries.iter_mut().find(|e| e.id == entry.id) else {
                     return invalid("That session no longer exists.");
                 };
+                // Only `Op::Agree` agrees (SESS-002); one that no longer fits the new values ends with this write.
+                entry.agreed = e.agreed.clone();
                 if *e == *entry {
                     return Ok(false);
                 }

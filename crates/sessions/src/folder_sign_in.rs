@@ -511,6 +511,22 @@ pub(crate) fn given(
     out
 }
 
+/// What the folders on the way to `folder` say, whatever a session has of its own: the nearest sign-in and the nearest
+/// "become root", each with its folder. For the editor, whose session may not be saved yet.
+#[allow(clippy::type_complexity)]
+pub fn folder_says<'s, 'f>(
+    sign_ins: &'s [(Vec<String>, FolderSignIn)],
+    folder: &'f [String],
+) -> (
+    Option<(&'f [String], &'s SignInWith)>,
+    Option<(&'f [String], &'s BecomeRoot)>,
+) {
+    (
+        nearest(sign_ins, folder, |s| s.with.as_ref()),
+        nearest(sign_ins, folder, |s| s.root.as_ref()),
+    )
+}
+
 /// The deepest folder on the way to `folder` that says something, and what.
 fn nearest<'s, 'f, T>(
     sign_ins: &'s [(Vec<String>, FolderSignIn)],

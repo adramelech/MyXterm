@@ -358,3 +358,34 @@ fn every_reason_is_said() {
     assert!(texts.iter().all(|t| t.contains("DC-East")));
     assert_eq!(unused_text(&Resolved::default()), None);
 }
+
+in_demo!(a_place_edited_below_the_list, in_place);
+
+/// SESS-128: another host for a session that its folder's login signs in is decided in the session window, as with a login
+/// of its own; a description is saved at once and asks nothing.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_place_edited_below_the_list"]
+fn in_place(cx: &mut TestAppContext) {
+    use crate::session_editor::Detail;
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    let ops = login("ops");
+    let id = store(&ws, cx, |s| s.add(entry("db", "DC-East"))).expect("add");
+    give(&ws, cx, "DC-East", &ops);
+    let offer = ws.read_with(cx, |ws, _| ws.folder_offer(&id)).expect("waits");
+    ws.update(cx, |ws, _| ws.folder_agree(vec![offer], false))
+        .expect("agree");
+    let put = |cx: &mut VisualTestContext, detail, text: &str| {
+        ws.update_in(cx, |ws, window, cx| ws.commit_detail(&id, detail, text, window, cx))
+            .expect("taken");
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| ws.editor.is_some())
+    };
+    assert!(!put(cx, Detail::Notes, "rack 4"), "saved at once");
+    assert_eq!(plan(&ws, cx, &id).as_deref(), Some(ops.as_str()));
+    assert!(put(cx, Detail::Host, "localhost"), "in the window");
+    assert_eq!(
+        store(&ws, cx, |s| s.get(&id).expect("entry").host.clone()),
+        "127.0.0.1"
+    );
+}

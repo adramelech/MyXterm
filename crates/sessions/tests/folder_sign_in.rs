@@ -959,7 +959,11 @@ fn a_file_that_says_something_unknown_is_refused() {
 #[test]
 fn a_stale_copy_never_brings_an_agreement_back() {
     type Save = fn(&mut Store, Entry);
-    let saves: [(&str, Save); 3] = [
+    let saves: [(&str, Save); 4] = [
+        // The details below the session list (SESS-128).
+        ("edit", |s, e| {
+            s.apply(Op::Edit(Box::new(e))).unwrap();
+        }),
         ("update", |s, e| {
             s.update(e).unwrap();
         }),
@@ -996,6 +1000,71 @@ fn a_stale_copy_never_brings_an_agreement_back() {
     open.notes = Some("edited".into());
     l.s.update(open).unwrap();
     assert_eq!(l.login(&id).as_deref(), Some("c-a"));
+}
+
+/// The details below the session list (SESS-128) save through the same rules: another description asks nothing, another
+/// host, port or user name does.
+#[test]
+fn a_detail_edited_in_place_agrees_to_nothing() {
+    type Change = fn(&mut Entry);
+    let changes: [(bool, Change); 5] = [
+        (false, |e| e.notes = Some("rack 4".into())),
+        (false, |e| e.name = "two".into()),
+        (true, |e| e.host = "10.0.0.6".into()),
+        (true, |e| e.port = Some(2222)),
+        (true, |e| e.user = Some("root".into())),
+    ];
+    for (i, (asks, change)) in changes.into_iter().enumerate() {
+        let mut l = lab();
+        let id = l.add("one", &["A"]);
+        l.use_for_all(&["A"], login("c-a"));
+        let mut new = l.s.get(&id).unwrap().clone();
+        change(&mut new);
+        let undo = l.apply(Op::Edit(Box::new(new))).unwrap();
+        assert_eq!(waits(&l.s, &id), asks, "{i}");
+        assert_eq!(l.login(&id).is_none(), asks, "{i}");
+        l.s.undo(undo).unwrap();
+        assert_eq!(l.login(&id).as_deref(), Some("c-a"), "{i}: as it was");
+    }
+}
+
+/// What the folder's sheet says before anything is set, and what the Credentials page counts.
+#[test]
+fn a_preview_counts_who_would_take_it() {
+    let mut l = lab();
+    let one = l.add("one", &["A"]);
+    l.add("two", &["A", "B"]);
+    l.add_as("own", &["A"], |e| e.credential = Some("c-own".into()));
+    l.add_as("telnet", &["A"], |e| e.kind = Kind::Telnet);
+    l.add_as("rdp", &["A"], |e| {
+        e.kind = Kind::Rdp;
+        e.desktop.gateway = Some(RdpGateway {
+            host: "gw".into(),
+            same_user: true,
+            ..RdpGateway::default()
+        });
+    });
+    l.add("elsewhere", &["C"]);
+    let p = l.s.preview(&path(&["A"]), &login("c-a"));
+    let got = (p.offers.len(), p.given, p.own, p.gateway, p.team);
+    assert_eq!(got, (2, 0, 1, 1, 0));
+    l.use_for_all(&["A"], login("c-a"));
+    let p = l.s.preview(&path(&["A"]), &login("c-a"));
+    assert_eq!((p.offers.len(), p.given), (0, 2));
+    l.apply(set(&["A", "B"], login("c-b")));
+    let all = l.s.folder_logins();
+    assert_eq!(
+        all,
+        [
+            ("c-a".to_owned(), path(&["A"]), 2),
+            ("c-b".to_owned(), path(&["A", "B"]), 1)
+        ],
+        "the remote desktop would take it but for its gateway"
+    );
+    let ids: Vec<String> = l.s.entries().iter().map(|e| e.id.clone()).collect();
+    let offers = l.s.offers_of(ids.iter().map(String::as_str));
+    assert_eq!(offers.len(), 1, "only the one with another login now");
+    assert_ne!(offers[0].id, one);
 }
 
 /// R2 S1.
