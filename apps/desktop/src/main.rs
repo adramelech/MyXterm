@@ -120,6 +120,7 @@ mod servers_speed;
 mod servers_ssh;
 mod servers_stand;
 mod servers_syslog;
+mod servers_telnet;
 mod session_editor;
 mod session_forwards;
 mod session_icons;

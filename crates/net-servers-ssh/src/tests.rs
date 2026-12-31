@@ -2,9 +2,10 @@
 
 use crate::client_for_tests::Trusting;
 use crate::stuck::common;
-use crate::{ClientKey, HostKey, ONLY_FILES, Ssh};
+use crate::{ClientKey, HostKey, ONLY_FILES, Shell, Ssh, WANTS_A_TERMINAL};
 use myxterm_net_servers::login::{Gate, Password, USER};
 use myxterm_net_servers::share::Share;
+use myxterm_net_servers::shell::{IDLE, NoShell, Running, Shells, Size};
 use myxterm_net_servers::{
     Common, End, Env, Event, GuestNews, Left, Refusal, Run, Service, Services, StartError, State,
 };
@@ -48,16 +49,37 @@ fn begin(
     uploads: bool,
     key: Option<ClientKey>,
 ) -> (Run, Receiver<Event>, Arc<Gate>, HostKey) {
+    let share = Share::open(dir, &Env::default(), uploads, false).expect("open");
+    begin_with(common, Some(Arc::new(share)), None, key)
+}
+
+fn begin_with(
+    common: Common,
+    share: Option<Arc<Share>>,
+    shell: Option<Shell>,
+    key: Option<ClientKey>,
+) -> (Run, Receiver<Event>, Arc<Gate>, HostKey) {
+    begin_for(common, share, shell, key, None)
+}
+
+/// `old`: also for old devices, with this RSA key.
+fn begin_for(
+    common: Common,
+    share: Option<Arc<Share>>,
+    shell: Option<Shell>,
+    key: Option<ClientKey>,
+    old: Option<HostKey>,
+) -> (Run, Receiver<Event>, Arc<Gate>, HostKey) {
     let gate = Arc::new(Gate::new(Password::made().expect("password")));
     let host = HostKey::made().expect("key");
-    let share = Share::open(dir, &Env::default(), uploads, false).expect("open");
     let ssh = Ssh {
         port: 0,
-        share: Arc::new(share),
+        share,
+        shell,
         gate: Arc::clone(&gate),
         key,
         host: host.clone(),
-        old: None,
+        old,
     };
     let (tx, events) = channel();
     let run = myxterm_net_servers::start(
@@ -71,12 +93,26 @@ fn begin(
     (run, events, gate, host)
 }
 
+/// Only a shell, or beside a folder.
+fn up_with_a_shell(shells: Arc<dyn Shells>, idle: Duration, files: bool) -> Up {
+    let dir = ordinary();
+    let share = files
+        .then(|| Arc::new(Share::open(dir.path(), &Env::default(), true, false).expect("open")));
+    let begun = begin_with(common(), share, Some(Shell { shells, idle }), None);
+    is_up(begun, dir)
+}
+
 fn up(uploads: bool, key: Option<ClientKey>) -> Up {
     let dir = ordinary();
     std::fs::write(dir.path().join("fw 1.bin"), piece(300_000)).expect("file");
     std::fs::write(dir.path().join(".secret"), b"secret").expect("file");
     std::fs::create_dir(dir.path().join("ios")).expect("folder");
-    let (run, events, gate, host) = begin(common(), dir.path(), uploads, key);
+    let begun = begin(common(), dir.path(), uploads, key);
+    is_up(begun, dir)
+}
+
+fn is_up(begun: (Run, Receiver<Event>, Arc<Gate>, HostKey), dir: tempfile::TempDir) -> Up {
+    let (run, events, gate, host) = begun;
     let at = match events.recv_timeout(WAIT) {
         Ok(Event::Listening(at)) => at[0].addr,
         other => panic!("{other:?}"),
@@ -545,12 +581,46 @@ fn who_may_sign_in() {
     });
 }
 
-/// Review R1, M3: the first packet, name by name.
+/// Code review R1, C-S9: a certificate opens nothing, not even one for the chosen key, and takes no way from the client.
 #[test]
-fn the_offered_algorithms_are_the_written_ones() {
-    let up = up(false, None);
-    let lists = block(async {
-        let mut s = TcpStream::connect(up.at).await.expect("connect");
+fn a_certificate_opens_nothing() {
+    use russh::keys::ssh_key::certificate::{Builder, CertType};
+    let chosen = HostKey::made().expect("key");
+    let line = chosen.known_hosts("10.0.0.5:22".parse().expect("address"));
+    let line = line.expect("line");
+    let up = up(
+        false,
+        ClientKey::parse(line.split_once(' ').expect("host").1),
+    );
+    let now = std::time::SystemTime::now();
+    let hour = Duration::from_secs(3600);
+    let mut b = Builder::new_with_validity_times(
+        vec![7; 16],
+        chosen.0.public_key().key_data().clone(),
+        now - hour,
+        now + hour,
+    )
+    .expect("times");
+    b.cert_type(CertType::User).expect("type");
+    b.key_id("me").expect("name");
+    b.valid_principal(USER).expect("user");
+    let cert = b.sign(&chosen.0).expect("signed");
+    block(async {
+        let mut s = up.connect().await;
+        let r = s
+            .authenticate_openssh_cert(USER, Arc::new(chosen.0.clone()), cert)
+            .await;
+        assert!(!r.expect("answer").success());
+        let key = PrivateKeyWithHashAlg::new(Arc::new(chosen.0.clone()), None);
+        let r = s.authenticate_publickey(USER, key).await;
+        assert!(r.expect("answer").success(), "the key itself still does");
+    });
+}
+
+/// Review R1, M3: the first packet, name by name.
+fn first_packet(at: std::net::SocketAddr) -> Vec<String> {
+    block(async {
+        let mut s = TcpStream::connect(at).await.expect("connect");
         s.write_all(b"SSH-2.0-test\r\n").await.expect("send");
         let mut banner = Vec::new();
         while !banner.ends_with(b"\r\n") {
@@ -569,7 +639,13 @@ fn the_offered_algorithms_are_the_written_ones() {
             rest = &rest[4 + n..];
         }
         lists
-    });
+    })
+}
+
+#[test]
+fn the_offered_algorithms_are_the_written_ones() {
+    let up = up(false, None);
+    let lists = first_packet(up.at);
     let ciphers = "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,\
                    aes256-ctr,aes192-ctr,aes128-ctr";
     let macs =
@@ -589,6 +665,30 @@ fn the_offered_algorithms_are_the_written_ones() {
         "",
     ];
     assert_eq!(lists, want);
+
+    // Code review R1, C-S9: with the switch for old devices the strong ones still come first.
+    let dir = ordinary();
+    let share = Share::open(dir.path(), &Env::default(), false, false).expect("open");
+    let rsa = HostKey::made_rsa().expect("key");
+    let begun = begin_for(common(), Some(Arc::new(share)), None, None, Some(rsa));
+    let old = is_up(begun, dir);
+    let ciphers = format!("{ciphers},aes256-cbc,aes192-cbc,aes128-cbc");
+    let macs = format!("{macs},hmac-sha1");
+    let want = [
+        "mlkem768x25519-sha256,curve25519-sha256,curve25519-sha256@libssh.org,\
+         diffie-hellman-group14-sha256,diffie-hellman-group14-sha1,\
+         ext-info-s,kex-strict-s-v00@openssh.com",
+        "ssh-ed25519,rsa-sha2-512,rsa-sha2-256,ssh-rsa",
+        &ciphers,
+        &ciphers,
+        &macs,
+        &macs,
+        "none",
+        "none",
+        "",
+        "",
+    ];
+    assert_eq!(first_packet(old.at), want);
 }
 
 /// The page hears who came and what went, and never a password.
@@ -685,6 +785,184 @@ fn a_client_that_never_reads_is_ended() {
     });
 }
 
+/// A made-up shell: it says how it was started, gives every key back, and ends with 7 at a "q".
+#[derive(Default)]
+struct Parrot {
+    /// Sizes it heard of later.
+    sizes: Arc<std::sync::Mutex<Vec<Size>>>,
+    started: std::sync::atomic::AtomicUsize,
+    ended: Arc<std::sync::atomic::AtomicUsize>,
+}
+
+struct Ends(Arc<std::sync::atomic::AtomicUsize>);
+
+impl Drop for Ends {
+    fn drop(&mut self) {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+impl Shells for Parrot {
+    fn start(&self, _: std::net::IpAddr, term: &str, size: Size) -> Result<Running, NoShell> {
+        if self
+            .started
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst)
+            == 2
+        {
+            return Err(NoShell::Taken);
+        }
+        let (mine, mut theirs) = tokio::io::duplex(4096);
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let hello = format!("{term} {}x{}\r\n", size.cols, size.rows);
+        tokio::spawn(async move {
+            theirs.write_all(hello.as_bytes()).await?;
+            let mut b = [0; 100];
+            loop {
+                let n = theirs.read(&mut b).await?;
+                if n == 0 || b[..n].contains(&b'q') {
+                    let _ = tx.send(7);
+                    return std::io::Result::Ok(());
+                }
+                theirs.write_all(&b[..n]).await?;
+            }
+        });
+        let sizes = Arc::clone(&self.sizes);
+        Ok(Running {
+            io: Box::new(mine),
+            resize: Box::new(move |s| sizes.lock().expect("sizes").push(s)),
+            over: Box::pin(async { rx.await.unwrap_or(1) }),
+            end: Box::new(Ends(Arc::clone(&self.ended))),
+        })
+    }
+}
+
+/// Until the channel has shown `want`.
+async fn shows(c: &mut Channel<Msg>, want: &str) {
+    let mut all = String::new();
+    while !all.contains(want) {
+        match c.wait().await {
+            Some(ChannelMsg::Data { data }) => all += &String::from_utf8_lossy(&data),
+            Some(ChannelMsg::Success) => {}
+            other => panic!("{other:?} after {all:?}"),
+        }
+    }
+}
+
+/// SRV-101, the switch "Also a shell": a terminal and a shell, and still no command and no file.
+#[test]
+fn a_shell_if_there_is_one() {
+    let parrot = Arc::new(Parrot::default());
+    let up = up_with_a_shell(Arc::<Parrot>::clone(&parrot), IDLE, false);
+    block(async {
+        let s = up.sign_in().await;
+        let open = async || s.channel_open_session().await.expect("channel");
+        let mut c = open().await;
+        // The type that isn't known, a size that nobody has, and another one before the shell runs.
+        c.request_pty(true, "x;reboot", 0, 9999, 0, 0, &[])
+            .await
+            .expect("ask");
+        c.window_change(101, 9999, 0, 0).await.expect("size");
+        c.request_shell(true).await.expect("ask");
+        shows(&mut c, "xterm 101x500\r\n").await;
+        c.data_bytes("abc").await.expect("keys");
+        shows(&mut c, "abc").await;
+        c.window_change(90, 30, 0, 0).await.expect("size");
+        c.data_bytes("d").await.expect("keys");
+        shows(&mut c, "d").await;
+        let want = Size { cols: 90, rows: 30 };
+        assert_eq!(*parrot.sizes.lock().expect("sizes"), [want]);
+        c.data_bytes("q").await.expect("keys");
+        let (_, code, _) = listen(c).await;
+        assert_eq!(code, Some(7));
+        assert_eq!(parrot.ended.load(std::sync::atomic::Ordering::SeqCst), 1);
+
+        // Not without a terminal, no command, no file, no variable.
+        let c = open().await;
+        c.request_shell(true).await.expect("ask");
+        let (text, code, granted) = listen(c).await;
+        assert_eq!((code, granted), (Some(1), vec![true]));
+        assert!(text.contains(WANTS_A_TERMINAL));
+        let c = open().await;
+        c.request_pty(true, "xterm", 80, 24, 0, 0, &[])
+            .await
+            .expect("ask");
+        c.set_env(true, "LD_PRELOAD", "x").await.expect("ask");
+        assert_eq!(listen(c).await.2, [true, false]);
+        let c = open().await;
+        c.request_pty(true, "xterm", 80, 24, 0, 0, &[])
+            .await
+            .expect("ask");
+        c.exec(true, "id").await.expect("ask");
+        assert_eq!(
+            listen(c).await.2,
+            [true, false],
+            "no command, with a terminal either"
+        );
+        for command in ["scp -t a", "scp -f a"] {
+            let c = open().await;
+            c.exec(true, command).await.expect("ask");
+            assert_eq!(listen(c).await.2, [false], "{command}");
+        }
+        let c = open().await;
+        c.request_subsystem(true, "sftp").await.expect("ask");
+        assert_eq!(listen(c).await.2, [false], "no folder is handed out");
+
+        // One after another on the same connection; then there are no more.
+        let mut c = open().await;
+        c.request_pty(true, "vt100", 80, 24, 0, 0, &[])
+            .await
+            .expect("ask");
+        c.request_shell(true).await.expect("ask");
+        shows(&mut c, "vt100 80x24").await;
+        let no = open().await;
+        no.request_pty(true, "vt100", 80, 24, 0, 0, &[])
+            .await
+            .expect("ask");
+        no.request_shell(true).await.expect("ask");
+        let (text, code, _) = listen(no).await;
+        assert_eq!(code, Some(1));
+        assert!(text.contains("No more shells"), "{text}");
+
+        // Disconnect ends it, and the shell with it.
+        up.run.disconnect(None);
+        let began = Instant::now();
+        while parrot.ended.load(std::sync::atomic::Ordering::SeqCst) < 2 {
+            assert!(began.elapsed() < WAIT, "the shell goes on");
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    });
+}
+
+/// Without a key it ends by its own time, not by that of the files.
+#[test]
+fn a_shell_without_keys_ends() {
+    let parrot = Arc::new(Parrot::default());
+    let up = up_with_a_shell(Arc::<Parrot>::clone(&parrot), Duration::from_secs(8), true);
+    block(async {
+        let s = up.sign_in().await;
+        let c = s.channel_open_session().await.expect("channel");
+        c.request_pty(true, "xterm", 80, 24, 0, 0, &[])
+            .await
+            .expect("ask");
+        c.request_shell(true).await.expect("ask");
+        let began = Instant::now();
+        let (text, code, _) = listen(c).await;
+        // Longer than a connection for files may be silent in these tests (6 s).
+        assert!(began.elapsed() > Duration::from_secs(7), "{text}");
+        assert_eq!(code, Some(1), "{text}");
+        assert!(text.contains("this is the end"), "{text}");
+        assert_eq!(parrot.ended.load(std::sync::atomic::Ordering::SeqCst), 1);
+        // The files are there all the same.
+        let c = s.channel_open_session().await.expect("channel");
+        c.request_subsystem(true, "sftp").await.expect("ask");
+        let mut c = c.into_stream();
+        c.write_all(&[0, 0, 0, 5, 1, 0, 0, 0, 3])
+            .await
+            .expect("hello");
+        assert_eq!(c.read_u32().await.expect("answer"), 5);
+    });
+}
+
 /// Until the code has passed its review.
 #[test]
 fn it_listens_on_this_computer_only() {
@@ -711,8 +989,11 @@ mod openssh {
 
     impl Client {
         fn new(uploads: bool) -> Client {
+            Client::of(up(uploads, None))
+        }
+
+        fn of(up: Up) -> Client {
             use std::os::unix::fs::PermissionsExt as _;
-            let up = up(uploads, None);
             let own = tempfile::tempdir().expect("folder");
             let ask = own.path().join("ask");
             std::fs::write(&ask, "#!/bin/sh\nn=$(cat \"$WRONG\" 2>/dev/null || echo 0)\nif [ \"$n\" -gt 0 ]; then echo $((n-1)) > \"$WRONG\"; echo wrong; else echo \"$RIGHT\"; fi\n").expect("script");
@@ -724,6 +1005,16 @@ mod openssh {
 
         /// `args` after the options that keep this person's own settings and keys out.
         fn run(&self, program: &str, args: &[&str], wrong: u32) -> Output {
+            self.run_with(program, args, wrong, std::process::Stdio::null())
+        }
+
+        fn run_with(
+            &self,
+            program: &str,
+            args: &[&str],
+            wrong: u32,
+            keys: std::process::Stdio,
+        ) -> Output {
             let at = |n: &str| self.own.path().join(n);
             std::fs::write(at("wrong"), wrong.to_string()).expect("count");
             let port = self.up.at.port().to_string();
@@ -750,7 +1041,7 @@ mod openssh {
                 .env("DISPLAY", ":0")
                 .env("WRONG", at("wrong"))
                 .env("RIGHT", self.up.password())
-                .stdin(std::process::Stdio::null())
+                .stdin(keys)
                 .output()
                 .expect("OpenSSH is on every system that tests this")
         }
@@ -793,6 +1084,44 @@ mod openssh {
         assert!(there("ios/cfg").exists() && there("ios/back").exists());
         let o = c.run("scp", &["-O", "-r", ".", &format!("{host}:ios")], 0);
         assert!(!o.status.success(), "no folders");
+    }
+
+    /// The whole way: OpenSSH, this server, and a real shell of this computer.
+    #[test]
+    fn ssh_gets_a_real_shell() {
+        use myxterm_net_servers_shell::{LocalShell, Program};
+        let shells = LocalShell::new(Program {
+            path: "/bin/sh".into(),
+            args: Vec::new(),
+            home: std::env::temp_dir(),
+        });
+        let shells = match shells {
+            Err(StartError::Elevated) => {
+                eprintln!("root's machine: a shell is refused, as it should be");
+                return;
+            }
+            s => s.expect("a full path"),
+        };
+        let c = Client::of(up_with_a_shell(shells, IDLE, true));
+        let keys = c.own.path().join("keys");
+        std::fs::write(
+            &keys,
+            "stty size; echo \"t:$TERM p:$LD_PRELOAD\"; echo $((40+2))\nexit 5\n",
+        )
+        .expect("keys");
+        let keys = std::fs::File::open(keys).expect("keys");
+        let o = c.run_with("ssh", &["-tt", "myxterm@127.0.0.1"], 0, keys.into());
+        let (out, err) = (
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr),
+        );
+        assert_eq!(o.status.code(), Some(5), "{out}\n{err}");
+        assert!(out.contains("\n42\r\n") && out.contains("t:"), "{out}");
+        let o = c.run("ssh", &["myxterm@127.0.0.1", "echo", "it ran"], 0);
+        assert!(!o.status.success());
+        assert!(!String::from_utf8_lossy(&o.stdout).contains("it ran"));
+        let o = c.run("ssh", &["-T", "myxterm@127.0.0.1"], 0);
+        assert!(String::from_utf8_lossy(&o.stderr).contains(WANTS_A_TERMINAL));
     }
 
     /// Review R1, M5: OpenSSH asks for "none" first, and a person may mistype twice.

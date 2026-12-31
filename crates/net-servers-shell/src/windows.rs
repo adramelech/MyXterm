@@ -55,10 +55,7 @@ fn wide(s: impl AsRef<OsStr>) -> io::Result<Vec<u16>> {
 fn pipe(ours_reads: bool) -> io::Result<(NamedPipeServer, OwnedHandle)> {
     let mut some = [0u8; 16];
     getrandom::fill(&mut some).map_err(|e| io::Error::other(e.to_string()))?;
-    let name = format!(
-        r"\\.\pipe\myxterm-shell-{:032x}",
-        u128::from_le_bytes(some)
-    );
+    let name = format!(r"\\.\pipe\myxterm-shell-{:032x}", u128::from_le_bytes(some));
     // The first and only one of this name, and not for other computers. Should somebody else be faster than the next
     // line, it finds the pipe taken, and the start fails.
     let ours = ServerOptions::new()

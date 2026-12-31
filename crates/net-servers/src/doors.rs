@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
 
 static OPEN: Mutex<Vec<One>> = Mutex::new(Vec::new());
 
@@ -142,7 +143,7 @@ pub fn tunnel(to: SocketAddr, host: &str, port: u16, by: Option<IpAddr>) -> May 
         return May::Elsewhere;
     };
     // Asked without the lock on the list: whoever is told may look at it.
-    if !tunnels.ask(kind, host, port) {
+    if !tunnels.ask(kind, host, port) || ends(|e| e.len()) >= MAX_ENDS {
         return May::Waits;
     }
     let far = Far {
@@ -238,36 +239,122 @@ pub(crate) fn all_of(ip: IpAddr) -> Option<IpAddr> {
     stand_in(Far { by: None, ..f })
 }
 
-/// The local ends of tunnels that lead to our servers now, and who comes by them.
-static ENDS: Mutex<Option<HashMap<SocketAddr, IpAddr>>> = Mutex::new(None);
+/// The local ends of tunnels that lead to our servers, and who comes by them.
+static ENDS: Mutex<Option<HashMap<SocketAddr, End>>> = Mutex::new(None);
+
+struct End {
+    who: IpAddr,
+    id: u64,
+    /// The tunnel ended before a server took the connection.
+    gone: Option<Instant>,
+}
+
+/// A server with all its places taken leaves connections in the system's queue, and a far host can end its tunnel
+/// meanwhile. Whoever is in that queue is still not this computer: for so long it is known (code review R1, C-S1).
+const STAYS: Duration = Duration::from_secs(120);
+/// More than this many ends wait for a server: nobody else comes in.
+const MAX_ENDS: usize = 1024;
+
+fn ends<T>(f: impl FnOnce(&mut HashMap<SocketAddr, End>) -> T) -> T {
+    let mut ends = ENDS.lock().unwrap_or_else(|p| p.into_inner());
+    let ends = ends.get_or_insert_default();
+    ends.retain(|_, e| e.gone.is_none_or(|g| g.elapsed() < STAYS));
+    f(ends)
+}
 
 /// One connection that may come. The server must know who it is before it sees it: say the local address with
 /// [`Coming::by`], then connect.
 pub struct Coming(IpAddr);
 
-/// The connection's local address is known as a tunnel's as long as this lives.
-pub struct Announced(SocketAddr);
+/// The connection's local address is known as a tunnel's until a server took it, and else for [`STAYS`] after this.
+pub struct Announced(SocketAddr, u64);
 
 impl Coming {
     pub fn by(self, through: SocketAddr) -> Announced {
-        let mut ends = ENDS.lock().unwrap_or_else(|p| p.into_inner());
-        ends.get_or_insert_default().insert(through, self.0);
-        Announced(through)
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        let end = End {
+            who: self.0,
+            id,
+            gone: None,
+        };
+        ends(|e| e.insert(through, end));
+        Announced(through, id)
     }
 }
 
 impl Drop for Announced {
     fn drop(&mut self) {
-        let mut ends = ENDS.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some(e) = ends.as_mut() {
-            e.remove(&self.0);
-        }
+        ends(|e| {
+            if let Some(e) = e.get_mut(&self.0).filter(|e| e.id == self.1) {
+                e.gone = Some(Instant::now());
+            }
+        });
     }
 }
 
-/// Who comes by the connection from `peer`: its address, or the one that stands for it.
-pub(crate) fn real(peer: SocketAddr) -> IpAddr {
-    let ends = ENDS.lock().unwrap_or_else(|p| p.into_inner());
-    let found = ends.as_ref().and_then(|e| e.get(&peer).copied());
-    found.unwrap_or_else(|| peer.ip())
+/// Who comes by the connection from `peer` that was just accepted: its address, or the one that stands for it.
+pub(crate) fn take(peer: SocketAddr) -> IpAddr {
+    ends(|e| e.remove(&peer)).map_or_else(|| peer.ip(), |e| e.who)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn end(port: u16) -> SocketAddr {
+        SocketAddr::from(([127, 0, 0, 1], port))
+    }
+
+    fn coming(n: u8) -> Coming {
+        let by = Some([203, 0, 113, n].into());
+        let far = Far {
+            host: "ends.example".into(),
+            port: 22,
+            by,
+        };
+        Coming(stand_in(far).expect("number"))
+    }
+
+    /// Code review R1, C-S1: every place is taken, the connection waits in the system's queue, and the far host ends the
+    /// tunnel. Who is accepted then is still not this computer.
+    #[test]
+    fn a_tunnel_that_ended_is_still_no_program_of_this_computer() {
+        let c = coming(1);
+        let who = c.0;
+        let told = c.by(end(1));
+        drop(told);
+        assert_eq!(take(end(1)), who);
+        assert!(
+            !take(end(1)).is_ipv6(),
+            "taken once: the port may be somebody else's now"
+        );
+        // One that a server took goes without a trace.
+        let told = coming(1).by(end(2));
+        assert_eq!(take(end(2)), who);
+        drop(told);
+        assert_eq!(take(end(2)), end(2).ip());
+    }
+
+    #[test]
+    fn an_end_is_forgotten_in_time_and_only_its_own() {
+        let (old, new) = (coming(2).by(end(3)), coming(3));
+        let who = new.0;
+        let new = new.by(end(3));
+        drop(old);
+        assert!(ends(|e| e[&end(3)].gone.is_none()), "the port's new user");
+        drop(new);
+        let back = |by| {
+            ends(|e| {
+                let e = e.get_mut(&end(3)).expect("known");
+                e.gone = Instant::now().checked_sub(by);
+            })
+        };
+        back(STAYS - Duration::from_secs(10));
+        assert!(ends(|e| e.get(&end(3)).is_some_and(|e| e.who == who)));
+        if Instant::now().checked_sub(STAYS).is_some() {
+            back(STAYS);
+            assert!(ends(|e| !e.contains_key(&end(3))));
+        }
+    }
 }

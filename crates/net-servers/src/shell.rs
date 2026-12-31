@@ -3,6 +3,7 @@
 //!
 //! A guest's shell ends with its connection: [`Running`] is dropped, and with it every program of the shell.
 
+use std::fmt;
 use std::io;
 use std::net::IpAddr;
 use std::pin::Pin;
@@ -14,8 +15,9 @@ use tokio::time::{Instant, sleep, timeout, timeout_at};
 pub const IDLE: Duration = Duration::from_secs(15 * 60);
 /// How long output may wait for a guest that takes nothing.
 const PATIENCE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 60 });
-/// The shell is over: its last words come within this, one after another.
+/// The shell is over: its last words come within this, one after another, and all of them within [`FAREWELL`].
 const LAST: Duration = Duration::from_millis(300);
+const FAREWELL: Duration = Duration::from_secs(2);
 const PIECE: usize = 16 << 10;
 
 /// Columns and rows, as a guest says them.
@@ -72,6 +74,22 @@ pub enum NoShell {
     /// As many as may be are open, or this guest has one.
     Taken,
     Failed(io::Error),
+}
+
+/// For the guest.
+impl fmt::Display for NoShell {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            NoShell::Taken => f.write_str("No more shells may be open now."),
+            NoShell::Failed(e) => write!(f, "The shell can't be started: {e}"),
+        }
+    }
+}
+
+/// What a guest hears after [`Over::Idle`].
+pub fn farewell(idle: Duration) -> String {
+    let minutes = idle.as_secs() / 60;
+    format!("\r\nNo key for {minutes} minutes: this is the end.")
 }
 
 /// Starts shells for signed-in guests. Whoever makes one of these gives control of this computer away.
@@ -158,15 +176,21 @@ pub async fn carry(
     let shown = async {
         let mut some = vec![0; PIECE];
         let mut code = None;
+        // A program that it left behind may go on talking for ever.
+        let mut end = None;
         loop {
+            if end.is_some_and(|e| Instant::now() >= e) {
+                return Over::Exit(code.unwrap_or(0));
+            }
             let n = tokio::select! {
                 biased;
                 r = out.read(&mut some) => r.unwrap_or(0),
                 c = &mut over, if code.is_none() => {
                     code = Some(c);
+                    end = Some(Instant::now() + FAREWELL);
                     continue;
                 }
-                // A program that it left behind may keep the terminal open.
+                // Or keep the terminal open without a word.
                 () = sleep(LAST), if code.is_some() => 0,
             };
             if n == 0 {
@@ -187,4 +211,158 @@ pub async fn carry(
     };
     drop(end);
     how
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use tokio::io::{DuplexStream, duplex};
+    use tokio::sync::oneshot;
+
+    /// Says when it is dropped.
+    struct Told(Arc<AtomicBool>);
+
+    impl Drop for Told {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::SeqCst);
+        }
+    }
+
+    struct Shell {
+        inside: DuplexStream,
+        exit: oneshot::Sender<u32>,
+        ended: Arc<AtomicBool>,
+    }
+
+    fn shell() -> (Shell, Running) {
+        let (inside, outside) = duplex(1 << 10);
+        let (exit, over) = oneshot::channel();
+        let ended = Arc::new(AtomicBool::new(false));
+        let run = Running {
+            io: Box::new(outside),
+            resize: Box::new(|_| {}),
+            over: Box::pin(async { over.await.unwrap_or(0) }),
+            end: Box::new(Told(Arc::clone(&ended))),
+        };
+        (
+            Shell {
+                inside,
+                exit,
+                ended,
+            },
+            run,
+        )
+    }
+
+    /// Presses a key every so often, or never.
+    struct Guest(Option<Duration>);
+
+    impl Input for Guest {
+        async fn next(&mut self, keys: &mut Vec<u8>) -> io::Result<Option<Size>> {
+            match self.0 {
+                Some(d) => sleep(d).await,
+                None => std::future::pending().await,
+            }
+            keys.push(b'x');
+            Ok(None)
+        }
+    }
+
+    /// Takes everything, or nothing.
+    struct Screen(bool, Vec<u8>);
+
+    impl Output for Screen {
+        async fn show(&mut self, text: &[u8]) -> io::Result<()> {
+            if !self.0 {
+                std::future::pending::<()>().await;
+            }
+            self.1.extend_from_slice(text);
+            Ok(())
+        }
+    }
+
+    const LONG: Duration = Duration::from_secs(600);
+
+    #[tokio::test(start_paused = true)]
+    async fn the_last_words_come_before_the_end() {
+        let (mut s, run) = shell();
+        s.inside.write_all(b"bye").await.expect("write");
+        s.exit.send(3).expect("exit");
+        let mut screen = Screen(true, Vec::new());
+        // The terminal stays open: something was left behind in it.
+        let how = carry(run, &mut Guest(None), &mut screen, LONG).await;
+        assert_eq!((how, &screen.1[..]), (Over::Exit(3), &b"bye"[..]));
+        assert!(s.ended.load(Ordering::SeqCst));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn what_is_left_behind_and_talks_ends_too() {
+        let (
+            Shell {
+                mut inside,
+                exit,
+                ended,
+            },
+            run,
+        ) = shell();
+        exit.send(0).expect("exit");
+        let talk = tokio::spawn(async move {
+            while inside.write_all(b"still here\n").await.is_ok() {
+                sleep(Duration::from_millis(50)).await;
+            }
+        });
+        let began = Instant::now();
+        let how = carry(run, &mut Guest(None), &mut Screen(true, Vec::new()), LONG).await;
+        assert_eq!(how, Over::Exit(0));
+        assert!(began.elapsed() < FAREWELL * 2 && ended.load(Ordering::SeqCst));
+        talk.await.expect("it hears of the end");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn output_is_no_key() {
+        let (mut s, run) = shell();
+        let talk = tokio::spawn(async move {
+            while s.inside.write_all(b".").await.is_ok() {
+                sleep(Duration::from_secs(1)).await;
+            }
+        });
+        let idle = Duration::from_secs(20);
+        let how = carry(run, &mut Guest(None), &mut Screen(true, Vec::new()), idle).await;
+        assert_eq!(how, Over::Idle);
+        talk.await.expect("end");
+        // A key does count.
+        let (s, run) = shell();
+        let key = Duration::from_secs(15);
+        let (mut guest, mut screen) = (Guest(Some(key)), Screen(true, Vec::new()));
+        let long = carry(run, &mut guest, &mut screen, idle);
+        let long = timeout(Duration::from_secs(100), long);
+        assert!(long.await.is_err(), "it goes on");
+        assert!(s.ended.load(Ordering::SeqCst), "dropped is ended");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_guest_that_takes_nothing_is_cut() {
+        let (mut s, run) = shell();
+        s.inside.write_all(b"text").await.expect("write");
+        let mut screen = Screen(false, Vec::new());
+        // Its keys don't keep it.
+        let mut guest = Guest(Some(Duration::from_millis(100)));
+        let began = Instant::now();
+        assert_eq!(carry(run, &mut guest, &mut screen, LONG).await, Over::Gone);
+        assert!(began.elapsed() < PATIENCE * 2);
+    }
+
+    #[test]
+    fn sizes_and_types_from_outside_are_bounded() {
+        let of = |c, r| {
+            let s = Size::of(c, r);
+            (s.cols, s.rows)
+        };
+        assert_eq!(of(0, 0), (80, 24));
+        assert_eq!(of(1, u32::MAX), (2, 500));
+        assert_eq!(term("XTERM-256color"), "xterm-256color");
+        assert_eq!(term("$(id)"), "xterm");
+    }
 }

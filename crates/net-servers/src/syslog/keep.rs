@@ -6,6 +6,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 
 /// "Also write to a file" stops here, and says so in the file.
@@ -86,7 +87,8 @@ pub fn write_all(f: &mut impl Write, csv: bool, messages: &[Arc<Message>]) -> io
 /// A thread of its own writes, so a slow disk holds up nobody. It ends when this is dropped.
 pub(super) struct Keep {
     to: SyncSender<Arc<Message>>,
-    lost: std::sync::atomic::AtomicU64,
+    /// Left out, and not said in the file yet.
+    lost: Arc<AtomicU64>,
 }
 
 impl Keep {
@@ -97,26 +99,36 @@ impl Keep {
     fn open_with(path: PathBuf, most: u64) -> io::Result<Keep> {
         let file = new_file(&path)?;
         let (to, rx) = sync_channel(WAITING);
+        let lost = Arc::new(AtomicU64::new(0));
+        let left_out = Arc::clone(&lost);
         std::thread::Builder::new()
             .name("syslog file".into())
-            .spawn(move || write(file, &rx, most))?;
-        Ok(Keep {
-            to,
-            lost: Default::default(),
-        })
+            .spawn(move || write(file, &rx, most, &left_out))?;
+        Ok(Keep { to, lost })
     }
 
     pub fn put(&self, m: Arc<Message>) {
         if self.to.try_send(m).is_err() {
-            self.lost.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            self.lost.fetch_add(1, Relaxed);
         }
     }
 }
 
-fn write(file: File, rx: &Receiver<Arc<Message>>, most: u64) {
+/// Says once how many are missing here.
+fn gap(f: &mut impl Write, lost: &AtomicU64) -> io::Result<()> {
+    match lost.swap(0, Relaxed) {
+        0 => Ok(()),
+        n => writeln!(
+            f,
+            "-- {n} messages were left out here: the disk was too slow --"
+        ),
+    }
+}
+
+fn write(file: File, rx: &Receiver<Arc<Message>>, most: u64, lost: &AtomicU64) {
     let (mut f, mut size) = (BufWriter::new(file), 0);
     while let Ok(first) = rx.recv() {
-        for m in std::iter::once(first).chain(rx.try_iter()) {
+        for m in std::iter::once(first).chain(rx.try_iter().take(WAITING)) {
             let line = line_of(&m);
             size += line.len() as u64 + 1;
             if size > most {
@@ -129,10 +141,12 @@ fn write(file: File, rx: &Receiver<Arc<Message>>, most: u64) {
             }
         }
         // Whoever looks at the file sees what came.
-        if f.flush().is_err() {
+        if gap(&mut f, lost).and_then(|()| f.flush()).is_err() {
             return;
         }
     }
+    // Lost while the last ones were written.
+    let _ = gap(&mut f, lost).and_then(|()| f.flush());
 }
 
 #[cfg(test)]
@@ -184,6 +198,32 @@ mod tests {
             lines[2].ends_with(",\"h\",\"'@cmd\",\"x,\"\"y\"\"\""),
             "{csv}"
         );
+    }
+
+    /// Code review R1, C-S7: whoever reads the file must see that something is missing.
+    #[test]
+    fn the_file_says_how_many_are_missing() {
+        let dir = tempfile::tempdir().expect("folder");
+        let p = dir.path().join("a.log");
+        let (to, rx) = sync_channel(8);
+        let lost = AtomicU64::new(3);
+        let file = new_file(&p).expect("file");
+        std::thread::scope(|s| {
+            let lost = &lost;
+            s.spawn(move || write(file, &rx, 1000, lost));
+            to.send(message("<11>first")).expect("send");
+            while lost.load(Relaxed) > 0 {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            // Lost after the last one that came.
+            lost.store(2, Relaxed);
+            drop(to);
+        });
+        let text = std::fs::read_to_string(&p).expect("read");
+        let lines: Vec<_> = text.lines().collect();
+        assert_eq!(lines.len(), 3, "{text}");
+        assert!(lines[0].ends_with("first") && lines[1].starts_with("-- 3 messages"));
+        assert!(lines[2].starts_with("-- 2 messages"));
     }
 
     #[test]

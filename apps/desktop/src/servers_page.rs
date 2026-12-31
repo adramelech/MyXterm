@@ -7,6 +7,7 @@ use crate::servers_speed::SpeedServerView;
 use crate::servers_ssh::SshView;
 use crate::servers_stand::{self, ServeChanged, Served, chip};
 use crate::servers_syslog::SyslogView;
+use crate::servers_telnet::TelnetView;
 use crate::theme::{c, color};
 use gpui::{App, Context, Entity, EventEmitter, Window, div, prelude::*, px};
 use myxterm_l10n::tr;
@@ -18,9 +19,24 @@ pub(crate) enum Page {
     Ftp,
     Syslog,
     Speed,
+    Telnet,
 }
 
-const PAGES: [Page; 5] = [Page::Files, Page::Ssh, Page::Ftp, Page::Syslog, Page::Speed];
+/// The App Store edition has no shell on this computer, so none for others.
+const PAGES: &[Page] = {
+    let all = &[
+        Page::Files,
+        Page::Ssh,
+        Page::Ftp,
+        Page::Syslog,
+        Page::Speed,
+        Page::Telnet,
+    ];
+    match crate::edition::STORE {
+        true => all.split_at(5).0,
+        false => all,
+    }
+};
 
 impl Page {
     fn name(self) -> &'static str {
@@ -30,6 +46,7 @@ impl Page {
             Page::Ftp => "FTP",       // l10n: not-ui a protocol
             Page::Syslog => "Syslog", // l10n: not-ui a protocol
             Page::Speed => tr!(ctx = "built-in server", "Speed test (iperf3)"),
+            Page::Telnet => tr!(ctx = "built-in server", "Telnet (a shell)"),
         }
     }
 }
@@ -39,6 +56,8 @@ pub struct Serving {
     pub at: String,
     /// Others can reach it, not only this computer.
     pub on_a_network: bool,
+    /// Whoever signs in controls this computer: how many do now.
+    pub shell: Option<usize>,
 }
 
 pub struct ServersView {
@@ -48,13 +67,15 @@ pub struct ServersView {
     ftp: Entity<FtpView>,
     syslog: Entity<SyslogView>,
     speed: Entity<SpeedServerView>,
+    telnet: Entity<TelnetView>,
 }
 
 impl EventEmitter<ServeChanged> for ServersView {}
 
 fn lines<V: Served>(v: &Entity<V>, cx: &App) -> Vec<(String, bool)> {
-    let open = &v.read(cx).stand().open;
-    let one = |at: &myxterm_net_servers::At| (V::address(at), !at.addr.ip().is_loopback());
+    let v = v.read(cx);
+    let open = &v.stand().open;
+    let one = |at: &myxterm_net_servers::At| (v.address(at), !at.addr.ip().is_loopback());
     open.iter().map(one).collect()
 }
 
@@ -75,6 +96,9 @@ impl ServersView {
         let speed = cx.new(SpeedServerView::new);
         cx.subscribe(&speed, |_, _, _: &ServeChanged, cx| Self::changed(cx))
             .detach();
+        let telnet = cx.new(TelnetView::new);
+        cx.subscribe(&telnet, |_, _, _: &ServeChanged, cx| Self::changed(cx))
+            .detach();
         ServersView {
             page: Page::Files,
             files,
@@ -82,6 +106,7 @@ impl ServersView {
             ftp,
             syslog,
             speed,
+            telnet,
         }
     }
 
@@ -97,14 +122,19 @@ impl ServersView {
             Page::Ftp => lines(&self.ftp, cx),
             Page::Syslog => lines(&self.syslog, cx),
             Page::Speed => lines(&self.speed, cx),
+            Page::Telnet => lines(&self.telnet, cx),
         }
     }
 
     pub fn serving(&self, cx: &App) -> Option<Serving> {
-        let all: Vec<_> = (PAGES.into_iter())
-            .flat_map(|p| self.open_at(p, cx))
-            .collect();
+        let all: Vec<_> = (PAGES.iter()).flat_map(|p| self.open_at(*p, cx)).collect();
+        let telnet = self.telnet.read(cx).guests_in_control();
+        let ssh = self.ssh.read(cx).guests_in_control();
         (!all.is_empty()).then(|| Serving {
+            shell: match (telnet, ssh) {
+                (None, None) => None,
+                (a, b) => Some(a.unwrap_or(0) + b.unwrap_or(0)),
+            },
             on_a_network: all.iter().any(|(_, far)| *far),
             at: (all.into_iter().map(|(at, _)| at).collect::<Vec<_>>()).join("  "),
         })
@@ -116,6 +146,7 @@ impl ServersView {
             || self.ftp.read(cx).stand().running()
             || self.syslog.read(cx).stand().running()
             || self.speed.read(cx).stand().running()
+            || self.telnet.read(cx).stand().running()
     }
 
     /// Transfers with devices going on: closing the tab would break them off.
@@ -124,6 +155,8 @@ impl ServersView {
             + self.ssh.read(cx).busy()
             + self.ftp.read(cx).busy()
             + self.speed.read(cx).busy()
+            + self.telnet.read(cx).guests_in_control().unwrap_or(0)
+            + self.ssh.read(cx).guests_in_control().unwrap_or(0)
     }
 
     /// Received messages that are nowhere but in the page.
@@ -138,6 +171,7 @@ impl ServersView {
             Page::Ftp => self.ftp.update(cx, servers_stand::shown),
             Page::Syslog => self.syslog.update(cx, servers_stand::shown),
             Page::Speed => self.speed.update(cx, servers_stand::shown),
+            Page::Telnet => self.telnet.update(cx, servers_stand::shown),
         }
     }
 
@@ -148,6 +182,7 @@ impl ServersView {
         self.ftp.read(cx).stand().stop();
         self.syslog.read(cx).stand().stop();
         self.speed.read(cx).stand().stop();
+        self.telnet.read(cx).stand().stop();
     }
 
     #[cfg(test)]
@@ -165,6 +200,20 @@ impl ServersView {
     }
 
     #[cfg(test)]
+    pub(crate) fn shell_over_ssh_for_test(&mut self, cx: &mut Context<Self>) {
+        self.ssh_for_test(cx);
+        self.ssh.update(cx, |v, _| v.shell_for_test());
+        assert_eq!(self.serving(cx).expect("it listens").shell, Some(1));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn telnet_for_test(&mut self, cx: &mut Context<Self>) {
+        self.page = Page::Telnet;
+        self.telnet.update(cx, |v, cx| v.show_for_test(cx));
+        cx.notify();
+    }
+
+    #[cfg(test)]
     pub(crate) fn none_for_test(&mut self, cx: &mut Context<Self>) {
         let end = || myxterm_net_servers::Event::Ended(myxterm_net_servers::End::Stopped);
         self.files.update(cx, |v, cx| v.handle(end(), cx));
@@ -173,6 +222,8 @@ impl ServersView {
         self.ftp
             .update(cx, |v, cx| servers_stand::handle(v, end(), cx));
         self.syslog
+            .update(cx, |v, cx| servers_stand::handle(v, end(), cx));
+        self.telnet
             .update(cx, |v, cx| servers_stand::handle(v, end(), cx));
     }
 
@@ -185,7 +236,7 @@ impl ServersView {
 impl Render for ServersView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut kinds = div().flex().flex_wrap().gap_2();
-        for (i, p) in PAGES.into_iter().enumerate() {
+        for (i, p) in PAGES.iter().copied().enumerate() {
             let on = !self.open_at(p, cx).is_empty();
             kinds = kinds.child(
                 chip(("srv-kind", i), p == self.page, p.name())
@@ -216,6 +267,7 @@ impl Render for ServersView {
                 Page::Ftp => d.child(self.ftp.clone()),
                 Page::Syslog => d.child(self.syslog.clone()),
                 Page::Speed => d.child(self.speed.clone()),
+                Page::Telnet => d.child(self.telnet.clone()),
             })
     }
 }

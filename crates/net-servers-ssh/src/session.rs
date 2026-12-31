@@ -2,17 +2,19 @@
 
 use crate::place::{MAX_LISTS, MAX_OPEN, Place};
 use crate::scp::Scp;
+use crate::shell::{self, Pty, Shell, WANTS_A_TERMINAL};
 use crate::{ClientKey, HostKey, scp, sftp};
 use myxterm_net_servers::login::Gate;
 use myxterm_net_servers::share::Share;
+use myxterm_net_servers::shell::{Size, term};
 use myxterm_net_servers::{
     Door, Guest, Hub, Kind, Leash, Limits, Service, Serving, SignIn, Via, login,
 };
 use russh::keys::{Algorithm, EcdsaCurve, HashAlg};
 use russh::server::{Auth, ChannelOpenHandle, Msg, PublicKeyOffer, Session, VerifiedPublicKey};
 use russh::{
-    Channel, ChannelId, ChannelMsg, ChannelOpenFailure, MethodKind, MethodSet, Preferred, Pty,
-    SshId, cipher, compression, kex, mac, server,
+    Channel, ChannelId, ChannelMsg, ChannelOpenFailure, MethodKind, MethodSet, Preferred, SshId,
+    cipher, compression, kex, mac, server,
 };
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -45,10 +47,12 @@ const WINDOW: u32 = 512 << 10;
 
 pub const ONLY_FILES: &str = "This server hands out files only. Use sftp or scp.";
 
-/// An SSH server that hands out one folder.
+/// An SSH server that hands out one folder, or a shell, or both.
 pub struct Ssh {
     pub port: u16,
-    pub share: Arc<Share>,
+    pub share: Option<Arc<Share>>,
+    /// Whoever signs in controls this computer.
+    pub shell: Option<Shell>,
     pub gate: Arc<Gate>,
     /// Signs in without the password.
     pub key: Option<ClientKey>,
@@ -173,10 +177,19 @@ pub(crate) fn config(host: &HostKey, old: Option<&HostKey>) -> server::Config {
     }
 }
 
-/// The channels of a connection, and whether something runs on them.
-type Open = Arc<Mutex<HashMap<ChannelId, bool>>>;
+/// What a channel has asked for.
+#[derive(Default)]
+struct Asked {
+    /// Something runs on it.
+    runs: bool,
+    /// It has a terminal.
+    pty: bool,
+}
 
-fn open(o: &Open) -> std::sync::MutexGuard<'_, HashMap<ChannelId, bool>> {
+/// The channels of a connection.
+type Open = Arc<Mutex<HashMap<ChannelId, Asked>>>;
+
+fn open(o: &Open) -> std::sync::MutexGuard<'_, HashMap<ChannelId, Asked>> {
     o.lock().unwrap_or_else(|p| p.into_inner())
 }
 
@@ -193,6 +206,9 @@ struct Handler {
     gate: Arc<Gate>,
     key: Option<ClientKey>,
     old: bool,
+    /// What is handed out.
+    files: bool,
+    shell: bool,
     ip: IpAddr,
     leash: Leash,
     wrong: u32,
@@ -227,13 +243,24 @@ impl Handler {
     /// The first thing that a channel asks for and can have.
     fn begins(&self, channel: ChannelId) -> bool {
         match open(&self.open).get_mut(&channel) {
-            Some(runs) => !std::mem::replace(runs, true),
+            Some(c) => !std::mem::replace(&mut c.runs, true),
             None => false,
+        }
+    }
+
+    /// Whether `channel` gets a terminal for the shell to come.
+    fn terminal(&self, channel: ChannelId) -> bool {
+        match open(&self.open).get_mut(&channel) {
+            Some(c) if self.shell && !c.runs => {
+                c.pty = true;
+                true
+            }
+            _ => false,
         }
     }
 }
 
-/// What a channel runs.
+/// What a channel runs for files.
 enum What {
     Sftp,
     Scp(Scp),
@@ -287,6 +314,15 @@ impl server::Handler for Handler {
         })
     }
 
+    /// No certificate opens anything here. Said so, or the library takes the public keys away after it.
+    async fn auth_openssh_certificate(
+        &mut self,
+        _: &str,
+        _: &russh::keys::Certificate,
+    ) -> Result<Auth, Self::Error> {
+        Ok(no())
+    }
+
     async fn auth_succeeded(&mut self, _: &mut Session) -> Result<(), Self::Error> {
         self.leash.signed_in();
         Ok(())
@@ -303,7 +339,7 @@ impl server::Handler for Handler {
             let mut all = open(&self.open);
             let room = all.len() < MAX_CHANNELS;
             if room {
-                all.insert(id, false);
+                all.insert(id, Asked::default());
             }
             room
         };
@@ -321,7 +357,7 @@ impl server::Handler for Handler {
         name: &str,
         session: &mut Session,
     ) -> Result<(), Self::Error> {
-        match What::subsystem(name).is_some() && self.begins(channel) {
+        match self.files && What::subsystem(name).is_some() && self.begins(channel) {
             true => session.channel_success(channel),
             false => session.channel_failure(channel),
         }
@@ -333,7 +369,7 @@ impl server::Handler for Handler {
         command: &[u8],
         session: &mut Session,
     ) -> Result<(), Self::Error> {
-        match What::exec(command).is_some() && self.begins(channel) {
+        match self.files && What::exec(command).is_some() && self.begins(channel) {
             true => session.channel_success(channel),
             false => session.channel_failure(channel),
         }
@@ -348,7 +384,15 @@ impl server::Handler for Handler {
             return session.channel_failure(channel);
         }
         session.channel_success(channel)?;
-        session.extended_data(channel, 1, format!("{ONLY_FILES}\r\n"))?;
+        // [`channel`] decides the same way, and starts it.
+        if self.shell && open(&self.open).get(&channel).is_some_and(|c| c.pty) {
+            return Ok(());
+        }
+        let why = match self.shell {
+            true => WANTS_A_TERMINAL,
+            false => ONLY_FILES,
+        };
+        session.extended_data(channel, 1, format!("{why}\r\n"))?;
         session.exit_status_request(channel, 1)?;
         session.eof(channel)?;
         session.close(channel)
@@ -362,10 +406,13 @@ impl server::Handler for Handler {
         _: u32,
         _: u32,
         _: u32,
-        _: &[(Pty, u32)],
+        _: &[(russh::Pty, u32)],
         session: &mut Session,
     ) -> Result<(), Self::Error> {
-        session.channel_failure(channel)
+        match self.terminal(channel) {
+            true => session.channel_success(channel),
+            false => session.channel_failure(channel),
+        }
     }
 
     async fn env_request(
@@ -393,17 +440,56 @@ impl server::Handler for Handler {
     // certificates, questions. Each has its test.
 }
 
-/// Runs what a channel asks for. `c` ends with this function: the rule of this crate.
-async fn channel(mut c: Channel<Msg>, seat: Seat, place: Place) {
-    let what = loop {
+/// What a signed-in client can have.
+#[derive(Clone)]
+struct Offer {
+    place: Option<Place>,
+    shell: Option<Shell>,
+    hub: Arc<Hub>,
+    ip: IpAddr,
+}
+
+/// Runs what a channel asks for, by the same rules as [`Handler`] answers it. `c` ends with this function: the rule of
+/// this crate.
+async fn channel(mut c: Channel<Msg>, seat: Seat, offer: Offer) {
+    let mut pty = None;
+    let (what, place) = loop {
         let what = match c.wait().await {
             Some(ChannelMsg::RequestSubsystem { name, .. }) => What::subsystem(&name),
             Some(ChannelMsg::Exec { command, .. }) => What::exec(&command),
-            Some(ChannelMsg::RequestShell { .. } | ChannelMsg::Close) | None => return,
+            Some(ChannelMsg::RequestPty {
+                term: name,
+                col_width,
+                row_height,
+                ..
+            }) => {
+                pty = Some(Pty {
+                    term: term(&name),
+                    size: Size::of(col_width, row_height),
+                });
+                None
+            }
+            Some(ChannelMsg::WindowChange {
+                col_width,
+                row_height,
+                ..
+            }) => {
+                if let Some(p) = &mut pty {
+                    p.size = Size::of(col_width, row_height);
+                }
+                None
+            }
+            Some(ChannelMsg::RequestShell { .. }) => {
+                if let (Some(s), Some(p)) = (&offer.shell, pty) {
+                    shell::serve(c, s, p, &offer.hub, offer.ip, PATIENCE).await;
+                }
+                return;
+            }
+            Some(ChannelMsg::Close) | None => return,
             _ => None,
         };
-        if let Some(w) = what {
-            break w;
+        if let (Some(w), Some(p)) = (what, &offer.place) {
+            break (w, p);
         }
     };
     let writer = c.make_writer();
@@ -411,10 +497,10 @@ async fn channel(mut c: Channel<Msg>, seat: Seat, place: Place) {
         let mut both = tokio::io::join(c.make_reader(), writer);
         match what {
             What::Sftp => {
-                sftp::serve(&mut both, &place, PATIENCE).await;
+                sftp::serve(&mut both, place, PATIENCE).await;
                 0
             }
-            What::Scp(s) => u32::from(!scp::serve(&mut both, &place, s, PATIENCE).await),
+            What::Scp(s) => u32::from(!scp::serve(&mut both, place, s, PATIENCE).await),
         }
     };
     let bye = async {
@@ -432,7 +518,8 @@ struct Server {
     key: Option<ClientKey>,
     old: bool,
     hub: Arc<Hub>,
-    share: Arc<Share>,
+    share: Option<Arc<Share>>,
+    shell: Option<Shell>,
     files: Arc<Semaphore>,
     lists: Arc<Semaphore>,
 }
@@ -445,17 +532,25 @@ impl Server {
             gate: Arc::clone(&self.gate),
             key: self.key.clone(),
             old: self.old,
+            files: self.share.is_some(),
+            shell: self.shell.is_some(),
             ip,
             leash: leash.clone(),
             wrong: 0,
             open: Open::default(),
             channels: tx,
         };
-        let place = Place {
+        let place = self.share.as_ref().map(|share| Place {
             hub: Arc::clone(&self.hub),
-            share: Arc::clone(&self.share),
+            share: Arc::clone(share),
             open: Arc::clone(&self.files),
             lists: Arc::clone(&self.lists),
+            ip,
+        });
+        let offer = Offer {
+            place,
+            shell: self.shell.clone(),
+            hub: Arc::clone(&self.hub),
             ip,
         };
         let config = Arc::clone(&self.config);
@@ -467,7 +562,7 @@ impl Server {
             loop {
                 tokio::select! {
                     _ = &mut session => break,
-                    Some((c, s)) = channels.recv() => drop(open.spawn(channel(c, s, place.clone()))),
+                    Some((c, s)) = channels.recv() => drop(open.spawn(channel(c, s, offer.clone()))),
                     Some(_) = open.join_next() => {}
                 }
             }
@@ -499,6 +594,12 @@ impl Service for Ssh {
     }
 
     fn serve(self: Box<Self>, mut doors: Vec<Door>, hub: Arc<Hub>) -> Serving {
+        // An open shell may say nothing for as long as it may be without a key.
+        let quiet = (self.shell.as_ref()).map(|s| s.idle + Duration::from_secs(60));
+        let limits = Limits {
+            silent: LIMITS.silent.max(quiet),
+            ..LIMITS
+        };
         let server = Arc::new(Server {
             config: Arc::new(config(&self.host, self.old.as_ref())),
             gate: self.gate,
@@ -506,6 +607,7 @@ impl Service for Ssh {
             old: self.old.is_some(),
             hub: Arc::clone(&hub),
             share: self.share,
+            shell: self.shell,
             files: Arc::new(Semaphore::new(MAX_OPEN)),
             lists: Arc::new(Semaphore::new(MAX_LISTS)),
         });
@@ -516,7 +618,7 @@ impl Service for Ssh {
             let mut open = JoinSet::new();
             loop {
                 tokio::select! {
-                    g = door.accept(&hub, &LIMITS) => match g {
+                    g = door.accept(&hub, &limits) => match g {
                         Ok(g) => drop(open.spawn(Arc::clone(&server).one(g))),
                         Err(e) => return e,
                     },

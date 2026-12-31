@@ -50,6 +50,9 @@ pub struct Ftp {
     pub gate: Arc<Gate>,
     /// Devices may also come in as "anonymous", with any password: as open as TFTP.
     pub anonymous: bool,
+    /// Active mode to this computer: there is no other one in a test.
+    #[cfg(test)]
+    pub(crate) active_here: bool,
 }
 
 impl Service for Ftp {
@@ -565,10 +568,13 @@ impl<W: AsyncWrite + Unpin> Session<W> {
     }
 
     /// Only back to the client itself and to no port of a service: else this server would knock at other doors for it.
+    /// And never to this computer: a far host behind a tunnel looks like a program here, and every port that listens for
+    /// programs of this computer alone would be open to it (code review R1, C-M1).
     fn active(&mut self, to: Option<SocketAddr>) -> Say {
         self.data = Data::None;
         match to {
             None => say(501, "That is no address."),
+            Some(_) if self.is_here() => say(504, "Not to this computer itself. Use PASV."),
             Some(to) if clients::plain(to.ip()) != clients::plain(self.ip) => {
                 say(504, "Only to your own address.")
             }
@@ -578,6 +584,15 @@ impl<W: AsyncWrite + Unpin> Session<W> {
                 say(200, "Fine.")
             }
         }
+    }
+
+    fn is_here(&self) -> bool {
+        #[cfg(test)]
+        if self.ftp.active_here {
+            return false;
+        }
+        let ip = clients::plain(self.ip);
+        ip.is_loopback() || ip == clients::plain(self.hub.ip)
     }
 
     async fn list(&self, command: &str, arg: &str) -> Result<Say, Job> {

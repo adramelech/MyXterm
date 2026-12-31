@@ -1897,7 +1897,7 @@ Open: no real switch yet; Windows from another computer not tried (its firewall 
 tests.
 Since 2026-12-31 one frame for all built-in servers (Network tools > Servers): who may ask, the chosen address and card, places
 for connections, the end and one hour more, a question before the first start on a network address. Tests in the crate and in
-nettools_serve_tests.rs. SSH is SRV-101, syslog SRV-102, FTP SRV-103, iperf3 SRV-104.
+nettools_serve_tests.rs. SSH is SRV-101, syslog SRV-106, FTP SRV-103, iperf3 SRV-104.
 '''
 
 [[feature]]
@@ -2750,7 +2750,7 @@ notes = "MobaXterm 24.2 'web account' for RDP (AVD)."
 
 [[feature]]
 id = "SRV-101"
-name = "SSH server that hands out one folder (SFTP and scp, no shell), off by default"
+name = "SSH server that hands out one folder (SFTP and scp), and with a second switch a shell, off by default"
 area = "servers"
 tier = "P2"
 status = "partial"
@@ -2759,18 +2759,18 @@ mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_1"
 notes = "MobaXterm SSH/SFTP server in Services (docs §2.1, 6.1)."
 acceptance = '''
-1. Files only: a shell, a command, a terminal, variables, the agent, X11 and every kind of tunnel are refused. Tests: tests::only_files_and_nothing_else.
+1. Without the second switch files only: a shell, a command and a terminal are refused. Variables, the agent, X11 and every kind of tunnel always are. Tests: tests::only_files_and_nothing_else, tests::a_shell_if_there_is_one.
 2. A password made for each run or a typed one, or one chosen public key; three wrong ones end the connection, five in a minute stop the address for ten minutes. Tests: tests::who_may_sign_in, login::tests.
 3. Nothing outside the folder is reached and no link is followed. Tests: tests::what_sftp_refuses, share::tests.
 4. A client that hangs is ended from outside and its place is free. Tests: stuck, tests::a_client_that_never_reads_is_ended.
 5. Memory with the worst clients is bounded. Test: tests/memory.rs.
 6. OpenSSH's sftp and scp work both ways. Tests: tests::openssh.
-Built 2026-12-31 (crates/net-servers-ssh, apps/desktop/src/servers_ssh.rs). Runs on this computer's own address only until its code review is closed.
-Open: the code review, WinSCP and FileZilla by hand, Windows and Linux by hand.
+Built 2026-12-31 (crates/net-servers-ssh, apps/desktop/src/servers_ssh.rs). Listens on this computer's own address only; a network address comes after the second round of the code review.
+Open: that round, WinSCP and FileZilla by hand, Windows and Linux by hand.
 '''
 
 [[feature]]
-id = "SRV-102"
+id = "SRV-106"
 name = "Syslog receiver to watch devices while working on them (UDP, TCP), off by default"
 area = "servers"
 tier = "P2"
@@ -2780,7 +2780,7 @@ source = "docs/design/BUILT_IN_SERVERS.md"
 acceptance = '''
 1. Off until a person presses Start; never answers a message; only clients that may come are heard. Tests: syslog::tests.
 2. RFC 3164, RFC 5424 and Cisco's own form are read; what isn't understood stays as text. Tests: syslog::parse.
-3. At most 50,000 messages or 32 MiB, 8 KiB for one, 5,000 a second; a loud sender pushes only its own messages out. Tests: syslog::store.
+3. At most 50,000 messages or 32 MiB, 8 KiB for one, 1,000 a second of one sender and 5,000 of all; a loud sender pushes only its own messages out. Tests: syslog::store.
 4. A message is one line of plain text in the list, in a copy and in a file, and no formula in a CSV file. Tests: syslog::parse, syslog::keep.
 5. Closing the tab with messages that were not saved asks first. Test: close_sheet::tests::received_messages_that_nobody_saved_ask.
 Built 2026-12-31 (crates/net-servers/src/syslog, apps/desktop/src/servers_syslog.rs). Open: no real switch or firewall yet, no TLS.
@@ -2800,7 +2800,25 @@ acceptance = '''
 2. The password belongs to the first computer that signs in with it. Test: login::tests::the_first_one_to_sign_in_owns_the_password.
 3. A data connection goes only to the client itself; a passive port is open for ten seconds and for this client. Tests: ftp::tests.
 4. Half an upload leaves nothing. Test: ftp::tests::half_an_upload_leaves_nothing_and_a_transfer_can_be_ended.
-Built 2026-12-31 (crates/net-servers/src/ftp.rs, apps/desktop/src/servers_ftp.rs). Open: the code review, no real device and no real client yet.
+Built 2026-12-31 (crates/net-servers/src/ftp.rs, apps/desktop/src/servers_ftp.rs). Open: tests/real_programs.rs (curl, lftp) has not run in CI yet; no real device yet.
+'''
+
+[[feature]]
+id = "SRV-105"
+name = "Telnet server with a shell on this computer, for old devices, off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+mobaxterm = "both"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. Off until a person presses Start, on this computer only at first; any other address asks before every start. Tests: servers_telnet::tests.
+2. Never as administrator or root, and only a shell given by its full path. Test: tests::never_with_administrator_rights_and_only_by_a_full_path.
+3. Nothing before the sign-in; three wrong ones end the connection, five in a minute stop the address, twenty from all stop everybody for a minute. Tests: tests::wrong_ones_get_no_shell, tests::three_wrong_ones_are_the_end_and_five_block, login::tests::many_who_guess_together_wait_for_a_minute.
+4. Every program started in the shell ends with the connection. Test: tests::unix::everything_ends_with_the_connection.
+5. Every window shows SHELL OPEN as long as it runs.
+Built 2026-12-31 (crates/net-servers-shell, apps/desktop/src/servers_telnet.rs). Not in the App Store edition. Open: the code review, no real device yet, Windows and Linux by hand.
 '''
 
 [[feature]]
@@ -2814,7 +2832,7 @@ source = "docs/design/BUILT_IN_SERVERS.md"
 acceptance = '''
 1. TCP and UDP, both directions, one test at a time, with a longest time. Tests: speed::tests.
 2. UDP is sent only to the client of the test and not above the highest rate. Tests: speed::tests.
-Built 2026-12-31 (crates/net-servers/src/speed, apps/desktop/src/servers_speed.rs). Open: never tried against a real iperf3; the code review.
+Built 2026-12-31 (crates/net-servers/src/speed, apps/desktop/src/servers_speed.rs). Open: tests/real_programs.rs (the original iperf3) has not run in CI yet; no real network yet.
 '''
 
 [[feature]]
@@ -3938,7 +3956,7 @@ source = "docs/design/BUILT_IN_SERVERS.md"
 acceptance = '''
 1. TCP and UDP, both directions, up to several streams; the result as text and as JSON. Tests: speed::tests, speed_rows::tests.
 2. A host marked PROD asks once more. Tests: nettools_speed.
-Built 2026-12-31 (crates/net-servers/src/speed/client.rs, apps/desktop/src/nettools_speed.rs). Open: never tried against a real iperf3.
+Built 2026-12-31 (crates/net-servers/src/speed/client.rs, apps/desktop/src/nettools_speed.rs). Open: tests/real_programs.rs (the original iperf3) has not run in CI yet; no real network yet.
 '''
 
 [[feature]]

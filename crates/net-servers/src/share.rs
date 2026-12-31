@@ -4,13 +4,14 @@
 
 use crate::StartError;
 use myxterm_rdp::folders::{Meta, Status};
-use myxterm_rdp_folders::fs::{Folder, Fs, Kind, Make, Want};
+use myxterm_rdp_folders::fs::{Folder, Fs, Kind, Make, RESERVE, Want};
 use myxterm_rdp_folders::places::Env;
 use myxterm_rdp_folders::{OpenFailure, Spec, names, open_all};
+use std::collections::VecDeque;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// How long the folder may take to open.
 const OPEN: Duration = Duration::from_secs(10);
@@ -42,6 +43,8 @@ pub enum Refusal {
     Limit,
     /// The right password from a second address, where only the first one may use it.
     PasswordTaken,
+    /// Signed in, but the shell could not be started.
+    NoShell,
     /// The client went silent.
     NoAnswer,
     /// The system doesn't let the answer out: no route, a firewall, or macOS without the Local Network permission.
@@ -151,6 +154,19 @@ fn hidden(name: &str) -> bool {
     name.starts_with('.') || short || name.chars().any(crate::unseen)
 }
 
+const PART: &str = ".myxterm-upload-";
+/// An unfinished upload that is older than this belongs to nobody any more.
+const LEFT_FOR: Duration = Duration::from_secs(24 * 3600);
+const CLEAN_TIME: Duration = Duration::from_secs(2);
+const CLEAN_MOST: usize = 20_000;
+
+/// Whether [`Incoming`] gives such a name.
+fn part_name(name: &str) -> bool {
+    let number = |n: &str| (1..=20).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_digit());
+    let ids = name.strip_prefix(PART).and_then(|n| n.split_once('-'));
+    ids.is_some_and(|(a, b)| number(a) && number(b))
+}
+
 /// `/a/b.bin` (or `\a\b.bin`, or `a/b.bin`) as names that each passed the rules. Empty: the folder itself.
 pub fn split(path: &str) -> Result<Vec<String>, Refusal> {
     let mut out = Vec::new();
@@ -204,13 +220,63 @@ impl Share {
         if opened.place.wide() {
             return Err(StartError::FolderKind(opened.place));
         }
-        Ok(Share {
+        let share = Share {
             uploads: uploads && opened.changes,
             overwrite,
             left: Mutex::new((MAX_FILES, MAX_BYTES)),
             own: Mutex::default(),
             folder: opened.into_folder(),
-        })
+        };
+        if share.uploads {
+            // The servers don't depend on it.
+            let _ = share.clean();
+        }
+        Ok(share)
+    }
+
+    /// Removes what uploads left here when MyXterm was killed: files with exactly the name that [`Incoming`] gives, which
+    /// nobody has written to for a day. No run lasts that long. It looks at a part of a very big tree only.
+    fn clean(&self) -> Result<(), Status> {
+        let end = Instant::now() + CLEAN_TIME;
+        let old = SystemTime::now().checked_sub(LEFT_FOR);
+        let old = old.and_then(|t| t.duration_since(UNIX_EPOCH).ok());
+        let old = old.map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));
+        let mut todo = VecDeque::from([Vec::new()]);
+        let mut seen = 0;
+        while let Some(at) = todo.pop_front() {
+            let Ok((node, _)) = self.folder.open(&at, READ) else {
+                continue;
+            };
+            let mut list = self.folder.list(&node)?;
+            let mut ours = Vec::new();
+            while let Some(e) = self.folder.next(&node, &mut list, &|| Ok(()))? {
+                seen += 1;
+                if seen > CLEAN_MOST || Instant::now() > end {
+                    return Ok(());
+                }
+                let mut name = at.clone();
+                name.push(e.name);
+                let leaf = &name[at.len()];
+                if part_name(leaf) && !e.meta.directory {
+                    if Item::new(String::new(), &e.meta).changed < old {
+                        ours.push(name);
+                    }
+                } else if e.meta.directory && !hidden(leaf) && name.len() < names::MAX_DEPTH {
+                    todo.push_back(name);
+                }
+            }
+            for name in ours {
+                let want = Want {
+                    kind: Kind::File,
+                    delete: true,
+                    ..READ
+                };
+                if let Ok((file, _)) = self.folder.open(&name, want) {
+                    let _ = self.folder.delete(&file, &name);
+                }
+            }
+        }
+        Ok(())
     }
 
     pub fn uploads(&self) -> bool {
@@ -356,6 +422,14 @@ impl Drop for Room {
     }
 }
 
+/// Whether a file of this size leaves enough of the disk free.
+fn fits(size: u64, free: u64) -> Result<(), Refusal> {
+    match size > free.saturating_sub(RESERVE) {
+        true => Err(Refusal::Full),
+        false => Ok(()),
+    }
+}
+
 impl Incoming {
     /// `size`: as the client announces it.
     pub fn new(
@@ -383,7 +457,12 @@ impl Incoming {
             Err(Status::OBJECT_NAME_NOT_FOUND) => {}
             Err(e) => return Err(e.into()),
         }
-        let room = Room::new(share, size.unwrap_or(0))?;
+        let size = size.unwrap_or(0);
+        let room = Room::new(share, size)?;
+        // Every piece leaves `RESERVE` free, too. This only says it before the first one goes over the network.
+        if size > 0 {
+            fits(size, share.folder.volume()?.1)?;
+        }
         let (node, part) = Self::part(share, way)?;
         Ok(Incoming {
             share: Arc::clone(share),
@@ -404,7 +483,7 @@ impl Incoming {
         loop {
             let id = NEXT.fetch_add(1, Ordering::Relaxed);
             let mut part = way.to_vec();
-            part.push(format!(".myxterm-upload-{}-{id}", std::process::id()));
+            part.push(format!("{PART}{}-{id}", std::process::id()));
             match share.folder.open(&part, Self::new_file()) {
                 Ok((node, _)) => return Ok((node, part)),
                 // Left by a program that was killed, or another computer's in a folder on the network.
@@ -665,6 +744,52 @@ mod tests {
             closed.rename_own(&["again".into()], &["y".into()]),
             Err(Refusal::ReadOnly)
         );
+    }
+
+    /// Code review R1, C-S10: only our own, and only old ones.
+    #[test]
+    fn what_a_crash_left_is_removed() {
+        let dir = crate::tests::ordinary();
+        let at = |n: &str| dir.path().join(n);
+        std::fs::create_dir_all(at("a/b")).expect("folders");
+        std::fs::create_dir(at(".git")).expect("folder");
+        std::fs::create_dir(at(".myxterm-upload-1-1")).expect("folder");
+        let put = |n: &str, days: u64| {
+            let f = std::fs::File::create(at(n)).expect("file");
+            let then = SystemTime::now() - Duration::from_secs(days * 24 * 3600 + 60);
+            f.set_modified(then).expect("time");
+        };
+        let gone = [".myxterm-upload-123-7", "a/b/.myxterm-upload-4294967295-1"];
+        let stay = [
+            "a/.myxterm-upload-9-9x",
+            "a/.myxterm-upload-9",
+            "a/.myxterm-upload--9",
+            "a/.myxterm-upload-1-2-3",
+            "a/myxterm-upload-1-2",
+            "old",
+            ".git/.myxterm-upload-1-2",
+        ];
+        gone.iter().chain(&stay).for_each(|n| put(n, 1));
+        put("a/.myxterm-upload-5-5", 0);
+        let there = |all: &[&str]| all.iter().filter(|n| at(n).exists()).count();
+        Share::open(dir.path(), &Env::default(), false, false).expect("open");
+        assert_eq!(there(&gone), 2, "nothing is changed without uploads");
+        Share::open(dir.path(), &Env::default(), true, false).expect("open");
+        assert_eq!(there(&gone), 0);
+        assert_eq!(there(&stay), stay.len());
+        assert!(
+            at("a/.myxterm-upload-5-5").exists(),
+            "may still be written to"
+        );
+        assert!(at(".myxterm-upload-1-1").is_dir());
+    }
+
+    /// Code review R1, C-S5. The same for each piece: `room_to_write` of `myxterm-rdp-folders` and its tests.
+    #[test]
+    fn an_upload_leaves_room_on_the_disk() {
+        assert_eq!(fits(1 << 20, RESERVE + (1 << 20)), Ok(()));
+        assert_eq!(fits((1 << 20) + 1, RESERVE + (1 << 20)), Err(Refusal::Full));
+        assert_eq!(fits(1, 0), Err(Refusal::Full));
     }
 
     /// What stays counts; what broke off is given back.

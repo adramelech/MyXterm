@@ -4,13 +4,13 @@
 use crate::nettools_view::{caption, form_card, form_row};
 use crate::servers_stand::{
     self, ServeChanged, Served, Stand, address_row, after_row, chip, clients_row, field, foot,
-    headline, host_port, open_rows, port, warning,
+    headline, host_port, minutes, open_rows, port, warning,
 };
 use crate::speed_rows;
 use crate::text_input::TextInput;
 use crate::theme::{c, color};
 use gpui::{Context, Entity, EventEmitter, Window, div, prelude::*, px};
-use myxterm_l10n::{tr, trn};
+use myxterm_l10n::tr;
 use myxterm_net_servers::speed::{self, Board, Now, Speed};
 use myxterm_net_servers::{At, Common, Event, Service, Via};
 use std::sync::Arc;
@@ -52,7 +52,7 @@ impl Served for SpeedServerView {
     /// Everything there is to see is on the board.
     fn news(&mut self, _: Event, _: &mut Context<Self>) {}
 
-    fn address(at: &At) -> String {
+    fn address(&self, at: &At) -> String {
         let via = if at.via == Via::Udp { "UDP" } else { "TCP" };
         format!("{} {via}", host_port(at.addr, speed::PORT))
     }
@@ -87,7 +87,7 @@ impl SpeedServerView {
     fn form(&self, cx: &mut Context<Self>) -> gpui::Div {
         let mut longest = div().flex().flex_wrap().gap_2();
         for (i, s) in LONGEST.into_iter().enumerate() {
-            let label = trn!(n = s / 60, one = "{n} minute", other = "{n} minutes");
+            let label = minutes(s / 60);
             longest = longest.child(chip(("srv-longest", i), self.longest == s, label).on_click(
                 cx.listener(move |v, _, _, cx| {
                     v.longest = s;

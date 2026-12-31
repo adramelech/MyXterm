@@ -12,6 +12,8 @@ pub const MAX_MESSAGES: usize = 50_000;
 pub const MAX_BYTES: usize = 32 << 20;
 /// More in one second are only counted.
 pub const MAX_PER_SECOND: u32 = 5000;
+/// Of one sender: a loud one must not take the second from the others.
+pub const MAX_EACH_SECOND: u32 = 1000;
 /// Senders counted one by one; more count together, under `0.0.0.0`.
 pub const MAX_SENDERS: usize = 1024;
 
@@ -67,13 +69,35 @@ pub struct News {
     pub counts: Counts,
 }
 
+/// What was kept since `began`.
+struct Second {
+    began: Instant,
+    kept: u32,
+    each: HashMap<IpAddr, u32>,
+}
+
+impl Second {
+    /// Whether one more of `whom` may be kept in this second.
+    fn takes(&mut self, whom: IpAddr) -> bool {
+        if self.kept >= MAX_PER_SECOND {
+            return false;
+        }
+        let n = self.each.entry(whom).or_default();
+        if *n >= MAX_EACH_SECOND {
+            return false;
+        }
+        (*n, self.kept) = (*n + 1, self.kept + 1);
+        true
+    }
+}
+
 #[derive(Default)]
 struct Inside {
     list: VecDeque<Arc<Message>>,
     bytes: usize,
     counts: Counts,
     senders: HashMap<IpAddr, u64>,
-    second: Option<(Instant, u32)>,
+    second: Option<Second>,
 }
 
 #[derive(Default)]
@@ -94,12 +118,15 @@ impl Store {
         };
         *s.senders.entry(sender).or_default() += 1;
         let now = Instant::now();
-        let second = match s.second {
-            Some((t, n)) if now.duration_since(t) < Duration::from_secs(1) => (t, n + 1),
-            _ => (now, 1),
-        };
-        s.second = Some(second);
-        if second.1 > MAX_PER_SECOND {
+        let over = |t: &Second| now.duration_since(t.began) >= Duration::from_secs(1);
+        if s.second.as_ref().is_none_or(over) {
+            s.second = Some(Second {
+                began: now,
+                kept: 0,
+                each: HashMap::new(),
+            });
+        }
+        if !s.second.as_mut().is_some_and(|t| t.takes(whom(from))) {
             s.counts.too_fast += 1;
             return None;
         }
@@ -274,9 +301,27 @@ mod tests {
         assert_eq!(c.came, 200_000);
         let kept = c.came - c.too_fast;
         assert!(
-            kept as usize <= (seconds + 1) * MAX_PER_SECOND as usize,
+            kept as usize <= (seconds + 1) * MAX_EACH_SECOND as usize,
             "{kept}"
         );
+    }
+
+    /// Code review R1, C-S7: a flood of one sender, and what a real device says in the same second.
+    #[test]
+    fn a_loud_sender_leaves_the_second_to_the_others() {
+        let mut second = Second {
+            began: Instant::now(),
+            kept: 0,
+            each: HashMap::new(),
+        };
+        let of = |s: &mut Second, a: u32, n: u32| (0..n).filter(|_| s.takes(ip(a))).count();
+        assert_eq!(of(&mut second, 1, 9000), 1000);
+        assert_eq!(of(&mut second, 2, 7), 7);
+        // Many made-up ones still have one end together.
+        let rest: usize = (3..100).map(|a| of(&mut second, a, 500)).sum();
+        assert_eq!(rest, 5000 - 1007);
+        assert_eq!(of(&mut second, 2, 1), 0);
+        assert!(second.each.len() < 100);
     }
 
     #[test]

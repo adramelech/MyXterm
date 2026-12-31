@@ -541,6 +541,11 @@ src = "This command seems to run a file on the host, and MyXterm can't tell whic
 tgt = "Похоже, эта команда запускает файл на хосте, но MyXterm не может определить какой. Проверить его нельзя, и повторять команду без карточки нельзя."
 draft = "machine"
 
+[msg.03d412eed4d0aadc]
+src = "the shell couldn't be started"
+tgt = "не удалось запустить оболочку"
+draft = "machine"
+
 [msg.03ff36f336fc7443]
 ctx = "sign-in card"
 src = "Secret access key"
@@ -1038,6 +1043,11 @@ draft = "machine"
 [msg.079be4c6bbec440a]
 src = "These are the files of {host}, also when the terminal has gone on to another server."
 tgt = "Это файлы {host}, даже если терминал уже перешёл на другой сервер."
+draft = "machine"
+
+[msg.07b5ab274a681e89]
+src = "Whoever signs in can do everything on this computer that you can do. Telnet has no encryption: others in the network can read the password and what is typed."
+tgt = "Кто войдёт, сможет делать на этом компьютере всё, что можете вы. В Telnet нет шифрования: другие в сети могут прочитать пароль и всё, что вводится."
 draft = "machine"
 
 [msg.07ca16b758ba2738]
@@ -1585,6 +1595,11 @@ src_other = "{n} approved in the last 5 minutes"
 tgt_one = "{n} одобрена за последние 5 минут"
 tgt_few = "{n} одобрены за последние 5 минут"
 tgt_many = "{n} одобрено за последние 5 минут"
+draft = "machine"
+
+[msg.0c22d67359322916]
+src = "This password is short. Take 12 characters or more, or tick “Use it anyway”."
+tgt = "Этот пароль короткий. Возьмите 12 символов или больше либо отметьте «Всё равно использовать»."
 draft = "machine"
 
 [msg.0c3e56dd93a63ee8]
@@ -2775,6 +2790,11 @@ src = "online"
 tgt = "в сети"
 draft = "machine"
 
+[msg.162169230af61bac]
+src = "{who} signed in by SSH and can control this computer now."
+tgt = "{who}: вход по SSH; теперь оттуда можно управлять этим компьютером."
+draft = "machine"
+
 [msg.1623bb61aac360c1]
 src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel."""
 tgt = "«{name}» идёт через прокси, а туннели удалённого рабочего стола пока не работают с прокси. Выберите для туннеля другую сессию."
@@ -2818,6 +2838,11 @@ draft = "machine"
 [msg.165f273e2a1611e4]
 src = "Now: {path}"
 tgt = "Сейчас: {path}"
+draft = "machine"
+
+[msg.16617705051b73b7]
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection."
+tgt = "Две оболочки одновременно, по одной на адрес. Программы, запущенные в оболочке, завершаются вместе с её соединением."
 draft = "machine"
 
 [msg.16640c832c1b34c0]
@@ -3323,6 +3348,11 @@ draft = "machine"
 [msg.1a9dc64f7935a611]
 src = "Preview the selected file"
 tgt = "Просмотр выбранного файла"
+draft = "machine"
+
+[msg.1aa35bb6f86f256d]
+src = "MyXterm runs with administrator rights, and so would everybody who signs in. Start MyXterm without them."
+tgt = "MyXterm работает с правами администратора, и они были бы у каждого, кто войдёт. Запустите MyXterm без них."
 draft = "machine"
 
 [msg.1aaf6411d5ac9eb2]
@@ -5074,6 +5104,11 @@ src = "{name} (read only)"
 tgt = "{name} (только чтение)"
 draft = "machine"
 
+[msg.26f8c70ffa966241]
+src = "Also a shell on this computer"
+tgt = "Ещё и оболочка на этом компьютере"
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -5699,6 +5734,11 @@ src = "Type in terminal"
 tgt = "Ввести в терминале"
 draft = "machine"
 
+[msg.2b7e14d44a6a42e3]
+src = "Then the connection ends."
+tgt = "После этого соединение завершается."
+draft = "machine"
+
 [msg.2b8da0580904e55d]
 ctx = "network tools form"
 src = "Password"
@@ -6167,6 +6207,12 @@ src = "No folder of this Mac is open yet"
 tgt = "Папка на этом Mac ещё не открыта"
 draft = "machine"
 
+[msg.2ef08aed696bbd5e]
+ctx = "network tools form"
+src = "Shell"
+tgt = "Оболочка"
+draft = "machine"
+
 [msg.2effebc8d6d9278c]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: not reachable for 10 minutes. Press R."
@@ -6425,6 +6471,11 @@ draft = "machine"
 [msg.31610b4250d7db00]
 src = "No new client id could be made. Try again."
 tgt = "Не удалось создать новый id клиента. Попробуйте ещё раз."
+draft = "machine"
+
+[msg.316bb491e5337df2]
+src = "Use it anyway"
+tgt = "Всё равно использовать"
 draft = "machine"
 
 [msg.316c34e242715fe5]
@@ -11026,6 +11077,16 @@ src = "it is more than the clipboard takes"
 tgt = "это больше, чем принимает буфер обмена"
 draft = "machine"
 
+[msg.53f90885f72e469e]
+src = "Whoever signs in can do everything on this computer that you can do, and whoever is on the way can read the password and take over the connection."
+tgt = "Кто войдёт, сможет делать на этом компьютере всё, что можете вы, а любой на пути может прочитать пароль и перехватить соединение."
+draft = "machine"
+
+[msg.53fc64393ce677a2]
+src = "It leaves the clipboard after a minute."
+tgt = "Через минуту он исчезнет из буфера обмена."
+draft = "machine"
+
 [msg.5402e32021d6689e]
 src = "Since this card came, {address} was marked as using TLS (it connected with TLS, a certificate was trusted for it, or Require TLS was turned on), and this attempt had no TLS. MyXterm stopped before sending a password or any input."
 tgt = "С момента появления этой карточки {address} был помечен как использующий TLS (он подключался с TLS, ему доверен сертификат или включено «Требовать TLS»), а в этой попытке TLS не было. MyXterm остановился до отправки пароля или любого ввода."
@@ -11491,11 +11552,6 @@ draft = "machine"
 [msg.5754165373c5ed6e]
 src = "Connect to PROD {address}?"
 tgt = "Подключиться к PROD {address}?"
-draft = "machine"
-
-[msg.575f50deb1f8769f]
-src = "Clients show this at their first sign-in. It is for this run only: there is no keychain to keep the key in."
-tgt = "Клиенты показывают это при первом входе. Действует только до остановки: нет связки ключей, где хранить ключ."
 draft = "machine"
 
 [msg.57617b1101b1a625]
@@ -13459,6 +13515,11 @@ draft = "machine"
 [msg.6706aca4a3b8505b]
 src = "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXterm stops: it never goes on without encryption."
 tgt = "Явный TLS на обычном порту FTP. Если сервер его не предлагает, MyXterm останавливается: без шифрования он не продолжает никогда."
+draft = "machine"
+
+[msg.6710cc7db0a03fc7]
+src = "This computer can be controlled from elsewhere"
+tgt = "Этим компьютером можно управлять извне"
 draft = "machine"
 
 [msg.67176c17acebcca7]
@@ -15898,6 +15959,11 @@ src = "Counts as PROD"
 tgt = "Считается PROD"
 draft = "machine"
 
+[msg.79ce03420bb69a2b]
+src = "Clients show this at their first sign-in. It is for this run only: the keychain doesn't keep the key."
+tgt = "Клиенты показывают это при первом входе. Он только для этого запуска: связка ключей его не хранит."
+draft = "machine"
+
 [msg.79d4b6a16789fb9d]
 src = '''the address can't contain a backslash (\)'''
 tgt = 'адрес не может содержать обратную косую черту (\)'
@@ -16224,6 +16290,11 @@ src_other = "{n} sessions of theirs that you use will be signed again by you."
 tgt_one = "{n} сессию этого человека, которой вы пользуетесь, вы подпишете заново."
 tgt_few = "{n} сессии этого человека, которыми вы пользуетесь, вы подпишете заново."
 tgt_many = "{n} сессий этого человека, которыми вы пользуетесь, вы подпишете заново."
+draft = "machine"
+
+[msg.7c8636e29d67bd5d]
+src = "Hand out a folder, too"
+tgt = "Ещё и раздавать папку"
 draft = "machine"
 
 [msg.7c86549e3f023a34]
@@ -16846,6 +16917,11 @@ draft = "machine"
 [msg.8192f7b2e20cf921]
 src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
 tgt = "Telnet передаёт только терминал, поэтому ничего не загружено. Если на хосте есть ZMODEM, запустите там `rz` и выберите файл."
+draft = "machine"
+
+[msg.81982b87934d7ef8]
+src = "It leaves the clipboard after a minute. A program that keeps a history of the clipboard may keep it."
+tgt = "Через минуту он исчезнет из буфера обмена. Программа, которая ведёт историю буфера обмена, может его сохранить."
 draft = "machine"
 
 [msg.81b440b66846512f]
@@ -20457,6 +20533,11 @@ src = "First connection to {host}:{port} from this computer: its identity can't 
 tgt = "Первое подключение к {host}:{port} с этого компьютера: подлинность пока нельзя проверить. Прежде чем доверять, сверьте отпечаток с тем, что сообщил владелец хоста."
 draft = "machine"
 
+[msg.9f0a71df2ba213e7]
+src = "{who} signed in by Telnet and controls this computer now."
+tgt = "{who}: выполнен вход по Telnet, и теперь оттуда управляют этим компьютером."
+draft = "machine"
+
 [msg.9f113aaa36d2fe17]
 src = '"{via}" showed a different host key than the saved one. This can mean an attack. Nothing was sent to {target}'
 tgt = "«{via}» показал не тот ключ хоста, что сохранён. Это может быть атака. На {target} ничего не отправлено"
@@ -21922,6 +22003,12 @@ src = "Also verify transfers with SHA-256 (needs a shell on the server)"
 tgt = "Дополнительно проверять передачи по SHA-256 (нужна оболочка на сервере)"
 draft = "machine"
 
+[msg.a9b26dece2f69167]
+ctx = "network tools form"
+src = "Without a key for"
+tgt = "Без нажатий клавиш"
+draft = "machine"
+
 [msg.a9b5a1f38bcd3c80]
 src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
 tgt = "Если сертификат сервера был заменён намеренно, удалите строку «{line}» из {file} и подключитесь снова."
@@ -22093,6 +22180,11 @@ draft = "machine"
 [msg.ab3cf19601d01ce0]
 src = "another program"
 tgt = "другая программа"
+draft = "machine"
+
+[msg.ab5ea20c7861c1ee]
+src = "Use port 2323 for Telnet"
+tgt = "Использовать порт 2323 для Telnet"
 draft = "machine"
 
 [msg.ab6af5fe5ab3e3c5]
@@ -23097,6 +23189,11 @@ draft = "machine"
 ctx = "import source"
 src = "Other programs…"
 tgt = "Другие программы…"
+draft = "machine"
+
+[msg.b27b4e18b5b20d6a]
+src = "This computer can be controlled from elsewhere: {address}. Signed in now: {n}. Click for the page that stops it."
+tgt = "Этим компьютером можно управлять извне: {address}. Сейчас вошли: {n}. Нажмите, чтобы открыть страницу, где это останавливают."
 draft = "machine"
 
 [msg.b2864a047d3a0484]
@@ -24695,6 +24792,11 @@ draft = "machine"
 [msg.bebcf7c29037fc36]
 src = "this copy does not update itself"
 tgt = "эта копия сама не обновляется"
+draft = "machine"
+
+[msg.bec7340cc9cb37cb]
+src = "Start a shell without encryption"
+tgt = "Запустить оболочку без шифрования"
 draft = "machine"
 
 [msg.bed508563270cca2]
@@ -26956,6 +27058,11 @@ draft = "machine"
 [msg.ceef1ab9e9d24849]
 src = "Older entries in the .ini file, ignored: {n}"
 tgt = "Старых записей в файле .ini, не учтены: {n}"
+draft = "machine"
+
+[msg.cef3c67e2c8a09a5]
+src = "Whoever signs in can do everything on this computer that you can do."
+tgt = "Кто войдёт, сможет делать на этом компьютере всё, что можете вы."
 draft = "machine"
 
 [msg.cf0078be751d499a]
@@ -31120,6 +31227,12 @@ src = "Heading (empty: none)"
 tgt = "Заголовок (пусто: нет)"
 draft = "machine"
 
+[msg.ec9762e563cc0cd0]
+ctx = "built-in server"
+src = "Telnet (a shell)"
+tgt = "Telnet (оболочка)"
+draft = "machine"
+
 [msg.eca0771ae547d6d7]
 src = "Open a terminal, a new session, or a recent saved session"
 tgt = "Открыть терминал, новую сессию или недавнюю сохранённую сессию"
@@ -31583,6 +31696,11 @@ draft = "machine"
 [msg.f05be005d4759514]
 src = "“{name}” is in the team, but not here."
 tgt = "«{name}» есть у команды, но не здесь."
+draft = "machine"
+
+[msg.f067eda2dbde013c]
+src = "This password is short and can be guessed. Take 12 characters or more."
+tgt = "Этот пароль короткий, его можно подобрать. Возьмите 12 символов или больше."
 draft = "machine"
 
 [msg.f0723e12766c10bd]
@@ -32902,6 +33020,11 @@ draft = "machine"
 [msg.f9d6ebc17bb18313]
 src = "Multi-input needs two or more panes: split the tab first."
 tgt = "Для группового ввода нужно две или больше панелей: сначала разделите вкладку."
+draft = "machine"
+
+[msg.f9e11eae0244b474]
+src = "Start a shell for others"
+tgt = "Запустить оболочку для других"
 draft = "machine"
 
 [msg.f9e57b14cc761baf]

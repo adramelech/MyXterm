@@ -256,7 +256,8 @@ mod unix {
     use super::*;
     use rustix::process::{Pid, test_kill_process};
 
-    /// The number that a command in the guest's shell said.
+    /// The number that a command in the guest's shell said. An old bash takes `!>` for a question about its history, so the
+    /// commands have a space after `$!`.
     fn number(c: &mut Client, command: &str) -> Pid {
         c.send(format!("{command}\n"));
         c.until("<<");
@@ -304,10 +305,10 @@ mod unix {
         for how in 0..3 {
             let mut c = Client::sign_in(&up);
             let shell = number(&mut c, "set -m; echo \"<\"\"<$$>>\"");
-            let job = number(&mut c, "sleep 1000 & echo \"<\"\"<$!>>\"");
+            let job = number(&mut c, "sleep 1000 & j=$! ; echo \"<\"\"<$j>>\"");
             let deaf = number(
                 &mut c,
-                "(trap '' HUP TERM; while :; do sleep 1; done) & echo \"<\"\"<$!>>\"",
+                "(trap '' HUP TERM; while :; do sleep 1; done) & j=$! ; echo \"<\"\"<$j>>\"",
             );
             match how {
                 0 => drop(c),
@@ -322,7 +323,7 @@ mod unix {
         let mut c = Client::sign_in(&up);
         let deaf = number(
             &mut c,
-            "(trap '' HUP; while :; do sleep 1; done) & echo \"<\"\"<$!>>\"",
+            "(trap '' HUP; while :; do sleep 1; done) & j=$! ; echo \"<\"\"<$j>>\"",
         );
         drop(up.run);
         gone(deaf);

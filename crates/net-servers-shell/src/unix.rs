@@ -109,7 +109,9 @@ pub fn start(p: &Program, term: &str, size: Size) -> io::Result<Running> {
         .stderr(slave);
     own_session(&mut c);
     ioctl_fionbio(&master, true)?;
-    let master = Arc::new(AsyncFd::new(master)?);
+    // SAFETY: it owns the open descriptor, which always is the same one and is closed only with it.
+    #[allow(unsafe_code)]
+    let master = Arc::new(unsafe { AsyncFd::register(master) }?);
     let child = c.spawn_alone()?;
     // It holds the slave side as long as it lives: here it would keep the terminal open for ever.
     drop(c);
@@ -125,7 +127,8 @@ pub fn start(p: &Program, term: &str, size: Size) -> io::Result<Running> {
                 WaitIdOptions::EXITED | WaitIdOptions::NOWAIT,
             );
             let how = how.ok().flatten();
-            let code = how.and_then(|s| s.exit_status().or(s.terminating_signal().map(|n| 128 + n)));
+            let code =
+                how.and_then(|s| s.exit_status().or(s.terminating_signal().map(|n| 128 + n)));
             let _ = tell.send(code.and_then(|c| u32::try_from(c).ok()).unwrap_or(0));
         })?;
     let same = Arc::clone(&master);

@@ -19,7 +19,8 @@ A click on a message shows all of it, with **Copy** and **Only from this sender*
 the severity in the message; a message without one is always shown.
 
 **Save...** writes the messages that are shown, as text or, with a name that ends in `.csv`, as a table. **Also write them to a new
-file**, before Start, writes each message as it comes, up to 1 GB. Such a file is only for your account on macOS and Linux.
+file**, before Start, writes each message as it comes, up to 1 GB. If the disk is too slow, a line in the file says how many
+are missing there. Such a file is only for your account on macOS and Linux.
 
 It stops with **Stop**, when the chosen time is over, when you close the tab, and with MyXterm. After Stop the messages are still
 there. Closing the tab with messages that you didn't save asks first.
@@ -28,7 +29,8 @@ there. Closing the tab with messages that you didn't save asks first.
 
 - 50,000 messages or 32 MB are kept. When it is full, the oldest messages of the device that sent most go first, so one loud device
   doesn't push out the message of another one. The page says how many are gone.
-- A message can have 8 KB; the rest is cut off. Above 5,000 messages a second the rest is only counted.
+- A message can have 8 KB; the rest is cut off. Of one sender 1,000 messages a second are kept, of all together
+  5,000; the rest is only counted.
 
 ## What to keep in mind
 

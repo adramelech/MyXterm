@@ -354,6 +354,16 @@ impl NettoolsView {
     }
 
     #[cfg(test)]
+    pub(crate) fn ssh_shell_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.shell_over_ssh_for_test(cx));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn telnet_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.telnet_for_test(cx));
+    }
+
+    #[cfg(test)]
     pub(crate) fn speed_for_test(&mut self, cx: &mut Context<Self>) {
         self.tool = Tool::Speed;
         self.speed.update(cx, |v, cx| v.show_for_test(cx));

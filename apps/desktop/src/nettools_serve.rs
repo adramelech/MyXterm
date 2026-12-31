@@ -73,7 +73,7 @@ impl Served for ServeView {
     }
 
     /// What a device or a browser is given.
-    fn address(at: &At) -> String {
+    fn address(&self, at: &At) -> String {
         match at.kind {
             Kind::Tftp => format!("tftp://{}/", host_port(at.addr, srv::TFTP_PORT)),
             _ => format!("http://{}/", host_port(at.addr, 80)),

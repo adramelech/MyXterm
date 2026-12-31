@@ -121,10 +121,7 @@ fn environment(term: &str) -> Vec<(OsString, OsString)> {
     clean(std::env::vars_os(), term)
 }
 
-fn clean(
-    all: impl Iterator<Item = (OsString, OsString)>,
-    term: &str,
-) -> Vec<(OsString, OsString)> {
+fn clean(all: impl Iterator<Item = (OsString, OsString)>, term: &str) -> Vec<(OsString, OsString)> {
     // The terminal that MyXterm was started from is not the guest's.
     const NOT: [&str; 9] = [
         "BW_SESSION",

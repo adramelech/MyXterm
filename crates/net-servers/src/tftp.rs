@@ -139,6 +139,7 @@ fn error_for(why: &Refusal) -> Vec<u8> {
         | Refusal::NoRoute
         | Refusal::Client(_)
         | Refusal::PasswordTaken
+        | Refusal::NoShell
         | Refusal::Disk => (0, "Transfer failed"),
     };
     error_packet(code, text)

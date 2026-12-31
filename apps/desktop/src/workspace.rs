@@ -8228,7 +8228,9 @@ impl Workspace {
                         .flex_none()
                         .cursor_pointer()
                         .tooltip(crate::files_panel::tip(
-                            if s.on_a_network {
+                            if let Some(n) = s.shell {
+                                tr!(safety, "This computer can be controlled from elsewhere: {address}. Signed in now: {n}. Click for the page that stops it.", address = s.at, n = n)
+                            } else if s.on_a_network {
                                 tr!("MyXterm's servers can be reached from the network: {address}. Click for the page that stops them.", address = s.at)
                             } else {
                                 tr!("MyXterm's servers can be reached from this computer: {address}. Click for the page that stops them.", address = s.at)
@@ -8237,7 +8239,12 @@ impl Workspace {
                         ))
                         .on_click(cx.listener(|ws, _, _, cx| ws.show_servers(cx)))
                         // l10n: not-ui plates stay English in every language
-                        .child(plate("SERVING".into(), if s.on_a_network { color::WARN } else { color::LOCAL }, false)),
+                        .child(match s.shell {
+                            // A person is in: that is the one thing here to see at once.
+                            Some(n) if n > 0 => plate(format!("SHELL OPEN \u{00b7} {n}"), color::PROD, false),
+                            Some(_) => plate("SHELL OPEN".into(), color::WARN, false),
+                            None => plate("SERVING".into(), if s.on_a_network { color::WARN } else { color::LOCAL }, false),
+                        }),
                 )
             })
             // APP-101: portable mode is always visible; hover says where the data is. Never takes focus.

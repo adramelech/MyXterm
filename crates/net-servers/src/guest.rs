@@ -232,7 +232,7 @@ pub struct Stream {
 }
 
 impl Stream {
-    /// Buffers of about `bytes` in the system, 16 MiB at most; 0: its own choice.
+    /// Buffers of about `bytes` in the system: see [`crate::bind::deep`].
     pub(crate) fn make_deep(&self, bytes: u32) {
         crate::bind::deep(&self.sock, bytes);
     }

@@ -3,8 +3,8 @@
 
 use crate::nettools_view::{caption, check_box, form_card, form_row};
 use crate::servers_parts::{
-    Access, Guarded, HandsOut, Log, access_form, access_rows, folder_row, folder_shown, guests_row,
-    uploads_row,
+    Access, Guarded, HandsOut, Log, Whose, access_form, access_rows, folder_row, folder_shown,
+    guests_row, uploads_row,
 };
 use crate::servers_stand::{
     self, ServeChanged, Served, Stand, address_row, after_row, clients_row, field, foot, headline,
@@ -49,7 +49,7 @@ impl Served for FtpView {
         self.offer_port = false;
         let ready = self
             .wanted(cx)
-            .and_then(|w| Ok((w, self.access.open(true, cx)?)));
+            .and_then(|w| Ok((w, self.access.open(Whose::TheFirst, cx)?)));
         match ready {
             Ok(((common, folder, port), gate)) => {
                 self.log = Log::default();
@@ -73,17 +73,17 @@ impl Served for FtpView {
         cx.notify();
     }
 
-    fn news(&mut self, e: Event, _: &mut Context<Self>) {
+    fn news(&mut self, e: Event, cx: &mut Context<Self>) {
         if port_refused(&e, Kind::Ftp) {
             self.offer_port = true;
         }
         match e {
-            Event::Ended(_) => self.access.close(),
+            Event::Ended(_) => self.access.close(cx),
             e => self.log.news(e),
         }
     }
 
-    fn address(at: &At) -> String {
+    fn address(&self, at: &At) -> String {
         format!("ftp://{}/", host_port(at.addr, ftp::PORT))
     }
 }
