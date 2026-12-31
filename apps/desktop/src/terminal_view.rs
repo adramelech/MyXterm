@@ -8726,10 +8726,15 @@ impl TerminalView {
     }
 }
 
-/// The built-in rules: network devices, which include the generic words and addresses, plus syslog.
-pub(crate) fn built_in_sets() -> [myxterm_highlight::RuleSet; 2] {
+/// The built-in rules: network devices, which include the generic words and addresses, plus their configurations and
+/// syslog.
+pub(crate) fn built_in_sets() -> [myxterm_highlight::RuleSet; 3] {
     use myxterm_highlight::RuleSet;
-    [RuleSet::network(), RuleSet::syslog()]
+    [
+        RuleSet::network(),
+        RuleSet::configuration(),
+        RuleSet::syslog(),
+    ]
 }
 
 /// The user's own rules, and the highlighters made with them (Standard, Rich), each when it is first drawn.

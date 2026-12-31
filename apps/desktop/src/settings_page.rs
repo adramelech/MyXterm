@@ -604,12 +604,12 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Rich colouring").into()),
         help: Msg(|| {
-            tr!("Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours.").into()
+            tr!("Also colours IP and MAC addresses, interface names, URLs, words like ok or running, and the keywords in configurations of Cisco, Juniper and Huawei devices, as MobaXterm does. Busier: every line of network output gets several colours.").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "rich, mobaxterm, addresses, interfaces, urls, colour, color"
+                "rich, mobaxterm, addresses, interfaces, urls, colour, color, cisco, juniper, huawei, configuration, keywords"
             )
         }),
         needs: Needs::Now,
