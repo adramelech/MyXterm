@@ -2632,6 +2632,11 @@ src = "Accept and continue"
 tgt = "Annehmen und fortfahren"
 draft = "machine"
 
+[msg.15098178a7d81fc1]
+src = "Something else is in the clipboard by now. It was left as it is."
+tgt = "In der Zwischenablage ist inzwischen etwas anderes. Es wurde nicht verändert."
+draft = "machine"
+
 [msg.15107f53cb8f100c]
 src = "gateway port"
 tgt = "Port des Gateways"
@@ -5078,6 +5083,11 @@ src = "{name} (read only)"
 tgt = "{name} (nur lesen)"
 draft = "machine"
 
+[msg.270d0993299aaf9a]
+src = "Opens a tab that waits for Connect."
+tgt = "Öffnet einen Tab, der auf Verbinden wartet."
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -5440,6 +5450,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "certificate only"
 tgt = "nur Zertifikat"
+draft = "machine"
+
+[msg.29a9b0db50784be5]
+src = "The picture with the setup key is still in the clipboard. Whoever has it can make your codes."
+tgt = "Das Bild mit dem Einrichtungsschlüssel ist noch in der Zwischenablage. Wer es hat, kann Ihre Codes erzeugen."
 draft = "machine"
 
 [msg.29af059806ec097d]
@@ -13250,6 +13265,11 @@ draft = "machine"
 ctx = "button: restart a container, asks first"
 src = "Restart…"
 tgt = "Neu starten…"
+draft = "machine"
+
+[msg.65c64d371fe44a0b]
+src = "Empty the clipboard"
+tgt = "Zwischenablage leeren"
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -24043,6 +24063,11 @@ src = "Name"
 tgt = "Name"
 draft = "machine"
 
+[msg.b8e30b30550bccbd]
+src = "The clipboard is empty. If your system keeps a history of it, delete the picture there, too."
+tgt = "Die Zwischenablage ist leer. Wenn Ihr System einen Verlauf davon führt, löschen Sie das Bild auch dort."
+draft = "machine"
+
 [msg.b8e88455088d5616]
 src = "page title: {title}"
 tgt = "Seitentitel: {title}"
@@ -24359,6 +24384,11 @@ src_one = "at least {n} minute"
 src_other = "at least {n} minutes"
 tgt_one = "mindestens {n} Minute"
 tgt_other = "mindestens {n} Minuten"
+draft = "machine"
+
+[msg.bb6f5192b7f2156f]
+src = "The clipboard couldn't be emptied. Copy something else."
+tgt = "Die Zwischenablage konnte nicht geleert werden. Kopieren Sie etwas anderes."
 draft = "machine"
 
 [msg.bb77523e045af021]

@@ -2666,6 +2666,11 @@ src = "Accept and continue"
 tgt = "Aceptar y continuar"
 draft = "machine"
 
+[msg.15098178a7d81fc1]
+src = "Something else is in the clipboard by now. It was left as it is."
+tgt = "Ahora hay otra cosa en el portapapeles. Se ha dejado como está."
+draft = "machine"
+
 [msg.15107f53cb8f100c]
 src = "gateway port"
 tgt = "puerto de la puerta de enlace"
@@ -5133,6 +5138,11 @@ src = "{name} (read only)"
 tgt = "{name} (solo lectura)"
 draft = "machine"
 
+[msg.270d0993299aaf9a]
+src = "Opens a tab that waits for Connect."
+tgt = "Abre una pestaña que espera a que pulse Conectar."
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -5498,6 +5508,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "certificate only"
 tgt = "solo certificado"
+draft = "machine"
+
+[msg.29a9b0db50784be5]
+src = "The picture with the setup key is still in the clipboard. Whoever has it can make your codes."
+tgt = "La imagen con la clave de configuración sigue en el portapapeles. Quien la tenga puede generar sus códigos."
 draft = "machine"
 
 [msg.29af059806ec097d]
@@ -13384,6 +13399,11 @@ draft = "machine"
 ctx = "button: restart a container, asks first"
 src = "Restart…"
 tgt = "Reiniciar…"
+draft = "machine"
+
+[msg.65c64d371fe44a0b]
+src = "Empty the clipboard"
+tgt = "Vaciar el portapapeles"
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -24278,6 +24298,11 @@ src = "Name"
 tgt = "Nombre"
 draft = "machine"
 
+[msg.b8e30b30550bccbd]
+src = "The clipboard is empty. If your system keeps a history of it, delete the picture there, too."
+tgt = "El portapapeles está vacío. Si su sistema guarda un historial, borre también allí la imagen."
+draft = "machine"
+
 [msg.b8e88455088d5616]
 src = "page title: {title}"
 tgt = "título de la página: {title}"
@@ -24598,6 +24623,11 @@ src_other = "at least {n} minutes"
 tgt_one = "al menos {n} minuto"
 tgt_many = "al menos {n} de minutos"
 tgt_other = "al menos {n} minutos"
+draft = "machine"
+
+[msg.bb6f5192b7f2156f]
+src = "The clipboard couldn't be emptied. Copy something else."
+tgt = "No se pudo vaciar el portapapeles. Copie otra cosa."
 draft = "machine"
 
 [msg.bb77523e045af021]

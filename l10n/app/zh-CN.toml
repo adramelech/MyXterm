@@ -2598,6 +2598,11 @@ src = "Accept and continue"
 tgt = "接受并继续"
 draft = "machine"
 
+[msg.15098178a7d81fc1]
+src = "Something else is in the clipboard by now. It was left as it is."
+tgt = "剪贴板中现在是其他内容，已保持原样。"
+draft = "machine"
+
 [msg.15107f53cb8f100c]
 src = "gateway port"
 tgt = "网关端口"
@@ -5023,6 +5028,11 @@ src = "{name} (read only)"
 tgt = "{name}（只读）"
 draft = "machine"
 
+[msg.270d0993299aaf9a]
+src = "Opens a tab that waits for Connect."
+tgt = "打开一个标签页，等待您按“连接”。"
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -5382,6 +5392,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "certificate only"
 tgt = "仅凭证书"
+draft = "machine"
+
+[msg.29a9b0db50784be5]
+src = "The picture with the setup key is still in the clipboard. Whoever has it can make your codes."
+tgt = "包含设置密钥的图片仍在剪贴板中。任何拿到它的人都能生成您的验证码。"
 draft = "machine"
 
 [msg.29af059806ec097d]
@@ -13116,6 +13131,11 @@ draft = "machine"
 ctx = "button: restart a container, asks first"
 src = "Restart…"
 tgt = "重启…"
+draft = "machine"
+
+[msg.65c64d371fe44a0b]
+src = "Empty the clipboard"
+tgt = "清空剪贴板"
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -23808,6 +23828,11 @@ src = "Name"
 tgt = "名称"
 draft = "machine"
 
+[msg.b8e30b30550bccbd]
+src = "The clipboard is empty. If your system keeps a history of it, delete the picture there, too."
+tgt = "剪贴板已清空。如果您的系统保留剪贴板历史记录，请在那里也删除该图片。"
+draft = "machine"
+
 [msg.b8e88455088d5616]
 src = "page title: {title}"
 tgt = "页面标题：{title}"
@@ -24120,6 +24145,11 @@ draft = "machine"
 src_one = "at least {n} minute"
 src_other = "at least {n} minutes"
 tgt_other = "至少 {n} 分钟"
+draft = "machine"
+
+[msg.bb6f5192b7f2156f]
+src = "The clipboard couldn't be emptied. Copy something else."
+tgt = "无法清空剪贴板。请复制其他内容。"
 draft = "machine"
 
 [msg.bb77523e045af021]

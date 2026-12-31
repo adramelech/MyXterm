@@ -2589,6 +2589,11 @@ kind = "plain"
 src = "Accept and continue"
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
+[msg.15098178a7d81fc1]
+kind = "plain"
+src = "Something else is in the clipboard by now. It was left as it is."
+files = ["apps/desktop/src/session_editor/code.rs"]
+
 [msg.15107f53cb8f100c]
 kind = "plain"
 src = "gateway port"
@@ -5016,6 +5021,11 @@ kind = "safety"
 src = "{name} (read only)"
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.270d0993299aaf9a]
+kind = "plain"
+src = "Opens a tab that waits for Connect."
+files = ["apps/desktop/src/link_card.rs"]
+
 [msg.271aa08db3ccf7d8]
 kind = "plain"
 ctx = "hosts page title"
@@ -5376,6 +5386,11 @@ kind = "safety"
 ctx = "identity strip"
 src = "certificate only"
 files = ["apps/desktop/src/strip_trust.rs"]
+
+[msg.29a9b0db50784be5]
+kind = "safety"
+src = "The picture with the setup key is still in the clipboard. Whoever has it can make your codes."
+files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.29af059806ec097d]
 kind = "plain"
@@ -13113,6 +13128,11 @@ kind = "plain"
 ctx = "button: restart a container, asks first"
 src = "Restart…"
 files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.65c64d371fe44a0b]
+kind = "button"
+src = "Empty the clipboard"
+files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.65c79b9c6636c9f1]
 kind = "plain"
@@ -23810,6 +23830,11 @@ ctx = "workspace name field"
 src = "Name"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.b8e30b30550bccbd]
+kind = "plain"
+src = "The clipboard is empty. If your system keeps a history of it, delete the picture there, too."
+files = ["apps/desktop/src/session_editor/code.rs"]
+
 [msg.b8e88455088d5616]
 kind = "plain"
 src = "page title: {title}"
@@ -24123,6 +24148,11 @@ kind = "plain"
 src_one = "at least {n} minute"
 src_other = "at least {n} minutes"
 files = ["apps/desktop/src/type_text.rs"]
+
+[msg.bb6f5192b7f2156f]
+kind = "plain"
+src = "The clipboard couldn't be emptied. Copy something else."
+files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.bb77523e045af021]
 kind = "plain"

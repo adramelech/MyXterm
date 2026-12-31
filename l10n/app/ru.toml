@@ -2652,6 +2652,11 @@ src = "Accept and continue"
 tgt = "Принять и продолжить"
 draft = "machine"
 
+[msg.15098178a7d81fc1]
+src = "Something else is in the clipboard by now. It was left as it is."
+tgt = "В буфере обмена уже что-то другое. Оно не изменено."
+draft = "machine"
+
 [msg.15107f53cb8f100c]
 src = "gateway port"
 tgt = "порт шлюза"
@@ -5115,6 +5120,11 @@ src = "{name} (read only)"
 tgt = "{name} (только чтение)"
 draft = "machine"
 
+[msg.270d0993299aaf9a]
+src = "Opens a tab that waits for Connect."
+tgt = "Откроется вкладка, которая ждёт кнопки «Подключиться»."
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -5480,6 +5490,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "certificate only"
 tgt = "только сертификат"
+draft = "machine"
+
+[msg.29a9b0db50784be5]
+src = "The picture with the setup key is still in the clipboard. Whoever has it can make your codes."
+tgt = "Изображение с ключом настройки всё ещё в буфере обмена. Тот, у кого оно есть, может создавать ваши коды."
 draft = "machine"
 
 [msg.29af059806ec097d]
@@ -13366,6 +13381,11 @@ draft = "machine"
 ctx = "button: restart a container, asks first"
 src = "Restart…"
 tgt = "Перезапустить…"
+draft = "machine"
+
+[msg.65c64d371fe44a0b]
+src = "Empty the clipboard"
+tgt = "Очистить буфер обмена"
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -24260,6 +24280,11 @@ src = "Name"
 tgt = "Имя"
 draft = "machine"
 
+[msg.b8e30b30550bccbd]
+src = "The clipboard is empty. If your system keeps a history of it, delete the picture there, too."
+tgt = "Буфер обмена пуст. Если система ведёт его журнал, удалите изображение и там."
+draft = "machine"
+
 [msg.b8e88455088d5616]
 src = "page title: {title}"
 tgt = "заголовок страницы: {title}"
@@ -24580,6 +24605,11 @@ src_other = "at least {n} minutes"
 tgt_one = "не меньше {n} минуты"
 tgt_few = "не меньше {n} минут"
 tgt_many = "не меньше {n} минут"
+draft = "machine"
+
+[msg.bb6f5192b7f2156f]
+src = "The clipboard couldn't be emptied. Copy something else."
+tgt = "Не удалось очистить буфер обмена. Скопируйте что-нибудь другое."
 draft = "machine"
 
 [msg.bb77523e045af021]
