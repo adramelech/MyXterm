@@ -7943,7 +7943,7 @@ files = ["apps/desktop/src/updates.rs"]
 [msg.3f7c9df0dcdf31da]
 kind = "plain"
 src = "This is a folder: Enter opens it"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.3f90a796071930b0]
 kind = "plain"
@@ -9692,11 +9692,6 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 src = "“{name}” on {host} was restarted."
 files = ["apps/desktop/src/containers_view.rs"]
-
-[msg.4c1ba3adb65d6f47]
-kind = "plain"
-src = "Reads the file from the server again"
-files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.4c21f00418e09bcc]
 kind = "plain"
@@ -12427,7 +12422,7 @@ files = ["apps/desktop/src/agents_file.rs"]
 [msg.61fac6fbfe722a73]
 kind = "plain"
 src = "Several items are selected: select just one file to edit"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.61fc6843a3423765]
 kind = "plain"
@@ -14046,6 +14041,11 @@ ctx = "text editor"
 src = "Previous match"
 files = ["apps/desktop/src/editor_view.rs"]
 
+[msg.6fcbc772fc8c9fe3]
+kind = "plain"
+src = "A tab: MyXterm's editor, and no copy of a server's file on this computer. My editor: the program under Edit with, on a private copy that MyXterm offers to upload when you save it. Files as root and tabs that have files only have one of the two."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.6fdd6f7e557a4869]
 kind = "safety"
 src = "Continue without NLA"
@@ -14884,6 +14884,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "safety"
 src = "Move {what}"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.75ecd60362481e68]
+kind = "plain"
+src = "Edit in a tab"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.76017a1c8076df18]
 kind = "plain"
@@ -16389,6 +16394,12 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Sent the saved password of “{label}”"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.8218b92b4fc09d6b]
+kind = "plain"
+ctx = "f4 opens files in"
+src = "My editor"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.821d0d40468ce132]
 kind = "plain"
@@ -18393,7 +18404,7 @@ files = ["apps/desktop/src/files_menu.rs"]
 [msg.934c9369ac86edbf]
 kind = "plain"
 src = "Select a file to edit"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.93513bb7c50a7d87]
 kind = "safety"
@@ -18510,6 +18521,12 @@ files = ["apps/desktop/src/sync_run.rs"]
 kind = "plain"
 src = "This tailnet has more devices than MyXterm can list."
 files = ["apps/desktop/src/tailnet_view.rs"]
+
+[msg.9442da4215a27d24]
+kind = "plain"
+ctx = "commander bar"
+src = "Edit"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.944f281fb8700e7d]
 kind = "plain"
@@ -18973,7 +18990,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.97bfcf836b9e8bba]
 kind = "plain"
 src = "Folders can't be edited: select a file"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.97ccc6ef5c2a4f54]
 kind = "safety"
@@ -19323,6 +19340,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Folders on this computer that the remote computer can open as drives, in a MyXterm tab. Off until you add one."
 files = ["apps/desktop/src/session_editor/shares.rs"]
+
+[msg.9a4abb8688a97444]
+kind = "plain"
+src = "F4 opens files in"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.9a4ef95860e7c702]
 kind = "plain"
@@ -20202,7 +20224,7 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 [msg.a11603ca6eec7675]
 kind = "plain"
 src = "Select a file to preview"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.a1176c1a809506a2]
 kind = "safety"
@@ -20403,11 +20425,22 @@ kind = "button"
 src = "Save to system store"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.a288910853477a3d]
+kind = "plain"
+src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.a29014263607f0f6]
 kind = "plain"
 ctx = "settings section"
 src = "Keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.a2c2a8d00d7e5b11]
+kind = "plain"
+ctx = "commander bar"
+src = "View"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.a2cebeff425e3f81]
 kind = "plain"
@@ -21904,6 +21937,11 @@ kind = "plain"
 src = "Keyboard shortcuts"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.ae9fdb8470e76a2e]
+kind = "plain"
+src = "Edit in a tab: {why}"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.aea559ff11a904dc]
 kind = "plain"
 src = "proxy command: type the program and its arguments"
@@ -21960,6 +21998,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.aef14ae113fee4c2]
+kind = "plain"
+src = "The editor didn't start: {e}"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.af0014d1b9e3e922]
 kind = "plain"
@@ -22306,7 +22349,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.b0ea8f85813791e9]
 kind = "plain"
 src = "Several items are selected: select just one file to preview"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.b100bfc92e6cb497]
 kind = "plain"
@@ -28172,6 +28215,12 @@ kind = "plain"
 src = "AI agents you allowed, and what they may do"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.ddcfcda946da7888]
+kind = "plain"
+ctx = "setting search words"
+src = "editor, f4, tab, built-in, internal, external, own"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.ddd94af1758b93b7]
 kind = "plain"
 ctx = "setting search words"
@@ -28224,6 +28273,11 @@ files = ["apps/desktop/src/own_icons.rs"]
 kind = "plain"
 src = "as this computer sees it"
 files = ["apps/desktop/src/tailnet_view.rs"]
+
+[msg.de64333f6ac86ed9]
+kind = "plain"
+src = "Editing needs SFTP: over FTP and S3 a file can't be replaced safely. Copy it to this computer instead."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.de75a270fc6a3b63]
 kind = "button"
@@ -29982,6 +30036,11 @@ kind = "plain"
 src = "Read with the 1Password CLI (op) when a session connects. Turn on Settings > Developer > Integrate with 1Password CLI; the 1Password app asks for Touch ID / Windows Hello. MyXterm never sees your 1Password password."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.eb0a06961ac17069]
+kind = "plain"
+src = "Reads the file again"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.eb0b99867a9115df]
 kind = "plain"
 src = "Opens {url} · {scheme} {host}"
@@ -31185,6 +31244,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.f436efe075f704bc]
+kind = "plain"
+ctx = "f4 opens files in"
+src = "A tab"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f44a4bb359cab956]
 kind = "plain"

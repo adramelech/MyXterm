@@ -9907,11 +9907,6 @@ src = "“{name}” on {host} was restarted."
 tgt = "«{name}» en {host} se reinició."
 draft = "machine"
 
-[msg.4c1ba3adb65d6f47]
-src = "Reads the file from the server again"
-tgt = "Vuelve a leer el archivo del servidor"
-draft = "machine"
-
 [msg.4c21f00418e09bcc]
 src = "A tmux window has more panes than MyXterm can show. In one terminal the session shows all of them."
 tgt = "Una ventana de tmux tiene más paneles de los que MyXterm puede mostrar. En una sola terminal, la sesión los muestra todos."
@@ -14351,6 +14346,11 @@ src = "Previous match"
 tgt = "Coincidencia anterior"
 draft = "machine"
 
+[msg.6fcbc772fc8c9fe3]
+src = "A tab: MyXterm's editor, and no copy of a server's file on this computer. My editor: the program under Edit with, on a private copy that MyXterm offers to upload when you save it. Files as root and tabs that have files only have one of the two."
+tgt = "Una pestaña: el editor de MyXterm, sin copia de un archivo del servidor en este equipo. Mi editor: el programa de «Editar con», sobre una copia privada que MyXterm ofrece subir cuando la guarda. Archivos como root y las pestañas que solo tienen archivos tienen solo uno de los dos."
+draft = "machine"
+
 [msg.6fdd6f7e557a4869]
 src = "Continue without NLA"
 tgt = "Continuar sin NLA"
@@ -15198,6 +15198,11 @@ draft = "machine"
 [msg.75ea69e8b8739ede]
 src = "Move {what}"
 tgt = "Mover {what}"
+draft = "machine"
+
+[msg.75ecd60362481e68]
+src = "Edit in a tab"
+tgt = "Editar en una pestaña"
 draft = "machine"
 
 [msg.76017a1c8076df18]
@@ -16728,6 +16733,12 @@ draft = "machine"
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "Se envió la contraseña guardada de «{label}»"
+draft = "machine"
+
+[msg.8218b92b4fc09d6b]
+ctx = "f4 opens files in"
+src = "My editor"
+tgt = "Mi editor"
 draft = "machine"
 
 [msg.821d0d40468ce132]
@@ -18877,6 +18888,12 @@ src = "This tailnet has more devices than MyXterm can list."
 tgt = "Esta tailnet tiene más dispositivos de los que MyXterm puede mostrar."
 draft = "machine"
 
+[msg.9442da4215a27d24]
+ctx = "commander bar"
+src = "Edit"
+tgt = "Editar"
+draft = "machine"
+
 [msg.944f281fb8700e7d]
 ctx = "tab menu"
 src = "Reopen closed tab"
@@ -19704,6 +19721,11 @@ draft = "machine"
 [msg.9a4a8a47a48b7382]
 src = "Folders on this computer that the remote computer can open as drives, in a MyXterm tab. Off until you add one."
 tgt = "Carpetas de este equipo que el equipo remoto puede abrir como unidades, en una pestaña de MyXterm. Desactivado hasta que añada una."
+draft = "machine"
+
+[msg.9a4abb8688a97444]
+src = "F4 opens files in"
+tgt = "F4 abre los archivos en"
 draft = "machine"
 
 [msg.9a4ef95860e7c702]
@@ -20803,10 +20825,21 @@ src = "Save to system store"
 tgt = "Guardar en el almacén del sistema"
 draft = "machine"
 
+[msg.a288910853477a3d]
+src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
+tgt = "Una copia de «{name}» se abre en su editor. Cuando la guarde, Archivos de la pestaña «{tab}» le ofrecerá subirla."
+draft = "machine"
+
 [msg.a29014263607f0f6]
 ctx = "settings section"
 src = "Keyboard"
 tgt = "Teclado"
+draft = "machine"
+
+[msg.a2c2a8d00d7e5b11]
+ctx = "commander bar"
+src = "View"
+tgt = "Ver"
 draft = "machine"
 
 [msg.a2cebeff425e3f81]
@@ -22344,6 +22377,11 @@ src = "Keyboard shortcuts"
 tgt = "Atajos de teclado"
 draft = "machine"
 
+[msg.ae9fdb8470e76a2e]
+src = "Edit in a tab: {why}"
+tgt = "Editar en una pestaña: {why}"
+draft = "machine"
+
 [msg.aea559ff11a904dc]
 src = "proxy command: type the program and its arguments"
 tgt = "comando del proxy: escriba el programa y sus argumentos"
@@ -22399,6 +22437,11 @@ draft = "machine"
 [msg.aeeae4763e1b0c66]
 src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
 tgt = "La puerta de enlace rechazó a este usuario, por eso la credencial guardada «{label}» no está marcada ahora. No ha cambiado. Puede que la puerta de enlace necesite su propio nombre de usuario: Editar sesión, en Puerta de enlace de Escritorio remoto."
+draft = "machine"
+
+[msg.aef14ae113fee4c2]
+src = "The editor didn't start: {e}"
+tgt = "El editor no se inició: {e}"
 draft = "machine"
 
 [msg.af0014d1b9e3e922]
@@ -28743,6 +28786,12 @@ src = "AI agents you allowed, and what they may do"
 tgt = "Agentes de IA que permitió y lo que pueden hacer"
 draft = "machine"
 
+[msg.ddcfcda946da7888]
+ctx = "setting search words"
+src = "editor, f4, tab, built-in, internal, external, own"
+tgt = "editor, f4, pestaña, integrado, interno, externo, propio"
+draft = "machine"
+
 [msg.ddd94af1758b93b7]
 ctx = "setting search words"
 src = "log, header, footer, banner, start, end"
@@ -28794,6 +28843,11 @@ draft = "machine"
 [msg.de5d821cfa7f7ddd]
 src = "as this computer sees it"
 tgt = "tal como lo ve este equipo"
+draft = "machine"
+
+[msg.de64333f6ac86ed9]
+src = "Editing needs SFTP: over FTP and S3 a file can't be replaced safely. Copy it to this computer instead."
+tgt = "Para editar se necesita SFTP: por FTP y S3 un archivo no se puede reemplazar de forma segura. Cópielo a este equipo."
 draft = "machine"
 
 [msg.de75a270fc6a3b63]
@@ -30592,6 +30646,11 @@ src = "Read with the 1Password CLI (op) when a session connects. Turn on Setting
 tgt = "Se lee con la CLI de 1Password (op) cuando una sesión se conecta. Active Configuración > Desarrollador > Integrar con la CLI de 1Password; la aplicación 1Password pide Touch ID / Windows Hello. MyXterm nunca ve su contraseña de 1Password."
 draft = "machine"
 
+[msg.eb0a06961ac17069]
+src = "Reads the file again"
+tgt = "Vuelve a leer el archivo"
+draft = "machine"
+
 [msg.eb0b99867a9115df]
 src = "Opens {url} · {scheme} {host}"
 tgt = "Abre {url} · {scheme} {host}"
@@ -31811,6 +31870,12 @@ draft = "machine"
 [msg.f42ee7e76fe6d402]
 src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
 tgt = "En este host no se leen los discos: tiene recursos de red o sistemas de archivos que sirve un programa, y su df no puede omitirlos."
+draft = "machine"
+
+[msg.f436efe075f704bc]
+ctx = "f4 opens files in"
+src = "A tab"
+tgt = "Una pestaña"
 draft = "machine"
 
 [msg.f44a4bb359cab956]

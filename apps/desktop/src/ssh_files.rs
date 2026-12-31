@@ -238,6 +238,7 @@ impl Workspace {
             .as_ref()
             .map_or_else(|| target.label(), |e| e.name.clone());
         let view = cx.new(|cx| CommanderView::new_ssh(fc, pane.clone(), name, cx));
+        self.wire_commander(&view, cx);
         let key = view.entity_id();
         if let Some(id) = session.clone().filter(|_| !once) {
             self.files_ids.insert(key, id);

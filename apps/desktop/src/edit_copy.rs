@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::SystemTime;
 
 /// At most this many files tracked per connection (S8; bounded like the other queues).
@@ -37,6 +38,16 @@ const FILES: &str = "f";
 // ---------- The "Edit with" setting ----------
 
 static EDIT_WITH: Mutex<String> = Mutex::new(String::new());
+static OWN_EDITOR: AtomicBool = AtomicBool::new(false);
+
+/// Settings › Files › Edit files in: F4 opens the user's own editor, not a tab (SFTP-111).
+pub(crate) fn set_own_editor(on: bool) {
+    OWN_EDITOR.store(on, Ordering::Relaxed);
+}
+
+pub(crate) fn own_editor() -> bool {
+    OWN_EDITOR.load(Ordering::Relaxed)
+}
 
 /// Settings › Files › Edit with: a command (empty = the system's text editor).
 pub(crate) fn set_edit_with(command: &str) {

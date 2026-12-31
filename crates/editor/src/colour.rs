@@ -903,7 +903,7 @@ impl Line<'_> {
         }
     }
 
-    fn to_end(&mut self, ink: Ink) {
+    fn ink_rest(&mut self, ink: Ink) {
         self.ink(self.text.len(), ink);
     }
 
@@ -943,7 +943,7 @@ impl Line<'_> {
                     return State::Plain;
                 }
             } else {
-                self.to_end(Ink::Comment);
+                self.ink_rest(Ink::Comment);
                 return State::Comment(deep);
             }
         }
@@ -966,7 +966,7 @@ impl Line<'_> {
                 at += rest.chars().next().map_or(1, char::len_utf8);
             }
         }
-        self.to_end(Ink::Text);
+        self.ink_rest(Ink::Text);
         if q.lines {
             State::Quote(n as u8)
         } else {
@@ -1069,10 +1069,10 @@ fn code(language: Language, text: &str, state: &State) -> (Vec<Span>, State) {
         State::Here(h) => {
             let line = if h.tabs { text.trim_start() } else { text };
             if line == h.end {
-                l.to_end(Ink::Mark);
+                l.ink_rest(Ink::Mark);
                 return (l.out, State::Plain);
             }
-            l.to_end(Ink::Text);
+            l.ink_rest(Ink::Text);
             return (l.out, state.clone());
         }
     }
@@ -1091,14 +1091,14 @@ fn code(language: Language, text: &str, state: &State) -> (Vec<Span>, State) {
                 }
             }) || line.len() + 1 == p.len() && p.trim_end().eq_ignore_ascii_case(line)
         };
-        if rules.line_first.iter().any(|p| begins(p)) {
+        if rules.line_first.iter().any(begins) {
             let ink = if language == Language::C {
                 Ink::Mark
             } else {
                 Ink::Comment
             };
             l.at = start;
-            l.to_end(ink);
+            l.ink_rest(ink);
             return (l.out, State::Plain);
         }
         if rules.sections && line.starts_with('[') {
@@ -1125,7 +1125,7 @@ fn code(language: Language, text: &str, state: &State) -> (Vec<Span>, State) {
             }
         }
         if (apart || !rules.line_apart) && rules.line.iter().any(|c| rest.starts_with(c)) {
-            l.to_end(Ink::Comment);
+            l.ink_rest(Ink::Comment);
             break;
         }
         let quote = rules.quotes.iter().position(|q| rest.starts_with(q.open));
@@ -1329,15 +1329,15 @@ fn markdown(text: &str, state: &State) -> (Vec<Span>, State) {
     let fence = text.trim_start().starts_with("```") || text.trim_start().starts_with("~~~");
     let inside = matches!(state, State::Quote(_));
     if fence || inside {
-        l.to_end(Ink::Text);
+        l.ink_rest(Ink::Text);
         let on = inside != fence;
         return (l.out, if on { State::Quote(0) } else { State::Plain });
     }
     if text.starts_with('#') {
-        l.to_end(Ink::Mark);
+        l.ink_rest(Ink::Mark);
     }
     if text.starts_with('>') {
-        l.to_end(Ink::Comment);
+        l.ink_rest(Ink::Comment);
     }
     while let Some(i) = l.rest().find('`') {
         let from = l.at + i;
@@ -1357,13 +1357,13 @@ fn diff(text: &str) -> Vec<Span> {
         out: Vec::new(),
     };
     if text.starts_with("@@") || text.starts_with("+++") || text.starts_with("---") {
-        l.to_end(Ink::Mark);
+        l.ink_rest(Ink::Mark);
     } else if text.starts_with('+') {
-        l.to_end(Ink::Text);
+        l.ink_rest(Ink::Text);
     } else if text.starts_with('-') {
-        l.to_end(Ink::Number);
+        l.ink_rest(Ink::Number);
     } else if !text.starts_with(' ') {
-        l.to_end(Ink::Comment);
+        l.ink_rest(Ink::Comment);
     }
     l.out
 }

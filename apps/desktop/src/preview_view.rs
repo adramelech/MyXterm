@@ -4,6 +4,7 @@
 //! belongs to one host and one path, shown on its strip; when the connection ends, what was read stays readable.
 
 use crate::assets::icon;
+use crate::editor_view::{Place, name_of};
 use crate::file_conn::{Conn, ConnEvent, FileConn};
 use crate::file_list::{display_name, human_size, modified_label};
 use crate::files_panel::{combo, tip};
@@ -47,7 +48,8 @@ enum State {
 }
 
 pub(crate) struct PreviewView {
-    fc: WeakEntity<FileConn>,
+    /// `None`: a file of this computer.
+    fc: Option<WeakEntity<FileConn>>,
     label: String,
     environment: Option<String>,
     /// The path asked for (Reload asks for it again).
@@ -82,19 +84,58 @@ impl Focusable for PreviewView {
     }
 }
 
+/// The kinds that [`PreviewView`] shows better than as text: pictures, tables and JSON.
+pub(crate) fn has_own_view(path: &str) -> bool {
+    const EXT: [&str; 11] = [
+        "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "json", "csv", "tsv", "tab",
+    ];
+    let ext = path.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase());
+    ext.is_some_and(|e| EXT.contains(&e.as_str()))
+}
+
+/// The start of a file of this computer: as much as its kind needs.
+fn start_of(path: &std::path::Path) -> Result<Preview, String> {
+    let part = |from: usize, len: usize| myxterm_files::read_local_part(path, from as u64, len);
+    let (mut data, mut size) = part(0, myxterm_preview::TEXT_BYTES as usize)?;
+    let want = myxterm_preview::wanted(&data) as usize;
+    while data.len() < want && (data.len() as u64) < size {
+        let (more, now) = part(data.len(), want - data.len())?;
+        if more.is_empty() {
+            break;
+        }
+        data.extend(more);
+        size = now;
+    }
+    let time = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+    let time = time.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+    Ok(Preview {
+        path: path.display().to_string(),
+        size: Some(size),
+        mtime: time.and_then(|t| u32::try_from(t.as_secs()).ok()),
+        complete: data.len() as u64 >= size,
+        data,
+    })
+}
+
 impl PreviewView {
-    pub(crate) fn new(fc: &Entity<FileConn>, path: String, cx: &mut Context<Self>) -> PreviewView {
-        let conn = fc.read(cx);
-        let (label, environment) = (conn.label.clone(), conn.environment.clone());
-        let subs = vec![
-            cx.subscribe(fc, |v, _, ev: &ConnEvent, cx| v.on_conn(ev, cx)),
-            cx.on_release(|v, cx| {
-                v.forget(cx);
-                v.drop_picture(cx);
-            }),
-        ];
+    pub(crate) fn new(place: &Place, path: String, cx: &mut Context<Self>) -> PreviewView {
+        let mut subs = vec![cx.on_release(|v, cx| {
+            v.forget(cx);
+            v.drop_picture(cx);
+        })];
+        let (label, environment) = match place {
+            Place::Remote(fc) => {
+                subs.push(cx.subscribe(fc, |v, _, ev: &ConnEvent, cx| v.on_conn(ev, cx)));
+                let conn = fc.read(cx);
+                (conn.label.clone(), conn.environment.clone())
+            }
+            Place::Local => (crate::commander::this_computer().to_owned(), None),
+        };
         let mut v = PreviewView {
-            fc: fc.downgrade(),
+            fc: match place {
+                Place::Remote(fc) => Some(fc.downgrade()),
+                Place::Local => None,
+            },
             label,
             environment,
             path: path.clone(),
@@ -119,8 +160,7 @@ impl PreviewView {
     }
 
     pub(crate) fn title(&self) -> String {
-        let name = self.asked.rsplit('/').next().unwrap_or(&self.asked);
-        display_name(name).into_owned()
+        display_name(name_of(&self.asked, self.fc.is_none())).into_owned()
     }
 
     pub(crate) fn environment(&self) -> Option<String> {
@@ -128,8 +168,43 @@ impl PreviewView {
     }
 
     /// The tab shows this file of this connection.
-    pub(crate) fn is_for(&self, fc: &Entity<FileConn>, path: &str) -> bool {
-        self.asked == path && self.fc.entity_id() == fc.entity_id()
+    pub(crate) fn is_for(&self, place: &Place, path: &str) -> bool {
+        let same = match (&self.fc, place) {
+            (Some(a), Place::Remote(b)) => a.entity_id() == b.entity_id(),
+            (None, Place::Local) => true,
+            _ => false,
+        };
+        self.asked == path && same
+    }
+
+    fn ready(&self, cx: &App) -> bool {
+        match &self.fc {
+            Some(fc) => fc.upgrade().is_some_and(|c| c.read(cx).conn == Conn::Ready),
+            None => true,
+        }
+    }
+
+    /// A file of this computer: read off the window's thread, no more of it than is shown.
+    fn load_local(&mut self, cx: &mut Context<Self>) {
+        let generation = self.generation;
+        let path = std::path::PathBuf::from(&self.asked);
+        self.state = State::Loading;
+        let work = cx.background_spawn(async move { start_of(&path) });
+        cx.spawn(async move |v, cx| {
+            let read = work.await;
+            let _ = v.update(cx, |v, cx| {
+                if v.generation != generation {
+                    return;
+                }
+                match read {
+                    Ok(p) => v.arrived(Arc::new(p), cx),
+                    Err(why) => v.state = State::Failed(why),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
     }
 
     fn load(&mut self, cx: &mut Context<Self>) {
@@ -138,7 +213,10 @@ impl PreviewView {
         self.note = None;
         self.generation = next_generation();
         let (path, generation) = (self.asked.clone(), self.generation);
-        let asked = (self.fc)
+        let Some(fc) = &self.fc else {
+            return self.load_local(cx);
+        };
+        let asked = fc
             .update(cx, |c, _| c.preview(path, generation))
             .unwrap_or(false);
         self.state = if asked {
@@ -151,8 +229,7 @@ impl PreviewView {
 
     /// F5. What is shown stays while the connection can't read it again.
     pub(crate) fn reload(&mut self, cx: &mut Context<Self>) {
-        let ready = (self.fc.upgrade()).is_some_and(|c| matches!(c.read(cx).conn, Conn::Ready));
-        if ready || matches!(self.state, State::Failed(_)) {
+        if self.ready(cx) || matches!(self.state, State::Failed(_)) {
             self.load(cx);
         } else {
             self.note = Some(
@@ -164,9 +241,11 @@ impl PreviewView {
     }
 
     fn forget(&self, cx: &mut App) {
-        if matches!(self.state, State::Loading) {
+        if let Some(fc) = &self.fc
+            && matches!(self.state, State::Loading)
+        {
             let generation = self.generation;
-            let _ = self.fc.update(cx, |c, _| c.forget_preview(generation));
+            let _ = fc.update(cx, |c, _| c.forget_preview(generation));
         }
     }
 
@@ -188,9 +267,7 @@ impl PreviewView {
             }
             // No answer comes over a connection that ended.
             ConnEvent::State if matches!(self.state, State::Loading) => {
-                let ready =
-                    (self.fc.upgrade()).is_some_and(|c| matches!(c.read(cx).conn, Conn::Ready));
-                if !ready {
+                if !self.ready(cx) {
                     self.state =
                         State::Failed(tr!("The connection ended before the file was read.").into());
                     cx.notify();
@@ -205,8 +282,9 @@ impl PreviewView {
         self.path.clone_from(&p.path);
         (self.size, self.mtime, self.complete) = (p.size, p.mtime, p.complete);
         let generation = self.generation;
+        let local = self.fc.is_none();
         let work = cx.background_spawn(async move {
-            let name = p.path.rsplit('/').next().unwrap_or_default().to_owned();
+            let name = name_of(&p.path, local).to_owned();
             made(myxterm_preview::show(&name, &p.data, p.complete))
         });
         cx.spawn(async move |v, cx| {
@@ -412,7 +490,10 @@ impl PreviewView {
     }
 
     fn strip(&self) -> impl IntoElement {
-        let (env, line) = crate::terminal_view::strip_spec_remote(self.environment.as_deref());
+        let (env, line) = match &self.fc {
+            None => (None, Some(color::LOCAL)),
+            Some(_) => crate::terminal_view::strip_spec_remote(self.environment.as_deref()),
+        };
         let band = match line {
             Some(col) => div().h(px(2.0)).w_full().bg(c(col)).into_any_element(),
             None => crate::workspace::band(self.environment.as_deref(), false)
@@ -566,7 +647,7 @@ impl PreviewView {
             })
             .child(
                 button("preview-reload", tr!("Read again"), false)
-                    .tooltip(tip(tr!("Reads the file from the server again"), &["F5"]))
+                    .tooltip(tip(tr!("Reads the file again"), &["F5"]))
                     .on_click(cx.listener(|v, _, _, cx| v.reload(cx))),
             )
     }
@@ -864,7 +945,7 @@ mod tests {
         });
         let (f, path) = (fc.clone(), path.to_owned());
         let (v, cx) = cx.add_window_view(|window, cx| {
-            let v = PreviewView::new(&f, path, cx);
+            let v = PreviewView::new(&Place::Remote(f), path, cx);
             window.focus(&v.focus, cx);
             v
         });

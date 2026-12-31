@@ -318,6 +318,8 @@ fn a_file_in_another_encoding_stays_in_it(cx: &mut TestAppContext) {
     o.save();
     assert_eq!(o.sent(), [b"\xfccaf\xe9\n"]);
     o.saved();
+    o.cx.simulate_input("\u{436}");
+    o.rest();
     o.click("editor-utf8");
     o.cx.simulate_input("\u{436}");
     o.rest();
@@ -426,7 +428,7 @@ fn a_big_file_is_shown_in_parts(cx: &mut TestAppContext) {
     answer(o);
 
     o.keys("cmd-f", "ctrl-f");
-    o.cx.simulate_input("000300000");
+    o.cx.simulate_input("000590000");
     o.rest();
     let before = o.asked().len();
     o.keys("enter", "enter");
@@ -439,7 +441,7 @@ fn a_big_file_is_shown_in_parts(cx: &mut TestAppContext) {
     assert!(n > 1 && o.asked().len() == before + n);
     let picked =
         o.v.read_with(o.cx, |v, _| v.buffer().expect("open").selected());
-    assert_eq!(picked, "000300000");
+    assert_eq!(picked, "000590000");
 }
 
 /// A file of this computer: saved in place, and asked about when another program changed it.

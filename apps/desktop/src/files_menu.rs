@@ -54,6 +54,8 @@ pub(crate) struct Facts {
     pub preview_blocked: Option<String>,
     pub edit_blocked: Option<String>,
     pub edit_tab_blocked: Option<String>,
+    /// F4 opens the user's own editor.
+    pub own_editor: bool,
     /// Files as root (SFTP-101): only what opens, lists and names.
     pub only_edits: bool,
 }
@@ -100,7 +102,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<FileRow> {
                     "fm-edit-tab",
                     "pencil",
                     tr!(ctx = "files menu", "Edit in a tab"),
-                    "",
+                    if f.own_editor { "" } else { "F4" },
                     false,
                 )
             });
@@ -111,7 +113,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<FileRow> {
                     "fm-edit",
                     "file",
                     tr!("Edit in local editor"),
-                    "F4",
+                    if f.own_editor { "F4" } else { "" },
                     false,
                 )
             });
@@ -234,6 +236,7 @@ mod tests {
             preview_blocked: (selected > 1).then(|| "several".into()),
             edit_blocked: None,
             edit_tab_blocked: None,
+            own_editor: false,
             only_edits: false,
         };
         let v = rows(&f);
@@ -263,6 +266,7 @@ mod tests {
             preview_blocked: Some("several".into()),
             edit_blocked: Some("several".into()),
             edit_tab_blocked: Some("several".into()),
+            own_editor: false,
             only_edits: false,
         };
         for r in rows(&f) {

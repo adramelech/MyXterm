@@ -9803,11 +9803,6 @@ src = "“{name}” on {host} was restarted."
 tgt = "„{name}“ auf {host} wurde neu gestartet."
 draft = "machine"
 
-[msg.4c1ba3adb65d6f47]
-src = "Reads the file from the server again"
-tgt = "Liest die Datei erneut vom Server"
-draft = "machine"
-
 [msg.4c21f00418e09bcc]
 src = "A tmux window has more panes than MyXterm can show. In one terminal the session shows all of them."
 tgt = "Ein tmux-Fenster hat mehr Bereiche, als MyXterm zeigen kann. In einem einzelnen Terminal zeigt die Sitzung alle."
@@ -14200,6 +14195,11 @@ src = "Previous match"
 tgt = "Vorheriger Treffer"
 draft = "machine"
 
+[msg.6fcbc772fc8c9fe3]
+src = "A tab: MyXterm's editor, and no copy of a server's file on this computer. My editor: the program under Edit with, on a private copy that MyXterm offers to upload when you save it. Files as root and tabs that have files only have one of the two."
+tgt = "Ein Tab: der Editor von MyXterm, ohne Kopie einer Serverdatei auf diesem Computer. Mein Editor: das Programm unter „Bearbeiten mit“, mit einer privaten Kopie, die MyXterm nach dem Speichern zum Hochladen anbietet. „Dateien als root“ und Tabs nur mit Dateien haben nur eines von beiden."
+draft = "machine"
+
 [msg.6fdd6f7e557a4869]
 src = "Continue without NLA"
 tgt = "Ohne NLA fortfahren"
@@ -15042,6 +15042,11 @@ draft = "machine"
 [msg.75ea69e8b8739ede]
 src = "Move {what}"
 tgt = "{what} verschieben"
+draft = "machine"
+
+[msg.75ecd60362481e68]
+src = "Edit in a tab"
+tgt = "In einem Tab bearbeiten"
 draft = "machine"
 
 [msg.76017a1c8076df18]
@@ -16559,6 +16564,12 @@ draft = "machine"
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "Das gespeicherte Passwort von „{label}“ wurde gesendet"
+draft = "machine"
+
+[msg.8218b92b4fc09d6b]
+ctx = "f4 opens files in"
+src = "My editor"
+tgt = "meinem Editor"
 draft = "machine"
 
 [msg.821d0d40468ce132]
@@ -18693,6 +18704,12 @@ src = "This tailnet has more devices than MyXterm can list."
 tgt = "Dieses Tailnet hat mehr Geräte, als MyXterm auflisten kann."
 draft = "machine"
 
+[msg.9442da4215a27d24]
+ctx = "commander bar"
+src = "Edit"
+tgt = "Bearbeiten"
+draft = "machine"
+
 [msg.944f281fb8700e7d]
 ctx = "tab menu"
 src = "Reopen closed tab"
@@ -19512,6 +19529,11 @@ draft = "machine"
 [msg.9a4a8a47a48b7382]
 src = "Folders on this computer that the remote computer can open as drives, in a MyXterm tab. Off until you add one."
 tgt = "Ordner dieses Computers, die der entfernte Computer in einem MyXterm-Tab als Laufwerke öffnen kann. Aus, bis Sie einen hinzufügen."
+draft = "machine"
+
+[msg.9a4abb8688a97444]
+src = "F4 opens files in"
+tgt = "F4 öffnet Dateien in"
 draft = "machine"
 
 [msg.9a4ef95860e7c702]
@@ -20602,10 +20624,21 @@ src = "Save to system store"
 tgt = "Im Systemspeicher sichern"
 draft = "machine"
 
+[msg.a288910853477a3d]
+src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
+tgt = "Eine Kopie von „{name}“ öffnet sich in Ihrem Editor. Wenn Sie sie speichern, bietet „Dateien“ im Tab „{tab}“ das Hochladen an."
+draft = "machine"
+
 [msg.a29014263607f0f6]
 ctx = "settings section"
 src = "Keyboard"
 tgt = "Tastatur"
+draft = "machine"
+
+[msg.a2c2a8d00d7e5b11]
+ctx = "commander bar"
+src = "View"
+tgt = "Ansehen"
 draft = "machine"
 
 [msg.a2cebeff425e3f81]
@@ -22123,6 +22156,11 @@ src = "Keyboard shortcuts"
 tgt = "Tastenkürzel"
 draft = "machine"
 
+[msg.ae9fdb8470e76a2e]
+src = "Edit in a tab: {why}"
+tgt = "In einem Tab bearbeiten: {why}"
+draft = "machine"
+
 [msg.aea559ff11a904dc]
 src = "proxy command: type the program and its arguments"
 tgt = "Proxy-Befehl: Geben Sie das Programm und seine Argumente ein"
@@ -22178,6 +22216,11 @@ draft = "machine"
 [msg.aeeae4763e1b0c66]
 src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
 tgt = "Das Gateway hat diesen Benutzer abgelehnt, deshalb sind die gespeicherten Zugangsdaten „{label}“ jetzt nicht angehakt. Sie sind unverändert. Vielleicht braucht das Gateway einen eigenen Benutzernamen: Sitzung bearbeiten, unter Remotedesktopgateway."
+draft = "machine"
+
+[msg.aef14ae113fee4c2]
+src = "The editor didn't start: {e}"
+tgt = "Der Editor startete nicht: {e}"
 draft = "machine"
 
 [msg.af0014d1b9e3e922]
@@ -28456,6 +28499,12 @@ src = "AI agents you allowed, and what they may do"
 tgt = "KI-Agenten, die Sie zugelassen haben, und was sie dürfen"
 draft = "machine"
 
+[msg.ddcfcda946da7888]
+ctx = "setting search words"
+src = "editor, f4, tab, built-in, internal, external, own"
+tgt = "Editor, F4, Tab, eingebaut, intern, extern, eigener"
+draft = "machine"
+
 [msg.ddd94af1758b93b7]
 ctx = "setting search words"
 src = "log, header, footer, banner, start, end"
@@ -28507,6 +28556,11 @@ draft = "machine"
 [msg.de5d821cfa7f7ddd]
 src = "as this computer sees it"
 tgt = "aus der Sicht dieses Computers"
+draft = "machine"
+
+[msg.de64333f6ac86ed9]
+src = "Editing needs SFTP: over FTP and S3 a file can't be replaced safely. Copy it to this computer instead."
+tgt = "Zum Bearbeiten braucht es SFTP: Über FTP und S3 lässt sich eine Datei nicht sicher ersetzen. Kopieren Sie sie stattdessen auf diesen Computer."
 draft = "machine"
 
 [msg.de75a270fc6a3b63]
@@ -30285,6 +30339,11 @@ src = "Read with the 1Password CLI (op) when a session connects. Turn on Setting
 tgt = "Wird beim Verbinden einer Sitzung mit der 1Password-CLI (op) gelesen. Aktivieren Sie Einstellungen > Entwickler > Integrate with 1Password CLI; die 1Password-App fragt nach Touch ID / Windows Hello. MyXterm sieht Ihr 1Password-Passwort nie."
 draft = "machine"
 
+[msg.eb0a06961ac17069]
+src = "Reads the file again"
+tgt = "Liest die Datei noch einmal"
+draft = "machine"
+
 [msg.eb0b99867a9115df]
 src = "Opens {url} · {scheme} {host}"
 tgt = "Öffnet {url} · {scheme} {host}"
@@ -31495,6 +31554,12 @@ draft = "machine"
 [msg.f42ee7e76fe6d402]
 src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
 tgt = "Datenträger werden auf diesem Host nicht gelesen: Er hat Netzwerkfreigaben oder Dateisysteme, die ein Programm bereitstellt, und sein df kann sie nicht auslassen."
+draft = "machine"
+
+[msg.f436efe075f704bc]
+ctx = "f4 opens files in"
+src = "A tab"
+tgt = "einem Tab"
 draft = "machine"
 
 [msg.f44a4bb359cab956]

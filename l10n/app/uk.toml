@@ -9907,11 +9907,6 @@ src = "“{name}” on {host} was restarted."
 tgt = "«{name}» на {host} перезапущено."
 draft = "machine"
 
-[msg.4c1ba3adb65d6f47]
-src = "Reads the file from the server again"
-tgt = "Читає файл із сервера знову"
-draft = "machine"
-
 [msg.4c21f00418e09bcc]
 src = "A tmux window has more panes than MyXterm can show. In one terminal the session shows all of them."
 tgt = "У вікні tmux більше панелей, ніж може показати MyXterm. В одному терміналі сеанс покаже всі."
@@ -14351,6 +14346,11 @@ src = "Previous match"
 tgt = "Попередній збіг"
 draft = "machine"
 
+[msg.6fcbc772fc8c9fe3]
+src = "A tab: MyXterm's editor, and no copy of a server's file on this computer. My editor: the program under Edit with, on a private copy that MyXterm offers to upload when you save it. Files as root and tabs that have files only have one of the two."
+tgt = "Вкладка: редактор MyXterm, без копії файлу сервера на цьому комп’ютері. Мій редактор: програма з «Редагувати в», з приватною копією, яку MyXterm запропонує вивантажити після збереження. «Файли від root» і вкладки лише з файлами мають тільки один із варіантів."
+draft = "machine"
+
 [msg.6fdd6f7e557a4869]
 src = "Continue without NLA"
 tgt = "Продовжити без NLA"
@@ -15198,6 +15198,11 @@ draft = "machine"
 [msg.75ea69e8b8739ede]
 src = "Move {what}"
 tgt = "Перемістити {what}"
+draft = "machine"
+
+[msg.75ecd60362481e68]
+src = "Edit in a tab"
+tgt = "Редагувати у вкладці"
 draft = "machine"
 
 [msg.76017a1c8076df18]
@@ -16728,6 +16733,12 @@ draft = "machine"
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "Надіслано збережений пароль «{label}»"
+draft = "machine"
+
+[msg.8218b92b4fc09d6b]
+ctx = "f4 opens files in"
+src = "My editor"
+tgt = "Моєму редакторі"
 draft = "machine"
 
 [msg.821d0d40468ce132]
@@ -18877,6 +18888,12 @@ src = "This tailnet has more devices than MyXterm can list."
 tgt = "У цій мережі Tailscale більше пристроїв, ніж MyXterm може показати."
 draft = "machine"
 
+[msg.9442da4215a27d24]
+ctx = "commander bar"
+src = "Edit"
+tgt = "Редагувати"
+draft = "machine"
+
 [msg.944f281fb8700e7d]
 ctx = "tab menu"
 src = "Reopen closed tab"
@@ -19704,6 +19721,11 @@ draft = "machine"
 [msg.9a4a8a47a48b7382]
 src = "Folders on this computer that the remote computer can open as drives, in a MyXterm tab. Off until you add one."
 tgt = "Папки цього комп’ютера, які віддалений комп’ютер бачить як диски у вкладці MyXterm. Вимкнено, доки ви не додасте папку."
+draft = "machine"
+
+[msg.9a4abb8688a97444]
+src = "F4 opens files in"
+tgt = "F4 відкриває файли в"
 draft = "machine"
 
 [msg.9a4ef95860e7c702]
@@ -20803,10 +20825,21 @@ src = "Save to system store"
 tgt = "Зберегти в системному сховищі"
 draft = "machine"
 
+[msg.a288910853477a3d]
+src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
+tgt = "Копія «{name}» відкривається у вашому редакторі. Коли ви збережете її, «Файли» вкладки «{tab}» запропонують вивантажити її."
+draft = "machine"
+
 [msg.a29014263607f0f6]
 ctx = "settings section"
 src = "Keyboard"
 tgt = "Клавіатура"
+draft = "machine"
+
+[msg.a2c2a8d00d7e5b11]
+ctx = "commander bar"
+src = "View"
+tgt = "Переглянути"
 draft = "machine"
 
 [msg.a2cebeff425e3f81]
@@ -22344,6 +22377,11 @@ src = "Keyboard shortcuts"
 tgt = "Сполучення клавіш"
 draft = "machine"
 
+[msg.ae9fdb8470e76a2e]
+src = "Edit in a tab: {why}"
+tgt = "Редагувати у вкладці: {why}"
+draft = "machine"
+
 [msg.aea559ff11a904dc]
 src = "proxy command: type the program and its arguments"
 tgt = "команда проксі: введіть програму та її аргументи"
@@ -22399,6 +22437,11 @@ draft = "machine"
 [msg.aeeae4763e1b0c66]
 src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
 tgt = "Шлюз відхилив цього користувача, тому зі збережених облікових даних «{label}» знято позначку. Самі вони не змінилися. Можливо, шлюзу потрібне власне ім’я користувача: «Редагувати сеанс», розділ «Шлюз віддалених робочих столів»."
+draft = "machine"
+
+[msg.aef14ae113fee4c2]
+src = "The editor didn't start: {e}"
+tgt = "Редактор не запустився: {e}"
 draft = "machine"
 
 [msg.af0014d1b9e3e922]
@@ -28743,6 +28786,12 @@ src = "AI agents you allowed, and what they may do"
 tgt = "ШІ-агенти, яких ви допустили, і що їм можна"
 draft = "machine"
 
+[msg.ddcfcda946da7888]
+ctx = "setting search words"
+src = "editor, f4, tab, built-in, internal, external, own"
+tgt = "редактор, f4, вкладка, вбудований, внутрішній, зовнішній, власний"
+draft = "machine"
+
 [msg.ddd94af1758b93b7]
 ctx = "setting search words"
 src = "log, header, footer, banner, start, end"
@@ -28794,6 +28843,11 @@ draft = "machine"
 [msg.de5d821cfa7f7ddd]
 src = "as this computer sees it"
 tgt = "як це бачить цей комп’ютер"
+draft = "machine"
+
+[msg.de64333f6ac86ed9]
+src = "Editing needs SFTP: over FTP and S3 a file can't be replaced safely. Copy it to this computer instead."
+tgt = "Для редагування потрібен SFTP: через FTP і S3 файл не можна безпечно замінити. Скопіюйте його на цей комп’ютер."
 draft = "machine"
 
 [msg.de75a270fc6a3b63]
@@ -30592,6 +30646,11 @@ src = "Read with the 1Password CLI (op) when a session connects. Turn on Setting
 tgt = "Читається через CLI 1Password (op), коли сеанс підключається. Увімкніть Налаштування > Розробник > Інтеграція з CLI 1Password; застосунок 1Password запитає Touch ID / Windows Hello. MyXterm ніколи не бачить ваш пароль 1Password."
 draft = "machine"
 
+[msg.eb0a06961ac17069]
+src = "Reads the file again"
+tgt = "Читає файл заново"
+draft = "machine"
+
 [msg.eb0b99867a9115df]
 src = "Opens {url} · {scheme} {host}"
 tgt = "Відкриває {url} · {scheme} {host}"
@@ -31811,6 +31870,12 @@ draft = "machine"
 [msg.f42ee7e76fe6d402]
 src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
 tgt = "Диски на цьому хості не читаються: на ньому є мережеві папки або файлові системи, які обслуговує програма, а його df не вміє їх пропускати."
+draft = "machine"
+
+[msg.f436efe075f704bc]
+ctx = "f4 opens files in"
+src = "A tab"
+tgt = "Вкладці"
 draft = "machine"
 
 [msg.f44a4bb359cab956]

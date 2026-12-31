@@ -3894,11 +3894,11 @@ id = "SFTP-111"
 name = "View (F3) and edit (F4) in Commander"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "Found in testing 2026-12-28"
-notes = "The Files panel has both; accounts that may only use SFTP open in Commander, so they have no editor today."
+notes = "The Files panel has both; accounts that may only use SFTP open in Commander, so they had no editor. 2026-12-31: F3 and F4 on both sides of the Commander, also without a terminal; F4 opens the built-in editor (EDIT-001) or the user's own one (Settings > Files). Local files and text of any size in the preview. Without SFTP (SCP, FTP, S3) a file of the server is not edited. Not verified against a real server through the app, nor by a person on Windows or Linux."
 acceptance = '''
 1. F3 shows and F4 edits the selected file on either side, with the limits and checks of the Files panel. [all]
 '''

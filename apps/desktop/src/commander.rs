@@ -18,6 +18,7 @@
 //! and after own operations, ENGINEERING_RULES §4).
 
 use crate::assets::icon;
+use crate::editor_view::Place as FilePlace;
 use crate::file_conn::{
     ConflictCard, Conn, ConnEvent, FileConn, HISTORY_SHOWN, Outcome, TransferModel,
 };
@@ -114,8 +115,19 @@ pub(crate) enum Cmd {
     ToggleHidden,
     /// Marks what the other panel lacks or has older.
     Compare,
+    /// Shows the file in a tab.
+    View,
+    Edit,
     Escape,
 }
+
+/// What a Commander asks the workspace for (SFTP-111): the file, on its own side.
+pub(crate) enum CommanderEvent {
+    Look(FilePlace, String),
+    Edit(FilePlace, String),
+}
+
+impl gpui::EventEmitter<CommanderEvent> for CommanderView {}
 
 /// The Commander key map (FTP_COMMANDER_R1 Q4). `combo` is [`combo`]'s form. Shift+F6 and Cmd/Ctrl+F6 are not
 /// taken: they stay region cycling (UI_SPEC §6 amendment).
@@ -137,6 +149,8 @@ pub(crate) fn command_for(k: &str) -> Option<Cmd> {
         "pagedown" => Cmd::Cursor(10),
         "home" => Cmd::Home,
         "end" => Cmd::End,
+        "f3" => Cmd::View,
+        "f4" => Cmd::Edit,
         "f5" => Cmd::Copy,
         k if k == aliases::COPY => Cmd::Copy,
         "f6" => Cmd::Move,
@@ -1415,6 +1429,126 @@ impl CommanderView {
         }
     }
 
+    // ---- Look at and edit (SFTP-111) ----
+
+    /// The selected file of `side`, or why it can't be looked at or edited.
+    fn one_file(&self, side: Side, edit: bool, cx: &App) -> Result<(String, String, u64), String> {
+        if side == Side::Local && self.on_drives() {
+            return Err(drives_refusal().into());
+        }
+        let list = &self.panel(side).list;
+        if side == Side::Remote {
+            let own = self.fc.read(cx).login().is_some();
+            let blocked = crate::file_conn::edit_blocked(&self.conn);
+            match edit {
+                true if own => {
+                    return Err(tr!(
+                        "Editing needs SFTP: over FTP and S3 a file can't be replaced safely. Copy it to this computer instead."
+                    )
+                    .into());
+                }
+                false if matches!(self.conn, Conn::Scp(_)) => {}
+                _ => blocked.map_or(Ok(()), Err)?,
+            }
+        }
+        if list.marked.len() > 1 {
+            return Err(match edit {
+                true => tr!("Several items are selected: select just one file to edit"),
+                false => tr!("Several items are selected: select just one file to preview"),
+            }
+            .into());
+        }
+        let e = match list.single_target() {
+            Some(e) if !e.is_dir => e,
+            Some(_) if edit => {
+                return Err(tr!("Folders can't be edited: select a file").into());
+            }
+            Some(_) => return Err(tr!("This is a folder: Enter opens it").into()),
+            None if edit => return Err(tr!("Select a file to edit").into()),
+            None => return Err(tr!("Select a file to preview").into()),
+        };
+        let path = match side {
+            Side::Local => {
+                local::join_name(Path::new(&list.path), &e.name).map(|p| p.display().to_string())
+            }
+            Side::Remote => join_remote(&list.path, &e.name),
+        };
+        // A link's own size says nothing.
+        let size = if e.is_symlink { 0 } else { e.size };
+        path.map(|p| (p, e.name.clone(), size))
+            .ok_or_else(|| tr!("Select a file to preview").into())
+    }
+
+    /// F3 and F4: the file of the side that has the keyboard, from there.
+    fn show_file(&mut self, side: Side, edit: bool, cx: &mut Context<Self>) {
+        self.notice = None;
+        let (path, name, size) = match self.one_file(side, edit, cx) {
+            Ok(f) => f,
+            Err(why) => {
+                self.notice = Some(why);
+                return cx.notify();
+            }
+        };
+        if edit
+            && crate::edit_copy::own_editor()
+            && self.in_own_editor(side, &path, &name, size, cx)
+        {
+            return cx.notify();
+        }
+        let place = match side {
+            Side::Local => FilePlace::Local,
+            Side::Remote => FilePlace::Remote(self.fc.clone()),
+        };
+        cx.emit(match edit {
+            true => CommanderEvent::Edit(place, path),
+            false => CommanderEvent::Look(place, path),
+        });
+        cx.notify();
+    }
+
+    /// Opens the file in the user's own editor: one of this computer itself, one of the server as a copy that Files of
+    /// the SSH tab offers to upload. `false`: there is no SSH tab that could.
+    fn in_own_editor(
+        &mut self,
+        side: Side,
+        path: &str,
+        name: &str,
+        size: u64,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if side == Side::Local {
+            let file = PathBuf::from(path);
+            let setting = crate::edit_copy::editor_for(name);
+            let task = cx
+                .background_spawn(async move { crate::platform::open_in_editor(&setting, &file) });
+            cx.spawn(async move |v, cx| {
+                if let Err(e) = task.await {
+                    let _ = v.update(cx, |v, cx| {
+                        v.notice = Some(tr!("The editor didn't start: {e}", e = e));
+                        cx.notify();
+                    });
+                }
+            })
+            .detach();
+            return true;
+        }
+        if self.carrier.is_some() || (self.source.as_ref()).and_then(|s| s.upgrade()).is_none() {
+            return false;
+        }
+        let opened = (self.fc).update(cx, |c, cx| {
+            c.edit_open(path.to_owned(), name.to_owned(), size, cx)
+        });
+        self.notice = Some(match opened {
+            Err(why) => why,
+            Ok(()) => tr!(
+                "A copy of \u{201c}{name}\u{201d} opens in your editor. When you save it, Files of the tab \u{201c}{tab}\u{201d} offers to upload it.",
+                name = display_name(name),
+                tab = self.source_title
+            ),
+        });
+        true
+    }
+
     // ---- Operations ----
 
     /// Why `act` in `dir` of the server can't be done, for a server that has no such thing (S3): said instead of asked
@@ -2107,6 +2241,7 @@ impl CommanderView {
                     self.begin_edit(Edit::Rename(side, name, f), window, cx);
                 }
             }
+            Cmd::View | Cmd::Edit => self.show_file(side, cmd == Cmd::Edit, cx),
             Cmd::Refresh => self.refresh(side, cx),
             Cmd::EditPath => {
                 let f = Field::new(&self.path_for_field(side), "", cx);
@@ -4248,6 +4383,7 @@ impl CommanderView {
                             Cmd::MakeDir => v.begin_make_dir(side, window, cx),
                             Cmd::Delete => v.begin_delete(side, window, cx),
                             Cmd::Refresh => v.refresh(side, cx),
+                            Cmd::View | Cmd::Edit => v.show_file(side, cmd == Cmd::Edit, cx),
                             Cmd::SwitchPanel => v.set_active(side.other(), window, cx),
                             Cmd::Queue => {
                                 v.enter_queue(window, cx);
@@ -4271,6 +4407,22 @@ impl CommanderView {
             .border_t_1()
             .border_color(c(color::SEPARATOR))
             .bg(c(color::APP))
+            .child(item(
+                8,
+                "F3",
+                tr!(ctx = "commander bar", "View"),
+                &[],
+                Cmd::View,
+                cx,
+            ))
+            .child(item(
+                9,
+                "F4",
+                tr!(ctx = "commander bar", "Edit"),
+                &[],
+                Cmd::Edit,
+                cx,
+            ))
             .child(item(
                 0,
                 "F5",
@@ -4545,6 +4697,10 @@ impl Render for CommanderView {
 #[cfg(test)]
 #[path = "commander_drives_tests.rs"]
 mod drives_tests;
+
+#[cfg(test)]
+#[path = "commander_files_tests.rs"]
+mod files_tests;
 
 #[cfg(test)]
 mod tests {

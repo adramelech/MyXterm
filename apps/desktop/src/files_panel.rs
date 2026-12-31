@@ -2482,6 +2482,7 @@ impl FilesPanel {
             preview_blocked: self.preview_blocked(cx),
             edit_blocked: self.edit_blocked(cx),
             edit_tab_blocked: self.edit_tab_blocked(),
+            own_editor: self.own_editor(),
             only_edits: self.is_root(),
         })
     }
@@ -2572,6 +2573,19 @@ impl FilesPanel {
         }
     }
 
+    /// F4 opens the user's own editor. Files as root has no other.
+    fn own_editor(&self) -> bool {
+        self.is_root() || crate::edit_copy::own_editor()
+    }
+
+    /// F4 and the Edit button: where Settings says.
+    fn edit_file(&mut self, cx: &mut Context<Self>) {
+        match self.own_editor() {
+            true => self.edit_selected(cx),
+            false => self.edit_in_tab(cx),
+        }
+    }
+
     /// "Edit in a tab" (EDIT-001): the selected file in the built-in editor.
     pub(crate) fn edit_in_tab(&mut self, cx: &mut Context<Self>) {
         self.notice = self.edit_tab_blocked();
@@ -2610,7 +2624,7 @@ impl FilesPanel {
         crate::edit_copy::too_many(fc.edits.items.len())
     }
 
-    /// F4, the Edit button and "Edit in local editor": copies the selected file into a private folder and opens it
+    /// "Edit in local editor", and F4 when Settings says so: copies the selected file into a private folder and opens it
     /// in a text editor; saving it there offers the upload. Nothing opens for a folder.
     pub(crate) fn edit_selected(&mut self, cx: &mut Context<Self>) {
         if let Some(why) = self.edit_blocked(cx) {
@@ -2688,7 +2702,7 @@ impl FilesPanel {
             k if k == keys::DELETE => self.begin_delete(cx),
             "f2" => self.begin_rename(window, cx),
             "f3" => self.preview_selected(cx),
-            "f4" => self.edit_selected(cx),
+            "f4" => self.edit_file(cx),
             "down" => self.list.select(cur.map_or(0, |i| i + 1)),
             "up" => self.list.select(cur.map_or(0, |i| i.saturating_sub(1))),
             "pagedown" => self.list.select(cur.map_or(0, |i| i + page)),
@@ -3095,7 +3109,6 @@ impl FilesPanel {
         let can_download = ready && selected > 0;
         let can_delete = ready && selected > 0 && !self.loading;
         let dest = self.dest_label(cx);
-        let edit_ok = self.edit_blocked(cx).is_none();
         div()
             // A narrow dock puts what doesn't fit on a second row; it never cuts a button off (BUG-232).
             .min_h(px(BAR_H))
@@ -3209,19 +3222,24 @@ impl FilesPanel {
                     })
             })
             .child({
-                let blocked = self.edit_blocked(cx);
-                tool_button("files-edit", "file", blocked.is_none(), false)
+                let own = self.own_editor();
+                let blocked = if own { self.edit_blocked(cx) } else { self.edit_tab_blocked() };
+                let edit_ok = blocked.is_none();
+                let icon = if own { "file" } else { "pencil" };
+                tool_button("files-edit", icon, edit_ok, false)
                     .tooltip(tip(
                         match blocked {
-                            Some(why) => tr!("Edit in local editor: {why}", why = why),
-                            None => tr!("Edit in local editor: saving there offers to upload it back").into(),
+                            Some(why) if own => tr!("Edit in local editor: {why}", why = why),
+                            Some(why) => tr!("Edit in a tab: {why}", why = why),
+                            None if own => tr!("Edit in local editor: saving there offers to upload it back").into(),
+                            None => tr!("Edit in a tab").into(),
                         },
                         &["F4"],
                     ))
                     .when(edit_ok, |d| {
                         d.on_click(cx.listener(|p, _, window, cx| {
                             window.focus(&p.list_focus, cx);
-                            p.edit_selected(cx);
+                            p.edit_file(cx);
                         }))
                     })
             })

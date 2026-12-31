@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 85] = [
+pub(crate) const SETTINGS: [SettingDef; 86] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -950,6 +950,22 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
             )
         }),
         needs: Needs::Reconnect,
+    },
+    // SFTP-111.
+    SettingDef {
+        id: "files_own_editor",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("F4 opens files in").into()),
+        help: Msg(|| {
+            tr!("A tab: MyXterm's editor, and no copy of a server's file on this computer. My editor: the program under Edit with, on a private copy that MyXterm offers to upload when you save it. Files as root and tabs that have files only have one of the two.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "editor, f4, tab, built-in, internal, external, own"
+            )
+        }),
+        needs: Needs::Now,
     },
     SettingDef {
         id: "files_edit_with",
@@ -1774,6 +1790,7 @@ impl Workspace {
                 crate::edit_copy::edit_with() != d.files_edit_with
                     || crate::edit_copy::edit_rule_lines() != d.files_edit_rules
             }
+            "files_own_editor" => crate::edit_copy::own_editor(),
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
             "download_dates" => crate::downloads::keep_dates() != d.download_keep_dates,
@@ -1866,6 +1883,7 @@ impl Workspace {
             "command_bar_labels" => self.bar_labels = d.command_bar_labels,
             "files_auto_open" => self.set_files_auto(d.files_auto_open, cx),
             "files_edit_with" => self.reset_edit_with(&d.files_edit_with, cx),
+            "files_own_editor" => crate::edit_copy::set_own_editor(false),
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
             "download_dates" => crate::downloads::set_keep_dates(d.download_keep_dates),
@@ -3134,6 +3152,19 @@ impl Workspace {
                 )
                 .into_any_element(),
             "files_edit_with" => self.edit_with_control(cx),
+            "files_own_editor" => self
+                .segments(
+                    "set-own-editor",
+                    &[
+                        tr!(ctx = "f4 opens files in", "A tab"),
+                        tr!(ctx = "f4 opens files in", "My editor"),
+                    ],
+                    usize::from(crate::edit_copy::own_editor()),
+                    locked.is_none(),
+                    cx,
+                    |_, i| crate::edit_copy::set_own_editor(i == 1),
+                )
+                .into_any_element(),
             "download_folder" => self.download_folder_control(locked.is_none(), cx),
             "download_dates" => self
                 .switch(
@@ -4102,7 +4133,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 85] = [
+const SETTING_RESET_IDS: [&str; 86] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4149,6 +4180,7 @@ const SETTING_RESET_IDS: [&str; 85] = [
     "reset-alert-notify",
     "reset-drop-terminal",
     "reset-files",
+    "reset-own-editor",
     "reset-edit-with",
     "reset-download-folder",
     "reset-download-ask",

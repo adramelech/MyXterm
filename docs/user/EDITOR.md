@@ -2,12 +2,21 @@
 
 For a quick change to a configuration file or a script on a server, without another program.
 
-1. Open **Files** in an SSH tab and right-click the file.
-2. Choose **Edit in a tab**. (Or select the file and run *Edit selected file in a tab* from the command box.)
+1. Select the file in **Files** of an SSH tab, or on either side of the Commander.
+2. Press **F4**. (Or right-click the file in Files and choose **Edit in a tab**.)
 3. Change the text.
 4. Press ⌘S (macOS) or Ctrl+S (Windows, Linux), or the **Save** button.
 
 The strip above the text always names the host and the file.
+
+**F3** shows the file without changing it: text in the same view, read-only; pictures, tables and JSON in a view of their own.
+
+## Your own editor instead
+
+Settings > Files > **F4 opens files in** has *A tab* and *My editor*. With *My editor*, F4 opens a private copy in the program under
+*Edit with*, and MyXterm offers to upload it when you save it. In the Commander the offer is in Files of the SSH tab that the
+Commander belongs to. A Commander without an SSH tab (*Files only*) always uses MyXterm's editor, *Files as root* always yours.
+A file of this computer opens in your editor directly, without a copy.
 
 ## What happens when you save
 
@@ -37,6 +46,7 @@ text lead to the start, the part before, the next part and the end. Find goes on
 
 | | macOS | Windows, Linux |
 |---|---|---|
+| Show the selected file, edit it (in the file lists) | F3, F4 | F3, F4 |
 | Save | ⌘S | Ctrl+S |
 | Undo, redo | ⌘Z, ⇧⌘Z | Ctrl+Z, Ctrl+Y |
 | Find and replace | ⌘F | Ctrl+F |

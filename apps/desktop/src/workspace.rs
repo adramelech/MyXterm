@@ -2,7 +2,7 @@
 
 use crate::about::{self, AboutView};
 use crate::assets::icon;
-use crate::commander::CommanderView;
+use crate::commander::{CommanderEvent, CommanderView};
 use crate::connect::{self, SshTarget};
 use crate::credentials_view::CredentialsView;
 use crate::editor_view::{EditorView, Place, TextEvent};
@@ -11,6 +11,7 @@ use crate::files_panel::{FilesEvent, FilesPanel};
 use crate::keys_view::KeysView;
 use crate::multi_input::{self, Broadcast, Guard, Member, Why};
 use crate::nettools_view::{NettoolsEvent, NettoolsView};
+use crate::preview_view::PreviewView;
 use crate::run_on_view::RunOnView;
 use crate::select_text::page_text;
 use crate::session_editor::{EditorEvent, SessionEditor};
@@ -1618,6 +1619,7 @@ impl Workspace {
         });
         let (settings, settings_notice) = crate::app_settings::load();
         crate::edit_copy::set_edit_with(&settings.files_edit_with);
+        crate::edit_copy::set_own_editor(settings.opens_own_editor());
         crate::edit_copy::set_edit_rules(&settings.files_edit_rules);
         // Issue #337: a folder that no longer passes the check is kept as typed; downloads then say it is missing.
         crate::downloads::set_folder(&settings.download_folder);
@@ -5784,8 +5786,9 @@ impl Workspace {
                     }
                 }
                 FilesEvent::Preview(path) => {
-                    if let Some(view) = source.upgrade() {
-                        ws.open_preview(&view, path, window, cx);
+                    let fc = source.upgrade().and_then(|v| ws.pane_conn(&v));
+                    if let Some(fc) = fc {
+                        ws.look_at(Place::Remote(fc), path, window, cx);
                     }
                 }
                 FilesEvent::EditTab(path) => {
@@ -5805,41 +5808,50 @@ impl Workspace {
         self._subs.push(sub);
     }
 
-    /// F3 in Files (SFTP-004): `path` in a tab of its own, read over the connection of the pane showing `view`. A tab
-    /// that already shows it comes to the front.
-    fn open_preview(
-        &mut self,
-        view: &Entity<TerminalView>,
-        path: &str,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(ti) = (self.tabs.iter())
-            .position(|t| matches!(t, Tab::Terminal(t) if t.panes.iter().any(|p| &p.view == view)))
-        else {
-            return;
-        };
-        let Some(fc) = (match &self.tabs[ti] {
-            Tab::Terminal(t) => (t.panes.iter()).find(|p| &p.view == view),
-            _ => None,
-        })
-        .and_then(|p| p.conn.clone()) else {
-            return;
-        };
-        let open = (self.tabs.iter())
-            .position(|t| matches!(t, Tab::Preview(v) if v.read(cx).is_for(&fc, path)));
-        let at = match open {
-            Some(i) => i,
-            None => {
-                let v = cx.new(|cx| crate::preview_view::PreviewView::new(&fc, path.into(), cx));
-                // Like Commander: beside its SSH tab, or in the main window for a detached one.
-                match self.strip_of(ti) {
-                    MAIN_STRIP => self.insert_tab(MAIN_STRIP, ti + 1, Tab::Preview(v)),
-                    _ => self.push_tab(MAIN_STRIP, Tab::Preview(v)),
-                }
+    /// F3 in Files and Commander (SFTP-004, SFTP-111): the file in a tab of its own, only to look at it. Pictures, tables
+    /// and JSON have a view of their own; other text is in the editor, which can show files of any size. A tab that
+    /// already shows it comes to the front.
+    fn look_at(&mut self, place: Place, path: &str, window: &mut Window, cx: &mut Context<Self>) {
+        // The editor needs reads from the middle of a file.
+        let parts = match &place {
+            Place::Remote(fc) => {
+                let fc = fc.read(cx);
+                fc.conn == crate::file_conn::Conn::Ready && fc.login().is_none()
             }
+            Place::Local => true,
         };
+        if parts && !crate::preview_view::has_own_view(path) {
+            return self.open_text(place, path, true, window, cx);
+        }
+        let open = (self.tabs.iter())
+            .position(|t| matches!(t, Tab::Preview(v) if v.read(cx).is_for(&place, path)));
+        let at = open.unwrap_or_else(|| {
+            let v = cx.new(|cx| PreviewView::new(&place, path.into(), cx));
+            self.insert_beside(Tab::Preview(v), window)
+        });
         self.activate(at, window, cx);
+    }
+
+    /// Puts `tab` beside the one it was opened from, or at the end of the main window's for a detached one. Its place.
+    fn insert_beside(&mut self, tab: Tab, window: &Window) -> usize {
+        match self.strip_in(window) {
+            MAIN_STRIP => {
+                let after = self.active_in(window) + 1;
+                self.insert_tab(MAIN_STRIP, after, tab)
+            }
+            _ => self.push_tab(MAIN_STRIP, tab),
+        }
+    }
+
+    /// F3 and F4 of a Commander tab.
+    pub(super) fn wire_commander(&mut self, v: &Entity<CommanderView>, cx: &mut Context<Self>) {
+        let sub = self.hub_subscribe(v, cx, |ws, _, ev: &CommanderEvent, window, cx| match ev {
+            CommanderEvent::Look(place, path) => ws.look_at(place.clone(), path, window, cx),
+            CommanderEvent::Edit(place, path) => {
+                ws.open_text(place.clone(), path, false, window, cx)
+            }
+        });
+        self._subs.push(sub);
     }
 
     /// The file connection of the pane showing `view`.
@@ -5879,14 +5891,7 @@ impl Workspace {
                     TextEvent::WantsConnection => ws.reconnect_editor(&v, cx),
                 })
                 .detach();
-                // Beside the tab it was opened from, or in the main window for a detached one.
-                match self.strip_in(window) {
-                    MAIN_STRIP => {
-                        let after = self.active_in(window) + 1;
-                        self.insert_tab(MAIN_STRIP, after, Tab::Editor(v))
-                    }
-                    _ => self.push_tab(MAIN_STRIP, Tab::Editor(v)),
-                }
+                self.insert_beside(Tab::Editor(v), window)
             }
         };
         self.activate(at, window, cx);
@@ -5953,6 +5958,7 @@ impl Workspace {
         }
         let weak = view.downgrade();
         let commander = cx.new(|cx| CommanderView::new(fc, weak, title, cx));
+        self.wire_commander(&commander, cx);
         // Right after its SSH tab, so the pair stays together in the tab bar. A detached window holds terminal tabs
         // only (issue #342 step 2b): from there Commander opens at the end of the main window's tabs.
         let s = self.strip_of(ti);
@@ -11882,6 +11888,7 @@ impl Workspace {
             terminal_scheme: self.term_look.scheme,
             files_edit_with: crate::edit_copy::edit_with(),
             files_edit_rules: crate::edit_copy::edit_rule_lines(),
+            files_own_editor: Some(crate::edit_copy::own_editor()),
             download_folder: crate::downloads::folder(),
             download_ask: crate::downloads::ask(),
             download_keep_dates: crate::downloads::keep_dates(),

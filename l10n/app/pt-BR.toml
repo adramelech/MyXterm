@@ -9907,11 +9907,6 @@ src = "“{name}” on {host} was restarted."
 tgt = "“{name}” em {host} foi reiniciado."
 draft = "machine"
 
-[msg.4c1ba3adb65d6f47]
-src = "Reads the file from the server again"
-tgt = "Lê o arquivo do servidor outra vez"
-draft = "machine"
-
 [msg.4c21f00418e09bcc]
 src = "A tmux window has more panes than MyXterm can show. In one terminal the session shows all of them."
 tgt = "Uma janela do tmux tem mais painéis do que o MyXterm pode mostrar. Em um único terminal, a sessão mostra todos."
@@ -14351,6 +14346,11 @@ src = "Previous match"
 tgt = "Resultado anterior"
 draft = "machine"
 
+[msg.6fcbc772fc8c9fe3]
+src = "A tab: MyXterm's editor, and no copy of a server's file on this computer. My editor: the program under Edit with, on a private copy that MyXterm offers to upload when you save it. Files as root and tabs that have files only have one of the two."
+tgt = "Uma aba: o editor do MyXterm, sem cópia de um arquivo do servidor neste computador. Meu editor: o programa em Editar com, numa cópia privada que o MyXterm oferece enviar quando você a salva. Arquivos como root e as abas só com arquivos têm apenas um dos dois."
+draft = "machine"
+
 [msg.6fdd6f7e557a4869]
 src = "Continue without NLA"
 tgt = "Continuar sem NLA"
@@ -15198,6 +15198,11 @@ draft = "machine"
 [msg.75ea69e8b8739ede]
 src = "Move {what}"
 tgt = "Mover {what}"
+draft = "machine"
+
+[msg.75ecd60362481e68]
+src = "Edit in a tab"
+tgt = "Editar em uma aba"
 draft = "machine"
 
 [msg.76017a1c8076df18]
@@ -16728,6 +16733,12 @@ draft = "machine"
 [msg.821081dad56d3156]
 src = "Sent the saved password of “{label}”"
 tgt = "Senha salva de “{label}” enviada"
+draft = "machine"
+
+[msg.8218b92b4fc09d6b]
+ctx = "f4 opens files in"
+src = "My editor"
+tgt = "Meu editor"
 draft = "machine"
 
 [msg.821d0d40468ce132]
@@ -18877,6 +18888,12 @@ src = "This tailnet has more devices than MyXterm can list."
 tgt = "Esta tailnet tem mais dispositivos do que o MyXterm consegue listar."
 draft = "machine"
 
+[msg.9442da4215a27d24]
+ctx = "commander bar"
+src = "Edit"
+tgt = "Editar"
+draft = "machine"
+
 [msg.944f281fb8700e7d]
 ctx = "tab menu"
 src = "Reopen closed tab"
@@ -19704,6 +19721,11 @@ draft = "machine"
 [msg.9a4a8a47a48b7382]
 src = "Folders on this computer that the remote computer can open as drives, in a MyXterm tab. Off until you add one."
 tgt = "Pastas deste computador que o computador remoto pode abrir como unidades, em uma aba do MyXterm. Desativado até você adicionar uma."
+draft = "machine"
+
+[msg.9a4abb8688a97444]
+src = "F4 opens files in"
+tgt = "F4 abre os arquivos em"
 draft = "machine"
 
 [msg.9a4ef95860e7c702]
@@ -20803,10 +20825,21 @@ src = "Save to system store"
 tgt = "Salvar no armazenamento do sistema"
 draft = "machine"
 
+[msg.a288910853477a3d]
+src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
+tgt = "Uma cópia de “{name}” abre no seu editor. Quando você a salvar, Arquivos da aba “{tab}” oferece enviá-la."
+draft = "machine"
+
 [msg.a29014263607f0f6]
 ctx = "settings section"
 src = "Keyboard"
 tgt = "Teclado"
+draft = "machine"
+
+[msg.a2c2a8d00d7e5b11]
+ctx = "commander bar"
+src = "View"
+tgt = "Ver"
 draft = "machine"
 
 [msg.a2cebeff425e3f81]
@@ -22344,6 +22377,11 @@ src = "Keyboard shortcuts"
 tgt = "Atalhos de teclado"
 draft = "machine"
 
+[msg.ae9fdb8470e76a2e]
+src = "Edit in a tab: {why}"
+tgt = "Editar em uma aba: {why}"
+draft = "machine"
+
 [msg.aea559ff11a904dc]
 src = "proxy command: type the program and its arguments"
 tgt = "comando de proxy: digite o programa e os argumentos dele"
@@ -22399,6 +22437,11 @@ draft = "machine"
 [msg.aeeae4763e1b0c66]
 src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
 tgt = "O gateway recusou este usuário, por isso a credencial salva “{label}” não está marcada agora. Ela não mudou. Talvez o gateway precise de um nome de usuário próprio: Editar sessão, em Gateway de Área de Trabalho Remota."
+draft = "machine"
+
+[msg.aef14ae113fee4c2]
+src = "The editor didn't start: {e}"
+tgt = "O editor não iniciou: {e}"
 draft = "machine"
 
 [msg.af0014d1b9e3e922]
@@ -28743,6 +28786,12 @@ src = "AI agents you allowed, and what they may do"
 tgt = "Agentes de IA que você permitiu e o que podem fazer"
 draft = "machine"
 
+[msg.ddcfcda946da7888]
+ctx = "setting search words"
+src = "editor, f4, tab, built-in, internal, external, own"
+tgt = "editor, f4, aba, integrado, interno, externo, próprio"
+draft = "machine"
+
 [msg.ddd94af1758b93b7]
 ctx = "setting search words"
 src = "log, header, footer, banner, start, end"
@@ -28794,6 +28843,11 @@ draft = "machine"
 [msg.de5d821cfa7f7ddd]
 src = "as this computer sees it"
 tgt = "como este computador vê"
+draft = "machine"
+
+[msg.de64333f6ac86ed9]
+src = "Editing needs SFTP: over FTP and S3 a file can't be replaced safely. Copy it to this computer instead."
+tgt = "Para editar é preciso SFTP: por FTP e S3 um arquivo não pode ser substituído com segurança. Copie-o para este computador."
 draft = "machine"
 
 [msg.de75a270fc6a3b63]
@@ -30592,6 +30646,11 @@ src = "Read with the 1Password CLI (op) when a session connects. Turn on Setting
 tgt = "Lido com a CLI do 1Password (op) quando uma sessão conecta. Ative Configurações > Desenvolvedor > Integrar com a CLI do 1Password; o aplicativo 1Password pede Touch ID / Windows Hello. O MyXterm nunca vê a sua senha do 1Password."
 draft = "machine"
 
+[msg.eb0a06961ac17069]
+src = "Reads the file again"
+tgt = "Lê o arquivo de novo"
+draft = "machine"
+
 [msg.eb0b99867a9115df]
 src = "Opens {url} · {scheme} {host}"
 tgt = "Abre {url} · {scheme} {host}"
@@ -31811,6 +31870,12 @@ draft = "machine"
 [msg.f42ee7e76fe6d402]
 src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
 tgt = "Os discos não são lidos neste host: ele tem compartilhamentos de rede ou sistemas de arquivos servidos por um programa, e o df dele não consegue deixá-los de fora."
+draft = "machine"
+
+[msg.f436efe075f704bc]
+ctx = "f4 opens files in"
+src = "A tab"
+tgt = "Uma aba"
 draft = "machine"
 
 [msg.f44a4bb359cab956]

@@ -207,6 +207,15 @@ pub(crate) enum Place {
     Local,
 }
 
+/// The last part of a path; Windows has two signs between them.
+pub(crate) fn name_of(path: &str, local: bool) -> &str {
+    let ends: &[char] = match local && cfg!(windows) {
+        true => &['/', '\\'],
+        false => &['/'],
+    };
+    path.rsplit(ends).next().unwrap_or(path)
+}
+
 /// The file as it was read or last saved: what a save compares with.
 enum Base {
     Remote(Box<EditBaseline>, Origin),
@@ -412,11 +421,7 @@ impl EditorView {
     }
 
     fn name(&self) -> &str {
-        let ends: &[char] = match self.place {
-            Place::Local if cfg!(windows) => &['/', '\\'],
-            _ => &['/'],
-        };
-        self.asked.rsplit(ends).next().unwrap_or(&self.asked)
+        name_of(&self.asked, matches!(self.place, Place::Local))
     }
 
     pub(crate) fn title(&self) -> String {
@@ -1833,7 +1838,11 @@ impl EditorView {
                 )
                 .when_some(parts, |d, (before, after)| {
                     let turn = |which: fn(&EditorView) -> Which, on: bool| {
-                        cx.listener(move |v: &mut EditorView, _: &gpui::ClickEvent, _, cx| {
+                        cx.listener(move |v: &mut EditorView, ev: &gpui::ClickEvent, w, cx| {
+                            // The mouse leaves the keyboard with the text.
+                            if !matches!(ev, gpui::ClickEvent::Keyboard(_)) {
+                                w.focus(&v.focus, cx);
+                            }
                             if on {
                                 v.seeks = None;
                                 let which = which(v);
@@ -2178,6 +2187,7 @@ impl EditorView {
             };
             out.push(
                 card(vec![text.clone()], sign)
+                    .debug_selector(|| "editor-note".into())
                     .when(self.offer_utf8, |d| {
                         d.child(
                             row().child(
