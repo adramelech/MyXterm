@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::app_settings::{LOG_ROTATE_MB, LogFormat, LogStamps, ThemeChoice};
+use crate::remote_view::capture::RELEASE_CHORD;
 use crate::select_text::{SelectText, list_text, page_text, select_text};
 use myxterm_l10n::{tr, trn};
 
@@ -1285,9 +1286,9 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
         label: Msg(|| tr!("Windows key, Alt+Tab").into()),
         help: Msg(|| {
             if cfg!(windows) {
-                tr!("The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop.").into()
+                tr!("The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop.", keys = RELEASE_CHORD).into()
             } else {
-                tr!("The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop.").into()
+                tr!("The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop.", keys = RELEASE_CHORD).into()
             }
         }),
         synonyms: Syns(|| {

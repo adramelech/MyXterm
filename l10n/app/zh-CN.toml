@@ -15612,6 +15612,11 @@ src = "font, typeface, text"
 tgt = "字体, 文本, font, typeface, text"
 draft = "machine"
 
+[msg.7bc4a629d876320d]
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Windows 键、Win+R、Win+E、Alt+Tab、Alt+Esc、Ctrl+Esc 和 Ctrl+Shift+Esc 在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。Win+L 和 Ctrl+Alt+Del 始终留在本机。本机有多种输入语言时，Win+空格切换本机的输入语言；只有一种时，它会发送到远程计算机。下次点击进入桌面时生效。"
+draft = "machine"
+
 [msg.7bee2afbc4a05e19]
 src = "Type the full path of the shell, or choose one from the list."
 tgt = "请输入 Shell 的完整路径，或从列表中选择一个。"
@@ -17229,11 +17234,6 @@ draft = "machine"
 ctx = "reset all shortcuts"
 src = "Cancel"
 tgt = "取消"
-draft = "machine"
-
-[msg.890305e252797b9a]
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 Ctrl+Shift+空格可收回键盘。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -21804,11 +21804,6 @@ draft = "machine"
 ctx = "text encoding"
 src = "Japanese"
 tgt = "日文"
-draft = "machine"
-
-[msg.ae17377a68b52732]
-src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-tgt = "当 RDP 标签页占用键盘时，Windows 键、Win+R、Win+E、Alt+Tab、Alt+Esc、Ctrl+Esc 和 Ctrl+Shift+Esc 在远程计算机上生效：始终如此，或仅在全屏时。按 Ctrl+Shift+空格可收回键盘。Win+L 和 Ctrl+Alt+Del 始终留在本机。本机有多种输入语言时，Win+空格切换本机的输入语言；只有一种时，它会发送到远程计算机。下次点击进入桌面时生效。"
 draft = "machine"
 
 [msg.ae181f75b6dd58c7]
@@ -28558,6 +28553,11 @@ draft = "machine"
 ctx = "tunnel form"
 src = "Target"
 tgt = "目标"
+draft = "machine"
+
+[msg.e173e7c58e19c5fd]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
 draft = "machine"
 
 [msg.e18016946879fdb7]

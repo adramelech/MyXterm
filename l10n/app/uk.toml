@@ -15932,6 +15932,11 @@ src = "font, typeface, text"
 tgt = "шрифт, гарнітура, текст"
 draft = "machine"
 
+[msg.7bc4a629d876320d]
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "Клавіша Windows, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc і Ctrl+Shift+Esc працюють на віддаленому комп’ютері, поки клавіатура у вкладки RDP: завжди або лише на весь екран. {keys} повертає клавіатуру. Win+L і Ctrl+Alt+Del завжди лишаються тут. Win+Пробіл перемикає мову введення цього комп’ютера, якщо їх кілька, а якщо мова одна, йде на віддалений комп’ютер. Діє з наступного клацання по робочому столу."
+draft = "machine"
+
 [msg.7bee2afbc4a05e19]
 src = "Type the full path of the shell, or choose one from the list."
 tgt = "Введіть повний шлях до оболонки або виберіть її зі списку."
@@ -17575,11 +17580,6 @@ draft = "machine"
 ctx = "reset all shortcuts"
 src = "Cancel"
 tgt = "Скасувати"
-draft = "machine"
-
-[msg.890305e252797b9a]
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-tgt = "Клавіша Super, Alt+Tab та інші сполучення робочого середовища працюють на віддаленому комп’ютері, поки клавіатура у вкладки RDP: завжди або лише на весь екран. Ctrl+Shift+Пробіл повертає клавіатуру. У Wayland робоче середовище може спершу запитати, а деякі сполучення можуть лишитися тут. Діє з наступного клацання по робочому столу."
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -22240,11 +22240,6 @@ draft = "machine"
 ctx = "text encoding"
 src = "Japanese"
 tgt = "Японське"
-draft = "machine"
-
-[msg.ae17377a68b52732]
-src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-tgt = "Клавіша Windows, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc і Ctrl+Shift+Esc працюють на віддаленому комп’ютері, поки клавіатура у вкладки RDP: завжди або лише на весь екран. Ctrl+Shift+Пробіл повертає клавіатуру. Win+L і Ctrl+Alt+Del завжди лишаються тут. Win+Пробіл перемикає мову введення цього комп’ютера, якщо їх кілька, а якщо мова одна, йде на віддалений комп’ютер. Діє з наступного клацання по робочому столу."
 draft = "machine"
 
 [msg.ae181f75b6dd58c7]
@@ -29128,6 +29123,11 @@ draft = "machine"
 ctx = "tunnel form"
 src = "Target"
 tgt = "Ціль"
+draft = "machine"
+
+[msg.e173e7c58e19c5fd]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "Клавіша Super, Alt+Tab та інші сполучення робочого середовища працюють на віддаленому комп’ютері, поки клавіатура у вкладки RDP: завжди або лише на весь екран. {keys} повертає клавіатуру. У Wayland робоче середовище може спершу запитати, а деякі сполучення можуть лишитися тут. Діє з наступного клацання по робочому столу."
 draft = "machine"
 
 [msg.e18016946879fdb7]

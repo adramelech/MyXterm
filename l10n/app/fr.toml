@@ -15932,6 +15932,11 @@ src = "font, typeface, text"
 tgt = "police, caractères, texte"
 draft = "machine"
 
+[msg.7bc4a629d876320d]
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "La touche Windows, Win+R, Win+E, Alt+Tab, Alt+Échap, Ctrl+Échap et Ctrl+Maj+Échap agissent sur l’ordinateur distant tant qu’un onglet RDP a le clavier, toujours ou en plein écran seulement. {keys} rend le clavier. Win+L et Ctrl+Alt+Suppr restent toujours ici. Win+Espace change la langue de saisie de cet ordinateur s’il en a plusieurs ; s’il n’en a qu’une, il va à l’ordinateur distant. S’applique au prochain clic dans un bureau."
+draft = "machine"
+
 [msg.7bee2afbc4a05e19]
 src = "Type the full path of the shell, or choose one from the list."
 tgt = "Saisissez le chemin complet du shell ou choisissez-en un dans la liste."
@@ -17575,11 +17580,6 @@ draft = "machine"
 ctx = "reset all shortcuts"
 src = "Cancel"
 tgt = "Annuler"
-draft = "machine"
-
-[msg.890305e252797b9a]
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-tgt = "La touche Super, Alt+Tab et les autres raccourcis de l’environnement de bureau agissent sur l’ordinateur distant tant qu’un onglet RDP a le clavier, toujours ou en plein écran seulement. Ctrl+Maj+Espace rend le clavier. Avec Wayland, le bureau peut d’abord demander votre accord, et certains raccourcis peuvent rester ici. S’applique au prochain clic dans un bureau."
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -22240,11 +22240,6 @@ draft = "machine"
 ctx = "text encoding"
 src = "Japanese"
 tgt = "Japonais"
-draft = "machine"
-
-[msg.ae17377a68b52732]
-src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-tgt = "La touche Windows, Win+R, Win+E, Alt+Tab, Alt+Échap, Ctrl+Échap et Ctrl+Maj+Échap agissent sur l’ordinateur distant tant qu’un onglet RDP a le clavier, toujours ou en plein écran seulement. Ctrl+Maj+Espace rend le clavier. Win+L et Ctrl+Alt+Suppr restent toujours ici. Win+Espace change la langue de saisie de cet ordinateur s’il en a plusieurs ; s’il n’en a qu’une, il va à l’ordinateur distant. S’applique au prochain clic dans un bureau."
 draft = "machine"
 
 [msg.ae181f75b6dd58c7]
@@ -29128,6 +29123,11 @@ draft = "machine"
 ctx = "tunnel form"
 src = "Target"
 tgt = "Cible"
+draft = "machine"
+
+[msg.e173e7c58e19c5fd]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "La touche Super, Alt+Tab et les autres raccourcis de l’environnement de bureau agissent sur l’ordinateur distant tant qu’un onglet RDP a le clavier, toujours ou en plein écran seulement. {keys} rend le clavier. Avec Wayland, le bureau peut d’abord demander votre accord, et certains raccourcis peuvent rester ici. S’applique au prochain clic dans un bureau."
 draft = "machine"
 
 [msg.e18016946879fdb7]
