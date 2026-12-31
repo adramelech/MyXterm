@@ -134,6 +134,8 @@ pub(super) trait Source: Sized + 'static {
     fn refresh(v: &mut ListSheet<Self>, cx: &mut Context<ListSheet<Self>>);
     /// `typed` is what is in the search field.
     fn lines(&self, typed: &str) -> Vec<Line>;
+    /// Something else is in the search field now.
+    fn typed(_: &mut ListSheet<Self>, _: &mut Context<ListSheet<Self>>) {}
     /// What stands above the search: whose list this is. Each with whether it is a plate of an environment.
     fn whose(&self, cx: &App) -> (Option<String>, String);
     /// What can be done with the row `i` of [`Self::lines`]; the first is what Enter does.
@@ -258,6 +260,7 @@ impl<S: Source> ListSheet<S> {
             (v.mark, v.lost) = (None, false);
             // The first that matches.
             v.shown.clear();
+            S::typed(v, cx);
             v.changed(cx);
             v.fresh = None;
         });

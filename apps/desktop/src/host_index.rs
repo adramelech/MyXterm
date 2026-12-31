@@ -160,11 +160,37 @@ pub struct PaletteHosts {
     /// Per text: where it ends in `text`, and its length in chars.
     ends: Vec<u32>,
     chars: Vec<u32>,
+    /// The lower-cased notes of the hosts that have some, by host number.
+    notes: Vec<(u32, String)>,
     last: Option<(String, usize, HostHits)>,
 }
 
 /// Score bonus per text, in the order they are stored: a name outranks a label, a label the folder and environment.
 const BONUS: [i32; 3] = [2, 0, -3];
+/// A host that is found only by its notes: after the ones whose name or address matches.
+const IN_NOTES: i32 = -40;
+
+/// Whether all the lower-cased `words` stand in the lower-cased `notes`. Not fuzzily: a long note would match nearly
+/// everything.
+fn in_notes<'a>(mut words: impl Iterator<Item = &'a str>, notes: &str) -> bool {
+    words.all(|w| w.chars().count() > 2 && notes.contains(w))
+}
+
+/// The line of the notes that says why `query` found this host, when its name, address, folder and environment don't.
+pub fn note_that_fits(e: &Entry, query: &str) -> Option<String> {
+    let notes = e.notes.as_deref()?;
+    let mut one = PaletteHosts::default();
+    one.fill([e]);
+    one.notes.clear();
+    if query.trim().is_empty() || one.score(query, 1).matched > 0 {
+        return None;
+    }
+    let query = query.to_lowercase();
+    let first = query.split_whitespace().next()?;
+    (notes.lines())
+        .find(|l| l.to_lowercase().contains(first))
+        .map(|l| l.trim().to_owned())
+}
 
 impl PaletteHosts {
     /// The texts of `hosts` (saved sessions, then imports).
@@ -172,6 +198,7 @@ impl PaletteHosts {
         self.text.clear();
         self.ends.clear();
         self.chars.clear();
+        self.notes.clear();
         self.last = None;
         let push = |this: &mut Self, s: &str| {
             let low = s.to_lowercase();
@@ -179,7 +206,10 @@ impl PaletteHosts {
             this.ends.push(this.text.len() as u32);
             this.chars.push(low.chars().count() as u32);
         };
-        for e in hosts {
+        for (i, e) in hosts.into_iter().enumerate() {
+            if let Some(n) = e.notes.as_deref().filter(|n| !n.is_empty()) {
+                self.notes.push((i as u32, n.to_lowercase()));
+            }
             push(self, &e.name);
             push(self, &e.label());
             push(
@@ -217,6 +247,7 @@ impl PaletteHosts {
         let words: Vec<&str> = lowered.split_whitespace().collect();
         let mut hits = HostHits::default();
         let mut start = 0usize;
+        let mut notes = self.notes.iter().peekable();
         for (host, (ends, chars)) in self.ends.chunks(3).zip(self.chars.chunks(3)).enumerate() {
             let mut best: Option<i32> = None;
             for k in 0..3 {
@@ -226,6 +257,12 @@ impl PaletteHosts {
                 if let Some(s) = score_lowered(words.iter().copied(), hay, chars[k] as usize) {
                     best = best.max(Some(s + BONUS[k]));
                 }
+            }
+            let note = notes.next_if(|n| n.0 as usize == host);
+            if let (None, Some((_, text)), false) = (best, note, words.is_empty())
+                && in_notes(words.iter().copied(), text)
+            {
+                best = Some(IN_NOTES);
             }
             let Some(score) = best else { continue };
             hits.matched += 1;
@@ -244,6 +281,27 @@ impl PaletteHosts {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// SRCH-001: a session is found by its notes, after those with the name, and the row can say why.
+    #[test]
+    fn a_host_is_found_by_its_notes() {
+        let mut a = myxterm_sessions::entry("db1", "10.0.0.1", None, None);
+        a.notes = Some("owner: Miller\nTicket CHG-4711, reboot on Sundays".into());
+        let b = myxterm_sessions::entry("chg-box", "10.0.0.2", None, None);
+        let mut p = PaletteHosts::default();
+        p.refresh((0, 0), [&a, &b]);
+        let hosts = |h: &HostHits| h.top.iter().map(|t| t.1).collect::<Vec<_>>();
+        assert_eq!(hosts(p.hits("chg", 10)), [1, 0]);
+        assert_eq!(hosts(p.hits("miller sundays", 10)), [0]);
+        assert_eq!(p.hits("ow", 10).matched, 0, "too short for a note");
+        assert_eq!(p.hits("millar", 10).matched, 0, "not fuzzily");
+        assert_eq!(
+            note_that_fits(&a, "chg-4711").as_deref(),
+            Some("Ticket CHG-4711, reboot on Sundays")
+        );
+        assert_eq!(note_that_fits(&a, "db1"), None);
+    }
+
     use crate::host_index_reference as old;
 
     /// A small deterministic generator (no dependency, same data on every run).

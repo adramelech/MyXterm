@@ -149,6 +149,24 @@ impl Workspace {
         self.activate(i, window, cx);
     }
 
+    /// The same from `at` on (SRCH-001).
+    pub(super) fn play_recording_at(
+        &mut self,
+        path: PathBuf,
+        at: std::time::Duration,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.play_recording(path.clone(), window, cx);
+        for t in &self.tabs {
+            if let Tab::Replay(v) = t
+                && v.read(cx).path() == path
+            {
+                v.update(cx, |v, cx| v.seek(at, cx));
+            }
+        }
+    }
+
     /// The Recordings tab, if there is one, reads its folder again.
     fn recordings_changed(&self, cx: &mut Context<Self>) {
         for t in &self.tabs {

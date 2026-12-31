@@ -298,6 +298,7 @@ actions!(
         HostContainers,
         KubePods,
         TailnetDevices,
+        SearchOutput,
         VirtualMachines,
         ConnectionDetails,
         TerminalColours,

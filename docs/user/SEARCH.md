@@ -1,0 +1,26 @@
+# Find anything
+
+## The command box
+
+⌘K on macOS, Ctrl+Shift+K on Windows and Linux. What you type is looked for in
+
+- open tabs and saved sessions: name, address, folder, environment, and the session's **notes** (words of three characters
+  or more; the row then shows the line of the notes)
+- commands and settings, in your language and in English
+- snippets, workspaces and saved tunnels. A tunnel's row opens the Tunnels page and starts nothing.
+
+The last row, **Search logs and recordings for “…”**, looks for the same text in what terminals showed.
+
+## Search logs and recordings
+
+Also as **Search logs and recordings…** in the command box. It reads the [session logs](SESSION_LOGS.md) in the log folder and
+the [recordings](RECORDINGS.md) of this computer, the newest file first, and finds a text anywhere in a line. Capital and small
+letters are the same; there are no patterns.
+
+- **Enter** on a line of a log shows the lines around it. Esc goes back to the list.
+- **Enter** on a line of a recording plays it from two seconds before.
+- **Copy the line** and **Show in the file manager** are below the list; Tab goes there.
+
+Only what was logged or recorded can be found: turn on **Log sessions** in Settings > Logging to have it for every session.
+Nothing is sent anywhere and no index is written; the files are read while the window is open. At most 1,000 lines are listed,
+100 of one file. A log compressed with gzip isn't read.

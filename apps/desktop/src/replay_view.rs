@@ -194,7 +194,7 @@ impl ReplayView {
         }
     }
 
-    fn seek(&mut self, to: Duration, cx: &mut Context<Self>) {
+    pub(crate) fn seek(&mut self, to: Duration, cx: &mut Context<Self>) {
         if let Ok(p) = &self.player {
             let to = p.state().length.map_or(to, |l| to.min(l));
             self.session.selection_clear();

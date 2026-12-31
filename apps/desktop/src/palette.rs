@@ -179,6 +179,10 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "pve hypervisor vm lxc start stop"
         ),
+        "a-search-output" => tr!(
+            ctx = "palette search words",
+            "find grep output history text session log"
+        ),
         "a-tailnet" => tr!(ctx = "palette search words", "tailnet vpn network machines"),
         "a-keys" => tr!(
             ctx = "palette search words",
@@ -1292,6 +1296,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             VirtualMachines
         ),
         p!(
+            "a-search-output",
+            TOOLS,
+            "search",
+            tr!("Search logs and recordings\u{2026}"),
+            SearchOutput
+        ),
+        p!(
             "a-tailnet",
             TOOLS,
             "globe",
@@ -1554,6 +1565,10 @@ pub enum Item {
     Setting(usize),
     /// A snippet, by id: its text goes into the terminal in front, without Enter (AUTO-001).
     Snippet(String),
+    /// A saved tunnel, by id: opens the Tunnels page, starts nothing.
+    Tunnel(String),
+    /// Look for what was typed in the session logs and recordings (SRCH-001).
+    Output(String),
 }
 
 impl Item {
@@ -1569,6 +1584,8 @@ impl Item {
             }
             Item::Snippet(_) => Some(tr!(ctx = "palette group", "Snippets")),
             Item::Setting(_) => Some(tr!(ctx = "palette group", "Settings")),
+            Item::Tunnel(_) => Some(tr!(ctx = "palette group", "Tunnels")),
+            Item::Output(_) => Some(tr!(ctx = "palette group", "Logs and recordings")),
             Item::Connect(_) => None,
         }
     }
@@ -1585,6 +1602,32 @@ pub struct TabRow {
     /// 0 = activated most recently.
     pub recency: usize,
 }
+
+/// A saved tunnel as the palette sees it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TunnelRow {
+    pub id: String,
+    pub name: String,
+    /// `127.0.0.1:8080 → db1:5432`.
+    pub way: String,
+}
+
+/// The saved tunnels that match a typed query.
+pub fn tunnel_rows(query: &str, tunnels: &[TunnelRow]) -> Vec<Item> {
+    let mut rows: Vec<(i32, Item)> = (tunnels.iter())
+        .filter_map(|t| {
+            let name = fuzzy_score(query, &t.name).map(|s| s + 2);
+            let best = name.max(fuzzy_score(query, &t.way))?;
+            Some((best, Item::Tunnel(t.id.clone())))
+        })
+        .collect();
+    rows.sort_by_key(|r| std::cmp::Reverse(r.0));
+    rows.truncate(MAX_TUNNELS);
+    rows.into_iter().map(|r| r.1).collect()
+}
+
+/// At most this many tunnels.
+const MAX_TUNNELS: usize = 5;
 
 /// What the palette lists from (borrowed from the workspace for one query).
 pub struct Sources<'a> {
@@ -1994,13 +2037,23 @@ pub fn preselect(
             let only_host = items.iter().skip(1).all(|i| {
                 matches!(
                     i,
-                    Item::Command(_) | Item::Connect(_) | Item::Snippet(_) | Item::Setting(_)
+                    Item::Command(_)
+                        | Item::Connect(_)
+                        | Item::Snippet(_)
+                        | Item::Setting(_)
+                        | Item::Tunnel(_)
+                        | Item::Output(_)
                 )
             });
             ((only_host || named == Some(id.as_str())) && !prod(id)).then_some(0)
         }
         Item::Workspace(_) | Item::Template(_) | Item::Snippet(_) => None,
-        Item::Tab(_) | Item::Command(_) | Item::Connect(_) | Item::Setting(_) => Some(0),
+        Item::Tab(_)
+        | Item::Command(_)
+        | Item::Connect(_)
+        | Item::Setting(_)
+        | Item::Tunnel(_)
+        | Item::Output(_) => Some(0),
     }
 }
 
@@ -2061,6 +2114,8 @@ mod tests {
                 Item::Workspace(w) => format!("ws:{w}"),
                 Item::Template(w) => format!("tpl:{w}"),
                 Item::Snippet(s) => format!("snip:{s}"),
+                Item::Tunnel(t) => format!("tunnel:{t}"),
+                Item::Output(t) => format!("output:{t}"),
                 Item::Setting(i) => {
                     format!("set:{}", crate::workspace::settings_page::SETTINGS[*i].id)
                 }

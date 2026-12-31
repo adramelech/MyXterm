@@ -185,6 +185,8 @@ pub(crate) use tab_place::keeps_prod;
 mod list_sheet;
 #[path = "notices.rs"]
 pub(crate) mod notices;
+#[path = "output_search_view.rs"]
+mod output_search_view;
 #[path = "own_rules.rs"]
 mod own_rules;
 #[path = "paste_history.rs"]
@@ -1057,6 +1059,8 @@ pub struct Workspace {
     home_list_scroll: gpui::UniformListScrollHandle,
     /// The palette's host texts and the scored hosts of its last query (scored once per keystroke).
     palette_hosts: std::cell::RefCell<crate::host_index::PaletteHosts>,
+    /// The saved tunnels, read when the palette opens.
+    palette_tunnels: Vec<crate::palette::TunnelRow>,
     theme_choice: crate::app_settings::ThemeChoice,
     /// Command bar (DES-006): a layout row when pinned; when unpinned it takes no space and shows as an
     /// overlay only on an explicit request (`bar_peek`), so it never resizes a terminal.
@@ -1805,6 +1809,7 @@ impl Workspace {
             workspaces_scroll: crate::page_scroll::PageScroll::new(),
             home_list_scroll: gpui::UniformListScrollHandle::new(),
             palette_hosts: Default::default(),
+            palette_tunnels: Vec::new(),
             theme_choice: settings.theme,
             bar_pinned: settings.command_bar_pinned,
             bar_labels: settings.command_bar_labels,
@@ -9238,6 +9243,9 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &TailnetDevices, window, cx| {
                 ws.open_tailnet(window, cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &SearchOutput, window, cx| {
+                ws.search_output("", window, cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &VirtualMachines, window, cx| {
                 ws.open_virt(window, cx)
             }))
@@ -14403,6 +14411,7 @@ impl Workspace {
             },
         ));
         let win = here;
+        self.read_palette_tunnels(cx);
         self.palette = Some(PaletteState {
             input,
             selected: None,
@@ -14490,7 +14499,7 @@ impl Workspace {
             scored.refresh(key, hosts.iter().copied());
             scored.hits(query, crate::palette::MAX_ROWS).clone()
         };
-        crate::palette::items_with(
+        let (mut items, mut total) = crate::palette::items_with(
             query,
             &crate::palette::Sources {
                 tabs: &tabs,
@@ -14503,7 +14512,19 @@ impl Workspace {
                 settings: &settings_page::SETTINGS,
             },
             &hits,
-        )
+        );
+        let typed = query.trim();
+        if !typed.is_empty() {
+            let tunnels = crate::palette::tunnel_rows(typed, &self.palette_tunnels);
+            total += tunnels.len();
+            items.extend(tunnels);
+            // The last row: what was typed may stand in something a terminal showed.
+            if output_search_view::worth_it(typed) && !crate::palette::looks_like_connect(typed) {
+                items.push(PaletteItem::Output(typed.to_owned()));
+                total += 1;
+            }
+        }
+        (items, total)
     }
 
     /// Runs a row. `alt`: ⇧↩ on a host opens another tab; ⌘↩ (Ctrl+↩) on a typed destination saves it first.
@@ -14567,6 +14588,8 @@ impl Workspace {
             PaletteItem::Workspace(id) => self.open_saved_workspace(&id, window, cx),
             PaletteItem::Template(id) => self.open_template(&id, window, cx),
             PaletteItem::Snippet(id) => self.use_snippet(&id, window, cx),
+            PaletteItem::Tunnel(_) => self.open_tunnels(window, cx),
+            PaletteItem::Output(text) => self.search_output(&text, window, cx),
             PaletteItem::Setting(i) => {
                 if let Some(d) = settings_page::SETTINGS.get(i) {
                     self.open_settings_at(d, window, cx);
@@ -14716,9 +14739,11 @@ impl Workspace {
                             (
                                 glyph,
                                 e.name.clone(),
-                                match mark {
-                                    Some(m) => format!("{m}  {}", e.label()),
-                                    None => e.label(),
+                                match (crate::host_index::note_that_fits(e, &query), mark) {
+                                    // Found by its notes: what they say.
+                                    (Some(note), _) => note,
+                                    (None, Some(m)) => format!("{m}  {}", e.label()),
+                                    (None, None) => e.label(),
                                 },
                                 e.environment.clone(),
                             )
@@ -14769,6 +14794,21 @@ impl Workspace {
                             None => continue,
                         }
                     }
+                    PaletteItem::Tunnel(id) => {
+                        match self.palette_tunnels.iter().find(|t| t.id == *id) {
+                            Some(t) => ("link".into(), t.name.clone(), t.way.clone(), None),
+                            None => continue,
+                        }
+                    }
+                    PaletteItem::Output(t) => (
+                        "search".into(),
+                        tr!(
+                            "Search logs and recordings for \u{201c}{text}\u{201d}",
+                            text = t
+                        ),
+                        String::new(),
+                        None,
+                    ),
                     // R1 Q8: the row says what Enter does and how much.
                     PaletteItem::Workspace(id) | PaletteItem::Template(id) => {
                         match self
@@ -14913,7 +14953,11 @@ impl Workspace {
                                     .child(tr!("Connect to PROD")),
                             ),
                     ),
-                    PaletteItem::Host(_) | PaletteItem::Tab(_) | PaletteItem::Setting(_) => {
+                    PaletteItem::Host(_)
+                    | PaletteItem::Tab(_)
+                    | PaletteItem::Setting(_)
+                    | PaletteItem::Tunnel(_)
+                    | PaletteItem::Output(_) => {
                         hints.child(hint(&["↩"], tr!(ctx = "palette hint", "Open")))
                     }
                     PaletteItem::Command(_) => {

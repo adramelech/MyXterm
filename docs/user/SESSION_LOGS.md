@@ -114,3 +114,7 @@ share a saved file.
 - Header lines can be imitated by the remote host. A log is a record of what was received, not evidence. With per-line
   timestamps on, real output lines carry a timestamp and header lines don't. A missing footer is normal after a crash
   or a lost connection.
+
+How far back a terminal goes is **Settings > Terminal > Lines to scroll back**: 1,000 to 100,000 lines. A log has no such limit.
+
+Search in all of them at once: [Find anything](SEARCH.md).

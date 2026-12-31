@@ -1,0 +1,17 @@
+[package]
+name = "myxterm-output-search"
+version = "0.1.0"
+publish = false
+description = "Finds a text in what terminals showed: session logs and recordings on this computer (SRCH-001); no UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-recording = { path = "../recording" }
+myxterm-sessionlog = { path = "../sessionlog" }
+# Already in the lockfile (highlighting).
+regex = "1"
+
+[dev-dependencies]
+tempfile = "3"

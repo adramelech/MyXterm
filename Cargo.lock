@@ -4257,6 +4257,7 @@ dependencies = [
  "myxterm-nettools",
  "myxterm-open-running",
  "myxterm-os-unlock",
+ "myxterm-output-search",
  "myxterm-output-watch",
  "myxterm-package-identity",
  "myxterm-paste-upload",
@@ -4599,6 +4600,16 @@ dependencies = [
  "windows-future 0.3.2",
  "zbus 5.19.2",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-output-search"
+version = "0.1.0"
+dependencies = [
+ "myxterm-recording",
+ "myxterm-sessionlog",
+ "regex",
+ "tempfile",
 ]
 
 [[package]]

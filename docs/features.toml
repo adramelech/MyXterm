@@ -1729,10 +1729,16 @@ id = "SRCH-001"
 name = "Unified search (sessions, notes, tags, snippets, tunnels, workspaces, logs)"
 area = "search"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M11 T11.5"
+acceptance = '''
+1. The command box finds open tabs, sessions (name, address, folder, environment, notes), commands, settings, snippets, workspaces and saved tunnels; a hit in the notes comes after one in the name, and a tunnel is never started from there. [all]
+2. A text of three characters or more is found in session logs and recordings, whatever its case and with escape sequences removed; a log opens at the line, a recording plays from the time. [all]
+3. The search is bounded (files, lines, lines of one file, bytes of one line), follows no links, writes nothing, and ends when the sheet closes or the text changes. [all]
+'''
+notes = "2026-12-31: the command box finds tabs, sessions (name, address, folder, environment and now notes), commands, snippets, settings, workspaces and saved tunnels, and offers a search in session logs and recordings: a sheet with the lines, newest file first, the lines around one, or the recording from there. crates/output-search: bounded (20,000 files, 1,000 lines, 100 of one file, 64 KB of a line), no index, no links followed, ends when the sheet closes. Open: search inside the terminals that are open now, tags; not hand-tested."
 
 [[feature]]
 id = "APPL-001"
