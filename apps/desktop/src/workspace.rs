@@ -1191,7 +1191,7 @@ pub struct Workspace {
     history: sidebar_history::HistoryPanel,
     /// Its other half: the load of the host in front (MON-001).
     monitor: sidebar_monitor::MonitorPanel,
-    /// "tmux sessions…" while it is open (SSH-108).
+    /// "tmux sessions…" or "GNU Screen sessions…" while it is open (SSH-108, TERM-149).
     tmux_pick: Option<tmux_view::TmuxPick>,
     /// The tmux sessions open as tabs (TERM-113).
     tmux: Vec<tmux_tabs::Group>,
@@ -7271,7 +7271,7 @@ impl Workspace {
                     first.view.read(cx).program_title(),
                 );
                 let mut title = crate::open_split::title(&name, places.len());
-                // A tab that shows a tmux session says which one (SSH-108).
+                // A tab that shows a session of tmux or Screen says which one (SSH-108, TERM-149).
                 if let [p] = t.panes.as_slice()
                     && let Identity::Ssh(target) = p.view.read(cx).identity()
                     && let Some(note) = tmux_view::tab_note(target)
@@ -8900,7 +8900,10 @@ impl Workspace {
                 ws.duplicate_tab_with(ws.active_in(window), true, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &TmuxSessions, window, cx| {
-                ws.open_tmux_picker(window, cx)
+                ws.open_tmux_picker(tmux_view::Kind::Tmux, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ScreenSessions, window, cx| {
+                ws.open_tmux_picker(tmux_view::Kind::Screen, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &TmuxZoom, window, cx| {
                 ws.tmux_zoom(window, cx)

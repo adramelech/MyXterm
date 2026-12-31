@@ -273,6 +273,7 @@ actions!(
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
+        ScreenSessions,
         TmuxZoom,
         TmuxEndWindow,
         PasteHistory,

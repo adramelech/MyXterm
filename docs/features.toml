@@ -3039,7 +3039,7 @@ tier = "P1"
 status = "in_progress"
 test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
-notes = "2026-12-25: crates/tmux (command, parser, names; tried against tmux 3.2a on a lab Linux host) and the list in the app (palette). Not done: screen, ending a session from the list. Tried in the app on Windows 11 (list, attach, back in the session after a cut connection)."
+notes = "2026-12-25: crates/tmux (command, parser, names; tried against tmux 3.2a on a lab Linux host) and the list in the app (palette). Not done: ending a session from the list. GNU Screen is TERM-149. Tried in the app on Windows 11 (list, attach, back in the session after a cut connection)."
 
 [[feature]]
 id = "SSH-109"
@@ -3959,11 +3959,11 @@ id = "TERM-149"
 name = "GNU Screen: list the sessions of a host and open one in a tab"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "User request (Lemmy)"
-notes = "Screen has no control mode, so its windows stay inside one tab, unlike tmux."
+notes = "2026-12-31: crates/tmux (module screen: command, parser, names) and the list in the app (palette: GNU Screen sessions). Tested with a real Screen 4.00.03 on macOS, not yet through SSH on a Linux host by hand. Screen has no control mode, so its windows stay inside one tab, unlike tmux."
 acceptance = '''
 1. The screen sessions of a host are listed and one opens in a tab; after a reconnect the tab opens the same one again, never by itself for PROD. [all]
 '''

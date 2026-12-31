@@ -592,6 +592,22 @@ fn a_reconnect_stays_in_the_container() {
     let mut again = host.clone();
     again.stay_in(&tmux);
     assert_eq!(again.options.remote_command, tmux.options.remote_command);
+    // One of Screen too (TERM-149), also a new one: it is found again by its name.
+    use myxterm_tmux::screen;
+    for t in [
+        screen::Target::Running {
+            pid: 12,
+            name: Some("web".into()),
+        },
+        screen::Target::Named("main".into()),
+    ] {
+        let mut tab = host.clone();
+        tab.options.remote_command = screen::open(&t);
+        let mut again = host.clone();
+        again.stay_in(&tab);
+        assert!(again.options.remote_command.is_some());
+        assert_eq!(again.options.remote_command, tab.options.remote_command);
+    }
     // The session's own command isn't carried over from what the tab ran before the session was edited.
     let mut plain = host.clone();
     plain.options.remote_command = Some("sudo -i".into());

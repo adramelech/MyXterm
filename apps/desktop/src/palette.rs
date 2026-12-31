@@ -1174,6 +1174,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("tmux sessions of this host\u{2026}"),
             TmuxSessions
         ),
+        p!(
+            "a-screen",
+            TOOLS,
+            "terminal",
+            tr!("GNU Screen sessions\u{2026}"),
+            ScreenSessions
+        ),
         // TERM-113: for a tab that shows a tmux window; anywhere else they say so.
         p!(
             "a-tmux-zoom",

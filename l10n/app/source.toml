@@ -4076,6 +4076,11 @@ ctx = "import summary"
 src = "{sessions} {place}"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.20fa23c0ceb3c2b1]
+kind = "plain"
+src = "open elsewhere"
+files = ["apps/desktop/src/tmux_view.rs"]
+
 [msg.210987af12f572ea]
 kind = "plain"
 ctx = "background tint"
@@ -4389,6 +4394,11 @@ files = ["apps/desktop/src/session_details.rs"]
 kind = "plain"
 src = "Create folder “{path}” here"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.2381ca071ef91ec2]
+kind = "plain"
+src = "GNU Screen sessions…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.23896434f7ee2943]
 kind = "button"
@@ -9928,6 +9938,12 @@ files = ["apps/desktop/src/reach_view.rs"]
 kind = "plain"
 src = "Plain"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.4e574bdd35febd35]
+kind = "plain"
+ctx = "list name"
+src = "GNU Screen sessions"
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.4e9cf4249b714d72]
 kind = "plain"
@@ -18097,6 +18113,11 @@ kind = "safety"
 src = "SSH to {via}, then UNENCRYPTED"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.92283641824f3cbd]
+kind = "plain"
+src = "GNU Screen sessions can be listed in an SSH tab."
+files = ["apps/desktop/src/tmux_view.rs"]
+
 [msg.92283c9d78fa853d]
 kind = "plain"
 ctx = "setting search words"
@@ -21662,6 +21683,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "New output since you last looked at this tab"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.ae7c0f2915f2b26a]
+kind = "plain"
+src = "No GNU Screen session is running on this host."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.ae84df1335f21beb]
 kind = "plain"
@@ -28606,6 +28632,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "Upload files… (or drop them on the list)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.e348b5da235230c9]
+kind = "plain"
+src = "GNU Screen isn't installed on this host."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.e349d2891f1582b2]
 kind = "plain"

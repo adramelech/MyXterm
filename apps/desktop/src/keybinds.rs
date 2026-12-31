@@ -178,6 +178,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("duplicate-tab", "a-tab-dup", [], [], DuplicateTab),
         def!("duplicate-tab-new-sign-in", "a-tab-dup-new", [], [], DuplicateTabNewSignIn),
         def!("tmux-sessions", "a-tmux", [], [], TmuxSessions),
+        def!("screen-sessions", "a-screen", [], [], ScreenSessions),
         def!("tmux-zoom", "a-tmux-zoom", [], [], TmuxZoom),
         def!("tmux-end-window", "a-tmux-end", [], [], TmuxEndWindow),
         def!("serial-lines", "a-serial-lines", [], [], SerialLines),

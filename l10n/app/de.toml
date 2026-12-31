@@ -4129,6 +4129,11 @@ src = "{sessions} {place}"
 tgt = "{sessions} {place}"
 draft = "machine"
 
+[msg.20fa23c0ceb3c2b1]
+src = "open elsewhere"
+tgt = "anderswo geöffnet"
+draft = "machine"
+
 [msg.210987af12f572ea]
 ctx = "background tint"
 src = "Own colour"
@@ -4442,6 +4447,11 @@ draft = "machine"
 [msg.237d3048304376c5]
 src = "Create folder “{path}” here"
 tgt = "Ordner „{path}“ hier anlegen"
+draft = "machine"
+
+[msg.2381ca071ef91ec2]
+src = "GNU Screen sessions…"
+tgt = "GNU-Screen-Sitzungen…"
 draft = "machine"
 
 [msg.23896434f7ee2943]
@@ -10036,6 +10046,12 @@ draft = "machine"
 [msg.4e5488477bc10b6f]
 src = "Plain"
 tgt = "Einfach"
+draft = "machine"
+
+[msg.4e574bdd35febd35]
+ctx = "list name"
+src = "GNU Screen sessions"
+tgt = "GNU-Screen-Sitzungen"
 draft = "machine"
 
 [msg.4e9cf4249b714d72]
@@ -18275,6 +18291,11 @@ src = "SSH to {via}, then UNENCRYPTED"
 tgt = "SSH zu {via}, dann UNVERSCHLÜSSELT"
 draft = "machine"
 
+[msg.92283641824f3cbd]
+src = "GNU Screen sessions can be listed in an SSH tab."
+tgt = "GNU-Screen-Sitzungen lassen sich in einem SSH-Tab auflisten."
+draft = "machine"
+
 [msg.92283c9d78fa853d]
 ctx = "setting search words"
 src = "log, rotate, rotation, size, split, limit"
@@ -21877,6 +21898,11 @@ draft = "machine"
 [msg.ae630fc0db01ea85]
 src = "New output since you last looked at this tab"
 tgt = "Neue Ausgabe, seit Sie diesen Tab zuletzt angesehen haben"
+draft = "machine"
+
+[msg.ae7c0f2915f2b26a]
+src = "No GNU Screen session is running on this host."
+tgt = "Auf diesem Host läuft keine GNU-Screen-Sitzung."
 draft = "machine"
 
 [msg.ae84df1335f21beb]
@@ -28890,6 +28916,11 @@ draft = "machine"
 [msg.e34830f483deb136]
 src = "Upload files… (or drop them on the list)"
 tgt = "Dateien hochladen… (oder auf die Liste ziehen)"
+draft = "machine"
+
+[msg.e348b5da235230c9]
+src = "GNU Screen isn't installed on this host."
+tgt = "GNU Screen ist auf diesem Host nicht installiert."
 draft = "machine"
 
 [msg.e349d2891f1582b2]
