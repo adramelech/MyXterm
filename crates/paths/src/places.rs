@@ -60,6 +60,8 @@ pub const PLACES: &[Place] = &[
         &[
             "ftp-plain-consent.toml",
             "forward-consent.toml",
+            "knock-consent.toml",
+            "anti-idle.toml",
             "rdp_folders.txt",
         ],
     ),
@@ -168,6 +170,7 @@ mod tests {
             ("policy.toml", "read only: the organisation's"),
             ("restore.json", "inside history"),
             ("new.json", "inside history"),
+            ("received.json", "inside icons"),
             (
                 "MyXtermSelfCheckChild.txt",
                 "written by the self-check, then removed",
@@ -207,7 +210,9 @@ mod tests {
                 for line in code.lines().map(str::trim_start) {
                     // Where a name becomes a path of ours: a constant, or a join.
                     if line.starts_with("//")
-                        || !(line.contains("const ") || line.contains("join("))
+                        || !["const ", "join(", "Kept::new("]
+                            .iter()
+                            .any(|w| line.contains(w))
                     {
                         continue;
                     }
