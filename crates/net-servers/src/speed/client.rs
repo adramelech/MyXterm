@@ -184,12 +184,15 @@ async fn test(
                         () = pour(&mut s, block, plan.rate, c) => {}
                         _ = stopped.wait_for(|s| *s) => {}
                     }
+                    // Nothing more goes out.
+                    drop(stopped);
                     // Open until the server has said that it counted.
                     std::future::pending().await
                 })
             }
         };
     }
+    drop(stopped);
     for (s, c) in udp.iter().zip(&meter.counts) {
         let (s, c) = (Arc::clone(s), Arc::clone(c));
         match plan.reverse {
@@ -227,12 +230,19 @@ async fn test(
             () = sleep_until(began + all + second) => break,
         }
     }
-    let own = meter.sums();
-    // A server that sends must get rid of what it has begun, so its data is still read.
-    let _ = stop.send(true);
-    if plan.udp && !plan.reverse {
-        work.abort_all();
-    }
+    let own = if plan.reverse {
+        // A server that sends must get rid of what it has begun, so its data is still read.
+        meter.sums()
+    } else {
+        // What goes out until the end counts: the server counts it, too.
+        if plan.udp {
+            work.shutdown().await;
+        } else {
+            let _ = stop.send(true);
+            let _ = timeout(Duration::from_secs(1), stop.closed()).await;
+        }
+        meter.sums()
+    };
     step(wire::put(&mut control, wire::END)).await?;
     wait_for(&mut control, wire::RESULTS).await?;
     let theirs = step(async {
