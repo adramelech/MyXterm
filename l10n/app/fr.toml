@@ -3101,6 +3101,11 @@ src = "Bundled, default"
 tgt = "Intégrée, par défaut"
 draft = "machine"
 
+[msg.190b1d0e79fe7a2d]
+src = "It can't be saved: {why}."
+tgt = "Enregistrement impossible : {why}."
+draft = "machine"
+
 [msg.1912ed802165b933]
 ctx = "connect stage"
 src = "Signing in…"
@@ -4468,6 +4473,12 @@ draft = "machine"
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "Il y en a plus que cette liste n’en montre."
+draft = "machine"
+
+[msg.237abeb39c1eb80d]
+ctx = "changed detail"
+src = "Save"
+tgt = "Enregistrer"
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -7966,6 +7977,11 @@ draft = "machine"
 [msg.3f435f0da9abcc86]
 src = "Cancel run"
 tgt = "Annuler l’exécution"
+draft = "machine"
+
+[msg.3f48c6468ad96de5]
+src = "Can't change the session: {why}."
+tgt = "Impossible de modifier la session : {why}."
 draft = "machine"
 
 [msg.3f5419b32d299b04]
@@ -19848,6 +19864,11 @@ src = "Forwards"
 tgt = "Redirections"
 draft = "machine"
 
+[msg.9d0f7f6c164d8a27]
+src = "tab to the other button, then ↩ · esc goes back to the field"
+tgt = "Tab pour l’autre bouton, puis ↩ · Esc revient au champ"
+draft = "machine"
+
 [msg.9d17cee424d742dd]
 src = "The backups can't be listed: {e}."
 tgt = "Impossible de lister les sauvegardes : {e}."
@@ -20674,6 +20695,12 @@ draft = "machine"
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Copie le fichier saisi dans votre dossier Téléchargements"
+draft = "machine"
+
+[msg.a3d24ff5e136770a]
+ctx = "changed detail"
+src = "Discard"
+tgt = "Abandonner"
 draft = "machine"
 
 [msg.a3d9e27a08bcbeba]
@@ -25037,6 +25064,11 @@ tgt_many = "{n} fichiers ne sont pas encore sur cet ordinateur ; l’application
 tgt_other = "{n} fichiers ne sont pas encore sur cet ordinateur ; l’application cloud doit encore les apporter."
 draft = "machine"
 
+[msg.c4b00ccc2e8174a3]
+src = "Discard changes or save?"
+tgt = "Abandonner les modifications ou enregistrer ?"
+draft = "machine"
+
 [msg.c4c9ceadb109cc0f]
 src = "Couldn't save preferences: {e}"
 tgt = "Impossible d’enregistrer les préférences : {e}"
@@ -26098,6 +26130,11 @@ draft = "machine"
 [msg.cc66db31f046f910]
 src = "Open in"
 tgt = "Ouvrir dans"
+draft = "machine"
+
+[msg.cc7fd9caa90ae458]
+src = "{field} of {name}: {old} → {new}"
+tgt = "{field} de {name} : {old} → {new}"
 draft = "machine"
 
 [msg.cc827a4f560f66b7]
@@ -32934,6 +32971,11 @@ draft = "machine"
 [msg.ff557a01ced7866f]
 src = "Presets"
 tgt = "Préréglages"
+draft = "machine"
+
+[msg.ff5f182d2ab9a54a]
+src = "Changed the details of {name}."
+tgt = "Détails de {name} modifiés."
 draft = "machine"
 
 [msg.ff684617be458fb1]

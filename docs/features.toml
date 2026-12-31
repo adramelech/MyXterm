@@ -3609,18 +3609,20 @@ notes = "No new dependency: the image and SVG code that GPUI brings along. An ic
 
 [[feature]]
 id = "SESS-128"
-name = "Session details below the session list: name, host, user, port and description"
+name = "Session details below the session list: name, host, user, port and description, edited in place"
 area = "sessions"
 tier = "P2"
 status = "implemented"
 test_status = "partial"
 source = "User request, 2026-12-24"
 acceptance = '''
-1. "Details" is a page of the panel below the session list (off at first, remembered; command box: Session details). It has the name, host, user name, protocol, port and description of the highlighted session; a folder shows its number of sessions, several rows how many are selected. The panel never changes its height by itself. [all]
+1. "Details" is a page of the panel below the session list (off at first, remembered; command box: Session details). It has the name, host, user name, protocol, port and description of the highlighted session, a description of several lines as one; a folder shows its number of sessions, several rows how many are selected. The panel never changes its height by itself. [all]
 2. A web address is shown without its query, which may hold a token. Notes that came from a team say so, with who signed them. [all]
-3. Nothing is changed here; the button on the first line opens the session window. [all]
+3. A click (or Enter on the focused value) edits it in place: Enter saves, Escape cancels, Tab goes to the next value. Leaving the field saves a name or a description. About a changed host, user or port it asks, with the old and the new value: Discard (which has the keyboard) or Save, which does what Enter does; Escape and a click beside the question go back to the field. Then what was clicked goes on. Another program in front asks nothing: the field stays as it is. A wrong value stays open with the reason, or can only be discarded. One change is one undo step. Protocol, a web address, and what a session type doesn't have, isn't edited. [all]
+4. Where the session window asks before it saves (another server, user or port of a PROD session), and for another server, user or port of a session with a saved login (its own, its proxy's or its gateway's), the session window opens with the new value; nothing is saved before Save there. [all]
+5. A locked list and hosts from ~/.ssh/config are shown and not changed. [all]
 '''
-notes = "Tests: session_details::tests."
+notes = "The checks are the session window's own (SessionEditor::with_detail). An S3 session shows and edits the host, port and access key ID of a server of its own; at Amazon only the address is shown. Tests: session_details::tests, sessions editing_a_session_is_one_undoable_operation."
 
 [[feature]]
 id = "SESS-124"

@@ -1050,6 +1050,32 @@ fn kind_name(k: Kind) -> &'static str {
     k.name()
 }
 
+/// A value that can be changed below the session list, without this window (`session_details`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Detail {
+    Name,
+    Host,
+    User,
+    Port,
+    Notes,
+}
+
+impl Detail {
+    /// It says where the session leads, or as whom.
+    pub fn leads(self) -> bool {
+        matches!(self, Detail::Host | Detail::User | Detail::Port)
+    }
+
+    /// The longest text of its field here.
+    pub fn max_len(self) -> usize {
+        match self {
+            Detail::Name => 128,
+            Detail::Host | Detail::User | Detail::Notes => 1024,
+            Detail::Port => 5,
+        }
+    }
+}
+
 /// The type tiles, in display order.
 const KINDS: [Kind; KIND_COUNT] = [
     Kind::Ssh,
@@ -2569,7 +2595,7 @@ impl SessionEditor {
     }
 
     /// The entry the form describes, validated. The error names the field.
-    fn build(&self, cx: &App) -> Result<Entry, String> {
+    pub(crate) fn build(&self, cx: &App) -> Result<Entry, String> {
         let mut e = self.base.clone();
         if self.kind != Kind::S3 {
             // Nothing of another type may make the file need a newer version (`[session.s3]` does).
@@ -3053,6 +3079,98 @@ impl SessionEditor {
             credential: self.proxy_credential.clone(),
         });
         Ok(())
+    }
+
+    /// The field of `detail` for the session's type.
+    fn detail_field(&self, detail: Detail) -> &Entity<TextInput> {
+        match detail {
+            Detail::Name => &self.name,
+            Detail::Host => &self.host,
+            Detail::User => &self.user,
+            Detail::Port => match self.kind {
+                Kind::Telnet => &self.telnet_port,
+                Kind::Rdp => &self.rdp_port,
+                Kind::Vnc => &self.vnc_port,
+                Kind::Ftp => &self.ftp_port,
+                Kind::S3 => &self.s3.port,
+                Kind::Ssh | Kind::Mosh | Kind::Web | Kind::Serial | Kind::Local => &self.port,
+            },
+            Detail::Notes => &self.notes,
+        }
+    }
+
+    /// `entry` with one value changed, and nothing else, or why this window would not save it like that.
+    pub fn with_detail(
+        entry: &Entry,
+        detail: Detail,
+        text: &str,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Result<Entry, String> {
+        // Neither concerns anything else in the session, which may be something this version can't save as it is.
+        let plain = none_if_empty(text.to_string());
+        match (detail, plain) {
+            (Detail::Name, Some(name)) => {
+                return Ok(Entry {
+                    name,
+                    ..entry.clone()
+                });
+            }
+            (Detail::Notes, notes) => {
+                return Ok(Entry {
+                    notes,
+                    ..entry.clone()
+                });
+            }
+            _ => {}
+        }
+        // A new form takes the keyboard; this one is never shown.
+        let focused = window.focused(cx);
+        let form = cx.new(|cx| {
+            SessionEditor::new(Some(entry), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        match focused {
+            Some(h) => window.focus(&h, cx),
+            None => window.blur(cx),
+        }
+        let field = form.read(cx).detail_field(detail).clone();
+        field.update(cx, |f, cx| f.set_text(text, cx));
+        let built = form.read(cx).build(cx)?;
+        let mut new = entry.clone();
+        match detail {
+            Detail::Name => new.name = built.name,
+            Detail::Host => {
+                new.host = built.host;
+                // An S3 server is typed with its port, too.
+                if new.kind == Kind::S3 {
+                    new.port = built.port;
+                }
+            }
+            Detail::User => new.user = built.user,
+            Detail::Port => new.port = built.port,
+            Detail::Notes => new.notes = built.notes,
+        }
+        Ok(new)
+    }
+
+    /// Fills in one value, with the keyboard in its field. Nothing is saved until the user presses Save.
+    pub fn fill_in(
+        &mut self,
+        detail: Detail,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let field = self.detail_field(detail).clone();
+        field.update(cx, |f, cx| f.set_text(text, cx));
+        window.focus(&field.focus_handle(cx), cx);
+        cx.notify();
+    }
+
+    /// The changes that wait for a second Save.
+    #[cfg(test)]
+    pub fn asks_to_confirm(&self) -> Vec<String> {
+        self.confirm.clone().unwrap_or_default()
     }
 
     fn risky_changes(&self, new: &Entry) -> Vec<String> {
