@@ -1322,6 +1322,8 @@ pub struct Workspace {
     saved_searches: Vec<String>,
     /// The Kubernetes contexts the user marked as production (CONT-001).
     prod_clusters: Vec<String>,
+    /// The contexts whose pods were shown last, newest first.
+    recent_clusters: Vec<String>,
     /// This computer's own kubectl may be asked (a field, so that the App Store edition is tested in every build).
     kubectl_here: bool,
     side_filter: Entity<TextInput>,
@@ -1987,6 +1989,7 @@ impl Workspace {
             home_focus: home_filter.focus_handle(cx),
             saved_searches: saved_search::checked(&settings.saved_searches),
             prod_clusters: kube_view::checked_marks(&settings.prod_clusters),
+            recent_clusters: kube_view::checked_recent(&settings.recent_clusters),
             kubectl_here: crate::platform::KUBECTL_HERE,
             side_filter: side_filter.clone(),
             home_filter: home_filter.clone(),
@@ -11772,6 +11775,7 @@ impl Workspace {
             collapsed_folders: self.tree.collapsed_for_settings(),
             saved_searches: self.saved_searches.clone(),
             prod_clusters: self.prod_clusters.clone(),
+            recent_clusters: self.recent_clusters.clone(),
             folded_groups: self.tree.folded.clone(),
             lock_arrangement: self.tree.locked,
             show_ssh_config: self.tree.show_ssh_config,

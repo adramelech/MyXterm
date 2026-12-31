@@ -418,6 +418,9 @@ pub struct Settings {
     /// The Kubernetes contexts marked as production (CONT-001); one whose name says so needs no mark.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prod_clusters: Vec<String>,
+    /// The Kubernetes contexts whose pods were shown last, newest first (at most [`RECENT_MAX`]); names only.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recent_clusters: Vec<String>,
     /// Groups of the Sessions tree whose rows are folded away ([`crate::session_tree::Group::fold_id`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub folded_groups: Vec<String>,
@@ -880,7 +883,7 @@ fn is_home_recent(n: &usize) -> bool {
     *n == home_recent()
 }
 
-/// `id` becomes the newest recent session (deduplicated, capped).
+/// `id` becomes the newest recent session or cluster (deduplicated, capped).
 pub fn push_recent(list: &mut Vec<String>, id: &str) {
     list.retain(|x| x != id);
     list.insert(0, id.to_string());
@@ -927,6 +930,7 @@ impl Default for Settings {
             collapsed_folders: None,
             saved_searches: Vec::new(),
             prod_clusters: Vec::new(),
+            recent_clusters: Vec::new(),
             folded_groups: Vec::new(),
             lock_arrangement: false,
             show_ssh_config: true,

@@ -4147,7 +4147,7 @@ tier = "P2"
 status = "in_progress"
 test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "2026-12-25: list, log, start, stop and restart of an SSH host's docker and podman containers (palette). 2026-12-26: Kubernetes contexts, namespaces, pods with containers and state, logs, delete and restart of a pod behind a question; clusters can be marked PROD. The commands were tried against k3s 1.37; tried by hand with k3s through SSH from Windows and Linux. Not done: port forwarding, containers of this computer. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
+notes = "2026-12-25: list, log, start, stop and restart of an SSH host's docker and podman containers (palette). 2026-12-26: Kubernetes contexts, namespaces, pods with containers and state, logs, delete and restart of a pod behind a question; clusters can be marked PROD. 2026-12-31: the clusters used last come first. The commands were tried against k3s 1.37; tried by hand with k3s through SSH from Windows and Linux. Not done: port forwarding, containers of this computer. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
 
 [[feature]]
 id = "VIRT-001"

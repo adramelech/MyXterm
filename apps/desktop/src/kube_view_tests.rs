@@ -443,6 +443,25 @@ fn choose_child(cx: &mut TestAppContext) {
     // Escape goes back to the clusters, then closes and gives the keyboard back.
     keys("escape", cx);
     v.read_with(cx, |v, _| assert_eq!(v.s.page, Page::Clusters));
+    // The one used last heads the list, and it stays so for the next time.
+    keys("down enter", cx);
+    assert!(
+        (host.asked()).contains(&Ask::Pods(cluster("shop-prod"), None).remote()),
+        "the second row"
+    );
+    keys("escape", cx);
+    assert_eq!(
+        rows(&v, cx),
+        ["shop-prod|used recently", "lab|kubectl's current context"]
+    );
+    host.asked();
+    cx.executor().advance_clock(Duration::from_secs(60));
+    cx.run_until_parked();
+    assert_eq!(host.asked(), [""; 0], "none is chosen by itself");
+    assert_eq!(
+        crate::app_settings::load().0.recent_clusters,
+        ["shop-prod", "lab"]
+    );
     keys("escape", cx);
     assert!(sheet(&ws, cx).is_none());
     ws.update_in(cx, |ws, window, cx| {
@@ -619,6 +638,16 @@ fn unsure_child(cx: &mut TestAppContext) {
     wait(cx);
     keys("tab enter", cx);
     assert_eq!(marks(cx), [""; 0]);
+}
+
+#[test]
+fn clusters_used_last_come_first_and_the_rest_keep_their_order() {
+    let mut list = ["a", "b", "c", "d"].map(cluster);
+    recent_first(&mut list, &["c".into(), "gone".into(), "b".into()]);
+    assert_eq!(list.each_ref().map(Cluster::as_str), ["c", "b", "a", "d"]);
+    let many: Vec<String> = (0..40).map(|i| format!("c{i}")).collect();
+    assert_eq!(checked_recent(&many).len(), crate::app_settings::RECENT_MAX);
+    assert!(checked_recent(&["a b".into(), "a\nb".into()]).is_empty());
 }
 
 #[test]

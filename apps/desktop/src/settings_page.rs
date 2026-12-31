@@ -1081,7 +1081,7 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
         section: "Hosts", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Recent hosts").into()),
         help: Msg(|| {
-            tr!("The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer.").into()
+            tr!("The last sessions you opened, shown at the top of Hosts, and the Kubernetes clusters you used last. Only their ids and names, kept on this computer.").into()
         }),
         synonyms: Syns(|| tr!(ctx = "setting search words", "history, recent, last used")),
         needs: Needs::Now,
@@ -1828,7 +1828,7 @@ impl Workspace {
             "click_goes_to_tab" => self.click_goes_to_tab != d.click_goes_to_tab,
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
             "ctrl_v_pastes" => self.ctrl_v_pastes != d.ctrl_v_pastes,
-            "recent" => !self.recent.is_empty(),
+            "recent" => !(self.recent.is_empty() && self.recent_clusters.is_empty()),
             "home_recent" => self.home_recent != d.home_recent,
             "log_sessions" => self.log_settings.enabled != d.logging.enabled,
             "log_folder" => self.log_settings.folder != d.logging.folder,
@@ -2024,7 +2024,10 @@ impl Workspace {
                 crate::terminal_view::set_highlight_rich(self.highlight_rich);
                 window.refresh();
             }
-            "recent" => self.recent.clear(),
+            "recent" => {
+                self.recent.clear();
+                self.recent_clusters.clear();
+            }
             "home_recent" => self.home_recent = d.home_recent,
             "plus_opens" => {
                 self.plus_opens = d.plus_opens;
@@ -3154,7 +3157,10 @@ impl Workspace {
             }
             "recent" => div()
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(setting_value(id, tr!("{n} saved", n = self.recent.len())))
+                .child(setting_value(id, tr!(
+                        "{n} saved",
+                        n = self.recent.len() + self.recent_clusters.len()
+                    )))
                 .into_any_element(),
             "log_sessions" => self
                 .switch(
