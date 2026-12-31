@@ -95,7 +95,7 @@ impl SessionEditor {
                 color::WARN,
                 tr!(
                     safety,
-                    "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+                    "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows; on Linux MyXterm can't tell)."
                 ),
             )
         } else {

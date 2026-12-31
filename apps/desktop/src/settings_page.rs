@@ -1288,7 +1288,7 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
             if cfg!(windows) {
                 tr!("The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop.", keys = RELEASE_CHORD).into()
             } else {
-                tr!("The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop.", keys = RELEASE_CHORD).into()
+                tr!("The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer; a lock shortcut you chose yourself goes to the remote computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop.", keys = RELEASE_CHORD).into()
             }
         }),
         synonyms: Syns(|| {

@@ -4950,16 +4950,25 @@ mod tests {
         assert!(crossed(&h).is_empty(), "a click sends nothing");
         cx.simulate_keystrokes("ctrl-v");
         assert_eq!(crossed(&h), ["Привет"]);
-        feed(&h, &vnc, cx, [Event::TextNotSent]);
-        assert!(notice(&vnc, cx).contains("Western European"));
-        copy("text", cx);
-        away(cx);
         let encrypted = cx.update(|_, cx| {
             let v = vnc.read(cx);
             !v.session.as_ref().unwrap().sequence().unencrypted()
         });
+        // Review REMOTE_DESKTOPS_CODE_R2: once for a connection after a paste, always after "Send clipboard".
+        let warned = "others on the network can read";
+        assert_eq!(notice(&vnc, cx).contains(warned), !encrypted);
+        feed(&h, &vnc, cx, [Event::TextNotSent]);
+        assert!(notice(&vnc, cx).contains("Western European"));
+        copy("again", cx);
+        cx.simulate_keystrokes("ctrl-v");
+        assert_eq!(crossed(&h), ["again"]);
+        assert!(!notice(&vnc, cx).contains(warned));
+        copy("text", cx);
+        away(cx);
         click_on("vnc-send-text", cx);
         assert_eq!(crossed(&h), ["text"]);
+        assert_eq!(notice(&vnc, cx).contains(warned), !encrypted);
+        assert!(notice(&vnc, cx).contains("Paste it there"));
         click_on("vnc-send-text", cx);
         assert_eq!(crossed(&h), ["text"], "again when asked to");
         // The session's own choice.
@@ -4981,6 +4990,9 @@ mod tests {
         click(&vnc, cx);
         assert_eq!(crossed(&h), ["inside SSH"]);
         away(cx);
+        click_on("vnc-send-text", cx);
+        crossed(&h);
+        assert!(!notice(&vnc, cx).contains(warned), "SSH encrypts it");
         // PROD: never by a click, and several lines only at the second choice.
         cx.update(|_, cx| {
             vnc.update(cx, |v, _| {

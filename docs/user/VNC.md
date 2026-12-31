@@ -23,6 +23,13 @@ encryption, and not what a password manager on macOS or Windows marked as secret
 letters. For Russian, Chinese or emoji, MyXterm then says that nothing was sent; use
 **Type clipboard as keys…** in the command box.
 
+On **Linux** MyXterm can't tell that a text came from a password manager. A server that asks for your text can then have
+a copied password as soon as you click into its desktop, before you paste. Switch the clipboard off for desktops you don't
+trust. This holds for RDP tabs, too.
+
+If the connection isn't encrypted, others on the network can read what you paste. The tab says so with the first paste and
+each time you choose **Send clipboard**.
+
 Settings > Remote desktop > **Clipboard in RDP and VNC tabs** turns it off for all sessions.
 
 ## Size of the picture
