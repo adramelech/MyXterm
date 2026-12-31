@@ -15276,6 +15276,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · остановлен здесь (сервер не подтвердил)"
 draft = "machine"
 
+[msg.779d7bd703a9cc4a]
+ctx = "remote desktop"
+src = "Press R to reconnect."
+tgt = "Нажмите R, чтобы переподключиться."
+draft = "machine"
+
 [msg.779ff29740122eda]
 ctx = "drop-down terminal"
 src = "Change key…"

@@ -526,6 +526,7 @@ impl Workspace {
                 f.kind = TabKind::Rdp;
                 f.address = true;
                 f.live_remote = v.read(cx).is_live();
+                f.dropped = v.read(cx).has_ended();
                 f.muted = v.read(cx).muted();
                 f.sharing = v.read(cx).sharing();
             }

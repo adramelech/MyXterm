@@ -146,6 +146,13 @@ pub fn upload(
     }
 }
 
+/// The connection ended: its picture goes. The next one has a framebuffer of its own that counts its sizes from the start,
+/// so tiles left over would pass for its own, in the old size at the top left (issue #475).
+pub fn forget(tiles: &mut Vec<Tile>, retired: &mut Vec<Arc<RenderImage>>, state: &mut Uploaded) {
+    retired.extend(tiles.drain(..).map(|t| t.image));
+    *state = Uploaded::default();
+}
+
 /// Paints `tiles` of a `remote` desktop letterboxed into `bounds`, aspect kept.
 ///
 /// Every tile edge is snapped to a whole device pixel (#354): at a fractional display scale (125 %, 150 %) or a

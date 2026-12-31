@@ -15273,6 +15273,11 @@ impl Workspace {
     /// "Reconnect this tab": every dropped pane of the active tab. PROD panes arm on the first run and
     /// reconnect on the second (or on R in the pane), like PROD multi-input.
     fn reconnect_dropped(&mut self, s: usize, cx: &mut Context<Self>) {
+        if let Some(Tab::Rdp(v)) = self.tabs.get(self.active_of(s)) {
+            // Live or ended: to its sign-in card, where Connect is pressed (issue #475).
+            v.clone().update(cx, |v, cx| v.reconnect(cx));
+            return;
+        }
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
             self.banner = Some(tr!("Open a terminal tab first.").to_owned());
             cx.notify();

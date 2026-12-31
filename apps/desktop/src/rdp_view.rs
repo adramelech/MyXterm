@@ -63,6 +63,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
 
+use crate::reconnect::KeyGuard;
 pub use crate::remote_view::capture::RELEASE_CHORD;
 use crate::remote_view::capture::{
     clipboard_chord, is_release_chord, mods, os_reserved, plain_tab,
@@ -1198,6 +1199,8 @@ pub struct RdpView {
     #[cfg(test)]
     handed_for_test: Option<Vec<String>>,
     uploaded: tiles::Uploaded,
+    /// Keeps what was typed for the desktop away from the ended card's keys.
+    ended_guard: KeyGuard,
     tiles: Vec<Tile>,
     retired: Vec<Arc<RenderImage>>,
     bounds: Rc<Cell<Bounds<Pixels>>>,
@@ -1525,6 +1528,7 @@ impl RdpView {
             handed_for_test: None,
             remote: (0, 0),
             uploaded: tiles::Uploaded::default(),
+            ended_guard: KeyGuard::default(),
             tiles: Vec::new(),
             retired: Vec::new(),
             bounds: Rc::new(Cell::new(Bounds::default())),
@@ -1939,6 +1943,7 @@ impl RdpView {
             return true;
         }
         self.send_win_keys();
+        self.ended_guard.typed(Instant::now());
         self.keyboard.note_down(&k.key);
         if is_release_chord(k) {
             self.release_keyboard(cx);
@@ -3527,6 +3532,7 @@ impl RdpView {
         if let Some(cl) = self.client.take() {
             cl.kill();
         }
+        self.forget_picture();
         self.outbox.clear();
         self.vault_task = None;
         self.folders_task = None;
@@ -3534,6 +3540,11 @@ impl RdpView {
         self.gateway.end();
         self.sequence = None;
         self.gate = PasswordGate::new(self.gate.source());
+    }
+
+    /// The next connection draws nothing of this one's picture ([`tiles::forget`]).
+    fn forget_picture(&mut self) {
+        tiles::forget(&mut self.tiles, &mut self.retired, &mut self.uploaded);
     }
 
     /// The sign-in outcome for a held password: store it (success) or wipe it (anything else).
@@ -3636,7 +3647,14 @@ impl RdpView {
     /// Strip button and tab menu Reconnect (issue #475): lets go of the desktop and shows the sign-in card at once, so
     /// a password can be pasted there (a locked Windows takes no paste). The remote keeps the session and its programs,
     /// as after Disconnect. Nothing is sent until Connect is pressed; PROD arms there as always.
+    ///
+    /// On a tab whose connection ended it is the ended card's button: R and Enter there, the tab's menu, "Reconnect this
+    /// tab". On the sign-in card it does nothing.
     pub(crate) fn reconnect(&mut self, cx: &mut Context<Self>) {
+        if self.has_ended() {
+            self.back_to_card(None, cx);
+            return;
+        }
         if !self.is_live() {
             return;
         }
@@ -4037,6 +4055,7 @@ impl RdpView {
                         };
                     }
                     self.client = None;
+                    self.forget_picture();
                     self.shares.end();
                     self.captured = false;
                     self.win_grab = None;
@@ -4233,9 +4252,37 @@ impl RdpView {
         cx.stop_propagation();
     }
 
+    /// The connection ended and its card offers Reconnect.
+    pub(crate) fn has_ended(&self) -> bool {
+        matches!(self.phase, Phase::Ended { .. })
+    }
+
+    /// Issue #475: R on the ended card is its Reconnect, and so is Enter unless the host is PROD (no keyboard default
+    /// there) or a button has the keyboard (Enter presses that one). The rest of a line typed for the desktop and a key
+    /// that is still down don't count ([`KeyGuard`]). It leads to the sign-in card: nothing is sent before Connect.
+    fn ended_key(&mut self, ev: &KeyDownEvent, window: &Window, cx: &mut Context<Self>) -> bool {
+        let now = Instant::now();
+        let key = ev.keystroke.key.as_str();
+        let ours = !ev.keystroke.modifiers.modified()
+            && (key == "r" || (key == "enter" && !self.prod && self.focus.is_focused(window)));
+        let held = crate::held_key::held(ev, cx);
+        let admitted = ours && !held && self.ended_guard.admits(now, false);
+        self.ended_guard.typed(now);
+        if admitted {
+            self.back_to_card(None, cx);
+        }
+        cx.notify();
+        ours
+    }
+
     fn key_down(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let key = ev.keystroke.key.as_str();
         match &self.phase {
+            Phase::Ended { .. } => {
+                if self.ended_key(ev, window, cx) {
+                    cx.stop_propagation();
+                }
+            }
             Phase::Connected if !self.captured && key == "enter" => {
                 self.capture(window, cx);
                 self.captured_by = Some(crate::held_key::Again::new(Instant::now()));
@@ -5234,6 +5281,7 @@ impl RdpView {
         text: &str,
         error: bool,
         summary: Option<&str>,
+        focused: bool,
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let col = if error {
@@ -5335,6 +5383,15 @@ impl RdpView {
             }
             .children(legacy),
         );
+        // Only while a key would come here.
+        let keys = if self.ended_guard.refused() {
+            crate::reconnect::keys_paused_text()
+        } else {
+            tr!(ctx = "remote desktop", "Press R to reconnect.")
+        };
+        let body = body.when(focused, |d| {
+            d.child(Self::note(keys.to_string(), color::TEXT_TERTIARY))
+        });
         self.card_frame(
             tr!("Remote Desktop · {address}", address = self.address()),
             body,
@@ -5357,6 +5414,11 @@ impl Render for RdpView {
         self.home = window.window_handle();
         self.fresh_picture(window, cx);
         let focused = self.focus.contains_focused(window, cx);
+        if !self.has_ended() {
+            self.ended_guard.gone();
+        } else if focused && window.is_window_active() {
+            self.ended_guard.shown(Instant::now());
+        }
         let tiles: Vec<(Rect, Arc<RenderImage>)> = if connected && !elsewhere {
             self.tiles
                 .iter()
@@ -5424,7 +5486,7 @@ impl Render for RdpView {
                 text,
                 error,
                 summary,
-            } => Some(self.ended_card(text, *error, summary.as_deref(), cx)),
+            } => Some(self.ended_card(text, *error, summary.as_deref(), focused, cx)),
         };
 
         div()
@@ -7407,6 +7469,135 @@ mod pane_ui_tests {
         sent(&rdp, cx);
         cx.update(|_, cx| rdp.update(cx, |v, cx| v.reconnect(cx)));
         assert!(sent(&rdp, cx).is_empty());
+    }
+
+    fn ended(rdp: &Entity<RdpView>, cx: &mut VisualTestContext) {
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, cx| {
+                v.took(
+                    vec![Update::Exited(Some("the network went away".into()))],
+                    cx,
+                )
+            })
+        });
+        cx.run_until_parked();
+        assert!(cx.update(|_, cx| rdp.read(cx).has_ended()));
+    }
+
+    fn on_card(rdp: &Entity<RdpView>, cx: &mut VisualTestContext) -> bool {
+        cx.update(|_, cx| matches!(rdp.read(cx).phase, Phase::Card))
+    }
+
+    /// Issue #475: R and Enter on the ended card reconnect; what was still being typed for the desktop doesn't.
+    #[gpui::test]
+    fn a_key_on_the_ended_card_reconnects(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        for key in ["r", "enter"] {
+            cx.update(|window, cx| {
+                rdp.update(cx, |v, cx| {
+                    v.connected_for_test(1280, 720);
+                    window.focus(&v.focus, cx);
+                    cx.notify();
+                })
+            });
+            cx.run_until_parked();
+            click_desktop(&rdp, cx);
+            cx.simulate_keystrokes("a");
+            ended(&rdp, cx);
+            cx.simulate_keystrokes(key);
+            cx.run_until_parked();
+            assert!(!on_card(&rdp, cx), "{key}: the rest of a typed line");
+            assert!(cx.update(|_, cx| rdp.read(cx).ended_guard.refused()));
+            cx.update(|_, cx| rdp.update(cx, |v, _| v.ended_guard.age_for_test()));
+            cx.simulate_keystrokes("x");
+            assert!(!on_card(&rdp, cx));
+            cx.update(|_, cx| rdp.update(cx, |v, _| v.ended_guard.age_for_test()));
+            cx.simulate_keystrokes("ctrl-r");
+            assert!(!on_card(&rdp, cx), "a chord is no answer");
+            cx.update(|_, cx| rdp.update(cx, |v, _| v.ended_guard.age_for_test()));
+            sent(&rdp, cx);
+            cx.simulate_keystrokes(key);
+            cx.run_until_parked();
+            assert!(on_card(&rdp, cx), "{key}");
+            assert!(sent(&rdp, cx).is_empty(), "nothing before Connect");
+            assert!(cx.update(|_, cx| rdp.read(cx).client.is_none()));
+        }
+    }
+
+    /// Issue #475: Enter is no answer for a PROD host; R leads to the card, where Connect still asks twice.
+    #[gpui::test]
+    fn enter_never_reconnects_a_prod_desktop(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        cx.update(|_, cx| rdp.update(cx, |v, _| v.prod = true));
+        ended(&rdp, cx);
+        for (key, there) in [("enter", false), ("r", true)] {
+            cx.update(|_, cx| rdp.update(cx, |v, _| v.ended_guard.age_for_test()));
+            cx.simulate_keystrokes(key);
+            cx.run_until_parked();
+            assert_eq!(on_card(&rdp, cx), there, "{key}");
+        }
+    }
+
+    /// The tab's menu and "Reconnect this tab" do it, too.
+    #[gpui::test]
+    fn reconnect_works_on_an_ended_desktop(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        ended(&rdp, cx);
+        cx.update(|_, cx| rdp.update(cx, |v, cx| v.reconnect(cx)));
+        cx.run_until_parked();
+        assert!(on_card(&rdp, cx));
+        assert!(
+            cx.update(|window, cx| rdp.read(cx).card_focus_for_test(window, cx))
+                .is_some()
+        );
+    }
+
+    /// BUG-328 (Dot, xrdp): the tab was resized, disconnected and connected again: the new desktop was drawn into the
+    /// tiles of the old one, small at the top left. The new connection counts its sizes from the start.
+    #[gpui::test]
+    fn the_next_connection_draws_nothing_of_the_last_one(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        let desktop = |w, h| {
+            let mut fb = myxterm_rdp::Framebuffer::default();
+            fb.resize(w, h).unwrap();
+            fb
+        };
+        for how in ["ended", "reconnect"] {
+            cx.update(|_, cx| {
+                rdp.update(cx, |v, cx| {
+                    let draw = |v: &mut RdpView, mut fb: myxterm_rdp::Framebuffer| {
+                        v.connected_for_test(fb.width(), fb.height());
+                        tiles::upload(
+                            &mut fb,
+                            &mut v.tiles,
+                            &mut v.retired,
+                            &mut v.uploaded,
+                            false,
+                        );
+                        let (w, h) = (v.tiles.iter()).fold((0, 0), |m, t| {
+                            (m.0.max(t.rect.right()), m.1.max(t.rect.bottom()))
+                        });
+                        assert_eq!(
+                            (w, h),
+                            (u32::from(fb.width()), u32::from(fb.height())),
+                            "{how}"
+                        );
+                    };
+                    draw(v, desktop(640, 480));
+                    let drawn = v.tiles.len();
+                    if how == "ended" {
+                        v.took(vec![Update::Exited(None)], cx);
+                    } else {
+                        v.reconnect(cx);
+                    }
+                    assert_eq!(v.retired.len(), drawn, "{how}: dropped from the atlas");
+                    draw(v, desktop(1280, 720));
+                    v.took(vec![Update::Exited(None)], cx);
+                });
+            });
+            cx.run_until_parked();
+            assert!(cx.update(|_, cx| rdp.read(cx).retired.is_empty()), "{how}");
+        }
     }
 
     /// Dot, WIN-8E79FC2A A2: an edited session reached an open tab only as its name and environment, so Reconnect

@@ -960,6 +960,11 @@ impl VncView {
             })
     }
 
+    /// The next connection draws nothing of this one's picture ([`tiles::forget`]).
+    fn forget_picture(&mut self) {
+        tiles::forget(&mut self.tiles, &mut self.retired, &mut self.uploaded);
+    }
+
     /// Ends the attempt with `card`. The typed password is wiped and no answer is carried any further.
     fn end(&mut self, mut card: Card, detail: Option<String>, cx: &mut Context<Self>) {
         if self.screen.is_some() {
@@ -970,6 +975,7 @@ impl VncView {
             s.disconnect();
         }
         self.session = None;
+        self.forget_picture();
         self.close_tunnel();
         self.detail_from_ssh = false;
         self.captured = false;
@@ -1288,6 +1294,7 @@ impl VncView {
         };
         match opened {
             Ok((pipe, tunnel)) => {
+                self.forget_picture();
                 self.session = Some(Session::new(pipe, sequence));
                 self.tunnel = Some(tunnel);
                 self.request = Some(request);
@@ -1682,6 +1689,7 @@ impl VncView {
         }
         match self.spawn(&request) {
             Ok(pipe) => {
+                self.forget_picture();
                 self.session = Some(Session::new(pipe, sequence));
                 self.request = Some(request);
                 self.phase = Phase::Connecting(Stage::Connecting);
@@ -5874,6 +5882,31 @@ mod tests {
         });
         let v = cx.update(|_, cx| (vnc.read(cx).captured, vnc.read(cx).tiles.len()));
         assert_eq!(v, (false, 0), "hidden: released and no tiles kept");
+    }
+
+    /// BUG-328: the next connection's sizes count from the start, so tiles left over would pass for its own.
+    #[gpui::test]
+    fn the_next_vnc_connection_draws_nothing_of_the_last_one(cx: &mut TestAppContext) {
+        let lab = Lab::new("next-picture");
+        let (vnc, cx) = connected(cx, &lab, false);
+        let mut fb = myxterm_remote_display::Framebuffer::default();
+        fb.resize(256, 256).expect("size");
+        cx.update(|_, cx| {
+            vnc.update(cx, |v, _| {
+                v.add_tile_for_test(
+                    &fb,
+                    Rect {
+                        x: 0,
+                        y: 0,
+                        w: 256,
+                        h: 256,
+                    },
+                )
+            })
+        });
+        exits(&lab.helper(0), &vnc, cx);
+        assert!(matches!(phase(&vnc, cx), Phase::Ended { .. }));
+        assert_eq!(cx.update(|_, cx| vnc.read(cx).tiles.len()), 0);
     }
 
     /// Review VNC-TUNNEL-R1 B2: what the editor reads and forgets is per via. Two tunnels to the same target are two
