@@ -73,7 +73,12 @@ fn provided(zlib: &[u8]) -> Message {
     let (data, whole) = match decompress_to_vec_zlib_with_limit(zlib, limit) {
         Ok(d) => (d, true),
         // Servers flush the stream without ending it; what came out is all there is.
-        Err(e) => (e.output, e.status != TINFLStatus::HasMoreOutput),
+        Err(e) => match e.status {
+            TINFLStatus::HasMoreOutput => (e.output, false),
+            TINFLStatus::FailedCannotMakeProgress | TINFLStatus::NeedsMoreInput => (e.output, true),
+            // Broken: half a text is not what was copied.
+            _ => return Message::Other,
+        },
     };
     let Some((len, text)) = data.split_first_chunk::<4>() else {
         return Message::Other;
@@ -191,6 +196,24 @@ mod tests {
         let mut b = (PROVIDE | TEXT).to_be_bytes().to_vec();
         b.extend_from_slice(z.get_ref());
         assert_eq!(parse(&b), Message::Provide("abc".into()));
+    }
+
+    /// Review REMOTE_DESKTOPS_CODE_R1 L5: a damaged stream gives nothing, not the part before the damage.
+    #[test]
+    fn a_broken_stream_is_no_text() {
+        let mut d = 4u32.to_be_bytes().to_vec();
+        d.extend_from_slice(b"abc\0");
+        let mut b = (PROVIDE | TEXT).to_be_bytes().to_vec();
+        b.extend_from_slice(&compress_to_vec_zlib(&d, 1));
+        assert_eq!(parse(&b), Message::Provide("abc".into()));
+        let last = b.len() - 1;
+        b[last] ^= 1;
+        assert_eq!(parse(&b), Message::Other, "the checksum is wrong");
+        b.truncate(last - 3);
+        // A block of a kind that doesn't exist, after the whole text.
+        b[6] &= !1;
+        b.extend_from_slice(&[0xff; 8]);
+        assert_eq!(parse(&b), Message::Other);
     }
 
     /// Too long, other formats, lies about the length and rubbish: nothing of it is text, nothing panics.

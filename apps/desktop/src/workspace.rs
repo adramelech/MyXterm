@@ -1726,6 +1726,7 @@ impl Workspace {
             },
             rdp_system_keys: {
                 crate::rdp_view::set_system_keys(settings.system_keys());
+                crate::rdp_view::set_system_keys_note(settings.system_keys_note_shown);
                 settings.system_keys()
             },
             rdp_sharp: {
@@ -3391,6 +3392,7 @@ impl Workspace {
                     crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
                         ws.open_in_system_client(e, false, cx)
                     }
+                    crate::rdp_view::RdpEvent::SystemKeysNote => ws.save_settings(),
                     crate::rdp_view::RdpEvent::AssignCredential {
                         session,
                         made_for,
@@ -11823,6 +11825,7 @@ impl Workspace {
             session_list: self.session_list,
             tab_title: self.title_from,
             elevated_note_shown: self.elevated_note_shown,
+            system_keys_note_shown: crate::rdp_view::system_keys_note(),
             agents_enabled: self.agents_enabled,
             ui_scale: self.ui_scale,
             ui_language: self.ui_language.clone(),
@@ -14705,7 +14708,16 @@ impl Workspace {
         let via = (e.desktop.tunnel_via.as_deref())
             .filter(|_| matches!(e.kind, Kind::Telnet | Kind::Rdp))
             .and_then(|id| self.entry_by_id(id))
-            .and_then(|v| v.environment.clone());
+            .and_then(|v| {
+                let named = v.environment.as_deref();
+                let all = self.store.as_ref().map_or(&[][..], |s| s.entries());
+                if !named.is_some_and(myxterm_sessions::is_prod_env)
+                    && crate::ssh_tab::way_is_prod(v, all)
+                {
+                    return Some("prod".to_string());
+                }
+                v.environment.clone()
+            });
         if via.is_none() {
             return std::borrow::Cow::Borrowed(e);
         }
@@ -18033,13 +18045,24 @@ mod reopen_dropped_ui_tests {
             ..Entry::default()
         };
         let bastion = add(cx, session("bastion", Kind::Ssh, Some("prod")));
-        let quiet = add(cx, session("jump", Kind::Ssh, None));
+        let mut quiet = session("jump", Kind::Ssh, None);
+        // At a PROD session's host and port it would be PROD as well.
+        quiet.host = "192.0.2.8".into();
+        let quiet = add(cx, quiet);
+        // Review REMOTE_DESKTOPS_CODE_R1 S8: an ordinary session behind a PROD jump host.
+        let mut gate = session("gate", Kind::Ssh, Some("prod"));
+        gate.host = "gate.example.test".into();
+        add(cx, gate);
+        let mut behind = session("behind", Kind::Ssh, Some("lab"));
+        (behind.host, behind.jump) = ("192.0.2.9".into(), Some("ops@gate.example.test".into()));
+        let behind = add(cx, behind);
         let mut ids = Vec::new();
         for (name, via, env) in [
             ("sw1", Some(&bastion), None),
             ("sw2", Some(&bastion), Some("lab")),
             ("sw3", Some(&quiet), Some("lab")),
             ("sw4", None, None),
+            ("sw5", Some(&behind), Some("lab")),
         ] {
             let mut e = session(name, Kind::Telnet, env);
             e.desktop.tunnel_via = via.cloned();
@@ -18054,7 +18077,12 @@ mod reopen_dropped_ui_tests {
             let prod: Vec<bool> = (ids.iter())
                 .map(|id| ws.session_is_prod(Some(id)))
                 .collect();
-            assert_eq!(prod, [true, true, false, false]);
+            assert_eq!(prod, [true, true, false, false, true]);
+            let mut desk = session("desk", Kind::Rdp, Some("lab"));
+            desk.desktop.tunnel_via = Some(behind.clone());
+            assert!(myxterm_sessions::is_prod_tag(
+                ws.guarded(&desk).environment.as_deref()
+            ));
         });
         // The pane itself.
         reopen(&ws, &ids[0], cx);

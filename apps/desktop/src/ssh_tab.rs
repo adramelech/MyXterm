@@ -956,6 +956,16 @@ fn tunnel_prod(t: &myxterm_sshterm::Target, entry: Option<&Entry>, sessions: &[E
             .any(|h| hop_is_prod(&h.host, h.port, sessions))
 }
 
+/// Whether the way through SSH session `v` is PROD: by its own environment, or because it or a jump host on the way is at a
+/// PROD saved session's host and port (review REMOTE_DESKTOPS_CODE_R1 S8).
+pub(crate) fn way_is_prod(v: &Entry, sessions: &[Entry]) -> bool {
+    is_prod(Some(v))
+        || hop_is_prod(&v.host, v.port.unwrap_or(22), sessions)
+        || (v.jump.as_deref().unwrap_or_default().split(','))
+            .filter_map(|j| connect::parse_destination(j.trim()).ok())
+            .any(|(_, host, port)| hop_is_prod(&host, port.unwrap_or(22), sessions))
+}
+
 /// Whether tunnel `t` is PROD by its carrier or any hop, for either engine (no autostart, no automatic reconnect,
 /// the two-step Start). A carrier that can't be resolved counts by its saved session only.
 pub fn tunnel_is_prod(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> bool {

@@ -1,9 +1,11 @@
 //! Clipboard text of a VNC tab (PROTO-114), by the rules of the RDP tab (docs/design/RDP_CLIPBOARD.md): this computer's
-//! text goes to the desktop that has the keyboard, to a PROD one only when the user pastes; the desktop's text reaches
-//! this computer's clipboard only right after input in the tab.
+//! text goes to the desktop that has the keyboard and asks for it; to a PROD one, and to a server that can't ask, only when
+//! the user pastes or sends it; the desktop's text reaches this computer's clipboard only right after input in the tab.
 
 use super::*;
-use crate::rdp_view::{PROD_CONFIRM_WINDOW, ProdPaste, RemoteCopy, remote_copy, text_hash};
+use crate::rdp_view::{
+    PROD_CONFIRM_WINDOW, ProdPaste, RemoteCopy, clipboard_is_secret, remote_copy, text_hash,
+};
 use myxterm_l10n::trn;
 use myxterm_vnc::proto::ClipText;
 use zeroize::Zeroizing;
@@ -20,6 +22,8 @@ pub(super) struct Clip {
     /// Text the desktop copied while nobody worked in the tab.
     held: Option<Zeroizing<String>>,
     paste: Option<ProdPaste>,
+    /// Several lines for a PROD desktop wait for the second "Send clipboard" (hash, when).
+    send: Option<(u64, Instant)>,
     /// "Western European letters only" was said.
     latin_said: bool,
 }
@@ -45,12 +49,78 @@ impl VncView {
         self.clip.ready.is_some() && self.clip_wanted()
     }
 
+    /// The session lets a server that can't ask have the text with the keyboard. Never on PROD, and never where others
+    /// can read it on the way (review REMOTE_DESKTOPS_CODE_R1 M3).
+    fn sends_unasked(&self) -> bool {
+        self.entry.desktop.clipboard_on_click
+            && !self.prod
+            && self
+                .session
+                .as_ref()
+                .is_some_and(|s| !s.sequence().unencrypted() || self.path == Path::TunnelLoopback)
+    }
+
+    /// "Send clipboard" is offered: this server can't ask for the text.
+    pub(super) fn can_send_text(&self) -> bool {
+        self.clip.ready == Some(false) && self.clip_on() && self.input_on()
+    }
+
+    /// "Send clipboard": what a paste chord does, without the keys.
+    pub(super) fn send_text(&mut self, cx: &mut Context<Self>) {
+        if !self.can_send_text() {
+            return;
+        }
+        let Some(text) = cx.read_from_clipboard().and_then(|i| i.text()) else {
+            self.notice = Some((
+                tr!("There is no text on this computer's clipboard.").into(),
+                false,
+            ));
+            cx.notify();
+            return;
+        };
+        let lines = text.trim_end().lines().count();
+        if self.prod && lines > 1 {
+            let (text, now) = (text_hash(&text), Instant::now());
+            let asked = (self.clip.send.take())
+                .is_some_and(|(t, at)| t == text && at.elapsed() <= PROD_CONFIRM_WINDOW);
+            if !asked {
+                self.clip.send = Some((text, now));
+                self.notice = Some((
+                    trn!(
+                        safety,
+                        n = lines,
+                        one = "PROD host: choose Send clipboard again within 5 s to send {n} line to {host}.",
+                        other = "PROD host: choose Send clipboard again within 5 s to send {n} lines to {host}.",
+                        host = self.host
+                    ),
+                    true,
+                ));
+                cx.notify();
+                return;
+            }
+        }
+        // It may have been replaced on the desktop since it went there.
+        (self.clip.offered, self.clip.echo) = (None, None);
+        self.notice = None;
+        self.offer_clipboard(true, cx);
+        if self.clip.offered.is_some() {
+            self.notice = Some((
+                tr!(
+                    "Clipboard text sent to {host}. Paste it there.",
+                    host = self.host
+                ),
+                false,
+            ));
+        }
+        cx.notify();
+    }
+
     /// Tells the desktop about this computer's text. `explicit`: the user pastes.
     pub(super) fn offer_clipboard(&mut self, explicit: bool, cx: &mut Context<Self>) {
         let Some(asks) = self.clip.ready.filter(|_| self.clip_on()) else {
             return;
         };
-        if self.prod && !explicit {
+        if !explicit && (self.prod || !(asks || self.sends_unasked())) {
             return;
         }
         let Some(text) = cx.read_from_clipboard().and_then(|i| i.text()) else {
@@ -59,6 +129,11 @@ impl VncView {
         let h = Some(text_hash(&text));
         // A server that can't ask has it already.
         if h == self.clip.echo || (h == self.clip.offered && !(explicit && asks)) {
+            return;
+        }
+        if !explicit && clipboard_is_secret() {
+            // The server may ask for nothing until this is pasted.
+            self.clip.offered = None;
             return;
         }
         let Some(text) = ClipText::new(text) else {
@@ -138,16 +213,13 @@ impl VncView {
         }
     }
 
-    /// The server asks for the text it was told about: given only while this tab has the keyboard, and to a PROD desktop
-    /// only the very text that went through [`Self::before_paste`].
+    /// The server asks for the text it was told about: given only while this tab has the keyboard, and only that very text
+    /// (on PROD: what went through [`Self::before_paste`]), not what came onto the clipboard since.
     pub(super) fn answer_need_text(&mut self, cx: &mut Context<Self>) {
         let text = (cx.read_from_clipboard().and_then(|i| i.text()))
             .filter(|t| {
                 let h = Some(text_hash(t));
-                self.captured
-                    && self.clip_on()
-                    && h != self.clip.echo
-                    && (!self.prod || h == self.clip.offered)
+                self.captured && self.clip_on() && h != self.clip.echo && h == self.clip.offered
             })
             .and_then(ClipText::new);
         if let Some(s) = &mut self.session {

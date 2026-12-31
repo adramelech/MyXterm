@@ -262,6 +262,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "此版本没有签名密钥：不信任任何更新数据。"
 draft = "machine"
 
+[msg.024bbeece9056a6b]
+src = "MyXterm's own client connects to {place}."
+tgt = "MyXterm 自带的客户端将连接到 {place}。"
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -3340,6 +3345,11 @@ src = "Close tabs to the left ({count})"
 tgt = "关闭左侧标签页（{count}）"
 draft = "machine"
 
+[msg.1b1f26f17d93384b]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+tgt = "无法请求文本的较旧服务器会在你点击进入桌面时立即收到剪贴板中的全部内容。绝不通过未加密的连接发送，也不发送密码管理器标记为机密的内容（macOS 和 Windows）。"
+draft = "machine"
+
 [msg.1b21f83c7ca52c7c]
 src = "Writing known_hosts…"
 tgt = "正在写入 known_hosts…"
@@ -3613,6 +3623,11 @@ draft = "machine"
 [msg.1cea1ea6f60e07a2]
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 tgt = "密码仅发送给这台计算机，在其证书验证通过后，通过网络级别身份验证传输。"
+draft = "machine"
+
+[msg.1cedf58a2a660fc0]
+src = "Clipboard text sent when you click in"
+tgt = "点击进入时发送剪贴板文本"
 draft = "machine"
 
 [msg.1cf60c9fa9ce5cdb]
@@ -4830,6 +4845,11 @@ draft = "machine"
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "另有 {n} 条较早的记录未显示"
+draft = "machine"
+
+[msg.260ae659b3e8b638]
+src = "“{via}” is new from your team: open that SSH session once by hand first."
+tgt = "“{via}”是你的团队新增的：请先手动打开一次该 SSH 会话。"
 draft = "machine"
 
 [msg.264584810ff48630]
@@ -8447,6 +8467,11 @@ src = "Another team is in this folder now. If your team was made again, join it 
 tgt = "此文件夹中现在是另一个团队。如果您的团队已重新创建，请用新的邀请加入：您的会话和您添加的内容都会保留。"
 draft = "machine"
 
+[msg.436a06d906bcd8d3]
+src = "There is no text on this computer's clipboard."
+tgt = "本机剪贴板中没有文本。"
+draft = "machine"
+
 [msg.436ca1841718c7a0]
 src = "{name} (changes allowed)"
 tgt = "{name}（允许更改）"
@@ -9012,6 +9037,11 @@ draft = "machine"
 [msg.4790b25fbe666daf]
 src = "Take back…"
 tgt = "撤回…"
+draft = "machine"
+
+[msg.4796a86fec9e31ec]
+src = "MyXterm let go of the keyboard and asked this computer to lock. If it isn't locked, press the shortcut again."
+tgt = "MyXterm 已释放键盘并请求锁定本机。如果没有锁定，请再按一次快捷键。"
 draft = "machine"
 
 [msg.47996c33df69f4e5]
@@ -9927,6 +9957,11 @@ src = "port"
 tgt = "端口"
 draft = "machine"
 
+[msg.4de46997bfd9a707]
+src = "Clipboard text sent to {host}. Paste it there."
+tgt = "剪贴板文本已发送到 {host}。请在那里粘贴。"
+draft = "machine"
+
 [msg.4de5f098c33c6b44]
 src = "Filter sessions"
 tgt = "筛选会话"
@@ -10678,6 +10713,12 @@ draft = "machine"
 [msg.540ac3e79baaa953]
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 tgt = "地址不能包含空格、制表符或换行符（空格请写作 %20）"
+draft = "machine"
+
+[msg.540ff6a269271002]
+ctx = "vnc clipboard"
+src = "On, and sent when I click in"
+tgt = "开启，并在我点击进入时发送"
 draft = "machine"
 
 [msg.5410023f1d8fda76]
@@ -11810,6 +11851,12 @@ draft = "machine"
 ctx = "list"
 src = "{list}; {item}"
 tgt = "{list}；{item}"
+draft = "machine"
+
+[msg.5cc1485963a694d2]
+src_one = "PROD host: choose Send clipboard again within 5 s to send {n} line to {host}."
+src_other = "PROD host: choose Send clipboard again within 5 s to send {n} lines to {host}."
+tgt_other = "PROD 主机：请在 5 秒内再次选择“发送剪贴板”，以将 {n} 行发送到 {host}。"
 draft = "machine"
 
 [msg.5cc4cea2aa237be0]
@@ -13237,6 +13284,11 @@ src = "Give every command its usual shortcuts again? Yours are lost."
 tgt = "将所有命令恢复为默认快捷键？您的设置将丢失。"
 draft = "machine"
 
+[msg.68781f79c9194cc3]
+src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off); an older server, which can't ask, gets your text only when you paste or choose “Send clipboard”, unless the session says “sent when I click in”."
+tgt = "在此计算机与远程会话之间复制粘贴文本。仅当你在该标签页中操作且远程提出请求时，文本才会发送到远程；远程复制的文本仅在你刚使用过该标签页后才会进入你的剪贴板（否则会出现“复制远程文本”）。PROD 主机只在你粘贴时才收到文本，多行文本需要再按一次粘贴。在 macOS 上，⌘C、⌘X 和 ⌘V 会作为 Ctrl 发送。文件（不适用于 PROD 主机）：远程复制的文件会显示为“保存 N 个远程文件…”，只有在你选择文件夹后才会下载，且不会覆盖已有文件；你的文件通过“发送文件…”、拖放到桌面，或粘贴在 Finder 或资源管理器中复制的文件传送，离开该标签页时会从远程剪贴板中移除。文件夹：暂不支持。VNC：仅限文本，按每个会话的设置（PROD：关闭）；无法主动请求的较旧服务器仅在你粘贴或选择“发送剪贴板”时才收到文本，除非会话设置为“开启，并在我点击进入时发送”。"
+draft = "machine"
+
 [msg.687f9ca9ffe8eb2b]
 ctx = "commander transfers"
 src = "skipped: {why}"
@@ -13957,11 +14009,6 @@ src = "{n} of the tab's panes couldn't start: {why}"
 tgt = "此标签页有 {n} 个窗格无法启动：{why}"
 draft = "machine"
 
-[msg.6efb34791a701063]
-src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off)."
-tgt = "在此计算机与远程会话之间复制粘贴文本。仅当你在该标签页中操作且远程提出请求时，文本才会发送到远程；远程复制的文本仅在你刚使用过该标签页后才会进入你的剪贴板（否则会出现“复制远程文本”）。PROD 主机只在你粘贴时才收到文本，多行文本需要再按一次粘贴。在 macOS 上，⌘C、⌘X 和 ⌘V 会作为 Ctrl 发送。文件（不适用于 PROD 主机）：远程复制的文件会显示为“保存 N 个远程文件…”，只有在你选择文件夹后才会下载，且不会覆盖已有文件；你的文件通过“发送文件…”、拖放到桌面，或粘贴在 Finder 或资源管理器中复制的文件传送，离开该标签页时会从远程剪贴板中移除。文件夹：暂不支持。VNC：仅限文本，按每个会话的设置（PROD：关闭）。"
-draft = "machine"
-
 [msg.6f01a193e54b49b0]
 src = "Start XQuartz"
 tgt = "启动 XQuartz"
@@ -14491,6 +14538,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "凭据的密码在验证服务器证书后才发送；通过普通 FTP 时，仅当它在“凭据”中标记为“可明文发送”时才发送，且绝不用于 PROD。没有凭据时，连接时会询问密码。"
 draft = "machine"
 
+[msg.7397c2fa59f18e2c]
+src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
+tgt = "仅限文本，双向，最多 1 MB。较旧的服务器无法请求你的文本：仅当你在桌面中粘贴或选择“发送剪贴板”时才会收到，并且只接受西欧字母。仅限 MyXterm 标签页。"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "跳板机 {n}/{total}：{address}"
@@ -14781,6 +14833,11 @@ src = "Name"
 tgt = "名称"
 draft = "machine"
 
+[msg.755fad5736ebc50f]
+src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
+tgt = "ssh 没有说明 ~/.ssh/config 将“{via}”指向哪里，因此 MyXterm 自带的客户端不会代替它连接。未发送任何内容。请重新连接，或将该 SSH 会话的引擎设为“内置”。"
+draft = "machine"
+
 [msg.7574ceffc7d06c7e]
 src = "This tab shows the log of the container “{name}” on {host} as it grows. Ctrl+C ends it."
 tgt = "此标签页实时显示 {host} 上容器“{name}”的日志。按 Ctrl+C 结束。"
@@ -15061,11 +15118,6 @@ draft = "machine"
 [msg.7768700a059a210a]
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 tgt = "每个文件先以临时名称写入并校验，然后移到目标位置；对已存在的文件会询问你。"
-draft = "machine"
-
-[msg.777619bd216f723a]
-src = "Text only, both ways, up to 1 MB. Older servers get your text as soon as you work in the tab, and take Western European letters only. MyXterm tab only."
-tgt = "仅限文本，双向，最多 1 MB。较旧的服务器会在你开始使用该标签页时立即收到你的文本，并且只接受西欧字母。仅限 MyXterm 标签页。"
 draft = "machine"
 
 [msg.7777bf0f06610e0d]
@@ -15637,6 +15689,12 @@ src = "Change password"
 tgt = "更改密码"
 draft = "machine"
 
+[msg.7bff71b577c3290e]
+ctx = "VNC"
+src = "Send clipboard"
+tgt = "发送剪贴板"
+draft = "machine"
+
 [msg.7c0aab65c7ca1a2e]
 ctx = "typing keys"
 src = "Type"
@@ -16136,6 +16194,11 @@ draft = "machine"
 [msg.7f951e839dd1970c]
 src = "The server's certificate is one for signing in as a user, not for a host."
 tgt = "服务器的证书是用于用户登录的，而不是用于主机的。"
+draft = "machine"
+
+[msg.7f9b0f8d2696d645]
+src = "Alt+Tab now switches windows on the remote computer. {keys} gives the keyboard back. Settings > Remote desktop changes this."
+tgt = "Alt+Tab 现在切换远程计算机上的窗口。按 {keys} 可收回键盘。可在“设置 > 远程桌面”中更改。"
 draft = "machine"
 
 [msg.7fb39dc05576645a]
@@ -20045,6 +20108,11 @@ src = "Replace certificate"
 tgt = "替换证书"
 draft = "machine"
 
+[msg.a016234480f04748]
+src = "“{via}” leads to different places. The system's ssh, by ~/.ssh/config: {ssh}. MyXterm's own client: {own}. Nothing was sent. Unlock your key for ssh (ssh-add), or set the engine of that SSH session to Built-in and enter the real address there."
+tgt = "“{via}”指向不同的位置。系统的 ssh（按 ~/.ssh/config）：{ssh}。MyXterm 自带的客户端：{own}。未发送任何内容。请为 ssh 解锁密钥（ssh-add），或将该 SSH 会话的引擎设为“内置”并在其中输入真实地址。"
+draft = "machine"
+
 [msg.a01d1468beb6a8b8]
 src_one = "{n} session here would be guarded less."
 src_other = "{n} sessions here would be guarded less."
@@ -20612,6 +20680,11 @@ draft = "machine"
 ctx = "run stage"
 src = "the rest of PROD"
 tgt = "PROD 的其余部分"
+draft = "machine"
+
+[msg.a4d981011e7d8785]
+src = "The system's ssh could not sign in. MyXterm's own client connects to {place}."
+tgt = "系统的 ssh 无法登录。MyXterm 自带的客户端将连接到 {place}。"
 draft = "machine"
 
 [msg.a4dc9c6431a2b0d7]
@@ -22122,6 +22195,11 @@ src = "This copy updates itself when you quit."
 tgt = "此副本会在你退出时自行更新。"
 draft = "machine"
 
+[msg.b021533aad6f37b4]
+src = "This server can't ask for your text. Pasting in the desktop sends it too; for its own Paste menu, send it first."
+tgt = "此服务器无法请求你的文本。在桌面中粘贴也会发送；若要使用桌面自己的“粘贴”菜单，请先发送。"
+draft = "machine"
+
 [msg.b021c577027299b5]
 src = "Can't delete: {why}."
 tgt = "无法删除：{why}。"
@@ -22367,6 +22445,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Resume"
 tgt = "恢复"
+draft = "machine"
+
+[msg.b1c4610409b9120f]
+src = "This computer couldn't be locked ({e}). MyXterm let go of the keyboard: press the shortcut again."
+tgt = "无法锁定本机（{e}）。MyXterm 已释放键盘：请再按一次快捷键。"
 draft = "machine"
 
 [msg.b1c97c1f8b8d3cae]
@@ -25452,6 +25535,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
 tgt = "rdp, 远程桌面, dpi, 缩放, 模糊, 清晰, retina, hidpi, 分辨率"
+draft = "machine"
+
+[msg.c9550cd5afe8621f]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。Super+L 和 Ctrl+Alt+L 始终锁定本机。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
 draft = "machine"
 
 [msg.c958e3ab47df74dc]
@@ -28555,11 +28643,6 @@ src = "Target"
 tgt = "目标"
 draft = "machine"
 
-[msg.e173e7c58e19c5fd]
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
-draft = "machine"
-
 [msg.e18016946879fdb7]
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 tgt = "此电脑上没有 kubectl，或不在 MyXterm 查找的位置：PATH 中的文件夹和常用位置。"
@@ -30917,6 +31000,11 @@ src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "这是驱动器列表，不是文件夹。请先打开一个驱动器。"
 draft = "machine"
 
+[msg.f2bf35e0bb8976dd]
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+tgt = "此会话此前通过 SSH 会话连接。MyXterm 尚未直接登录过此计算机，因此除非你勾选，否则不会使用已保存的密码。"
+draft = "machine"
+
 [msg.f2c10916dd6a527c]
 src = "The page asked for a Kerberos sign-in; web tabs don't send one."
 tgt = "页面请求 Kerberos 登录；网页标签页不会发送。"
@@ -32351,6 +32439,11 @@ draft = "machine"
 src_one = "and {n} more that can't be read"
 src_other = "and {n} more that can't be read"
 tgt_other = "另有 {n} 项无法识别"
+draft = "machine"
+
+[msg.fd5f2138cfba3810]
+src = "Your team has moved “{via}” to another place: open that SSH session by hand to decide."
+tgt = "你的团队已将“{via}”移到其他位置：请手动打开该 SSH 会话以作决定。"
 draft = "machine"
 
 [msg.fd683548e5937454]

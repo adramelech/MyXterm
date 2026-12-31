@@ -272,6 +272,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "У цій збірці немає ключів підпису: вона не довіряє жодним даним оновлення."
 draft = "machine"
 
+[msg.024bbeece9056a6b]
+src = "MyXterm's own client connects to {place}."
+tgt = "Власний клієнт MyXterm підключається до {place}."
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -3420,6 +3425,11 @@ src = "Close tabs to the left ({count})"
 tgt = "Закрити вкладки ліворуч ({count})"
 draft = "machine"
 
+[msg.1b1f26f17d93384b]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+tgt = "Старий сервер, який не вміє запитувати ваш текст, отримує весь вміст буфера обміну, щойно ви клацнете по робочому столу. Ніколи через з’єднання без шифрування й не те, що менеджер паролів позначив як секрет (macOS і Windows)."
+draft = "machine"
+
 [msg.1b21f83c7ca52c7c]
 src = "Writing known_hosts…"
 tgt = "Запис known_hosts…"
@@ -3695,6 +3705,11 @@ draft = "machine"
 [msg.1cea1ea6f60e07a2]
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 tgt = "Пароль надсилається лише на цей комп’ютер, усередині автентифікації на рівні мережі, після перевірки його сертифіката."
+draft = "machine"
+
+[msg.1cedf58a2a660fc0]
+src = "Clipboard text sent when you click in"
+tgt = "Текст буфера обміну надсилається при клацанні"
 draft = "machine"
 
 [msg.1cf60c9fa9ce5cdb]
@@ -4936,6 +4951,11 @@ draft = "machine"
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "Старіші не показано: {n}"
+draft = "machine"
+
+[msg.260ae659b3e8b638]
+src = "“{via}” is new from your team: open that SSH session once by hand first."
+tgt = "«{via}» — новий сеанс вашої команди: спершу один раз відкрийте цей SSH-сеанс вручну."
 draft = "machine"
 
 [msg.264584810ff48630]
@@ -8629,6 +8649,11 @@ src = "Another team is in this folder now. If your team was made again, join it 
 tgt = "У цій папці тепер інша команда. Якщо вашу команду створили знову, приєднайтеся за новим запрошенням: ваші сеанси й усе, що ви додали, залишаться."
 draft = "machine"
 
+[msg.436a06d906bcd8d3]
+src = "There is no text on this computer's clipboard."
+tgt = "У буфері обміну цього комп’ютера немає тексту."
+draft = "machine"
+
 [msg.436ca1841718c7a0]
 src = "{name} (changes allowed)"
 tgt = "{name} (зміни дозволено)"
@@ -9206,6 +9231,11 @@ draft = "machine"
 [msg.4790b25fbe666daf]
 src = "Take back…"
 tgt = "Скасувати зміни…"
+draft = "machine"
+
+[msg.4796a86fec9e31ec]
+src = "MyXterm let go of the keyboard and asked this computer to lock. If it isn't locked, press the shortcut again."
+tgt = "MyXterm відпустив клавіатуру й попросив цей комп’ютер заблокуватися. Якщо його не заблоковано, натисніть сполучення ще раз."
 draft = "machine"
 
 [msg.47996c33df69f4e5]
@@ -10133,6 +10163,11 @@ src = "port"
 tgt = "порт"
 draft = "machine"
 
+[msg.4de46997bfd9a707]
+src = "Clipboard text sent to {host}. Paste it there."
+tgt = "Текст буфера обміну надіслано на {host}. Вставте його там."
+draft = "machine"
+
 [msg.4de5f098c33c6b44]
 src = "Filter sessions"
 tgt = "Фільтр сеансів"
@@ -10894,6 +10929,12 @@ draft = "machine"
 [msg.540ac3e79baaa953]
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 tgt = "адреса не може містити пробіли, табуляції чи розриви рядків (пробіл пишіть як %20)"
+draft = "machine"
+
+[msg.540ff6a269271002]
+ctx = "vnc clipboard"
+src = "On, and sent when I click in"
+tgt = "Увімк., і надсилається при клацанні"
 draft = "machine"
 
 [msg.5410023f1d8fda76]
@@ -12052,6 +12093,14 @@ draft = "machine"
 ctx = "list"
 src = "{list}; {item}"
 tgt = "{list}; {item}"
+draft = "machine"
+
+[msg.5cc1485963a694d2]
+src_one = "PROD host: choose Send clipboard again within 5 s to send {n} line to {host}."
+src_other = "PROD host: choose Send clipboard again within 5 s to send {n} lines to {host}."
+tgt_one = "PROD-хост: виберіть «Надіслати буфер обміну» ще раз протягом 5 с, щоб надіслати {n} рядок на {host}."
+tgt_few = "PROD-хост: виберіть «Надіслати буфер обміну» ще раз протягом 5 с, щоб надіслати {n} рядки на {host}."
+tgt_many = "PROD-хост: виберіть «Надіслати буфер обміну» ще раз протягом 5 с, щоб надіслати {n} рядків на {host}."
 draft = "machine"
 
 [msg.5cc4cea2aa237be0]
@@ -13507,6 +13556,11 @@ src = "Give every command its usual shortcuts again? Yours are lost."
 tgt = "Повернути всім командам звичні сполучення клавіш? Ваші буде втрачено."
 draft = "machine"
 
+[msg.68781f79c9194cc3]
+src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off); an older server, which can't ask, gets your text only when you paste or choose “Send clipboard”, unless the session says “sent when I click in”."
+tgt = "Копіюйте й вставляйте текст між цим комп’ютером і віддаленим сеансом. Ваш текст надходить на віддалений бік лише тоді, коли той його запитує, поки ви працюєте в цій вкладці; текст, який копіює віддалений бік, потрапляє до вашого буфера обміну лише одразу після того, як ви скористалися вкладкою (інакше з’являється «Копіювати віддалений текст»). Хости PROD отримують ваш текст лише під час вставляння, а багаторядковий текст потребує другого натискання вставляння. У macOS ⌘C, ⌘X і ⌘V надсилаються як Ctrl. Файли (не для хостів PROD): файли, які копіює віддалений бік, з’являються як «Зберегти N віддалених файлів…» і завантажуються лише після вибору папки, ніколи не замінюючи файл; ваші файли передаються через «Надіслати файли…», перетягуванням на робочий стіл або вставленням файлів, скопійованих у Finder чи Провіднику, і прибираються з віддаленого буфера обміну, коли ви залишаєте вкладку. Папки: ще ні. VNC: лише текст, для кожного сеансу за його налаштуваннями (PROD: вимк.); старий сервер, який не вміє запитувати текст, отримує його, лише коли ви вставляєте або вибираєте «Надіслати буфер обміну», якщо в сеансі не вказано «Увімк., і надсилається при клацанні»."
+draft = "machine"
+
 [msg.687f9ca9ffe8eb2b]
 ctx = "commander transfers"
 src = "skipped: {why}"
@@ -14251,11 +14305,6 @@ src = "{n} of the tab's panes couldn't start: {why}"
 tgt = "Не вдалося запустити панелі вкладки ({n}): {why}"
 draft = "machine"
 
-[msg.6efb34791a701063]
-src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off)."
-tgt = "Копіюйте й вставляйте текст між цим комп’ютером і віддаленим сеансом. Ваш текст надходить на віддалений бік лише тоді, коли той його запитує, поки ви працюєте в цій вкладці; текст, який копіює віддалений бік, потрапляє до вашого буфера обміну лише одразу після того, як ви скористалися вкладкою (інакше з’являється «Копіювати віддалений текст»). Хости PROD отримують ваш текст лише під час вставляння, а багаторядковий текст потребує другого натискання вставляння. У macOS ⌘C, ⌘X і ⌘V надсилаються як Ctrl. Файли (не для хостів PROD): файли, які копіює віддалений бік, з’являються як «Зберегти N віддалених файлів…» і завантажуються лише після вибору папки, ніколи не замінюючи файл; ваші файли передаються через «Надіслати файли…», перетягуванням на робочий стіл або вставленням файлів, скопійованих у Finder чи Провіднику, і прибираються з віддаленого буфера обміну, коли ви залишаєте вкладку. Папки: ще ні. VNC: лише текст, для кожного сеансу за його налаштуваннями (PROD: вимк.)."
-draft = "machine"
-
 [msg.6f01a193e54b49b0]
 src = "Start XQuartz"
 tgt = "Запустити XQuartz"
@@ -14797,6 +14846,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "Пароль облікових даних надсилається після перевірки сертифіката сервера; звичайним FTP — лише якщо його позначено «Можна надсилати без шифрування» в розділі «Облікові дані», і ніколи на PROD. Без облікових даних пароль запитується під час підключення."
 draft = "machine"
 
+[msg.7397c2fa59f18e2c]
+src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
+tgt = "Лише текст, в обидва боки, до 1 МБ. Старі сервери не вміють запитувати ваш текст: вони отримують його, коли ви вставляєте на робочому столі або вибираєте «Надіслати буфер обміну», і приймають лише західноєвропейські літери. Лише у вкладці MyXterm."
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Jump-хост {n} з {total}: {address}"
@@ -15089,6 +15143,11 @@ src = "Name"
 tgt = "Назва"
 draft = "machine"
 
+[msg.755fad5736ebc50f]
+src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
+tgt = "ssh не повідомив, куди ~/.ssh/config веде «{via}», тому власний клієнт MyXterm не підключається замість нього. Нічого не надіслано. Підключіться знову або виберіть для цього SSH-сеансу вбудований рушій."
+draft = "machine"
+
 [msg.7574ceffc7d06c7e]
 src = "This tab shows the log of the container “{name}” on {host} as it grows. Ctrl+C ends it."
 tgt = "Ця вкладка показує журнал контейнера «{name}» на {host} у міру його зростання. Ctrl+C завершує показ."
@@ -15371,11 +15430,6 @@ draft = "machine"
 [msg.7768700a059a210a]
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 tgt = "Кожен файл записується під тимчасовою назвою, перевіряється, а потім переміщується на місце; щодо наявних файлів буде запит."
-draft = "machine"
-
-[msg.777619bd216f723a]
-src = "Text only, both ways, up to 1 MB. Older servers get your text as soon as you work in the tab, and take Western European letters only. MyXterm tab only."
-tgt = "Лише текст, в обидва боки, до 1 МБ. Старі сервери отримують ваш текст, щойно ви починаєте працювати у вкладці, і приймають лише західноєвропейські літери. Лише у вкладці MyXterm."
 draft = "machine"
 
 [msg.7777bf0f06610e0d]
@@ -15957,6 +16011,12 @@ src = "Change password"
 tgt = "Змінити пароль"
 draft = "machine"
 
+[msg.7bff71b577c3290e]
+ctx = "VNC"
+src = "Send clipboard"
+tgt = "Надіслати буфер обміну"
+draft = "machine"
+
 [msg.7c0aab65c7ca1a2e]
 ctx = "typing keys"
 src = "Type"
@@ -16468,6 +16528,11 @@ draft = "machine"
 [msg.7f951e839dd1970c]
 src = "The server's certificate is one for signing in as a user, not for a host."
 tgt = "Сертифікат сервера призначений для входу користувача, а не для хоста."
+draft = "machine"
+
+[msg.7f9b0f8d2696d645]
+src = "Alt+Tab now switches windows on the remote computer. {keys} gives the keyboard back. Settings > Remote desktop changes this."
+tgt = "Alt+Tab тепер перемикає вікна на віддаленому комп’ютері. {keys} повертає клавіатуру. Змінити: Налаштування > Віддалений робочий стіл."
 draft = "machine"
 
 [msg.7fb39dc05576645a]
@@ -20439,6 +20504,11 @@ src = "Replace certificate"
 tgt = "Замінити сертифікат"
 draft = "machine"
 
+[msg.a016234480f04748]
+src = "“{via}” leads to different places. The system's ssh, by ~/.ssh/config: {ssh}. MyXterm's own client: {own}. Nothing was sent. Unlock your key for ssh (ssh-add), or set the engine of that SSH session to Built-in and enter the real address there."
+tgt = "«{via}» веде в різні місця. Системний ssh, за ~/.ssh/config: {ssh}. Власний клієнт MyXterm: {own}. Нічого не надіслано. Розблокуйте ключ для ssh (ssh-add) або виберіть для цього SSH-сеансу вбудований рушій і введіть там справжню адресу."
+draft = "machine"
+
 [msg.a01d1468beb6a8b8]
 src_one = "{n} session here would be guarded less."
 src_other = "{n} sessions here would be guarded less."
@@ -21010,6 +21080,11 @@ draft = "machine"
 ctx = "run stage"
 src = "the rest of PROD"
 tgt = "решта PROD"
+draft = "machine"
+
+[msg.a4d981011e7d8785]
+src = "The system's ssh could not sign in. MyXterm's own client connects to {place}."
+tgt = "Системний ssh не зміг увійти. Власний клієнт MyXterm підключається до {place}."
 draft = "machine"
 
 [msg.a4dc9c6431a2b0d7]
@@ -22568,6 +22643,11 @@ src = "This copy updates itself when you quit."
 tgt = "Ця копія оновлюється сама під час виходу."
 draft = "machine"
 
+[msg.b021533aad6f37b4]
+src = "This server can't ask for your text. Pasting in the desktop sends it too; for its own Paste menu, send it first."
+tgt = "Цей сервер не вміє запитувати ваш текст. Вставлення на робочому столі теж надсилає його; для меню «Вставити» самого робочого стола спершу надішліть текст."
+draft = "machine"
+
 [msg.b021c577027299b5]
 src = "Can't delete: {why}."
 tgt = "Не вдається видалити: {why}."
@@ -22815,6 +22895,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Resume"
 tgt = "Відновити"
+draft = "machine"
+
+[msg.b1c4610409b9120f]
+src = "This computer couldn't be locked ({e}). MyXterm let go of the keyboard: press the shortcut again."
+tgt = "Не вдалося заблокувати цей комп’ютер ({e}). MyXterm відпустив клавіатуру: натисніть сполучення ще раз."
 draft = "machine"
 
 [msg.b1c97c1f8b8d3cae]
@@ -25962,6 +26047,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
 tgt = "rdp, віддалений робочий стіл, dpi, масштаб, розмито, чітко, retina, hidpi, роздільність"
+draft = "machine"
+
+[msg.c9550cd5afe8621f]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "Клавіша Super, Alt+Tab та інші сполучення робочого середовища працюють на віддаленому комп’ютері, поки клавіатура у вкладки RDP: завжди або лише на весь екран. {keys} повертає клавіатуру. Super+L і Ctrl+Alt+L завжди блокують цей комп’ютер. У Wayland робоче середовище може спершу запитати, а деякі сполучення можуть лишитися тут. Діє з наступного клацання по робочому столу."
 draft = "machine"
 
 [msg.c958e3ab47df74dc]
@@ -29125,11 +29215,6 @@ src = "Target"
 tgt = "Ціль"
 draft = "machine"
 
-[msg.e173e7c58e19c5fd]
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-tgt = "Клавіша Super, Alt+Tab та інші сполучення робочого середовища працюють на віддаленому комп’ютері, поки клавіатура у вкладки RDP: завжди або лише на весь екран. {keys} повертає клавіатуру. У Wayland робоче середовище може спершу запитати, а деякі сполучення можуть лишитися тут. Діє з наступного клацання по робочому столу."
-draft = "machine"
-
 [msg.e18016946879fdb7]
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 tgt = "На цьому комп’ютері немає kubectl, або він не там, де шукає MyXterm: у теках PATH і звичних місцях."
@@ -31537,6 +31622,11 @@ src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "Це список дисків, а не тека. Спочатку відкрийте диск."
 draft = "machine"
 
+[msg.f2bf35e0bb8976dd]
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+tgt = "Досі цей сеанс ішов через SSH-сеанс. MyXterm ще не входив на цей комп’ютер напряму, тому збережений пароль використовується, лише якщо ви позначите його."
+draft = "machine"
+
 [msg.f2c10916dd6a527c]
 src = "The page asked for a Kerberos sign-in; web tabs don't send one."
 tgt = "Сторінка запросила вхід через Kerberos; вебвкладки його не виконують."
@@ -33005,6 +33095,11 @@ src_other = "and {n} more that can't be read"
 tgt_one = "і ще {n} не вдалося розібрати"
 tgt_few = "і ще {n} не вдалося розібрати"
 tgt_many = "і ще {n} не вдалося розібрати"
+draft = "machine"
+
+[msg.fd5f2138cfba3810]
+src = "Your team has moved “{via}” to another place: open that SSH session by hand to decide."
+tgt = "Ваша команда перенесла «{via}» в інше місце: відкрийте цей SSH-сеанс вручну й вирішіть."
 draft = "machine"
 
 [msg.fd683548e5937454]

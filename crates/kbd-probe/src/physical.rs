@@ -424,7 +424,8 @@ mod os {
             if self.0.is_null() {
                 return None;
             }
-            LAST.get().map(|scancode| Physical {
+            // Taken: a key event without a message of its own never gets the key before it.
+            LAST.take().map(|scancode| Physical {
                 scancode,
                 altgr: false,
             })
@@ -433,6 +434,7 @@ mod os {
 
     impl Drop for Keys {
         fn drop(&mut self) {
+            LAST.set(None);
             if !self.0.is_null() {
                 // SAFETY: the handle came from `SetWindowsHookExW` and is used once.
                 unsafe { UnhookWindowsHookEx(self.0) };

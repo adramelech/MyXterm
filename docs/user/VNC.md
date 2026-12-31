@@ -5,7 +5,8 @@ A VNC session opens in a MyXterm tab. A click in the desktop, or **Enter**, give
 
 ## Shared clipboard
 
-Right-click the session > **Edit session** > **Shared clipboard**: "On, unless PROD" (the default), "Always on" or "Off".
+Right-click the session > **Edit session** > **Shared clipboard**: "On, unless PROD" (the default), "Always on",
+"On, and sent when I click in" or "Off".
 Text only, both ways, up to 1 MB; longer text is not sent at all, never cut.
 
 - **Your text** goes to the desktop that has the keyboard. Copy here, click into the desktop, paste there.
@@ -15,8 +16,11 @@ Text only, both ways, up to 1 MB; longer text is not sent at all, never cut.
   Mac), and several lines need a second press.
 
 Servers differ. TigerVNC 1.10 or newer and others with the "Extended Clipboard" take text in every language and get it only
-when somebody pastes there. Older servers can't ask, so they get your text as soon as the desktop has the keyboard (PROD: when
-you paste), and only in Western European letters. For Russian, Chinese or emoji, MyXterm then says that nothing was sent; use
+when somebody pastes there. Older servers can't ask. They get your text only when you paste in the desktop with the keys or
+choose **Send clipboard** in the strip (for the desktop's own Paste menu, send first). With "On, and sent when I click in"
+they get whatever is on your clipboard as soon as the desktop has the keyboard; not on PROD, not over a connection without
+encryption, and not what a password manager on macOS or Windows marked as secret. Such servers take only Western European
+letters. For Russian, Chinese or emoji, MyXterm then says that nothing was sent; use
 **Type clipboard as keys…** in the command box.
 
 Settings > Remote desktop > **Clipboard in RDP and VNC tabs** turns it off for all sessions.
@@ -52,6 +56,11 @@ saved SSH session…"), with `localhost` as the host.
 
 To sign in with your Mac account instead, use a viewer that has Apple's method. On a Mac that is Screen Sharing itself: Edit
 session > **Open in** > the system app.
+
+## Virtual machines with a SPICE screen
+
+MyXterm doesn't speak SPICE. For these machines use VNC: set the machine's display to VNC in virt-manager or libvirt.
+For Proxmox, **Console** shows a machine's screen in a tab: see [PROXMOX.md](PROXMOX.md).
 
 ## Your own VNC viewer
 

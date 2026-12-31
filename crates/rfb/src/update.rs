@@ -17,9 +17,13 @@ mod tight;
 use crate::messages::encoding;
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZError, MZFlush, MZStatus};
+use zeroize::{Zeroize, Zeroizing};
 
 /// The largest ServerCutText kept. A longer one is read and dropped.
 pub const MAX_CUT_TEXT: u32 = 1 << 20;
+/// Longer clipboard data ends the connection: up to here it is read and dropped, so that one large copy on the server
+/// doesn't cost the session (review REMOTE_DESKTOPS_CODE_R1 S6).
+pub const MAX_CUT_TEXT_READ: u32 = 16 << 20;
 /// Pixels one FramebufferUpdate may write (backgrounds, sub-rectangles, copies), as a multiple of the desktop's area.
 pub const WORK_FACTOR: u64 = 16;
 /// Rectangle area one FramebufferUpdate may cover, as a multiple of the desktop's area (ADR-0014 point 10). The rect
@@ -354,7 +358,7 @@ pub struct Decoder {
     /// Only when Tight was asked for.
     tight: Option<Box<tight::Tight>>,
     keep_cut: bool,
-    cut: Vec<u8>,
+    cut: Zeroizing<Vec<u8>>,
     pending: Option<Event>,
 }
 
@@ -401,7 +405,7 @@ impl Decoder {
             tile: Box::new([0; TILE as usize * TILE as usize * 4]),
             tight: (encodings.contains(&encoding::TIGHT)).then(tight::Tight::new),
             keep_cut: false,
-            cut: Vec::new(),
+            cut: Zeroizing::default(),
             pending: None,
         })
     }
@@ -414,6 +418,11 @@ impl Decoder {
     /// The data of the [`Event::CutText`] just returned, when it says `kept`.
     pub fn cut_text(&self) -> &[u8] {
         &self.cut
+    }
+
+    /// Wipes it: it may be a password.
+    pub fn forget_cut_text(&mut self) {
+        self.cut.zeroize();
     }
 
     /// The engine wrote a FramebufferUpdateRequest. Until the first one, an update from the server is an error.
@@ -653,11 +662,19 @@ impl Decoder {
                 } else {
                     given
                 };
-                self.cut.clear();
+                if len > MAX_CUT_TEXT_READ {
+                    return Err(DecodeError::CutTextLength(given));
+                }
+                self.forget_cut_text();
+                let keep = self.keep_cut && len <= MAX_CUT_TEXT;
+                if keep {
+                    // At once, so that no piece of it stays in memory that a growing buffer left.
+                    self.cut.reserve(usize::try_from(len).unwrap_or(0));
+                }
                 self.state = State::Cut {
                     rest: len,
                     len,
-                    keep: self.keep_cut && len <= MAX_CUT_TEXT,
+                    keep,
                     extended,
                 };
                 Ok(Progress::More)

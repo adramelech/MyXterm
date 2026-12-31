@@ -235,13 +235,23 @@ impl RdpSharp {
 
 /// Settings → Remote desktop → "Windows key, Alt+Tab" (issue #462, Windows and Linux): when the keys the system keeps for
 /// itself go to a remote desktop that has the keyboard.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum RdpSystemKeys {
-    #[default]
     Always,
     FullScreen,
     Never,
+}
+
+/// Linux: in full screen only, because the keys go through a grab there that also keeps this computer's lock shortcut, and
+/// on X11 its locker (review REMOTE_DESKTOPS_CODE_R1 M4).
+impl Default for RdpSystemKeys {
+    fn default() -> Self {
+        match cfg!(target_os = "linux") {
+            true => RdpSystemKeys::FullScreen,
+            false => RdpSystemKeys::Always,
+        }
+    }
 }
 
 impl RdpSystemKeys {
@@ -655,6 +665,9 @@ pub struct Settings {
     /// The one-time note "MyXterm is running as administrator" was shown (issue #360 M6): once per install.
     #[serde(default, skip_serializing_if = "is_default")]
     pub elevated_note_shown: bool,
+    /// The one-time note that Alt+Tab goes to the remote desktop now was shown (issue #462): once per install.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub system_keys_note_shown: bool,
     /// "Allow AI agents to use MyXterm" (MCP-001): the master switch, off by default. Kept in every build so a build
     /// without the `agents` feature does not drop it; only a build with the feature acts on it.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -1013,6 +1026,7 @@ impl Default for Settings {
             session_list: SessionList::Roomy,
             tab_title: Default::default(),
             elevated_note_shown: false,
+            system_keys_note_shown: false,
             agents_enabled: false,
             ui_scale: default_ui_scale(),
             ui_language: String::new(),
@@ -1156,7 +1170,7 @@ impl Settings {
     /// "Windows key, Alt+Tab" (issue #462), also from a file of a version that knew only on and off.
     pub fn system_keys(&self) -> RdpSystemKeys {
         self.rdp_system_keys.unwrap_or(if self.rdp_win_key {
-            RdpSystemKeys::Always
+            RdpSystemKeys::default()
         } else {
             RdpSystemKeys::Never
         })
@@ -1412,9 +1426,14 @@ mod tests {
     #[test]
     fn the_system_s_keys_keep_an_earlier_answer() {
         use RdpSystemKeys::*;
+        let default = if cfg!(target_os = "linux") {
+            FullScreen
+        } else {
+            Always
+        };
         for (file, is) in [
-            ("", Always),
-            ("rdp_win_key = true", Always),
+            ("", default),
+            ("rdp_win_key = true", default),
             ("rdp_win_key = false", Never),
             (
                 "rdp_win_key = true\nrdp_system_keys = \"full-screen\"",

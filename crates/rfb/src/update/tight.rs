@@ -17,6 +17,8 @@ use zune_jpeg::zune_core::options::DecoderOptions;
 pub const MAX_WIDTH: u16 = 2048;
 /// The largest JPEG picture in pixels; servers send 65,536 at most. It bounds the memory one picture can take.
 const MAX_JPEG_AREA: u64 = 1 << 22;
+/// What a picture's two buffers may keep until the next one: enough for the usual 65,536 pixels.
+const KEPT: usize = 1 << 20;
 /// Data shorter than this comes uncompressed and without a length.
 const SMALL: usize = 12;
 /// One row of the widest rectangle.
@@ -288,6 +290,11 @@ impl Decoder {
             let (dst, _) = canvas.row(r.x, y, r.width)?.as_chunks_mut::<4>();
             for (d, s) in dst.iter_mut().zip(src) {
                 *d = [s[2], s[1], s[0], 255];
+            }
+        }
+        for buf in [&mut tight.jpeg, &mut tight.rgba] {
+            if buf.capacity() > KEPT {
+                *buf = Vec::new();
             }
         }
         self.state = State::RectDone { r, left };

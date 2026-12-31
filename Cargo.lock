@@ -4196,6 +4196,7 @@ dependencies = [
  "myxterm-runon",
  "myxterm-s3",
  "myxterm-s3-mock",
+ "myxterm-secret-seen",
  "myxterm-serial",
  "myxterm-sessionlog",
  "myxterm-sessions",
@@ -4665,6 +4666,15 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-secret-seen"
+version = "0.1.0"
+dependencies = [
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

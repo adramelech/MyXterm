@@ -7,6 +7,7 @@
 
 use crate::auth_card::{AuthEvent, AuthPane};
 use crate::ssh_inside;
+use crate::ssh_tab::TunnelAttempt;
 use gpui::{
     App, Context, Entity, EventEmitter, FocusHandle, IntoElement, Render, Subscription, Task,
     Window, div, prelude::*, px,
@@ -16,12 +17,15 @@ use myxterm_sessions::Entry;
 use myxterm_sshterm::inside::{ByHand, NotOpened};
 use myxterm_tunnels::stdio::{SshFailure, StdioChild};
 use myxterm_vnc::policy::{SshReach, TunnelEnd, TunnelLost, TunnelNames};
+use std::path::PathBuf;
 
 pub(crate) enum SignInEvent {
     /// The stream is open: take it with [`SshSignIn::take`].
     Opened,
     /// It will not open; the details in the engine's own words.
     Failed(SshFailure, String),
+    /// MyXterm's own client would connect elsewhere than the system's ssh: nothing was sent; the text says who where.
+    Elsewhere(String),
     /// The person said no.
     Cancelled,
     /// "Remember this password" stored it: it belongs to saved session `session`.
@@ -33,8 +37,19 @@ pub(crate) enum SignInEvent {
     },
 }
 
+/// What the tab knows about its connection.
+pub(crate) struct Around {
+    /// The desktop is PROD, so the SSH server's cards are too, whatever the SSH session says itself.
+    pub prod: bool,
+    /// The system's ssh, where there is one: asked first when nobody chose MyXterm's own engine.
+    pub ssh: Option<PathBuf>,
+    /// The system's ssh was tried and couldn't sign in.
+    pub ssh_failed: bool,
+}
+
 pub(crate) struct SshSignIn {
     via: Entry,
+    around: Around,
     jumps: Vec<Entry>,
     host: String,
     port: u16,
@@ -44,6 +59,8 @@ pub(crate) struct SshSignIn {
     child: Option<StdioChild>,
     /// Said with the cards: a saved password that couldn't be read.
     note: Option<String>,
+    /// Whose client connects where, when nobody chose it.
+    says: Option<String>,
     /// A card came and the keyboard may follow it.
     follow: bool,
     task: Option<Task<()>>,
@@ -60,12 +77,17 @@ impl SshSignIn {
         host: &str,
         port: u16,
         tab: FocusHandle,
+        around: Around,
         cx: &mut App,
     ) -> Result<Entity<SshSignIn>, String> {
         let plan = ssh_inside::plan(via, jumps)?;
         let unread = plan.unread_credentials();
         let this = cx.new(|_| SshSignIn {
             via: via.clone(),
+            around: Around {
+                ssh: around.ssh.filter(|_| ssh_inside::unasked(via)),
+                ..around
+            },
             jumps: jumps.to_vec(),
             host: ssh_inside::bare(host).to_string(),
             port,
@@ -73,6 +95,7 @@ impl SshSignIn {
             pane: None,
             child: None,
             note: None,
+            says: None,
             follow: false,
             task: None,
         });
@@ -106,10 +129,52 @@ impl SshSignIn {
     fn connect(&mut self, cx: &mut Context<Self>) -> Result<(), String> {
         let plan = ssh_inside::plan(&self.via, &self.jumps)?;
         let first = plan.by_hand()?;
+        let prod = self.around.prod || plan.prod;
+        if !ssh_inside::unasked(&self.via) {
+            return self.open(first, prod, cx);
+        }
+        let hop = &first.attempt.target.hop;
+        let place = format!("{}@{}:{}", hop.user, hop.host, hop.port);
+        self.says = Some(if self.around.ssh_failed {
+            tr!(
+                "The system's ssh could not sign in. MyXterm's own client connects to {place}.",
+                place = place
+            )
+        } else {
+            tr!("MyXterm's own client connects to {place}.", place = place)
+        });
+        let Some(ssh) = self.around.ssh.clone() else {
+            return self.open(first, prod, cx);
+        };
+        let (via, target) = (self.via.clone(), first.attempt.target.clone());
+        let same = crate::vault_io::spawn(move || ssh_inside::same_route(&ssh, &via, &target));
+        self.task = Some(cx.spawn(async move |this, cx| {
+            let same = same.await;
+            let _ = this.update(cx, |v, cx| {
+                let end = match same {
+                    Ok(Ok(())) => match v.open(first, prod, cx) {
+                        Ok(()) => return,
+                        Err(e) => SignInEvent::Failed(SshFailure::Other, e),
+                    },
+                    Ok(Err(text)) => SignInEvent::Elsewhere(text),
+                    Err(e) => SignInEvent::Failed(SshFailure::Other, e.to_string()),
+                };
+                cx.emit(end);
+            });
+        }));
+        Ok(())
+    }
+
+    fn open(
+        &mut self,
+        first: TunnelAttempt,
+        prod: bool,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
         let ByHand { child, opened } =
             myxterm_sshterm::inside::open_by_hand(first.attempt, &self.host, self.port)
                 .map_err(|e| e.to_string())?;
-        let (tab, prod) = (self.tab.clone(), plan.prod);
+        let tab = self.tab.clone();
         let pane = cx.new(|cx| AuthPane::new(first.requests, prod, false, tab, cx).inline());
         let sub = cx.subscribe(&pane, Self::on_pane);
         self.pane = Some((pane, sub));
@@ -210,6 +275,10 @@ impl Render for SshSignIn {
             .children(
                 (self.note.clone()).map(|n| super::chrome::note(n, crate::theme::color::WARN)),
             )
+            .children(
+                (self.says.clone().filter(|_| self.pane.is_some()))
+                    .map(|n| super::chrome::note(n, crate::theme::color::TEXT_SECONDARY)),
+            )
             .children(self.pane.as_ref().map(|(p, _)| p.clone()))
     }
 }
@@ -299,6 +368,16 @@ pub(crate) fn end_text(end: TunnelEnd, n: &TunnelNames, own: bool) -> String {
         ),
         TunnelEnd::ViaAsks => tr!(
             "“{via}” asks who signs in on every connect, so a remote desktop can't go through it. Edit the session.",
+            via = via
+        ),
+        TunnelEnd::ViaTeamNew => tr!(
+            safety,
+            "“{via}” is new from your team: open that SSH session once by hand first.",
+            via = via
+        ),
+        TunnelEnd::ViaTeamMoved => tr!(
+            safety,
+            "Your team has moved “{via}” to another place: open that SSH session by hand to decide.",
             via = via
         ),
         TunnelEnd::Other(_) => tr!(

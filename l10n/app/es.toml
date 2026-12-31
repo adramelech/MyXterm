@@ -272,6 +272,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "Esta compilación no tiene claves de firma: no confía en ningún dato de actualización."
 draft = "machine"
 
+[msg.024bbeece9056a6b]
+src = "MyXterm's own client connects to {place}."
+tgt = "El cliente propio de MyXterm se conecta a {place}."
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -3420,6 +3425,11 @@ src = "Close tabs to the left ({count})"
 tgt = "Cerrar pestañas a la izquierda ({count})"
 draft = "machine"
 
+[msg.1b1f26f17d93384b]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+tgt = "Un servidor antiguo, que no puede pedir su texto, recibe todo lo que haya en el portapapeles en cuanto hace clic en el escritorio. Nunca por una conexión sin cifrar, y tampoco lo que un gestor de contraseñas marca como secreto (macOS y Windows)."
+draft = "machine"
+
 [msg.1b21f83c7ca52c7c]
 src = "Writing known_hosts…"
 tgt = "Escribiendo known_hosts…"
@@ -3695,6 +3705,11 @@ draft = "machine"
 [msg.1cea1ea6f60e07a2]
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 tgt = "La contraseña va solo a este equipo, dentro de la autenticación a nivel de red, una vez verificado su certificado."
+draft = "machine"
+
+[msg.1cedf58a2a660fc0]
+src = "Clipboard text sent when you click in"
+tgt = "El texto del portapapeles se envía al hacer clic"
 draft = "machine"
 
 [msg.1cf60c9fa9ce5cdb]
@@ -4936,6 +4951,11 @@ draft = "machine"
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "{n} anteriores no se muestran"
+draft = "machine"
+
+[msg.260ae659b3e8b638]
+src = "“{via}” is new from your team: open that SSH session once by hand first."
+tgt = "«{via}» es nueva de su equipo: abra primero esa sesión SSH una vez a mano."
 draft = "machine"
 
 [msg.264584810ff48630]
@@ -8629,6 +8649,11 @@ src = "Another team is in this folder now. If your team was made again, join it 
 tgt = "En esta carpeta hay ahora otro equipo. Si su equipo se creó de nuevo, únase con la nueva invitación: sus sesiones y lo que añadió se conservan."
 draft = "machine"
 
+[msg.436a06d906bcd8d3]
+src = "There is no text on this computer's clipboard."
+tgt = "No hay texto en el portapapeles de este equipo."
+draft = "machine"
+
 [msg.436ca1841718c7a0]
 src = "{name} (changes allowed)"
 tgt = "{name} (cambios permitidos)"
@@ -9206,6 +9231,11 @@ draft = "machine"
 [msg.4790b25fbe666daf]
 src = "Take back…"
 tgt = "Deshacer…"
+draft = "machine"
+
+[msg.4796a86fec9e31ec]
+src = "MyXterm let go of the keyboard and asked this computer to lock. If it isn't locked, press the shortcut again."
+tgt = "MyXterm soltó el teclado y pidió a este equipo que se bloquee. Si no está bloqueado, pulse el atajo otra vez."
 draft = "machine"
 
 [msg.47996c33df69f4e5]
@@ -10133,6 +10163,11 @@ src = "port"
 tgt = "puerto"
 draft = "machine"
 
+[msg.4de46997bfd9a707]
+src = "Clipboard text sent to {host}. Paste it there."
+tgt = "Texto del portapapeles enviado a {host}. Péguelo allí."
+draft = "machine"
+
 [msg.4de5f098c33c6b44]
 src = "Filter sessions"
 tgt = "Filtrar sesiones"
@@ -10894,6 +10929,12 @@ draft = "machine"
 [msg.540ac3e79baaa953]
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 tgt = "la dirección no puede contener espacios, tabulaciones ni saltos de línea (escriba un espacio como %20)"
+draft = "machine"
+
+[msg.540ff6a269271002]
+ctx = "vnc clipboard"
+src = "On, and sent when I click in"
+tgt = "Activado, y se envía al hacer clic"
 draft = "machine"
 
 [msg.5410023f1d8fda76]
@@ -12052,6 +12093,14 @@ draft = "machine"
 ctx = "list"
 src = "{list}; {item}"
 tgt = "{list}; {item}"
+draft = "machine"
+
+[msg.5cc1485963a694d2]
+src_one = "PROD host: choose Send clipboard again within 5 s to send {n} line to {host}."
+src_other = "PROD host: choose Send clipboard again within 5 s to send {n} lines to {host}."
+tgt_one = "Host PROD: elija «Enviar portapapeles» otra vez en 5 s para enviar {n} línea a {host}."
+tgt_many = "Host PROD: elija «Enviar portapapeles» otra vez en 5 s para enviar {n} líneas a {host}."
+tgt_other = "Host PROD: elija «Enviar portapapeles» otra vez en 5 s para enviar {n} líneas a {host}."
 draft = "machine"
 
 [msg.5cc4cea2aa237be0]
@@ -13507,6 +13556,11 @@ src = "Give every command its usual shortcuts again? Yours are lost."
 tgt = "¿Devolver a todos los comandos sus atajos habituales? Los suyos se pierden."
 draft = "machine"
 
+[msg.68781f79c9194cc3]
+src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off); an older server, which can't ask, gets your text only when you paste or choose “Send clipboard”, unless the session says “sent when I click in”."
+tgt = "Copie y pegue texto entre este equipo y la sesión remota. Su texto solo pasa al remoto cuando este lo solicita mientras trabaja en esa pestaña; el texto que copia el remoto llega a su portapapeles solo justo después de usar la pestaña (de lo contrario aparece «Copiar texto remoto»). Los hosts PROD reciben su texto solo cuando pega, y el texto de varias líneas requiere una segunda pulsación de pegar. En macOS, ⌘C, ⌘X y ⌘V se envían como Ctrl. Archivos (no para hosts PROD): los archivos que copia el remoto aparecen como «Guardar N archivos remotos…» y se descargan solo cuando elige una carpeta, sin reemplazar nunca un archivo; sus archivos se envían con «Enviar archivos…», al soltarlos en el escritorio o al pegar archivos copiados en Finder o el Explorador, y se retiran del portapapeles remoto al salir de la pestaña. Carpetas: todavía no. VNC: solo texto, en cada sesión según sus ajustes (PROD: no); un servidor antiguo, que no puede pedirlo, recibe su texto solo cuando pega o elige «Enviar portapapeles», salvo que la sesión diga «Activado, y se envía al hacer clic»."
+draft = "machine"
+
 [msg.687f9ca9ffe8eb2b]
 ctx = "commander transfers"
 src = "skipped: {why}"
@@ -14251,11 +14305,6 @@ src = "{n} of the tab's panes couldn't start: {why}"
 tgt = "{n} de los paneles de la pestaña no pudieron iniciarse: {why}"
 draft = "machine"
 
-[msg.6efb34791a701063]
-src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off)."
-tgt = "Copie y pegue texto entre este equipo y la sesión remota. Su texto solo pasa al remoto cuando este lo solicita mientras trabaja en esa pestaña; el texto que copia el remoto llega a su portapapeles solo justo después de usar la pestaña (de lo contrario aparece «Copiar texto remoto»). Los hosts PROD reciben su texto solo cuando pega, y el texto de varias líneas requiere una segunda pulsación de pegar. En macOS, ⌘C, ⌘X y ⌘V se envían como Ctrl. Archivos (no para hosts PROD): los archivos que copia el remoto aparecen como «Guardar N archivos remotos…» y se descargan solo cuando elige una carpeta, sin reemplazar nunca un archivo; sus archivos se envían con «Enviar archivos…», al soltarlos en el escritorio o al pegar archivos copiados en Finder o el Explorador, y se retiran del portapapeles remoto al salir de la pestaña. Carpetas: todavía no. VNC: solo texto, en cada sesión según sus ajustes (PROD: no)."
-draft = "machine"
-
 [msg.6f01a193e54b49b0]
 src = "Start XQuartz"
 tgt = "Iniciar XQuartz"
@@ -14797,6 +14846,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "La contraseña de la credencial se envía después de verificar el certificado del servidor; por FTP simple solo cuando está marcada «Puede enviarse sin cifrar» en Credenciales, y nunca en PROD. Sin credencial, la contraseña se pide al conectar."
 draft = "machine"
 
+[msg.7397c2fa59f18e2c]
+src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
+tgt = "Solo texto, en ambos sentidos, hasta 1 MB. Los servidores antiguos no pueden pedir su texto: lo reciben cuando pega en el escritorio o elige «Enviar portapapeles», y solo aceptan letras de Europa occidental. Solo en la pestaña de MyXterm."
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Host de salto {n} de {total}: {address}"
@@ -15089,6 +15143,11 @@ src = "Name"
 tgt = "Nombre"
 draft = "machine"
 
+[msg.755fad5736ebc50f]
+src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
+tgt = "ssh no dijo adónde lleva ~/.ssh/config «{via}», así que el cliente propio de MyXterm no se conecta en su lugar. No se envió nada. Conéctese de nuevo o ponga el motor de esa sesión SSH en «Integrado»."
+draft = "machine"
+
 [msg.7574ceffc7d06c7e]
 src = "This tab shows the log of the container “{name}” on {host} as it grows. Ctrl+C ends it."
 tgt = "Esta pestaña muestra el registro del contenedor «{name}» en {host} a medida que crece. Ctrl+C lo termina."
@@ -15371,11 +15430,6 @@ draft = "machine"
 [msg.7768700a059a210a]
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 tgt = "Cada archivo se escribe con un nombre temporal, se verifica y luego se mueve a su sitio; si ya existen archivos, se le preguntará."
-draft = "machine"
-
-[msg.777619bd216f723a]
-src = "Text only, both ways, up to 1 MB. Older servers get your text as soon as you work in the tab, and take Western European letters only. MyXterm tab only."
-tgt = "Solo texto, en ambos sentidos, hasta 1 MB. Los servidores antiguos reciben su texto en cuanto trabaja en la pestaña y solo aceptan letras de Europa occidental. Solo en la pestaña de MyXterm."
 draft = "machine"
 
 [msg.7777bf0f06610e0d]
@@ -15957,6 +16011,12 @@ src = "Change password"
 tgt = "Cambiar contraseña"
 draft = "machine"
 
+[msg.7bff71b577c3290e]
+ctx = "VNC"
+src = "Send clipboard"
+tgt = "Enviar portapapeles"
+draft = "machine"
+
 [msg.7c0aab65c7ca1a2e]
 ctx = "typing keys"
 src = "Type"
@@ -16468,6 +16528,11 @@ draft = "machine"
 [msg.7f951e839dd1970c]
 src = "The server's certificate is one for signing in as a user, not for a host."
 tgt = "El certificado del servidor es de los que sirven para iniciar sesión como usuario, no para un host."
+draft = "machine"
+
+[msg.7f9b0f8d2696d645]
+src = "Alt+Tab now switches windows on the remote computer. {keys} gives the keyboard back. Settings > Remote desktop changes this."
+tgt = "Alt+Tab cambia ahora de ventana en el equipo remoto. {keys} devuelve el teclado. Se cambia en Ajustes > Escritorio remoto."
 draft = "machine"
 
 [msg.7fb39dc05576645a]
@@ -20439,6 +20504,11 @@ src = "Replace certificate"
 tgt = "Reemplazar certificado"
 draft = "machine"
 
+[msg.a016234480f04748]
+src = "“{via}” leads to different places. The system's ssh, by ~/.ssh/config: {ssh}. MyXterm's own client: {own}. Nothing was sent. Unlock your key for ssh (ssh-add), or set the engine of that SSH session to Built-in and enter the real address there."
+tgt = "«{via}» lleva a lugares distintos. El ssh del sistema, según ~/.ssh/config: {ssh}. El cliente propio de MyXterm: {own}. No se envió nada. Desbloquee su clave para ssh (ssh-add), o ponga el motor de esa sesión SSH en «Integrado» y escriba allí la dirección real."
+draft = "machine"
+
 [msg.a01d1468beb6a8b8]
 src_one = "{n} session here would be guarded less."
 src_other = "{n} sessions here would be guarded less."
@@ -21010,6 +21080,11 @@ draft = "machine"
 ctx = "run stage"
 src = "the rest of PROD"
 tgt = "el resto de PROD"
+draft = "machine"
+
+[msg.a4d981011e7d8785]
+src = "The system's ssh could not sign in. MyXterm's own client connects to {place}."
+tgt = "El ssh del sistema no pudo iniciar sesión. El cliente propio de MyXterm se conecta a {place}."
 draft = "machine"
 
 [msg.a4dc9c6431a2b0d7]
@@ -22568,6 +22643,11 @@ src = "This copy updates itself when you quit."
 tgt = "Esta copia se actualiza sola al salir."
 draft = "machine"
 
+[msg.b021533aad6f37b4]
+src = "This server can't ask for your text. Pasting in the desktop sends it too; for its own Paste menu, send it first."
+tgt = "Este servidor no puede pedir su texto. Al pegar en el escritorio también se envía; para el menú Pegar del propio escritorio, envíelo antes."
+draft = "machine"
+
 [msg.b021c577027299b5]
 src = "Can't delete: {why}."
 tgt = "No se puede eliminar: {why}."
@@ -22815,6 +22895,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Resume"
 tgt = "Reanudar"
+draft = "machine"
+
+[msg.b1c4610409b9120f]
+src = "This computer couldn't be locked ({e}). MyXterm let go of the keyboard: press the shortcut again."
+tgt = "No se pudo bloquear este equipo ({e}). MyXterm soltó el teclado: pulse el atajo otra vez."
 draft = "machine"
 
 [msg.b1c97c1f8b8d3cae]
@@ -25962,6 +26047,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
 tgt = "rdp, escritorio remoto, dpi, escala, borroso, nítido, retina, hidpi, resolución"
+draft = "machine"
+
+[msg.c9550cd5afe8621f]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "La tecla Super, Alt+Tab y los demás atajos del escritorio funcionan en el equipo remoto mientras una pestaña RDP tiene el teclado, siempre o solo en pantalla completa. {keys} devuelve el teclado. Super+L y Ctrl+Alt+L siempre bloquean este equipo. Con Wayland, el escritorio puede preguntar antes y algunos atajos pueden quedarse aquí. Se aplica la próxima vez que hagas clic en un escritorio."
 draft = "machine"
 
 [msg.c958e3ab47df74dc]
@@ -29125,11 +29215,6 @@ src = "Target"
 tgt = "Destino"
 draft = "machine"
 
-[msg.e173e7c58e19c5fd]
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-tgt = "La tecla Super, Alt+Tab y los demás atajos del escritorio funcionan en el equipo remoto mientras una pestaña RDP tiene el teclado, siempre o solo en pantalla completa. {keys} devuelve el teclado. Con Wayland, el escritorio puede preguntar antes y algunos atajos pueden quedarse aquí. Se aplica la próxima vez que hagas clic en un escritorio."
-draft = "machine"
-
 [msg.e18016946879fdb7]
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 tgt = "kubectl no está en este equipo, o no donde MyXterm lo busca: las carpetas de PATH y los lugares habituales."
@@ -31537,6 +31622,11 @@ src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "Esta es la lista de unidades, no una carpeta. Abra primero una unidad."
 draft = "machine"
 
+[msg.f2bf35e0bb8976dd]
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+tgt = "Hasta ahora esta sesión pasaba por una sesión SSH. MyXterm aún no ha iniciado sesión directamente en este equipo, así que la contraseña guardada no se usa a menos que la marque."
+draft = "machine"
+
 [msg.f2c10916dd6a527c]
 src = "The page asked for a Kerberos sign-in; web tabs don't send one."
 tgt = "La página pidió un inicio de sesión Kerberos; las pestañas web no lo envían."
@@ -33005,6 +33095,11 @@ src_other = "and {n} more that can't be read"
 tgt_one = "y {n} más que no se entiende"
 tgt_many = "y {n} más que no se entienden"
 tgt_other = "y {n} más que no se entienden"
+draft = "machine"
+
+[msg.fd5f2138cfba3810]
+src = "Your team has moved “{via}” to another place: open that SSH session by hand to decide."
+tgt = "Su equipo ha movido «{via}» a otro lugar: abra esa sesión SSH a mano para decidir."
 draft = "machine"
 
 [msg.fd683548e5937454]

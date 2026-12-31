@@ -253,6 +253,11 @@ kind = "safety"
 src = "No signing keys in this build: it trusts no update data."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.024bbeece9056a6b]
+kind = "plain"
+src = "MyXterm's own client connects to {place}."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.02625825eeed7cb5]
 kind = "plain"
 ctx = "transfers header"
@@ -3331,6 +3336,11 @@ ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.1b1f26f17d93384b]
+kind = "safety"
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.1b21f83c7ca52c7c]
 kind = "plain"
 src = "Writing known_hosts…"
@@ -3605,6 +3615,11 @@ files = ["apps/desktop/src/keybinds.rs"]
 kind = "plain"
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.1cedf58a2a660fc0]
+kind = "plain"
+src = "Clipboard text sent when you click in"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.1cf60c9fa9ce5cdb]
 kind = "plain"
@@ -4824,6 +4839,11 @@ files = ["apps/desktop/src/copy_view.rs"]
 kind = "plain"
 src = "{n} older ones not shown"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+
+[msg.260ae659b3e8b638]
+kind = "safety"
+src = "“{via}” is new from your team: open that SSH session once by hand first."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.264584810ff48630]
 kind = "plain"
@@ -8441,6 +8461,11 @@ kind = "safety"
 src = "Another team is in this folder now. If your team was made again, join it with the new invitation: your sessions and what you added stay."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.436a06d906bcd8d3]
+kind = "plain"
+src = "There is no text on this computer's clipboard."
+files = ["apps/desktop/src/vnc_view/clip.rs"]
+
 [msg.436ca1841718c7a0]
 kind = "safety"
 src = "{name} (changes allowed)"
@@ -9007,6 +9032,11 @@ files = ["apps/desktop/src/copy_view.rs"]
 kind = "button"
 src = "Take back…"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.4796a86fec9e31ec]
+kind = "plain"
+src = "MyXterm let go of the keyboard and asked this computer to lock. If it isn't locked, press the shortcut again."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.47996c33df69f4e5]
 kind = "plain"
@@ -9921,6 +9951,11 @@ ctx = "field named in an error"
 src = "port"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.4de46997bfd9a707]
+kind = "plain"
+src = "Clipboard text sent to {host}. Paste it there."
+files = ["apps/desktop/src/vnc_view/clip.rs"]
+
 [msg.4de5f098c33c6b44]
 kind = "plain"
 src = "Filter sessions"
@@ -10673,6 +10708,12 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 files = ["apps/desktop/src/web_session.rs"]
+
+[msg.540ff6a269271002]
+kind = "plain"
+ctx = "vnc clipboard"
+src = "On, and sent when I click in"
+files = ["apps/desktop/src/session_editor/vnc.rs"]
 
 [msg.5410023f1d8fda76]
 kind = "plain"
@@ -11805,6 +11846,12 @@ kind = "plain"
 ctx = "list"
 src = "{list}; {item}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.5cc1485963a694d2]
+kind = "safety"
+src_one = "PROD host: choose Send clipboard again within 5 s to send {n} line to {host}."
+src_other = "PROD host: choose Send clipboard again within 5 s to send {n} lines to {host}."
+files = ["apps/desktop/src/vnc_view/clip.rs"]
 
 [msg.5cc4cea2aa237be0]
 kind = "plain"
@@ -13233,6 +13280,11 @@ kind = "plain"
 src = "Give every command its usual shortcuts again? Yours are lost."
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.68781f79c9194cc3]
+kind = "plain"
+src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off); an older server, which can't ask, gets your text only when you paste or choose “Send clipboard”, unless the session says “sent when I click in”."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.687f9ca9ffe8eb2b]
 kind = "plain"
 ctx = "commander transfers"
@@ -13954,11 +14006,6 @@ kind = "plain"
 src = "{n} of the tab's panes couldn't start: {why}"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
-[msg.6efb34791a701063]
-kind = "plain"
-src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off)."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.6f01a193e54b49b0]
 kind = "plain"
 src = "Start XQuartz"
@@ -14488,6 +14535,11 @@ kind = "safety"
 src = "The credential's password is sent after the server's certificate is verified; over plain FTP only when it is marked “May be sent unencrypted” in Credentials, and never on PROD. Without a credential the password is asked for when you connect."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.7397c2fa59f18e2c]
+kind = "plain"
+src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.739897d5b219277e]
 kind = "safety"
 src = "Jump {n} of {total}: {address}"
@@ -14778,6 +14830,11 @@ ctx = "tunnel form"
 src = "Name"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.755fad5736ebc50f]
+kind = "safety"
+src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
+files = ["apps/desktop/src/ssh_inside.rs"]
+
 [msg.7574ceffc7d06c7e]
 kind = "plain"
 src = "This tab shows the log of the container “{name}” on {host} as it grows. Ctrl+C ends it."
@@ -15059,11 +15116,6 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 files = ["apps/desktop/src/commander.rs"]
-
-[msg.777619bd216f723a]
-kind = "plain"
-src = "Text only, both ways, up to 1 MB. Older servers get your text as soon as you work in the tab, and take Western European letters only. MyXterm tab only."
-files = ["apps/desktop/src/session_editor/vnc.rs"]
 
 [msg.7777bf0f06610e0d]
 kind = "button"
@@ -15635,6 +15687,12 @@ kind = "button"
 src = "Change password"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.7bff71b577c3290e]
+kind = "button"
+ctx = "VNC"
+src = "Send clipboard"
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.7c0aab65c7ca1a2e]
 kind = "button"
 ctx = "typing keys"
@@ -16135,6 +16193,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "safety"
 src = "The server's certificate is one for signing in as a user, not for a host."
 files = ["apps/desktop/src/auth_card/authority.rs"]
+
+[msg.7f9b0f8d2696d645]
+kind = "plain"
+src = "Alt+Tab now switches windows on the remote computer. {keys} gives the keyboard back. Settings > Remote desktop changes this."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.7fb39dc05576645a]
 kind = "plain"
@@ -20047,6 +20110,11 @@ ctx = "changed certificate card"
 src = "Replace certificate"
 files = ["apps/desktop/src/cert_replace.rs"]
 
+[msg.a016234480f04748]
+kind = "safety"
+src = "“{via}” leads to different places. The system's ssh, by ~/.ssh/config: {ssh}. MyXterm's own client: {own}. Nothing was sent. Unlock your key for ssh (ssh-add), or set the engine of that SSH session to Built-in and enter the real address there."
+files = ["apps/desktop/src/ssh_inside.rs"]
+
 [msg.a01d1468beb6a8b8]
 kind = "safety"
 src_one = "{n} session here would be guarded less."
@@ -20615,6 +20683,11 @@ kind = "plain"
 ctx = "run stage"
 src = "the rest of PROD"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.a4d981011e7d8785]
+kind = "plain"
+src = "The system's ssh could not sign in. MyXterm's own client connects to {place}."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.a4dc9c6431a2b0d7]
 kind = "plain"
@@ -22124,6 +22197,11 @@ kind = "plain"
 src = "This copy updates itself when you quit."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.b021533aad6f37b4]
+kind = "plain"
+src = "This server can't ask for your text. Pasting in the desktop sends it too; for its own Paste menu, send it first."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.b021c577027299b5]
 kind = "plain"
 src = "Can't delete: {why}."
@@ -22370,6 +22448,11 @@ kind = "button"
 ctx = "agents page"
 src = "Resume"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.b1c4610409b9120f]
+kind = "plain"
+src = "This computer couldn't be locked ({e}). MyXterm let go of the keyboard: press the shortcut again."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.b1c97c1f8b8d3cae]
 kind = "plain"
@@ -25455,6 +25538,11 @@ files = ["apps/desktop/src/nettools_serve.rs"]
 kind = "plain"
 ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.c9550cd5afe8621f]
+kind = "plain"
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
 files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.c958e3ab47df74dc]
@@ -28558,11 +28646,6 @@ ctx = "tunnel form"
 src = "Target"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
-[msg.e173e7c58e19c5fd]
-kind = "plain"
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.e18016946879fdb7]
 kind = "plain"
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
@@ -30922,6 +31005,11 @@ kind = "plain"
 src = "This is the list of drives, not a folder. Open a drive first."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.f2bf35e0bb8976dd]
+kind = "safety"
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.f2c10916dd6a527c]
 kind = "plain"
 src = "The page asked for a Kerberos sign-in; web tabs don't send one."
@@ -32357,6 +32445,11 @@ kind = "plain"
 src_one = "and {n} more that can't be read"
 src_other = "and {n} more that can't be read"
 files = ["apps/desktop/src/add_many.rs"]
+
+[msg.fd5f2138cfba3810]
+kind = "safety"
+src = "Your team has moved “{via}” to another place: open that SSH session by hand to decide."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.fd683548e5937454]
 kind = "plain"

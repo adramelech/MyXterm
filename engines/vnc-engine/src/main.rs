@@ -889,7 +889,12 @@ struct Clip {
     caps: Option<clipboard::Caps>,
     /// The app has text; the server may ask for it.
     available: bool,
+    /// When the app is told that this server can't ask: the server's word about its clipboard comes before its first picture.
+    settles: Option<std::time::Instant>,
 }
+
+/// For a server that sends no picture at first.
+const CLIPBOARD_SETTLES: std::time::Duration = std::time::Duration::from_secs(1);
 
 impl Clip {
     /// The server asks when somebody pastes, so it is only told that there is text.
@@ -991,11 +996,20 @@ impl Sess {
         c.available = true;
         let m = match c.caps {
             Some(k) if k.provide => clipboard::provide(t.expose()),
-            _ => clipboard::latin1(t.expose()),
+            // It says that it takes no text.
+            Some(_) => return,
+            None => clipboard::latin1(t.expose()),
         };
         match m {
             Some(m) => self.push(&m),
             None => out.event(&Event::TextNotSent),
+        }
+    }
+
+    /// The server said nothing about its clipboard: it can't ask for text.
+    fn clip_settled(&mut self, out: &mut Out) {
+        if self.clip.as_mut().and_then(|c| c.settles.take()).is_some() {
+            out.event(&Event::ClipboardReady { asks: false });
         }
     }
 
@@ -1008,10 +1022,12 @@ impl Sess {
             (true, false) => M::Provide(clipboard::from_latin1(self.decoder.cut_text())),
             (true, true) => clipboard::parse(self.decoder.cut_text()),
         };
+        self.decoder.forget_cut_text();
         match text {
             M::Caps(k) => {
                 let new = c.caps != Some(k);
                 c.caps = Some(k);
+                c.settles = None;
                 let asks = c.asks();
                 if new {
                     self.wbuf.extend_from_slice(&clipboard::caps());
@@ -1178,6 +1194,7 @@ impl Sess {
                     }
                     self.damage.reset();
                     pace.update_end(painted, std::time::Instant::now());
+                    self.clip_settled(out);
                 }
                 update::Event::Resize { width, height } => {
                     if !self.resizes.allow(std::time::Instant::now()) {
@@ -1292,9 +1309,8 @@ async fn session(
     if let Some(a) = pace.connected(std::time::Instant::now()) {
         s.ask(a);
     }
-    if s.clip.is_some() {
-        out.event(&Event::ClipboardReady { asks: false });
-        out.flush();
+    if let Some(c) = &mut s.clip {
+        c.settles = std::time::Instant::now().checked_add(CLIPBOARD_SETTLES);
     }
     if let Err(e) = write_session(&mut conn, &mut s.wbuf, WRITE_TIMEOUT).await {
         return e;
@@ -1311,7 +1327,9 @@ async fn session(
         out.flush();
     }
     loop {
-        let wake = pace.wake().map(Instant::from_std);
+        let settles = s.clip.as_ref().and_then(|c| c.settles);
+        let wake = [pace.wake(), settles].into_iter().flatten().min();
+        let wake = wake.map(Instant::from_std);
         let turn: Result<(), End> = tokio::select! {
             c = rx.recv() => match c {
                 // The end of stdin (the app went away): release and end.
@@ -1351,6 +1369,9 @@ async fn session(
                 if pace.refresh_expired(now) {
                     Err(Fail::new(FailPhase::Session, FailKind::RefreshTimeout, &[]).into())
                 } else {
+                    if settles.is_some_and(|t| t <= now) {
+                        s.clip_settled(out);
+                    }
                     if let Some(a) = pace.due(now) {
                         s.ask(a);
                     }

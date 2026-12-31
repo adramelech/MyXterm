@@ -54,26 +54,31 @@ impl SessionEditor {
                 } else {
                     tr!(ctx = "vnc clipboard", "On, unless PROD")
                 },
-                None,
+                (None, false),
             ),
             (
                 "vnc-clip-on",
                 tr!(ctx = "vnc clipboard", "Always on"),
-                Some(true),
+                (Some(true), false),
+            ),
+            (
+                "vnc-clip-click",
+                tr!(ctx = "vnc clipboard", "On, and sent when I click in"),
+                (Some(true), true),
             ),
             (
                 "vnc-clip-off",
                 tr!(ctx = "vnc clipboard", "Off"),
-                Some(false),
+                (Some(false), false),
             ),
         ]
         .into_iter()
         .map(|(id, label, value)| {
-            let on = self.vnc_clipboard == value;
+            let on = (self.vnc_clipboard, self.vnc_clip_click) == value;
             (
                 Self::chip(id.into(), label.to_string(), on, cx),
                 on,
-                pick(move |this, _, _| this.vnc_clipboard = value),
+                pick(move |this, _, _| (this.vnc_clipboard, this.vnc_clip_click) = value),
             )
         })
         .collect();
@@ -85,11 +90,19 @@ impl SessionEditor {
                     "PROD: your text goes there only when you paste, and several lines need a second paste press."
                 ),
             )
+        } else if self.vnc_clip_click {
+            (
+                color::WARN,
+                tr!(
+                    safety,
+                    "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+                ),
+            )
         } else {
             (
                 color::TEXT_TERTIARY,
                 tr!(
-                    "Text only, both ways, up to 1 MB. Older servers get your text as soon as you work in the tab, and take Western European letters only. MyXterm tab only."
+                    "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
                 ),
             )
         };

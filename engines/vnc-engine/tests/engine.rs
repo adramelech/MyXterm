@@ -323,8 +323,9 @@ fn clipboard_text_crosses_in_utf8_and_only_when_asked_for() {
     req.clipboard = true;
     let mut app = App::start(req);
     connect_none(&mut app);
-    app.event("ready", |e| *e == Event::ClipboardReady { asks: false });
-    app.event("asks", |e| *e == Event::ClipboardReady { asks: true });
+    // Never "can't ask" first: the app may offer another way to send then.
+    let first = app.event("ready", |e| matches!(e, Event::ClipboardReady { .. }));
+    assert_eq!(*first, Event::ClipboardReady { asks: true });
     app.send(Command::ClipboardAvailable);
     app.event("NeedText", |e| *e == Event::NeedText);
     app.send(Command::ClipboardText(Some(text("Привет\n"))));
@@ -351,6 +352,7 @@ fn a_server_that_knows_latin1_only_never_gets_other_letters() {
     req.clipboard = true;
     let mut app = App::start(req);
     connect_none(&mut app);
+    app.event("ready", |e| *e == Event::ClipboardReady { asks: false });
     app.send(Command::ClipboardText(Some(text("Привет"))));
     app.event("not sent", |e| *e == Event::TextNotSent);
     app.send(Command::ClipboardText(Some(text("caf\u{e9}"))));
@@ -359,6 +361,27 @@ fn a_server_that_knows_latin1_only_never_gets_other_letters() {
         *e == Event::RemoteText(text("o\u{e9}")) || *e == Event::RemoteTextTooLong
     });
     app.event("bell", |e| *e == Event::Bell);
+    assert!(srv.join().unwrap().is_empty());
+}
+
+/// A server with the extension that takes no text gets none, also not as Latin-1 (review REMOTE_DESKTOPS_CODE_R1 L6).
+#[test]
+fn a_server_that_takes_no_text_gets_none() {
+    let (port, srv) = server(|mut s| {
+        none_38_with(&mut s, 8, 8, &encodings(false, true));
+        read_n(&mut s, 10);
+        // Caps with the kind of data only, no action.
+        s.write_all(&[3, 0, 0, 0, 0xff, 0xff, 0xff, 0xf8, 1, 0, 0, 1, 0, 0, 0, 0])
+            .unwrap();
+        assert_eq!(cut_text(&mut s), clipboard::caps());
+        drain(&mut s, 600)
+    });
+    let mut req = request(port, allowed::ALL, None);
+    req.clipboard = true;
+    let mut app = App::start(req);
+    connect_none(&mut app);
+    app.event("ready", |e| *e == Event::ClipboardReady { asks: false });
+    app.send(Command::ClipboardText(Some(text("secret"))));
     assert!(srv.join().unwrap().is_empty());
 }
 

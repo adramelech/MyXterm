@@ -7,7 +7,9 @@
 use flate2::{Compress, Compression, FlushCompress};
 use myxterm_rfb::clipboard;
 use myxterm_rfb::messages::{ENCODINGS, encoding, encodings};
-use myxterm_rfb::update::{Canvas, DecodeError, Decoder, Event, Limits, MAX_CUT_TEXT, Rect};
+use myxterm_rfb::update::{
+    Canvas, DecodeError, Decoder, Event, Limits, MAX_CUT_TEXT, MAX_CUT_TEXT_READ, Rect,
+};
 
 const LIMITS: Limits = Limits {
     max_width: 4096,
@@ -434,4 +436,10 @@ fn clipboard_data_is_kept_up_to_its_cap() {
     assert_eq!(e, None);
     assert_eq!(events, [cut(long, false, false), Event::Bell]);
     assert!(texts.is_empty());
+
+    // Beyond every reason it is an error at once, before a byte of it was read.
+    let mut s = vec![3, 0, 0, 0];
+    let huge = MAX_CUT_TEXT_READ + 1;
+    s.extend_from_slice(&huge.to_be_bytes());
+    assert_eq!(drive(&s, &[]).3, Some(DecodeError::CutTextLength(huge)));
 }

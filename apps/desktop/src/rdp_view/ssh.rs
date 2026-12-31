@@ -8,7 +8,7 @@
 
 use super::*;
 use crate::rdp_shares::Ready;
-use crate::remote_view::sign_in::{SignInEvent, SshSignIn, end_text};
+use crate::remote_view::sign_in::{Around, SignInEvent, SshSignIn, end_text};
 use crate::ssh_inside::{self, How, NotStarted};
 use gpui::{Entity, Subscription};
 use myxterm_tunnels::stdio::StdioChild;
@@ -46,11 +46,15 @@ struct Waiting {
 pub(super) struct Ssh {
     /// The session goes through a saved one, whether that one still exists or not.
     on: bool,
+    /// It did until it was edited: the computer reached directly may be another one of the same name or address.
+    left: bool,
     via: Option<Entry>,
     jumps: Vec<Entry>,
     /// The way as it was edited while a connection used the other one.
     next: Option<(bool, Way)>,
     how: Option<How>,
+    /// The system's ssh was tried for this attempt and couldn't sign in.
+    failed: bool,
     sign_in: Option<(Entity<SshSignIn>, [Subscription; 2])>,
     waiting: Option<Box<Waiting>>,
     tunnel: Option<RelayTunnel>,
@@ -66,6 +70,23 @@ pub(super) struct Ssh {
 /// `host:port` of the SSH server, as pins and records spell it.
 fn addr(v: &Entry) -> String {
     myxterm_vnc::records::via_addr(&v.host, v.port.unwrap_or(22)).to_ascii_lowercase()
+}
+
+/// The whole way to it, for keys: the same address behind another jump host or proxy is another computer (review
+/// REMOTE_DESKTOPS_CODE_R1 S2).
+fn way(v: &Entry) -> String {
+    let jumps: Vec<String> = (v.jump.as_deref().unwrap_or_default().split(','))
+        .map(|j| j.trim().to_ascii_lowercase())
+        .filter(|j| !j.is_empty())
+        .collect();
+    let proxy = crate::place::Via::of(&v.ssh);
+    if jumps.is_empty() && proxy == crate::place::Via::Direct {
+        return addr(v);
+    }
+    // Hashed: a proxy command may hold anything, and this is written to the files of pins and records.
+    use sha2::Digest as _;
+    let through = sha2::Sha256::digest(format!("{jumps:?} {proxy:?}"));
+    format!("{through:x}|{}", addr(v))
 }
 
 /// The helper's last word: what the SSH connection does after it is of no interest.
@@ -88,8 +109,8 @@ impl Ssh {
 
     /// The way in the keys of certificates and records. `:` twice: neither a host nor a gateway's address.
     pub(super) fn key(&self) -> Option<String> {
-        let way = self.via.as_ref().map(|v| format!("ssh:{}", addr(v)));
-        way.or_else(|| self.on.then(|| "ssh:gone:0".to_string()))
+        let key = self.via.as_ref().map(|v| format!("ssh:{}", way(v)));
+        key.or_else(|| self.on.then(|| "ssh:gone:0".to_string()))
     }
 
     /// The SSH server as the strip names it: the port only when it isn't the usual one.
@@ -114,7 +135,7 @@ impl Ssh {
     /// An edited way that leads through another server waits for this connection's end.
     pub(super) fn moves(&self) -> bool {
         (self.next.as_ref()).is_some_and(|(on, (via, _))| {
-            *on != self.on || via.as_ref().map(addr) != self.via.as_ref().map(addr)
+            *on != self.on || via.as_ref().map(way) != self.via.as_ref().map(way)
         })
     }
 
@@ -122,6 +143,7 @@ impl Ssh {
     pub(super) fn settle(&mut self) -> bool {
         let moves = self.moves();
         if let Some((on, (via, jumps))) = self.next.take() {
+            self.left = !on && (self.on || self.left);
             (self.on, self.via, self.jumps) = (on, via, jumps);
         }
         moves
@@ -194,13 +216,13 @@ impl RdpView {
 
     /// Whether this tab goes through `via`, or would with the next connection.
     pub(crate) fn goes_through(&self, via: Option<&Entry>) -> bool {
-        !self.is_live() || self.ssh.via.as_ref().map(addr) == via.map(addr)
+        !self.is_live() || self.ssh.via.as_ref().map(way) == via.map(way)
     }
 
     /// The same name behind another SSH server may be another computer: as for a gateway, the saved password waits for a tick
-    /// until this one was signed in to.
+    /// until this one was signed in to. So it does when the session leaves the SSH server.
     pub(super) fn settle_place(&mut self) {
-        if self.ssh.on() && self.credential.is_some() {
+        if (self.ssh.on() || self.ssh.left) && self.credential.is_some() {
             use myxterm_rdp::host_security::Seen;
             let host = self.record_host();
             self.credential_new_place =
@@ -212,6 +234,7 @@ impl RdpView {
     /// Who carries the next attempt. Nothing was started; `Err` says why it can't be.
     pub(super) fn choose_way(&mut self) -> Result<(), String> {
         self.ssh.how = None;
+        self.ssh.failed = false;
         if !self.ssh.on {
             return Ok(());
         }
@@ -248,11 +271,11 @@ impl RdpView {
             return self.way_failed(TunnelEnd::ViaMissing, &[], cx);
         };
         self.phase = Phase::Connecting(Stage::Connecting);
+        #[cfg(not(test))]
+        let program = myxterm_tunnels::stdio::stdio_program();
+        #[cfg(test)]
+        let program = self.ssh.program_for_test.clone();
         if let How::System { carrier, .. } = &how {
-            #[cfg(not(test))]
-            let program = myxterm_tunnels::stdio::stdio_program();
-            #[cfg(test)]
-            let program = self.ssh.program_for_test.clone();
             match ssh_inside::start_system(program.as_deref(), carrier, &self.host, self.port) {
                 Ok(child) => {
                     let again = (engine.clone(), request.clone());
@@ -277,7 +300,12 @@ impl RdpView {
         }
         let tab = self.focus.clone();
         let jumps = self.ssh.jumps.clone();
-        match SshSignIn::start(&via, &jumps, &self.host, self.port, tab, cx) {
+        let around = Around {
+            prod: self.prod,
+            ssh: program,
+            ssh_failed: self.ssh.failed,
+        };
+        match SshSignIn::start(&via, &jumps, &self.host, self.port, tab, around, cx) {
             Ok(s) => {
                 let subs = [
                     cx.subscribe(&s, Self::on_sign_in),
@@ -299,14 +327,19 @@ impl RdpView {
         match ev {
             SignInEvent::Opened => {
                 let child = s.update(cx, |s, _| s.take());
-                if let (Some(child), Some(w)) = (child, self.ssh.waiting.take()) {
-                    self.launch(w.engine, w.request, w.ready, Some(child), cx);
+                match (child, self.ssh.waiting.take()) {
+                    (Some(child), Some(w)) => {
+                        self.launch(w.engine, w.request, w.ready, Some(child), cx);
+                    }
+                    // Cancelled just before.
+                    (child, _) => drop(child.map(Stream::new)),
                 }
             }
             SignInEvent::Failed(why, text) => {
                 let end = ssh_inside::tunnel_end(*why, None);
                 self.way_failed(end, std::slice::from_ref(text), cx);
             }
+            SignInEvent::Elsewhere(text) => self.back_to_card(Some(text.clone()), cx),
             SignInEvent::Cancelled => self.cancel(cx),
             SignInEvent::Remembered {
                 session,
@@ -336,6 +369,7 @@ impl RdpView {
             // The gate is that of the same sign-in: nothing was asked yet.
             self.end_attempt();
             self.ssh.how = Some(How::Own);
+            self.ssh.failed = true;
             self.open_folders(engine, request, cx);
             cx.notify();
             return true;

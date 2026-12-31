@@ -1291,6 +1291,8 @@ pub struct SessionEditor {
     /// VNC in a tab: JPEG pictures (issue #422); the shared clipboard (PROTO-114), None = on unless PROD.
     fast_picture: bool,
     vnc_clipboard: Option<bool>,
+    /// … and a server that can't ask gets the text with the keyboard.
+    vnc_clip_click: bool,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
     sharp_picture: Option<bool>,
     /// RDP in a tab: whose keyboard layout counts (issue #544), and the open list of layouts.
@@ -2157,6 +2159,7 @@ impl SessionEditor {
             keep_alive: base.desktop.keep_alive(),
             fast_picture: base.desktop.fast_picture,
             vnc_clipboard: base.desktop.clipboard,
+            vnc_clip_click: base.desktop.clipboard_on_click && base.desktop.clipboard == Some(true),
             sharp_picture: base.desktop.sharp_picture,
             rdp_keyboard: base.desktop.keyboard,
             layout_menu: None,
@@ -2761,6 +2764,7 @@ impl SessionEditor {
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive,
                     clipboard: self.vnc_clipboard.filter(|_| !rdp),
+                    clipboard_on_click: self.vnc_clip_click && !rdp,
                     fast_picture: !rdp && self.fast_picture,
                     sharp_picture: self.sharp_picture.filter(|_| rdp),
                     keyboard: self.rdp_keyboard.filter(|_| rdp),
@@ -10297,18 +10301,24 @@ mod env_custom_ui_tests {
         cx.run_until_parked();
         let saved = |cx: &mut VisualTestContext| {
             let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
-            (e.desktop.fast_picture, e.desktop.clipboard)
+            let d = e.desktop;
+            (d.fast_picture, d.clipboard, d.clipboard_on_click)
         };
-        assert_eq!(saved(cx), (false, None));
+        assert_eq!(saved(cx), (false, None, false));
         focus(&ed, Stop::Group(Group::VncPicture), cx);
         cx.simulate_keystrokes("right");
         focus(&ed, Stop::Group(Group::VncClipboard), cx);
         cx.simulate_keystrokes("right");
-        assert_eq!(saved(cx), (true, Some(true)));
+        assert_eq!(saved(cx), (true, Some(true), false));
         cx.simulate_keystrokes("right");
-        assert_eq!(saved(cx), (true, Some(false)));
+        assert_eq!(saved(cx), (true, Some(true), true));
         ed.update(cx, |e, _| e.kind = Kind::Rdp);
-        assert_eq!(saved(cx), (false, None), "not for RDP");
+        assert_eq!(saved(cx), (false, None, false), "not for RDP");
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        cx.run_until_parked();
+        focus(&ed, Stop::Group(Group::VncClipboard), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), (true, Some(false), false));
     }
 
     /// Issue #354: a session's own answer to "sharp picture" is picked and saved, for RDP only.

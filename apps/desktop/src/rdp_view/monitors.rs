@@ -6,8 +6,10 @@
 //! wrong ends the same way: the windows close and the desktop is in its tab again. The connection never ends by it.
 //!
 //! **Full screen on one monitor** (issue #561) is the same with one window, on macOS in a Space of its own. The remote
-//! keeps one monitor and only gets another size, so it works with every server and on every system. The strip gives way
-//! there while a desktop that isn't PROD has the keyboard ([`RdpView::strip_rests`]).
+//! keeps one monitor and only gets another size, so it works with every server and on every system.
+//!
+//! In every one of these windows the identity strip has its own place above the picture and stays there, a little flatter
+//! than in a tab.
 
 use super::*;
 use gpui::{AnyWindowHandle, DisplayId, Entity, WeakEntity, WindowBounds, WindowId, WindowOptions};
@@ -16,12 +18,6 @@ use myxterm_sessions::RdpMonitors;
 
 /// A server that takes several monitors sends the new desktop within this time.
 const ANSWER: Duration = Duration::from_secs(10);
-
-/// What stays of a full-screen desktop's strip while it rests: a line in the environment's colour.
-const EDGE: f32 = 3.0;
-/// The strip comes back when the pointer reaches the screen's upper edge, and stays until the pointer is this far below:
-/// on macOS the menu bar and the title bar come out over it first.
-const STRIP_AWAY: f32 = 110.0;
 
 /// A monitor of this computer.
 #[derive(Clone, Debug)]
@@ -147,8 +143,6 @@ pub(super) struct Monitors {
     opening: bool,
     /// Full screen on one monitor (issue #561), not a desktop of several.
     one: bool,
-    /// The pointer called the strip out ([`STRIP_AWAY`]).
-    strip_out: bool,
     shown: Vec<Shown>,
     /// What the remote was asked for.
     layout: Option<Layout>,
@@ -454,35 +448,6 @@ impl RdpView {
         });
     }
 
-    /// The strip lies over the picture instead of above it: full screen on one monitor, and not on PROD, where it always
-    /// has its own place.
-    fn strip_floats(&self, window: &Window) -> bool {
-        self.monitors.one && !self.prod && window.is_fullscreen()
-    }
-
-    /// Only the line at the edge is left of the strip: the desktop has the keyboard, so the strip was there when the
-    /// person took it, and nothing in it wants an answer.
-    fn strip_rests(&self, window: &Window) -> bool {
-        self.strip_floats(window)
-            && self.captured
-            && !self.monitors.strip_out
-            && self.notice.is_none()
-            && self.saving.is_none()
-    }
-
-    /// The pointer moved in a full-screen window.
-    fn strip_follows(&mut self, y: f32, cx: &mut Context<Self>) {
-        let out = if self.monitors.strip_out {
-            y < STRIP_AWAY
-        } else {
-            // Not in the middle of a drag along the edge.
-            y < 1.0 && self.buttons == 0
-        };
-        if std::mem::replace(&mut self.monitors.strip_out, out) != out {
-            cx.notify();
-        }
-    }
-
     /// Back to one window: all close, the desktop is in its tab. `why`: shown there as an error.
     pub(super) fn leave_monitors(&mut self, why: Option<String>, cx: &mut Context<Self>) {
         if self.monitors.on() {
@@ -496,7 +461,6 @@ impl RdpView {
         self.monitors.answer = None;
         self.monitors.keys = None;
         self.monitors.one = false;
-        self.monitors.strip_out = false;
         self.release_keyboard(cx);
         close(shown.iter().map(|s| s.window).collect(), cx);
         if let Some(text) = why {
@@ -693,7 +657,6 @@ impl RdpView {
         } else {
             self.arranged().map(|l| l.part(i))
         };
-        let (floats, rests) = (self.strip_floats(window), self.strip_rests(window));
         let tiles: Vec<(Rect, Arc<RenderImage>)> = part.map_or(Vec::new(), |p| {
             (self.tiles.iter())
                 .filter(|t| t.rect.intersects(&p))
@@ -762,16 +725,11 @@ impl RdpView {
             .flex_col()
             .relative()
             .when(self.monitors.one, |d| {
-                d.on_mouse_move(cx.listener(|v, ev: &MouseMoveEvent, _, cx| {
-                    v.strip_follows(f32::from(ev.position.y), cx);
+                d.on_action(cx.listener(|v, _: &crate::ToggleFullScreen, _, cx| {
+                    v.leave_monitors(None, cx);
                 }))
-                .on_action(cx.listener(
-                    |v, _: &crate::ToggleFullScreen, _, cx| {
-                        v.leave_monitors(None, cx);
-                    },
-                ))
             })
-            .when(!floats, |d| d.child(self.strip(focused, false, cx)))
+            .child(self.strip(focused, true, cx))
             .child(
                 self.desktop(connected, cx)
                     .child(surface)
@@ -789,39 +747,12 @@ impl RdpView {
                     .children(notice.map(|(text, error)| {
                         div()
                             .absolute()
-                            .top(px(if floats { size::IDENTITY_STRIP } else { 0.0 }))
+                            .top_0()
                             .left_0()
                             .right_0()
                             .child(self.notice_row(text, error, cx))
                     })),
-            )
-            .when(floats && !rests, |d| {
-                d.child(
-                    div()
-                        .id("rdp-strip-over")
-                        .debug_selector(|| "rdp-strip-over".into())
-                        .absolute()
-                        .top_0()
-                        .left_0()
-                        .right_0()
-                        .occlude()
-                        .child(self.strip(focused, false, cx)),
-                )
-            })
-            .when(rests, |d| {
-                let env = self.entry.environment.as_deref();
-                let colour = crate::workspace::env_style(env).map_or(color::ACCENT, |(c, _)| c);
-                d.child(
-                    div()
-                        .debug_selector(|| "rdp-edge".into())
-                        .absolute()
-                        .top_0()
-                        .left_0()
-                        .right_0()
-                        .h(px(EDGE))
-                        .bg(c(colour)),
-                )
-            });
+            );
         Some(body.into_any_element())
     }
 

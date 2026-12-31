@@ -5,7 +5,7 @@
 
 #![allow(unsafe_code)]
 
-use crate::{ESC, Held, Kept, Key, LWIN, RWIN, TAB, Verdict};
+use crate::{ESC, Held, Kept, Key, LWIN, RWIN, TAB, Verdict, Waiting};
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
@@ -97,6 +97,7 @@ struct State {
     /// Cleared before anything else when the grab ends, so a hook that can't be told to stop takes nothing more.
     live: Arc<AtomicBool>,
     kept: Kept,
+    waiting: Waiting,
     on_key: Box<dyn FnMut(Key) + Send>,
 }
 
@@ -164,6 +165,11 @@ unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize
                 if !s.live.load(Ordering::Acquire) || event.flags & LLKHF_LOWER_IL_INJECTED != 0 {
                     return None;
                 }
+                if s.waiting.hangs(event.time) {
+                    // The app lets go of everything on the remote when it finds keys this old.
+                    s.kept.let_go(&mut |_| {});
+                    return None;
+                }
                 s.kept.tick(event.time, &mut s.on_key);
                 let mut key = Key::new(scancode(event)?, down);
                 // SAFETY: no arguments; the handle is compared, never used.
@@ -190,6 +196,7 @@ unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize
                     Verdict::Pass => None,
                     Verdict::Keep(report) => {
                         if report {
+                            s.waiting.reported(event.time);
                             (s.on_key)(key);
                         }
                         Some(())
@@ -228,7 +235,11 @@ pub struct Hook {
 }
 
 impl Hook {
-    pub fn start(window: isize, on_key: Box<dyn FnMut(Key) + Send>) -> Option<Hook> {
+    pub fn start(
+        window: isize,
+        waiting: Waiting,
+        on_key: Box<dyn FnMut(Key) + Send>,
+    ) -> Option<Hook> {
         if window == 0 {
             return None;
         }
@@ -248,6 +259,7 @@ impl Hook {
                         window,
                         live: hook_live,
                         kept: Kept::default(),
+                        waiting,
                         on_key,
                     });
                 });
@@ -324,9 +336,9 @@ mod tests {
     /// Starts and ends without a desktop to type on. The number is no window's, so the hook takes nothing meanwhile.
     #[test]
     fn a_hook_starts_and_ends() {
-        assert!(Hook::start(0, Box::new(|_| {})).is_none());
+        assert!(Hook::start(0, Waiting::default(), Box::new(|_| {})).is_none());
         for _ in 0..3 {
-            drop(Hook::start(1, Box::new(|_| {})));
+            drop(Hook::start(1, Waiting::default(), Box::new(|_| {})));
         }
     }
 }

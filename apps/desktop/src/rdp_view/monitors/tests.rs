@@ -401,7 +401,9 @@ fn a_desktop_fills_one_monitor_and_comes_back(cx: &mut TestAppContext) {
     assert!(!said.iter().any(|c| c.starts_with("Monitors")), "{said:?}");
     with(&rdp, cx, |v, _| {
         let seen = v.monitors.shown[0].seen.get();
-        assert_eq!(seen.picture.size, seen.window, "the picture is all of it");
+        let strip = px(size::IDENTITY_STRIP_FLAT + size::BAND);
+        assert_eq!(seen.picture.size.width, seen.window.width);
+        assert_eq!(seen.picture.size.height, seen.window.height - strip);
         assert!(v.monitors_exact());
     });
     let mut w = of(all[0], cx);
@@ -424,51 +426,39 @@ fn a_desktop_fills_one_monitor_and_comes_back(cx: &mut TestAppContext) {
     });
 }
 
-/// The strip gives way only while the desktop has the keyboard, a line stays, and the upper edge brings it back. The
-/// picture never changes its size for it.
+/// The strip is there whole, above the picture, for every desktop and whoever has the keyboard; the name stands out for
+/// three seconds each time the desktop takes it, and nothing changes its size for that.
 #[gpui::test]
-fn the_strip_rests_while_a_full_screen_desktop_is_used(cx: &mut TestAppContext) {
-    let (rdp, cx) = on_one(cx, false);
-    let mut w = of(windows(&rdp, cx)[0], cx);
-    let shows = |w: &mut VisualTestContext| {
-        w.run_until_parked();
-        let strip = w.debug_bounds("rdp-strip-over").is_some();
-        assert_ne!(strip, w.debug_bounds("rdp-edge").is_some());
-        strip
-    };
-    assert!(shows(&mut w), "before the click it says where one is");
-    sent(&rdp, cx);
-    w.simulate_click(gpui::point(px(500.0), px(400.0)), gpui::Modifiers::none());
-    assert!(!shows(&mut w));
-    let to = |w: &mut VisualTestContext, y: f32| {
-        w.simulate_mouse_move(gpui::point(px(500.0), px(y)), None, gpui::Modifiers::none());
-    };
-    to(&mut w, 0.0);
-    assert!(shows(&mut w));
-    to(&mut w, 60.0);
-    assert!(
-        shows(&mut w),
-        "the menu bar covers it until the pointer is lower"
-    );
-    to(&mut w, 300.0);
-    assert!(!shows(&mut w));
-    with(&rdp, cx, |v, cx| v.release_keyboard(cx));
-    assert!(shows(&mut w));
-    let said = sent(&rdp, cx);
-    assert!(!said.iter().any(|c| c.starts_with("Resize")), "{said:?}");
-}
-
-/// PROD: the strip keeps its place above the picture, whoever has the keyboard.
-#[gpui::test]
-fn the_strip_of_a_prod_desktop_never_rests(cx: &mut TestAppContext) {
-    let (rdp, cx) = on_one(cx, true);
-    let mut w = of(windows(&rdp, cx)[0], cx);
-    w.simulate_click(gpui::point(px(500.0), px(400.0)), gpui::Modifiers::none());
-    w.run_until_parked();
-    assert!(with(&rdp, cx, |v, _| v.captured));
-    assert!(w.debug_bounds("rdp-edge").is_none() && w.debug_bounds("rdp-strip-over").is_none());
-    let seen = with(&rdp, cx, |v, _| v.monitors.shown[0].seen.get());
-    assert!(f32::from(seen.picture.origin.y) >= size::IDENTITY_STRIP);
+fn the_strip_of_a_full_screen_desktop_always_stays(cx: &mut TestAppContext) {
+    for prod in [false, true] {
+        let (rdp, cx) = on_one(cx, prod);
+        let mut w = of(windows(&rdp, cx)[0], cx);
+        let shows = |w: &mut VisualTestContext, cx: &mut VisualTestContext| {
+            w.run_until_parked();
+            let strip = w.debug_bounds("rdp-strip").expect("the strip");
+            let seen = with(&rdp, cx, |v, _| v.monitors.shown[0].seen.get());
+            assert_eq!(f32::from(strip.origin.y), 0.0);
+            assert_eq!(
+                f32::from(strip.size.height),
+                size::IDENTITY_STRIP_FLAT + size::BAND
+            );
+            assert_eq!(seen.picture.origin.y, strip.bottom());
+            w.debug_bounds("stands-out").is_some()
+        };
+        assert!(!shows(&mut w, cx));
+        sent(&rdp, cx);
+        w.simulate_click(gpui::point(px(500.0), px(400.0)), gpui::Modifiers::none());
+        assert!(shows(&mut w, cx), "it took the keyboard");
+        cx.executor().advance_clock(Duration::from_secs(2));
+        assert!(shows(&mut w, cx));
+        cx.executor().advance_clock(Duration::from_secs(2));
+        assert!(!shows(&mut w, cx));
+        with(&rdp, cx, |v, cx| v.release_keyboard(cx));
+        assert!(!shows(&mut w, cx));
+        let said = sent(&rdp, cx);
+        assert!(!said.iter().any(|c| c.starts_with("Resize")), "{said:?}");
+        with(&rdp, cx, |v, cx| v.leave_monitors(None, cx));
+    }
 }
 
 /// The session's own choice opens it after Connected, and its monitor going away ends it.

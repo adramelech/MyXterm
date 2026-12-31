@@ -5,18 +5,23 @@ it back with **⌘;** on macOS and **Ctrl+Shift+Space** on Windows and Linux.
 
 ## Keys your own system wants for itself
 
-The Windows key, Alt+Tab and the like normally never reach a program. While an RDP tab has the keyboard, MyXterm sends them
-to the remote computer, and the strip says "keyboard, Windows key and Alt+Tab captured". **Ctrl+Shift+Space** always gets you
+The Windows key, Alt+Tab and the like normally never reach a program. While an RDP tab has the keyboard (on Linux: and is in
+full screen), MyXterm sends them to the remote computer, and the strip says "keyboard, Windows key and Alt+Tab captured". **Ctrl+Shift+Space** always gets you
 out, and so does a click on another tab, pane or window.
 
-Settings > Remote desktop > **Windows key, Alt+Tab** has three choices: **To the RDP tab** (the default), **In full screen
-only** (as Microsoft's own client does it), and **Stay here**.
+Settings > Remote desktop > **Windows key, Alt+Tab** has three choices: **To the RDP tab** (the default on Windows), **In full
+screen only** (as Microsoft's own client does it; the default on Linux), and **Stay here**.
+
+Locking always means your own computer: Win+L on Windows, Super+L and Ctrl+Alt+L on Linux. On Linux with X11 a screen locker
+can't take the keyboard while a desktop holds the shortcuts, so MyXterm lets go of them after 30 seconds without a key or the
+mouse, and takes them again when you go on. If MyXterm itself hangs, all keys work on your computer again after two seconds
+(Windows).
 
 | Your computer | Goes to the remote computer | Stays here |
 |---|---|---|
 | Windows | Windows key and Win+R, Win+E and so on, Alt+Tab, Alt+Shift+Tab, Alt+Esc, Ctrl+Esc, Ctrl+Shift+Esc | Win+L, Ctrl+Alt+Del; Win+Space if this computer has several input languages |
-| Linux, X11 | every shortcut of the desktop | what the X server itself takes, such as Ctrl+Alt+F1 |
-| Linux, Wayland | the shortcuts your desktop gives away; it may ask you once | what it keeps, and everything if it says no; the strip then says only "keyboard captured" |
+| Linux, X11 | every shortcut of the desktop | Super+L, Ctrl+Alt+L, and what the X server itself takes, such as Ctrl+Alt+F1 |
+| Linux, Wayland | the shortcuts your desktop gives away; it may ask you once | Super+L, Ctrl+Alt+L, what it keeps, and everything if it says no; the strip then says only "keyboard captured" |
 | macOS | ⌘ alone and with a letter is the Windows key; ⌥⇥ is Alt+Tab, ⌃⎋ is Ctrl+Esc | ⌘⇥, ⌘Space, Mission Control, ⌘Q, ⌘H, ⌘M, ⌘\` |
 
 macOS gives those keys only to programs that may watch everything you type on the Mac (the Accessibility permission). MyXterm

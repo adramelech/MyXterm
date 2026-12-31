@@ -32,6 +32,8 @@
 #![deny(unsafe_code)]
 
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 #[cfg(target_os = "linux")]
 mod linux;
@@ -97,8 +99,36 @@ fn of_the_system(scancode: u16, held: Held) -> bool {
     }
 }
 
+/// Since when a reported key waits for the app, in the system's milliseconds; 0: none does. An app that hangs takes no key
+/// away from this computer: Alt+Tab and Ctrl+Shift+Esc are how one leaves it (review REMOTE_DESKTOPS_CODE_R1 S5).
+#[derive(Debug, Clone, Default)]
+#[cfg_attr(not(windows), allow(dead_code))]
+struct Waiting(Arc<AtomicU32>);
+
+#[cfg_attr(not(windows), allow(dead_code))]
+const HANGS_AFTER_MS: u32 = 2000;
+
+#[cfg_attr(not(windows), allow(dead_code))]
+impl Waiting {
+    fn reported(&self, time: u32) {
+        let _ = (self.0).compare_exchange(0, time.max(1), Ordering::Relaxed, Ordering::Relaxed);
+    }
+
+    fn hangs(&self, now: u32) -> bool {
+        let since = self.0.load(Ordering::Relaxed);
+        // The clock starts again after 49 days; a time before `since` is a moment ago.
+        since != 0 && (HANGS_AFTER_MS..=u32::MAX / 2).contains(&now.wrapping_sub(since))
+    }
+
+    fn taken(&self) {
+        self.0.store(0, Ordering::Relaxed);
+    }
+}
+
 /// Takes the system's keys until dropped.
 pub struct Grab {
+    #[cfg(windows)]
+    waiting: Waiting,
     #[cfg(windows)]
     _hook: win::Hook,
     #[cfg(target_os = "linux")]
@@ -121,8 +151,10 @@ impl Grab {
             else {
                 return None;
             };
+            let waiting = Waiting::default();
             Some(Grab {
-                _hook: win::Hook::start(h.hwnd.get(), Box::new(on_key))?,
+                _hook: win::Hook::start(h.hwnd.get(), waiting.clone(), Box::new(on_key))?,
+                waiting,
             })
         }
         #[cfg(target_os = "linux")]
@@ -154,6 +186,26 @@ impl Grab {
         }
     }
 
+    /// The app has taken every key reported so far. While one waits for more than two seconds, all keys work on this
+    /// computer again.
+    pub fn taken(&self) {
+        #[cfg(windows)]
+        self.waiting.taken();
+    }
+
+    /// While this grab is held, a screen locker can't take the keyboard and may not lock at all: X11, where only one
+    /// program can have it.
+    pub fn bars_lock(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        {
+            matches!(self.held, linux::Held::X11 { .. })
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            false
+        }
+    }
+
     /// The grab works only while its window has the keyboard, by itself, and starting another one may bring up the
     /// desktop's question again: Wayland. Kept while the window is away, a question that took the keyboard can be
     /// answered.
@@ -167,6 +219,27 @@ impl Grab {
             false
         }
     }
+}
+
+/// Asks this computer's session to lock, for the lock shortcut that a grab kept from the desktop (Linux; Windows locks from
+/// the hook). Waits for `loginctl`: not for the UI thread. Whether a locker listens is the desktop's affair.
+#[cfg(target_os = "linux")]
+pub fn lock_here() -> std::io::Result<()> {
+    let mut c = std::process::Command::new("loginctl");
+    c.arg("lock-session");
+    // Programs a desktop starts may run outside the session's own scope, where logind can't tell which one is meant.
+    if let Ok(id) = std::env::var("XDG_SESSION_ID")
+        && !id.is_empty()
+        && id.chars().all(|c| c.is_ascii_alphanumeric())
+    {
+        c.arg(id);
+    }
+    let out = c.stdin(std::process::Stdio::null()).output()?;
+    if out.status.success() {
+        return Ok(());
+    }
+    let said = String::from_utf8_lossy(&out.stderr);
+    Err(std::io::Error::other(said.trim().to_string()))
 }
 
 /// Whether this system lets an app take such keys (Settings shows its row only then).
@@ -293,6 +366,23 @@ mod tests {
     use super::*;
 
     const R: u16 = 0x13;
+
+    /// Two seconds with a key the app hasn't taken: it hangs, and the keys are this computer's until it takes them.
+    #[test]
+    fn a_hanging_app_keeps_no_key() {
+        let w = Waiting::default();
+        assert!(!w.hangs(50_000), "nothing waits");
+        w.reported(1_000);
+        w.reported(2_500);
+        assert!(!w.hangs(2_999));
+        assert!(w.hangs(3_000), "counted from the first one");
+        w.taken();
+        assert!(!w.hangs(9_000));
+        w.reported(u32::MAX - 500);
+        assert!(!w.hangs(100), "the clock went round");
+        assert!(w.hangs(1_600));
+        assert!(!w.hangs(u32::MAX - 501), "an event from just before");
+    }
 
     /// With one input language here Win+Space is the remote's, like any other shortcut.
     #[test]

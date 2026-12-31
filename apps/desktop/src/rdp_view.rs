@@ -188,6 +188,26 @@ const WIN_KEY_STALE: Duration = Duration::from_secs(1);
 /// Settings > Remote desktop > "Windows key, Alt+Tab" (issue #462), read when a desktop takes the keyboard: the place in
 /// [`RdpSystemKeys::ALL`].
 static SYSTEM_KEYS: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+/// The person was told once that Alt+Tab goes to the remote (Microsoft's client keeps it here unless in full screen).
+static SYSTEM_KEYS_NOTE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_system_keys_note(shown: bool) {
+    SYSTEM_KEYS_NOTE.store(shown, Ordering::Relaxed);
+}
+
+pub fn system_keys_note() -> bool {
+    SYSTEM_KEYS_NOTE.load(Ordering::Relaxed)
+}
+
+/// Without a key or pointer event for so long, a grab that would keep this computer from locking is let go of.
+const GRAB_IDLE: Duration = Duration::from_secs(30);
+
+/// This computer's lock shortcut where a grab keeps it from the desktop: Super+L, and Ctrl+Alt+L of KDE, Xfce and Cinnamon.
+/// It locks here, never there (review REMOTE_DESKTOPS_CODE_R1 M4). On Windows the hook does it.
+fn is_lock_shortcut(k: &Keystroke) -> bool {
+    let m = &k.modifiers;
+    k.key == "l" && !m.shift && (m.platform != (m.control && m.alt)) && (m.control == m.alt)
+}
 
 pub fn set_system_keys(choice: RdpSystemKeys) {
     SYSTEM_KEYS.store(choice as u8, Ordering::Relaxed);
@@ -322,6 +342,27 @@ fn skipped_text(skipped: &[(String, &'static str)]) -> String {
     } else {
         tr!("Skipped: {list}.", list = shown.join(", "))
     }
+}
+
+/// The clipboard holds what a password manager copied: it goes to a remote desktop only when it is pasted (review
+/// REMOTE_DESKTOPS_CODE_R1 S4).
+#[cfg(not(test))]
+pub(crate) fn clipboard_is_secret() -> bool {
+    myxterm_secret_seen::marked()
+}
+
+#[cfg(test)]
+thread_local!(static SECRET: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+
+/// Tests have a clipboard of their own, never the person's.
+#[cfg(test)]
+pub(crate) fn clipboard_is_secret() -> bool {
+    SECRET.get()
+}
+
+#[cfg(test)]
+pub(crate) fn mark_clipboard_secret(on: bool) {
+    SECRET.set(on);
 }
 
 pub(crate) fn text_hash(s: &str) -> u64 {
@@ -541,6 +582,14 @@ fn host_security_path() -> Option<std::path::PathBuf> {
     if std::env::var_os("MYXTERM_DEMO").is_some() {
         return None;
     }
+    // A test outside a throw-away profile never reads or writes the person's own.
+    #[cfg(test)]
+    if std::env::var_os("MYXTERM_TEST_PROFILE").is_none() {
+        let dir = std::env::temp_dir().join(format!("myxterm-rdp-seen-{}", std::process::id()));
+        return std::fs::create_dir_all(&dir)
+            .ok()
+            .map(|()| dir.join("rdp_security.txt"));
+    }
     myxterm_sessions::data_dir().map(|d| d.join("rdp_security.txt"))
 }
 
@@ -644,6 +693,8 @@ pub(crate) fn hangup_for(connected: bool, has_client: bool, waiting: usize) -> H
 }
 
 pub enum RdpEvent {
+    /// The note about the system's keys was shown and is remembered.
+    SystemKeysNote,
     /// The user asked for the system client instead (fallback, RDP_EMBED_R1 Q6).
     OpenInSystemClient(Box<Entry>),
     /// "Remember this password" after a successful NLA sign-in: the credential is already in the OS keychain;
@@ -1216,6 +1267,14 @@ pub struct RdpView {
     win_rests: Option<myxterm_win_key::Grab>,
     /// Whether the desktop was in full screen when the grab was started or left out.
     win_full: bool,
+    /// Lets go of a grab that bars this computer's lock ([`GRAB_IDLE`]).
+    grab_idle: Option<Task<()>>,
+    /// The last key or pointer event in the pane, for [`Self::grab_idle`].
+    grab_used: Instant,
+    /// The grab ended by that; the next event takes it again.
+    grab_dozes: bool,
+    /// The name stands out in the strip ([`Self::emphasise`]).
+    stands_out: Option<Task<()>>,
     win_keys: Arc<Mutex<WinKeys>>,
     /// Wakes the view for `win_keys`.
     win_wake: futures::channel::mpsc::Sender<()>,
@@ -1547,6 +1606,10 @@ impl RdpView {
             win_grab: None,
             win_rests: None,
             win_full: false,
+            grab_idle: None,
+            grab_used: Instant::now(),
+            grab_dozes: false,
+            stands_out: None,
             win_keys: Arc::default(),
             win_wake,
             win_grab_no: 0,
@@ -1566,7 +1629,18 @@ impl RdpView {
             _drain_task: drain_task,
             home: window.window_handle(),
             monitors: monitors::Monitors::new(entry.desktop.monitors.clone(), cx),
-            _subs: vec![intercept, blur, active, to_field, Self::watch_displays(cx)],
+            _subs: vec![
+                intercept,
+                blur,
+                active,
+                to_field,
+                Self::watch_displays(cx),
+                // It uses GPUI's connection to the display, which ends soon after.
+                cx.on_app_quit(|v, _| {
+                    v.win_grab = None;
+                    async {}
+                }),
+            ],
         }
     }
 
@@ -1944,6 +2018,8 @@ impl RdpView {
             cx.notify();
         }
         self.win_grab = None;
+        self.grab_idle = None;
+        self.grab_dozes = false;
         self.watch_keys(false);
     }
 
@@ -1977,9 +2053,17 @@ impl RdpView {
         if self.capture_key_repeats(k) {
             return true;
         }
+        self.worked_here(window, cx);
         self.send_win_keys();
         self.ended_guard.typed(Instant::now());
         self.keyboard.note_down(&k.key);
+        if cfg!(target_os = "linux")
+            && self.win_grab.as_ref().is_some_and(|g| g.active())
+            && is_lock_shortcut(k)
+        {
+            self.lock_here(cx);
+            return true;
+        }
         if is_release_chord(k) {
             self.release_keyboard(cx);
             return true;
@@ -2029,6 +2113,11 @@ impl RdpView {
         };
         let h = text_hash(&text);
         if Some(h) == self.remote_echo || (!explicit && Some(h) == self.clip_offered) {
+            return;
+        }
+        if !explicit && clipboard_is_secret() {
+            // The remote may ask for nothing until this is pasted.
+            self.clip_offered = None;
             return;
         }
         if !clipboard_text_fits(&text) {
@@ -2108,16 +2197,15 @@ impl RdpView {
         true
     }
 
-    /// The server asks for the advertised text: sent only while this pane still has the keyboard, and to a PROD host
-    /// only the very text that went through [`Self::before_paste`]: a Paste from the remote's own menu never brings
+    /// The server asks for the advertised text: sent only while this pane still has the keyboard, and only the very text it
+    /// was told about: what another program puts on the clipboard later isn't for it (review REMOTE_DESKTOPS_CODE_R1 S3).
+    /// For a PROD host that is what went through [`Self::before_paste`]: a Paste from the remote's own menu never brings
     /// text nobody confirmed (UI_SPEC §5, review RDP_WIN_KEY_462_R1 B1).
     fn answer_need_text(&mut self, id: u32, cx: &mut Context<Self>) {
         let text = if self.captured {
             cx.read_from_clipboard().and_then(|i| i.text()).filter(|t| {
                 let h = Some(text_hash(t));
-                clipboard_text_fits(t)
-                    && h != self.remote_echo
-                    && (!self.prod || h == self.clip_offered)
+                clipboard_text_fits(t) && h != self.remote_echo && h == self.clip_offered
             })
         } else {
             None
@@ -2746,7 +2834,8 @@ impl RdpView {
         let moved = std::mem::replace(&mut self.monitors.keys, here) != here;
         if moved && self.captured {
             // Another monitor's window has the keyboard now; what is held stays held.
-            self.grab_win_key(window);
+            self.grab_win_key(window, cx);
+            self.emphasise(cx);
             return;
         }
         if matches!(self.phase, Phase::Connected) && !self.captured {
@@ -2761,16 +2850,17 @@ impl RdpView {
             // The remote starts from what is held now (BUG-118).
             let out = self.keyboard.modifiers_changed(mods(&window.modifiers()));
             self.send(&out);
-            self.grab_win_key(window);
+            self.grab_win_key(window, cx);
             self.offer_clipboard(false, cx);
-            cx.notify();
+            self.emphasise(cx);
         }
     }
 
     /// From now on the Windows key, Alt+Tab and the system's other shortcuts reach the desktop instead of this computer,
     /// while this window is in front and until the desktop lets go of the keyboard.
-    fn grab_win_key(&mut self, window: &Window) {
+    fn grab_win_key(&mut self, window: &Window, cx: &mut Context<Self>) {
         self.win_rests = None;
+        self.grab_idle = None;
         if self.win_grab.take().is_some() && self.keyboard.holds_raw() {
             // The next grab doesn't know that this Windows key is down and would miss its release.
             let out = self.keyboard.release_all();
@@ -2791,6 +2881,106 @@ impl RdpView {
             // Full: the view is awake already and takes everything.
             let _ = wake.try_send(());
         });
+        if let Some(g) = &self.win_grab {
+            if g.bars_lock() {
+                self.watch_grab(cx);
+            }
+            self.tell_system_keys(cx);
+        }
+    }
+
+    /// Once per install, when the system's keys first go to a desktop.
+    fn tell_system_keys(&mut self, cx: &mut Context<Self>) {
+        if SYSTEM_KEYS_NOTE.swap(true, Ordering::Relaxed) || self.notice.is_some() {
+            return;
+        }
+        self.notice = Some((
+            tr!(
+                "Alt+Tab now switches windows on the remote computer. {keys} gives the keyboard back. Settings > Remote desktop changes this.",
+                keys = RELEASE_CHORD
+            ),
+            false,
+        ));
+        cx.emit(RdpEvent::SystemKeysNote);
+        cx.notify();
+    }
+
+    /// X11: a held grab keeps the screen locker out, so it ends when nobody works here. One timer at a time, none once the
+    /// grab is gone; the next key or pointer event takes it again ([`Self::worked_here`]).
+    fn watch_grab(&mut self, cx: &mut Context<Self>) {
+        self.grab_used = Instant::now();
+        self.grab_idle = Some(cx.spawn(async move |this, cx| {
+            let mut wait = GRAB_IDLE;
+            loop {
+                cx.background_executor().timer(wait).await;
+                let left = this.update(cx, |v, cx| {
+                    let left = GRAB_IDLE.saturating_sub(v.grab_used.elapsed());
+                    if left.is_zero() {
+                        v.win_grab = None;
+                        v.grab_dozes = true;
+                        cx.notify();
+                    }
+                    left
+                });
+                match left {
+                    Ok(left) if !left.is_zero() => wait = left,
+                    _ => return,
+                }
+            }
+        }));
+    }
+
+    /// A key or pointer event in the pane.
+    fn worked_here(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.grab_used = Instant::now();
+        if std::mem::take(&mut self.grab_dozes) && self.captured && self.owns_keys(window) {
+            self.grab_win_key(window, cx);
+        }
+    }
+
+    /// This computer's lock shortcut reached the grab instead of the desktop.
+    fn lock_here(&mut self, cx: &mut Context<Self>) {
+        // The remote must not take the Super key's release for a lone press.
+        let out = self.keyboard.kept_here();
+        self.send(&out);
+        self.release_keyboard(cx);
+        #[cfg(target_os = "linux")]
+        cx.spawn(async move |this, cx| {
+            let done = cx
+                .background_spawn(async { myxterm_win_key::lock_here() })
+                .await;
+            let _ = this.update(cx, |v, cx| {
+                v.notice = Some(match done {
+                    Ok(()) => (
+                        tr!("MyXterm let go of the keyboard and asked this computer to lock. If it isn't locked, press the shortcut again.").to_string(),
+                        false,
+                    ),
+                    Err(e) => (
+                        tr!(
+                            "This computer couldn't be locked ({e}). MyXterm let go of the keyboard: press the shortcut again.",
+                            e = e
+                        ),
+                        true,
+                    ),
+                });
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    /// For three seconds after a desktop took the keyboard its name stands out in the strip: with two desktops in full
+    /// screen the keyboard may come back by itself, to the other one (review REMOTE_DESKTOPS_CODE_R1 M5).
+    fn emphasise(&mut self, cx: &mut Context<Self>) {
+        self.stands_out = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(chrome::STANDS_OUT).await;
+            let _ = this.update(cx, |v, cx| {
+                v.stands_out = None;
+                cx.notify();
+            });
+        }));
+        cx.notify();
     }
 
     fn full_screen(&self, window: &Window) -> bool {
@@ -2798,9 +2988,9 @@ impl RdpView {
     }
 
     /// The window went into or out of full screen while the desktop has the keyboard ([`RdpSystemKeys::FullScreen`]).
-    fn follow_full_screen(&mut self, window: &Window) {
+    fn follow_full_screen(&mut self, window: &Window, cx: &mut Context<Self>) {
         if self.captured && self.owns_keys(window) && self.full_screen(window) != self.win_full {
-            self.grab_win_key(window);
+            self.grab_win_key(window, cx);
         }
     }
 
@@ -2823,6 +3013,9 @@ impl RdpView {
         else {
             return;
         };
+        if let Some(g) = &self.win_grab {
+            g.taken();
+        }
         let live = self.captured && matches!(self.phase, Phase::Connected);
         let mut stale = lost && live;
         for WinKey { grab, key, at } in keys {
@@ -4158,6 +4351,8 @@ impl RdpView {
                     self.shares.end();
                     self.captured = false;
                     self.win_grab = None;
+                    self.grab_idle = None;
+                    self.grab_dozes = false;
                     self.watch_keys(false);
                     self.keyboard = Keyboard::new();
                     self.prod_paste = None;
@@ -4321,7 +4516,8 @@ impl RdpView {
         cx.stop_propagation();
     }
 
-    fn mouse_move(&mut self, ev: &MouseMoveEvent, window: &mut Window, _: &mut Context<Self>) {
+    fn mouse_move(&mut self, ev: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.worked_here(window, cx);
         let Some((x, y)) = self.remote_point(ev.position, window) else {
             return;
         };
@@ -4343,6 +4539,7 @@ impl RdpView {
     }
 
     fn scroll(&mut self, ev: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.worked_here(window, cx);
         if self.remote_point(ev.position, window).is_none() {
             return;
         }
@@ -4456,8 +4653,9 @@ impl RdpView {
         &mut self,
         ev: &ModifiersChangedEvent,
         window: &mut Window,
-        _: &mut Context<Self>,
+        cx: &mut Context<Self>,
     ) {
+        self.worked_here(window, cx);
         self.modifiers_now(&ev.modifiers, window);
     }
 
@@ -4530,9 +4728,10 @@ impl RdpView {
             .when(connected, |d| d.cursor(self.pointer))
     }
 
-    /// `notice`: with the message line under it.
-    fn strip(&self, focused: bool, notice: bool, cx: &mut Context<Self>) -> gpui::Div {
-        let spec = crate::terminal_view::strip_spec_remote(self.entry.environment.as_deref());
+    /// `flat`: in a full-screen window, which draws the message line itself; every pixel there is the desktop's.
+    fn strip(&self, focused: bool, flat: bool, cx: &mut Context<Self>) -> gpui::Div {
+        let env = self.entry.environment.as_deref();
+        let spec = crate::terminal_view::strip_spec_remote(env);
         let user = self.user.read(cx).text();
         let label = if user.trim().is_empty() {
             self.address()
@@ -4570,9 +4769,10 @@ impl RdpView {
             .flex()
             .flex_col()
             .flex_none()
+            .debug_selector(|| "rdp-strip".into())
             .child(
                 div()
-                    .h(px(size::IDENTITY_STRIP))
+                    .h(px(if flat { size::IDENTITY_STRIP_FLAT } else { size::IDENTITY_STRIP }))
                     .px_2()
                     .flex()
                     .items_center()
@@ -4584,14 +4784,8 @@ impl RdpView {
                         d.child(crate::workspace::env_plate(&env, true))
                     })
                     .child(
-                        div()
+                        chrome::who(self.stands_out.is_some(), env, focused)
                             .flex_none()
-                            .font_family(theme::MONO_FONT)
-                            .text_color(c(if focused {
-                                color::TEXT
-                            } else {
-                                color::TEXT_TERTIARY
-                            }))
                             .child(label),
                     )
                     .child(
@@ -4837,7 +5031,7 @@ impl RdpView {
                 None => crate::workspace::band(self.entry.environment.as_deref(), false)
                     .unwrap_or_else(|| div().h(px(size::BAND)).into_any_element()),
             })
-            .when_some(self.notice.clone().filter(|_| notice), |d, (text, error)| {
+            .when_some(self.notice.clone().filter(|_| !flat), |d, (text, error)| {
                 d.child(self.notice_row(text, error, cx))
             })
     }
@@ -4899,6 +5093,11 @@ impl RdpView {
                             tr!(
                                 safety,
                                 "MyXterm hasn't signed in to this computer through this SSH session yet, so the saved password isn't used unless you tick it."
+                            )
+                        } else if self.gw().is_none() {
+                            tr!(
+                                safety,
+                                "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
                             )
                         } else {
                             tr!(
@@ -5523,7 +5722,7 @@ impl Render for RdpView {
         let elsewhere = self.monitors.on();
         // The tab may have moved to another window.
         self.home = window.window_handle();
-        self.follow_full_screen(window);
+        self.follow_full_screen(window, cx);
         self.fresh_picture(window, cx);
         let focused = self.focus.contains_focused(window, cx);
         if !self.has_ended() {
@@ -5609,7 +5808,7 @@ impl Render for RdpView {
             .size_full()
             .flex()
             .flex_col()
-            .child(self.strip(focused, true, cx))
+            .child(self.strip(focused, false, cx))
             .child(
                 self.desktop(connected, cx)
                     .child(surface)
@@ -7421,10 +7620,40 @@ mod pane_ui_tests {
         });
         assert!(cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
         assert!(ask(cx).contains("text: Some"), "confirmed");
-        // Elsewhere the clipboard follows, as before.
-        cx.update(|_, cx| rdp.update(cx, |v, _| v.prod = false));
-        set("other", cx);
+    }
+
+    /// Review REMOTE_DESKTOPS_CODE_R1 S3, S4: the remote gets the text it was told about, not what another program put on
+    /// the clipboard since; and a password manager's text only when it is pasted.
+    #[gpui::test]
+    fn a_desktop_gets_only_the_text_it_was_told_about(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        cx.update(|_, cx| rdp.update(cx, |v, _| v.clip_ready = true));
+        let set = |text: &str, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string(text.into())))
+        };
+        let ask = |cx: &mut VisualTestContext| {
+            sent(&rdp, cx);
+            cx.update(|_, cx| rdp.update(cx, |v, cx| v.answer_need_text(7, cx)));
+            sent(&rdp, cx).join(" ")
+        };
+        let again = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| rdp.update(cx, |v, cx| v.release_keyboard(cx)));
+            click_desktop(&rdp, cx);
+        };
+        set("first", cx);
+        click_desktop(&rdp, cx);
         assert!(ask(cx).contains("text: Some"));
+        set("from elsewhere", cx);
+        assert!(ask(cx).contains("text: None"));
+        again(cx);
+        assert!(ask(cx).contains("text: Some"), "told about it now");
+        set("generated-test", cx);
+        mark_clipboard_secret(true);
+        again(cx);
+        assert!(ask(cx).contains("text: None"));
+        assert!(cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
+        assert!(ask(cx).contains("text: Some"), "pasted");
+        mark_clipboard_secret(false);
     }
 
     /// Review RDP_WIN_KEY_462_R1 B1: Win down, Ctrl down, Win up, V. The platform reports a plain v, the remote would see
@@ -7549,6 +7778,75 @@ mod pane_ui_tests {
         cx.update(|_, cx| rdp.update(cx, |v, cx| v.release_keyboard(cx)));
         assert!(cx.update(|_, cx| rdp.read(cx).win_grab.is_none()));
         assert_eq!(press(&rdp, cx, 1), 0, "let go");
+    }
+
+    /// Review REMOTE_DESKTOPS_CODE_R1 M4: this computer's lock shortcut is known in every form, and nothing else is.
+    #[test]
+    fn the_lock_shortcuts_of_the_desktops_are_known() {
+        let is = |k: &'static str| is_lock_shortcut(&Keystroke::parse(k).expect("a key"));
+        assert!(is("super-l") && is("ctrl-alt-l"));
+        for k in [
+            "l",
+            "ctrl-l",
+            "alt-l",
+            "shift-l",
+            "super-shift-l",
+            "super-k",
+        ] {
+            assert!(!is(k), "{k}");
+        }
+        assert!(!is("ctrl-alt-super-l") && !is("super-ctrl-l"));
+    }
+
+    /// M4: a grab that would keep the screen locker out ends after 30 s without a key or pointer event here, not while
+    /// somebody works, and no timer is left then. Locking sends no lone press of the Windows key to the remote.
+    #[gpui::test]
+    fn an_idle_grab_ends_and_comes_back_with_the_next_event(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        click_desktop(&rdp, cx);
+        let dozes = |secs: u64, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| {
+                rdp.update(cx, |v, _| v.grab_used -= Duration::from_secs(secs));
+            });
+            cx.executor()
+                .advance_clock(GRAB_IDLE + Duration::from_secs(1));
+            cx.run_until_parked();
+            cx.update(|_, cx| rdp.read(cx).grab_dozes)
+        };
+        cx.update(|_, cx| rdp.update(cx, |v, cx| v.watch_grab(cx)));
+        assert!(!dozes(10, cx), "worked 10 s ago");
+        assert!(dozes(30, cx));
+        cx.simulate_keystrokes("a");
+        assert!(!cx.update(|_, cx| rdp.read(cx).grab_dozes));
+        cx.simulate_modifiers_change(gpui::Modifiers {
+            platform: true,
+            ..Default::default()
+        });
+        sent(&rdp, cx);
+        cx.update(|_, cx| rdp.update(cx, |v, cx| v.lock_here(cx)));
+        let out = sent(&rdp, cx).join(" ");
+        assert!(!cx.update(|_, cx| rdp.read(cx).captured));
+        let (mask, win) = (out.find("down: true"), out.find("57435"));
+        assert!(mask.is_some() && mask < win, "{out}");
+    }
+
+    /// The note about Alt+Tab comes once per install, and never over another message.
+    #[gpui::test]
+    fn the_note_about_the_systems_keys_comes_once(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        set_system_keys_note(false);
+        let note = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| {
+                rdp.update(cx, |v, cx| {
+                    v.notice = None;
+                    v.tell_system_keys(cx);
+                    v.notice.clone().map(|n| n.0)
+                })
+            })
+        };
+        assert!(note(cx).is_some_and(|t| t.contains(RELEASE_CHORD)));
+        assert!(system_keys_note());
+        assert_eq!(note(cx), None);
     }
 
     /// BUG-329: the release of a modifier that was tapped alone reached the remote only with the next key or mouse event: a

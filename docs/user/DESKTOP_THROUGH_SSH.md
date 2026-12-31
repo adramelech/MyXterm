@@ -21,9 +21,12 @@ Which program does that follows the **SSH engine** of the SSH session:
 - **Built-in**: MyXterm itself, as above. This is also what Windows and the Mac App Store edition do where nothing was chosen.
 - **System OpenSSH**: `ssh -W`, with the keys, the agent and `~/.ssh/config`. It can ask nothing in the tab, can't use a proxy
   set in MyXterm and, on Windows and in a portable install, no jump host.
-- Nothing chosen, on macOS and Linux: first `ssh -W`; if that can't sign in or doesn't know the host key, MyXterm itself.
+- Nothing chosen, on macOS and Linux: first `ssh -W`; if that can't sign in or doesn't know the host key, MyXterm itself. It
+  doesn't read `~/.ssh/config`, so it first asks ssh where that leads. If the user, host, port or a jump host would be another,
+  it stops and says who would connect where. Choose an engine in the SSH session then.
 
-An SSH session that asks each time who signs in can't be used for this.
+An SSH session that asks each time who signs in can't be used for this. One from a team folder has to be opened by hand once
+first, and again when the team has moved it to another place.
 
 ## What is protected
 
@@ -33,7 +36,7 @@ isn't. MyXterm checks the certificate of an RDP computer against the computer's 
 A computer behind an SSH server isn't the computer of the same name reached another way: its certificate, and which folders it
 may see, are asked for once more. A saved Windows password is used there only after you tick it the first time.
 
-If either of the two sessions is PROD, the tab is PROD.
+If either of the two sessions, or a saved session at a jump host on the way, is PROD, the tab is PROD.
 
 ## What doesn't work
 
