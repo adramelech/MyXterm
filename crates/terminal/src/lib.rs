@@ -23,6 +23,7 @@ mod find_program;
 mod grid;
 pub mod hints;
 pub mod keys;
+pub mod kitty;
 pub mod links;
 mod long_lines;
 pub mod marks;
@@ -213,6 +214,12 @@ fn describe_exit(status: std::process::ExitStatus) -> String {
 }
 
 impl Listener {
+    /// Answers to a program that the parser's wrapper gives ([`kitty`]), by the same rules as the parser's own.
+    fn replies(&self) -> impl Fn(String) + Send + Sync + 'static {
+        let to = self.clone();
+        move |text| to.send_event(Event::PtyWrite(text))
+    }
+
     /// The latest title wins; one notice until the UI takes it.
     fn title(&self, t: String) {
         let p = &self.pending;
@@ -524,6 +531,8 @@ pub struct Session {
     /// Characters that weren't sent because that charset lacks them ([`Session::take_unsent`]).
     unsent: Mutex<Option<char>>,
     erase: Mutex<keys::EraseKeys>,
+    /// What the program in front asked of the keyboard (TERM-115).
+    asked: Arc<kitty::Slot>,
     gate: Arc<filter::WireGate>,
     /// The PTY tap's feeder (local PTYs on Unix), for flushing a synchronized update from the UI.
     feeder: Option<Arc<Mutex<Feeder>>>,
@@ -646,12 +655,15 @@ impl Session {
         #[cfg(unix)]
         let charset = Arc::new(charset::CharsetSlot::default());
         #[cfg(unix)]
+        let asked = Arc::new(kitty::Slot::default());
+        #[cfg(unix)]
         let (feeder, links, times) = if own_pty_parser() {
             let links = Arc::new(LinkTable::new());
             let times = Arc::new(LineTimes::default());
             let feeder = Feeder::new(links.clone())
                 .with_times(times.clone())
-                .with_alerts(alerts.clone());
+                .with_alerts(alerts.clone())
+                .with_keyboard(asked.clone(), listener.replies());
             (Some(Arc::new(Mutex::new(feeder))), Some(links), Some(times))
         } else {
             (None, None, None)
@@ -712,6 +724,7 @@ impl Session {
             charset,
             unsent: Mutex::new(None),
             erase: Default::default(),
+            asked,
             gate,
             feeder,
             links,
@@ -776,6 +789,7 @@ impl Session {
         let reader_filter = filter::FilterReader::new(filter_slot.clone());
         let charset = Arc::new(charset::CharsetSlot::default());
         let links = Arc::new(LinkTable::new());
+        let asked = Arc::new(kitty::Slot::default());
         let times = Arc::new(LineTimes::default());
         let cwd = CwdSlot::new();
         let osc7 = {
@@ -806,6 +820,7 @@ impl Session {
                 links: links.clone(),
                 times: times.clone(),
                 alerts: alerts.clone(),
+                asked: asked.clone(),
                 grid,
             },
         )?;
@@ -827,6 +842,7 @@ impl Session {
             charset: Some(charset),
             unsent: Mutex::new(None),
             erase: Default::default(),
+            asked,
             gate,
             feeder: None,
             links: Some(links),
@@ -901,6 +917,22 @@ impl Session {
                 *self.unsent.lock().unwrap_or_else(|e| e.into_inner()) = Some(c);
                 None
             }
+        }
+    }
+
+    /// What the program in front asked of the keyboard.
+    pub fn asked_keys(&self) -> kitty::Asked {
+        self.asked.asked()
+    }
+
+    /// [`Session::write`] for keys and typed text: `legacy` are xterm's bytes for them, and a program that asked for
+    /// more gets its own (TERM-115). A key let go has no xterm bytes.
+    pub fn write_typed(&self, typed: &kitty::Typed, legacy: impl Into<Cow<'static, [u8]>>) {
+        let legacy = legacy.into();
+        match self.asked_keys().encode(typed, &legacy) {
+            Some(own) => self.write(own),
+            None if legacy.is_empty() => {}
+            None => self.write(legacy),
         }
     }
 

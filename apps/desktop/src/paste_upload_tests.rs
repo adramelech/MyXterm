@@ -226,7 +226,9 @@ fn a_path_is_not_typed_into_something_else(cx: &mut TestAppContext) {
     o.paste_file("a.txt");
     o.engine(Event::TermFolder(Probe::Here("/srv".into())));
     o.keys("enter");
-    o.term.update(o.cx, |t, cx| t.typed(b"ls".to_vec(), cx));
+    o.term.update(o.cx, |t, cx| {
+        t.typed(b"ls".to_vec(), myxterm_terminal::kitty::Typed::Text, cx)
+    });
     o.done(1000, "/srv/a.txt");
     assert_eq!(o.wire.text(), "ls");
     assert_eq!(o.offer(), Some(("/srv/a.txt".into(), Why::Typed)));

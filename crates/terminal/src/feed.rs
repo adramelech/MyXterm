@@ -5,6 +5,7 @@
 //! Hot path: no allocation per byte or per chunk; plain text costs one `memchr` in the filter on top of vte.
 
 use crate::alerts::{AlertSlot, Source, Watch};
+use crate::kitty::Keyboard;
 use crate::links::LinkTable;
 use crate::marks::Marks;
 use crate::osc_filter::{FilterStats, Mark, OscFilter, Sink};
@@ -27,6 +28,8 @@ pub struct Feeder {
     /// Long commands and messages (TERM-145).
     watch: Watch,
     alerts: Arc<AlertSlot>,
+    /// What programs asked of the keyboard (TERM-115).
+    keyboard: Keyboard,
 }
 
 struct FeedSink<'a, T: EventListener> {
@@ -36,18 +39,20 @@ struct FeedSink<'a, T: EventListener> {
     links: &'a LinkTable,
     watch: &'a mut Watch,
     alerts: &'a AlertSlot,
+    keyboard: &'a mut Keyboard,
 }
 
 impl<T: EventListener> Sink for FeedSink<'_, T> {
     #[inline]
     fn bytes(&mut self, bytes: &[u8]) {
-        self.parser.advance(self.term, bytes);
+        self.parser
+            .advance(&mut self.keyboard.watch(self.term), bytes);
     }
 
     fn mark(&mut self, mark: Mark) {
         // Inside a synchronized update vte hasn't applied the buffered bytes yet: the cursor would be stale (M3).
         if self.parser.sync_bytes_count() > 0 {
-            self.parser.stop_sync(self.term);
+            self.parser.stop_sync(&mut self.keyboard.watch(self.term));
         }
         self.marks.on_mark(self.term, mark);
         self.watch.mark(mark, self.alerts, Instant::now);
@@ -73,7 +78,18 @@ impl Feeder {
             carrier: Carrier::default(),
             watch: Watch::default(),
             alerts: Arc::default(),
+            keyboard: Keyboard::default(),
         }
+    }
+
+    /// Offers programs the kitty keyboard protocol (TERM-115): what they ask for goes to `slot`, answers to `reply`.
+    pub(crate) fn with_keyboard(
+        mut self,
+        slot: Arc<crate::kitty::Slot>,
+        reply: impl Fn(String) + Send + Sync + 'static,
+    ) -> Feeder {
+        self.keyboard.offer(slot, Arc::new(reply));
+        self
     }
 
     /// Tells `alerts` about long commands that ended and messages for the user (TERM-145).
@@ -111,6 +127,7 @@ impl Feeder {
             links: &self.links,
             watch: &mut self.watch,
             alerts: &self.alerts,
+            keyboard: &mut self.keyboard,
         };
         self.filter.feed(bytes, &mut sink);
         if self.parser.sync_bytes_count() == 0 {
@@ -130,7 +147,7 @@ impl Feeder {
 
     /// Parses bytes MyXterm itself wrote (status lines), bypassing the filter.
     pub fn advance_raw<T: EventListener>(&mut self, term: &mut Term<T>, bytes: &[u8]) {
-        self.parser.advance(term, bytes);
+        self.parser.advance(&mut self.keyboard.watch(term), bytes);
         clamp_display_offset(term);
     }
 
@@ -148,7 +165,7 @@ impl Feeder {
     pub fn flush_sync<T: EventListener>(&mut self, term: &mut Term<T>, force: bool) -> bool {
         match self.sync_deadline() {
             Some(d) if force || Instant::now() >= d => {
-                self.parser.stop_sync(term);
+                self.parser.stop_sync(&mut self.keyboard.watch(term));
                 self.marks.begin_chunk(term, 0);
                 self.marks.end_chunk(term);
                 if self.times.on() {

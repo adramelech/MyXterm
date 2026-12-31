@@ -22,6 +22,7 @@ use gpui::{
 };
 use myxterm_sshterm::{Note, NoteAction, NoteLevel};
 use myxterm_terminal::alerts::{Alert, QUIET_AFTER, Quiet};
+use myxterm_terminal::kitty::Typed;
 use myxterm_terminal::mouse::{self, MouseMode};
 use myxterm_terminal::{
     CellSide, Command, LinkAction, LinkHit, Notice, NoticeInbox, NoticeSet, Palette, SelectKind,
@@ -40,6 +41,8 @@ pub(crate) mod long_lines;
 mod pane_bell;
 #[path = "pane_charset.rs"]
 mod pane_charset;
+#[path = "pane_keys.rs"]
+mod pane_keys;
 pub(crate) use pane_bell::REST as BELL_REST;
 #[path = "copy_view.rs"]
 mod copy_view;
@@ -506,7 +509,10 @@ pub enum TerminalEvent {
     Exited,
     CloseRequested,
     /// User input in a pane that is a multi-input member: the workspace forwards it to the other members.
-    Input(Vec<u8>),
+    Input {
+        bytes: Vec<u8>,
+        typed: Typed,
+    },
     /// A confirmed paste in a multi-input member; each receiver applies its own bracketed-paste mode.
     Pasted {
         text: String,
@@ -806,6 +812,8 @@ pub struct TerminalView {
     bar_key_taken: bool,
     /// Repeats of the key that put a command in are dropped.
     held_key: crate::held_key::HeldKey,
+    /// Keys whose press went to the program (TERM-115): only those are told when they are let go.
+    keys_down: Vec<String>,
     /// The reconnect bar's buttons (Reconnect, Duplicate, Close) as Tab stops (RC1 S7.04).
     bar_focus: [FocusHandle; 3],
     /// Its "Details", there when the last attempt failed at a known step (SSH-002).
@@ -1644,6 +1652,7 @@ impl TerminalView {
             environment: None,
             bar_key_taken: false,
             held_key: Default::default(),
+            keys_down: Vec::new(),
             bar_focus: [cx.focus_handle(), cx.focus_handle(), cx.focus_handle()],
             details_focus: cx.focus_handle(),
             record: None,
@@ -3278,6 +3287,7 @@ impl TerminalView {
         self.mouse_subs
             .push(cx.on_blur(&self.focus, window, |v, window, cx| {
                 v.end_mouse_press(cx);
+                v.keys_down.clear();
                 // The input method composes elsewhere now. Kept, the unfinished text would swallow Enter and Ctrl+C
                 // when the person comes back (TERM-012).
                 if v.marked.take().is_some() {
@@ -3338,7 +3348,7 @@ impl TerminalView {
     /// Tests: a keystroke as the keyboard gives it (IME commits and keys all go through `typed`).
     #[cfg(test)]
     pub(crate) fn type_for_test(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
-        self.typed(bytes.to_vec(), cx);
+        self.typed(bytes.to_vec(), Typed::Text, cx);
     }
 
     /// A paste from multi-input waits on this pane's card.
@@ -3382,11 +3392,14 @@ impl TerminalView {
 
     /// Input mirrored from another pane (multi-input). Never re-broadcast. Dropped when this pane can't take input
     /// now (the workspace also takes it out of the group then).
-    pub fn send_input(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
+    pub fn send_input(&mut self, bytes: &[u8], typed: &Typed, cx: &mut Context<Self>) {
         // While a mirrored paste waits on this pane's card, later mirrored keys are dropped: they would run ahead of
         // the paste (Fable A1 review S1).
         if !self.can_take_input(cx) || self.mirrored_paste_waits() {
             return;
+        }
+        if typed.is_release() {
+            return self.tell_release(typed);
         }
         #[cfg(test)]
         self.mirrored.extend_from_slice(bytes);
@@ -3399,7 +3412,7 @@ impl TerminalView {
             self.suggest_line_sent(bytes, None, false);
         }
         self.line_buf.poison();
-        self.session.write(bytes.to_vec());
+        self.session.write_typed(typed, bytes.to_vec());
         self.tell_unsent(cx);
         cx.notify();
     }
@@ -3468,7 +3481,9 @@ impl TerminalView {
     }
 
     /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
-    fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
+    /// `bytes` are xterm's for them; everything here goes by those. Only the write itself gives a program that asked for
+    /// more its own (TERM-115), here and in every other member.
+    fn typed(&mut self, bytes: Vec<u8>, typed: Typed, cx: &mut Context<Self>) {
         self.bar_guard.typed(std::time::Instant::now());
         if self.tmux_holds() || crate::held_key::rests(cx) {
             return;
@@ -3522,7 +3537,10 @@ impl TerminalView {
         self.settle_type_ahead(cx);
         // A pane whose own input is dropped (locked, ended) sends nothing to the others either (Fable M3).
         if self.member && self.can_take_input(cx) {
-            cx.emit(TerminalEvent::Input(bytes.clone()));
+            cx.emit(TerminalEvent::Input {
+                bytes: bytes.clone(),
+                typed: typed.clone(),
+            });
         }
         self.typed_at = Some(std::time::Instant::now());
         let submitted = bytes.contains(&b'\r');
@@ -3557,7 +3575,7 @@ impl TerminalView {
         #[cfg(test)]
         self.written.extend_from_slice(&bytes);
         self.inputs += 1;
-        self.session.write(bytes);
+        self.session.write_typed(&typed, bytes);
         self.tell_unsent(cx);
         if let Some(text) = command {
             cx.emit(TerminalEvent::Command { text, here });
@@ -4153,6 +4171,12 @@ impl TerminalView {
             cx.stop_propagation();
             return;
         }
+        let mods = Mods {
+            ctrl: k.modifiers.control,
+            alt: k.modifiers.alt,
+            shift: k.modifiers.shift,
+        };
+        let key = pane_keys::key_of(ev, mods, held);
         // "Ctrl+C copies the selection" / "Ctrl+V pastes" (TERM-127), Windows and Linux, both opt-in.
         let selection = (k.key.eq_ignore_ascii_case("c") && ctrl_c_copies())
             .then(|| self.session.selection_text())
@@ -4191,7 +4215,7 @@ impl TerminalView {
                 // key the note names.
                 self.break_note = Some(prod_ctrl_note(false));
                 self.session.scroll_to_bottom();
-                self.typed(vec![0x03], cx);
+                self.typed(vec![0x03], key, cx);
                 cx.stop_propagation();
                 cx.notify();
                 return;
@@ -4201,11 +4225,6 @@ impl TerminalView {
                 self.break_note = Some(prod_ctrl_note(true));
             }
         }
-        let mods = Mods {
-            ctrl: k.modifiers.control,
-            alt: k.modifiers.alt,
-            shift: k.modifiers.shift,
-        };
         // Plain text goes through the OS text-input system (EntityInputHandler below), which gives correct results for
         // every keyboard layout, dead keys, IME, dictation and accessibility tools. So does AltGr text on Windows, which
         // arrives as Ctrl+Alt plus the layout's character (BUG-067, `platform::CTRL_ALT_IS_ALTGR`): left unhandled, the
@@ -4221,7 +4240,7 @@ impl TerminalView {
                     None
                 },
             );
-        if let keys::Route::Bytes(bytes) = keys::route(
+        let bytes = match keys::route(
             &k.key,
             k.key_char.as_deref(),
             mods,
@@ -4229,12 +4248,17 @@ impl TerminalView {
             meta,
             crate::platform::CTRL_ALT_IS_ALTGR,
         ) {
-            self.session.scroll_to_bottom();
-            self.session.selection_clear();
-            self.typed(bytes, cx);
-            cx.stop_propagation();
-            cx.notify();
-        }
+            keys::Route::Bytes(bytes) => bytes,
+            keys::Route::Nothing if self.only_its_own(&key, mods) => Vec::new(),
+            keys::Route::Text => return self.key_went_down(&k.key),
+            keys::Route::Nothing => return,
+        };
+        self.key_went_down(&k.key);
+        self.session.scroll_to_bottom();
+        self.session.selection_clear();
+        self.typed(bytes, key, cx);
+        cx.stop_propagation();
+        cx.notify();
     }
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -9352,7 +9376,7 @@ impl EntityInputHandler for TerminalView {
         let bytes = text.replace("\r\n", "\r").replace('\n', "\r").into_bytes();
         self.session.scroll_to_bottom();
         self.session.selection_clear();
-        self.typed(bytes, cx);
+        self.typed(bytes, Typed::Text, cx);
         cx.notify();
     }
 
@@ -11733,9 +11757,9 @@ mod type_ahead_tests {
     /// Types into the pane as the keyboard does (committed text, then Return as a key).
     fn type_line(term: &Entity<TerminalView>, cx: &mut VisualTestContext, text: &str, enter: bool) {
         term.update(cx, |t, cx| {
-            t.typed(text.as_bytes().to_vec(), cx);
+            t.typed(text.as_bytes().to_vec(), Typed::Text, cx);
             if enter {
-                t.typed(b"\r".to_vec(), cx);
+                t.typed(b"\r".to_vec(), Typed::Text, cx);
             }
         });
     }
@@ -14270,7 +14294,7 @@ mod command_history_tests {
                 fn_name = rest.split(['(', '<']).next().unwrap_or("");
             }
             // `paste_now` is every paste's way to the session (TERM-104).
-            if !(t.contains("session.write(") || t.contains("self.paste_now(")) {
+            if !(t.contains("session.write") || t.contains("self.paste_now(")) {
                 continue;
             }
             seen += 1;
@@ -14303,11 +14327,11 @@ mod command_history_tests {
             })
             .detach()
         });
-        term.update(cx, |t, cx| t.typed(b"hunter2".to_vec(), cx));
+        term.update(cx, |t, cx| t.typed(b"hunter2".to_vec(), Typed::Text, cx));
         term.read_with(cx, |t, _| {
             assert!(t.session.cursor_point().is_some(), "the main screen");
         });
-        term.update(cx, |t, cx| t.typed(b"\r".to_vec(), cx));
+        term.update(cx, |t, cx| t.typed(b"\r".to_vec(), Typed::Text, cx));
         settle(cx);
         assert_eq!(wire.text(), "hunter2\r");
         assert!(got.borrow().is_empty(), "{:?}", got.borrow());
@@ -14664,7 +14688,7 @@ mod ctrl_clip_tests {
             let term = host.read_with(cx, |h, _| h.0.clone());
             term.update(cx, |t, cx| {
                 for key in typed.bytes() {
-                    t.typed(vec![key], cx);
+                    t.typed(vec![key], Typed::Text, cx);
                 }
                 t.end_for_test(kind, reason, cx);
                 t.left_by_user().is_some()
@@ -14710,7 +14734,7 @@ mod ctrl_clip_tests {
             cx.run_until_parked();
             let term = host.read_with(cx, |h, _| h.0.clone());
             term.update_in(cx, |t, window, cx| {
-                t.typed(b"exit\r".to_vec(), cx);
+                t.typed(b"exit\r".to_vec(), Typed::Text, cx);
                 gpui::EntityInputHandler::replace_and_mark_text_in_range(
                     t, None, "k", None, window, cx,
                 );

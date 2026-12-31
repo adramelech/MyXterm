@@ -40,6 +40,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Compact session list (APP-117)**, by @bolausson: Settings > Appearance > Session list > **Compact** makes the rows of the sidebar 24 px high instead of 28, so that more sessions fit. Roomy is as before.
 - **Shift+arrow keys switch tabs and scroll (SESS-126)**, by @bolausson: a switch in Settings > Terminal, off by default. Left and right change the tab, up and down scroll the terminal by a line; in full-screen programs up and down go to the program.
 - **Character sets, Backspace and BREAK for old devices (TERM-016)**: SSH, Telnet and serial sessions can use another character set than UTF-8, for example CP437, ISO 8859-1, KOI8-R or Shift_JIS. It counts for what the device sends and for what you type, and can be changed while the session is open. If you type something the set doesn't have, nothing is sent and the terminal says why. Backspace can send Ctrl+H and Delete DEL, and *Send BREAK* now works over Telnet, too. See [Old devices](docs/user/OLD_DEVICES.md).
+- **Keys that programs could never tell apart (TERM-115)**: MyXterm speaks the kitty keyboard protocol. In programs that ask for it, such as fish 4, Neovim and Helix, Ctrl+I is no longer Tab, Shift+Enter is not Enter, and Esc works without a pause. Over SSH, Telnet and serial lines and in local shells on macOS and Linux. If a program crashes and Ctrl+C prints `[99;5u`, type `reset` and Enter.
 
 ### Changed
 
@@ -51,6 +52,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- **Terminal**: a program can't fill one character cell with combining marks without end any more: a cell keeps 32 (REG-062). Erasing up to the cursor on the second line now erases the first line too (TERM-115).
 - **Chinese, Japanese and Korean input (TERM-012)**: text you are composing stays whole when the cursor is near the right edge. If you go to another pane in the middle of it, Enter and Ctrl+C work again when you come back.
 - **Ctrl+/ in a terminal** sends what Ctrl+_ sends, as in xterm: undo in Bash, Emacs and nano. Before it typed a slash.
 - **SSH servers that are slow to answer the sign-in (BUG-325)**: the built-in SSH engine gave up 15 seconds after the start of the sign-in ("no answer in time"). Servers that look up the client's name first, as Red Hat and CentOS 7 do by default, need longer when their name server can't be reached. MyXterm now waits up to two minutes there, as long as OpenSSH servers allow. Reaching the server still has 15 seconds, or the "Connect timeout" of the session.

@@ -2070,7 +2070,8 @@ test = "myxterm-ssh: tests/x11.rs unrequested_channels_are_refused, grant_ends_w
 id = "REG-062"
 title = "Unbounded zero-width characters on one cell"
 expected = "A stream of combining characters (e.g. U+0301 in a loop) never grows one cell's storage without limit. Pre-existing in the interim engine (alacritty_terminal pushes every zero-width character onto the previous cell's Vec with no cap); found by design review OSC8_OSC133_R1. Fix with the own grid (ADR-0001) or a cap in the pre-parser filter."
-status = "not_implemented"
+status = "passing"
+test = "myxterm-terminal: kitty::tests::a_cell_keeps_a_limited_number_of_combining_marks (32 a cell, whatever way the cursor goes)"
 
 # ---------- Found on Windows CI (2026-12-01, branch security/known-hosts-lock) ----------
 

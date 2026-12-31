@@ -81,6 +81,7 @@ impl Session {
             charset: None,
             unsent: Mutex::new(None),
             erase: Default::default(),
+            asked: Default::default(),
             gate: listener.gate.clone(),
             feeder: None,
             links: None,

@@ -43,7 +43,9 @@ const WAYS: [Way; 12] = [
         })
     }),
     ("a key from another pane", false, |t, cx| {
-        on(t, cx, |t, cx| t.send_input(b"x", cx))
+        on(t, cx, |t, cx| {
+            t.send_input(b"x", &myxterm_terminal::kitty::Typed::Text, cx)
+        })
     }),
     ("a paste from another pane", false, |t, cx| {
         on(t, cx, |t, cx| t.send_paste("ls", false, cx))

@@ -3006,9 +3006,14 @@ id = "TERM-115"
 name = "kitty keyboard protocol (progressive enhancement); app bindings still follow the keyboard model"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+acceptance = '''
+1. The progressive enhancement flags are asked for, pushed, popped and answered as the protocol says, with a bounded stack for each screen; a program that never asks gets the keys it always got. [all]
+2. Every key of the protocol's table is encoded as given there for flags 1, 2, 4, 8 and 16; the keyboard is back to normal when the program leaves the alternate screen or the terminal is reset. [all]
+'''
+notes = "Requests of programs are kept for each screen (at most 17 deep, reset by RIS) and answered; keys, repeats, releases, shifted characters and associated text are sent as asked, also to every member of multi-input by its own program's wish. MyXterm's shortcuts come first, as before. The command history and the guards still go by the xterm bytes. Open: a lone Shift, Ctrl or Alt isn't told in the 'all keys' mode; keypad keys look like the main ones (GPUI); a local shell on Windows (ConPTY keeps the requests to itself); not tried with fish, Neovim and Helix by hand yet (hand test)."
 
 [[feature]]
 id = "TERM-116"

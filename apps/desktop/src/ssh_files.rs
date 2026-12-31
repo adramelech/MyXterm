@@ -311,7 +311,7 @@ impl Workspace {
                 // note is for what waited because the host's key was replaced: nothing of it is asked for here.
                 TerminalEvent::Output
                 | TerminalEvent::Alert(_)
-                | TerminalEvent::Input(_)
+                | TerminalEvent::Input { .. }
                 | TerminalEvent::Pasted { .. }
                 | TerminalEvent::PasteStopped
                 | TerminalEvent::FilesWanted

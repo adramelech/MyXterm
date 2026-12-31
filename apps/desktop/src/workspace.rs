@@ -3754,7 +3754,9 @@ impl Workspace {
                         ws.close_pane_of(view, window, cx)
                     }
                 }
-                TerminalEvent::Input(bytes) => ws.mirror(view, cx, |v, cx| v.send_input(bytes, cx)),
+                TerminalEvent::Input { bytes, typed } => {
+                    ws.mirror(view, cx, |v, cx| v.send_input(bytes, typed, cx))
+                }
                 TerminalEvent::Pasted { text, mouse } => {
                     ws.mirror(view, cx, |v, cx| v.send_paste(text, *mouse, cx))
                 }

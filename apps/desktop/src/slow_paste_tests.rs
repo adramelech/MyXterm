@@ -206,13 +206,13 @@ fn keys_from_other_panes_follow_the_paste(cx: &mut TestAppContext) {
     let mut c = Console::new(cx, every(100));
     c.term.update(c.cx, |t, cx| {
         t.send_paste("one\ntwo\n", false, cx);
-        t.send_input(b"l", cx);
-        t.send_input(b"s\r", cx);
+        t.send_input(b"l", &myxterm_terminal::kitty::Typed::Text, cx);
+        t.send_input(b"s\r", &myxterm_terminal::kitty::Typed::Text, cx);
     });
     assert_eq!(c.after(2000), "one\rtwo\rls\r");
     c.term.update(c.cx, |t, cx| {
         t.send_paste("one\ntwo\n", false, cx);
-        t.send_input(b"\x03", cx);
+        t.send_input(b"\x03", &myxterm_terminal::kitty::Typed::Text, cx);
     });
     assert_eq!(c.after(2000), "one\r");
 }
