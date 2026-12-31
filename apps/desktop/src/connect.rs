@@ -1774,7 +1774,7 @@ mod tests {
         assert!(
             !args
                 .iter()
-                .any(|a| a.contains("reboot") || a.contains("8080"))
+                .any(|a| a.contains("reboot") || a.contains("localhost:80"))
         );
         assert_ne!(f.control_key(), t.control_key());
         let path = |t: &SshTarget| {
