@@ -794,6 +794,7 @@ mod tests {
             clipboard: proto::ClipboardMode::Off,
             folders: Vec::new(),
             sound,
+            keyboard_layout: crate::layout::US,
             gateway: None,
         };
         assert!(Rdp::extra_env(&request(SoundMode::Off)).is_empty());

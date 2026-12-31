@@ -1119,6 +1119,11 @@ ctx = "program card"
 src = "Program"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.08948cdd72c95f97]
+kind = "plain"
+src = "MyXterm sends the keys you press; the remote computer makes the characters with the layout chosen there. Right for a remote desktop inside this one. Used from the next connection. MyXterm tab only."
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
+
 [msg.08ba5041b0358256]
 kind = "plain"
 ctx = "Explorer's menu"
@@ -2337,6 +2342,11 @@ kind = "plain"
 src = "Settings…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.139fb6e11cfcbccf]
+kind = "plain"
+src = "Layout it starts with"
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
+
 [msg.13ba767c871b7093]
 kind = "button"
 ctx = "button: {name} is a container"
@@ -3251,6 +3261,12 @@ ctx = "card title"
 src = "Can't connect"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.1af4c4a5dc8a3165]
+kind = "plain"
+ctx = "keyboard layout"
+src = "This computer's"
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
+
 [msg.1af57adaea0aee4c]
 kind = "plain"
 src = "Trusted: {fingerprint}"
@@ -3791,6 +3807,11 @@ kind = "plain"
 ctx = "saved pane title"
 src = "Unsaved host"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.1ee30d249502bf88]
+kind = "plain"
+src = "MyXterm sends the characters you type. The remote computer needs the English (US) layout for Latin letters and signs."
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
 
 [msg.1eefcc9497826e11]
 kind = "plain"
@@ -11251,6 +11272,11 @@ kind = "plain"
 src = "The new list: {people}."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.592dc97e5aee2c0f]
+kind = "plain"
+src = "As on this computer"
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
+
 [msg.593c1f34fb4877f0]
 kind = "button"
 src = "I asked them. Agree"
@@ -11794,6 +11820,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The list of people was changed."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.5dfccfc55c096783]
+kind = "plain"
+src = "As on this computer: {layout}"
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
 
 [msg.5e009dea74fb3fe9]
 kind = "plain"
@@ -14995,6 +15026,12 @@ kind = "plain"
 src_one = "{n} byte of it is not text. MyXterm shows it as a code."
 src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
+[msg.77f27b4dfba309d4]
+kind = "plain"
+ctx = "session field"
+src = "Keyboard layout"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.78007c52da4348ee]
 kind = "safety"
@@ -19999,6 +20036,12 @@ kind = "safety"
 src = "The new list was signed by {person}, key {code}."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.a15525bd12aabcf4]
+kind = "plain"
+ctx = "keyboard layout"
+src = "The remote computer's"
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
+
 [msg.a174ce728d62f792]
 kind = "plain"
 ctx = "reconnect bar"
@@ -23238,6 +23281,12 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "It is not stored."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.bae1c34dea2f0b05]
+kind = "plain"
+ctx = "list name"
+src = "Keyboard layout"
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
 
 [msg.baeb6cf0e27984f3]
 kind = "plain"
@@ -31287,6 +31336,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Close"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f765a5b40c32f5aa]
+kind = "plain"
+src = "Keyboard layout"
+files = ["apps/desktop/src/session_editor/keyboard.rs"]
 
 [msg.f775bc6ec5775c8b]
 kind = "safety"

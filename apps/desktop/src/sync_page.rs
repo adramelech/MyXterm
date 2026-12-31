@@ -211,6 +211,7 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "desktop.keep_alive_mins" => tr!(ctx = "session field", "Keep alive"),
         "desktop.blank_password" => tr!(ctx = "session field", "Blank password"),
         "desktop.sharp_picture" => tr!("Sharp picture on scaled displays"),
+        "desktop.keyboard" => tr!(ctx = "session field", "Keyboard layout"),
         "desktop.play_sound" => tr!("Play sound from the remote computer"),
         "desktop.gateway.host" => tr!(ctx = "session field", "Remote Desktop Gateway"),
         "desktop.gateway.port" => tr!(ctx = "session field", "Gateway port"),

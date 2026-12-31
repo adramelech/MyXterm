@@ -536,6 +536,7 @@ fn request(sound: SoundMode) -> myxterm_rdp::proto::ConnectRequest {
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
         folders: Vec::new(),
         sound,
+        keyboard_layout: myxterm_rdp::layout::US,
         gateway: None,
     }
 }

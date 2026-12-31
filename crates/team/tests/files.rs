@@ -88,6 +88,7 @@ fn full() -> Entry {
             keep_alive_mins: Some(4),
             blank_password: true,
             sharp_picture: Some(true),
+            keyboard: Some(RdpKeyboard::Remote),
             play_sound: true,
             monitors: Some(RdpMonitors::These(vec!["MARK".into()])),
             gateway: Some(RdpGateway {

@@ -5,6 +5,7 @@
 
 mod code;
 mod gateway;
+mod keyboard;
 mod monitors;
 mod shares;
 
@@ -253,6 +254,8 @@ enum Group {
     Become,
     KeepAlive,
     Sharp,
+    /// RDP: whose keyboard layout counts (issue #544).
+    RdpKeyboard,
     /// RDP: which monitors show the desktop (PROTO-105).
     Monitors,
     Env,
@@ -298,6 +301,7 @@ impl Group {
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
             Group::Sharp => "g-sharp",
+            Group::RdpKeyboard => "g-rdp-keyboard",
             Group::Monitors => "g-monitors",
             Group::Env => "g-env",
             Group::Pages => "g-pages",
@@ -424,6 +428,8 @@ enum Button {
     Icon,
     /// Local shell: the drop-down list of shells (issue #456).
     Shell,
+    /// RDP: the list of keyboard layouts.
+    RdpLayout,
     /// The list of folders, at the folder field.
     Folders,
     /// "Sign in with" and the proxy's password: the list of saved logins.
@@ -540,6 +546,8 @@ struct Shape {
     /// RDP: how many monitors are listed to choose from (0 while the choice is another one). `None`: several monitors
     /// don't work on this system (PROTO-105).
     monitors: Option<u8>,
+    /// RDP: the remote computer's keyboard layout counts, so the list of layouts shows.
+    layouts: bool,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -637,7 +645,11 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                     o.push(G::Monitors.into());
                     o.extend((0..listed).map(|i| Stop::from(C::Screen(i))));
                 }
-                o.extend([Stop::from(G::Sharp), G::KeepAlive.into()]);
+                o.extend([Stop::from(G::Sharp), G::RdpKeyboard.into()]);
+                if s.layouts {
+                    o.push(B::RdpLayout.into());
+                }
+                o.push(G::KeepAlive.into());
                 if let Some((listed, tick)) = s.shares {
                     for i in (0..8u8).filter(|i| listed & (1 << i) != 0) {
                         if tick & (1 << i) != 0 {
@@ -1270,6 +1282,9 @@ pub struct SessionEditor {
     keep_alive: Option<u16>,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
     sharp_picture: Option<bool>,
+    /// RDP in a tab: whose keyboard layout counts (issue #544), and the open list of layouts.
+    rdp_keyboard: Option<myxterm_sessions::RdpKeyboard>,
+    layout_menu: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
     /// RDP in a tab: the monitors that show the desktop (PROTO-105), None = its tab.
     monitors: Option<myxterm_sessions::RdpMonitors>,
     /// VNC in a tab: TLS only (sessions.toml `require_tls`).
@@ -2130,6 +2145,8 @@ impl SessionEditor {
             gateway,
             keep_alive: base.desktop.keep_alive(),
             sharp_picture: base.desktop.sharp_picture,
+            rdp_keyboard: base.desktop.keyboard,
+            layout_menu: None,
             monitors: base.desktop.monitors.clone(),
             require_tls: base.desktop.require_tls,
             // A tunnelled identity needs the via session's host: read once the tunnel hosts arrive.
@@ -2731,6 +2748,7 @@ impl SessionEditor {
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive.filter(|_| rdp),
                     sharp_picture: self.sharp_picture.filter(|_| rdp),
+                    keyboard: self.rdp_keyboard.filter(|_| rdp),
                     monitors: self.monitors.clone().filter(|_| rdp),
                     // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
                     require_tls: !rdp && self.require_tls,
@@ -3277,6 +3295,7 @@ impl SessionEditor {
             shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
             gateway: (self.gateway.on, self.gateway.same_user),
             monitors: self.monitors_listed(cx),
+            layouts: self.rdp_keyboard.is_some(),
         }
     }
 
@@ -6789,6 +6808,7 @@ impl SessionEditor {
                 ))
                 .child(self.monitor_choices(cx))
                 .child(self.sharp_choices(cx))
+                .child(self.keyboard_choices(cx))
                 .child(self.keep_alive_choices(cx))
                 .when(myxterm_rdp_folders::SUPPORTED, |d| {
                     d.child(self.shared_folders(cx))
@@ -8386,6 +8406,7 @@ mod tests {
             shares: Some((0, 0)),
             gateway: (false, false),
             monitors: Some(0),
+            layouts: false,
             term_other: false,
             tint_own: false,
             picture_own: false,
@@ -8568,6 +8589,7 @@ mod tests {
                     c(C::Sound),
                     g(G::Monitors),
                     g(G::Sharp),
+                    g(G::RdpKeyboard),
                     g(G::KeepAlive),
                     b(B::ShareAdd),
                     b(B::SignIn),
@@ -8888,6 +8910,7 @@ mod tests {
                             gateway: (bit(6), bit(9)),
                             monitors: [None, Some(0), Some(2), Some(16)]
                                 [usize::from(bit(5)) + 2 * usize::from(bit(4))],
+                            layouts: bit(11),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -8987,6 +9010,7 @@ mod tests {
                 G::KeepAlive,
                 G::Monitors,
                 G::Sharp,
+                G::RdpKeyboard,
                 G::Env,
                 G::Pages,
                 G::Presets,
@@ -9067,6 +9091,7 @@ mod tests {
                 B::X11FullNo,
                 B::Icon,
                 B::Shell,
+                B::RdpLayout,
                 B::Folders,
                 B::SignIn,
                 B::ProxyCred,

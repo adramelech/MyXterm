@@ -1593,7 +1593,7 @@ fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, F
         keyboard_type: ironrdp_pdu::gcc::KeyboardType::IBM_ENHANCED,
         keyboard_subtype: 0,
         keyboard_functional_keys_count: 12,
-        keyboard_layout: 0x409,
+        keyboard_layout: req.keyboard_layout,
         connection_type: ironrdp_pdu::gcc::ConnectionType::Lan,
         ime_file_name: String::new(),
         bitmap: Some(BitmapConfig {
@@ -2726,6 +2726,7 @@ mod tests {
             clipboard: myxterm_rdp::proto::ClipboardMode::Text,
             folders: Vec::new(),
             sound: myxterm_rdp::proto::SoundMode::Off,
+            keyboard_layout: myxterm_rdp::layout::US,
             gateway: None,
         }
     }
@@ -2858,6 +2859,8 @@ mod tests {
             assert_eq!(cfg.device_scale_factor, Some(device));
         }
         let mut r = req(NlaPolicy::Prefer);
+        r.keyboard_layout = 0x419;
+        assert_eq!(connector_config(&r).unwrap().keyboard_layout, 0x419);
         r.legacy_graphics = true;
         assert!(!connector_config(&r).unwrap().support_dyn_vc_gfx_protocol);
     }

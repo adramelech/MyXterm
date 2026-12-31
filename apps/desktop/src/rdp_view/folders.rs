@@ -484,6 +484,7 @@ mod tests {
             legacy_graphics: false,
             clipboard: ClipboardMode::Off,
             sound: SoundMode::Off,
+            keyboard_layout: myxterm_rdp::layout::US,
             gateway: None,
             folders: Vec::new(),
         }

@@ -4364,6 +4364,9 @@ dependencies = [
 [[package]]
 name = "myxterm-kbd-probe"
 version = "0.1.0"
+dependencies = [
+ "xkbcommon",
+]
 
 [[package]]
 name = "myxterm-keymap"

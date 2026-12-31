@@ -977,6 +977,42 @@ impl From<RdpMonitors> for MonitorsFile {
     }
 }
 
+/// RDP in a tab (issue #544): the remote computer's keyboard layout decides what a key types, so MyXterm sends which key
+/// was pressed. In the file `"remote"` (the remote computer is told this computer's layout) or the Windows id of the
+/// layout it is told, eight hex digits (`"00000419"`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub enum RdpKeyboard {
+    Remote,
+    RemoteAs(u32),
+}
+
+impl TryFrom<String> for RdpKeyboard {
+    type Error = String;
+
+    fn try_from(s: String) -> Result<RdpKeyboard, String> {
+        if s == "remote" {
+            return Ok(RdpKeyboard::Remote);
+        }
+        let hex = s.len() == 8 && s.bytes().all(|b| b.is_ascii_hexdigit());
+        match u32::from_str_radix(&s, 16) {
+            Ok(id) if hex && id != 0 => Ok(RdpKeyboard::RemoteAs(id)),
+            _ => Err(format!(
+                "keyboard: \"remote\" or eight hex digits, not {s:?}"
+            )),
+        }
+    }
+}
+
+impl From<RdpKeyboard> for String {
+    fn from(k: RdpKeyboard) -> String {
+        match k {
+            RdpKeyboard::Remote => "remote".into(),
+            RdpKeyboard::RemoteAs(id) => format!("{id:08x}"),
+        }
+    }
+}
+
 /// RDP / VNC settings (SESS-111). The client asks for the password itself: MyXterm never writes one to a file or a
 /// command line.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -1020,6 +1056,9 @@ pub struct DesktopOptions {
     /// `None` follows Settings > Remote desktop. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sharp_picture: Option<bool>,
+    /// RDP in a tab (issue #544): `None`: this computer's keyboard layout decides what a key types. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keyboard: Option<RdpKeyboard>,
     /// RDP in a tab (PROTO-107): play the remote computer's sound here. Off by default; never the microphone. Written
     /// only when ticked.
     #[serde(default, skip_serializing_if = "is_false")]
@@ -1092,6 +1131,8 @@ struct DesktopOptionsFile {
     #[serde(default)]
     sharp_picture: Option<bool>,
     #[serde(default)]
+    keyboard: Option<RdpKeyboard>,
+    #[serde(default)]
     play_sound: bool,
     #[serde(default)]
     monitors: Option<RdpMonitors>,
@@ -1124,6 +1165,7 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             keep_alive_mins: f.keep_alive_mins,
             blank_password: f.blank_password,
             sharp_picture: f.sharp_picture,
+            keyboard: f.keyboard,
             play_sound: f.play_sound,
             monitors: f.monitors,
             gateway: f.gateway,
@@ -5034,6 +5076,33 @@ folder = "2026/december"
         let r = Store::load(&p).expect("reload");
         assert_eq!(r.get(&id).expect("rdp").desktop.sharp_picture, Some(false));
         assert_eq!(r.get(&plain).expect("rdp").desktop.sharp_picture, None);
+    }
+
+    /// Issue #544: whose keyboard layout counts is written only when it isn't this computer's, and anything but the word
+    /// or a layout id is refused.
+    #[test]
+    fn rdp_keyboard_round_trips_and_is_absent_by_default() {
+        let p = tmp("rdp-keyboard");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        let plain = s.add(rdp.clone()).expect("add");
+        let read = || std::fs::read_to_string(&p).expect("read");
+        assert!(!read().contains("keyboard"));
+        rdp.desktop.keyboard = Some(RdpKeyboard::Remote);
+        let auto = s.add(rdp.clone()).expect("add");
+        rdp.desktop.keyboard = Some(RdpKeyboard::RemoteAs(0x419));
+        let ru = s.add(rdp).expect("add");
+        assert!(read().contains("keyboard = \"remote\""));
+        assert!(read().contains("keyboard = \"00000419\""));
+        let r = Store::load(&p).expect("reload");
+        let of = |id: &str| r.get(id).expect("rdp").desktop.keyboard;
+        assert_eq!(of(&plain), None);
+        assert_eq!(of(&auto), Some(RdpKeyboard::Remote));
+        assert_eq!(of(&ru), Some(RdpKeyboard::RemoteAs(0x419)));
+        for bad in ["", "here", "0", "419", "00000000", "+0000419", "0000041g"] {
+            assert!(RdpKeyboard::try_from(bad.to_string()).is_err(), "{bad:?}");
+        }
     }
 
     /// PROTO-004: `require_tls` is written only when ticked and reads back.

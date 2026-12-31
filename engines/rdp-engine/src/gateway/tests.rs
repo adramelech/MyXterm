@@ -472,6 +472,7 @@ fn request(port: u16, pin: Option<[u8; 32]>) -> ConnectRequest {
         clipboard: ClipboardMode::Text,
         folders: vec!["Reports".into()],
         sound: SoundMode::Off,
+        keyboard_layout: myxterm_rdp::layout::US,
         gateway: Some(GatewayRequest {
             host: GATEWAY.into(),
             port: 443,

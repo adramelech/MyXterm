@@ -25,6 +25,7 @@
 
 mod folders;
 mod gateway;
+mod keys;
 mod monitors;
 #[cfg(test)]
 pub(crate) use monitors::two_monitors_for_test;
@@ -1213,6 +1214,8 @@ pub struct RdpView {
     /// The session's own answer, or [`SHARP`], when it connected.
     sharp: RdpSharp,
     sharp_own: Option<bool>,
+    /// Whose keyboard layout counts (issue #544).
+    keys: keys::Keys,
     /// Width, height and scale last asked for ([`desktop_for`]).
     requested: (u16, u16, u16),
     resize_task: Option<Task<()>>,
@@ -1533,6 +1536,7 @@ impl RdpView {
             device: Rc::new(Cell::new(0.0)),
             sharp: RdpSharp::Auto,
             sharp_own: entry.desktop.sharp_picture,
+            keys: keys::Keys::new(entry.desktop.keyboard),
             requested: (0, 0, 100),
             resize_task: None,
             resize_unavailable: false,
@@ -1630,6 +1634,7 @@ impl RdpView {
         self.play_sound = entry.desktop.play_sound;
         self.keep_alive = entry.desktop.keep_alive();
         self.sharp_own = entry.desktop.sharp_picture;
+        self.keys.own = entry.desktop.keyboard;
         self.monitors.own = entry.desktop.monitors.clone();
         if self.entry.desktop.shared_folders != entry.desktop.shared_folders {
             self.shares = crate::rdp_shares::Shares::new(&entry.desktop.shared_folders);
@@ -1906,6 +1911,7 @@ impl RdpView {
             cx.notify();
         }
         self.win_grab = None;
+        self.watch_keys(false);
     }
 
     /// The Enter that gave this desktop the keyboard is still down: its repeats are not typed there.
@@ -1952,6 +1958,9 @@ impl RdpView {
             platform: k.modifiers.platform,
             ..held
         };
+        if self.send_by_key(k, held, window, cx) {
+            return true;
+        }
         if is_text_key(&k.key, k.key_char.as_deref(), held) {
             return false;
         }
@@ -2707,6 +2716,8 @@ impl RdpView {
             if cfg!(target_os = "macos") && window.modifiers().platform {
                 let _ = self.keyboard.kept_here(); // Cmd+Tab brought you here: that Cmd isn't the remote's.
             }
+            self.watch_keys(true);
+            self.before_keys(window);
             // The remote starts from what is held now (BUG-118).
             let out = self.keyboard.modifiers_changed(mods(&window.modifiers()));
             self.send(&out);
@@ -2938,9 +2949,11 @@ impl RdpView {
                 ClipboardMode::TextAndFiles
             },
             sound: self.sound_mode(),
+            keyboard_layout: self.keys.connect(cx),
             folders: Vec::new(),
             gateway,
         };
+        self.keyboard.by_key(self.keys.by_key());
         self.clip_files = request.clipboard == ClipboardMode::TextAndFiles;
         self.remote_files = None;
         self.offer = None;
@@ -4027,6 +4040,7 @@ impl RdpView {
                     self.shares.end();
                     self.captured = false;
                     self.win_grab = None;
+                    self.watch_keys(false);
                     self.keyboard = Keyboard::new();
                     self.prod_paste = None;
                     self.forget_clipboard();
@@ -4291,12 +4305,13 @@ impl RdpView {
     fn modifiers_changed(
         &mut self,
         ev: &ModifiersChangedEvent,
-        _: &mut Window,
+        window: &mut Window,
         _: &mut Context<Self>,
     ) {
         self.paste_keys_released();
         self.send_win_keys();
         if self.captured && matches!(self.phase, Phase::Connected) {
+            self.before_keys(window);
             let out = self.keyboard.modifiers_changed(mods(&ev.modifiers));
             self.send(&out);
         }
@@ -5507,10 +5522,10 @@ impl EntityInputHandler for RdpView {
         _: Option<std::ops::Range<usize>>,
         new_text: &str,
         _: Option<std::ops::Range<usize>>,
-        _: &mut Window,
-        _: &mut Context<Self>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
     ) {
-        if !self.takes_text() {
+        if !self.takes_text() || self.dead_key(window, cx) {
             return;
         }
         self.keyboard.composition_changed();
@@ -5538,7 +5553,8 @@ impl EntityInputHandler for RdpView {
     }
 
     fn accepts_text_input(&self, _: &mut Window, _: &mut Context<Self>) -> bool {
-        self.takes_text()
+        // By key no input method makes the characters.
+        self.takes_text() && !self.keys.by_key()
     }
 }
 

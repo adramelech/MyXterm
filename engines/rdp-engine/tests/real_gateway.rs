@@ -83,6 +83,7 @@ impl Case {
             clipboard: ClipboardMode::Text,
             folders: Vec::new(),
             sound: SoundMode::Off,
+            keyboard_layout: myxterm_rdp::layout::US,
             gateway: Some(GatewayRequest {
                 host: need("NAME"),
                 port: 443,

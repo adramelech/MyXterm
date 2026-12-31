@@ -163,6 +163,7 @@ fn config() -> ironrdp_connector::Config {
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
         folders: Vec::new(),
         sound: myxterm_rdp::proto::SoundMode::Off,
+        keyboard_layout: myxterm_rdp::layout::US,
         gateway: None,
     })
     .unwrap()

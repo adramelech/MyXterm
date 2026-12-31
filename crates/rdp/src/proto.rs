@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 17;
+pub const VERSION: u16 = 18;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -439,6 +439,8 @@ pub struct ConnectRequest {
     /// [`MAX_SHARES`](crate::folders::MAX_SHARES)); empty: no drive is ever offered. Never a local path.
     pub folders: Vec<String>,
     pub sound: SoundMode,
+    /// The keyboard layout the remote computer is told, by its Windows id ([`crate::layout`]).
+    pub keyboard_layout: u32,
     /// The computer is reached through this gateway only, never directly.
     pub gateway: Option<GatewayRequest>,
 }
@@ -455,6 +457,7 @@ impl std::fmt::Debug for ConnectRequest {
             .field("clipboard", &self.clipboard)
             .field("folders", &self.folders.len())
             .field("sound", &self.sound)
+            .field("keyboard_layout", &self.keyboard_layout)
             .field("username", &self.username)
             .field(
                 "gateway",
@@ -959,7 +962,9 @@ impl Command {
                 for name in r.folders.iter().take(crate::folders::MAX_SHARES) {
                     w.str(name);
                 }
-                w.u8(r.sound.code()).bool(r.gateway.is_some());
+                w.u32(r.keyboard_layout)
+                    .u8(r.sound.code())
+                    .bool(r.gateway.is_some());
                 if let Some(g) = &r.gateway {
                     w.str(&g.host)
                         .u16(g.port)
@@ -1124,6 +1129,7 @@ impl Command {
                     return Err(DecodeError("too many folders"));
                 }
                 let folders = (0..n).map(|_| r.str()).collect::<Result<_, _>>()?;
+                let keyboard_layout = r.u32()?;
                 let sound = SoundMode::from_code(r.u8()?).ok_or(DecodeError("bad sound mode"))?;
                 let gateway = if r.bool()? {
                     let (host, port, target_port) = (r.str()?, r.u16()?, r.u16()?);
@@ -1154,6 +1160,7 @@ impl Command {
                     clipboard,
                     folders,
                     sound,
+                    keyboard_layout,
                     gateway,
                 }))
             }
@@ -1679,6 +1686,7 @@ mod tests {
             clipboard: ClipboardMode::TextAndFiles,
             folders: vec!["Reports".into(), "Работа".into()],
             sound: SoundMode::Muted,
+            keyboard_layout: 0x419,
             gateway: None,
         };
         let all = [
@@ -1819,6 +1827,7 @@ mod tests {
                 clipboard: ClipboardMode::Off,
                 folders: Vec::new(),
                 sound,
+                keyboard_layout: crate::layout::US,
                 gateway: None,
             };
             frame(&Command::Connect(Box::new(req)).encode()).1
@@ -1870,6 +1879,7 @@ mod tests {
                 clipboard: ClipboardMode::Off,
                 folders: Vec::new(),
                 sound: SoundMode::Off,
+                keyboard_layout: crate::layout::US,
                 gateway: Some(want.clone()),
             };
             let (tag, payload) = frame(&Command::Connect(Box::new(req)).encode());
@@ -1966,6 +1976,7 @@ mod tests {
             clipboard: ClipboardMode::Text,
             folders: Vec::new(),
             sound: SoundMode::On,
+            keyboard_layout: crate::layout::US,
             gateway: None,
         };
         let text = format!("{:?}", Command::Connect(Box::new(req)));

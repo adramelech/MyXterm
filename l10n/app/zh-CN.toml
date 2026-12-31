@@ -1128,6 +1128,11 @@ src = "Program"
 tgt = "程序"
 draft = "machine"
 
+[msg.08948cdd72c95f97]
+src = "MyXterm sends the keys you press; the remote computer makes the characters with the layout chosen there. Right for a remote desktop inside this one. Used from the next connection. MyXterm tab only."
+tgt = "MyXterm 发送您按下的按键，由远程计算机按其所选布局生成字符。适合在此远程桌面中再打开远程桌面。从下次连接起生效。仅限 MyXterm 标签页。"
+draft = "machine"
+
 [msg.08ba5041b0358256]
 ctx = "Explorer's menu"
 src = "Open in MyXterm"
@@ -2346,6 +2351,11 @@ src = "Settings…"
 tgt = "设置…"
 draft = "machine"
 
+[msg.139fb6e11cfcbccf]
+src = "Layout it starts with"
+tgt = "起始布局"
+draft = "machine"
+
 [msg.13ba767c871b7093]
 ctx = "button: {name} is a container"
 src = "Start {name}"
@@ -3260,6 +3270,12 @@ src = "Can't connect"
 tgt = "无法连接"
 draft = "machine"
 
+[msg.1af4c4a5dc8a3165]
+ctx = "keyboard layout"
+src = "This computer's"
+tgt = "本机的布局"
+draft = "machine"
+
 [msg.1af57adaea0aee4c]
 src = "Trusted: {fingerprint}"
 tgt = "受信任：{fingerprint}"
@@ -3799,6 +3815,11 @@ draft = "machine"
 ctx = "saved pane title"
 src = "Unsaved host"
 tgt = "未保存的主机"
+draft = "machine"
+
+[msg.1ee30d249502bf88]
+src = "MyXterm sends the characters you type. The remote computer needs the English (US) layout for Latin letters and signs."
+tgt = "MyXterm 发送您输入的字符。要正确输入拉丁字母和符号，远程计算机需使用英语（美国）布局。"
 draft = "machine"
 
 [msg.1eefcc9497826e11]
@@ -11257,6 +11278,11 @@ src = "The new list: {people}."
 tgt = "新名单：{people}。"
 draft = "machine"
 
+[msg.592dc97e5aee2c0f]
+src = "As on this computer"
+tgt = "与本机相同"
+draft = "machine"
+
 [msg.593c1f34fb4877f0]
 src = "I asked them. Agree"
 tgt = "我已询问。同意"
@@ -11799,6 +11825,11 @@ draft = "machine"
 [msg.5df4da01887d78c5]
 src = "The list of people was changed."
 tgt = "人员名单已更改。"
+draft = "machine"
+
+[msg.5dfccfc55c096783]
+src = "As on this computer: {layout}"
+tgt = "与本机相同：{layout}"
 draft = "machine"
 
 [msg.5e009dea74fb3fe9]
@@ -14996,6 +15027,12 @@ draft = "machine"
 src_one = "{n} byte of it is not text. MyXterm shows it as a code."
 src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
 tgt_other = "其中 {n} 个字节不是文本。MyXterm 以代码显示它们。"
+draft = "machine"
+
+[msg.77f27b4dfba309d4]
+ctx = "session field"
+src = "Keyboard layout"
+tgt = "键盘布局"
 draft = "machine"
 
 [msg.78007c52da4348ee]
@@ -19997,6 +20034,12 @@ src = "The new list was signed by {person}, key {code}."
 tgt = "新名单由 {person} 签名，密钥 {code}。"
 draft = "machine"
 
+[msg.a15525bd12aabcf4]
+ctx = "keyboard layout"
+src = "The remote computer's"
+tgt = "远程计算机的布局"
+draft = "machine"
+
 [msg.a174ce728d62f792]
 ctx = "reconnect bar"
 src = "Continue"
@@ -23235,6 +23278,12 @@ draft = "machine"
 [msg.bacfe8ea887781a2]
 src = "It is not stored."
 tgt = "不会保存。"
+draft = "machine"
+
+[msg.bae1c34dea2f0b05]
+ctx = "list name"
+src = "Keyboard layout"
+tgt = "键盘布局"
 draft = "machine"
 
 [msg.baeb6cf0e27984f3]
@@ -31281,6 +31330,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "关闭"
+draft = "machine"
+
+[msg.f765a5b40c32f5aa]
+src = "Keyboard layout"
+tgt = "键盘布局"
 draft = "machine"
 
 [msg.f775bc6ec5775c8b]

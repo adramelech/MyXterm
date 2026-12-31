@@ -1143,6 +1143,11 @@ src = "Program"
 tgt = "Programm"
 draft = "machine"
 
+[msg.08948cdd72c95f97]
+src = "MyXterm sends the keys you press; the remote computer makes the characters with the layout chosen there. Right for a remote desktop inside this one. Used from the next connection. MyXterm tab only."
+tgt = "MyXterm sendet die gedrückten Tasten; der entfernte Computer macht daraus Zeichen, mit der dort gewählten Belegung. Richtig für einen Remotedesktop in diesem. Gilt ab der nächsten Verbindung. Nur im MyXterm-Tab."
+draft = "machine"
+
 [msg.08ba5041b0358256]
 ctx = "Explorer's menu"
 src = "Open in MyXterm"
@@ -2379,6 +2384,11 @@ src = "Settings…"
 tgt = "Einstellungen…"
 draft = "machine"
 
+[msg.139fb6e11cfcbccf]
+src = "Layout it starts with"
+tgt = "Belegung am Anfang"
+draft = "machine"
+
 [msg.13ba767c871b7093]
 ctx = "button: {name} is a container"
 src = "Start {name}"
@@ -3300,6 +3310,12 @@ src = "Can't connect"
 tgt = "Verbindung nicht möglich"
 draft = "machine"
 
+[msg.1af4c4a5dc8a3165]
+ctx = "keyboard layout"
+src = "This computer's"
+tgt = "Die dieses Computers"
+draft = "machine"
+
 [msg.1af57adaea0aee4c]
 src = "Trusted: {fingerprint}"
 tgt = "Vertraut: {fingerprint}"
@@ -3841,6 +3857,11 @@ draft = "machine"
 ctx = "saved pane title"
 src = "Unsaved host"
 tgt = "Nicht gespeicherter Host"
+draft = "machine"
+
+[msg.1ee30d249502bf88]
+src = "MyXterm sends the characters you type. The remote computer needs the English (US) layout for Latin letters and signs."
+tgt = "MyXterm sendet die getippten Zeichen. Für lateinische Buchstaben und Zeichen braucht der entfernte Computer die Belegung Englisch (USA)."
 draft = "machine"
 
 [msg.1eefcc9497826e11]
@@ -11373,6 +11394,11 @@ src = "The new list: {people}."
 tgt = "Die neue Liste: {people}."
 draft = "machine"
 
+[msg.592dc97e5aee2c0f]
+src = "As on this computer"
+tgt = "Wie auf diesem Computer"
+draft = "machine"
+
 [msg.593c1f34fb4877f0]
 src = "I asked them. Agree"
 tgt = "Ich habe gefragt. Zustimmen"
@@ -11921,6 +11947,11 @@ draft = "machine"
 [msg.5df4da01887d78c5]
 src = "The list of people was changed."
 tgt = "Die Personenliste wurde geändert."
+draft = "machine"
+
+[msg.5dfccfc55c096783]
+src = "As on this computer: {layout}"
+tgt = "Wie auf diesem Computer: {layout}"
 draft = "machine"
 
 [msg.5e009dea74fb3fe9]
@@ -15153,6 +15184,12 @@ src_one = "{n} byte of it is not text. MyXterm shows it as a code."
 src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
 tgt_one = "{n} Byte darin ist kein Text. MyXterm zeigt es als Code."
 tgt_other = "{n} Bytes darin sind kein Text. MyXterm zeigt sie als Codes."
+draft = "machine"
+
+[msg.77f27b4dfba309d4]
+ctx = "session field"
+src = "Keyboard layout"
+tgt = "Tastaturbelegung"
 draft = "machine"
 
 [msg.78007c52da4348ee]
@@ -20195,6 +20232,12 @@ src = "The new list was signed by {person}, key {code}."
 tgt = "Die neue Liste wurde von {person} signiert, Schlüssel {code}."
 draft = "machine"
 
+[msg.a15525bd12aabcf4]
+ctx = "keyboard layout"
+src = "The remote computer's"
+tgt = "Die des entfernten Computers"
+draft = "machine"
+
 [msg.a174ce728d62f792]
 ctx = "reconnect bar"
 src = "Continue"
@@ -23467,6 +23510,12 @@ draft = "machine"
 [msg.bacfe8ea887781a2]
 src = "It is not stored."
 tgt = "Es wird nicht gespeichert."
+draft = "machine"
+
+[msg.bae1c34dea2f0b05]
+ctx = "list name"
+src = "Keyboard layout"
+tgt = "Tastaturbelegung"
 draft = "machine"
 
 [msg.baeb6cf0e27984f3]
@@ -31601,6 +31650,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "Schließen"
+draft = "machine"
+
+[msg.f765a5b40c32f5aa]
+src = "Keyboard layout"
+tgt = "Tastaturbelegung"
 draft = "machine"
 
 [msg.f775bc6ec5775c8b]

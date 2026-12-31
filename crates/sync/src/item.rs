@@ -101,6 +101,7 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("desktop.keep_alive_mins", Col::Free),
     ("desktop.blank_password", Col::On),
     ("desktop.sharp_picture", Col::Free),
+    ("desktop.keyboard", Col::Free),
     ("desktop.play_sound", Col::On),
     // This computer's monitors.
     ("desktop.monitors", Col::Local),
