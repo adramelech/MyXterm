@@ -118,9 +118,11 @@ impl Workspace {
             self.join_tab_at(h.key, key, Some(place), window, cx);
             at += h.panes.len();
         }
-        let left = (n >= MAX_PANES)
-            .then(|| can.len() - chosen.len())
-            .unwrap_or(0);
+        let left = if n >= MAX_PANES {
+            can.len() - chosen.len()
+        } else {
+            0
+        };
         let Some(ti) = self.tab_index(key) else {
             return;
         };
