@@ -273,15 +273,7 @@ fn usable(list: Vec<Interface>) -> Vec<Address> {
         for ip in ips.filter_map(|t| t.split('/').next()?.parse::<IpAddr>().ok()) {
             // `::ffff:127.0.0.1` is this computer too.
             let ip = ip.to_canonical();
-            // Nobody is behind these, or this computer itself.
-            let no = ip.is_loopback()
-                || ip.is_unspecified()
-                || ip.is_multicast()
-                || match ip {
-                    IpAddr::V4(v) => v.is_link_local() || v.is_broadcast() || v.octets()[0] == 0,
-                    IpAddr::V6(v) => v.is_unicast_link_local(),
-                };
-            if !no && !all.iter().any(|a| a.ip == ip) {
+            if crate::reachable(ip) && !all.iter().any(|a| a.ip == ip) {
                 all.push(Address { ip, inner });
             }
         }

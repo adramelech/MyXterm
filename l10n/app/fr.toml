@@ -931,6 +931,11 @@ src = "Connecting to the Remote Desktop Gateway…"
 tgt = "Connexion à la passerelle Bureau à distance…"
 draft = "machine"
 
+[msg.06cdb40b13e760d7]
+src = "Hyper-V failed without a message."
+tgt = "Hyper-V a échoué sans message."
+draft = "machine"
+
 [msg.06e309e91b30aa3e]
 src = "Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later."
 tgt = "Plein écran, dès la prochaine connexion. Onglet MyXterm uniquement. Pour plusieurs moniteurs, l’ordinateur doit être sous Windows 8.1, Server 2012 R2 ou plus récent."
@@ -1446,6 +1451,11 @@ src = """"{via}" accepted none of your SSH keys. This way signs in only with a k
 tgt = "« {via} » n’a accepté aucune de vos clés SSH. Par ce chemin, la connexion se fait seulement avec une clé de l’agent SSH ou le fichier de clé de la session, jamais avec un mot de passe"
 draft = "machine"
 
+[msg.0a98280dc14a5f9a]
+src = "The system in the machine is asked to shut down. If it refuses or can't be asked, nothing happens and you are told."
+tgt = "Le système de la machine est prié de s’éteindre. S’il refuse ou ne peut pas être sollicité, rien ne se passe et vous en êtes averti."
+draft = "machine"
+
 [msg.0a9eab5c0a33bb24]
 src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
 tgt = "La clé ne peut pas être remplacée ici : la ligne {line} de {path} contient aussi cet hôte, et MyXterm n’écrit pas dans ce fichier."
@@ -1753,6 +1763,11 @@ draft = "machine"
 [msg.0d24b30397017e63]
 src = "This server takes no temporary file. If the upload is interrupted, this file is left incomplete and what was there before is lost."
 tgt = "Ce serveur n’accepte pas de fichier temporaire. Si le téléversement est interrompu, ce fichier reste incomplet et ce qui s’y trouvait auparavant est perdu."
+draft = "machine"
+
+[msg.0d3097b7319a382a]
+src = "“{name}” on {host} was turned off."
+tgt = "L’alimentation de « {name} » sur {host} a été coupée."
 draft = "machine"
 
 [msg.0d533b5c6686a0fe]
@@ -2072,6 +2087,11 @@ draft = "machine"
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "Lecture du fichier…"
+draft = "machine"
+
+[msg.10c6697fc73c9354]
+src = "This account may not manage Hyper-V. An administrator can add it to the group “Hyper-V Administrators” on the host; it counts from the next sign-in."
+tgt = "Ce compte ne peut pas gérer Hyper-V. Un administrateur peut l’ajouter au groupe « Administrateurs Hyper-V » sur l’hôte ; cela s’applique à la prochaine connexion."
 draft = "machine"
 
 [msg.10cce85cd2f2b07b]
@@ -4268,6 +4288,11 @@ src = "the host has letters outside a-z: type an international name in its xn-- 
 tgt = "l’hôte contient des lettres hors de a-z : saisissez un nom international sous sa forme xn--"
 draft = "machine"
 
+[msg.21202afbe2b59df9]
+src = "This Windows has no Hyper-V, or its PowerShell module isn't installed."
+tgt = "Ce Windows n’a pas Hyper-V, ou son module PowerShell n’est pas installé."
+draft = "machine"
+
 [msg.214670426d49bd18]
 src = "Couldn't change the saved sessions: {why}"
 tgt = "Impossible de modifier les sessions enregistrées : {why}"
@@ -5931,6 +5956,12 @@ draft = "machine"
 [msg.2d784d7fff2b8e5b]
 src = "unsaved host: never connects in bulk"
 tgt = "hôte non enregistré : ne se connecte jamais en masse"
+draft = "machine"
+
+[msg.2d7d7ca9ea1c1643]
+ctx = "button: a virtual machine"
+src = "Turn off {name}"
+tgt = "Couper {name}"
 draft = "machine"
 
 [msg.2d8aeb01a8ba36f2]
@@ -7915,6 +7946,11 @@ src = "Moved {what}. The top level now keeps your order; the button beside Saved
 tgt = "{what} déplacé. Le premier niveau conserve désormais votre ordre ; le bouton à côté d’Enregistrées le trie par nom."
 draft = "machine"
 
+[msg.3e1f4d202d45b171]
+src = "The host is sent: {cmdlet}"
+tgt = "L’hôte reçoit : {cmdlet}"
+draft = "machine"
+
 [msg.3e285d73e4b69abd]
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 tgt = "le dossier des copies modifiées est un lien ; MyXterm ne le suit pas (supprimez le lien et réessayez)"
@@ -9113,6 +9149,11 @@ src = "Host monitor on PROD hosts"
 tgt = "Moniteur d’hôte sur les hôtes PROD"
 draft = "machine"
 
+[msg.46e2435ce4232d33]
+src = "Turning off “{name}” on {host} didn't work. {why}"
+tgt = "La coupure de « {name} » sur {host} a échoué. {why}"
+draft = "machine"
+
 [msg.4701f1b94c6a7df0]
 src = "Lines that couldn't be read: {n}"
 tgt = "Lignes illisibles : {n}"
@@ -9561,6 +9602,11 @@ draft = "machine"
 [msg.497f7be221eaa096]
 src = "The App Store edition uses kubectl on a host, not the one on this Mac: open an SSH tab to a host with kubectl first."
 tgt = "L’édition App Store utilise kubectl sur un hôte, pas celui de ce Mac : ouvrez d’abord un onglet SSH vers un hôte avec kubectl."
+draft = "machine"
+
+[msg.4989dfd6e79967f2]
+src = "The answer about “{name}” on {host} was lost ({why}), so nobody knows whether it was done. MyXterm doesn't try again. Look at the list."
+tgt = "La réponse au sujet de « {name} » sur {host} s’est perdue ({why}) : personne ne sait si cela a été fait. MyXterm ne réessaie pas. Regardez la liste."
 draft = "machine"
 
 [msg.4994e6e70e379f27]
@@ -10980,6 +11026,11 @@ src = "Add to favorites"
 tgt = "Ajouter aux favoris"
 draft = "machine"
 
+[msg.546a019e176c8457]
+src = "Hyper-V virtual machines…"
+tgt = "Machines virtuelles Hyper-V…"
+draft = "machine"
+
 [msg.54754f992a7da1fe]
 ctx = "session details"
 src = "Name"
@@ -11665,6 +11716,11 @@ src = "Stops after"
 tgt = "S’arrête après"
 draft = "machine"
 
+[msg.594e2036f755f6ed]
+src = "↑↓ machines · tab buttons · esc closes"
+tgt = "↑↓ machines · Tab boutons · Échap ferme"
+draft = "machine"
+
 [msg.595b178fcf5e17d9]
 src = "Multi-input: exclude pane"
 tgt = "Saisie multiple : exclure le volet"
@@ -11786,6 +11842,12 @@ draft = "machine"
 [msg.59f2d9942ca8f579]
 src = "Permissions work on one item: select just that one."
 tgt = "Les permissions ne s’appliquent qu’à un élément : sélectionnez uniquement celui-ci."
+draft = "machine"
+
+[msg.59fcf94583fca2e9]
+ctx = "virtual machines of a host"
+src = "Refresh"
+tgt = "Actualiser"
 draft = "machine"
 
 [msg.5a175b85af95ba79]
@@ -13042,6 +13104,12 @@ src = "Undone: {what}"
 tgt = "Annulé : {what}"
 draft = "machine"
 
+[msg.64052ebf2310d70b]
+ctx = "name of the list"
+src = "Virtual machines"
+tgt = "Machines virtuelles"
+draft = "machine"
+
 [msg.6406d96f4bf2109b]
 src = "This host's key changed. This can mean an attack. Verify with the host owner."
 tgt = "La clé de cet hôte a changé. Cela peut signifier une attaque. Vérifiez auprès du propriétaire de l’hôte."
@@ -13455,6 +13523,11 @@ draft = "machine"
 [msg.6788b22944e2393d]
 src = "Type the new password."
 tgt = "Saisissez le nouveau mot de passe."
+draft = "machine"
+
+[msg.67a016df2981df89]
+src = "Shutting down “{name}” on {host} didn't work. {why}"
+tgt = "L’extinction de « {name} » sur {host} a échoué. {why}"
 draft = "machine"
 
 [msg.67aa12ae1bb8901d]
@@ -14312,6 +14385,11 @@ draft = "machine"
 [msg.6ebb3e4a62c1a776]
 src = "Paste history opens on a terminal tab."
 tgt = "L’historique des collages s’ouvre dans un onglet de terminal."
+draft = "machine"
+
+[msg.6ec95f0921274005]
+src = "Shutting down “{name}”… This can take minutes."
+tgt = "Extinction de « {name} »… Cela peut prendre quelques minutes."
 draft = "machine"
 
 [msg.6ecb102e5e546b9d]
@@ -15180,6 +15258,11 @@ src = "Name"
 tgt = "Nom"
 draft = "machine"
 
+[msg.75567aa85d8c5fc6]
+src = "Hyper-V had a question first, so nothing was done: the system in the machine can't be asked to shut down, or somebody is working in it."
+tgt = "Hyper-V avait d’abord une question, donc rien n’a été fait : le système de la machine ne peut pas être prié de s’éteindre, ou quelqu’un y travaille."
+draft = "machine"
+
 [msg.755fad5736ebc50f]
 src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
 tgt = "ssh n’a pas dit où ~/.ssh/config mène « {via} », donc le client intégré de MyXterm ne se connecte pas à sa place. Rien n’a été envoyé. Reconnectez-vous, ou réglez le moteur de cette session SSH sur « Intégré »."
@@ -15229,6 +15312,11 @@ draft = "machine"
 [msg.75b0e7e00dfdf863]
 src = "MyXterm asks before it sends one of these passwords for the first time. Once a server has accepted it, it is used without asking."
 tgt = "MyXterm demande avant d'envoyer un de ces mots de passe pour la première fois. Une fois qu'un serveur l'a accepté, il est utilisé sans demander."
+draft = "machine"
+
+[msg.75b210631ccac8ee]
+src = "Hyper-V shows this account no virtual machines on this host."
+tgt = "Hyper-V ne montre à ce compte aucune machine virtuelle sur cet hôte."
 draft = "machine"
 
 [msg.75b21593e56203b7]
@@ -15573,6 +15661,11 @@ tgt_many = "{n} d’octets ne sont pas du texte. MyXterm les affiche sous forme 
 tgt_other = "{n} octets ne sont pas du texte. MyXterm les affiche sous forme de codes."
 draft = "machine"
 
+[msg.77f043f5bb1ef667]
+src = "Type the start of the machine's ID to go on: {id}"
+tgt = "Saisissez le début de l’ID de la machine pour continuer : {id}"
+draft = "machine"
+
 [msg.77f27b4dfba309d4]
 ctx = "session field"
 src = "Keyboard layout"
@@ -15860,6 +15953,11 @@ src = "connected to {ip} · host key {key}"
 tgt = "connecté à {ip} · clé d’hôte {key}"
 draft = "machine"
 
+[msg.79f5cfdf8e867a72]
+src = "There are more virtual machines than this list shows."
+tgt = "Il y a plus de machines virtuelles que cette liste n’en montre."
+draft = "machine"
+
 [msg.79f97227db0766fd]
 src = "The connection broke before the answer: look at the list before you try again."
 tgt = "La connexion s’est coupée avant la réponse : regardez la liste avant de réessayer."
@@ -15984,6 +16082,12 @@ draft = "machine"
 [msg.7b4462653228e05f]
 src = "The list of saved searches is full. Remove one first."
 tgt = "La liste des recherches enregistrées est pleine. Retirez-en une d’abord."
+draft = "machine"
+
+[msg.7b4df9df4aa38205]
+ctx = "button: cut the power of a virtual machine, asks first"
+src = "Turn off…"
+tgt = "Couper…"
 draft = "machine"
 
 [msg.7b546ab46957ec36]
@@ -18537,6 +18641,12 @@ src = "the host key has changed"
 tgt = "la clé d’hôte a changé"
 draft = "machine"
 
+[msg.90d6e6142822dffe]
+ctx = "a virtual machine"
+src = "in trouble"
+tgt = "en défaut"
+draft = "machine"
+
 [msg.90e204f0ffbba76b]
 src_one = "{n} can be changed"
 src_other = "{n} can be changed"
@@ -18627,6 +18737,11 @@ draft = "machine"
 [msg.91494232bfd9e012]
 src = "PROD · Choose files for {host}"
 tgt = "PROD · Choisir des fichiers pour {host}"
+draft = "machine"
+
+[msg.9151a18fd221f400]
+src = "Shut down “{name}”?"
+tgt = "Éteindre « {name} » ?"
 draft = "machine"
 
 [msg.915c12f7e5da2371]
@@ -18776,6 +18891,11 @@ draft = "machine"
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
 tgt = "un mot de passe de passerelle enregistré"
+draft = "machine"
+
+[msg.92728f5f241c5469]
+src = "Type the machine's name to go on: {name}"
+tgt = "Saisissez le nom de la machine pour continuer : {name}"
 draft = "machine"
 
 [msg.92a49cf2a54738b9]
@@ -19982,6 +20102,12 @@ src = "These words get a colour in every terminal, whatever their capital letter
 tgt = "Ces mots prennent une couleur dans tous les terminaux, en majuscules comme en minuscules. Ils passent avant ceux d’origine. Le texte copié et les journaux restent tels quels."
 draft = "machine"
 
+[msg.9b64ba58eed2058d]
+ctx = "a virtual machine"
+src = "changing"
+tgt = "en transition"
+draft = "machine"
+
 [msg.9b69534556748c3c]
 src = "8 hours"
 tgt = "8 heures"
@@ -20256,6 +20382,11 @@ draft = "machine"
 ctx = "card title"
 src = "Replace the trusted certificate?"
 tgt = "Remplacer le certificat approuvé ?"
+draft = "machine"
+
+[msg.9d96b1e47d174d52]
+src = "Copied: {text}"
+tgt = "Copié : {text}"
 draft = "machine"
 
 [msg.9d9925a71de7a553]
@@ -21406,6 +21537,12 @@ draft = "machine"
 [msg.a653e05789904066]
 src = "Shut down {what} on the node {node}?"
 tgt = "Éteindre {what} sur le nœud {node} ?"
+draft = "machine"
+
+[msg.a668701e76a0086d]
+ctx = "a virtual machine"
+src = "saved"
+tgt = "enregistrée"
 draft = "machine"
 
 [msg.a6869bc223e9fad4]
@@ -22735,6 +22872,12 @@ src = "Which side of the window the Sessions sidebar is on. Drag its edge to cha
 tgt = "De quel côté de la fenêtre se trouve la barre latérale Sessions. Faites glisser son bord pour changer sa largeur ; double-cliquez sur le bord pour la largeur par défaut."
 draft = "machine"
 
+[msg.b05993f5abcc0184]
+ctx = "palette search words"
+src = "hypervisor vm windows start stop"
+tgt = "hyperviseur vm windows démarrer arrêter"
+draft = "machine"
+
 [msg.b061c20c30615b4c]
 src = '"{name}": {why}; signing in without it.'
 tgt = "« {name} » : {why} ; connexion sans lui."
@@ -22775,6 +22918,12 @@ draft = "machine"
 [msg.b0af985dc0faeb30]
 src = "The saved credential “{label}” is for user {of}, so it isn't used or replaced for {user}. Type the password."
 tgt = "L’identifiant enregistré « {label} » est pour l’utilisateur {of} ; il n’est donc ni utilisé ni remplacé pour {user}. Saisissez le mot de passe."
+draft = "machine"
+
+[msg.b0af991d0239cafe]
+ctx = "a virtual machine"
+src = "Starting “{name}”…"
+tgt = "Démarrage de « {name} »…"
 draft = "machine"
 
 [msg.b0b4b54651f0e4f9]
@@ -23084,6 +23233,11 @@ draft = "machine"
 [msg.b32f30a7053f97ce]
 src = "{path} ({place})"
 tgt = "{path} ({place})"
+draft = "machine"
+
+[msg.b339ede4e9e0a6dd]
+src = "This is like pulling the plug: unsaved work in the machine is lost, and its files may be damaged."
+tgt = "C’est comme débrancher la prise : le travail non enregistré dans la machine est perdu et ses fichiers peuvent être endommagés."
 draft = "machine"
 
 [msg.b3468adb670650eb]
@@ -24183,6 +24337,11 @@ draft = "machine"
 [msg.bba7804d35206876]
 src = "Updates come from Microsoft Store."
 tgt = "Les mises à jour proviennent du Microsoft Store."
+draft = "machine"
+
+[msg.bbabdace934b4b4e]
+src = "This host didn't answer as Windows PowerShell does."
+tgt = "Cet hôte n’a pas répondu comme le fait Windows PowerShell."
 draft = "machine"
 
 [msg.bbae7d54653f77df]
@@ -26291,6 +26450,11 @@ src = "The shell here seems to be on another machine or in a container. The file
 tgt = "Le shell semble être sur une autre machine ou dans un conteneur. Le fichier est envoyé à {host} et son chemin est affiché ici pour être copié."
 draft = "machine"
 
+[msg.caac9f8816397797]
+src = "This machine is gone or has another name now. Nothing was done. Look at the list again."
+tgt = "Cette machine n’existe plus ou porte maintenant un autre nom. Rien n’a été fait. Regardez de nouveau la liste."
+draft = "machine"
+
 [msg.caaeea05437f1815]
 src = "{note} Allowed hosts are required for password managers."
 tgt = "{note} Les hôtes autorisés sont obligatoires pour les gestionnaires de mots de passe."
@@ -27189,6 +27353,11 @@ src = "This replaces the grant this client already has for this profile."
 tgt = "Ceci remplace l’autorisation que ce client a déjà pour ce profil."
 draft = "machine"
 
+[msg.d16c4b40eb5fa504]
+src = "Copy address"
+tgt = "Copier l’adresse"
+draft = "machine"
+
 [msg.d177dba7716159f8]
 src = "Start directory"
 tgt = "Dossier de démarrage"
@@ -27527,6 +27696,12 @@ draft = "machine"
 [msg.d3dba2870a92b081]
 src = "Remote desktop, {address}, {security}"
 tgt = "Bureau à distance, {address}, {security}"
+draft = "machine"
+
+[msg.d3dfcccecd06349b]
+ctx = "a virtual machine"
+src = "off"
+tgt = "éteinte"
 draft = "machine"
 
 [msg.d3ec35103b4d52cb]
@@ -29700,6 +29875,11 @@ src = "The key can't be replaced here: {path} line {line} is a @cert-authority o
 tgt = "La clé ne peut pas être remplacée ici : la ligne {line} de {path} est une ligne @cert-authority ou @revoked pour cet hôte."
 draft = "machine"
 
+[msg.e47107ebf8259f42]
+src = "Turn off “{name}”?"
+tgt = "Couper « {name} » ?"
+draft = "machine"
+
 [msg.e47c77ad1a5afee9]
 src = "Add a shortcut to {command}"
 tgt = "Ajouter un raccourci à {command}"
@@ -29713,6 +29893,11 @@ draft = "machine"
 [msg.e4981fac308ad580]
 src = "Keep"
 tgt = "Conserver"
+draft = "machine"
+
+[msg.e4a6842be9738507]
+src = "Not supported: this host doesn't run OpenSSH for Windows. Nothing was sent."
+tgt = "Non pris en charge : cet hôte n’utilise pas OpenSSH pour Windows. Rien n’a été envoyé."
 draft = "machine"
 
 [msg.e4aa60bffe183c3d]
@@ -30897,6 +31082,11 @@ src = "Download here"
 tgt = "Télécharger ici"
 draft = "machine"
 
+[msg.ec42ad1a8b087d30]
+src = "This host has more than one machine of this name."
+tgt = "Cet hôte a plusieurs machines de ce nom."
+draft = "machine"
+
 [msg.ec45ce4e00a9fc0d]
 src = "Signs in as {user} on {place}."
 tgt = "Connexion en tant que {user} sur {place}."
@@ -31609,6 +31799,11 @@ src = "Everybody who reaches {ip} can read this folder and put files into it: TF
 tgt = "Toute personne qui atteint {ip} peut lire ce dossier et y déposer des fichiers : TFTP et HTTP n’ont ni connexion ni chiffrement."
 draft = "machine"
 
+[msg.f1f59b802dba56db]
+src = "Turning off “{name}”…"
+tgt = "Coupure de « {name} »…"
+draft = "machine"
+
 [msg.f20d055b964a427b]
 src = "Sends the files you pick into the typed folder"
 tgt = "Envoie les fichiers choisis dans le dossier saisi"
@@ -31632,6 +31827,11 @@ draft = "machine"
 [msg.f2270bd0f94b28da]
 src = "Wireshark didn't start: {m}"
 tgt = "Wireshark n’a pas démarré : {m}"
+draft = "machine"
+
+[msg.f24b2331eb73ccad]
+src = "Virtual machine {name} ({id}) on {host}"
+tgt = "Machine virtuelle {name} ({id}) sur {host}"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -32272,6 +32472,11 @@ src = "Bring them back"
 tgt = "Les rétablir"
 draft = "machine"
 
+[msg.f6f69dc043e50c47]
+src = "Virtual machines of {host}"
+tgt = "Machines virtuelles de {host}"
+draft = "machine"
+
 [msg.f6fe4535d6ec0f75]
 src_one = "{n} session here isn't with the team as it is."
 src_other = "{n} sessions here aren't with the team as they are."
@@ -32361,6 +32566,11 @@ draft = "machine"
 [msg.f765a5b40c32f5aa]
 src = "Keyboard layout"
 tgt = "Disposition du clavier"
+draft = "machine"
+
+[msg.f76c62521187060b]
+src = "The virtual machines of a Windows host can be listed in an SSH tab."
+tgt = "Les machines virtuelles d’un hôte Windows s’affichent dans un onglet SSH."
 draft = "machine"
 
 [msg.f775bc6ec5775c8b]
@@ -32476,6 +32686,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Baltic"
 tgt = "Balte"
+draft = "machine"
+
+[msg.f86b23a83aebe943]
+src = "“{name}” on {host} was shut down."
+tgt = "« {name} » sur {host} a été éteinte."
 draft = "machine"
 
 [msg.f86d5fea82431b13]
@@ -33374,6 +33589,12 @@ draft = "machine"
 [msg.feeea495217d2bb8]
 src = "Ask where to save each download again"
 tgt = "Demander de nouveau où enregistrer chaque téléchargement"
+draft = "machine"
+
+[msg.fef4c1cffaeee4d7]
+ctx = "a virtual machine"
+src = "Start “{name}”?"
+tgt = "Démarrer « {name} » ?"
 draft = "machine"
 
 [msg.ff0107a804094f92]

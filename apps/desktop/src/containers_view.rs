@@ -907,7 +907,7 @@ impl Panel {
 }
 
 /// The button that Enter presses: the keyboard ring, inside a button that has no fill of its own (BUG-212).
-fn marked<E: Styled>(mut button: E) -> E {
+pub(super) fn marked<E: Styled>(mut button: E) -> E {
     let ring = theme::focus_ring_for(&mut button);
     button.shadow(ring)
 }

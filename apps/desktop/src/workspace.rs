@@ -152,6 +152,8 @@ mod external_tools;
 mod folder_menu;
 #[path = "ftp_open.rs"]
 mod ftp_open;
+#[path = "hyperv_view.rs"]
+mod hyperv_view;
 #[path = "kube_view.rs"]
 mod kube_view;
 #[path = "ssh_files.rs"]
@@ -1200,6 +1202,8 @@ pub struct Workspace {
     paste_pick: Option<paste_history::PastePick>,
     /// "Containers of this host…" while it is open (PROTO-104).
     containers: Option<containers_view::OpenList>,
+    /// "Hyper-V virtual machines…" while it is open (VIRT-001).
+    hyperv: Option<hyperv_view::OpenList>,
     /// "Connection details" while it is open (SSH-002).
     conn_details: Option<conn_details_view::OpenDetails>,
     /// The host the list asks instead of a tab's own.
@@ -1857,6 +1861,7 @@ impl Workspace {
             tmux: Vec::new(),
             paste_pick: None,
             containers: None,
+            hyperv: None,
             conn_details: None,
             #[cfg(test)]
             containers_fake: None,
@@ -8900,6 +8905,9 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &HostContainers, window, cx| {
                 ws.open_containers(window, cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &HostMachines, window, cx| {
+                ws.open_hyperv(window, cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &KubePods, window, cx| {
                 ws.open_kube(window, cx)
             }))
@@ -9258,6 +9266,10 @@ impl Render for Workspace {
         );
         overlays.extend(
             self.containers_box(main, window)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.hyperv_box(main, window)
                 .map(IntoElement::into_any_element),
         );
         overlays.extend(

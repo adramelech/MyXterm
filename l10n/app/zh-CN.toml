@@ -903,6 +903,11 @@ src = "Connecting to the Remote Desktop Gateway…"
 tgt = "正在连接远程桌面网关…"
 draft = "machine"
 
+[msg.06cdb40b13e760d7]
+src = "Hyper-V failed without a message."
+tgt = "Hyper-V 失败，未给出消息。"
+draft = "machine"
+
 [msg.06e309e91b30aa3e]
 src = "Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later."
 tgt = "全屏，从下次连接起生效。仅限 MyXterm 标签页。使用多台显示器时，该计算机必须是 Windows 8.1、Server 2012 R2 或更高版本。"
@@ -1410,6 +1415,11 @@ src = """"{via}" accepted none of your SSH keys. This way signs in only with a k
 tgt = "“{via}”未接受您的任何 SSH 密钥。此方式只能用 SSH 代理中的密钥或会话的密钥文件登录，从不使用密码"
 draft = "machine"
 
+[msg.0a98280dc14a5f9a]
+src = "The system in the machine is asked to shut down. If it refuses or can't be asked, nothing happens and you are told."
+tgt = "将请求虚拟机中的系统关机。如果它拒绝或无法接收请求，则不会发生任何事，并会告知您。"
+draft = "machine"
+
 [msg.0a9eab5c0a33bb24]
 src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
 tgt = "无法在此替换密钥：{path} 第 {line} 行也记录了此主机，而 MyXterm 不会写入该文件。"
@@ -1705,6 +1715,11 @@ draft = "machine"
 [msg.0d24b30397017e63]
 src = "This server takes no temporary file. If the upload is interrupted, this file is left incomplete and what was there before is lost."
 tgt = "此服务器不接受临时文件。如果上传中断，该文件将不完整，原有内容将丢失。"
+draft = "machine"
+
+[msg.0d3097b7319a382a]
+src = "“{name}” on {host} was turned off."
+tgt = "{host} 上的“{name}”已强制关闭。"
 draft = "machine"
 
 [msg.0d533b5c6686a0fe]
@@ -2020,6 +2035,11 @@ draft = "machine"
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "正在读取文件…"
+draft = "machine"
+
+[msg.10c6697fc73c9354]
+src = "This account may not manage Hyper-V. An administrator can add it to the group “Hyper-V Administrators” on the host; it counts from the next sign-in."
+tgt = "此账户无权管理 Hyper-V。管理员可以在主机上将其加入“Hyper-V Administrators”组；下次登录后生效。"
 draft = "machine"
 
 [msg.10cce85cd2f2b07b]
@@ -4178,6 +4198,11 @@ src = "the host has letters outside a-z: type an international name in its xn-- 
 tgt = "主机名含有 a-z 以外的字母：国际化名称请以 xn-- 形式输入"
 draft = "machine"
 
+[msg.21202afbe2b59df9]
+src = "This Windows has no Hyper-V, or its PowerShell module isn't installed."
+tgt = "此 Windows 没有 Hyper-V，或未安装其 PowerShell 模块。"
+draft = "machine"
+
 [msg.214670426d49bd18]
 src = "Couldn't change the saved sessions: {why}"
 tgt = "无法更改已保存的会话：{why}"
@@ -5803,6 +5828,12 @@ draft = "machine"
 [msg.2d784d7fff2b8e5b]
 src = "unsaved host: never connects in bulk"
 tgt = "未保存的主机：不参与批量连接"
+draft = "machine"
+
+[msg.2d7d7ca9ea1c1643]
+ctx = "button: a virtual machine"
+src = "Turn off {name}"
+tgt = "强制关闭 {name}"
 draft = "machine"
 
 [msg.2d8aeb01a8ba36f2]
@@ -7751,6 +7782,11 @@ src = "Moved {what}. The top level now keeps your order; the button beside Saved
 tgt = "已移动 {what}。顶层现在保持你的排序，“已保存”旁边的按钮可将其按名称排序。"
 draft = "machine"
 
+[msg.3e1f4d202d45b171]
+src = "The host is sent: {cmdlet}"
+tgt = "发送给主机：{cmdlet}"
+draft = "machine"
+
 [msg.3e285d73e4b69abd]
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 tgt = "用于存放已编辑副本的文件夹是一个链接；MyXterm 不会跟随它（请删除该链接后重试）"
@@ -8919,6 +8955,11 @@ src = "Host monitor on PROD hosts"
 tgt = "在 PROD 主机上使用主机监视器"
 draft = "machine"
 
+[msg.46e2435ce4232d33]
+src = "Turning off “{name}” on {host} didn't work. {why}"
+tgt = "未能强制关闭 {host} 上的“{name}”。{why}"
+draft = "machine"
+
 [msg.4701f1b94c6a7df0]
 src = "Lines that couldn't be read: {n}"
 tgt = "无法读取的行：{n}"
@@ -9363,6 +9404,11 @@ draft = "machine"
 [msg.497f7be221eaa096]
 src = "The App Store edition uses kubectl on a host, not the one on this Mac: open an SSH tab to a host with kubectl first."
 tgt = "App Store 版本使用主机上的 kubectl，而不是这台 Mac 上的：请先打开一个连接到装有 kubectl 的主机的 SSH 标签页。"
+draft = "machine"
+
+[msg.4989dfd6e79967f2]
+src = "The answer about “{name}” on {host} was lost ({why}), so nobody knows whether it was done. MyXterm doesn't try again. Look at the list."
+tgt = "关于 {host} 上“{name}”的应答已丢失（{why}），因此无法得知是否已执行。MyXterm 不会重试。请查看列表。"
 draft = "machine"
 
 [msg.4994e6e70e379f27]
@@ -10764,6 +10810,11 @@ src = "Add to favorites"
 tgt = "添加到收藏"
 draft = "machine"
 
+[msg.546a019e176c8457]
+src = "Hyper-V virtual machines…"
+tgt = "Hyper-V 虚拟机…"
+draft = "machine"
+
 [msg.54754f992a7da1fe]
 ctx = "session details"
 src = "Name"
@@ -11433,6 +11484,11 @@ src = "Stops after"
 tgt = "停止时间"
 draft = "machine"
 
+[msg.594e2036f755f6ed]
+src = "↑↓ machines · tab buttons · esc closes"
+tgt = "↑↓ 虚拟机 · Tab 按钮 · Esc 关闭"
+draft = "machine"
+
 [msg.595b178fcf5e17d9]
 src = "Multi-input: exclude pane"
 tgt = "同步输入：移出窗格"
@@ -11552,6 +11608,12 @@ draft = "machine"
 [msg.59f2d9942ca8f579]
 src = "Permissions work on one item: select just that one."
 tgt = "权限只能作用于一个项目：请只选择该项目。"
+draft = "machine"
+
+[msg.59fcf94583fca2e9]
+ctx = "virtual machines of a host"
+src = "Refresh"
+tgt = "刷新"
 draft = "machine"
 
 [msg.5a175b85af95ba79]
@@ -12780,6 +12842,12 @@ src = "Undone: {what}"
 tgt = "已撤销：{what}"
 draft = "machine"
 
+[msg.64052ebf2310d70b]
+ctx = "name of the list"
+src = "Virtual machines"
+tgt = "虚拟机"
+draft = "machine"
+
 [msg.6406d96f4bf2109b]
 src = "This host's key changed. This can mean an attack. Verify with the host owner."
 tgt = "此主机的密钥已更改。这可能意味着遭到攻击。请与主机所有者核实。"
@@ -13183,6 +13251,11 @@ draft = "machine"
 [msg.6788b22944e2393d]
 src = "Type the new password."
 tgt = "请输入新密码。"
+draft = "machine"
+
+[msg.67a016df2981df89]
+src = "Shutting down “{name}” on {host} didn't work. {why}"
+tgt = "未能关闭 {host} 上的“{name}”。{why}"
 draft = "machine"
 
 [msg.67aa12ae1bb8901d]
@@ -14016,6 +14089,11 @@ draft = "machine"
 [msg.6ebb3e4a62c1a776]
 src = "Paste history opens on a terminal tab."
 tgt = "粘贴历史需在终端标签页中打开。"
+draft = "machine"
+
+[msg.6ec95f0921274005]
+src = "Shutting down “{name}”… This can take minutes."
+tgt = "正在关闭“{name}”… 可能需要几分钟。"
 draft = "machine"
 
 [msg.6ecb102e5e546b9d]
@@ -14870,6 +14948,11 @@ src = "Name"
 tgt = "名称"
 draft = "machine"
 
+[msg.75567aa85d8c5fc6]
+src = "Hyper-V had a question first, so nothing was done: the system in the machine can't be asked to shut down, or somebody is working in it."
+tgt = "Hyper-V 需要先询问，因此未执行任何操作：无法请求虚拟机中的系统关机，或有人正在其中工作。"
+draft = "machine"
+
 [msg.755fad5736ebc50f]
 src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
 tgt = "ssh 没有说明 ~/.ssh/config 将“{via}”指向哪里，因此 MyXterm 自带的客户端不会代替它连接。未发送任何内容。请重新连接，或将该 SSH 会话的引擎设为“内置”。"
@@ -14919,6 +15002,11 @@ draft = "machine"
 [msg.75b0e7e00dfdf863]
 src = "MyXterm asks before it sends one of these passwords for the first time. Once a server has accepted it, it is used without asking."
 tgt = "首次发送其中某个密码前，MyXterm 会询问。服务器接受后，便不再询问而直接使用。"
+draft = "machine"
+
+[msg.75b210631ccac8ee]
+src = "Hyper-V shows this account no virtual machines on this host."
+tgt = "Hyper-V 未向此账户显示此主机上的任何虚拟机。"
 draft = "machine"
 
 [msg.75b21593e56203b7]
@@ -15257,6 +15345,11 @@ src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
 tgt_other = "其中 {n} 个字节不是文本。MyXterm 以代码显示它们。"
 draft = "machine"
 
+[msg.77f043f5bb1ef667]
+src = "Type the start of the machine's ID to go on: {id}"
+tgt = "输入虚拟机 ID 的开头部分以继续：{id}"
+draft = "machine"
+
 [msg.77f27b4dfba309d4]
 ctx = "session field"
 src = "Keyboard layout"
@@ -15538,6 +15631,11 @@ src = "connected to {ip} · host key {key}"
 tgt = "已连接到 {ip} · 主机密钥 {key}"
 draft = "machine"
 
+[msg.79f5cfdf8e867a72]
+src = "There are more virtual machines than this list shows."
+tgt = "虚拟机数量超出此列表所显示的。"
+draft = "machine"
+
 [msg.79f97227db0766fd]
 src = "The connection broke before the answer: look at the list before you try again."
 tgt = "连接在收到回答前中断：重试之前请先查看列表。"
@@ -15662,6 +15760,12 @@ draft = "machine"
 [msg.7b4462653228e05f]
 src = "The list of saved searches is full. Remove one first."
 tgt = "已保存的搜索列表已满。请先移除一个。"
+draft = "machine"
+
+[msg.7b4df9df4aa38205]
+ctx = "button: cut the power of a virtual machine, asks first"
+src = "Turn off…"
+tgt = "强制关闭…"
 draft = "machine"
 
 [msg.7b546ab46957ec36]
@@ -18181,6 +18285,12 @@ src = "the host key has changed"
 tgt = "主机密钥已更改"
 draft = "machine"
 
+[msg.90d6e6142822dffe]
+ctx = "a virtual machine"
+src = "in trouble"
+tgt = "异常"
+draft = "machine"
+
 [msg.90e204f0ffbba76b]
 src_one = "{n} can be changed"
 src_other = "{n} can be changed"
@@ -18265,6 +18375,11 @@ draft = "machine"
 [msg.91494232bfd9e012]
 src = "PROD · Choose files for {host}"
 tgt = "PROD · 为 {host} 选择文件"
+draft = "machine"
+
+[msg.9151a18fd221f400]
+src = "Shut down “{name}”?"
+tgt = "关闭“{name}”？"
 draft = "machine"
 
 [msg.915c12f7e5da2371]
@@ -18414,6 +18529,11 @@ draft = "machine"
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
 tgt = "已保存的网关密码"
+draft = "machine"
+
+[msg.92728f5f241c5469]
+src = "Type the machine's name to go on: {name}"
+tgt = "输入虚拟机名称以继续：{name}"
 draft = "machine"
 
 [msg.92a49cf2a54738b9]
@@ -19598,6 +19718,12 @@ src = "These words get a colour in every terminal, whatever their capital letter
 tgt = "这些词在所有终端中都会着色，不区分大小写，并优先于内置规则。复制的文本和日志保持不变。"
 draft = "machine"
 
+[msg.9b64ba58eed2058d]
+ctx = "a virtual machine"
+src = "changing"
+tgt = "变化中"
+draft = "machine"
+
 [msg.9b69534556748c3c]
 src = "8 hours"
 tgt = "8 小时"
@@ -19868,6 +19994,11 @@ draft = "machine"
 ctx = "card title"
 src = "Replace the trusted certificate?"
 tgt = "替换受信任的证书？"
+draft = "machine"
+
+[msg.9d96b1e47d174d52]
+src = "Copied: {text}"
+tgt = "已复制：{text}"
 draft = "machine"
 
 [msg.9d9925a71de7a553]
@@ -20996,6 +21127,12 @@ draft = "machine"
 [msg.a653e05789904066]
 src = "Shut down {what} on the node {node}?"
 tgt = "关闭节点 {node} 上的 {what}？"
+draft = "machine"
+
+[msg.a668701e76a0086d]
+ctx = "a virtual machine"
+src = "saved"
+tgt = "已保存"
 draft = "machine"
 
 [msg.a6869bc223e9fad4]
@@ -22287,6 +22424,12 @@ src = "Which side of the window the Sessions sidebar is on. Drag its edge to cha
 tgt = "会话侧边栏位于窗口的哪一侧。拖动其边缘可更改宽度；双击边缘可恢复默认宽度。"
 draft = "machine"
 
+[msg.b05993f5abcc0184]
+ctx = "palette search words"
+src = "hypervisor vm windows start stop"
+tgt = "虚拟化 vm windows 启动 停止"
+draft = "machine"
+
 [msg.b061c20c30615b4c]
 src = '"{name}": {why}; signing in without it.'
 tgt = "“{name}”：{why}；将不使用它登录。"
@@ -22327,6 +22470,12 @@ draft = "machine"
 [msg.b0af985dc0faeb30]
 src = "The saved credential “{label}” is for user {of}, so it isn't used or replaced for {user}. Type the password."
 tgt = "已保存的凭据“{label}”属于用户 {of}，因此不会用于 {user}，也不会被替换。请输入密码。"
+draft = "machine"
+
+[msg.b0af991d0239cafe]
+ctx = "a virtual machine"
+src = "Starting “{name}”…"
+tgt = "正在启动“{name}”…"
 draft = "machine"
 
 [msg.b0b4b54651f0e4f9]
@@ -22632,6 +22781,11 @@ draft = "machine"
 [msg.b32f30a7053f97ce]
 src = "{path} ({place})"
 tgt = "{path}（{place}）"
+draft = "machine"
+
+[msg.b339ede4e9e0a6dd]
+src = "This is like pulling the plug: unsaved work in the machine is lost, and its files may be damaged."
+tgt = "这相当于拔掉电源：虚拟机中未保存的工作会丢失，其文件可能损坏。"
 draft = "machine"
 
 [msg.b3468adb670650eb]
@@ -23713,6 +23867,11 @@ draft = "machine"
 [msg.bba7804d35206876]
 src = "Updates come from Microsoft Store."
 tgt = "更新来自 Microsoft Store。"
+draft = "machine"
+
+[msg.bbabdace934b4b4e]
+src = "This host didn't answer as Windows PowerShell does."
+tgt = "此主机的应答不是 Windows PowerShell 的应答。"
 draft = "machine"
 
 [msg.bbae7d54653f77df]
@@ -25777,6 +25936,11 @@ src = "The shell here seems to be on another machine or in a container. The file
 tgt = "这里的 shell 似乎在另一台机器上或在容器中。文件将发送到 {host}，其路径会显示在这里供复制。"
 draft = "machine"
 
+[msg.caac9f8816397797]
+src = "This machine is gone or has another name now. Nothing was done. Look at the list again."
+tgt = "此虚拟机已不存在或已改名。未执行任何操作。请重新查看列表。"
+draft = "machine"
+
 [msg.caaeea05437f1815]
 src = "{note} Allowed hosts are required for password managers."
 tgt = "{note} 密码管理器必须设置允许的主机。"
@@ -26659,6 +26823,11 @@ src = "This replaces the grant this client already has for this profile."
 tgt = "这将替换此客户端对该配置文件已有的授权。"
 draft = "machine"
 
+[msg.d16c4b40eb5fa504]
+src = "Copy address"
+tgt = "复制地址"
+draft = "machine"
+
 [msg.d177dba7716159f8]
 src = "Start directory"
 tgt = "起始目录"
@@ -26991,6 +27160,12 @@ draft = "machine"
 [msg.d3dba2870a92b081]
 src = "Remote desktop, {address}, {security}"
 tgt = "远程桌面，{address}，{security}"
+draft = "machine"
+
+[msg.d3dfcccecd06349b]
+ctx = "a virtual machine"
+src = "off"
+tgt = "已关闭"
 draft = "machine"
 
 [msg.d3ec35103b4d52cb]
@@ -29116,6 +29291,11 @@ src = "The key can't be replaced here: {path} line {line} is a @cert-authority o
 tgt = "无法在此替换密钥：{path} 第 {line} 行是此主机的 @cert-authority 或 @revoked 行。"
 draft = "machine"
 
+[msg.e47107ebf8259f42]
+src = "Turn off “{name}”?"
+tgt = "强制关闭“{name}”？"
+draft = "machine"
+
 [msg.e47c77ad1a5afee9]
 src = "Add a shortcut to {command}"
 tgt = "为“{command}”添加快捷键"
@@ -29129,6 +29309,11 @@ draft = "machine"
 [msg.e4981fac308ad580]
 src = "Keep"
 tgt = "保留"
+draft = "machine"
+
+[msg.e4a6842be9738507]
+src = "Not supported: this host doesn't run OpenSSH for Windows. Nothing was sent."
+tgt = "不支持：此主机未运行 OpenSSH for Windows。未发送任何内容。"
 draft = "machine"
 
 [msg.e4aa60bffe183c3d]
@@ -30285,6 +30470,11 @@ src = "Download here"
 tgt = "下载到此处"
 draft = "machine"
 
+[msg.ec42ad1a8b087d30]
+src = "This host has more than one machine of this name."
+tgt = "此主机上有多个同名虚拟机。"
+draft = "machine"
+
 [msg.ec45ce4e00a9fc0d]
 src = "Signs in as {user} on {place}."
 tgt = "以 {user} 身份登录 {place}。"
@@ -30987,6 +31177,11 @@ src = "Everybody who reaches {ip} can read this folder and put files into it: TF
 tgt = "任何能访问 {ip} 的人都可以读取此文件夹并放入文件：TFTP 和 HTTP 没有登录，也没有加密。"
 draft = "machine"
 
+[msg.f1f59b802dba56db]
+src = "Turning off “{name}”…"
+tgt = "正在强制关闭“{name}”…"
+draft = "machine"
+
 [msg.f20d055b964a427b]
 src = "Sends the files you pick into the typed folder"
 tgt = "将你选择的文件发送到输入的文件夹"
@@ -31010,6 +31205,11 @@ draft = "machine"
 [msg.f2270bd0f94b28da]
 src = "Wireshark didn't start: {m}"
 tgt = "Wireshark 未能启动：{m}"
+draft = "machine"
+
+[msg.f24b2331eb73ccad]
+src = "Virtual machine {name} ({id}) on {host}"
+tgt = "{host} 上的虚拟机 {name}（{id}）"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -31634,6 +31834,11 @@ src = "Bring them back"
 tgt = "恢复它们"
 draft = "machine"
 
+[msg.f6f69dc043e50c47]
+src = "Virtual machines of {host}"
+tgt = "{host} 的虚拟机"
+draft = "machine"
+
 [msg.f6fe4535d6ec0f75]
 src_one = "{n} session here isn't with the team as it is."
 src_other = "{n} sessions here aren't with the team as they are."
@@ -31719,6 +31924,11 @@ draft = "machine"
 [msg.f765a5b40c32f5aa]
 src = "Keyboard layout"
 tgt = "键盘布局"
+draft = "machine"
+
+[msg.f76c62521187060b]
+src = "The virtual machines of a Windows host can be listed in an SSH tab."
+tgt = "只能在 SSH 标签页中列出 Windows 主机的虚拟机。"
 draft = "machine"
 
 [msg.f775bc6ec5775c8b]
@@ -31832,6 +32042,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Baltic"
 tgt = "波罗的海语言"
+draft = "machine"
+
+[msg.f86b23a83aebe943]
+src = "“{name}” on {host} was shut down."
+tgt = "{host} 上的“{name}”已关闭。"
 draft = "machine"
 
 [msg.f86d5fea82431b13]
@@ -32716,6 +32931,12 @@ draft = "machine"
 [msg.feeea495217d2bb8]
 src = "Ask where to save each download again"
 tgt = "重新在每次下载时询问保存位置"
+draft = "machine"
+
+[msg.fef4c1cffaeee4d7]
+ctx = "a virtual machine"
+src = "Start “{name}”?"
+tgt = "启动“{name}”？"
 draft = "machine"
 
 [msg.ff0107a804094f92]
