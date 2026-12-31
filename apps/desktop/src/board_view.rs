@@ -1981,25 +1981,7 @@ impl Board {
                 .flex_wrap()
                 .items_center()
                 .gap_2()
-                .children(r.entry.environment.as_deref().map(|e| env_plate(e, true)))
-                .child(
-                    div()
-                        .flex_none()
-                        .max_w_full()
-                        .truncate()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(r.entry.name.clone()),
-                )
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w(px(200.0))
-                        .max_h(px(60.0))
-                        .overflow_hidden()
-                        .text_size(px(size::UI_SECONDARY))
-                        .text_color(c(color::TEXT_SECONDARY))
-                        .child(text.join(" \u{b7} ")),
-                )
+                // The buttons first: notices come up in the corner at the right, over whatever is there.
                 .when(stopped || not_linux, |d| {
                     d.child(
                         Workspace::button_kind(
@@ -2035,6 +2017,25 @@ impl Board {
                     )
                     .debug_selector(|| "board-open".into())
                     .on_click(cx.listener(move |v, _, window, cx| v.open_tab(&open, window, cx))),
+                )
+                .children(r.entry.environment.as_deref().map(|e| env_plate(e, true)))
+                .child(
+                    div()
+                        .flex_none()
+                        .max_w_full()
+                        .truncate()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(r.entry.name.clone()),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w(px(200.0))
+                        .max_h(px(60.0))
+                        .overflow_hidden()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(text.join(" \u{b7} ")),
                 )
                 .into_any_element(),
         )
@@ -2095,12 +2096,45 @@ impl Board {
             .flex()
             .flex_col()
             .gap_2()
+            // The buttons at the top: a small window never pushes them out, and the notices in the corner below don't
+            // cover them.
             .child(
                 div()
                     .flex_none()
-                    .text_size(px(20.0))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(tr!("Hosts on the board")),
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .text_size(px(20.0))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(tr!("Hosts on the board")),
+                    )
+                    .child(div().flex_1())
+                    .child(
+                        Workspace::button_kind(
+                            "board-watch",
+                            "",
+                            trn!(
+                                n = n.min(MAX_HOSTS),
+                                one = "Watch {n} host",
+                                other = "Watch {n} hosts"
+                            ),
+                            ButtonKind::Primary,
+                        )
+                        .debug_selector(|| "board-watch".into())
+                        .on_click(cx.listener(|v, _, window, cx| v.end_choice(true, window, cx))),
+                    )
+                    .child(
+                        Workspace::button_kind(
+                            "board-cancel",
+                            "",
+                            tr!(button, ctx = "session tree", "Cancel"),
+                            ButtonKind::Secondary,
+                        )
+                        .on_click(cx.listener(|v, _, window, cx| v.end_choice(false, window, cx))),
+                    ),
             )
             .child(
                 div()
@@ -2129,34 +2163,6 @@ impl Board {
                     .text_color(c(color::WARN))
                     .child(tr!("No line can be written about the sign-ins ({why}).", why = e))
             }))
-            .child(ch.filter.clone())
-            .child(
-                div()
-                    .id("board-choice")
-                    .debug_selector(|| "board-choice".into())
-                    .flex_1()
-                    .min_h(px(28.0))
-                    .child(crate::page_scroll::tracked_rows(
-                        "board-choice-bar",
-                        div().size_full(),
-                        &ch.scroll,
-                        gpui::uniform_list(
-                            "board-choice-list",
-                            ch.found.len(),
-                            cx.processor(|v, range: Range<usize>, _, cx| {
-                                range
-                                    .filter_map(|i| v.choice_row(i, cx))
-                                    .collect::<Vec<_>>()
-                            }),
-                        )
-                        .track_scroll(&ch.scroll)
-                        .size_full()
-                        .pr(px(crate::page_scroll::ROOM)),
-                    ))
-                    .when(ch.all.is_empty(), |d| {
-                        d.child(tr!("There are no saved SSH sessions yet."))
-                    }),
-            )
             .when(n > MAX_HOSTS, |d| {
                 d.child(
                     div()
@@ -2172,31 +2178,7 @@ impl Board {
                     .flex_wrap()
                     .items_center()
                     .gap_2()
-                    // At the left: notices come up in the corner at the right, over whatever is there.
-                    .child(
-                        Workspace::button_kind(
-                            "board-watch",
-                            "",
-                            trn!(
-                                n = n.min(MAX_HOSTS),
-                                one = "Watch {n} host",
-                                other = "Watch {n} hosts"
-                            ),
-                            ButtonKind::Primary,
-                        )
-                        .debug_selector(|| "board-watch".into())
-                        .on_click(cx.listener(|v, _, window, cx| v.end_choice(true, window, cx))),
-                    )
-                    .child(
-                        Workspace::button_kind(
-                            "board-cancel",
-                            "",
-                            tr!(button, ctx = "session tree", "Cancel"),
-                            ButtonKind::Secondary,
-                        )
-                        .on_click(cx.listener(|v, _, window, cx| v.end_choice(false, window, cx))),
-                    )
-                    .child(div().flex_1())
+                    .child(div().flex_1().min_w(px(200.0)).child(ch.filter.clone()))
                     .child(
                         Workspace::button_kind(
                             "board-all",
@@ -2230,6 +2212,33 @@ impl Board {
                             cx.notify();
                         })),
                     ),
+            )
+            .child(
+                div()
+                    .id("board-choice")
+                    .debug_selector(|| "board-choice".into())
+                    .flex_1()
+                    .min_h(px(28.0))
+                    .child(crate::page_scroll::tracked_rows(
+                        "board-choice-bar",
+                        div().size_full(),
+                        &ch.scroll,
+                        gpui::uniform_list(
+                            "board-choice-list",
+                            ch.found.len(),
+                            cx.processor(|v, range: Range<usize>, _, cx| {
+                                range
+                                    .filter_map(|i| v.choice_row(i, cx))
+                                    .collect::<Vec<_>>()
+                            }),
+                        )
+                        .track_scroll(&ch.scroll)
+                        .size_full()
+                        .pr(px(crate::page_scroll::ROOM)),
+                    ))
+                    .when(ch.all.is_empty(), |d| {
+                        d.child(tr!("There are no saved SSH sessions yet."))
+                    }),
             )
     }
 

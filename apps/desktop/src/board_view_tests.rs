@@ -159,7 +159,13 @@ fn watching(
     });
     cx.run_until_parked();
     assert!(v.read_with(cx, |v, _| v.tries.is_empty()));
+    let at = cx.debug_bounds("board-watch");
     click("board-watch", cx);
+    assert!(
+        v.read_with(cx, |v, _| v.choice.is_none()),
+        "\"Watch\" at {at:?}, notices at {:?}",
+        cx.debug_bounds("toasts")
+    );
     pass(1, cx);
     v
 }
@@ -714,6 +720,28 @@ fn small_child(cx: &mut TestAppContext) {
         cx.simulate_resize(gpui::size(px(w), px(h)));
         cx.run_until_parked();
         let rows = cx.debug_bounds("board-rows").expect("rows");
+        // A press on them reaches them beside the notices, which stay until they are answered.
+        v.update(cx, |v, cx| {
+            v.at = Some(v.rows[3].entry.id.clone());
+            cx.notify();
+        });
+        ws.update(cx, |ws, cx| {
+            ws.push_toast("A made-up notice.".into(), cx);
+        });
+        cx.run_until_parked();
+        let notices = cx.debug_bounds("toasts").expect("a notice");
+        for part in ["board-retry", "board-open"] {
+            let b = cx.debug_bounds(part).unwrap_or_else(|| panic!("{part}"));
+            assert!(
+                !notices.contains(&b.center()),
+                "{part} {b:?}, notices {notices:?}"
+            );
+        }
+        v.update(cx, |v, cx| {
+            v.at = None;
+            cx.notify();
+        });
+        cx.run_until_parked();
         assert!(rows.size.height >= px(ROW_H * 3.0), "{w}x{h}: {rows:?}");
         for part in [
             "board-choose",
