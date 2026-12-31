@@ -1,6 +1,7 @@
 //! What a speed test brought, for the page of the server (SRV-104) and of the client (TOOL-107).
 
 use crate::nettools_view::caption;
+use crate::servers_stand::client_text;
 use crate::theme::{self, c, color, size};
 use gpui::{div, prelude::*, px};
 use myxterm_l10n::{tr, trn};
@@ -94,7 +95,7 @@ pub(crate) fn why(w: &Why) -> String {
 
 /// A test in lines, to copy.
 pub(crate) fn text(t: &Test) -> String {
-    let peer = t.peer.map(|p| p.to_string()).unwrap_or_default();
+    let peer = t.peer.map(client_text).unwrap_or_default();
     let mut out = format!("{peer}  {}\n", plan_words(t));
     for (i, s) in t.seconds.iter().enumerate() {
         out += &format!("{:>4} s  {}\n", i + 1, second(t, s));
@@ -128,7 +129,7 @@ pub(crate) fn json(t: &Test) -> String {
         _ => Default::default(),
     };
     let v = serde_json::json!({
-        "peer": t.peer.map(|p| p.to_string()),
+        "peer": t.peer.map(myxterm_net_servers::doors::named),
         "protocol": if t.plan.udp { "UDP" } else { "TCP" },
         "streams": t.plan.streams,
         "server_sends": t.plan.reverse,
@@ -153,7 +154,7 @@ pub(crate) fn row(t: &Test, seconds: bool) -> gpui::Div {
         Now::Failed(Why::Stopped) => (color::TEXT_SECONDARY, why(&Why::Stopped)),
         Now::Failed(w) => (color::WARN, why(w)),
     };
-    let peer = t.peer.map(|p| p.to_string()).unwrap_or_default();
+    let peer = t.peer.map(client_text).unwrap_or_default();
     let head = div()
         .flex()
         .flex_wrap()
