@@ -24,7 +24,7 @@ use gpui::{
 };
 use myxterm_l10n::{tr, trn};
 use myxterm_ssh::keys::{self, KeyFileEntry, KeyGenRequest, KeyScan, KeyType};
-use myxterm_ssh::{AgentListing, AgentSource, HostsView, KnownHostLine, KnownHostsFile};
+use myxterm_ssh::{AgentListing, HostsView, KnownHostLine, KnownHostsFile};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -431,7 +431,8 @@ impl KeysView {
         };
         let (tx, rx) = tokio::sync::oneshot::channel();
         rt.spawn(async move {
-            let _ = tx.send(myxterm_ssh::agent_identities(&AgentSource::Env, AGENT_TIMEOUT).await);
+            let agent = crate::which_agent::usual();
+            let _ = tx.send(myxterm_ssh::agent_identities(&agent, AGENT_TIMEOUT).await);
         });
         self.agent = AgentState::Asking;
         self._agent_task = Some(cx.spawn(async move |this, cx| {
@@ -1404,7 +1405,7 @@ impl KeysView {
                 .gap_3()
                 .child(div().flex_1().min_w_0().child(Self::section_title(
                     page_text(AGENT, tr!(ctx = "keys section", "Agent")),
-                    page_text(AGENT, tr!("Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window.")),
+                    page_text(AGENT, tr!("Keys held by your SSH agent (IdentityAgent in ~/.ssh/config, else SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window.")),
                 )))
                 .child(
                     Workspace::button("agent-ask", "plug", label, false)
@@ -1424,7 +1425,7 @@ impl KeysView {
             AgentState::Done(Ok(None)) => s.child(Self::message(
                 page_text(
                     AGENT,
-                    tr!("No agent is running (SSH_AUTH_SOCK is not set or nothing answers)."),
+                    tr!("No agent answers (neither IdentityAgent in ~/.ssh/config nor SSH_AUTH_SOCK leads to one)."),
                 ),
                 color::TEXT_SECONDARY,
             )),

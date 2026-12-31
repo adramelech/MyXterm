@@ -767,6 +767,10 @@ fn sign_in_parts(
         target.user = plan.as_ref().and_then(|p| p.username.clone());
     }
     let mut t = target.builtin(connect::local_user().as_deref())?;
+    if let Some(e) = entry.filter(|e| e.origin == myxterm_sessions::Origin::SshConfig) {
+        // The file knows it by its `Host` name; its address is what that stands for.
+        t.agent = target.agent_for(&t.hop, &e.name);
+    }
     add_jump_keys(&mut t, sessions);
     if let Some((mode, own)) = crate::own_x::chosen(&target.options, prod || is_prod(entry)) {
         (t.x11, t.x11_own) = (Some(mode), Some(own));

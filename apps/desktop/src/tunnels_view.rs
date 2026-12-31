@@ -1155,7 +1155,7 @@ page_text(FORM, ""),
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::WARN))
                     .child(page_text(FORM, tr!(
-                        "This session uses system OpenSSH. The built-in engine doesn't read ~/.ssh/config: a host alias, ProxyJump or IdentityAgent set only there isn't used, and the host's key is checked against MyXterm's known hosts."
+                        "This session uses system OpenSSH. The built-in engine takes only IdentityAgent from ~/.ssh/config: a host alias or ProxyJump set only there isn't used, and the host's key is checked against MyXterm's known hosts."
                     )))
                     .into_any_element(),
             ));

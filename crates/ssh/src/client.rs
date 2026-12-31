@@ -2165,6 +2165,10 @@ async fn open_agent(cfg: &ConnectConfig, hop: &HopConfig, st: &mut AuthState) ->
     let Ok(Some((mut agent, which))) =
         tokio::time::timeout(cfg.agent_timeout, agent_client(&cfg.agent)).await
     else {
+        // One the user named: said, or nobody would know why its keys aren't offered (issue #521).
+        if let AgentSource::Path(p) = &cfg.agent {
+            (st.tried).push(format!("agent ({}, not answering)", p.display()));
+        }
         return None;
     };
     let ids = match tokio::time::timeout(cfg.agent_timeout, agent.request_identities()).await {

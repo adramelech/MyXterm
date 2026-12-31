@@ -4,7 +4,12 @@
 //! their values apply to the hosts they match, as in OpenSSH), `HostName`, `User`, `Port`, `ProxyJump`, `ProxyCommand`
 //! (as an argv list; a host whose ProxyCommand needs a shell is not imported, never imported without it),
 //! `IdentityFile`, and `Include` (relative to `~/.ssh`, `~` expansion, `*` in the last path component), with a depth
-//! limit. Unsupported directives are reported, not dropped silently.
+//! limit. `IdentityAgent` is read for the built-in engine's connections ([`identity_agent`]). Unsupported directives are
+//! reported, not dropped silently.
+
+mod agent;
+
+pub use agent::{IdentityAgent, Who, identity_agent};
 
 use crate::{Entry, Origin};
 use std::path::{Path, PathBuf};
@@ -89,6 +94,7 @@ enum Directive {
     Port(String),
     IdentityFile(String),
     CertificateFile(String),
+    IdentityAgent(String),
     Jump(String),
     JumpNone,
     /// The ProxyCommand line as written.
@@ -101,7 +107,10 @@ impl Directive {
     fn sets_route_or_target(&self) -> bool {
         !matches!(
             self,
-            Directive::User(_) | Directive::IdentityFile(_) | Directive::CertificateFile(_)
+            Directive::User(_)
+                | Directive::IdentityFile(_)
+                | Directive::CertificateFile(_)
+                | Directive::IdentityAgent(_)
         )
     }
 }
@@ -279,6 +288,7 @@ fn collect(
             "user" => current.directives.push(Directive::User(value)),
             "port" => current.directives.push(Directive::Port(value)),
             "identityfile" => current.directives.push(Directive::IdentityFile(value)),
+            "identityagent" => current.directives.push(Directive::IdentityAgent(value)),
             // A path with `%` tokens is left to OpenSSH: MyXterm takes a certificate path as it is written.
             "certificatefile" if !value.contains('%') => {
                 current.directives.push(Directive::CertificateFile(value));

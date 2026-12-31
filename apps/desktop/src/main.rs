@@ -147,6 +147,7 @@ mod vnc_console;
 mod vnc_view;
 mod web_session;
 mod web_tab;
+mod which_agent;
 mod who;
 mod window_geometry;
 mod workspace;

@@ -493,6 +493,7 @@ impl RunOnView {
             .collect();
         let command: Arc<str> = Arc::from(plan.command.as_str());
         let mut settings = ExecSettings::new(self.known_hosts.clone());
+        settings.agent = crate::which_agent::usual();
         settings.concurrency = self.flow.options.concurrency;
         settings.exec_timeout = self.flow.options.timeout;
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<RunEvent>();
