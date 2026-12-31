@@ -60,8 +60,8 @@ id = "APP-003"
 name = "Densities Compact/Comfortable/Spacious and chrome levels Full/Compact/Focus"
 area = "app"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "UI_SPEC §2, §9"
 acceptance = '''
@@ -73,7 +73,7 @@ acceptance = '''
 Regression requirements: REG-005, REG-021
 '''
 wave = 2
-notes = "ARCH-001 (2026-11-27): narrowed. v1.0: Compact + Comfortable, three chrome levels. P1: Spacious"
+notes = "ARCH-001 (2026-11-27): narrowed. v1.0: Compact + Comfortable, three chrome levels. P1: Spacious. 2026-12-31: the focus view is there (full screen, panes and identity strips only; the Files panel stays if open; Ctrl+Cmd+Shift+F / Alt+Shift+F11 because Cmd+Shift+M is the two-pane file manager; the status bar stays for marks that may not be hidden). Open: the two densities as one switch (today: interface size, compact session list, compact tabs) and a compact chrome level by window size. Not hand-tested."
 
 [[feature]]
 id = "APP-004"

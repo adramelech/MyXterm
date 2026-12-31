@@ -247,7 +247,7 @@ impl Workspace {
     }
 
     fn monitor_shown(&self) -> bool {
-        self.history.on && self.sidebar_open && self.history.side == Side::Monitor
+        self.history.on && self.sidebar_drawn() && self.history.side == Side::Monitor
     }
 
     /// The connection's monitor, whoever started it.

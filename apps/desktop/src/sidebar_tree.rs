@@ -2485,6 +2485,7 @@ impl Workspace {
             return;
         }
         let parent = parent.unwrap_or_else(|| self.new_folder_parent());
+        self.bars_back(strips::MAIN_STRIP);
         if !self.sidebar_open {
             self.sidebar_open = true;
             self.save_settings();

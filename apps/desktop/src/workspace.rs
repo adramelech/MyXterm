@@ -180,6 +180,8 @@ mod ssh_files;
 mod tab_place;
 pub(crate) use tab_place::keeps_prod;
 // Each of the lists on it can be left out of a build.
+#[path = "focus_view.rs"]
+mod focus_view;
 #[allow(dead_code)]
 #[path = "list_sheet.rs"]
 mod list_sheet;
@@ -825,6 +827,7 @@ const CHECKED_COMMANDS: &[&str] = &[
     "a-group-fold",
     "a-watch",
     "a-sidebar",
+    "a-focus-view",
     "a-ssh-config",
     "a-files",
     "a-files-auto",
@@ -8271,6 +8274,9 @@ impl Workspace {
                 .borrow_mut()
                 .retain(|k, _| !strip.contains(k));
         }
+        if self.bare(s) {
+            return None;
+        }
         let mut bar = div()
             .relative() // for "New window" over its end (tab_drag_out.rs)
             .h(px(size::TAB_BAR))
@@ -9167,7 +9173,9 @@ impl Workspace {
                 }
             }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleCommandBar, window, cx| {
-                ws.bar_pinned = !ws.bar_pinned;
+                // In the focus view it is asked for, whatever it was before.
+                ws.bar_pinned = !ws.bar_pinned || ws.bare(MAIN_STRIP);
+                ws.bars_back(MAIN_STRIP);
                 ws.bar_peek = false;
                 ws.save_settings();
                 ws.refocus_active(window, cx);
@@ -9182,7 +9190,7 @@ impl Workspace {
                 },
             ))
             .on_action(Self::unasked(cx, |ws, _: &ShowCommandBar, _, cx| {
-                if !ws.bar_pinned {
+                if !ws.bar_pinned || ws.bare(MAIN_STRIP) {
                     ws.bar_peek = !ws.bar_peek;
                     cx.notify();
                 }
@@ -9298,6 +9306,9 @@ impl Workspace {
             .on_action(cx.listener(|_, _: &Minimize, window, _| window.minimize_window()))
             // Issue #337: the window's own full screen (macOS: its own Space). The layout follows the new size.
             .on_action(cx.listener(|_, _: &ToggleFullScreen, window, _| window.toggle_fullscreen()))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleFocusView, window, cx| {
+                ws.toggle_focus_view(window, cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleSidebar, _, cx| {
                 ws.toggle_sidebar(cx)
             }))
@@ -9514,6 +9525,7 @@ impl Render for Workspace {
         if self.split_drag.is_some() && !cx.has_active_drag() {
             self.settle_split_drag(cx);
         }
+        self.settle_focus_view(MAIN_STRIP, window, cx);
         self.settle_tab_drag(cx);
         self.end_lost_side_drag(cx);
         self.keyboard_leaves_panel(strips::WinId::MAIN, cx);
@@ -9553,10 +9565,10 @@ impl Render for Workspace {
             Some(t) => t.view().map(|v| v.into_any_element()),
             None => None,
         };
-        let bar = self
-            .bar_pinned
+        let bare = self.bare(strip);
+        let bar = (self.bar_pinned && !bare)
             .then(|| self.command_bar(false, window, cx).into_any_element());
-        let peek = (!self.bar_pinned && self.bar_peek)
+        let peek = ((!self.bar_pinned || bare) && self.bar_peek)
             .then(|| self.command_bar(true, window, cx).into_any_element());
         let edges = self.csd_resize_edges(strips::WinId::MAIN, window);
         // Every overlay drawn above the tab content this frame, in drawing order: one list is both what is drawn and
@@ -9692,18 +9704,22 @@ impl Render for Workspace {
                                 .children(self.rescue_bar(cx))
                                 .children(self.restore_bar(cx))
                                 .child(self.with_dock(strip, content, window, cx))
-                                .child(self.status_bar(window, cx)),
+                                .when(!bare || self.marks_must_show(cx), |d| {
+                                    d.child(self.status_bar(window, cx))
+                                }),
                             window,
                             cx,
                         ),
                     )
                     // Last: it lies over what is on both sides of the strip.
-                    .child(self.side_arrow(
-                        side_handle::Panel::Sessions,
-                        strip,
-                        self.sidebar_w(window),
-                        cx,
-                    )),
+                    .children((!bare).then(|| {
+                        self.side_arrow(
+                            side_handle::Panel::Sessions,
+                            strip,
+                            self.sidebar_w(window),
+                            cx,
+                        )
+                    })),
             )
             .children(peek)
             .children(edges)
@@ -12340,11 +12356,12 @@ impl Workspace {
     fn command_checked(&self, s: usize, id: &str, cx: &App) -> bool {
         use crate::app_settings::ThemeChoice as T;
         match id {
-            "a-sidebar" => self.sidebar_open,
+            "a-sidebar" => self.sidebar_drawn(),
+            "a-focus-view" => self.bare(s),
             "a-ssh-config" => self.tree.show_ssh_config,
             "a-files" => self.dock_visible(s, cx),
             "a-files-auto" => self.files_auto,
-            "a-history-panel" => self.history.on && self.sidebar_open,
+            "a-history-panel" => self.history.on && self.sidebar_drawn(),
             "a-monitor-panel" => self.side_shown(sidebar_history::Side::Monitor),
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-details" => self.side_shown(sidebar_history::Side::Details),
@@ -12365,7 +12382,7 @@ impl Workspace {
             "a-group-fold" => (self.tabs.get(self.active_of(s)))
                 .and_then(|t| self.groups.group_of(t.key()))
                 .is_some_and(|g| g.folded),
-            "a-bar-pin" => self.bar_pinned,
+            "a-bar-pin" => self.bar_pinned && !self.bare(MAIN_STRIP),
             "a-bar-labels" => self.bar_labels,
             "a-drop-terminal" => self.drop_shown(),
             "a-multi" => {

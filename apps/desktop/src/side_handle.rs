@@ -136,7 +136,7 @@ impl Workspace {
     pub(super) fn sidebar_drawn(&self) -> bool {
         match &self.side_drag {
             Some(d) if d.panel == Panel::Sessions => d.open,
-            _ => self.sidebar_open,
+            _ => self.sidebar_open && !self.bare(MAIN_STRIP),
         }
     }
 
@@ -718,7 +718,9 @@ impl Workspace {
 
     /// View > Sessions sidebar, its shortcut, and the arrow of its handle.
     pub(super) fn toggle_sidebar(&mut self, cx: &mut Context<Self>) {
-        self.sidebar_open = !self.sidebar_open;
+        // In the focus view it is asked for, whatever it was before.
+        self.sidebar_open = !self.sidebar_drawn();
+        self.bars_back(MAIN_STRIP);
         self.panel_closes(vec![WinId::MAIN]);
         // Issue #212 item 6: the next start opens the same way.
         self.save_settings();

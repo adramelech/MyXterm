@@ -192,6 +192,7 @@ actions!(
         ZoomReset,
         Minimize,
         ToggleFullScreen,
+        ToggleFocusView,
         ToggleSidebar,
         ToggleSshConfigHosts,
         FoldLocal,

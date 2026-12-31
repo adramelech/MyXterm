@@ -27,6 +27,7 @@ cmd-- ZoomOut
 cmd-0 ZoomReset
 cmd-b ToggleSidebar
 ctrl-cmd-f ToggleFullScreen
+ctrl-cmd-shift-f ToggleFocusView
 ctrl-cmd-l LockApp
 cmd-shift-m OpenCommander
 cmd-shift-l ToggleFiles
@@ -104,6 +105,7 @@ ctrl-- ZoomOut
 ctrl-0 ZoomReset
 ctrl-shift-b ToggleSidebar
 f11 ToggleFullScreen
+alt-shift-f11 ToggleFocusView
 ctrl-shift-f12 LockApp
 ctrl-shift-m OpenCommander
 ctrl-shift-l ToggleFiles

@@ -99,6 +99,8 @@ pub(super) struct Strip {
     pub(super) list_scroll: gpui::UniformListScrollHandle,
     /// Where a detached window is, for the last session (window_restore.rs).
     pub(super) place: crate::window_geometry::Tracker,
+    /// Only the panes are drawn (focus_view.rs).
+    pub(super) focus_view: super::focus_view::FocusView,
 }
 
 impl Strip {
@@ -113,6 +115,7 @@ impl Strip {
             seen_focus: None,
             list_scroll: Default::default(),
             place: crate::window_geometry::Tracker::beside(None, None),
+            focus_view: Default::default(),
         }
     }
 }

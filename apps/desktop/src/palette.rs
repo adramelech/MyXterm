@@ -55,7 +55,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     ],
     &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
     &["a-theme-system"],
-    &["a-fullscreen"],
+    &["a-fullscreen", "a-focus-view"],
     // Pane
     &["a-split-r", "a-split-d", "a-layout"],
     &["a-log", "a-notes"],
@@ -737,6 +737,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "maximize",
             tr!(ctx = "view menu", "Full screen"),
             ToggleFullScreen
+        ),
+        c!(
+            "a-focus-view",
+            VIEW,
+            "maximize",
+            tr!(ctx = "view menu", "Focus view"),
+            ToggleFocusView
         ),
         c!(
             "a-sidebar",

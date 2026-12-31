@@ -70,6 +70,7 @@ impl Workspace {
     /// The palette's "Widen / Narrow the sidebar". A hidden one is shown first, so the step is seen.
     pub(super) fn step_sidebar(&mut self, by: f32, window: &Window, cx: &mut Context<Self>) {
         self.sidebar_open = true;
+        self.bars_back(strips::MAIN_STRIP);
         let vw = f32::from(window.viewport_size().width);
         let w = width_in(vw, Some(self.sidebar_w(window) + by));
         self.set_side_width(side_handle::Panel::Sessions, Some(w), cx);

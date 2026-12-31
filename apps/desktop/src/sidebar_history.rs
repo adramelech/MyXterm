@@ -175,7 +175,7 @@ impl Workspace {
     }
 
     pub(super) fn side_shown(&self, side: Side) -> bool {
-        self.history.on && self.sidebar_open && self.history.side == side
+        self.history.on && self.sidebar_drawn() && self.history.side == side
     }
 
     /// Shows `side`, also when the sidebar was hidden.
@@ -196,6 +196,7 @@ impl Workspace {
         }
         if self.history.on {
             self.sidebar_open = true;
+            self.bars_back(strips::MAIN_STRIP);
             if side == Side::Snippets {
                 // An error is shown by the panel.
                 let _ = self.snippets();

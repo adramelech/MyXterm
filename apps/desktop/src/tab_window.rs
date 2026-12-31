@@ -735,6 +735,7 @@ impl Workspace {
         hooks::count_render(window);
         let win = self.strips[s].win;
         self.watch_focus(s, window, cx);
+        self.settle_focus_view(s, window, cx);
         self.settle_tab_drag(cx);
         self.end_lost_side_drag(cx);
         self.keyboard_leaves_panel(win, cx);
@@ -763,7 +764,9 @@ impl Workspace {
         Self::bind_actions(root, cx)
             .children(self.tab_bar(s, window, cx))
             .child(self.with_tab_list(s, self.with_dock(s, content, window, cx), window, cx))
-            .child(self.status_bar(window, cx))
+            .when(!self.bare(s) || self.marks_must_show(cx), |d| {
+                d.child(self.status_bar(window, cx))
+            })
             .children(edges)
             .child(self.input_watch())
             .when_some(self.history_sheet_in(win), |d, h| d.child(h))

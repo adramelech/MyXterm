@@ -27,7 +27,7 @@ impl Workspace {
 
     /// The width left for the tab's content and the Files panel in `window`.
     pub(super) fn tab_area(&self, window: &Window) -> f32 {
-        let list = if self.tabs_drawn_at_side() {
+        let list = if self.tabs_drawn_at_side() && !self.bare(self.strip_in(window)) {
             self.tab_list_w(window) + side_handle::W
         } else {
             0.0
@@ -44,6 +44,7 @@ impl Workspace {
             return;
         }
         self.tabs_side = on;
+        (0..self.strips.len()).for_each(|s| self.bars_back(s));
         self.save_settings();
         cx.notify();
     }
@@ -56,7 +57,7 @@ impl Workspace {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> gpui::Div {
-        if !self.tabs_drawn_at_side() {
+        if !self.tabs_drawn_at_side() || self.bare(s) {
             // Also while the list is dragged shut: its handle's row must follow the pointer back.
             return Self::follow_handle(content, side_handle::Panel::Tabs, cx);
         }
