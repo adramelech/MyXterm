@@ -32,6 +32,7 @@ pub mod forwards;
 pub mod inside;
 pub mod own_x;
 pub mod replaced;
+pub mod root_step;
 pub mod seen_keys;
 pub mod shell;
 #[cfg(unix)]

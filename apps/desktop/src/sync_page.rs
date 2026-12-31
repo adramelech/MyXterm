@@ -323,6 +323,7 @@ pub(super) fn add_text(a: &Add) -> String {
         Add::ProxyCredential => {
             tr!(ctx = "sync: this computer adds", "a saved proxy password").into()
         }
+        Add::RootPassword => tr!(ctx = "sync: this computer adds", "a saved root password").into(),
         Add::GatewayCredential => {
             tr!(ctx = "sync: this computer adds", "a saved gateway password").into()
         }

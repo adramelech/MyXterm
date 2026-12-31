@@ -233,6 +233,7 @@ mod tests {
             container: None,
             team: false,
             files: None,
+            root: None,
         })
     }
 

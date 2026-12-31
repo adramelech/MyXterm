@@ -345,6 +345,25 @@ pub struct SshOptions {
     /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub env: Vec<String>,
+    /// "Send root password" (AUTO-107): what the button beside the question of `su -` or `sudo -i` sends. The user's
+    /// choice on this computer: never from an import, a sync, a team or a restored backup. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub root_password: Option<RootPassword>,
+}
+
+/// The saved password a session may send to `su` or `sudo` ([`SshOptions::root_password`]). Whether it may be typed into a
+/// terminal at all, and for which host, is in the credential itself, where no file can say otherwise.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RootPassword {
+    /// Id of the named credential.
+    pub credential: String,
+    /// The host's keys when it was chosen (SHA-256 fingerprints): with another key nothing is offered.
+    pub keys: Vec<String>,
+    /// It was sent, and nobody knows whether it was right: not offered again until the user says so, or wrong passwords
+    /// add up until the account is locked.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub unsure: bool,
 }
 
 /// What the remote X programs may do in MyXterm's own X server ([`SshOptions::x11_own`]).

@@ -173,6 +173,9 @@ pub enum Error {
         id: String,
         prod: bool,
     },
+    /// The password would be typed into a terminal (AUTO-107), and one of the conditions of [`Destination::in_band`] isn't
+    /// met.
+    NotIntoTerminal(String),
     /// An any-host credential (no host list, or only `*` patterns) is never released to a PROD session.
     AnyHostToProd(String),
     /// The destination needs a credential that names this host exactly (a jump hop's own credential); this one only
@@ -256,6 +259,10 @@ impl std::fmt::Display for Error {
             Error::Unencrypted { id, prod: false } => write!(
                 f,
                 "credential `{id}` may not be sent unencrypted: tick \"May be sent unencrypted\" for it in Credentials (it also needs an explicit host)"
+            ),
+            Error::NotIntoTerminal(id) => write!(
+                f,
+                "credential `{id}` may not be typed into this terminal: it needs \"May be typed into a terminal\", this very host in its list, and the right user name"
             ),
             Error::AnyHostToProd(id) => write!(
                 f,
@@ -642,6 +649,7 @@ mod tests {
             prod: false,
             exact_scope: false,
             confirmed: false,
+            in_band: false,
         };
         let reloaded =
             CredentialStore::load(dir.join("credentials.toml"), platform_store()).expect("reload");

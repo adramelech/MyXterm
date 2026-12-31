@@ -264,6 +264,7 @@ actions!(
         OpenTunnels,
         SendBreak,
         SendSavedPassword,
+        SendRootPassword,
         DismissPaneNotes,
         StartXQuartz,
         OpenNetTools,
@@ -1281,6 +1282,7 @@ mod tests {
             "MoveTabRight",
             "SendBreak",
             "SendSavedPassword",
+            "SendRootPassword",
         ] {
             assert!(
                 b.iter().any(|kb| kb.action().name().ends_with(action)),

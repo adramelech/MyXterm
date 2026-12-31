@@ -1096,6 +1096,11 @@ src = "The file channel is closed. Nothing was uploaded."
 tgt = "Файловый канал закрыт. Ничего не загружено."
 draft = "machine"
 
+[msg.0850c902c67d366f]
+src = "MyXterm shows a button beside the password question of this session. It types “{label}” into the terminal of {host}, once for each press and never by itself. Whoever controls your account on that server can imitate the question and gets the password, just as when you type it. Allow it for this password?"
+tgt = "MyXterm показывает кнопку рядом с запросом пароля в этой сессии. Она вводит «{label}» в терминал {host}, один раз на каждое нажатие и никогда сама. Тот, кто управляет вашей учётной записью на этом сервере, может подделать запрос и получит пароль, как и при вводе вручную. Разрешить для этого пароля?"
+draft = "machine"
+
 [msg.0854de1aa0c88477]
 src = "The text is too long to type ({n} characters, the limit is {max}). Send it as a file."
 tgt = "Текст слишком длинный для набора ({n} символов, предел {max}). Передайте его файлом."
@@ -1331,6 +1336,11 @@ draft = "machine"
 [msg.09f13e1c1396eeeb]
 src = "Show the file"
 tgt = "Показать файл"
+draft = "machine"
+
+[msg.0a04b5c2910e321c]
+src = "PROD: send the root password to {host}?"
+tgt = "PROD: отправить пароль root на {host}?"
 draft = "machine"
 
 [msg.0a080bd571b3112e]
@@ -3353,6 +3363,11 @@ src = "Both"
 tgt = "Оба"
 draft = "machine"
 
+[msg.1b050b303e1ef1a4]
+src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. Works with both SSH engines."
+tgt = "Запускается вместо оболочки входа, поэтому выход из root завершает сессию. su спрашивает пароль root, sudo — ваш, во вкладке: введите его там. Работает с обоими движками SSH."
+draft = "machine"
+
 [msg.1b105077d1770e81]
 src = "The sync folder isn't here now: a drive that isn't connected, or a cloud app that isn't running. Your sessions are untouched, and sync goes on when it is back."
 tgt = "Папки синхронизации сейчас нет: не подключён диск или не запущено облачное приложение. Ваши сессии не тронуты; синхронизация продолжится, когда папка появится."
@@ -4417,6 +4432,11 @@ src = "Verify chain"
 tgt = "Проверить цепочку"
 draft = "machine"
 
+[msg.22e63bb9a119ede1]
+src = "The server refused the saved root password. It isn't offered again until you say so in the session."
+tgt = "Сервер отклонил сохранённый пароль root. Он не будет предложен снова, пока вы не подтвердите его в сессии."
+draft = "machine"
+
 [msg.23041c044a7737e2]
 src = "Your name, as the team sees it"
 tgt = "Ваше имя, каким его видит команда"
@@ -5212,6 +5232,11 @@ draft = "machine"
 [msg.28bd581bc53a4619]
 src = "There is no Trash for this folder: this is permanent."
 tgt = "Для этой папки нет Корзины: удаление необратимо."
+draft = "machine"
+
+[msg.28c0fddec493d7e5]
+src = "This password can't be used here: {why}"
+tgt = "Этот пароль нельзя использовать здесь: {why}"
 draft = "machine"
 
 [msg.28c2a3c4f9aa28f1]
@@ -6521,6 +6546,12 @@ src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XM
 tgt = "KiTTY: папка Sessions или экспорт реестра. SuperPuTTY: Sessions.XML."
 draft = "machine"
 
+[msg.33166149ff9d337c]
+ctx = "identity strip"
+src = "su to root at sign-in"
+tgt = "su в root при входе"
+draft = "machine"
+
 [msg.331a8525f1ffc356]
 src = "Not checked: too many checks in the last 5 minutes. You can still decide."
 tgt = "Не проверено: слишком много проверок за последние 5 минут. Решение принять всё равно можно."
@@ -7055,6 +7086,11 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "Перенаправить удалённый порт на этот компьютер (например, базу данных или веб-консоль за бастионом) или запустить прокси SOCKS."
 draft = "machine"
 
+[msg.37e503c21dcd6dca]
+src = "With a password chosen, a button beside su's question types it once you press it. The login has to name this host and be root's."
+tgt = "Если пароль выбран, кнопка рядом с запросом su вводит его по вашему нажатию. В данных для входа должен быть указан этот хост и пользователь root."
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -7299,6 +7335,11 @@ src = "Login"
 tgt = "Учётные данные"
 draft = "machine"
 
+[msg.399ab74168b01d92]
+src = "Root password for the button"
+tgt = "Пароль root для кнопки"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "Для правки нужен SFTP: через SCP файл нельзя заменить безопасно. Скачайте его."
@@ -7451,6 +7492,11 @@ draft = "machine"
 ctx = "a device of a tailnet"
 src = "offline"
 tgt = "не в сети"
+draft = "machine"
+
+[msg.3ab7c51ebb5ca839]
+src = "Only with the built-in SSH engine: with the system's ssh, MyXterm can't make sure that the question comes from the right server."
+tgt = "Только со встроенным движком SSH: с системным ssh MyXterm не может убедиться, что запрос приходит от нужного сервера."
 draft = "machine"
 
 [msg.3ad3e5062b24c023]
@@ -8192,6 +8238,12 @@ src = "S3 over http · not encrypted"
 tgt = "S3 по http · без шифрования"
 draft = "machine"
 
+[msg.40803afed8f4825f]
+ctx = "identity strip"
+src = "sudo to root at sign-in"
+tgt = "sudo в root при входе"
+draft = "machine"
+
 [msg.40817e12a084c0d6]
 src = "Windows key in RDP tabs"
 tgt = "Клавиша Windows во вкладках RDP"
@@ -8248,6 +8300,11 @@ draft = "machine"
 [msg.40d10221b2176ee3]
 src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
 tgt = "Также раскрашивает IP- и MAC-адреса, имена интерфейсов, URL и слова вроде ok или running — как это делает MobaXterm. В более пёстром режиме каждая строка сетевого вывода получает несколько цветов."
+draft = "machine"
+
+[msg.40d3bb8c68dd0e58]
+src = "Don't allow"
+tgt = "Не разрешать"
 draft = "machine"
 
 [msg.40d48c0c6fb64f78]
@@ -9119,6 +9176,11 @@ src = "Files aren't available for this tab yet"
 tgt = "Файлы для этой вкладки пока недоступны"
 draft = "machine"
 
+[msg.475e1d1f0fb272b8]
+src = "It was sent, and the server refused it or the connection ended before that was known. The button stays away until you say that the password is right: wrong ones can lock the account."
+tgt = "Пароль был отправлен, и сервер его отклонил или соединение прервалось раньше, чем это стало известно. Кнопки не будет, пока вы не подтвердите, что пароль верный: неверные могут заблокировать учётную запись."
+draft = "machine"
+
 [msg.475f419324eb3d61]
 src = "system default"
 tgt = "по умолчанию в системе"
@@ -9643,6 +9705,12 @@ draft = "machine"
 [msg.4af0f1e75b5bbe61]
 src = "Its SELinux label can't be kept: a service may no longer be allowed to read it."
 tgt = "Метку SELinux не удастся сохранить: службе может быть запрещено читать этот файл."
+draft = "machine"
+
+[msg.4b2002fffad94aa0]
+ctx = "sync: this computer adds"
+src = "a saved root password"
+tgt = "сохранённый пароль root"
 draft = "machine"
 
 [msg.4b22ee48ac2f9651]
@@ -10498,6 +10566,11 @@ draft = "machine"
 [msg.51dfe1f2c80176a6]
 src = "Line times in this pane"
 tgt = "Время строк в этой панели"
+draft = "machine"
+
+[msg.51e0b06eaab129d5]
+src = "Not sent: the question has changed meanwhile"
+tgt = "Не отправлено: запрос за это время изменился"
 draft = "machine"
 
 [msg.51e63bc1e434a748]
@@ -11515,6 +11588,11 @@ src = "The new list: {people}."
 tgt = "Новый список: {people}."
 draft = "machine"
 
+[msg.59389450841640a0]
+src = "Types the saved password into this question, once. Never sent by itself. A server that somebody else controls can imitate the question."
+tgt = "Вводит сохранённый пароль в этот запрос один раз. Никогда не отправляется сам. Сервер, которым управляет кто-то другой, может подделать запрос."
+draft = "machine"
+
 [msg.593c1f34fb4877f0]
 src = "I asked them. Agree"
 tgt = "Я спросил. Согласиться"
@@ -11882,6 +11960,11 @@ draft = "machine"
 [msg.5c0e6b264a6cc8ad]
 src = "Its file isn't signed any more: somebody has changed it outside MyXterm."
 tgt = "Её файл больше не подписан: кто-то изменил его вне MyXterm."
+draft = "machine"
+
+[msg.5c1fae5f8bae0e5a]
+src = "Allow"
+tgt = "Разрешить"
 draft = "machine"
 
 [msg.5c2377d02b57322d]
@@ -13599,6 +13682,11 @@ src = "All {n} workspaces…"
 tgt = "Все рабочие области ({n})…"
 draft = "machine"
 
+[msg.6a71e29f199d64e9]
+src = "The root passwords chosen in its sessions were left out: choose them again where you need them."
+tgt = "Пароли root, выбранные в её сессиях, не восстановлены: выберите их снова там, где они нужны."
+draft = "machine"
+
 [msg.6a787cc66e80b228]
 src = "via tab {title}"
 tgt = "через вкладку {title}"
@@ -13802,6 +13890,11 @@ draft = "machine"
 [msg.6c5b740c6e102708]
 src = "A proxy asked for a sign-in: refused. Web tabs don't sign in to proxies."
 tgt = "Прокси запросил вход: отказано. Веб-вкладки не входят в прокси."
+draft = "machine"
+
+[msg.6c639d10bb364d5e]
+src = "Sent the saved root password"
+tgt = "Сохранённый пароль root отправлен"
 draft = "machine"
 
 [msg.6c6bc8ba0430cd07]
@@ -15523,6 +15616,11 @@ src = "Sessions that will use them: {n}"
 tgt = "Сессий, которые будут их использовать: {n}"
 draft = "machine"
 
+[msg.791ee5474e47665f]
+src = "Saved root password not offered: no known question came"
+tgt = "Сохранённый пароль root не предложен: известного запроса не было"
+draft = "machine"
+
 [msg.79395790698e1627]
 src = "Line {line} stays as it is, its key can't be read: {why}"
 tgt = "Строка {line} остаётся как есть, её ключ нельзя прочитать: {why}"
@@ -15965,6 +16063,11 @@ src = "Connect without TLS…"
 tgt = "Подключиться без TLS…"
 draft = "machine"
 
+[msg.7cd247b23d70e0c1]
+src = "Whether the saved root password was right isn't known. It isn't offered again until you say so in the session."
+tgt = "Неизвестно, был ли сохранённый пароль root верным. Он не будет предложен снова, пока вы не подтвердите его в сессии."
+draft = "machine"
+
 [msg.7cdc6c71835bc4be]
 src = "“{name}”: {colour}, production-like (PROD guards)."
 tgt = "«{name}»: {colour}, как PROD (защита PROD)."
@@ -16049,6 +16152,11 @@ draft = "machine"
 [msg.7d512ef419b702bc]
 src = "The invitation is on the clipboard. It holds no secret, but send it on a way you trust: a chat you already use, not a file in the folder."
 tgt = "Приглашение в буфере обмена. Секретов в нём нет, но отправляйте его путём, которому доверяете: в привычном чате, а не файлом в этой папке."
+draft = "machine"
+
+[msg.7d622102753b9ba9]
+src = "Your password for the button"
+tgt = "Ваш пароль для кнопки"
 draft = "machine"
 
 [msg.7d6459f35f281129]
@@ -17101,6 +17209,11 @@ draft = "machine"
 [msg.85fc3ff747c37a3d]
 src = "PROD {host}: files will leave this production host."
 tgt = "PROD {host}: файлы покинут этот боевой хост."
+draft = "machine"
+
+[msg.8603b9d7cb7e6e0e]
+src = "Click in the terminal to use the saved root password"
+tgt = "Щёлкните в терминале, чтобы использовать сохранённый пароль root"
 draft = "machine"
 
 [msg.8609d86ef7cacdf2]
@@ -18257,6 +18370,11 @@ src = "Make canary"
 tgt = "Сделать канарейкой"
 draft = "machine"
 
+[msg.90bdf881a0fe6fe0]
+src = "Saved root password not offered: you typed"
+tgt = "Сохранённый пароль root не предложен: вы вводили текст"
+draft = "machine"
+
 [msg.90c765c41159783a]
 src = "This computer is in as many teams as it can be."
 tgt = "Этот компьютер уже состоит в наибольшем возможном числе команд."
@@ -18452,6 +18570,11 @@ draft = "machine"
 ctx = "permission bit"
 src = "run"
 tgt = "запуск"
+draft = "machine"
+
+[msg.91f12fa5df9950c9]
+src = "The server showed the password in the terminal. It was blanked here; change it if others could see it."
+tgt = "Сервер показал пароль в терминале. Здесь он стёрт; смените его, если его могли увидеть другие."
 draft = "machine"
 
 [msg.91f57a32863f3cda]
@@ -18791,6 +18914,11 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "память: {n}"
+draft = "machine"
+
+[msg.94ef5549e1117276]
+src = "Send root password"
+tgt = "Отправить пароль root"
 draft = "machine"
 
 [msg.94f3a0812c6528d8]
@@ -20321,6 +20449,11 @@ src = "PROD: MyXterm signs in to the production host {address} with a blank pass
 tgt = "PROD: MyXterm входит на боевой хост {address} с пустым паролем."
 draft = "machine"
 
+[msg.a091662cb0508dc4]
+src = "The password is right: offer it again"
+tgt = "Пароль верный: предлагать снова"
+draft = "machine"
+
 [msg.a0b18e3bbbe66dcf]
 ctx = "tab title"
 src = "About MyXterm"
@@ -20731,6 +20864,11 @@ draft = "machine"
 [msg.a3a37176eac695a9]
 src = "Nothing deleted in the last 30 days."
 tgt = "За последние 30 дней ничего не удалялось."
+draft = "machine"
+
+[msg.a3ae426d93de93ab]
+src = "Saved root password not offered: the question is too old"
+tgt = "Сохранённый пароль root не предложен: запрос слишком старый"
 draft = "machine"
 
 [msg.a3ca510028c96d85]
@@ -23701,6 +23839,11 @@ draft = "machine"
 [msg.ba6db83051d9b94f]
 src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
 tgt = "{send}: отправить   ·   {next}: новая строка   ·   {esc}: закрыть, текст останется"
+draft = "machine"
+
+[msg.ba7496760e8c293d]
+src = "With a password chosen, a button beside sudo's question types it once you press it. The login has to name this host and your user name on it."
+tgt = "Если пароль выбран, кнопка рядом с запросом sudo вводит его по вашему нажатию. В данных для входа должны быть указаны этот хост и ваше имя пользователя на нём."
 draft = "machine"
 
 [msg.ba78d7804e6bc1e9]
@@ -27735,6 +27878,11 @@ src = "Automatic reconnect stopped: the host key needs you. Press R."
 tgt = "Автоподключение остановлено: ключ хоста требует вашего решения. Нажмите R."
 draft = "machine"
 
+[msg.d79d27b12779e8bc]
+src = "the root password was chosen for another host or port: choose it again, or choose none"
+tgt = "пароль root был выбран для другого хоста или порта: выберите его снова или не выбирайте никакой"
+draft = "machine"
+
 [msg.d7a66a729c0ff6b1]
 src = "Add a client for:"
 tgt = "Добавить клиент для:"
@@ -28943,6 +29091,11 @@ src = "Target"
 tgt = "Цель"
 draft = "machine"
 
+[msg.e17cbce02946edc5]
+src = "Switch this session to the built-in engine"
+tgt = "Переключить эту сессию на встроенный движок"
+draft = "machine"
+
 [msg.e18016946879fdb7]
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 tgt = "На этом компьютере нет kubectl, или он не там, где ищет MyXterm: в папках PATH и обычных местах."
@@ -29302,6 +29455,11 @@ draft = "machine"
 [msg.e3fb7ff919cf2e26]
 src = "You aren't allowed to do that in this team."
 tgt = "В этой команде вам это не разрешено."
+draft = "machine"
+
+[msg.e4135a34aa6ec69b]
+src = "MyXterm doesn't know this server's key yet. Connect once, check the key, then choose the password."
+tgt = "MyXterm ещё не знает ключ этого сервера. Подключитесь один раз, проверьте ключ, затем выберите пароль."
 draft = "machine"
 
 [msg.e41ab2bffd6c113d]
@@ -30704,6 +30862,11 @@ src = "only the built-in SSH engine reconnects by itself"
 tgt = "сам переподключается только встроенный SSH-движок"
 draft = "machine"
 
+[msg.ed3cd16d202aaf7c]
+src = "Not sent: the pane takes no input now"
+tgt = "Не отправлено: панель сейчас не принимает ввод"
+draft = "machine"
+
 [msg.ed3e19d375fe73c2]
 src = "Its folder can't be read now: {error}. Your sessions are untouched."
 tgt = "Её папку сейчас не прочитать: {error}. Ваши сессии не тронуты."
@@ -31877,6 +32040,11 @@ draft = "machine"
 [msg.f6a232f7d1efa923]
 src = "the host key can't be verified"
 tgt = "ключ хоста нельзя проверить"
+draft = "machine"
+
+[msg.f6b49cc311a9a4fb]
+src = "Turned off by your administrator."
+tgt = "Отключено вашим администратором."
 draft = "machine"
 
 [msg.f6ba22baa87153d8]

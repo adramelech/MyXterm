@@ -317,6 +317,7 @@ fn powers(from: &Entry, to: &mut Entry) {
     b.legacy = a.legacy;
     b.forwards.clone_from(&a.forwards);
     b.env.clone_from(&a.env);
+    b.root_password.clone_from(&a.root_password);
     let (a, b) = (&from.desktop, &mut to.desktop);
     if let Some(g) = &mut b.gateway {
         let was = a.gateway.as_ref();

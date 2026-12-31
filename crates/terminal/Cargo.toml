@@ -22,6 +22,8 @@ myxterm-elevation = { path = "../elevation" }
 # The PTY wrappers: on Unix the tap that lets the OSC 7 watcher see output before the parser, on Windows the one that
 # reads a child's last output before its exit is handled. Their own crate, the only unsafe forwarding.
 myxterm-pty-tap = { path = "../pty-tap" }
+# A password that is written into the session on a press (AUTO-107) leaves no copy behind.
+zeroize = "1.7"
 
 [target.'cfg(unix)'.dependencies]
 # The open-file limit (BUG-045): safe getrlimit/setrlimit and errno values. Already in the graph (alacritty's PTY).

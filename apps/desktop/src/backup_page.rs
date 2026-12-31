@@ -252,13 +252,19 @@ fn restore_card(s: &Snapshot, file: bool, prod: usize) -> sidebar_tree::Confirm 
 fn start_text(s: &Start) -> Option<(String, bool)> {
     match s {
         Start::Nothing => None,
-        Start::Restored(r) => Some((
-            tr!(
+        Start::Restored(r) => {
+            let mut text = tr!(
                 "Restored from the backup of {date}. The state before it is kept under Settings > Backups.",
                 date = when(r.created)
-            ),
-            false,
-        )),
+            );
+            if r.root_passwords > 0 {
+                text.push(' ');
+                text.push_str(tr!(
+                    "The root passwords chosen in its sessions were left out: choose them again where you need them."
+                ));
+            }
+            Some((text, false))
+        }
         Start::NotAlone => Some((
             tr!(
                 "The backup was not restored: another MyXterm is running. Close every MyXterm, then start it again; the restore still waits."

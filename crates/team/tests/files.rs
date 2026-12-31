@@ -69,6 +69,11 @@ fn full() -> Entry {
             files_only: true,
             certificate_file: s("MARK/cert"),
             env: vec!["MARK_NAME=MARK".into()],
+            root_password: Some(RootPassword {
+                credential: "MARKroot".into(),
+                keys: vec!["MARK key".into()],
+                unsure: true,
+            }),
         },
         serial: SerialOptions {
             port: "MARK".into(),

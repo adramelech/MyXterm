@@ -641,6 +641,7 @@ impl Core {
                 exact_scope: false,
                 // Only reached after a Yes on the card when it was shown.
                 confirmed: asked,
+                in_band: false,
             },
         );
         if !plan.still.holds() {

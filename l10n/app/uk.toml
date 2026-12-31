@@ -1107,6 +1107,11 @@ src = "The file channel is closed. Nothing was uploaded."
 tgt = "Файловий канал закрито. Нічого не завантажено."
 draft = "machine"
 
+[msg.0850c902c67d366f]
+src = "MyXterm shows a button beside the password question of this session. It types “{label}” into the terminal of {host}, once for each press and never by itself. Whoever controls your account on that server can imitate the question and gets the password, just as when you type it. Allow it for this password?"
+tgt = "MyXterm показує кнопку поруч із запитом пароля в цьому сеансі. Вона вводить «{label}» у термінал {host}, один раз на кожне натискання й ніколи сама. Той, хто керує вашим обліковим записом на цьому сервері, може підробити запит і отримає пароль, як і під час введення вручну. Дозволити для цього пароля?"
+draft = "machine"
+
 [msg.0854de1aa0c88477]
 src = "The text is too long to type ({n} characters, the limit is {max}). Send it as a file."
 tgt = "Текст задовгий для набору ({n} символів, межа {max}). Передайте його файлом."
@@ -1343,6 +1348,11 @@ draft = "machine"
 [msg.09f13e1c1396eeeb]
 src = "Show the file"
 tgt = "Показати файл"
+draft = "machine"
+
+[msg.0a04b5c2910e321c]
+src = "PROD: send the root password to {host}?"
+tgt = "PROD: надіслати пароль root на {host}?"
 draft = "machine"
 
 [msg.0a080bd571b3112e]
@@ -3367,6 +3377,11 @@ src = "Both"
 tgt = "Обидва"
 draft = "machine"
 
+[msg.1b050b303e1ef1a4]
+src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. Works with both SSH engines."
+tgt = "Запускається замість оболонки входу, тому вихід із root завершує сеанс. su запитує пароль root, sudo — ваш, у вкладці: введіть його там. Працює з обома рушіями SSH."
+draft = "machine"
+
 [msg.1b105077d1770e81]
 src = "The sync folder isn't here now: a drive that isn't connected, or a cloud app that isn't running. Your sessions are untouched, and sync goes on when it is back."
 tgt = "Папки синхронізації зараз немає: не під’єднано диск або не запущено хмарний застосунок. Ваші сеанси не змінено; синхронізація продовжиться, коли папка з’явиться."
@@ -4434,6 +4449,11 @@ src = "Verify chain"
 tgt = "Перевірити ланцюжок"
 draft = "machine"
 
+[msg.22e63bb9a119ede1]
+src = "The server refused the saved root password. It isn't offered again until you say so in the session."
+tgt = "Сервер відхилив збережений пароль root. Його не буде запропоновано знову, доки ви не підтвердите його в сеансі."
+draft = "machine"
+
 [msg.23041c044a7737e2]
 src = "Your name, as the team sees it"
 tgt = "Ваше ім’я, яким його бачить команда"
@@ -5230,6 +5250,11 @@ draft = "machine"
 [msg.28bd581bc53a4619]
 src = "There is no Trash for this folder: this is permanent."
 tgt = "Для цієї папки немає Кошика: видалення безповоротне."
+draft = "machine"
+
+[msg.28c0fddec493d7e5]
+src = "This password can't be used here: {why}"
+tgt = "Цей пароль не можна використати тут: {why}"
 draft = "machine"
 
 [msg.28c2a3c4f9aa28f1]
@@ -6539,6 +6564,12 @@ src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XM
 tgt = "KiTTY: тека Sessions або експорт реєстру. SuperPuTTY: Sessions.XML."
 draft = "machine"
 
+[msg.33166149ff9d337c]
+ctx = "identity strip"
+src = "su to root at sign-in"
+tgt = "su у root під час входу"
+draft = "machine"
+
 [msg.331a8525f1ffc356]
 src = "Not checked: too many checks in the last 5 minutes. You can still decide."
 tgt = "Не перевірено: забагато перевірок за останні 5 хвилин. Рішення все одно можна прийняти."
@@ -7073,6 +7104,11 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "Переспрямуйте віддалений порт на цей комп’ютер (наприклад, базу даних або веб-консоль за бастіоном) або запустіть проксі SOCKS."
 draft = "machine"
 
+[msg.37e503c21dcd6dca]
+src = "With a password chosen, a button beside su's question types it once you press it. The login has to name this host and be root's."
+tgt = "Якщо пароль вибрано, кнопка поруч із запитом su вводить його після вашого натискання. У даних для входу має бути вказано цей хост і користувача root."
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -7317,6 +7353,11 @@ src = "Login"
 tgt = "Облікові дані"
 draft = "machine"
 
+[msg.399ab74168b01d92]
+src = "Root password for the button"
+tgt = "Пароль root для кнопки"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "Для редагування потрібен SFTP: через SCP файл не можна безпечно замінити. Натомість завантажте його."
@@ -7469,6 +7510,11 @@ draft = "machine"
 ctx = "a device of a tailnet"
 src = "offline"
 tgt = "не в мережі"
+draft = "machine"
+
+[msg.3ab7c51ebb5ca839]
+src = "Only with the built-in SSH engine: with the system's ssh, MyXterm can't make sure that the question comes from the right server."
+tgt = "Лише з вбудованим рушієм SSH: із системним ssh MyXterm не може переконатися, що запит надходить від потрібного сервера."
 draft = "machine"
 
 [msg.3ad3e5062b24c023]
@@ -8210,6 +8256,12 @@ src = "S3 over http · not encrypted"
 tgt = "S3 через http · без шифрування"
 draft = "machine"
 
+[msg.40803afed8f4825f]
+ctx = "identity strip"
+src = "sudo to root at sign-in"
+tgt = "sudo у root під час входу"
+draft = "machine"
+
 [msg.40817e12a084c0d6]
 src = "Windows key in RDP tabs"
 tgt = "Клавіша Windows у вкладках RDP"
@@ -8266,6 +8318,11 @@ draft = "machine"
 [msg.40d10221b2176ee3]
 src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
 tgt = "Також розфарбовує IP- і MAC-адреси, назви інтерфейсів, URL-адреси та слова на кшталт ok чи running, як MobaXterm. Строкатіше: кожен рядок мережевого виводу отримує кілька кольорів."
+draft = "machine"
+
+[msg.40d3bb8c68dd0e58]
+src = "Don't allow"
+tgt = "Не дозволяти"
 draft = "machine"
 
 [msg.40d48c0c6fb64f78]
@@ -9137,6 +9194,11 @@ src = "Files aren't available for this tab yet"
 tgt = "Файли для цієї вкладки поки недоступні"
 draft = "machine"
 
+[msg.475e1d1f0fb272b8]
+src = "It was sent, and the server refused it or the connection ended before that was known. The button stays away until you say that the password is right: wrong ones can lock the account."
+tgt = "Пароль було надіслано, і сервер його відхилив або з’єднання завершилося раніше, ніж це стало відомо. Кнопки не буде, доки ви не підтвердите, що пароль правильний: неправильні можуть заблокувати обліковий запис."
+draft = "machine"
+
 [msg.475f419324eb3d61]
 src = "system default"
 tgt = "як у системі"
@@ -9661,6 +9723,12 @@ draft = "machine"
 [msg.4af0f1e75b5bbe61]
 src = "Its SELinux label can't be kept: a service may no longer be allowed to read it."
 tgt = "Мітку SELinux не вдасться зберегти: службі може бути заборонено читати цей файл."
+draft = "machine"
+
+[msg.4b2002fffad94aa0]
+ctx = "sync: this computer adds"
+src = "a saved root password"
+tgt = "збережений пароль root"
 draft = "machine"
 
 [msg.4b22ee48ac2f9651]
@@ -10516,6 +10584,11 @@ draft = "machine"
 [msg.51dfe1f2c80176a6]
 src = "Line times in this pane"
 tgt = "Час рядків у цій панелі"
+draft = "machine"
+
+[msg.51e0b06eaab129d5]
+src = "Not sent: the question has changed meanwhile"
+tgt = "Не надіслано: запит за цей час змінився"
 draft = "machine"
 
 [msg.51e63bc1e434a748]
@@ -11533,6 +11606,11 @@ src = "The new list: {people}."
 tgt = "Новий список: {people}."
 draft = "machine"
 
+[msg.59389450841640a0]
+src = "Types the saved password into this question, once. Never sent by itself. A server that somebody else controls can imitate the question."
+tgt = "Вводить збережений пароль у цей запит один раз. Ніколи не надсилається сам. Сервер, яким керує хтось інший, може підробити запит."
+draft = "machine"
+
 [msg.593c1f34fb4877f0]
 src = "I asked them. Agree"
 tgt = "Я запитав. Погодитися"
@@ -11900,6 +11978,11 @@ draft = "machine"
 [msg.5c0e6b264a6cc8ad]
 src = "Its file isn't signed any more: somebody has changed it outside MyXterm."
 tgt = "Його файл більше не підписаний: хтось змінив його поза MyXterm."
+draft = "machine"
+
+[msg.5c1fae5f8bae0e5a]
+src = "Allow"
+tgt = "Дозволити"
 draft = "machine"
 
 [msg.5c2377d02b57322d]
@@ -13617,6 +13700,11 @@ src = "All {n} workspaces…"
 tgt = "Усі робочі області ({n})…"
 draft = "machine"
 
+[msg.6a71e29f199d64e9]
+src = "The root passwords chosen in its sessions were left out: choose them again where you need them."
+tgt = "Паролі root, вибрані в її сеансах, не відновлено: виберіть їх знову там, де вони потрібні."
+draft = "machine"
+
 [msg.6a787cc66e80b228]
 src = "via tab {title}"
 tgt = "через вкладку {title}"
@@ -13820,6 +13908,11 @@ draft = "machine"
 [msg.6c5b740c6e102708]
 src = "A proxy asked for a sign-in: refused. Web tabs don't sign in to proxies."
 tgt = "Проксі запросив вхід: відмовлено. Веб-вкладки не входять у проксі."
+draft = "machine"
+
+[msg.6c639d10bb364d5e]
+src = "Sent the saved root password"
+tgt = "Збережений пароль root надіслано"
 draft = "machine"
 
 [msg.6c6bc8ba0430cd07]
@@ -15541,6 +15634,11 @@ src = "Sessions that will use them: {n}"
 tgt = "Сеансів, які їх використовуватимуть: {n}"
 draft = "machine"
 
+[msg.791ee5474e47665f]
+src = "Saved root password not offered: no known question came"
+tgt = "Збережений пароль root не запропоновано: відомого запиту не було"
+draft = "machine"
+
 [msg.79395790698e1627]
 src = "Line {line} stays as it is, its key can't be read: {why}"
 tgt = "Рядок {line} лишається як є, його ключ не вдалося прочитати: {why}"
@@ -15983,6 +16081,11 @@ src = "Connect without TLS…"
 tgt = "Підключитися без TLS…"
 draft = "machine"
 
+[msg.7cd247b23d70e0c1]
+src = "Whether the saved root password was right isn't known. It isn't offered again until you say so in the session."
+tgt = "Невідомо, чи був збережений пароль root правильним. Його не буде запропоновано знову, доки ви не підтвердите його в сеансі."
+draft = "machine"
+
 [msg.7cdc6c71835bc4be]
 src = "“{name}”: {colour}, production-like (PROD guards)."
 tgt = "«{name}»: {colour}, схоже на продакшн (захисти PROD)."
@@ -16067,6 +16170,11 @@ draft = "machine"
 [msg.7d512ef419b702bc]
 src = "The invitation is on the clipboard. It holds no secret, but send it on a way you trust: a chat you already use, not a file in the folder."
 tgt = "Запрошення в буфері обміну. Секретів у ньому немає, але надсилайте його шляхом, якому довіряєте: у звичному чаті, а не файлом у цій папці."
+draft = "machine"
+
+[msg.7d622102753b9ba9]
+src = "Your password for the button"
+tgt = "Ваш пароль для кнопки"
 draft = "machine"
 
 [msg.7d6459f35f281129]
@@ -17119,6 +17227,11 @@ draft = "machine"
 [msg.85fc3ff747c37a3d]
 src = "PROD {host}: files will leave this production host."
 tgt = "PROD {host}: файли залишать цей продакшн-хост."
+draft = "machine"
+
+[msg.8603b9d7cb7e6e0e]
+src = "Click in the terminal to use the saved root password"
+tgt = "Клацніть у терміналі, щоб використати збережений пароль root"
 draft = "machine"
 
 [msg.8609d86ef7cacdf2]
@@ -18275,6 +18388,11 @@ src = "Make canary"
 tgt = "Зробити canary"
 draft = "machine"
 
+[msg.90bdf881a0fe6fe0]
+src = "Saved root password not offered: you typed"
+tgt = "Збережений пароль root не запропоновано: ви вводили текст"
+draft = "machine"
+
 [msg.90c765c41159783a]
 src = "This computer is in as many teams as it can be."
 tgt = "Цей комп’ютер уже в найбільшій можливій кількості команд."
@@ -18470,6 +18588,11 @@ draft = "machine"
 ctx = "permission bit"
 src = "run"
 tgt = "виконання"
+draft = "machine"
+
+[msg.91f12fa5df9950c9]
+src = "The server showed the password in the terminal. It was blanked here; change it if others could see it."
+tgt = "Сервер показав пароль у терміналі. Тут його стерто; змініть його, якщо його могли побачити інші."
 draft = "machine"
 
 [msg.91f57a32863f3cda]
@@ -18809,6 +18932,11 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "пам'ять: {n}"
+draft = "machine"
+
+[msg.94ef5549e1117276]
+src = "Send root password"
+tgt = "Надіслати пароль root"
 draft = "machine"
 
 [msg.94f3a0812c6528d8]
@@ -20339,6 +20467,11 @@ src = "PROD: MyXterm signs in to the production host {address} with a blank pass
 tgt = "PROD: MyXterm входить на продакшн-хост {address} із порожнім паролем."
 draft = "machine"
 
+[msg.a091662cb0508dc4]
+src = "The password is right: offer it again"
+tgt = "Пароль правильний: пропонувати знову"
+draft = "machine"
+
 [msg.a0b18e3bbbe66dcf]
 ctx = "tab title"
 src = "About MyXterm"
@@ -20749,6 +20882,11 @@ draft = "machine"
 [msg.a3a37176eac695a9]
 src = "Nothing deleted in the last 30 days."
 tgt = "За останні 30 днів нічого не видалено."
+draft = "machine"
+
+[msg.a3ae426d93de93ab]
+src = "Saved root password not offered: the question is too old"
+tgt = "Збережений пароль root не запропоновано: запит надто старий"
 draft = "machine"
 
 [msg.a3ca510028c96d85]
@@ -23719,6 +23857,11 @@ draft = "machine"
 [msg.ba6db83051d9b94f]
 src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
 tgt = "{send}: надіслати   ·   {next}: новий рядок   ·   {esc}: закрити, текст залишиться"
+draft = "machine"
+
+[msg.ba7496760e8c293d]
+src = "With a password chosen, a button beside sudo's question types it once you press it. The login has to name this host and your user name on it."
+tgt = "Якщо пароль вибрано, кнопка поруч із запитом sudo вводить його після вашого натискання. У даних для входу мають бути вказані цей хост і ваше ім’я користувача на ньому."
 draft = "machine"
 
 [msg.ba78d7804e6bc1e9]
@@ -27753,6 +27896,11 @@ src = "Automatic reconnect stopped: the host key needs you. Press R."
 tgt = "Автопідключення зупинено: ключ хоста потребує вашого рішення. Натисніть R."
 draft = "machine"
 
+[msg.d79d27b12779e8bc]
+src = "the root password was chosen for another host or port: choose it again, or choose none"
+tgt = "пароль root було вибрано для іншого хоста або порту: виберіть його знову або не вибирайте жодного"
+draft = "machine"
+
 [msg.d7a66a729c0ff6b1]
 src = "Add a client for:"
 tgt = "Додати клієнт для:"
@@ -28961,6 +29109,11 @@ src = "Target"
 tgt = "Ціль"
 draft = "machine"
 
+[msg.e17cbce02946edc5]
+src = "Switch this session to the built-in engine"
+tgt = "Перемкнути цей сеанс на вбудований рушій"
+draft = "machine"
+
 [msg.e18016946879fdb7]
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 tgt = "На цьому комп’ютері немає kubectl, або він не там, де шукає MyXterm: у теках PATH і звичних місцях."
@@ -29320,6 +29473,11 @@ draft = "machine"
 [msg.e3fb7ff919cf2e26]
 src = "You aren't allowed to do that in this team."
 tgt = "У цій команді вам це не дозволено."
+draft = "machine"
+
+[msg.e4135a34aa6ec69b]
+src = "MyXterm doesn't know this server's key yet. Connect once, check the key, then choose the password."
+tgt = "MyXterm ще не знає ключа цього сервера. Під’єднайтеся один раз, перевірте ключ, а потім виберіть пароль."
 draft = "machine"
 
 [msg.e41ab2bffd6c113d]
@@ -30722,6 +30880,11 @@ src = "only the built-in SSH engine reconnects by itself"
 tgt = "самостійно перепідключається лише вбудований SSH-рушій"
 draft = "machine"
 
+[msg.ed3cd16d202aaf7c]
+src = "Not sent: the pane takes no input now"
+tgt = "Не надіслано: панель зараз не приймає введення"
+draft = "machine"
+
 [msg.ed3e19d375fe73c2]
 src = "Its folder can't be read now: {error}. Your sessions are untouched."
 tgt = "Її папку зараз не прочитати: {error}. Ваші сеанси не змінено."
@@ -31895,6 +32058,11 @@ draft = "machine"
 [msg.f6a232f7d1efa923]
 src = "the host key can't be verified"
 tgt = "ключ хоста не можна перевірити"
+draft = "machine"
+
+[msg.f6b49cc311a9a4fb]
+src = "Turned off by your administrator."
+tgt = "Вимкнено вашим адміністратором."
 draft = "machine"
 
 [msg.f6ba22baa87153d8]

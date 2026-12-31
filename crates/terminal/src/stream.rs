@@ -89,6 +89,10 @@ pub trait StreamControl: Send + Sync {
     fn set_read_timeout(&self, _timeout: Option<Duration>) {}
     /// The session's grid, once right after connecting: for a far end that decides the size itself.
     fn grid(&self, _grid: crate::Grid) {}
+    /// The status the remote command or shell ended with, once the server said one.
+    fn exit_status(&self) -> Option<u32> {
+        None
+    }
     /// Unblocks a pending read so the reader thread can end. Must not block.
     fn close(&self) {}
 }
@@ -121,6 +125,8 @@ pub(crate) enum Out {
     Bytes(Cow<'static, [u8]>),
     /// Bytes whose sender wants to know when they left ([`Handle::sent_out`]).
     Offered(Cow<'static, [u8]>),
+    /// A password, wiped once it is written.
+    Secret(zeroize::Zeroizing<Vec<u8>>),
     Break(Duration),
     /// Wakes the writer so it applies a pending resize.
     Resize,
@@ -135,6 +141,8 @@ pub(crate) struct Shared {
     resize_pending: AtomicBool,
     /// Why it ended, and how (issue #327, Fable M8). First writer wins.
     exit: Mutex<Option<(String, EndKind)>>,
+    /// [`StreamControl::exit_status`], kept after the control is gone.
+    status: Mutex<Option<u32>>,
     dropped: AtomicU64,
     /// [`Out::Offered`] bytes are still on their way.
     leaving: AtomicBool,
@@ -149,6 +157,7 @@ impl Shared {
     fn release(&self, stop: &SyncSender<Out>) {
         self.closed.store(true, Ordering::Release);
         if let Some(c) = self.control().take() {
+            *self.status.lock().unwrap_or_else(|e| e.into_inner()) = c.exit_status();
             c.close();
         }
         // A full queue has the writer awake already; it looks at `closed` before the next message.
@@ -206,6 +215,11 @@ impl Handle {
         taken
     }
 
+    /// Queues a password; whether it was taken. A full queue drops it: it is never sent later.
+    pub(crate) fn secret(&self, bytes: zeroize::Zeroizing<Vec<u8>>) -> bool {
+        self.tx.try_send(Out::Secret(bytes)).is_ok()
+    }
+
     pub(crate) fn sent_out(&self) -> bool {
         !self.shared.leaving.load(Ordering::Acquire)
     }
@@ -253,6 +267,10 @@ impl Handle {
             .unwrap_or_else(|e| e.into_inner())
             .as_ref()
             .map(|(text, _)| text.clone())
+    }
+
+    pub(crate) fn exit_status(&self) -> Option<u32> {
+        *(self.shared.status.lock()).unwrap_or_else(|e| e.into_inner())
     }
 
     pub(crate) fn end_kind(&self) -> Option<EndKind> {
@@ -305,6 +323,7 @@ pub(crate) fn start(
         size: Mutex::new(size),
         resize_pending: AtomicBool::new(true),
         exit: Mutex::new(None),
+        status: Mutex::new(None),
         dropped: AtomicU64::new(0),
         leaving: AtomicBool::new(false),
     });
@@ -567,6 +586,7 @@ fn write_loop(
                 shared.leaving.store(false, Ordering::Release);
                 done
             }
+            Out::Secret(b) => writer.write_all(&b).and_then(|()| writer.flush()),
             Out::Break(d) => {
                 // A failed BREAK doesn't end the session: if the port is gone, the reader reports it.
                 let _ = control.send_break(d);

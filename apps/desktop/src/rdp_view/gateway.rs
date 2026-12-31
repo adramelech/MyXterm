@@ -158,6 +158,7 @@ fn destination(host: &str, prod: bool) -> myxterm_vault::Destination<'_> {
         exact_scope: true,
         // Connect on the card that names the credential, each time.
         confirmed: true,
+        in_band: false,
     }
 }
 

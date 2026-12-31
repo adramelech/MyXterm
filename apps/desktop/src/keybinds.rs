@@ -277,6 +277,8 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("send-break", "", ["cmd-alt-b"], ["ctrl-shift-f9"], SendBreak, TERMINAL),
         // Telnet / serial "Send saved password" (VAULT_R1 §5): one press, one send; never automatic.
         def!("send-saved-password", "", ["cmd-alt-p"], ["ctrl-shift-f8"], SendSavedPassword, TERMINAL),
+        // AUTO-107: does nothing unless the button is there.
+        def!("send-root-password", "", ["cmd-alt-u"], ["ctrl-shift-f7"], SendRootPassword, TERMINAL),
         // A web tab (PROTO-008 review M6): from the page to its card or strip and back. F6 is the platforms' "next
         // region" key; ⌘L / Ctrl+L is the browsers' "to the address bar". Both are reserved before the page.
         def!("web-tab-controls", "", ["f6", "cmd-l"], ["f6", "ctrl-l"], FocusWebControls, WEB),
@@ -388,6 +390,7 @@ pub(crate) fn extra(id: &str) -> Option<(&'static str, String)> {
         "last-tab" => (palette::PANE, tr!("Go to the last tab").into()),
         "send-break" => (palette::PANE, tr!("Send BREAK (serial)").into()),
         "send-saved-password" => (palette::PANE, tr!("Send the saved password").into()),
+        "send-root-password" => (palette::PANE, tr!(safety, "Send root password").into()),
         "web-tab-controls" => (
             palette::PANE,
             tr!("Web tab: between page and its bar").into(),

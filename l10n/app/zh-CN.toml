@@ -1077,6 +1077,11 @@ src = "The file channel is closed. Nothing was uploaded."
 tgt = "文件通道已关闭。没有上传任何文件。"
 draft = "machine"
 
+[msg.0850c902c67d366f]
+src = "MyXterm shows a button beside the password question of this session. It types “{label}” into the terminal of {host}, once for each press and never by itself. Whoever controls your account on that server can imitate the question and gets the password, just as when you type it. Allow it for this password?"
+tgt = "MyXterm 会在此会话的密码提问旁显示一个按钮。每按一次，它就将“{label}”输入 {host} 的终端一次，绝不会自行输入。控制您在该服务器上账户的人可以伪造该提问并得到密码，与您手动输入时一样。是否允许对此密码这样做？"
+draft = "machine"
+
 [msg.0854de1aa0c88477]
 src = "The text is too long to type ({n} characters, the limit is {max}). Send it as a file."
 tgt = "文本过长，无法逐键输入（{n} 个字符，上限为 {max}）。请以文件方式发送。"
@@ -1309,6 +1314,11 @@ draft = "machine"
 [msg.09f13e1c1396eeeb]
 src = "Show the file"
 tgt = "显示文件"
+draft = "machine"
+
+[msg.0a04b5c2910e321c]
+src = "PROD: send the root password to {host}?"
+tgt = "PROD：将 root 密码发送到 {host}？"
 draft = "machine"
 
 [msg.0a080bd571b3112e]
@@ -3287,6 +3297,11 @@ src = "Both"
 tgt = "两者"
 draft = "machine"
 
+[msg.1b050b303e1ef1a4]
+src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. Works with both SSH engines."
+tgt = "代替登录 shell 运行，因此退出 root 会结束会话。su 会在标签页中询问 root 密码，sudo 会询问您的密码：请在那里输入。两种 SSH 引擎均可使用。"
+draft = "machine"
+
 [msg.1b105077d1770e81]
 src = "The sync folder isn't here now: a drive that isn't connected, or a cloud app that isn't running. Your sessions are untouched, and sync goes on when it is back."
 tgt = "同步文件夹当前不可用：驱动器未连接，或云应用未运行。您的会话未受影响，文件夹恢复后将继续同步。"
@@ -4340,6 +4355,11 @@ src = "Verify chain"
 tgt = "校验链"
 draft = "machine"
 
+[msg.22e63bb9a119ede1]
+src = "The server refused the saved root password. It isn't offered again until you say so in the session."
+tgt = "服务器拒绝了已保存的 root 密码。在您于会话中确认之前，不会再次提供。"
+draft = "machine"
+
 [msg.23041c044a7737e2]
 src = "Your name, as the team sees it"
 tgt = "您的姓名（团队可见）"
@@ -5116,6 +5136,11 @@ draft = "machine"
 [msg.28bd581bc53a4619]
 src = "There is no Trash for this folder: this is permanent."
 tgt = "此文件夹没有回收站：删除是永久性的。"
+draft = "machine"
+
+[msg.28c0fddec493d7e5]
+src = "This password can't be used here: {why}"
+tgt = "此密码无法在此处使用：{why}"
 draft = "machine"
 
 [msg.28c2a3c4f9aa28f1]
@@ -6399,6 +6424,12 @@ src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XM
 tgt = "KiTTY：其 Sessions 文件夹或注册表导出文件。SuperPuTTY：Sessions.XML。"
 draft = "machine"
 
+[msg.33166149ff9d337c]
+ctx = "identity strip"
+src = "su to root at sign-in"
+tgt = "登录时用 su 切换到 root"
+draft = "machine"
+
 [msg.331a8525f1ffc356]
 src = "Not checked: too many checks in the last 5 minutes. You can still decide."
 tgt = "未检查：最近 5 分钟内检查次数过多。您仍然可以作出决定。"
@@ -6925,6 +6956,11 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "将远程端口转发到此计算机（例如堡垒机后面的数据库或 Web 控制台），或运行 SOCKS 代理。"
 draft = "machine"
 
+[msg.37e503c21dcd6dca]
+src = "With a password chosen, a button beside su's question types it once you press it. The login has to name this host and be root's."
+tgt = "选择密码后，su 提问旁的按钮会在您按下时输入该密码。该登录信息必须列出此主机，并且属于 root。"
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -7165,6 +7201,11 @@ src = "Login"
 tgt = "凭据"
 draft = "machine"
 
+[msg.399ab74168b01d92]
+src = "Root password for the button"
+tgt = "用于按钮的 root 密码"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "编辑需要 SFTP：通过 SCP 无法安全地替换文件。请改为下载。"
@@ -7315,6 +7356,11 @@ draft = "machine"
 ctx = "a device of a tailnet"
 src = "offline"
 tgt = "离线"
+draft = "machine"
+
+[msg.3ab7c51ebb5ca839]
+src = "Only with the built-in SSH engine: with the system's ssh, MyXterm can't make sure that the question comes from the right server."
+tgt = "仅适用于内置 SSH 引擎：使用系统的 ssh 时，MyXterm 无法确保提问来自正确的服务器。"
 draft = "machine"
 
 [msg.3ad3e5062b24c023]
@@ -8034,6 +8080,12 @@ src = "S3 over http · not encrypted"
 tgt = "S3 通过 http · 未加密"
 draft = "machine"
 
+[msg.40803afed8f4825f]
+ctx = "identity strip"
+src = "sudo to root at sign-in"
+tgt = "登录时用 sudo 切换到 root"
+draft = "machine"
+
 [msg.40817e12a084c0d6]
 src = "Windows key in RDP tabs"
 tgt = "RDP 标签页中的 Windows 键"
@@ -8090,6 +8142,11 @@ draft = "machine"
 [msg.40d10221b2176ee3]
 src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
 tgt = "同时为 IP 和 MAC 地址、接口名、URL 以及 ok、running 等词着色，与 MobaXterm 相同。更花哨：网络输出的每一行都会有多种颜色。"
+draft = "machine"
+
+[msg.40d3bb8c68dd0e58]
+src = "Don't allow"
+tgt = "不允许"
 draft = "machine"
 
 [msg.40d48c0c6fb64f78]
@@ -8943,6 +9000,11 @@ src = "Files aren't available for this tab yet"
 tgt = "此标签页暂不支持文件"
 draft = "machine"
 
+[msg.475e1d1f0fb272b8]
+src = "It was sent, and the server refused it or the connection ended before that was known. The button stays away until you say that the password is right: wrong ones can lock the account."
+tgt = "密码已发送，但服务器拒绝了它，或者连接在得知结果之前就已结束。在您确认密码正确之前，该按钮不会出现：错误的密码可能会锁定账户。"
+draft = "machine"
+
 [msg.475f419324eb3d61]
 src = "system default"
 tgt = "系统默认"
@@ -9459,6 +9521,12 @@ draft = "machine"
 [msg.4af0f1e75b5bbe61]
 src = "Its SELinux label can't be kept: a service may no longer be allowed to read it."
 tgt = "其 SELinux 标签无法保留：某个服务可能不再允许读取它。"
+draft = "machine"
+
+[msg.4b2002fffad94aa0]
+ctx = "sync: this computer adds"
+src = "a saved root password"
+tgt = "一个已保存的 root 密码"
 draft = "machine"
 
 [msg.4b22ee48ac2f9651]
@@ -10306,6 +10374,11 @@ draft = "machine"
 [msg.51dfe1f2c80176a6]
 src = "Line times in this pane"
 tgt = "此窗格中的行时间"
+draft = "machine"
+
+[msg.51e0b06eaab129d5]
+src = "Not sent: the question has changed meanwhile"
+tgt = "未发送：提问在此期间已改变"
 draft = "machine"
 
 [msg.51e63bc1e434a748]
@@ -11301,6 +11374,11 @@ src = "The new list: {people}."
 tgt = "新名单：{people}。"
 draft = "machine"
 
+[msg.59389450841640a0]
+src = "Types the saved password into this question, once. Never sent by itself. A server that somebody else controls can imitate the question."
+tgt = "将已保存的密码输入此提问一次。绝不会自行发送。由他人控制的服务器可以伪造该提问。"
+draft = "machine"
+
 [msg.593c1f34fb4877f0]
 src = "I asked them. Agree"
 tgt = "我已询问。同意"
@@ -11658,6 +11736,11 @@ draft = "machine"
 [msg.5c0e6b264a6cc8ad]
 src = "Its file isn't signed any more: somebody has changed it outside MyXterm."
 tgt = "其文件不再带有有效签名：有人在 MyXterm 之外更改了它。"
+draft = "machine"
+
+[msg.5c1fae5f8bae0e5a]
+src = "Allow"
+tgt = "允许"
 draft = "machine"
 
 [msg.5c2377d02b57322d]
@@ -13345,6 +13428,11 @@ src = "All {n} workspaces…"
 tgt = "全部 {n} 个工作区…"
 draft = "machine"
 
+[msg.6a71e29f199d64e9]
+src = "The root passwords chosen in its sessions were left out: choose them again where you need them."
+tgt = "其会话中选择的 root 密码未被恢复：请在需要的地方重新选择。"
+draft = "machine"
+
 [msg.6a787cc66e80b228]
 src = "via tab {title}"
 tgt = "经由标签页 {title}"
@@ -13542,6 +13630,11 @@ draft = "machine"
 [msg.6c5b740c6e102708]
 src = "A proxy asked for a sign-in: refused. Web tabs don't sign in to proxies."
 tgt = "代理请求登录：已拒绝。网页标签页不登录代理。"
+draft = "machine"
+
+[msg.6c639d10bb364d5e]
+src = "Sent the saved root password"
+tgt = "已发送保存的 root 密码"
 draft = "machine"
 
 [msg.6c6bc8ba0430cd07]
@@ -15223,6 +15316,11 @@ src = "Sessions that will use them: {n}"
 tgt = "将使用这些密码的会话：{n}"
 draft = "machine"
 
+[msg.791ee5474e47665f]
+src = "Saved root password not offered: no known question came"
+tgt = "未提供已保存的 root 密码：没有出现已知的提问"
+draft = "machine"
+
 [msg.79395790698e1627]
 src = "Line {line} stays as it is, its key can't be read: {why}"
 tgt = "第 {line} 行保持不变，其密钥无法读取：{why}"
@@ -15655,6 +15753,11 @@ src = "Connect without TLS…"
 tgt = "不使用 TLS 连接…"
 draft = "machine"
 
+[msg.7cd247b23d70e0c1]
+src = "Whether the saved root password was right isn't known. It isn't offered again until you say so in the session."
+tgt = "无法得知已保存的 root 密码是否正确。在您于会话中确认之前，不会再次提供。"
+draft = "machine"
+
 [msg.7cdc6c71835bc4be]
 src = "“{name}”: {colour}, production-like (PROD guards)."
 tgt = "“{name}”：{colour}，类生产环境（PROD 防护）。"
@@ -15737,6 +15840,11 @@ draft = "machine"
 [msg.7d512ef419b702bc]
 src = "The invitation is on the clipboard. It holds no secret, but send it on a way you trust: a chat you already use, not a file in the folder."
 tgt = "邀请已复制到剪贴板。其中不含机密，但请通过您信任的途径发送：您已在使用的聊天工具，而不是放在该文件夹中的文件。"
+draft = "machine"
+
+[msg.7d622102753b9ba9]
+src = "Your password for the button"
+tgt = "用于按钮的您的密码"
 draft = "machine"
 
 [msg.7d6459f35f281129]
@@ -16777,6 +16885,11 @@ draft = "machine"
 [msg.85fc3ff747c37a3d]
 src = "PROD {host}: files will leave this production host."
 tgt = "PROD {host}：文件将离开这台生产主机。"
+draft = "machine"
+
+[msg.8603b9d7cb7e6e0e]
+src = "Click in the terminal to use the saved root password"
+tgt = "在终端中点击以使用已保存的 root 密码"
 draft = "machine"
 
 [msg.8609d86ef7cacdf2]
@@ -17921,6 +18034,11 @@ src = "Make canary"
 tgt = "设为金丝雀"
 draft = "machine"
 
+[msg.90bdf881a0fe6fe0]
+src = "Saved root password not offered: you typed"
+tgt = "未提供已保存的 root 密码：您已输入内容"
+draft = "machine"
+
 [msg.90c765c41159783a]
 src = "This computer is in as many teams as it can be."
 tgt = "此计算机加入的团队数已达上限。"
@@ -18110,6 +18228,11 @@ draft = "machine"
 ctx = "permission bit"
 src = "run"
 tgt = "执行"
+draft = "machine"
+
+[msg.91f12fa5df9950c9]
+src = "The server showed the password in the terminal. It was blanked here; change it if others could see it."
+tgt = "服务器在终端中显示了密码。此处已将其抹去；如果他人可能看到，请更改密码。"
 draft = "machine"
 
 [msg.91f57a32863f3cda]
@@ -18443,6 +18566,11 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "内存：{n}"
+draft = "machine"
+
+[msg.94ef5549e1117276]
+src = "Send root password"
+tgt = "发送 root 密码"
 draft = "machine"
 
 [msg.94f3a0812c6528d8]
@@ -19943,6 +20071,11 @@ src = "PROD: MyXterm signs in to the production host {address} with a blank pass
 tgt = "PROD：MyXterm 将使用空密码登录生产主机 {address}。"
 draft = "machine"
 
+[msg.a091662cb0508dc4]
+src = "The password is right: offer it again"
+tgt = "密码正确：再次提供"
+draft = "machine"
+
 [msg.a0b18e3bbbe66dcf]
 ctx = "tab title"
 src = "About MyXterm"
@@ -20351,6 +20484,11 @@ draft = "machine"
 [msg.a3a37176eac695a9]
 src = "Nothing deleted in the last 30 days."
 tgt = "过去 30 天内没有删除任何内容。"
+draft = "machine"
+
+[msg.a3ae426d93de93ab]
+src = "Saved root password not offered: the question is too old"
+tgt = "未提供已保存的 root 密码：提问已过时"
 draft = "machine"
 
 [msg.a3ca510028c96d85]
@@ -23257,6 +23395,11 @@ draft = "machine"
 [msg.ba6db83051d9b94f]
 src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
 tgt = "{send}：发送   ·   {next}：新行   ·   {esc}：关闭，文本保留"
+draft = "machine"
+
+[msg.ba7496760e8c293d]
+src = "With a password chosen, a button beside sudo's question types it once you press it. The login has to name this host and your user name on it."
+tgt = "选择密码后，sudo 提问旁的按钮会在您按下时输入该密码。该登录信息必须列出此主机以及您在其上的用户名。"
 draft = "machine"
 
 [msg.ba78d7804e6bc1e9]
@@ -27207,6 +27350,11 @@ src = "Automatic reconnect stopped: the host key needs you. Press R."
 tgt = "自动重连已停止：主机密钥需要您确认。按 R 键重连。"
 draft = "machine"
 
+[msg.d79d27b12779e8bc]
+src = "the root password was chosen for another host or port: choose it again, or choose none"
+tgt = "root 密码是为另一个主机或端口选择的：请重新选择，或不选择"
+draft = "machine"
+
 [msg.d7a66a729c0ff6b1]
 src = "Add a client for:"
 tgt = "添加客户端："
@@ -28389,6 +28537,11 @@ src = "Target"
 tgt = "目标"
 draft = "machine"
 
+[msg.e17cbce02946edc5]
+src = "Switch this session to the built-in engine"
+tgt = "将此会话切换到内置引擎"
+draft = "machine"
+
 [msg.e18016946879fdb7]
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 tgt = "此电脑上没有 kubectl，或不在 MyXterm 查找的位置：PATH 中的文件夹和常用位置。"
@@ -28736,6 +28889,11 @@ draft = "machine"
 [msg.e3fb7ff919cf2e26]
 src = "You aren't allowed to do that in this team."
 tgt = "您无权在该团队中执行此操作。"
+draft = "machine"
+
+[msg.e4135a34aa6ec69b]
+src = "MyXterm doesn't know this server's key yet. Connect once, check the key, then choose the password."
+tgt = "MyXterm 尚不知道此服务器的密钥。请先连接一次，核对密钥，然后选择密码。"
 draft = "machine"
 
 [msg.e41ab2bffd6c113d]
@@ -30110,6 +30268,11 @@ src = "only the built-in SSH engine reconnects by itself"
 tgt = "只有内置 SSH 引擎会自行重连"
 draft = "machine"
 
+[msg.ed3cd16d202aaf7c]
+src = "Not sent: the pane takes no input now"
+tgt = "未发送：窗格目前不接受输入"
+draft = "machine"
+
 [msg.ed3e19d375fe73c2]
 src = "Its folder can't be read now: {error}. Your sessions are untouched."
 tgt = "目前无法读取其文件夹：{error}。您的会话未受影响。"
@@ -31259,6 +31422,11 @@ draft = "machine"
 [msg.f6a232f7d1efa923]
 src = "the host key can't be verified"
 tgt = "无法验证主机密钥"
+draft = "machine"
+
+[msg.f6b49cc311a9a4fb]
+src = "Turned off by your administrator."
+tgt = "已由您的管理员关闭。"
 draft = "machine"
 
 [msg.f6ba22baa87153d8]

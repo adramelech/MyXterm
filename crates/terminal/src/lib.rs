@@ -30,6 +30,7 @@ mod osc7;
 pub mod osc_filter;
 pub mod paced;
 mod palette;
+pub mod question;
 mod readable;
 mod search;
 mod stream;
@@ -75,7 +76,7 @@ use notice::{Pending, clip_title};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -504,6 +505,8 @@ pub struct Session {
     input_lock: InputLock,
     /// "Watch only" ([`Session::set_watch_only`]).
     watch: AtomicBool,
+    /// How often user input went out ([`Session::inputs`]).
+    inputs: AtomicU64,
     /// The PTY child's process id (PTY sessions on Unix).
     child_pid: Option<u32>,
     /// Whether the PTY child was started elevated (issue #360): read once from its own process handle when it
@@ -704,6 +707,7 @@ impl Session {
             hover: Mutex::new(None),
             long: Default::default(),
             watch: AtomicBool::new(false),
+            inputs: AtomicU64::new(0),
         })
     }
 
@@ -814,6 +818,7 @@ impl Session {
             hover: Mutex::new(None),
             long,
             watch: AtomicBool::new(false),
+            inputs: AtomicU64::new(0),
         })
     }
 
@@ -836,7 +841,63 @@ impl Session {
         if self.long.on() && bytes.contains(&b'\r') {
             self.long.state().sent();
         }
+        self.inputs.fetch_add(1, Ordering::AcqRel);
         true
+    }
+
+    /// Goes up whenever input is let through to the child or stream, whoever it is from: a key, a paste, a snippet,
+    /// input for several panes, a file transfer. The terminal's own answers to the remote side don't count.
+    pub fn inputs(&self) -> u64 {
+        self.inputs.load(Ordering::Acquire)
+    }
+
+    /// Bytes received so far; 0 where output can't be observed (local shells on Windows).
+    pub fn received(&self) -> u64 {
+        self.tee.as_ref().map_or(0, |t| t.seen())
+    }
+
+    /// Writes a password and Enter, and wipes them (AUTO-107); whether they were taken. With `hold`, what comes back is kept from the
+    /// session log for that long, in case the remote side echoes it: the caller then asks [`Self::secret_shown`].
+    /// `false` for a local shell: this is for streams.
+    #[must_use]
+    pub fn write_secret(&self, secret: &[u8], hold: Option<Duration>) -> bool {
+        let Io::Stream(h) = &self.io else {
+            return false;
+        };
+        // One allocation that never grows, so no copy stays behind.
+        let mut bytes = zeroize::Zeroizing::new(Vec::with_capacity(secret.len() + 1));
+        bytes.extend_from_slice(secret);
+        bytes.push(b'\r');
+        if secret.is_empty() || !self.admits(&bytes) {
+            return false;
+        }
+        if let (Some(time), Some(tee)) = (hold, &self.tee) {
+            tee.hold(zeroize::Zeroizing::new(secret.to_vec()), time);
+        }
+        let taken = h.secret(bytes);
+        if !taken && let Some(tee) = &self.tee {
+            tee.release();
+        }
+        taken
+    }
+
+    /// The end of [`Self::write_secret`]'s hold: whether the remote side showed the password. Then it is blanked on the
+    /// screen and in the scrollback just above it, and the log says "[not logged]" in its place.
+    pub fn secret_shown(&self) -> bool {
+        let Some(tee) = &self.tee else {
+            return false;
+        };
+        let (echoed, secret) = tee.release();
+        let blanked = secret
+            .as_ref()
+            .and_then(|s| std::str::from_utf8(s).ok())
+            .is_some_and(|s| question::blank(&mut self.term.lock(), s, echoed));
+        echoed || blanked
+    }
+
+    /// The question the remote side seems to ask: the line the cursor is on. See [`question::Question`].
+    pub fn question(&self) -> question::Question {
+        question::Question::of(&self.term.lock())
     }
 
     /// Writes user input (keystrokes, paste) to the child or stream. Dropped while the input lock is set.
@@ -889,6 +950,8 @@ impl Session {
 
     /// A writer for protocol bytes that bypasses [`RawWriter::own_wire`] (but not the input lock).
     pub fn raw_writer(&self) -> RawWriter {
+        // Its blocks aren't counted one by one.
+        self.inputs.fetch_add(1, Ordering::AcqRel);
         let sink = match &self.io {
             Io::Pty { sender, .. } => filter::RawSink::Pty(sender.clone()),
             Io::Stream(h) => filter::RawSink::Stream(h.sender()),
@@ -1011,6 +1074,14 @@ impl Session {
         match &self.io {
             Io::Pty { .. } => self.exit.lock().ok().and_then(|e| e.clone()),
             Io::Stream(h) => h.exit_reason(),
+        }
+    }
+
+    /// The status the remote command or shell ended with, if the server said one. `None` for a local shell.
+    pub fn exit_status(&self) -> Option<u32> {
+        match &self.io {
+            Io::Pty { .. } => None,
+            Io::Stream(h) => h.exit_status(),
         }
     }
 

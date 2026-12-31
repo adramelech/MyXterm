@@ -33,6 +33,26 @@ pub(crate) fn still_gateway(e: &Entry, credential: &str) -> Still {
     })
 }
 
+/// [`still`] for the password a session may send to `su` or `sudo` (AUTO-107): only while it is the chosen one of the saved
+/// session and hasn't been sent with an unknown result. `None`: the session isn't saved, or leads elsewhere by now.
+pub(crate) fn still_root(
+    id: &str,
+    t: &crate::connect::SshTarget,
+    credential: &str,
+) -> Option<Still> {
+    let now = NOW.read().unwrap_or_else(|p| p.into_inner()).clone()?;
+    let e = now.get(id)?;
+    if !crate::workspace::still_leads_to(&e, t) {
+        return None;
+    }
+    let still = still_named(&e, credential, |e| {
+        (e.ssh.root_password.as_ref())
+            .filter(|r| !r.unsure)
+            .map(|r| r.credential.as_str())
+    });
+    still.holds().then_some(still)
+}
+
 fn still_named(
     e: &Entry,
     credential: &str,

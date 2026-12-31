@@ -1010,6 +1010,7 @@ impl CredentialsView {
             require_presence: form.presence,
             source: None,
             allow_unencrypted: form.unencrypted && form.source.is_none(),
+            in_band: false,
         })
     }
 

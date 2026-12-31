@@ -4848,6 +4848,7 @@ dependencies = [
  "myxterm-sessionlog",
  "rustix",
  "tempfile",
+ "zeroize",
 ]
 
 [[package]]

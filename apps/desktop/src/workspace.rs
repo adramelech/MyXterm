@@ -1152,6 +1152,8 @@ pub struct Workspace {
     strips: Vec<strips::Strip>,
     /// A warning or error (stays until dismissed). Confirmations go to `info` and become toasts.
     banner: Option<String>,
+    /// The session the user has just opened himself, and when ([`Self::open_entry_by_hand`]).
+    by_hand: Option<(String, std::time::Instant)>,
     /// The banners the notification center already has.
     banners_kept: [Option<String>; 2],
     sheet: Option<notices::OpenSheet>,
@@ -1520,7 +1522,7 @@ fn moved_from(e: &Entry, target: &SshTarget) -> bool {
 }
 
 /// Whether saved session `e` still leads to where the open tab of `target` is.
-fn still_leads_to(e: &Entry, target: &SshTarget) -> bool {
+pub(crate) fn still_leads_to(e: &Entry, target: &SshTarget) -> bool {
     // A session without a user name takes its login's (`target_of`), else this computer's.
     if e.user.is_none() && !login_names_user(e) {
         let named = Entry {
@@ -1593,6 +1595,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             container: None,
             team: false,
             files: None,
+            root: None,
         })
     })
 }
@@ -1836,6 +1839,7 @@ impl Workspace {
             main_sheet_open: false,
             history_win: strips::WinId::MAIN,
             banner,
+            by_hand: None,
             viewer_banner: None,
             data_notice: match (settings_notice, crate::keybinds::take_notice()) {
                 (Some(a), Some(b)) => Some(format!("{a} {b}")),
@@ -2453,7 +2457,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let new = shift || self.doubles(entry, cx);
-        self.open_entry(entry, new, window, cx);
+        self.open_entry_by_hand(entry, new, window, cx);
     }
 
     /// The tab (and pane) a single click on session `id` goes to: a live pane before an ended one, then the most
@@ -2700,6 +2704,30 @@ impl Workspace {
         self.open_ssh_with(target, session, None, window, cx);
     }
 
+    /// The user opens this one session: its pane may offer the saved root password without a click in it (AUTO-107). What
+    /// opens several sessions, or opens them by itself, goes to [`Self::open_entry`].
+    fn open_entry_by_hand(
+        &mut self,
+        entry: &Entry,
+        force_new: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if entry.ssh.root_password.is_some() {
+            self.by_hand = Some((entry.id.clone(), std::time::Instant::now()));
+        }
+        self.open_entry(entry, force_new, window, cx);
+    }
+
+    /// Whether `session` was just opened with [`Self::open_entry_by_hand`]; asked once.
+    fn taken_by_hand(&mut self, session: Option<&str>) -> bool {
+        /// A question before the connection (the vault, the team) may take a while.
+        const HOLDS: std::time::Duration = std::time::Duration::from_secs(60);
+        self.by_hand
+            .take_if(|(id, _)| Some(id.as_str()) == session)
+            .is_some_and(|(_, at)| at.elapsed() < HOLDS)
+    }
+
     /// [`Workspace::open_ssh`]; `share`: the live connection of the tab being duplicated (SESS-106).
     fn open_ssh_with(
         &mut self,
@@ -2750,6 +2778,9 @@ impl Workspace {
         target.options.forwards = forwards.run.clone();
         let pane = self.ssh_pane_inner(target, session, share, window, cx)?;
         self.forwards_started(&pane.view, pane.session.as_deref(), forwards, cx);
+        if self.taken_by_hand(pane.session.as_deref()) {
+            pane.view.update(cx, |v, cx| v.opened_by_hand(cx));
+        }
         Ok(pane)
     }
 
@@ -3724,6 +3755,11 @@ impl Workspace {
                     credential,
                     label,
                 } => ws.assign_remembered(session, made_for, credential, label, cx),
+                TerminalEvent::RootPasswordSent {
+                    session,
+                    credential,
+                    unsure,
+                } => ws.root_password_sent(session, credential, *unsure, cx),
                 TerminalEvent::Pane(a) => ws.pane_action(view, *a, window, cx),
                 TerminalEvent::MultiInputPress(press) => {
                     ws.pane_multi_input_press(view, *press, cx)
@@ -5327,7 +5363,13 @@ impl Workspace {
             for p in &t.panes {
                 // Arming only from Off: a fired pane stays fired until shown (one event per background stay).
                 if p.view.read(cx).output_watch_off() == watch {
-                    p.view.update(cx, |v, _| v.set_output_watch(watch));
+                    p.view.update(cx, |v, cx| {
+                        v.set_output_watch(watch);
+                        if !watch {
+                            // The question may have come while nobody saw it (AUTO-107).
+                            v.root_follow(cx);
+                        }
+                    });
                 }
             }
         }
@@ -6874,6 +6916,28 @@ impl Workspace {
             if let Tab::Credentials(v) = t {
                 v.update(cx, |v, cx| v.reload(usage.clone(), cx));
             }
+        }
+        cx.notify();
+    }
+
+    /// AUTO-107: the root password of `session` is on its way, and nobody knows yet whether it is right; or it was. Kept in
+    /// the session, so that a wrong one isn't sent again and again until the account is locked.
+    fn root_password_sent(
+        &mut self,
+        session: &str,
+        credential: &str,
+        unsure: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(mut e) = self.entry_by_id(session).cloned() else {
+            return;
+        };
+        match &mut e.ssh.root_password {
+            Some(r) if r.credential == credential && r.unsure != unsure => r.unsure = unsure,
+            _ => return,
+        }
+        if let Some(Err(err)) = self.store.as_mut().map(|s| s.update(e)) {
+            self.banner = Some(err.to_string());
         }
         cx.notify();
     }
@@ -10201,7 +10265,7 @@ impl Workspace {
                 ws.selected = Some(entry.id.clone());
                 let keyboard = matches!(ev, gpui::ClickEvent::Keyboard(_));
                 if keyboard {
-                    ws.open_entry(&entry, ev.modifiers().shift, window, cx);
+                    ws.open_entry_by_hand(&entry, ev.modifiers().shift, window, cx);
                 } else if ev.click_count() == 2 {
                     ws.open_by_double_click(&entry, ev.modifiers().shift, window, cx);
                 } else if ev.click_count() < 2 {
@@ -11058,7 +11122,7 @@ impl Workspace {
                     .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
                         ws.selected = Some(e1.id.clone());
                         if matches!(ev, gpui::ClickEvent::Keyboard(_)) {
-                            ws.open_entry(&e1, ev.modifiers().shift, window, cx);
+                            ws.open_entry_by_hand(&e1, ev.modifiers().shift, window, cx);
                         } else if ev.click_count() == 2 {
                             ws.open_by_double_click(&e1, ev.modifiers().shift, window, cx);
                         } else if ev.click_count() < 2 {
@@ -14211,7 +14275,7 @@ impl Workspace {
                 if let Some(e) = self.entry_by_id(&id).cloned() {
                     self.selected = Some(id);
                     // An open host focuses its tab (never duplicated, UI_SPEC §3); ⇧↩ asks for another.
-                    self.open_entry(&e, new_tab, window, cx);
+                    self.open_entry_by_hand(&e, new_tab, window, cx);
                 }
             }
             PaletteItem::Connect(text) => {
@@ -15937,10 +16001,6 @@ mod tests {
             ..Entry::default()
         };
         assert!(crate::terminal_view::saved_password_host(&ssh).is_none());
-        assert_eq!(
-            crate::terminal_view::saved_password_bytes(b"pw"),
-            b"pw\r".to_vec()
-        );
     }
 
     /// GHSA-46cm-f6wh-mw2h case 3: a copy of a tab whose session was edited since signs in without the session's login,

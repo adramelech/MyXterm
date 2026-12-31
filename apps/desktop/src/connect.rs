@@ -26,6 +26,12 @@ pub struct SshTarget {
     /// value is this connection's own mark: it never shares one with a terminal tab, or with another files tab. Set only
     /// by [`Self::for_files`], never saved: what a tab is stays, whatever its session is set to meanwhile.
     pub files: Option<String>,
+    /// How this one connection becomes root, and the mark its question carries (AUTO-107). Made anew for each connection
+    /// that a person is there for ([`crate::terminal_view::root_password::mark_for`]), never saved.
+    pub root: Option<(
+        myxterm_sshterm::root_step::How,
+        myxterm_sshterm::root_step::Mark,
+    )>,
 }
 
 /// A new mark for one files-only connection ([`SshTarget::files`]).
@@ -123,6 +129,8 @@ impl SshTarget {
         o.x11 = false;
         o.x11_trusted = false;
         o.x11_own = None;
+        o.root_password = None;
+        t.root = None;
         t
     }
 
@@ -1232,6 +1240,7 @@ pub(crate) fn checked(e: &Entry) -> Result<SshTarget, String> {
         container: None,
         team: e.team.is_some(),
         files: None,
+        root: None,
     };
     if !t.is_builtin() {
         // ssh's own quoting differs between its versions, and newer ones fill in % and ${…} here.

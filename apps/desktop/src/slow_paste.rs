@@ -58,6 +58,7 @@ impl TerminalView {
         if !pace.is_on() {
             if !self.tmux_paste(text) {
                 self.session.paste(text);
+                self.root_follow(cx);
             }
             return;
         }

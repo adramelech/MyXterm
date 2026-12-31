@@ -87,6 +87,9 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.certificate_file", Col::Local),
     // Values can be private, and names such as BASH_ENV run something.
     ("ssh.env", Col::Local),
+    ("ssh.root_password.credential", Col::Local),
+    ("ssh.root_password.keys", Col::Local),
+    ("ssh.root_password.unsure", Col::Local),
     ("serial", Col::Local),
     ("working_dir", Col::Local),
     ("shell", Col::Local),
@@ -788,6 +791,8 @@ pub fn env(known: &Body) -> Option<&str> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Add {
     Credential,
+    /// The password it may send to `su` or `sudo`.
+    RootPassword,
     ProxyCredential,
     /// The password for the Remote Desktop Gateway.
     GatewayCredential,
@@ -811,6 +816,7 @@ impl Add {
         matches!(
             self,
             Add::Credential
+                | Add::RootPassword
                 | Add::ProxyCredential
                 | Add::GatewayCredential
                 | Add::Forwards(_)
@@ -830,6 +836,7 @@ pub fn adds(e: &Entry) -> Vec<Add> {
         }
     };
     add(e.credential.is_some(), Add::Credential);
+    add(s.root_password.is_some(), Add::RootPassword);
     let proxy = s.proxy.as_ref().is_some_and(|p| p.credential.is_some());
     add(proxy, Add::ProxyCredential);
     let gateway = e.desktop.gateway.as_ref();

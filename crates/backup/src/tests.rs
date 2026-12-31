@@ -282,7 +282,13 @@ fn a_restore_needs_to_be_alone_on_the_profile() {
     });
     let (held, s) = h.start(T0 + 2, Duration::from_secs(10));
     ending.join().unwrap();
-    assert_eq!(s, Start::Restored(Restored { created: T0 }));
+    assert_eq!(
+        s,
+        Start::Restored(Restored {
+            created: T0,
+            root_passwords: 0
+        })
+    );
     assert_eq!(get(&d, "sessions.toml"), sessions);
     // It is in use from then on.
     h.stage(&Snapshot::read(&p).unwrap()).unwrap();
@@ -350,4 +356,24 @@ fn a_damaged_settings_file_makes_no_backup_and_is_named() {
     let e = h.snapshot(Reason::Automatic, T0).unwrap_err();
     assert!(e.to_string().ends_with("sessions.toml is damaged"), "{e}");
     assert_eq!(h.list(&[]).unwrap().0, []);
+}
+
+/// AUTO-107: a backup file never brings along what is typed into a root prompt.
+#[test]
+fn a_restored_session_sends_no_root_password() {
+    let plain = "# mine\n[[session]]\nname = \"a\"\n";
+    assert_eq!(crate::without_root_passwords(plain), (plain.into(), 0));
+    let with = "[[session]]\nname = \"a\"\n[session.ssh]\ncompression = true\n\
+                [session.ssh.root_password]\ncredential = \"c-1\"\nkeys = [\"SHA256:x\"]\n\
+                [[session]]\nname = \"b\"\n";
+    let (out, gone) = crate::without_root_passwords(with);
+    assert_eq!(gone, 1);
+    assert!(
+        !out.contains("root_password") && !out.contains("c-1"),
+        "{out}"
+    );
+    let t = out.parse::<toml::Table>().expect("toml");
+    let sessions = t["session"].as_array().expect("sessions");
+    assert_eq!(sessions.len(), 2);
+    assert_eq!(sessions[0]["ssh"]["compression"].as_bool(), Some(true));
 }
