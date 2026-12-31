@@ -227,6 +227,10 @@ fn a_question_is_answered_on_the_server_it_is_about(cx: &mut TestAppContext) {
         [&t.left, &t.right].map(|c| c.read_with(t.cx, |c, _| c.transfers.conflicts.len()))
     };
     assert_eq!(open(t), [1, 1]);
+    // A key that comes with the question was meant for something else.
+    t.keys("escape");
+    assert_eq!(open(t), [1, 1]);
+    (t.cx.executor()).advance_clock(2 * crate::auth_card::TYPE_AHEAD_GRACE);
     t.keys("escape");
     let left_over = open(t);
     assert_eq!(

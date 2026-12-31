@@ -1024,7 +1024,11 @@ impl EditorView {
     }
 
     fn write(&mut self, cx: &mut Context<Self>) {
-        let State::Open(b) = &self.state else { return };
+        let State::Open(b) = &mut self.state else {
+            return;
+        };
+        // Undo stops at what was saved.
+        b.seal();
         let (text, contents) = (b.state(), Contents::new(b.bytes()));
         match (&self.base, self.place.clone()) {
             (Some(Base::Remote(base, origin)), Place::Remote(fc)) => {

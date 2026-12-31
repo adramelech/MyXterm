@@ -1693,6 +1693,7 @@ const MASTER_WAIT: Duration = Duration::from_secs(120);
 /// The longest pause between two checks of the terminal's master while waiting for its sign-in.
 const MASTER_CHECK_MAX: Duration = Duration::from_secs(2);
 const CHUNK: usize = 256 * 1024;
+const STACK: usize = 8 << 20;
 /// Hard cap on queued transfers (bounded queues, ENGINEERING_RULES §4). More are reported as failed, never dropped silently.
 pub const MAX_QUEUED_TRANSFERS: usize = 1000;
 
@@ -1905,6 +1906,8 @@ impl Files {
         let worker_control = control.clone();
         std::thread::Builder::new()
             .name(format!("files {label}"))
+            // Everything of a connection runs on this one stack. What isn't touched costs nothing.
+            .stack_size(STACK)
             .spawn(move || {
                 #[cfg(test)]
                 WINDOWS_NAMES.set(options.fail.windows_names);
@@ -3575,16 +3578,17 @@ async fn serve<F: RemoteFs>(
         ..ctx
     };
     let edits = edit::serve(&urgent, edit_rx);
+    // The big ones on the heap: they needn't move together with the rest.
     tokio::join!(
-        requests,
-        transfers,
+        Box::pin(requests),
+        Box::pin(transfers),
         host,
         probes,
         temps,
-        previews,
-        edits,
+        Box::pin(previews),
+        Box::pin(edits),
         swept,
-        relay::lend(fs, lend_rx)
+        Box::pin(relay::lend(fs, lend_rx))
     );
 }
 
