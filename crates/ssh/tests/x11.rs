@@ -437,6 +437,243 @@ async fn refused_request_or_missing_xauth_keeps_the_shell() {
     echo_works(&mut shell).await;
 }
 
+/// How a test X server treats a program.
+#[derive(Clone, Copy, PartialEq)]
+enum As {
+    Limited,
+    Full,
+    /// With full rights as well: this server has no SECURITY extension.
+    CannotLimit,
+}
+
+/// Answers QueryExtension and ListHosts, the only two things that are asked here, as X.Org does.
+async fn answer_as(c: &mut tokio::net::UnixStream, how: As) -> std::io::Result<u8> {
+    let mut ask = [0u8; 4];
+    c.read_exact(&mut ask).await?;
+    let mut reply = [0u8; 32];
+    reply[0] = 1;
+    match ask[0] {
+        98 => {
+            c.read_exact(&mut [0u8; 12]).await?;
+            reply[8] = (how == As::Full).into();
+        }
+        110 if how == As::Limited => (reply[0], reply[1]) = (0, 10),
+        110 => {}
+        other => panic!("nobody asks for {other}"),
+    }
+    c.write_all(&reply).await?;
+    Ok(ask[0])
+}
+
+/// The X server of a desktop, which lets every program of the user in: with a cookie it knows limited, with one it doesn't
+/// know with full rights.
+fn desktop_x(dir: &Path, how: Arc<Mutex<As>>) -> XDisplay {
+    let sock = dir.join("d:0");
+    let listener = tokio::net::UnixListener::bind(&sock).unwrap();
+    tokio::spawn(async move {
+        while let Ok((mut c, _)) = listener.accept().await {
+            let how = how.clone();
+            tokio::spawn(async move {
+                let mut hello = [0u8; 48];
+                c.read_exact(&mut hello).await?;
+                assert_eq!(&hello[32..], &REAL);
+                c.write_all(&[1, 0, 11, 0, 0, 0, 0, 0]).await?;
+                loop {
+                    let now = *how.lock().unwrap();
+                    answer_as(&mut c, now).await?;
+                }
+                #[allow(unreachable_code)]
+                std::io::Result::Ok(())
+            });
+        }
+    });
+    XDisplay::parse(sock.to_str().unwrap(), Os::current()).unwrap()
+}
+
+/// Forgets the cookie as soon as it has said on the second connection that it limits, and takes its time on the first one.
+fn forgetful_x(dir: &Path) -> XDisplay {
+    use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
+    let sock = dir.join("d:0");
+    let listener = tokio::net::UnixListener::bind(&sock).unwrap();
+    let forgot: Arc<AtomicBool> = Arc::default();
+    tokio::spawn(async move {
+        let mut nr = 0;
+        while let Ok((mut c, _)) = listener.accept().await {
+            nr += 1;
+            let forgot = forgot.clone();
+            tokio::spawn(async move {
+                c.read_exact(&mut [0u8; 48]).await?;
+                if nr == 1 {
+                    tokio::time::sleep(Duration::from_millis(500)).await;
+                }
+                // Settled with the answer, as in a real server.
+                let how = if forgot.load(SeqCst) {
+                    As::Full
+                } else {
+                    As::Limited
+                };
+                c.write_all(&[1, 0, 11, 0, 0, 0, 0, 0]).await?;
+                loop {
+                    let asked = answer_as(&mut c, how).await?;
+                    forgot.fetch_or(nr == 2 && asked == 110, SeqCst);
+                }
+                #[allow(unreachable_code)]
+                std::io::Result::Ok(())
+            });
+        }
+    });
+    XDisplay::parse(sock.to_str().unwrap(), Os::current()).unwrap()
+}
+
+/// Untrusted forwarding to this X server, and what the tab is told.
+fn untrusted(dir: &Path, display: XDisplay) -> (X11Forwarding, Arc<Mutex<Vec<String>>>) {
+    use std::os::unix::fs::PermissionsExt as _;
+    let mut f = X11Forwarding::new(X11Mode::Untrusted, display);
+    // `xauth -q -f FILE generate …`
+    let (xauth, made) = (dir.join("xauth"), xauthority(dir));
+    let script = format!("#!/bin/sh\ncp '{}' \"$3\"\n", made.display());
+    std::fs::write(&xauth, script).unwrap();
+    std::fs::set_permissions(&xauth, std::fs::Permissions::from_mode(0o700)).unwrap();
+    f.xauth_program = Some(xauth);
+    let notes: Arc<Mutex<Vec<String>>> = Arc::default();
+    let to = notes.clone();
+    f.notify = Some(Arc::new(move |n| to.lock().unwrap().push(n)));
+    (f, notes)
+}
+
+/// The question whether it limits comes after its answer to the program. The other way round "it limits" would say nothing
+/// about a program that the server lets in later.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_x_server_is_asked_after_it_has_let_the_program_in() {
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let conn = connected(&s, dir.path()).await;
+    let (f, notes) = untrusted(dir.path(), forgetful_x(dir.path()));
+    let (mut shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &f)
+        .await
+        .unwrap();
+    assert!(outcome.is_active(), "{outcome:?}");
+    let mut st = open_x11(&s).await.unwrap().into_stream();
+    st.write_all(&client_packet(b'l', NAME, &fake_cookie(&s)))
+        .await
+        .unwrap();
+    st.write_all(b"\x62\0\x04\0\x08\0\0\0SECURITY")
+        .await
+        .unwrap();
+    let mut answer = [0u8; 40];
+    st.read_exact(&mut answer).await.unwrap();
+    assert_eq!((answer[0], answer[8]), (1, 1), "let in, and answered");
+    assert_eq!(answer[16], 0, "with full rights");
+    assert!(notes.lock().unwrap().is_empty());
+    echo_works(&mut shell).await;
+}
+
+/// The X server was started again and no longer knows the limited cookie. It would let the remote program in with full
+/// rights, so the program is cut off before anything it asks gets there.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn untrusted_programs_never_get_full_rights_from_a_restarted_x_server() {
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let how = Arc::new(Mutex::new(As::Limited));
+    let conn = connected(&s, dir.path()).await;
+    let (f, notes) = untrusted(dir.path(), desktop_x(dir.path(), how.clone()));
+    let (mut shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &f)
+        .await
+        .unwrap();
+    assert!(outcome.is_active(), "{outcome:?}");
+    let hello = client_packet(b'l', NAME, &fake_cookie(&s));
+    let ask = b"\x62\0\x04\0\x08\0\0\0SECURITY";
+
+    let mut st = open_x11(&s).await.unwrap().into_stream();
+    st.write_all(&hello).await.unwrap();
+    st.write_all(ask).await.unwrap();
+    let mut answer = [0u8; 40];
+    st.read_exact(&mut answer).await.unwrap();
+    assert_eq!(
+        (answer[0], answer[8], answer[16]),
+        (1, 1, 0),
+        "limited, and served"
+    );
+    assert!(notes.lock().unwrap().is_empty());
+
+    *how.lock().unwrap() = As::Full;
+    for _ in 0..2 {
+        let mut st = open_x11(&s).await.unwrap().into_stream();
+        st.write_all(&hello).await.unwrap();
+        let _ = st.write_all(ask).await;
+        let mut got = Vec::new();
+        let end = tokio::time::timeout(Duration::from_secs(10), st.read_to_end(&mut got));
+        let _ = end.await.expect("cut off");
+        assert!(got.is_empty(), "not even the setup got through: {got:?}");
+    }
+    let notes = notes.lock().unwrap().clone();
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    assert!(
+        notes[0].contains("no longer limits remote programs"),
+        "{notes:?}"
+    );
+    echo_works(&mut shell).await;
+}
+
+/// Xvnc and an X.Org server built with its own defaults have no SECURITY extension. They hide nothing from anybody, so a
+/// missing extension alone is no sign that they limit.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_x_server_that_cannot_limit_gets_no_untrusted_programs() {
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let conn = connected(&s, dir.path()).await;
+    let how = Arc::new(Mutex::new(As::CannotLimit));
+    let (mut f, notes) = untrusted(dir.path(), desktop_x(dir.path(), how));
+
+    // Without the extension from the start there is no limited cookie either, and the reason is said plainly.
+    let limited = f.xauth_program.clone();
+    let xauth = dir.path().join("xauth-without");
+    let words = r#"xauth: (argv):1:  couldn't query Security extension on display ":98""#;
+    std::fs::write(
+        &xauth,
+        format!("#!/bin/sh\ncat >&2 <<'E'\n{words}\nE\nexit 1\n"),
+    )
+    .unwrap();
+    std::fs::set_permissions(&xauth, std::os::unix::fs::PermissionsExt::from_mode(0o700)).unwrap();
+    f.xauth_program = Some(xauth);
+    let (shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &f)
+        .await
+        .unwrap();
+    assert!(
+        matches!(&outcome, X11Outcome::Unavailable(w) if w.contains("no SECURITY extension") && w.contains("choose Trusted")),
+        "{outcome:?}"
+    );
+    assert_eq!(s.count("x11-req:"), 0);
+    drop(shell);
+
+    // The server was replaced by one without it while the session was open.
+    f.xauth_program = limited;
+    let (mut shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &f)
+        .await
+        .unwrap();
+    assert!(outcome.is_active(), "{outcome:?}");
+    for _ in 0..2 {
+        let mut st = open_x11(&s).await.unwrap().into_stream();
+        st.write_all(&client_packet(b'l', NAME, &fake_cookie(&s)))
+            .await
+            .unwrap();
+        let mut got = Vec::new();
+        let end = tokio::time::timeout(Duration::from_secs(10), st.read_to_end(&mut got));
+        let _ = end.await.expect("cut off");
+        assert!(got.is_empty(), "not even the setup got through: {got:?}");
+    }
+    let notes = notes.lock().unwrap().clone();
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    for part in ["no SECURITY extension", "choose Trusted"] {
+        assert!(notes[0].contains(part), "{notes:?}");
+    }
+    echo_works(&mut shell).await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn finished_x_connections_free_their_slots() {
     let s = server(false);

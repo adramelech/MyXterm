@@ -7156,3 +7156,27 @@ verification = "confirmed"
 severity = "high"
 status = "fixed"
 notes = "The limit for reaching a server (15 s) also covered the whole sign-in. Repeated with OpenSSH 7.4 on CentOS 7 (UseDNS yes, the distribution's default) and name servers that never answer: the system ssh signs in after a wait, the built-in engine stopped at 15 s, and signs in at once where the lookup works. The sign-in now has its own limit of 120 s, OpenSSH's LoginGraceTime. Test: a_server_that_is_slow_to_answer_the_sign_in_gets_the_time."
+
+[[bug]]
+id = "BUG-312"
+title = "X11 forwarding, untrusted: a remote program gets full rights after the desktop's X server was started again"
+source = "Found while the X server for macOS was tested: a private XWayland on Rocky Linux 9 gave full rights to a program with an unknown cookie (2026-12-27). With a real restart the old limited cookie gave full rights as well, also through the system's ssh -X (2026-12-28). MyXterm itself was not run by hand in that sequence."
+report_date = "2026-12-27"
+affected_version = "0.1.0 to 1.0.1"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: a new X server doesn't know the untrusted cookie and lets the connection in by its rule for the signed-in user.
+notes = "The built-in SSH engine asks the X server after it has let the program in, and cuts the program off when it isn't limited. System OpenSSH isn't covered. Tests: untrusted_programs_never_get_full_rights_from_a_restarted_x_server, an_x_server_is_asked_after_it_has_let_the_program_in, an_x_server_that_cannot_limit_gets_no_untrusted_programs (stand-in X server). What limited, full and unknown cookies are told was measured with XWayland 24.1, Xvfb 1.20 and Xvnc 1.16 of Rocky Linux 9."
+
+[[bug]]
+id = "BUG-326"
+title = "macOS, X11 forwarding: open files that an X server sends along stay open in MyXterm"
+source = "Work on the X server for macOS (2026-12-28)"
+report_date = "2026-12-28"
+affected_version = "0.1.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: on macOS a plain read of a Unix socket puts descriptors that come along into the reader's table, and nobody closes them.
+notes = "Found in MyXterm's own reading code with a test server; whether a remote program can make XQuartz do it (trusted mode) was not tried. At worst no further tab could open. Test: open_files_from_the_x_server_are_closed."

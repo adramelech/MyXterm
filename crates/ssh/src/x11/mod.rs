@@ -24,6 +24,7 @@
 
 pub mod detect;
 pub mod display;
+pub mod probe;
 pub mod setup;
 pub mod xauth;
 
@@ -130,6 +131,8 @@ pub const PRE_AUTH_CAP: usize = 64 * 1024;
 /// (one [`crate::channel::WINDOW`], 2 MiB, per X connection), so this is never reached by a client that respects the
 /// window: two windows. Real worst case per shell: `MAX_CHANNELS` x about 2 MiB = 64 MiB (FLOW_CONTROL_R1 S6).
 pub const AUTHED_CAP: usize = 2 * crate::channel::WINDOW as usize;
+const NOT_LIMITED: &str = "X11: the X server of this computer no longer limits remote programs, probably because it was started again, or it runs without access control. New X windows are refused; reconnect the tab to forward again.";
+const CANNOT_LIMIT: &str = "X11: the X server of this computer can't limit remote programs (it has no SECURITY extension), so new X windows are refused. Only if you trust the server: choose Trusted in the session's X11 settings and reconnect.";
 const SETUP_TIMEOUT: Duration = Duration::from_secs(10);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -558,6 +561,13 @@ impl X11Grant {
         }
     }
 
+    /// The X server would give the program full rights: one note per grant.
+    fn not_limited(&self, why: &str) {
+        if !self.local_noted.swap(true, Ordering::AcqRel) {
+            self.note(why);
+        }
+    }
+
     fn revoke(&self) {
         self.revoked.store(true, Ordering::Release);
         if let Ok(mut t) = self.tasks.lock() {
@@ -639,6 +649,27 @@ impl X11Grant {
             return self.local_failed(&e.to_string());
         }
         drop(packet);
+        if let (Some(_), Some(real)) = (self.deadline, &self.real) {
+            // First the server's answer to the program: from then on its rights are settled. A server only ever forgets a
+            // cookie, so one that still limits afterwards has limited the program too.
+            let mut head = [0u8; 8];
+            match tokio::time::timeout(CONNECT_TIMEOUT, local.read_exact(&mut head)).await {
+                Ok(Ok(_)) => {}
+                Ok(Err(e)) => return self.local_failed(&e.to_string()),
+                Err(_) => return self.local_failed("no answer within 5 s"),
+            }
+            let asked = async { probe::rights(connect_local(target).await?, real).await };
+            match tokio::time::timeout(CONNECT_TIMEOUT, asked).await {
+                Ok(Ok(probe::Rights::Limited | probe::Rights::None)) => {}
+                Ok(Ok(probe::Rights::Full)) => return self.not_limited(NOT_LIMITED),
+                Ok(Ok(probe::Rights::CannotLimit)) => return self.not_limited(CANNOT_LIMIT),
+                Ok(Err(e)) => return self.local_failed(&e.to_string()),
+                Err(_) => return self.local_failed("no answer within 5 s"),
+            }
+            if chan.write_all(&head).await.is_err() {
+                return;
+            }
+        }
         let _ = tokio::io::copy_bidirectional(&mut chan, &mut local).await;
     }
 }

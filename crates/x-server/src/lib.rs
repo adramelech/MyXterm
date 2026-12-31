@@ -21,6 +21,8 @@ mod gate;
 mod mark;
 mod own;
 mod pair;
+#[cfg(unix)]
+mod sock;
 mod start;
 mod text;
 
@@ -32,6 +34,8 @@ pub use own::{
     end_all,
 };
 pub use pair::checked_pair;
+#[cfg(unix)]
+pub use sock::{Near, take};
 pub use start::{EXIT_OTHER_BUILD, KEYMAP_MAX, SERVER_BUILD, SOCKET_INFO, START_SIZE, start_block};
 pub use text::{LOG_TOTAL, LogText};
 

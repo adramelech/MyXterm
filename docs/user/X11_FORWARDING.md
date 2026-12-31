@@ -54,7 +54,15 @@ These Windows steps were taken from VcXsrv's own texts and are **not tried by ha
 
 ### Linux
 
-Your desktop session already has an X server (Xorg or XWayland).
+Your desktop session already has an X server: Xorg, or XWayland on a Wayland desktop. MyXterm uses the one that `DISPLAY`
+names, with the cookie file from `XAUTHORITY` (or `~/.Xauthority`). Nothing has to be installed except the `xauth` program.
+
+When `DISPLAY` isn't set the session connects without X11 and the tab says why:
+
+- **No desktop**: MyXterm was started from a text console or a service. Start it from the desktop.
+- **A Wayland desktop without XWayland**: install or turn on XWayland (the package is usually `xwayland` or
+  `xorg-x11-server-Xwayland`), sign in again, start MyXterm and reconnect.
+- **WSL without WSLg**: update WSL.
 
 ## MyXterm's own X server (Windows, experimental)
 
@@ -129,6 +137,13 @@ have been trusted before, because some distributions (Debian, Ubuntu) default `F
   that cookie in its first packet before MyXterm even connects to your X server; then the real cookie (from your
   Xauthority file, or the one `xauth` generated) is sent instead. X connections the server opens without being asked,
   after the shell has ended, or beyond 32 at a time are refused. A Unix X socket owned by another user is refused.
+- Built-in engine, untrusted: when a remote program connects, MyXterm first asks your X server whether it still limits
+  remote programs. One that was started again doesn't (XWayland can be, while you work): a Linux desktop usually lets every
+  program of the signed-in user in, and would give the remote one full rights. MyXterm then refuses it and says so; reconnect
+  the tab. **With system OpenSSH nothing checks this.**
+- An X server without the SECURITY extension can't limit anything (Xvnc, some self-built ones; Xorg and XWayland of the
+  usual distributions have it). Untrusted X11 isn't available there, and the tab says so. If you trust the server, choose
+  Trusted in the session.
 - System OpenSSH: MyXterm passes `-o ForwardX11=yes -o ForwardX11Trusted=yes|no` and `DISPLAY`; each mode gets its own
   shared connection, so an untrusted tab never rides a trusted one.
 

@@ -34,6 +34,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ### Security
 
 - Linux: the D-Bus libraries are updated to zbus 6.10.0 (keychain access, notifications), zbus 5.19.2 (file dialogs, accessibility) and zvariant 5.15.2. They fix RUSTSEC-2026-0724, RUSTSEC-2026-0740 and RUSTSEC-2026-0741: a program of the same user could cut MyXterm off from D-Bus, use up its memory or make it panic (issue #500).
+- **X11 forwarding, untrusted: a remote program could get full rights (SSH-018, BUG-312)**: when the X server of a Linux desktop was started again while a session was open (XWayland can be), it no longer knew the limited pass of the remote programs, let them in as programs of the signed-in user and gave them full rights, without a word. MyXterm's SSH engine now asks the X server when a remote program connects, refuses the program in that case and says so in the tab. An X server without the SECURITY extension (Xvnc, for example) doesn't count as limited either: untrusted programs are refused there, with the reason and the setting to change. With system OpenSSH nothing checks this. Measured on Rocky Linux 9: after a real restart XWayland gives full rights to a program with the old limited pass, through the system's `ssh -X` too. MyXterm itself was not tried by hand with a real restart; the fix is covered by automated tests with a stand-in X server.
 - The built-in SSH engine is updated to russh 0.67.1. When the encryption keys are renewed in a running connection, the server must now show the same host key as at the start; otherwise the connection ends and says why (GHSA-2g9f-8rqf-xc75, BUG-319). The other weaknesses fixed there didn't reach MyXterm. The same algorithms are offered as before, but elliptic curves now come before the slow Diffie-Hellman groups, as in OpenSSH.
 
 ### Fixed
@@ -59,6 +60,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - Windows, MyXterm's own X server (experimental), limited mode: marking text in xterm and the bell, for example a paste with nothing to paste in Xfce's terminal, no longer close the remote program (BUG-318). Limited programs still can't ring or write to the shared cut buffers; now they get no error for trying.
 - Windows: when MyXterm runs as administrator, which is always so with User Account Control off, the Updates page no longer shows an install button that does nothing. It says why and offers the download in the browser (BUG-311, issue #502).
 - Keyboard, found and fixed by @bolausson (#489): after the notifications list is closed, typing goes to the terminal in front again, also when the list was opened from the command box or its pane has ended. Locking a pane ("Watch only") while a text is being composed keeps the text, and the same key unlocks. Esc held a moment too long at the end of copy mode is no longer sent to the program.
+- X11 forwarding on macOS: open files that an X server sends along with an answer are closed. Before, they stayed open in MyXterm, and enough of them could have kept new tabs from opening (BUG-326).
+- X11 forwarding on Linux without an X server: the tab now says whether there is no desktop, no XWayland, or WSL without WSLg.
 
 ## [1.0.1] - 2026-12-27
 
