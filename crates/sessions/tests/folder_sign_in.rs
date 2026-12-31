@@ -505,7 +505,7 @@ fn every_part_of_the_way_ends_the_agreement() {
     let start = move |e: &mut Entry| {
         e.user = Some("ops".into());
         e.jump = Some("gw1".into());
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         e.ssh.proxy = Some(proxy("px"));
     };
     let ends: [(&str, Edit); 10] = [
@@ -522,7 +522,7 @@ fn every_part_of_the_way_ends_the_agreement() {
         ("proxy command", |e| {
             e.ssh.proxy_command = vec!["nc".into(), "x".into()]
         }),
-        ("engine", |e| e.ssh.engine = Engine::System),
+        ("engine", |e| e.ssh.engine = Some(Engine::System)),
     ];
     for (what, edit) in ends {
         let mut l = lab();

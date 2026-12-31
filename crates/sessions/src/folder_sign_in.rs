@@ -464,7 +464,7 @@ fn part(text: &mut String, p: Option<&str>) {
 }
 
 fn way(text: &mut String, e: &Entry) {
-    let system = matches!(e.kind, Kind::Ssh) && e.ssh.engine == Engine::System;
+    let system = matches!(e.kind, Kind::Ssh) && e.ssh.engine() == Engine::System;
     let kind = match e.kind {
         Kind::Ssh if system => "ssh system",
         Kind::Ssh => "ssh",
@@ -606,7 +606,7 @@ mod tests {
     #[test]
     fn a_place_is_written_the_same_for_ever() {
         let mut e = entry("db", " Host.Example ", Some("ops"), None);
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         e.jump = Some("gw1,ops@gw2:2222".into());
         let mut text = String::new();
         way(&mut text, &e);
@@ -633,7 +633,7 @@ mod tests {
             "3:ssh;12:host.example;2:22;3:ops;-;4:http;2:px;4:8080;6:gw:443;3:own;"
         );
         let mut e = entry("db", "10.0.0.5", None, None);
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         // SHA-256 of "3:ssh;8:10.0.0.5;2:22;-;-;-;-;-;".
         assert_eq!(place(&e, none), VECTOR);
         assert_eq!(PLACE, 1);
@@ -645,7 +645,7 @@ mod tests {
     fn parts_cant_run_into_each_other() {
         let of = |words: &[&str], jump: Option<&str>| {
             let mut e = entry("x", "h", None, None);
-            e.ssh.engine = Engine::Builtin;
+            e.ssh.engine = Some(Engine::Builtin);
             e.ssh.proxy_command = words.iter().map(|w| (*w).to_owned()).collect();
             e.jump = jump.map(str::to_owned);
             place(&e, none)
