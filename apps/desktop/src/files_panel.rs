@@ -127,6 +127,8 @@ enum Pending {
     Refresh,
     /// A symlink was opened: a folder is entered, a file is downloaded.
     OpenLink,
+    /// The same by a double-click that shows files (issue #517).
+    ShowLink,
 }
 
 /// A name or path being typed (path bar, new folder, rename, the device's path, permissions, and the Commander's): the
@@ -717,7 +719,7 @@ impl ListHost for FilesPanel {
         }
         self.selection_changed();
         if click_count >= 2 && !m.shift && !toggle {
-            self.open(vi, cx);
+            self.double_clicked(vi, cx);
         }
         cx.notify();
     }
@@ -1043,7 +1045,9 @@ impl FilesPanel {
                 size,
             } if generation == self.generation => {
                 self.loading = false;
-                if self.pending == Pending::OpenLink {
+                if self.pending == Pending::ShowLink && !self.is_root() {
+                    cx.emit(FilesEvent::Preview(path));
+                } else if matches!(self.pending, Pending::OpenLink | Pending::ShowLink) {
                     let name = path.rsplit('/').next().unwrap_or_default().to_string();
                     if self.is_root() {
                         self.edit_path(path, name, size, cx);
@@ -1158,6 +1162,19 @@ impl FilesPanel {
             self.edit_path(full, e.name, e.size, cx);
         } else {
             self.start_download(full, e.name, e.size, cx);
+        }
+    }
+
+    /// Settings > Files > Double-click on a file (issue #517). Where a preview isn't possible it opens as with Enter.
+    fn double_clicked(&mut self, i: usize, cx: &mut Context<Self>) {
+        let entry = self.list.entry_at(i).filter(|e| !e.is_dir);
+        let link = entry.is_some_and(|e| e.is_symlink);
+        let full = entry.and_then(|e| join_remote(&self.list.path, &e.name));
+        match full.filter(|_| crate::downloads::click_shows() && self.preview_blocked(cx).is_none())
+        {
+            Some(full) if link => self.navigate(full, Pending::ShowLink, cx),
+            Some(full) => cx.emit(FilesEvent::Preview(full)),
+            None => self.open(i, cx),
         }
     }
 
@@ -7597,6 +7614,53 @@ mod edit_ui_tests {
             assert_eq!(notice.is_some(), name == "logs", "{notice:?}");
         }
         assert_eq!(*asked.borrow(), ["/srv/app.conf"]);
+    }
+
+    /// Issue #517: a double-click shows a file if Settings say so, also one behind a link; a folder is entered, and
+    /// without the setting nothing is shown.
+    #[gpui::test]
+    fn a_double_click_shows_a_file_only_when_settings_say_so(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = asked.clone();
+        let panel = o.panel.clone();
+        o.cx.update(|_, cx| {
+            cx.subscribe(&panel, move |_, ev: &FilesEvent, _| {
+                if let FilesEvent::Preview(path) = ev {
+                    seen.borrow_mut().push(path.clone());
+                }
+            })
+            .detach();
+        });
+        let press = |o: &mut Open<'_>, name: &str| {
+            o.panel.update_in(o.cx, |p, window, cx| {
+                let mut link = entry("now.log", false, 0);
+                link.is_symlink = true;
+                p.list.set_listing(
+                    "/srv".into(),
+                    vec![entry("logs", true, 0), entry("a.png", false, 10), link],
+                    None,
+                );
+                p.pending = Pending::Browse;
+                let row = p.list.position_of(name).expect("row");
+                for n in [1, 2] {
+                    p.row_pressed(Side::Remote, row, n, Modifiers::default(), window, cx);
+                }
+                p.pending.clone()
+            })
+        };
+        press(o, "a.png");
+        assert_eq!(press(o, "now.log"), Pending::OpenLink);
+        o.cx.run_until_parked();
+        assert!(asked.borrow().is_empty(), "it downloads");
+        crate::downloads::set_click_shows(true);
+        press(o, "a.png");
+        let folder = press(o, "logs");
+        let link = press(o, "now.log");
+        crate::downloads::set_click_shows(false);
+        o.cx.run_until_parked();
+        assert_eq!((folder, link), (Pending::Browse, Pending::ShowLink));
+        assert_eq!(*asked.borrow(), ["/srv/a.png"]);
     }
 
     /// The save card is found in the background: it never takes the keyboard, so Enter typed after coming back to

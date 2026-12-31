@@ -1615,6 +1615,7 @@ impl Workspace {
         // Issue #337: a folder that no longer passes the check is kept as typed; downloads then say it is missing.
         crate::downloads::set_folder(&settings.download_folder);
         crate::downloads::set_ask(settings.download_ask);
+        crate::downloads::set_click_shows(settings.files_click_shows);
         crate::downloads::set_keep_dates(settings.download_keep_dates);
         crate::downloads::set_one_stream(settings.files_one_stream);
         let (store, banner) = match myxterm_sessions::data_dir()
@@ -11804,6 +11805,7 @@ impl Workspace {
             files_edit_rules: crate::edit_copy::edit_rule_lines(),
             download_folder: crate::downloads::folder(),
             download_ask: crate::downloads::ask(),
+            files_click_shows: crate::downloads::click_shows(),
             download_keep_dates: crate::downloads::keep_dates(),
             files_one_stream: crate::downloads::one_stream(),
             terminal_colors: self

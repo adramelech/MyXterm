@@ -583,6 +583,9 @@ pub struct Settings {
     /// Settings → Files → Ask where to save each download (issue #337). Off by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub download_ask: bool,
+    /// Settings → Files → Double-click on a file (issue #517): show it in a tab instead of downloading it.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub files_click_shows: bool,
     /// Settings → Files → Keep the server's file date (issue #434). On by default.
     #[serde(default = "yes")]
     pub download_keep_dates: bool,
@@ -971,6 +974,7 @@ impl Default for Settings {
             files_edit_rules: Vec::new(),
             download_folder: String::new(),
             download_ask: false,
+            files_click_shows: false,
             download_keep_dates: true,
             files_one_stream: true,
             terminal_colors: Vec::new(),

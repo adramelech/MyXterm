@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 86] = [
+pub(crate) const SETTINGS: [SettingDef; 87] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1013,6 +1013,22 @@ pub(crate) const SETTINGS: [SettingDef; 86] = [
         }),
         needs: Needs::Now,
     },
+    // Issue #517.
+    SettingDef {
+        id: "files_click_shows",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Double-click on a file").into()),
+        help: Msg(|| {
+            tr!("In the Files panel. Preview shows the file in a tab, read into memory, as F3 does: nothing is saved on this computer. A file that can't be shown says so there. Enter downloads either way.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "double click, open, preview, view, download, picture, image, mouse"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #434.
     SettingDef {
         id: "download_dates",
@@ -1792,6 +1808,7 @@ impl Workspace {
             }
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
+            "files_click_shows" => crate::downloads::click_shows() != d.files_click_shows,
             "download_dates" => crate::downloads::keep_dates() != d.download_keep_dates,
             "files_one_stream" => crate::downloads::one_stream() != d.files_one_stream,
             "highlight_output" => self.highlight != d.highlight_output,
@@ -1885,6 +1902,7 @@ impl Workspace {
             "files_edit_with" => self.reset_edit_with(&d.files_edit_with, cx),
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
+            "files_click_shows" => crate::downloads::set_click_shows(d.files_click_shows),
             "download_dates" => crate::downloads::set_keep_dates(d.download_keep_dates),
             "files_one_stream" => crate::downloads::set_one_stream(d.files_one_stream),
             "rdp_client" => self.rdp_client = d.rdp_client,
@@ -3192,6 +3210,19 @@ impl Workspace {
                     },
                 )
                 .debug_selector(|| "set-one-stream".into())
+                .into_any_element(),
+            "files_click_shows" => self
+                .segments(
+                    "set-files-click",
+                    &[
+                        tr!(ctx = "double-click on a file", "Download"),
+                        tr!(ctx = "double-click on a file", "Preview"),
+                    ],
+                    usize::from(crate::downloads::click_shows()),
+                    locked.is_none(),
+                    cx,
+                    |_, i| crate::downloads::set_click_shows(i == 1),
+                )
                 .into_any_element(),
             "download_ask" => self
                 .switch(
