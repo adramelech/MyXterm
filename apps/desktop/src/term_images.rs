@@ -69,7 +69,8 @@ impl Ready {
 }
 
 impl super::TerminalView {
-    /// Before each frame: the setting or the environment may have changed, or the session is a new one.
+    /// With a new session, when it turns PROD or no longer is, and before each frame for the setting: a pane in the back
+    /// has to know, too.
     pub(super) fn apply_pictures(&mut self) {
         self.session.set_pictures(wanted(self.link.prod()));
     }

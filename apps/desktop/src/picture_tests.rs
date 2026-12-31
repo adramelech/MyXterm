@@ -15,6 +15,47 @@ use std::sync::Arc;
 #[path = "picture_site_tests.rs"]
 mod site;
 
+/// A pane whose host sends `out` once `wait` says so, then nothing more.
+fn received(
+    out: Vec<u8>,
+    wait: std::sync::mpsc::Receiver<()>,
+    cx: &mut App,
+) -> Entity<TerminalView> {
+    struct Quiet;
+    impl myxterm_terminal::StreamControl for Quiet {
+        fn close(&self) {}
+    }
+    struct Then(std::io::Cursor<Vec<u8>>);
+    impl std::io::Read for Then {
+        fn read(&mut self, to: &mut [u8]) -> std::io::Result<usize> {
+            match self.0.read(to)? {
+                0 => loop {
+                    std::thread::park();
+                },
+                n => Ok(n),
+            }
+        }
+    }
+    let spec = myxterm_terminal::StreamSpec {
+        connecting: None,
+        connect: Box::new(move || {
+            let _ = wait.recv();
+            Ok(myxterm_terminal::Stream {
+                reader: Box::new(Then(std::io::Cursor::new(out))),
+                writer: Box::new(std::io::sink()),
+                control: Arc::new(Quiet),
+                banner: None,
+            })
+        }),
+    };
+    let host = Identity::Telnet {
+        host: "192.0.2.17".into(),
+        port: 23,
+        via: None,
+    };
+    TerminalView::open_stream(spec, host, cx).expect("a view")
+}
+
 pub(super) type Prepare = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
 
 /// What is drawn, by file name. Each starts from what the one before left, with its tab in front.
@@ -114,6 +155,28 @@ const PICTURES: &[(&str, Prepare)] = &[
         let pb = ws.wire_pane(b, None, w, cx);
         let tab = TermTab::new(next_tab_uid(cx), vec![pa, pb], 0, Layout::Columns);
         let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+        ws.activate(i, w, cx);
+    }),
+    ("terminal-pictures", |ws, w, cx| {
+        // Six colours in bands, 180 by 72 dots, then Hebrew and Arabic between bars.
+        let mut out = b"$ img2sixel flag.png\r\n\x1bPq".to_vec();
+        for (n, rgb) in [
+            "90;20;20", "90;60;10", "90;90;20", "20;70;30", "20;40;90", "60;30;80",
+        ]
+        .iter()
+        .enumerate()
+        {
+            out.extend(format!("#{n};2;{rgb}#{n}!180~-#{n}!180~-").bytes());
+        }
+        out.extend("\x1b\\\r\n$ cat names.txt\r\n| שלום 123 abc | ok |\r\nسلام عليكم\r\nשם: \x1b[32mירוק\x1b[0m (3)\r\n$ ".bytes());
+        crate::terminal_view::term_images::set(crate::app_settings::TermPictures::Everywhere);
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let v = received(out, wait, cx);
+        let pane = ws.wire_pane(v, None, w, cx);
+        // What a real connection sends comes on a thread of its own.
+        go.send(()).expect("the connection");
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
         ws.activate(i, w, cx);
     }),
     ("compose", |ws, w, cx| ws.open_compose(w, cx)),

@@ -1873,6 +1873,7 @@ impl TerminalView {
         environment: Option<String>,
     ) {
         self.link.bind(session, prod);
+        self.apply_pictures();
         self.environment = environment;
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
@@ -1921,6 +1922,7 @@ impl TerminalView {
             return;
         }
         self.link.set_prod(prod);
+        self.apply_pictures();
         self.environment = environment;
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
@@ -2637,6 +2639,7 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        self.apply_pictures();
         // A saved password still being read was asked for the earlier connection.
         self._saved_task = None;
         watch_words::watch(&self.session);
