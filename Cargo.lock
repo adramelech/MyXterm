@@ -4374,6 +4374,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-keysym"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-l10n"
 version = "0.1.0"
 dependencies = [
@@ -4529,6 +4533,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-picture"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+]
+
+[[package]]
 name = "myxterm-preview"
 version = "0.1.0"
 dependencies = [
@@ -4608,6 +4619,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-rfb-server"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide 0.9.1",
+ "myxterm-alloc-count",
+ "myxterm-picture",
+ "myxterm-rfb",
+ "proptest",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-runon"
 version = "0.1.0"
 dependencies = [
@@ -4661,6 +4685,10 @@ dependencies = [
  "tokio-rustls",
  "zeroize",
 ]
+
+[[package]]
+name = "myxterm-screen"
+version = "0.1.0"
 
 [[package]]
 name = "myxterm-send-room"
@@ -5017,6 +5045,7 @@ dependencies = [
 name = "myxterm-vnc"
 version = "0.1.0"
 dependencies = [
+ "myxterm-keysym",
  "myxterm-remote-display",
  "myxterm-tlstrust",
  "zeroize",

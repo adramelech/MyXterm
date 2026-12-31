@@ -190,7 +190,7 @@ jobs:
         # dependency can't slip in on another OS.
         run: |
           tree=$(cargo tree -p myxterm-desktop -e normal,build --target all --locked --prefix none)
-          for c in myxterm-helper myxterm-alloc-cap myxterm-rfb myxterm-vnc-engine; do
+          for c in myxterm-helper myxterm-alloc-cap myxterm-rfb myxterm-rfb-server myxterm-screen myxterm-vnc-engine; do
             if grep -q "^$c v" <<<"$tree"; then echo "myxterm-desktop links $c"; exit 1; fi
           done
           # The app-side VNC crate never links the parser either.

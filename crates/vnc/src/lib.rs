@@ -15,7 +15,6 @@
 #![forbid(unsafe_code)]
 
 pub mod input;
-mod keysyms;
 pub mod policy;
 pub mod proto;
 pub mod records;

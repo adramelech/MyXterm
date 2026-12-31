@@ -21,7 +21,6 @@
 //! button mask (bit 0 left, 1 middle, 2 right), and the wheel as press + release of buttons 4/5 (vertical) and
 //! 6/7 (horizontal), one pair per notch.
 
-use crate::keysyms::OLD;
 use crate::proto::Command;
 pub use myxterm_remote_display::fit::Fit;
 
@@ -54,21 +53,8 @@ pub mod keysym {
     pub const UNICODE: u32 = 0x0100_0000;
 }
 
-/// The keysym for a character: Latin-1 as itself, a letter with a keysym of its own as that ([`crate::keysyms`]),
-/// anything else as a Unicode keysym. `None` for control characters.
-pub fn char_keysym(ch: char) -> Option<u32> {
-    if ch.is_control() {
-        return None;
-    }
-    let cp = u32::from(ch);
-    Some(match cp {
-        0x20..=0x7e | 0xa0..=0xff => cp,
-        _ => match OLD.binary_search_by_key(&ch, |(c, _)| *c) {
-            Ok(i) => u32::from(OLD[i].1),
-            Err(_) => keysym::UNICODE | cp,
-        },
-    })
-}
+/// The keysym for a character ([`myxterm_keysym::from_char`]).
+pub use myxterm_keysym::from_char as char_keysym;
 
 /// The keysym for a GPUI key name: a named key, or the one character it names.
 pub fn keysym(key: &str) -> Option<u32> {
@@ -500,7 +486,10 @@ mod tests {
     /// BUG-255: Xvnc made "Привет" into "ПРИВЕТ" from Unicode keysyms.
     #[test]
     fn letters_with_an_older_keysym_go_as_that() {
-        assert!(OLD.windows(2).all(|w| w[0].0 < w[1].0), "sorted");
+        assert!(
+            myxterm_keysym::OLD.windows(2).all(|w| w[0].0 < w[1].0),
+            "sorted"
+        );
         let sent: Vec<_> = "Прґ№čΩא€".chars().filter_map(char_keysym).collect();
         assert_eq!(
             sent,

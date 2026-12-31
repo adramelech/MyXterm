@@ -2,7 +2,7 @@
 //! Hebrew, plus € and №), sorted by character. VNC viewers send these; a server that gets the Unicode keysym
 //! instead may make a capital of a small letter (BUG-255, Xvnc) or not know it at all (old servers).
 
-pub(crate) const OLD: [(char, u16); 305] = [
+pub const OLD: [(char, u16); 305] = [
     ('\u{100}', 0x03c0),
     ('\u{101}', 0x03e0),
     ('\u{102}', 0x01c3),

@@ -1,0 +1,8 @@
+[package]
+name = "myxterm-keysym"
+version = "0.1.0"
+publish = false
+description = "MyXterm: X11 key symbols, the names VNC gives to keys: from a character and back. Tables only, no dependencies"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true

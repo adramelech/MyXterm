@@ -8,6 +8,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+myxterm-keysym = { path = "../keysym" }
 myxterm-remote-display = { path = "../remote-display" }
 myxterm-tlstrust = { path = "../tlstrust" }
 zeroize = "1.7"

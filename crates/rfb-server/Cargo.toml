@@ -1,0 +1,22 @@
+[package]
+name = "myxterm-rfb-server"
+version = "0.1.0"
+publish = false
+description = "MyXterm's sans-IO RFB (VNC) server core: what a guest says, and the picture in the encodings it knows. Runs only in the screen helper process, never in the app (SRV-102)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-picture = { path = "../picture" }
+# The pixel format's 16 bytes, and the answer to the old challenge.
+myxterm-rfb = { path = "../rfb" }
+# ZRLE is zlib: the deflater directly, one stream per guest, its state allocated once.
+miniz_oxide = "0.9"
+# Passwords: compared in the same time whatever they are, and wiped.
+subtle = "2.6"
+zeroize = "1.7"
+
+[dev-dependencies]
+myxterm-alloc-count = { path = "../alloc-count" }
+proptest = { version = "1", default-features = false, features = ["std"] }

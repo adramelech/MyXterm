@@ -1,0 +1,11 @@
+[package]
+name = "myxterm-picture"
+version = "0.1.0"
+publish = false
+description = "MyXterm: the picture of a shared screen: what changed since the last one, tile by tile, and the pointer. No I/O, no unsafe code, no dependencies"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }

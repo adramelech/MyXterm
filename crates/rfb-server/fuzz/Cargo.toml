@@ -1,0 +1,44 @@
+# cargo-fuzz targets for the RFB server core: the sign-in, what a guest says, alone and with a screen that changes and is sent back.
+# Its own workspace (the `[workspace]` table below), so normal builds, tests and `cargo deny` never see libfuzzer-sys.
+# Seeds (committed): `seeds/`. Working corpora go to `corpus/<target>` (git-ignored).
+#
+#   scripts/ci/fuzz-smoke.sh crates/rfb-server/fuzz 30
+[package]
+name = "myxterm-rfb-server-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+miniz_oxide = "0.9"
+myxterm-picture = { path = "../../picture" }
+myxterm-rfb = { path = "../../rfb" }
+myxterm-rfb-server = { path = ".." }
+
+[[bin]]
+name = "messages"
+path = "fuzz_targets/messages.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "session"
+path = "fuzz_targets/session.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "signin"
+path = "fuzz_targets/signin.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
