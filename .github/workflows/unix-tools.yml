@@ -1,40 +1,79 @@
-# TOOL-105 (ADR-0023): the Unix shell for Windows, engines/unix-tools. Its own workspace and its own job, because only
-# Windows gets the program and most of its tests need a real Windows console (Ctrl+C) or a drive letter.
+# TOOL-105 (ADR-0023): the Unix shell for Windows, engines/unix-tools, and the two programs beside it, awk and less
+# (packaging/windows/unix-tools). Only Windows gets them, and most of the tests need a real Windows console (Ctrl+C) or a
+# drive letter. release-build.yml calls this file too: what is tested here is what a release packs.
 name: unix-tools
 
 on:
   push:
     branches: [main, "ci/**"]
-    paths: ["engines/unix-tools/**", "scripts/vendor/unix-tools.*", "rust-toolchain.toml", ".github/workflows/unix-tools.yml"]
+    paths: ["engines/unix-tools/**", "packaging/windows/unix-tools/**", "scripts/vendor/unix-tools.*", "rust-toolchain.toml", ".github/workflows/unix-tools.yml"]
   pull_request:
-    paths: ["engines/unix-tools/**", "scripts/vendor/unix-tools.*", "rust-toolchain.toml", ".github/workflows/unix-tools.yml"]
+    paths: ["engines/unix-tools/**", "packaging/windows/unix-tools/**", "scripts/vendor/unix-tools.*", "rust-toolchain.toml", ".github/workflows/unix-tools.yml"]
   workflow_dispatch:
+  workflow_call:
+    outputs:
+      sha256:
+        description: The SHA-256 of myxterm-unix.exe in the artifact unix-tools-windows; the app is built with it
+        value: ${{ jobs.windows.outputs.sha256 }}
 
 permissions:
   contents: read
 
 concurrency:
-  group: unix-tools-${{ github.ref }}
+  # github.workflow is the caller's name when a release calls this: neither ends the other's run.
+  group: unix-tools-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  # The same pinned image as the X server's (release-build.yml).
+  BUILD_IMAGE: fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
 
 defaults:
   run:
     shell: bash
 
 jobs:
+  # GoAWK and less from their pinned sources, in a container that sees one folder and no secret.
+  helpers:
+    name: awk and less
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD/packaging/windows/unix-tools:/s:ro" -v "$PWD/out:/out" "$BUILD_IMAGE" bash /s/build.sh /out
+          ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unix-tools-helpers
+          path: out
+          retention-days: 7
+          if-no-files-found: error
+
   windows:
     name: unix-tools (windows)
+    needs: helpers
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
     env:
       # As the app: static C runtime and Control Flow Guard (.cargo/config.toml); an env RUSTFLAGS replaces that file's.
       RUSTFLAGS: -D warnings -C target-feature=+crt-static -C control-flow-guard=yes
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unix-tools-helpers
+          path: ${{ runner.temp }}/helpers
       - name: Toolchain (from rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -47,15 +86,32 @@ jobs:
           cargo clippy --all-targets --locked -- -D warnings
       - name: Tests (real console, real drive letter)
         working-directory: engines/unix-tools
+        env:
+          MYXTERM_UNIX_HELPERS: ${{ runner.temp }}\helpers
         run: cargo test --locked --no-fail-fast
-      - name: Build (fast profile)
+      # The sums of awk and less go into myxterm-unix.exe, which starts no other files; its own sum goes into the app.
+      - name: Build (release profile)
+        id: build
         working-directory: engines/unix-tools
         run: |
-          cargo build --profile fast --locked
-          ls -l target/fast/myxterm-unix.exe
-          target/fast/myxterm-unix.exe -c 'echo "$(seq 3 | sort -rn | xargs)"'
+          dir="$(cygpath -u "$RUNNER_TEMP")/helpers"
+          (cd "$dir" && sha256sum --check --strict SHA256SUMS)
+          MYXTERM_AWK_SHA256=$(sha256sum "$dir/myxterm-awk.exe" | cut -d' ' -f1)
+          MYXTERM_LESS_SHA256=$(sha256sum "$dir/myxterm-less.exe" | cut -d' ' -f1)
+          export MYXTERM_AWK_SHA256 MYXTERM_LESS_SHA256
+          cargo build --release --locked
+          mkdir -p out && cp target/release/myxterm-unix.exe "$dir"/myxterm-{awk,less}.exe "$dir/UNIX-TOOLS-NOTICES.txt" out/
+          ls -l out | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "sha256=$(sha256sum out/myxterm-unix.exe | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: The finished files work together, and a changed one doesn't start
+        working-directory: engines/unix-tools/out
+        run: |
+          test "$(./myxterm-unix.exe -c 'seq 3 | sort -rn | xargs | awk "{ print \$1 }" | less')" = 3
+          mkdir ../changed && cp ./* ../changed/ && cd ../changed && printf x >> myxterm-awk.exe
+          if ./myxterm-unix.exe -c 'awk "BEGIN { print 1 }"'; then echo "::error::a changed awk was started"; exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: myxterm-unix-fast
-          path: engines/unix-tools/target/fast/myxterm-unix.exe
+          name: unix-tools-windows
+          path: engines/unix-tools/out
           retention-days: 7
+          if-no-files-found: error

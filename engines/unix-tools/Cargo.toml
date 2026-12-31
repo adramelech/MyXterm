@@ -21,6 +21,9 @@ brush-core = "=0.6.0"
 brush-builtins = "=0.3.0"
 brush-interactive = { version = "=0.5.0", default-features = false, features = ["reedline", "minimal"] }
 tokio = { version = "1.52", features = ["rt", "rt-multi-thread", "sync"] }
+# The times that stat prints, and the check of the two programs beside this one.
+jiff = "1.1"
+sha2 = "0.11"
 clap = { version = "4.6", default-features = false, features = ["std"] }
 
 # The commands. grep, find, xargs and diff are our copies at a fixed upstream commit (vendor/).
@@ -117,7 +120,7 @@ uu_whoami = "=0.13.0"
 uu_yes = "=0.13.0"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Console"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Console", "Win32_System_JobObjects"] }
 
 [dev-dependencies]
 tempfile = "3"

@@ -12,8 +12,11 @@
 mod applets;
 mod console;
 mod guards;
+mod helper;
+mod null;
 mod script;
 mod shell;
+mod small;
 mod start;
 
 use std::ffi::OsString;

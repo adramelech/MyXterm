@@ -2,7 +2,7 @@
 
 use std::ffi::OsString;
 
-use crate::{guards, start};
+use crate::{guards, helper, null, small, start};
 
 /// Runs a command; the first argument is its name.
 type Run = fn(Vec<OsString>) -> i32;
@@ -117,6 +117,42 @@ const COREUTILS: &[Applet] = uutils![
 /// The commands that don't come from uutils' coreutils.
 const OTHERS: &[Applet] = &[
     Applet {
+        name: "awk",
+        crate_name: "",
+        app: None,
+        run: helper::awk,
+    },
+    Applet {
+        name: "clear",
+        crate_name: "",
+        app: None,
+        run: small::clear,
+    },
+    Applet {
+        name: "less",
+        crate_name: "",
+        app: None,
+        run: helper::less,
+    },
+    Applet {
+        name: "more",
+        crate_name: "",
+        app: None,
+        run: helper::more,
+    },
+    Applet {
+        name: "stat",
+        crate_name: "",
+        app: None,
+        run: small::stat,
+    },
+    Applet {
+        name: "which",
+        crate_name: "",
+        app: None,
+        run: small::which,
+    },
+    Applet {
         name: "[",
         crate_name: "uu_test",
         app: None,
@@ -195,7 +231,7 @@ pub fn run(mut args: Vec<OsString>) -> i32 {
     uucore_of_sed::set_utility_is_second_arg();
     // A reader that has seen enough (`seq 1000000 | head -n1`) ends the writer without a word.
     uucore::panic::mute_sigpipe_panic();
-    let _empty = match null_device(applet.name, &mut args) {
+    let _empty = match null::device(applet.name, applet.app, &mut args) {
         Ok(empty) => empty,
         Err(code) => return code,
     };
@@ -225,78 +261,6 @@ pub fn run(mut args: Vec<OsString>) -> i32 {
     // `exit` doesn't write out what std still holds.
     let _ = std::io::Write::flush(&mut std::io::stdout());
     code
-}
-
-/// `/dev/null` as an argument. Windows calls it `NUL`, and some commands can't open that ("Incorrect function"); they get
-/// what is in it: nothing. `Err`: there is nothing to do, the status to leave with.
-fn null_device(command: &str, args: &mut Vec<OsString>) -> Result<Option<EmptyFile>, i32> {
-    const NULL: &str = "/dev/null";
-    // diff knows the name itself and prints it in its header, as `patch` and git want it.
-    if !cfg!(windows)
-        || command == "diff"
-        || !args[1..]
-            .iter()
-            .any(|arg| arg.to_string_lossy().ends_with(NULL))
-    {
-        return Ok(None);
-    }
-    let mut empty = None;
-    match command {
-        "cat" | "head" => {
-            args.retain(|arg| arg != NULL);
-            // Otherwise it would read the keyboard.
-            if !args[1..]
-                .iter()
-                .any(|arg| !arg.as_encoded_bytes().starts_with(b"-"))
-            {
-                return Err(0);
-            }
-        }
-        "cp" => {
-            let last = args.len() - 1;
-            for arg in args[1..last].iter_mut().filter(|arg| *arg == NULL) {
-                match empty.get_or_insert_with(EmptyFile::new) {
-                    Ok(file) => *arg = file.0.clone().into(),
-                    Err(err) => {
-                        eprintln!("cp: cannot make an empty file: {err}");
-                        return Err(1);
-                    }
-                }
-            }
-        }
-        _ => {}
-    }
-    for arg in &mut args[1..] {
-        if arg == NULL {
-            *arg = "NUL".into();
-        } else if let Some(option) = arg
-            .to_str()
-            .and_then(|arg| arg.strip_suffix(NULL))
-            .filter(|option| option.ends_with('='))
-        {
-            // `dd of=/dev/null`, `--file=/dev/null`
-            *arg = format!("{option}NUL").into();
-        }
-    }
-    Ok(empty.and_then(Result::ok))
-}
-
-/// An empty file that lives as long as the command.
-struct EmptyFile(std::path::PathBuf);
-
-impl EmptyFile {
-    fn new() -> std::io::Result<Self> {
-        let path = std::env::temp_dir().join(format!("myxterm-unix-empty-{}", std::process::id()));
-        // Never a file that is already there.
-        std::fs::File::create_new(&path)?;
-        Ok(Self(path))
-    }
-}
-
-impl Drop for EmptyFile {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
-    }
 }
 
 fn grep_as(mut args: Vec<OsString>, how: &str) -> i32 {

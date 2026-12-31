@@ -119,6 +119,22 @@ fn is_device(path: &str) -> bool {
         })
 }
 
+/// The operands of a command line, without the options and their values. `None`: the command will complain about it.
+pub fn operands(app: clap::Command, args: &[OsString]) -> Option<Vec<OsString>> {
+    let ids: Vec<String> = app
+        .get_positionals()
+        .map(|arg| arg.get_id().to_string())
+        .collect();
+    let matches = app.try_get_matches_from(args).ok()?;
+    let mut all = Vec::new();
+    for id in &ids {
+        if let Ok(Some(values)) = matches.try_get_raw(id) {
+            all.extend(values.map(OsStr::to_owned));
+        }
+    }
+    Some(all)
+}
+
 fn is_separator(c: char) -> bool {
     c == '/' || (cfg!(windows) && c == '\\')
 }
