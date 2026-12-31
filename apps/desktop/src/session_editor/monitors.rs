@@ -1,4 +1,4 @@
-//! "Desktop on" of an RDP session (PROTO-105): its tab, all monitors, or chosen ones.
+//! "Desktop on" of an RDP session (PROTO-105): its tab, one monitor in full screen, all monitors, or chosen ones.
 
 use super::*;
 use crate::rdp_view::{Display, displays};
@@ -41,12 +41,11 @@ fn label(n: usize, d: &Display) -> String {
 
 impl SessionEditor {
     /// For [`Shape`]: how many monitors can be ticked now.
-    pub(super) fn monitors_listed(&self, cx: &App) -> Option<u8> {
-        let chosen = matches!(self.monitors, Some(RdpMonitors::These(_)));
-        myxterm_displays::SUPPORTED.then(|| match chosen {
-            true => displays(cx).len().min(LISTED) as u8,
-            false => 0,
-        })
+    pub(super) fn monitors_listed(&self, cx: &App) -> u8 {
+        match self.monitors {
+            Some(RdpMonitors::These(_)) => displays(cx).len().min(LISTED) as u8,
+            _ => 0,
+        }
     }
 
     fn toggle_monitor(&mut self, key: &str) {
@@ -72,12 +71,6 @@ impl SessionEditor {
             .flex_col()
             .gap(px(4.0))
             .child(Self::label(tr!("Show the desktop on")));
-        if !myxterm_displays::SUPPORTED {
-            return form.child(hint(
-                tr!("This window. Several monitors don't work on Linux yet."),
-                color::TEXT_TERTIARY,
-            ));
-        }
         let these = match &self.monitors {
             Some(RdpMonitors::These(ids)) => Some(ids.clone()),
             _ => None,
@@ -85,6 +78,11 @@ impl SessionEditor {
         let connected: Vec<String> = all.iter().map(|d| d.key.clone()).collect();
         let items = [
             ("monitors-tab", tr!("This window"), None),
+            (
+                "monitors-one",
+                tr!("One monitor, full screen"),
+                Some(RdpMonitors::One),
+            ),
             ("monitors-all", tr!("All monitors"), Some(RdpMonitors::All)),
             (
                 "monitors-these",
@@ -94,6 +92,12 @@ impl SessionEditor {
             ),
         ]
         .into_iter()
+        // One that came with the session stays visible.
+        .filter(|(id, _, v)| {
+            myxterm_displays::SUPPORTED
+                || matches!(*id, "monitors-tab" | "monitors-one")
+                || (v.is_some() && *v == self.monitors)
+        })
         .map(|(id, label, value)| {
             let on = self.monitors == value;
             (
@@ -129,7 +133,11 @@ impl SessionEditor {
                 ))
             })
             .child(hint(
-                tr!("Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."),
+                if myxterm_displays::SUPPORTED {
+                    tr!("Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later.")
+                } else {
+                    tr!("Full screen, from the next connection. MyXterm tab only. Several monitors don't work on Linux yet.")
+                },
                 color::TEXT_TERTIARY,
             ))
     }

@@ -643,3 +643,38 @@ fn menu_child(cx: &mut TestAppContext) {
     other.run_until_parked();
     assert!(locked());
 }
+
+#[test]
+fn a_remote_desktop_gives_the_keyboard_back_at_the_lock() {
+    in_profile(&format!("{CHILD}desktop_child"));
+}
+
+/// APP-110 with PROTO-003: a desktop that took the system's keys lets go of them when MyXterm is locked, before any window
+/// is drawn again, and doesn't take them back behind the card.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_remote_desktop_gives_the_keyboard_back_at_the_lock"]
+fn desktop_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    system(&ws, Ok(Way::MacOwner), cx);
+    let entry = Entry {
+        id: "s-lab".into(),
+        name: "lab".into(),
+        kind: Kind::Rdp,
+        host: "192.0.2.10".into(),
+        ..Default::default()
+    };
+    let rdp = ws.update_in(cx, |ws, w, cx| {
+        let rdp = cx.new(|cx| crate::rdp_view::RdpView::new(&entry, true, w, cx));
+        rdp.update(cx, |v, _| v.connected_for_test(1280, 720));
+        let at = ws.push_tab(MAIN_STRIP, Tab::Rdp(rdp.clone()));
+        ws.activate(at, w, cx);
+        rdp
+    });
+    cx.run_until_parked();
+    let keyboard = |take: bool, cx: &mut VisualTestContext| {
+        rdp.update_in(cx, |v, w, cx| v.has_keyboard_for_test(take, w, cx))
+    };
+    assert!(keyboard(true, cx));
+    ws.update(cx, |ws, cx| ws.lock_with(Why::Hand, cx));
+    assert!(!keyboard(false, cx));
+}

@@ -68,7 +68,7 @@ pub(crate) struct Facts {
     pub kind: TabKind,
     /// The tab is the active one: shortcuts are shown.
     pub active: bool,
-    /// A pane of the tab is dropped (its reconnect bar shows).
+    /// A pane of the tab is dropped (its reconnect bar shows), or the remote desktop's connection ended.
     pub dropped: bool,
     /// Duplicate: `Err(reason)` greys it (serial port, unsaved Telnet).
     pub duplicate: Result<(), &'static str>,
@@ -371,9 +371,8 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
             )
         });
     }
-    // An RDP tab reconnects while it is connected: back to the sign-in card in one step (issue #475). Its own card has
-    // the button once it ended.
-    if f.kind == TabKind::Rdp && f.live_remote {
+    // An RDP tab reconnects while it is connected and once it ended: to the sign-in card in one step (issue #475).
+    if f.kind == TabKind::Rdp && (f.live_remote || f.dropped) {
         out.push(row(
             Action::Reconnect,
             tr!(ctx = "tab menu", "Reconnect"),
@@ -2001,10 +2000,13 @@ mod tests {
             !ToggleMute.activates(),
             "a background tab is muted where it is"
         );
-        // Ended, or on its sign-in card: the card itself connects (issue #475).
+        // On its sign-in card there is nothing to reconnect; an ended desktop goes there (issue #475).
         let mut rdp = facts(TabKind::Rdp);
         rdp.live_remote = false;
         assert_eq!(actions(&rdp)[0], Rename);
+        rdp.dropped = true;
+        assert_eq!(actions(&rdp)[0], Reconnect);
+        assert!(!actions(&rdp).contains(&Disconnect));
         for k in [TabKind::Commander, TabKind::Tool] {
             // Pin, group or move tab ›: the window moves, greyed with the reason (issue #342: only terminal tabs move).
             assert_eq!(actions(&facts(k)), [MoveMore, Close, CloseMore], "{k:?}");

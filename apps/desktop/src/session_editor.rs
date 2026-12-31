@@ -6,8 +6,10 @@
 mod code;
 mod from_folder;
 mod gateway;
+mod keyboard;
 mod monitors;
 mod shares;
+mod vnc;
 
 use crate::assets::icon;
 use crate::connect;
@@ -62,8 +64,10 @@ pub struct TunnelHost {
     /// It goes through a jump host: the VNC tab refuses it on Windows and in a portable install (review
     /// VNC-TUNNEL-R2 S4).
     pub jump: bool,
-    /// It is PROD: a VNC tab through it is PROD too (review VNC-TUNNEL-R1 M8).
+    /// It is PROD: a tab through it is PROD too (review VNC-TUNNEL-R1 M8).
     pub prod: bool,
+    /// It was set to the system's ssh, which goes through no proxy, and not always through a jump host.
+    pub system: bool,
 }
 
 /// A VNC identity as the record and the pin key it (review VNC-TUNNEL-R1 B2): the tunnel's SSH `host:port` (`None`
@@ -253,7 +257,12 @@ enum Group {
     OpenAs,
     Become,
     KeepAlive,
+    /// VNC: the picture's exactness (issue #422) and the clipboard (PROTO-114).
+    VncPicture,
+    VncClipboard,
     Sharp,
+    /// RDP: whose keyboard layout counts (issue #544).
+    RdpKeyboard,
     /// RDP: which monitors show the desktop (PROTO-105).
     Monitors,
     Env,
@@ -298,7 +307,10 @@ impl Group {
             Group::Become => "g-become",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
+            Group::VncPicture => "g-vnc-picture",
+            Group::VncClipboard => "g-vnc-clipboard",
             Group::Sharp => "g-sharp",
+            Group::RdpKeyboard => "g-rdp-keyboard",
             Group::Monitors => "g-monitors",
             Group::Env => "g-env",
             Group::Pages => "g-pages",
@@ -431,6 +443,8 @@ enum Button {
     Icon,
     /// Local shell: the drop-down list of shells (issue #456).
     Shell,
+    /// RDP: the list of keyboard layouts.
+    RdpLayout,
     /// The list of folders, at the folder field.
     Folders,
     /// "Sign in with" and the proxy's password: the list of saved logins.
@@ -548,9 +562,10 @@ struct Shape {
     shares: Option<(u8, u8)>,
     /// RDP: a gateway is on, and with the computer's own user.
     gateway: (bool, bool),
-    /// RDP: how many monitors are listed to choose from (0 while the choice is another one). `None`: several monitors
-    /// don't work on this system (PROTO-105).
-    monitors: Option<u8>,
+    /// RDP: how many monitors are listed to choose from (0 while the choice is another one; PROTO-105).
+    monitors: u8,
+    /// RDP: the remote computer's keyboard layout counts, so the list of layouts shows.
+    layouts: bool,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -644,11 +659,13 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                     C::LegacyGraphics.into(),
                     C::Sound.into(),
                 ]);
-                if let Some(listed) = s.monitors {
-                    o.push(G::Monitors.into());
-                    o.extend((0..listed).map(|i| Stop::from(C::Screen(i))));
+                o.push(G::Monitors.into());
+                o.extend((0..s.monitors).map(|i| Stop::from(C::Screen(i))));
+                o.extend([Stop::from(G::Sharp), G::RdpKeyboard.into()]);
+                if s.layouts {
+                    o.push(B::RdpLayout.into());
                 }
-                o.extend([Stop::from(G::Sharp), G::KeepAlive.into()]);
+                o.push(G::KeepAlive.into());
                 if let Some((listed, tick)) = s.shares {
                     for i in (0..8u8).filter(|i| listed & (1 << i) != 0) {
                         if tick & (1 << i) != 0 {
@@ -667,6 +684,9 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                 }
                 if s.tls_forget {
                     o.push(B::TlsForget.into());
+                }
+                if s.vnc_tls {
+                    o.extend([G::VncPicture, G::VncClipboard, G::KeepAlive].map(Stop::from));
                 }
             }
         }
@@ -1302,10 +1322,18 @@ pub struct SessionEditor {
     /// RDP in a tab: folders of this computer the remote computer sees (PROTO-107).
     shares: shares::Shares,
     gateway: gateway::GatewayForm,
-    /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
+    /// RDP and VNC in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
+    /// VNC in a tab: JPEG pictures (issue #422); the shared clipboard (PROTO-114), None = on unless PROD.
+    fast_picture: bool,
+    vnc_clipboard: Option<bool>,
+    /// … and a server that can't ask gets the text with the keyboard.
+    vnc_clip_click: bool,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
     sharp_picture: Option<bool>,
+    /// RDP in a tab: whose keyboard layout counts (issue #544), and the open list of layouts.
+    rdp_keyboard: Option<myxterm_sessions::RdpKeyboard>,
+    layout_menu: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
     /// RDP in a tab: the monitors that show the desktop (PROTO-105), None = its tab.
     monitors: Option<myxterm_sessions::RdpMonitors>,
     /// VNC in a tab: TLS only (sessions.toml `require_tls`).
@@ -2189,7 +2217,12 @@ impl SessionEditor {
             shares: shares::Shares::new(&base.desktop.shared_folders),
             gateway,
             keep_alive: base.desktop.keep_alive(),
+            fast_picture: base.desktop.fast_picture,
+            vnc_clipboard: base.desktop.clipboard,
+            vnc_clip_click: base.desktop.clipboard_on_click && base.desktop.clipboard == Some(true),
             sharp_picture: base.desktop.sharp_picture,
+            rdp_keyboard: base.desktop.keyboard,
+            layout_menu: None,
             monitors: base.desktop.monitors.clone(),
             require_tls: base.desktop.require_tls,
             // A tunnelled identity needs the via session's host: read once the tunnel hosts arrive.
@@ -2800,8 +2833,12 @@ impl SessionEditor {
                     gateway: if rdp { self.build_gateway(cx)? } else { None },
                     shared_folders: if rdp { self.shares.saved() } else { Vec::new() },
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
-                    keep_alive_mins: self.keep_alive.filter(|_| rdp),
+                    keep_alive_mins: self.keep_alive,
+                    clipboard: self.vnc_clipboard.filter(|_| !rdp),
+                    clipboard_on_click: self.vnc_clip_click && !rdp,
+                    fast_picture: !rdp && self.fast_picture,
                     sharp_picture: self.sharp_picture.filter(|_| rdp),
+                    keyboard: self.rdp_keyboard.filter(|_| rdp),
                     monitors: self.monitors.clone().filter(|_| rdp),
                     // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
                     require_tls: !rdp && self.require_tls,
@@ -3396,6 +3433,7 @@ impl SessionEditor {
             shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
             gateway: (self.gateway.on, self.gateway.same_user),
             monitors: self.monitors_listed(cx),
+            layouts: self.rdp_keyboard.is_some(),
         }
     }
 
@@ -3406,37 +3444,21 @@ impl SessionEditor {
         self.kind == Kind::Vnc && self.vnc_tab_possible && self.embed != Some(false)
     }
 
-    /// A tunnel in the VNC tab or of a Telnet session: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
+    /// A tunnel in an RDP or VNC tab or of a Telnet session: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
     /// S4), or nothing.
     fn via_mark(&self, h: &TunnelHost) -> Option<&'static str> {
         if self.kind == Kind::Telnet && !h.proxied {
             return Self::telnet_jump_refused(h)
                 .then(|| tr!("uses a jump host: not possible here yet"));
         }
-        if !matches!(self.kind, Kind::Vnc | Kind::Telnet) {
+        let in_tab = self.desktop_in_tab();
+        if !in_tab && !matches!(self.kind, Kind::Vnc | Kind::Telnet) {
             return None;
         }
-        if h.proxied {
+        if h.proxied && (!in_tab || Self::by_system(h)) {
             Some(tr!("uses a proxy"))
-        } else if let Some(w) = self
-            .vnc_security_shown()
-            .then(|| {
-                myxterm_vnc::policy::jump_refused(
-                    cfg!(windows),
-                    myxterm_paths::is_portable(),
-                    h.jump,
-                )
-            })
-            .flatten()
-        {
-            Some(match w {
-                myxterm_vnc::policy::JumpRefused::Windows => {
-                    tr!("uses a jump host: not in the VNC tab on Windows yet")
-                }
-                myxterm_vnc::policy::JumpRefused::Portable => {
-                    tr!("uses a jump host: not in the VNC tab of a portable install yet")
-                }
-            })
+        } else if in_tab && Self::by_system(h) && Self::telnet_jump_refused(h) {
+            Some(tr!("uses a jump host: needs the built-in SSH engine"))
         } else if h.prod && !self.editor_prod() {
             // The tab and the system-app launcher both open it as PROD (review VNC-TUNNEL-R1 M8).
             Some(tr!(safety, "opens as PROD: its tunnel session is PROD"))
@@ -6739,6 +6761,7 @@ impl SessionEditor {
     /// Whether SSH session `h` can't carry this session: shown with the reason, never picked.
     fn via_refused(&self, h: &TunnelHost) -> bool {
         match self.kind {
+            Kind::Vnc | Kind::Rdp if self.desktop_in_tab() => h.proxied && Self::by_system(h),
             Kind::Vnc => h.proxied,
             Kind::Telnet => h.proxied || Self::telnet_jump_refused(h),
             Kind::Ssh
@@ -6750,6 +6773,16 @@ impl SessionEditor {
             | Kind::Ftp
             | Kind::S3 => false,
         }
+    }
+
+    /// An RDP or VNC session that may open in a MyXterm tab.
+    fn desktop_in_tab(&self) -> bool {
+        self.vnc_security_shown() || self.kind == Kind::Rdp && self.embed != Some(false)
+    }
+
+    /// Only the system's ssh carries a desktop through `h` (PROTO-113); else MyXterm's own engine can.
+    fn by_system(h: &TunnelHost) -> bool {
+        h.system && !crate::edition::STORE
     }
 
     /// Telnet through a session with a jump host of its own: the same limit as the VNC tab ([`crate::telnet_via`]).
@@ -6842,8 +6875,12 @@ impl SessionEditor {
             tr!("This session's tunnel host no longer exists. Pick another or Direct.")
         } else if self.tunnel_hosts.is_empty() {
             tr!("Save an SSH session first to tunnel through it.")
-        } else if self.vnc_security_shown() || self.kind == Kind::Telnet {
-            // The VNC tab and a Telnet session run `ssh -W` themselves (review VNC-TUNNEL-R1 §6.4).
+        } else if self.desktop_in_tab() {
+            tr!(
+                "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
+            )
+        } else if self.kind == Kind::Telnet {
+            // A Telnet session runs `ssh -W` itself (review VNC-TUNNEL-R1 §6.4).
             tr!(
                 "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
             )
@@ -6970,6 +7007,7 @@ impl SessionEditor {
                 ))
                 .child(self.monitor_choices(cx))
                 .child(self.sharp_choices(cx))
+                .child(self.keyboard_choices(cx))
                 .child(self.keep_alive_choices(cx))
                 .when(myxterm_rdp_folders::SUPPORTED, |d| {
                     d.child(self.shared_folders(cx))
@@ -7587,7 +7625,7 @@ impl SessionEditor {
                     .child(t.clone()),
             );
         }
-        col
+        col.when(self.vnc_security_shown(), |d| d.child(self.vnc_choices(cx)))
     }
 
     /// Local shell picker (TERM-111, issue #456): a list of the platform default, every detected shell, WSL
@@ -8581,7 +8619,8 @@ mod tests {
             tls_forget: false,
             shares: Some((0, 0)),
             gateway: (false, false),
-            monitors: Some(0),
+            monitors: 0,
+            layouts: false,
             term_other: false,
             tint_own: false,
             picture_own: false,
@@ -8764,6 +8803,7 @@ mod tests {
                     c(C::Sound),
                     g(G::Monitors),
                     g(G::Sharp),
+                    g(G::RdpKeyboard),
                     g(G::KeepAlive),
                     b(B::ShareAdd),
                     b(B::SignIn),
@@ -8786,6 +8826,9 @@ mod tests {
                     g(G::Via),
                     g(G::OpenIn),
                     c(C::RequireTls),
+                    g(G::VncPicture),
+                    g(G::VncClipboard),
+                    g(G::KeepAlive),
                     f(F::Name),
                     g(G::Env),
                     f(F::Folder),
@@ -9084,8 +9127,8 @@ mod tests {
                             ),
                             // Only RDP reads it, and not these bits.
                             gateway: (bit(6), bit(9)),
-                            monitors: [None, Some(0), Some(2), Some(16)]
-                                [usize::from(bit(5)) + 2 * usize::from(bit(4))],
+                            monitors: [0, 1, 2, 16][usize::from(bit(5)) + 2 * usize::from(bit(4))],
+                            layouts: bit(11),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -9183,8 +9226,11 @@ mod tests {
                 G::OpenAs,
                 G::Become,
                 G::KeepAlive,
+                G::VncPicture,
+                G::VncClipboard,
                 G::Monitors,
                 G::Sharp,
+                G::RdpKeyboard,
                 G::Env,
                 G::Pages,
                 G::Presets,
@@ -9268,6 +9314,7 @@ mod tests {
                 B::X11FullNo,
                 B::Icon,
                 B::Shell,
+                B::RdpLayout,
                 B::Folders,
                 B::SignIn,
                 B::UseFolders,
@@ -10500,7 +10547,7 @@ mod env_custom_ui_tests {
     }
 
     /// Issue #288: RDP keep-alive is off for a new session, a chip saves the interval, Off clears it, and a session
-    /// turned into VNC drops it.
+    /// turned into VNC keeps it.
     #[gpui::test]
     fn rdp_keep_alive_is_picked_in_the_editor_and_saved(cx: &mut TestAppContext) {
         let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
@@ -10531,12 +10578,47 @@ mod env_custom_ui_tests {
         ed.update(cx, |e, _| {
             e.keep_alive = Some(4);
             e.kind = Kind::Vnc;
+            e.vnc_tab_possible = true;
         });
-        assert_eq!(saved(&ed, cx), None, "VNC has no keep-alive");
+        assert_eq!(saved(&ed, cx), Some(4), "VNC has it too");
         assert!(
-            !cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)))
+            cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)))
                 .contains(&Stop::Group(Group::KeepAlive))
         );
+    }
+
+    /// Issue #422 and PROTO-114: the picture and the clipboard of a VNC session are picked with the keyboard and saved, for
+    /// VNC only.
+    #[gpui::test]
+    fn vnc_picture_and_clipboard_are_picked_in_the_editor_and_saved(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", None, None);
+        e.kind = Kind::Vnc;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        ed.update(cx, |e, _| e.vnc_tab_possible = true);
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            let d = e.desktop;
+            (d.fast_picture, d.clipboard, d.clipboard_on_click)
+        };
+        assert_eq!(saved(cx), (false, None, false));
+        focus(&ed, Stop::Group(Group::VncPicture), cx);
+        cx.simulate_keystrokes("right");
+        focus(&ed, Stop::Group(Group::VncClipboard), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), (true, Some(true), false));
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), (true, Some(true), true));
+        ed.update(cx, |e, _| e.kind = Kind::Rdp);
+        assert_eq!(saved(cx), (false, None, false), "not for RDP");
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        cx.run_until_parked();
+        focus(&ed, Stop::Group(Group::VncClipboard), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), (true, Some(false), false));
     }
 
     /// Issue #354: a session's own answer to "sharp picture" is picked and saved, for RDP only.
@@ -10584,13 +10666,15 @@ mod env_custom_ui_tests {
             all.into_iter().map(|d| d.key).collect::<Vec<_>>()
         });
         assert_eq!((keys.len(), saved(cx)), (2, None));
+        focus(&ed, Stop::Group(Group::Monitors), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(RdpMonitors::One));
         if !myxterm_displays::SUPPORTED {
-            // Linux: a sentence stands there, and Tab has nothing to stop at.
-            let order = cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)));
-            assert!(!order.contains(&Stop::Group(Group::Monitors)));
+            // Linux: the choice ends there.
+            cx.simulate_keystrokes("right");
+            assert_eq!(saved(cx), None);
             return;
         }
-        focus(&ed, Stop::Group(Group::Monitors), cx);
         cx.simulate_keystrokes("right");
         assert_eq!(saved(cx), Some(RdpMonitors::All));
         cx.simulate_keystrokes("right");
@@ -10947,6 +11031,7 @@ mod env_custom_ui_tests {
             proxied: false,
             jump: false,
             prod: false,
+            system: false,
         }
     }
 
@@ -10997,8 +11082,8 @@ mod env_custom_ui_tests {
     }
 
     /// Review VNC-TUNNEL-R1 §6 and M8/M9: through a tunnel in the VNC tab the security group shows, the note under
-    /// the host says which part is not encrypted, and the picker marks a session with a proxy (never picked) or a
-    /// PROD one.
+    /// the host says which part is not encrypted, and the picker marks a session with a proxy that the system's ssh would
+    /// have to carry (never picked) or a PROD one.
     #[gpui::test]
     fn a_tunnel_in_the_vnc_tab_shows_security_and_says_what_is_encrypted(cx: &mut TestAppContext) {
         let (ed, cx) = vnc_editor(cx, None);
@@ -11034,7 +11119,15 @@ mod env_custom_ui_tests {
         );
         ed.read_with(cx, |e, _| {
             assert_eq!(e.via_mark(&plain), None);
-            assert_eq!(e.via_mark(&proxied), Some("uses a proxy"));
+            // PROTO-113: MyXterm's own engine goes through a proxy, the system's ssh doesn't.
+            assert_eq!(e.via_mark(&proxied), None);
+            assert!(!e.via_refused(&proxied));
+            if !crate::edition::STORE {
+                let mut proxied = proxied.clone();
+                proxied.system = true;
+                assert_eq!(e.via_mark(&proxied), Some("uses a proxy"));
+                assert!(e.via_refused(&proxied));
+            }
             assert_eq!(
                 e.via_mark(&prod),
                 Some("opens as PROD: its tunnel session is PROD")

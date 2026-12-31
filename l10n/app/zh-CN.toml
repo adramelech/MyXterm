@@ -273,6 +273,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "此版本没有签名密钥：不信任任何更新数据。"
 draft = "machine"
 
+[msg.024bbeece9056a6b]
+src = "MyXterm's own client connects to {place}."
+tgt = "MyXterm 自带的客户端将连接到 {place}。"
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -621,9 +626,19 @@ src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 tgt = "已允许在 PROD 中右键粘贴（设置 > 终端）"
 draft = "machine"
 
+[msg.04af645060e6738d]
+src = "Shows this desktop in full screen on this monitor, in a Space of its own: swipe to change between desktops."
+tgt = "在此显示器上以全屏显示该桌面，并使用独立的 Space：轻扫即可在桌面之间切换。"
+draft = "machine"
+
 [msg.04b2cd24d0d79f50]
 src = "it takes data"
 tgt = "可接收数据"
+draft = "machine"
+
+[msg.04b6ac0cd2336fed]
+src = "This computer's ssh is too old for MyXterm's settings."
+tgt = "这台计算机的 ssh 版本过旧，不支持 MyXterm 的设置。"
 draft = "machine"
 
 [msg.04bee9e92d34bddd]
@@ -925,6 +940,11 @@ src = "Connecting to the Remote Desktop Gateway…"
 tgt = "正在连接远程桌面网关…"
 draft = "machine"
 
+[msg.06e309e91b30aa3e]
+src = "Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later."
+tgt = "全屏，从下次连接起生效。仅限 MyXterm 标签页。使用多台显示器时，该计算机必须是 Windows 8.1、Server 2012 R2 或更高版本。"
+draft = "machine"
+
 [msg.06f38015332e45a1]
 src = "log folder can't contain control characters"
 tgt = "日志文件夹不能包含控制字符"
@@ -933,6 +953,11 @@ draft = "machine"
 [msg.06f3c05beae90860]
 src = "Type the access key ID first."
 tgt = "请先输入访问密钥 ID。"
+draft = "machine"
+
+[msg.06f9fb4484b3ed11]
+src = "The SSH server “{via}” ({ssh}) can't be reached."
+tgt = "无法访问 SSH 服务器“{via}”({ssh})。"
 draft = "machine"
 
 [msg.06ff3f3983c691ca]
@@ -1049,6 +1074,12 @@ draft = "machine"
 [msg.079be4c6bbec440a]
 src = "These are the files of {host}, also when the terminal has gone on to another server."
 tgt = "这些是 {host} 的文件，即使终端已经转到另一台服务器。"
+draft = "machine"
+
+[msg.07b1d9babea1a2e7]
+ctx = "session field"
+src = "Picture"
+tgt = "画面"
 draft = "machine"
 
 [msg.07ca16b758ba2738]
@@ -1170,6 +1201,11 @@ src = "Program"
 tgt = "程序"
 draft = "machine"
 
+[msg.08948cdd72c95f97]
+src = "MyXterm sends the keys you press; the remote computer makes the characters with the layout chosen there. Right for a remote desktop inside this one. Used from the next connection. MyXterm tab only."
+tgt = "MyXterm 发送您按下的按键，由远程计算机按其所选布局生成字符。适合在此远程桌面中再打开远程桌面。从下次连接起生效。仅限 MyXterm 标签页。"
+draft = "machine"
+
 [msg.08ba5041b0358256]
 ctx = "Explorer's menu"
 src = "Open in MyXterm"
@@ -1190,6 +1226,11 @@ draft = "machine"
 ctx = "short strip hint"
 src = "{chord} releases"
 tgt = "{chord} 释放"
+draft = "machine"
+
+[msg.08d15e992298eb9d]
+src = "“{via}” is not an SSH session. Edit the session."
+tgt = "“{via}”不是 SSH 会话。请编辑会话。"
 draft = "machine"
 
 [msg.08dd3a1f428d60ad]
@@ -2220,6 +2261,11 @@ src = "Tint colour"
 tgt = "色调颜色"
 draft = "machine"
 
+[msg.119ebff581c5b190]
+src = "The SSH server “{via}” stopped answering. The remote desktop was disconnected."
+tgt = "SSH 服务器“{via}”停止响应。远程桌面已断开。"
+draft = "machine"
+
 [msg.11b3205a076de220]
 src = "A new team in {folder}."
 tgt = "在 {folder} 中新建团队。"
@@ -2369,11 +2415,6 @@ src = "Import passwords"
 tgt = "导入密码"
 draft = "machine"
 
-[msg.12c742dad1acd9da]
-src = "Clipboard in RDP tabs"
-tgt = "RDP 标签页中的剪贴板"
-draft = "machine"
-
 [msg.12d7653a8c38e610]
 src = "Password"
 tgt = "密码"
@@ -2398,6 +2439,11 @@ draft = "machine"
 [msg.131782a99c71d66e]
 src = "Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once."
 tgt = "其中一些文件旁边还有两个同名文件：以 .bak 结尾的是上次更改之前的版本；以 .lock 结尾的是空文件，用于防止两个窗口同时写入。"
+draft = "machine"
+
+[msg.131c5c80692363a5]
+src = "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
+tgt = "标签页会自行登录该 SSH 会话，使用其密码、密钥或一次性验证码，并且不会在这台计算机上打开端口。系统应用则使用本地转发，仅限密钥或 SSH 代理。"
 draft = "machine"
 
 [msg.1323fff674d65316]
@@ -2465,6 +2511,11 @@ draft = "machine"
 [msg.138c82357fd1468c]
 src = "Settings…"
 tgt = "设置…"
+draft = "machine"
+
+[msg.139fb6e11cfcbccf]
+src = "Layout it starts with"
+tgt = "起始布局"
 draft = "machine"
 
 [msg.13ba767c871b7093]
@@ -2705,19 +2756,9 @@ src = "Open folders in MyXterm"
 tgt = "在 MyXterm 中打开文件夹"
 draft = "machine"
 
-[msg.154e9177c8b0c353]
-src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-tgt = "开启：当远程桌面占用键盘时，Windows 键以及 Win+R、Win+E 等快捷键在远程计算机上生效。关闭：它们在本机生效。Win+L 始终锁定本机。本机有多种输入语言时，Win+空格切换本机的输入语言；只有一种时，它会发送到远程计算机。下次点击进入桌面时生效。"
-draft = "machine"
-
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "未连接。按 ↩ 连接。"
-draft = "machine"
-
-[msg.156bb8c1ff0300df]
-src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
-tgt = "远程复制了文本；VNC 标签页暂不支持接收远程剪贴板。"
 draft = "machine"
 
 [msg.1571a8f9647dc15e]
@@ -2879,6 +2920,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Again"
 tgt = "再次输入"
+draft = "machine"
+
+[msg.16670cf02589c835]
+src = "This desktop is in full screen now."
+tgt = "该桌面现在处于全屏。"
 draft = "machine"
 
 [msg.166f78d68d20a398]
@@ -3070,6 +3116,12 @@ src = "Not set up: {e}."
 tgt = "未设置：{e}。"
 draft = "machine"
 
+[msg.18231b4635410d8e]
+ctx = "remote desktop"
+src = "Size"
+tgt = "大小"
+draft = "machine"
+
 [msg.1823ed92470f5902]
 src = "Disconnect this pane?"
 tgt = "断开此窗格？"
@@ -3133,6 +3185,11 @@ draft = "machine"
 [msg.1884f97c65886a0a]
 src = "Only received output is logged, never what you type, so passwords never reach a log. Writes are flushed continuously. Applies to the next connection."
 tgt = "仅记录收到的输出，从不记录你的输入，因此密码不会进入日志。写入会持续刷新。对下次连接生效。"
+draft = "machine"
+
+[msg.18894f0fb9af5542]
+src = "The SSH server “{via}” ({ssh}) could not be found."
+tgt = "找不到 SSH 服务器“{via}”({ssh})。"
 draft = "machine"
 
 [msg.189409d53a11d0c1]
@@ -3432,6 +3489,12 @@ src = "Can't connect"
 tgt = "无法连接"
 draft = "machine"
 
+[msg.1af4c4a5dc8a3165]
+ctx = "keyboard layout"
+src = "This computer's"
+tgt = "本机的布局"
+draft = "machine"
+
 [msg.1af57adaea0aee4c]
 src = "Trusted: {fingerprint}"
 tgt = "受信任：{fingerprint}"
@@ -3457,6 +3520,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 tgt = "关闭左侧标签页（{count}）"
+draft = "machine"
+
+[msg.1b1f26f17d93384b]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+tgt = "无法请求文本的较旧服务器会在你点击进入桌面时立即收到剪贴板中的全部内容。绝不通过未加密的连接发送，也不发送密码管理器标记为机密的内容（macOS 和 Windows）。"
 draft = "machine"
 
 [msg.1b21f83c7ca52c7c]
@@ -3739,6 +3807,11 @@ src = "The password goes only to this computer, inside Network Level Authenticat
 tgt = "密码仅发送给这台计算机，在其证书验证通过后，通过网络级别身份验证传输。"
 draft = "machine"
 
+[msg.1cedf58a2a660fc0]
+src = "Clipboard text sent when you click in"
+tgt = "点击进入时发送剪贴板文本"
+draft = "machine"
+
 [msg.1cf60c9fa9ce5cdb]
 src = "Sent only to the proxy, never to an SSH server, and not encrypted. The credential's host list must include the proxy host; its login is used when Proxy user is empty."
 tgt = "仅发送给代理，绝不发送给 SSH 服务器，且不加密。凭据的主机列表必须包含代理主机；代理用户为空时使用其登录名。"
@@ -3991,6 +4064,11 @@ draft = "machine"
 ctx = "saved pane title"
 src = "Unsaved host"
 tgt = "未保存的主机"
+draft = "machine"
+
+[msg.1ee30d249502bf88]
+src = "MyXterm sends the characters you type. The remote computer needs the English (US) layout for Latin letters and signs."
+tgt = "MyXterm 发送您输入的字符。要正确输入拉丁字母和符号，远程计算机需使用英语（美国）布局。"
 draft = "machine"
 
 [msg.1eefcc9497826e11]
@@ -5028,16 +5106,16 @@ src = "{n} older ones not shown"
 tgt = "另有 {n} 条较早的记录未显示"
 draft = "machine"
 
+[msg.260ae659b3e8b638]
+src = "“{via}” is new from your team: open that SSH session once by hand first."
+tgt = "“{via}”是你的团队新增的：请先手动打开一次该 SSH 会话。"
+draft = "machine"
+
 [msg.264584810ff48630]
 ctx = "backup contents"
 src_one = "{n} snippet"
 src_other = "{n} snippets"
 tgt_other = "{n} 个命令片段"
-draft = "machine"
-
-[msg.264f68d71fc31faf]
-src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
-tgt = "全屏显示，从下次连接起生效。仅限 MyXterm 标签页；远程计算机须为 Windows 8.1、Server 2012 R2 或更高版本。"
 draft = "machine"
 
 [msg.265009eccacba41c]
@@ -5137,6 +5215,11 @@ draft = "machine"
 [msg.271ec5aeb04a8fa7]
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 tgt = "请至少选择两台已连接的显示器，否则桌面仍显示在此窗口中。"
+draft = "machine"
+
+[msg.27266fd26dc0b6d1]
+src = "Show it"
+tgt = "显示"
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -6810,6 +6893,11 @@ src = "There are lists of people in the folder that don't follow from each other
 tgt = "文件夹中有互不衔接的人员名单：{files}。不会采用其中任何内容；请所有者删除错误的那份。"
 draft = "machine"
 
+[msg.33ec40d77a1c8f07]
+src = "The system's OpenSSH client isn't installed."
+tgt = "未安装系统的 OpenSSH 客户端。"
+draft = "machine"
+
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "使用文件夹"
@@ -7475,11 +7563,6 @@ src = "parts of an unfinished upload may still use space on the server; they cou
 tgt = "未完成上传的分段可能仍占用服务器空间；无法删除：{why}"
 draft = "machine"
 
-[msg.396b56b648f38606]
-src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
-tgt = "在此计算机与远程会话之间复制粘贴文本。仅当你在该标签页中操作且远程提出请求时，文本才会发送到远程；远程复制的文本仅在你刚使用过该标签页后才会进入你的剪贴板（否则会出现“复制远程文本”）。PROD 主机只在你粘贴时才收到文本，多行文本需要再按一次粘贴。在 macOS 上，⌘C、⌘X 和 ⌘V 会作为 Ctrl 发送。文件（不适用于 PROD 主机）：远程复制的文件会显示为“保存 N 个远程文件…”，只有在你选择文件夹后才会下载，且不会覆盖已有文件；你的文件通过“发送文件…”、拖放到桌面，或粘贴在 Finder 或资源管理器中复制的文件传送，离开该标签页时会从远程剪贴板中移除。文件夹：暂不支持。"
-draft = "machine"
-
 [msg.39731759cab71650]
 src = "Multi-input sends it to the other panes too."
 tgt = "多路输入也会将其发送到其他窗格。"
@@ -7968,11 +8051,6 @@ src = "Skipped: {list} and {more} more."
 tgt = "已跳过：{list}，以及另外 {more} 个。"
 draft = "machine"
 
-[msg.3da2f3997d3adeef]
-src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't support yet: opened in the system client instead."
-tgt = "“{name}”通过 SSH 隧道，而标签页中的 RDP 暂不支持：已改在系统客户端中打开。"
-draft = "machine"
-
 [msg.3db0bb466b618418]
 src = "No address, link, hash or path on the screen"
 tgt = "屏幕上没有地址、链接、哈希或路径"
@@ -8407,11 +8485,6 @@ src = "S3 over http · not encrypted"
 tgt = "S3 通过 http · 未加密"
 draft = "machine"
 
-[msg.40817e12a084c0d6]
-src = "Windows key in RDP tabs"
-tgt = "RDP 标签页中的 Windows 键"
-draft = "machine"
-
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "此窗口打开期间会话已更改。请重新检查。"
@@ -8589,6 +8662,11 @@ src = "{what} pane(s) excluded · include…"
 tgt = "已排除 {what} 个窗格 · 包含…"
 draft = "machine"
 
+[msg.41bfc094d2a8df14]
+src = "The SSH connection through “{via}” could not be made. The details say why."
+tgt = "无法通过“{via}”建立 SSH 连接。原因见详细信息。"
+draft = "machine"
+
 [msg.41ca9a73b753ab25]
 src_one = "Delete {what}, more than {n} items: too many to delete here"
 src_other = "Delete {what}, more than {n} items: too many to delete here"
@@ -8599,6 +8677,12 @@ draft = "machine"
 src_one = "{n} non-ASCII character (look-alikes shown as ⟨U+…⟩)"
 src_other = "{n} non-ASCII characters (look-alikes shown as ⟨U+…⟩)"
 tgt_other = "{n} 个非 ASCII 字符（形近字符显示为 ⟨U+…⟩）"
+draft = "machine"
+
+[msg.41d23fff8579432c]
+ctx = "session field"
+src = "Shared clipboard"
+tgt = "共享剪贴板"
 draft = "machine"
 
 [msg.41d340ba8ae2fb73]
@@ -8802,6 +8886,11 @@ draft = "machine"
 [msg.4362ada6897b385f]
 src = "Another team is in this folder now. If your team was made again, join it with the new invitation: your sessions and what you added stay."
 tgt = "此文件夹中现在是另一个团队。如果您的团队已重新创建，请用新的邀请加入：您的会话和您添加的内容都会保留。"
+draft = "machine"
+
+[msg.436a06d906bcd8d3]
+src = "There is no text on this computer's clipboard."
+tgt = "本机剪贴板中没有文本。"
 draft = "machine"
 
 [msg.436ca1841718c7a0]
@@ -9136,6 +9225,11 @@ src = "environment variables: a quotation mark isn't closed"
 tgt = "环境变量：引号没有闭合"
 draft = "machine"
 
+[msg.464883a9d056550a]
+src = "Full screen, from the next connection. MyXterm tab only. Several monitors don't work on Linux yet."
+tgt = "全屏，从下次连接起生效。仅限 MyXterm 标签页。Linux 上暂不支持多台显示器。"
+draft = "machine"
+
 [msg.464eb5f998aa449d]
 src = "What you type, send and share goes to the hosts you connect to, and to nobody else."
 tgt = "您输入、发送和共享的内容只会到达您连接的主机，不会给其他任何人。"
@@ -9398,6 +9492,11 @@ src = "Take back…"
 tgt = "撤回…"
 draft = "machine"
 
+[msg.4796a86fec9e31ec]
+src = "MyXterm let go of the keyboard and asked this computer to lock. If it isn't locked, press the shortcut again."
+tgt = "MyXterm 已释放键盘并请求锁定本机。如果没有锁定，请再按一次快捷键。"
+draft = "machine"
+
 [msg.47996c33df69f4e5]
 ctx = "sudo card"
 src = "Password for sudo"
@@ -9490,6 +9589,12 @@ draft = "machine"
 [msg.47fce1f461209a2a]
 src = "Files are being transferred: let that finish, or cancel it, before restarting."
 tgt = "正在传输文件：请等待传输完成或将其取消，然后再重启。"
+draft = "machine"
+
+[msg.48051fb295fd74e7]
+ctx = "desktop size"
+src = "Fit"
+tgt = "适应"
 draft = "machine"
 
 [msg.48120db0f5d6358c]
@@ -9891,6 +9996,11 @@ src = "Connect to {address}?"
 tgt = "连接到 {address}？"
 draft = "machine"
 
+[msg.4b29a0586ad191ff]
+src = "The SSH server “{via}” ({ssh}) did not answer."
+tgt = "SSH 服务器“{via}”({ssh}) 没有响应。"
+draft = "machine"
+
 [msg.4b2dcf1c55f8b690]
 src = "it connects through a proxy command"
 tgt = "它通过代理命令连接"
@@ -10099,6 +10209,11 @@ src = "Connect"
 tgt = "连接"
 draft = "machine"
 
+[msg.4c76f1e4db381cdf]
+src = "“{via}” ({ssh}) presented a different host key than the one saved. This can mean an attack. MyXterm stopped; nothing was sent to the remote computer. Check with the server's owner first."
+tgt = "“{via}”({ssh}) 出示的主机密钥与已保存的不同。这可能意味着攻击。MyXterm 已停止，未向远程计算机发送任何内容。请先向服务器所有者核实。"
+draft = "machine"
+
 [msg.4c844342c6a7c4bb]
 src = "Asks the server for SFTP again on the same connection"
 tgt = "在同一连接上再次向服务器请求 SFTP"
@@ -10170,11 +10285,6 @@ draft = "machine"
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "1024 位的 Diffie-Hellman 组：资金充足的攻击者有能力破解"
-draft = "machine"
-
-[msg.4cd136d688ce8938]
-src = "keyboard and Windows key captured · {chord} releases"
-tgt = "键盘和 Windows 键已捕获 · {chord} 释放"
 draft = "machine"
 
 [msg.4cd720897559f911]
@@ -10321,6 +10431,11 @@ src = "port"
 tgt = "端口"
 draft = "machine"
 
+[msg.4de46997bfd9a707]
+src = "Clipboard text sent to {host}. Paste it there."
+tgt = "剪贴板文本已发送到 {host}。请在那里粘贴。"
+draft = "machine"
+
 [msg.4de5f098c33c6b44]
 src = "Filter sessions"
 tgt = "筛选会话"
@@ -10392,6 +10507,12 @@ draft = "machine"
 [msg.4e5488477bc10b6f]
 src = "Plain"
 tgt = "纯文本"
+draft = "machine"
+
+[msg.4e9a153fef621506]
+ctx = "keys to the remote desktop"
+src = "Stay here"
+tgt = "留在本机"
 draft = "machine"
 
 [msg.4e9cf4249b714d72]
@@ -10965,6 +11086,12 @@ src = "Windows doesn't let the Store version add an entry to the menu of a folde
 tgt = "Windows 不允许商店版向文件夹菜单添加条目。"
 draft = "machine"
 
+[msg.5348260707616932]
+ctx = "vnc clipboard"
+src = "Always on"
+tgt = "始终开启"
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh 无法使用跳板机：其 UDP 流量会直接发往主机"
@@ -11071,6 +11198,12 @@ draft = "machine"
 [msg.540ac3e79baaa953]
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 tgt = "地址不能包含空格、制表符或换行符（空格请写作 %20）"
+draft = "machine"
+
+[msg.540ff6a269271002]
+ctx = "vnc clipboard"
+src = "On, and sent when I click in"
+tgt = "开启，并在我点击进入时发送"
 draft = "machine"
 
 [msg.5410023f1d8fda76]
@@ -11180,6 +11313,11 @@ draft = "machine"
 src_one = "{n} item is too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started."
 src_other = "{n} items are too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started. Select their folder instead: a folder is one transfer."
 tgt_other = "{n} 个项目太多，无法在已排队的 {busy} 个传输之外一次下载（最多 {max} 个）；未启动任何传输。请改为选择它们所在的文件夹：一个文件夹算一个传输。"
+draft = "machine"
+
+[msg.54fdfa02f4589ed6]
+src = "The SSH server “{via}” ({ssh}) refused the connection."
+tgt = "SSH 服务器“{via}”({ssh}) 拒绝了连接。"
 draft = "machine"
 
 [msg.55109577ce3414fb]
@@ -11545,6 +11683,12 @@ src = "not a request this server knows"
 tgt = "此服务器不支持的请求"
 draft = "machine"
 
+[msg.578475360c980bdd]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, super, start menu, win+r, alt+tab, ctrl+esc, shortcut, keyboard, full screen"
+tgt = "rdp, 远程桌面, windows 键, win, super, 开始菜单, win+r, alt+tab, ctrl+esc, 快捷键, 键盘, 全屏"
+draft = "machine"
+
 [msg.578b7ed8448f2f69]
 src = "Raw"
 tgt = "原始"
@@ -11770,6 +11914,11 @@ src = "The new list: {people}."
 tgt = "新名单：{people}。"
 draft = "machine"
 
+[msg.592dc97e5aee2c0f]
+src = "As on this computer"
+tgt = "与本机相同"
+draft = "machine"
+
 [msg.593c1f34fb4877f0]
 src = "I asked them. Agree"
 tgt = "我已询问。同意"
@@ -11869,6 +12018,11 @@ draft = "machine"
 src_one = "{n} session here has the same type, host, port and user as one in the folder, but another name or folder."
 src_other = "{n} sessions here have the same type, host, port and user as one in the folder, but another name or folder."
 tgt_other = "此处有 {n} 个会话的类型、主机、端口和用户与文件夹中的某个会话相同，但名称或文件夹不同。"
+draft = "machine"
+
+[msg.59be8116f1ec6094]
+src = "MyXterm hasn't signed in to this computer through this SSH session yet, so the saved password isn't used unless you tick it."
+tgt = "MyXterm 尚未通过此 SSH 会话登录过这台计算机，因此除非你勾选，否则不会使用已保存的密码。"
 draft = "machine"
 
 [msg.59c28d3d23d59b52]
@@ -11983,6 +12137,11 @@ draft = "machine"
 [msg.5a9db283425ba1db]
 src = "Choose a host with an open SSH tab first."
 tgt = "请先选择一个已打开 SSH 标签页的主机。"
+draft = "machine"
+
+[msg.5aaedec8c67186f2]
+src = "Clipboard in RDP and VNC tabs"
+tgt = "RDP 和 VNC 标签页中的剪贴板"
 draft = "machine"
 
 [msg.5ab775b68139d0c6]
@@ -12191,6 +12350,11 @@ src = "▸ What the CLI printed"
 tgt = "▸ CLI 的输出"
 draft = "machine"
 
+[msg.5c63f9ca592ee0fd]
+src = "“{via}” accepted none of your SSH keys. The system's ssh asks for no password here: set the engine of that SSH session to Built-in to sign in with one."
+tgt = "“{via}”未接受你的任何 SSH 密钥。系统的 ssh 不会在此询问密码：若要用密码登录，请将该 SSH 会话的引擎设为“内置”。"
+draft = "machine"
+
 [msg.5c6ab4160880ffd7]
 src = "nothing listens on port {port}"
 tgt = "端口 {port} 没有程序监听"
@@ -12221,6 +12385,12 @@ draft = "machine"
 src_one = "{n} session signs in with its folder's login."
 src_other = "{n} sessions sign in with their folder's login."
 tgt_other = "{n} 个会话使用文件夹的凭据登录。"
+draft = "machine"
+
+[msg.5cc1485963a694d2]
+src_one = "PROD host: choose Send clipboard again within 5 s to send {n} line to {host}."
+src_other = "PROD host: choose Send clipboard again within 5 s to send {n} lines to {host}."
+tgt_other = "PROD 主机：请在 5 秒内再次选择“发送剪贴板”，以将 {n} 行发送到 {host}。"
 draft = "machine"
 
 [msg.5cc4cea2aa237be0]
@@ -12314,6 +12484,11 @@ src = "start folder: a full path that starts with /"
 tgt = "起始文件夹：以 / 开头的完整路径"
 draft = "machine"
 
+[msg.5daf45775c824fc2]
+src = "Shows this desktop in full screen on this monitor."
+tgt = "在此显示器上以全屏显示该桌面。"
+draft = "machine"
+
 [msg.5db0548cb2b8fc07]
 src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm started with defaults and won't save preferences in this run: session logging is off unless a session turns it on."
 tgt = "首选项已损坏（{why}），且无法另行保存（{e}）。MyXterm 已使用默认值启动，本次运行不会保存首选项：除非会话自行开启，否则会话日志处于关闭状态。"
@@ -12338,6 +12513,11 @@ draft = "machine"
 [msg.5df4da01887d78c5]
 src = "The list of people was changed."
 tgt = "人员名单已更改。"
+draft = "machine"
+
+[msg.5dfccfc55c096783]
+src = "As on this computer: {layout}"
+tgt = "与本机相同：{layout}"
 draft = "machine"
 
 [msg.5e009dea74fb3fe9]
@@ -12954,6 +13134,12 @@ src = "Created folder {place}."
 tgt = "已创建文件夹 {place}。"
 draft = "machine"
 
+[msg.62ea0a3afb3c4fcb]
+ctx = "setting search words"
+src = "clipboard, copy, paste, rdp, vnc, remote desktop"
+tgt = "剪贴板, 复制, 粘贴, rdp, vnc, 远程桌面, clipboard, copy, paste, remote desktop"
+draft = "machine"
+
 [msg.62f090530d6ee337]
 src = "environment variables: at most {n}"
 tgt = "环境变量：最多 {n} 个"
@@ -13362,6 +13548,12 @@ src = "This can't be undone."
 tgt = "此操作无法撤销。"
 draft = "machine"
 
+[msg.6600e17157d3b016]
+ctx = "vnc picture"
+src = "Faster (JPEG)"
+tgt = "更快 (JPEG)"
+draft = "machine"
+
 [msg.6604eec3db97e6bd]
 src = "Dark"
 tgt = "深色"
@@ -13702,6 +13894,11 @@ draft = "machine"
 [msg.687643a2b793de40]
 src = "Give every command its usual shortcuts again? Yours are lost."
 tgt = "将所有命令恢复为默认快捷键？您的设置将丢失。"
+draft = "machine"
+
+[msg.68781f79c9194cc3]
+src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off); an older server, which can't ask, gets your text only when you paste or choose “Send clipboard”, unless the session says “sent when I click in”."
+tgt = "在此计算机与远程会话之间复制粘贴文本。仅当你在该标签页中操作且远程提出请求时，文本才会发送到远程；远程复制的文本仅在你刚使用过该标签页后才会进入你的剪贴板（否则会出现“复制远程文本”）。PROD 主机只在你粘贴时才收到文本，多行文本需要再按一次粘贴。在 macOS 上，⌘C、⌘X 和 ⌘V 会作为 Ctrl 发送。文件（不适用于 PROD 主机）：远程复制的文件会显示为“保存 N 个远程文件…”，只有在你选择文件夹后才会下载，且不会覆盖已有文件；你的文件通过“发送文件…”、拖放到桌面，或粘贴在 Finder 或资源管理器中复制的文件传送，离开该标签页时会从远程剪贴板中移除。文件夹：暂不支持。VNC：仅限文本，按每个会话的设置（PROD：关闭）；无法主动请求的较旧服务器仅在你粘贴或选择“发送剪贴板”时才收到文本，除非会话设置为“开启，并在我点击进入时发送”。"
 draft = "machine"
 
 [msg.687935aa5c0fc6be]
@@ -14328,6 +14525,11 @@ src = "The session editor has unsaved changes: save or close it before restartin
 tgt = "会话编辑器中有未保存的更改：重启前请先保存或关闭它。"
 draft = "machine"
 
+[msg.6dc8cf2b1beb2e5a]
+src = "The SSH session on the way no longer exists. Edit the session."
+tgt = "途经的 SSH 会话已不存在。请编辑会话。"
+draft = "machine"
+
 [msg.6dd756692a99f06d]
 src_one = "{n} signing in"
 src_other = "{n} signing in"
@@ -14528,12 +14730,6 @@ draft = "machine"
 [msg.6f4238dd539ff475]
 src = "This is the passphrase of the sync folder. Every other computer needs it once. Keep it in a password manager: whoever has it and the folder can read your sessions and send changes to your computers."
 tgt = "这是同步文件夹的密码短语。其他每台计算机都需要输入一次。请将其保存在密码管理器中：同时拥有它和该文件夹的人可以读取您的会话，并向您的计算机发送更改。"
-draft = "machine"
-
-[msg.6f4771d1defde3fa]
-ctx = "setting search words"
-src = "clipboard, copy, paste, rdp, remote desktop"
-tgt = "剪贴板, 复制, 粘贴, rdp, 远程桌面, clipboard, copy, paste, remote desktop"
 draft = "machine"
 
 [msg.6f5034791d7491bb]
@@ -14838,6 +15034,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.7197cf89c1ff2126]
+src = "For 30 s nothing arrived from {target} through “{via}”. The SSH server may be unable to reach that address, or a firewall drops the connection."
+tgt = "30 秒内未通过“{via}”收到来自 {target} 的任何数据。SSH 服务器可能无法访问该地址，或者防火墙丢弃了连接。"
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "再次提交"
@@ -15050,6 +15251,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "凭据的密码在验证服务器证书后才发送；通过普通 FTP 时，仅当它在“凭据”中标记为“可明文发送”时才发送，且绝不用于 PROD。没有凭据时，连接时会询问密码。"
 draft = "machine"
 
+[msg.7397c2fa59f18e2c]
+src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
+tgt = "仅限文本，双向，最多 1 MB。较旧的服务器无法请求你的文本：仅当你在桌面中粘贴或选择“发送剪贴板”时才会收到，并且只接受西欧字母。仅限 MyXterm 标签页。"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "跳板机 {n}/{total}：{address}"
@@ -15256,6 +15462,11 @@ src = "No saved credentials yet"
 tgt = "还没有已保存的凭据"
 draft = "machine"
 
+[msg.74c1c70829254ca7]
+src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab transfers no files. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "内置（默认）：VNC 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。标签页不传输文件。系统应用：在此计算机的 VNC 应用（屏幕共享、TigerVNC、Remmina）中打开。未安装 MyXterm 的 VNC 引擎时，将打开系统应用。会话自己的“打开方式”优先。经由已保存的 SSH 会话时，标签页会自行登录。"
+draft = "machine"
+
 [msg.74c7900a9cc057aa]
 src = "Caps Lock is on"
 tgt = "Caps Lock 已开启"
@@ -15345,6 +15556,11 @@ draft = "machine"
 ctx = "tunnel form"
 src = "Name"
 tgt = "名称"
+draft = "machine"
+
+[msg.755fad5736ebc50f]
+src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
+tgt = "ssh 没有说明 ~/.ssh/config 将“{via}”指向哪里，因此 MyXterm 自带的客户端不会代替它连接。未发送任何内容。请重新连接，或将该 SSH 会话的引擎设为“内置”。"
 draft = "machine"
 
 [msg.7574ceffc7d06c7e]
@@ -15694,6 +15910,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · 已在本地停止（服务器未确认）"
 draft = "machine"
 
+[msg.779d7bd703a9cc4a]
+ctx = "remote desktop"
+src = "Press R to reconnect."
+tgt = "按 R 重新连接。"
+draft = "machine"
+
 [msg.779ff29740122eda]
 ctx = "drop-down terminal"
 src = "Change key…"
@@ -15737,6 +15959,12 @@ draft = "machine"
 src_one = "{n} byte of it is not text. MyXterm shows it as a code."
 src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
 tgt_other = "其中 {n} 个字节不是文本。MyXterm 以代码显示它们。"
+draft = "machine"
+
+[msg.77f27b4dfba309d4]
+ctx = "session field"
+src = "Keyboard layout"
+tgt = "键盘布局"
 draft = "machine"
 
 [msg.78007c52da4348ee]
@@ -16227,6 +16455,11 @@ src = "font, typeface, text"
 tgt = "字体, 文本, font, typeface, text"
 draft = "machine"
 
+[msg.7bc4a629d876320d]
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Windows 键、Win+R、Win+E、Alt+Tab、Alt+Esc、Ctrl+Esc 和 Ctrl+Shift+Esc 在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。Win+L 和 Ctrl+Alt+Del 始终留在本机。本机有多种输入语言时，Win+空格切换本机的输入语言；只有一种时，它会发送到远程计算机。下次点击进入桌面时生效。"
+draft = "machine"
+
 [msg.7be6cd2226e425c6]
 ctx = "tab title"
 src = "Recordings"
@@ -16251,6 +16484,12 @@ draft = "machine"
 [msg.7bfd783d4781d8f6]
 src = "Change password"
 tgt = "更改密码"
+draft = "machine"
+
+[msg.7bff71b577c3290e]
+ctx = "VNC"
+src = "Send clipboard"
+tgt = "发送剪贴板"
 draft = "machine"
 
 [msg.7c0aab65c7ca1a2e]
@@ -16771,6 +17010,11 @@ src = "The server's certificate is one for signing in as a user, not for a host.
 tgt = "服务器的证书是用于用户登录的，而不是用于主机的。"
 draft = "machine"
 
+[msg.7f9b0f8d2696d645]
+src = "Alt+Tab now switches windows on the remote computer. {keys} gives the keyboard back. Settings > Remote desktop changes this."
+tgt = "Alt+Tab 现在切换远程计算机上的窗口。按 {keys} 可收回键盘。可在“设置 > 远程桌面”中更改。"
+draft = "machine"
+
 [msg.7fb39dc05576645a]
 ctx = "short month"
 src = "Aug"
@@ -16796,6 +17040,11 @@ draft = "machine"
 [msg.7fd62d257a618d66]
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
 tgt = "{reason}。内置引擎暂时无法验证此主机的密钥；系统 ssh 或许可以。"
+draft = "machine"
+
+[msg.7fdf5dcef57cb930]
+src = "Windows key, Alt+Tab"
+tgt = "Windows 键、Alt+Tab"
 draft = "machine"
 
 [msg.7fe836c5abf665f7]
@@ -16936,11 +17185,6 @@ draft = "machine"
 ctx = "identity strip"
 src = "connecting"
 tgt = "正在连接"
-draft = "machine"
-
-[msg.813bde881944fc13]
-src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet."
-tgt = "内置：RDP 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。系统应用：在此计算机的 RDP 应用（Windows App、远程桌面连接、Remmina、FreeRDP）中打开。若所选项不可用，则改用另一个，并有提示说明。会话自己的“打开方式”优先。使用 SSH 隧道的会话始终在系统应用中打开。内置客户端暂不支持驱动器和声音。"
 draft = "machine"
 
 [msg.814074114713a73a]
@@ -17607,6 +17851,11 @@ src = "The node {name} is offline."
 tgt = "节点 {name} 已离线。"
 draft = "machine"
 
+[msg.8667b6ce515ab34d]
+src = "PROD: your text goes there only when you paste, and several lines need a second paste press."
+tgt = "PROD：仅在你粘贴时才会发送你的文本，多行文本需要再按一次粘贴。"
+draft = "machine"
+
 [msg.867e8f2512d22c88]
 src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
 tgt = "留空：使用配色方案的颜色。看不清时会自动变亮或变暗；高对比度模式下不使用。"
@@ -17889,6 +18138,11 @@ draft = "machine"
 [msg.88b27668d0bc151e]
 src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "在 MyXterm 打开时启动（PROD 会话永不启动）"
+draft = "machine"
+
+[msg.88c38808467ce7cd]
+src = "keyboard, Windows key and Alt+Tab captured · {chord} releases"
+tgt = "键盘、Windows 键和 Alt+Tab 已捕获 · {chord} 释放"
 draft = "machine"
 
 [msg.88c7cc283e8c9483]
@@ -18398,6 +18652,12 @@ src = "No verified host key for {host}:{port} yet. Connect to this session once 
 tgt = "{host}:{port} 尚无已验证的主机密钥。请在本次运行的 MyXterm 中用普通标签页连接此会话一次。"
 draft = "machine"
 
+[msg.8d4df6204074d53f]
+ctx = "vnc picture"
+src = "Exact"
+tgt = "精确"
+draft = "machine"
+
 [msg.8d52744092d79839]
 src = "Duplicate tab"
 tgt = "复制标签页"
@@ -18483,6 +18743,12 @@ src = "Demo mode: invented hosts on documentation networks. Your saved sessions 
 tgt = "演示模式：文档网段上的虚构主机。不会加载你已保存的会话。"
 draft = "machine"
 
+[msg.8df0c6f05368b650]
+ctx = "vnc clipboard"
+src = "On, unless PROD"
+tgt = "开启，PROD 除外"
+draft = "machine"
+
 [msg.8e0bb83f8ffbf3d2]
 ctx = "session field"
 src = "S3 encryption"
@@ -18548,6 +18814,12 @@ src = "{name} is a file. F5 copies it to this computer."
 tgt = "{name} 是文件。按 F5 可将其复制到此计算机。"
 draft = "machine"
 
+[msg.8ea779619eae6917]
+ctx = "vnc clipboard"
+src = "Off (PROD)"
+tgt = "关闭 (PROD)"
+draft = "machine"
+
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "“{label}”适用于另一个用户名"
@@ -18599,11 +18871,6 @@ draft = "machine"
 ctx = "zmodem"
 src = "Choose files…"
 tgt = "选择文件…"
-draft = "machine"
-
-[msg.8f1e27cbc8b3ef18]
-src = "This window. Several monitors don't work on Linux yet."
-tgt = "此窗口。Linux 上暂不支持多显示器。"
 draft = "machine"
 
 [msg.8f31315dcdfbdb71]
@@ -20926,10 +21193,25 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.a008454824f79bbc]
+src = "uses a jump host: needs the built-in SSH engine"
+tgt = "使用跳板机：需要内置 SSH 引擎"
+draft = "machine"
+
+[msg.a009cf0db7dfecf8]
+src = "“{via}” did not accept the sign-in."
+tgt = "“{via}”未接受登录。"
+draft = "machine"
+
 [msg.a00eb46f93e392fd]
 ctx = "changed certificate card"
 src = "Replace certificate"
 tgt = "替换证书"
+draft = "machine"
+
+[msg.a016234480f04748]
+src = "“{via}” leads to different places. The system's ssh, by ~/.ssh/config: {ssh}. MyXterm's own client: {own}. Nothing was sent. Unlock your key for ssh (ssh-add), or set the engine of that SSH session to Built-in and enter the real address there."
+tgt = "“{via}”指向不同的位置。系统的 ssh（按 ~/.ssh/config）：{ssh}。MyXterm 自带的客户端：{own}。未发送任何内容。请为 ssh 解锁密钥（ssh-add），或将该 SSH 会话的引擎设为“内置”并在其中输入真实地址。"
 draft = "machine"
 
 [msg.a01d1468beb6a8b8]
@@ -21096,6 +21378,12 @@ draft = "machine"
 [msg.a149a0280951b4e3]
 src = "The new list was signed by {person}, key {code}."
 tgt = "新名单由 {person} 签名，密钥 {code}。"
+draft = "machine"
+
+[msg.a15525bd12aabcf4]
+ctx = "keyboard layout"
+src = "The remote computer's"
+tgt = "远程计算机的布局"
 draft = "machine"
 
 [msg.a164412112ee05e1]
@@ -21448,11 +21736,6 @@ src = "AI agents are not available while MyXterm runs as administrator."
 tgt = "MyXterm 以管理员身份运行时无法使用 AI 代理。"
 draft = "machine"
 
-[msg.a43ea9a00360d96f]
-src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through an SSH tunnel the tab runs this computer’s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel’s SSH session must have been opened once so its host key is saved."
-tgt = "内置（默认）：VNC 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。标签页暂不支持剪贴板和文件传输。系统应用：在此计算机的 VNC 应用（屏幕共享、TigerVNC、Remmina）中打开。未安装 MyXterm 的 VNC 引擎时，将打开系统应用。会话自己的“打开方式”优先。经 SSH 隧道时，标签页会使用此计算机的 OpenSSH 客户端和你的 SSH 密钥或 SSH 代理（不提示输入密码）；隧道的 SSH 会话必须已打开过一次，以便保存其主机密钥。"
-draft = "machine"
-
 [msg.a43f2f380172dd07]
 ctx = "state of a connection"
 src = "connected"
@@ -21514,6 +21797,11 @@ draft = "machine"
 ctx = "run stage"
 src = "the rest of PROD"
 tgt = "PROD 的其余部分"
+draft = "machine"
+
+[msg.a4d981011e7d8785]
+src = "The system's ssh could not sign in. MyXterm's own client connects to {place}."
+tgt = "系统的 ssh 无法登录。MyXterm 自带的客户端将连接到 {place}。"
 draft = "machine"
 
 [msg.a4dc9c6431a2b0d7]
@@ -21790,12 +22078,6 @@ src = "Shut down {what} on the node {node}?"
 tgt = "关闭节点 {node} 上的 {what}？"
 draft = "machine"
 
-[msg.a65865ca027fd101]
-ctx = "setting search words"
-src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
-tgt = "rdp, 远程桌面, windows 键, win, 开始菜单, win+r, 快捷键, 键盘"
-draft = "machine"
-
 [msg.a6869bc223e9fad4]
 src = "listen port is required"
 tgt = "必须填写监听端口"
@@ -22017,6 +22299,11 @@ draft = "machine"
 [msg.a7cc64f70d643fb0]
 src = "The drop-down terminal is off: Settings, Terminal turns it on"
 tgt = "下拉终端已关闭：可在“设置 > 终端”中打开"
+draft = "machine"
+
+[msg.a7cdff1763418433]
+src = "The host key of “{via}” ({ssh}) isn't saved yet. Open that SSH session once, check the fingerprint, then connect here again. Nothing was sent to the remote computer."
+tgt = "“{via}”({ssh}) 的主机密钥尚未保存。请先打开一次该 SSH 会话并核对指纹，然后在此重新连接。未向远程计算机发送任何内容。"
 draft = "machine"
 
 [msg.a7f4238dbed6f08a]
@@ -22383,6 +22670,11 @@ src = "Turkish"
 tgt = "土耳其文"
 draft = "machine"
 
+[msg.aae875776dee743e]
+src = "Opening the SSH connection through “{via}”…"
+tgt = "正在通过“{via}”打开 SSH 连接…"
+draft = "machine"
+
 [msg.ab253f4d753e4961]
 src = "Pause after each line (ms)"
 tgt = "每行后暂停（毫秒）"
@@ -22667,11 +22959,6 @@ draft = "machine"
 [msg.ad53de9be68635d3]
 src = "Copy path"
 tgt = "复制路径"
-draft = "machine"
-
-[msg.ad5ebd2d02a20d27]
-src = "uses a jump host: not in the VNC tab on Windows yet"
-tgt = "使用跳板机：Windows 上的 VNC 标签页暂不支持"
 draft = "machine"
 
 [msg.ad6191bfb4081726]
@@ -23110,6 +23397,11 @@ src = "This copy updates itself when you quit."
 tgt = "此副本会在你退出时自行更新。"
 draft = "machine"
 
+[msg.b021533aad6f37b4]
+src = "This server can't ask for your text. Pasting in the desktop sends it too; for its own Paste menu, send it first."
+tgt = "此服务器无法请求你的文本。在桌面中粘贴也会发送；若要使用桌面自己的“粘贴”菜单，请先发送。"
+draft = "machine"
+
 [msg.b021c577027299b5]
 src = "Can't delete: {why}."
 tgt = "无法删除：{why}。"
@@ -23371,6 +23663,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Resume"
 tgt = "恢复"
+draft = "machine"
+
+[msg.b1c4610409b9120f]
+src = "This computer couldn't be locked ({e}). MyXterm let go of the keyboard: press the shortcut again."
+tgt = "无法锁定本机（{e}）。MyXterm 已释放键盘：请再按一次快捷键。"
 draft = "machine"
 
 [msg.b1c97c1f8b8d3cae]
@@ -24527,6 +24824,12 @@ src = "It is not stored."
 tgt = "不会保存。"
 draft = "machine"
 
+[msg.bae1c34dea2f0b05]
+ctx = "list name"
+src = "Keyboard layout"
+tgt = "键盘布局"
+draft = "machine"
+
 [msg.baeb6cf0e27984f3]
 ctx = "session icon"
 src = "Power (UPS, PDU)"
@@ -25261,6 +25564,11 @@ draft = "machine"
 [msg.c022bb100baa1c77]
 src = "The parts of the unfinished upload of {name} were removed from the server."
 tgt = "{name} 未完成上传的分段已从服务器删除。"
+draft = "machine"
+
+[msg.c02d4b857e377f58]
+src = "One monitor, full screen"
+tgt = "一台显示器，全屏"
 draft = "machine"
 
 [msg.c02e6910b10e1dd9]
@@ -26013,6 +26321,12 @@ src = "Save reference"
 tgt = "保存引用"
 draft = "machine"
 
+[msg.c5379f64cc56a442]
+ctx = "keys to the remote desktop"
+src = "To the RDP tab"
+tgt = "发送到 RDP 标签页"
+draft = "machine"
+
 [msg.c548beaa78a18e41]
 src = "Beta. bash's language with ls, grep, sed, awk, find and more than 80 other commands, part of MyXterm. It works with your Windows files; nothing is installed."
 tgt = "测试版。bash 语法，带有 ls、grep、sed、awk、find 及其他 80 多个命令，是 MyXterm 的一部分。直接处理您的 Windows 文件，无需安装任何东西。"
@@ -26602,6 +26916,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
 tgt = "rdp, 远程桌面, dpi, 缩放, 模糊, 清晰, retina, hidpi, 分辨率"
+draft = "machine"
+
+[msg.c9550cd5afe8621f]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。Super+L 和 Ctrl+Alt+L 始终锁定本机。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
 draft = "machine"
 
 [msg.c958e3ab47df74dc]
@@ -27346,9 +27665,10 @@ src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
 tgt = "运行或等待的进程数，1、5 和 15 分钟的平均值"
 draft = "machine"
 
-[msg.cf0fb7465b599c1b]
-src = "uses a jump host: not in the VNC tab of a portable install yet"
-tgt = "使用跳板机：便携安装版的 VNC 标签页暂不支持"
+[msg.cf0f0a34529ea6c5]
+ctx = "vnc clipboard"
+src = "Off"
+tgt = "关闭"
 draft = "machine"
 
 [msg.cf23895f2f852a4a]
@@ -27563,6 +27883,11 @@ draft = "machine"
 [msg.d0794b5552432256]
 src = "Download to the folder from Settings again"
 tgt = "重新下载到设置中的文件夹"
+draft = "machine"
+
+[msg.d07d41501b5a4e96]
+src = "The SSH server “{via}” closed the connection. The remote desktop was disconnected."
+tgt = "SSH 服务器“{via}”关闭了连接。远程桌面已断开。"
 draft = "machine"
 
 [msg.d08078c87100204d]
@@ -28637,6 +28962,11 @@ draft = "machine"
 ctx = "agent log"
 src = "Waiting for you"
 tgt = "等待你的决定"
+draft = "machine"
+
+[msg.d7fde5451e7009e0]
+src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "内置：RDP 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。系统应用：在此计算机的 RDP 应用（Windows App、远程桌面连接、Remmina、FreeRDP）中打开。若所选项不可用，则改用另一个，并有提示说明。会话自己的“打开方式”优先。经由已保存的 SSH 会话时，标签页会自行登录。"
 draft = "machine"
 
 [msg.d818284ae763f960]
@@ -29833,6 +30163,11 @@ src = "PROD {host}: press Send again to write these files on this host."
 tgt = "PROD {host}：请再按一次“发送”，将这些文件写入此主机。"
 draft = "machine"
 
+[msg.e1272064a10093fa]
+src = "The SSH connection through “{via}” worked, but the connection on to {target} ended before anything arrived. Check the address and the port, that the remote desktop is running there, and that the SSH server allows forwarding (AllowTcpForwarding, PermitOpen). The name is looked up on the SSH server."
+tgt = "通过“{via}”的 SSH 连接成功，但继续连接 {target} 时，在收到任何数据之前连接就已结束。请检查地址和端口、远程桌面是否在那里运行，以及 SSH 服务器是否允许转发（AllowTcpForwarding、PermitOpen）。名称由 SSH 服务器解析。"
+draft = "machine"
+
 [msg.e129edd3378191c2]
 src = "Environment labels couldn't be read ({e}); environments.toml was left untouched. Until it is fixed, every session with a custom label is treated as PROD."
 tgt = "无法读取环境标签（{e}），environments.toml 保持不变。在修复之前，所有带自定义标签的会话都按 PROD 处理。"
@@ -30133,6 +30468,12 @@ draft = "machine"
 [msg.e35fe8a09f8aac5c]
 src = "CPU, memory, fullest disk and network of the Linux host whose SSH tab is in front. MyXterm runs one read-only command there over the tab's own connection and asks it every two seconds while the window can be seen. Off: a host is asked only while the Monitor panel is open. A session has its own switch, and Stop in the panel sets it."
 tgt = "最前面的 SSH 标签页所连 Linux 主机的 CPU、内存、最满的磁盘和网络。MyXterm 通过该标签页自己的连接在主机上运行一条只读命令，并在窗口可见时每两秒查询一次。关闭：只有“监视器”面板打开时才查询主机。每个会话都有自己的开关，面板中的“停止”会更改它。"
+draft = "machine"
+
+[msg.e366f650c3ed898a]
+ctx = "session editor"
+src = "Picture"
+tgt = "画面"
 draft = "machine"
 
 [msg.e3767eca9f4ef5fe]
@@ -30867,6 +31208,11 @@ src = "download, date, time, modified, mtime, timestamp, server"
 tgt = "下载, 日期, 时间, 修改时间, 时间戳, 服务器, mtime"
 draft = "machine"
 
+[msg.e8819ee37e7240ff]
+src = "Waiting for your SSH sign-in"
+tgt = "等待你的 SSH 登录"
+draft = "machine"
+
 [msg.e88c623276e72c24]
 src = "The line was cut or changed on its way. Copy all of it."
 tgt = "该行在传送途中被截断或更改。请完整复制。"
@@ -30875,6 +31221,11 @@ draft = "machine"
 [msg.e88fb46f66ccb824]
 src = "Show fewer notes"
 tgt = "显示较少说明"
+draft = "machine"
+
+[msg.e89337db2d60a944]
+src = "The SSH connection through “{via}” was lost. The remote desktop was disconnected."
+tgt = "通过“{via}”的 SSH 连接已丢失。远程桌面已断开。"
 draft = "machine"
 
 [msg.e894b5d2784b4c81]
@@ -31187,6 +31538,11 @@ draft = "machine"
 [msg.eaa3b1541d010cfd]
 src = "Stopping “{name}”…"
 tgt = "正在停止“{name}”…"
+draft = "machine"
+
+[msg.eaa7c60917522c9f]
+src = "“{via}” goes through a proxy or a jump host, which the system's ssh can't do here. Set the engine of that SSH session to Built-in."
+tgt = "“{via}”需经过代理或跳板机，系统的 ssh 在此无法做到。请将该 SSH 会话的引擎设为“内置”。"
 draft = "machine"
 
 [msg.eaafc4f94cde5382]
@@ -32134,6 +32490,11 @@ src = "Approved by you"
 tgt = "已由你批准"
 draft = "machine"
 
+[msg.f1593a098ec1abe5]
+src = "Faster sends photos and videos as JPEG, for slow lines and servers such as TurboVNC and TigerVNC; small text can look a little soft. Used from the next connection. MyXterm tab only."
+tgt = "“更快”以 JPEG 传输照片和视频，适合慢速线路以及 TurboVNC、TigerVNC 等服务器；小号文字可能略显模糊。从下次连接起生效。仅限 MyXterm 标签页。"
+draft = "machine"
+
 [msg.f15c9abcdc8ac13a]
 src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pane in the group"
 src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} panes in the group"
@@ -32316,6 +32677,11 @@ draft = "machine"
 [msg.f2bd291a449876f1]
 src = "This copy of MyXterm wasn't installed from a .deb or .rpm package, so the system doesn't know how to ask for your password for it."
 tgt = "此 MyXterm 不是通过 .deb 或 .rpm 软件包安装的，因此系统不知道如何为它询问你的密码。"
+draft = "machine"
+
+[msg.f2bf35e0bb8976dd]
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+tgt = "此会话此前通过 SSH 会话连接。MyXterm 尚未直接登录过此计算机，因此除非你勾选，否则不会使用已保存的密码。"
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
@@ -32550,6 +32916,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "new host key"
 tgt = "新的主机密钥"
+draft = "machine"
+
+[msg.f44dd2eecaa2039a]
+src = "“{via}” asks who signs in on every connect, so a remote desktop can't go through it. Edit the session."
+tgt = "“{via}”每次连接都会询问由谁登录，因此远程桌面无法经由它连接。请编辑会话。"
 draft = "machine"
 
 [msg.f450cc5297bf2859]
@@ -32984,6 +33355,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.f765a5b40c32f5aa]
+src = "Keyboard layout"
+tgt = "键盘布局"
+draft = "machine"
+
 [msg.f775bc6ec5775c8b]
 src = "That terminal is watch only."
 tgt = "该终端仅供查看。"
@@ -33007,6 +33383,12 @@ draft = "machine"
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "分隔条右移"
+draft = "machine"
+
+[msg.f7a381e6fe98aa31]
+ctx = "keys to the remote desktop"
+src = "In full screen only"
+tgt = "仅全屏时"
 draft = "machine"
 
 [msg.f7bd9909da3a155a]
@@ -33482,6 +33864,11 @@ src = "{setting} names no program"
 tgt = "{setting} 没有指定程序"
 draft = "machine"
 
+[msg.fb1bfdfd0d2b1e33]
+src = "The remote copied text; this session doesn't share its clipboard."
+tgt = "远程复制了文本；此会话不共享剪贴板。"
+draft = "machine"
+
 [msg.fb1f35a050bac472]
 ctx = "session editor"
 src = "Never"
@@ -33670,6 +34057,11 @@ src = "Enter the database password to test."
 tgt = "请输入要测试的数据库密码。"
 draft = "machine"
 
+[msg.fca5099c64408196]
+src = "This VNC server takes Western European letters only, so the text on your clipboard wasn't sent. “Type clipboard as keys” types it instead."
+tgt = "此 VNC 服务器只接受西欧字母，因此未发送你剪贴板中的文本。可改用“以按键输入剪贴板”输入。"
+draft = "machine"
+
 [msg.fcb639d533aae685]
 ctx = "background image"
 src = "Fill"
@@ -33786,6 +34178,11 @@ draft = "machine"
 src_one = "and {n} more that can't be read"
 src_other = "and {n} more that can't be read"
 tgt_other = "另有 {n} 项无法识别"
+draft = "machine"
+
+[msg.fd5f2138cfba3810]
+src = "Your team has moved “{via}” to another place: open that SSH session by hand to decide."
+tgt = "你的团队已将“{via}”移到其他位置：请手动打开该 SSH 会话以作决定。"
 draft = "machine"
 
 [msg.fd683548e5937454]

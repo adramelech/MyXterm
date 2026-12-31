@@ -9,14 +9,21 @@
 //! encodings are accepted; inflated ZRLE data never exceeds what the rectangle's tiles need; and the pixels one
 //! update may write are capped (a few bytes of RRE or Hextile can each fill a whole rectangle). Raw rectangles stream
 //! straight into the canvas, so no message is ever buffered whole. All buffers are made by [`Decoder::new`]: decoding
-//! allocates nothing.
+//! allocates nothing, except for the two things that are asked for apart: Tight's JPEG pictures and clipboard text
+//! ([`Decoder::keep_cut_text`]), both with a cap.
+
+mod tight;
 
 use crate::messages::encoding;
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZError, MZFlush, MZStatus};
+use zeroize::{Zeroize, Zeroizing};
 
-/// The largest ServerCutText accepted (read and discarded: the clipboard is not built yet).
+/// The largest ServerCutText kept. A longer one is read and dropped.
 pub const MAX_CUT_TEXT: u32 = 1 << 20;
+/// Longer clipboard data ends the connection: up to here it is read and dropped, so that one large copy on the server
+/// doesn't cost the session (review REMOTE_DESKTOPS_CODE_R1 S6).
+pub const MAX_CUT_TEXT_READ: u32 = 16 << 20;
 /// Pixels one FramebufferUpdate may write (backgrounds, sub-rectangles, copies), as a multiple of the desktop's area.
 pub const WORK_FACTOR: u64 = 16;
 /// Rectangle area one FramebufferUpdate may cover, as a multiple of the desktop's area (ADR-0014 point 10). The rect
@@ -157,8 +164,13 @@ pub enum Event {
     Resize { width: u16, height: u16 },
     /// The server rang the bell.
     Bell,
-    /// The server sent clipboard text of this many bytes; it was discarded (no clipboard yet).
-    CutText { len: u32 },
+    /// The server sent clipboard data of this many bytes. `kept`: it is in [`Decoder::cut_text`] until the next
+    /// [`Decoder::feed`]. `extended`: a message of the Extended Clipboard ([`crate::clipboard`]), else Latin-1 text.
+    CutText {
+        len: u32,
+        kept: bool,
+        extended: bool,
+    },
 }
 
 /// The result of one [`Decoder::feed`]: bytes taken and at most one event. Without an event every byte was taken.
@@ -173,7 +185,8 @@ pub struct Fed {
 pub enum DecodeError {
     /// A server message type this client never enabled.
     UnknownMessage(u8),
-    CutTextTooLong(u32),
+    /// An Extended Clipboard message (a negative length) without the client having asked for the extension.
+    CutTextLength(u32),
     /// An encoding the client did not ask for.
     UnrequestedEncoding(i32),
     /// A rectangle (or CopyRect source) outside the desktop.
@@ -193,6 +206,19 @@ pub enum DecodeError {
     ZrleTruncated,
     /// The zlib stream is corrupt or ended.
     Inflate,
+    /// A Tight rectangle wider than the encoding allows.
+    TightTooWide(u16),
+    /// An unknown kind of Tight compression.
+    TightControl(u8),
+    TightFilter(u8),
+    /// A palette of one colour, or an index beyond the palette.
+    TightPalette,
+    /// Inflated data left after the rectangle's last row.
+    TightTrailingData,
+    /// The compressed data ended before the rectangle's last row.
+    TightTruncated,
+    /// Not a JPEG picture of the rectangle's size.
+    TightJpeg,
     /// One update wrote more than [`WORK_FACTOR`] times the desktop's pixels.
     WorkBudget,
     /// One update's rectangles covered more than [`AREA_FACTOR`] times the desktop.
@@ -262,6 +288,11 @@ enum State {
         tx: u16,
         ty: u16,
     },
+    Tight {
+        r: Rect,
+        left: u16,
+        part: tight::Part,
+    },
     /// A rectangle is done: report it, then go on.
     RectDone {
         r: Rect,
@@ -269,10 +300,16 @@ enum State {
     },
     CutHeader,
     ColourMapHeader,
-    /// Bytes read and dropped (clipboard text, colour-map entries); `cut` is the clipboard length to report.
+    /// Bytes read and dropped (colour-map entries).
     Skip {
         rest: u32,
-        cut: Option<u32>,
+    },
+    /// Clipboard data of `len` bytes, kept or dropped.
+    Cut {
+        rest: u32,
+        len: u32,
+        keep: bool,
+        extended: bool,
     },
     Failed(DecodeError),
 }
@@ -318,6 +355,10 @@ pub struct Decoder {
     zend: usize,
     /// One decoded ZRLE tile (BGRA), blitted only when complete.
     tile: Box<[u8; TILE as usize * TILE as usize * 4]>,
+    /// Only when Tight was asked for.
+    tight: Option<Box<tight::Tight>>,
+    keep_cut: bool,
+    cut: Zeroizing<Vec<u8>>,
     pending: Option<Event>,
 }
 
@@ -362,8 +403,26 @@ impl Decoder {
             zstart: 0,
             zend: 0,
             tile: Box::new([0; TILE as usize * TILE as usize * 4]),
+            tight: (encodings.contains(&encoding::TIGHT)).then(tight::Tight::new),
+            keep_cut: false,
+            cut: Zeroizing::default(),
             pending: None,
         })
+    }
+
+    /// Clipboard data is kept for [`Self::cut_text`] from now on. Without it everything of it is dropped unread.
+    pub fn keep_cut_text(&mut self) {
+        self.keep_cut = true;
+    }
+
+    /// The data of the [`Event::CutText`] just returned, when it says `kept`.
+    pub fn cut_text(&self) -> &[u8] {
+        &self.cut
+    }
+
+    /// Wipes it: it may be a password.
+    pub fn forget_cut_text(&mut self) {
+        self.cut.zeroize();
     }
 
     /// The engine wrote a FramebufferUpdateRequest. Until the first one, an update from the server is an error.
@@ -496,21 +555,55 @@ impl Decoder {
                 tx,
                 ty,
             } => self.zrle(data, c, canvas, r, left, rest, tx, ty),
-            State::Skip { rest, cut } => {
-                let avail = data.len().saturating_sub(*c);
-                let take = u32::try_from(avail).unwrap_or(u32::MAX).min(rest);
-                *c = c
-                    .checked_add(usize::try_from(take).map_err(|_| DecodeError::Internal)?)
-                    .ok_or(DecodeError::Internal)?;
-                let rest = rest.saturating_sub(take);
+            State::Tight {
+                r,
+                left,
+                part:
+                    tight::Part::Zlib {
+                        stream,
+                        filter,
+                        rest,
+                        row,
+                    },
+            } => self.tight_zlib(data, c, canvas, r, left, stream, filter, rest, row),
+            State::Tight {
+                r,
+                left,
+                part: tight::Part::Jpeg { rest },
+            } => self.tight_jpeg(data, c, canvas, r, left, rest),
+            State::Skip { rest } => {
+                let (_, rest) = take(data, c, rest)?;
                 if rest == 0 {
                     self.expect(State::MsgType, 1);
-                    return Ok(match cut {
-                        Some(len) => Progress::Event(Event::CutText { len }),
-                        None => Progress::More,
-                    });
+                    return Ok(Progress::More);
                 }
-                self.state = State::Skip { rest, cut };
+                self.state = State::Skip { rest };
+                Ok(Progress::Wait)
+            }
+            State::Cut {
+                rest,
+                len,
+                keep,
+                extended,
+            } => {
+                let (piece, rest) = take(data, c, rest)?;
+                if keep {
+                    self.cut.extend_from_slice(piece);
+                }
+                if rest == 0 {
+                    self.expect(State::MsgType, 1);
+                    return Ok(Progress::Event(Event::CutText {
+                        len,
+                        kept: keep,
+                        extended,
+                    }));
+                }
+                self.state = State::Cut {
+                    rest,
+                    len,
+                    keep,
+                    extended,
+                };
                 Ok(Progress::Wait)
             }
             _ => {
@@ -559,17 +652,30 @@ impl Decoder {
                 Ok(Progress::More)
             }
             State::CutHeader => {
-                let len = be32(m, 3);
-                if len > MAX_CUT_TEXT {
-                    return Err(DecodeError::CutTextTooLong(len));
+                let given = be32(m, 3);
+                let extended = given > i32::MAX as u32;
+                if extended && !self.requested(encoding::EXTENDED_CLIPBOARD) {
+                    return Err(DecodeError::CutTextLength(given));
                 }
-                if len == 0 {
-                    self.expect(State::MsgType, 1);
-                    return Ok(Progress::Event(Event::CutText { len }));
+                let len = if extended {
+                    given.wrapping_neg()
+                } else {
+                    given
+                };
+                if len > MAX_CUT_TEXT_READ {
+                    return Err(DecodeError::CutTextLength(given));
                 }
-                self.state = State::Skip {
+                self.forget_cut_text();
+                let keep = self.keep_cut && len <= MAX_CUT_TEXT;
+                if keep {
+                    // At once, so that no piece of it stays in memory that a growing buffer left.
+                    self.cut.reserve(usize::try_from(len).unwrap_or(0));
+                }
+                self.state = State::Cut {
                     rest: len,
-                    cut: Some(len),
+                    len,
+                    keep,
+                    extended,
                 };
                 Ok(Progress::More)
             }
@@ -578,7 +684,7 @@ impl Decoder {
                 if n == 0 {
                     self.expect(State::MsgType, 1);
                 } else {
-                    self.state = State::Skip { rest: n, cut: None };
+                    self.state = State::Skip { rest: n };
                 }
                 Ok(Progress::More)
             }
@@ -650,6 +756,7 @@ impl Decoder {
                 };
                 Ok(Progress::More)
             }
+            State::Tight { r, left, part } => self.tight_piece(canvas, r, left, part),
             _ => Err(DecodeError::Internal),
         }
     }
@@ -742,6 +849,7 @@ impl Decoder {
                 );
             }
             encoding::ZRLE => self.expect(State::ZrleLen { r, left }, 4),
+            encoding::TIGHT => self.tight_start(r, left)?,
             other => return Err(DecodeError::UnrequestedEncoding(other)),
         }
         Ok(Progress::More)
@@ -1098,6 +1206,18 @@ impl Decoder {
             }
         }
     }
+}
+
+/// Up to `rest` bytes of `data` from `c` on, and how many are missing then.
+fn take<'a>(data: &'a [u8], c: &mut usize, rest: u32) -> Result<(&'a [u8], u32), DecodeError> {
+    let avail = data.len().saturating_sub(*c);
+    let n = u32::try_from(avail).unwrap_or(u32::MAX).min(rest);
+    let end = c
+        .checked_add(usize::try_from(n).map_err(|_| DecodeError::Internal)?)
+        .ok_or(DecodeError::Internal)?;
+    let piece = data.get(*c..end).ok_or(DecodeError::Internal)?;
+    *c = end;
+    Ok((piece, rest.saturating_sub(n)))
 }
 
 fn budget(w: u16, h: u16, factor: u64) -> u64 {

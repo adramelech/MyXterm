@@ -19,7 +19,7 @@ myxterm-rfb = { path = "../../crates/rfb" }
 myxterm-tlstrust = { path = "../../crates/tlstrust" }
 myxterm-remote-display = { path = "../../crates/remote-display" }
 # Lifetime rules shared with the RDP helper (stdin thread, exit sequence, no core dumps, panic hook, strips).
-myxterm-helper = { path = "../../crates/helper" }
+myxterm-helper = { path = "../../crates/helper", features = ["wire"] }
 # The memory ceiling (the helper's only unsafe code).
 myxterm-alloc-cap = { path = "../../crates/alloc-cap" }
 tokio = { version = "1.47", features = ["rt", "net", "io-util", "time", "sync", "macros"] }

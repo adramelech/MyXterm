@@ -6,6 +6,7 @@ use crate::rdp_shares::{self, ARMED, Live, Ready};
 use myxterm_rdp::proto::FolderState;
 use myxterm_rdp_folders::Folders;
 use myxterm_rdp_folders::approvals::{self, Agreement};
+use myxterm_tunnels::stdio::StdioChild;
 
 /// A connection that waits for the answer to "Share folders with …?".
 pub(super) struct Dial {
@@ -156,14 +157,32 @@ impl RdpView {
         }));
     }
 
-    /// Starts the helper. Only what is in `ready` is shared.
     fn dial(
+        &mut self,
+        engine: PathBuf,
+        request: ConnectRequest,
+        ready: Ready,
+        cx: &mut Context<Self>,
+    ) {
+        if request.relayed {
+            self.open_way(engine, request, ready, cx);
+        } else {
+            self.launch(engine, request, ready, None, cx);
+        }
+    }
+
+    /// Starts the helper, speaking through `child` where the way goes through an SSH session. Only what is in `ready` is
+    /// shared.
+    pub(super) fn launch(
         &mut self,
         engine: PathBuf,
         mut request: ConnectRequest,
         ready: Ready,
+        child: Option<StdioChild>,
         cx: &mut Context<Self>,
     ) {
+        // Whatever returns early ends the stream; never on the UI thread.
+        let child = child.map(ssh::Stream::new);
         // The question may have stood there for an hour.
         let asked = (request.pin, request.gateway.as_ref().and_then(|g| g.pin));
         match self.stored_pins() {
@@ -193,7 +212,13 @@ impl RdpView {
             let _ = wake.unbounded_send(());
         });
         #[cfg(test)]
-        self.sent_for_test.push(format!("Dial(share: {share})"));
+        self.sent_for_test.push(match request.relayed {
+            true => format!(
+                "Relayed({:?}, {}, {})",
+                request.address_host, request.address_port, request.server_name
+            ),
+            false => format!("Dial(share: {share})"),
+        });
         let client = if share {
             let list: Vec<(String, bool)> = (ready.opened.iter())
                 .map(|o| (o.name.clone(), o.changes))
@@ -205,9 +230,17 @@ impl RdpView {
                 list,
                 state: FolderState::Waiting,
             });
-            Client::spawn_beside(&engine, request, wake, folders)
+            match child {
+                Some(c) => Client::spawn_relayed_beside(&engine, request, wake, folders)
+                    .and_then(|(cl, relay)| self.ssh.carry(c, relay, &self.wake).map(|()| cl)),
+                None => Client::spawn_beside(&engine, request, wake, folders),
+            }
         } else {
-            Client::spawn(&engine, request, wake)
+            match child {
+                Some(c) => Client::spawn_relayed(&engine, request, wake)
+                    .and_then(|(cl, relay)| self.ssh.carry(c, relay, &self.wake).map(|()| cl)),
+                None => Client::spawn(&engine, request, wake),
+            }
         };
         match client {
             Ok(cl) => {
@@ -471,6 +504,7 @@ mod tests {
 
     fn request() -> ConnectRequest {
         ConnectRequest {
+            relayed: false,
             address_host: "192.0.2.10".into(),
             address_port: RDP_PORT,
             server_name: "192.0.2.10".into(),
@@ -484,6 +518,7 @@ mod tests {
             legacy_graphics: false,
             clipboard: ClipboardMode::Off,
             sound: SoundMode::Off,
+            keyboard_layout: myxterm_rdp::layout::US,
             gateway: None,
             folders: Vec::new(),
         }

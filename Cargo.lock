@@ -4271,6 +4271,7 @@ dependencies = [
  "myxterm-runon",
  "myxterm-s3",
  "myxterm-s3-mock",
+ "myxterm-secret-seen",
  "myxterm-serial",
  "myxterm-sessionlog",
  "myxterm-sessions",
@@ -4430,6 +4431,7 @@ version = "0.1.0"
 dependencies = [
  "myxterm-remote-display",
  "nix 0.31.4",
+ "tokio",
  "zeroize",
 ]
 
@@ -4444,6 +4446,9 @@ dependencies = [
 [[package]]
 name = "myxterm-kbd-probe"
 version = "0.1.0"
+dependencies = [
+ "xkbcommon",
+]
 
 [[package]]
 name = "myxterm-keymap"
@@ -4729,6 +4734,7 @@ dependencies = [
  "miniz_oxide 0.9.1",
  "myxterm-alloc-count",
  "zeroize",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -4784,6 +4790,15 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-secret-seen"
+version = "0.1.0"
+dependencies = [
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5208,6 +5223,14 @@ dependencies = [
 [[package]]
 name = "myxterm-win-key"
 version = "0.1.0"
+dependencies = [
+ "myxterm-spawn-lock",
+ "raw-window-handle",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
+ "x11rb",
+]
 
 [[package]]
 name = "myxterm-window-picture"

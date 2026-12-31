@@ -88,9 +88,13 @@ fn full() -> Entry {
             nla: RdpNla::Require,
             legacy_graphics: true,
             require_tls: true,
+            clipboard: Some(true),
+            clipboard_on_click: true,
+            fast_picture: true,
             keep_alive_mins: Some(4),
             blank_password: true,
             sharp_picture: Some(true),
+            keyboard: Some(RdpKeyboard::Remote),
             play_sound: true,
             monitors: Some(RdpMonitors::These(vec!["MARK".into()])),
             gateway: Some(RdpGateway {

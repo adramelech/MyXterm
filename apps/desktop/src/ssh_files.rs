@@ -475,4 +475,4 @@ impl Workspace {
 
 #[cfg(test)]
 #[path = "ssh_files_tests.rs"]
-mod tests;
+pub(crate) mod tests;

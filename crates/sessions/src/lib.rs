@@ -938,11 +938,14 @@ fn is_prefer(n: &RdpNla) -> bool {
     *n == RdpNla::Prefer
 }
 
-/// RDP in a tab (PROTO-105): the monitors that show the desktop, full screen. In the file `"all"` or a list of ids.
+/// RDP in a tab (PROTO-105): the monitors that show the desktop, full screen. In the file `"all"`, `"one"` or
+/// a list of ids.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "MonitorsFile", into = "MonitorsFile")]
 pub enum RdpMonitors {
     All,
+    /// The one MyXterm's window is on (issue #561).
+    One,
     /// Ids of this computer's monitors. Those that aren't connected are left out.
     These(Vec<String>),
 }
@@ -964,7 +967,10 @@ impl TryFrom<MonitorsFile> for RdpMonitors {
     fn try_from(f: MonitorsFile) -> Result<RdpMonitors, String> {
         match f {
             MonitorsFile::Word(w) if w == "all" => Ok(RdpMonitors::All),
-            MonitorsFile::Word(w) => Err(format!("monitors: \"all\" or a list, not {w:?}")),
+            MonitorsFile::Word(w) if w == "one" => Ok(RdpMonitors::One),
+            MonitorsFile::Word(w) => {
+                Err(format!("monitors: \"all\", \"one\" or a list, not {w:?}"))
+            }
             MonitorsFile::Ids(mut ids) => {
                 ids.retain(|i| !i.is_empty() && i.len() <= MAX_MONITOR_ID);
                 ids.truncate(MAX_MONITOR_IDS);
@@ -978,7 +984,44 @@ impl From<RdpMonitors> for MonitorsFile {
     fn from(m: RdpMonitors) -> MonitorsFile {
         match m {
             RdpMonitors::All => MonitorsFile::Word("all".into()),
+            RdpMonitors::One => MonitorsFile::Word("one".into()),
             RdpMonitors::These(ids) => MonitorsFile::Ids(ids),
+        }
+    }
+}
+
+/// RDP in a tab (issue #544): the remote computer's keyboard layout decides what a key types, so MyXterm sends which key
+/// was pressed. In the file `"remote"` (the remote computer is told this computer's layout) or the Windows id of the
+/// layout it is told, eight hex digits (`"00000419"`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub enum RdpKeyboard {
+    Remote,
+    RemoteAs(u32),
+}
+
+impl TryFrom<String> for RdpKeyboard {
+    type Error = String;
+
+    fn try_from(s: String) -> Result<RdpKeyboard, String> {
+        if s == "remote" {
+            return Ok(RdpKeyboard::Remote);
+        }
+        let hex = s.len() == 8 && s.bytes().all(|b| b.is_ascii_hexdigit());
+        match u32::from_str_radix(&s, 16) {
+            Ok(id) if hex && id != 0 => Ok(RdpKeyboard::RemoteAs(id)),
+            _ => Err(format!(
+                "keyboard: \"remote\" or eight hex digits, not {s:?}"
+            )),
+        }
+    }
+}
+
+impl From<RdpKeyboard> for String {
+    fn from(k: RdpKeyboard) -> String {
+        match k {
+            RdpKeyboard::Remote => "remote".into(),
+            RdpKeyboard::RemoteAs(id) => format!("{id:08x}"),
         }
     }
 }
@@ -1013,7 +1056,18 @@ pub struct DesktopOptions {
     /// becomes unreadable for an older build when the user really set it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub require_tls: bool,
-    /// RDP in a tab (issue #288): every this many minutes without input, nudge the remote pointer one pixel and
+    /// VNC in a tab (PROTO-114): `Some(true)` shares clipboard text with the desktop, `Some(false)` never, `None`: shared
+    /// unless the session is PROD. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clipboard: Option<bool>,
+    /// VNC in a tab (PROTO-114): a server that can't ask for text gets this computer's as soon as the desktop has the
+    /// keyboard, not only by a paste. Never on PROD or a line without encryption. Written only when chosen.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub clipboard_on_click: bool,
+    /// VNC in a tab (issue #422): JPEG pictures, less exact and with less to send. Written only when chosen.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub fast_picture: bool,
+    /// RDP and VNC in a tab (issue #288): every this many minutes without input, nudge the remote pointer one pixel and
     /// back, so the remote session doesn't lock or log off on its idle timeout. `None`: off (the default). Never
     /// a key. Written only when set. Values are clamped to [`KEEP_ALIVE_MINS`] when used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1026,6 +1080,9 @@ pub struct DesktopOptions {
     /// `None` follows Settings > Remote desktop. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sharp_picture: Option<bool>,
+    /// RDP in a tab (issue #544): `None`: this computer's keyboard layout decides what a key types. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keyboard: Option<RdpKeyboard>,
     /// RDP in a tab (PROTO-107): play the remote computer's sound here. Off by default; never the microphone. Written
     /// only when ticked.
     #[serde(default, skip_serializing_if = "is_false")]
@@ -1092,11 +1149,19 @@ struct DesktopOptionsFile {
     #[serde(default)]
     require_tls: bool,
     #[serde(default)]
+    clipboard: Option<bool>,
+    #[serde(default)]
+    clipboard_on_click: bool,
+    #[serde(default)]
+    fast_picture: bool,
+    #[serde(default)]
     keep_alive_mins: Option<u16>,
     #[serde(default)]
     blank_password: bool,
     #[serde(default)]
     sharp_picture: Option<bool>,
+    #[serde(default)]
+    keyboard: Option<RdpKeyboard>,
     #[serde(default)]
     play_sound: bool,
     #[serde(default)]
@@ -1127,9 +1192,13 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             nla,
             legacy_graphics: f.legacy_graphics,
             require_tls: f.require_tls,
+            clipboard: f.clipboard,
+            clipboard_on_click: f.clipboard_on_click,
+            fast_picture: f.fast_picture,
             keep_alive_mins: f.keep_alive_mins,
             blank_password: f.blank_password,
             sharp_picture: f.sharp_picture,
+            keyboard: f.keyboard,
             play_sound: f.play_sound,
             monitors: f.monitors,
             gateway: f.gateway,
@@ -1842,12 +1911,16 @@ fn merge_looks(
 /// that it must ask before it connects.
 /// 7: a folder with a sign-in, or a session that chose against one or agreed to one (SESS-002), refused in the same way:
 /// an older build would sign in differently than the person said.
-pub const FILE_VERSION: u32 = 7;
+/// 8: an RDP session in full screen on one monitor (`monitors = "one"`, PROTO-105), refused by builds up to 1.0.1 in the
+/// same way: they don't know the word.
+pub const FILE_VERSION: u32 = 8;
 
 /// The version a file with these sessions and explicit folders is written as (see [`FILE_VERSION`]).
 fn version_for(entries: &[Entry], folders: &[Vec<String>], sign_ins: &SignIns) -> u32 {
     let signs_in = |e: &Entry| !e.own.is_default() || e.agreed.is_some();
-    if !sign_ins.is_empty() || entries.iter().any(signs_in) {
+    if (entries.iter()).any(|e| e.desktop.monitors == Some(RdpMonitors::One)) {
+        8
+    } else if !sign_ins.is_empty() || entries.iter().any(signs_in) {
         7
     } else if entries.iter().any(|e| e.team.is_some()) {
         6
@@ -5203,7 +5276,7 @@ folder = "2026/december"
             ..Default::default()
         });
         let these = RdpMonitors::These(vec!["a-1".into(), "b-2".into()]);
-        for m in [RdpMonitors::All, these] {
+        for m in [RdpMonitors::All, RdpMonitors::One, these] {
             rdp.desktop.monitors = Some(m.clone());
             let id = s.add(rdp.clone()).expect("add");
             let r = Store::load(&p).expect("reload");
@@ -5329,6 +5402,24 @@ folder = "2026/december"
         assert_eq!(d(1000).keep_alive(), Some(29));
     }
 
+    /// Issue #422 and PROTO-114: a VNC session's picture and clipboard are written only when chosen.
+    #[test]
+    fn vnc_picture_and_clipboard_round_trip_and_are_absent_by_default() {
+        let p = tmp("vnc-choices");
+        let mut s = Store::load(&p).expect("load");
+        let mut vnc = entry("desk", "desk01.lab.example", None, None);
+        vnc.kind = Kind::Vnc;
+        s.add(vnc.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("clipboard") && !text.contains("fast_picture"));
+        vnc.desktop.clipboard = Some(false);
+        vnc.desktop.clipboard_on_click = true;
+        vnc.desktop.fast_picture = true;
+        let id = s.add(vnc.clone()).expect("add");
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(r.get(&id).expect("vnc").desktop, vnc.desktop);
+    }
+
     /// Issue #354: the session's own answer to "sharp picture" is written only when it has one.
     #[test]
     fn rdp_sharp_picture_round_trips_and_is_absent_by_default() {
@@ -5344,6 +5435,56 @@ folder = "2026/december"
         let r = Store::load(&p).expect("reload");
         assert_eq!(r.get(&id).expect("rdp").desktop.sharp_picture, Some(false));
         assert_eq!(r.get(&plain).expect("rdp").desktop.sharp_picture, None);
+    }
+
+    /// Issue #561: older builds can't read the word, so the file has a version of its own, and only while it is needed.
+    #[test]
+    fn one_monitor_is_version_8_and_only_with_it() {
+        let p = tmp("rdp-one-monitor");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        rdp.desktop.monitors = Some(RdpMonitors::All);
+        s.add(rdp.clone()).expect("add");
+        let read = || std::fs::read_to_string(&p).expect("read");
+        assert!(read().contains("version = 1"), "{}", read());
+        rdp.desktop.monitors = Some(RdpMonitors::One);
+        let id = s.add(rdp).expect("add");
+        assert!(read().contains("version = 8"), "{}", read());
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(
+            r.get(&id).expect("rdp").desktop.monitors,
+            Some(RdpMonitors::One)
+        );
+        s.remove(&id).expect("remove");
+        assert!(read().contains("version = 1"));
+    }
+
+    /// Issue #544: whose keyboard layout counts is written only when it isn't this computer's, and anything but the word
+    /// or a layout id is refused.
+    #[test]
+    fn rdp_keyboard_round_trips_and_is_absent_by_default() {
+        let p = tmp("rdp-keyboard");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        let plain = s.add(rdp.clone()).expect("add");
+        let read = || std::fs::read_to_string(&p).expect("read");
+        assert!(!read().contains("keyboard"));
+        rdp.desktop.keyboard = Some(RdpKeyboard::Remote);
+        let auto = s.add(rdp.clone()).expect("add");
+        rdp.desktop.keyboard = Some(RdpKeyboard::RemoteAs(0x419));
+        let ru = s.add(rdp).expect("add");
+        assert!(read().contains("keyboard = \"remote\""));
+        assert!(read().contains("keyboard = \"00000419\""));
+        let r = Store::load(&p).expect("reload");
+        let of = |id: &str| r.get(id).expect("rdp").desktop.keyboard;
+        assert_eq!(of(&plain), None);
+        assert_eq!(of(&auto), Some(RdpKeyboard::Remote));
+        assert_eq!(of(&ru), Some(RdpKeyboard::RemoteAs(0x419)));
+        for bad in ["", "here", "0", "419", "00000000", "+0000419", "0000041g"] {
+            assert!(RdpKeyboard::try_from(bad.to_string()).is_err(), "{bad:?}");
+        }
     }
 
     /// PROTO-004: `require_tls` is written only when ticked and reads back.

@@ -75,9 +75,11 @@ impl Protocol for Rdp {
             &[]
         }
     }
-    /// Folder requests go to the folder service, never to the UI; there are none before a desktop.
+    const WIRE: Option<myxterm_remote_display::relay::WireSpec> = Some(proto::WIRE);
+    /// Folder requests go to the folder service and a relayed session's bytes to the relay, never to the UI; there are no
+    /// folder requests before a desktop.
     fn side(tag: u8) -> bool {
-        crate::folders::Assembler::is_message(tag)
+        crate::folders::Assembler::is_message(tag) || proto::WIRE.is_event(tag)
     }
     const SIDE_NEEDS_DESKTOP: bool = true;
     fn control(event: &Event) -> Control {
@@ -780,6 +782,7 @@ mod tests {
     fn only_a_session_with_sound_gets_the_runtime_directory() {
         use proto::SoundMode;
         let request = |sound| ConnectRequest {
+            relayed: false,
             address_host: "h".into(),
             address_port: 1,
             server_name: "h".into(),
@@ -794,6 +797,7 @@ mod tests {
             clipboard: proto::ClipboardMode::Off,
             folders: Vec::new(),
             sound,
+            keyboard_layout: crate::layout::US,
             gateway: None,
         };
         assert!(Rdp::extra_env(&request(SoundMode::Off)).is_empty());

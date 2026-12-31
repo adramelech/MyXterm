@@ -14,6 +14,8 @@ des = { version = "0.9", features = ["zeroize"] }
 zeroize = "1.7"
 # ZRLE is zlib: the inflater directly (no flate2 wrapper), one stream per connection, state allocated once.
 miniz_oxide = "0.9"
+# The JPEG pictures of the Tight encoding; already in the lockfile (MIT OR Apache-2.0 OR Zlib).
+zune-jpeg = { version = "0.5", default-features = false, features = ["std", "neon", "x86"] }
 
 [dev-dependencies]
 myxterm-alloc-count = { path = "../alloc-count" }

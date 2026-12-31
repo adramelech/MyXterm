@@ -47,6 +47,7 @@ mod rdpdr;
 mod redirect;
 #[cfg(test)]
 mod redirect_tests;
+mod relay;
 mod socket;
 mod sound;
 mod sound_out;
@@ -86,6 +87,7 @@ use ironrdp_pdu::rdp::headers::ShareDataPdu;
 use ironrdp_pdu::rdp::suppress_output::SuppressOutputPdu;
 use ironrdp_session::image::DecodedImage;
 use ironrdp_session::{ActiveStage, ActiveStageBuilder, ActiveStageOutput};
+use myxterm_helper::wire::Ring;
 use myxterm_rdp::framebuffer::check_size;
 use myxterm_rdp::monitors::{Layout, Monitor};
 use myxterm_rdp::negotiation::{self, NlaPolicy, Path, Refusal};
@@ -95,7 +97,8 @@ use myxterm_rdp::proto::{
 };
 use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
 use std::cell::Cell;
-use std::io::{BufWriter, Write};
+use std::io::Write;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
@@ -118,23 +121,28 @@ const RESET_WINDOW: Duration = Duration::from_secs(1);
 
 /// Frames and events to the app (blocking writes: a slow app slows the server down, which is the backpressure).
 struct Out {
-    w: BufWriter<Box<dyn Write + Send>>,
+    /// A relayed connection writes its frames there, too.
+    w: relay::Shared,
 }
 
 impl Out {
-    #[cfg(test)]
-    fn nowhere() -> Out {
+    fn new(w: impl Write + Send + 'static) -> Out {
         Out {
-            w: BufWriter::new(Box::new(std::io::sink())),
+            w: relay::Shared::new(256 << 10, Box::new(w)),
         }
     }
 
+    #[cfg(test)]
+    fn nowhere() -> Out {
+        Out::new(std::io::sink())
+    }
+
     fn event(&mut self, e: &Event) -> std::io::Result<()> {
-        self.w.write_all(&e.encode())
+        self.w.lock().write_all(&e.encode())
     }
 
     fn flush(&mut self) -> std::io::Result<()> {
-        self.w.flush()
+        self.w.lock().flush()
     }
 
     /// Says so if this connection got the cipher of old Windows servers.
@@ -165,7 +173,7 @@ impl Out {
             height: u32::from(r.bottom - r.top) + 1,
         };
         myxterm_helper::write_region(
-            &mut self.w,
+            &mut *self.w.lock(),
             proto::tag::RECT,
             image.data(),
             image.stride(),
@@ -208,6 +216,7 @@ fn main() {
     let gone = std::sync::Arc::new(tokio::sync::Notify::new());
     let switch = sound::Switch::default();
     let off = folders::Off::default();
+    let ring = Ring::new(proto::WIRE);
     // stdin: commands, by myxterm_helper's contract (unbuffered and zeroizing, never blocked on a full queue, the exit
     // sequence on EOF): the session ends at every stage when the app goes away, and a stuck runtime can't keep the
     // process alive.
@@ -217,7 +226,10 @@ fn main() {
             proto::MAX_MESSAGE,
             Command::decode,
             |c| matches!(c, Command::Disconnect),
-            with_switch(switch.clone(), with_off(off.clone(), offer_to(tx))),
+            relay::with_wire(
+                ring.clone(),
+                with_switch(switch.clone(), with_off(off.clone(), offer_to(tx))),
+            ),
             move || gone.notify_one(),
         );
     }
@@ -228,12 +240,10 @@ fn main() {
         Ok(rt) => rt,
         Err(_) => std::process::exit(myxterm_helper::exit_code::SETUP),
     };
-    let mut out = Out {
-        w: BufWriter::with_capacity(256 << 10, Box::new(std::io::stdout())),
-    };
+    let mut out = Out::new(std::io::stdout());
     rt.block_on(async {
         tokio::select! {
-            _ = run(rx, &mut out, &switch, off) => {}
+            _ = run(rx, &mut out, &switch, off, ring) => {}
             _ = gone.notified() => {}
         }
     });
@@ -247,6 +257,7 @@ async fn run(
     out: &mut Out,
     switch: &sound::Switch,
     off: folders::Off,
+    ring: Arc<Ring>,
 ) {
     match rx.recv().await {
         Some(Command::Hello { version }) => {
@@ -282,7 +293,7 @@ async fn run(
     };
     let result = async {
         // The gateway has its own time: a computer that says nothing behind it ends as soon as one without it.
-        let reached = match reach(&req, &mut rx, out, &phase).await {
+        let reached = match reach(&req, ring, &mut rx, out, &phase).await {
             Ok(Some(r)) => r,
             Ok(None) => return Ok(Ok(None)),
             Err(f) => return Ok(Err(f)),
@@ -315,6 +326,16 @@ fn engine_fail(message: impl Into<String>) -> Fail {
 }
 
 fn validate(r: &ConnectRequest) -> Result<(), &'static str> {
+    if r.relayed {
+        // Nothing here ever dials for such a session, a gateway neither.
+        return if r.server_name.is_empty() {
+            Err("missing name")
+        } else if !r.address_host.is_empty() || r.address_port != 0 || r.gateway.is_some() {
+            Err("an address in a session whose bytes the app carries")
+        } else {
+            Ok(())
+        };
+    }
     if r.address_host.is_empty() || r.server_name.is_empty() || r.address_port == 0 {
         return Err("missing address");
     }
@@ -353,8 +374,8 @@ fn wire(tcp: tokio::net::TcpStream) -> socket::Wire {
 }
 
 struct Session {
-    /// The socket under `framed`.
-    tcp: std::sync::Arc<tokio::net::TcpStream>,
+    /// What is under `framed`.
+    under: gateway::Under,
     /// Folder data for the server, sent behind everything else.
     bulk: folders::Bulk,
     framed: ironrdp_tokio::TokioFramed<Tls>,
@@ -416,6 +437,8 @@ enum Peer {
     Direct(std::net::SocketAddr),
     /// The same computer through the same gateway's open tunnel, never beside it.
     Gateway { host: String, port: u16 },
+    /// The app carries the bytes: there is one connection, and nobody here can open another.
+    Relay,
 }
 
 /// What the person shares with the remote computer besides the clipboard. A handover keeps it.
@@ -586,12 +609,25 @@ struct Reached {
 /// The way to the computer: its own address, or a gateway and its channel. `Ok(None)` as for [`connect`].
 async fn reach(
     req: &ConnectRequest,
+    ring: Arc<Ring>,
     rx: &mut mpsc::Receiver<Command>,
     out: &mut Out,
     phase: &Cell<FailPhase>,
 ) -> Result<Option<Reached>, Fail> {
     let _ = out.event(&Event::Stage(Stage::Connecting));
     let _ = out.flush();
+    if req.relayed {
+        return Ok(Some(Reached {
+            line: Line::Relay(relay::RelayIo {
+                ring,
+                sink: out.w.clone(),
+            }),
+            // What the computer is told as this one's address.
+            client_addr: std::net::SocketAddr::from(([127, 0, 0, 1], 0)),
+            peer: Peer::Relay,
+            limits: Default::default(),
+        }));
+    }
     let net = |e: String| (FailKind::Network, FailPhase::Connect, e);
     let tcp = tokio::time::timeout(
         CONNECT_TIMEOUT,
@@ -893,9 +929,9 @@ fn session_from(
     leg: Leg,
     phase: FailPhase,
 ) -> Result<Session, Fail> {
-    let tcp = framed.get_inner().0.get_ref().0.tcp().clone();
+    let under = framed.get_inner().0.get_ref().0.under();
     if leg.devices.folders.is_some() {
-        socket::limit(&tcp);
+        under.limit();
     }
     let (w, h) = (result.desktop_size.width, result.desktop_size.height);
     check_size(w, h).map_err(|e| (FailKind::Protocol, phase, e.to_string()))?;
@@ -925,7 +961,7 @@ fn session_from(
     }
     .build();
     Ok(Session {
-        tcp,
+        under,
         bulk: folders::Bulk::default(),
         framed,
         stage,
@@ -947,6 +983,11 @@ fn session_from(
 
 /// How long a whole handover (reconnect, TLS, RDSTLS, connection sequence) may take.
 const HANDOVER_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// A relayed session is one connection of the app's.
+const NO_HANDOVER: &str = "the server asked to hand the session over to a second connection, which a session that goes \
+    through an SSH session can't make. Connect without the SSH session, or have the server not hand over (GNOME: Desktop \
+    Sharing instead of Remote Login)";
 
 /// Follows a server handover (see `redirect`): a new connection to the same address with RDSTLS and the one-time
 /// credentials, accepting only the certificate the redirection named. The old connection is already closed; with a
@@ -980,6 +1021,8 @@ async fn follow_handover(
                 .map_err(|(kind, _, m)| rfail(kind, m))?;
             Line::Gateway(tunnel)
         }
+        // `handover` refuses it before it comes to this.
+        (Peer::Relay, _) => return Err(rfail(FailKind::RedirectRefused, NO_HANDOVER.into())),
         (Peer::Gateway { .. }, _) => {
             return Err(rfail(
                 FailKind::Engine,
@@ -987,7 +1030,7 @@ async fn follow_handover(
             ));
         }
     };
-    let client_addr = line.tcp().local_addr().map_err(net)?;
+    let client_addr = line.client_addr().map_err(net)?;
     // X.224 with the routing token, asking for RDSTLS (and SSL, as FreeRDP does); only RDSTLS is accepted, since
     // TLS alone would mean putting the one-time password into the Client Info PDU.
     let request = ConnectionRequestWithOpaqueRoutingToken {
@@ -1593,7 +1636,7 @@ fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, F
         keyboard_type: ironrdp_pdu::gcc::KeyboardType::IBM_ENHANCED,
         keyboard_subtype: 0,
         keyboard_functional_keys_count: 12,
-        keyboard_layout: 0x409,
+        keyboard_layout: req.keyboard_layout,
         connection_type: ironrdp_pdu::gcc::ConnectionType::Lan,
         ime_file_name: String::new(),
         bitmap: Some(BitmapConfig {
@@ -1708,7 +1751,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
         let deadline = closing.map(|t| t + Duration::from_secs(2));
         let clip_deadline = lock_clip(&s).deadline();
         let folder_deadline = s.leg.devices.folders.as_ref().and_then(|f| f.deadline());
-        let tcp = s.tcp.clone();
+        let under = s.under.clone();
         tokio::select! {
             pdu = s.framed.read_pdu() => {
                 let (action, payload) = match pdu {
@@ -1865,7 +1908,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                 folders_flush(&mut s, out);
             }
             // Folder data: a small slice when the line has room and no key or mouse movement waits.
-            _ = socket::room(&tcp), if closing.is_none() && !s.bulk.is_empty() && rx.is_empty() => {
+            _ = under.room(), if closing.is_none() && !s.bulk.is_empty() && rx.is_empty() => {
                 if let Err(f) = write(&mut s.framed, s.bulk.next()).await {
                     return out.fail(f);
                 }
@@ -1924,6 +1967,10 @@ async fn handover(
             return None;
         }
     };
+    if matches!(s.leg.peer, Peer::Relay) {
+        refuse(out, NO_HANDOVER.into());
+        return None;
+    }
     if !s.leg.nla {
         refuse(
             out,
@@ -2045,7 +2092,7 @@ fn folders_flush(s: &mut Session, out: &mut Out) {
         let _ = out.event(&Event::Folders(state));
     }
     for a in &asks {
-        let _ = out.w.write_all(a);
+        let _ = out.w.lock().write_all(a);
     }
     if state.is_some() || !asks.is_empty() {
         let _ = out.flush();
@@ -2693,9 +2740,7 @@ mod tests {
     #[test]
     fn a_pointer_change_reaches_the_app_without_a_frame() {
         let sink = Shared::default();
-        let mut out = Out {
-            w: BufWriter::with_capacity(256 << 10, Box::new(sink.clone())),
-        };
+        let mut out = Out::new(sink.clone());
         let mut last = None;
         pointer_shape(&mut last, &mut out, PointerShape::ResizeLeftRight);
         let sent = sink.0.lock().unwrap().clone();
@@ -2712,6 +2757,7 @@ mod tests {
 
     fn req(policy: NlaPolicy) -> ConnectRequest {
         ConnectRequest {
+            relayed: false,
             address_host: "127.0.0.1".into(),
             address_port: 3389,
             server_name: "h".into(),
@@ -2726,6 +2772,7 @@ mod tests {
             clipboard: myxterm_rdp::proto::ClipboardMode::Text,
             folders: Vec::new(),
             sound: myxterm_rdp::proto::SoundMode::Off,
+            keyboard_layout: myxterm_rdp::layout::US,
             gateway: None,
         }
     }
@@ -2858,6 +2905,8 @@ mod tests {
             assert_eq!(cfg.device_scale_factor, Some(device));
         }
         let mut r = req(NlaPolicy::Prefer);
+        r.keyboard_layout = 0x419;
+        assert_eq!(connector_config(&r).unwrap().keyboard_layout, 0x419);
         r.legacy_graphics = true;
         assert!(!connector_config(&r).unwrap().support_dyn_vc_gfx_protocol);
     }

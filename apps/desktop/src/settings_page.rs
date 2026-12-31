@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::app_settings::{LOG_ROTATE_MB, LogFormat, LogStamps, ThemeChoice};
+use crate::remote_view::capture::RELEASE_CHORD;
 use crate::select_text::{SelectText, list_text, page_text, select_text};
 use myxterm_l10n::{tr, trn};
 
@@ -66,6 +67,15 @@ fn rdp_sharp_labels() -> [&'static str; crate::app_settings::RdpSharp::ALL.len()
         tr!(ctx = "sharp rdp picture", "Automatic"),
         tr!(ctx = "sharp rdp picture", "Always"),
         tr!(ctx = "sharp rdp picture", "Never"),
+    ]
+}
+
+/// The "Windows key, Alt+Tab" choices, in [`crate::app_settings::RdpSystemKeys::ALL`] order.
+fn rdp_system_keys_labels() -> [&'static str; crate::app_settings::RdpSystemKeys::ALL.len()] {
+    [
+        tr!(ctx = "keys to the remote desktop", "To the RDP tab"),
+        tr!(ctx = "keys to the remote desktop", "In full screen only"),
+        tr!(ctx = "keys to the remote desktop", "Stay here"),
     ]
 }
 
@@ -1293,7 +1303,7 @@ pub(crate) const SETTINGS: [SettingDef; 94] = [
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("RDP client").into()),
         help: Msg(|| {
-            tr!("Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own \u{201c}Open in\u{201d} choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet.").into()
+            tr!("Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own \u{201c}Open in\u{201d} choice wins. Through a saved SSH session the tab signs in there by itself.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1308,7 +1318,7 @@ pub(crate) const SETTINGS: [SettingDef; 94] = [
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("VNC client").into()),
         help: Msg(|| {
-            tr!("Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm\u{2019}s VNC engine isn\u{2019}t installed, the system app opens. A session\u{2019}s own \u{201c}Open in\u{201d} choice wins. Through an SSH tunnel the tab runs this computer\u{2019}s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel\u{2019}s SSH session must have been opened once so its host key is saved.").into()
+            tr!("Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab transfers no files. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm\u{2019}s VNC engine isn\u{2019}t installed, the system app opens. A session\u{2019}s own \u{201c}Open in\u{201d} choice wins. Through a saved SSH session the tab signs in there by itself.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1337,14 +1347,14 @@ pub(crate) const SETTINGS: [SettingDef; 94] = [
     SettingDef {
         id: "rdp_clipboard",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
-        label: Msg(|| tr!("Clipboard in RDP tabs").into()),
+        label: Msg(|| tr!("Clipboard in RDP and VNC tabs").into()),
         help: Msg(|| {
-            tr!("Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise \u{201c}Copy remote text\u{201d} appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, \u{2318}C, \u{2318}X and \u{2318}V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as \u{201c}Save N remote files\u{2026}\u{201d} and download only when you choose a folder, never replacing a file; your files go over with \u{201c}Send files\u{2026}\u{201d}, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet.").into()
+            tr!("Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise \u{201c}Copy remote text\u{201d} appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, \u{2318}C, \u{2318}X and \u{2318}V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as \u{201c}Save N remote files\u{2026}\u{201d} and download only when you choose a folder, never replacing a file; your files go over with \u{201c}Send files\u{2026}\u{201d}, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off); an older server, which can't ask, gets your text only when you paste or choose \u{201c}Send clipboard\u{201d}, unless the session says \u{201c}sent when I click in\u{201d}.").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "clipboard, copy, paste, rdp, remote desktop"
+                "clipboard, copy, paste, rdp, vnc, remote desktop"
             )
         }),
         needs: Needs::Reconnect,
@@ -1353,14 +1363,18 @@ pub(crate) const SETTINGS: [SettingDef; 94] = [
     SettingDef {
         id: "rdp_win_key",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
-        label: Msg(|| tr!("Windows key in RDP tabs").into()),
+        label: Msg(|| tr!("Windows key, Alt+Tab").into()),
         help: Msg(|| {
-            tr!("On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop.").into()
+            if cfg!(windows) {
+                tr!("The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop.", keys = RELEASE_CHORD).into()
+            } else {
+                tr!("The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop.", keys = RELEASE_CHORD).into()
+            }
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+                "rdp, remote desktop, windows key, win, super, start menu, win+r, alt+tab, ctrl+esc, shortcut, keyboard, full screen"
             )
         }),
         needs: Needs::Now,
@@ -1965,7 +1979,7 @@ impl Workspace {
             "vnc_client" => self.vnc_client != d.vnc_client,
             "vnc_viewer" => crate::remote_desktop::vnc_viewer() != d.vnc_viewer,
             "rdp_clipboard" => self.rdp_clipboard != d.rdp_clipboard,
-            "rdp_win_key" => self.rdp_win_key != d.rdp_win_key,
+            "rdp_win_key" => self.rdp_system_keys != d.system_keys(),
             "rdp_sharp" => self.rdp_sharp != d.rdp_sharp,
             "rdp_remember" => self.rdp_remember != d.rdp_remember,
             "restore_last_session" => self.restore_last != d.restore_last_session,
@@ -2097,8 +2111,8 @@ impl Workspace {
                 crate::rdp_view::set_clipboard_allowed(self.rdp_clipboard);
             }
             "rdp_win_key" => {
-                self.rdp_win_key = d.rdp_win_key;
-                crate::rdp_view::set_win_key(self.rdp_win_key);
+                self.rdp_system_keys = d.system_keys();
+                crate::rdp_view::set_system_keys(self.rdp_system_keys);
             }
             "rdp_sharp" => {
                 self.rdp_sharp = d.rdp_sharp;
@@ -2980,16 +2994,21 @@ impl Workspace {
                 .into_any_element()
             }
             "rdp_win_key" => self
-                .switch(
+                .segments(
                     "set-rdp-win-key",
-                    self.rdp_win_key,
+                    &rdp_system_keys_labels(),
+                    crate::app_settings::RdpSystemKeys::ALL
+                        .iter()
+                        .position(|c| *c == self.rdp_system_keys)
+                        .unwrap_or(0),
                     locked.is_none(),
                     cx,
-                    |ws, _, cx| {
-                        ws.rdp_win_key = !ws.rdp_win_key;
-                        crate::rdp_view::set_win_key(ws.rdp_win_key);
-                        ws.save_settings();
-                        cx.notify();
+                    |ws, i| {
+                        ws.rdp_system_keys = crate::app_settings::RdpSystemKeys::ALL
+                            .get(i)
+                            .copied()
+                            .unwrap_or_default();
+                        crate::rdp_view::set_system_keys(ws.rdp_system_keys);
                     },
                 )
                 .into_any_element(),

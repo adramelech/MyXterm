@@ -101,7 +101,8 @@ fn saved<'a>(l: &'a Link, all: &'a [Entry]) -> impl Iterator<Item = &'a Entry> {
 
 /// Whoever wrote the link chose the moment: these connect only from their own tab, where what happens can be read first.
 fn waits(e: &Entry) -> bool {
-    let command = e.ssh.remote_command.as_deref();
+    // With what its folder gives: becoming root is a command, too (SESS-002).
+    let command = crate::place::signs(e).remote_command;
     e.is_prod() || command.is_some_and(|c| !c.trim().is_empty())
 }
 

@@ -455,6 +455,7 @@ fn request(
     legacy: bool,
 ) -> ConnectRequest {
     ConnectRequest {
+        relayed: false,
         address_host: host.to_string(),
         address_port: port,
         server_name: host.to_string(),
@@ -469,6 +470,7 @@ fn request(
         clipboard: myxterm_rdp::proto::ClipboardMode::Off,
         folders: Vec::new(),
         sound: myxterm_rdp::proto::SoundMode::Off,
+        keyboard_layout: myxterm_rdp::layout::US,
         gateway: None,
     }
 }

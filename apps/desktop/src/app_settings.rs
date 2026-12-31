@@ -233,6 +233,44 @@ impl RdpSharp {
     pub const ALL: [RdpSharp; 3] = [RdpSharp::Auto, RdpSharp::Always, RdpSharp::Never];
 }
 
+/// Settings → Remote desktop → "Windows key, Alt+Tab" (issue #462, Windows and Linux): when the keys the system keeps for
+/// itself go to a remote desktop that has the keyboard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum RdpSystemKeys {
+    Always,
+    FullScreen,
+    Never,
+}
+
+/// Linux: in full screen only, because the keys go through a grab there that also keeps this computer's lock shortcut, and
+/// on X11 its locker (review REMOTE_DESKTOPS_CODE_R1 M4).
+impl Default for RdpSystemKeys {
+    fn default() -> Self {
+        match cfg!(target_os = "linux") {
+            true => RdpSystemKeys::FullScreen,
+            false => RdpSystemKeys::Always,
+        }
+    }
+}
+
+impl RdpSystemKeys {
+    pub const ALL: [RdpSystemKeys; 3] = [
+        RdpSystemKeys::Always,
+        RdpSystemKeys::FullScreen,
+        RdpSystemKeys::Never,
+    ];
+
+    /// Whether they go there now.
+    pub fn takes(self, full_screen: bool) -> bool {
+        match self {
+            RdpSystemKeys::Always => true,
+            RdpSystemKeys::FullScreen => full_screen,
+            RdpSystemKeys::Never => false,
+        }
+    }
+}
+
 /// Settings → Terminal → Colour scheme (TERM-126): Automatic follows the theme (MyXterm Night / Day / Night HC);
 /// any other choice stays whatever the theme (UI_SPEC §9: a scheme the user chose never changes by itself).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -498,12 +536,15 @@ pub struct Settings {
     /// shell's literal next character. Never in a PROD pane.
     #[serde(default)]
     pub ctrl_v_pastes: bool,
-    /// "Clipboard in RDP tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
+    /// "Clipboard in RDP and VNC tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
     #[serde(default = "yes")]
     pub rdp_clipboard: bool,
-    /// "Windows key in RDP tabs" (issue #462, Windows only): the key goes to the remote desktop. On by default.
+    /// What versions up to 1.0 read instead of `rdp_system_keys`: false for "Never".
     #[serde(default = "yes")]
     pub rdp_win_key: bool,
+    /// "Windows key, Alt+Tab" (issue #462). Absent: `rdp_win_key` decides ([`Settings::system_keys`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rdp_system_keys: Option<RdpSystemKeys>,
     /// "Sharp RDP picture on scaled displays" (issue #354).
     #[serde(default)]
     pub rdp_sharp: RdpSharp,
@@ -662,6 +703,9 @@ pub struct Settings {
     /// The one-time note "MyXterm is running as administrator" was shown (issue #360 M6): once per install.
     #[serde(default, skip_serializing_if = "is_default")]
     pub elevated_note_shown: bool,
+    /// The one-time note that Alt+Tab goes to the remote desktop now was shown (issue #462): once per install.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub system_keys_note_shown: bool,
     /// "Allow AI agents to use MyXterm" (MCP-001): the master switch, off by default. Kept in every build so a build
     /// without the `agents` feature does not drop it; only a build with the feature acts on it.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -983,6 +1027,7 @@ impl Default for Settings {
             ctrl_v_pastes: false,
             rdp_clipboard: true,
             rdp_win_key: true,
+            rdp_system_keys: None,
             rdp_sharp: RdpSharp::Auto,
             rdp_remember: false,
             restore_last_session: false,
@@ -1031,6 +1076,7 @@ impl Default for Settings {
             session_list: SessionList::Roomy,
             tab_title: Default::default(),
             elevated_note_shown: false,
+            system_keys_note_shown: false,
             agents_enabled: false,
             ui_scale: default_ui_scale(),
             ui_language: String::new(),
@@ -1168,6 +1214,17 @@ fn free_name(path: &std::path::Path, what: &str) -> PathBuf {
         n += 1;
     }
     p
+}
+
+impl Settings {
+    /// "Windows key, Alt+Tab" (issue #462), also from a file of a version that knew only on and off.
+    pub fn system_keys(&self) -> RdpSystemKeys {
+        self.rdp_system_keys.unwrap_or(if self.rdp_win_key {
+            RdpSystemKeys::default()
+        } else {
+            RdpSystemKeys::Never
+        })
+    }
 }
 
 impl SettingsFile {
@@ -1421,6 +1478,36 @@ mod tests {
         assert_eq!(s.theme, ThemeChoice::HighContrast);
         let back = toml::to_string(&s).expect("ser");
         assert!(back.contains("high-contrast"));
+    }
+
+    /// Issue #462: a file of a version with only on and off keeps its answer, and such a version can read ours.
+    #[test]
+    fn the_system_s_keys_keep_an_earlier_answer() {
+        use RdpSystemKeys::*;
+        let default = if cfg!(target_os = "linux") {
+            FullScreen
+        } else {
+            Always
+        };
+        for (file, is) in [
+            ("", default),
+            ("rdp_win_key = true", default),
+            ("rdp_win_key = false", Never),
+            (
+                "rdp_win_key = true\nrdp_system_keys = \"full-screen\"",
+                FullScreen,
+            ),
+            ("rdp_win_key = false\nrdp_system_keys = \"always\"", Always),
+        ] {
+            let s: Settings = toml::from_str(file).expect("settings");
+            assert_eq!(s.system_keys(), is, "{file}");
+        }
+        let back = toml::to_string(&Settings::default()).expect("write");
+        assert!(!back.contains("rdp_system_keys"), "{back}");
+        assert_eq!(
+            RdpSystemKeys::ALL.map(|k| (k.takes(false), k.takes(true))),
+            [(true, true), (false, true), (false, false)]
+        );
     }
 
     /// VNC opens in the built-in tab by default, like RDP; a file without the key reads as built-in, and the system

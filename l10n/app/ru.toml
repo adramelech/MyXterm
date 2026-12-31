@@ -284,6 +284,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "В этой сборке нет ключей подписи: она не доверяет никаким данным обновлений."
 draft = "machine"
 
+[msg.024bbeece9056a6b]
+src = "MyXterm's own client connects to {place}."
+tgt = "Собственный клиент MyXterm подключается к {place}."
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -636,9 +641,19 @@ src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 tgt = "Вставка правой кнопкой в PROD разрешена (Настройки > Терминал)"
 draft = "machine"
 
+[msg.04af645060e6738d]
+src = "Shows this desktop in full screen on this monitor, in a Space of its own: swipe to change between desktops."
+tgt = "Показывает этот рабочий стол на весь экран на этом мониторе, в отдельном пространстве Space: переключайтесь между столами смахиванием."
+draft = "machine"
+
 [msg.04b2cd24d0d79f50]
 src = "it takes data"
 tgt = "принимает данные"
+draft = "machine"
+
+[msg.04b6ac0cd2336fed]
+src = "This computer's ssh is too old for MyXterm's settings."
+tgt = "ssh на этом компьютере слишком старый для настроек MyXterm."
 draft = "machine"
 
 [msg.04bee9e92d34bddd]
@@ -945,6 +960,11 @@ src = "Connecting to the Remote Desktop Gateway…"
 tgt = "Подключение к шлюзу удалённых рабочих столов…"
 draft = "machine"
 
+[msg.06e309e91b30aa3e]
+src = "Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later."
+tgt = "На весь экран, со следующего подключения. Только во вкладке MyXterm. Для нескольких мониторов на компьютере нужна Windows 8.1, Server 2012 R2 или новее."
+draft = "machine"
+
 [msg.06f38015332e45a1]
 src = "log folder can't contain control characters"
 tgt = "имя папки журнала не может содержать управляющие символы"
@@ -953,6 +973,11 @@ draft = "machine"
 [msg.06f3c05beae90860]
 src = "Type the access key ID first."
 tgt = "Сначала введите ID ключа доступа."
+draft = "machine"
+
+[msg.06f9fb4484b3ed11]
+src = "The SSH server “{via}” ({ssh}) can't be reached."
+tgt = "SSH-сервер «{via}» ({ssh}) недоступен."
 draft = "machine"
 
 [msg.06ff3f3983c691ca]
@@ -1069,6 +1094,12 @@ draft = "machine"
 [msg.079be4c6bbec440a]
 src = "These are the files of {host}, also when the terminal has gone on to another server."
 tgt = "Это файлы {host}, даже если терминал уже перешёл на другой сервер."
+draft = "machine"
+
+[msg.07b1d9babea1a2e7]
+ctx = "session field"
+src = "Picture"
+tgt = "Изображение"
 draft = "machine"
 
 [msg.07ca16b758ba2738]
@@ -1189,6 +1220,11 @@ src = "Program"
 tgt = "Программа"
 draft = "machine"
 
+[msg.08948cdd72c95f97]
+src = "MyXterm sends the keys you press; the remote computer makes the characters with the layout chosen there. Right for a remote desktop inside this one. Used from the next connection. MyXterm tab only."
+tgt = "MyXterm отправляет нажатые клавиши, а символы создаёт удалённый компьютер по раскладке, выбранной там. Подходит для удалённого рабочего стола внутри этого. Действует со следующего подключения. Только для вкладки MyXterm."
+draft = "machine"
+
 [msg.08ba5041b0358256]
 ctx = "Explorer's menu"
 src = "Open in MyXterm"
@@ -1209,6 +1245,11 @@ draft = "machine"
 ctx = "short strip hint"
 src = "{chord} releases"
 tgt = "{chord} — отпустить"
+draft = "machine"
+
+[msg.08d15e992298eb9d]
+src = "“{via}” is not an SSH session. Edit the session."
+tgt = "«{via}» — не SSH-сессия. Измените сессию."
 draft = "machine"
 
 [msg.08dd3a1f428d60ad]
@@ -2266,6 +2307,11 @@ src = "Tint colour"
 tgt = "Цвет оттенка"
 draft = "machine"
 
+[msg.119ebff581c5b190]
+src = "The SSH server “{via}” stopped answering. The remote desktop was disconnected."
+tgt = "SSH-сервер «{via}» перестал отвечать. Удалённый рабочий стол отключён."
+draft = "machine"
+
 [msg.11b3205a076de220]
 src = "A new team in {folder}."
 tgt = "Новая команда в {folder}."
@@ -2421,11 +2467,6 @@ src = "Import passwords"
 tgt = "Импорт паролей"
 draft = "machine"
 
-[msg.12c742dad1acd9da]
-src = "Clipboard in RDP tabs"
-tgt = "Буфер обмена во вкладках RDP"
-draft = "machine"
-
 [msg.12d7653a8c38e610]
 src = "Password"
 tgt = "Пароль"
@@ -2452,6 +2493,11 @@ draft = "machine"
 [msg.131782a99c71d66e]
 src = "Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once."
 tgt = "Рядом с некоторыми из этих файлов лежат ещё два с тем же именем: с окончанием .bak (версия до последнего изменения) и с окончанием .lock (пустой, чтобы два окна не писали одновременно)."
+draft = "machine"
+
+[msg.131c5c80692363a5]
+src = "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
+tgt = "Вкладка сама входит в эту SSH-сессию, с её паролем, ключом или одноразовым кодом, и не открывает портов на этом компьютере. Системное приложение использует локальное перенаправление, только с ключами или агентом."
 draft = "machine"
 
 [msg.1323fff674d65316]
@@ -2521,6 +2567,11 @@ draft = "machine"
 [msg.138c82357fd1468c]
 src = "Settings…"
 tgt = "Настройки…"
+draft = "machine"
+
+[msg.139fb6e11cfcbccf]
+src = "Layout it starts with"
+tgt = "Раскладка в начале"
 draft = "machine"
 
 [msg.13ba767c871b7093]
@@ -2763,19 +2814,9 @@ src = "Open folders in MyXterm"
 tgt = "Открывать папки в MyXterm"
 draft = "machine"
 
-[msg.154e9177c8b0c353]
-src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-tgt = "Вкл.: пока клавиатура у удалённого рабочего стола, клавиша Windows и сочетания вроде Win+R и Win+E работают на удалённом компьютере. Выкл.: они работают на этом. Win+L всегда блокирует этот компьютер. Win+Пробел переключает на нём язык ввода, если их несколько, а если язык один, уходит на удалённый компьютер. Действует со следующего щелчка по рабочему столу."
-draft = "machine"
-
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "Не подключено. ↩ — подключить."
-draft = "machine"
-
-[msg.156bb8c1ff0300df]
-src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
-tgt = "Удалённый компьютер скопировал текст; вкладка VNC пока не принимает буфер обмена удалённого компьютера."
 draft = "machine"
 
 [msg.1571a8f9647dc15e]
@@ -2941,6 +2982,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Again"
 tgt = "Ещё раз"
+draft = "machine"
+
+[msg.16670cf02589c835]
+src = "This desktop is in full screen now."
+tgt = "Этот рабочий стол сейчас открыт на весь экран."
 draft = "machine"
 
 [msg.166f78d68d20a398]
@@ -3134,6 +3180,12 @@ src = "Not set up: {e}."
 tgt = "Не настроено: {e}."
 draft = "machine"
 
+[msg.18231b4635410d8e]
+ctx = "remote desktop"
+src = "Size"
+tgt = "Размер"
+draft = "machine"
+
 [msg.1823ed92470f5902]
 src = "Disconnect this pane?"
 tgt = "Отключить эту панель?"
@@ -3199,6 +3251,11 @@ draft = "machine"
 [msg.1884f97c65886a0a]
 src = "Only received output is logged, never what you type, so passwords never reach a log. Writes are flushed continuously. Applies to the next connection."
 tgt = "Журналируется только полученный вывод, никогда то, что вы вводите, поэтому пароли не попадают в журнал. Записи сбрасываются на диск непрерывно. Действует со следующего подключения."
+draft = "machine"
+
+[msg.18894f0fb9af5542]
+src = "The SSH server “{via}” ({ssh}) could not be found."
+tgt = "SSH-сервер «{via}» ({ssh}) не найден."
 draft = "machine"
 
 [msg.189409d53a11d0c1]
@@ -3502,6 +3559,12 @@ src = "Can't connect"
 tgt = "Не удаётся подключиться"
 draft = "machine"
 
+[msg.1af4c4a5dc8a3165]
+ctx = "keyboard layout"
+src = "This computer's"
+tgt = "Этого компьютера"
+draft = "machine"
+
 [msg.1af57adaea0aee4c]
 src = "Trusted: {fingerprint}"
 tgt = "Доверенный: {fingerprint}"
@@ -3527,6 +3590,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 tgt = "Закрыть вкладки слева ({count})"
+draft = "machine"
+
+[msg.1b1f26f17d93384b]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+tgt = "Старый сервер, который не умеет запрашивать ваш текст, получает всё содержимое буфера обмена, как только вы щёлкнете по рабочему столу. Никогда по соединению без шифрования и не то, что менеджер паролей пометил как секрет (macOS и Windows)."
 draft = "machine"
 
 [msg.1b21f83c7ca52c7c]
@@ -3810,6 +3878,11 @@ src = "The password goes only to this computer, inside Network Level Authenticat
 tgt = "Пароль уходит только на этот компьютер, внутри проверки подлинности на уровне сети, после проверки его сертификата."
 draft = "machine"
 
+[msg.1cedf58a2a660fc0]
+src = "Clipboard text sent when you click in"
+tgt = "Текст буфера обмена отправляется при щелчке"
+draft = "machine"
+
 [msg.1cf60c9fa9ce5cdb]
 src = "Sent only to the proxy, never to an SSH server, and not encrypted. The credential's host list must include the proxy host; its login is used when Proxy user is empty."
 tgt = "Отправляется только прокси, никогда SSH-серверу, и не шифруется. В списке хостов учётных данных должен быть хост прокси; логин используется, если «Пользователь прокси» пуст."
@@ -4062,6 +4135,11 @@ draft = "machine"
 ctx = "saved pane title"
 src = "Unsaved host"
 tgt = "Несохранённый хост"
+draft = "machine"
+
+[msg.1ee30d249502bf88]
+src = "MyXterm sends the characters you type. The remote computer needs the English (US) layout for Latin letters and signs."
+tgt = "MyXterm отправляет набранные символы. Для латинских букв и знаков на удалённом компьютере нужна раскладка «Английская (США)»."
 draft = "machine"
 
 [msg.1eefcc9497826e11]
@@ -5120,6 +5198,11 @@ src = "{n} older ones not shown"
 tgt = "Более ранние не показаны: {n}"
 draft = "machine"
 
+[msg.260ae659b3e8b638]
+src = "“{via}” is new from your team: open that SSH session once by hand first."
+tgt = "«{via}» — новая сессия вашей команды: сначала один раз откройте эту SSH-сессию вручную."
+draft = "machine"
+
 [msg.264584810ff48630]
 ctx = "backup contents"
 src_one = "{n} snippet"
@@ -5127,11 +5210,6 @@ src_other = "{n} snippets"
 tgt_one = "{n} сниппет"
 tgt_few = "{n} сниппета"
 tgt_many = "{n} сниппетов"
-draft = "machine"
-
-[msg.264f68d71fc31faf]
-src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
-tgt = "Во весь экран, со следующего подключения. Только во вкладке MyXterm; на компьютере нужна Windows 8.1, Server 2012 R2 или новее."
 draft = "machine"
 
 [msg.265009eccacba41c]
@@ -5233,6 +5311,11 @@ draft = "machine"
 [msg.271ec5aeb04a8fa7]
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 tgt = "Выберите хотя бы два подключённых, иначе рабочий стол останется в этом окне."
+draft = "machine"
+
+[msg.27266fd26dc0b6d1]
+src = "Show it"
+tgt = "Показать"
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -6940,6 +7023,11 @@ src = "There are lists of people in the folder that don't follow from each other
 tgt = "В папке есть списки людей, которые не продолжают друг друга: {files}. Из них ничего не берётся; неверный удаляет владелец."
 draft = "machine"
 
+[msg.33ec40d77a1c8f07]
+src = "The system's OpenSSH client isn't installed."
+tgt = "Системный клиент OpenSSH не установлен."
+draft = "machine"
+
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "Использовать папку"
@@ -7615,11 +7703,6 @@ src = "parts of an unfinished upload may still use space on the server; they cou
 tgt = "части незавершённой загрузки, возможно, ещё занимают место на сервере; удалить их не удалось: {why}"
 draft = "machine"
 
-[msg.396b56b648f38606]
-src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
-tgt = "Копирование и вставка текста между этим компьютером и удалённой сессией. Ваш текст уходит на удалённую сторону только по её запросу, пока вы работаете в этой вкладке; текст, скопированный там, попадает в ваш буфер обмена только сразу после того, как вы использовали вкладку (иначе появляется «Копировать удалённый текст»). Хосты PROD получают ваш текст только при вставке, а многострочный текст требует второго нажатия вставки. В macOS ⌘C, ⌘X и ⌘V отправляются как Ctrl. Файлы (не для хостов PROD): файлы, скопированные на удалённой стороне, появляются как «Сохранить удалённые файлы: N…» и скачиваются только после выбора папки, никогда не заменяя файл; ваши файлы передаются через «Отправить файлы…», перетаскиванием на рабочий стол или вставкой файлов, скопированных в Finder или Проводнике, и снимаются с удалённого буфера обмена, когда вы покидаете вкладку. Папки: пока нет."
-draft = "machine"
-
 [msg.39731759cab71650]
 src = "Multi-input sends it to the other panes too."
 tgt = "Групповой ввод отправит это и в другие панели."
@@ -8118,11 +8201,6 @@ src = "Skipped: {list} and {more} more."
 tgt = "Пропущено: {list} и ещё {more}."
 draft = "machine"
 
-[msg.3da2f3997d3adeef]
-src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't support yet: opened in the system client instead."
-tgt = "«{name}» идёт через SSH-туннель, а RDP во вкладке пока его не поддерживает: открыто в системном клиенте."
-draft = "machine"
-
 [msg.3db0bb466b618418]
 src = "No address, link, hash or path on the screen"
 tgt = "На экране нет адресов, ссылок, хешей и путей"
@@ -8573,11 +8651,6 @@ src = "S3 over http · not encrypted"
 tgt = "S3 по http · без шифрования"
 draft = "machine"
 
-[msg.40817e12a084c0d6]
-src = "Windows key in RDP tabs"
-tgt = "Клавиша Windows во вкладках RDP"
-draft = "machine"
-
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "Сессия изменилась, пока это было открыто. Проверьте её ещё раз."
@@ -8757,6 +8830,11 @@ src = "{what} pane(s) excluded · include…"
 tgt = "Панелей исключено: {what} · включить…"
 draft = "machine"
 
+[msg.41bfc094d2a8df14]
+src = "The SSH connection through “{via}” could not be made. The details say why."
+tgt = "SSH-подключение через «{via}» не удалось. Причина указана в подробностях."
+draft = "machine"
+
 [msg.41ca9a73b753ab25]
 src_one = "Delete {what}, more than {n} items: too many to delete here"
 src_other = "Delete {what}, more than {n} items: too many to delete here"
@@ -8771,6 +8849,12 @@ src_other = "{n} non-ASCII characters (look-alikes shown as ⟨U+…⟩)"
 tgt_one = "{n} символ не ASCII (похожие знаки показаны как ⟨U+…⟩)"
 tgt_few = "{n} символа не ASCII (похожие знаки показаны как ⟨U+…⟩)"
 tgt_many = "{n} символов не ASCII (похожие знаки показаны как ⟨U+…⟩)"
+draft = "machine"
+
+[msg.41d23fff8579432c]
+ctx = "session field"
+src = "Shared clipboard"
+tgt = "Общий буфер обмена"
 draft = "machine"
 
 [msg.41d340ba8ae2fb73]
@@ -8974,6 +9058,11 @@ draft = "machine"
 [msg.4362ada6897b385f]
 src = "Another team is in this folder now. If your team was made again, join it with the new invitation: your sessions and what you added stay."
 tgt = "В этой папке теперь другая команда. Если вашу команду создали заново, вступите в неё по новому приглашению: ваши сессии и всё, что вы добавили, останутся."
+draft = "machine"
+
+[msg.436a06d906bcd8d3]
+src = "There is no text on this computer's clipboard."
+tgt = "В буфере обмена этого компьютера нет текста."
 draft = "machine"
 
 [msg.436ca1841718c7a0]
@@ -9318,6 +9407,11 @@ src = "environment variables: a quotation mark isn't closed"
 tgt = "переменные окружения: не закрыта кавычка"
 draft = "machine"
 
+[msg.464883a9d056550a]
+src = "Full screen, from the next connection. MyXterm tab only. Several monitors don't work on Linux yet."
+tgt = "На весь экран, со следующего подключения. Только во вкладке MyXterm. Несколько мониторов в Linux пока не работают."
+draft = "machine"
+
 [msg.464eb5f998aa449d]
 src = "What you type, send and share goes to the hosts you connect to, and to nobody else."
 tgt = "То, что вы печатаете, отправляете и открываете для доступа, идёт на хосты, к которым вы подключаетесь, и больше никому."
@@ -9582,6 +9676,11 @@ src = "Take back…"
 tgt = "Отменить изменения…"
 draft = "machine"
 
+[msg.4796a86fec9e31ec]
+src = "MyXterm let go of the keyboard and asked this computer to lock. If it isn't locked, press the shortcut again."
+tgt = "MyXterm отпустил клавиатуру и попросил этот компьютер заблокироваться. Если он не заблокирован, нажмите сочетание ещё раз."
+draft = "machine"
+
 [msg.47996c33df69f4e5]
 ctx = "sudo card"
 src = "Password for sudo"
@@ -9676,6 +9775,12 @@ draft = "machine"
 [msg.47fce1f461209a2a]
 src = "Files are being transferred: let that finish, or cancel it, before restarting."
 tgt = "Идёт передача файлов: дождитесь её окончания или отмените её перед перезапуском."
+draft = "machine"
+
+[msg.48051fb295fd74e7]
+ctx = "desktop size"
+src = "Fit"
+tgt = "Вписать"
 draft = "machine"
 
 [msg.48120db0f5d6358c]
@@ -10083,6 +10188,11 @@ src = "Connect to {address}?"
 tgt = "Подключиться к {address}?"
 draft = "machine"
 
+[msg.4b29a0586ad191ff]
+src = "The SSH server “{via}” ({ssh}) did not answer."
+tgt = "SSH-сервер «{via}» ({ssh}) не ответил."
+draft = "machine"
+
 [msg.4b2dcf1c55f8b690]
 src = "it connects through a proxy command"
 tgt = "она подключается через команду прокси"
@@ -10293,6 +10403,11 @@ src = "Connect"
 tgt = "Подключиться"
 draft = "machine"
 
+[msg.4c76f1e4db381cdf]
+src = "“{via}” ({ssh}) presented a different host key than the one saved. This can mean an attack. MyXterm stopped; nothing was sent to the remote computer. Check with the server's owner first."
+tgt = "«{via}» ({ssh}) предъявил другой ключ хоста, не тот, что сохранён. Это может быть атака. MyXterm остановился; удалённому компьютеру ничего не отправлено. Сначала уточните у владельца сервера."
+draft = "machine"
+
 [msg.4c844342c6a7c4bb]
 src = "Asks the server for SFTP again on the same connection"
 tgt = "Снова запрашивает у сервера SFTP в том же соединении"
@@ -10366,11 +10481,6 @@ draft = "machine"
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "группа в 1024 бита: по силам злоумышленнику с большими ресурсами"
-draft = "machine"
-
-[msg.4cd136d688ce8938]
-src = "keyboard and Windows key captured · {chord} releases"
-tgt = "клавиатура и клавиша Windows захвачены · {chord} — отпустить"
 draft = "machine"
 
 [msg.4cd720897559f911]
@@ -10519,6 +10629,11 @@ src = "port"
 tgt = "порт"
 draft = "machine"
 
+[msg.4de46997bfd9a707]
+src = "Clipboard text sent to {host}. Paste it there."
+tgt = "Текст буфера обмена отправлен на {host}. Вставьте его там."
+draft = "machine"
+
 [msg.4de5f098c33c6b44]
 src = "Filter sessions"
 tgt = "Фильтр сессий"
@@ -10590,6 +10705,12 @@ draft = "machine"
 [msg.4e5488477bc10b6f]
 src = "Plain"
 tgt = "Простой"
+draft = "machine"
+
+[msg.4e9a153fef621506]
+ctx = "keys to the remote desktop"
+src = "Stay here"
+tgt = "Остаются здесь"
 draft = "machine"
 
 [msg.4e9cf4249b714d72]
@@ -11173,6 +11294,12 @@ src = "Windows doesn't let the Store version add an entry to the menu of a folde
 tgt = "Windows не даёт версии из Store добавить пункт в меню папки."
 draft = "machine"
 
+[msg.5348260707616932]
+ctx = "vnc clipboard"
+src = "Always on"
+tgt = "Всегда"
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh не поддерживает промежуточные хосты: его UDP-трафик идёт напрямую на хост"
@@ -11279,6 +11406,12 @@ draft = "machine"
 [msg.540ac3e79baaa953]
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 tgt = "адрес не может содержать пробелы, табуляции или переводы строк (пробел пишется как %20)"
+draft = "machine"
+
+[msg.540ff6a269271002]
+ctx = "vnc clipboard"
+src = "On, and sent when I click in"
+tgt = "Вкл., и отправляется при щелчке"
 draft = "machine"
 
 [msg.5410023f1d8fda76]
@@ -11392,6 +11525,11 @@ src_other = "{n} items are too many to download at once next to the {busy} trans
 tgt_one = "{n} элемент — слишком много, чтобы скачать сразу при {busy} уже стоящих в очереди передачах (не больше {max}); ничего не запущено."
 tgt_few = "{n} элемента — слишком много, чтобы скачать сразу при {busy} уже стоящих в очереди передачах (не больше {max}); ничего не запущено. Выделите их папку: папка — это одна передача."
 tgt_many = "{n} элементов — слишком много, чтобы скачать сразу при {busy} уже стоящих в очереди передачах (не больше {max}); ничего не запущено. Выделите их папку: папка — это одна передача."
+draft = "machine"
+
+[msg.54fdfa02f4589ed6]
+src = "The SSH server “{via}” ({ssh}) refused the connection."
+tgt = "SSH-сервер «{via}» ({ssh}) отклонил подключение."
 draft = "machine"
 
 [msg.55109577ce3414fb]
@@ -11765,6 +11903,12 @@ src = "not a request this server knows"
 tgt = "такой запрос сервер не знает"
 draft = "machine"
 
+[msg.578475360c980bdd]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, super, start menu, win+r, alt+tab, ctrl+esc, shortcut, keyboard, full screen"
+tgt = "rdp, удалённый рабочий стол, клавиша windows, win, super, меню пуск, win+r, alt+tab, ctrl+esc, сочетание клавиш, клавиатура, весь экран"
+draft = "machine"
+
 [msg.578b7ed8448f2f69]
 src = "Raw"
 tgt = "Необработанный"
@@ -11996,6 +12140,11 @@ src = "The new list: {people}."
 tgt = "Новый список: {people}."
 draft = "machine"
 
+[msg.592dc97e5aee2c0f]
+src = "As on this computer"
+tgt = "Как на этом компьютере"
+draft = "machine"
+
 [msg.593c1f34fb4877f0]
 src = "I asked them. Agree"
 tgt = "Я спросил. Согласиться"
@@ -12097,6 +12246,11 @@ src_other = "{n} sessions here have the same type, host, port and user as one in
 tgt_one = "У {n} сессии здесь тот же тип, хост, порт и пользователь, что у сессии в папке, но другое имя или папка."
 tgt_few = "У {n} сессий здесь тот же тип, хост, порт и пользователь, что у сессии в папке, но другое имя или папка."
 tgt_many = "У {n} сессий здесь тот же тип, хост, порт и пользователь, что у сессии в папке, но другое имя или папка."
+draft = "machine"
+
+[msg.59be8116f1ec6094]
+src = "MyXterm hasn't signed in to this computer through this SSH session yet, so the saved password isn't used unless you tick it."
+tgt = "MyXterm ещё не входил на этот компьютер через эту SSH-сессию, поэтому сохранённый пароль используется, только если вы его отметите."
 draft = "machine"
 
 [msg.59c28d3d23d59b52]
@@ -12215,6 +12369,11 @@ draft = "machine"
 [msg.5a9db283425ba1db]
 src = "Choose a host with an open SSH tab first."
 tgt = "Сначала выберите хост с открытой вкладкой SSH."
+draft = "machine"
+
+[msg.5aaedec8c67186f2]
+src = "Clipboard in RDP and VNC tabs"
+tgt = "Буфер обмена во вкладках RDP и VNC"
 draft = "machine"
 
 [msg.5ab775b68139d0c6]
@@ -12427,6 +12586,11 @@ src = "▸ What the CLI printed"
 tgt = "▸ Что вывела CLI"
 draft = "machine"
 
+[msg.5c63f9ca592ee0fd]
+src = "“{via}” accepted none of your SSH keys. The system's ssh asks for no password here: set the engine of that SSH session to Built-in to sign in with one."
+tgt = "«{via}» не принял ни один из ваших SSH-ключей. Системный ssh здесь не спрашивает пароль: чтобы войти с паролем, выберите для этой SSH-сессии встроенный движок."
+draft = "machine"
+
 [msg.5c6ab4160880ffd7]
 src = "nothing listens on port {port}"
 tgt = "порт {port} никто не слушает"
@@ -12459,6 +12623,14 @@ src_other = "{n} sessions sign in with their folder's login."
 tgt_one = "{n} сессия входит с учётными данными папки."
 tgt_few = "{n} сессии входят с учётными данными папки."
 tgt_many = "{n} сессий входят с учётными данными папки."
+draft = "machine"
+
+[msg.5cc1485963a694d2]
+src_one = "PROD host: choose Send clipboard again within 5 s to send {n} line to {host}."
+src_other = "PROD host: choose Send clipboard again within 5 s to send {n} lines to {host}."
+tgt_one = "PROD-хост: выберите «Отправить буфер обмена» ещё раз в течение 5 с, чтобы отправить {n} строку на {host}."
+tgt_few = "PROD-хост: выберите «Отправить буфер обмена» ещё раз в течение 5 с, чтобы отправить {n} строки на {host}."
+tgt_many = "PROD-хост: выберите «Отправить буфер обмена» ещё раз в течение 5 с, чтобы отправить {n} строк на {host}."
 draft = "machine"
 
 [msg.5cc4cea2aa237be0]
@@ -12554,6 +12726,11 @@ src = "start folder: a full path that starts with /"
 tgt = "начальная папка: полный путь, начинающийся с /"
 draft = "machine"
 
+[msg.5daf45775c824fc2]
+src = "Shows this desktop in full screen on this monitor."
+tgt = "Показывает этот рабочий стол на весь экран на этом мониторе."
+draft = "machine"
+
 [msg.5db0548cb2b8fc07]
 src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm started with defaults and won't save preferences in this run: session logging is off unless a session turns it on."
 tgt = "Настройки были повреждены ({why}), и повреждённый файл не удалось сохранить отдельно ({e}). MyXterm запущен с настройками по умолчанию и не будет сохранять настройки в этом запуске: запись журнала сессий выключена, если её не включит сессия."
@@ -12578,6 +12755,11 @@ draft = "machine"
 [msg.5df4da01887d78c5]
 src = "The list of people was changed."
 tgt = "Список людей изменён."
+draft = "machine"
+
+[msg.5dfccfc55c096783]
+src = "As on this computer: {layout}"
+tgt = "Как на этом компьютере: {layout}"
 draft = "machine"
 
 [msg.5e009dea74fb3fe9]
@@ -13208,6 +13390,12 @@ src = "Created folder {place}."
 tgt = "Создана папка {place}."
 draft = "machine"
 
+[msg.62ea0a3afb3c4fcb]
+ctx = "setting search words"
+src = "clipboard, copy, paste, rdp, vnc, remote desktop"
+tgt = "буфер обмена, копировать, вставить, rdp, vnc, удалённый рабочий стол"
+draft = "machine"
+
 [msg.62f090530d6ee337]
 src = "environment variables: at most {n}"
 tgt = "переменные окружения: не больше {n}"
@@ -13624,6 +13812,12 @@ src = "This can't be undone."
 tgt = "Это нельзя отменить."
 draft = "machine"
 
+[msg.6600e17157d3b016]
+ctx = "vnc picture"
+src = "Faster (JPEG)"
+tgt = "Быстрее (JPEG)"
+draft = "machine"
+
 [msg.6604eec3db97e6bd]
 src = "Dark"
 tgt = "Тёмная"
@@ -13970,6 +14164,11 @@ draft = "machine"
 [msg.687643a2b793de40]
 src = "Give every command its usual shortcuts again? Yours are lost."
 tgt = "Вернуть всем командам обычные сочетания клавиш? Ваши будут потеряны."
+draft = "machine"
+
+[msg.68781f79c9194cc3]
+src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet. VNC: text only, for each session as its settings say (PROD: off); an older server, which can't ask, gets your text only when you paste or choose “Send clipboard”, unless the session says “sent when I click in”."
+tgt = "Копирование и вставка текста между этим компьютером и удалённой сессией. Ваш текст уходит на удалённую сторону только по её запросу, пока вы работаете в этой вкладке; текст, скопированный там, попадает в ваш буфер обмена только сразу после того, как вы использовали вкладку (иначе появляется «Копировать удалённый текст»). Хосты PROD получают ваш текст только при вставке, а многострочный текст требует второго нажатия вставки. В macOS ⌘C, ⌘X и ⌘V отправляются как Ctrl. Файлы (не для хостов PROD): файлы, скопированные на удалённой стороне, появляются как «Сохранить удалённые файлы: N…» и скачиваются только после выбора папки, никогда не заменяя файл; ваши файлы передаются через «Отправить файлы…», перетаскиванием на рабочий стол или вставкой файлов, скопированных в Finder или Проводнике, и снимаются с удалённого буфера обмена, когда вы покидаете вкладку. Папки: пока нет. VNC: только текст, для каждой сессии по её настройкам (PROD: выкл.); старый сервер, который не умеет запрашивать текст, получает его, только когда вы вставляете или выбираете «Отправить буфер обмена», если в сессии не указано «Вкл., и отправляется при щелчке»."
 draft = "machine"
 
 [msg.687935aa5c0fc6be]
@@ -14612,6 +14811,11 @@ src = "The session editor has unsaved changes: save or close it before restartin
 tgt = "В редакторе сессий есть несохранённые изменения: сохраните или закройте его перед перезапуском."
 draft = "machine"
 
+[msg.6dc8cf2b1beb2e5a]
+src = "The SSH session on the way no longer exists. Edit the session."
+tgt = "SSH-сессии, через которую идёт подключение, больше нет. Измените сессию."
+draft = "machine"
+
 [msg.6dd756692a99f06d]
 src_one = "{n} signing in"
 src_other = "{n} signing in"
@@ -14820,12 +15024,6 @@ draft = "machine"
 [msg.6f4238dd539ff475]
 src = "This is the passphrase of the sync folder. Every other computer needs it once. Keep it in a password manager: whoever has it and the folder can read your sessions and send changes to your computers."
 tgt = "Это парольная фраза папки синхронизации. Каждому другому компьютеру она нужна один раз. Храните её в менеджере паролей: у кого есть фраза и папка, тот может читать ваши сессии и присылать изменения на ваши компьютеры."
-draft = "machine"
-
-[msg.6f4771d1defde3fa]
-ctx = "setting search words"
-src = "clipboard, copy, paste, rdp, remote desktop"
-tgt = "буфер обмена, копировать, вставить, rdp, удалённый рабочий стол"
 draft = "machine"
 
 [msg.6f5034791d7491bb]
@@ -15138,6 +15336,11 @@ src = "Close"
 tgt = "Закрыть"
 draft = "machine"
 
+[msg.7197cf89c1ff2126]
+src = "For 30 s nothing arrived from {target} through “{via}”. The SSH server may be unable to reach that address, or a firewall drops the connection."
+tgt = "За 30 с от {target} через «{via}» ничего не пришло. Возможно, SSH-серверу этот адрес недоступен или соединение отбрасывает межсетевой экран."
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "Отправить снова"
@@ -15354,6 +15557,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "Пароль учётных данных отправляется после проверки сертификата сервера; по обычному FTP — только если он отмечен как «Можно отправлять без шифрования» в разделе «Учётные данные», и никогда на PROD. Без учётных данных пароль запрашивается при подключении."
 draft = "machine"
 
+[msg.7397c2fa59f18e2c]
+src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
+tgt = "Только текст, в обе стороны, до 1 МБ. Старые серверы не умеют запрашивать ваш текст: они получают его, когда вы вставляете на рабочем столе или выбираете «Отправить буфер обмена», и принимают только западноевропейские буквы. Только во вкладке MyXterm."
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Промежуточный хост {n} из {total}: {address}"
@@ -15562,6 +15770,11 @@ src = "No saved credentials yet"
 tgt = "Пока нет сохранённых учётных данных"
 draft = "machine"
 
+[msg.74c1c70829254ca7]
+src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab transfers no files. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "Встроенный (по умолчанию): сессии VNC открываются во вкладке MyXterm, с полосой идентификации и входом прямо во вкладке; другое приложение не нужно. Файлы вкладка не передаёт. Системное приложение: они открываются в приложении VNC этого компьютера («Общий экран», TigerVNC, Remmina). Если движок VNC MyXterm не установлен, открывается системное приложение. Собственный выбор «Открыть в» у сессии приоритетнее. Через сохранённую SSH-сессию вкладка входит туда сама."
+draft = "machine"
+
 [msg.74c7900a9cc057aa]
 src = "Caps Lock is on"
 tgt = "Caps Lock включён"
@@ -15651,6 +15864,11 @@ draft = "machine"
 ctx = "tunnel form"
 src = "Name"
 tgt = "Имя"
+draft = "machine"
+
+[msg.755fad5736ebc50f]
+src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
+tgt = "ssh не сообщил, куда ~/.ssh/config ведёт «{via}», поэтому собственный клиент MyXterm не подключается вместо него. Ничего не отправлено. Подключитесь снова или выберите для этой SSH-сессии встроенный движок."
 draft = "machine"
 
 [msg.7574ceffc7d06c7e]
@@ -16004,6 +16222,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · остановлен здесь (сервер не подтвердил)"
 draft = "machine"
 
+[msg.779d7bd703a9cc4a]
+ctx = "remote desktop"
+src = "Press R to reconnect."
+tgt = "Нажмите R, чтобы переподключиться."
+draft = "machine"
+
 [msg.779ff29740122eda]
 ctx = "drop-down terminal"
 src = "Change key…"
@@ -16051,6 +16275,12 @@ src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
 tgt_one = "{n} байт в нём не текст. MyXterm показывает его кодом."
 tgt_few = "{n} байта в нём не текст. MyXterm показывает их кодами."
 tgt_many = "{n} байт в нём не текст. MyXterm показывает их кодами."
+draft = "machine"
+
+[msg.77f27b4dfba309d4]
+ctx = "session field"
+src = "Keyboard layout"
+tgt = "Раскладка клавиатуры"
 draft = "machine"
 
 [msg.78007c52da4348ee]
@@ -16551,6 +16781,11 @@ src = "font, typeface, text"
 tgt = "шрифт, начертание, текст"
 draft = "machine"
 
+[msg.7bc4a629d876320d]
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "Клавиша Windows, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc и Ctrl+Shift+Esc работают на удалённом компьютере, пока клавиатура у вкладки RDP: всегда или только на весь экран. {keys} возвращает клавиатуру. Win+L и Ctrl+Alt+Del всегда остаются здесь. Win+Пробел переключает язык ввода этого компьютера, если их несколько, а если язык один, уходит на удалённый компьютер. Действует со следующего щелчка по рабочему столу."
+draft = "machine"
+
 [msg.7be6cd2226e425c6]
 ctx = "tab title"
 src = "Recordings"
@@ -16575,6 +16810,12 @@ draft = "machine"
 [msg.7bfd783d4781d8f6]
 src = "Change password"
 tgt = "Сменить пароль"
+draft = "machine"
+
+[msg.7bff71b577c3290e]
+ctx = "VNC"
+src = "Send clipboard"
+tgt = "Отправить буфер обмена"
 draft = "machine"
 
 [msg.7c0aab65c7ca1a2e]
@@ -17107,6 +17348,11 @@ src = "The server's certificate is one for signing in as a user, not for a host.
 tgt = "Сертификат сервера предназначен для входа пользователя, а не для хоста."
 draft = "machine"
 
+[msg.7f9b0f8d2696d645]
+src = "Alt+Tab now switches windows on the remote computer. {keys} gives the keyboard back. Settings > Remote desktop changes this."
+tgt = "Alt+Tab теперь переключает окна на удалённом компьютере. {keys} возвращает клавиатуру. Изменить: Настройки > Удалённый рабочий стол."
+draft = "machine"
+
 [msg.7fb39dc05576645a]
 ctx = "short month"
 src = "Aug"
@@ -17132,6 +17378,11 @@ draft = "machine"
 [msg.7fd62d257a618d66]
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
 tgt = "{reason}. Встроенный движок пока не может проверить ключ этого хоста; системный ssh, возможно, сможет."
+draft = "machine"
+
+[msg.7fdf5dcef57cb930]
+src = "Windows key, Alt+Tab"
+tgt = "Клавиша Windows, Alt+Tab"
 draft = "machine"
 
 [msg.7fe836c5abf665f7]
@@ -17274,11 +17525,6 @@ draft = "machine"
 ctx = "identity strip"
 src = "connecting"
 tgt = "подключение"
-draft = "machine"
-
-[msg.813bde881944fc13]
-src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet."
-tgt = "Встроенный: сессии RDP открываются во вкладке MyXterm, с полосой идентификации и входом прямо во вкладке; другое приложение не нужно. Системное приложение: они открываются в приложении RDP этого компьютера (Windows App, «Подключение к удалённому рабочему столу», Remmina, FreeRDP). Если выбранного нет, открывается другое, и заметка об этом сообщает. Собственный выбор «Открыть в» у сессии приоритетнее. Сессия с туннелем SSH всегда открывается в системном приложении. У встроенного клиента пока нет дисков и звука."
 draft = "machine"
 
 [msg.814074114713a73a]
@@ -17953,6 +18199,11 @@ src = "The node {name} is offline."
 tgt = "Узел {name} не в сети."
 draft = "machine"
 
+[msg.8667b6ce515ab34d]
+src = "PROD: your text goes there only when you paste, and several lines need a second paste press."
+tgt = "PROD: ваш текст передаётся только при вставке, а для нескольких строк вставку нужно нажать второй раз."
+draft = "machine"
+
 [msg.867e8f2512d22c88]
 src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
 tgt = "Пусто: цвет из цветовой схемы. Становится светлее или темнее там, где его не было бы видно; в режиме высокого контраста не применяется."
@@ -18239,6 +18490,11 @@ draft = "machine"
 [msg.88b27668d0bc151e]
 src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "Запускать при открытии MyXterm (никогда для сессий PROD)"
+draft = "machine"
+
+[msg.88c38808467ce7cd]
+src = "keyboard, Windows key and Alt+Tab captured · {chord} releases"
+tgt = "клавиатура, клавиша Windows и Alt+Tab захвачены · {chord} — отпустить"
 draft = "machine"
 
 [msg.88c7cc283e8c9483]
@@ -18756,6 +19012,12 @@ src = "No verified host key for {host}:{port} yet. Connect to this session once 
 tgt = "Для {host}:{port} ещё нет проверенного ключа хоста. Подключитесь к этой сессии один раз в обычной вкладке в этом запуске MyXterm."
 draft = "machine"
 
+[msg.8d4df6204074d53f]
+ctx = "vnc picture"
+src = "Exact"
+tgt = "Точное"
+draft = "machine"
+
 [msg.8d52744092d79839]
 src = "Duplicate tab"
 tgt = "Дублировать вкладку"
@@ -18845,6 +19107,12 @@ src = "Demo mode: invented hosts on documentation networks. Your saved sessions 
 tgt = "Демо-режим: вымышленные хосты в сетях для документации. Ваши сохранённые сессии не загружены."
 draft = "machine"
 
+[msg.8df0c6f05368b650]
+ctx = "vnc clipboard"
+src = "On, unless PROD"
+tgt = "Вкл., кроме PROD"
+draft = "machine"
+
 [msg.8e0bb83f8ffbf3d2]
 ctx = "session field"
 src = "S3 encryption"
@@ -18910,6 +19178,12 @@ src = "{name} is a file. F5 copies it to this computer."
 tgt = "{name} — это файл. F5 копирует его на этот компьютер."
 draft = "machine"
 
+[msg.8ea779619eae6917]
+ctx = "vnc clipboard"
+src = "Off (PROD)"
+tgt = "Выкл. (PROD)"
+draft = "machine"
+
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "«{label}» предназначено для другого имени пользователя"
@@ -18961,11 +19235,6 @@ draft = "machine"
 ctx = "zmodem"
 src = "Choose files…"
 tgt = "Выбрать файлы…"
-draft = "machine"
-
-[msg.8f1e27cbc8b3ef18]
-src = "This window. Several monitors don't work on Linux yet."
-tgt = "Это окно. Несколько мониторов в Linux пока не работают."
 draft = "machine"
 
 [msg.8f31315dcdfbdb71]
@@ -21332,10 +21601,25 @@ src = "Delete"
 tgt = "Удалить"
 draft = "machine"
 
+[msg.a008454824f79bbc]
+src = "uses a jump host: needs the built-in SSH engine"
+tgt = "использует промежуточный хост: нужен встроенный движок SSH"
+draft = "machine"
+
+[msg.a009cf0db7dfecf8]
+src = "“{via}” did not accept the sign-in."
+tgt = "«{via}» не принял вход."
+draft = "machine"
+
 [msg.a00eb46f93e392fd]
 ctx = "changed certificate card"
 src = "Replace certificate"
 tgt = "Заменить сертификат"
+draft = "machine"
+
+[msg.a016234480f04748]
+src = "“{via}” leads to different places. The system's ssh, by ~/.ssh/config: {ssh}. MyXterm's own client: {own}. Nothing was sent. Unlock your key for ssh (ssh-add), or set the engine of that SSH session to Built-in and enter the real address there."
+tgt = "«{via}» ведёт в разные места. Системный ssh, по ~/.ssh/config: {ssh}. Собственный клиент MyXterm: {own}. Ничего не отправлено. Разблокируйте ключ для ssh (ssh-add) или выберите для этой SSH-сессии встроенный движок и введите там настоящий адрес."
 draft = "machine"
 
 [msg.a01d1468beb6a8b8]
@@ -21504,6 +21788,12 @@ draft = "machine"
 [msg.a149a0280951b4e3]
 src = "The new list was signed by {person}, key {code}."
 tgt = "Новый список подписан: {person}, ключ {code}."
+draft = "machine"
+
+[msg.a15525bd12aabcf4]
+ctx = "keyboard layout"
+src = "The remote computer's"
+tgt = "Удалённого компьютера"
 draft = "machine"
 
 [msg.a164412112ee05e1]
@@ -21860,11 +22150,6 @@ src = "AI agents are not available while MyXterm runs as administrator."
 tgt = "ИИ-агенты недоступны, пока MyXterm запущен от имени администратора."
 draft = "machine"
 
-[msg.a43ea9a00360d96f]
-src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through an SSH tunnel the tab runs this computer’s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel’s SSH session must have been opened once so its host key is saved."
-tgt = "Встроенный (по умолчанию): сессии VNC открываются во вкладке MyXterm, с полосой идентификации и входом прямо во вкладке; другое приложение не нужно. У вкладки пока нет буфера обмена и передачи файлов. Системное приложение: они открываются в приложении VNC этого компьютера («Общий экран», TigerVNC, Remmina). Если движок VNC MyXterm не установлен, открывается системное приложение. Собственный выбор «Открыть в» у сессии приоритетнее. Через туннель SSH вкладка запускает клиент OpenSSH этого компьютера с вашими ключами SSH или агентом (запроса пароля нет); сессию SSH туннеля нужно хотя бы раз открыть, чтобы ключ её хоста был сохранён."
-draft = "machine"
-
 [msg.a43f2f380172dd07]
 ctx = "state of a connection"
 src = "connected"
@@ -21926,6 +22211,11 @@ draft = "machine"
 ctx = "run stage"
 src = "the rest of PROD"
 tgt = "остальные PROD"
+draft = "machine"
+
+[msg.a4d981011e7d8785]
+src = "The system's ssh could not sign in. MyXterm's own client connects to {place}."
+tgt = "Системный ssh не смог войти. Собственный клиент MyXterm подключается к {place}."
 draft = "machine"
 
 [msg.a4dc9c6431a2b0d7]
@@ -22212,12 +22502,6 @@ src = "Shut down {what} on the node {node}?"
 tgt = "Выключить {what} на узле {node}?"
 draft = "machine"
 
-[msg.a65865ca027fd101]
-ctx = "setting search words"
-src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
-tgt = "rdp, удалённый рабочий стол, клавиша windows, win, меню пуск, win+r, сочетание клавиш, клавиатура"
-draft = "machine"
-
 [msg.a6869bc223e9fad4]
 src = "listen port is required"
 tgt = "требуется порт прослушивания"
@@ -22445,6 +22729,11 @@ draft = "machine"
 [msg.a7cc64f70d643fb0]
 src = "The drop-down terminal is off: Settings, Terminal turns it on"
 tgt = "Выпадающий терминал выключен: включите его в «Настройки», «Терминал»"
+draft = "machine"
+
+[msg.a7cdff1763418433]
+src = "The host key of “{via}” ({ssh}) isn't saved yet. Open that SSH session once, check the fingerprint, then connect here again. Nothing was sent to the remote computer."
+tgt = "Ключ хоста «{via}» ({ssh}) ещё не сохранён. Откройте эту SSH-сессию один раз, проверьте отпечаток и подключитесь здесь снова. Удалённому компьютеру ничего не отправлено."
 draft = "machine"
 
 [msg.a7f4238dbed6f08a]
@@ -22821,6 +23110,11 @@ src = "Turkish"
 tgt = "Турецкая"
 draft = "machine"
 
+[msg.aae875776dee743e]
+src = "Opening the SSH connection through “{via}”…"
+tgt = "Открывается SSH-подключение через «{via}»…"
+draft = "machine"
+
 [msg.ab253f4d753e4961]
 src = "Pause after each line (ms)"
 tgt = "Пауза после строки (мс)"
@@ -23117,11 +23411,6 @@ draft = "machine"
 [msg.ad53de9be68635d3]
 src = "Copy path"
 tgt = "Копировать путь"
-draft = "machine"
-
-[msg.ad5ebd2d02a20d27]
-src = "uses a jump host: not in the VNC tab on Windows yet"
-tgt = "использует промежуточный хост: пока не поддерживается во вкладке VNC в Windows"
 draft = "machine"
 
 [msg.ad6191bfb4081726]
@@ -23572,6 +23861,11 @@ src = "This copy updates itself when you quit."
 tgt = "Эта копия обновляется сама при выходе."
 draft = "machine"
 
+[msg.b021533aad6f37b4]
+src = "This server can't ask for your text. Pasting in the desktop sends it too; for its own Paste menu, send it first."
+tgt = "Этот сервер не умеет запрашивать ваш текст. Вставка на рабочем столе тоже отправляет его; для меню «Вставить» самого рабочего стола сначала отправьте текст."
+draft = "machine"
+
 [msg.b021c577027299b5]
 src = "Can't delete: {why}."
 tgt = "Нельзя удалить: {why}."
@@ -23835,6 +24129,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Resume"
 tgt = "Возобновить"
+draft = "machine"
+
+[msg.b1c4610409b9120f]
+src = "This computer couldn't be locked ({e}). MyXterm let go of the keyboard: press the shortcut again."
+tgt = "Не удалось заблокировать этот компьютер ({e}). MyXterm отпустил клавиатуру: нажмите сочетание ещё раз."
 draft = "machine"
 
 [msg.b1c97c1f8b8d3cae]
@@ -25009,6 +25308,12 @@ src = "It is not stored."
 tgt = "Он не сохраняется."
 draft = "machine"
 
+[msg.bae1c34dea2f0b05]
+ctx = "list name"
+src = "Keyboard layout"
+tgt = "Раскладка клавиатуры"
+draft = "machine"
+
 [msg.baeb6cf0e27984f3]
 ctx = "session icon"
 src = "Power (UPS, PDU)"
@@ -25759,6 +26064,11 @@ draft = "machine"
 [msg.c022bb100baa1c77]
 src = "The parts of the unfinished upload of {name} were removed from the server."
 tgt = "Части незавершённой загрузки {name} удалены с сервера."
+draft = "machine"
+
+[msg.c02d4b857e377f58]
+src = "One monitor, full screen"
+tgt = "Один монитор, на весь экран"
 draft = "machine"
 
 [msg.c02e6910b10e1dd9]
@@ -26533,6 +26843,12 @@ src = "Save reference"
 tgt = "Сохранить ссылку"
 draft = "machine"
 
+[msg.c5379f64cc56a442]
+ctx = "keys to the remote desktop"
+src = "To the RDP tab"
+tgt = "Во вкладку RDP"
+draft = "machine"
+
 [msg.c548beaa78a18e41]
 src = "Beta. bash's language with ls, grep, sed, awk, find and more than 80 other commands, part of MyXterm. It works with your Windows files; nothing is installed."
 tgt = "Бета. Язык bash с командами ls, grep, sed, awk, find и ещё более чем 80, часть MyXterm. Работает с вашими файлами Windows; ничего не устанавливается."
@@ -27132,6 +27448,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
 tgt = "rdp, удалённый рабочий стол, dpi, масштаб, размыто, чётко, retina, hidpi, разрешение"
+draft = "machine"
+
+[msg.c9550cd5afe8621f]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "Клавиша Super, Alt+Tab и другие сочетания рабочей среды работают на удалённом компьютере, пока клавиатура у вкладки RDP: всегда или только на весь экран. {keys} возвращает клавиатуру. Super+L и Ctrl+Alt+L всегда блокируют этот компьютер. В Wayland рабочая среда может сначала спросить, а некоторые сочетания могут остаться здесь. Действует со следующего щелчка по рабочему столу."
 draft = "machine"
 
 [msg.c958e3ab47df74dc]
@@ -27890,9 +28211,10 @@ src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
 tgt = "Процессы, которые работают или ждут, в среднем за 1, 5 и 15 минут"
 draft = "machine"
 
-[msg.cf0fb7465b599c1b]
-src = "uses a jump host: not in the VNC tab of a portable install yet"
-tgt = "использует промежуточный хост: пока не поддерживается во вкладке VNC портативной установки"
+[msg.cf0f0a34529ea6c5]
+ctx = "vnc clipboard"
+src = "Off"
+tgt = "Выкл."
 draft = "machine"
 
 [msg.cf23895f2f852a4a]
@@ -28107,6 +28429,11 @@ draft = "machine"
 [msg.d0794b5552432256]
 src = "Download to the folder from Settings again"
 tgt = "Снова скачивать в папку из настроек"
+draft = "machine"
+
+[msg.d07d41501b5a4e96]
+src = "The SSH server “{via}” closed the connection. The remote desktop was disconnected."
+tgt = "SSH-сервер «{via}» закрыл соединение. Удалённый рабочий стол отключён."
 draft = "machine"
 
 [msg.d08078c87100204d]
@@ -29203,6 +29530,11 @@ draft = "machine"
 ctx = "agent log"
 src = "Waiting for you"
 tgt = "Ждёт вашего решения"
+draft = "machine"
+
+[msg.d7fde5451e7009e0]
+src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "Встроенный: сессии RDP открываются во вкладке MyXterm, с полосой идентификации и входом прямо во вкладке; другое приложение не нужно. Системное приложение: они открываются в приложении RDP этого компьютера (Windows App, «Подключение к удалённому рабочему столу», Remmina, FreeRDP). Если выбранного нет, открывается другое, и заметка об этом сообщает. Собственный выбор «Открыть в» у сессии приоритетнее. Через сохранённую SSH-сессию вкладка входит туда сама."
 draft = "machine"
 
 [msg.d818284ae763f960]
@@ -30427,6 +30759,11 @@ src = "PROD {host}: press Send again to write these files on this host."
 tgt = "PROD {host}: нажмите «Отправить» ещё раз, чтобы записать эти файлы на этот хост."
 draft = "machine"
 
+[msg.e1272064a10093fa]
+src = "The SSH connection through “{via}” worked, but the connection on to {target} ended before anything arrived. Check the address and the port, that the remote desktop is running there, and that the SSH server allows forwarding (AllowTcpForwarding, PermitOpen). The name is looked up on the SSH server."
+tgt = "SSH-подключение через «{via}» установлено, но соединение дальше к {target} закрылось, прежде чем что-либо пришло. Проверьте адрес и порт, работает ли там удалённый рабочий стол и разрешает ли SSH-сервер перенаправление (AllowTcpForwarding, PermitOpen). Имя ищется на SSH-сервере."
+draft = "machine"
+
 [msg.e129edd3378191c2]
 src = "Environment labels couldn't be read ({e}); environments.toml was left untouched. Until it is fixed, every session with a custom label is treated as PROD."
 tgt = "Не удалось прочитать метки окружений ({e}); файл environments.toml не тронут. Пока это не исправлено, каждая сессия с собственной меткой считается PROD."
@@ -30735,6 +31072,12 @@ draft = "machine"
 [msg.e35fe8a09f8aac5c]
 src = "CPU, memory, fullest disk and network of the Linux host whose SSH tab is in front. MyXterm runs one read-only command there over the tab's own connection and asks it every two seconds while the window can be seen. Off: a host is asked only while the Monitor panel is open. A session has its own switch, and Stop in the panel sets it."
 tgt = "Процессор, память, самый заполненный диск и сеть Linux-хоста, чья вкладка SSH впереди. MyXterm запускает там по соединению вкладки одну команду, которая только читает, и опрашивает её раз в две секунды, пока окно видно. Выключено: хост опрашивается, только пока открыта панель «Монитор». У каждой сессии своя галочка, её меняет и «Остановить» на панели."
+draft = "machine"
+
+[msg.e366f650c3ed898a]
+ctx = "session editor"
+src = "Picture"
+tgt = "Изображение"
 draft = "machine"
 
 [msg.e3767eca9f4ef5fe]
@@ -31481,6 +31824,11 @@ src = "download, date, time, modified, mtime, timestamp, server"
 tgt = "скачать, загрузка, дата, время, изменён, метка времени, сервер, mtime"
 draft = "machine"
 
+[msg.e8819ee37e7240ff]
+src = "Waiting for your SSH sign-in"
+tgt = "Ожидается ваш вход по SSH"
+draft = "machine"
+
 [msg.e88c623276e72c24]
 src = "The line was cut or changed on its way. Copy all of it."
 tgt = "Строка по пути обрезалась или изменилась. Скопируйте её целиком."
@@ -31489,6 +31837,11 @@ draft = "machine"
 [msg.e88fb46f66ccb824]
 src = "Show fewer notes"
 tgt = "Показать меньше примечаний"
+draft = "machine"
+
+[msg.e89337db2d60a944]
+src = "The SSH connection through “{via}” was lost. The remote desktop was disconnected."
+tgt = "SSH-соединение через «{via}» потеряно. Удалённый рабочий стол отключён."
 draft = "machine"
 
 [msg.e894b5d2784b4c81]
@@ -31815,6 +32168,11 @@ draft = "machine"
 [msg.eaa3b1541d010cfd]
 src = "Stopping “{name}”…"
 tgt = "Остановка «{name}»…"
+draft = "machine"
+
+[msg.eaa7c60917522c9f]
+src = "“{via}” goes through a proxy or a jump host, which the system's ssh can't do here. Set the engine of that SSH session to Built-in."
+tgt = "«{via}» идёт через прокси или промежуточный хост, чего системный ssh здесь не умеет. Выберите для этой SSH-сессии встроенный движок."
 draft = "machine"
 
 [msg.eaafc4f94cde5382]
@@ -32774,6 +33132,11 @@ src = "Approved by you"
 tgt = "Одобрено вами"
 draft = "machine"
 
+[msg.f1593a098ec1abe5]
+src = "Faster sends photos and videos as JPEG, for slow lines and servers such as TurboVNC and TigerVNC; small text can look a little soft. Used from the next connection. MyXterm tab only."
+tgt = "«Быстрее» передаёт фото и видео в JPEG, для медленных линий и серверов вроде TurboVNC и TigerVNC; мелкий текст может выглядеть чуть размытым. Со следующего подключения. Только во вкладке MyXterm."
+draft = "machine"
+
 [msg.f15c9abcdc8ac13a]
 src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pane in the group"
 src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} panes in the group"
@@ -32962,6 +33325,11 @@ draft = "machine"
 [msg.f2bd291a449876f1]
 src = "This copy of MyXterm wasn't installed from a .deb or .rpm package, so the system doesn't know how to ask for your password for it."
 tgt = "Эта копия MyXterm установлена не из пакета .deb или .rpm, поэтому система не знает, как спросить для неё ваш пароль."
+draft = "machine"
+
+[msg.f2bf35e0bb8976dd]
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+tgt = "До сих пор эта сессия шла через SSH-сессию. MyXterm ещё не входил на этот компьютер напрямую, поэтому сохранённый пароль используется, только если вы отметите его."
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
@@ -33198,6 +33566,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "new host key"
 tgt = "новый ключ хоста"
+draft = "machine"
+
+[msg.f44dd2eecaa2039a]
+src = "“{via}” asks who signs in on every connect, so a remote desktop can't go through it. Edit the session."
+tgt = "«{via}» при каждом подключении спрашивает, кто входит, поэтому удалённый рабочий стол не может идти через неё. Измените сессию."
 draft = "machine"
 
 [msg.f450cc5297bf2859]
@@ -33650,6 +34023,11 @@ src = "Close"
 tgt = "Закрыть"
 draft = "machine"
 
+[msg.f765a5b40c32f5aa]
+src = "Keyboard layout"
+tgt = "Раскладка клавиатуры"
+draft = "machine"
+
 [msg.f775bc6ec5775c8b]
 src = "That terminal is watch only."
 tgt = "Этот терминал только для просмотра."
@@ -33673,6 +34051,12 @@ draft = "machine"
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "Сдвинуть разделитель вправо"
+draft = "machine"
+
+[msg.f7a381e6fe98aa31]
+ctx = "keys to the remote desktop"
+src = "In full screen only"
+tgt = "Только на весь экран"
 draft = "machine"
 
 [msg.f7bd9909da3a155a]
@@ -34154,6 +34538,11 @@ src = "{setting} names no program"
 tgt = "{setting} не указывает программу"
 draft = "machine"
 
+[msg.fb1bfdfd0d2b1e33]
+src = "The remote copied text; this session doesn't share its clipboard."
+tgt = "Удалённый компьютер скопировал текст; у этой сессии буфер обмена не общий."
+draft = "machine"
+
 [msg.fb1f35a050bac472]
 ctx = "session editor"
 src = "Never"
@@ -34348,6 +34737,11 @@ src = "Enter the database password to test."
 tgt = "Введите пароль базы данных для проверки."
 draft = "machine"
 
+[msg.fca5099c64408196]
+src = "This VNC server takes Western European letters only, so the text on your clipboard wasn't sent. “Type clipboard as keys” types it instead."
+tgt = "Этот VNC-сервер принимает только западноевропейские буквы, поэтому текст из вашего буфера обмена не отправлен. «Набрать буфер клавишами» наберёт его."
+draft = "machine"
+
 [msg.fcb639d533aae685]
 ctx = "background image"
 src = "Fill"
@@ -34466,6 +34860,11 @@ src_other = "and {n} more that can't be read"
 tgt_one = "и ещё {n} не удалось разобрать"
 tgt_few = "и ещё {n} не удалось разобрать"
 tgt_many = "и ещё {n} не удалось разобрать"
+draft = "machine"
+
+[msg.fd5f2138cfba3810]
+src = "Your team has moved “{via}” to another place: open that SSH session by hand to decide."
+tgt = "Ваша команда перенесла «{via}» в другое место: откройте эту SSH-сессию вручную и решите."
 draft = "machine"
 
 [msg.fd683548e5937454]

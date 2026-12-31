@@ -183,6 +183,8 @@ pub(crate) mod link_card;
 mod link_programs;
 #[path = "ssh_files.rs"]
 mod ssh_files;
+#[cfg(all(test, unix))]
+pub(crate) use ssh_files::tests::support as ssh_test_server;
 #[path = "tab_place.rs"]
 mod tab_place;
 pub(crate) use tab_place::keeps_prod;
@@ -1014,8 +1016,8 @@ pub struct Workspace {
     /// "VNC client" in Settings (PROTO-004): the system app (default) or the built-in tab; a session can override it.
     vnc_client: crate::app_settings::VncClient,
     rdp_clipboard: bool,
-    /// "Windows key in RDP tabs" (issue #462).
-    rdp_win_key: bool,
+    /// "Windows key, Alt+Tab" (issue #462).
+    rdp_system_keys: crate::app_settings::RdpSystemKeys,
     /// "Sharp RDP picture on scaled displays" (issue #354).
     rdp_sharp: crate::app_settings::RdpSharp,
     /// "Remember RDP passwords" (issue #539).
@@ -1804,9 +1806,10 @@ impl Workspace {
                 crate::rdp_view::set_clipboard_allowed(settings.rdp_clipboard);
                 settings.rdp_clipboard
             },
-            rdp_win_key: {
-                crate::rdp_view::set_win_key(settings.rdp_win_key);
-                settings.rdp_win_key
+            rdp_system_keys: {
+                crate::rdp_view::set_system_keys(settings.system_keys());
+                crate::rdp_view::set_system_keys_note(settings.system_keys_note_shown);
+                settings.system_keys()
             },
             rdp_sharp: {
                 crate::rdp_view::set_sharp(settings.rdp_sharp);
@@ -3372,13 +3375,6 @@ impl Workspace {
                     .to_owned(),
                 );
             }
-            // Tunnelled sessions can't be dialled from a tab yet (it would reach the host directly): the system
-            // client, which uses the tunnel, opens instead.
-            if let Err(m) = crate::rdp_view::tab_supported(entry) {
-                self.info = Some(m);
-                self.open_in_system_client(entry, false, cx);
-                return;
-            }
             self.open_rdp_tab(entry, window, cx);
             return;
         }
@@ -3491,6 +3487,12 @@ impl Workspace {
                         ws.open_entry(&e, false, window, cx);
                     }
                 }
+                crate::vnc_view::VncEvent::AssignCredential {
+                    session,
+                    made_for,
+                    credential,
+                    label,
+                } => ws.assign_remembered(session, made_for, credential, label, cx),
                 crate::vnc_view::VncEvent::Close => {
                     let id = v.entity_id();
                     if let Some(i) = ws
@@ -3530,7 +3532,14 @@ impl Workspace {
             // For "used by N sessions" when the card offers to update a refused saved password.
             self.credential_usage();
         }
-        let view = cx.new(|cx| crate::rdp_view::RdpView::new(entry, saved, window, cx));
+        let via = self.vnc_via(entry).cloned();
+        let jumps = (via.as_ref()).map_or_else(Vec::new, |v| self.jump_sessions_of(v));
+        let entry = &*self.guarded(entry);
+        let view = cx.new(|cx| {
+            let mut v = crate::rdp_view::RdpView::new(entry, saved, window, cx);
+            v.set_way(entry, via, jumps, cx);
+            v
+        });
         let last = self.watch_last(&view, &entry.id, crate::rdp_view::RdpView::link_now, cx);
         self._subs.push(last);
         let sub = self.hub_subscribe(
@@ -3553,6 +3562,7 @@ impl Workspace {
                 crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
                     ws.open_in_system_client(e, false, cx)
                 }
+                crate::rdp_view::RdpEvent::SystemKeysNote => ws.save_settings(),
                 crate::rdp_view::RdpEvent::AssignCredential {
                     session,
                     made_for,
@@ -3575,9 +3585,9 @@ impl Workspace {
     /// counts as leaving the app even where none turns out to be installed. The background queue never opens such
     /// a session (see [`crate::cold::Exclusion::SystemClient`]).
     pub(crate) fn desktop_leaves_app(&self, entry: &Entry) -> bool {
-        // The App Store edition has no other client: only what its own tab can't carry stays behind.
+        // The App Store edition has no other client.
         if crate::edition::STORE {
-            return entry.kind == Kind::Rdp && crate::rdp_view::tab_supported(entry).is_err();
+            return false;
         }
         if entry.kind == Kind::Vnc {
             return vnc_opens_in_tab(
@@ -3592,7 +3602,6 @@ impl Workspace {
                 entry.desktop.embed,
                 self.rdp_client,
                 myxterm_rdp::engine_path().is_some(),
-                crate::rdp_view::tab_supported(entry).is_ok(),
             )
     }
 
@@ -3655,11 +3664,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let entry = self.entry_by_id(&n.session).cloned();
-        match no_client_fallback(
-            entry.is_some(),
-            myxterm_rdp::engine_path().is_some(),
-            entry.as_ref().map(crate::rdp_view::tab_supported),
-        ) {
+        match no_client_fallback(entry.is_some(), myxterm_rdp::engine_path().is_some()) {
             Ok(()) => {
                 if let Some(e) = entry {
                     self.info = Some(
@@ -11702,6 +11707,7 @@ impl Workspace {
                 proxied: e.ssh.proxy.is_some() || !e.ssh.proxy_command.is_empty(),
                 jump: e.jump.as_deref().is_some_and(|j| !j.trim().is_empty()),
                 prod: myxterm_sessions::is_prod_tag(e.environment.as_deref()),
+                system: e.ssh.engine == Some(myxterm_sessions::Engine::System),
             })
             .collect();
         let log_settings = self.log_settings.clone();
@@ -12263,7 +12269,8 @@ impl Workspace {
             rdp_client: self.rdp_client,
             vnc_client: self.vnc_client,
             rdp_clipboard: self.rdp_clipboard,
-            rdp_win_key: self.rdp_win_key,
+            rdp_win_key: self.rdp_system_keys != crate::app_settings::RdpSystemKeys::Never,
+            rdp_system_keys: Some(self.rdp_system_keys),
             rdp_sharp: self.rdp_sharp,
             rdp_remember: self.rdp_remember,
             restore_last_session: self.restore_last,
@@ -12316,6 +12323,7 @@ impl Workspace {
             session_list: self.session_list,
             tab_title: self.title_from,
             elevated_note_shown: self.elevated_note_shown,
+            system_keys_note_shown: crate::rdp_view::system_keys_note(),
             agents_enabled: self.agents_enabled,
             ui_scale: self.ui_scale,
             ui_language: self.ui_language.clone(),
@@ -15241,13 +15249,22 @@ impl Workspace {
             .is_some_and(myxterm_sessions::is_prod_env)
     }
 
-    /// `e` as its pane guards it: a Telnet session that goes through an SSH session has the more severe environment of
-    /// the two. The other kinds as they are; VNC does it in its own tab.
+    /// `e` as its pane guards it: a Telnet or RDP session that goes through an SSH session has the more severe
+    /// environment of the two. The other kinds as they are; VNC does it in its own tab.
     pub(crate) fn guarded<'a>(&self, e: &'a Entry) -> std::borrow::Cow<'a, Entry> {
         let via = (e.desktop.tunnel_via.as_deref())
-            .filter(|_| e.kind == Kind::Telnet)
+            .filter(|_| matches!(e.kind, Kind::Telnet | Kind::Rdp))
             .and_then(|id| self.entry_by_id(id))
-            .and_then(|v| v.environment.clone());
+            .and_then(|v| {
+                let named = v.environment.as_deref();
+                let all = self.store.as_ref().map_or(&[][..], |s| s.entries());
+                if !named.is_some_and(myxterm_sessions::is_prod_env)
+                    && crate::ssh_tab::way_is_prod(v, all)
+                {
+                    return Some("prod".to_string());
+                }
+                v.environment.clone()
+            });
         if via.is_none() {
             return std::borrow::Cow::Borrowed(e);
         }
@@ -15377,7 +15394,9 @@ impl Workspace {
                         .get(&v.entity_id())
                         .and_then(|id| self.tab_entry(v.entity_id(), id));
                     if let Some(e) = entry {
-                        desktops.push((v.clone(), e));
+                        let via = self.tab_via(v.entity_id(), &e);
+                        let e = self.guarded(&e).into_owned();
+                        desktops.push((v.clone(), e, via));
                     }
                 }
                 Tab::Vnc(v) => {
@@ -15438,8 +15457,12 @@ impl Workspace {
         for (view, saved) in logins {
             view.update(cx, |v, _| v.set_saved_password(saved));
         }
-        for (view, entry) in desktops {
-            view.update(cx, |v, cx| v.set_entry(&entry, cx));
+        for (view, entry, via) in desktops {
+            let jumps = (via.as_ref()).map_or_else(Vec::new, |v| self.jump_sessions_of(v));
+            view.update(cx, |v, cx| {
+                v.set_way(&entry, via, jumps, cx);
+                v.set_entry(&entry, cx)
+            });
         }
         // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change), and so do
         // its other terminal options. The tint's colour follows the environment and the labels inside the pane itself.
@@ -15832,6 +15855,11 @@ impl Workspace {
     /// "Reconnect this tab": every dropped pane of the active tab. PROD panes arm on the first run and
     /// reconnect on the second (or on R in the pane), like PROD multi-input.
     fn reconnect_dropped(&mut self, s: usize, cx: &mut Context<Self>) {
+        if let Some(Tab::Rdp(v)) = self.tabs.get(self.active_of(s)) {
+            // Live or ended: to its sign-in card, where Connect is pressed (issue #475).
+            v.clone().update(cx, |v, cx| v.reconnect(cx));
+            return;
+        }
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
             self.banner = Some(tr!("Open a terminal tab first.").to_owned());
             cx.notify();
@@ -15929,25 +15957,20 @@ fn vnc_opens_in_tab(
     }
 }
 
-/// Whether an RDP session opens outside MyXterm: when its tab can't carry it (`tab_ok`: a tunnelled session) or
-/// when the session or Settings choose the system client. Never probes for a client.
+/// Whether an RDP session opens outside MyXterm: when the session or Settings choose the system client. Never probes
+/// for a client.
 fn desktop_leaves_app(
     rdp: bool,
     session: Option<bool>,
     setting: crate::app_settings::RdpClient,
     helper: bool,
-    tab_ok: bool,
 ) -> bool {
-    !rdp || !tab_ok || rdp_opens_in_tab(session, setting, helper, || true) == RdpOpen::SystemClient
+    !rdp || rdp_opens_in_tab(session, setting, helper, || true) == RdpOpen::SystemClient
 }
 
 /// Whether a session no system RDP client could open goes to the built-in tab. `Err` carries the sentence to add to
 /// the launcher's error (None: nothing to add).
-fn no_client_fallback(
-    session_exists: bool,
-    helper: bool,
-    tab_supported: Option<Result<(), String>>,
-) -> Result<(), Option<String>> {
+fn no_client_fallback(session_exists: bool, helper: bool) -> Result<(), Option<String>> {
     if !session_exists {
         return Err(None);
     }
@@ -15957,11 +15980,7 @@ fn no_client_fallback(
             engine = myxterm_rdp::ENGINE_NAME
         )));
     }
-    match tab_supported {
-        Some(Ok(())) => Ok(()),
-        Some(Err(m)) => Err(Some(m)),
-        None => Err(None),
-    }
+    Ok(())
 }
 
 /// Serializes the desktop tests that install environment labels (they are process-wide and tests run in parallel).
@@ -16163,16 +16182,14 @@ mod tests {
         use super::desktop_leaves_app;
         use crate::app_settings::RdpClient::{Builtin, System};
         // Not RDP: leaves (VNC is decided by `vnc_opens_in_tab`, below).
-        assert!(desktop_leaves_app(false, None, Builtin, true, true));
+        assert!(desktop_leaves_app(false, None, Builtin, true));
         // RDP in a tab: the session says so, or Settings with the engine installed.
-        assert!(!desktop_leaves_app(true, Some(true), System, true, true));
-        assert!(!desktop_leaves_app(true, None, Builtin, true, true));
+        assert!(!desktop_leaves_app(true, Some(true), System, true));
+        assert!(!desktop_leaves_app(true, None, Builtin, true));
         // The session or Settings choose the system client, or there is no engine.
-        assert!(desktop_leaves_app(true, Some(false), Builtin, true, true));
-        assert!(desktop_leaves_app(true, None, System, true, true));
-        assert!(desktop_leaves_app(true, None, Builtin, false, true));
-        // A tunnelled session can't be dialled from a tab: the system client opens it.
-        assert!(desktop_leaves_app(true, Some(true), Builtin, true, false));
+        assert!(desktop_leaves_app(true, Some(false), Builtin, true));
+        assert!(desktop_leaves_app(true, None, System, true));
+        assert!(desktop_leaves_app(true, None, Builtin, false));
     }
 
     /// VNC-UI-R4 M7, review VNC-VIEW-R1 M5: the tab only with Settings on Built-in and no session choosing the
@@ -16331,16 +16348,11 @@ mod tests {
     /// can't open the session either, and then the message says why.
     #[test]
     fn a_missing_system_rdp_client_falls_back_to_the_tab() {
-        assert_eq!(no_client_fallback(true, true, Some(Ok(()))), Ok(()));
-        let no_engine = no_client_fallback(true, false, Some(Ok(()))).unwrap_err();
+        assert_eq!(no_client_fallback(true, true), Ok(()));
+        let no_engine = no_client_fallback(true, false).unwrap_err();
         assert!(no_engine.is_some_and(|m| m.contains(myxterm_rdp::ENGINE_NAME)));
-        // A tunnelled session can't use the tab yet: its reason is shown.
-        assert_eq!(
-            no_client_fallback(true, true, Some(Err("tunnel".into()))),
-            Err(Some("tunnel".into()))
-        );
         // The session was deleted meanwhile.
-        assert_eq!(no_client_fallback(false, true, None), Err(None));
+        assert_eq!(no_client_fallback(false, true), Err(None));
     }
 
     use super::*;
@@ -18592,13 +18604,24 @@ mod reopen_dropped_ui_tests {
             ..Entry::default()
         };
         let bastion = add(cx, session("bastion", Kind::Ssh, Some("prod")));
-        let quiet = add(cx, session("jump", Kind::Ssh, None));
+        let mut quiet = session("jump", Kind::Ssh, None);
+        // At a PROD session's host and port it would be PROD as well.
+        quiet.host = "192.0.2.8".into();
+        let quiet = add(cx, quiet);
+        // Review REMOTE_DESKTOPS_CODE_R1 S8: an ordinary session behind a PROD jump host.
+        let mut gate = session("gate", Kind::Ssh, Some("prod"));
+        gate.host = "gate.example.test".into();
+        add(cx, gate);
+        let mut behind = session("behind", Kind::Ssh, Some("lab"));
+        (behind.host, behind.jump) = ("192.0.2.9".into(), Some("ops@gate.example.test".into()));
+        let behind = add(cx, behind);
         let mut ids = Vec::new();
         for (name, via, env) in [
             ("sw1", Some(&bastion), None),
             ("sw2", Some(&bastion), Some("lab")),
             ("sw3", Some(&quiet), Some("lab")),
             ("sw4", None, None),
+            ("sw5", Some(&behind), Some("lab")),
         ] {
             let mut e = session(name, Kind::Telnet, env);
             e.desktop.tunnel_via = via.cloned();
@@ -18613,7 +18636,12 @@ mod reopen_dropped_ui_tests {
             let prod: Vec<bool> = (ids.iter())
                 .map(|id| ws.session_is_prod(Some(id)))
                 .collect();
-            assert_eq!(prod, [true, true, false, false]);
+            assert_eq!(prod, [true, true, false, false, true]);
+            let mut desk = session("desk", Kind::Rdp, Some("lab"));
+            desk.desktop.tunnel_via = Some(behind.clone());
+            assert!(myxterm_sessions::is_prod_tag(
+                ws.guarded(&desk).environment.as_deref()
+            ));
         });
         // The pane itself.
         reopen(&ws, &ids[0], cx);

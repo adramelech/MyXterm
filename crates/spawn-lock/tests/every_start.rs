@@ -105,6 +105,7 @@ const ELSEWHERE: &[(&str, usize, &str)] = &[
         "a process of its own that becomes the proxy",
     ),
     ("crates/sshterm/src/sole.rs", 1, "macOS only"),
+    ("crates/win-key/src/lib.rs", 1, "Linux only (loginctl)"),
     ("crates/zmodem/src/sink.rs", 1, "macOS only"),
     ("apps/desktop/src/rdp_files.rs", 2, "macOS only"),
     ("apps/desktop/src/about.rs", 1, "macOS only"),

@@ -28,7 +28,6 @@ pub mod broker;
 pub mod files;
 pub mod files_only;
 pub mod forwards;
-#[cfg(unix)]
 pub mod inside;
 pub mod own_x;
 pub mod replaced;

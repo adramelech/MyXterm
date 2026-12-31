@@ -22,7 +22,8 @@ myxterm-tlstrust = { path = "../../crates/tlstrust" }
 # The cipher suite of Windows Server 2012 R2 and 2008 R2 (BUG-323).
 myxterm-tls-old-windows = { path = "../../crates/tls-old-windows" }
 # Lifetime rules shared with the VNC helper (stdin thread, exit sequence, no core dumps, panic hook, strips).
-myxterm-helper = { path = "../../crates/helper" }
+myxterm-helper = { path = "../../crates/helper", features = ["wire"] }
+myxterm-remote-display = { path = "../../crates/remote-display" }
 # The memory ceiling (the helper's only unsafe code; the Linux sound output below has its own).
 myxterm-alloc-cap = { path = "../../crates/alloc-cap" }
 # Sound from the remote computer: buffer, mute, player thread (docs/design/RDP_SOUND.md). No dependencies.
@@ -86,7 +87,6 @@ h264 = []
 myxterm-alloc-count = { path = "../../crates/alloc-count" }
 # The app's half of the shared folders, for tests of the whole way from the server's bytes to a file.
 myxterm-rdp-folders = { path = "../../crates/rdp-folders" }
-myxterm-remote-display = { path = "../../crates/remote-display" }
 tempfile = "3"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
 

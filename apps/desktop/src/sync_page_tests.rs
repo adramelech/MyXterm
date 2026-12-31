@@ -760,7 +760,7 @@ fn open_tabs_are_looked_up_by_tab() {
         rebind.matches("self.tab_entry(v.entity_id(), id)").count(),
         4
     );
-    assert_eq!(rebind.matches("self.tab_via(").count(), 1);
+    assert_eq!(rebind.matches("self.tab_via(").count(), 2, "RDP and VNC");
     let again = part("    fn reconnect_pane_with(", "let (bound_prod");
     assert!(again.contains("self.tab_entry(view.entity_id(), id)"));
     assert!(!again.contains("entry_by_id"));

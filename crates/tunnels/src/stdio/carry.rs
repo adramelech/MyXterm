@@ -10,7 +10,6 @@ use super::{
     ssh_failure,
 };
 use std::io::{self, ErrorKind, Read, Write};
-use std::process::ChildStdin;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, sync_channel};
 use std::sync::{Arc, Condvar, Mutex};
@@ -237,7 +236,7 @@ impl Read for CarriedReader {
     }
 }
 
-pub struct CarriedWriter(ChildStdin);
+pub struct CarriedWriter(Box<dyn Write + Send>);
 
 impl Write for CarriedWriter {
     fn write(&mut self, data: &[u8]) -> io::Result<usize> {

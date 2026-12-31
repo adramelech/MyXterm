@@ -788,6 +788,15 @@ impl Workspace {
         // A row of Settings that waits for a key would take the next one, from behind the card.
         self.keys_stop(cx);
         self.drop_listen_stop(cx);
+        for t in &self.tabs {
+            if let Tab::Rdp(v) = t {
+                let v = v.downgrade();
+                // Not from inside an update of the desktop itself.
+                cx.defer(move |cx| {
+                    let _ = v.update(cx, |v, cx| v.let_go_for_lock(cx));
+                });
+            }
+        }
         self.lock_look_admin(cx);
         self.forget_notifications(cx);
         self.sync_windows(cx);

@@ -322,6 +322,8 @@ fn main() {
         max_height: MAX_SIDE,
         max_pixels: DEFAULT_MAX_PIXELS,
         pin: None,
+        fast: false,
+        clipboard: false,
     };
     if let Outcome::Trust(r) = run.attempt(request) {
         println!("--- connecting again, trusting only that certificate");
