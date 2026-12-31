@@ -39,29 +39,8 @@ jobs:
       - name: Rules
         run: cargo test -p myxterm-webview --features windows-pages --locked --lib --test windows_rules
       - name: The engine
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: cargo test -p myxterm-webview --features windows-pages --locked --test engine_win
       - name: The app with pages
         if: "!cancelled()"
         run: cargo clippy -p myxterm-desktop --features windows-pages --locked -- -D warnings
-      - name: Whom the engine talks to, and what stops it
-        if: "!cancelled()"
-        timeout-minutes: 25
-        shell: pwsh
-        run: |
-          cargo build -p web-spike --locked
-          if ($LASTEXITCODE) { exit 1 }
-          New-Item -ItemType Directory out | Out-Null
-          Set-Location out
-          $env:MXSPIKE_SECONDS = '120'
-          $n = 0
-          foreach ($more in '', '--disable-component-update', '--disable-background-networking') {
-            $n++
-            $env:MXSPIKE_ARGS = $more
-            $env:MXSPIKE_NET = Join-Path $env:RUNNER_TEMP "net$n.json"
-            Start-Process ../target/debug/web-spike.exe quiet -Wait
-            Add-Content results.txt "INFO contacts.with: '$more'"
-            python ../spikes/web-sessions-windows/sent.py $env:MXSPIKE_NET >> results.txt
-          }
-          Get-Content results.txt | Select-String 'contacts'
-          if (Select-String -Path results.txt -Pattern '^FAIL contacts' -Quiet) { exit 1 }

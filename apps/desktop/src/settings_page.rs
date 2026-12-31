@@ -1473,7 +1473,9 @@ pub(crate) const SETTINGS: [SettingDef; 86] = [
         section: "Security", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Web pages in tabs").into()),
         help: Msg(|| {
-            let what = tr!("Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close.");
+            let what = tr!(
+                "Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close."
+            );
             if !cfg!(windows) {
                 return what.into();
             }

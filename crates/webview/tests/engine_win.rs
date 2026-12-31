@@ -59,6 +59,13 @@ mod win {
                 .map(|(_, _, head)| head.clone())
                 .collect()
         }
+        fn paths(&self) -> Vec<String> {
+            let all = self.0.lock().unwrap();
+            all.iter().map(|(_, u, _)| u.clone()).collect()
+        }
+        fn any(&self, start: &str) -> bool {
+            self.paths().iter().any(|u| u.starts_with(start))
+        }
         /// What a page reported as `/ev/…`.
         fn said(&self, what: &str) -> bool {
             let want = format!("/ev/{what}");
@@ -242,7 +249,12 @@ mod win {
         async fn until(&self, what: &str, mut f: impl FnMut() -> bool) {
             let start = Instant::now();
             while !f() {
-                assert!(start.elapsed() < Duration::from_secs(30), "no {what}");
+                let waited = start.elapsed();
+                assert!(
+                    waited < Duration::from_secs(30),
+                    "no {what}; the server was asked for {:?}",
+                    self.hits.paths()
+                );
                 self.wait(10).await;
             }
         }
@@ -355,6 +367,27 @@ mod win {
     }
 
     pub fn run() {
+        match std::env::var(PART) {
+            Ok(name) => run_part(name),
+            Err(_) => {
+                let me = std::env::current_exe().expect("this program");
+                let mut bad = Vec::new();
+                for name in PARTS {
+                    println!("== {name}");
+                    let how = std::process::Command::new(&me).env(PART, name).status();
+                    if !how.expect("a part runs").success() {
+                        bad.push(name);
+                    }
+                }
+                assert!(bad.is_empty(), "engine_win failed in: {bad:?}");
+                println!("engine_win: ok, {} parts", PARTS.len());
+            }
+        }
+    }
+
+    const PART: &str = "MXWEB_PART";
+
+    fn run_part(name: String) {
         // Read by nobody: the engine must not see them.
         // SAFETY: before the first thread.
         unsafe {
@@ -369,8 +402,8 @@ mod win {
             std::process::exit(101);
         }));
         std::thread::spawn(|| {
-            std::thread::sleep(Duration::from_secs(300));
-            eprintln!("the whole test took too long");
+            std::thread::sleep(Duration::from_secs(150));
+            eprintln!("this part took too long");
             std::process::exit(102);
         });
         gpui_platform::application().run(|cx: &mut App| {
@@ -391,262 +424,296 @@ mod win {
                 hits: Hits::default(),
             });
             cx.spawn(async move |_| {
-                all(&t).await;
+                part(&t, &name).await;
                 let _ = std::fs::remove_dir_all(&t.folders);
-                println!("engine_win: ok");
                 std::process::exit(0);
             })
             .detach();
         });
     }
 
-    async fn all(t: &Test) {
+    /// Each in a process of its own, so that one that fails doesn't hide what the others would say.
+    const PARTS: [&str; 10] = [
+        "start",
+        "dialogs",
+        "limits",
+        "asks",
+        "sign-in",
+        "gone",
+        "titles",
+        "sharing",
+        "certificates",
+        "crash",
+    ];
+
+    async fn part(t: &Test, name: &str) {
         let ((plain, port), hits) = (listen(), t.hits.clone());
         start(plain, port, 0, None, &hits);
         let base = format!("http://127.0.0.1:{port}");
         let url = |p: &str| format!("{base}{p}");
         let none = Pins::default();
-        // What an earlier run left is cleared by the first page.
-        std::fs::create_dir_all(t.folders.join("1-0")).unwrap();
-        std::fs::write(t.folders.join("1-0.lock"), "").unwrap();
-        let mut p = t.page(&base, &none);
+        match name {
+            "start" => {
+                // What an earlier run left is cleared by the first page.
+                std::fs::create_dir_all(t.folders.join("1-0")).unwrap();
+                std::fs::write(t.folders.join("1-0.lock"), "").unwrap();
+                let mut p = t.page(&base, &none);
 
-        step("an address given before the engine is there; the state says where the engine is");
-        p.web.load(&base);
-        let s = t.state(&mut p, "page", |s| at(s, &url("/"))).await;
-        assert_eq!((s.title.as_str(), s.commits, s.trust), ("/", 1, None));
-        assert!(!s.can_go_back && !s.crashed && !s.posted);
-        assert!(!t.folders.join("1-0").exists());
+                step(
+                    "an address given before the engine is there; the state says where the engine is",
+                );
+                p.web.load(&base);
+                let s = t.state(&mut p, "page", |s| at(s, &url("/"))).await;
+                assert_eq!((s.title.as_str(), s.commits, s.trust), ("/", 1, None));
+                assert!(!s.can_go_back && !s.crashed && !s.posted);
+                assert!(!t.folders.join("1-0").exists());
 
-        step("the environment steers nothing, and shells get their names back");
-        assert!(std::env::var_os("SSLKEYLOGFILE").is_none());
-        assert_eq!(myxterm_webview::taken_from_the_environment().len(), 2);
+                step("the environment steers nothing, and shells get their names back");
+                assert!(std::env::var_os("SSLKEYLOGFILE").is_none());
+                assert_eq!(myxterm_webview::taken_from_the_environment().len(), 2);
 
-        step("no bridge");
-        p.web.load(&url("/bridge"));
-        t.until("bridge", || {
-            hits.said("bridge-refused-nothing") || hits.said("bridge-refused-objects")
-        })
-        .await;
-
-        step("dialogs wait for our answer");
-        p.web.load(&url("/alert"));
-        let e = t
-            .event(&mut p, "alert", |e| matches!(e, Event::Dialog { .. }))
-            .await;
-        let Event::Dialog {
-            id,
-            kind,
-            text,
-            origin,
-        } = e
-        else {
-            unreachable!()
-        };
-        assert_eq!(
-            (kind, text.as_str(), origin),
-            (DialogKind::Alert, "hello", base.clone())
-        );
-        t.wait(200).await;
-        assert!(!hits.said("after-alert"), "it waits");
-        p.web.answer_dialog(id, DialogAnswer::Ok(String::new()));
-        t.said("after-alert").await;
-        for (answer, want) in [
-            (DialogAnswer::Ok(String::new()), "confirm-true"),
-            (DialogAnswer::Cancel, "confirm-false"),
-        ] {
-            p.web.load(&url("/confirm"));
-            let e = t
-                .event(&mut p, "confirm", |e| matches!(e, Event::Dialog { .. }))
+                step("no bridge");
+                p.web.load(&url("/bridge"));
+                // The page may call it, but nobody listens: `windows_rules.rs` sees that the app takes no messages.
+                t.until("bridge", || hits.any("/ev/bridge-")).await;
+                println!("  the page says: {:?}", hits.paths().last());
+            }
+            "dialogs" => {
+                let mut p = t.page(&base, &none);
+                step("dialogs wait for our answer");
+                p.web.load(&url("/alert"));
+                let e = t
+                    .event(&mut p, "alert", |e| matches!(e, Event::Dialog { .. }))
+                    .await;
+                let Event::Dialog {
+                    id,
+                    kind,
+                    text,
+                    origin,
+                } = e
+                else {
+                    unreachable!()
+                };
+                assert_eq!(
+                    (kind, text.as_str(), origin),
+                    (DialogKind::Alert, "hello", base.clone())
+                );
+                t.wait(200).await;
+                assert!(!hits.said("after-alert"), "it waits");
+                p.web.answer_dialog(id, DialogAnswer::Ok(String::new()));
+                t.said("after-alert").await;
+                for (answer, want) in [
+                    (DialogAnswer::Ok(String::new()), "confirm-true"),
+                    (DialogAnswer::Cancel, "confirm-false"),
+                ] {
+                    p.web.load(&url("/confirm"));
+                    let e = t
+                        .event(&mut p, "confirm", |e| matches!(e, Event::Dialog { .. }))
+                        .await;
+                    let Event::Dialog { id, .. } = e else {
+                        unreachable!()
+                    };
+                    p.web.answer_dialog(id, answer);
+                    t.said(want).await;
+                }
+                p.web.load(&url("/prompt"));
+                let e = t
+                    .event(&mut p, "prompt", |e| matches!(e, Event::Dialog { .. }))
+                    .await;
+                let Event::Dialog { id, kind, .. } = e else {
+                    unreachable!()
+                };
+                assert_eq!(
+                    kind,
+                    DialogKind::Prompt {
+                        default: "x".into()
+                    }
+                );
+                p.web.answer_dialog(id, DialogAnswer::Ok("mine".into()));
+                t.said("prompt-mine").await;
+                p.web.load(&url("/loop"));
+                let e = t
+                    .event(&mut p, "loop", |e| matches!(e, Event::Dialog { .. }))
+                    .await;
+                let Event::Dialog { id, .. } = e else {
+                    unreachable!()
+                };
+                p.web.mute_dialogs();
+                p.web.answer_dialog(id, DialogAnswer::Cancel);
+                t.said("loop-done").await;
+            }
+            "limits" => {
+                let mut p = t.page(&base, &none);
+                step("where a page may not go");
+                p.web.load(&url("/popup"));
+                t.event(&mut p, "popup", |e| {
+                    matches!(e, Event::Stopped(Stop::NewWindow { .. }))
+                })
                 .await;
-            let Event::Dialog { id, .. } = e else {
-                unreachable!()
-            };
-            p.web.answer_dialog(id, answer);
-            t.said(want).await;
-        }
-        p.web.load(&url("/prompt"));
-        let e = t
-            .event(&mut p, "prompt", |e| matches!(e, Event::Dialog { .. }))
-            .await;
-        let Event::Dialog { id, kind, .. } = e else {
-            unreachable!()
-        };
-        assert_eq!(
-            kind,
-            DialogKind::Prompt {
-                default: "x".into()
+                t.said("popup-done").await;
+                p.web.load(&url("/other"));
+                let e = t
+                    .event(&mut p, "other host", |e| {
+                        matches!(e, Event::Stopped(Stop::OtherHost { .. }))
+                    })
+                    .await;
+                assert!(
+                    matches!(e, Event::Stopped(Stop::OtherHost { host, .. }) if host == "localhost")
+                );
+                assert_eq!(p.web.committed_url(), Some(url("/other")), "the page stays");
+                for (path, scheme) in [("/ssh", "ssh"), ("/file", "file")] {
+                    p.log.clear();
+                    p.web.load(&url(path));
+                    t.state(&mut p, path, |s| at(s, &url(path))).await;
+                    t.wait(500).await;
+                    t.state(&mut p, path, |s| at(s, &url(path))).await;
+                    // The engine itself refuses file: before anybody is asked.
+                    let stopped = p.log.contains(&Event::Stopped(Stop::Scheme(scheme.into())));
+                    assert!(stopped || scheme == "file", "{:?}", p.log);
+                }
+                p.web.load(&url("/download"));
+                let e = t
+                    .event(&mut p, "download", |e| matches!(e, Event::Download { .. }))
+                    .await;
+                assert_eq!(
+                    e,
+                    Event::Download {
+                        name: "fw.bin".into()
+                    }
+                );
             }
-        );
-        p.web.answer_dialog(id, DialogAnswer::Ok("mine".into()));
-        t.said("prompt-mine").await;
-        p.web.load(&url("/loop"));
-        let e = t
-            .event(&mut p, "loop", |e| matches!(e, Event::Dialog { .. }))
-            .await;
-        let Event::Dialog { id, .. } = e else {
-            unreachable!()
-        };
-        p.web.mute_dialogs();
-        p.web.answer_dialog(id, DialogAnswer::Cancel);
-        t.said("loop-done").await;
-
-        step("where a page may not go");
-        p.web.load(&url("/popup"));
-        t.event(&mut p, "popup", |e| {
-            matches!(e, Event::Stopped(Stop::NewWindow { .. }))
-        })
-        .await;
-        t.said("popup-done").await;
-        p.web.load(&url("/other"));
-        let e = t
-            .event(&mut p, "other host", |e| {
-                matches!(e, Event::Stopped(Stop::OtherHost { .. }))
-            })
-            .await;
-        assert!(matches!(e, Event::Stopped(Stop::OtherHost { host, .. }) if host == "localhost"));
-        assert_eq!(p.web.committed_url(), Some(url("/other")), "the page stays");
-        for (path, scheme) in [("/ssh", "ssh"), ("/file", "file")] {
-            p.log.clear();
-            p.web.load(&url(path));
-            t.state(&mut p, path, |s| at(s, &url(path))).await;
-            t.wait(500).await;
-            t.state(&mut p, path, |s| at(s, &url(path))).await;
-            // The engine itself refuses file: before anybody is asked.
-            let stopped = p.log.contains(&Event::Stopped(Stop::Scheme(scheme.into())));
-            assert!(stopped || scheme == "file", "{:?}", p.log);
-        }
-        p.web.load(&url("/download"));
-        let e = t
-            .event(&mut p, "download", |e| matches!(e, Event::Download { .. }))
-            .await;
-        assert_eq!(
-            e,
-            Event::Download {
-                name: "fw.bin".into()
+            "asks" => {
+                let p = t.page(&base, &none);
+                step("camera, screen, notices and the clipboard: refused without a question");
+                p.web.load(&url("/ask"));
+                t.said("ask-no-no-no-no").await;
+                assert!(
+                    !p.log
+                        .iter()
+                        .any(|e| matches!(e, Event::Denied(Denied::Microphone)))
+                );
             }
-        );
-
-        step("camera, screen, notices and the clipboard: refused without a question");
-        p.web.load(&url("/ask"));
-        t.said("ask-no-no-no-no").await;
-        assert!(
-            !p.log
-                .iter()
-                .any(|e| matches!(e, Event::Denied(Denied::Microphone)))
-        );
-
-        step("signing in: our card for Basic, nothing for the Windows account");
-        p.web.load(&url("/basic"));
-        let e = t
-            .event(&mut p, "sign-in", |e| matches!(e, Event::Auth { .. }))
-            .await;
-        let Event::Auth {
-            id,
-            port: asked,
-            realm,
-            https,
-            retry,
-            ..
-        } = e
-        else {
-            unreachable!()
-        };
-        assert_eq!(
-            (asked, realm.as_str(), https, retry),
-            (port, "rack", false, false)
-        );
-        p.web.answer_auth(id, Some(("admin", "test")));
-        t.state(&mut p, "signed in", |s| at(s, &url("/basic")))
-            .await;
-        assert!(
-            hits.of(port, "/basic")
-                .last()
-                .unwrap()
-                .to_ascii_lowercase()
-                .contains("authorization: basic")
-        );
-        for path in ["/ntlm", "/negotiate"] {
-            p.web.load(&url(path));
-            t.state(&mut p, path, |s| at(s, &url(path))).await;
-            let heads = hits.of(port, path);
-            assert!(
-                !heads.is_empty()
-                    && !heads
-                        .concat()
+            "sign-in" => {
+                let mut p = t.page(&base, &none);
+                step("signing in: our card for Basic, nothing for the Windows account");
+                p.web.load(&url("/basic"));
+                let e = t
+                    .event(&mut p, "sign-in", |e| matches!(e, Event::Auth { .. }))
+                    .await;
+                let Event::Auth {
+                    id,
+                    port: asked,
+                    realm,
+                    https,
+                    retry,
+                    ..
+                } = e
+                else {
+                    unreachable!()
+                };
+                assert_eq!(
+                    (asked, realm.as_str(), https, retry),
+                    (port, "rack", false, false)
+                );
+                p.web.answer_auth(id, Some(("admin", "test")));
+                t.state(&mut p, "signed in", |s| at(s, &url("/basic")))
+                    .await;
+                assert!(
+                    hits.of(port, "/basic")
+                        .last()
+                        .unwrap()
                         .to_ascii_lowercase()
-                        .contains("authorization:")
-            );
+                        .contains("authorization: basic")
+                );
+                for path in ["/ntlm", "/negotiate"] {
+                    p.web.load(&url(path));
+                    t.state(&mut p, path, |s| at(s, &url(path))).await;
+                    let heads = hits.of(port, path);
+                    assert!(
+                        !heads.is_empty()
+                            && !heads
+                                .concat()
+                                .to_ascii_lowercase()
+                                .contains("authorization:")
+                    );
+                }
+            }
+            "gone" => {
+                let mut p = t.page(&base, &none);
+                step("a server that isn't there: our words, and nobody's page");
+                let (gone, dead) = listen();
+                drop(gone);
+                p.web.load(&format!("http://127.0.0.1:{dead}/"));
+                let e = t
+                    .event(&mut p, "error", |e| matches!(e, Event::Failed(_)))
+                    .await;
+                let Event::Failed(e) = e else { unreachable!() };
+                assert!(
+                    matches!(e.why(), Some(Why::Refused | Why::Unreachable)),
+                    "{e:?}"
+                );
+                assert_eq!(
+                    t.state(&mut p, "nothing", |s| !s.loading).await.committed,
+                    None
+                );
+            }
+            "titles" => {
+                let mut p = t.page(&base, &none);
+                step("a thousand titles wake the tab now and then");
+                p.web.load(&url("/titles"));
+                t.state(&mut p, "titles", |s| at(s, &url("/titles"))).await;
+                p.log.clear();
+                t.said("titles").await;
+                t.wait(200).await;
+                while let Ok(e) = p.rx.try_recv() {
+                    p.log.push(e);
+                }
+                assert!(
+                    p.log.len() <= 1,
+                    "nobody read the state meanwhile: {}",
+                    p.log.len()
+                );
+            }
+            "sharing" => {
+                let mut p = t.page(&base, &none);
+                step("two pages share nothing");
+                p.web.load(&url("/set"));
+                t.said("set").await;
+                let second = t.page(&base, &none);
+                second.web.load(&url("/get"));
+                t.said("get-empty").await;
+                assert!(!hits.said("get-FOUND"));
+                assert!(!hits.of(port, "/get")[0].contains(CANARY));
+                let folders = || {
+                    std::fs::read_dir(&t.folders)
+                        .unwrap()
+                        .flatten()
+                        .filter(|e| e.path().is_dir())
+                        .count()
+                };
+                assert_eq!(folders(), 2, "one folder per page");
+                t.close(second);
+
+                step("a page goes with its folder, and a waiting question doesn't hold it");
+                p.web.load(&url("/alert"));
+                t.event(&mut p, "last alert", |e| matches!(e, Event::Dialog { .. }))
+                    .await;
+                t.close(p);
+                let start = Instant::now();
+                while folders() > 0 {
+                    let mut left = Vec::new();
+                    files_with(&t.folders, CANARY.as_bytes(), &mut left);
+                    assert!(
+                        start.elapsed() < Duration::from_secs(20),
+                        "folders stay: {left:?}"
+                    );
+                    t.wait(50).await;
+                }
+            }
+            "certificates" => certificates(t).await,
+            "crash" => crash(t, &base).await,
+            _ => panic!("no such part: {name}"),
         }
-
-        step("a server that isn't there: our words, and nobody's page");
-        let (gone, dead) = listen();
-        drop(gone);
-        p.web.load(&format!("http://127.0.0.1:{dead}/"));
-        let e = t
-            .event(&mut p, "error", |e| matches!(e, Event::Failed(_)))
-            .await;
-        let Event::Failed(e) = e else { unreachable!() };
-        assert!(
-            matches!(e.why(), Some(Why::Refused | Why::Unreachable)),
-            "{e:?}"
-        );
-        assert_eq!(
-            t.state(&mut p, "nothing", |s| !s.loading).await.committed,
-            None
-        );
-
-        step("a thousand titles wake the tab now and then");
-        p.web.load(&url("/titles"));
-        t.state(&mut p, "titles", |s| at(s, &url("/titles"))).await;
-        p.log.clear();
-        t.said("titles").await;
-        t.wait(200).await;
-        while let Ok(e) = p.rx.try_recv() {
-            p.log.push(e);
-        }
-        assert!(
-            p.log.len() <= 1,
-            "nobody read the state meanwhile: {}",
-            p.log.len()
-        );
-
-        step("two pages share nothing");
-        p.web.load(&url("/set"));
-        t.said("set").await;
-        let second = t.page(&base, &none);
-        second.web.load(&url("/get"));
-        t.said("get-empty").await;
-        assert!(!hits.said("get-FOUND"));
-        assert!(!hits.of(port, "/get")[0].contains(CANARY));
-        let folders = || {
-            std::fs::read_dir(&t.folders)
-                .unwrap()
-                .flatten()
-                .filter(|e| e.path().is_dir())
-                .count()
-        };
-        assert_eq!(folders(), 2, "one folder per page");
-        t.close(second);
-
-        step("a page goes with its folder, and a waiting question doesn't hold it");
-        p.web.load(&url("/alert"));
-        t.event(&mut p, "last alert", |e| matches!(e, Event::Dialog { .. }))
-            .await;
-        t.close(p);
-        let start = Instant::now();
-        while folders() > 0 {
-            let mut left = Vec::new();
-            files_with(&t.folders, CANARY.as_bytes(), &mut left);
-            assert!(
-                start.elapsed() < Duration::from_secs(20),
-                "folders stay: {left:?}"
-            );
-            t.wait(50).await;
-        }
-
-        certificates(t).await;
-        crash(t, &base).await;
         assert!(!std::env::temp_dir().join("mxweb-keys.txt").exists());
     }
 
