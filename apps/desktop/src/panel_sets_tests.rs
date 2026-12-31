@@ -118,7 +118,11 @@ fn sets_child(cx: &mut TestAppContext) {
                 apply(r.panels(), cx);
                 let there = now(cx);
                 assert!(r.panels().are(there), "{r:?}: {there:?}, auto {auto}");
-                assert_eq!(terms[1].types(cx), "k", "{r:?}: the terminal has the keyboard");
+                assert_eq!(
+                    terms[1].types(cx),
+                    "k",
+                    "{r:?}: the terminal has the keyboard"
+                );
                 assert_eq!(tabs(cx), before, "{r:?}");
                 ws.read_with(cx, |ws, _| assert_eq!(ws.bare(MAIN_STRIP), bare));
             }

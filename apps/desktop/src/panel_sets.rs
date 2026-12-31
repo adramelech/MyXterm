@@ -234,8 +234,7 @@ impl Source for Sets {
             }
         };
         let ready = Ready::ALL.map(|r| row(format!("ready {}", r.key()), r.name(), r.panels()));
-        let own = (self.own.iter())
-            .map(|o| row(format!("own {}", o.name), &o.name, Panels::of(o)));
+        let own = (self.own.iter()).map(|o| row(format!("own {}", o.name), &o.name, Panels::of(o)));
         ready.into_iter().chain(own).collect()
     }
 
@@ -250,7 +249,11 @@ impl Source for Sets {
         use ButtonKind::{Primary, Secondary};
         let mut v = vec![Press::new("panels-use", tr!("Use these panels"), Primary)];
         if i >= Ready::ALL.len() {
-            v.push(Press::new("panels-remove", tr!(button, ctx = "panel sets", "Remove"), Secondary));
+            v.push(Press::new(
+                "panels-remove",
+                tr!(button, ctx = "panel sets", "Remove"),
+                Secondary,
+            ));
         }
         v
     }
@@ -260,9 +263,15 @@ impl Source for Sets {
             return Vec::new();
         }
         let label = if self.own.iter().any(|o| same(&o.name, &self.typed)) {
-            tr!("Keep the open panels as \u{201c}{name}\u{201d} instead", name = self.typed)
+            tr!(
+                "Keep the open panels as \u{201c}{name}\u{201d} instead",
+                name = self.typed
+            )
         } else {
-            tr!("Keep the open panels as \u{201c}{name}\u{201d}", name = self.typed)
+            tr!(
+                "Keep the open panels as \u{201c}{name}\u{201d}",
+                name = self.typed
+            )
         };
         vec![Press::new("panels-keep", label, ButtonKind::Secondary)]
     }
@@ -295,8 +304,8 @@ impl Source for Sets {
                 let new = v.s.now.own(v.s.typed.clone());
                 let name = new.name.clone();
                 let kept = store(v, cx, |own| {
-                    match own.iter_mut().find(|o| same(&o.name, &new.name)) {
-                        Some(o) => *o = new,
+                    match own.iter().position(|o| same(&o.name, &new.name)) {
+                        Some(at) => own[at] = new,
                         None if own.len() >= MOST => return false,
                         None => own.push(new),
                     }
@@ -304,7 +313,10 @@ impl Source for Sets {
                 });
                 v.said = Some(match kept {
                     true => (false, tr!("Kept as \u{201c}{name}\u{201d}.", name = name)),
-                    false => (true, tr!("There are {n} already. Remove one first.", n = MOST)),
+                    false => (
+                        true,
+                        tr!("There are {n} already. Remove one first.", n = MOST),
+                    ),
                 });
             }
             _ => {}
@@ -403,7 +415,7 @@ impl Workspace {
         self.files_open = p.files == Some(true);
         self.files_hidden = p.files == Some(false);
         // The choice of now is newer than what single panes had.
-        for t in &mut self.tabs {
+        for t in self.tabs.iter_mut() {
             if let Tab::Terminal(t) = t {
                 t.panes.iter_mut().for_each(|p| p.dock = None);
             }

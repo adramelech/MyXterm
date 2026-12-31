@@ -469,7 +469,7 @@ impl Workspace {
 
     /// The Files dock was hidden in strip `s`: Files as root ends in its pane and in every other pane that isn't on
     /// screen in another window (R2 N3).
-    fn end_hidden_root(&mut self, s: usize, cx: &mut Context<Self>) {
+    pub(super) fn end_hidden_root(&mut self, s: usize, cx: &mut Context<Self>) {
         let on_screen: Vec<gpui::EntityId> = (0..self.strips.len())
             .filter(|o| *o != s)
             .filter_map(|o| match self.tabs.get(self.active_of(o)) {

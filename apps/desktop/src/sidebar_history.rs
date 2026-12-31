@@ -22,7 +22,7 @@ const OF_MIN_W: f32 = 96.0;
 
 /// What the panel shows: the commands of the terminal in front, how its host is doing (MON-001), the snippets, or the
 /// details of the session that is highlighted in the list.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Side {
     Commands,
     Monitor,
@@ -87,7 +87,7 @@ pub(super) struct HistoryPanel {
     pub on: bool,
     pub side: Side,
     /// The last one that was not the session's details: what "Commands, monitor, snippets" shows.
-    tool: Side,
+    pub(super) tool: Side,
     pub height: Option<f32>,
     filter: Entity<TextInput>,
     /// The chosen command. The text, not a row: a new command moves the rows.
