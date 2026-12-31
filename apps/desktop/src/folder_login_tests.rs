@@ -1400,8 +1400,8 @@ in_demo!(the_answer_is_the_press_for_a_password_manager, one_press);
 #[gpui::test]
 #[ignore = "runs in a throw-away profile, started by the_answer_is_the_press_for_a_password_manager"]
 fn one_press(cx: &mut TestAppContext) {
-    use super::super::workspaces_view::{PARKED_PANES, PRESSED_SEEN};
     use super::super::sidebar_tree::Stop;
+    use super::super::workspaces_view::{PARKED_PANES, PRESSED_SEEN};
     cx.executor().allow_parking();
     PARKED_PANES.with(|p| p.set(true));
     let (ws, cx) = open(cx, 0);
