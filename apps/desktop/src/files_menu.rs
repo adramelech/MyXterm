@@ -6,6 +6,7 @@
 
 use crate::files_panel::keys;
 use myxterm_l10n::tr;
+use std::borrow::Cow;
 
 /// What a row does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -14,6 +15,7 @@ pub(crate) enum FileAct {
     Preview,
     EditTab,
     Edit,
+    Compare,
     Download,
     DownloadTo,
     Rename,
@@ -39,11 +41,24 @@ pub(crate) struct FileRow {
     pub act: FileAct,
     pub id: &'static str,
     pub icon: &'static str,
-    pub label: &'static str,
+    pub label: Cow<'static, str>,
     pub keys: &'static str,
     pub blocked: Option<String>,
     /// A line above it.
     pub sep: bool,
+}
+
+/// Two files are compared (EDIT-002): two that are selected, or this one and one that was chosen before.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Compare {
+    /// The two selected ones.
+    Both,
+    /// Keep this one for the next.
+    Choose,
+    /// With the kept one, by its name.
+    With(String),
+    /// This is the kept one: with a file of this computer.
+    WithLocal,
 }
 
 /// The facts the rows depend on.
@@ -54,6 +69,8 @@ pub(crate) struct Facts {
     pub preview_blocked: Option<String>,
     pub edit_blocked: Option<String>,
     pub edit_tab_blocked: Option<String>,
+    /// What "Compare" does with this selection, or why it can't.
+    pub compare: Result<Compare, String>,
     /// F4 opens the user's own editor.
     pub own_editor: bool,
     /// Files as root (SFTP-101): only what opens, lists and names.
@@ -61,11 +78,11 @@ pub(crate) struct Facts {
 }
 
 pub(crate) fn rows(f: &Facts) -> Vec<FileRow> {
-    let row = |act, id, icon, label, keys, sep| FileRow {
+    let row = |act, id, icon, label: &'static str, keys, sep| FileRow {
         act,
         id,
         icon,
-        label,
+        label: label.into(),
         keys,
         blocked: None,
         sep,
@@ -116,6 +133,21 @@ pub(crate) fn rows(f: &Facts) -> Vec<FileRow> {
                     if f.own_editor { "F4" } else { "" },
                     false,
                 )
+            });
+        }
+        if !f.folder {
+            let label = match &f.compare {
+                Ok(Compare::Both) => tr!("Compare the two files").into(),
+                Ok(Compare::With(name)) => {
+                    tr!("Compare with \u{201c}{name}\u{201d}", name = name).into()
+                }
+                Ok(Compare::WithLocal) => tr!("Compare with a file of this computer…").into(),
+                Ok(Compare::Choose) | Err(_) => tr!("Choose to compare").into(),
+            };
+            v.push(FileRow {
+                label,
+                blocked: f.compare.clone().err(),
+                ..row(FileAct::Compare, "fm-compare", "columns", "", "", false)
             });
         }
         v.push(row(
@@ -236,6 +268,7 @@ mod tests {
             preview_blocked: (selected > 1).then(|| "several".into()),
             edit_blocked: None,
             edit_tab_blocked: None,
+            compare: Ok(Compare::Choose),
             own_editor: false,
             only_edits: false,
         };
@@ -266,6 +299,7 @@ mod tests {
             preview_blocked: Some("several".into()),
             edit_blocked: Some("several".into()),
             edit_tab_blocked: Some("several".into()),
+            compare: Err("several".into()),
             own_editor: false,
             only_edits: false,
         };
@@ -274,6 +308,7 @@ mod tests {
                 r.act,
                 FileAct::Preview
                     | FileAct::EditTab
+                    | FileAct::Compare
                     | FileAct::Edit
                     | FileAct::Rename
                     | FileAct::Permissions

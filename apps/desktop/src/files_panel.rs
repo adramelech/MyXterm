@@ -21,7 +21,7 @@ use crate::file_list::{
     Columns, FileList, ListHost, MONO_CHAR_PX, Side, crumbs, display_name, fit_crumbs, human_size,
     middle_ellipsis, modified_label, now_secs, path_ellipsis, perms_label,
 };
-use crate::files_menu::{Facts, FileAct, FileRow, MenuFor};
+use crate::files_menu::{Compare, Facts, FileAct, FileRow, MenuFor};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
 use crate::transfers_pane::{self, Pane, Place};
@@ -604,6 +604,8 @@ pub enum FilesEvent {
     Preview(String),
     /// Open this remote file in a tab to edit it (EDIT-001).
     EditTab(String),
+    /// Both files side by side (EDIT-002).
+    Compare([(crate::editor_view::Place, String); 2]),
     /// Files as root (SFTP-101) went on or off: the tab says so.
     RootChanged,
     /// To the normal panel, from the one of Files as root: nothing is left of it.
@@ -616,6 +618,18 @@ pub enum FilesEvent {
 }
 
 impl gpui::EventEmitter<FilesEvent> for FilesPanel {}
+
+/// The file that waits for the one to compare it with (EDIT-002), in whichever tab that is.
+struct ToCompare(Option<(gpui::WeakEntity<FileConn>, String)>);
+
+impl gpui::Global for ToCompare {}
+
+/// The chosen file, while its connection is there.
+fn chosen(cx: &App) -> Option<(Entity<FileConn>, String)> {
+    let (fc, path) = cx.try_global::<ToCompare>()?.0.as_ref()?;
+    let fc = fc.upgrade()?;
+    (fc.read(cx).conn == Conn::Ready).then(|| (fc, path.clone()))
+}
 
 /// Whether the terminal's reported folder can be used by this panel.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2231,6 +2245,7 @@ impl FilesPanel {
             preview_blocked: self.preview_blocked(cx),
             edit_blocked: self.edit_blocked(cx),
             edit_tab_blocked: self.edit_tab_blocked(),
+            compare: self.compares(cx).map(|(what, _)| what),
             own_editor: self.own_editor(),
             only_edits: self.is_root(),
         })
@@ -2260,6 +2275,7 @@ impl FilesPanel {
             FileAct::Preview => self.preview_selected(cx),
             FileAct::EditTab => self.edit_in_tab(cx),
             FileAct::Edit => self.edit_selected(cx),
+            FileAct::Compare => self.compare_selected(cx),
             FileAct::Download => self.download_selected(cx),
             FileAct::DownloadTo => self.download_to(cx),
             FileAct::Rename => self.begin_rename(window, cx),
@@ -2345,6 +2361,88 @@ impl FilesPanel {
             cx.emit(FilesEvent::EditTab(full));
         }
         cx.notify();
+    }
+
+    /// What "Compare" does with the selection, and with which paths; or why it does nothing.
+    fn compares(&self, cx: &App) -> Result<(Compare, Vec<String>), String> {
+        if self.is_root() {
+            return Err(tr!("Files as root can't compare files.").into());
+        }
+        if self.conn != Conn::Ready {
+            return Err(tr!("Files aren't connected.").into());
+        }
+        let picked = self.list.targets();
+        let paths: Vec<String> = (picked.iter())
+            .filter(|e| !e.is_dir)
+            .filter_map(|e| join_remote(&self.list.path, &e.name))
+            .collect();
+        if paths.len() != picked.len() || !(1..=2).contains(&paths.len()) {
+            return Err(tr!("Select one or two files to compare").into());
+        }
+        let what = match chosen(cx) {
+            _ if paths.len() == 2 => Compare::Both,
+            Some((fc, path)) if fc == self.fc && path == paths[0] => Compare::WithLocal,
+            Some((_, path)) => {
+                Compare::With(display_name(crate::editor_view::name_of(&path, false)).into_owned())
+            }
+            None => Compare::Choose,
+        };
+        Ok((what, paths))
+    }
+
+    /// The menu's "Compare" row (EDIT-002).
+    fn compare_selected(&mut self, cx: &mut Context<Self>) {
+        use crate::editor_view::Place;
+        let (what, mut paths) = match self.compares(cx) {
+            Ok(c) => c,
+            Err(why) => {
+                self.notice = Some(why);
+                return;
+            }
+        };
+        self.notice = None;
+        let here = Place::Remote(self.fc.clone());
+        let Some(path) = paths.pop() else { return };
+        match what {
+            Compare::Both => {
+                let Some(first) = paths.pop() else { return };
+                cx.emit(FilesEvent::Compare([(here.clone(), first), (here, path)]));
+            }
+            Compare::Choose => {
+                self.notice = Some(tr!(
+                    "Chosen: \u{201c}{name}\u{201d}. Now pick Compare in the menu of the other file, in any tab, or here once more for a file of this computer.",
+                    name = display_name(crate::editor_view::name_of(&path, false))
+                ));
+                cx.set_global(ToCompare(Some((self.fc.downgrade(), path))));
+            }
+            Compare::With(_) => {
+                if let Some((fc, first)) = chosen(cx) {
+                    cx.set_global(ToCompare(None));
+                    let first = (Place::Remote(fc), first);
+                    cx.emit(FilesEvent::Compare([first, (here, path)]));
+                }
+            }
+            Compare::WithLocal => {
+                let rx = cx.prompt_for_paths(PathPromptOptions {
+                    files: true,
+                    directories: false,
+                    multiple: false,
+                    prompt: Some(tr!(ctx = "file dialog", "Compare").into()),
+                });
+                cx.spawn(async move |this, cx| {
+                    let Ok(Ok(Some(mut picked))) = rx.await else {
+                        return;
+                    };
+                    let Some(file) = picked.pop() else { return };
+                    let _ = this.update(cx, |_, cx| {
+                        cx.set_global(ToCompare(None));
+                        let local = (Place::Local, file.display().to_string());
+                        cx.emit(FilesEvent::Compare([local, (here, path)]));
+                    });
+                })
+                .detach();
+            }
+        }
     }
 
     /// Why the selected entry can't be edited now (the Edit button's tooltip, F4's notice), or `None`.
@@ -7315,6 +7413,54 @@ mod edit_ui_tests {
         assert!(
             notice.is_some_and(|n| n.contains("nothing was deleted")),
             "the card says why it went"
+        );
+    }
+
+    /// EDIT-002: one file is chosen, the next one is compared with it; two selected ones at once.
+    #[gpui::test]
+    fn files_are_chosen_and_compared(cx: &mut TestAppContext) {
+        use crate::editor_view::Place;
+        let o = &mut open(cx, false);
+        listed(o, &[("a", false), ("b", false), ("c", false)]);
+        let asked = Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = asked.clone();
+        o.cx.update(|_, cx| {
+            cx.subscribe(&o.panel, move |_, ev: &FilesEvent, _| {
+                if let FilesEvent::Compare([(Place::Remote(_), a), (Place::Remote(_), b)]) = ev {
+                    seen.borrow_mut().push(format!("{a} {b}"));
+                }
+            })
+            .detach();
+        });
+        let does = |o: &mut Open<'_>, name: &str| {
+            o.panel.update(o.cx, |p, cx| {
+                let row = p.list.position_of(name).expect("row");
+                p.list.select(row);
+                p.compares(cx).map(|(what, _)| what)
+            })
+        };
+        let run = |o: &mut Open<'_>| {
+            o.panel.update(o.cx, |p, cx| p.compare_selected(cx));
+            o.cx.run_until_parked();
+        };
+        assert_eq!(does(o, "a"), Ok(Compare::Choose));
+        run(o);
+        let notice = o.panel.read_with(o.cx, |p, _| p.notice.clone());
+        assert!(notice.is_some_and(|n| n.contains("\u{201c}a\u{201d}")));
+        assert_eq!(does(o, "a"), Ok(Compare::WithLocal));
+        assert_eq!(does(o, "b"), Ok(Compare::With("a".into())));
+        run(o);
+        assert_eq!(asked.take(), ["/srv/a /srv/b"]);
+        assert_eq!(does(o, "b"), Ok(Compare::Choose), "used once");
+        o.panel.update(o.cx, |p, _| {
+            p.list.marked = ["a".to_string(), "c".to_string()].into_iter().collect()
+        });
+        run(o);
+        assert_eq!(asked.take(), ["/srv/a /srv/c"]);
+        o.cx.simulate_keystrokes(keys::SELECT_ALL);
+        assert!(
+            o.panel.read_with(o.cx, |p, cx| p.compares(cx).is_err()),
+            "three"
         );
     }
 

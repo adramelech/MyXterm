@@ -37,6 +37,13 @@ fn open(cx: &mut TestAppContext, conn: Conn) -> Open<'_> {
                 CommanderEvent::PickServer => {
                     return seen.borrow_mut().push("pick".into());
                 }
+                CommanderEvent::Compare(files) => {
+                    let two = files.each_ref().map(|(p, path)| match p {
+                        FilePlace::Local => format!("here {path}"),
+                        FilePlace::Remote(_) => format!("there {path}"),
+                    });
+                    return seen.borrow_mut().push(two.join(" | "));
+                }
                 CommanderEvent::Look(p, path) => ("look", p, path),
                 CommanderEvent::Edit(p, path) => ("edit", p, path),
             };
@@ -100,4 +107,34 @@ fn over_scp_a_file_is_only_looked_at(cx: &mut TestAppContext) {
     let (asked, notice) = o.press(Side::Remote, "app.conf", "f4");
     assert!(asked.is_empty() && notice.is_some_and(|n| n.contains("SFTP")));
     assert_eq!(o.press(Side::Local, "app.conf", "f4").0.len(), 1);
+}
+
+/// Shift+F3 compares with the file of the same name in the other half; without one, with the one selected there.
+#[gpui::test]
+fn two_files_are_compared_the_left_half_on_the_left(cx: &mut TestAppContext) {
+    let mut o = open(cx, Conn::Ready);
+    let dir = if cfg!(windows) { "C:\\work" } else { "/work" };
+    let here = |name: &str| (Path::new(dir).join(name)).display().to_string();
+    let left = |o: &mut Open<'_>, names: &[&str], on: usize| {
+        let files: Vec<FileEntry> = names.iter().map(|n| entry(n, false)).collect();
+        o.v.update(o.cx, |v, _| {
+            v.local.list.set_listing(dir.into(), files, None);
+            if let Some(row) = names.get(on).and_then(|n| v.local.list.position_of(n)) {
+                v.local.list.select(row);
+            }
+        });
+    };
+    left(&mut o, &["a.txt", "app.conf"], 0);
+    let (asked, notice) = o.press(Side::Remote, "app.conf", "shift-f3");
+    let twin = format!("here {} | there /srv/app.conf", here("app.conf"));
+    assert_eq!((asked, notice), (vec![twin], None));
+    left(&mut o, &["other.conf"], 0);
+    let (asked, _) = o.press(Side::Remote, "app.conf", "shift-f3");
+    let other = format!("here {} | there /srv/app.conf", here("other.conf"));
+    assert_eq!(asked, vec![other]);
+    // Nothing to compare with: it says so, and names the file.
+    left(&mut o, &[], 0);
+    let (asked, notice) = o.press(Side::Remote, "app.conf", "shift-f3");
+    assert!(asked.is_empty());
+    assert!(notice.is_some_and(|n| n.contains("app.conf")));
 }

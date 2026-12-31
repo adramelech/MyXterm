@@ -1551,6 +1551,11 @@ src = "This session's proxy settings do not resolve to one route."
 tgt = "Налаштування проксі цього сеансу не зводяться до одного маршруту."
 draft = "machine"
 
+[msg.0baf850eccb0585e]
+src = "There is no difference before this one."
+tgt = "Перед цим місцем відмінностей немає."
+draft = "machine"
+
 [msg.0bcb9c451d012bc0]
 ctx = "drag out notice"
 src = "The server hadn't listed the folder yet when you let go, so nothing was saved."
@@ -1750,6 +1755,11 @@ src = "Your user on this host may not capture packets. Switch on sudo above if i
 tgt = "Вашому користувачу на цьому хості не можна захоплювати пакети. Увімкніть вище sudo, якщо він працює у вас без пароля, або попросіть адміністратора хоста виконати: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
 draft = "machine"
 
+[msg.0d1ee0d9ab50fce1]
+src = "The lines are the same. What differs: {what}."
+tgt = "Рядки однакові. Відрізняється: {what}."
+draft = "machine"
+
 [msg.0d24b30397017e63]
 src = "This server takes no temporary file. If the upload is interrupted, this file is left incomplete and what was there before is lost."
 tgt = "Цей сервер не приймає тимчасовий файл. Якщо вивантаження перерветься, цей файл залишиться неповним, а те, що було на його місці, буде втрачено."
@@ -1882,6 +1892,11 @@ draft = "machine"
 [msg.0eb9b5985aed206f]
 src = "a name that isn't handed out"
 tgt = "такі імена не видаються"
+draft = "machine"
+
+[msg.0ec9023a04c7eb32]
+src = "Choose to compare"
+tgt = "Вибрати для порівняння"
 draft = "machine"
 
 [msg.0ed1baecab6b9952]
@@ -2390,6 +2405,11 @@ draft = "machine"
 [msg.12efe91df8e49328]
 src = "Timestamps"
 tgt = "Позначки часу"
+draft = "machine"
+
+[msg.12f80255a00fce03]
+src = "Next difference"
+tgt = "Наступна відмінність"
 draft = "machine"
 
 [msg.131782a99c71d66e]
@@ -5310,6 +5330,11 @@ src = "Copied {host}"
 tgt = "Скопійовано {host}"
 draft = "machine"
 
+[msg.28c6ab2ae977c91b]
+src = "Only differences"
+tgt = "Лише відмінності"
+draft = "machine"
+
 [msg.28cfb60df9ddb6b4]
 ctx = "key list"
 src = "unreadable key"
@@ -5352,6 +5377,12 @@ draft = "machine"
 [msg.2900e105062d054f]
 src = "App setting (new file)"
 tgt = "Налаштування застосунку (новий файл)"
+draft = "machine"
+
+[msg.29073970191dbb24]
+ctx = "file dialog"
+src = "Compare"
+tgt = "Порівняти"
 draft = "machine"
 
 [msg.2907987466fdf625]
@@ -5773,6 +5804,11 @@ src = "This tab is inside the container “{name}” on {host}, not on the host 
 tgt = "Ця вкладка всередині контейнера «{name}» на {host}, а не на самому хості. Команди виконуються від імені користувача контейнера, часто це root."
 draft = "machine"
 
+[msg.2c42f9454e195965]
+src = "Ignore case"
+tgt = "Не враховувати регістр"
+draft = "machine"
+
 [msg.2c4674952b6b2e06]
 src = "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD."
 tgt = "{name} більше не вважатиметься продакшеном: поди видаляються без введення назви, а нові вкладки не будуть PROD. Відкриті вкладки залишаться PROD."
@@ -5782,6 +5818,16 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Passphrase"
 tgt = "Парольна фраза"
+draft = "machine"
+
+[msg.2c56822086788f6d]
+src = "a large part was compared roughly: more may be marked than differs"
+tgt = "велику частину порівняно приблизно: позначено може бути більше, ніж відрізняється"
+draft = "machine"
+
+[msg.2c581ad349a51369]
+src = "There is no difference after this one."
+tgt = "Після цього місця відмінностей немає."
 draft = "machine"
 
 [msg.2c6b06dfb4c55442]
@@ -5913,6 +5959,11 @@ draft = "machine"
 [msg.2d29b85377fab85c]
 src = "{keys} types a character. Add {modifier} to it."
 tgt = "{keys} вводить символ. Додайте {modifier}."
+draft = "machine"
+
+[msg.2d3958eb3c32dc03]
+src = "Previous difference"
+tgt = "Попередня відмінність"
 draft = "machine"
 
 [msg.2d3d72a4d14f36bd]
@@ -6521,6 +6572,12 @@ src = "{n} ACTIVE"
 tgt = "{n} АКТИВНО"
 draft = "machine"
 
+[msg.32317e28d448470d]
+ctx = "compare"
+src = "Next"
+tgt = "Наступна"
+draft = "machine"
+
 [msg.324d1104eab50f09]
 src = "Session list"
 tgt = "Список сеансів"
@@ -6913,6 +6970,11 @@ src = "Restored from the backup of {date}. The state before it is kept under Set
 tgt = "Відновлено з резервної копії від {date}. Попередній стан збережено в розділі «Налаштування > Резервні копії»."
 draft = "machine"
 
+[msg.35dc5bc95a3301db]
+src = "Select one or two files to compare"
+tgt = "Виділіть один або два файли для порівняння"
+draft = "machine"
+
 [msg.35e92f0c7a1bf916]
 src = "Files copied in a remote desktop, until MyXterm quits"
 tgt = "Файли, скопійовані на віддаленому робочому столі, до виходу з MyXterm"
@@ -7276,6 +7338,11 @@ draft = "machine"
 [msg.3887dc661ca167e1]
 src = "Filter the sessions"
 tgt = "Фільтр сеансів"
+draft = "machine"
+
+[msg.38885c59c24ac256]
+src = "Ignore spaces"
+tgt = "Не враховувати пробіли"
 draft = "machine"
 
 [msg.38a045592e291a52]
@@ -7777,6 +7844,11 @@ draft = "machine"
 [msg.3cc272a77145159d]
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 tgt = "тип терміналу: лише літери, цифри та . _ + - , до 64 символів, починається з літери або цифри"
+draft = "machine"
+
+[msg.3ccb357d3854ea5a]
+src = "the encoding ({one}, {two})"
+tgt = "кодування ({one}, {two})"
 draft = "machine"
 
 [msg.3cd3583f67a93f14]
@@ -8752,6 +8824,11 @@ src = "Another team is in this folder now. If your team was made again, join it 
 tgt = "У цій папці тепер інша команда. Якщо вашу команду створили знову, приєднайтеся за новим запрошенням: ваші сеанси й усе, що ви додали, залишаться."
 draft = "machine"
 
+[msg.4364c0faec7e949c]
+src = "Compare with “{name}”"
+tgt = "Порівняти з «{name}»"
+draft = "machine"
+
 [msg.436ca1841718c7a0]
 src = "{name} (changes allowed)"
 tgt = "{name} (зміни дозволено)"
@@ -8828,6 +8905,12 @@ draft = "machine"
 [msg.43f60d45b1e976e2]
 src = "{host}, not reached"
 tgt = "{host}, не дійшло"
+draft = "machine"
+
+[msg.43fcdc2c46587dc9]
+ctx = "compare"
+src = "Previous"
+tgt = "Попередня"
 draft = "machine"
 
 [msg.4400cb505f3e3e60]
@@ -9455,6 +9538,11 @@ draft = "machine"
 [msg.482aa01830d345b8]
 src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
 tgt = "Для пред’явленого ключа додається один рядок. Попередній файл зберігається поруч як {name}. Збережений пароль не надсилається на цей хост сам, доки ви не відповісте на запитання під час входу на нього."
+draft = "machine"
+
+[msg.483208e2bfddcde0]
+src = "This isn't a text file, so it can't be compared here."
+tgt = "Це не текстовий файл, тому порівняти його тут не можна."
 draft = "machine"
 
 [msg.483ad28779fcccc9]
@@ -10334,6 +10422,11 @@ src = "Opened: {path}"
 tgt = "Відкрито: {path}"
 draft = "machine"
 
+[msg.4e923864f121c2b1]
+src = "The file was read."
+tgt = "Файл прочитано."
+draft = "machine"
+
 [msg.4e9cf4249b714d72]
 ctx = "key tag"
 src = "IN AGENT"
@@ -11063,6 +11156,11 @@ draft = "machine"
 [msg.54648eb9e6f3eeec]
 src = "Add to favorites"
 tgt = "Додати до вибраного"
+draft = "machine"
+
+[msg.546d42371d16f2e4]
+src = "the line ends (LF, CRLF)"
+tgt = "кінці рядків (LF, CRLF)"
 draft = "machine"
 
 [msg.54754f992a7da1fe]
@@ -11851,6 +11949,11 @@ src = "The host didn't answer."
 tgt = "Хост не відповів."
 draft = "machine"
 
+[msg.59db22a8f9660f7f]
+src = "Chosen: “{name}”. Now pick Compare in the menu of the other file, in any tab, or here once more for a file of this computer."
+tgt = "Вибрано «{name}». Тепер виберіть порівняння в меню іншого файлу, у будь-якій вкладці, або тут ще раз для файлу на цьому комп’ютері."
+draft = "machine"
+
 [msg.59dba72d14688637]
 src = "Workspaces are unavailable."
 tgt = "Робочі області недоступні."
@@ -11912,6 +12015,12 @@ src_other = "Reverting will close {n} sessions"
 tgt_one = "Відкат закриє {n} сеанс"
 tgt_few = "Відкат закриє {n} сеанси"
 tgt_many = "Відкат закриє {n} сеансів"
+draft = "machine"
+
+[msg.5a5b365fab0968d8]
+ctx = "commander bar"
+src = "Compare files"
+tgt = "Порівняти файли"
 draft = "machine"
 
 [msg.5a6c86035b7ff090]
@@ -12003,6 +12112,11 @@ draft = "machine"
 [msg.5b4992ee86e4cf29]
 src = "Follow environment"
 tgt = "Як у середовища"
+draft = "machine"
+
+[msg.5b5054d2199f8487]
+src = "Files can only be compared when both halves are connected, and not over SCP."
+tgt = "Порівняти файли можна, лише коли під’єднані обидві половини, і не через SCP."
 draft = "machine"
 
 [msg.5b55121b5206117c]
@@ -14961,6 +15075,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "Пароль облікових даних надсилається після перевірки сертифіката сервера; звичайним FTP — лише якщо його позначено «Можна надсилати без шифрування» в розділі «Облікові дані», і ніколи на PROD. Без облікових даних пароль запитується під час підключення."
 draft = "machine"
 
+[msg.7382f0c5101778c3]
+src = "what is ignored"
+tgt = "те, що не враховується"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Jump-хост {n} з {total}: {address}"
@@ -15967,6 +16086,12 @@ src = "Records were removed from the end: {reason}"
 tgt = "З кінця видалено записи: {reason}"
 draft = "machine"
 
+[msg.7a6679c26f32f3ba]
+ctx = "tab title"
+src = "Compare {name}"
+tgt = "Порівняння {name}"
+draft = "machine"
+
 [msg.7a79846b6f32568d]
 src = "Services"
 tgt = "Служби"
@@ -16574,6 +16699,11 @@ src = "quiet; was in this network a short while ago"
 tgt = "мовчить; нещодавно був у цій мережі"
 draft = "machine"
 
+[msg.7ebc44a21f86a0d5]
+src = "Only files up to {mib} MiB and {lines} lines can be compared here."
+tgt = "Тут можна порівнювати лише файли до {mib} МіБ і {lines} рядків."
+draft = "machine"
+
 [msg.7ec62b75f5d5defe]
 src = "Couldn't save the password: {reason}"
 tgt = "Не вдалося зберегти пароль: {reason}"
@@ -16872,6 +17002,11 @@ draft = "machine"
 [msg.8192f7b2e20cf921]
 src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
 tgt = "Telnet передає лише термінал, тому нічого не завантажено. Якщо на хості є ZMODEM, запустіть там `rz` і виберіть файл."
+draft = "machine"
+
+[msg.819bfd4ea32e53e4]
+src = "Select the file to compare with in the other half: there is none called “{name}”."
+tgt = "Виділіть в іншій половині файл для порівняння: файлу «{name}» там немає."
 draft = "machine"
 
 [msg.81b440b66846512f]
@@ -18963,6 +19098,11 @@ src = "The program under the pointer doesn't take files from MyXterm, so nothing
 tgt = "Програма під вказівником не приймає файли з MyXterm; нічого не збережено."
 draft = "machine"
 
+[msg.9345d855958c95ec]
+src = "The lines are the same, but not every byte: line ends or a byte order mark differ."
+tgt = "Рядки однакові, але не всі байти: відрізняються кінці рядків або позначка порядку байтів."
+draft = "machine"
+
 [msg.934c62d9a088ee79]
 ctx = "files menu"
 src = "Preview"
@@ -19092,6 +19232,12 @@ draft = "machine"
 [msg.943fdb5da8b95fa1]
 src = "This tailnet has more devices than MyXterm can list."
 tgt = "У цій мережі Tailscale більше пристроїв, ніж MyXterm може показати."
+draft = "machine"
+
+[msg.9442cedf26fefe2f]
+ctx = "compare files"
+src = "Read again"
+tgt = "Прочитати знову"
 draft = "machine"
 
 [msg.9442da4215a27d24]
@@ -19744,6 +19890,14 @@ src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "«{name}» — недійсна назва папки (без «/», «.» або «..»)"
 draft = "machine"
 
+[msg.98f883d4ce7a9962]
+src_one = "{n} equal line"
+src_other = "{n} equal lines"
+tgt_one = "{n} однаковий рядок"
+tgt_few = "{n} однакові рядки"
+tgt_many = "{n} однакових рядків"
+draft = "machine"
+
 [msg.98f9eb68f06a6942]
 src = "{name}: {path} on {host}"
 tgt = "{name}: {path} на {host}"
@@ -20318,6 +20472,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "air-gapped, no internet, network, privacy, telemetry"
 tgt = "без інтернету, ізольована мережа, мережа, приватність, телеметрія"
+draft = "machine"
+
+[msg.9cd616e4236ed235]
+src = "Files as root can't compare files."
+tgt = "«Файли від root» не може порівнювати файли."
 draft = "machine"
 
 [msg.9cd70261e0fbda1d]
@@ -21236,6 +21395,11 @@ draft = "machine"
 [msg.a40abbf0170a5916]
 src = "No folder"
 tgt = "Без папки"
+draft = "machine"
+
+[msg.a418f8996f0a5412]
+src = "Compare the two files"
+tgt = "Порівняти ці два файли"
 draft = "machine"
 
 [msg.a4219133af202074]
@@ -22658,6 +22822,11 @@ src = "proxy command: type the program and its arguments"
 tgt = "команда проксі: введіть програму та її аргументи"
 draft = "machine"
 
+[msg.aeb1b02f3d5647fe]
+src = "The files are the same."
+tgt = "Файли однакові."
+draft = "machine"
+
 [msg.aeb625c701346995]
 src = "Do you trust this certificate?"
 tgt = "Довіряєте цьому сертифікату?"
@@ -23606,6 +23775,11 @@ draft = "machine"
 [msg.b50ae0cd67683daf]
 src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
 tgt = "Як у системі або завжди темна, графітова (м’якші сірі тони), світла чи з високим контрастом."
+draft = "machine"
+
+[msg.b50dd4a41bd1b942]
+src = "Reads both files again"
+tgt = "Читає обидва файли знову"
 draft = "machine"
 
 [msg.b50e14a354124499]
@@ -26622,6 +26796,11 @@ src = "Its jump hosts can't be used in a team."
 tgt = "Його jump-хости не можна використати в команді."
 draft = "machine"
 
+[msg.cb68519eea5757cf]
+src = "Compare with a file of this computer…"
+tgt = "Порівняти з файлом на цьому комп’ютері…"
+draft = "machine"
+
 [msg.cb793ec618b407f2]
 src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
 tgt = "Автономний режим: MyXterm не шукає оновлень і сам не відкриває вебсторінок. Ваші підключення працюють як завжди. Вимикається в Налаштування > Безпека."
@@ -28555,6 +28734,14 @@ src = "TELNET · unencrypted"
 tgt = "TELNET · без шифрування"
 draft = "machine"
 
+[msg.d97e93379e14eba4]
+src_one = "{n} difference"
+src_other = "{n} differences"
+tgt_one = "{n} відмінність"
+tgt_few = "{n} відмінності"
+tgt_many = "{n} відмінностей"
+draft = "machine"
+
 [msg.d98a4c7c02a68b23]
 src = "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
 tgt = "Віддалений комп’ютер не пропонує звуку, який відтворює MyXterm (нестиснений 16-бітний звук із частотою 48, 44,1 або 22,05 кГц). Робочий стіл працює як зазвичай."
@@ -28581,6 +28768,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
 tgt = "клавіші, гарячі клавіші, призначення клавіш, клавіатура, змінити сполучення, перепризначити"
+draft = "machine"
+
+[msg.d9bb107fded552de]
+src = "Line {n} is too long to be compared here."
+tgt = "Рядок {n} задовгий, щоб порівняти його тут."
 draft = "machine"
 
 [msg.d9d1bd7e0cb8d898]
@@ -32938,6 +33130,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Refresh"
 tgt = "Оновити"
+draft = "machine"
+
+[msg.f91a9b14e4e62622]
+src = "Files aren't connected."
+tgt = "«Файли» не під’єднано."
 draft = "machine"
 
 [msg.f91d071c8e746cc3]

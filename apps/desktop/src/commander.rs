@@ -122,6 +122,8 @@ pub(crate) enum Cmd {
     /// Shows the file in a tab.
     View,
     Edit,
+    /// The selected file and the one of the other half, side by side.
+    CompareFiles,
     /// Another server in the left half.
     Server,
     Escape,
@@ -131,6 +133,8 @@ pub(crate) enum Cmd {
 pub(crate) enum CommanderEvent {
     Look(FilePlace, String),
     Edit(FilePlace, String),
+    /// Both files side by side (EDIT-002).
+    Compare([(FilePlace, String); 2]),
     /// Which server the left half shows, or this computer (SFTP-112).
     PickServer,
 }
@@ -159,6 +163,7 @@ pub(crate) fn command_for(k: &str) -> Option<Cmd> {
         "end" => Cmd::End,
         "f3" => Cmd::View,
         "f4" => Cmd::Edit,
+        "shift-f3" => Cmd::CompareFiles,
         "f5" => Cmd::Copy,
         k if k == aliases::COPY => Cmd::Copy,
         "f6" => Cmd::Move,
@@ -1534,6 +1539,15 @@ impl CommanderView {
 
     // ---- Look at and edit (SFTP-111) ----
 
+    /// The path of `name` in the folder that `side` shows.
+    fn path_in(&self, side: Side, name: &str) -> Option<String> {
+        let dir = &self.panel(side).list.path;
+        match self.is_here(side) {
+            true => local::join_name(Path::new(dir), name).map(|p| p.display().to_string()),
+            false => join_remote(dir, name),
+        }
+    }
+
     /// The selected file of `side`, or why it can't be looked at or edited.
     fn one_file(&self, side: Side, edit: bool, cx: &App) -> Result<(String, String, u64), String> {
         if side == Side::Local && self.on_drives() {
@@ -1570,12 +1584,7 @@ impl CommanderView {
             None if edit => return Err(tr!("Select a file to edit").into()),
             None => return Err(tr!("Select a file to preview").into()),
         };
-        let path = match self.is_here(side) {
-            true => {
-                local::join_name(Path::new(&list.path), &e.name).map(|p| p.display().to_string())
-            }
-            false => join_remote(&list.path, &e.name),
-        };
+        let path = self.path_in(side, &e.name);
         // A link's own size says nothing.
         let size = if e.is_symlink { 0 } else { e.size };
         path.map(|p| (p, e.name.clone(), size))
@@ -1607,6 +1616,59 @@ impl CommanderView {
             false => CommanderEvent::Look(place, path),
         });
         cx.notify();
+    }
+
+    /// Shift+F3: the selected file of `side` beside the one with the same name in the other half; without one, beside
+    /// the file that is selected there. The tab names both (EDIT-002).
+    fn compare_files(&mut self, side: Side, cx: &mut Context<Self>) {
+        cx.notify();
+        self.notice = None;
+        let two = (self.one_file(side, false, cx)).and_then(|(path, name, _)| {
+            let other = side.other();
+            let list = &self.panel(other).list;
+            let twin = (list.position_of(&name))
+                .and_then(|row| list.entry_at(row))
+                .filter(|e| !e.is_dir)
+                .and_then(|_| self.path_in(other, &name));
+            let there = match twin {
+                Some(there) => there,
+                None => self.one_file(other, false, cx).map(|(p, ..)| p).map_err(|_| {
+                    tr!(
+                        "Select the file to compare with in the other half: there is none called \u{201c}{name}\u{201d}.",
+                        name = display_name(&name)
+                    )
+                })?,
+            };
+            Ok([(side, path), (other, there)])
+        });
+        let two = match two {
+            Ok(two) => two,
+            Err(why) => {
+                self.notice = Some(why);
+                return;
+            }
+        };
+        if [Side::Local, Side::Remote].into_iter().any(|s| {
+            self.server(s)
+                .is_some_and(|server| server.conn != &Conn::Ready)
+        }) {
+            self.notice = Some(
+                tr!("Files can only be compared when both halves are connected, and not over SCP.")
+                    .into(),
+            );
+            return;
+        }
+        // The left half stays on the left.
+        let mut two = two;
+        two.sort_by_key(|(s, _)| *s == Side::Remote);
+        let files = two.map(|(s, path)| {
+            let place = match self.server(s) {
+                None => FilePlace::Local,
+                Some(server) => FilePlace::Remote(server.fc.clone()),
+            };
+            (place, path)
+        });
+        cx.emit(CommanderEvent::Compare(files));
     }
 
     /// Opens the file in the user's own editor: one of this computer itself, one of the server as a copy that Files of
@@ -2376,6 +2438,7 @@ impl CommanderView {
             }
             Cmd::ToggleHidden => self.panel_mut(side).list.toggle_hidden(),
             Cmd::Compare => self.compare(cx),
+            Cmd::CompareFiles => self.compare_files(side, cx),
             Cmd::Server => self.pick_server(cx),
             Cmd::Escape => {
                 // A conflict question on screen is answered first, with Skip (S8.05: Esc is the safe choice even
@@ -4527,6 +4590,7 @@ impl CommanderView {
                             }
                             Cmd::Mark => v.panel_mut(side).list.toggle_mark_and_advance(),
                             Cmd::Compare => v.compare(cx),
+                            Cmd::CompareFiles => v.compare_files(side, cx),
                             Cmd::Server => v.pick_server(cx),
                             _ => {}
                         }
@@ -4605,6 +4669,14 @@ impl CommanderView {
                         tr!(ctx = "commander bar", "Compare"),
                         &[],
                         Cmd::Compare,
+                        cx,
+                    ))
+                    .child(item(
+                        10,
+                        "⇧F3",
+                        tr!(ctx = "commander bar", "Compare files"),
+                        &[],
+                        Cmd::CompareFiles,
                         cx,
                     ))
                     .child(item(4, "⇥", tr!("Switch panel"), &[], Cmd::SwitchPanel, cx))

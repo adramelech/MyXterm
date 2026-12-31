@@ -50,6 +50,7 @@ mod close_sheet;
 mod cmd_history;
 mod cold;
 mod commander;
+mod compare_view;
 mod conn_details;
 mod connect;
 mod credentials_view;

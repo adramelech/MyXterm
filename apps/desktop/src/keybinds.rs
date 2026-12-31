@@ -492,6 +492,7 @@ pub(crate) fn bindings_of(map: &Keymap, mac: bool) -> Vec<KeyBinding> {
         // The Files panel's list, off macOS (BUG-230): its menu names Ctrl+C, and its Ctrl+Shift+N is the app's New
         // session everywhere else.
         b.push(KeyBinding::new("ctrl-c", Copy, Some("FilesPanel"))); // l10n: not-ui key context
+        b.push(KeyBinding::new("ctrl-c", Copy, Some("Compare"))); // l10n: not-ui key context
         b.push(KeyBinding::new(
             "ctrl-shift-n",
             NewFolder,

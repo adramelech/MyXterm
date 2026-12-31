@@ -1553,10 +1553,17 @@ id = "EDIT-002"
 name = "Diff / compare view (configs, outputs, routing tables)"
 area = "editor"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M08 T8.4; M11 T11.3"
+notes = "2026-12-31: the comparison in crates/editor (compare.rs, no GUI types), the tab in apps/desktop/src/compare_view.rs; opened from the menu of Files and with Shift+F3 in Commander. Files only: comparing outputs and routing tables isn't there. Read-only, SFTP and local files, up to 5 MiB and 500,000 lines. Not verified: real servers through the desktop app, screen readers."
+acceptance = '''
+1. Two text files, on servers, on this computer or one of each, are shown side by side with their differences; each half names its host and file. [all]
+2. Nothing of a server's file is written to this computer's disk. [all]
+3. Files that differ only in line ends, encoding or byte order mark aren't called the same. [all]
+4. Two outputs of commands can be compared. [all]
+'''
 
 [[feature]]
 id = "AUTO-001"

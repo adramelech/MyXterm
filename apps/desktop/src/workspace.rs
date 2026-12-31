@@ -3,6 +3,7 @@
 use crate::about::{self, AboutView};
 use crate::assets::icon;
 use crate::commander::{CommanderEvent, CommanderView};
+use crate::compare_view::CompareView;
 use crate::connect::{self, SshTarget};
 use crate::credentials_view::CredentialsView;
 use crate::editor_view::{EditorView, Place, TextEvent};
@@ -596,6 +597,8 @@ enum Tab {
     Commander(Entity<CommanderView>),
     /// A remote file to look at (SFTP-004): read into memory over an SSH tab's connection.
     Preview(Entity<crate::preview_view::PreviewView>),
+    /// Two files side by side (EDIT-002).
+    Compare(Entity<CompareView>),
     /// A text file open to edit or to look at (EDIT-001).
     Editor(Entity<crate::editor_view::EditorView>),
     /// A remote desktop in a tab (PROTO-003, experimental): one helper process per tab.
@@ -649,6 +652,7 @@ impl Tab {
             Tab::RunOn(v) => v.entity_id().as_u64(),
             Tab::Commander(v) => v.entity_id().as_u64(),
             Tab::Preview(v) => v.entity_id().as_u64(),
+            Tab::Compare(v) => v.entity_id().as_u64(),
             Tab::Editor(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
             Tab::Vnc(v) => v.entity_id().as_u64(),
@@ -677,6 +681,7 @@ impl Tab {
             Tab::Cold(_) => tr!(ctx = "tab title", "Not connected").into(),
             Tab::Commander(v) => v.read(cx).title(),
             Tab::Preview(v) => v.read(cx).title(),
+            Tab::Compare(v) => v.read(cx).title(),
             Tab::Editor(v) => v.read(cx).title(),
             Tab::Rdp(v) => v.read(cx).title(),
             Tab::Vnc(v) => v.read(cx).title(),
@@ -701,6 +706,7 @@ impl Tab {
             Tab::Settings | Tab::Updates | Tab::Workspaces | Tab::Cold(_) => None,
             Tab::Commander(v) => Some(v.clone().into()),
             Tab::Preview(v) => Some(v.clone().into()),
+            Tab::Compare(v) => Some(v.clone().into()),
             Tab::Editor(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
             Tab::Vnc(v) => Some(v.clone().into()),
@@ -729,6 +735,7 @@ impl Tab {
             Tab::Cold(t) => t.icon,
             Tab::Commander(v) => v.read(cx).own_kind(cx).map_or("columns", kind_icon),
             Tab::Preview(_) => "eye",
+            Tab::Compare(_) => "columns",
             Tab::Editor(_) => "pencil",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
             Tab::Vnc(_) => kind_icon(Kind::Vnc),
@@ -5434,6 +5441,7 @@ impl Workspace {
             Some(Tab::RunOn(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Preview(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Compare(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Editor(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
@@ -5596,6 +5604,7 @@ impl Workspace {
             },
             Tab::Commander(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Preview(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Compare(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Editor(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
@@ -5799,6 +5808,7 @@ impl Workspace {
                         ws.look_at(Place::Remote(fc), path, window, cx);
                     }
                 }
+                FilesEvent::Compare(files) => ws.compare_files(files.clone(), window, cx),
                 FilesEvent::EditTab(path) => {
                     let fc = source.upgrade().and_then(|v| ws.pane_conn(&v));
                     if let Some(fc) = fc {
@@ -5840,6 +5850,22 @@ impl Workspace {
         self.activate(at, window, cx);
     }
 
+    /// Two files side by side (EDIT-002). A tab that compares them already comes to the front.
+    fn compare_files(
+        &mut self,
+        files: [(Place, String); 2],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let open = (self.tabs.iter())
+            .position(|t| matches!(t, Tab::Compare(v) if v.read(cx).is_for(&files)));
+        let at = open.unwrap_or_else(|| {
+            let v = cx.new(|cx| CompareView::new(files, cx));
+            self.insert_beside(Tab::Compare(v), window)
+        });
+        self.activate(at, window, cx);
+    }
+
     /// Puts `tab` beside the one it was opened from, or at the end of the main window's for a detached one. Its place.
     fn insert_beside(&mut self, tab: Tab, window: &Window) -> usize {
         match self.strip_in(window) {
@@ -5859,6 +5885,7 @@ impl Workspace {
                 ws.open_text(place.clone(), path, false, window, cx)
             }
             CommanderEvent::PickServer => ws.open_server_picker(v, window, cx),
+            CommanderEvent::Compare(files) => ws.compare_files(files.clone(), window, cx),
         });
         self._subs.push(sub);
     }
@@ -7156,6 +7183,7 @@ impl Workspace {
             Tab::Terminal(t) => most_severe_env(t.panes.iter().map(|p| self.pane_env(p, cx))),
             Tab::Commander(v) => v.read(cx).environment(),
             Tab::Preview(v) => v.read(cx).environment(),
+            Tab::Compare(v) => v.read(cx).environment(),
             Tab::Editor(v) => v.read(cx).environment(cx),
             Tab::Rdp(v) => v.read(cx).environment(),
             Tab::Vnc(v) => v.read(cx).environment(),
@@ -8429,6 +8457,7 @@ impl Workspace {
                 | Tab::Workspaces
                 | Tab::Commander(_)
                 | Tab::Preview(_)
+                | Tab::Compare(_)
                 | Tab::Editor(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
@@ -13364,9 +13393,9 @@ impl Workspace {
                         items = items.child(sep());
                     }
                     let danger = row.act == crate::files_menu::FileAct::Delete;
-                    let mut item = Self::menu_item(row.id, row.icon, row.label.into(), danger)
+                    let mut item = Self::menu_item(row.id, row.icon, row.label.to_string(), danger)
                         .role(gpui::Role::MenuItem)
-                        .aria_label(row.label)
+                        .aria_label(row.label.clone())
                         .when(!row.keys.is_empty(), |d| d.child(menu_shortcut(row.keys)))
                         .when(self.menu_cursor == Some(i), |d| d.bg(c(color::HOVER)));
                     item = match row.blocked {
@@ -23587,7 +23616,9 @@ mod pane_menu_ui_tests {
                 ws.menu_cursor.map(|c| rows[c].id)
             })
         };
-        // Two files: Preview and Edit work on one, so the first row with something to do is Download.
+        // Two files: Preview and Edit work on one, so the first row with something to do is Compare.
+        assert_eq!(row(&ws, cx), Some("fm-compare"));
+        cx.simulate_keystrokes("down");
         assert_eq!(row(&ws, cx), Some("fm-download"));
         cx.simulate_keystrokes("down down");
         assert_eq!(

@@ -1772,12 +1772,22 @@ impl FileConn {
 
     /// Reads the start of `path` into memory to show it. `false`: there is no connection to read it over.
     pub(crate) fn preview(&self, path: String, generation: u64) -> bool {
+        self.preview_most(path, generation, myxterm_preview::wanted)
+    }
+
+    /// As [`FileConn::preview`]; `wanted` says from the first bytes how many are read.
+    pub(crate) fn preview_most(
+        &self,
+        path: String,
+        generation: u64,
+        wanted: fn(&[u8]) -> u64,
+    ) -> bool {
         #[cfg(test)]
         self.test_previews
             .borrow_mut()
             .push((path.clone(), generation));
         match (self.files(), &self.conn) {
-            (Some(f), Conn::Ready) => f.preview(path, generation, myxterm_preview::wanted),
+            (Some(f), Conn::Ready) => f.preview(path, generation, wanted),
             _ => return cfg!(test) && matches!(self.conn, Conn::Ready),
         }
         true

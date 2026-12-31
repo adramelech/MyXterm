@@ -1551,6 +1551,11 @@ src = "This session's proxy settings do not resolve to one route."
 tgt = "Les réglages de proxy de cette session ne mènent pas à une seule route."
 draft = "machine"
 
+[msg.0baf850eccb0585e]
+src = "There is no difference before this one."
+tgt = "Il n’y a pas de différence avant celle-ci."
+draft = "machine"
+
 [msg.0bcb9c451d012bc0]
 ctx = "drag out notice"
 src = "The server hadn't listed the folder yet when you let go, so nothing was saved."
@@ -1750,6 +1755,11 @@ src = "Your user on this host may not capture packets. Switch on sudo above if i
 tgt = "Votre utilisateur ne peut pas capturer de paquets sur cet hôte. Activez sudo ci-dessus s’il fonctionne sans mot de passe pour vous, ou demandez à l’administrateur de l’hôte d’exécuter : setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
 draft = "machine"
 
+[msg.0d1ee0d9ab50fce1]
+src = "The lines are the same. What differs: {what}."
+tgt = "Les lignes sont identiques. Ce qui diffère : {what}."
+draft = "machine"
+
 [msg.0d24b30397017e63]
 src = "This server takes no temporary file. If the upload is interrupted, this file is left incomplete and what was there before is lost."
 tgt = "Ce serveur n’accepte pas de fichier temporaire. Si le téléversement est interrompu, ce fichier reste incomplet et ce qui s’y trouvait auparavant est perdu."
@@ -1882,6 +1892,11 @@ draft = "machine"
 [msg.0eb9b5985aed206f]
 src = "a name that isn't handed out"
 tgt = "un nom qui n’est pas servi"
+draft = "machine"
+
+[msg.0ec9023a04c7eb32]
+src = "Choose to compare"
+tgt = "Choisir pour comparer"
 draft = "machine"
 
 [msg.0ed1baecab6b9952]
@@ -2390,6 +2405,11 @@ draft = "machine"
 [msg.12efe91df8e49328]
 src = "Timestamps"
 tgt = "Horodatages"
+draft = "machine"
+
+[msg.12f80255a00fce03]
+src = "Next difference"
+tgt = "Différence suivante"
 draft = "machine"
 
 [msg.131782a99c71d66e]
@@ -5310,6 +5330,11 @@ src = "Copied {host}"
 tgt = "{host} copié"
 draft = "machine"
 
+[msg.28c6ab2ae977c91b]
+src = "Only differences"
+tgt = "Différences seulement"
+draft = "machine"
+
 [msg.28cfb60df9ddb6b4]
 ctx = "key list"
 src = "unreadable key"
@@ -5352,6 +5377,12 @@ draft = "machine"
 [msg.2900e105062d054f]
 src = "App setting (new file)"
 tgt = "Paramètre de l’app (nouveau fichier)"
+draft = "machine"
+
+[msg.29073970191dbb24]
+ctx = "file dialog"
+src = "Compare"
+tgt = "Comparer"
 draft = "machine"
 
 [msg.2907987466fdf625]
@@ -5773,6 +5804,11 @@ src = "This tab is inside the container “{name}” on {host}, not on the host 
 tgt = "Cet onglet est dans le conteneur « {name} » sur {host}, pas sur l’hôte lui-même. Les commandes s’exécutent avec l’utilisateur du conteneur, souvent root."
 draft = "machine"
 
+[msg.2c42f9454e195965]
+src = "Ignore case"
+tgt = "Ignorer la casse"
+draft = "machine"
+
 [msg.2c4674952b6b2e06]
 src = "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD."
 tgt = "{name} ne comptera plus comme production : ses pods sont supprimés sans saisir leur nom et les nouveaux onglets ne sont pas PROD. Les onglets ouverts restent PROD."
@@ -5782,6 +5818,16 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Passphrase"
 tgt = "Phrase secrète"
+draft = "machine"
+
+[msg.2c56822086788f6d]
+src = "a large part was compared roughly: more may be marked than differs"
+tgt = "une grande partie a été comparée grossièrement : il peut y avoir plus de lignes marquées que de différences"
+draft = "machine"
+
+[msg.2c581ad349a51369]
+src = "There is no difference after this one."
+tgt = "Il n’y a pas de différence après celle-ci."
 draft = "machine"
 
 [msg.2c6b06dfb4c55442]
@@ -5913,6 +5959,11 @@ draft = "machine"
 [msg.2d29b85377fab85c]
 src = "{keys} types a character. Add {modifier} to it."
 tgt = "{keys} saisit un caractère. Ajoutez-y {modifier}."
+draft = "machine"
+
+[msg.2d3958eb3c32dc03]
+src = "Previous difference"
+tgt = "Différence précédente"
 draft = "machine"
 
 [msg.2d3d72a4d14f36bd]
@@ -6521,6 +6572,12 @@ src = "{n} ACTIVE"
 tgt = "{n} ACTIF(S)"
 draft = "machine"
 
+[msg.32317e28d448470d]
+ctx = "compare"
+src = "Next"
+tgt = "Suivante"
+draft = "machine"
+
 [msg.324d1104eab50f09]
 src = "Session list"
 tgt = "Liste des sessions"
@@ -6913,6 +6970,11 @@ src = "Restored from the backup of {date}. The state before it is kept under Set
 tgt = "Restauré depuis la sauvegarde du {date}. L’état précédent est gardé sous Paramètres > Sauvegardes."
 draft = "machine"
 
+[msg.35dc5bc95a3301db]
+src = "Select one or two files to compare"
+tgt = "Sélectionnez un ou deux fichiers à comparer"
+draft = "machine"
+
 [msg.35e92f0c7a1bf916]
 src = "Files copied in a remote desktop, until MyXterm quits"
 tgt = "Fichiers copiés dans un bureau distant, jusqu’à la fermeture de MyXterm"
@@ -7276,6 +7338,11 @@ draft = "machine"
 [msg.3887dc661ca167e1]
 src = "Filter the sessions"
 tgt = "Filtrer les sessions"
+draft = "machine"
+
+[msg.38885c59c24ac256]
+src = "Ignore spaces"
+tgt = "Ignorer les espaces"
 draft = "machine"
 
 [msg.38a045592e291a52]
@@ -7777,6 +7844,11 @@ draft = "machine"
 [msg.3cc272a77145159d]
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 tgt = "type de terminal : lettres, chiffres et . _ + - uniquement, 64 au maximum, commençant par une lettre ou un chiffre"
+draft = "machine"
+
+[msg.3ccb357d3854ea5a]
+src = "the encoding ({one}, {two})"
+tgt = "l’encodage ({one}, {two})"
 draft = "machine"
 
 [msg.3cd3583f67a93f14]
@@ -8752,6 +8824,11 @@ src = "Another team is in this folder now. If your team was made again, join it 
 tgt = "Une autre équipe est maintenant dans ce dossier. Si votre équipe a été recréée, rejoignez-la avec la nouvelle invitation : vos sessions et vos ajouts restent."
 draft = "machine"
 
+[msg.4364c0faec7e949c]
+src = "Compare with “{name}”"
+tgt = "Comparer avec « {name} »"
+draft = "machine"
+
 [msg.436ca1841718c7a0]
 src = "{name} (changes allowed)"
 tgt = "{name} (modifications autorisées)"
@@ -8828,6 +8905,12 @@ draft = "machine"
 [msg.43f60d45b1e976e2]
 src = "{host}, not reached"
 tgt = "{host}, non atteint"
+draft = "machine"
+
+[msg.43fcdc2c46587dc9]
+ctx = "compare"
+src = "Previous"
+tgt = "Précédente"
 draft = "machine"
 
 [msg.4400cb505f3e3e60]
@@ -9455,6 +9538,11 @@ draft = "machine"
 [msg.482aa01830d345b8]
 src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
 tgt = "Une ligne est ajoutée pour la clé présentée. Le fichier précédent est conservé à côté sous le nom {name}. Aucun mot de passe enregistré n’est envoyé de lui-même à cet hôte tant que vous n’avez pas répondu à une question de connexion pour lui."
+draft = "machine"
+
+[msg.483208e2bfddcde0]
+src = "This isn't a text file, so it can't be compared here."
+tgt = "Ce n’est pas un fichier texte, il ne peut donc pas être comparé ici."
 draft = "machine"
 
 [msg.483ad28779fcccc9]
@@ -10334,6 +10422,11 @@ src = "Opened: {path}"
 tgt = "Ouvert : {path}"
 draft = "machine"
 
+[msg.4e923864f121c2b1]
+src = "The file was read."
+tgt = "Le fichier est lu."
+draft = "machine"
+
 [msg.4e9cf4249b714d72]
 ctx = "key tag"
 src = "IN AGENT"
@@ -11063,6 +11156,11 @@ draft = "machine"
 [msg.54648eb9e6f3eeec]
 src = "Add to favorites"
 tgt = "Ajouter aux favoris"
+draft = "machine"
+
+[msg.546d42371d16f2e4]
+src = "the line ends (LF, CRLF)"
+tgt = "les fins de ligne (LF, CRLF)"
 draft = "machine"
 
 [msg.54754f992a7da1fe]
@@ -11851,6 +11949,11 @@ src = "The host didn't answer."
 tgt = "L’hôte n’a pas répondu."
 draft = "machine"
 
+[msg.59db22a8f9660f7f]
+src = "Chosen: “{name}”. Now pick Compare in the menu of the other file, in any tab, or here once more for a file of this computer."
+tgt = "Choisi : « {name} ». Choisissez maintenant Comparer dans le menu de l’autre fichier, dans n’importe quel onglet, ou ici encore une fois pour un fichier de cet ordinateur."
+draft = "machine"
+
 [msg.59dba72d14688637]
 src = "Workspaces are unavailable."
 tgt = "Les espaces de travail sont indisponibles."
@@ -11912,6 +12015,12 @@ src_other = "Reverting will close {n} sessions"
 tgt_one = "Revenir en arrière fermera {n} session"
 tgt_many = "Revenir en arrière fermera {n} sessions"
 tgt_other = "Revenir en arrière fermera {n} sessions"
+draft = "machine"
+
+[msg.5a5b365fab0968d8]
+ctx = "commander bar"
+src = "Compare files"
+tgt = "Comparer les fichiers"
 draft = "machine"
 
 [msg.5a6c86035b7ff090]
@@ -12003,6 +12112,11 @@ draft = "machine"
 [msg.5b4992ee86e4cf29]
 src = "Follow environment"
 tgt = "Selon l'environnement"
+draft = "machine"
+
+[msg.5b5054d2199f8487]
+src = "Files can only be compared when both halves are connected, and not over SCP."
+tgt = "Les fichiers ne peuvent être comparés que si les deux moitiés sont connectées, et pas via SCP."
 draft = "machine"
 
 [msg.5b55121b5206117c]
@@ -14961,6 +15075,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "Le mot de passe de l’identifiant est envoyé une fois le certificat du serveur vérifié ; en FTP simple, seulement s’il est marqué « Peut être envoyé sans chiffrement » dans Identifiants, et jamais sur PROD. Sans identifiant, le mot de passe est demandé à la connexion."
 draft = "machine"
 
+[msg.7382f0c5101778c3]
+src = "what is ignored"
+tgt = "ce qui est ignoré"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Hôte de rebond {n} sur {total} : {address}"
@@ -15967,6 +16086,12 @@ src = "Records were removed from the end: {reason}"
 tgt = "Des enregistrements ont été supprimés à la fin : {reason}"
 draft = "machine"
 
+[msg.7a6679c26f32f3ba]
+ctx = "tab title"
+src = "Compare {name}"
+tgt = "Comparer {name}"
+draft = "machine"
+
 [msg.7a79846b6f32568d]
 src = "Services"
 tgt = "Services"
@@ -16574,6 +16699,11 @@ src = "quiet; was in this network a short while ago"
 tgt = "silencieux ; était sur ce réseau il y a peu"
 draft = "machine"
 
+[msg.7ebc44a21f86a0d5]
+src = "Only files up to {mib} MiB and {lines} lines can be compared here."
+tgt = "Seuls les fichiers jusqu’à {mib} Mio et {lines} lignes peuvent être comparés ici."
+draft = "machine"
+
 [msg.7ec62b75f5d5defe]
 src = "Couldn't save the password: {reason}"
 tgt = "Impossible d’enregistrer le mot de passe : {reason}"
@@ -16872,6 +17002,11 @@ draft = "machine"
 [msg.8192f7b2e20cf921]
 src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
 tgt = "Telnet ne transporte que le terminal ; rien n’a donc été envoyé. Si l’hôte dispose de ZMODEM, lancez-y `rz` et choisissez le fichier."
+draft = "machine"
+
+[msg.819bfd4ea32e53e4]
+src = "Select the file to compare with in the other half: there is none called “{name}”."
+tgt = "Sélectionnez dans l’autre moitié le fichier à comparer : aucun ne s’y appelle « {name} »."
 draft = "machine"
 
 [msg.81b440b66846512f]
@@ -18963,6 +19098,11 @@ src = "The program under the pointer doesn't take files from MyXterm, so nothing
 tgt = "Le programme sous le pointeur n’accepte pas les fichiers de MyXterm ; rien n’a été enregistré."
 draft = "machine"
 
+[msg.9345d855958c95ec]
+src = "The lines are the same, but not every byte: line ends or a byte order mark differ."
+tgt = "Les lignes sont identiques, mais pas tous les octets : des fins de ligne ou un indicateur d’ordre des octets diffèrent."
+draft = "machine"
+
 [msg.934c62d9a088ee79]
 ctx = "files menu"
 src = "Preview"
@@ -19092,6 +19232,12 @@ draft = "machine"
 [msg.943fdb5da8b95fa1]
 src = "This tailnet has more devices than MyXterm can list."
 tgt = "Ce tailnet a plus d’appareils que MyXterm ne peut en lister."
+draft = "machine"
+
+[msg.9442cedf26fefe2f]
+ctx = "compare files"
+src = "Read again"
+tgt = "Relire"
 draft = "machine"
 
 [msg.9442da4215a27d24]
@@ -19744,6 +19890,14 @@ src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "« {name} » n’est pas un nom de dossier valide (ni « / », ni « . », ni « .. »)"
 draft = "machine"
 
+[msg.98f883d4ce7a9962]
+src_one = "{n} equal line"
+src_other = "{n} equal lines"
+tgt_one = "{n} ligne identique"
+tgt_many = "{n} lignes identiques"
+tgt_other = "{n} lignes identiques"
+draft = "machine"
+
 [msg.98f9eb68f06a6942]
 src = "{name}: {path} on {host}"
 tgt = "{name} : {path} sur {host}"
@@ -20318,6 +20472,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "air-gapped, no internet, network, privacy, telemetry"
 tgt = "isolé, sans internet, réseau, confidentialité, télémétrie"
+draft = "machine"
+
+[msg.9cd616e4236ed235]
+src = "Files as root can't compare files."
+tgt = "Fichiers en tant que root ne peut pas comparer de fichiers."
 draft = "machine"
 
 [msg.9cd70261e0fbda1d]
@@ -21236,6 +21395,11 @@ draft = "machine"
 [msg.a40abbf0170a5916]
 src = "No folder"
 tgt = "Aucun dossier"
+draft = "machine"
+
+[msg.a418f8996f0a5412]
+src = "Compare the two files"
+tgt = "Comparer les deux fichiers"
 draft = "machine"
 
 [msg.a4219133af202074]
@@ -22658,6 +22822,11 @@ src = "proxy command: type the program and its arguments"
 tgt = "commande proxy : saisissez le programme et ses arguments"
 draft = "machine"
 
+[msg.aeb1b02f3d5647fe]
+src = "The files are the same."
+tgt = "Les fichiers sont identiques."
+draft = "machine"
+
 [msg.aeb625c701346995]
 src = "Do you trust this certificate?"
 tgt = "Faites-vous confiance à ce certificat ?"
@@ -23606,6 +23775,11 @@ draft = "machine"
 [msg.b50ae0cd67683daf]
 src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
 tgt = "Suivre le système, ou toujours sombre, graphite (gris plus doux), clair ou contraste élevé."
+draft = "machine"
+
+[msg.b50dd4a41bd1b942]
+src = "Reads both files again"
+tgt = "Relit les deux fichiers"
 draft = "machine"
 
 [msg.b50e14a354124499]
@@ -26622,6 +26796,11 @@ src = "Its jump hosts can't be used in a team."
 tgt = "Ses hôtes de rebond ne peuvent pas être utilisés dans une équipe."
 draft = "machine"
 
+[msg.cb68519eea5757cf]
+src = "Compare with a file of this computer…"
+tgt = "Comparer avec un fichier de cet ordinateur…"
+draft = "machine"
+
 [msg.cb793ec618b407f2]
 src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
 tgt = "Mode hors ligne : MyXterm ne cherche pas de mises à jour et n’ouvre aucune page web de lui-même. Vos propres connexions fonctionnent comme toujours. Pour le désactiver : Paramètres > Sécurité."
@@ -28555,6 +28734,14 @@ src = "TELNET · unencrypted"
 tgt = "TELNET · non chiffré"
 draft = "machine"
 
+[msg.d97e93379e14eba4]
+src_one = "{n} difference"
+src_other = "{n} differences"
+tgt_one = "{n} différence"
+tgt_many = "{n} différences"
+tgt_other = "{n} différences"
+draft = "machine"
+
 [msg.d98a4c7c02a68b23]
 src = "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
 tgt = "L’ordinateur distant ne propose aucun son que MyXterm sache lire (son 16 bits non compressé à 48, 44,1 ou 22,05 kHz). Le bureau fonctionne normalement."
@@ -28581,6 +28768,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
 tgt = "touches, raccourci, affectation des touches, clavier, changer le raccourci, réaffecter"
+draft = "machine"
+
+[msg.d9bb107fded552de]
+src = "Line {n} is too long to be compared here."
+tgt = "La ligne {n} est trop longue pour être comparée ici."
 draft = "machine"
 
 [msg.d9d1bd7e0cb8d898]
@@ -32938,6 +33130,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Refresh"
 tgt = "Actualiser"
+draft = "machine"
+
+[msg.f91a9b14e4e62622]
+src = "Files aren't connected."
+tgt = "Fichiers n’est pas connecté."
 draft = "machine"
 
 [msg.f91d071c8e746cc3]
