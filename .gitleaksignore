@@ -14,3 +14,6 @@ ae596ab2a71a5720505f3a37d83bd71dce1b2478:crates/agent-policy/src/tripwire.rs:pri
 cab6abe34dedffb250a89011a89799bb2d96bb0c:crates/vault/src/otp.rs:generic-api-key:687
 # apps/desktop/src/vnc_view.rs, a test of the Proxmox console against a server inside the test: a made-up token secret.
 f77bfe8a38b03de64e0df345b37d7a12bbd7ddef:apps/desktop/src/vnc_view.rs:generic-api-key:5786
+# The same test after counting codes came (OTP-002): the same half of the published key, the same made-up word.
+e3c888ed64996e1ce7eb9a8fee6662bece0b79ab:crates/vault/src/otp.rs:generic-api-key:890
+e3c888ed64996e1ce7eb9a8fee6662bece0b79ab:crates/vault/src/otp.rs:generic-api-key:894
