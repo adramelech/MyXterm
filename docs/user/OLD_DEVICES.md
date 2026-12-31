@@ -1,7 +1,7 @@
 # Old devices: character set, Backspace, BREAK
 
 Switches, console servers, PBXs and DOS programs don't always speak UTF-8 or know the keys of today's terminals. Four
-settings of a session help: *Edit session → Terminal*.
+settings of a session help: **Edit session → Terminal**.
 
 ## Character set
 
@@ -26,7 +26,7 @@ type into several terminals at once, each gets the code of its own session.
 
 ## BREAK
 
-*Send BREAK* (⌥⌘B, on Windows and Linux Ctrl+Shift+F9) holds a serial line in BREAK for the time set in the session. In
+**Send BREAK** (⌥⌘B, on Windows and Linux Ctrl+Shift+F9) holds a serial line in BREAK for the time set in the session. In
 a Telnet session it sends Telnet's own BREAK key, which a console server passes on to the device behind it. Be careful:
 many routers stop and go to their boot monitor when they get a BREAK on the console.
 
