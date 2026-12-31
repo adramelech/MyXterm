@@ -255,7 +255,7 @@ fn search_words(id: &str) -> Option<&'static str> {
         ),
         "a-pane-look" => tr!(
             ctx = "palette search words",
-            "encoding utf-8 highlighting colour color scheme read-only this pane tab"
+            "font size character set encoding utf-8 highlighting colour color scheme read-only this pane tab"
         ),
         "a-find" => tr!(ctx = "palette search words", "search text"),
         "a-suggest" => tr!(
@@ -665,7 +665,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-pane-look",
             EDIT,
             "gear",
-            tr!("This terminal: font, colours, character set\u{2026}"),
+            tr!("This terminal's settings\u{2026}"),
             ThisTerminal
         ),
         p!(

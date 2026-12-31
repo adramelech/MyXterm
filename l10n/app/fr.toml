@@ -4553,6 +4553,11 @@ src = "Files"
 tgt = "Fichiers"
 draft = "machine"
 
+[msg.2262b30b1f6015ec]
+src = "Shows Hebrew, Arabic and other text from right to left in its reading order, each column and pane by itself. Only what you see changes: programs and copied text keep the original order. Turn it off if a program such as Emacs already turns the text round itself."
+tgt = "Affiche l’hébreu, l’arabe et les autres textes écrits de droite à gauche dans leur ordre de lecture, chaque colonne et chaque volet à part. Seul l’affichage change : les programmes et le texte copié gardent l’ordre d’origine. Désactivez cette option si un programme comme Emacs retourne déjà le texte lui-même."
+draft = "machine"
+
 [msg.2269449dde278cd8]
 ctx = "list"
 src = "{list}, {item}"
@@ -15675,6 +15680,11 @@ src = "Copy path"
 tgt = "Copier le chemin"
 draft = "machine"
 
+[msg.7548a8f8f9e5a096]
+src = "This terminal's settings…"
+tgt = "Réglages de ce terminal…"
+draft = "machine"
+
 [msg.75542eaca3b50fcc]
 ctx = "tunnel form"
 src = "Name"
@@ -19424,6 +19434,12 @@ src = "a saved gateway password"
 tgt = "un mot de passe de passerelle enregistré"
 draft = "machine"
 
+[msg.9299aee5d1c3efd9]
+ctx = "setting search words"
+src = "right to left, rtl, bidi, hebrew, arabic, persian, urdu"
+tgt = "droite à gauche, rtl, bidi, hébreu, arabe, persan, ourdou"
+draft = "machine"
+
 [msg.92a49cf2a54738b9]
 ctx = "palette group"
 src = "Workspaces"
@@ -20874,6 +20890,11 @@ draft = "machine"
 ctx = "run plate"
 src = "canary"
 tgt = "canari"
+draft = "machine"
+
+[msg.9c9c7c97c588a8ef]
+src = "Hebrew and Arabic from right to left"
+tgt = "Hébreu et arabe de droite à gauche"
 draft = "machine"
 
 [msg.9cac6a9966ab2dce]
@@ -22432,6 +22453,12 @@ draft = "machine"
 ctx = "character set"
 src = "Japanese"
 tgt = "Japonais"
+draft = "machine"
+
+[msg.a811538d60fd9e8f]
+ctx = "palette search words"
+src = "font size character set encoding utf-8 highlighting colour color scheme read-only this pane tab"
+tgt = "police taille jeu de caractères encodage utf-8 coloration couleurs jeu de couleurs lecture seule ce volet onglet"
 draft = "machine"
 
 [msg.a818ccbf6a50a154]

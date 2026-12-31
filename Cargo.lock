@@ -4987,6 +4987,7 @@ dependencies = [
  "myxterm-sessionlog",
  "rustix",
  "tempfile",
+ "unicode-bidi",
  "unicode-width",
 ]
 

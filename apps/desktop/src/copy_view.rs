@@ -134,7 +134,10 @@ impl TerminalView {
     pub(super) fn pick_labels(&self) -> Vec<Label> {
         (self.copying.pick.iter())
             .flat_map(Pick::left)
-            .map(|(h, l)| (h.row, h.col, l.to_string()))
+            .map(|(h, l)| {
+                let col = self.columns(h.row).map_or(h.col, |c| c.shown(h.col));
+                (h.row, col, l.to_string())
+            })
             .collect()
     }
 

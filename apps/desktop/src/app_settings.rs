@@ -464,6 +464,9 @@ pub struct Settings {
     /// The Rich profile (ENV_COLOUR_R1 §4.2): also addresses, interface names, URLs and generic success words.
     #[serde(default)]
     pub highlight_rich: bool,
+    /// Hebrew, Arabic and the like are drawn in their reading order (TERM-150).
+    #[serde(default = "yes")]
+    pub right_to_left: bool,
     /// The user's own highlighting (HL-001).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub highlight_rules: Vec<HighlightRule>,
@@ -1005,6 +1008,7 @@ impl Default for Settings {
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,
+            right_to_left: true,
             highlight_rules: Vec::new(),
             external_tools: Vec::new(),
             recent: Vec::new(),
@@ -2172,9 +2176,10 @@ mod tests {
         g.save(&s2).expect("save");
         std::fs::remove_file(&p).expect("rm");
         s2.highlight_rich = true;
+        s2.right_to_left = false;
         g.save(&s2).expect("save after the file went away");
         let (_, again, _) = SettingsFile::open(p);
-        assert!(again.logging.enabled && again.highlight_rich);
+        assert!(again.logging.enabled && again.highlight_rich && !again.right_to_left);
     }
 
     /// A value this build can't read (a newer MyXterm's theme) costs that key only, never logging; the file keeps it.

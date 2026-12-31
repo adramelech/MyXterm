@@ -11,6 +11,7 @@
 
 pub mod address;
 pub mod alerts;
+pub mod bidi;
 pub mod charset;
 pub mod copy_mode;
 pub mod end;

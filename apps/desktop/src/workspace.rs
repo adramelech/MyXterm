@@ -187,12 +187,12 @@ mod focus_view;
 mod list_sheet;
 #[path = "notices.rs"]
 pub(crate) mod notices;
-#[path = "panel_sets.rs"]
-mod panel_sets;
 #[path = "output_search_view.rs"]
 mod output_search_view;
 #[path = "own_rules.rs"]
 mod own_rules;
+#[path = "panel_sets.rs"]
+mod panel_sets;
 #[path = "paste_history.rs"]
 mod paste_history;
 #[path = "port_lines.rs"]
@@ -1305,6 +1305,7 @@ pub struct Workspace {
     highlight: bool,
     /// The Rich highlighting profile (ENV_COLOUR_R1 §4.2), app-wide.
     highlight_rich: bool,
+    right_to_left: bool,
     highlight_rules: Vec<crate::app_settings::HighlightRule>,
     external_tools: Vec<crate::app_settings::ExternalTool>,
     /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
@@ -1974,6 +1975,10 @@ impl Workspace {
             highlight_rich: {
                 crate::terminal_view::set_highlight_rich(settings.highlight_rich);
                 settings.highlight_rich
+            },
+            right_to_left: {
+                crate::terminal_view::set_right_to_left(settings.right_to_left);
+                settings.right_to_left
             },
             copy_on_select: {
                 crate::terminal_view::set_copy_on_select(settings.copy_on_select);
@@ -12150,6 +12155,7 @@ impl Workspace {
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
+            right_to_left: self.right_to_left,
             highlight_rules: self.highlight_rules.clone(),
             external_tools: self.external_tools.clone(),
             copy_on_select: self.copy_on_select,

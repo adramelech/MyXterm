@@ -1,6 +1,6 @@
 # Change one running terminal
 
-Right-click a terminal and choose **This terminal: font, colours, character set…**, or find it in the command box (⌘K,
+Right-click a terminal and choose **This terminal's settings…**, or find it in the command box (⌘K,
 Ctrl+Shift+K). A card opens over the terminal. What you choose shows behind it at once; nothing reconnects, and the
 terminal keeps its lines.
 

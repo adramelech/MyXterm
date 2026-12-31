@@ -4451,6 +4451,11 @@ ctx = "panel set"
 src = "Files"
 files = ["apps/desktop/src/panel_sets.rs"]
 
+[msg.2262b30b1f6015ec]
+kind = "plain"
+src = "Shows Hebrew, Arabic and other text from right to left in its reading order, each column and pane by itself. Only what you see changes: programs and copied text keep the original order. Turn it off if a program such as Emacs already turns the text round itself."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.2269449dde278cd8]
 kind = "plain"
 ctx = "list"
@@ -14117,12 +14122,6 @@ kind = "plain"
 src = "Remote desktop (Windows, xrdp, GNOME): in a MyXterm tab or the system RDP client, as set in “Open in” below."
 files = ["apps/desktop/src/session_editor.rs"]
 
-[msg.6c16fcea3ffb1a86]
-kind = "plain"
-ctx = "palette search words"
-src = "encoding utf-8 highlighting colour color scheme read-only this pane tab"
-files = ["apps/desktop/src/palette.rs"]
-
 [msg.6c1e29aadd44e6f0]
 kind = "plain"
 src_one = "{n} log setting pointed outside the app's log folder: reset to it."
@@ -15350,6 +15349,11 @@ kind = "plain"
 ctx = "files menu"
 src = "Copy path"
 files = ["apps/desktop/src/files_menu.rs"]
+
+[msg.7548a8f8f9e5a096]
+kind = "plain"
+src = "This terminal's settings…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.75542eaca3b50fcc]
 kind = "plain"
@@ -19044,6 +19048,12 @@ ctx = "sync: this computer adds"
 src = "a saved gateway password"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.9299aee5d1c3efd9]
+kind = "plain"
+ctx = "setting search words"
+src = "right to left, rtl, bidi, hebrew, arabic, persian, urdu"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.92a49cf2a54738b9]
 kind = "plain"
 ctx = "palette group"
@@ -19139,11 +19149,6 @@ kind = "safety"
 src_one = "{n} session that is PROD now loses its PROD guards."
 src_other = "{n} sessions that are PROD now lose their PROD guards."
 files = ["apps/desktop/src/backup_page.rs"]
-
-[msg.937b598eb1355a64]
-kind = "plain"
-src = "This terminal: font, colours, character set…"
-files = ["apps/desktop/src/palette.rs"]
 
 [msg.937d73ae79b6e4a4]
 kind = "plain"
@@ -20469,6 +20474,11 @@ kind = "plain"
 ctx = "run plate"
 src = "canary"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.9c9c7c97c588a8ef]
+kind = "plain"
+src = "Hebrew and Arabic from right to left"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.9cac6a9966ab2dce]
 kind = "plain"
@@ -21997,6 +22007,12 @@ kind = "plain"
 ctx = "character set"
 src = "Japanese"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a811538d60fd9e8f]
+kind = "plain"
+ctx = "palette search words"
+src = "font size character set encoding utf-8 highlighting colour color scheme read-only this pane tab"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a818ccbf6a50a154]
 kind = "plain"

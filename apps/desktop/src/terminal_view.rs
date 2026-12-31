@@ -750,6 +750,8 @@ pub struct TerminalView {
     marked: Option<String>,
     /// Cursor cell from the last frame, for placing the IME candidate window.
     last_cursor: Option<(u16, u16)>,
+    /// The drawn rows with text from right to left (TERM-150).
+    from_right: Vec<(u16, myxterm_terminal::bidi::Columns)>,
     /// Per painted frame: the grid size of the screen drawn and the session's grid size then (tests only).
     #[cfg(test)]
     drawn_frames: Vec<((u16, u16), (u16, u16))>,
@@ -1627,6 +1629,7 @@ impl TerminalView {
             sb: Scrollbar::default(),
             marked: None,
             last_cursor: None,
+            from_right: Vec::new(),
             #[cfg(test)]
             drawn_frames: Vec::new(),
             member: false,
@@ -3876,8 +3879,21 @@ impl TerminalView {
             return None;
         }
         let snapshot = self.session.snapshot(&self.palette);
+        let snapshot = self.arranged(snapshot);
         self.last_cursor = snapshot.cursor.map(|c| (c.col, c.row));
         Some(snapshot)
+    }
+
+    /// What is drawn (TERM-150): Hebrew and Arabic in their reading order, and which rows that changed.
+    fn arranged(&mut self, mut snapshot: Snapshot) -> Snapshot {
+        self.from_right = arrange(&mut snapshot);
+        snapshot
+    }
+
+    /// Where a cell of the program is drawn, and back.
+    pub(crate) fn columns(&self, row: u16) -> Option<&myxterm_terminal::bidi::Columns> {
+        let at = self.from_right.iter().find(|(r, _)| *r == row)?;
+        Some(&at.1)
     }
 
     /// Holds the grid at its current size while a split divider is dragged; releasing applies the final size on the
@@ -3912,7 +3928,8 @@ impl TerminalView {
         };
         let x = ((f32::from(pos.x - b.origin.x - self.pad.0)) / f32::from(self.cell.0)).max(0.0);
         let y = (f32::from(pos.y - b.origin.y - self.pad.1)) / f32::from(self.cell.1);
-        (x as u16, y.max(0.0) as u16, CellSide::at(x.fract()))
+        let (col, row) = (x as u16, y.max(0.0) as u16);
+        program_cell(self.columns(row), col, row, CellSide::at(x.fract()))
     }
 
     /// When the user left this session, if it has just ended by that and in an orderly way: not a lost connection, a
@@ -7828,6 +7845,7 @@ impl Render for TerminalView {
         }
         self.suggest_check_list(focused, cx);
         let grey = self.suggest_grey(&snapshot, focused, cx);
+        let snapshot = self.arranged(snapshot);
         let labels = self.pick_labels();
         let entity = cx.entity();
         let input_entity = cx.entity();
@@ -8819,6 +8837,38 @@ pub(crate) fn set_primary_selection(on: bool) {
     PRIMARY_SELECTION.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// TERM-150: text from right to left is drawn in its reading order.
+static RIGHT_TO_LEFT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub(crate) fn set_right_to_left(on: bool) {
+    RIGHT_TO_LEFT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Arranges a screen for the eye unless that is off; the rows that changed.
+pub(crate) fn arrange(snapshot: &mut Snapshot) -> Vec<(u16, myxterm_terminal::bidi::Columns)> {
+    if RIGHT_TO_LEFT.load(std::sync::atomic::Ordering::Relaxed) {
+        snapshot.arrange()
+    } else {
+        Vec::new()
+    }
+}
+
+/// The program's cell under a drawn one. In text from the right, left and right change places.
+pub(crate) fn program_cell(
+    columns: Option<&myxterm_terminal::bidi::Columns>,
+    col: u16,
+    row: u16,
+    side: CellSide,
+) -> (u16, u16, CellSide) {
+    let (col, swapped) = columns.map_or((col, false), |c| c.logical(col));
+    let side = match side {
+        CellSide::Left if swapped => CellSide::Right,
+        CellSide::Right if swapped => CellSide::Left,
+        side => side,
+    };
+    (col, row, side)
+}
+
 fn primary_selection() -> bool {
     cfg!(target_os = "linux") && PRIMARY_SELECTION.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -9518,9 +9568,11 @@ fn paint_text(
     let (mut col, mut seg_start, mut seg_col) = (0usize, 0usize, 0usize);
     let mut chars = text.char_indices().peekable();
     while let Some((i, ch)) = chars.next() {
+        // Letters from the right go one by one: the system's text layout would turn a word of them round again.
+        let alone = myxterm_terminal::bidi::from_right(ch);
         match UnicodeWidthChar::width(ch).unwrap_or(1) {
             0 => {}
-            2 => {
+            wide if wide == 2 || alone => {
                 paint(seg_start, i, seg_col, Some(cell_w), 0, window, cx);
                 // Keep combining marks / variation selectors with their base glyph.
                 let mut end = i + ch.len_utf8();
@@ -9532,8 +9584,8 @@ fn paint_text(
                         break;
                     }
                 }
-                paint(i, end, col, None, 2, window, cx);
-                col += 2;
+                paint(i, end, col, None, wide, window, cx);
+                col += wide;
                 seg_start = end;
                 seg_col = col;
             }
@@ -13026,6 +13078,27 @@ mod mouse_report_tests {
         };
         let (from, to) = (at_x(&term, cx, 2.75, 1.0), at_x(&term, cx, 0.25, 0.0));
         assert_eq!(drag(&term, cx, from, to, alt).as_deref(), Some("hel\nsec"));
+        assert_eq!(sent(&wire), "", "nothing reached the program");
+    }
+
+    /// TERM-150: a word drawn from the right is taken as it reads, and the copy has the order of the bytes.
+    #[gpui::test]
+    fn a_selection_in_text_from_the_right(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, "שלום world\r\nplain".as_bytes());
+        settle(cx);
+        // Drawn: world, a space, the four letters from the right.
+        let none = Modifiers::none();
+        for (from, to, want) in [
+            (9.75, 6.25, "שלום"),
+            (6.25, 9.75, "שלום"),
+            (9.75, 8.25, "של"),
+            (0.25, 4.75, "world"),
+        ] {
+            let (from, to) = (at_x(&term, cx, from, 0.0), at_x(&term, cx, to, 0.0));
+            assert_eq!(drag(&term, cx, from, to, none).as_deref(), Some(want));
+        }
+        let (from, to) = (at_x(&term, cx, 0.25, 1.0), at_x(&term, cx, 4.75, 1.0));
+        assert_eq!(drag(&term, cx, from, to, none).as_deref(), Some("plain"));
         assert_eq!(sent(&wire), "", "nothing reached the program");
     }
 

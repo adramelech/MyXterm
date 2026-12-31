@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 90] = [
+pub(crate) const SETTINGS: [SettingDef; 91] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -645,6 +645,21 @@ pub(crate) const SETTINGS: [SettingDef; 90] = [
             tr!(
                 ctx = "setting search words",
                 "primary, primary selection, x11, middle click, middle button, mouse, copy, paste, select"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "right_to_left",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Hebrew and Arabic from right to left").into()),
+        help: Msg(|| {
+            tr!("Shows Hebrew, Arabic and other text from right to left in its reading order, each column and pane by itself. Only what you see changes: programs and copied text keep the original order. Turn it off if a program such as Emacs already turns the text round itself.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "right to left, rtl, bidi, hebrew, arabic, persian, urdu"
             )
         }),
         needs: Needs::Now,
@@ -1865,6 +1880,7 @@ impl Workspace {
             "scrollback" => self.scrollback != d.scrollback,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "primary_selection" => self.primary_selection != d.primary_selection,
+            "right_to_left" => self.right_to_left != d.right_to_left,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             SUGGESTIONS => self.suggestions != d.command_suggestions,
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
@@ -2078,6 +2094,10 @@ impl Workspace {
                 self.highlight = d.highlight_output;
                 crate::terminal_view::set_highlight(self.highlight);
                 window.refresh();
+            }
+            "right_to_left" => {
+                self.right_to_left = d.right_to_left;
+                crate::terminal_view::set_right_to_left(self.right_to_left);
             }
             "highlight_rich" => {
                 self.highlight_rich = d.highlight_rich;
@@ -2476,6 +2496,21 @@ impl Workspace {
                     |ws, w, cx| {
                         ws.highlight_rich = !ws.highlight_rich;
                         crate::terminal_view::set_highlight_rich(ws.highlight_rich);
+                        ws.save_settings();
+                        w.refresh();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "right_to_left" => self
+                .switch(
+                    "set-right-to-left",
+                    self.right_to_left,
+                    locked.is_none(),
+                    cx,
+                    |ws, w, cx| {
+                        ws.right_to_left = !ws.right_to_left;
+                        crate::terminal_view::set_right_to_left(ws.right_to_left);
                         ws.save_settings();
                         w.refresh();
                         cx.notify();
@@ -4270,7 +4305,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 90] = [
+const SETTING_RESET_IDS: [&str; 91] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4299,6 +4334,7 @@ const SETTING_RESET_IDS: [&str; 90] = [
     "reset-highlight-rich",
     "reset-copy-on-select",
     "reset-primary-selection",
+    "reset-right-to-left",
     "reset-text-pointer",
     "reset-long-lines",
     "reset-scrollback",

@@ -4553,6 +4553,11 @@ src = "Files"
 tgt = "Arquivos"
 draft = "machine"
 
+[msg.2262b30b1f6015ec]
+src = "Shows Hebrew, Arabic and other text from right to left in its reading order, each column and pane by itself. Only what you see changes: programs and copied text keep the original order. Turn it off if a program such as Emacs already turns the text round itself."
+tgt = "Mostra hebraico, árabe e outros textos da direita para a esquerda na ordem de leitura, cada coluna e cada painel separadamente. Só muda o que você vê: os programas e o texto copiado mantêm a ordem original. Desative se um programa como o Emacs já inverte o texto por conta própria."
+draft = "machine"
+
 [msg.2269449dde278cd8]
 ctx = "list"
 src = "{list}, {item}"
@@ -15675,6 +15680,11 @@ src = "Copy path"
 tgt = "Copiar caminho"
 draft = "machine"
 
+[msg.7548a8f8f9e5a096]
+src = "This terminal's settings…"
+tgt = "Ajustes deste terminal…"
+draft = "machine"
+
 [msg.75542eaca3b50fcc]
 ctx = "tunnel form"
 src = "Name"
@@ -19424,6 +19434,12 @@ src = "a saved gateway password"
 tgt = "uma senha salva do gateway"
 draft = "machine"
 
+[msg.9299aee5d1c3efd9]
+ctx = "setting search words"
+src = "right to left, rtl, bidi, hebrew, arabic, persian, urdu"
+tgt = "direita para a esquerda, rtl, bidi, hebraico, árabe, persa, urdu"
+draft = "machine"
+
 [msg.92a49cf2a54738b9]
 ctx = "palette group"
 src = "Workspaces"
@@ -20874,6 +20890,11 @@ draft = "machine"
 ctx = "run plate"
 src = "canary"
 tgt = "canário"
+draft = "machine"
+
+[msg.9c9c7c97c588a8ef]
+src = "Hebrew and Arabic from right to left"
+tgt = "Hebraico e árabe da direita para a esquerda"
 draft = "machine"
 
 [msg.9cac6a9966ab2dce]
@@ -22432,6 +22453,12 @@ draft = "machine"
 ctx = "character set"
 src = "Japanese"
 tgt = "Japonês"
+draft = "machine"
+
+[msg.a811538d60fd9e8f]
+ctx = "palette search words"
+src = "font size character set encoding utf-8 highlighting colour color scheme read-only this pane tab"
+tgt = "fonte tamanho conjunto de caracteres codificação utf-8 realce cores esquema de cores somente leitura este painel aba"
 draft = "machine"
 
 [msg.a818ccbf6a50a154]

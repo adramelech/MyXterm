@@ -4459,6 +4459,11 @@ src = "Files"
 tgt = "文件"
 draft = "machine"
 
+[msg.2262b30b1f6015ec]
+src = "Shows Hebrew, Arabic and other text from right to left in its reading order, each column and pane by itself. Only what you see changes: programs and copied text keep the original order. Turn it off if a program such as Emacs already turns the text round itself."
+tgt = "按阅读顺序显示希伯来文、阿拉伯文等从右到左的文字，每一列和每个窗格单独处理。只改变显示：程序和复制的文本保持原来的顺序。如果 Emacs 之类的程序已经自行调整了文字方向，请关闭此项。"
+draft = "machine"
+
 [msg.2269449dde278cd8]
 ctx = "list"
 src = "{list}, {item}"
@@ -15359,6 +15364,11 @@ src = "Copy path"
 tgt = "复制路径"
 draft = "machine"
 
+[msg.7548a8f8f9e5a096]
+src = "This terminal's settings…"
+tgt = "此终端的设置…"
+draft = "machine"
+
 [msg.75542eaca3b50fcc]
 ctx = "tunnel form"
 src = "Name"
@@ -19052,6 +19062,12 @@ src = "a saved gateway password"
 tgt = "已保存的网关密码"
 draft = "machine"
 
+[msg.9299aee5d1c3efd9]
+ctx = "setting search words"
+src = "right to left, rtl, bidi, hebrew, arabic, persian, urdu"
+tgt = "从右到左, rtl, bidi, 希伯来文, 阿拉伯文, 波斯文, 乌尔都文"
+draft = "machine"
+
 [msg.92a49cf2a54738b9]
 ctx = "palette group"
 src = "Workspaces"
@@ -20476,6 +20492,11 @@ draft = "machine"
 ctx = "run plate"
 src = "canary"
 tgt = "金丝雀"
+draft = "machine"
+
+[msg.9c9c7c97c588a8ef]
+src = "Hebrew and Arabic from right to left"
+tgt = "希伯来文和阿拉伯文从右到左显示"
 draft = "machine"
 
 [msg.9cac6a9966ab2dce]
@@ -22004,6 +22025,12 @@ draft = "machine"
 ctx = "character set"
 src = "Japanese"
 tgt = "日文"
+draft = "machine"
+
+[msg.a811538d60fd9e8f]
+ctx = "palette search words"
+src = "font size character set encoding utf-8 highlighting colour color scheme read-only this pane tab"
+tgt = "字体 大小 字符集 编码 utf-8 高亮 颜色 配色 方案 只读 此窗格 标签页"
 draft = "machine"
 
 [msg.a818ccbf6a50a154]

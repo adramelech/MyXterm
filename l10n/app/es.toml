@@ -4553,6 +4553,11 @@ src = "Files"
 tgt = "Archivos"
 draft = "machine"
 
+[msg.2262b30b1f6015ec]
+src = "Shows Hebrew, Arabic and other text from right to left in its reading order, each column and pane by itself. Only what you see changes: programs and copied text keep the original order. Turn it off if a program such as Emacs already turns the text round itself."
+tgt = "Muestra el hebreo, el árabe y otros textos de derecha a izquierda en su orden de lectura, cada columna y cada panel por separado. Solo cambia lo que ve: los programas y el texto copiado conservan el orden original. Desactívelo si un programa como Emacs ya invierte el texto por su cuenta."
+draft = "machine"
+
 [msg.2269449dde278cd8]
 ctx = "list"
 src = "{list}, {item}"
@@ -15675,6 +15680,11 @@ src = "Copy path"
 tgt = "Copiar ruta"
 draft = "machine"
 
+[msg.7548a8f8f9e5a096]
+src = "This terminal's settings…"
+tgt = "Ajustes de este terminal…"
+draft = "machine"
+
 [msg.75542eaca3b50fcc]
 ctx = "tunnel form"
 src = "Name"
@@ -19424,6 +19434,12 @@ src = "a saved gateway password"
 tgt = "una contraseña guardada de la puerta de enlace"
 draft = "machine"
 
+[msg.9299aee5d1c3efd9]
+ctx = "setting search words"
+src = "right to left, rtl, bidi, hebrew, arabic, persian, urdu"
+tgt = "derecha a izquierda, rtl, bidi, hebreo, árabe, persa, urdu"
+draft = "machine"
+
 [msg.92a49cf2a54738b9]
 ctx = "palette group"
 src = "Workspaces"
@@ -20874,6 +20890,11 @@ draft = "machine"
 ctx = "run plate"
 src = "canary"
 tgt = "canary"
+draft = "machine"
+
+[msg.9c9c7c97c588a8ef]
+src = "Hebrew and Arabic from right to left"
+tgt = "Hebreo y árabe de derecha a izquierda"
 draft = "machine"
 
 [msg.9cac6a9966ab2dce]
@@ -22432,6 +22453,12 @@ draft = "machine"
 ctx = "character set"
 src = "Japanese"
 tgt = "Japonés"
+draft = "machine"
+
+[msg.a811538d60fd9e8f]
+ctx = "palette search words"
+src = "font size character set encoding utf-8 highlighting colour color scheme read-only this pane tab"
+tgt = "fuente tamaño juego de caracteres codificación utf-8 resaltado colores esquema de color solo lectura este panel pestaña"
 draft = "machine"
 
 [msg.a818ccbf6a50a154]

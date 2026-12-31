@@ -4012,13 +4012,15 @@ id = "TERM-150"
 name = "Text from right to left in the terminal (Hebrew, Arabic)"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "docs/research 2026-12-25 (Oryxis; Ghostty #1442)"
 notes = "Display only; the bytes and the cursor logic of programs stay untouched."
 acceptance = '''
 1. Hebrew and Arabic lines are readable, with numbers and Latin words in place; selecting and copying gives the original order. [all]
+Built 2026-12-31 (feature/window-2): `crates/terminal/src/bidi.rs`, docs/user/RIGHT_TO_LEFT.md. Rows are arranged one by one, Arabic by
+its presentation forms in single cells. Open: how it looks with the fonts of Windows and Linux; nothing tried by hand.
 '''
 
 [[feature]]

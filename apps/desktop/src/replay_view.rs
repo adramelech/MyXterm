@@ -68,6 +68,8 @@ pub(crate) struct ReplayView {
     /// `Err`: its thread couldn't be started.
     player: Result<Player, String>,
     placed: Option<Placed>,
+    /// The drawn rows with text from right to left (TERM-150).
+    from_right: Vec<(u16, myxterm_terminal::bidi::Columns)>,
     selecting: bool,
     scroll_acc: f32,
     /// The bar's place on the screen, and where its knob is held (0 to 1).
@@ -121,6 +123,7 @@ impl ReplayView {
             session,
             player,
             placed: None,
+            from_right: Vec::new(),
             selecting: false,
             scroll_acc: 0.0,
             bar: Rc::default(),
@@ -297,8 +300,17 @@ impl ReplayView {
             col if col > last => CellSide::Right,
             _ => CellSide::at(x.fract()),
         };
-        let (col, row) = (x as u16, y as u16);
-        Some((col.min(last), row.min(size.1.saturating_sub(1)), side))
+        let (col, row) = (
+            (x as u16).min(last),
+            (y as u16).min(size.1.saturating_sub(1)),
+        );
+        let columns = self.from_right.iter().find(|(r, _)| *r == row);
+        Some(crate::terminal_view::program_cell(
+            columns.map(|c| &c.1),
+            col,
+            row,
+            side,
+        ))
     }
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -607,7 +619,7 @@ impl ReplayView {
             )
     }
 
-    fn grid(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn grid(&mut self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let look = theme::terminal_look(cx);
         let palette = look.palette_for(theme::theme());
         let roles = myxterm_highlight::RoleColours::resolve(
@@ -616,7 +628,8 @@ impl ReplayView {
             palette.background,
         );
         let (font, wish) = (look.font.clone(), look.size);
-        let snapshot = self.session.snapshot(&palette);
+        let mut snapshot = self.session.snapshot(&palette);
+        self.from_right = crate::terminal_view::arrange(&mut snapshot);
         let focused = self.focus.is_focused(window);
         let entity = cx.entity();
         canvas(
