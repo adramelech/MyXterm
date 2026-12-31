@@ -78,7 +78,7 @@ impl Engine {
 }
 
 /// A whole container ID: 64 hex digits, nothing else. The only part of an answer that goes into a command.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Id(String);
 
 impl Id {

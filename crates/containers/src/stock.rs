@@ -4,7 +4,11 @@
 //! As in the crate's own part everything the engine prints is untrusted. What goes back into a command is a [`Id`], a
 //! [`Name`] (letters, digits and `_ . - / : @`, never first a sign) or digits. Names can pass to another thing between
 //! a question and its answer, so every act compares on the host first: an image and a network by ID, a volume by the
-//! time it was made. Nothing is ever forced: the engine itself refuses what is in use.
+//! time it was made, a project by the IDs of all its containers and networks. Nothing is ever forced: the engine itself
+//! refuses what is in use. Labels are free text that an image can bring along: the engine prints them quoted, on one
+//! line, and what is ours in an answer carries a random word.
+
+use std::collections::HashMap;
 
 use crate::{Engine, Id, MARK, MAX_NAME, MAX_TEXT, State, Trouble, shown, state, text, trouble};
 
@@ -14,6 +18,24 @@ pub const MAX_ITEMS: usize = 1000;
 pub const MAX_LINES: usize = 5000;
 /// Most containers looked at to find the projects.
 const MAX_PARTS: usize = 5000;
+/// A project with more containers and networks than this is only shown: all of them are named in a command.
+pub const MAX_OF_ONE: usize = 200;
+
+/// A word that marks an answer: hexadecimal digits only.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Word(String);
+
+impl Word {
+    pub fn new() -> Result<Word, getrandom::Error> {
+        let mut b = [0u8; 16];
+        getrandom::fill(&mut b)?;
+        Ok(Word(b.iter().map(|b| format!("{b:02x}")).collect()))
+    }
+
+    fn mark(&self) -> String {
+        format!("{MARK} {} ", self.0)
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Kind {
@@ -83,16 +105,35 @@ pub struct Network {
     pub fixed: bool,
 }
 
-/// The containers of a Compose project, as their labels tell.
+/// A container of a project.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Part {
+    pub id: Id,
+    pub name: String,
+}
+
+/// The containers of a Compose project, as their labels tell: those of one name, folder and list of files.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Project {
     pub name: Name,
     pub running: usize,
-    pub all: usize,
+    /// By ID.
+    pub parts: Vec<Part>,
+    /// Containers of the same name from another folder or other files. To the engine they are one project.
+    pub others: Vec<Id>,
+    /// The networks of this name (docker only).
+    pub networks: Vec<Part>,
     /// In order, each once.
     pub services: Vec<String>,
     /// Where its file is, on the host.
     pub folder: String,
+    pub files: String,
+}
+
+impl Project {
+    fn is(&self, name: &Name, folder: &str, files: &str) -> bool {
+        self.name == *name && self.folder == folder && self.files == files
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -146,18 +187,24 @@ impl Thing {
     pub fn can(&self, act: Act) -> bool {
         match (&self.item, act) {
             (_, Act::Look) => true,
-            (Item::Project(p), Act::Start) => p.running < p.all,
+            (Item::Project(p), _)
+                if p.parts.len() + p.others.len() + p.networks.len() > MAX_OF_ONE =>
+            {
+                false
+            }
+            (Item::Project(p), Act::Start) => p.running < p.parts.len(),
             (Item::Project(p), Act::Stop | Act::Restart) => p.running > 0,
-            // podman has no `compose` of its own.
-            (Item::Project(_), Act::Remove) => self.engine == Engine::Docker,
+            // podman has no `compose` of its own, and compose would remove those of the other folder too.
+            (Item::Project(p), Act::Remove) => self.engine == Engine::Docker && p.others.is_empty(),
             (Item::Network(n), Act::Remove) => !n.fixed,
             (_, Act::Remove) => true,
             _ => false,
         }
     }
 
-    /// The words of our programs after the engine: the kind, the word it is called by, and what it is compared with.
-    fn args(&self) -> String {
+    /// The words of our programs: the mark, the engine, the kind, the word it is called by, and what it is compared
+    /// with.
+    fn args(&self, word: &Word) -> String {
         let (name, same) = match &self.item {
             Item::Image(i) => (
                 i.name.as_ref().map_or(i.id.as_str(), Name::as_str),
@@ -165,14 +212,28 @@ impl Thing {
             ),
             Item::Volume(v) => (v.name.as_str(), digits(&v.made)),
             Item::Network(n) => (n.id.as_str(), n.id.as_str().to_owned()),
-            Item::Project(p) => (p.name.as_str(), String::new()),
+            Item::Project(p) => {
+                // In the order of the IDs, as the host sorts them; `_` one that only has the same name, `n` a network.
+                let mut all: Vec<(&str, &str)> =
+                    p.parts.iter().map(|c| (c.id.short(), "")).collect();
+                all.extend(p.others.iter().map(|i| (i.short(), "_")));
+                all.sort_unstable();
+                let mut nets: Vec<&str> = p.networks.iter().map(|n| n.id.short()).collect();
+                nets.sort_unstable();
+                all.extend(nets.into_iter().map(|i| (i, "n")));
+                let all: Vec<String> = all.iter().map(|(i, of)| format!("{of}{i}")).collect();
+                (p.name.as_str(), all.join(" "))
+            }
         };
         // The last one may be missing: a volume of a driver that tells no time.
         format!(
-            "{} {} {name} {same}",
+            "{} {} {} {name} {same}",
+            word.0,
             self.engine.program(),
             self.kind().word()
         )
+        .trim_end()
+        .to_owned()
     }
 }
 
@@ -183,8 +244,9 @@ fn digits(text: &str) -> String {
 /// `each`: every engine that is there, once, as [`crate::LIST`] does it; `one` engine `$e` lists kind `$k`.
 ///
 /// The label's name needs a double quote in the template, inside double quotes, without a backslash: awk makes one.
+/// `%q`: Go's own quotes, so a label stays on its line whatever is in it.
 const LIST: &str = concat!(
-    r#"q=$(awk -v f=%c "BEGIN{printf f,34}"); p=com.docker.compose; "#,
+    r#"q=$(awk -v f=%c "BEGIN{printf f,34}"); p=com.docker.compose; l() { echo "{{printf $q%q$q ($a$q$p.$1$q)}}"; }; "#,
     r#"one() { case $k in "#,
     r#"image) $e images --no-trunc --format "{{.ID}}|{{.Size}}|{{.CreatedSince}}|{{.Repository}}:{{.Tag}}";; "#,
     r#"volume) set -f; set -- $($e volume ls -q 2>/dev/null | head -n 1001); "#,
@@ -192,47 +254,60 @@ const LIST: &str = concat!(
     r#"network) $e network ls --no-trunc --format "{{.ID}}|{{.Driver}}|{{.Name}}";; "#,
     // podman's `.Label` is younger than its `.Labels`.
     r#"project) if [ $e = docker ]; then a=".Label "; else a="index .Labels "; fi; "#,
-    r#"$e ps -a --no-trunc --filter label=$p.project --format "{{.ID}}|{{.Status}}|{{$a$q$p.project$q}}|{{$a$q$p.service$q}}|{{$a$q$p.project.working_dir$q}}";; "#,
+    r#"$e ps -a --no-trunc --filter label=$p.project --format "{{.ID}}|{{.Status}}|{{.Names}}|$(l project)|$(l service)|$(l project.working_dir)|$(l project.config_files)" || return; "#,
+    r#"[ $e = podman ] || $e network ls --no-trunc --filter label=$p.project --format "net|{{.ID}}|{{.Name}}|$(l project)";; "#,
     r#"esac; }; "#,
     r#"for e in docker podman; do command -v $e >/dev/null 2>&1 || continue; "#,
     r#"if [ $e = docker ] && command -v podman >/dev/null 2>&1; then case "$(docker --version 2>/dev/null)" in podman*) continue;; esac; fi; "#,
-    r#"echo "MYXCONT1 engine $e"; if here $e; then one 2>&1; echo "MYXCONT1 rc $?"; "#,
-    r#"else echo "MYXCONT1 elsewhere $h"; fi; done; echo "MYXCONT1 end""#,
+    r#"m engine $e; if here $e; then one 2>&1; m rc $?; else m elsewhere "$h"; fi; done; m end"#,
 );
 
+/// `$1` is the word of this answer. The line before may lack its end.
+const MARKED: &str = r#"w=$1; shift; m() { echo; echo "MYXCONT1 $w $*"; }; "#;
+
 /// Lists all of one kind; [`parse`] reads the answer.
-pub fn list(kind: Kind) -> String {
+pub fn list(word: &Word, kind: Kind) -> String {
     format!(
-        "exec sh -c '{}k=$1; {LIST}' myxterm-containers {}",
+        "exec sh -c '{}{MARKED}k=$1; {LIST}' myxterm-containers {} {}",
         start!(),
+        word.0,
         kind.word()
     )
 }
 
-/// `$1` the engine, `$2` the kind, `$3` its name, `$4` what it is compared with; `ids` are a project's containers.
+/// `$1` the engine, `$2` the kind, `$3` its name, then what it is compared with. Of a project `$o` are the containers
+/// to act on, `$x` all of its name and `$y` its networks.
 macro_rules! one {
     () => {
         concat!(
-            r#"e=$1; k=$2; n=$3; x=$4; said() { echo "MYXCONT1 rc $1"; exit; }; "#,
-            r#"if here "$e"; then :; else echo "MYXCONT1 elsewhere $h"; exit; fi; "#,
+            r#"e=$1; k=$2; n=$3; shift 3; x=$1; said() { m rc $1; exit; }; "#,
+            r#"if here "$e"; then :; else m elsewhere "$h"; exit; fi; "#,
+            r#"if [ $k = project ]; then x=; y=; o=; for a; do case $a in n*) y="$y ${a#n}";; "#,
+            r#"_*) x="$x ${a#_}";; *) x="$x $a"; o="$o $a";; esac; done; fi; "#,
+            r#"l=label=com.docker.compose.project=$n; "#,
             r#"same() { case $k in image) i=$("$e" image inspect --format "{{.ID}}" "$n" 2>&1) && i=${i##*:};; "#,
             r#"volume) i=$("$e" volume inspect --format "{{.CreatedAt}}" "$n" 2>&1) && i=$(echo "$i" | tr -cd 0-9);; "#,
             r#"network) i=$("$e" network inspect --format "{{.ID}}" "$n" 2>&1);; "#,
-            r#"project) i=$("$e" ps -aq --no-trunc --filter "label=com.docker.compose.project=$n" 2>&1);; esac; r=$?; "#,
+            r#"project) i=$("$e" ps -aq --filter "$l" 2>&1) && i=" "$(echo $(echo "$i" | sort)); r=$?; "#,
+            r#"if [ $r = 0 ] && [ "$e" = docker ]; then j=$(docker network ls -q --filter "$l" 2>&1) || { echo "$j"; said 1; }; "#,
+            r#"i="$i / "$(echo $(echo "$j" | sort)); x="$x /$y"; [ "$y" ] || x="$x "; fi; [ $r = 0 ];; esac; r=$?; "#,
             r#"[ $r = 0 ] || { echo "$i"; said $r; }; "#,
-            r#"if [ $k = project ]; then [ -n "$i" ]; else [ "$i" = "$x" ]; fi || { echo "MYXCONT1 gone"; exit; }; }; same; "#
+            r#"[ "$i" = "$x" ] || { m gone; exit; }; }; same; "#
         )
     };
 }
 
 /// Does `act` to it if it is still the same one; [`parse_act`] reads what it prints. `None`: this can't be done.
-pub fn act(act: Act, thing: &Thing) -> Option<String> {
-    // Compose knows which part comes first. Not in a folder with a file of its own, which it would take instead.
-    let compose = |verb: &str, else_: &str| {
-        format!(
-            "if [ \"$e\" = docker ] && docker compose version >/dev/null 2>&1; then cd /; unset COMPOSE_FILE; \
-             docker compose -p \"$n\" {verb} 2>&1; else {else_}; fi; "
-        )
+pub fn act(word: &Word, act: Act, thing: &Thing) -> Option<String> {
+    // Compose knows which part comes first. It takes a file of its own wherever it is started, and from every folder
+    // above: from the root there is one place to look. With a file there, or with another project of the same name, the
+    // containers themselves are named.
+    let compose = |p: &Project, verb: &str| match p.others.is_empty() {
+        true => format!(
+            "if [ \"$e\" = docker ] && nofile && docker compose version >/dev/null 2>&1; then \
+             docker compose -p \"$n\" {verb} 2>&1; else \"$e\" {verb} $o 2>&1; fi; "
+        ),
+        false => format!("\"$e\" {verb} $o 2>&1; "),
     };
     let what = match (&thing.item, act) {
         _ if !thing.can(act) => return None,
@@ -240,33 +315,43 @@ pub fn act(act: Act, thing: &Thing) -> Option<String> {
         (Item::Image(_), _) => "\"$e\" rmi \"$n\" 2>&1; ".into(),
         (Item::Volume(_), _) => "\"$e\" volume rm \"$n\" 2>&1; ".into(),
         (Item::Network(_), _) => "\"$e\" network rm \"$n\" 2>&1; ".into(),
-        (Item::Project(_), Act::Start) => compose("start", "\"$e\" start $i 2>&1"),
-        (Item::Project(_), Act::Stop) => compose("stop", "\"$e\" stop $i 2>&1"),
-        (Item::Project(_), Act::Restart) => compose("restart", "\"$e\" restart $i 2>&1"),
-        (Item::Project(_), _) => compose("down", "echo \"MYXCONT1 nocompose\"; exit"),
+        (Item::Project(p), Act::Start) => compose(p, "start"),
+        (Item::Project(p), Act::Stop) => compose(p, "stop"),
+        (Item::Project(p), Act::Restart) => compose(p, "restart"),
+        (Item::Project(_), _) => {
+            "docker compose version >/dev/null 2>&1 || { m nocompose; exit; }; \
+             nofile || { m file \"$f\"; exit; }; docker compose -p \"$n\" down 2>&1; "
+                .into()
+        }
+    };
+    let nofile = match thing.kind() {
+        Kind::Project if act != Act::Look => {
+            "nofile() { cd /; unset COMPOSE_FILE COMPOSE_PROFILES; for f in /compose.yaml /compose.yml \
+             /docker-compose.yaml /docker-compose.yml /.env; do [ -e $f ] && return 1; done; return 0; }; "
+        }
+        _ => "",
     };
     Some(format!(
-        "exec sh -c '{}{}{what}said $?' myxterm-containers {}",
+        "exec sh -c '{}{MARKED}{}{nofile}{what}said $?' myxterm-containers {}",
         start!(),
         one!(),
-        thing.args().trim_end()
+        thing.args(word)
     ))
 }
 
 /// Everything the engine tells of it, for reading; [`parse_inspect`] reads the answer.
-pub fn inspect(thing: &Thing) -> String {
+pub fn inspect(word: &Word, thing: &Thing) -> String {
     let what = match thing.kind() {
         Kind::Project => {
-            "\"$e\" ps -a --filter \"label=com.docker.compose.project=$n\" \
-             --format \"{{.Names}}   {{.Status}}   {{.Image}}   {{.Ports}}\" 2>&1"
+            "\"$e\" ps -a --filter \"$l\" --format \"{{.Names}}   {{.Status}}   {{.Image}}   {{.Ports}}\" 2>&1"
         }
         _ => "\"$e\" \"$k\" inspect \"$n\" 2>&1",
     };
     format!(
-        "exec sh -c '{}{}echo \"MYXCONT1 text\"; {what}; said $?' myxterm-containers {}",
+        "exec sh -c '{}{MARKED}{}m text; {what}; said $?' myxterm-containers {}",
         start!(),
         one!(),
-        thing.args().trim_end()
+        thing.args(word)
     )
 }
 
@@ -277,6 +362,8 @@ pub enum Done {
     Gone,
     /// Docker's compose plugin isn't on the host.
     NoCompose,
+    /// This file on the host would be taken for the project's own.
+    File(String),
     Not(Trouble),
     NotUnderstood,
 }
@@ -284,32 +371,34 @@ pub enum Done {
 /// What an engine's words about one thing mean.
 fn failed(said: &str) -> Done {
     let s = said.to_ascii_lowercase();
-    match s.contains("no such") || s.contains("not known") {
+    let gone = ["no such", "not known", "unable to find network with name"];
+    match gone.iter().any(|w| s.contains(w)) {
         true => Done::Gone,
         false => Done::Not(trouble(said)),
     }
 }
 
-/// The answer to one act: every line before the mark that ends it goes to `line`.
-fn answer<'a>(text: &'a str, mut line: impl FnMut(&'a str)) -> Done {
-    let mut said = "";
+/// The answer to one act: every line before the mark that ends it goes to `line`; `None`: the text begins.
+fn answer<'a>(word: &Word, text: &'a str, mut line: impl FnMut(Option<&'a str>)) -> Done {
+    let (mark, mut said) = (word.mark(), "");
     for l in text.lines().map(|l| l.trim_end_matches('\r')) {
-        let Some(m) = l.strip_prefix(MARK).map(str::trim) else {
+        let Some(m) = l.strip_prefix(&mark).map(str::trim) else {
             if !l.trim().is_empty() {
                 said = l;
             }
-            line(l);
+            line(Some(l));
             continue;
         };
         return match m.split_once(' ').unwrap_or((m, "")) {
             ("text", _) => {
-                line(l);
+                line(None);
                 continue;
             }
             ("rc", "0") => Done::Ok,
             ("rc", _) => failed(said),
             ("gone", _) => Done::Gone,
             ("nocompose", _) => Done::NoCompose,
+            ("file", f) => Done::File(shown(f, MAX_NAME)),
             ("elsewhere", host) => Done::Not(Trouble::Elsewhere(shown(host, MAX_NAME))),
             _ => Done::NotUnderstood,
         };
@@ -318,18 +407,20 @@ fn answer<'a>(text: &'a str, mut line: impl FnMut(&'a str)) -> Done {
 }
 
 /// Reads what [`act`] printed.
-pub fn parse_act(output: &[u8]) -> Done {
-    answer(&text(output).0, |_| {})
+pub fn parse_act(word: &Word, output: &[u8]) -> Done {
+    answer(word, &text(output).0, |_| {})
 }
 
 /// Reads what [`inspect`] printed: its lines, for showing, and whether there were more.
-pub fn parse_inspect(output: &[u8]) -> Result<(Vec<String>, bool), Done> {
+pub fn parse_inspect(word: &Word, output: &[u8]) -> Result<(Vec<String>, bool), Done> {
     let (text, cut) = text(output);
     let (mut lines, mut on, mut more) = (Vec::new(), false, cut);
-    let done = answer(&text, |l| {
-        if l.starts_with(MARK) {
+    let done = answer(word, &text, |l| {
+        let Some(l) = l else {
             on = true;
-        } else if on && lines.len() < MAX_LINES {
+            return;
+        };
+        if on && lines.len() <= MAX_LINES {
             // Its own indent stays.
             let clean = shown(l, MAX_TEXT);
             let indent = l.len() - l.trim_start_matches(' ').len();
@@ -339,7 +430,13 @@ pub fn parse_inspect(output: &[u8]) -> Result<(Vec<String>, bool), Done> {
         }
     });
     match done {
-        Done::Ok => Ok((lines, more)),
+        Done::Ok => {
+            // The empty line that every mark has before it.
+            lines.pop_if(|l: &mut String| l.is_empty());
+            more |= lines.len() > MAX_LINES;
+            lines.truncate(MAX_LINES);
+            Ok((lines, more))
+        }
         // Cut before its end.
         Done::NotUnderstood if on && cut => Ok((lines, true)),
         other => Err(other),
@@ -393,63 +490,177 @@ fn item(kind: Kind, l: &str) -> Option<Item> {
     })
 }
 
-/// A container's line of the project list: whose it is, and whether it runs.
-fn part(l: &str) -> Option<(Name, bool, String, String)> {
-    let mut f = l.splitn(5, '|');
-    Id::new(f.next()?)?;
-    let up = state(f.next()?) != State::Stopped;
-    let name = Name::new(f.next()?)?;
-    Some((
-        name,
-        up,
-        shown(f.next()?, MAX_NAME),
-        shown(f.next()?, MAX_TEXT),
-    ))
+/// The text in Go's quotes at the start of `t`, and what is behind them. A sign that isn't printed is shown as one that
+/// can't be read.
+fn quoted(t: &str) -> Option<(String, &str)> {
+    let t = t.strip_prefix('"')?;
+    let mut out = String::new();
+    let mut signs = t.char_indices();
+    while let Some((i, c)) = signs.next() {
+        match c {
+            '"' => return Some((out, &t[i + 1..])),
+            '\\' => match signs.next()?.1 {
+                c @ ('"' | '\\') => out.push(c),
+                _ => out.push('\u{FFFD}'),
+            },
+            c => out.push(c),
+        }
+    }
+    None
+}
+
+/// `n` texts in quotes, with a line between them and nothing behind.
+fn labels<const N: usize>(t: &str) -> Option<[String; N]> {
+    let mut v = Vec::with_capacity(N);
+    let mut t = t;
+    for i in 0..N {
+        t = if i == 0 { t } else { t.strip_prefix('|')? };
+        let (text, rest) = quoted(t)?;
+        v.push(text);
+        t = rest;
+    }
+    v.try_into().ok().filter(|_| t.is_empty())
+}
+
+/// What a line of the project list is.
+enum Piece {
+    Container {
+        of: Name,
+        part: Part,
+        up: bool,
+        service: String,
+        folder: String,
+        files: String,
+    },
+    Network(Name, Part),
+}
+
+fn piece(l: &str) -> Option<Piece> {
+    let part = |id, name| {
+        Some(Part {
+            id: Id::new(id)?,
+            name: shown(name, MAX_NAME),
+        })
+    };
+    if let Some(l) = l.strip_prefix("net|") {
+        let mut f = l.splitn(3, '|');
+        let part = part(f.next()?, f.next()?)?;
+        let [of] = labels(f.next()?)?;
+        return Some(Piece::Network(Name::new(&of)?, part));
+    }
+    let mut f = l.splitn(4, '|');
+    let (id, status, name) = (f.next()?, f.next()?, f.next()?);
+    let [of, service, folder, files] = labels(f.next()?)?;
+    Some(Piece::Container {
+        of: Name::new(&of)?,
+        part: part(id, name)?,
+        up: state(status) != State::Stopped,
+        service: shown(&service, MAX_NAME),
+        folder: shown(&folder, MAX_TEXT),
+        files: shown(&files, MAX_TEXT),
+    })
+}
+
+impl Found {
+    fn add(&mut self, engine: Engine, piece: Piece) {
+        let (of, part, up, service, folder, files) = match piece {
+            // They come after the containers.
+            Piece::Network(of, net) => {
+                for t in self.list.iter_mut().filter(|t| t.engine == engine) {
+                    if let Item::Project(p) = &mut t.item
+                        && p.name == of
+                        && p.networks.len() <= MAX_OF_ONE
+                    {
+                        p.networks.push(net.clone());
+                    }
+                }
+                return;
+            }
+            Piece::Container {
+                of,
+                part,
+                up,
+                service,
+                folder,
+                files,
+            } => (of, part, up, service, folder, files),
+        };
+        let known = self.list.iter().position(|t| {
+            let same = |p: &Project| p.is(&of, &folder, &files);
+            t.engine == engine && matches!(&t.item, Item::Project(p) if same(p))
+        });
+        if known.is_none() {
+            if self.list.len() == MAX_ITEMS {
+                self.more = true;
+                return;
+            }
+            self.list.push(Thing {
+                engine,
+                item: Item::Project(Project {
+                    name: of,
+                    running: 0,
+                    parts: Vec::new(),
+                    others: Vec::new(),
+                    networks: Vec::new(),
+                    services: Vec::new(),
+                    folder,
+                    files,
+                }),
+            });
+        }
+        let at = known.unwrap_or(self.list.len() - 1);
+        if let Item::Project(p) = &mut self.list[at].item {
+            p.running += usize::from(up);
+            p.parts.push(part);
+            if !service.is_empty() && !p.services.contains(&service) {
+                p.services.push(service);
+            }
+        }
+    }
+
+    /// The projects are complete: which of them the engine takes for one.
+    fn relate(&mut self) {
+        let mut named: HashMap<(Engine, String), Vec<(usize, Id)>> = HashMap::new();
+        for (i, t) in self.list.iter_mut().enumerate() {
+            if let Item::Project(p) = &mut t.item {
+                p.services.sort();
+                p.parts.sort();
+                named
+                    .entry((t.engine, p.name.as_str().to_owned()))
+                    .or_default()
+                    .extend(p.parts.iter().map(|c| (i, c.id.clone())));
+            }
+        }
+        for (i, t) in self.list.iter_mut().enumerate() {
+            if let Item::Project(p) = &mut t.item {
+                let all = &named[&(t.engine, p.name.as_str().to_owned())];
+                let others = all.iter().filter(|(of, _)| *of != i);
+                // More than can be named in a command: enough to know that.
+                p.others = others
+                    .take(MAX_OF_ONE + 1)
+                    .map(|(_, id)| id.clone())
+                    .collect();
+            }
+        }
+    }
 }
 
 /// Reads what [`list`] printed. A login shell's own greeting before it is skipped.
-pub fn parse(kind: Kind, output: &[u8]) -> Answer {
+pub fn parse(word: &Word, kind: Kind, output: &[u8]) -> Answer {
+    let mark = word.mark();
     let (text, cut) = text(output);
     let mut found = Found::default();
     let (mut engine, mut said, mut asked, mut ended, mut parts) = (None, "", false, false, 0);
     for l in text.lines().map(|l| l.trim_end_matches('\r')) {
-        let Some(m) = l.strip_prefix(MARK).map(str::trim) else {
+        let Some(m) = l.strip_prefix(&mark).map(str::trim) else {
             let Some(e) = engine else { continue };
             if kind == Kind::Project
-                && let Some((name, up, service, folder)) = part(l)
+                && let Some(p) = piece(l)
             {
                 parts += 1;
-                if parts > MAX_PARTS {
-                    found.more = true;
-                    continue;
-                }
-                let full = found.list.len() == MAX_ITEMS;
-                let at = (found.list.iter_mut()).find_map(|t| match &mut t.item {
-                    Item::Project(p) if t.engine == e && p.name == name => Some(p),
-                    _ => None,
-                });
-                match at {
-                    Some(p) => {
-                        p.all += 1;
-                        p.running += usize::from(up);
-                        if !service.is_empty() && !p.services.contains(&service) {
-                            p.services.push(service);
-                        }
-                    }
-                    None if full => found.more = true,
-                    None => found.list.push(Thing {
-                        engine: e,
-                        item: Item::Project(Project {
-                            name,
-                            running: usize::from(up),
-                            all: 1,
-                            services: Some(service)
-                                .filter(|s| !s.is_empty())
-                                .into_iter()
-                                .collect(),
-                            folder,
-                        }),
-                    }),
+                match parts <= MAX_PARTS {
+                    true => found.add(e, p),
+                    false => found.more = true,
                 }
             } else if let Some(item) = item(kind, l) {
                 match found.list.len() < MAX_ITEMS {
@@ -497,11 +708,7 @@ pub fn parse(kind: Kind, output: &[u8]) -> Answer {
         };
     }
     found.more |= cut || !ended;
-    for t in &mut found.list {
-        if let Item::Project(p) = &mut t.item {
-            p.services.sort();
-        }
-    }
+    found.relate();
     // Images without a name last.
     (found.list).sort_by_cached_key(|t| {
         let unnamed = matches!(&t.item, Item::Image(i) if i.name.is_none());
@@ -510,6 +717,9 @@ pub fn parse(kind: Kind, output: &[u8]) -> Answer {
     Answer::Found(found)
 }
 
+#[cfg(test)]
+#[path = "stock_live.rs"]
+mod live;
 #[cfg(test)]
 #[path = "stock_tests.rs"]
 mod tests;

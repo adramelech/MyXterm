@@ -4142,6 +4142,9 @@ dependencies = [
 [[package]]
 name = "myxterm-containers"
 version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+]
 
 [[package]]
 name = "myxterm-desktop"
