@@ -4,9 +4,10 @@
 #[cfg(windows)]
 mod imp {
     use std::os::windows::io::AsRawHandle as _;
+    use std::sync::atomic::{AtomicU32, Ordering};
     use windows_sys::Win32::System::Console::{
-        CTRL_C_EVENT, GetConsoleOutputCP, GetConsoleProcessList, SetConsoleCtrlHandler,
-        SetConsoleOutputCP,
+        CTRL_C_EVENT, GenerateConsoleCtrlEvent, GetConsoleOutputCP, GetConsoleProcessList,
+        SetConsoleCtrlHandler, SetConsoleOutputCP,
     };
     use windows_sys::Win32::System::JobObjects::{
         AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
@@ -17,21 +18,45 @@ mod imp {
 
     const UTF8: u32 = 65001;
 
+    /// How many Ctrl+C of our own are on the way to us.
+    static OURS: AtomicU32 = AtomicU32::new(0);
+
+    /// Tells every process of the console of Ctrl+C once more.
+    fn send_ctrl_c_again() {
+        OURS.fetch_add(1, Ordering::SeqCst);
+        // SAFETY: no pointers; 0 stands for all processes of this console.
+        if unsafe { GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0) } == 0 {
+            OURS.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+
     /// Windows calls this on a thread of its own, in every process of the console.
     unsafe extern "system" fn on_control(event: u32) -> BOOL {
         if event != CTRL_C_EVENT {
             // Ctrl+Break, or the console closes: the default, the process ends.
             return 0;
         }
+        let left = |n: u32| n.checked_sub(1);
+        if OURS
+            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, left)
+            .is_ok()
+        {
+            return 1;
+        }
         let mut attached = [0; 256];
         // SAFETY: the list and its length belong together.
         let count = unsafe { GetConsoleProcessList(attached.as_mut_ptr(), 256) };
-        // `None`: there are more than there is room for, and Windows has written none.
-        brush_core::interrupt::pressed(attached.get(..count as usize));
+        // `None`, nobody knows: 0 is a failure (this process is always one of them), and when there are more than there is
+        // room for, Windows has written none.
+        let known = attached
+            .get(..count as usize)
+            .filter(|list| !list.is_empty());
+        brush_core::interrupt::pressed(known);
         1
     }
 
     pub fn keep_shell_alive_on_ctrl_c() {
+        let _ = brush_core::interrupt::SEND_AGAIN.set(send_ctrl_c_again);
         // SAFETY: a null handler with FALSE only clears the "ignore Ctrl+C" mark that a process may inherit, and
         // `on_control` has the signature Windows asks for, never unwinds and lives as long as the program.
         unsafe {

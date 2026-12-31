@@ -45,7 +45,7 @@ left alone, because it often belongs to Git Bash.
   change (`a.` is `a` for Windows). `cp -r` and `mv` of a whole folder don't look at each name in it: that matters only for a folder
   that WSL has filled with such names.
 - `sed -i` never deletes the file first. When Windows doesn't let it replace the file, the old text stays, and the message
-  says where the new text is. The file keeps its access rights.
+  says where the new text is (with `-i.bak` also where the old one is, if it has that name already). The file keeps its access rights.
 - For Windows `a` and `A` are one file, so `sort a > A` empties it before `sort` reads it, as `sort a > a` does everywhere.
 - `rm` deletes at once, not into the Recycle Bin.
 
@@ -58,6 +58,10 @@ left alone, because it often belongs to Git Bash.
 ## Ctrl+C and exit codes
 
 Ctrl+C ends the command that runs, a loop or a script, and never the shell; `$?` is then 130.
+Pressed just after the start of a program, it can take half a second. When `env`, `timeout`, `xargs`, `find -exec` or a batch
+file has only just started a program, that program can miss the key and run on: end it in the Task Manager.
+A program with a window of its own, such as `notepad`, doesn't notice Ctrl+C. The shell waits until you close it; write
+`notepad a.txt &` to go on at once.
 
 ## The history
 

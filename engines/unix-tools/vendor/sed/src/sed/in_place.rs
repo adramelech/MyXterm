@@ -10,7 +10,7 @@
 // file that was distributed with this source code.
 
 use std::fs;
-use std::io::stdout;
+use std::io::{ErrorKind, stdout};
 use std::path::{Component, Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -47,6 +47,18 @@ fn replace(original: &Path, new: &Path, backup: Option<&Path>) -> std::io::Resul
         fs::rename(original, backup)?;
     }
     fs::rename(new, original)
+}
+
+/// Where the texts of `original` are after a failed [`replace`].
+fn what_is_left(original: &Path, new: &Path, backup: Option<&Path>) -> String {
+    let is_there = |path: &Path| fs::symlink_metadata(path).is_ok();
+    let new = new.quote();
+    match backup {
+        Some(old) if !is_there(original) && is_there(old) => {
+            format!("the old text is in {}, the new text in {new}", old.quote())
+        }
+        _ => format!("the new text is in {new}"),
+    }
 }
 
 /// Whether Windows takes `path` for another file: it drops a dot or a space at the end of a name.
@@ -180,6 +192,15 @@ impl InPlace {
             orig.with_file_name(name)
         });
 
+        // On the disk before the original goes, or a power cut could leave neither. Some network drives can't do it.
+        match temp.as_file().sync_all() {
+            Err(e) if !matches!(e.kind(), ErrorKind::Unsupported | ErrorKind::InvalidInput) => {
+                return Err(e)
+                    .map_err_context(|| format!("error writing the new text of {}", orig.quote()));
+            }
+            _ => {}
+        }
+
         // Closed before it moves. From here on the new text stays, whatever happens.
         self.output = OutputBuffer::new(Box::new(stdout()));
         let (file, new) = temp
@@ -189,9 +210,9 @@ impl InPlace {
         drop(file);
         replace(&orig, &new, backup.as_deref()).map_err_context(|| {
             format!(
-                "error replacing {}; the new text is in {}",
+                "error replacing {}; {}",
                 orig.quote(),
-                new.quote()
+                what_is_left(&orig, &new, backup.as_deref())
             )
         })?;
 
@@ -266,6 +287,25 @@ mod tests {
 
         assert_eq!(read_file(file.path()), "new content\n");
         assert_eq!(read_file(backup.path()), "original\n");
+    }
+
+    /// The original has its backup name already, and the new text can't follow.
+    #[test]
+    fn test_half_replaced_names_both_texts() {
+        let temp = TempDir::new().unwrap();
+        let (file, new, backup) = (temp.child("f"), temp.child("gone"), temp.child("f.bak"));
+        write_original(file.path(), "original\n");
+
+        replace(file.path(), new.path(), Some(backup.path())).unwrap_err();
+        let left = what_is_left(file.path(), new.path(), Some(backup.path()));
+
+        assert!(left.starts_with("the old text is in "), "{left}");
+        assert!(left.contains("f.bak"), "{left}");
+        assert_eq!(read_file(backup.path()), "original\n");
+        // Nothing has moved: only the new text is somewhere else.
+        fs::rename(backup.path(), file.path()).unwrap();
+        let left = what_is_left(file.path(), new.path(), Some(backup.path()));
+        assert!(left.starts_with("the new text is in "), "{left}");
     }
 
     #[cfg(unix)]

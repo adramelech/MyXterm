@@ -11,7 +11,8 @@ programs), applies `myxterm.patch` and compares the result with this directory f
 
 1. `sed -i` never deletes a file before its new text is in place (`src/sed/in_place.rs`). Upstream deletes the original on Windows
    and then moves the temporary file; when that move fails, it deletes the temporary file too, and both texts are gone. Now
-   the temporary file is moved over the original in one step. If that fails, it stays and the message names it.
+   the temporary file is moved over the original in one step. If that fails, it stays and the message names it,
+   and the old text too when that has its backup name already. The new text is written to the disk before the move.
 2. `REPLACE_FILE`, in the same file: the program that sed lives in may bring a better way to replace a file. Ours keeps the
    file's rights and data streams (`src/files.rs` of `myxterm-unix`).
 3. On Windows `sed -i 'file.'` and `w file.` are refused: Windows drops the dot, so another file would be changed

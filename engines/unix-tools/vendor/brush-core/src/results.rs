@@ -301,21 +301,21 @@ impl ExecutionSpawnResult {
         self,
         params: &crate::ExecutionParameters,
     ) -> Result<ExecutionWaitResult, error::Error> {
-        let started = match &self {
-            Self::StartedProcess(child) => child.started().zip(Some(child.pid())),
+        let start = match &self {
+            Self::StartedProcess(child) => child.start().zip(Some(child.pid())),
             _ => None,
         };
-        let Some(((started, end), id)) = started else {
+        let Some((start, id)) = start else {
             return self.wait().await;
         };
-        let program = params.interruptible.wait_for_program(started, id.map(i32::cast_unsigned));
+        let program = params.interruptible.wait_for_program(&start, id.map(i32::cast_unsigned));
         let mut waiting = std::pin::pin!(self.wait());
         let waited = match &program {
             Some(program) => tokio::select! {
                 biased;
                 waited = &mut waiting => waited?,
                 () = program.missed() => {
-                    end.notify_one();
+                    start.end.notify_one();
                     waiting.await?
                 }
             },

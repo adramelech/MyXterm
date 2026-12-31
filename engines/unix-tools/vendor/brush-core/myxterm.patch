@@ -257,10 +257,10 @@ index 58e6397..c1fae69 100644
              .set_fd(OpenFiles::STDIN_FD, stdin_reader.into());
 diff --git b/src/interrupt.rs b/src/interrupt.rs
 new file mode 100644
-index 0000000..7dce16b
+index 0000000..d694492
 --- /dev/null
 +++ b/src/interrupt.rs
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,237 @@
 +// Modified by the MyXterm project; see MYXTERM_PATCH.md. (This file is new.)
 +//! Ctrl+C on Windows: ends the command line that is running, never the shell.
 +//!
@@ -279,14 +279,19 @@ index 0000000..7dce16b
 +//!   Python prompt), the script goes on.
 +//! * A program that has only just been started may not be attached to the console yet: Windows then
 +//!   doesn't tell it. Without more, `while :; do date; done` would lose about every third Ctrl+C, and
-+//!   `sleep 100` would sleep on. So the command line ends when a program younger than [`YOUNG`] does,
-+//!   and one that wasn't attached is ended by force after [`GRACE`].
++//!   `sleep 100` would sleep on. So the command line ends when a program younger than [`YOUNG`] does.
++//!   If it still runs after [`GRACE`], everybody is told once more ([`SEND_AGAIN`]): it may have been
++//!   attached a moment too late, which nobody can see. If it wasn't attached at all, it is ended by
++//!   force after that.
++//! * A program with a window of its own (`notepad`) is never attached, whenever the key comes. It isn't
++//!   ended by force, because it may hold text that nobody has saved: the shell waits for it.
 +//!
 +//! "Ends" means: each pipeline that starts or finishes afterwards reports status 130 and leaves the
 +//! function or script around it. Background lists never look.
 +
++use std::path::{Path, PathBuf};
 +use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
-+use std::sync::{LazyLock, Mutex, PoisonError};
++use std::sync::{LazyLock, Mutex, OnceLock, PoisonError};
 +use std::time::{Duration, Instant};
 +
 +const YOUNG: Duration = Duration::from_millis(500);
@@ -303,6 +308,9 @@ index 0000000..7dce16b
 +static START: LazyLock<Instant> = LazyLock::new(Instant::now);
 +/// The processes that were attached to the console then.
 +static ATTACHED: Mutex<Option<Vec<u32>>> = Mutex::new(None);
++/// Sends Ctrl+C once more to every process of the console. The handler must not call [`pressed`] for it.
++/// Set by the program that installs the handler.
++pub static SEND_AGAIN: OnceLock<fn()> = OnceLock::new();
 +/// Wakes those who wait for a program.
 +static PRESS: tokio::sync::Notify = tokio::sync::Notify::const_new();
 +
@@ -349,10 +357,10 @@ index 0000000..7dce16b
 +            .is_some_and(|start| start != STOPS.load(Ordering::SeqCst))
 +    }
 +
-+    /// Notes that a program, started at `started`, is about to be waited for in the foreground.
++    /// Notes that a program is about to be waited for in the foreground.
 +    pub(crate) fn wait_for_program(
 +        self,
-+        started: Instant,
++        start: &Start,
 +        id: Option<u32>,
 +    ) -> Option<ForegroundProgram> {
 +        self.0?;
@@ -360,17 +368,57 @@ index 0000000..7dce16b
 +        Some(ForegroundProgram {
 +            command_line: self,
 +            pressed_before: PRESSED.load(Ordering::SeqCst),
-+            started: milliseconds(started),
++            begun: milliseconds(start.begun),
++            started: milliseconds(start.started),
++            program: start.program.clone(),
 +            id,
 +        })
 +    }
++}
++
++/// How a program was started.
++pub(crate) struct Start {
++    /// Before Windows was asked. That can take long: a virus scanner may read the program first.
++    pub begun: Instant,
++    /// When the program was there.
++    pub started: Instant,
++    pub program: PathBuf,
++    /// Ends the program by force.
++    pub end: tokio::sync::Notify,
++}
++
++/// Whether the file is a program with a window of its own. So is, to be safe, one that can't be read,
++/// such as the names Windows gives to programs of its Store. A file that is no `.exe` is a batch file.
++fn has_a_window(program: &Path) -> bool {
++    use std::io::{Read as _, Seek as _, SeekFrom};
++    const WINDOWS_GUI: u16 = 2;
++
++    let subsystem = || -> std::io::Result<Option<u16>> {
++        let mut file = std::fs::File::open(program)?;
++        let mut mark = [0; 2];
++        file.read_exact(&mut mark)?;
++        if mark != *b"MZ" {
++            return Ok(None);
++        }
++        let mut header = [0; 4];
++        file.seek(SeekFrom::Start(0x3C))?;
++        file.read_exact(&mut header)?;
++        // The signature (4 bytes), the file header (20), and 68 bytes into the optional header.
++        file.seek(SeekFrom::Start(u64::from(u32::from_le_bytes(header)) + 92))?;
++        let mut subsystem = [0; 2];
++        file.read_exact(&mut subsystem)?;
++        Ok(Some(u16::from_le_bytes(subsystem)))
++    };
++    subsystem().map_or(true, |found| found == Some(WINDOWS_GUI))
 +}
 +
 +/// A program that is being waited for in the foreground.
 +pub(crate) struct ForegroundProgram {
 +    command_line: Interruptible,
 +    pressed_before: u64,
++    begun: u64,
 +    started: u64,
++    program: PathBuf,
 +    id: Option<u32>,
 +}
 +
@@ -378,11 +426,13 @@ index 0000000..7dce16b
 +    /// Whether Ctrl+C was pressed while the program was starting or soon after.
 +    fn is_early(&self) -> bool {
 +        // Between two looks of the shell, while it was starting the program.
-+        self.command_line.is_interrupted()
-+            || PRESSED_AT
-+                .load(Ordering::SeqCst)
-+                .checked_sub(self.started)
-+                .is_some_and(|after| u128::from(after) < YOUNG.as_millis())
++        self.command_line.is_interrupted() || self.was_young()
++    }
++
++    fn was_young(&self) -> bool {
++        let pressed = PRESSED_AT.load(Ordering::SeqCst);
++        pressed >= self.begun
++            && u128::from(pressed.saturating_sub(self.started)) < YOUNG.as_millis()
 +    }
 +
 +    /// Whether Ctrl+C came so early that Windows didn't tell the program.
@@ -395,19 +445,29 @@ index 0000000..7dce16b
 +                    .as_ref()
 +                    .is_some_and(|attached| !attached.contains(&id))
 +            })
++            && !has_a_window(&self.program)
 +    }
 +
 +    /// Returns when the program has to be ended because it has missed Ctrl+C.
 +    pub(crate) async fn missed(&self) {
++        let grace = || tokio::task::spawn_blocking(|| std::thread::sleep(GRACE));
 +        loop {
 +            let mut press = std::pin::pin!(PRESS.notified());
 +            press.as_mut().enable();
-+            if self.is_missed() {
-+                break;
++            if self.is_early() {
++                let _ = grace().await;
++                if self.was_young()
++                    && let Some(send_again) = SEND_AGAIN.get()
++                {
++                    send_again();
++                    let _ = grace().await;
++                }
++                if self.is_missed() {
++                    return;
++                }
 +            }
 +            press.await;
 +        }
-+        let _ = tokio::task::spawn_blocking(|| std::thread::sleep(GRACE)).await;
 +    }
 +
 +    /// Notes that the program ended, with status 130 or not.
@@ -415,7 +475,7 @@ index 0000000..7dce16b
 +        if self.command_line.is_interrupted() {
 +            return;
 +        }
-+        if self.is_early() {
++        if self.is_early() && (interrupted || !has_a_window(&self.program)) {
 +            STOPS.fetch_add(1, Ordering::SeqCst);
 +            return;
 +        }
@@ -469,7 +529,7 @@ index 25e5c9a..7194223 100644
  pub mod jobs;
  mod keywords;
 diff --git a/src/processes.rs b/src/processes.rs
-index 334c3a4..42491c0 100644
+index 334c3a4..91da404 100644
 --- a/src/processes.rs
 +++ b/src/processes.rs
 @@ -1,3 +1,4 @@
@@ -481,8 +541,8 @@ index 334c3a4..42491c0 100644
      pid: Option<sys::process::ProcessId>,
      /// If available, the process group ID of the child.
      pgid: Option<sys::process::ProcessId>,
-+    /// If it's a native process of the shell's: when it was started, and what ends it by force.
-+    started: Option<(std::time::Instant, std::sync::Arc<tokio::sync::Notify>)>,
++    /// If it's a native process of the shell's: how it was started, and what ends it by force.
++    start: Option<std::sync::Arc<crate::interrupt::Start>>,
  }
  
  impl ChildProcess {
@@ -490,36 +550,30 @@ index 334c3a4..42491c0 100644
              exec_future: std::sync::Mutex::new(Box::pin(future)),
              pid: None,
              pgid: None,
-+            started: None,
++            start: None,
          }
      }
  
-@@ -59,6 +63,23 @@ impl ChildProcess {
+@@ -59,6 +63,17 @@ impl ChildProcess {
          self
      }
  
-+    /// Notes when the process was started and what ends it by force; see [`crate::interrupt`].
++    /// Notes how the process was started and what ends it by force; see [`crate::interrupt`].
 +    #[must_use]
-+    pub(crate) fn started_at(
-+        mut self,
-+        at: std::time::Instant,
-+        end: std::sync::Arc<tokio::sync::Notify>,
-+    ) -> Self {
-+        self.started = Some((at, end));
++    pub(crate) fn with_start(mut self, start: std::sync::Arc<crate::interrupt::Start>) -> Self {
++        self.start = Some(start);
 +        self
 +    }
 +
-+    pub(crate) fn started(
-+        &self,
-+    ) -> Option<(std::time::Instant, std::sync::Arc<tokio::sync::Notify>)> {
-+        self.started.clone()
++    pub(crate) fn start(&self) -> Option<std::sync::Arc<crate::interrupt::Start>> {
++        self.start.clone()
 +    }
 +
      /// Returns the process's ID, if it's a native process of the shell's.
      pub const fn pid(&self) -> Option<sys::process::ProcessId> {
          self.pid
 diff --git a/src/results.rs b/src/results.rs
-index e3af51f..738e04b 100644
+index e3af51f..a72c377 100644
 --- a/src/results.rs
 +++ b/src/results.rs
 @@ -1,3 +1,4 @@
@@ -551,21 +605,21 @@ index e3af51f..738e04b 100644
 +        self,
 +        params: &crate::ExecutionParameters,
 +    ) -> Result<ExecutionWaitResult, error::Error> {
-+        let started = match &self {
-+            Self::StartedProcess(child) => child.started().zip(Some(child.pid())),
++        let start = match &self {
++            Self::StartedProcess(child) => child.start().zip(Some(child.pid())),
 +            _ => None,
 +        };
-+        let Some(((started, end), id)) = started else {
++        let Some((start, id)) = start else {
 +            return self.wait().await;
 +        };
-+        let program = params.interruptible.wait_for_program(started, id.map(i32::cast_unsigned));
++        let program = params.interruptible.wait_for_program(&start, id.map(i32::cast_unsigned));
 +        let mut waiting = std::pin::pin!(self.wait());
 +        let waited = match &program {
 +            Some(program) => tokio::select! {
 +                biased;
 +                waited = &mut waiting => waited?,
 +                () = program.missed() => {
-+                    end.notify_one();
++                    start.end.notify_one();
 +                    waiting.await?
 +                }
 +            },
@@ -622,7 +676,7 @@ index 4589c3b..1c61b38 100644
          } else {
              self.working_dir().join(path)
 diff --git a/src/sys/tokio_process.rs b/src/sys/tokio_process.rs
-index 14730d6..dfc1a8e 100644
+index 14730d6..c556126 100644
 --- a/src/sys/tokio_process.rs
 +++ b/src/sys/tokio_process.rs
 @@ -1,9 +1,8 @@
@@ -636,17 +690,27 @@ index 14730d6..dfc1a8e 100644
  use crate::{
      ExecutionResult, ShellFd,
      openfiles::OpenFiles,
-@@ -25,7 +24,8 @@ pub(crate) fn spawn(command: LaunchRequest) -> std::io::Result<ChildProcess> {
+@@ -22,10 +21,18 @@ pub(crate) fn spawn(command: LaunchRequest) -> std::io::Result<ChildProcess> {
+     let process_group = command.process_group;
+     // See `CreateOptions::kill_external_commands_on_drop` (false for ordinary shells).
+     let kill_on_drop = command.kill_on_drop;
++    let program = command.working_dir.join(&command.program);
  
      let mut command = tokio::process::Command::from(compose_std_command(command)?);
      command.kill_on_drop(kill_on_drop);
 -    let child = command.spawn()?;
-+    let started = std::time::Instant::now();
++    let begun = std::time::Instant::now();
 +    let mut child = command.spawn()?;
++    let start = std::sync::Arc::new(crate::interrupt::Start {
++        begun,
++        started: std::time::Instant::now(),
++        program,
++        end: tokio::sync::Notify::new(),
++    });
  
      #[expect(clippy::cast_possible_wrap)]
      let pid = child.id().map(|id| id as ProcessId);
-@@ -39,10 +39,22 @@ pub(crate) fn spawn(command: LaunchRequest) -> std::io::Result<ChildProcess> {
+@@ -39,10 +46,21 @@ pub(crate) fn spawn(command: LaunchRequest) -> std::io::Result<ChildProcess> {
          ProcessGroup::New { .. } | ProcessGroup::NewSession => pid,
      };
  
@@ -655,21 +719,20 @@ index 14730d6..dfc1a8e 100644
 -        .map(|output| output.map(ExecutionResult::from));
 -    Ok(ChildProcess::from_future(exited).native_child(pid, pgid))
 +    // MyXterm: Ctrl+C can come before Windows tells the new process of it (see `crate::interrupt`).
-+    let end = std::sync::Arc::new(tokio::sync::Notify::new());
-+    let ended = end.clone();
++    let ended = start.clone();
 +    let exited = async move {
 +        tokio::select! {
 +            biased;
 +            status = child.wait() => {
 +                status?;
 +            }
-+            () = ended.notified() => child.start_kill()?,
++            () = ended.end.notified() => child.start_kill()?,
 +        }
 +        child.wait_with_output().await.map(ExecutionResult::from)
 +    };
 +    Ok(ChildProcess::from_future(exited)
 +        .native_child(pid, pgid)
-+        .started_at(started, end))
++        .with_start(start))
  }
  
  /// Replaces the current process with a new one. Returns only if that fails, with

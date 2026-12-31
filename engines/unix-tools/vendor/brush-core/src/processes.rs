@@ -22,8 +22,8 @@ pub struct ChildProcess {
     pid: Option<sys::process::ProcessId>,
     /// If available, the process group ID of the child.
     pgid: Option<sys::process::ProcessId>,
-    /// If it's a native process of the shell's: when it was started, and what ends it by force.
-    started: Option<(std::time::Instant, std::sync::Arc<tokio::sync::Notify>)>,
+    /// If it's a native process of the shell's: how it was started, and what ends it by force.
+    start: Option<std::sync::Arc<crate::interrupt::Start>>,
 }
 
 impl ChildProcess {
@@ -40,7 +40,7 @@ impl ChildProcess {
             exec_future: std::sync::Mutex::new(Box::pin(future)),
             pid: None,
             pgid: None,
-            started: None,
+            start: None,
         }
     }
 
@@ -63,21 +63,15 @@ impl ChildProcess {
         self
     }
 
-    /// Notes when the process was started and what ends it by force; see [`crate::interrupt`].
+    /// Notes how the process was started and what ends it by force; see [`crate::interrupt`].
     #[must_use]
-    pub(crate) fn started_at(
-        mut self,
-        at: std::time::Instant,
-        end: std::sync::Arc<tokio::sync::Notify>,
-    ) -> Self {
-        self.started = Some((at, end));
+    pub(crate) fn with_start(mut self, start: std::sync::Arc<crate::interrupt::Start>) -> Self {
+        self.start = Some(start);
         self
     }
 
-    pub(crate) fn started(
-        &self,
-    ) -> Option<(std::time::Instant, std::sync::Arc<tokio::sync::Notify>)> {
-        self.started.clone()
+    pub(crate) fn start(&self) -> Option<std::sync::Arc<crate::interrupt::Start>> {
+        self.start.clone()
     }
 
     /// Returns the process's ID, if it's a native process of the shell's.
