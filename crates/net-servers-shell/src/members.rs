@@ -1,13 +1,14 @@
 //! Who is in a session (Unix). A shell with job control puts each job into a process group of its own, so its session is
 //! what belongs to a guest, not its group.
 
-use rustix::process::{Pid, getsid};
+use rustix::process::Pid;
 
 /// The living processes of session `sid`, without its leader. Who left the session on purpose (`setsid`) isn't there.
 pub fn of(sid: Pid) -> Vec<Pid> {
+    let sid_is = sid.as_raw_nonzero().get();
     all()
         .into_iter()
-        .filter(|p| *p != sid && getsid(Some(*p)) == Ok(sid) && !gone(*p))
+        .filter(|p| *p != sid && session(*p) == Some(sid_is))
         .collect()
 }
 
@@ -22,15 +23,22 @@ fn all() -> Vec<Pid> {
         .collect()
 }
 
-/// It ended, but nobody collected it yet: nothing can and nothing must be done about it.
+/// Not by `getsid` of rustix: the kernel's own threads are in session 0, which it takes for impossible.
 #[cfg(target_os = "linux")]
-fn gone(p: Pid) -> bool {
-    let stat = std::fs::read_to_string(format!("/proc/{}/stat", p.as_raw_nonzero()));
-    // The name before the state is in brackets and may hold anything.
-    stat.is_ok_and(|s| {
-        s.rsplit_once(") ")
-            .is_some_and(|(_, r)| r.starts_with(['Z', 'X']))
-    })
+fn session(p: Pid) -> Option<i32> {
+    session_in(&std::fs::read_to_string(format!("/proc/{}/stat", p.as_raw_nonzero())).ok()?)
+}
+
+/// `123 (name) S parent group session ...`. `None` also for one that ended and only waits to be collected: nothing can
+/// and nothing must be done about it.
+#[cfg(any(target_os = "linux", test))]
+fn session_in(stat: &str) -> Option<i32> {
+    // The name may hold anything, brackets too.
+    let mut words = stat.rsplit_once(") ")?.1.split(' ');
+    match words.next()? {
+        "Z" | "X" => None,
+        _ => words.nth(2)?.parse().ok(),
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -40,8 +48,11 @@ fn all() -> Vec<Pid> {
 
 /// macOS gives no list entry for those that only wait to be collected, but it may take a moment.
 #[cfg(target_os = "macos")]
-fn gone(_: Pid) -> bool {
-    false
+#[allow(unsafe_code)]
+fn session(p: Pid) -> Option<i32> {
+    // SAFETY: a plain call with a number.
+    let sid = unsafe { libc::getsid(p.as_raw_nonzero().get()) };
+    (sid > 0).then_some(sid)
 }
 
 /// `<sys/proc_info.h>`.
@@ -68,6 +79,21 @@ fn all() -> Vec<Pid> {
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-fn gone(_: Pid) -> bool {
-    false
+fn session(_: Pid) -> Option<i32> {
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_session_out_of_the_kernels_line() {
+        assert_eq!(session_in("812 (sh) S 1 812 811 34816 900 0"), Some(811));
+        assert_eq!(session_in("9 (a) b) S 1) R 1 9 7 0 -1"), Some(7));
+        // A thread of the kernel.
+        assert_eq!(session_in("2 (kthreadd) S 0 0 0 0 -1"), Some(0));
+        assert_eq!(session_in("5 (sh) Z 1 5 5 0 -1"), None);
+        assert_eq!(session_in("5 (sh"), None);
+    }
 }
