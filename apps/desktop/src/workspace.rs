@@ -76,6 +76,9 @@ mod pane_split;
 #[cfg(test)]
 #[path = "panel_tests.rs"]
 mod panel_tests;
+#[cfg(all(test, unix))]
+#[path = "password_manager_tests.rs"]
+mod password_manager_tests;
 #[cfg(all(test, target_os = "macos"))]
 #[path = "picture_tests.rs"]
 mod picture_tests;
@@ -6227,7 +6230,7 @@ impl Workspace {
             }
         }
         self.wsp.queue.remove(key);
-        self.wsp.pressed.remove(&key);
+        self.wsp.pressed.take(key, std::time::Instant::now());
         // A web tab's key is its view's entity id: it no longer counts against the live-page cap (review S3).
         self.web_live.remove(key);
         self.web_ids.retain(|id, _| id.as_u64() != key);
@@ -22865,7 +22868,7 @@ mod open_split_ui_tests {
     fn pressed_child(cx: &mut TestAppContext) {
         use myxterm_sessions::workspaces::{SavedPane, SavedTab, SavedWorkspace};
         workspaces_view::PARKED_PANES.with(|p| p.set(true));
-        let (ws, cx) = open(cx, 5);
+        let (ws, cx) = open(cx, 12);
         let ids = saved_ids(&ws, cx);
         let seen = |cx: &mut VisualTestContext| {
             cx.run_until_parked();
@@ -22899,6 +22902,13 @@ mod open_split_ui_tests {
             assert!(!ws.pressed && ws.wsp.pressed.is_empty(), "nothing is left");
         });
         assert_eq!(seen(cx), [true], "its own Connect");
+        // PASSWORD_MANAGERS_CODE_R1, S3: a mark goes with its place in the queue.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.open_many(&ids[4..], window, cx);
+            assert!(ws.wsp.queue.waiting() > 0 && !ws.wsp.pressed.is_empty());
+            ws.queue_cancel(cx);
+            assert!(ws.wsp.pressed.is_empty());
+        });
         workspaces_view::PARKED_PANES.with(|p| p.set(false));
     }
 

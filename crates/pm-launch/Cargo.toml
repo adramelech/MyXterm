@@ -2,13 +2,17 @@
 name = "myxterm-pm-launch"
 version = "0.1.0"
 publish = false
-description = "MyXterm: checks a password manager's command-line program on Windows and runs it once, in a job that ends it and its helpers; its only unsafe is these Windows calls"
+description = "MyXterm: starts a password manager's command-line program with three handles and no other, without a terminal; on Windows it also checks the file and runs it in a job that ends it and its helpers; its only unsafe is these OS calls"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
 zeroize = "1.9"
+
+# The session and the descriptors of the child (src/unix.rs).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 # The reviewed unsafe surface is src/win.rs. The windows-sys version already in the graph.
 [target.'cfg(windows)'.dependencies]

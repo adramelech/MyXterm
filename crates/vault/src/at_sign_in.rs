@@ -5,7 +5,7 @@
 //! Every way through it ends in [`Phase::Done`] or [`Phase::Stopped`]. From [`Phase::Stopped`] only a person leads on: no state
 //! leads to another login, a stored password or a second try by itself.
 
-use crate::external::{CliText, Problem, TrustProblem};
+use crate::external::{Problem, Told, TrustProblem};
 use crate::{Error, ProviderKind};
 use std::time::Duration;
 
@@ -23,7 +23,7 @@ pub enum Stop {
     NotSignedIn,
     /// The person refused in the manager's own window.
     Denied,
-    /// The typed database password was wrong, twice.
+    /// The typed database password was wrong, twice, or the database needs a key file as well: KeePassXC says the same.
     WrongPassword,
     /// The manager's program isn't on this computer (any more).
     ProgramMissing,
@@ -41,6 +41,10 @@ pub enum Stop {
     Refused,
     /// A server refused it earlier, or in another tab.
     RefusedElsewhere,
+    /// Another tab sent the same password and its server never said whether it is right.
+    Unanswered,
+    /// The manager's app isn't running.
+    AppClosed,
     /// Not on this system, or not in this edition.
     Unavailable,
     /// Anything else the program ended with.
@@ -48,7 +52,7 @@ pub enum Stop {
 }
 
 impl Stop {
-    pub const ALL: [Stop; 15] = [
+    pub const ALL: [Stop; 17] = [
         Stop::TooSlow,
         Stop::Locked,
         Stop::NotSignedIn,
@@ -62,23 +66,15 @@ impl Stop {
         Stop::QueueFull,
         Stop::Refused,
         Stop::RefusedElsewhere,
+        Stop::Unanswered,
+        Stop::AppClosed,
         Stop::Unavailable,
         Stop::Failed,
     ];
 
     /// What `e` means for the person. `None`: not a matter of the manager (the login's host list, another user, the
     /// keychain); its own message is the right one.
-    ///
-    /// The words the program printed choose between two of our sentences here and nothing else: they come from outside, can
-    /// change with every version, and what they don't match is [`Stop::Failed`] (F16).
     pub fn of(e: &Error) -> Option<Stop> {
-        let said = |cli: &CliText, words: &[&str]| match cli {
-            CliText::Text(t) => {
-                let t = t.to_lowercase();
-                words.iter().any(|w| t.contains(w))
-            }
-            CliText::None | CliText::Withheld => false,
-        };
         Some(match e {
             Error::Timeout(_) => Stop::TooSlow,
             Error::Locked { .. } => Stop::Locked,
@@ -87,37 +83,22 @@ impl Stop {
             Error::Untrusted(_) => Stop::NotTrusted,
             Error::ChangedMeanwhile(_) | Error::SessionChanged => Stop::Changed,
             Error::Rejected(_) => Stop::RefusedElsewhere,
-            Error::Provider {
-                provider,
-                problem,
-                cli_text: cli,
-            } => match problem {
+            Error::Provider { problem, .. } => match problem {
                 Problem::Empty | Problem::BadValue | Problem::TooLong | Problem::TooLarge => {
                     Stop::NotAPassword
                 }
                 Problem::Busy => Stop::QueueFull,
                 Problem::UnsupportedOs => Stop::Unavailable,
                 Problem::SignedOut => Stop::NotSignedIn,
-                Problem::Start | Problem::Internal => Stop::Failed,
-                Problem::Exit(_) => match provider {
-                    ProviderKind::KeePassXc if said(cli, &["could not find entry"]) => Stop::NoItem,
-                    ProviderKind::KeePassXc if said(cli, &["invalid credentials"]) => {
-                        Stop::WrongPassword
-                    }
-                    ProviderKind::OnePassword if said(cli, &["dismissed", "denied"]) => {
-                        Stop::Denied
-                    }
-                    ProviderKind::OnePassword
-                        if said(cli, &["not currently signed in", "no accounts configured"]) =>
-                    {
-                        Stop::NotSignedIn
-                    }
-                    ProviderKind::OnePassword if said(cli, &["isn't an item", "isn't a vault"]) => {
-                        Stop::NoItem
-                    }
-                    ProviderKind::Bitwarden if said(cli, &["not found"]) => Stop::NoItem,
-                    _ => Stop::Failed,
+                Problem::Told(told) => match told {
+                    Told::NoItem => Stop::NoItem,
+                    Told::NoPassword => Stop::NotAPassword,
+                    Told::WrongPassword => Stop::WrongPassword,
+                    Told::Denied => Stop::Denied,
+                    Told::NotAnswered => Stop::TooSlow,
+                    Told::AppClosed => Stop::AppClosed,
                 },
+                Problem::Start | Problem::Internal | Problem::Exit(_) => Stop::Failed,
             },
             _ => return None,
         })
@@ -155,14 +136,15 @@ pub enum Event {
     Slow,
     /// The password came; `first`: no other tab tries it before.
     Fetched { first: bool },
-    /// The other tab didn't get to it in time: this one fetches for itself.
-    HeldTooLong,
     /// Every last check passed.
     Send,
     /// It ended without a password.
     Failed(Stop),
-    /// The person pressed Try again or Get it again.
+    /// The person pressed Try again, or gave a new session key. It says "look again", not "send it": who hadn't agreed yet
+    /// is still asked.
     Again,
+    /// The person pressed Get it again: that agrees to the fetch and to one more send to this server.
+    GetAgain,
 }
 
 /// What the person can press.
@@ -172,6 +154,8 @@ pub enum Choice {
     Allow,
     /// Use the typed database password.
     Unlock,
+    /// Use the pasted session key.
+    UseKey,
     /// Do the same again.
     TryAgain,
     /// The same for a password that a server refused: it may have been changed in the manager.
@@ -189,8 +173,10 @@ pub enum Choice {
 pub struct AtSignIn {
     kind: ProviderKind,
     phase: Phase,
-    /// The start of a try, for [`Event::Again`].
+    /// Nobody agreed yet, and somebody must. Only a button that names the send clears it.
     consent: bool,
+    /// The person asked for a refused password again.
+    again: bool,
     /// A wrong database password was typed once.
     wrong: bool,
 }
@@ -202,6 +188,7 @@ impl AtSignIn {
             kind,
             phase: Phase::Working,
             consent,
+            again: false,
             wrong: false,
         };
         s.phase = s.first();
@@ -224,6 +211,17 @@ impl AtSignIn {
         }
     }
 
+    /// The person asked for a password that a server refused: it may go to this server once more.
+    pub fn asked_again(&self) -> bool {
+        self.again
+    }
+
+    /// Bitwarden waits for a session key: the card has a field for it.
+    pub fn takes_session_key(&self) -> bool {
+        self.kind == ProviderKind::Bitwarden
+            && matches!(self.phase, Phase::Stopped(Stop::Locked | Stop::NotSignedIn))
+    }
+
     pub fn provider(&self) -> ProviderKind {
         self.kind
     }
@@ -237,23 +235,28 @@ impl AtSignIn {
     pub fn on(&mut self, e: Event) -> bool {
         use Phase::*;
         let next = match (self.phase, e) {
-            (Consent, Event::Allowed) => Working,
-            (DatabasePassword { .. }, Event::Typed) => Working,
+            (Consent, Event::Allowed) | (DatabasePassword { .. }, Event::Typed) => {
+                self.consent = false;
+                Working
+            }
             (Working, Event::Slow) => Slow,
             (Working | Slow, Event::Fetched { first: false }) => Holding,
             (Working | Slow, Event::Fetched { first: true }) => return true,
-            (Holding, Event::HeldTooLong) => Working,
             (Working | Slow | Holding, Event::Send) => Done,
             // Mistyped: asked once more, without a press in between.
-            (Working | Slow, Event::Failed(Stop::WrongPassword)) if !self.wrong => {
+            (Working | Slow, Event::Failed(Stop::WrongPassword))
+                if !self.wrong && self.kind == ProviderKind::KeePassXc =>
+            {
                 self.wrong = true;
                 DatabasePassword { again: true }
             }
             (Stopped(_) | Done, Event::Failed(_)) => return false,
             (_, Event::Failed(why)) => Stopped(why),
-            (Stopped(why), Event::Again) if !matches!(why, Stop::Changed) => {
-                // The press is the consent.
-                self.consent = false;
+            (Stopped(why), Event::Again | Event::GetAgain) if !matches!(why, Stop::Changed) => {
+                if e == Event::GetAgain {
+                    self.consent = false;
+                    self.again = true;
+                }
                 self.wrong = false;
                 self.first()
             }
@@ -275,11 +278,12 @@ impl AtSignIn {
                 Stop::ProgramMissing | Stop::NotTrusted => {
                     &[OpenCredentials, TryAgain, TypePassword, Cancel]
                 }
-                Stop::Refused | Stop::RefusedElsewhere => &[GetAgain, TypePassword, Cancel],
+                Stop::Refused | Stop::RefusedElsewhere | Stop::Unanswered => {
+                    &[GetAgain, TypePassword, Cancel]
+                }
                 Stop::Changed | Stop::Unavailable => &[TypePassword, Cancel],
-                // Its session key comes from the environment MyXterm was started in: trying again changes nothing.
-                Stop::Locked | Stop::NotSignedIn if self.kind == ProviderKind::Bitwarden => {
-                    &[TypePassword, Cancel]
+                Stop::Locked | Stop::NotSignedIn if self.takes_session_key() => {
+                    &[UseKey, TypePassword, Cancel]
                 }
                 _ => &[TryAgain, TypePassword, Cancel],
             },
@@ -304,10 +308,10 @@ mod tests {
         Event::Slow,
         Event::Fetched { first: true },
         Event::Fetched { first: false },
-        Event::HeldTooLong,
         Event::Send,
         Event::Failed(Stop::Denied),
         Event::Again,
+        Event::GetAgain,
     ];
 
     fn at(kind: ProviderKind, phase: Phase) -> AtSignIn {
@@ -366,7 +370,7 @@ mod tests {
                     let went = s.on(e);
                     assert_eq!(
                         went,
-                        e == Event::Again && why != Stop::Changed,
+                        matches!(e, Event::Again | Event::GetAgain) && why != Stop::Changed,
                         "{why:?} {e:?}"
                     );
                     assert!(s.phase() != Phase::Done && s.phase() != Phase::Holding);
@@ -379,8 +383,17 @@ mod tests {
                     "{why:?}"
                 );
                 // A button that does nothing is not offered.
-                let again = c.contains(&Choice::TryAgain) || c.contains(&Choice::GetAgain);
+                let again = [Choice::TryAgain, Choice::UseKey]
+                    .iter()
+                    .any(|b| c.contains(b));
                 assert!(!again || s.clone().on(Event::Again), "{why:?}");
+                let get = c.contains(&Choice::GetAgain);
+                assert!(!get || s.clone().on(Event::GetAgain), "{why:?}");
+                assert_eq!(
+                    s.takes_session_key(),
+                    c.contains(&Choice::UseKey),
+                    "{why:?}"
+                );
             }
         }
         let mut done = at(OnePassword, Phase::Done);
@@ -403,64 +416,68 @@ mod tests {
         }
     }
 
+    /// PASSWORD_MANAGERS_CODE_R1, M1: "Try again" says "look again". Only a button that names the send agrees to it.
     #[test]
-    fn one_that_was_held_too_long_starts_again() {
+    fn trying_again_is_no_consent() {
+        let stops = Stop::ALL.into_iter().filter(|w| *w != Stop::Changed);
+        for why in stops {
+            for kind in [OnePassword, Bitwarden] {
+                // It failed before anybody was asked, however often it is tried.
+                let mut s = AtSignIn::new(kind, true);
+                for _ in 0..2 {
+                    assert!(s.on(Event::Failed(why)) && s.on(Event::Again));
+                    assert_eq!(s.phase(), Phase::Consent, "{why:?}");
+                    assert!(!s.asked_again());
+                }
+                // Agreed once: a try after that needs no second question.
+                assert!(s.on(Event::Allowed) && s.on(Event::Failed(why)) && s.on(Event::Again));
+                assert_eq!(s.phase(), Phase::Working, "{why:?}");
+                // "Get it again" says what it does.
+                let mut s = AtSignIn::new(kind, true);
+                assert!(s.on(Event::Failed(why)) && s.on(Event::GetAgain));
+                assert_eq!(s.phase(), Phase::Working, "{why:?}");
+                assert!(s.asked_again());
+            }
+            let mut s = AtSignIn::new(KeePassXc, true);
+            assert!(s.on(Event::Typed) && s.on(Event::Failed(why)));
+            if s.phase() == Phase::Stopped(why) {
+                assert!(s.on(Event::Again));
+            }
+            assert!(matches!(s.phase(), Phase::DatabasePassword { .. }));
+        }
+    }
+
+    #[test]
+    fn one_that_was_held_can_send_or_stop() {
         let mut s = AtSignIn::new(OnePassword, false);
         assert!(s.on(Event::Fetched { first: false }));
         assert_eq!(s.phase(), Phase::Holding);
-        assert!(s.on(Event::HeldTooLong));
-        assert_eq!(s.phase(), Phase::Working);
-        assert!(s.on(Event::Fetched { first: true }) && s.on(Event::Send));
+        let mut left = s.clone();
+        assert!(s.on(Event::Send));
         assert_eq!(s.phase(), Phase::Done);
+        assert!(left.on(Event::Failed(Stop::Unanswered)));
+        assert!(!left.choices().contains(&Choice::TryAgain));
     }
 
     #[test]
     fn errors_become_the_right_words() {
-        let exit = |provider, text: &str| Error::Provider {
-            provider,
-            problem: Problem::Exit(Some(1)),
-            cli_text: CliText::Text(text.into()),
-        };
+        let of = |problem| crate::external::provider_err(OnePassword, problem);
         for (e, want) in [
             (Error::Timeout("x".into()), Stop::TooSlow),
             (Error::NotInstalled("x".into()), Stop::ProgramMissing),
             (Error::ChangedMeanwhile("x".into()), Stop::Changed),
             (Error::Rejected("x".into()), Stop::RefusedElsewhere),
-            (
-                exit(
-                    KeePassXc,
-                    "Error while reading the database: Invalid credentials were provided, please try again.",
-                ),
-                Stop::WrongPassword,
-            ),
-            (
-                exit(KeePassXc, "Could not find entry with path x/y."),
-                Stop::NoItem,
-            ),
-            (
-                exit(
-                    OnePassword,
-                    "authorization prompt dismissed, please try again",
-                ),
-                Stop::Denied,
-            ),
-            (
-                exit(OnePassword, "account is not currently signed in"),
-                Stop::NotSignedIn,
-            ),
-            (exit(Bitwarden, "Not found."), Stop::NoItem),
-            // Words of another manager, and words nobody knows.
-            (exit(Bitwarden, "invalid credentials"), Stop::Failed),
-            (exit(OnePassword, "something new"), Stop::Failed),
+            (of(Problem::SignedOut), Stop::NotSignedIn),
+            (of(Problem::Told(Told::NoItem)), Stop::NoItem),
+            (of(Problem::Told(Told::NoPassword)), Stop::NotAPassword),
+            (of(Problem::Told(Told::WrongPassword)), Stop::WrongPassword),
+            (of(Problem::Told(Told::Denied)), Stop::Denied),
+            (of(Problem::Told(Told::NotAnswered)), Stop::TooSlow),
+            (of(Problem::Told(Told::AppClosed)), Stop::AppClosed),
+            (of(Problem::Exit(Some(1))), Stop::Failed),
         ] {
             assert_eq!(Stop::of(&e), Some(want), "{e:?}");
         }
-        let withheld = Error::Provider {
-            provider: KeePassXc,
-            problem: Problem::Exit(Some(1)),
-            cli_text: CliText::Withheld,
-        };
-        assert_eq!(Stop::of(&withheld), Some(Stop::Failed));
         for problem in [Problem::Empty, Problem::BadValue, Problem::TooLong] {
             let e = crate::external::provider_err(OnePassword, problem);
             assert_eq!(Stop::of(&e), Some(Stop::NotAPassword));

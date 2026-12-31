@@ -19,9 +19,28 @@ pub(super) fn only_works(ask: &Ask) -> bool {
     of(ask).is_some_and(|m| !m.at.wants_a_person())
 }
 
-/// It has a field for the password of a database.
-pub(super) fn takes_password(ask: &Ask) -> bool {
-    of(ask).is_some_and(|m| matches!(m.at.phase(), Phase::DatabasePassword { .. }))
+/// The name of its masked field, where it has one: the password of a database, or Bitwarden's session key.
+pub(super) fn field_name(ask: &Ask) -> Option<&'static str> {
+    of(ask).and_then(name_of)
+}
+
+fn name_of(m: &ManagerCard) -> Option<&'static str> {
+    if matches!(m.at.phase(), Phase::DatabasePassword { .. }) {
+        Some(tr!(ctx = "sign-in card", "Password of the database"))
+    } else if m.at.takes_session_key() {
+        Some(tr!(ctx = "sign-in card", "Session key of Bitwarden"))
+    } else {
+        None
+    }
+}
+
+/// What the field's text answers. `None`: it isn't a session key, and goes nowhere.
+pub(super) fn typed(ask: &Ask, text: Secret) -> Option<Reply> {
+    if of(ask).is_some_and(|m| m.at.takes_session_key()) {
+        myxterm_vault::external::session_key(text.expose())?;
+        return Some(Reply::SessionKey(text));
+    }
+    Some(Reply::DatabasePassword(text))
 }
 
 fn title(m: &ManagerCard) -> String {
@@ -52,9 +71,11 @@ pub(super) fn text(m: &ManagerCard) -> String {
         ),
         Phase::DatabasePassword { .. } => tr!(
             safety,
-            "Password of the database {file}. It goes to {program} once and is not kept.",
+            "Password of the database {file}. It goes to {program} once and is not kept. MyXterm then gets the password of {user}@{host} from the database and sends it to this server.",
             file = database(),
-            program = program()
+            program = program(),
+            user = user,
+            host = host
         ),
         Phase::Working | Phase::Done => tr!(
             "Getting the password of {user}@{host} from {manager}…",
@@ -83,7 +104,8 @@ pub(super) fn text(m: &ManagerCard) -> String {
                 n = myxterm_vault::external::DEFAULT_TIMEOUT.as_secs()
             ),
             Stop::Locked if kind == ProviderKind::Bitwarden => tr!(
-                "Bitwarden is locked. Run `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
+                safety,
+                "Bitwarden is locked. Run `bw unlock --raw` in a terminal and paste here what it prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
             )
             .into(),
             Stop::Locked => tr!(
@@ -91,7 +113,12 @@ pub(super) fn text(m: &ManagerCard) -> String {
                 manager = manager
             ),
             Stop::NotSignedIn if kind == ProviderKind::Bitwarden => tr!(
-                "Nobody is signed in to Bitwarden's program. Run `bw login` and `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
+                safety,
+                "Nobody is signed in to Bitwarden's program. Run `bw login`, then `bw unlock --raw`, in a terminal and paste here what the second one prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+            )
+            .into(),
+            Stop::NotSignedIn if kind == ProviderKind::OnePassword => tr!(
+                "1Password's program has no account to ask. In the 1Password app, turn on Settings > Developer > Integrate with 1Password CLI, then try again."
             )
             .into(),
             Stop::NotSignedIn => tr!(
@@ -103,7 +130,7 @@ pub(super) fn text(m: &ManagerCard) -> String {
                 manager = manager
             ),
             Stop::WrongPassword => tr!(
-                "That isn't the password of the database {file}. Nothing was sent.",
+                "That isn't the password of the database {file}, or the database needs a key file as well, which MyXterm can't use yet. Nothing was sent.",
                 file = database()
             ),
             Stop::ProgramMissing => tr!(
@@ -140,6 +167,14 @@ pub(super) fn text(m: &ManagerCard) -> String {
                 "A server refused this password from {manager} a while ago, so it wasn't sent again. If it was changed there, get it again.",
                 manager = manager
             ),
+            Stop::Unanswered => tr!(
+                "Another tab sent this password from {manager} and its server never said whether it is right, so it wasn't sent again. If you are sure of it, get it again.",
+                manager = manager
+            ),
+            Stop::AppClosed => tr!(
+                "The {manager} app isn't running. Start it, then try again.",
+                manager = manager
+            ),
             Stop::Unavailable => tr!(
                 "MyXterm can't ask {manager} on this computer.",
                 manager = manager
@@ -154,6 +189,9 @@ pub(super) fn text(m: &ManagerCard) -> String {
 
 fn hint_text(m: &ManagerCard) -> &'static str {
     match m.at.phase() {
+        _ if m.at.takes_session_key() => {
+            tr!("Enter: use the key · Esc: cancel this connection")
+        }
         Phase::DatabasePassword { .. } => tr!("Enter: unlock · Esc: cancel this connection"),
         Phase::Working | Phase::Holding | Phase::Done => {
             tr!("The password is not shown and not kept.")
@@ -172,18 +210,34 @@ impl AuthPane {
         field: Option<gpui::AnyElement>,
         cx: &mut Context<Self>,
     ) -> CardParts {
-        let consent = m.at.phase() == Phase::Consent;
+        // The cards whose answer sends the password say which login it is.
+        let consent = matches!(
+            m.at.phase(),
+            Phase::Consent | Phase::DatabasePassword { .. }
+        );
         let wrong = m.at.phase() == Phase::DatabasePassword { again: true };
         let mut parts = CardParts::new(header("key", title(m), Some(&m.hop), self.prod))
             .body(said(text(m)))
-            .body_some(wrong.then(|| note_line(tr!("That password was wrong."))));
+            .body_some(wrong.then(|| {
+                note_line(tr!(
+                    "That password was wrong, or the database needs a key file as well."
+                ))
+            }))
+            .body_some(self.no_key.then(|| {
+                note_line(tr!(
+                    "That is no session key of Bitwarden, so it went nowhere. Paste what `bw unlock --raw` prints."
+                ))
+            }));
         if consent {
-            parts = parts.body(kv(
-                32,
-                tr!(ctx = "password manager card", "Login"),
-                m.login.clone(),
-                color::TEXT,
-            ));
+            parts = parts.body(
+                kv(
+                    32,
+                    tr!(ctx = "password manager card", "Login"),
+                    m.login.clone(),
+                    color::TEXT,
+                )
+                .debug_selector(|| "pm-login".into()),
+            );
         }
         // Which item: also while it is fetched, so that the manager's own window can be compared with it.
         if !matches!(m.at.phase(), Phase::Stopped(_) | Phase::Holding) {
@@ -236,12 +290,13 @@ impl AuthPane {
     }
 
     pub(super) fn manager_buttons(&self, m: &ManagerCard, cx: &mut Context<Self>) -> gpui::Div {
-        let typed = takes_password_of(m);
+        let typed = name_of(m).is_some();
         let mut row = div().flex().flex_wrap().justify_end().gap_2().pt_1();
         for (i, choice) in m.at.choices().iter().copied().enumerate() {
             let (id, icon_name, label) = match choice {
                 Choice::Allow => ("pm-allow", "key", tr!(button, "Get the password")),
                 Choice::Unlock => ("pm-unlock", "key", tr!(button, "Unlock and sign in")),
+                Choice::UseKey => ("pm-use-key", "key", tr!(button, "Use this key")),
                 Choice::TryAgain => (
                     "pm-again",
                     "refresh",
@@ -263,7 +318,7 @@ impl AuthPane {
                 ),
             };
             // Only the field's own button is what Enter does.
-            let primary = typed && choice == Choice::Unlock;
+            let primary = typed && matches!(choice, Choice::Unlock | Choice::UseKey);
             row = row.child(
                 Workspace::button(id, icon_name, label, primary)
                     .h(px(26.0))
@@ -277,7 +332,7 @@ impl AuthPane {
 
     fn choose(&mut self, choice: Choice, window: &mut Window, cx: &mut Context<Self>) {
         match choice {
-            Choice::Unlock => self.submit(Some(window), cx),
+            Choice::Unlock | Choice::UseKey => self.submit(Some(window), cx),
             Choice::Cancel => self.cancel(Some(window), cx),
             // The card stays: its program may be confirmed there, then "Try again" goes on here.
             Choice::OpenCredentials => cx.emit(AuthEvent::OpenCredentials),
@@ -286,10 +341,6 @@ impl AuthPane {
             }
         }
     }
-}
-
-fn takes_password_of(m: &ManagerCard) -> bool {
-    matches!(m.at.phase(), Phase::DatabasePassword { .. })
 }
 
 #[cfg(test)]
@@ -363,6 +414,7 @@ mod tests {
                 .map(|c| match c {
                     Choice::Allow => "pm-allow",
                     Choice::Unlock => "pm-unlock",
+                    Choice::UseKey => "pm-use-key",
                     Choice::TryAgain => "pm-again",
                     Choice::GetAgain => "pm-get-again",
                     Choice::OpenCredentials => "pm-credentials",
@@ -423,6 +475,53 @@ mod tests {
         match rx.try_recv() {
             Ok(Reply::DatabasePassword(s)) => assert_eq!(s.expose(), "typed-canary"),
             other => panic!("{other:?}"),
+        }
+    }
+    /// PASSWORD_MANAGERS_CODE_R1, S5: typing it is the consent, so the card says what is sent where, and for which login.
+    #[gpui::test]
+    fn the_database_card_says_where_the_password_goes(cx: &mut TestAppContext) {
+        let m = card(AtSignIn::new(ProviderKind::KeePassXc, true));
+        let t = text(&m);
+        assert!(t.contains("servers.kdbx") && t.contains("ops@db1"), "{t}");
+        assert!(t.contains("sends it to this server"), "{t}");
+        let (_pane, _rx, cx) = shown(m.at, cx);
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("pm-login").is_some());
+    }
+
+    /// PASSWORD_MANAGERS_CODE_R1, S8.
+    #[gpui::test]
+    fn a_session_key_is_pasted_masked_and_nothing_else_leaves_the_card(cx: &mut TestAppContext) {
+        let key = "aB3+/x9Z".repeat(11);
+        for why in [Stop::Locked, Stop::NotSignedIn] {
+            let at = AtSignIn::stopped(ProviderKind::Bitwarden, why);
+            assert!(!text(&card(at.clone())).contains("start MyXterm"));
+            let (pane, mut rx, cx) = shown(at, cx);
+            cx.run_until_parked();
+            assert!(cx.debug_bounds("pm-use-key").is_some());
+            let put = |t: &str, cx: &mut gpui::VisualTestContext| {
+                pane.update(cx, |p, cx| {
+                    let Some(Field::Secret(f)) = p.active.as_ref().and_then(|a| a.fields.first())
+                    else {
+                        panic!("a masked field");
+                    };
+                    f.update(cx, |f, cx| f.set_for_test(t, cx));
+                });
+                pane.update_in(cx, |p, w, cx| p.submit(Some(w), cx));
+            };
+            // A master password typed by mistake goes nowhere, and the card says so.
+            put("my master password", cx);
+            assert!(rx.try_recv().is_err());
+            pane.read_with(cx, |p, cx| {
+                assert!(p.no_key);
+                let a = p.active.as_ref().expect("the card stays");
+                assert!(a.fields[0].is_empty(cx), "wiped");
+            });
+            put(&format!("export BW_SESSION=\"{key}\""), cx);
+            match rx.try_recv() {
+                Ok(Reply::SessionKey(s)) => assert!(s.expose().contains(&key)),
+                other => panic!("{other:?}"),
+            }
         }
     }
 }

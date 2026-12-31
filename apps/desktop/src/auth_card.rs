@@ -278,8 +278,8 @@ fn decides_trust(ask: &Ask) -> bool {
         Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } | Ask::StartXServer { .. } => {
             true
         }
-        // What they lead to sends a password; only the database password is typed.
-        Ask::Manager(_) => !manager::takes_password(ask),
+        // What they lead to sends a password; only a database's password and a session key are typed.
+        Ask::Manager(_) => manager::field_name(ask).is_none(),
         Ask::SystemPassword { .. } | Ask::Sudo { .. } => false,
     }
 }
@@ -420,6 +420,8 @@ pub struct AuthPane {
     /// "What the program printed" on a password manager's card, and whether it is open.
     printed_focus: FocusHandle,
     printed_open: bool,
+    /// What was pasted for Bitwarden's session key isn't one; the field is empty again.
+    no_key: bool,
     /// A card left the pane without an answer from here: the keyboard goes where it belongs at the next draw.
     card_left: bool,
     /// "Send code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]).
@@ -495,6 +497,7 @@ impl AuthPane {
             button_focus: std::array::from_fn(|_| cx.focus_handle()),
             printed_focus: cx.focus_handle(),
             printed_open: false,
+            no_key: false,
             card_left: false,
             code_focus: [cx.focus_handle(), cx.focus_handle()],
             terminal_focus,
@@ -633,17 +636,16 @@ impl AuthPane {
                 };
                 fields.push(Field::Secret(cx.new(|cx| SecureInput::new(name, cx))))
             }
-            Ask::Manager(_) if manager::takes_password(&card.ask) => {
-                fields.push(Field::Secret(cx.new(|cx| {
-                    SecureInput::new(tr!(ctx = "sign-in card", "Password of the database"), cx)
-                })))
+            Ask::Manager(_) => {
+                if let Some(name) = manager::field_name(&card.ask) {
+                    fields.push(Field::Secret(cx.new(|cx| SecureInput::new(name, cx))));
+                }
             }
             Ask::ConfirmRelease { .. }
             | Ask::ConfirmProxyRelease { .. }
-            | Ask::Manager(_)
             | Ask::StartXServer { .. } => {}
         }
-        self.printed_open = false;
+        (self.printed_open, self.no_key) = (false, false);
         let remember = self.choices.start(card_hop(&card));
         let (remember, shared) = match &card.remember {
             RememberOffer::Update {
@@ -1057,7 +1059,17 @@ impl AuthPane {
                 None => return,
             },
             Ask::Manager(_) => match a.fields.first() {
-                Some(f) if !f.is_empty(cx) => Reply::DatabasePassword(f.take(cx)),
+                Some(f) if !f.is_empty(cx) => {
+                    let text = f.take(cx);
+                    match manager::typed(&a.card.ask, text) {
+                        Some(r) => r,
+                        None => {
+                            self.no_key = true;
+                            cx.notify();
+                            return;
+                        }
+                    }
+                }
                 _ => return, // nothing typed, or a state with buttons only
             },
             Ask::ConfirmRelease { .. }

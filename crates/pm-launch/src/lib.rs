@@ -1,5 +1,6 @@
-//! Runs a password manager's command-line program on Windows (VAULT-102, part 7 of the design). `std::process` can't do
-//! what is needed there: end a program together with the helpers it started, and give it three handles and no other.
+//! Starts a password manager's command-line program (VAULT-102). `std::process` can't do all that is needed: give it three
+//! handles and no other of MyXterm's, no terminal, and on Windows end it together with the helpers it started. macOS and
+//! Linux need one small step before the start (`unix.rs`); the rest of this text is about Windows (part 7 of the design).
 //!
 //! **Which file** ([`win::check`]): an absolute path to an `.exe`, never searched for by Windows; no script and no starter of
 //! Scoop, Chocolatey or WinGet ([`starter`]), because behind those another file runs than the one that was checked. The file and every folder
@@ -11,10 +12,12 @@
 //! it, with exactly the three pipes as its handles, no window, a working folder that only administrators can write, and the
 //! environment the caller gives, nothing else. Output is bounded and wiped; the wait ends with the time limit or the caller's cancel.
 //!
-//! What can be decided without Windows is here, with tests on every system. The unsafe calls are in `win.rs`.
+//! What can be decided without Windows is here, with tests on every system. The unsafe calls are in `win.rs` and `unix.rs`.
 
-#![cfg_attr(not(windows), forbid(unsafe_code))]
+#![cfg_attr(not(any(unix, windows)), forbid(unsafe_code))]
 
+#[cfg(unix)]
+pub mod unix;
 #[cfg(windows)]
 pub mod win;
 

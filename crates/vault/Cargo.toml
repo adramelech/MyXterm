@@ -26,6 +26,8 @@ percent-encoding = "2.3"
 myxterm-paths = { path = "../paths" }
 
 [target.'cfg(unix)'.dependencies]
+# The start of a password manager's program: no descriptor but its three, no terminal (VAULT-102).
+myxterm-pm-launch = { path = "../pm-launch" }
 myxterm-spawn-lock = { path = "../spawn-lock" }
 subtle = "2.6"
 nix = { version = "0.31", default-features = false, features = ["socket", "user", "poll", "fs", "signal", "term"] }

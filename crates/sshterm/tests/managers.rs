@@ -14,7 +14,7 @@ use myxterm_vault::at_sign_in::{Choice, Phase, Stop};
 use myxterm_vault::{
     BitwardenField, CliText, Credential, CredentialStore, Error, ExecIdentity, ExternalRef,
     FetchContext, Kind, MemoryStore, Problem, Provider, ProviderKind, Providers,
-    Secret as VaultSecret, Version,
+    Secret as VaultSecret, Version, external::Told,
 };
 use russh::MethodKind;
 use std::path::{Path, PathBuf};
@@ -35,6 +35,9 @@ struct Fake {
     kind: ProviderKind,
     runs: Arc<AtomicUsize>,
     locked: Arc<AtomicBool>,
+    missing: Arc<AtomicBool>,
+    /// The key a person pasted.
+    session: Arc<Mutex<Option<Vec<u8>>>>,
     confirmed: Mutex<Option<ExecIdentity>>,
     answer: Arc<Answering>,
 }
@@ -63,7 +66,14 @@ impl Provider for Fake {
         self.kind
     }
     fn identity(&self) -> Result<ExecIdentity, Error> {
-        Ok(program(self.kind))
+        match self.missing.load(Ordering::SeqCst) {
+            true => Err(Error::NotInstalled("not here".into())),
+            false => Ok(program(self.kind)),
+        }
+    }
+    fn set_session(&self, key: Option<VaultSecret>) {
+        self.locked.store(key.is_none(), Ordering::SeqCst);
+        *self.session.lock().unwrap() = key.map(|k| k.expose().to_vec());
     }
     fn confirmed(&self) -> Option<ExecIdentity> {
         self.confirmed.lock().unwrap().clone()
@@ -101,6 +111,8 @@ struct Lab {
     kind: ProviderKind,
     runs: Arc<AtomicUsize>,
     locked: Arc<AtomicBool>,
+    missing: Arc<AtomicBool>,
+    session: Arc<Mutex<Option<Vec<u8>>>>,
 }
 
 impl Lab {
@@ -120,12 +132,15 @@ impl Lab {
     ) -> Lab {
         let dir = tempfile::tempdir().unwrap();
         let (runs, locked) = (Arc::new(AtomicUsize::new(0)), Arc::default());
+        let (missing, session) = (Arc::default(), Arc::default());
         let answer: Arc<Answering> = Arc::new(answer);
         let fake = |k: ProviderKind| {
             Box::new(Fake {
                 kind: k,
                 runs: runs.clone(),
                 locked: Arc::clone(&locked),
+                missing: Arc::clone(&missing),
+                session: Arc::clone(&session),
                 confirmed: Mutex::default(),
                 answer: answer.clone(),
             }) as Box<dyn Provider>
@@ -170,6 +185,8 @@ impl Lab {
             kind,
             runs,
             locked,
+            missing,
+            session,
         }
     }
 
@@ -471,19 +488,13 @@ fn every_failure_has_its_state_and_sends_nothing() {
         (ONE, || Error::Timeout("x".into()), Stop::TooSlow),
         (
             ONE,
-            || failed(ONE, Problem::Exit(Some(1)), "authorization denied"),
+            || failed(ONE, Problem::Told(Told::Denied), "words"),
             Stop::Denied,
         ),
         (
             ONE,
-            || {
-                failed(
-                    ONE,
-                    Problem::Exit(Some(1)),
-                    "account is not currently signed in",
-                )
-            },
-            Stop::NotSignedIn,
+            || failed(ONE, Problem::Told(Told::AppClosed), ""),
+            Stop::AppClosed,
         ),
         (
             ProviderKind::Bitwarden,
@@ -610,8 +621,8 @@ fn database(n: usize, ctx: &FetchContext<'_>) -> Given {
         true => Ok(VaultSecret::from_slice(CANARY.as_bytes())),
         false => Err(Error::Provider {
             provider: ProviderKind::KeePassXc,
-            problem: Problem::Exit(Some(1)),
-            cli_text: CliText::Text("Invalid credentials were provided".into()),
+            problem: Problem::Told(Told::WrongPassword),
+            cli_text: CliText::None,
         }),
     }
 }
@@ -684,10 +695,20 @@ fn a_refused_password_is_never_sent_again_without_a_press() {
         Some(lab.store.clone()),
     );
     let (store, id) = (lab.store.clone(), lab.id.clone());
+    let (mut asked, looked) = (false, Arc::new(AtomicBool::new(false)));
+    let checked = looked.clone();
     let seen = pane(rx, None, move |m| match m.at.phase() {
         Phase::Stopped(Stop::Refused) => {
             assert!(store.lock().unwrap().is_rejected(&id));
+            asked = true;
             press(Choice::GetAgain)
+        }
+        // The press is for this sign-in: for every other tab the login stays refused until a server accepts it
+        // (PASSWORD_MANAGERS_CODE_R1, S4).
+        Phase::Working if asked => {
+            assert!(store.lock().unwrap().is_rejected(&id));
+            checked.store(true, Ordering::SeqCst);
+            None
         }
         _ => None,
     });
@@ -698,6 +719,7 @@ fn a_refused_password_is_never_sent_again_without_a_press() {
         (2, 1),
         "one press, one more"
     );
+    assert!(looked.load(Ordering::SeqCst));
     assert!(!lab.store.lock().unwrap().is_rejected(&lab.id));
 
     // Refused, then typed: the note names the manager, and no second copy is offered.
@@ -864,8 +886,9 @@ fn a_login_changed_meanwhile_isnt_sent() {
 #[test]
 fn the_rules_of_a_stored_password_hold_here_too() {
     let srv = server(CANARY);
-    // Another host, another user, a key accepted just now.
-    for case in ["host", "user", "key"] {
+    // Another host, another user, a key accepted just now, another port (the login is for the broker's).
+    let other = server(CANARY);
+    for case in ["host", "user", "key", "port"] {
         let hosts: &[&str] = match case {
             "host" => &["10.9.8.7"],
             _ => &["127.0.0.1"],
@@ -880,6 +903,9 @@ fn the_rules_of_a_stored_password_hold_here_too() {
             std::fs::write(&t.known_hosts[0], "").unwrap();
         }
         let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(lab.store.clone()));
+        if case == "port" {
+            t = lab.target(&other);
+        }
         let seen = pane(rx, None, |_| press(Choice::Allow));
         connect(&t, broker).unwrap_err();
         assert!(seen.phases().is_empty(), "{case}: {:?}", seen.phases());
@@ -887,6 +913,7 @@ fn the_rules_of_a_stored_password_hold_here_too() {
         assert!(seen.others().last().unwrap().len() > "Password | ".len());
     }
     assert_eq!(srv.count("auth:password"), 0);
+    assert_eq!(other.count("auth:password"), 0);
 }
 
 #[test]
@@ -979,4 +1006,354 @@ fn a_server_that_hung_up_meanwhile_is_named() {
         message.starts_with("The server ended the connection while 1Password was waiting."),
         "{message}"
     );
+}
+
+/// PASSWORD_MANAGERS_CODE_R1, M1: a stop before anybody agreed, then "Try again": the question that names the send still comes.
+#[test]
+fn trying_again_still_asks_before_anything_runs() {
+    let stops = [Stop::NotTrusted, Stop::Locked, Stop::ProgramMissing];
+    for case in ["ask", "prod", "presence"] {
+        for (stop, first) in stops.into_iter().flat_map(|s| [(s, true), (s, false)]) {
+            let what = format!("{case} {stop:?}, before the connection: {first}");
+            let srv = server(CANARY);
+            let lab = Lab::with(ONE, &["127.0.0.1"], stop != Stop::NotTrusted, gives(CANARY));
+            lab.locked.store(stop == Stop::Locked, Ordering::SeqCst);
+            (lab.missing).store(stop == Stop::ProgramMissing, Ordering::SeqCst);
+            let t = lab.target(&srv);
+            let mut sign_in = lab.sign_in(match case {
+                "ask" => Managers::Ask,
+                _ => Managers::OnConnect,
+            });
+            sign_in.prod = case == "prod";
+            sign_in.target.as_mut().unwrap().require_presence = case == "presence";
+            let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(lab.store.clone()));
+            let (store, runs) = (lab.store.clone(), lab.runs.clone());
+            let (locked, missing) = (lab.locked.clone(), lab.missing.clone());
+            let seen = pane(rx, None, move |m| match m.at.phase() {
+                Phase::Stopped(_) => {
+                    // Put right meanwhile.
+                    locked.store(false, Ordering::SeqCst);
+                    missing.store(false, Ordering::SeqCst);
+                    (store.lock().unwrap().confirm_provider(&program(ONE))).unwrap();
+                    press(Choice::TryAgain)
+                }
+                Phase::Consent => {
+                    assert_eq!(runs.load(Ordering::SeqCst), 0);
+                    press(Choice::Allow)
+                }
+                _ => None,
+            });
+            match first {
+                true => {
+                    let _session = open(&t, broker);
+                    wait_for("the shell", || srv.count("shell") == 1);
+                }
+                false => drop(connect(&t, broker).unwrap_or_else(|e| panic!("{what}: {e}"))),
+            }
+            assert_eq!(
+                seen.questions(),
+                [Phase::Stopped(stop), Phase::Consent],
+                "{what}"
+            );
+            assert_eq!(lab.runs(), 1, "{what}");
+        }
+    }
+}
+
+/// PASSWORD_MANAGERS_CODE_R1, S1: old gear hangs up on a wrong password. That is no reason for the next tab to send it.
+#[test]
+fn a_server_that_hangs_up_on_it_gets_it_once_however_many_tabs_wait() {
+    let srv = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            hang_up_on_password: true,
+            ..Default::default()
+        },
+    );
+    let lab = Lab::new(ONE, &["127.0.0.1"], after("old"));
+    let tabs = together(&lab, &lab.target(&srv), 5);
+    assert!(tabs.iter().all(|(ok, _)| !ok));
+    assert_eq!((lab.runs(), srv.count("auth:password")), (1, 1));
+    // The SSH library says "refused" for it, or that the connection is gone: the same for whoever waits.
+    let ends: Vec<Phase> = tabs.iter().flat_map(|(_, s)| s.questions()).collect();
+    assert_eq!(ends.len(), 4, "{ends:?}");
+    assert!(
+        ends.iter()
+            .all(|p| matches!(p, Phase::Stopped(Stop::Unanswered | Stop::RefusedElsewhere)))
+    );
+}
+
+/// The same finding: the tab that sent it is gone before the server answered.
+#[test]
+fn a_tab_that_ends_without_an_answer_doesnt_pass_the_turn_on() {
+    let srv = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password_answer_after: Some(Duration::from_secs(30)),
+            ..Default::default()
+        },
+    );
+    let lab = Lab::new(ONE, &["127.0.0.1"], after("old"));
+    let t = lab.target(&srv);
+    let tab = || {
+        let (broker, rx) = UiBroker::with_sign_in(
+            &t,
+            lab.sign_in(Managers::OnConnect),
+            Some(lab.store.clone()),
+        );
+        let seen = pane(rx, None, |m| match m.at.phase() {
+            Phase::Stopped(_) => press(Choice::Cancel),
+            _ => None,
+        });
+        (broker, seen)
+    };
+    let (broker, _first) = tab();
+    let cfg = t.connect_config();
+    let first = std::thread::spawn(move || {
+        myxterm_sshterm::runtime().unwrap().block_on(async {
+            let end = myxterm_ssh::connect(cfg, broker);
+            (tokio::time::timeout(Duration::from_secs(3), end).await).is_err()
+        })
+    });
+    wait_for("the first tab's fetch", || lab.runs() == 1);
+    let others: Vec<_> = (0..3)
+        .map(|_| {
+            let ((broker, seen), t) = (tab(), t.clone());
+            let h = std::thread::spawn(move || connect(&t, broker).is_ok());
+            (h, seen)
+        })
+        .collect();
+    assert!(first.join().unwrap(), "closed while the server thinks");
+    for (h, seen) in others {
+        assert!(!h.join().unwrap());
+        assert_eq!(seen.questions(), [Phase::Stopped(Stop::Unanswered)]);
+    }
+    assert_eq!((lab.runs(), srv.count("auth:password")), (1, 1));
+}
+
+/// The same finding: a server that takes longer than the ten seconds of a turn gets one more, not all of them.
+#[test]
+fn a_server_that_answers_late_gets_one_more_not_all() {
+    let srv = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some(CANARY.into()),
+            password_answer_after: Some(Duration::from_secs(14)),
+            ..Default::default()
+        },
+    );
+    let lab = Lab::new(ONE, &["127.0.0.1"], after("old"));
+    let mut t = lab.target(&srv);
+    t.timeout = Some(Duration::from_secs(50));
+    let tabs = together(&lab, &t, 5);
+    assert!(tabs.iter().all(|(ok, _)| !ok));
+    assert_eq!((lab.runs(), srv.count("auth:password")), (1, 2));
+    let ends: Vec<Phase> = tabs.iter().flat_map(|(_, s)| s.questions()).collect();
+    let of = |s| ends.iter().filter(|p| **p == Phase::Stopped(s)).count();
+    assert_eq!((of(Stop::Refused), of(Stop::RefusedElsewhere)), (2, 3));
+}
+
+/// PASSWORD_MANAGERS_CODE_R1, S2: refused once, then right as the first of two factors. The second is another question.
+#[test]
+fn the_second_factor_isnt_a_second_try_of_a_refused_password() {
+    let srv = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::KeyboardInteractive],
+            kbd_rounds: vec![("Password: ".into(), CANARY.into())],
+            kbd_prompts_per_round: 1,
+            kbd_then_password: true,
+            password: Some("second".into()),
+            ..Default::default()
+        },
+    );
+    let lab = Lab::new(ONE, &["127.0.0.1"], |n, _| {
+        Ok(VaultSecret::from_slice(match n {
+            1 => b"old",
+            _ => CANARY.as_bytes(),
+        }))
+    });
+    let t = lab.target(&srv);
+    let (broker, rx) = UiBroker::with_sign_in(
+        &t,
+        lab.sign_in(Managers::OnConnect),
+        Some(lab.store.clone()),
+    );
+    let mut stops = 0;
+    let seen = pane(rx, Some("second"), move |m| match m.at.phase() {
+        Phase::Stopped(_) => {
+            stops += 1;
+            press(match stops {
+                1 => Choice::GetAgain,
+                _ => Choice::Cancel,
+            })
+        }
+        _ => None,
+    });
+    connect(&t, broker).expect("signed in with both");
+    assert_eq!(seen.questions(), [Phase::Stopped(Stop::Refused)]);
+    assert_eq!(seen.others().len(), 1);
+    assert!(seen.others()[0].starts_with("Password"));
+    assert_eq!((lab.runs(), srv.count("auth:password")), (2, 1));
+}
+
+/// PASSWORD_MANAGERS_CODE_R1, S9: refused with one method, asked for with the other on the same connection. The engine tries the
+/// questions first, then the password.
+#[test]
+fn refused_with_one_method_it_isnt_sent_with_the_other_by_itself() {
+    let srv = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::KeyboardInteractive, MethodKind::Password],
+            kbd_rounds: vec![("Password: ".into(), "another".into())],
+            kbd_prompts_per_round: 1,
+            password: Some(CANARY.into()),
+            ..Default::default()
+        },
+    );
+    let lab = Lab::new(ONE, &["127.0.0.1"], gives(CANARY));
+    let t = lab.target(&srv);
+    let (broker, rx) = UiBroker::with_sign_in(
+        &t,
+        lab.sign_in(Managers::OnConnect),
+        Some(lab.store.clone()),
+    );
+    // Types something else at the questions until the engine turns to the password.
+    let seen = pane(rx, Some("typed"), |m| match m.at.phase() {
+        Phase::Stopped(_) => press(Choice::TypePassword),
+        _ => None,
+    });
+    connect(&t, broker).unwrap_err();
+    assert!(srv.count("auth:password:alice:bad") > 0, "it got there");
+    assert_eq!(srv.count("auth:password:alice:ok"), 0);
+    assert_eq!(lab.runs(), 1);
+    assert_eq!(seen.questions(), [Phase::Stopped(Stop::Refused)]);
+}
+
+/// PASSWORD_MANAGERS_CODE_R1, S9: the saved session is changed while a tab waits for another one's answer.
+#[test]
+fn a_session_changed_while_the_tab_is_held_gets_nothing() {
+    let srv = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some(CANARY.into()),
+            password_answer_after: Some(Duration::from_secs(3)),
+            ..Default::default()
+        },
+    );
+    let lab = Lab::new(ONE, &["127.0.0.1"], after(CANARY));
+    let t = lab.target(&srv);
+    let same = Arc::new(AtomicBool::new(true));
+    let tabs: Vec<_> = (0..2)
+        .map(|_| {
+            let mut sign_in = lab.sign_in(Managers::OnConnect);
+            let (now, flag, events) = (same.clone(), same.clone(), srv.log.clone());
+            sign_in.target.as_mut().unwrap().still =
+                myxterm_sshterm::broker::Still::new(move || now.load(Ordering::SeqCst));
+            let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(lab.store.clone()));
+            let seen = pane(rx, None, move |m| {
+                if m.at.phase() == Phase::Holding {
+                    // Once the first one sent it.
+                    wait_for("the password", || {
+                        (events.lock().unwrap().iter()).any(|e| e.starts_with("auth:password"))
+                    });
+                    flag.store(false, Ordering::SeqCst);
+                }
+                None
+            });
+            let t = t.clone();
+            (
+                std::thread::spawn(move || connect(&t, broker).is_ok()),
+                seen,
+            )
+        })
+        .collect();
+    let ends: Vec<(bool, Seen)> = (tabs.into_iter())
+        .map(|(h, seen)| (h.join().unwrap(), seen))
+        .collect();
+    assert_eq!(ends.iter().filter(|(ok, _)| *ok).count(), 1);
+    assert_eq!(srv.count("auth:password"), 1);
+    let (_, held) = ends.iter().find(|(ok, _)| !ok).unwrap();
+    assert!(held.phases().contains(&Phase::Holding));
+    assert!(held.others()[0].contains("wasn't sent: the saved session was changed"));
+}
+
+/// PASSWORD_MANAGERS_CODE_R1, S9: a jump host and the target, each with its own login in a manager.
+#[test]
+fn both_hops_are_settled_before_the_connection() {
+    let (jump, end) = (server(CANARY), server(CANARY));
+    let lab = Lab::new(ProviderKind::KeePassXc, &["127.0.0.1"], database);
+    let mut t = lab.target(&end);
+    t.known_hosts = vec![known(lab.dir.path(), &[&jump, &end])];
+    t.jumps = vec![Hop::new("127.0.0.1", jump.port(), "alice")];
+    let sign_in = SignIn {
+        jumps: vec![JumpCredential {
+            hop: 0,
+            host: "127.0.0.1".into(),
+            port: jump.port(),
+            user: "alice".into(),
+            plan: lab.plan(),
+            prod: false,
+        }],
+        ..lab.sign_in(Managers::OnConnect)
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(lab.store.clone()));
+    let hops = Arc::new(Mutex::new(Vec::new()));
+    let (asked, events) = (hops.clone(), [jump.log.clone(), end.log.clone()]);
+    let seen = pane(rx, None, move |m| match m.at.phase() {
+        Phase::DatabasePassword { .. } => {
+            assert!(events.iter().all(|e| e.lock().unwrap().is_empty()));
+            asked.lock().unwrap().push(m.hop.is_target());
+            Some(Reply::DatabasePassword(Secret::new(DB_PASSWORD)))
+        }
+        _ => None,
+    });
+    let _session = open(&t, broker);
+    wait_for("the shell", || end.count("shell") == 1);
+    assert_eq!(*hops.lock().unwrap(), [false, true]);
+    assert_eq!(seen.questions().len(), 2);
+    for s in [&jump, &end] {
+        assert_eq!(s.count("auth:password:alice:ok"), 1);
+    }
+}
+
+/// PASSWORD_MANAGERS_CODE_R1, S8: the session key is pasted on the card; the question that names the send still comes.
+#[test]
+fn a_pasted_session_key_unlocks_bitwarden_and_agrees_to_nothing_else() {
+    let key = "aB3+/x9Z".repeat(11);
+    let srv = server(CANARY);
+    let lab = Lab::new(ProviderKind::Bitwarden, &["127.0.0.1"], gives(CANARY));
+    lab.locked.store(true, Ordering::SeqCst);
+    let t = lab.target(&srv);
+    let sign_in = lab.sign_in(Managers::Ask);
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(lab.store.clone()));
+    let (events, line) = (srv.log.clone(), format!("export BW_SESSION=\"{key}\"\n"));
+    let mut pastes = 0;
+    let seen = pane(rx, None, move |m| match m.at.phase() {
+        Phase::Stopped(Stop::Locked) => {
+            assert!(events.lock().unwrap().is_empty());
+            pastes += 1;
+            Some(Reply::SessionKey(Secret::new(match pastes {
+                1 => "my master password",
+                _ => &line,
+            })))
+        }
+        Phase::Consent => press(Choice::Allow),
+        _ => None,
+    });
+    let _session = open(&t, broker);
+    wait_for("the shell", || srv.count("shell") == 1);
+    let locked = Phase::Stopped(Stop::Locked);
+    assert_eq!(seen.questions(), [locked, locked, Phase::Consent]);
+    assert_eq!(
+        lab.session.lock().unwrap().as_deref(),
+        Some(key.as_bytes()),
+        "not the first, which is no key"
+    );
+    let all = seen.debug.lock().unwrap().clone();
+    assert!(!all.contains(&key) && !all.contains("my master password"));
 }

@@ -181,8 +181,9 @@ impl Vault for AppVault {
         &self,
         id: &str,
         to: &myxterm_vault::Destination<'_>,
+        again: bool,
     ) -> Result<myxterm_vault::PendingRelease, myxterm_vault::Error> {
-        myxterm_sshterm::broker::prepare_external_in(&opened_store()?, id, to)
+        myxterm_sshterm::broker::prepare_external_in(&opened_store()?, id, to, again)
     }
 
     fn fetches(&self) -> Option<Arc<myxterm_vault::FetchQueue>> {

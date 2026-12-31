@@ -232,6 +232,8 @@ struct Place {
     exact_scope: bool,
     confirmed: bool,
     user: Option<String>,
+    /// A person asked for it again after a server refused it: the mark doesn't stop this one release.
+    again: bool,
 }
 
 impl Place {
@@ -252,6 +254,7 @@ impl Place {
             exact_scope,
             confirmed,
             user: user.map(str::to_string),
+            again: false,
         }
     }
 
@@ -1089,7 +1092,13 @@ impl<S: SecretStore> CredentialStore<S> {
 
     /// [`CredentialStore::prepare_release`] for an explicit [`Destination`] (channel encryption, PROD).
     pub fn prepare_release_to(&self, id: &str, to: &Destination<'_>) -> Result<PendingRelease> {
-        self.checked(self.record(id)?, to)
+        self.checked(self.record(id)?, to, false)
+    }
+
+    /// The same after a person pressed "Get it again" for a login that a server refused: that mark doesn't stop this one release,
+    /// and stays for every other until a server accepts the password.
+    pub fn prepare_release_again(&self, id: &str, to: &Destination<'_>) -> Result<PendingRelease> {
+        self.checked(self.record(id)?, to, true)
     }
 
     /// Every rule of a release, on one reading of the login.
@@ -1097,6 +1106,7 @@ impl<S: SecretStore> CredentialStore<S> {
         &self,
         (entry, rec): (IndexEntry, Record),
         to: &Destination<'_>,
+        again: bool,
     ) -> Result<PendingRelease> {
         let (id, host) = (entry.id.as_str(), to.host);
         if rec.kind == Kind::KeyPassphrase {
@@ -1111,7 +1121,7 @@ impl<S: SecretStore> CredentialStore<S> {
                 of: of.to_string(),
             });
         }
-        if self.rejected.contains(id) {
+        if !again && self.rejected.contains(id) {
             return Err(Error::Rejected(id.to_string()));
         }
         if rec.kind != Kind::Password {
@@ -1160,7 +1170,10 @@ impl<S: SecretStore> CredentialStore<S> {
             None => None,
         };
         Ok(PendingRelease {
-            to: Place::of(to),
+            to: Place {
+                again,
+                ..Place::of(to)
+            },
             scope,
             id: entry.id,
             label: entry.label,
@@ -1221,7 +1234,7 @@ impl<S: SecretStore> CredentialStore<S> {
             Error::MissingSecret(id) | Error::Inconsistent(id) => gone(&id),
             other => other,
         })?;
-        let again = self.checked(now, &pending.to.destination())?;
+        let again = self.checked(now, &pending.to.destination(), pending.to.again)?;
         let same_program = match (&pending.executable, &again.executable) {
             (None, None) => true,
             (Some(a), Some(b)) => a.same_file(b),

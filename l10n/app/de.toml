@@ -1663,6 +1663,11 @@ src = "Pattern (regular expression)"
 tgt = "Muster (regulärer Ausdruck)"
 draft = "machine"
 
+[msg.0cbe7f4a710f6314]
+src = "Enter: use the key · Esc: cancel this connection"
+tgt = "Enter: Schlüssel verwenden · Esc: diese Verbindung abbrechen"
+draft = "machine"
+
 [msg.0cc5819ad2527908]
 ctx = "folder icon"
 src = "Security"
@@ -2165,6 +2170,11 @@ src = "Tint colour"
 tgt = "Farbe der Tönung"
 draft = "machine"
 
+[msg.11ad2f8b044fac9b]
+src = "That isn't the password of the database {file}, or the database needs a key file as well, which MyXterm can't use yet. Nothing was sent."
+tgt = "Das ist nicht das Passwort der Datenbank {file}, oder die Datenbank braucht zusätzlich eine Schlüsseldatei, die MyXterm noch nicht verwenden kann. Es wurde nichts gesendet."
+draft = "machine"
+
 [msg.11b3205a076de220]
 src = "A new team in {folder}."
 tgt = "Ein neues Team in {folder}."
@@ -2618,6 +2628,12 @@ src = "System app"
 tgt = "System-App"
 draft = "machine"
 
+[msg.1535c8dfb6366320]
+ctx = "sign-in card"
+src = "Session key of Bitwarden"
+tgt = "Sitzungsschlüssel von Bitwarden"
+draft = "machine"
+
 [msg.1540c04e188608ce]
 ctx = "agents review"
 src = "expired"
@@ -2856,6 +2872,11 @@ draft = "machine"
 [msg.16cf732dcf1ef609]
 src = "The system keeps port {port} ({server}) for administrators, or another service reserved it. MyXterm doesn't ask for more rights: choose another port."
 tgt = "Das System behält Port {port} ({server}) Administratoren vor, oder ein anderer Dienst hat ihn reserviert. MyXterm fragt nicht nach mehr Rechten: Wählen Sie einen anderen Port."
+draft = "machine"
+
+[msg.16ea5e382d040e85]
+src = "Nobody is signed in to Bitwarden's program. Run `bw login`, then `bw unlock --raw`, in a terminal and paste here what the second one prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+tgt = "Beim Programm von Bitwarden ist niemand angemeldet. Führen Sie in einem Terminal `bw login` und danach `bw unlock --raw` aus und fügen Sie die Ausgabe des zweiten Befehls hier ein. Dieser Sitzungsschlüssel entsperrt Ihren gesamten Tresor: MyXterm behält ihn bis zum Beenden im Arbeitsspeicher und gibt ihn nur dem Programm von Bitwarden."
 draft = "machine"
 
 [msg.16f8e27ee1b25635]
@@ -5567,11 +5588,6 @@ src = "This session is now marked PROD, and PROD never connects without encrypti
 tgt = "Diese Sitzung ist jetzt als PROD markiert, und PROD verbindet sich nie ohne Verschlüsselung. Diese Verbindung hat kein TLS, daher hat MyXterm sie beendet. {way_out}"
 draft = "machine"
 
-[msg.2bbe2f06498a893f]
-src = "Nobody is signed in to Bitwarden's program. Run `bw login` and `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
-tgt = "Im Programm von Bitwarden ist niemand angemeldet. Führen Sie in einem Terminal `bw login` und `bw unlock` aus und starten Sie MyXterm aus dieser Shell. Vorerst können Sie das Passwort eintippen."
-draft = "machine"
-
 [msg.2bc244bbeccac8d3]
 src = "Data bits"
 tgt = "Datenbits"
@@ -7496,6 +7512,11 @@ src = "Slowly"
 tgt = "Langsam"
 draft = "machine"
 
+[msg.3bc9bd7b5d8b44f1]
+src = "Password of the database {file}. It goes to {program} once and is not kept. MyXterm then gets the password of {user}@{host} from the database and sends it to this server."
+tgt = "Passwort der Datenbank {file}. Es geht einmal an {program} und wird nicht aufbewahrt. MyXterm holt dann das Passwort von {user}@{host} aus der Datenbank und sendet es an diesen Server."
+draft = "machine"
+
 [msg.3bdd7d1bdf6db093]
 src = "“{person}” has another key than the one you have under this name: {new}, not {old}. It may be somebody else."
 tgt = "„{person}“ hat einen anderen Schlüssel als den, den Sie unter diesem Namen haben: {new}, nicht {old}. Es kann jemand anderes sein."
@@ -8161,11 +8182,6 @@ src = "Nothing matches. Type user@host to connect."
 tgt = "Keine Treffer. Geben Sie zum Verbinden user@host ein."
 draft = "machine"
 
-[msg.40a6ceb27a87f3a2]
-src = "Password of the database {file}. It goes to {program} once and is not kept."
-tgt = "Passwort der Datenbank {file}. Es geht einmal an {program} und wird nicht aufbewahrt."
-draft = "machine"
-
 [msg.40a88817f7be2641]
 src = "Restart the pod “{name}”?"
 tgt = "Pod „{name}“ neu starten?"
@@ -8673,11 +8689,6 @@ draft = "machine"
 [msg.44e539ba4a190307]
 src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
 tgt = "Diese Sitzung verbindet sich über ein anderes Programm (ProxyCommand), und die App-Store-Ausgabe kann keine Programme starten. Ein Jump-Host oder ein SOCKS- oder HTTP-Proxy funktioniert stattdessen."
-draft = "machine"
-
-[msg.44e9688294320a80]
-src = "That isn't the password of the database {file}. Nothing was sent."
-tgt = "Das ist nicht das Passwort der Datenbank {file}. Es wurde nichts gesendet."
 draft = "machine"
 
 [msg.44f1e6950d39538b]
@@ -10826,6 +10837,11 @@ src = "Sessions sidebar"
 tgt = "Seitenleiste „Sitzungen“"
 draft = "machine"
 
+[msg.549e158eaec86e63]
+src = "The {manager} app isn't running. Start it, then try again."
+tgt = "Die {manager}-App läuft nicht. Starten Sie sie und versuchen Sie es erneut."
+draft = "machine"
+
 [msg.549e77862e95090a]
 src = "The program itself can't hold a variable."
 tgt = "Das Programm selbst darf keine Variable enthalten."
@@ -11631,6 +11647,11 @@ src = "Files as root on {host}?"
 tgt = "Dateien als root auf {host}?"
 draft = "machine"
 
+[msg.5a823b4acbc872c7]
+src = "Another tab sent this password from {manager} and its server never said whether it is right, so it wasn't sent again. If you are sure of it, get it again."
+tgt = "Ein anderer Tab hat dieses Passwort aus {manager} gesendet, und der Server hat nie gesagt, ob es stimmt; deshalb wurde es nicht erneut gesendet. Wenn Sie sicher sind, holen Sie es erneut."
+draft = "machine"
+
 [msg.5a882a9ff8e68b47]
 src = 'User name (DOMAIN\user or user@domain)'
 tgt = 'Benutzername (DOMÄNE\Benutzer oder user@domain)'
@@ -11872,6 +11893,11 @@ draft = "machine"
 [msg.5c9f2f2949386462]
 src = "Connected."
 tgt = "Verbunden."
+draft = "machine"
+
+[msg.5ca04770ecc6a5ff]
+src = "Use this key"
+tgt = "Diesen Schlüssel verwenden"
 draft = "machine"
 
 [msg.5ca2c08bb5931970]
@@ -13659,6 +13685,11 @@ src = "One-time codes"
 tgt = "Einmalcodes"
 draft = "machine"
 
+[msg.6be431c41ef3152a]
+src = "That is no session key of Bitwarden, so it went nowhere. Paste what `bw unlock --raw` prints."
+tgt = "Das ist kein Sitzungsschlüssel von Bitwarden, deshalb ging es nirgendwohin. Fügen Sie die Ausgabe von `bw unlock --raw` ein."
+draft = "machine"
+
 [msg.6c0fbe845bebeb5a]
 src = "Remote desktop (Windows, xrdp, GNOME): in a MyXterm tab or the system RDP client, as set in “Open in” below."
 tgt = "Remotedesktop (Windows, xrdp, GNOME): in einem MyXterm-Tab oder im RDP-Client des Systems, wie unten bei „Öffnen in“ festgelegt."
@@ -13684,11 +13715,6 @@ draft = "machine"
 [msg.6c2e49bcf6023995]
 src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below."
 tgt = "Wählen Sie SSH-Sitzungen in der Seitenleiste aus (⌘/Ctrl-Klick, Shift-Klick, ein Ordner) oder fügen Sie sie unten hinzu."
-draft = "machine"
-
-[msg.6c2f71e8a8609711]
-src = "That password was wrong."
-tgt = "Dieses Passwort war falsch."
 draft = "machine"
 
 [msg.6c34c98ced7b407e]
@@ -17261,6 +17287,11 @@ draft = "machine"
 ctx = "data page"
 src = "folder"
 tgt = "Ordner"
+draft = "machine"
+
+[msg.887319f2750f9a89]
+src = "Read with the Bitwarden CLI (bw). When a session connects and Bitwarden is locked, its card asks for the session key that `bw unlock --raw` prints; MyXterm never asks for your master password. {state}"
+tgt = "Wird mit der Bitwarden-CLI (bw) gelesen. Ist Bitwarden beim Verbinden einer Sitzung gesperrt, fragt deren Karte nach dem Sitzungsschlüssel, den `bw unlock --raw` ausgibt; MyXterm fragt nie nach Ihrem Master-Passwort. {state}"
 draft = "machine"
 
 [msg.8874592d9fb05d78]
@@ -21183,6 +21214,11 @@ src = "Full path of the log folder"
 tgt = "Vollständiger Pfad des Log-Ordners"
 draft = "machine"
 
+[msg.a7ad73dd3ec7396f]
+src = "Bitwarden is locked. Run `bw unlock --raw` in a terminal and paste here what it prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+tgt = "Bitwarden ist gesperrt. Führen Sie in einem Terminal `bw unlock --raw` aus und fügen Sie die Ausgabe hier ein. Dieser Sitzungsschlüssel entsperrt Ihren gesamten Tresor: MyXterm behält ihn bis zum Beenden im Arbeitsspeicher und gibt ihn nur dem Programm von Bitwarden."
+draft = "machine"
+
 [msg.a7b70effaf1d6da0]
 ctx = "session field"
 src = "Trusted X11"
@@ -22532,14 +22568,19 @@ src = "port must be 1–65535"
 tgt = "Port muss 1–65535 sein"
 draft = "machine"
 
+[msg.b1f097f413fbf708]
+src = "1Password's program has no account to ask. In the 1Password app, turn on Settings > Developer > Integrate with 1Password CLI, then try again."
+tgt = "Das Programm von 1Password hat kein Konto, das es fragen kann. Schalten Sie in der 1Password-App Settings > Developer > Integrate with 1Password CLI ein und versuchen Sie es erneut."
+draft = "machine"
+
+[msg.b1fd061c26bb7484]
+src = "Forget the session key"
+tgt = "Sitzungsschlüssel vergessen"
+draft = "machine"
+
 [msg.b23c83abb9a299ec]
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 tgt = "Pausiert: „{name}“ wurde beim Anmelden beendet. Die übrigen Tabs warten, damit ein falsches Passwort nicht bei jedem versucht wird."
-draft = "machine"
-
-[msg.b24b0dc715d8eda5]
-src = "Bitwarden is locked. Run `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
-tgt = "Bitwarden ist gesperrt. Führen Sie in einem Terminal `bw unlock` aus und starten Sie MyXterm aus dieser Shell. Vorerst können Sie das Passwort eintippen."
 draft = "machine"
 
 [msg.b254017df3cf6c22]
@@ -25533,6 +25574,11 @@ src = "not a remote desktop session"
 tgt = "keine Remotedesktopsitzung"
 draft = "machine"
 
+[msg.c8a449cc37885619]
+src = "MyXterm has a session key of Bitwarden in memory. It unlocks your whole vault until you lock it with `bw lock`. MyXterm forgets it when it quits."
+tgt = "MyXterm hat einen Sitzungsschlüssel von Bitwarden im Arbeitsspeicher. Er entsperrt Ihren gesamten Tresor, bis Sie ihn mit `bw lock` sperren. MyXterm vergisst ihn beim Beenden."
+draft = "machine"
+
 [msg.c8ac9493a678a218]
 src = "Own command history of local tabs, if you turned it on"
 tgt = "Eigener Befehlsverlauf lokaler Tabs, falls eingeschaltet"
@@ -26904,6 +26950,11 @@ src = "Host key changed: not connecting"
 tgt = "Hostschlüssel geändert: keine Verbindung"
 draft = "machine"
 
+[msg.d2d367a30f5b97b9]
+src = "That password was wrong, or the database needs a key file as well."
+tgt = "Dieses Passwort war falsch, oder die Datenbank braucht zusätzlich eine Schlüsseldatei."
+draft = "machine"
+
 [msg.d2d683de710d6b37]
 src = "too many: the list ends here"
 tgt = "zu viele: die Liste endet hier"
@@ -27127,11 +27178,6 @@ draft = "machine"
 ctx = "sync: this computer adds"
 src = "a proxy command"
 tgt = "einen Proxy-Befehl"
-draft = "machine"
-
-[msg.d47e678e78076fe3]
-src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start MyXterm from that shell; MyXterm never asks for your master password. {state}"
-tgt = "Wird mit der Bitwarden-CLI (bw) gelesen. Führen Sie `bw unlock` in einem Terminal aus und starten Sie MyXterm aus dieser Shell; MyXterm fragt nie nach Ihrem Master-Passwort. {state}"
 draft = "machine"
 
 [msg.d484e96e6295b397]

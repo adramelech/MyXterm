@@ -1639,6 +1639,11 @@ src = "Pattern (regular expression)"
 tgt = "模式（正则表达式）"
 draft = "machine"
 
+[msg.0cbe7f4a710f6314]
+src = "Enter: use the key · Esc: cancel this connection"
+tgt = "Enter：使用该密钥 · Esc：取消此次连接"
+draft = "machine"
+
 [msg.0cc5819ad2527908]
 ctx = "folder icon"
 src = "Security"
@@ -2136,6 +2141,11 @@ src = "Tint colour"
 tgt = "色调颜色"
 draft = "machine"
 
+[msg.11ad2f8b044fac9b]
+src = "That isn't the password of the database {file}, or the database needs a key file as well, which MyXterm can't use yet. Nothing was sent."
+tgt = "这不是数据库 {file} 的密码，或者该数据库还需要密钥文件，而 MyXterm 目前还不能使用密钥文件。未发送任何内容。"
+draft = "machine"
+
 [msg.11b3205a076de220]
 src = "A new team in {folder}."
 tgt = "在 {folder} 中新建团队。"
@@ -2584,6 +2594,12 @@ src = "System app"
 tgt = "系统应用"
 draft = "machine"
 
+[msg.1535c8dfb6366320]
+ctx = "sign-in card"
+src = "Session key of Bitwarden"
+tgt = "Bitwarden 会话密钥"
+draft = "machine"
+
 [msg.1540c04e188608ce]
 ctx = "agents review"
 src = "expired"
@@ -2820,6 +2836,11 @@ draft = "machine"
 [msg.16cf732dcf1ef609]
 src = "The system keeps port {port} ({server}) for administrators, or another service reserved it. MyXterm doesn't ask for more rights: choose another port."
 tgt = "系统将端口 {port}（{server}）保留给管理员，或已被其他服务保留。MyXterm 不会请求更多权限：请选择其他端口。"
+draft = "machine"
+
+[msg.16ea5e382d040e85]
+src = "Nobody is signed in to Bitwarden's program. Run `bw login`, then `bw unlock --raw`, in a terminal and paste here what the second one prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+tgt = "没有人登录 Bitwarden 的程序。请在终端中先运行 `bw login`，再运行 `bw unlock --raw`，并将第二条命令的输出粘贴到此处。此会话密钥可解锁您的整个密码库：MyXterm 只将其保存在内存中直到退出，并且只提供给 Bitwarden 的程序。"
 draft = "machine"
 
 [msg.16f8e27ee1b25635]
@@ -5506,11 +5527,6 @@ src = "This session is now marked PROD, and PROD never connects without encrypti
 tgt = "此会话现已标记为 PROD，而 PROD 绝不在无加密的情况下连接。此连接没有 TLS，因此 MyXterm 已将其结束。{way_out}"
 draft = "machine"
 
-[msg.2bbe2f06498a893f]
-src = "Nobody is signed in to Bitwarden's program. Run `bw login` and `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
-tgt = "没有人登录 Bitwarden 的程序。请在终端中运行 `bw login` 和 `bw unlock`，并从该 shell 启动 MyXterm。现在您可以手动输入密码。"
-draft = "machine"
-
 [msg.2bc244bbeccac8d3]
 src = "Data bits"
 tgt = "数据位"
@@ -7418,6 +7434,11 @@ src = "Slowly"
 tgt = "慢速"
 draft = "machine"
 
+[msg.3bc9bd7b5d8b44f1]
+src = "Password of the database {file}. It goes to {program} once and is not kept. MyXterm then gets the password of {user}@{host} from the database and sends it to this server."
+tgt = "数据库 {file} 的密码。它只会传给 {program} 一次，不会保留。随后 MyXterm 会从该数据库获取 {user}@{host} 的密码，并发送到此服务器。"
+draft = "machine"
+
 [msg.3bdd7d1bdf6db093]
 src = "“{person}” has another key than the one you have under this name: {new}, not {old}. It may be somebody else."
 tgt = "“{person}”的密钥与您在此名字下保存的不同：是 {new}，而不是 {old}。可能是另一个人。"
@@ -8073,11 +8094,6 @@ src = "Nothing matches. Type user@host to connect."
 tgt = "没有匹配项。输入 user@host 即可连接。"
 draft = "machine"
 
-[msg.40a6ceb27a87f3a2]
-src = "Password of the database {file}. It goes to {program} once and is not kept."
-tgt = "数据库 {file} 的密码。它只会传给 {program} 一次，不会保留。"
-draft = "machine"
-
 [msg.40a88817f7be2641]
 src = "Restart the pod “{name}”?"
 tgt = "重启 Pod“{name}”？"
@@ -8581,11 +8597,6 @@ draft = "machine"
 [msg.44e539ba4a190307]
 src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
 tgt = "此会话通过另一个程序（ProxyCommand）连接，而 App Store 版本无法启动程序。可以改用跳板主机，或者 SOCKS 或 HTTP 代理。"
-draft = "machine"
-
-[msg.44e9688294320a80]
-src = "That isn't the password of the database {file}. Nothing was sent."
-tgt = "这不是数据库 {file} 的密码。未发送任何内容。"
 draft = "machine"
 
 [msg.44f1e6950d39538b]
@@ -10718,6 +10729,11 @@ src = "Sessions sidebar"
 tgt = "会话侧边栏"
 draft = "machine"
 
+[msg.549e158eaec86e63]
+src = "The {manager} app isn't running. Start it, then try again."
+tgt = "{manager} 应用未运行。请先启动它，然后重试。"
+draft = "machine"
+
 [msg.549e77862e95090a]
 src = "The program itself can't hold a variable."
 tgt = "程序本身不能包含变量。"
@@ -11512,6 +11528,11 @@ src = "Files as root on {host}?"
 tgt = "在 {host} 上以 root 打开文件？"
 draft = "machine"
 
+[msg.5a823b4acbc872c7]
+src = "Another tab sent this password from {manager} and its server never said whether it is right, so it wasn't sent again. If you are sure of it, get it again."
+tgt = "另一个标签页已发送来自 {manager} 的此密码，但其服务器一直没有说明密码是否正确，因此没有再次发送。如果您确定密码正确，请重新获取。"
+draft = "machine"
+
 [msg.5a882a9ff8e68b47]
 src = 'User name (DOMAIN\user or user@domain)'
 tgt = '用户名（DOMAIN\user 或 user@domain）'
@@ -11751,6 +11772,11 @@ draft = "machine"
 [msg.5c9f2f2949386462]
 src = "Connected."
 tgt = "已连接。"
+draft = "machine"
+
+[msg.5ca04770ecc6a5ff]
+src = "Use this key"
+tgt = "使用此密钥"
 draft = "machine"
 
 [msg.5ca2c08bb5931970]
@@ -13521,6 +13547,11 @@ src = "One-time codes"
 tgt = "一次性验证码"
 draft = "machine"
 
+[msg.6be431c41ef3152a]
+src = "That is no session key of Bitwarden, so it went nowhere. Paste what `bw unlock --raw` prints."
+tgt = "这不是 Bitwarden 会话密钥，因此没有传给任何地方。请粘贴 `bw unlock --raw` 的输出。"
+draft = "machine"
+
 [msg.6c0fbe845bebeb5a]
 src = "Remote desktop (Windows, xrdp, GNOME): in a MyXterm tab or the system RDP client, as set in “Open in” below."
 tgt = "远程桌面（Windows、xrdp、GNOME）：在 MyXterm 标签页或系统 RDP 客户端中打开，由下方“打开方式”决定。"
@@ -13545,11 +13576,6 @@ draft = "machine"
 [msg.6c2e49bcf6023995]
 src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below."
 tgt = "在侧边栏中选择 SSH 会话（⌘/Ctrl-单击、Shift-单击、整个文件夹），或在下方添加。"
-draft = "machine"
-
-[msg.6c2f71e8a8609711]
-src = "That password was wrong."
-tgt = "该密码不正确。"
 draft = "machine"
 
 [msg.6c34c98ced7b407e]
@@ -17088,6 +17114,11 @@ draft = "machine"
 ctx = "data page"
 src = "folder"
 tgt = "文件夹"
+draft = "machine"
+
+[msg.887319f2750f9a89]
+src = "Read with the Bitwarden CLI (bw). When a session connects and Bitwarden is locked, its card asks for the session key that `bw unlock --raw` prints; MyXterm never asks for your master password. {state}"
+tgt = "通过 Bitwarden CLI（bw）读取。如果会话连接时 Bitwarden 已锁定，其卡片会要求提供 `bw unlock --raw` 输出的会话密钥；MyXterm 从不询问你的主密码。{state}"
 draft = "machine"
 
 [msg.8874592d9fb05d78]
@@ -20976,6 +21007,11 @@ src = "Full path of the log folder"
 tgt = "日志文件夹的完整路径"
 draft = "machine"
 
+[msg.a7ad73dd3ec7396f]
+src = "Bitwarden is locked. Run `bw unlock --raw` in a terminal and paste here what it prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+tgt = "Bitwarden 已锁定。请在终端中运行 `bw unlock --raw`，并将其输出粘贴到此处。此会话密钥可解锁您的整个密码库：MyXterm 只将其保存在内存中直到退出，并且只提供给 Bitwarden 的程序。"
+draft = "machine"
+
 [msg.a7b70effaf1d6da0]
 ctx = "session field"
 src = "Trusted X11"
@@ -22308,14 +22344,19 @@ src = "port must be 1–65535"
 tgt = "端口必须为 1–65535"
 draft = "machine"
 
+[msg.b1f097f413fbf708]
+src = "1Password's program has no account to ask. In the 1Password app, turn on Settings > Developer > Integrate with 1Password CLI, then try again."
+tgt = "1Password 的程序没有可查询的账户。请在 1Password 应用中打开 Settings > Developer > Integrate with 1Password CLI，然后重试。"
+draft = "machine"
+
+[msg.b1fd061c26bb7484]
+src = "Forget the session key"
+tgt = "忘记会话密钥"
+draft = "machine"
+
 [msg.b23c83abb9a299ec]
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 tgt = "已暂停：“{name}”在登录期间结束。其他标签页暂时等待，以免在每个标签页上都尝试错误的密码。"
-draft = "machine"
-
-[msg.b24b0dc715d8eda5]
-src = "Bitwarden is locked. Run `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
-tgt = "Bitwarden 已锁定。请在终端中运行 `bw unlock`，并从该 shell 启动 MyXterm。现在您可以手动输入密码。"
 draft = "machine"
 
 [msg.b254017df3cf6c22]
@@ -25278,6 +25319,11 @@ src = "not a remote desktop session"
 tgt = "不是远程桌面会话"
 draft = "machine"
 
+[msg.c8a449cc37885619]
+src = "MyXterm has a session key of Bitwarden in memory. It unlocks your whole vault until you lock it with `bw lock`. MyXterm forgets it when it quits."
+tgt = "MyXterm 的内存中有一个 Bitwarden 会话密钥。在您用 `bw lock` 锁定之前，它可解锁您的整个密码库。MyXterm 退出时会忘记它。"
+draft = "machine"
+
 [msg.c8ac9493a678a218]
 src = "Own command history of local tabs, if you turned it on"
 tgt = "本地标签页各自的命令历史（如果您开启了）"
@@ -26637,6 +26683,11 @@ src = "Host key changed: not connecting"
 tgt = "主机密钥已更改：未连接"
 draft = "machine"
 
+[msg.d2d367a30f5b97b9]
+src = "That password was wrong, or the database needs a key file as well."
+tgt = "该密码不正确，或者该数据库还需要密钥文件。"
+draft = "machine"
+
 [msg.d2d683de710d6b37]
 src = "too many: the list ends here"
 tgt = "过多：列表到此为止"
@@ -26858,11 +26909,6 @@ draft = "machine"
 ctx = "sync: this computer adds"
 src = "a proxy command"
 tgt = "代理命令"
-draft = "machine"
-
-[msg.d47e678e78076fe3]
-src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start MyXterm from that shell; MyXterm never asks for your master password. {state}"
-tgt = "通过 Bitwarden CLI（bw）读取。请在终端中运行 `bw unlock`，并从该 Shell 启动 MyXterm；MyXterm 从不询问你的主密码。{state}"
 draft = "machine"
 
 [msg.d484e96e6295b397]

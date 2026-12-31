@@ -9,13 +9,13 @@
 //! ([`UiBroker::before_connecting`]): a server closes one that waits too long for its sign-in.
 
 use crate::broker::{
-    Ask, CredentialPlan, Gone, InFlight, RememberOffer, Reply, UiBroker, clear_kbd_declined,
-    is_kbd_declined, now_or_blocking, refusal_text, stale_text,
+    Ask, CredentialPlan, Gone, InFlight, RememberOffer, Reply, UiBroker, is_kbd_declined,
+    now_or_blocking, refusal_text, stale_text,
 };
 use myxterm_ssh::{HopLabel, PromptKindTag, Secret};
 use myxterm_vault::at_sign_in::{AtSignIn, Choice, Event, Phase, SLOW, Stop};
-use myxterm_vault::external::DEFAULT_TIMEOUT;
-use myxterm_vault::queue::{Fetched, Go, HOLD};
+use myxterm_vault::external::{DEFAULT_TIMEOUT, session_key};
+use myxterm_vault::queue::{Fetched, Go};
 use myxterm_vault::{
     Cancel, Destination, Error, ExternalRef, FetchOptions, PendingRelease, ProviderKind,
     Secret as VaultSecret,
@@ -159,19 +159,28 @@ impl UiBroker {
             Reply::DatabasePassword(s) if !s.expose().is_empty() && at.on(Event::Typed) => {
                 Ok(Some(VaultSecret::from_slice(s.expose().as_bytes())))
             }
+            Reply::SessionKey(s) if at.takes_session_key() => {
+                // Not one: the same card again (the pane said so already).
+                if let Some(key) = session_key(s.expose())
+                    && let Some(q) = self.vault().and_then(|v| v.fetches())
+                    && at.on(Event::Again)
+                {
+                    q.providers().get(way.kind).set_session(Some(key));
+                }
+                Ok(None)
+            }
             Reply::Manager(c) if at.choices().contains(&c) => match c {
                 Choice::Allow if at.on(Event::Allowed) => Ok(None),
-                Choice::TryAgain | Choice::GetAgain if at.on(Event::Again) => {
-                    if let Some(v) = self.vault() {
-                        if let Some(q) = v.fetches() {
-                            q.providers().get(way.kind).look_again();
-                        }
-                        if c == Choice::GetAgain {
-                            // The person says that it was changed in the manager.
-                            let id = way.plan.id.clone();
-                            clear_kbd_declined(&id);
-                            now_or_blocking(move || v.lift_rejected(&id)).await;
-                        }
+                Choice::TryAgain | Choice::GetAgain
+                    if at.on(match c {
+                        // The person says that it was changed in the manager. Only this sign-in knows that until a server
+                        // accepts it: the mark stays for everybody else.
+                        Choice::GetAgain => Event::GetAgain,
+                        _ => Event::Again,
+                    }) =>
+                {
+                    if let Some(q) = self.vault().and_then(|v| v.fetches()) {
+                        q.providers().get(way.kind).look_again();
                     }
                     Ok(None)
                 }
@@ -182,8 +191,8 @@ impl UiBroker {
         }
     }
 
-    /// Step 1: every rule for this hop, and the program. Nothing runs.
-    async fn prepare(&self, way: &Way<'_>) -> Result<PendingRelease, Error> {
+    /// Step 1: every rule for this hop, and the program. Nothing runs. `again`: the person asked for a refused one again.
+    async fn prepare(&self, way: &Way<'_>, again: bool) -> Result<PendingRelease, Error> {
         let vault = self.vault().ok_or(Error::Unsupported)?;
         let (id, hop, prod) = (way.plan.id.clone(), way.hop.clone(), way.prod);
         let confirmed = way.plan.require_presence;
@@ -199,6 +208,7 @@ impl UiBroker {
                     exact_scope: !hop.is_target(),
                     confirmed,
                 },
+                again,
             )
         })
         .await
@@ -254,7 +264,7 @@ impl UiBroker {
                         Err(Unsent::End) => return false,
                     }
                 }
-                let pending = match self.prepare(&way).await {
+                let pending = match self.prepare(&way, at.asked_again()).await {
                     Ok(p) => p,
                     Err(e) => {
                         let now = matches!(
@@ -299,12 +309,11 @@ impl UiBroker {
         if refused {
             at = AtSignIn::stopped(way.kind, Stop::Refused);
         } else if kbd && is_kbd_declined(&way.plan.id) {
-            at = AtSignIn::stopped(way.kind, Stop::RefusedElsewhere);
+            // Whoever has to agree first still has to.
+            let _ = at.on(Event::Failed(Stop::RefusedElsewhere));
         }
         let _gone = Gone(self.sender());
         let mut shown = Shown::default();
-        // The other tab took too long with the same password: this one doesn't wait a second time.
-        let mut alone = false;
         loop {
             if matches!(at.phase(), Phase::Stopped(_)) {
                 // Typed for a try that is over.
@@ -312,7 +321,7 @@ impl UiBroker {
                 self.person(way, &mut at, &shown).await?;
                 continue;
             }
-            let pending = match self.prepare(way).await {
+            let pending = match self.prepare(way, at.asked_again()).await {
                 Ok(p) => p,
                 Err(e) => {
                     self.take_error(way, &mut at, &mut shown, e)?;
@@ -328,13 +337,15 @@ impl UiBroker {
             }
             self.fetching(Some(way.kind));
             let got = self
-                .fetch(way, &mut at, &shown, &pending, typed.take(), alone)
+                .fetch(way, &mut at, &shown, &pending, typed.take())
                 .await;
             self.fetching(None);
             let fetched = match got? {
-                Ok(Some(f)) => f,
-                Ok(None) => {
-                    alone = true;
+                Ok(Got::It(f)) => f,
+                Ok(Got::Unanswered) => {
+                    if !at.on(Event::Failed(Stop::Unanswered)) {
+                        return Err(Unsent::Type(None));
+                    }
                     continue;
                 }
                 Err(e) => {
@@ -367,7 +378,7 @@ impl UiBroker {
                 }
             };
             // Another tab's server may have refused it to the same kind of question since.
-            if kbd && is_kbd_declined(&way.plan.id) {
+            if kbd && !at.asked_again() && is_kbd_declined(&way.plan.id) {
                 self.take_error(
                     way,
                     &mut at,
@@ -386,13 +397,12 @@ impl UiBroker {
                 return Err(Unsent::Type(None));
             }
             let secret = Secret::new(text);
-            self.sent(InFlight::from_manager(way, turn));
+            self.sent(InFlight::from_manager(way, at.asked_again(), turn));
             return Ok(secret);
         }
     }
 
-    /// One run of the program, or a place in another's, with the card that says so. `Ok(None)`: another tab with the same
-    /// password didn't get to it in time.
+    /// One run of the program, or a place in another's, with the card that says so.
     async fn fetch(
         &self,
         way: &Way<'_>,
@@ -400,8 +410,7 @@ impl UiBroker {
         shown: &Shown,
         pending: &PendingRelease,
         typed: Option<VaultSecret>,
-        alone: bool,
-    ) -> Result<Result<Option<Fetched>, Error>, Unsent> {
+    ) -> Result<Result<Got, Error>, Unsent> {
         let queue = self.vault().and_then(|v| v.fetches());
         let (Some(queue), Some(source), Some(program)) =
             (queue, pending.source.clone(), pending.executable.clone())
@@ -444,33 +453,45 @@ impl UiBroker {
                 }
             }
         };
-        let first = alone || fetched.turn.is_first();
+        let first = fetched.turn.is_first();
         if !at.on(Event::Fetched { first }) {
             return Err(Unsent::Type(None));
         }
-        if first && !fetched.turn.is_first() {
-            return Ok(Ok(Some(fetched)));
+        if first {
+            return Ok(Ok(Got::It(fetched)));
         }
-        if !first {
-            card = Box::pin(self.put(self.card_of(way, at, shown)));
-        }
-        let go = tokio::select! {
-            biased;
-            go = fetched.turn.go() => go,
-            r = &mut card => return Err(left(r)),
-            () = tokio::time::sleep(HOLD) => {
-                return match at.on(Event::HeldTooLong) {
-                    true => Ok(Ok(None)),
-                    false => Err(Unsent::Type(None)),
-                };
+        card = Box::pin(self.put(self.card_of(way, at, shown)));
+        let until = tokio::time::Instant::now() + HELD_AT_MOST;
+        let go = loop {
+            let due = tokio::time::Instant::from_std(fetched.turn.due()).min(until);
+            tokio::select! {
+                biased;
+                go = fetched.turn.go() => break go,
+                r = &mut card => return Err(left(r)),
+                () = tokio::time::sleep_until(due) => {
+                    if due == until {
+                        break Go::Unanswered;
+                    }
+                    fetched.turn.pass_on();
+                }
             }
         };
         Ok(match go {
-            Go::Send => Ok(Some(fetched)),
+            Go::Send => Ok(Got::It(fetched)),
             // A server just refused it to another tab: not sent a second time.
             Go::Refused => Err(Error::Rejected(way.plan.id.clone())),
+            Go::Unanswered => Ok(Got::Unanswered),
         })
     }
+}
+
+/// Longest a tab keeps its copy while others with the same password have no answer yet.
+const HELD_AT_MOST: std::time::Duration = std::time::Duration::from_secs(60);
+
+enum Got {
+    It(Fetched),
+    /// Others sent the same password and no server said whether it is right.
+    Unanswered,
 }
 
 /// The person left while the program ran.

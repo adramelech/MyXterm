@@ -4225,6 +4225,7 @@ dependencies = [
  "myxterm-x-launch",
  "myxterm-x-server",
  "myxterm-zmodem",
+ "nix 0.31.4",
  "proptest",
  "raw-window-handle",
  "rcgen",
@@ -4532,6 +4533,7 @@ dependencies = [
 name = "myxterm-pm-launch"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "myxterm-elevation",
  "myxterm-spawn-lock",
  "tempfile",

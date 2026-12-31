@@ -175,12 +175,15 @@ pub trait Vault: Send + Sync + 'static {
     }
     /// Step 1 for a login whose secret lives in a password manager: every rule for `to`, the program checked, and the
     /// manager not known to be locked. Nothing runs. Blocking pool. Default: no managers.
+    ///
+    /// `again`: the person asked for it once more after a server refused it: that mark doesn't stop this one release.
     fn prepare_external(
         &self,
         id: &str,
         to: &Destination<'_>,
+        again: bool,
     ) -> Result<PendingRelease, myxterm_vault::Error> {
-        let _ = (id, to);
+        let _ = (id, to, again);
         Err(myxterm_vault::Error::Unsupported)
     }
     /// Step 2: the one queue of this process.
@@ -197,7 +200,8 @@ pub trait Vault: Send + Sync + 'static {
         drop((pending, secret));
         Err(myxterm_vault::Error::Unsupported)
     }
-    /// The person asked for a refused password again (it was changed in the manager). Blocking pool.
+    /// A server accepted the password of a login that is in a password manager: an earlier refusal says nothing any more.
+    /// Memory only.
     fn lift_rejected(&self, id: &str) {
         let _ = id;
     }
@@ -235,8 +239,14 @@ impl<S: SecretStore + 'static> Vault for Mutex<CredentialStore<S>> {
         &self,
         id: &str,
         to: &Destination<'_>,
+        again: bool,
     ) -> Result<PendingRelease, myxterm_vault::Error> {
-        prepare_external_in(&self.lock().unwrap_or_else(|p| p.into_inner()), id, to)
+        prepare_external_in(
+            &self.lock().unwrap_or_else(|p| p.into_inner()),
+            id,
+            to,
+            again,
+        )
     }
 
     fn fetches(&self) -> Option<Arc<FetchQueue>> {
@@ -261,8 +271,12 @@ pub fn prepare_external_in<S: SecretStore>(
     store: &CredentialStore<S>,
     id: &str,
     to: &Destination<'_>,
+    again: bool,
 ) -> Result<PendingRelease, myxterm_vault::Error> {
-    let pending = store.prepare_release_to(id, to)?;
+    let pending = match again {
+        true => store.prepare_release_again(id, to)?,
+        false => store.prepare_release_to(id, to)?,
+    };
     store.ready(&pending)?;
     Ok(pending)
 }
@@ -548,6 +562,8 @@ pub enum Reply {
     Manager(Choice),
     /// For [`Ask::Manager`]: the typed password of the KeePassXC database.
     DatabasePassword(Secret),
+    /// For [`Ask::Manager`]: the pasted session key of Bitwarden.
+    SessionKey(Secret),
 }
 
 /// A question waiting for the user. Dropping it answers Cancel.
@@ -853,10 +869,12 @@ pub(crate) struct InFlight {
     kept: Option<Secret>,
     /// It came from a password manager: which, and this tab's place among those that got the same password.
     manager: Option<(ProviderKind, Turn)>,
+    /// The person asked for it again after a refusal: accepted now, that refusal says nothing any more.
+    again: bool,
 }
 
 impl InFlight {
-    pub(crate) fn from_manager(way: &Way<'_>, turn: Turn) -> InFlight {
+    pub(crate) fn from_manager(way: &Way<'_>, again: bool, turn: Turn) -> InFlight {
         InFlight {
             hop: way.hop.index,
             kind: way.tag,
@@ -865,7 +883,8 @@ impl InFlight {
             asked: way.plan.require_presence,
             answered_after: 0,
             kept: None,
-            manager: Some((way.kind, turn)),
+            manager: Some((way.kind, turn.sent())),
+            again,
         }
     }
 }
@@ -1435,10 +1454,22 @@ impl UiBroker {
         if manager.is_some() && self.state().typed_instead.contains(&p.hop.index) {
             return Err(Unsent::Type(None));
         }
-        // Another try of a manager's password takes a person's press, on the card that says it was refused.
+        // Another try of a manager's password takes a person's press, on the card that says it was refused. Every other rule of
+        // the first try holds for it: another factor's question isn't one for this password.
         let refused_here =
             manager.is_some() && self.state().stored_rejected.contains_key(&p.hop.index);
-        if (p.attempt != 1 && !refused_here)
+        let first;
+        let p = match refused_here {
+            true => {
+                first = Prompt {
+                    attempt: 1,
+                    ..p.clone()
+                };
+                &first
+            }
+            false => p,
+        };
+        if p.attempt != 1
             || (kbd
                 && (!kbd_first || !p.is_single_secret_question() || looks_like_second_factor(p)))
         {
@@ -1480,11 +1511,7 @@ impl UiBroker {
                 ),
             }));
         }
-        let engine_ok = if refused_here {
-            // The same rules as below but for the attempt: the key was known before, and this login is this hop's own.
-            p.host_key_status
-                .is_some_and(HostKeyStatus::verified_before)
-        } else if kbd {
+        let engine_ok = if kbd {
             p.may_answer_with_stored_secret()
         } else if p.hop.is_target() {
             p.may_release_stored_secret()
@@ -1601,6 +1628,7 @@ impl UiBroker {
                         answered_after: 0,
                         kept: kbd.then(|| Secret::new(text)),
                         manager: None,
+                        again: false,
                     });
                     Ok(secret)
                 }
@@ -2767,6 +2795,15 @@ impl Broker for UiBroker {
                     r.accepted = true;
                 }
             }
+            if outcome != AuthOutcome::Rejected
+                && matches!(
+                    kind,
+                    PromptKindTag::Password | PromptKindTag::KeyboardInteractive
+                )
+            {
+                // What this hop asks next is another factor, not a refused password's second try.
+                st.stored_rejected.remove(&hop.index);
+            }
             let ours = st
                 .in_flight
                 .as_ref()
@@ -2781,6 +2818,12 @@ impl Broker for UiBroker {
             if outcome != AuthOutcome::Rejected {
                 drop(st);
                 if let Some((_, turn)) = manager {
+                    if f.again {
+                        if let Some(vault) = &self.vault {
+                            vault.lift_rejected(&f.id);
+                        }
+                        clear_kbd_declined(&f.id);
+                    }
                     turn.accepted();
                 }
                 if f.asked

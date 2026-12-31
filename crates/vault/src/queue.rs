@@ -35,7 +35,7 @@ use std::time::{Duration, Instant};
 pub const QUEUE_DEPTH: usize = 32;
 /// Requests that may wait for an answer, over all providers.
 pub const MAX_WAITERS: usize = 1_000;
-/// Longest a waiter holds its copy while another one tries the password first ([`Turn::go`]).
+/// How long the one that tries the password has for its server's answer before one more may try ([`Turn::pass_on`]).
 pub const HOLD: Duration = Duration::from_secs(10);
 
 const KINDS: usize = ProviderKind::ALL.len();
@@ -268,27 +268,31 @@ pub enum Go {
     Send,
     /// A server refused the password: don't send it.
     Refused,
+    /// It was sent and the connection ended without an answer: it may be wrong. Don't send it without a person.
+    Unanswered,
 }
 
-#[derive(Default)]
 struct Round {
     state: Mutex<RoundState>,
 }
 
-#[derive(Default)]
 struct RoundState {
     /// Who sends now, then the others in order.
     order: std::collections::VecDeque<u64>,
+    /// Since when it is the first one's turn.
+    since: Instant,
     decided: Option<Go>,
     wakers: HashMap<u64, Waker>,
 }
 
 /// One waiter's place among those that got the same answer. The first sends; the others wait in [`Turn::go`] until
-/// [`Turn::accepted`] or [`Turn::refused`]. A first one that goes away without either (out of scope, tab closed, no
-/// connection) hands its place to the next.
+/// [`Turn::accepted`] or [`Turn::refused`]. A first one that goes away before it sent (out of scope, tab closed) hands its place to
+/// the next. One that sent and got no answer doesn't: old gear hangs up on a wrong password without a word. While a server
+/// takes its time, one more may try after each [`HOLD`], never all of them.
 pub struct Turn {
     round: Option<Arc<Round>>,
     id: u64,
+    sent: bool,
 }
 
 impl std::fmt::Debug for Turn {
@@ -300,7 +304,11 @@ impl std::fmt::Debug for Turn {
 impl Turn {
     /// Nobody else got this answer.
     pub fn alone() -> Turn {
-        Turn { round: None, id: 0 }
+        Turn {
+            round: None,
+            id: 0,
+            sent: false,
+        }
     }
 
     /// Whether this one may send now without waiting.
@@ -315,8 +323,7 @@ impl Turn {
         lock(&round.state).now(self.id)
     }
 
-    /// Resolves when this waiter may send, or when the password was refused. The caller waits at most [`HOLD`], then
-    /// drops its copy.
+    /// Resolves when this waiter may send, or when it must not. Beside it the caller waits for [`Turn::due`].
     pub fn go(&self) -> impl std::future::Future<Output = Go> + '_ {
         std::future::poll_fn(move |cx| {
             let Some(round) = &self.round else {
@@ -331,6 +338,35 @@ impl Turn {
                 }
             }
         })
+    }
+
+    /// When the one whose turn it is has had its time.
+    pub fn due(&self) -> Instant {
+        (self.round.as_ref()).map_or_else(Instant::now, |r| lock(&r.state).since + HOLD)
+    }
+
+    /// Lets the next one try as well, if the one whose turn it is has had its time. However many call this, it is one.
+    pub fn pass_on(&self) {
+        let Some(round) = &self.round else {
+            return;
+        };
+        let wake = {
+            let mut st = lock(&round.state);
+            if st.decided.is_some() || st.since.elapsed() < HOLD {
+                return;
+            }
+            st.order.pop_front();
+            st.next()
+        };
+        if let Some(w) = wake {
+            w.wake();
+        }
+    }
+
+    /// This waiter's password goes to its server now.
+    pub fn sent(mut self) -> Turn {
+        self.sent = true;
+        self
     }
 
     /// The server accepted the password this waiter sent.
@@ -363,23 +399,33 @@ impl RoundState {
         self.decided
             .or_else(|| (self.order.front() == Some(&id)).then_some(Go::Send))
     }
+
+    /// Another one is first since now: whom to wake.
+    fn next(&mut self) -> Option<Waker> {
+        self.since = Instant::now();
+        let first = self.order.front()?;
+        self.wakers.remove(first)
+    }
 }
 
 impl Drop for Turn {
     fn drop(&mut self) {
         if let Some(round) = &self.round {
-            let next = {
+            let wake: Vec<Waker> = {
                 let mut st = lock(&round.state);
                 st.wakers.remove(&self.id);
+                let was_first = st.order.front() == Some(&self.id);
                 st.order.retain(|i| *i != self.id);
-                match st.order.front().copied() {
-                    Some(first) => st.wakers.remove(&first),
-                    None => None,
+                if self.sent && st.decided.is_none() {
+                    st.decided = Some(Go::Unanswered);
+                    std::mem::take(&mut st.wakers).into_values().collect()
+                } else if was_first {
+                    st.next().into_iter().collect()
+                } else {
+                    Vec::new()
                 }
             };
-            if let Some(w) = next {
-                w.wake();
-            }
+            wake.into_iter().for_each(Waker::wake);
         }
     }
 }
@@ -521,9 +567,14 @@ fn hand_out(kind: ProviderKind, result: Result<Secret>, waiters: Vec<Waiter>) {
         }
     };
     let round = (waiters.len() > 1).then(|| {
-        let round = Arc::new(Round::default());
-        lock(&round.state).order = waiters.iter().map(|w| w.id).collect();
-        round
+        Arc::new(Round {
+            state: Mutex::new(RoundState {
+                order: waiters.iter().map(|w| w.id).collect(),
+                since: now,
+                decided: None,
+                wakers: HashMap::new(),
+            }),
+        })
     });
     let last = waiters.len().saturating_sub(1);
     let mut secret = Some(secret);
@@ -535,6 +586,7 @@ fn hand_out(kind: ProviderKind, result: Result<Secret>, waiters: Vec<Waiter>) {
         let turn = Turn {
             round: round.clone(),
             id: w.id,
+            sent: false,
         };
         w.out.fill(match mine {
             Some(secret) => Ok(Fetched { secret, turn }),
@@ -1215,13 +1267,48 @@ mod tests {
         b.accepted();
         assert_eq!(poll_go(&c), Some(Go::Refused));
 
-        // The first goes away without an answer: the next one tries.
+        // The first goes away before it sent anything: the next one tries.
         let [a, b, c] = three();
         drop(a);
         assert_eq!([&b, &c].map(poll_go), [Some(Go::Send), None]);
         drop(b);
         assert_eq!(poll_go(&c), Some(Go::Send));
         assert_eq!(poll_go(&Turn::alone()), Some(Go::Send));
+    }
+
+    /// Old gear hangs up on a wrong password without a word (PASSWORD_MANAGERS_CODE_R1, S1).
+    #[test]
+    fn one_that_got_no_answer_passes_nothing_on() {
+        let [a, b, c] = three();
+        drop(a.sent());
+        assert_eq!([&b, &c].map(poll_go), [Some(Go::Unanswered); 2]);
+        // An answer that comes later still counts.
+        b.sent().accepted();
+        assert_eq!(poll_go(&c), Some(Go::Send));
+    }
+
+    /// The same finding: while a server takes its time one more tries, never all.
+    #[test]
+    fn after_the_time_of_the_first_one_more_may_try() {
+        let [a, b, c] = three();
+        let a = a.sent();
+        let late = |t: &Turn| {
+            let Some(round) = &t.round else { return };
+            let mut st = lock(&round.state);
+            st.since = Instant::now().checked_sub(HOLD).expect("a clock");
+        };
+        b.pass_on();
+        assert_eq!([&b, &c].map(poll_go), [None, None], "it still has time");
+        late(&b);
+        // All of them see that the time is over.
+        for t in [&b, &c, &b, &c] {
+            t.pass_on();
+        }
+        assert_eq!([&b, &c].map(poll_go), [Some(Go::Send), None]);
+        assert!(c.due() > Instant::now());
+        // The first one's server says no at last.
+        a.refused();
+        assert_eq!(poll_go(&c), Some(Go::Refused));
     }
 
     #[test]

@@ -1630,6 +1630,11 @@ kind = "plain"
 src = "Pattern (regular expression)"
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.0cbe7f4a710f6314]
+kind = "plain"
+src = "Enter: use the key · Esc: cancel this connection"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.0cc5819ad2527908]
 kind = "plain"
 ctx = "folder icon"
@@ -2127,6 +2132,11 @@ kind = "plain"
 src = "Tint colour"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.11ad2f8b044fac9b]
+kind = "plain"
+src = "That isn't the password of the database {file}, or the database needs a key file as well, which MyXterm can't use yet. Nothing was sent."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.11b3205a076de220]
 kind = "plain"
 src = "A new team in {folder}."
@@ -2575,6 +2585,12 @@ ctx = "remote desktop client"
 src = "System app"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.1535c8dfb6366320]
+kind = "plain"
+ctx = "sign-in card"
+src = "Session key of Bitwarden"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.1540c04e188608ce]
 kind = "plain"
 ctx = "agents review"
@@ -2812,6 +2828,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "The system keeps port {port} ({server}) for administrators, or another service reserved it. MyXterm doesn't ask for more rights: choose another port."
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.16ea5e382d040e85]
+kind = "safety"
+src = "Nobody is signed in to Bitwarden's program. Run `bw login`, then `bw unlock --raw`, in a terminal and paste here what the second one prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.16f8e27ee1b25635]
 kind = "plain"
@@ -5499,11 +5520,6 @@ kind = "safety"
 src = "This session is now marked PROD, and PROD never connects without encryption. This connection has no TLS, so MyXterm ended it. {way_out}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
-[msg.2bbe2f06498a893f]
-kind = "plain"
-src = "Nobody is signed in to Bitwarden's program. Run `bw login` and `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
-files = ["apps/desktop/src/auth_card/manager.rs"]
-
 [msg.2bc244bbeccac8d3]
 kind = "plain"
 src = "Data bits"
@@ -7412,6 +7428,11 @@ kind = "plain"
 src = "Slowly"
 files = ["apps/desktop/src/type_text.rs"]
 
+[msg.3bc9bd7b5d8b44f1]
+kind = "safety"
+src = "Password of the database {file}. It goes to {program} once and is not kept. MyXterm then gets the password of {user}@{host} from the database and sends it to this server."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.3bdd7d1bdf6db093]
 kind = "safety"
 src = "“{person}” has another key than the one you have under this name: {new}, not {old}. It may be somebody else."
@@ -8067,11 +8088,6 @@ kind = "plain"
 src = "Nothing matches. Type user@host to connect."
 files = ["apps/desktop/src/workspace.rs"]
 
-[msg.40a6ceb27a87f3a2]
-kind = "safety"
-src = "Password of the database {file}. It goes to {program} once and is not kept."
-files = ["apps/desktop/src/auth_card/manager.rs"]
-
 [msg.40a88817f7be2641]
 kind = "plain"
 src = "Restart the pod “{name}”?"
@@ -8576,11 +8592,6 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
 files = ["apps/desktop/src/edition.rs"]
-
-[msg.44e9688294320a80]
-kind = "plain"
-src = "That isn't the password of the database {file}. Nothing was sent."
-files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.44f1e6950d39538b]
 kind = "button"
@@ -10712,6 +10723,11 @@ kind = "plain"
 src = "Sessions sidebar"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.549e158eaec86e63]
+kind = "plain"
+src = "The {manager} app isn't running. Start it, then try again."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.549e77862e95090a]
 kind = "plain"
 src = "The program itself can't hold a variable."
@@ -11506,6 +11522,11 @@ kind = "safety"
 src = "Files as root on {host}?"
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.5a823b4acbc872c7]
+kind = "plain"
+src = "Another tab sent this password from {manager} and its server never said whether it is right, so it wasn't sent again. If you are sure of it, get it again."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.5a882a9ff8e68b47]
 kind = "plain"
 src = 'User name (DOMAIN\user or user@domain)'
@@ -11746,6 +11767,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Connected."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.5ca04770ecc6a5ff]
+kind = "button"
+src = "Use this key"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.5ca2c08bb5931970]
 kind = "safety"
@@ -13335,7 +13361,7 @@ files = ["apps/desktop/src/secure_input.rs"]
 kind = "plain"
 ctx = "sign-in card"
 src = "Password of the database"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.6a3ed2f4a1bfbc1b]
 kind = "plain"
@@ -13517,6 +13543,11 @@ kind = "plain"
 src = "One-time codes"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.6be431c41ef3152a]
+kind = "plain"
+src = "That is no session key of Bitwarden, so it went nowhere. Paste what `bw unlock --raw` prints."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.6c0fbe845bebeb5a]
 kind = "plain"
 src = "Remote desktop (Windows, xrdp, GNOME): in a MyXterm tab or the system RDP client, as set in “Open in” below."
@@ -13542,11 +13573,6 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below."
 files = ["apps/desktop/src/run_on_view.rs"]
-
-[msg.6c2f71e8a8609711]
-kind = "plain"
-src = "That password was wrong."
-files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.6c34c98ced7b407e]
 kind = "plain"
@@ -17089,6 +17115,11 @@ kind = "plain"
 ctx = "data page"
 src = "folder"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.887319f2750f9a89]
+kind = "plain"
+src = "Read with the Bitwarden CLI (bw). When a session connects and Bitwarden is locked, its card asks for the session key that `bw unlock --raw` prints; MyXterm never asks for your master password. {state}"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.8874592d9fb05d78]
 kind = "plain"
@@ -20978,6 +21009,11 @@ kind = "plain"
 src = "Full path of the log folder"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a7ad73dd3ec7396f]
+kind = "safety"
+src = "Bitwarden is locked. Run `bw unlock --raw` in a terminal and paste here what it prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.a7b70effaf1d6da0]
 kind = "plain"
 ctx = "session field"
@@ -22310,15 +22346,20 @@ kind = "plain"
 src = "port must be 1–65535"
 files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor.rs", "apps/desktop/src/web_session.rs"]
 
+[msg.b1f097f413fbf708]
+kind = "plain"
+src = "1Password's program has no account to ask. In the 1Password app, turn on Settings > Developer > Integrate with 1Password CLI, then try again."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
+[msg.b1fd061c26bb7484]
+kind = "button"
+src = "Forget the session key"
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.b23c83abb9a299ec]
 kind = "plain"
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 files = ["apps/desktop/src/cold.rs"]
-
-[msg.b24b0dc715d8eda5]
-kind = "plain"
-src = "Bitwarden is locked. Run `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
-files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.b254017df3cf6c22]
 kind = "safety"
@@ -25281,6 +25322,11 @@ kind = "plain"
 src = "not a remote desktop session"
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.c8a449cc37885619]
+kind = "safety"
+src = "MyXterm has a session key of Bitwarden in memory. It unlocks your whole vault until you lock it with `bw lock`. MyXterm forgets it when it quits."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.c8ac9493a678a218]
 kind = "plain"
 src = "Own command history of local tabs, if you turned it on"
@@ -26640,6 +26686,11 @@ kind = "safety"
 src = "Host key changed: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.d2d367a30f5b97b9]
+kind = "plain"
+src = "That password was wrong, or the database needs a key file as well."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.d2d683de710d6b37]
 kind = "plain"
 src = "too many: the list ends here"
@@ -26862,11 +26913,6 @@ kind = "plain"
 ctx = "sync: this computer adds"
 src = "a proxy command"
 files = ["apps/desktop/src/sync_page.rs"]
-
-[msg.d47e678e78076fe3]
-kind = "plain"
-src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start MyXterm from that shell; MyXterm never asks for your master password. {state}"
-files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.d484e96e6295b397]
 kind = "plain"
