@@ -159,6 +159,9 @@ jiff = { version = "1", default-features = false, features = ["std", "tz-system"
 # Pinned Zed revision (M02 gate 1). `runtime_shaders`: no Xcode Metal Toolchain needed (see benchmarks/results/2026-11-27-gpui-gate1).
 gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["font-kit", "runtime_shaders"] }
+# Dragging files of a server out of Files and the Commander, on every system (SFTP-108). The system's calls and their
+# unsafe live there; the window comes from GPUI through raw-window-handle.
+myxterm-drag-out = { path = "../../crates/drag-out" }
 
 # Windows: icon and version resource in myxterm.exe (build.rs). Already in the graph through GPUI's manifest;
 # does nothing on other targets.
@@ -173,10 +176,7 @@ myxterm-agent-pipe = { path = "../../crates/agent-pipe" }
 myxterm-title-bar = { path = "../../crates/title-bar" }
 raw-window-handle = "0.6"
 
-# macOS: dragging remote files out of the Files dock as file promises (SFTP-108). The AppKit calls and their unsafe
-# live in myxterm-drag-out; the window's NSView comes from GPUI through raw-window-handle.
 [target.'cfg(target_os = "macos")'.dependencies]
-myxterm-drag-out = { path = "../../crates/drag-out" }
 # Only with `mac-app-store`: files, clipboard and Trash through the system's own calls (no programs in the sandbox), and
 # GPUI's macOS backend by name, to turn on the switch of our copy (third_party/gpui_macos/MYXTERM_PATCH.md).
 myxterm-mac-sandbox = { path = "../../crates/mac-sandbox", optional = true }
