@@ -145,4 +145,120 @@ fn the_card_offers_the_saved_sessions_first() {
     assert_eq!(found("ssh://ops@web.example:2222"), ["c"]);
     assert_eq!(found("ssh://eve@web.example"), [""; 0]);
     assert_eq!(found("telnet://web.example"), ["d"]);
+    assert_eq!(found("ssh://web.example."), ["a", "b"]);
+}
+
+/// Whatever way its host is written, a PROD host has its plate.
+#[test]
+fn a_host_is_prod_by_what_it_means() {
+    let entry = |kind: Kind, host: &str| Entry {
+        id: host.into(),
+        name: host.into(),
+        kind,
+        host: host.into(),
+        environment: Some("prod".into()),
+        ..Entry::default()
+    };
+    let all = [
+        entry(Kind::Ssh, "192.0.2.7"),
+        entry(Kind::Ssh, "db1.example."),
+        entry(Kind::Ssh, "0x7f.1"),
+        entry(Kind::Telnet, "sw1.example"),
+    ];
+    for l in [
+        "ssh://192.0.2.7",
+        "ssh://3221225991",
+        "ssh://0xC0.0.519",
+        "ssh://0300.0.2.7",
+        "ssh://[::ffff:192.0.2.7]",
+        "ssh://eve@DB1.example",
+        "ssh://db1.example.",
+        "ssh://127.0.0.1",
+        "ssh://2130706433",
+        "telnet://sw1.example.",
+    ] {
+        assert!(is_prod_link(&Link::read(l).expect(l), &all), "{l}");
+    }
+    for l in [
+        "ssh://192.0.2.8",
+        "ssh://db1.example:2222",
+        "ssh://sw1.example",
+    ] {
+        assert!(!is_prod_link(&Link::read(l).expect(l), &all), "{l}");
+    }
+}
+
+#[test]
+fn a_prod_session_from_a_link_waits_for_connect() {
+    in_profile(&format!("{CHILD}prod_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_prod_session_from_a_link_waits_for_connect"]
+fn prod_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    let save =
+        |name: &str, env: Option<&str>, command: Option<&str>, cx: &mut VisualTestContext| {
+            let mut e =
+                myxterm_sessions::entry(name, &format!("{name}.example"), Some("ops"), None);
+            e.environment = env.map(Into::into);
+            e.ssh.remote_command = command.map(Into::into);
+            ws.update(cx, |ws, _| {
+                ws.store.as_mut().expect("store").add(e).expect("saved")
+            })
+        };
+    let db = save("db1", Some("prod"), None, cx);
+    let job = save("job1", None, Some("reboot"), cx);
+    // Every tab that isn't cold has started to connect.
+    let opened = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            (ws.tabs.iter())
+                .map(|t| match t {
+                    Tab::Cold(c) => (true, c.prod, c.saved.panes[0].session.clone()),
+                    _ => (false, false, None),
+                })
+                .collect::<Vec<_>>()
+        })
+    };
+    let before = opened(cx).len();
+    let follow = |link: &str, row: &'static str, cx: &mut VisualTestContext| {
+        // Nobody typed for a while: the card comes by itself.
+        cx.executor().advance_clock(CALM);
+        come(&ws, &[link], cx);
+        assert!(card(&ws, cx).is_some(), "{link}");
+        cx.executor().advance_clock(ARMING);
+        press(row, cx);
+        assert!(card(&ws, cx).is_none(), "{link}");
+    };
+    follow("ssh://db1.example", "link-way-0", cx);
+    assert_eq!(opened(cx)[before..], [(true, true, Some(db.clone()))]);
+    ws.read_with(cx, |ws, _| {
+        assert!(
+            matches!(&ws.tabs[ws.active_of(MAIN_STRIP)], Tab::Cold(c) if c.has_session(&db)),
+            "in front"
+        );
+    });
+    // The same link again finds that tab, and still nothing connects.
+    follow("ssh://db1.example.", "link-way-0", cx);
+    assert_eq!(opened(cx).len(), before + 1);
+    // So does a session whose command would run.
+    follow("ssh://job1.example", "link-way-0", cx);
+    assert_eq!(opened(cx)[before + 1..], [(true, false, Some(job))]);
+    // And the same host without its session: the name in the link would be enough to connect.
+    follow("ssh://eve@db1.example", "link-way-0", cx);
+    assert_eq!(opened(cx)[before + 2..], [(true, true, None)]);
+    assert!(ws.read_with(cx, |ws, _| {
+        matches!(ws.tabs.last(), Some(Tab::Cold(c))
+            if c.ask.quick.as_ref().is_some_and(|q| q.target.user.as_deref() == Some("eve")))
+    }));
+    // Many that can't be read are one message.
+    let said = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.toasts.len());
+    let toasts = said(cx);
+    come(
+        &ws,
+        &["file:///etc/passwd", "ssh://-x", "ssh://256.1.1.1"],
+        cx,
+    );
+    come(&ws, &["ssh://0x"], cx);
+    assert_eq!(said(cx), toasts + 1);
 }

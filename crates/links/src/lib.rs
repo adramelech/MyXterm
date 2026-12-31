@@ -44,7 +44,7 @@ pub struct Link {
     pub scheme: Scheme,
     /// Never for Telnet, where the server asks.
     pub user: Option<String>,
-    /// A name or an address, IPv6 without brackets.
+    /// A name or an address as [`host_meant`] writes it, IPv6 without brackets.
     pub host: String,
     pub port: Option<u16>,
     /// There was a password in it. It was not kept.
@@ -105,10 +105,11 @@ impl Link {
         if host.is_empty() || host.len() > 253 || host.starts_with('-') || !ok {
             return None;
         }
+        let host = host_meant(host)?;
         Some(Link {
             scheme,
             user: user.filter(|_| scheme == Scheme::Ssh),
-            host: host.to_owned(),
+            host,
             port,
             had_password,
         })
@@ -144,6 +145,63 @@ impl Link {
         };
         format!("{}://{who}{}", self.scheme.name(), here.target())
     }
+}
+
+/// The host that a system's resolver takes `text` for, so that it is shown and compared as what it is: `2130706433`,
+/// `0x7f.1` and `0177.0.0.1` are all 127.0.0.1, `web.example.` is `web.example`. `None`: a number that is no address.
+pub fn host_meant(text: &str) -> Option<String> {
+    let text = text.trim();
+    let text = text.strip_suffix('.').unwrap_or(text);
+    if let Ok(ip) = text.parse::<std::net::Ipv6Addr>() {
+        // `::ffff:192.0.2.7` is 192.0.2.7.
+        return Some(ip.to_canonical().to_string());
+    }
+    let last = text.rsplit('.').next().unwrap_or(text);
+    let hex = |s: &str| {
+        s.strip_prefix('0')
+            .and_then(|s| s.strip_prefix(['x', 'X']))
+            .is_some_and(|s| s.bytes().all(|b| b.is_ascii_hexdigit()))
+    };
+    let digits = !last.is_empty() && last.bytes().all(|b| b.is_ascii_digit());
+    if !(digits || hex(last)) {
+        return (!last.is_empty()).then(|| text.to_owned());
+    }
+    // As inet_aton reads it: one to four numbers, decimal, octal (`0…`) or hexadecimal (`0x…`); the last one fills what
+    // is left.
+    let parts: Vec<u32> = (text.split('.').map(number)).collect::<Option<_>>()?;
+    let (last, first) = parts.split_last()?;
+    if first.len() > 3 || first.iter().any(|n| *n > 255) {
+        return None;
+    }
+    let bits = 32 - 8 * u32::try_from(first.len()).ok()?;
+    if u64::from(*last) >= 1 << bits {
+        return None;
+    }
+    let ip = (first.iter().enumerate()).fold(*last, |ip, (i, n)| ip | n << (24 - 8 * i));
+    Some(std::net::Ipv4Addr::from(ip).to_string())
+}
+
+/// One number of an address, in the bases of [`host_meant`].
+fn number(s: &str) -> Option<u32> {
+    let (s, base) = match s.strip_prefix('0') {
+        None | Some("") => (s, 10),
+        Some(rest) => match rest.strip_prefix(['x', 'X']) {
+            Some("") => return None,
+            Some(hex) => (hex, 16),
+            None => (rest, 8),
+        },
+    };
+    // `from_str_radix` takes a plus sign.
+    (s.bytes().all(|b| b.is_ascii_alphanumeric()))
+        .then(|| u32::from_str_radix(s, base).ok())
+        .flatten()
+}
+
+/// Whether `a` and `b` name the same host: by what they mean ([`host_meant`]), not letter by letter. Nothing is looked
+/// up, so a name and its address are two hosts.
+pub fn same_host(a: &str, b: &str) -> bool {
+    let meant = |t: &str| host_meant(t).unwrap_or_else(|| t.trim().to_owned());
+    a.trim().eq_ignore_ascii_case(b.trim()) || meant(a).eq_ignore_ascii_case(&meant(b))
 }
 
 /// `%5C` and the like.
@@ -197,6 +255,70 @@ mod tests {
             ("telnet://ops:secret@192.0.2.7:2323/", "192.0.2.7:2323"),
         ] {
             assert_eq!(target(link), to);
+        }
+    }
+
+    #[test]
+    fn a_number_is_shown_as_the_address_it_means() {
+        for (link, to) in [
+            ("ssh://2130706433", "127.0.0.1:22"),
+            ("ssh://0x7f.1", "127.0.0.1:22"),
+            ("ssh://0X7F000001:2222", "127.0.0.1:2222"),
+            ("ssh://0177.0.0.1", "127.0.0.1:22"),
+            ("ssh://ops@192.000.002.007", "ops@192.0.2.7:22"),
+            ("ssh://192.0.519", "192.0.2.7:22"),
+            ("telnet://192.0.2.7.", "192.0.2.7:23"),
+            ("ssh://0", "0.0.0.0:22"),
+            ("ssh://web.example.", "web.example:22"),
+            ("ssh://[2001:DB8:0:0::7]", "[2001:db8::7]:22"),
+            ("ssh://[::ffff:192.0.2.7]", "192.0.2.7:22"),
+            // Names, not numbers.
+            ("ssh://db1", "db1:22"),
+            ("ssh://1.db", "1.db:22"),
+            ("ssh://0xdb.example", "0xdb.example:22"),
+            ("ssh://0xyz", "0xyz:22"),
+        ] {
+            assert_eq!(target(link), to, "{link}");
+            let l = Link::read(link).unwrap();
+            assert_eq!(target(&l.clean()), to, "{link}, handed over");
+        }
+        for bad in [
+            "ssh://4294967296",
+            "ssh://256.0.0.1",
+            "ssh://192.0.2.256",
+            "ssh://192.0.2.7.1",
+            "ssh://192.0..7",
+            "ssh://09.0.0.1",
+            "ssh://192.0.2.0x",
+            "ssh://web.1",
+            "ssh://web.0x7f",
+            "ssh://.",
+            "ssh://web.example..",
+        ] {
+            assert_eq!(Link::read(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn hosts_are_compared_by_what_they_mean() {
+        for (a, b) in [
+            ("web.example", " Web.Example. "),
+            ("127.0.0.1", "2130706433"),
+            ("0x7f.1", "0177.0.0.1"),
+            ("2001:db8::7", "2001:DB8:0::7"),
+            ("::ffff:192.0.2.7", "192.0.2.7"),
+            // No address and no name, but the same words.
+            ("web.1", "WEB.1"),
+        ] {
+            assert!(same_host(a, b) && same_host(b, a), "{a} {b}");
+        }
+        for (a, b) in [
+            ("web.example", "web2.example"),
+            ("192.0.2.7", "192.0.2.70"),
+            ("web", "web.example"),
+            ("web.example", ""),
+        ] {
+            assert!(!same_host(a, b), "{a} {b}");
         }
     }
 

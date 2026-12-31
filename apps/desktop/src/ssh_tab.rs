@@ -937,12 +937,13 @@ fn tunnel_ssh_target(
 }
 
 /// Whether a saved PROD SSH session is at this host and port. The login name isn't compared: it may live in the
-/// session's credential, and counting too much as PROD is the safe side (code review C2).
+/// session's credential, and counting too much as PROD is the safe side (code review C2). The host counts by what it
+/// means (`2130706433` is 127.0.0.1), but no name is looked up.
 pub(crate) fn hop_is_prod(host: &str, port: u16, sessions: &[Entry]) -> bool {
     sessions.iter().any(|e| {
         e.kind == Kind::Ssh
             && is_prod(Some(e))
-            && e.host.trim().eq_ignore_ascii_case(host.trim())
+            && myxterm_links::same_host(&e.host, host)
             && e.port.unwrap_or(22) == port
     })
 }

@@ -13,6 +13,7 @@ use super::*;
 use futures::StreamExt as _;
 use futures::channel::mpsc;
 use myxterm_links::{Link, Scheme};
+use myxterm_sessions::workspaces::SavedPane;
 use std::collections::VecDeque;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -49,6 +50,8 @@ pub(super) struct Links {
     waiting: VecDeque<Link>,
     /// The message that says so.
     toast: u64,
+    /// The message about one that can't be read.
+    unread: u64,
     _task: Option<gpui::Task<()>>,
 }
 
@@ -60,6 +63,8 @@ enum Way {
         name: String,
         env: Option<String>,
         target: String,
+        /// [`waits`]
+        waits: bool,
     },
     New,
 }
@@ -88,10 +93,26 @@ fn saved<'a>(l: &'a Link, all: &'a [Entry]) -> impl Iterator<Item = &'a Entry> {
     };
     all.iter().filter(move |e| {
         e.kind == kind
-            && e.host.trim().eq_ignore_ascii_case(&l.host)
+            && myxterm_links::same_host(&e.host, &l.host)
             && e.port.unwrap_or(l.scheme.port()) == l.port()
             && (l.user.is_none() || l.user == e.user)
     })
+}
+
+/// Whoever wrote the link chose the moment: these connect only from their own tab, where what happens can be read first.
+fn waits(e: &Entry) -> bool {
+    let command = e.ssh.remote_command.as_deref();
+    e.is_prod() || command.is_some_and(|c| !c.trim().is_empty())
+}
+
+/// Whether a saved PROD session is where `l` leads, whoever signs in there.
+fn is_prod_link(l: &Link, all: &[Entry]) -> bool {
+    match l.scheme {
+        Scheme::Ssh => crate::ssh_tab::hop_is_prod(&l.host, l.port(), all),
+        Scheme::Telnet => all.iter().any(|e| {
+            e.kind == Kind::Telnet && e.is_prod() && myxterm_links::same_host(&e.host, &l.host)
+        }),
+    }
 }
 
 impl LinkSheet {
@@ -106,19 +127,13 @@ impl LinkSheet {
                     ..link.clone()
                 }
                 .target(),
+                waits: waits(e),
             })
             .collect();
         let more = ways.len().saturating_sub(SHOWN);
         ways.truncate(SHOWN);
         ways.push(Way::New);
-        let prod = match link.scheme {
-            Scheme::Ssh => crate::ssh_tab::hop_is_prod(&link.host, link.port(), all),
-            Scheme::Telnet => all.iter().any(|e| {
-                e.kind == Kind::Telnet
-                    && crate::close_sheet::is_prod(e.environment.as_deref())
-                    && e.host.trim().eq_ignore_ascii_case(&link.host)
-            }),
-        };
+        let prod = is_prod_link(&link, all);
         LinkSheet {
             link,
             ways,
@@ -141,24 +156,35 @@ impl LinkSheet {
     }
 
     fn row(&self, i: usize, way: &Way, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
-        let (name, env, target) = match way {
+        let (name, env, target, waits) = match way {
             Way::Saved {
-                name, env, target, ..
+                name,
+                env,
+                target,
+                waits,
+                ..
             } => (
                 tr!("Open the saved session {name}", name = name),
                 env.clone(),
                 target.clone(),
+                *waits,
             ),
             Way::New => (
                 tr!("Connect without a saved session").to_owned(),
                 self.prod.then(|| "prod".to_owned()),
                 self.link.target(),
+                self.prod && self.link.scheme == Scheme::Ssh,
             ),
         };
+        let later = waits.then(|| tr!("Opens a tab that waits for Connect."));
+        let label = format!("{name}, {target}");
         focusable(div().id(("link-way", i)))
             .debug_selector(move || format!("link-way-{i}"))
             .role(gpui::Role::Button)
-            .aria_label(format!("{name}, {target}"))
+            .aria_label(match later {
+                Some(l) => format!("{label}. {l}"),
+                None => label,
+            })
             .w_full()
             .min_h(px(40.0))
             .px_3()
@@ -184,7 +210,13 @@ impl LinkSheet {
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::TEXT_SECONDARY))
                             .child(target),
-                    ),
+                    )
+                    .children(later.map(|l| {
+                        div()
+                            .text_size(px(size::UI_SECONDARY))
+                            .text_color(c(color::TEXT_SECONDARY))
+                            .child(l)
+                    })),
             )
             .when_some(env, |d, env| d.child(env_plate(&env, true)))
     }
@@ -282,16 +314,26 @@ impl Workspace {
         if self.way_in(WayIn::Link, cx) != Pass::Go {
             return self.lock_later(move |ws, _, cx| ws.links_in(links, cx));
         }
+        let mut unread = false;
         for l in links {
             match Link::read(&l) {
-                None => self.push_hint(
-                    tr!("A link was not opened: MyXterm reads only ssh:// and telnet:// with a user name, a host and a port.").into(),
-                    cx,
-                ),
+                None => unread = true,
                 Some(l) if self.links.waiting.len() < MAX && !self.links.waiting.contains(&l) => {
                     self.links.waiting.push_back(l)
                 }
                 Some(_) => {}
+            }
+        }
+        if unread {
+            // One message, however many there were.
+            let old = self.links.unread;
+            self.toasts.retain(|t| t.id != old);
+            let text = tr!(
+                "A link was not opened: MyXterm reads only ssh:// and telnet:// with a user name, a host and a port."
+            );
+            self.links.unread = self.push_toast_with(text.into(), None, cx);
+            if let Some(t) = self.toasts.last_mut() {
+                t.done = false;
             }
         }
         if self.links.waiting.is_empty() {
@@ -364,7 +406,13 @@ impl Workspace {
     fn open_link(&mut self, l: &Link, way: &Way, window: &mut Window, cx: &mut Context<Self>) {
         match (way, l.scheme) {
             (Way::Saved { id, .. }, _) => {
-                if let Some(e) = self.saved_entry(id).cloned() {
+                let Some(e) = self.saved_entry(id).cloned() else {
+                    return;
+                };
+                // As it is now, not as the card said it: it may have become PROD meanwhile.
+                if waits(&e) {
+                    self.wait_for_connect(&e, window, cx);
+                } else {
                     self.open_entry(&e, false, window, cx);
                 }
             }
@@ -375,9 +423,44 @@ impl Workspace {
                     port: l.port,
                     ..SshTarget::default()
                 };
-                self.open_quick(target, false, window, cx);
+                if !is_prod_link(l, self.saved_entries()) {
+                    return self.open_quick(target, false, window, cx);
+                }
+                let pane = SavedPane {
+                    environment: Some("prod".to_owned()),
+                    ..SavedPane::ssh(&target.label())
+                };
+                let quick = who_view::Quick {
+                    target,
+                    save: false,
+                };
+                self.put_waiting(pane, Some(quick), false, window, cx);
             }
             (Way::New, Scheme::Telnet) => self.open_telnet_at(l.host.clone(), l.port(), window, cx),
+        }
+    }
+
+    /// Session `e` in a tab that connects only when its own Connect is pressed. One that is open or waits already comes to
+    /// the front as it is: a dropped one isn't connected again.
+    fn wait_for_connect(&mut self, e: &Entry, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::cold::AlreadyOpen;
+        let there = match self.already_open(&e.id, cx) {
+            AlreadyOpen::Ended(key) | AlreadyOpen::Cold(key) => self.tab_index(key),
+            AlreadyOpen::Live => (self.open_pane_of(&e.id, cx).map(|(i, pane)| {
+                if let Some(Tab::Terminal(t)) = self.tabs.get_mut(i) {
+                    t.focused = pane;
+                }
+                i
+            }))
+            .or_else(|| self.tabs.iter().position(|t| self.is_tab_of(t, &e.id))),
+            AlreadyOpen::No => None,
+        };
+        match there {
+            Some(i) => self.activate(i, window, cx),
+            None => {
+                let pane = SavedPane::session(&e.id, &e.name, e.environment.as_deref());
+                self.put_waiting(pane, None, false, window, cx);
+            }
         }
     }
 
@@ -393,6 +476,7 @@ impl Workspace {
                     name: "Prod/web-1".into(),
                     env: Some("prod".into()),
                     target: s.link.target(),
+                    waits: true,
                 },
             );
             s.prod = true;

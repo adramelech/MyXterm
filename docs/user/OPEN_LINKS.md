@@ -6,7 +6,11 @@ opens them.
 ## Turn it on
 
 **Open ssh:// links with MyXterm…** in the command box shows which program opens these links now. *Use MyXterm* takes them,
-*Don't use MyXterm* gives them back. MyXterm never does it by itself.
+*Don't use MyXterm* gives them back. MyXterm never asks for them by itself.
+
+On a Mac, every app that can open such links says so to the system, and the system chooses among them. MyXterm calls itself
+an alternative there, so Terminal, or the program you chose, keeps them. If MyXterm opens them although you never pressed
+*Use MyXterm*, press *Don't use MyXterm*.
 
 | | What *Use MyXterm* does |
 |---|---|
@@ -24,6 +28,14 @@ After you move MyXterm to another folder, open the window again and press *Use M
 address come first, with their environment (PROD, …); below them is *Connect without a saved session*. Enter alone does
 nothing until you have moved to a row with Tab, and a click in the first moment after the card came is ignored, because it was
 meant for something else.
+
+A saved **PROD** session, one with a command that runs after sign-in, and a PROD host without its session don't connect from
+the card: they open a tab that waits for its own **Connect**.
+
+The host is shown as the address it means: `ssh://2130706433` and `ssh://0x7f.1` are both 127.0.0.1, and a dot at the end of a
+name is left out. A number that is no address isn't opened. Saved sessions and the PROD mark are found by that name or address
+and the port. MyXterm looks up no names for it: if your session is saved by its name and the link has the address, the card
+doesn't know that they are the same.
 
 If you are typing in MyXterm at that moment, no card comes: a message says that a link waits, and *Show* opens the card. At
 most eight links wait.

@@ -438,6 +438,21 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let i = self.put_waiting(pane, quick, files_once, window, cx);
+        self.connect_cold(i, Why::Asked, window, cx);
+        self.tabs_changed(cx);
+        cx.notify();
+    }
+
+    /// The tab of [`Self::open_waiting`] in front, and nothing connects before its own Connect.
+    pub(super) fn put_waiting(
+        &mut self,
+        pane: SavedPane,
+        quick: Option<who_view::Quick>,
+        files_once: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> usize {
         let saved = SavedTab {
             panes: vec![pane],
             ..SavedTab::default()
@@ -452,9 +467,9 @@ impl Workspace {
         }
         let i = self.push_tab(MAIN_STRIP, Tab::Cold(t));
         self.activate(i, window, cx);
-        self.connect_cold(i, Why::Asked, window, cx);
         self.tabs_changed(cx);
         cx.notify();
+        i
     }
 }
 
