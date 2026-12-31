@@ -18104,6 +18104,12 @@ kind = "safety"
 src = "MyXterm is running as administrator. Everything it starts runs elevated too: local shells (marked ADMIN), ssh, helpers, the external editor and a browser opened from a link. Windows blocks dragging files from Explorer onto an elevated window. To work as administrator in one shell only, start MyXterm normally."
 files = ["apps/desktop/src/admin.rs"]
 
+[msg.90a02b3dbdf3ba50]
+kind = "plain"
+ctx = "app menu"
+src = "Lock MyXterm"
+files = ["apps/desktop/src/main.rs"]
+
 [msg.90b6f8dc5a4eeb89]
 kind = "plain"
 src = "Make canary"

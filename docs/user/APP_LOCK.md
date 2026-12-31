@@ -1,7 +1,7 @@
 # Lock MyXterm
 
-**Lock MyXterm** (Help menu, on macOS the MyXterm menu; Ctrl+Shift+F12, on macOS ⌃⌘L) covers every window of MyXterm, detached tabs
-and the drop-down terminal included. Your connections and what runs in them go on. Nothing of your sessions can be seen, no
+**Lock MyXterm** (Help menu, on macOS the MyXterm menu; Ctrl+Shift+F12, on macOS ⌃⌘L) covers every window of MyXterm, detached tabs,
+the windows of a remote desktop on several monitors and the drop-down terminal included. Your connections and what runs in them go on. Nothing of your sessions can be seen, no
 key reaches them, the windows are all called "MyXterm", and notifications say only that something wants you.
 
 To unlock, press Enter or the button. The operating system asks who you are; MyXterm has no password of its own for this.
