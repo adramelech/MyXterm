@@ -87,6 +87,8 @@ pub struct Command {
     pub args: Vec<String>,
     pub working_directory: Option<PathBuf>,
     pub env: Vec<(String, String)>,
+    /// The program's file, open since it was checked, so that what was checked is what starts. Drop the command soon.
+    pub held: Option<Arc<std::fs::File>>,
 }
 
 /// The environment a session's child starts with, on top of MyXterm's own (the PTY layer can only add or override).

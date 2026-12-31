@@ -7,6 +7,33 @@ use crate::guards;
 
 const NULL: &str = "/dev/null";
 
+/// The commands for which a file called `-` is the standard input.
+const READ_DASH: &[&str] = &[
+    "cat",
+    "cmp",
+    "comm",
+    "cut",
+    "diff",
+    "egrep",
+    "fgrep",
+    "fold",
+    "grep",
+    "head",
+    "md5sum",
+    "nl",
+    "od",
+    "paste",
+    "sed",
+    "sha1sum",
+    "sha256sum",
+    "sha512sum",
+    "sort",
+    "tac",
+    "tail",
+    "uniq",
+    "wc",
+];
+
 /// `/dev/null`, or `NUL` when a command that started this one has already renamed it.
 fn is_null(arg: &OsStr) -> bool {
     arg == NULL || arg.eq_ignore_ascii_case("nul")
@@ -19,6 +46,12 @@ pub fn device(
     app: Option<fn() -> clap::Command>,
     args: &mut Vec<OsString>,
 ) -> Result<Option<EmptyFile>, i32> {
+    // `cat /dev/stdin`: for these `-` is the same.
+    if cfg!(windows) && READ_DASH.contains(&command) {
+        for arg in args[1..].iter_mut().filter(|arg| *arg == "/dev/stdin") {
+            *arg = "-".into();
+        }
+    }
     // diff knows the name itself and prints it in its header, as `patch` and git want it.
     if !cfg!(windows) || command == "diff" {
         return Ok(None);

@@ -1,5 +1,6 @@
 # Every day: is there a newer release at X.Org of anything MyXterm's X server for Windows is built from? A security fix
 # comes as a new release, so a red run here is the message to read X.Org's announcement (docs/release/X_SERVER.md).
+# The same for GoAWK, Go and less, from which the two programs beside the Unix shell are built.
 # GitHub mails a failed scheduled run to whoever last changed the schedule.
 name: x-server-watch
 
@@ -20,3 +21,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I packaging/windows/x-server/newer.py
+      - name: awk and less beside the Unix shell (docs/release/UNIX_TOOLS.md)
+        if: always()
+        run: python3 -I packaging/windows/unix-tools/newer.py

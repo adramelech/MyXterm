@@ -4216,6 +4216,7 @@ dependencies = [
  "myxterm-tmux-tabs",
  "myxterm-tunnels",
  "myxterm-ui-scale",
+ "myxterm-unix-shell",
  "myxterm-update",
  "myxterm-vault",
  "myxterm-virt",
@@ -4919,6 +4920,15 @@ dependencies = [
  "serde_json",
  "smallvec",
  "windows 0.62.2",
+]
+
+[[package]]
+name = "myxterm-unix-shell"
+version = "0.1.0"
+dependencies = [
+ "myxterm-terminal",
+ "sha2 0.11.2",
+ "tempfile",
 ]
 
 [[package]]

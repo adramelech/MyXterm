@@ -3854,11 +3854,11 @@ id = "TOOL-105"
 name = "Unix tools on Windows: a local shell with grep, sed, awk, find, tar, ssh-keygen and more, without WSL"
 area = "toolbox"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "Owner 2026-12-28; user requests (Pikabu); MobaXterm local terminal"
-notes = "Amends the earlier decision not to ship a Unix userland. No Cygwin: native Windows builds under permissive licences first, GPL tools only as separate programs with licence and sources. Tools lie in a folder of their own and are added to PATH of that shell only, never of the system. To decide: which set, which shell, size, antivirus check before a release."
+notes = "ADR-0023, docs/design/UNIX_TOOLS_WINDOWS.md, docs/user/UNIX_SHELL.md, docs/release/UNIX_TOOLS.md. Beta. One program of our own, myxterm-unix.exe (brush, uutils), with GoAWK and less beside it, all under permissive licences. The commands are inside the shell; no PATH is changed. ssh, scp, ssh-keygen, tar and curl are those of Windows. Open: the security review of the code, Windows 10 and Server 2022, an antivirus check of the release files."
 acceptance = '''
 1. 'Unix shell' is in the list of local shells on Windows and opens with nothing else installed. [Windows]
 2. grep, sed, awk, find, xargs, tar, diff, less, ssh, scp and ssh-keygen work in it, with pipes, UTF-8 and Windows paths. [Windows]

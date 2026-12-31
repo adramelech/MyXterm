@@ -238,7 +238,8 @@ make a compromised dependency's output trustworthy (`cargo deny`, pinned and rev
   (administrative extraction and SHA-256 per file), and pass ICE validation; it is not installed again (that would
   run the program in the job that holds the certificate).
 - **Not signed on purpose:** `myxterm-xserver.exe`. `myxterm.exe` carries its SHA-256 and starts no other file
-  (`X_SERVER.md`); a signature would change it.
+  (`X_SERVER.md`); a signature would change it. The same for `myxterm-unix.exe` and, by the sums in that one,
+  `myxterm-awk.exe` and `myxterm-less.exe` (`UNIX_TOOLS.md`).
 - **Store**: done (ADR-0012): the release workflow's `msix` job packs the release `myxterm.exe` into an unsigned
   MSIX for Store upload and tests a test-signed copy on the runner; the publisher comes from
   `packaging/msix/store-identity.json` (step 2.3). The first submission is manual; later `v*` tags submit

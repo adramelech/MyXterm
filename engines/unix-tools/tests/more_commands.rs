@@ -152,6 +152,24 @@ fn less() {
 }
 
 #[test]
+fn the_other_names_in_dev() {
+    let place = Place::new();
+    let run =
+        place.sh("echo to-err > /dev/stderr; echo to-out > /dev/stdout; echo x >> /dev/stderr");
+    assert_eq!(
+        (run.out.as_str(), run.err.as_str()),
+        ("to-out\n", "to-err\nx\n")
+    );
+    assert_eq!(place.out("echo in | cat /dev/stdin"), "in\n");
+    assert_eq!(place.out("echo b | grep -c b /dev/stdin"), "1\n");
+    assert_eq!(
+        place.out("while read -r line; do echo \"<$line>\"; done < /dev/stdin <<< hi"),
+        "<hi>\n"
+    );
+    assert_eq!(place.out("echo b | sort - /dev/null"), "b\n");
+}
+
+#[test]
 fn dev_null_as_a_file_name() {
     let place = Place::new();
     for (line, want) in [

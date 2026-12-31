@@ -17,6 +17,7 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
    `ExecutionSpawnResult::wait_in_foreground` gives the same wait to a builtin that starts a program.
 2. **Scripts with CRLF line ends** (`src/crlf.rs`, `src/shell/execution.rs`), on Windows only: `\r\n` is read as `\n`.
 3. **Redirects to names that Windows changes** (`src/sys/windows/fs.rs`): `> "file."` would empty `file`; it is an error now.
+   `> /dev/stderr` and the like go to the open file they name (`src/shell/fs.rs`), not to a folder `C:\dev`.
 4. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
 
 ## How to leave it

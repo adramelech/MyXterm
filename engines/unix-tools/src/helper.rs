@@ -120,7 +120,8 @@ fn checked(path: &Path, sum: Option<&str>) -> Result<File, String> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect();
-    if is == sum {
+    // `black_box`: the sum stays readable in the program, for scripts/release/unix-tools-pair.sh.
+    if is == std::hint::black_box(sum) {
         Ok(file)
     } else {
         Err("beside this program belongs to another version of MyXterm and wasn't started. Install MyXterm again".to_owned())

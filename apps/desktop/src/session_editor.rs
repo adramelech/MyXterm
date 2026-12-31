@@ -2539,6 +2539,7 @@ impl SessionEditor {
         // A saved shell the list doesn't have was typed (or is from another computer): its path is in the field.
         if let Some(s) = &self.shell
             && !self.shell_other
+            && s != myxterm_unix_shell::SAVED_AS
             && !found.iter().any(|p| p.wsl_distro.is_none() && p.path == *s)
         {
             self.shell_other = true;
@@ -2680,6 +2681,7 @@ impl SessionEditor {
                     return Err(tr!("invalid WSL distribution name `{name}`", name = d));
                 }
                 if let Some(s) = &e.shell
+                    && s != myxterm_unix_shell::SAVED_AS
                     && !std::path::Path::new(s).is_absolute()
                 {
                     return Err(tr!("shell `{path}` isn't an absolute path", path = s));
@@ -7418,6 +7420,12 @@ impl SessionEditor {
         let missing_distro = self.wsl_distro.as_deref().filter(|d| {
             self.shells.is_some() && detected(&|p| p.wsl_distro.as_deref() == Some(*d)).is_none()
         });
+        let unix = self.shell.as_deref() == Some(myxterm_unix_shell::SAVED_AS)
+            && !self.shell_other
+            && self.wsl_distro.is_none();
+        let no_unix = unix
+            && self.shells.is_some()
+            && detected(&|p| p.path == myxterm_unix_shell::SAVED_AS).is_none();
         let label: SharedString = if self.shell_other {
             tr!(ctx = "shell list", "Another shell").into()
         } else if let Some(d) = missing_distro {
@@ -7431,12 +7439,16 @@ impl SessionEditor {
         } else {
             Self::default_shell_label().into()
         };
-        let gone = missing_distro.is_some() || (self.shell_other && self.shell_gone);
+        let gone = missing_distro.is_some() || no_unix || (self.shell_other && self.shell_gone);
         let hint = if gone {
             tr!("The saved shell isn't on this machine; the default shell opens instead.")
         } else if self.shell_other {
             tr!(
                 "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
+            )
+        } else if unix {
+            tr!(
+                "Beta. bash's language with ls, grep, sed, awk, find and more than 80 other commands, part of MyXterm. It works with your Windows files; nothing is installed."
             )
         } else if cfg!(windows) {
             tr!(
@@ -7497,6 +7509,9 @@ impl SessionEditor {
             v.push(match &p.wsl_distro {
                 Some(d) => item(format!("wsl:{d}"), p.name.clone(), None),
                 // Twins have their path for a name already.
+                None if p.path == myxterm_unix_shell::SAVED_AS => {
+                    item(p.path.clone(), p.name.clone(), None)
+                }
                 None => item(
                     p.path.clone(),
                     p.name.clone(),
@@ -7564,7 +7579,8 @@ impl SessionEditor {
         self.shell_other = id == "other";
         if self.shell_other {
             // The path of the shell chosen before is a good start.
-            if let Some(s) = self.shell.clone() {
+            let own = myxterm_unix_shell::SAVED_AS;
+            if let Some(s) = self.shell.clone().filter(|s| s != own) {
                 self.shell_path.update(cx, |i, cx| i.set_text(&s, cx));
             }
             self.wsl_distro = None;
@@ -9743,6 +9759,20 @@ mod shell_ui_tests {
         let (ed, cx) = open(cx, Some("/opt/s/tcsh"), false);
         assert!(!ed.read_with(cx, |e, _| e.shell_other), "a listed one");
         assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh".into())));
+    }
+
+    /// TOOL-105: MyXterm's own shell is a word, not a path. On a computer without it the choice stays as it is, and
+    /// "Another shell" doesn't start from it.
+    #[gpui::test]
+    fn the_unix_shell_is_kept_where_there_is_none(cx: &mut TestAppContext) {
+        let own = myxterm_unix_shell::SAVED_AS;
+        let (ed, cx) = open(cx, Some(own), true);
+        assert!(!ed.read_with(cx, |e, _| e.shell_other || e.shell_gone));
+        assert_eq!(saved(&ed, cx), Ok(Some(own.into())));
+        ed.update(cx, |e, cx| e.pick_shell("other", cx));
+        assert!(saved(&ed, cx).is_err(), "no path yet");
+        ed.update(cx, |e, cx| e.pick_shell(own, cx));
+        assert_eq!(saved(&ed, cx), Ok(Some(own.into())));
     }
 }
 

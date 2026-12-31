@@ -1,3 +1,4 @@
+// Modified by the MyXterm project; see MYXTERM_PATCH.md.
 //! Filesystem interaction in the shell.
 
 use std::path::{Path, PathBuf};
@@ -220,7 +221,8 @@ impl<SE: crate::extensions::ShellExtensions> crate::Shell<SE> {
     /// * `path` - The path to get the absolute form of.
     pub fn absolute_path(&self, path: impl AsRef<Path>) -> PathBuf {
         let path = path.as_ref();
-        if path.as_os_str().is_empty() || path.is_absolute() {
+        // MyXterm: `/dev/stderr` and the like have no drive, so Windows doesn't call them absolute; `open_file` knows them.
+        if path.as_os_str().is_empty() || path.is_absolute() || shell_fd_path_to_fd(path).is_some() {
             path.to_owned()
         } else {
             self.working_dir().join(path)

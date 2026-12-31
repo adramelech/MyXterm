@@ -4248,6 +4248,11 @@ src_one = "{n} hour"
 src_other = "{n} hours"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.225c501f1838631c]
+kind = "plain"
+src = "MyXterm's built-in Unix shell is only available on Windows"
+files = ["apps/desktop/src/shells.rs"]
+
 [msg.2269449dde278cd8]
 kind = "plain"
 ctx = "list"
@@ -4543,6 +4548,11 @@ files = ["apps/desktop/src/app_settings.rs"]
 kind = "safety"
 src = "Check that this is the host you mean before you sign in."
 files = ["apps/desktop/src/teams_ask.rs"]
+
+[msg.24529e44f153f5d3]
+kind = "plain"
+src = "the Unix shell beside MyXterm can't be read ({error})"
+files = ["apps/desktop/src/shells.rs"]
 
 [msg.24587d6234e08897]
 kind = "plain"
@@ -8563,6 +8573,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "No file could be read yet. Let the cloud app finish, then try again."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.452eeb2ce22ca0ea]
+kind = "plain"
+src = "the Unix shell beside MyXterm belongs to another version; install MyXterm again to get the right one"
+files = ["apps/desktop/src/shells.rs"]
 
 [msg.45378a881bf3c37c]
 kind = "plain"
@@ -13523,6 +13538,11 @@ kind = "safety"
 src = "This folder belongs to another team than the invitation."
 files = ["apps/desktop/src/teams_words.rs"]
 
+[msg.6cabb8194228168d]
+kind = "plain"
+src = "Unix shell"
+files = ["apps/desktop/src/shells.rs"]
+
 [msg.6cb1045895964fa4]
 kind = "safety"
 src = "The owners of this team are to change. Ask an owner you know before you agree, and compare the codes: whoever wrote the list chose the names in it."
@@ -13690,6 +13710,12 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "safety"
 src = "{host}:{port} has a certificate this computer doesn't trust"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.6e0fe331888f2eab]
+kind = "plain"
+ctx = "shell list"
+src = "Unix shell (built in)"
+files = ["apps/desktop/src/shells.rs"]
 
 [msg.6e13b322a85c6774]
 kind = "plain"
@@ -24656,6 +24682,11 @@ kind = "button"
 src = "Save reference"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.c548beaa78a18e41]
+kind = "plain"
+src = "Beta. bash's language with ls, grep, sed, awk, find and more than 80 other commands, part of MyXterm. It works with your Windows files; nothing is installed."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.c54a8133e9a16fc7]
 kind = "plain"
 src = "This credential is read by a password manager's program, and the App Store edition can't start programs. Choose the system keychain and type the password once."
@@ -28208,6 +28239,11 @@ kind = "button"
 ctx = "one-time code"
 src = "Remove"
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/session_editor/code.rs"]
+
+[msg.e0778e67048e6c8b]
+kind = "plain"
+src = "the Unix shell isn't beside MyXterm; install MyXterm again to get it"
+files = ["apps/desktop/src/shells.rs"]
 
 [msg.e091071d106da298]
 kind = "plain"

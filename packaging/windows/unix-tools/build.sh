@@ -70,11 +70,17 @@ done
 if $T-objdump -p "$OUT/myxterm-less.exe" | grep -E '\b(CreateProcess[AW]|_popen|_wpopen|system|_wsystem|ShellExecute[AW])\b'; then
   echo "::error::myxterm-less.exe can start programs"; exit 1
 fi
+# The same texts are in the app's own list (scripts/release/third_party_notices.py).
+cmp "$W/goawk/LICENSE.txt" "$HERE/licenses/GoAWK.txt"
+cmp "$W/go/LICENSE" "$HERE/licenses/Go.txt"
+cmp "$W/less/LICENSE" "$HERE/licenses/less.txt"
+runtime=/usr/share/licenses/ucrt64-crt
 {
   echo "myxterm-awk.exe is GoAWK 1.34.0, https://github.com/benhoyt/goawk, with one change (patches/goawk-shell.patch):"
   echo; cat "$W/goawk/LICENSE.txt"
   echo; echo "It contains the Go standard library and runtime:"; echo; cat "$W/go/LICENSE"
   echo; echo "myxterm-less.exe is less 710, https://www.greenwoodsoftware.com/less/, built without the ways to start other programs:"
   echo; cat "$W/less/LICENSE"
+  echo; echo "It contains parts of the MinGW-w64 runtime ($(rpm -q ucrt64-crt)):"; echo; cat "$runtime"/{COPYING,DISCLAIMER,DISCLAIMER.PD}
 } > "$OUT/UNIX-TOOLS-NOTICES.txt"
 (cd "$OUT" && sha256sum myxterm-awk.exe myxterm-less.exe | tee SHA256SUMS)

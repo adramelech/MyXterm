@@ -3,12 +3,14 @@
 //! - macOS / Linux: every executable listed in `/etc/shells`, plus zsh, bash, fish, nushell and pwsh found on `PATH`
 //!   or in the usual install directories (Homebrew shells are often missing from `/etc/shells`).
 //! - Windows: PowerShell 7, Windows PowerShell 5, cmd, Git Bash, MSYS2 and Cygwin in their usual locations, and the
-//!   installed WSL distributions (`wsl.exe -l -q`, UTF-16LE output), opened as `wsl.exe -d <name>`.
+//!   installed WSL distributions (`wsl.exe -l -q`, UTF-16LE output), opened as `wsl.exe -d <name>`. MyXterm's own Unix shell
+//!   (TOOL-105) is saved as a word, [`myxterm_unix_shell::SAVED_AS`], and checked against its SHA-256 before each start.
 //!
 //! Detection runs off the UI thread, on demand (when the session editor shows a Local shell session), never at
 //! startup. Everything is passed as structured arguments; a saved shell is re-checked when the session opens.
 
 use myxterm_l10n::tr;
+use myxterm_unix_shell::{Checked, HISTORY_FILE, HISTORY_VARIABLE, Refusal, SAVED_AS};
 use std::path::{Path, PathBuf};
 
 /// One detected shell.
@@ -16,7 +18,7 @@ use std::path::{Path, PathBuf};
 pub struct Profile {
     /// Chip label: "zsh", "PowerShell 7", "Git Bash", "WSL · Ubuntu".
     pub name: String,
-    /// Absolute path of the program (for WSL: `wsl.exe`).
+    /// Absolute path of the program (for WSL: `wsl.exe`), or [`SAVED_AS`].
     pub path: String,
     /// Set for WSL distributions.
     pub wsl_distro: Option<String>,
@@ -107,6 +109,9 @@ pub fn shell_args(path: &str, windows: bool) -> Vec<String> {
 
 /// Short display name of a shell path: "fish", "PowerShell 7", "Git Bash".
 pub fn display_name(path: &str) -> String {
+    if path == SAVED_AS {
+        return tr!("Unix shell").into();
+    }
     let lower = path.to_ascii_lowercase().replace('/', "\\");
     if lower.ends_with("\\git\\bin\\bash.exe") || lower.ends_with("\\git\\usr\\bin\\bash.exe") {
         return "Git Bash".into(); // l10n: not-ui product name
@@ -122,6 +127,39 @@ pub fn display_name(path: &str) -> String {
         "powershell" => "Windows PowerShell".into(), // l10n: not-ui product name
         "nu" => "nushell".into(),
         s => s.to_string(),
+    }
+}
+
+/// The folder with MyXterm's own program, and its Unix shell on Windows.
+fn own_folder() -> Option<PathBuf> {
+    Some(std::env::current_exe().ok()?.parent()?.to_path_buf())
+}
+
+/// The built-in Unix shell, checked, or why it can't be opened, in user words.
+fn unix_shell() -> Result<Checked, String> {
+    own_folder()
+        .map_or(Err(Refusal::Missing), |dir| {
+            myxterm_unix_shell::checked(&dir)
+        })
+        .map_err(|why| refusal(&why, cfg!(windows)))
+}
+
+fn refusal(why: &Refusal, windows: bool) -> String {
+    match why {
+        Refusal::Missing if !windows => {
+            tr!("MyXterm's built-in Unix shell is only available on Windows").into()
+        }
+        Refusal::Missing => {
+            tr!("the Unix shell isn't beside MyXterm; install MyXterm again to get it").into()
+        }
+        Refusal::Another => tr!(
+            "the Unix shell beside MyXterm belongs to another version; install MyXterm again to get the right one"
+        )
+        .into(),
+        Refusal::Unreadable(error) => tr!(
+            "the Unix shell beside MyXterm can't be read ({error})",
+            error = error
+        ),
     }
 }
 
@@ -181,14 +219,28 @@ pub fn session_command(
             _ => PathBuf::from(d),
         });
     let (dprog, dargs, dname) = crate::platform::local_shell();
-    let wsl = wsl_exe();
-    let found = command_for(
-        e.shell.as_deref(),
-        e.wsl_distro.as_deref(),
-        cfg!(windows),
-        wsl.as_deref(),
-        &crate::platform::is_executable,
-    );
+    let mut env = local_term_env(e, cfg!(windows));
+    let mut held = None;
+    let found = if e.wsl_distro.is_none() && e.shell.as_deref() == Some(SAVED_AS) {
+        unix_shell().map(|own| {
+            if let Some(dir) = myxterm_sessions::data_dir() {
+                let file = dir.join(HISTORY_FILE).to_string_lossy().into_owned();
+                env.push((HISTORY_VARIABLE.into(), file));
+            }
+            held = Some(own.held);
+            let path = own.path.to_string_lossy().into_owned();
+            Some((path, Vec::new(), display_name(SAVED_AS)))
+        })
+    } else {
+        let wsl = wsl_exe();
+        command_for(
+            e.shell.as_deref(),
+            e.wsl_distro.as_deref(),
+            cfg!(windows),
+            wsl.as_deref(),
+            &crate::platform::is_executable,
+        )
+    };
     let (program, mut args, name, notice) = match found {
         Ok(Some((p, a, n))) => (p, a, n, None),
         Ok(None) => (dprog, dargs, dname, None),
@@ -221,7 +273,8 @@ pub fn session_command(
             program: Some(program),
             args,
             working_directory,
-            env: local_term_env(e, cfg!(windows)),
+            env,
+            held,
         },
         name,
         notice,
@@ -296,6 +349,13 @@ pub fn detect() -> Vec<Profile> {
         candidates.push((PathBuf::from("C:\\cygwin64\\bin\\bash.exe"), None));
         for (p, n) in candidates {
             add(p, n.map(str::to_string));
+        }
+        if own_folder().is_some_and(|dir| myxterm_unix_shell::installed(&dir)) {
+            out.push(Profile {
+                name: tr!(ctx = "shell list", "Unix shell (built in)").into(),
+                path: SAVED_AS.into(),
+                wsl_distro: None,
+            });
         }
         if let Some(wsl) = sys.map(|s| s.join("wsl.exe")).filter(|p| p.is_file()) {
             for d in wsl_distros(&wsl) {
@@ -543,6 +603,22 @@ mod tests {
             found
                 .iter()
                 .all(|p| !p.name.is_empty() && Path::new(&p.path).is_absolute())
+        );
+    }
+
+    #[test]
+    fn a_missing_unix_shell_opens_the_usual_one_and_says_so() {
+        let mut e = myxterm_sessions::Entry::new("tools");
+        e.kind = myxterm_sessions::Kind::Local;
+        e.shell = Some(SAVED_AS.into());
+        let (cmd, name, notice) = session_command(&e);
+        let (program, args, usual) = crate::platform::local_shell();
+        assert_eq!((cmd.program, cmd.args, name), (Some(program), args, usual));
+        assert!(cmd.held.is_none() && cmd.env.iter().all(|(k, _)| k != HISTORY_VARIABLE));
+        let notice = notice.expect("a notice");
+        assert!(
+            notice.contains(&refusal(&Refusal::Missing, cfg!(windows))),
+            "{notice}"
         );
     }
 }
