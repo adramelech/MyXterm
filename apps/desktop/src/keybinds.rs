@@ -154,6 +154,13 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("previous-prompt", "a-prev-prompt", ["cmd-up"], ["ctrl-shift-pageup"], PrevPrompt, TERMINAL),
         def!("next-prompt", "a-next-prompt", ["cmd-down"], ["ctrl-shift-pagedown"], NextPrompt, TERMINAL),
         def!("copy-last-output", "a-copy-output", [], [], CopyLastOutput),
+        def!(
+            "copy-command-output",
+            "a-copy-command",
+            [],
+            [],
+            CopyCommandAndOutput
+        ),
         def!("line-times", "a-line-times", [], [], ToggleLineTimes),
         def!("copy-with-line-times", "a-copy-times", [], [], CopyWithTimes),
         // Only while the pane doesn't wrap long lines (TERM-146): otherwise the chords go to the program as before. Off

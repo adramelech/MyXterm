@@ -579,6 +579,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Copy last command output"),
             CopyLastOutput
         ),
+        // TERM-148: palette only (the menus are at their 12-row cap).
+        p!(
+            "a-copy-command",
+            EDIT,
+            "copy",
+            tr!("Copy command and its output"),
+            CopyCommandAndOutput
+        ),
         // TERM-123: palette only (the menus are at their 12-row cap).
         p!(
             "a-line-times",

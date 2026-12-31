@@ -328,6 +328,7 @@ actions!(
         ScrollLeft,
         ScrollRight,
         CopyWithTimes,
+        CopyCommandAndOutput,
         SuggestCommand,
         ToggleQuietWatch,
         CommandHistory,

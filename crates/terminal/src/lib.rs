@@ -1437,6 +1437,16 @@ impl Session {
     }
 
     /// TERM-125: the cursor's cell as an absolute position (row counted from the oldest scrollback line), so a
+    /// A command and its output (TERM-148): scrolled back, the one at the top of the view (where "Previous prompt"
+    /// stops), else the last that ran.
+    pub fn command_with_output(&self) -> Option<marks::CommandBlock> {
+        let t = self.term.lock();
+        let offset = t.grid().display_offset().min(t.grid().history_size());
+        let at = (offset > 0 && !self.long.active(t.mode()))
+            .then(|| -i32::try_from(offset).unwrap_or(0));
+        marks::command_block(&*t, at)
+    }
+
     /// position taken earlier can be compared after output scrolled. `None` on the alternate screen.
     pub fn cursor_point(&self) -> Option<CellPoint> {
         let t = self.term.lock();

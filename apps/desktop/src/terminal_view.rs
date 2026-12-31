@@ -6,10 +6,10 @@ use crate::keys::{self, Mods};
 use crate::reconnect::{Ask, Link, Phase, Press, Request};
 use crate::theme::{self, c, color, lit, size};
 use crate::{
-    ClearScrollback, Copy, CopyLastOutput, CopyMode, CopyWithTimes, DismissPaneNotes, Find,
-    FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft, ScrollRight, SendBreak,
-    SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes,
-    ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
+    ClearScrollback, Copy, CopyCommandAndOutput, CopyLastOutput, CopyMode, CopyWithTimes,
+    DismissPaneNotes, Find, FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft,
+    ScrollRight, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand,
+    ToggleLineTimes, ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -5217,6 +5217,27 @@ impl TerminalView {
         // only: an ADMIN pane follows the setting. Both take the strict rule in `paste_text` (issue #360 M1).
         let prod = self.link.prod();
         let admin = self.admin();
+    /// TERM-148: a command as typed, and what it printed.
+    fn copy_command_and_output(
+        &mut self,
+        _: &CopyCommandAndOutput,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let note = match self.session.command_with_output() {
+            Some(b) => {
+                cx.write_to_clipboard(ClipboardItem::new_string(b.text));
+                myxterm_l10n::trn!(
+                    n = b.output_lines,
+                    one = "Copied the command and {n} line of output",
+                    other = "Copied the command and {n} lines of output"
+                )
+            }
+            None => myxterm_l10n::tr!("No command found (needs shell integration, OSC 133)").into(),
+        };
+        self.say(&note, cx);
+    }
+
         let refused =
             crate::admin::mouse_paste_refused(prod, admin, right && right_paste_in_prod());
         // The second click of a double click, or the one after a copy, is not a paste of its own (review S7).
@@ -7835,6 +7856,7 @@ impl Render for TerminalView {
                                             height: line_h,
                                         },
                                         (mono.clone(), font_size),
+                    .on_action(cx.listener(Self::copy_command_and_output))
                                         window,
                                         cx,
                                     );
