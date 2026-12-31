@@ -531,6 +531,27 @@ fn another_version_with_the_same_number_waits_for_a_yes() {
     assert_eq!(v.state(), LockState::Open);
 }
 
+/// Bytes that were read just before this MyXterm wrote a newer version are read again, not taken for an old copy.
+#[test]
+fn a_read_that_a_write_overtook_is_no_older_file() {
+    let p = Place::new();
+    let v = p.made();
+    v.set("a", &s("1")).unwrap();
+    let read = p.bytes();
+    v.set("a", &s("2")).unwrap();
+    let open = v.current().unwrap();
+    let mut o = guard(&open);
+    assert!(o.take(&read, 2).unwrap().is_none());
+    assert_eq!(o.older, None);
+    // The reading began when the newer one was known: somebody put the old file there.
+    assert_eq!(
+        problem(o.take(&read, 3).map(|_| ())),
+        Problem::Older { seen: 3, file: 2 }
+    );
+    assert!(o.take(&p.bytes(), 3).unwrap().is_some());
+    assert_eq!(o.older, None);
+}
+
 #[test]
 fn a_whole_vault_file_is_never_replaced_by_the_backup() {
     let p = Place::new();
