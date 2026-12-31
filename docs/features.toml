@@ -4026,7 +4026,7 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Structured arguments only; PROD asks with the host and the name of the process. 2026-12-31: SIGTERM, SIGKILL and renice through one constant script that compares the start time first. Unit and window tests; the script runs against a real /proc in the Linux CI job; not tried by hand."
+notes = "Structured arguments only; PROD asks with the host and the name of the process. 2026-12-31: SIGTERM, SIGKILL and renice through one constant script that compares the start time first. Unit and window tests; the script runs against a real /proc in the Linux CI job, and was run on Rocky Linux 9, in a Debian and in an Alpine container (BusyBox) over SSH; the window wasn't tried by hand."
 acceptance = '''
 1. The processes of an SSH host are listed and sorted; ending one asks first and names host, process and number. [all]
 '''
@@ -4040,7 +4040,7 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "nvidia-smi over the monitor channel of MON-001; shown only where the host has it. 2026-12-31: asked every 10 s, never where nvidia-smi is missing. Tested with recorded output only; no NVIDIA host was at hand."
+notes = "nvidia-smi over the monitor channel of MON-001; shown only where the host has it. 2026-12-31: asked every 10 s, on the board every 60 s, never where nvidia-smi is missing. Tested with recorded output only; no NVIDIA host was at hand."
 acceptance = '''
 1. A host with NVIDIA cards shows each card with load, memory and temperature; other hosts show nothing. [all]
 '''
@@ -4054,7 +4054,7 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Beside the containers of CONT-001. Everything that deletes asks first and names the host. 2026-12-31: list, details, remove (never forced), start, stop and restart of a project. The scripts are tested with a made-up engine; not tried against a real docker or podman yet."
+notes = "Beside the containers of CONT-001. Everything that deletes asks first and names the host. 2026-12-31: list, details, remove (never forced), start, stop and restart of a project. The scripts are tested with a made-up engine and, by hand on 2026-12-31, with podman 5.8 on Rocky Linux 9; not tried against a real docker yet."
 acceptance = '''
 1. Images, volumes, networks and Compose projects of an SSH host are listed; a project can be started and stopped. [all]
 '''
