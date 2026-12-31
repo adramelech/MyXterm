@@ -359,6 +359,16 @@ fn continued_note(note: String, c: Option<Continued>) -> String {
     }
 }
 
+/// Where the user wants a waiting transfer, seen from its row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Step {
+    /// Before all others that wait.
+    Next,
+    Up,
+    Down,
+    End,
+}
+
 /// The transfer queue, history and questions of one connection. Plain state, unit-tested.
 #[derive(Debug, Default, Clone)]
 pub(crate) struct TransferModel {
@@ -493,29 +503,18 @@ impl TransferModel {
         Some((at, at + 1 + waiting.count()))
     }
 
-    /// Moves `id` among those that wait, as the engine does. `false`: it doesn't wait, or is there already.
-    fn move_waiting(&mut self, id: u64, to: Turn) -> bool {
-        let Some((at, len)) = self.turn(id) else {
-            return false;
-        };
-        let place = to.from(at, len);
-        let rows: Vec<usize> = (self.active.iter().enumerate())
-            .filter(|(_, t)| t.waiting)
-            .map(|(i, _)| i)
-            .collect();
-        let (from, to) = (rows[at], rows[place]);
-        // Those that run stay where they are.
-        if from != to {
-            let mut order: Vec<u64> = rows.iter().map(|i| self.active[*i].id).collect();
-            let id = order.remove(at);
-            order.insert(place, id);
-            for (row, id) in rows.into_iter().zip(order) {
-                if let Some(now) = self.active.iter().position(|t| t.id == id) {
-                    self.active.swap(row, now);
-                }
-            }
+    /// Where `id` goes with `step`, by the names of what is on the screen. `None`: it doesn't wait, or is there already.
+    fn place(&self, id: u64, step: Step) -> Option<Turn> {
+        let waiting: Vec<u64> = (self.active.iter().filter(|t| t.waiting).map(|t| t.id)).collect();
+        let at = waiting.iter().position(|w| *w == id)?;
+        let last = at + 1 == waiting.len();
+        match step {
+            Step::Next => (at > 0).then_some(Turn::First),
+            Step::Up => Some(Turn::Before(waiting[at.checked_sub(1)?])),
+            _ if last => None,
+            Step::Down => Some(waiting.get(at + 2).map_or(Turn::Last, |w| Turn::Before(*w))),
+            Step::End => Some(Turn::Last),
         }
-        from != to
     }
 
     /// Applies an engine event. Returns the transfer that ended, if this event ended one.
@@ -525,6 +524,11 @@ impl TransferModel {
                 if let Some(t) = self.active.iter_mut().find(|t| t.id == *id) {
                     t.waiting = false;
                 }
+                None
+            }
+            Event::TransferOrder { ids } => {
+                let waits = |t: &Transfer| t.waiting.then_some(t.id);
+                myxterm_files::in_queue_order(&mut self.active, waits, ids);
                 None
             }
             Event::TransferProgress {
@@ -2162,14 +2166,24 @@ impl FileConn {
         }
     }
 
-    /// Gives a waiting transfer another place in the queue.
-    pub(crate) fn move_waiting(&mut self, id: u64, to: Turn, cx: &mut Context<Self>) {
-        if self.transfers.move_waiting(id, to) {
-            if let Some(f) = &self.client {
-                f.move_waiting(id, to);
-            }
-            cx.notify();
+    /// Asks the engine to give a waiting transfer another place in the queue. The rows move when it says so
+    /// ([`Event::TransferOrder`]): a start or a cancel may be on its way here, and then the order isn't what it looks like.
+    pub(crate) fn move_waiting(&mut self, id: u64, step: Step, cx: &mut Context<Self>) {
+        let Some(to) = self.transfers.place(id, step) else {
+            return;
+        };
+        if let Some(f) = &self.client {
+            f.move_waiting(id, to);
         }
+        #[cfg(test)]
+        if self.client.is_none() {
+            let waiting = self.transfers.active.iter().filter(|t| t.waiting);
+            let mut ids = waiting.map(|t| t.id).collect();
+            myxterm_files::move_in_queue(&mut ids, |id| *id, id, to);
+            let ids = ids.into();
+            self.transfers.on_event(&Event::TransferOrder { ids });
+        }
+        cx.notify();
     }
 
     /// Files can take transfers now.
@@ -2926,14 +2940,72 @@ mod tests {
             (m.turn(1), m.turn(2), m.turn(5)),
             (None, Some((0, 3)), Some((2, 3)))
         );
-        assert!(!m.move_waiting(1, Turn::Last) && !m.move_waiting(9, Turn::First));
-        assert!(!m.move_waiting(2, Turn::First), "it is the first");
-        assert!(m.move_waiting(5, Turn::First));
-        assert_eq!(ids(&m), [1, 5, 3, 2, 4]);
-        assert!(m.move_waiting(5, Turn::Later));
-        assert_eq!(ids(&m), [1, 2, 3, 5, 4]);
-        assert!(m.move_waiting(2, Turn::Last) && m.move_waiting(4, Turn::Earlier));
-        assert_eq!(ids(&m), [1, 4, 3, 5, 2]);
+        // 1 and 3 run; 2, 4, 5 wait.
+        for step in [Step::Next, Step::Up, Step::Down, Step::End] {
+            assert_eq!((m.place(1, step), m.place(9, step)), (None, None));
+        }
+        assert_eq!((m.place(2, Step::Next), m.place(2, Step::Up)), (None, None));
+        assert_eq!(
+            (m.place(5, Step::Down), m.place(5, Step::End)),
+            (None, None)
+        );
+        assert_eq!(m.place(5, Step::Next), Some(Turn::First));
+        assert_eq!(m.place(5, Step::Up), Some(Turn::Before(4)));
+        assert_eq!(m.place(2, Step::Down), Some(Turn::Before(5)));
+        assert_eq!(m.place(4, Step::Down), Some(Turn::Last));
+        assert_eq!(m.place(2, Step::End), Some(Turn::Last));
+        assert_eq!(ids(&m), [1, 2, 3, 4, 5], "asking moves nothing");
+        // The engine has 4 as started already, and a sixth not yet.
+        m.started(vec![(6, "f6".into(), 10)], true, Mode::Copy, "/d".into());
+        m.on_event(&Event::TransferOrder { ids: vec![5, 2] });
+        assert_eq!(ids(&m), [1, 5, 3, 2, 4, 6]);
+        m.on_event(&Event::TransferStarted { id: 4 });
+        m.on_event(&Event::TransferOrder {
+            ids: vec![6, 2, 77, 5],
+        });
+        assert_eq!(ids(&m), [1, 6, 3, 2, 4, 5]);
+    }
+
+    /// XFER-001: one is cancelled, or starts, and what was asked for next is about a list that the engine doesn't have any
+    /// more. The screen ends up with the engine's order whatever was asked.
+    #[test]
+    fn the_rows_have_the_engines_order_after_late_events() {
+        use std::collections::VecDeque;
+        let model = || {
+            let mut m = TransferModel::default();
+            let items = (1..=3).map(|i| (i, format!("f{i}"), 10)).collect();
+            m.started(items, true, Mode::Copy, "/d".into());
+            m
+        };
+        let ask =
+            |m: &TransferModel, id, step, engine: &mut VecDeque<u64>, late: &mut Vec<Event>| {
+                let to = m.place(id, step).expect("a place");
+                myxterm_files::move_in_queue(engine, |id| *id, id, to);
+                let ids = engine.iter().copied().collect();
+                late.push(Event::TransferOrder { ids });
+            };
+        let ends = |mut m: TransferModel, engine: VecDeque<u64>, late: Vec<Event>| {
+            for e in &late {
+                m.on_event(e);
+            }
+            let rows = m.active.iter().filter(|t| t.waiting).map(|t| t.id);
+            assert_eq!(rows.collect::<VecDeque<_>>(), engine);
+            engine
+        };
+        // 2 is cancelled, then 3 goes "one up": above 2, which is on the screen but not in the queue.
+        let (m, mut engine) = (model(), VecDeque::from([1, 3]));
+        let mut late = vec![Event::TransferCancelled {
+            id: 2,
+            name: "f2".into(),
+        }];
+        ask(&m, 3, Step::Up, &mut engine, &mut late);
+        assert_eq!(ends(m, engine, late), [1, 3]);
+        // 1 has started, then 1 goes "one down" and 3 "one up".
+        let (m, mut engine) = (model(), VecDeque::from([2, 3]));
+        let mut late = vec![Event::TransferStarted { id: 1 }];
+        ask(&m, 1, Step::Down, &mut engine, &mut late);
+        ask(&m, 3, Step::Up, &mut engine, &mut late);
+        assert_eq!(ends(m, engine, late), [3, 2]);
     }
 
     use super::*;

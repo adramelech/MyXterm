@@ -4477,7 +4477,9 @@ impl CommanderView {
                 .child(tr!("{n} older ones not shown", n = older));
             rows.push((None, row.into_any_element()));
         }
-        if self.queue_keys.moved.take()
+        let now = (self.queue_keys.at.as_ref())
+            .and_then(|at| self.queue_rows(cx).iter().position(|r| r == at));
+        if self.queue_keys.scrolls(now)
             && let Some(at) = &self.queue_keys.at
             && let Some(i) = rows.iter().position(|(k, _)| k.as_ref() == Some(at))
         {

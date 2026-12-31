@@ -542,12 +542,9 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
             }
             Answer::Move(id, to) => {
-                if let Some(at) = self.backlog.iter().position(|t| t.id() == id)
-                    && let Some(t) = self.backlog.remove(at)
-                {
-                    let place = to.from(at, self.backlog.len() + 1);
-                    self.backlog.insert(place, t);
-                }
+                move_in_queue(&mut self.backlog, TransferRequest::id, id, to);
+                let ids = self.backlog.iter().map(TransferRequest::id).collect();
+                (self.ctx.notify)(Event::TransferOrder { ids });
             }
             Answer::Edit { id, answer } => match self.parked.remove(&id) {
                 Some((t, Shown::Edit(_))) if answer == EditAnswer::Keep => {

@@ -63,7 +63,7 @@ use remote::{
 };
 use russh_sftp::client::SftpSession;
 pub use s3_signin::{S3Login, S3SignedIn, S3Stop};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -222,6 +222,9 @@ pub enum Event {
     ScpMode { reason: String },
     /// The transfer left the queue: its place can't be changed any more ([`Files::move_waiting`]).
     TransferStarted { id: u64 },
+    /// What waits in the queue, in the order in which it will be copied: the answer to every [`Files::move_waiting`], also to
+    /// one that was refused. One that was asked for and isn't in it comes behind.
+    TransferOrder { ids: Vec<u64> },
     TransferProgress {
         id: u64,
         name: String,
@@ -834,24 +837,46 @@ pub enum TermFolder {
     Unknown,
 }
 
-/// Where a waiting transfer goes ([`Files::move_waiting`]).
+/// Where a waiting transfer goes ([`Files::move_waiting`]). Never "one up": whoever asks may not have heard yet that another
+/// one started or was cancelled, and would mean another place.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Turn {
     /// Before all others that wait.
     First,
-    Earlier,
-    Later,
+    /// Before this one. If that doesn't wait any more, nothing moves.
+    Before(u64),
+    /// Behind all others that wait.
     Last,
 }
 
-impl Turn {
-    /// The place that `at` of `len` moves to. The list on the screen uses it too, so both agree.
-    pub fn from(self, at: usize, len: usize) -> usize {
-        match self {
-            Turn::First => 0,
-            Turn::Earlier => at.saturating_sub(1),
-            Turn::Later => (at + 1).min(len.saturating_sub(1)),
-            Turn::Last => len.saturating_sub(1),
+/// Moves `id` within `waiting`. Both transfers it is about have to be there, else nothing moves.
+pub fn move_in_queue<T>(waiting: &mut VecDeque<T>, id_of: impl Fn(&T) -> u64, id: u64, to: Turn) {
+    let at = |id| waiting.iter().position(|t| id_of(t) == id);
+    let place = match to {
+        Turn::First => Some(0),
+        Turn::Before(other) => at(other),
+        Turn::Last => Some(waiting.len()),
+    };
+    if let (Some(from), Some(place)) = (at(id), place)
+        && let Some(t) = waiting.remove(from)
+    {
+        waiting.insert(place - usize::from(from < place), t);
+    }
+}
+
+/// Puts the rows of a list into the order of [`Event::TransferOrder`]. `waits` gives the id of a row that waits: the others keep
+/// their places. One that waits and isn't in `ids` comes behind; the engine hadn't got it yet.
+pub fn in_queue_order<T>(rows: &mut [T], waits: impl Fn(&T) -> Option<u64>, ids: &[u64]) {
+    let place: HashMap<u64, usize> = ids.iter().enumerate().map(|(i, id)| (*id, i)).collect();
+    let slots: Vec<usize> = (0..rows.len())
+        .filter(|i| waits(&rows[*i]).is_some())
+        .collect();
+    let mut order: Vec<u64> = slots.iter().filter_map(|i| waits(&rows[*i])).collect();
+    order.sort_by_key(|id| place.get(id).copied().unwrap_or(usize::MAX));
+    for (slot, id) in slots.into_iter().zip(order) {
+        // Everything before the slot is in its place already.
+        if let Some(now) = (slot..rows.len()).find(|i| waits(&rows[*i]) == Some(id)) {
+            rows.swap(slot, now);
         }
     }
 }
@@ -2446,7 +2471,8 @@ impl Files {
         self.control.set_paused(on);
     }
 
-    /// Moves a transfer that waits in the queue to another place in it. One that has started already isn't touched.
+    /// Moves a transfer that waits in the queue to another place in it. One that has started already isn't touched. The answer
+    /// is [`Event::TransferOrder`]: only that says what the order is.
     pub fn move_waiting(&self, id: u64, to: Turn) {
         let _ = self.tx.send(Request::Answer(Answer::Move(id, to)));
     }
@@ -3534,8 +3560,8 @@ async fn serve<F: RemoteFs>(
     // Terminal-folder probes: one running and one waiting at most (a burst of Enter presses needs one answer).
     let (probe_tx, mut probe_rx) = mpsc::channel::<()>(1);
     let (temp_tx, mut temp_rx) = mpsc::channel::<()>(1);
-    // Answers and cancels for parked transfers; bounded by the queue cap too (one answer per parked transfer is useful,
-    // extras are dropped).
+    // Answers and cancels for parked transfers, and moves of waiting ones; bounded by the queue cap too, extras are dropped.
+    // A cancel is known without it, and a dropped move leaves the order that was published last.
     let (answer_tx, answer_rx) = mpsc::channel::<Answer>(MAX_QUEUED_TRANSFERS);
     let (preview_tx, preview_rx) = mpsc::channel::<preview::Ask>(2 * preview::MAX_WAITING);
     let (edit_tx, edit_rx) = mpsc::channel::<edit::Ask>(edit::MAX_ASKS);
@@ -11132,6 +11158,74 @@ mod tests {
         assert!(h.leftovers().is_empty());
     }
 
+    impl Harness {
+        fn order(&self) -> Vec<u64> {
+            match self.next() {
+                Event::TransferOrder { ids } => ids,
+                e => panic!("{e:?}"),
+            }
+        }
+    }
+
+    /// XFER-001: a move that comes after a cancel, and moves that come after a start, which the one who asks hasn't heard of.
+    /// What runs is what was published last. The screen's half of it is a test of the desktop app.
+    #[test]
+    fn a_move_beside_one_that_is_gone_does_nothing() {
+        let Some(h) = Harness::start("order-late") else {
+            return;
+        };
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        let put = |i: usize| {
+            let dir = h.local().join(i.to_string());
+            std::fs::create_dir_all(&dir).expect("dir");
+            std::fs::write(dir.join("x.txt"), i.to_string()).expect("write");
+            h.files.upload(dir.join("x.txt"), h.remote())
+        };
+        let ends = |mut ids: Vec<u64>| {
+            h.files.set_paused(false);
+            while !ids.is_empty() {
+                match h.next() {
+                    Event::TransferDone { id, .. } => assert_eq!(id, ids.remove(0)),
+                    Event::TransferProgress { .. } => {}
+                    e => panic!("{e:?}"),
+                }
+            }
+        };
+        h.files.set_paused(true);
+        let ids: Vec<u64> = (0..3).map(put).collect();
+        h.files.cancel(ids[1]);
+        // "One up" on a screen that still shows the cancelled one.
+        h.files.move_waiting(ids[2], Turn::Before(ids[1]));
+        assert!(matches!(h.next(), Event::TransferCancelled { id, .. } if id == ids[1]));
+        assert_eq!(h.order(), [ids[0], ids[2]]);
+        ends(vec![ids[0], ids[2]]);
+
+        // The first one runs and is held in the middle.
+        let big = h.local().join("big.bin");
+        std::fs::write(&big, vec![7; 4 << 20]).expect("write");
+        h.files.control.pause_at.store(1 << 20, Ordering::Relaxed);
+        let mut ids = vec![h.files.upload(big, h.remote())];
+        paused_midway(&h);
+        ids.extend((0..2).map(put));
+        // "One down" on it, then "one up" on the last.
+        h.files.move_waiting(ids[0], Turn::Before(ids[2]));
+        assert_eq!(h.order(), [ids[1], ids[2]]);
+        h.files.move_waiting(ids[2], Turn::Before(ids[1]));
+        assert_eq!(h.order(), [ids[2], ids[1]]);
+        h.files.set_paused(false);
+        let mut done = Vec::new();
+        while done.len() < 3 {
+            match h.next() {
+                Event::TransferDone { id, .. } => done.push(id),
+                Event::TransferProgress { .. } => {}
+                e => panic!("{e:?}"),
+            }
+        }
+        done.retain(|id| *id != ids[0]);
+        assert_eq!(done, [ids[2], ids[1]]);
+        assert_eq!(h.remote_file("x.txt"), b"0");
+    }
+
     /// XFER-001: what waits can be moved. The copies have the same target, so they run one after the other. Ten times,
     /// because a move that is asked for at once must never overtake the transfer it is about.
     #[test]
@@ -11150,15 +11244,20 @@ mod tests {
                     h.files.upload(dir.join("x.txt"), h.remote())
                 })
                 .collect();
-            h.files.move_waiting(ids[3], Turn::First);
-            h.files.move_waiting(ids[0], Turn::Later);
-            h.files.move_waiting(ids[2], Turn::Last);
+            // Each answer is the whole order, also when nothing moved.
+            for (id, to, order) in [
+                (3, Turn::First, [3, 0, 1, 2]),
+                (0, Turn::Before(ids[2]), [3, 1, 0, 2]),
+                (3, Turn::Before(ids[3]), [3, 1, 0, 2]),
+                (2, Turn::Before(ids[3]), [2, 3, 1, 0]),
+                (2, Turn::Last, [3, 1, 0, 2]),
+                (1, Turn::Before(u64::MAX), [3, 1, 0, 2]),
+            ] {
+                h.files.move_waiting(ids[id], to);
+                assert_eq!(h.order(), order.map(|i| ids[i]), "{round} {id} {to:?}");
+            }
             h.files.move_waiting(u64::MAX, Turn::First);
-            // Queued: 3 0 1 2, then 3 1 0 2. Resuming doesn't stand in line behind what was asked for, so first one more
-            // comes and goes: by then the moves were read.
-            let more = h.files.upload(h.local().join("0/x.txt"), h.remote());
-            h.files.cancel(more);
-            assert!(matches!(h.next(), Event::TransferCancelled { id, .. } if id == more));
+            assert_eq!(h.order().len(), 4);
             h.files.set_paused(false);
             let mut done = Vec::new();
             while done.len() < 4 {

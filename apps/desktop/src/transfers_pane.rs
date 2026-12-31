@@ -10,7 +10,7 @@
 //! the list is folded to its title row, which then says what waits and what went wrong. The height stays for the next time.
 
 use crate::assets::icon;
-use crate::file_conn::{FileConn, Outcome, TransferModel};
+use crate::file_conn::{FileConn, Outcome, Step, TransferModel};
 use crate::files_panel::{FOOTER_H, tip};
 use crate::theme::{c, color, size};
 use crate::workspace::side_handle::{self, Seen, UNSTEADY, W};
@@ -19,7 +19,6 @@ use gpui::{
     MouseButton, MouseDownEvent, MouseUpEvent, Pixels, Point, ScrollHandle, Stateful, Window,
     canvas, div, prelude::*, px,
 };
-use myxterm_files::Turn;
 use myxterm_l10n::{tr, trn};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -479,21 +478,21 @@ pub(crate) fn turns(
             "transfer-next",
             "to-top",
             tr!("Copy this one next"),
-            Turn::First,
+            Step::Next,
             up,
         ),
         (
             "transfer-up",
             "chevron-up",
             tr!("One place up"),
-            Turn::Earlier,
+            Step::Up,
             up,
         ),
         (
             "transfer-down",
             "chevron-down",
             tr!("One place down"),
-            Turn::Later,
+            Step::Down,
             down,
         ),
     ];

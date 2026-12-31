@@ -3,11 +3,10 @@
 //! a rename or goes back to the list. A child of `commander.rs`.
 
 use super::{CommanderView, HISTORY_ROWS, HISTORY_SHOWN, Side};
-use crate::file_conn::Outcome;
+use crate::file_conn::{Outcome, Step};
 use crate::files_panel::combo;
 use gpui::{Context, FocusHandle, KeyDownEvent, Window};
 use myxterm_file_login::Leftover;
-use myxterm_files::Turn;
 use myxterm_l10n::tr;
 
 /// A row that something can be done about.
@@ -32,6 +31,8 @@ pub(super) struct QueueKeys {
     pub armed: Option<String>,
     /// The selected row has to be scrolled to with the next draw.
     pub moved: std::cell::Cell<bool>,
+    /// It was asked to move from this place: the engine's answer comes later, and then it is scrolled to.
+    pub follows: std::cell::Cell<Option<usize>>,
 }
 
 impl QueueKeys {
@@ -41,6 +42,7 @@ impl QueueKeys {
             at: None,
             armed: None,
             moved: Default::default(),
+            follows: Default::default(),
         }
     }
 
@@ -48,6 +50,16 @@ impl QueueKeys {
         self.armed = None;
         self.at = row;
         self.moved.set(true);
+        self.follows.set(None);
+    }
+
+    /// Whether to scroll to the selected row, which is at `now` of the rows with an action.
+    pub(super) fn scrolls(&self, now: Option<usize>) -> bool {
+        let went = self.follows.get().is_some_and(|from| now != Some(from));
+        if went {
+            self.follows.set(None);
+        }
+        self.moved.take() | went
     }
 }
 
@@ -176,16 +188,16 @@ impl CommanderView {
             k @ ("shift-up" | "shift-down" | "shift-home" | "shift-end") => {
                 if let Some(QueueRow::Active(id)) = at.and_then(|i| rows.get(i)) {
                     let to = match k {
-                        "shift-up" => Turn::Earlier,
-                        "shift-down" => Turn::Later,
-                        "shift-home" => Turn::First,
-                        _ => Turn::Last,
+                        "shift-up" => Step::Up,
+                        "shift-down" => Step::Down,
+                        "shift-home" => Step::Next,
+                        _ => Step::End,
                     };
                     let id = *id;
                     self.queue_fc()
                         .clone()
                         .update(cx, |c, cx| c.move_waiting(id, to, cx));
-                    self.queue_keys.moved.set(true);
+                    self.queue_keys.follows.set(at);
                 }
             }
             "home" => self.queue_keys.select(rows.first().cloned()),
