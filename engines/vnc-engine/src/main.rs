@@ -29,6 +29,7 @@ use std::task::{Context, Poll};
 use std::time::Duration;
 
 use myxterm_helper::wire::Ring;
+use myxterm_rfb::appledh;
 use myxterm_rfb::clipboard;
 use myxterm_rfb::messages;
 use myxterm_rfb::update::{self, Canvas, Decoder, Limits};
@@ -330,6 +331,7 @@ fn policy(req: &Request) -> Policy {
         (allowed::X509_NONE, Choice::X509None),
         (allowed::X509_VNC, Choice::X509Vnc),
         (allowed::X509_PLAIN, Choice::X509Plain),
+        (allowed::MAC_ACCOUNT, Choice::MacAccount),
     ] {
         if req.allowed & bit != 0 {
             set = set.with(c);
@@ -340,6 +342,7 @@ fn policy(req: &Request) -> Policy {
         max_width: req.max_width,
         max_height: req.max_height,
         max_pixels: req.max_pixels,
+        account_first: req.account_first,
     }
 }
 
@@ -661,7 +664,7 @@ fn auth_of(subtype: Choice) -> Option<Auth> {
         Choice::X509None => Some(Auth::X509None),
         Choice::X509Vnc => Some(Auth::X509Vnc),
         Choice::X509Plain => Some(Auth::X509Plain),
-        Choice::None | Choice::VncAuth => None,
+        Choice::None | Choice::VncAuth | Choice::MacAccount => None,
     }
 }
 
@@ -772,6 +775,7 @@ async fn connect(
                 auth = match chosen {
                     Outer::None => Some(Auth::None),
                     Outer::VncAuth => Some(Auth::VncAuth),
+                    Outer::MacAccount => Some(Auth::MacAccount),
                     Outer::VeNCrypt => None,
                 };
                 deadline = Instant::now() + STAGE_TIMEOUT;
@@ -798,7 +802,9 @@ async fn connect(
                     nonce,
                     kind: match kind {
                         PasswordKind::VncPassword => CredentialKind::Password,
-                        PasswordKind::UserPassword => CredentialKind::UserPassword,
+                        PasswordKind::UserPassword | PasswordKind::MacAccount => {
+                            CredentialKind::UserPassword
+                        }
                     },
                 });
                 out.flush();
@@ -816,6 +822,11 @@ async fn connect(
                     return Err(engine(FailPhase::Auth, engine_error::OTHER));
                 };
                 let shape = Fail::new(FailPhase::Auth, FailKind::CredentialShape, &[]);
+                let mut entropy = zeroize::Zeroizing::new([0u8; appledh::ENTROPY]);
+                if kind == PasswordKind::MacAccount {
+                    getrandom::fill(&mut entropy[..])
+                        .map_err(|_| engine(FailPhase::Auth, engine_error::RANDOM))?;
+                }
                 let secret = match (kind, &user) {
                     (PasswordKind::VncPassword, None) => {
                         Secret::Password(password.expose().as_bytes())
@@ -823,6 +834,11 @@ async fn connect(
                     (PasswordKind::UserPassword, Some(u)) => Secret::UserPassword {
                         user: u.expose().as_bytes(),
                         password: password.expose().as_bytes(),
+                    },
+                    (PasswordKind::MacAccount, Some(u)) => Secret::MacAccount {
+                        user: u.expose().as_bytes(),
+                        password: password.expose().as_bytes(),
+                        entropy: &entropy,
                     },
                     _ => return Err(shape.into()),
                 };

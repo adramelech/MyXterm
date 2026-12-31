@@ -2929,6 +2929,11 @@ src = "Files as root isn't for a tab in a container: open a tab on the host itse
 tgt = "„Dateien als root“ gibt es nicht im Tab eines Containers: öffnen Sie einen Tab auf dem Host selbst."
 draft = "machine"
 
+[msg.1791fea242e0218e]
+src = "Clipboard text sent to {host} without encryption: others on the network can read it. Paste it there."
+tgt = "Text der Zwischenablage unverschlüsselt an {host} gesendet: Andere im Netzwerk können ihn lesen. Fügen Sie ihn dort ein."
+draft = "machine"
+
 [msg.179773a928af60a8]
 ctx = "reset all shortcuts"
 src = "Reset all"
@@ -3275,6 +3280,11 @@ src = "High contrast is on. This scheme isn’t a high-contrast one."
 tgt = "Hoher Kontrast ist aktiv. Dieses Schema ist kein Hochkontrast-Schema."
 draft = "machine"
 
+[msg.1a6c53bd61dbcefa]
+src = "Nothing proves that your Mac is what answers at {address}. Whoever answers gets the name and the password of the Mac account, and whoever listens on the way reads the screen and everything you type."
+tgt = "Nichts beweist, dass Ihr Mac unter {address} antwortet. Wer dort antwortet, erhält Name und Passwort des Mac-Accounts, und wer unterwegs mithört, liest den Bildschirm und alles, was Sie tippen."
+draft = "machine"
+
 [msg.1a7a7284f7d76c8b]
 src = "Make a team…"
 tgt = "Team anlegen…"
@@ -3383,11 +3393,6 @@ draft = "machine"
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 tgt = "Tabs links schließen ({count})"
-draft = "machine"
-
-[msg.1b1f26f17d93384b]
-src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
-tgt = "Ein älterer Server, der Ihren Text nicht anfordern kann, erhält alles aus Ihrer Zwischenablage, sobald Sie in den Desktop klicken. Nie über eine unverschlüsselte Verbindung und nicht das, was ein Passwortmanager als geheim markiert (macOS und Windows)."
 draft = "machine"
 
 [msg.1b21f83c7ca52c7c]
@@ -8247,6 +8252,12 @@ src = "Edit snippet"
 tgt = "Snippet bearbeiten"
 draft = "machine"
 
+[msg.40ec3c7df6045480]
+ctx = "card button"
+src = "Continue"
+tgt = "Weiter"
+draft = "machine"
+
 [msg.40eec8c6efe1077c]
 src = "the address is longer than {max} characters"
 tgt = "die Adresse ist länger als {max} Zeichen"
@@ -8599,6 +8610,11 @@ draft = "machine"
 ctx = "credential form"
 src = "New credential"
 tgt = "Neue Zugangsdaten"
+draft = "machine"
+
+[msg.439a9c1d46290e27]
+src = "The name and password of an account of this Mac. The Mac receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
+tgt = "Name und Passwort eines Accounts dieses Mac. Der Mac erhält das Passwort selbst, durch den SSH-Tunnel. MyXterm speichert es nicht."
 draft = "machine"
 
 [msg.439ab41ecbccb2ee]
@@ -11865,6 +11881,11 @@ src = "Rename"
 tgt = "Umbenennen"
 draft = "machine"
 
+[msg.5be1f81b3d58359b]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer; a lock shortcut you chose yourself goes to the remote computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "Super-Taste, Alt+Tab und die anderen Tastenkürzel der Arbeitsumgebung wirken auf dem entfernten Computer, solange ein RDP-Tab die Tastatur hat: immer oder nur im Vollbild. {keys} gibt die Tastatur zurück. Super+L und Strg+Alt+L sperren immer diesen Computer; ein selbst gewähltes Tastenkürzel zum Sperren geht an den entfernten Computer. Unter Wayland fragt die Arbeitsumgebung vielleicht zuerst, und manche Tastenkürzel bleiben womöglich hier. Gilt, sobald Sie das nächste Mal in einen Desktop klicken."
+draft = "machine"
+
 [msg.5be91373e8d76cec]
 src = "If the passphrase was changed on another computer, type the new one here."
 tgt = "Wenn die Passphrase auf einem anderen Computer geändert wurde, geben Sie die neue hier ein."
@@ -11915,6 +11936,11 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "Minimize"
 tgt = "Minimieren"
+draft = "machine"
+
+[msg.5c3f7578b83774da]
+src = "This connection isn't encrypted: others on the network can read what you paste on {host}."
+tgt = "Diese Verbindung ist nicht verschlüsselt: Andere im Netzwerk können lesen, was Sie auf {host} einfügen."
 draft = "machine"
 
 [msg.5c4d4368c5a6bf46]
@@ -13945,6 +13971,11 @@ src = "Couldn't record that this host uses NLA: {e}"
 tgt = "Es konnte nicht vermerkt werden, dass dieser Host NLA nutzt: {e}"
 draft = "machine"
 
+[msg.6d2460a1ba5771c8]
+src = "The safe way: turn on Remote Login on the Mac, save an SSH session to it, and let this session go through that one with the host 127.0.0.1."
+tgt = "Der sichere Weg: Schalten Sie auf dem Mac die entfernte Anmeldung ein, speichern Sie eine SSH-Sitzung zu ihm und lassen Sie diese Sitzung mit dem Host 127.0.0.1 durch sie laufen."
+draft = "machine"
+
 [msg.6d556c6ecc7400e8]
 src_one = "Save {n} remote file…"
 src_other = "Save {n} remote files…"
@@ -14501,6 +14532,12 @@ draft = "machine"
 [msg.71b0e71d20781ca9]
 src = "Every {m} min without input, the remote pointer moves one pixel and back, so the remote session doesn't lock or log off. No keys are sent. Edit the session to turn it off."
 tgt = "Alle {m} Min. ohne Eingabe bewegt sich der Zeiger auf dem Remotecomputer um einen Pixel und zurück, damit die Remotesitzung nicht sperrt oder abmeldet. Es werden keine Tasten gesendet. Bearbeiten Sie die Sitzung, um es auszuschalten."
+draft = "machine"
+
+[msg.71b8710d13edff3d]
+ctx = "auth plate"
+src = "Mac account"
+tgt = "Mac-Account"
 draft = "machine"
 
 [msg.71cd2e5a7447f3c4]
@@ -16985,6 +17022,11 @@ src = "No hosts match “{f}”."
 tgt = "Keine Hosts passen zu „{f}“."
 draft = "machine"
 
+[msg.84a99967d72b1d06]
+src = "Send the Mac password to {address} without protection"
+tgt = "Das Mac-Passwort ohne Schutz an {address} senden"
+draft = "machine"
+
 [msg.84bc0dcb1d436d25]
 src_one = "{n} grant shows host addresses to agents."
 src_other = "{n} grants show host addresses to agents."
@@ -18897,6 +18939,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
 tgt = "seitenleiste, baum, sitzungen, dichte, abstand, eng, zeilenhöhe, geräumig, kompakt, compact, roomy"
+draft = "machine"
+
+[msg.952a3bfaea20a6f4]
+src = "The name and password of an account of this Mac. Whoever answers at {address} receives the password itself; nobody checks that it is your Mac. MyXterm doesn't store it."
+tgt = "Name und Passwort eines Accounts dieses Mac. Wer unter {address} antwortet, erhält das Passwort selbst; niemand prüft, ob es Ihr Mac ist. MyXterm speichert es nicht."
 draft = "machine"
 
 [msg.953c2c83a604894d]
@@ -22383,6 +22430,11 @@ src = "CPU"
 tgt = "CPU"
 draft = "machine"
 
+[msg.afd70404e5d84a00]
+src = "Tick the line first, or cancel."
+tgt = "Kreuzen Sie zuerst die Zeile an oder brechen Sie ab."
+draft = "machine"
+
 [msg.afde82ea5e187c4e]
 ctx = "agents review"
 src = "Allow for this run"
@@ -22726,6 +22778,11 @@ draft = "machine"
 [msg.b2864a047d3a0484]
 src = "Bucket in the host name"
 tgt = "Bucket im Hostnamen"
+draft = "machine"
+
+[msg.b2869ed176e3b68a]
+src = "This Mac asks for one of its accounts"
+tgt = "Dieser Mac fragt nach einem seiner Accounts"
 draft = "machine"
 
 [msg.b2870cd495e8d075]
@@ -25793,11 +25850,6 @@ src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, r
 tgt = "rdp, remotedesktop, dpi, skalierung, unscharf, scharf, retina, hidpi, auflösung"
 draft = "machine"
 
-[msg.c9550cd5afe8621f]
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-tgt = "Super-Taste, Alt+Tab und die anderen Tastenkürzel der Arbeitsumgebung wirken auf dem entfernten Computer, solange ein RDP-Tab die Tastatur hat: immer oder nur im Vollbild. {keys} gibt die Tastatur zurück. Super+L und Strg+Alt+L sperren immer diesen Computer. Unter Wayland fragt die Arbeitsumgebung vielleicht zuerst, und manche Tastenkürzel bleiben womöglich hier. Gilt, sobald Sie das nächste Mal in einen Desktop klicken."
-draft = "machine"
-
 [msg.c958e3ab47df74dc]
 src = "Working…"
 tgt = "In Arbeit…"
@@ -28067,6 +28119,11 @@ src = "Not enough room: a tab holds at most 9 panes"
 tgt = "Kein Platz: Ein Tab fasst höchstens 9 Bereiche"
 draft = "machine"
 
+[msg.da9d2c65272c3f37]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows; on Linux MyXterm can't tell)."
+tgt = "Ein älterer Server, der Ihren Text nicht anfordern kann, erhält alles aus Ihrer Zwischenablage, sobald Sie in den Desktop klicken. Nie über eine unverschlüsselte Verbindung und nicht das, was ein Passwortmanager als geheim markiert (macOS und Windows; unter Linux kann MyXterm es nicht erkennen)."
+draft = "machine"
+
 [msg.daac89fce7411c9c]
 src_one = "It lists {n} tab. Open tabs stay open; no session is deleted."
 src_other = "It lists {n} tabs. Open tabs stay open; no session is deleted."
@@ -28162,6 +28219,11 @@ src_one = "Remove host {name} ({n} line)…"
 src_other = "Remove host {name} ({n} lines)…"
 tgt_one = "Host {name} entfernen ({n} Zeile)…"
 tgt_other = "Host {name} entfernen ({n} Zeilen)…"
+draft = "machine"
+
+[msg.db6feefc487f6cf7]
+src = "MyXterm knows this computer through an SSH session only and hasn't signed in to it directly yet, so the saved password isn't used unless you tick it."
+tgt = "MyXterm kennt diesen Computer nur über eine SSH-Sitzung und hat sich noch nicht direkt bei ihm angemeldet. Das gespeicherte Passwort wird daher nur verwendet, wenn Sie es ankreuzen."
 draft = "machine"
 
 [msg.db744983ba163823]
@@ -30822,6 +30884,11 @@ src = "Choose folder…"
 tgt = "Ordner wählen…"
 draft = "machine"
 
+[msg.eedd0d9c6f081523]
+src = "The Mac's sign-in takes at most {most} bytes for the name and for the password. Nothing was sent."
+tgt = "Die Anmeldung des Mac nimmt höchstens je {most} Byte für Name und Passwort an. Es wurde nichts gesendet."
+draft = "machine"
+
 [msg.eeddde436d6a06cf]
 ctx = "files menu"
 src = "Permissions…"
@@ -31309,11 +31376,6 @@ draft = "machine"
 [msg.f2b8cccbff6789d7]
 src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "Das ist die Laufwerksliste, kein Ordner. Öffnen Sie zuerst ein Laufwerk."
-draft = "machine"
-
-[msg.f2bf35e0bb8976dd]
-src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
-tgt = "Diese Sitzung ging bisher durch eine SSH-Sitzung. MyXterm hat sich an diesem Computer noch nicht direkt angemeldet, daher wird das gespeicherte Passwort nur verwendet, wenn Sie es ankreuzen."
 draft = "machine"
 
 [msg.f2c10916dd6a527c]

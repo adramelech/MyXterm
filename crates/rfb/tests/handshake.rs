@@ -6,6 +6,7 @@
 
 #![allow(clippy::arithmetic_side_effects)]
 
+use myxterm_rfb::appledh;
 use myxterm_rfb::handshake::{MAX_CREDENTIAL, MAX_TEXT};
 use myxterm_rfb::{
     AllowedSet, Choice, Error, Handshake, Outbound, Outer, PasswordKind, PixelFormat, Policy,
@@ -22,6 +23,7 @@ fn policy(allowed: AllowedSet) -> Policy {
         max_width: 3840,
         max_height: 2160,
         max_pixels: 3840 * 2160,
+        account_first: false,
     }
 }
 
@@ -1298,6 +1300,143 @@ fn x509plain_credentials_are_capped_never_cut() {
             "nothing of the credentials sent"
         );
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Type 30: a Mac's account
+
+/// Numbers of the right shape. `known_answers` in the module checks the arithmetic with a published prime.
+fn mac_numbers(len: usize) -> (Vec<u8>, Vec<u8>) {
+    let mut p = vec![0xff; len];
+    p[len - 1] = 0xfb;
+    let mut y = vec![0x11; len];
+    y[0] = 0;
+    (p, y)
+}
+
+fn mac_offer(g: u16, p: &[u8], y: &[u8]) -> Vec<u8> {
+    cat(&[
+        &g.to_be_bytes(),
+        &u16::try_from(p.len()).unwrap().to_be_bytes(),
+        p,
+        y,
+    ])
+}
+
+const ENTROPY: [u8; appledh::ENTROPY] = [0x5a; appledh::ENTROPY];
+const ANNA: Secret<'static> = Secret::MacAccount {
+    user: b"anna",
+    password: b"pw",
+    entropy: &ENTROPY,
+};
+
+fn accounts_first() -> Policy {
+    Policy {
+        account_first: true,
+        ..all()
+    }
+}
+
+#[test]
+fn a_mac_account_signs_in() {
+    for len in [appledh::MIN_LEN, 256, appledh::MAX_LEN] {
+        let (p, y) = mac_numbers(len);
+        let t = run(
+            all(),
+            &[
+                &cat(&[V38, &list(&[30, 33, 36, 35])]),
+                &mac_offer(2, &p, &y),
+                &cat(&[&OK, &server_init(800, 600, b"Anna's Mac")]),
+            ],
+            Some(&ANNA),
+        );
+        let mut answer = [0; appledh::MAX_ANSWER];
+        let n = appledh::answer(2, &p, &y, b"anna", b"pw", &ENTROPY, &mut answer).unwrap();
+        assert_eq!(n, appledh::SEALED + len);
+        assert_eq!(t.sent, cat(&[V38, &[30], &answer[..n], &[1]]), "{len}");
+        assert!(
+            t.steps
+                .contains(&Step::NeedPassword(PasswordKind::MacAccount))
+        );
+        assert!(matches!(t.end, End::Done { .. }), "{:?}", t.end);
+    }
+}
+
+/// TLS before everything; the account before the VNC password only where the session names a user; and where nothing else
+/// is offered. Never with a version before 3.8 and never outside the allowed set.
+#[test]
+fn when_a_mac_account_is_chosen() {
+    let chosen = |policy: Policy, version: &[u8], types: &[u8]| {
+        let t = run(policy, &[&cat(&[version, &list(types)])], None);
+        t.steps.iter().find_map(|s| match s {
+            Step::Chose { chosen, .. } => Some(*chosen),
+            _ => None,
+        })
+    };
+    let (first, not) = (accounts_first(), all());
+    assert_eq!(chosen(first, V38, &[30, 2]), Some(Outer::MacAccount));
+    assert_eq!(chosen(not, V38, &[30, 2]), Some(Outer::VncAuth));
+    assert_eq!(chosen(not, V38, &[30, 35]), Some(Outer::MacAccount));
+    assert_eq!(chosen(first, V38, &[30, 2, 19]), Some(Outer::VeNCrypt));
+    assert_eq!(chosen(first, V37, &[30, 2]), Some(Outer::VncAuth));
+    assert_eq!(chosen(first, V37, &[30]), None);
+    let without = Policy {
+        allowed: AllowedSet::EMPTY.with(Choice::VncAuth),
+        ..first
+    };
+    assert_eq!(chosen(without, V38, &[30, 2]), Some(Outer::VncAuth));
+    assert_eq!(chosen(without, V38, &[30]), None);
+}
+
+/// Numbers that can't be used end it before anybody is asked, and nothing but the chosen type was sent.
+#[test]
+fn bad_numbers_of_a_mac_are_never_answered() {
+    let hello = cat(&[V38, &list(&[30])]);
+    let (p, y) = mac_numbers(128);
+    let zero = vec![0; 128];
+    for (offer, length) in [
+        (vec![0, 2, 0, 0], 0),
+        (vec![0, 2, 0, 64], 64),
+        (vec![0, 2, 0, 129], 129),
+        (vec![0, 2, 0xff, 0xff], u16::MAX),
+        (mac_offer(1, &p, &y), 128),
+        (mac_offer(2, &p, &zero), 128),
+        (mac_offer(2, &p, &p), 128),
+        (mac_offer(2, &zero, &y), 128),
+    ] {
+        let t = run(all(), &[&hello, &offer], Some(&ANNA));
+        assert_eq!(t.end, End::Failed(Error::BadKeyExchange { length }));
+        assert_eq!(t.sent, cat(&[V38, &[30]]));
+        assert!(!t.steps.iter().any(|s| matches!(s, Step::NeedPassword(_))));
+    }
+}
+
+#[test]
+fn a_mac_answer_must_fit() {
+    let hello = cat(&[V38, &list(&[30])]);
+    let (p, y) = mac_numbers(128);
+    let offer = mac_offer(2, &p, &y);
+    let end = |s: &Secret<'_>| {
+        let t = run(all(), &[&hello, &offer], Some(s));
+        assert_eq!(t.sent, cat(&[V38, &[30]]), "nothing was sent");
+        t.end
+    };
+    let long = [b'x'; appledh::MAX_FIELD + 1];
+    let with = |user, password, entropy| Secret::MacAccount {
+        user,
+        password,
+        entropy,
+    };
+    let refused = End::Failed(Error::CredentialTooLong);
+    assert_eq!(end(&with(&long, b"pw", &ENTROPY)), refused);
+    assert_eq!(end(&with(b"anna", &long, &ENTROPY)), refused);
+    let dead = [0; appledh::ENTROPY];
+    assert_eq!(
+        end(&with(b"anna", b"pw", &dead)),
+        End::Failed(Error::BadKeyExchange { length: 128 })
+    );
+    // The answer to another question.
+    assert_eq!(end(&Secret::Password(b"pw")), End::Failed(Error::Misuse));
 }
 
 // ---------------------------------------------------------------------------------------------------------------

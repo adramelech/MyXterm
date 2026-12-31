@@ -2014,7 +2014,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3871,6 +3871,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "md-5"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
+dependencies = [
+ "cfg-if",
+ "digest 0.11.3",
+]
+
+[[package]]
 name = "md5"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4305,7 +4315,7 @@ dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
  "hmac 0.13.0",
- "md-5",
+ "md-5 0.10.6",
  "myxterm-drives",
  "myxterm-ftp",
  "myxterm-mac-sandbox",
@@ -4605,10 +4615,14 @@ dependencies = [
 name = "myxterm-rfb"
 version = "0.1.0"
 dependencies = [
+ "aes 0.9.4",
+ "crypto-bigint",
  "des",
  "flate2",
+ "md-5 0.11.0",
  "miniz_oxide 0.9.1",
  "myxterm-alloc-count",
+ "sha2 0.11.2",
  "zeroize",
  "zune-jpeg",
 ]
@@ -4637,7 +4651,7 @@ dependencies = [
  "hmac 0.13.0",
  "hyper",
  "hyper-util",
- "md-5",
+ "md-5 0.10.6",
  "myxterm-tlstrust",
  "proptest",
  "quick-xml",
@@ -4658,7 +4672,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "hmac 0.13.0",
- "md-5",
+ "md-5 0.10.6",
  "myxterm-s3",
  "rcgen",
  "rustls",
@@ -5041,6 +5055,9 @@ dependencies = [
 name = "myxterm-vnc-engine"
 version = "0.1.0"
 dependencies = [
+ "aes 0.9.4",
+ "getrandom 0.3.4",
+ "md-5 0.11.0",
  "myxterm-alloc-cap",
  "myxterm-helper",
  "myxterm-remote-display",
@@ -5711,7 +5728,7 @@ dependencies = [
  "getrandom 0.4.3",
  "hkdf 0.12.4",
  "hmac 0.12.1",
- "md-5",
+ "md-5 0.10.6",
  "num",
  "num-bigint-dig",
  "pbkdf2 0.12.2",
@@ -7012,7 +7029,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7079,7 +7096,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7993,10 +8010,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -9096,7 +9113,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

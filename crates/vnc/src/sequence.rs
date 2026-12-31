@@ -162,6 +162,7 @@ impl Sequence {
                     security::NONE => a & allowed::NONE != 0,
                     security::VNC_AUTH => a & allowed::VNC_AUTH != 0,
                     security::VENCRYPT => a & allowed::TLS != 0 && *minor == 8,
+                    security::APPLE_DH => a & allowed::MAC_ACCOUNT != 0 && *minor == 8,
                     _ => false,
                 };
                 if !ok {
@@ -341,10 +342,13 @@ impl Sequence {
         }
     }
 
-    /// The choice the server and the policy agreed on runs without TLS (None or VNC auth): on a direct route the
+    /// The choice the server and the policy agreed on runs without TLS (None, VNC auth or a Mac account): on a direct route the
     /// plate is red ("UNENCRYPTED") and the app shows that before it sends `Go`.
     pub fn unencrypted(&self) -> bool {
-        matches!(self.chosen, Some(security::NONE | security::VNC_AUTH))
+        matches!(
+            self.chosen,
+            Some(security::NONE | security::VNC_AUTH | security::APPLE_DH)
+        )
     }
 
     /// The `Go` for the reported choice. Refused for PROD when the choice has no TLS, unless the path is a loopback
@@ -359,6 +363,7 @@ impl Sequence {
         self.auth = match self.chosen {
             Some(security::NONE) => Some(Auth::None),
             Some(security::VNC_AUTH) => Some(Auth::VncAuth),
+            Some(security::APPLE_DH) => Some(Auth::MacAccount),
             _ => None,
         };
         self.state = State::Handshaking;
@@ -451,7 +456,8 @@ impl Sequence {
     /// After VeNCrypt offered no X.509 subtype, or refused to start the one it offered, and the user chose "Connect
     /// without TLS…" (ADR point 6): the next attempt, which allows only what the server offered outside VeNCrypt and
     /// this request allowed. `None` for PROD (unless the path is a loopback literal through a tunnel), with a pin,
-    /// when the request was TLS-only (a record, Require TLS) or when the server offered nothing else usable. The only way to build that request; the new attempt shows the first-unencrypted
+    /// never with a Mac account (it is
+    /// no way out after another sign-in failed), when the request was TLS-only (a record, Require TLS) or when the server offered nothing else usable. The only way to build that request; the new attempt shows the first-unencrypted
     /// card as any other.
     pub fn retry_without_tls(&self) -> Option<Request> {
         let no_tls = matches!(
@@ -674,7 +680,17 @@ mod tests {
             security(8, &[1, 19], 1)
         ));
         assert!(refused(request(), security(8, &[2], 1)));
-        assert!(refused(request(), security(8, &[30], 30)));
+        // A Mac's account: with 3.8 and where the request allows it.
+        assert!(!refused(request(), security(8, &[30, 2], 30)));
+        assert!(refused(request(), security(7, &[30, 2], 30)));
+        assert!(refused(request(), security(8, &[33], 33)));
+        for allowed in [allowed::VNC_AUTH, allowed::TLS] {
+            let req = Request {
+                allowed,
+                ..request()
+            };
+            assert!(refused(req, security(8, &[30, 2], 30)));
+        }
         assert!(refused(request(), security(7, &[19], 19)));
         assert!(refused(request(), security(3, &[1, 2], 2)));
         assert!(refused(request(), security(5, &[2], 2)));
@@ -688,15 +704,15 @@ mod tests {
         Path::TunnelOnward,
     ];
 
-    /// Review VNC-TUNNEL-R1 B1: PROD sends `Go` for None or VNC auth only to a loopback literal through a tunnel;
+    /// Review VNC-TUNNEL-R1 B1: PROD sends `Go` for None, VNC auth or a Mac account only to a loopback literal through a tunnel;
     /// on a direct route, to the SSH server by name or onward from it, never. TLS goes everywhere.
     #[test]
     fn prod_never_sends_go_without_encryption_past_the_ssh_server() {
         for path in PATHS {
-            for chosen in [1, 2] {
+            for chosen in [1, 2, 30] {
                 for prod in [false, true] {
                     let mut s = Sequence::new(request(), Route { prod, path });
-                    ok(&mut s, &[security(8, &[1, 2, 19], chosen)]);
+                    ok(&mut s, &[security(8, &[1, 2, 19, 30], chosen)]);
                     let allowed = !prod || path == Path::TunnelLoopback;
                     assert_eq!(
                         s.go().is_ok(),

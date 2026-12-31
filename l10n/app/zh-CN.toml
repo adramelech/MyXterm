@@ -2893,6 +2893,11 @@ src = "Files as root isn't for a tab in a container: open a tab on the host itse
 tgt = "容器标签页中不能以 root 打开文件：请在主机本身上打开标签页。"
 draft = "machine"
 
+[msg.1791fea242e0218e]
+src = "Clipboard text sent to {host} without encryption: others on the network can read it. Paste it there."
+tgt = "剪贴板文本已未加密发送到 {host}：网络中的其他人可以读取。请在那里粘贴。"
+draft = "machine"
+
 [msg.179773a928af60a8]
 ctx = "reset all shortcuts"
 src = "Reset all"
@@ -3235,6 +3240,11 @@ src = "High contrast is on. This scheme isn’t a high-contrast one."
 tgt = "已启用高对比度。此配色方案不是高对比度方案。"
 draft = "machine"
 
+[msg.1a6c53bd61dbcefa]
+src = "Nothing proves that your Mac is what answers at {address}. Whoever answers gets the name and the password of the Mac account, and whoever listens on the way reads the screen and everything you type."
+tgt = "无法证明在 {address} 应答的就是您的 Mac。应答者会得到 Mac 账户的名称和密码，途中的监听者能看到屏幕以及您输入的所有内容。"
+draft = "machine"
+
 [msg.1a7a7284f7d76c8b]
 src = "Make a team…"
 tgt = "创建团队…"
@@ -3343,11 +3353,6 @@ draft = "machine"
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 tgt = "关闭左侧标签页（{count}）"
-draft = "machine"
-
-[msg.1b1f26f17d93384b]
-src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
-tgt = "无法请求文本的较旧服务器会在你点击进入桌面时立即收到剪贴板中的全部内容。绝不通过未加密的连接发送，也不发送密码管理器标记为机密的内容（macOS 和 Windows）。"
 draft = "machine"
 
 [msg.1b21f83c7ca52c7c]
@@ -8159,6 +8164,12 @@ src = "Edit snippet"
 tgt = "编辑命令片段"
 draft = "machine"
 
+[msg.40ec3c7df6045480]
+ctx = "card button"
+src = "Continue"
+tgt = "继续"
+draft = "machine"
+
 [msg.40eec8c6efe1077c]
 src = "the address is longer than {max} characters"
 tgt = "地址超过 {max} 个字符"
@@ -8508,6 +8519,11 @@ draft = "machine"
 ctx = "credential form"
 src = "New credential"
 tgt = "新建凭据"
+draft = "machine"
+
+[msg.439a9c1d46290e27]
+src = "The name and password of an account of this Mac. The Mac receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
+tgt = "此 Mac 上某个账户的名称和密码。Mac 会通过 SSH 隧道收到密码本身。MyXterm 不会保存它。"
 draft = "machine"
 
 [msg.439ab41ecbccb2ee]
@@ -11744,6 +11760,11 @@ src = "Rename"
 tgt = "重命名"
 draft = "machine"
 
+[msg.5be1f81b3d58359b]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer; a lock shortcut you chose yourself goes to the remote computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。Super+L 和 Ctrl+Alt+L 始终锁定本机；您自定义的锁屏快捷键会发送到远程计算机。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
+draft = "machine"
+
 [msg.5be91373e8d76cec]
 src = "If the passphrase was changed on another computer, type the new one here."
 tgt = "如果已在另一台计算机上更改了密码短语，请在此输入新的。"
@@ -11794,6 +11815,11 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "Minimize"
 tgt = "最小化"
+draft = "machine"
+
+[msg.5c3f7578b83774da]
+src = "This connection isn't encrypted: others on the network can read what you paste on {host}."
+tgt = "此连接未加密：网络中的其他人可以读取您粘贴到 {host} 的内容。"
 draft = "machine"
 
 [msg.5c4d4368c5a6bf46]
@@ -13802,6 +13828,11 @@ src = "Couldn't record that this host uses NLA: {e}"
 tgt = "无法记录此主机使用 NLA：{e}"
 draft = "machine"
 
+[msg.6d2460a1ba5771c8]
+src = "The safe way: turn on Remote Login on the Mac, save an SSH session to it, and let this session go through that one with the host 127.0.0.1."
+tgt = "安全的做法：在 Mac 上开启“远程登录”，保存一个连接它的 SSH 会话，并让此会话以主机 127.0.0.1 经由该会话连接。"
+draft = "machine"
+
 [msg.6d556c6ecc7400e8]
 src_one = "Save {n} remote file…"
 src_other = "Save {n} remote files…"
@@ -14349,6 +14380,12 @@ draft = "machine"
 [msg.71b0e71d20781ca9]
 src = "Every {m} min without input, the remote pointer moves one pixel and back, so the remote session doesn't lock or log off. No keys are sent. Edit the session to turn it off."
 tgt = "每 {m} 分钟无输入时，远程指针会移动一个像素再移回，使远程会话不会锁定或注销。不发送任何按键。编辑会话可将其关闭。"
+draft = "machine"
+
+[msg.71b8710d13edff3d]
+ctx = "auth plate"
+src = "Mac account"
+tgt = "Mac 账户"
 draft = "machine"
 
 [msg.71cd2e5a7447f3c4]
@@ -16814,6 +16851,11 @@ src = "No hosts match “{f}”."
 tgt = "没有与“{f}”匹配的主机。"
 draft = "machine"
 
+[msg.84a99967d72b1d06]
+src = "Send the Mac password to {address} without protection"
+tgt = "在没有保护的情况下将 Mac 密码发送到 {address}"
+draft = "machine"
+
 [msg.84bc0dcb1d436d25]
 src_one = "{n} grant shows host addresses to agents."
 src_other = "{n} grants show host addresses to agents."
@@ -18711,6 +18753,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
 tgt = "侧边栏, 会话树, 会话, 密度, 间距, 密集, 紧密, 行高, 宽松, 紧凑, sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
+draft = "machine"
+
+[msg.952a3bfaea20a6f4]
+src = "The name and password of an account of this Mac. Whoever answers at {address} receives the password itself; nobody checks that it is your Mac. MyXterm doesn't store it."
+tgt = "此 Mac 上某个账户的名称和密码。在 {address} 应答的一方会收到密码本身；没有任何机制核实那是您的 Mac。MyXterm 不会保存它。"
 draft = "machine"
 
 [msg.953c2c83a604894d]
@@ -22159,6 +22206,11 @@ src = "CPU"
 tgt = "CPU"
 draft = "machine"
 
+[msg.afd70404e5d84a00]
+src = "Tick the line first, or cancel."
+tgt = "请先勾选该行，或取消。"
+draft = "machine"
+
 [msg.afde82ea5e187c4e]
 ctx = "agents review"
 src = "Allow for this run"
@@ -22501,6 +22553,11 @@ draft = "machine"
 [msg.b2864a047d3a0484]
 src = "Bucket in the host name"
 tgt = "存储桶在主机名中"
+draft = "machine"
+
+[msg.b2869ed176e3b68a]
+src = "This Mac asks for one of its accounts"
+tgt = "此 Mac 要求使用它的一个账户登录"
 draft = "machine"
 
 [msg.b2870cd495e8d075]
@@ -25537,11 +25594,6 @@ src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, r
 tgt = "rdp, 远程桌面, dpi, 缩放, 模糊, 清晰, retina, hidpi, 分辨率"
 draft = "machine"
 
-[msg.c9550cd5afe8621f]
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。Super+L 和 Ctrl+Alt+L 始终锁定本机。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
-draft = "machine"
-
 [msg.c958e3ab47df74dc]
 src = "Working…"
 tgt = "正在处理…"
@@ -27789,6 +27841,11 @@ src = "Not enough room: a tab holds at most 9 panes"
 tgt = "空间不足：一个标签页最多容纳 9 个窗格"
 draft = "machine"
 
+[msg.da9d2c65272c3f37]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows; on Linux MyXterm can't tell)."
+tgt = "无法请求文本的较旧服务器会在你点击进入桌面时立即收到剪贴板中的全部内容。绝不通过未加密的连接发送，也不发送密码管理器标记为机密的内容（macOS 和 Windows；在 Linux 上 MyXterm 无法识别）。"
+draft = "machine"
+
 [msg.daac89fce7411c9c]
 src_one = "It lists {n} tab. Open tabs stay open; no session is deleted."
 src_other = "It lists {n} tabs. Open tabs stay open; no session is deleted."
@@ -27881,6 +27938,11 @@ draft = "machine"
 src_one = "Remove host {name} ({n} line)…"
 src_other = "Remove host {name} ({n} lines)…"
 tgt_other = "移除主机 {name}（{n} 行）…"
+draft = "machine"
+
+[msg.db6feefc487f6cf7]
+src = "MyXterm knows this computer through an SSH session only and hasn't signed in to it directly yet, so the saved password isn't used unless you tick it."
+tgt = "MyXterm 仅通过 SSH 会话认识这台计算机，尚未直接登录过，因此除非您勾选，否则不会使用已保存的密码。"
 draft = "machine"
 
 [msg.db744983ba163823]
@@ -30514,6 +30576,11 @@ src = "Choose folder…"
 tgt = "选择文件夹…"
 draft = "machine"
 
+[msg.eedd0d9c6f081523]
+src = "The Mac's sign-in takes at most {most} bytes for the name and for the password. Nothing was sent."
+tgt = "Mac 登录的名称和密码各最多 {most} 字节。未发送任何内容。"
+draft = "machine"
+
 [msg.eeddde436d6a06cf]
 ctx = "files menu"
 src = "Permissions…"
@@ -30998,11 +31065,6 @@ draft = "machine"
 [msg.f2b8cccbff6789d7]
 src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "这是驱动器列表，不是文件夹。请先打开一个驱动器。"
-draft = "machine"
-
-[msg.f2bf35e0bb8976dd]
-src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
-tgt = "此会话此前通过 SSH 会话连接。MyXterm 尚未直接登录过此计算机，因此除非你勾选，否则不会使用已保存的密码。"
 draft = "machine"
 
 [msg.f2c10916dd6a527c]

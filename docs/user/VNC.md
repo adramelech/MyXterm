@@ -51,18 +51,32 @@ desktop doesn't lock. No keys are sent, and nothing in **View only**. The strip 
 
 ## The screen of a Mac (Screen Sharing)
 
-macOS signs in with a method of Apple's that MyXterm and most other viewers don't have. On the Mac:
+There are two ways to sign in.
+
+### With an account of the Mac
+
+If the VNC session has a user name, or if the Mac offers nothing else, MyXterm asks for the name and password of an account of
+the Mac. On the Mac: System Settings >
+General > Sharing > **Screen Sharing**, and the account under "Allow access for".
+
+**The Mac receives your password itself, and nothing in this method of Apple's proves that it is your Mac.** Whoever answers at
+that address gets the password, which is mostly also the one for `sudo` and the keychain, and the picture and everything you
+type cross the network without encryption. So:
+
+- **Go through SSH.** Turn on **Remote Login** on the Mac, save an SSH session to it, and choose it in the VNC session under
+  **Connect** ("Tunnel through a saved SSH session…"), with `127.0.0.1` as the host. Then SSH protects both.
+- Without that, MyXterm shows a card that says so and goes on only when you tick it. The tick counts for that host and port; "Forget
+  TLS record…" takes it back. A session marked PROD signs in this way through SSH only.
+
+MyXterm doesn't store this password and doesn't repeat a refused sign-in: macOS slows down and locks accounts.
+
+### With a VNC password
 
 1. System Settings > General > Sharing > Screen Sharing (or Remote Management) > the **i** button.
 2. Turn on **VNC viewers may control screen with password** and set a password. VNC looks at its first 8 characters only.
-3. In MyXterm: a VNC session with the Mac's address, port 5900.
+3. In MyXterm: a VNC session with the Mac's address, port 5900, and no user name.
 
-This way the password is protected weakly and the picture is not encrypted. Outside your own network, go through SSH: turn on
-**Remote Login** on the Mac, save an SSH session to it, and choose it in the VNC session under **Connect** ("Tunnel through a
-saved SSH session…"), with `localhost` as the host.
-
-To sign in with your Mac account instead, use a viewer that has Apple's method. On a Mac that is Screen Sharing itself: Edit
-session > **Open in** > the system app.
+This way the password is protected weakly and the picture is not encrypted. Outside your own network, go through SSH as above.
 
 ## Virtual machines with a SPICE screen
 
@@ -76,6 +90,6 @@ start it. It gets the address and nothing else, never a password.
 
 ## Tried so far
 
-Clipboard, sizes, JPEG and keep-alive: automatic tests on macOS against a test server only. Nobody has tried them with a
+Clipboard, sizes, JPEG, keep-alive and the sign-in with a Mac account: automatic tests on macOS against a test server only. Nobody has tried them with a
 real TurboVNC, TigerVNC, x11vnc or macOS yet, nor on Windows and Linux. If something doesn't work, please open an issue with
 the name and version of the server.

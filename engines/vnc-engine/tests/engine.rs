@@ -38,6 +38,7 @@ fn request(port: u16, allowed: u32, pin: Option<[u8; 32]>) -> Request {
         pin,
         fast: false,
         clipboard: false,
+        account_first: false,
     }
 }
 
@@ -553,6 +554,105 @@ fn vnc_auth_33_answers_the_challenge_and_sends_nothing_before_go() {
         Event::Connected { auth, tls, .. } => assert_eq!((*auth, *tls), (Auth::VncAuth, false)),
         _ => unreachable!(),
     }
+    srv.join().unwrap();
+}
+
+/// Name and password as a Mac reads them. The server's public key is the generator (its private key is 1), so the shared
+/// secret is the client's own public key.
+fn read_by_mac(answer: &[u8]) -> (Vec<u8>, Vec<u8>) {
+    use aes::cipher::{Block, BlockCipherDecrypt, KeyInit};
+    use md5::{Digest, Md5};
+    let (sealed, key) = answer.split_at(128);
+    let cipher = aes::Aes128::new_from_slice(&Md5::digest(key)).unwrap();
+    let mut open = sealed.to_vec();
+    for b in open.as_chunks_mut::<16>().0 {
+        let b: &mut Block<aes::Aes128> = b.into();
+        cipher.decrypt_block(b);
+    }
+    let field = |f: &[u8]| f.split(|b| *b == 0).next().unwrap().to_vec();
+    (field(&open[..64]), field(&open[64..]))
+}
+
+/// Security type 30 against a server of our own: nothing before Go, name and password arrive whole, and no two answers
+/// are alike. No real Mac took part.
+#[test]
+fn a_mac_account_reaches_the_server_and_every_answer_is_new() {
+    let mut answers = Vec::new();
+    for _ in 0..2 {
+        let (tx, rx) = channel();
+        let (port, srv) = server(move |mut s| {
+            s.write_all(b"RFB 003.008\n").unwrap();
+            assert_eq!(read_n(&mut s, 12), b"RFB 003.008\n");
+            s.write_all(&[2, 30, 35]).unwrap();
+            assert!(drain(&mut s, 200).is_empty(), "a byte before Go");
+            assert_eq!(read_n(&mut s, 1), [30]);
+            let mut offer = vec![0, 2, 0, 128];
+            offer.extend_from_slice(&[0xff; 127]);
+            offer.push(0xfb);
+            offer.extend_from_slice(&[0; 127]);
+            offer.push(2);
+            s.write_all(&offer).unwrap();
+            tx.send(read_n(&mut s, 256)).unwrap();
+            s.write_all(&[0, 0, 0, 0]).unwrap();
+            assert_eq!(read_n(&mut s, 1), [1]);
+            s.write_all(&server_init(800, 600, b"mac")).unwrap();
+            assert_eq!(read_n(&mut s, 52), after_init());
+        });
+        let mut app = App::start(request(port, allowed::ALL, None));
+        let nonce = match app.event("Security", |e| matches!(e, Event::Security { .. })) {
+            Event::Security {
+                chosen: 30, nonce, ..
+            } => *nonce,
+            e => panic!("{e:?}"),
+        };
+        std::thread::sleep(Duration::from_millis(400));
+        app.send(Command::Go { nonce });
+        let nonce = app.password_nonce(CredentialKind::UserPassword);
+        app.send(Command::Credentials {
+            nonce,
+            user: Some(secret("anna")),
+            password: secret("pässword of 9+"),
+        });
+        match app.event("Connected", |e| matches!(e, Event::Connected { .. })) {
+            Event::Connected { auth, tls, .. } => {
+                assert_eq!((*auth, *tls), (Auth::MacAccount, false));
+            }
+            _ => unreachable!(),
+        }
+        let answer = rx.recv().unwrap();
+        assert_eq!(
+            read_by_mac(&answer),
+            (b"anna".to_vec(), "pässword of 9+".as_bytes().to_vec())
+        );
+        answers.push(answer);
+        srv.join().unwrap();
+    }
+    assert_ne!(answers[0][..128], answers[1][..128]);
+    assert_ne!(answers[0][128..], answers[1][128..], "a new key every time");
+}
+
+#[test]
+fn a_mac_with_a_short_prime_gets_nothing() {
+    let (port, srv) = server(|mut s| {
+        s.write_all(b"RFB 003.008\n").unwrap();
+        read_n(&mut s, 12);
+        s.write_all(&[1, 30]).unwrap();
+        assert_eq!(read_n(&mut s, 1), [30]);
+        s.write_all(&[0, 2, 0, 64]).unwrap();
+        assert!(closed_silently(&mut s, 5000));
+    });
+    let mut app = App::start(request(port, allowed::ALL, None));
+    app.go();
+    let (phase, kind, numbers, _) = app.failure();
+    assert_eq!(
+        (phase, kind, numbers[0], numbers[1]),
+        (
+            FailPhase::Auth,
+            FailKind::Protocol,
+            myxterm_vnc::proto::protocol_error::MAC_NUMBERS,
+            64
+        )
+    );
     srv.join().unwrap();
 }
 

@@ -324,6 +324,7 @@ fn main() {
         pin: None,
         fast: false,
         clipboard: false,
+        account_first: false,
     };
     if let Outcome::Trust(r) = run.attempt(request) {
         println!("--- connecting again, trusting only that certificate");

@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use myxterm_rfb::update::{DecodeError, Rect};
 use myxterm_rfb::{Error, Stage as CoreStage, Version};
-use myxterm_vnc::proto::{FailKind, FailPhase, timeout_at};
+use myxterm_vnc::proto::{FailKind, FailPhase, protocol_error, timeout_at};
 
 /// A shown tab's full update must bring its first byte within this time.
 pub const REFRESH_TIMEOUT: Duration = Duration::from_secs(10);
@@ -561,6 +561,11 @@ pub fn handshake_fail(e: Error, stage: CoreStage) -> Fail {
         Error::VeNCryptSubtypeRefused => {
             Fail::new(FailPhase::Negotiate, K::VeNCryptNotStarted, &[])
         }
+        Error::BadKeyExchange { length } => Fail::new(
+            FailPhase::Auth,
+            K::Protocol,
+            &[protocol_error::MAC_NUMBERS, u32::from(length)],
+        ),
         Error::BytesBeforeTls => Fail::new(FailPhase::Tls, K::BytesBeforeTls, &[]),
         Error::UnexpectedData { stage } => {
             let wait = match stage {
