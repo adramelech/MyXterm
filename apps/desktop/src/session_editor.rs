@@ -6148,7 +6148,7 @@ impl SessionEditor {
         cx.notify();
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub(crate) fn show_logging_for_picture(&mut self, cx: &mut Context<Self>) {
         self.page = Page::Logging;
         self.record = true;

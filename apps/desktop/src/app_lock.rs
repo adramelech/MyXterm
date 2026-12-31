@@ -787,7 +787,7 @@ impl Workspace {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub(super) fn lock_setting_for_picture(&mut self) {
         self.lock.system = Arc::new(Nobody(Ok(Way::MacOwner)));
         self.lock.minutes = 10;
