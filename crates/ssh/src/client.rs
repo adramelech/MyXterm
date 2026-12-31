@@ -433,20 +433,22 @@ impl client::Handler for ClientHandler {
         channel: russh::Channel<client::Msg>,
         _connected_address: &str,
         connected_port: u32,
-        _originator_address: &str,
-        _originator_port: u32,
+        originator_address: &str,
+        originator_port: u32,
         reply: client::ChannelOpenHandle,
         _session: &mut client::Session,
     ) -> std::result::Result<(), Self::Error> {
         // Issue #335: only for a remote forward this connection asked for (target hop only; jump hops have no gate).
+        let from = crate::forward::originator(originator_address, originator_port);
         match self
             .inbound
             .as_ref()
             .and_then(|g| g.admit_forwarded(connected_port))
+            .filter(|g| g.admits(from))
         {
             Some(grant) => {
                 reply.accept().await;
-                grant.spawn(channel);
+                grant.spawn(channel, from);
             }
             None => refuse(reply).await,
         }
