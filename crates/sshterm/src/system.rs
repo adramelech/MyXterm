@@ -585,10 +585,7 @@ impl Core {
             },
             remember: offer.clone(),
             code: None,
-            login: self.offered_for(hop).map(|o| crate::broker::LoginOffer {
-                label: o.plan.label.clone(),
-                from: o.from.clone(),
-            }),
+            login: self.offered_for(hop).map(crate::broker::LoginOffer::of),
             reply,
         }
     }

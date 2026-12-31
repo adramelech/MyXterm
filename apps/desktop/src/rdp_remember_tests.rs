@@ -534,6 +534,7 @@ impl Workspace {
         let card = card.with_login(myxterm_sshterm::LoginOffer {
             label: "ops@db".into(),
             from: "database".into(),
+            unproven: false,
         });
         if let Some(Tab::Terminal(t)) = self.tabs.last() {
             t.panes[0].view.update(cx, |v, cx| v.ask_for_test(card, cx));

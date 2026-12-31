@@ -1517,6 +1517,10 @@ impl AuthPane {
                 .gap(px(2.0))
                 .pt_1()
                 .child(hint(crate::same_login::text(&o.label, &o.from)))
+                .children(o.unproven.then(|| {
+                    note_line(crate::credentials_view::unproven_text())
+                        .debug_selector(|| "login-unproven".into())
+                }))
                 .children(after.then(|| {
                     hint(tr!(
                         "With \u{201c}Remember this password\u{201d} ticked, this session signs in with it from now on; nothing is stored twice."
@@ -3795,6 +3799,7 @@ mod ui_tests {
             let login = myxterm_sshterm::LoginOffer {
                 label: "ops@db".into(),
                 from: "db 1".into(),
+                unproven: true,
             };
             pane.update(cx, |p, cx| {
                 p.active = None;
@@ -3809,6 +3814,7 @@ mod ui_tests {
             (pane, reply, cx)
         }
         let (pane, mut reply, cx) = card(cx, ask);
+        assert!(cx.debug_bounds("login-unproven").is_some(), "VAULT-103");
         click(cx, "login-use");
         unanswered(&pane, &mut reply, cx);
         wait(cx, 1_000);

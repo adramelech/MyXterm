@@ -472,6 +472,18 @@ pub struct CodeOffer {
 pub struct LoginOffer {
     pub label: String,
     pub from: String,
+    /// [`CredentialPlan::unproven`]: the card says so before the press, which is the only question asked.
+    pub unproven: bool,
+}
+
+impl LoginOffer {
+    pub(crate) fn of(o: &OfferedLogin) -> LoginOffer {
+        LoginOffer {
+            label: o.plan.label.clone(),
+            from: o.from.clone(),
+            unproven: o.plan.unproven,
+        }
+    }
 }
 
 /// The pane's answer to a card.
@@ -2452,10 +2464,7 @@ impl Broker for UiBroker {
                 ),
             });
         }
-        let mut login = self.offered_for(&p, kbd_first).map(|o| LoginOffer {
-            label: o.plan.label.clone(),
-            from: o.from.clone(),
-        });
+        let mut login = self.offered_for(&p, kbd_first).map(LoginOffer::of);
         let mut offer = self.remember_offer(&p, kbd_first);
         // Plain words for the common case: the password was changed on the server. Only on the card right after the
         // saved password was refused; a later one keeps "The server didn't accept that" (then it was the typed one).
@@ -3384,7 +3393,8 @@ mod tests {
                 login_of(c),
                 Some(LoginOffer {
                     label: "db-root".into(),
-                    from: "db 1".into()
+                    from: "db 1".into(),
+                    unproven: false,
                 })
             );
             typed("typed-pw", false)
@@ -3393,6 +3403,16 @@ mod tests {
             Answer::Secret(s) => assert_eq!(s.expose(), "typed-pw"),
             other => panic!("{other:?}"),
         }
+        drop(pane.join().unwrap());
+        // An imported one that no server took yet: the card is told, as there is no other question (VAULT-103).
+        let (b, rx, _store, _) = offering("offer-unproven", |s| {
+            s.offered.as_mut().unwrap().plan.unproven = true
+        });
+        let pane = answer_next(rx, |c| {
+            assert!(login_of(c).is_some_and(|l| l.unproven));
+            typed("typed-pw", false)
+        });
+        rt.block_on(b.prompt(prompt(0, 1, 1)));
         drop(pane.join().unwrap());
         // Pressed: the login, once the server took it, becomes the session's only with the box ticked.
         for always in [false, true] {
