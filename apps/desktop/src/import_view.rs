@@ -386,9 +386,10 @@ pub(super) fn summary_lines(
         lines.extend(skipped_lines(&p.skipped));
     } else if !p.skipped.is_empty() {
         lines.extend(unreadable_line(&p.skipped));
-        // "2 Serial, 1 Telnet, 1 malformed", most first, then by name.
+        lines.extend(left_out_line(&p.skipped));
+        // "2 FTP, 1 XDMCP", most first, then by name.
         let mut kinds: std::collections::BTreeMap<&str, usize> = Default::default();
-        for s in p.skipped.iter().filter(|s| !unreadable(s)) {
+        for s in (p.skipped.iter()).filter(|s| !unreadable(s) && !s.is_for_itself()) {
             *kinds.entry(s.kind.as_str()).or_default() += 1;
         }
         let mut kinds: Vec<(&str, usize)> = kinds.into_iter().collect();
@@ -493,6 +494,19 @@ fn unreadable_line(skipped: &[Skipped]) -> Option<String> {
             one = "{n} couldn't be read: {list}.",
             other = "{n} couldn't be read: {list}.",
             list = named(bad.iter().copied())
+        )
+    })
+}
+
+/// Sessions of a type that is imported, left out for something of their own: the user can put it right and import again.
+fn left_out_line(skipped: &[Skipped]) -> Option<String> {
+    let own: Vec<&Skipped> = skipped.iter().filter(|s| s.is_for_itself()).collect();
+    (!own.is_empty()).then(|| {
+        trn!(
+            n = own.len(),
+            one = "{n} left out: {list}.",
+            other = "{n} left out: {list}.",
+            list = named(own.iter().copied())
         )
     })
 }
@@ -753,7 +767,11 @@ impl Workspace {
             );
             let why = match p.source {
                 ImportSource::Csv => skipped_lines(&p.skipped),
-                _ => unreadable_line(&p.skipped),
+                _ => {
+                    let why = [unreadable_line(&p.skipped), left_out_line(&p.skipped)];
+                    let why: Vec<String> = why.into_iter().flatten().collect();
+                    (!why.is_empty()).then(|| why.join(" "))
+                }
             };
             let m = match why {
                 Some(why) => format!("{m} {why}"),
@@ -858,25 +876,15 @@ impl Workspace {
                     one = "{n} unsupported setting not applied",
                     other = "{n} unsupported settings not applied"
                 );
-                let counts = if matches!(source, ImportSource::Csv) {
-                    tr!(
-                        "{source} import: {sessions}, {dup} already present, {skipped} left out, {unsupported}.",
-                        source = source.name(),
-                        sessions = added_text,
-                        dup = dup + known,
-                        skipped = skipped,
-                        unsupported = unsupported_text
-                    )
-                } else {
-                    tr!(
-                        "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}.",
-                        source = source.name(),
-                        sessions = added_text,
-                        dup = dup,
-                        skipped = skipped,
-                        unsupported = unsupported_text
-                    )
-                };
+                // Why something was left out stood on the card.
+                let counts = tr!(
+                    "{source} import: {sessions}, {dup} already present, {skipped} left out, {unsupported}.",
+                    source = source.name(),
+                    sessions = added_text,
+                    dup = dup + known,
+                    skipped = skipped,
+                    unsupported = unsupported_text
+                );
                 let tail = if offered {
                     String::new()
                 } else if passwords > 0 {
@@ -1088,7 +1096,12 @@ mod tests {
         let p = PendingImport {
             source: ImportSource::MobaXterm,
             entries: Vec::new(),
-            skipped: vec![skipped("Serial"), skipped("Telnet"), skipped("Serial")],
+            skipped: vec![
+                skipped("FTP"),
+                skipped("XDMCP"),
+                skipped("SSH"),
+                skipped("FTP"),
+            ],
             unsupported: vec![
                 "X11 forwarding (2 sessions)".into(),
                 "Compression (1 session)".into(),
@@ -1119,7 +1132,8 @@ mod tests {
             [
                 "5 new sessions in 4 folders: DC / Core, Lab, Lab / Old and 1 more.",
                 "1 already saved: left as it is.",
-                "3 skipped (2 Serial, 1 Telnet): these session types aren't imported yet.",
+                "1 left out: x (not SSH).",
+                "3 skipped (2 FTP, 1 XDMCP): these session types aren't imported yet.",
                 "Not applied: X11 forwarding (2 sessions); Compression (1 session); Keepalive (4 sessions); and 1 more.",
                 "1 log setting pointed outside the app's log folder: reset to it.",
                 "2 saved passwords in the file were not read: add them as credentials.",
