@@ -14,6 +14,8 @@ mac-app-store = []
 [dependencies]
 # SIMD byte search for the OSC 7 fast path on the PTY hot path (already in the lockfile).
 memchr = "2"
+# How many cells the text of an input method takes (TERM-012; already in the graph through alacritty_terminal).
+unicode-width = "0.2"
 # Pinned (design review OSC8_OSC133_R1 S10): the PTY tap parses inside alacritty 0.26's pty_read (lease-only during read).
 alacritty_terminal = "=0.26.0"
 # Issue #360: whether the local shell this session started runs elevated (the ADMIN class). Its own crate: the only

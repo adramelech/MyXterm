@@ -3274,6 +3274,11 @@ impl TerminalView {
         self.mouse_subs
             .push(cx.on_blur(&self.focus, window, |v, window, cx| {
                 v.end_mouse_press(cx);
+                // The input method composes elsewhere now. Kept, the unfinished text would swallow Enter and Ctrl+C
+                // when the person comes back (TERM-012).
+                if v.marked.take().is_some() {
+                    cx.notify();
+                }
                 v.tell_focus(window, cx);
             }));
         (self.mouse_subs).push(cx.on_focus(&self.focus, window, |v, window, cx| {
@@ -9217,7 +9222,8 @@ fn paint_marked(
     cx: &mut App,
 ) {
     let Some(cur) = snap.cursor else { return };
-    let x = bounds.origin.x + pad.0 + cell_w * f32::from(cur.col);
+    let (col, text) = myxterm_terminal::keys::preedit(text, cur.col, snap.cols);
+    let x = bounds.origin.x + pad.0 + cell_w * f32::from(col);
     let y = bounds.origin.y + pad.1 + line_h * f32::from(cur.row);
     let cells: usize = text
         .chars()
@@ -9364,6 +9370,8 @@ impl EntityInputHandler for TerminalView {
     ) -> Option<Bounds<Pixels>> {
         // Where the IME candidate window should appear: just at the cursor cell.
         let (col, row) = self.last_cursor.unwrap_or((0, 0));
+        let marked = self.marked.as_deref().unwrap_or_default();
+        let (col, _) = myxterm_terminal::keys::preedit(marked, col, self.session.size().cols);
         let (cw, lh) = self.cell;
         Some(Bounds::new(
             point(
@@ -14712,6 +14720,44 @@ mod ctrl_clip_tests {
             assert_eq!(is, left, "{status}");
         }
         assert!(!composes(cx));
+    }
+
+    /// TERM-012: text that is being composed sends nothing, its result is sent once, and an unfinished one doesn't
+    /// hold the keys back after the person was somewhere else.
+    #[gpui::test]
+    fn composing_sends_nothing_until_it_is_done(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx);
+        settle(cx);
+        take(&wire);
+        let compose = |text: &str, cx: &mut gpui::VisualTestContext| {
+            term.update_in(cx, |t, window, cx| {
+                t.replace_and_mark_text_in_range(None, text, None, window, cx);
+            });
+        };
+        for text in ["k", "か", "かn", "かんじ"] {
+            compose(text, cx);
+        }
+        cx.simulate_keystrokes("enter left ctrl-c");
+        settle(cx);
+        assert_eq!(take(&wire), "", "the keys belong to the input method");
+        term.update_in(cx, |t, window, cx| {
+            t.replace_text_in_range(None, "漢字", window, cx);
+        });
+        settle(cx);
+        assert_eq!(take(&wire), "漢字");
+
+        compose("か", cx);
+        cx.update(|window, cx| window.blur(cx));
+        settle(cx);
+        term.read_with(cx, |t, _| assert_eq!(t.marked, None));
+        cx.update(|window, cx| {
+            let focus = term.read(cx).focus.clone();
+            window.focus(&focus, cx);
+        });
+        settle(cx);
+        cx.simulate_keystrokes("enter");
+        settle(cx);
+        assert_eq!(take(&wire), "\r", "Enter is Enter again");
     }
 
     /// UI_SPEC §5: in a PROD pane Ctrl+C is always ^C. The selection stays and a note names Ctrl+Shift+C; without a

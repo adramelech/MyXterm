@@ -481,8 +481,8 @@ id = "TERM-012"
 name = "IME/CJK composition, dead keys, Option-as-Meta, AltGr"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M05 T5.3"
 acceptance = '''
@@ -493,6 +493,7 @@ acceptance = '''
 Regression requirements: REG-020, REG-040
 '''
 wave = 1
+notes = "Built and tested in code on every OS: composition sends nothing and its result once, the unfinished text stays whole at the right edge and goes when the pane loses the keyboard, AltGr on Windows is text and never a chord (BUG-067), Option/Alt as Meta is a setting. Not tried by hand with a real input method: macOS Japanese and Chinese, Microsoft IME, IBus, fcitx5; dead keys on US-International and French."
 
 [[feature]]
 id = "TERM-013"

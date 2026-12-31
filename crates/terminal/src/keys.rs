@@ -224,7 +224,8 @@ fn ss3_or_fkey(final_: &str, m: Mods) -> Vec<u8> {
     }
 }
 
-/// Ctrl + key → C0 control byte (Ctrl-A = 0x01 … Ctrl-Z = 0x1a, Ctrl-[ = ESC, Ctrl-\ ] ^ _ ?).
+/// Ctrl + key → C0 control byte (Ctrl-A = 0x01 … Ctrl-Z = 0x1a, Ctrl-[ = ESC, Ctrl-\ ] ^ _ ?;
+/// Ctrl-/ is Ctrl-_ as in xterm: undo in readline, Emacs and nano).
 fn ctrl_byte(key: &str) -> Option<u8> {
     let mut chars = key.chars();
     let c = chars.next()?;
@@ -238,10 +239,31 @@ fn ctrl_byte(key: &str) -> Option<u8> {
         '\\' | '4' => Some(0x1c),
         ']' | '5' => Some(0x1d),
         '^' | '6' => Some(0x1e),
-        '_' | '-' | '7' => Some(0x1f),
+        '_' | '-' | '/' | '7' => Some(0x1f),
         '?' | '8' => Some(0x7f),
         _ => None,
     }
+}
+
+/// Where the text an input method is composing is drawn: the column it starts in, and the part of it that is shown.
+/// It starts at the cursor, moves left when it wouldn't fit before the right edge, and when it is wider than the whole
+/// screen only its end is shown, where the person types.
+pub fn preedit(text: &str, cursor_col: u16, cols: u16) -> (u16, &str) {
+    let cols = usize::from(cols.max(1));
+    let width = |c: char| unicode_width::UnicodeWidthChar::width(c).unwrap_or(0);
+    let mut cells: usize = text.chars().map(width).sum();
+    let mut from = 0;
+    for (i, c) in text.char_indices() {
+        // A mark without a width of its own goes with the letter it belongs to.
+        if cells <= cols && width(c) > 0 {
+            from = i;
+            break;
+        }
+        cells -= width(c);
+        from = i + c.len_utf8();
+    }
+    let start = usize::from(cursor_col).min(cols - cells.min(cols));
+    (u16::try_from(start).unwrap_or(0), &text[from..])
 }
 
 #[cfg(test)]
@@ -277,6 +299,19 @@ mod tests {
         assert_eq!(b("é", Some("é"), NONE), "é".as_bytes());
     }
 
+    /// TERM-012: what is being composed stays on the screen, at the cursor, wherever that is.
+    #[test]
+    fn composed_text_is_shown_whole_at_the_right_edge() {
+        assert_eq!(preedit("にほん", 10, 80), (10, "にほん"));
+        assert_eq!(preedit("にほん", 74, 80), (74, "にほん"));
+        assert_eq!(preedit("にほん", 78, 80), (74, "にほん"));
+        assert_eq!(preedit("にほん", 0, 5), (0, "ほん"));
+        assert_eq!(preedit("e\u{301}tu", 0, 2), (0, "tu"));
+        assert_eq!(preedit("ab", 3, 2), (0, "ab"));
+        assert_eq!(preedit("", 3, 80), (3, ""));
+        assert_eq!(preedit("漢", 0, 1), (0, ""));
+    }
+
     #[test]
     fn control_keys() {
         let c = Mods { ctrl: true, ..NONE };
@@ -284,6 +319,7 @@ mod tests {
         assert_eq!(b("d", None, c), vec![0x04]);
         assert_eq!(b("[", None, c), vec![0x1b]);
         assert_eq!(b("space", None, c), vec![0x00]);
+        assert_eq!(b("/", Some("/"), c), vec![0x1f]);
         assert_eq!(
             b(
                 "r",
