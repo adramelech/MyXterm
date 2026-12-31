@@ -1,4 +1,4 @@
-//! "Open ssh:// links with MyXterm…" (SESS-004): makes MyXterm the program the system starts for `ssh://` and `telnet://`
+//! "Open ssh:// links here…" (SESS-004): makes MyXterm the program the system starts for `ssh://` and `telnet://`
 //! links of other programs, and gives it back. Only here and only when it is pressed. What a link does then is
 //! `link_card`; what is written where is `myxterm_links::register`.
 

@@ -459,7 +459,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-link-programs",
             SESSION,
             "link",
-            tr!("Open ssh:// links with MyXterm…"),
+            tr!("Open ssh:// links here…"),
             LinkPrograms
         ),
         p!(

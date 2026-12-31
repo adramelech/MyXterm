@@ -5,7 +5,7 @@ opens them.
 
 ## Turn it on
 
-**Open ssh:// links with MyXterm…** in the command box shows which program opens these links now. **Use MyXterm** takes them,
+**Open ssh:// links here…** in the command box shows which program opens these links now. **Use MyXterm** takes them,
 **Don't use MyXterm** gives them back. MyXterm never asks for them by itself.
 
 On a Mac, every app that can open such links says so to the system, and the system chooses among them. MyXterm calls itself

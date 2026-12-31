@@ -12862,6 +12862,11 @@ src = "You trusted another certificate for this host and port. The page wasn't l
 tgt = "Для этого хоста и порта вы доверили другой сертификат. Страница не загружена: возможно, кто-то перехватывает соединение. Если у устройства действительно новый сертификат, удалите старую запись из cert_pins.txt в папке данных MyXterm и загрузите страницу снова."
 draft = "machine"
 
+[msg.61f087854cc3798a]
+src = "Open ssh:// links here…"
+tgt = "Открывать ссылки ssh:// в MyXterm…"
+draft = "machine"
+
 [msg.61f3a3d1bcda62df]
 src_one = "{n} selected session no longer exists and is skipped."
 src_other = "{n} selected sessions no longer exist and are skipped."

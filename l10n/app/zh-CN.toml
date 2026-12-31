@@ -12626,6 +12626,11 @@ src = "You trusted another certificate for this host and port. The page wasn't l
 tgt = "你为此主机和端口信任过另一个证书。页面未加载：可能有人在拦截连接。如果设备确实换了新证书，请从 MyXterm 数据文件夹的 cert_pins.txt 中删除旧条目，然后重新加载页面。"
 draft = "machine"
 
+[msg.61f087854cc3798a]
+src = "Open ssh:// links here…"
+tgt = "用 MyXterm 打开 ssh:// 链接…"
+draft = "machine"
+
 [msg.61f3a3d1bcda62df]
 src_one = "{n} selected session no longer exists and is skipped."
 src_other = "{n} selected sessions no longer exist and are skipped."
