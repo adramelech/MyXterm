@@ -287,6 +287,37 @@ jobs:
           agents=$(wc -c < target/fast/myxterm)
           echo "myxterm (fast profile): $plain bytes without agents, $agents bytes with, $((agents - plain)) more" | tee -a "$GITHUB_STEP_SUMMARY"
 
+  containers-real:
+    # CONT-002: the scripts that list, start, stop and remove, against a real Docker and a real Compose project.
+    name: containers (Docker, ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Things to list and remove
+        run: |
+          image=busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          docker pull -q "$image"
+          docker tag "$image" localhost/mxqa-ops-image:1
+          docker tag "$image" localhost/mxqa-ops-image:2
+          docker volume create mxqa-ops-volume
+          docker network create mxqa-ops-network
+          mkdir -p "$RUNNER_TEMP/project"
+          printf '%s\n' 'services:' '  web: &same' "    image: $image" '    command: sleep 86400' '    init: true' \
+            '  db: *same' > "$RUNNER_TEMP/project/compose.yaml"
+          docker compose -p mxqa-ops-project -f "$RUNNER_TEMP/project/compose.yaml" create
+      - name: List, look, start, restart, stop and remove
+        run: cargo test -p myxterm-containers --locked -- --ignored live_stock --nocapture
+      - name: Nothing is left
+        run: |
+          [ -z "$(docker ps -aq --filter label=com.docker.compose.project=mxqa-ops-project)" ]
+          [ -z "$(docker network ls -q --filter name=mxqa-ops)" ]
+          [ -z "$(docker volume ls -q --filter name=mxqa-ops)" ]
+
   rdp-interop:
     name: rdp-interop (xrdp, ubuntu-24.04)
     runs-on: ubuntu-24.04
