@@ -24,6 +24,8 @@ The port is 21. If the system keeps it for administrators, the page offers 2121;
 - In passive mode another program on the device, or anybody who can use its address, could take a file's connection before the
   device does. FTP has no cure for that; SFTP and scp don't have the problem.
 - Files and folders whose name starts with a dot are never handed out, and no link is followed.
+- Nothing can be deleted or renamed over FTP, also not what the device itself sent. A client that sends to a temporary name and
+  renames the file afterwards needs that switched off.
 - An upload that breaks off leaves nothing. What came in has a mark "from elsewhere" on macOS and Windows; Linux has no such mark.
 - There is no FTPS.
 
