@@ -2,7 +2,7 @@
 //! and the login a new session starts with. The folder is the one in the form now, not the saved one.
 
 use super::*;
-use crate::workspace::folder_login::{folder_name, login_name};
+use crate::workspace::folder_login::{folder_name, login_name, login_or_deleted};
 use myxterm_sessions::{BecomeRoot, FolderSignIn, SignInWith, folder_says};
 
 /// The row of the list for the folder's own value; no login has this id.
@@ -111,9 +111,7 @@ impl SessionEditor {
     fn value_name(&self, with: &SignInWith) -> String {
         match with {
             SignInWith::Keys => self.no_login(Button::SignIn).to_owned(),
-            SignInWith::Login(id) => {
-                login_name(id).unwrap_or_else(|| tr!("(deleted login)").into())
-            }
+            SignInWith::Login(id) => login_or_deleted(id),
         }
     }
 

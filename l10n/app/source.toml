@@ -1167,6 +1167,12 @@ kind = "safety"
 src = "Not encrypted"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.0926d335855b8c7b]
+kind = "plain"
+src_one = "{n} session waits for your answer to its team's question first."
+src_other = "{n} sessions wait for your answer to their team's question first."
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.0934fc74339b2deb]
 kind = "plain"
 src = "Plain: the text as shown, colours and control codes removed. Raw: every byte as received (replay with cat)."
@@ -1196,7 +1202,7 @@ files = ["apps/desktop/src/session_details.rs"]
 [msg.0944c093ada5c895]
 kind = "plain"
 src = "Saved sessions are unavailable"
-files = ["apps/desktop/src/sidebar_tree.rs"]
+files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/sidebar_tree.rs"]
 
 [msg.094b36508d88e604]
 kind = "plain"
@@ -1431,6 +1437,12 @@ ctx = "connection step"
 src = "connection from the previous host"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.0b127755597741d0]
+kind = "button"
+ctx = "folder's login"
+src = "Cancel"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.0b1d6ea2e66e2bc2]
 kind = "plain"
 src = "Apply to the other {rest} in this batch (A)"
@@ -1582,6 +1594,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "port {port} on the server ({bind})"
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.0c91714f1322c944]
+kind = "plain"
+src = "There is nothing to allow any more for these sessions."
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.0ca069a4a0505cd1]
 kind = "plain"
@@ -1857,6 +1874,11 @@ kind = "plain"
 src = "Changes are saved as you make them."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.0f3dd884a3d123bf]
+kind = "plain"
+src = "This session has its own key file, so its folder's sign-in isn't used. Folder “{folder}” has: {login}"
+files = ["apps/desktop/src/session_editor/from_folder.rs"]
+
 [msg.0f6196d0fc8387cc]
 kind = "plain"
 src = "Couldn't undo: {e}"
@@ -1918,6 +1940,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "safety"
 src = "This binds the code to the keys shown now. If a sign-in said that the host key changed, check these fingerprints with the server's administrator first."
 files = ["apps/desktop/src/session_editor/code.rs"]
+
+[msg.0ff27c10d66fe101]
+kind = "plain"
+src = "The folder “{folder}” gives this session the login “{login}”."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.101eefd2864040b6]
 kind = "plain"
@@ -2311,6 +2338,12 @@ files = ["apps/desktop/src/rdp_view/monitors.rs"]
 kind = "plain"
 src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.135e7fe65a5d479c]
+kind = "plain"
+src_one = "{n} of them through its folder {folders}"
+src_other = "{n} of them through folders: {folders}"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.136ab49bdd8c40d3]
 kind = "plain"
@@ -3510,6 +3543,11 @@ kind = "plain"
 src = "Couldn't save the password: {reason}; you're connected anyway"
 files = ["apps/desktop/src/ftp_conn.rs", "apps/desktop/src/rdp_view.rs"]
 
+[msg.1cc7f9a2a977108d]
+kind = "plain"
+src = "From folder “{folder}”: {login}"
+files = ["apps/desktop/src/session_editor/from_folder.rs"]
+
 [msg.1cc829c80e22c36f]
 kind = "plain"
 src = "gtk-launch isn't installed, so the default text editor can't be started: set {setting}"
@@ -3977,6 +4015,11 @@ kind = "safety"
 src = "Your ssh config also sets for {name}: {options}."
 files = ["apps/desktop/src/teams_config.rs"]
 
+[msg.202d3acc3c7769ee]
+kind = "plain"
+src = "Reading which hosts the login is for…"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.20739c72b1f38040]
 kind = "plain"
 ctx = "connection step"
@@ -4226,6 +4269,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "The server's certificate isn't trusted: nothing was sent. Refresh the list."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.221ec82c5b6d1522]
+kind = "plain"
+src = "The folder “{folder}” runs “{command}” after sign-in, to become root."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.222a3236f7deb668]
 kind = "plain"
@@ -4740,6 +4788,11 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "Turn on"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.25f6a9b0f22e1e31]
+kind = "plain"
+src = "MyXterm couldn't read which hosts the login is for ({why}). It is looked at again before the password is sent anywhere."
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.25f7eeaa9515e59c]
 kind = "plain"
@@ -5621,6 +5674,12 @@ kind = "plain"
 src = "no expiry"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.2d0375fadf861758]
+kind = "plain"
+src_one = "{n} session would use it. Its password goes only to the host in the list, and only when you allow it here or when you connect."
+src_other = "{n} sessions would use it. The password goes only to the hosts in the list, and only when you allow it here or when you connect."
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.2d09d53d6a8be811]
 kind = "plain"
 src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with the other shortcuts under Settings > Keyboard. On Windows, Alt with the numeric keypad types a character by its code either way."
@@ -6111,6 +6170,11 @@ files = ["apps/desktop/src/text_input.rs"]
 kind = "plain"
 src = "Still open: its files were being copied or edited"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.3110ac67912440d5]
+kind = "plain"
+src = "The login you chose here was deleted, so new sessions start without one."
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.311f1e7ddc0661d6]
 kind = "plain"
@@ -7009,7 +7073,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.38d4ea2e1b28ed65]
 kind = "plain"
 src = "Become root after sign-in"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/folder_sheet.rs", "apps/desktop/src/session_editor.rs"]
 
 [msg.38e8410fbe21f48d]
 kind = "plain"
@@ -7038,6 +7102,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 ctx = "toast action"
 src = "Turn off"
+files = ["apps/desktop/src/toasts.rs"]
+
+[msg.390c5a428454c4bd]
+kind = "plain"
+ctx = "toast action"
+src = "Use the login…"
 files = ["apps/desktop/src/toasts.rs"]
 
 [msg.390db1fd9d6226fe]
@@ -7119,7 +7189,7 @@ files = ["apps/desktop/src/own_rules.rs"]
 kind = "plain"
 ctx = "list name"
 src = "Login"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/folder_sheet.rs", "apps/desktop/src/session_editor.rs", "apps/desktop/src/term_settings.rs"]
 
 [msg.39a8460eb6f2e76d]
 kind = "plain"
@@ -7852,6 +7922,11 @@ kind = "plain"
 src = "This is a folder: Enter opens it"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.3f87f252018cd2ad]
+kind = "plain"
+src = "{host}, port {port}"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.3f90a796071930b0]
 kind = "plain"
 src = "Demo mode doesn't sync."
@@ -7877,6 +7952,13 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.3fc091509c86e33a]
+kind = "plain"
+ctx = "restore bar"
+src_one = "{n} asking about its folder's login"
+src_other = "{n} asking about their folder's login"
+files = ["apps/desktop/src/cold.rs"]
 
 [msg.3fc0c2fb94aaabb8]
 kind = "plain"
@@ -8512,6 +8594,12 @@ kind = "plain"
 src = "Shared folders"
 files = ["apps/desktop/src/session_editor/shares.rs"]
 
+[msg.44d3f2aa9ae51e51]
+kind = "button"
+ctx = "folder's login"
+src = "Never for this session"
+files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/rdp_view/from_folder.rs"]
+
 [msg.44d56e4a2ca1823a]
 kind = "plain"
 src = "“{name}” on {host} was stopped."
@@ -8589,6 +8677,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The list changed while the menu was open: nothing was done."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.457b0448db0ec8dd]
+kind = "plain"
+src = "Every session in this folder and its subfolders that has no sign-in of its own uses this. Change it here once and it changes for all of them."
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.458098ba3eade20e]
 kind = "plain"
@@ -9359,6 +9452,11 @@ kind = "plain"
 src = "the saved password isn't valid text"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
+[msg.4a614f6f1a6a7a48]
+kind = "plain"
+src = "Not connected. ↩ connects; its folder's login is asked about first."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.4a7160110e3bd158]
 kind = "plain"
 src = "This session is no longer saved"
@@ -9676,6 +9774,12 @@ kind = "plain"
 ctx = "network tools"
 src = "Start"
 files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs"]
+
+[msg.4cbe3503513b4593]
+kind = "plain"
+src_one = "{n} session no longer gets a login from its folder."
+src_other = "{n} sessions no longer get a login from their folder."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.4cc38b9f61fda133]
 kind = "safety"
@@ -10230,6 +10334,11 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "plain"
 src = "Ungroup"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.519c5a46715a3993]
+kind = "plain"
+src = "a session that no longer exists"
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.51a84a9cbccc2b59]
 kind = "plain"
@@ -11683,6 +11792,12 @@ ctx = "list"
 src = "{list}; {item}"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.5cbbfe87d7c9c94b]
+kind = "plain"
+src_one = "{n} session signs in with its folder's login."
+src_other = "{n} sessions sign in with their folder's login."
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.5cc4cea2aa237be0]
 kind = "plain"
 src = "X11 forwarding"
@@ -11720,6 +11835,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "Stopped: this computer was asleep, and may be in another network now."
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.5d2379c03139a9cf]
+kind = "plain"
+src = "{session}, then {command}"
+files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/folder_sheet.rs"]
 
 [msg.5d2dc117b0181f2c]
 kind = "plain"
@@ -13037,6 +13157,11 @@ kind = "safety"
 src = "PROD and ADMIN panes won't receive typing until you include each one."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.68233de86c161547]
+kind = "plain"
+src = "This session's own. Folder “{folder}” has: {login}"
+files = ["apps/desktop/src/session_editor/from_folder.rs"]
+
 [msg.682a350bb9e9ae64]
 kind = "plain"
 ctx = "setting search words"
@@ -13087,6 +13212,12 @@ files = ["apps/desktop/src/term_settings.rs"]
 kind = "plain"
 src = "Give every command its usual shortcuts again? Yours are lost."
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.687935aa5c0fc6be]
+kind = "plain"
+ctx = "login for new sessions"
+src = "None"
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.687f9ca9ffe8eb2b]
 kind = "plain"
@@ -13261,6 +13392,12 @@ ctx = "remote desktop"
 src = "Sharing stopped"
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.6a507d1c73867712]
+kind = "button"
+ctx = "folder's login"
+src = "Use it"
+files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/rdp_view/from_folder.rs"]
+
 [msg.6a57a56be0b88596]
 kind = "plain"
 src = "Change password…"
@@ -13307,6 +13444,11 @@ kind = "plain"
 src_one = "{n} more line"
 src_other = "{n} more lines"
 files = ["apps/desktop/src/paste_history.rs"]
+
+[msg.6aa0d7e3d67a422d]
+kind = "plain"
+src = "{host}, port from your ssh config"
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.6aab96da65140dee]
 kind = "plain"
@@ -13601,6 +13743,11 @@ kind = "plain"
 src = "Couldn't record that this host uses NLA: {e}"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.6d3af78a9a76aeff]
+kind = "plain"
+src = "Sign-in for this folder"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.6d556c6ecc7400e8]
 kind = "plain"
 src_one = "Save {n} remote file…"
@@ -13808,6 +13955,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Start XQuartz"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.6f195b778dc3bf94]
+kind = "plain"
+src = "(deleted login)"
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.6f28779f7763f2fe]
 kind = "plain"
@@ -14317,6 +14469,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Demo mode has no team folders."
 files = ["apps/desktop/src/teams_disk.rs"]
+
+[msg.735e379e428d2452]
+kind = "plain"
+src = "The saved login that a new SSH or RDP session starts with in the session window. You see it there and can change it before you save. In a folder that has its own sign-in, the folder’s is shown instead. Quick connect, imports, sync and team folders never use it, and sessions you have already don’t change."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.7366f3e8b0e0d038]
 kind = "safety"
@@ -14924,6 +15081,12 @@ ctx = "open all notes"
 src = "{all}."
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.77912b41ffae1a12]
+kind = "plain"
+src_one = "It is the sign-in of {n} folder: {folders}. Its sessions ask for the password then."
+src_other = "It is the sign-in of {n} folders: {folders}. Their sessions ask for the password then."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.7794c95f686ba7bd]
 kind = "plain"
 src = "Session details"
@@ -15250,6 +15413,11 @@ kind = "plain"
 src = "Counts as PROD"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 
+[msg.79ca3e98e69ec7ee]
+kind = "plain"
+src = "Nothing was opened: {why}"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.79d4b6a16789fb9d]
 kind = "plain"
 src = '''the address can't contain a backslash (\)'''
@@ -15355,6 +15523,12 @@ ctx = "session menu"
 src = "Rename"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.7b0fd01c8ba5176a]
+kind = "plain"
+ctx = "setting search words"
+src = "rdp, remote desktop, password, remember, save, store, keychain, credentials, sign in"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.7b13108d133b4f26]
 kind = "button"
 ctx = "snippet sheet"
@@ -15407,6 +15581,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Save tabs as template…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.7b7bff6b7d56080c]
+kind = "plain"
+src = "PROD"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.7b7dacea41152ac6]
 kind = "plain"
@@ -15972,6 +16151,11 @@ kind = "plain"
 src = "Ask me again"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.7fd5132efb89965a]
+kind = "plain"
+src = "{place}, through {way}"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.7fd62d257a618d66]
 kind = "safety"
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
@@ -16067,6 +16251,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Still on the old passphrase. Type the new one on that computer."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.8072e212710a73da]
+kind = "button"
+src = "Open without it"
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.80a5ed889c84b57d]
 kind = "safety"
@@ -16421,6 +16610,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Remove the shared folder {path}"
 files = ["apps/desktop/src/session_editor/shares.rs"]
+
+[msg.83a848c6098b2a27]
+kind = "plain"
+src = "Saved the sign-in for the folder “{folder}”."
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.83a8c67c46dfcb59]
 kind = "plain"
@@ -16794,6 +16988,12 @@ kind = "plain"
 ctx = "commander bar"
 src = "New folder"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.86f8d4eeb6cb9645]
+kind = "plain"
+ctx = "sessions in a list"
+src = "Untick all"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.870ded88bda094a5]
 kind = "plain"
@@ -17229,6 +17429,12 @@ kind = "plain"
 src = "the file is damaged"
 files = ["apps/desktop/src/own_icons.rs"]
 
+[msg.8ac19814366dc1d1]
+kind = "plain"
+src_one = "{n} isn't in the login's host list, so it asks for the password."
+src_other = "{n} aren't in the login's host list, so they ask for the password."
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.8ac8ef5105795a3f]
 kind = "plain"
 src = "Disconnected: reconnect the terminal to use Files again."
@@ -17249,7 +17455,7 @@ files = ["apps/desktop/src/telnet_via.rs"]
 kind = "plain"
 ctx = "no remote command"
 src = "No"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/folder_sheet.rs", "apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/from_folder.rs"]
 
 [msg.8b2ca207989fcaaf]
 kind = "plain"
@@ -17541,6 +17747,11 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "plain"
 src = "Theme: follow system, dark, graphite, light, high contrast"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.8da9ed5416282de2]
+kind = "plain"
+src = "Send its password to {place}? MyXterm hasn't used it there yet."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.8dbe66cee7edef24]
 kind = "safety"
@@ -18188,6 +18399,11 @@ src_one = "{n} session that is PROD now loses its PROD guards."
 src_other = "{n} sessions that are PROD now lose their PROD guards."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.9368c8c5d2440798]
+kind = "plain"
+src = "The login “{login}” of the folder “{folder}” isn't used: your team's question about this session has to be answered first."
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.937d73ae79b6e4a4]
 kind = "plain"
 src = "App setting (off)"
@@ -18572,6 +18788,11 @@ kind = "plain"
 src = "Next prompt"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.95e353d293c218de]
+kind = "plain"
+src = "Remember RDP passwords"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.95e3626fbd5ab01f]
 kind = "plain"
 src = "The server refused."
@@ -18683,6 +18904,12 @@ files = ["apps/desktop/src/status_monitor.rs"]
 kind = "plain"
 src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
 files = ["apps/desktop/src/external_tools.rs"]
+
+[msg.967d881c7425b9b2]
+kind = "plain"
+src_one = "The login “{login}” of its folder hasn't been used for {n} session yet:"
+src_other = "The login “{login}” of their folder hasn't been used for {n} sessions yet:"
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.967ede9c9e84c294]
 kind = "plain"
@@ -19396,6 +19623,12 @@ ctx = "agents page"
 src = "Review…"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.9c51b1ddeaf2c341]
+kind = "plain"
+src_one = "{n} session signs in with what its folder has already."
+src_other = "{n} sessions sign in with what their folder has already."
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.9c5d4bb467cd5779]
 kind = "plain"
 src = "Kubernetes pods…"
@@ -19590,6 +19823,11 @@ kind = "safety"
 src = "The setup key is kept in Windows Credential Manager. This computer then holds both the password and the second factor. Any program that runs under your account can read the key there, copy it and make codes for years, with no press and no trace."
 files = ["apps/desktop/src/one_time_codes.rs"]
 
+[msg.9dd86f03969bcc4a]
+kind = "plain"
+src = "Nothing was saved: {why}"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.9ddb7cb1fd8bd66e]
 kind = "safety"
 src = "Accepts connections from the network (listening): {binds}. Forwards are in the tab menu."
@@ -19609,6 +19847,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "Can't preview: {e}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.9df6c758b82a4c4c]
+kind = "plain"
+src = "Nothing set here ({above})"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.9e20f80e6d37a04c]
 kind = "plain"
@@ -19660,6 +19903,11 @@ kind = "plain"
 src = "keyboard captured · {chord} releases"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.9ed49e748e74448c]
+kind = "safety"
+src = "These sessions can sign in with what their folder has. Allow it for the hosts in this list? Without it their tabs wait until you press Connect."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.9ed91b2956c09b59]
 kind = "plain"
 src = "Remember this password in the {store} (after a successful sign-in)"
@@ -19694,7 +19942,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.9f27f62e67901ff5]
 kind = "plain"
 src = "Sign in with"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/folder_sheet.rs", "apps/desktop/src/session_editor.rs"]
 
 [msg.9f4ee78b36faa29a]
 kind = "plain"
@@ -19998,6 +20246,11 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "safety"
 src = "The new list was signed by {person}, key {code}."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.a164412112ee05e1]
+kind = "plain"
+src = "Nothing has connected yet. Tab goes through the answers, esc goes back."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.a174ce728d62f792]
 kind = "plain"
@@ -21459,6 +21712,11 @@ ctx = "after a copy"
 src = "Copied"
 files = ["apps/desktop/src/conn_details_view.rs"]
 
+[msg.ad17775f9e70b553]
+kind = "plain"
+src = "(deleted)"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.ad26afad3ff8372e]
 kind = "plain"
 ctx = "palette hint"
@@ -21894,6 +22152,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b008973794a929b2]
+kind = "plain"
+src = "“{command}” of the folder “{folder}” isn't run: you haven't allowed it for this host yet."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.b00a697465ed1f01]
 kind = "plain"
@@ -22654,6 +22917,12 @@ kind = "button"
 src = "Remove them and leave"
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.b5960f80b3db5508]
+kind = "plain"
+ctx = "what comes from a folder further up"
+src = "from “{folder}”: {login}"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.b5976f82e62b409c]
 kind = "plain"
 src = "There is no tcpdump on this host. Install the package “tcpdump” there."
@@ -22750,6 +23019,12 @@ files = ["apps/desktop/src/kube_view.rs"]
 kind = "plain"
 src = "Its name can't be used in a team."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.b63c33405c940636]
+kind = "plain"
+ctx = "sessions in a list"
+src = "Tick all but PROD"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.b6414e108ad72f03]
 kind = "plain"
@@ -22852,7 +23127,7 @@ files = ["apps/desktop/src/vnc_view.rs"]
 [msg.b78bf42cd74fe533]
 kind = "plain"
 src = "SSH keys / agent"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/folder_sheet.rs", "apps/desktop/src/session_editor.rs"]
 
 [msg.b7908de5df98912d]
 kind = "plain"
@@ -22892,6 +23167,11 @@ ctx = "address then stage"
 src = "{address} {stage}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.b7df28906b38ee60]
+kind = "plain"
+src = "The session has changed since you were asked, so nothing was saved. Look again."
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.b7df4f5cfab3d6ae]
 kind = "plain"
 src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
@@ -22922,6 +23202,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.b82f3c58a66416d7]
+kind = "plain"
+src_one = "{n} is PROD: tick it to include it."
+src_other = "{n} are PROD: tick them to include them."
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.b8450d1734692a32]
 kind = "plain"
@@ -23173,7 +23459,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.ba51e0e203749e40]
 kind = "plain"
 src = "the session no longer exists"
-files = ["apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.ba534d93bff0ec08]
 kind = "plain"
@@ -23206,6 +23492,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Runs once per host as an SSH exec request in the account's login shell, without a terminal: no rc files, a minimal PATH, nothing can prompt, sudo with requiretty fails. The command text is written to the local audit record unless you tick the box below."
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.baa54c864b174a8f]
+kind = "button"
+ctx = "folder's login"
+src = "Save"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.babbfd800e004e8a]
 kind = "plain"
@@ -23303,6 +23595,11 @@ src_one = "{n} changed copy wasn't saved on the server. Start Files as root agai
 src_other = "{n} changed copies weren't saved on the server. Start Files as root again to upload them, or stop tracking them to delete them."
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.bb69274135fc5abc]
+kind = "plain"
+src = "Sign in with: {login}"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.bb6e10e2e78a72e2]
 kind = "plain"
 src_one = "at least {n} minute"
@@ -23331,6 +23628,13 @@ files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/password_chan
 kind = "plain"
 src = "It is sent only after the server's certificate is verified. It is not written to the sessions file."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.bb8971454ea6a2e3]
+kind = "plain"
+ctx = "folder's login"
+src_one = "Use for {n} session"
+src_other = "Use for {n} sessions"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.bb8be22c2da9bfb0]
 kind = "plain"
@@ -23435,6 +23739,11 @@ files = ["apps/desktop/src/desktop_shortcut.rs", "apps/desktop/src/external_tool
 kind = "plain"
 src = "Retry"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.bc24d2b2ce20e604]
+kind = "plain"
+src = "The login “{login}” of the folder “{folder}” isn't used: you haven't allowed it for this host yet. Open the session from Hosts to be asked."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.bc2855948583fe9d]
 kind = "plain"
@@ -23747,6 +24056,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "This computer has a host key for it."
 files = ["apps/desktop/src/teams_ask.rs"]
+
+[msg.beb6e1de0d755e7e]
+kind = "plain"
+ctx = "session editor"
+src = "Use the folder's"
+files = ["apps/desktop/src/session_editor/from_folder.rs"]
 
 [msg.bebcf7c29037fc36]
 kind = "plain"
@@ -24368,6 +24683,12 @@ kind = "safety"
 src = "Don't show this again for {address}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c32f864d40a8beaf]
+kind = "button"
+ctx = "folder's login"
+src = "Not now"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.c333c2ad6bee0d77]
 kind = "plain"
 src = "No labels of your own yet. Add DEV, QA, DR, a customer name…"
@@ -24859,6 +25180,11 @@ kind = "plain"
 src = "Reports of crashes; they are never sent"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.c6b018e3818bafde]
+kind = "plain"
+src = "The login of the folder “{folder}” no longer exists. Type the password."
+files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/session_editor/from_folder.rs"]
+
 [msg.c6c877b80e91485c]
 kind = "plain"
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
@@ -25162,6 +25488,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Check for Updates…"
 files = ["apps/desktop/src/main.rs"]
+
+[msg.c8db28413378988f]
+kind = "plain"
+src = "not in the login's host list"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.c8dd6618fb9d3990]
 kind = "plain"
@@ -25596,6 +25927,11 @@ kind = "plain"
 src = "{typed}…   ·   Backspace: other letter   ·   Esc: done"
 files = ["apps/desktop/src/copy_view.rs"]
 
+[msg.cc43f7950df74a33]
+kind = "plain"
+src = "The box “Remember this password” starts ticked when you sign in to a saved RDP session. The password is stored in the {store} once the sign-in has worked, and you can untick the box each time. The box never starts ticked for PROD, for a gateway's password, or on a computer without a keychain."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.cc4794777932d3d4]
 kind = "plain"
 src = "The session it is tunnelled through isn't here."
@@ -25963,6 +26299,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Certificates and desktops you agreed to"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.cf8013fec9441858]
+kind = "plain"
+src = "The login “{login}” of the folder “{folder}” isn't used: this session gives its password to its Remote Desktop Gateway as well."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.cf89b789e2ae9057]
 kind = "plain"
@@ -27257,6 +27598,12 @@ kind = "safety"
 src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
 files = ["apps/desktop/src/cert_replace.rs"]
 
+[msg.d8fa896253faa993]
+kind = "plain"
+src_one = "{n} remote desktop gives its password to its gateway as well, so it takes no login from a folder."
+src_other = "{n} remote desktops give their password to their gateway as well, so they take no login from a folder."
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.d908c9c0d671c7de]
 kind = "safety"
 src = "The new list was signed by somebody who isn't on the list you have."
@@ -27456,6 +27803,12 @@ kind = "plain"
 ctx = "session field"
 src = "Proxy host"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.da9165fee7556d81]
+kind = "plain"
+ctx = "setting search words"
+src = "default login, credential, password, new session, sign in, user"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.da9b46ce2713ac07]
 kind = "plain"
@@ -27658,6 +28011,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.dc573ba2638007a9]
+kind = "plain"
+src = "This session uses the system's OpenSSH: your ssh config can lead it elsewhere."
+files = ["apps/desktop/src/folder_login.rs"]
 
 [msg.dc5d75c08427409b]
 kind = "plain"
@@ -28003,6 +28361,12 @@ ctx = "toast: the identity is the pane's plates, user, host and connection kind"
 src = "This pane: {identity}"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.df00b7478c5710e1]
+kind = "plain"
+ctx = "a place and the login for it"
+src = "{place}, login {login}"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.df0ec4483adbe55e]
 kind = "plain"
 ctx = "command bar button"
@@ -28264,6 +28628,11 @@ files = ["apps/desktop/src/tmux_view.rs"]
 kind = "plain"
 src = "Import from Xshell…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.e0fa67a67fa44799]
+kind = "plain"
+src = "Sign-in for this folder…"
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.e0fb748e91ec1daa]
 kind = "plain"
@@ -29492,6 +29861,11 @@ ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Windows yet."
 files = ["apps/desktop/src/drag_out.rs"]
 
+[msg.e9809482a0812ca6]
+kind = "plain"
+src = "Become root as the folder says, not done there yet:"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.e98fbb96234585a7]
 kind = "plain"
 src = "Remember this key in the {store} (after a successful sign-in)"
@@ -29652,6 +30026,11 @@ kind = "safety"
 src = "Port {port} is not 22: you allowed sending the password there in this grant."
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.eaeafe7776780154]
+kind = "plain"
+src = "Login for new sessions"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.eaec822438fdfe47]
 kind = "plain"
 src = "New file after"
@@ -29763,6 +30142,11 @@ kind = "plain"
 src = "Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.ebbad34817a050e2]
+kind = "plain"
+src = "Use the folder's login"
+files = ["apps/desktop/src/folder_sheet.rs"]
+
 [msg.ebc3547744518729]
 kind = "plain"
 src = "Right click"
@@ -29800,6 +30184,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "The saved sessions can't be read."
 files = ["apps/desktop/src/sync_run.rs", "apps/desktop/src/teams_run.rs"]
+
+[msg.ebf7f54caf04e4b4]
+kind = "button"
+src = "Use it and open {n}"
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.ebf886310cf8cc2c]
 kind = "safety"
@@ -30042,6 +30431,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Theme: follow system"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.ed7ee82daa80eb33]
+kind = "plain"
+src = "Saving a new session, or another host, port or route, allows the folder's login for it."
+files = ["apps/desktop/src/session_editor/from_folder.rs"]
 
 [msg.ed97637f7a66ee5b]
 kind = "plain"
@@ -30589,6 +30983,12 @@ kind = "plain"
 src = "Wireshark didn't start: {m}"
 files = ["apps/desktop/src/nettools_capture.rs"]
 
+[msg.f228187f5f799a62]
+kind = "plain"
+src_one = "{n} session can sign in with what its new folder has. MyXterm asks before the first use."
+src_other = "{n} sessions can sign in with what their new folder has. MyXterm asks before the first use."
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.f250ff78e079d489]
 kind = "plain"
 src = "Production-like: PROD guards"
@@ -30638,6 +31038,11 @@ files = ["apps/desktop/src/session_editor/code.rs"]
 kind = "plain"
 src = "not enough room on this disk"
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.f2b6373d63fa6d5a]
+kind = "plain"
+src = """the login of its folder "{folder}" hasn't been used for it yet: open it once by hand"""
+files = ["apps/desktop/src/run_on.rs"]
 
 [msg.f2b8cccbff6789d7]
 kind = "plain"
@@ -30730,6 +31135,11 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f3423b5933b79894]
+kind = "plain"
+src = "PROD: MyXterm asks once more before the folder's login is used here."
+files = ["apps/desktop/src/session_editor/from_folder.rs"]
 
 [msg.f34741e21aada1e9]
 kind = "plain"
@@ -30959,6 +31369,11 @@ kind = "safety"
 src = "Include this pane in multi-input"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.f5091a2eb6613462]
+kind = "plain"
+src = "Run it on {place}? MyXterm hasn't done that there yet."
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.f509ca668836b54b]
 kind = "plain"
 src = "Couldn't duplicate: {e}"
@@ -31118,6 +31533,12 @@ files = ["apps/desktop/src/agents_ui.rs"]
 kind = "safety"
 src = "Its ACL can't be kept: other users and groups may lose or get access."
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.f63a0ed1aa0b3bbd]
+kind = "plain"
+ctx = "names of folders"
+src = "{names} and {n} more"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.f6401b696aef6c38]
 kind = "plain"
@@ -31354,6 +31775,11 @@ kind = "plain"
 src = "Shows which program will run, then fetches the secret once. The value is never shown."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.f81791102f44cdcb]
+kind = "plain"
+src = "The folder's login isn't used here: this session gives its password to its Remote Desktop Gateway as well."
+files = ["apps/desktop/src/session_editor/from_folder.rs"]
+
 [msg.f81ae22b8dab4580]
 kind = "plain"
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
@@ -31581,6 +32007,11 @@ kind = "plain"
 ctx = "sharp rdp picture"
 src = "Always"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/settings_page.rs"]
+
+[msg.f9ae1fdcaa6da43c]
+kind = "plain"
+src = "Nothing set here"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.f9ae87c52350a12e]
 kind = "plain"
@@ -31849,6 +32280,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "{app} closed unexpectedly last time. A report was saved on this computer: {path}. Nothing was sent anywhere."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.fbb72dd8501c1276]
+kind = "button"
+ctx = "folder's login"
+src = "Save without using it yet"
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.fbc04d4be6be7ab5]
 kind = "plain"
@@ -32280,6 +32717,12 @@ kind = "plain"
 ctx = "tab menu"
 src = "Split right"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.ff1b539854000407]
+kind = "plain"
+src_one = "{n} session has its own sign-in and keeps it."
+src_other = "{n} sessions have their own sign-in and keep it."
+files = ["apps/desktop/src/folder_sheet.rs"]
 
 [msg.ff1cc6a6d752ac95]
 kind = "plain"

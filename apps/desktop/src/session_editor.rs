@@ -1600,7 +1600,7 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         old.credential.as_deref(),
         new.credential.as_deref(),
     );
-    let own = |on: bool| Some(if on { "not used" } else { "used" });
+    let own = |on: bool| Some(if on { "not used" } else { "used" }); // l10n: not-ui change list: an English diff
     diff(
         "the folder's sign-in", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
         own(old.own.sign_in),

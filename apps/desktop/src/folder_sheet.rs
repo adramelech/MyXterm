@@ -2,7 +2,7 @@
 //! the sessions that would use it, each with the host, port and route its password would go to. The same list alone comes
 //! after a move into such a folder. Nothing is agreed to that isn't in the list and ticked; PROD is never ticked by itself.
 
-use super::folder_login::{folder_name, leads_to, login_name};
+use super::folder_login::{folder_name, leads_to, login_name, login_or_deleted};
 use super::notices::{Closed, sheet_frame};
 use super::*;
 use crate::list_picker::{ListPicker, PickItem, PickerEvent};
@@ -67,7 +67,7 @@ fn keys_label() -> &'static str {
 fn with_label(with: &SignInWith) -> String {
     match with {
         SignInWith::Keys => keys_label().to_owned(),
-        SignInWith::Login(id) => login_name(id).unwrap_or_else(|| tr!("(deleted login)").into()),
+        SignInWith::Login(id) => login_or_deleted(id),
     }
 }
 

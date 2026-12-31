@@ -65,6 +65,11 @@ pub(crate) fn login_name(id: &str) -> Option<String> {
     store.get(id).map(|c| c.label.clone())
 }
 
+/// The same for a list or a field that has to say something.
+pub(crate) fn login_or_deleted(id: &str) -> String {
+    login_name(id).unwrap_or_else(|| tr!("(deleted login)").into())
+}
+
 /// "10.0.0.5, port 22, through gw1": the machine and the whole way to it, for a question or a list. `sessions` finds the
 /// session that a remote desktop goes through.
 pub(crate) fn leads_to(e: &Entry, session: &dyn Fn(&str) -> Option<Entry>) -> String {

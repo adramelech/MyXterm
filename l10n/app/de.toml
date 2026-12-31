@@ -1191,6 +1191,13 @@ src = "Not encrypted"
 tgt = "Nicht verschlüsselt"
 draft = "machine"
 
+[msg.0926d335855b8c7b]
+src_one = "{n} session waits for your answer to its team's question first."
+src_other = "{n} sessions wait for your answer to their team's question first."
+tgt_one = "{n} Sitzung wartet zuerst auf Ihre Antwort auf die Frage ihres Teams."
+tgt_other = "{n} Sitzungen warten zuerst auf Ihre Antwort auf die Frage ihres Teams."
+draft = "machine"
+
 [msg.0934fc74339b2deb]
 src = "Plain: the text as shown, colours and control codes removed. Raw: every byte as received (replay with cat)."
 tgt = "Einfach: der Text wie angezeigt, ohne Farben und Steuercodes. Roh: jedes Byte wie empfangen (Wiedergabe mit cat)."
@@ -1460,6 +1467,12 @@ src = "connection from the previous host"
 tgt = "Verbindung vom vorigen Host"
 draft = "machine"
 
+[msg.0b127755597741d0]
+ctx = "folder's login"
+src = "Cancel"
+tgt = "Abbrechen"
+draft = "machine"
+
 [msg.0b1d6ea2e66e2bc2]
 src = "Apply to the other {rest} in this batch (A)"
 tgt = "Auf die übrigen {rest} dieses Stapels anwenden (A)"
@@ -1613,6 +1626,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "port {port} on the server ({bind})"
 tgt = "Port {port} auf dem Server ({bind})"
+draft = "machine"
+
+[msg.0c91714f1322c944]
+src = "There is nothing to allow any more for these sessions."
+tgt = "Für diese Sitzungen gibt es nichts mehr zu erlauben."
 draft = "machine"
 
 [msg.0ca069a4a0505cd1]
@@ -1892,6 +1910,11 @@ src = "Changes are saved as you make them."
 tgt = "Änderungen werden sofort gespeichert."
 draft = "machine"
 
+[msg.0f3dd884a3d123bf]
+src = "This session has its own key file, so its folder's sign-in isn't used. Folder “{folder}” has: {login}"
+tgt = "Diese Sitzung hat eine eigene Schlüsseldatei, daher wird die Anmeldung ihres Ordners nicht verwendet. Ordner „{folder}“ hat: {login}"
+draft = "machine"
+
 [msg.0f6196d0fc8387cc]
 src = "Couldn't undo: {e}"
 tgt = "Rückgängig nicht möglich: {e}"
@@ -1952,6 +1975,11 @@ draft = "machine"
 [msg.0fe3532c386552ac]
 src = "This binds the code to the keys shown now. If a sign-in said that the host key changed, check these fingerprints with the server's administrator first."
 tgt = "Damit wird der Code an die jetzt angezeigten Schlüssel gebunden. Falls bei einer Anmeldung stand, dass sich der Hostschlüssel geändert hat, prüfen Sie diese Fingerabdrücke zuerst mit dem Administrator des Servers."
+draft = "machine"
+
+[msg.0ff27c10d66fe101]
+src = "The folder “{folder}” gives this session the login “{login}”."
+tgt = "Der Ordner „{folder}“ gibt dieser Sitzung die Zugangsdaten „{login}“."
 draft = "machine"
 
 [msg.101eefd2864040b6]
@@ -2352,6 +2380,13 @@ draft = "machine"
 [msg.1353fc250e5e72b5]
 src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 tgt = "{what} verschoben. Dieser Ordner behält jetzt Ihre Reihenfolge; sein Menü bietet {sort}."
+draft = "machine"
+
+[msg.135e7fe65a5d479c]
+src_one = "{n} of them through its folder {folders}"
+src_other = "{n} of them through folders: {folders}"
+tgt_one = "davon {n} über den Ordner {folders}"
+tgt_other = "davon {n} über Ordner: {folders}"
 draft = "machine"
 
 [msg.136ab49bdd8c40d3]
@@ -3560,6 +3595,11 @@ src = "Couldn't save the password: {reason}; you're connected anyway"
 tgt = "Das Passwort konnte nicht gespeichert werden: {reason}; Sie sind trotzdem verbunden"
 draft = "machine"
 
+[msg.1cc7f9a2a977108d]
+src = "From folder “{folder}”: {login}"
+tgt = "Aus Ordner „{folder}“: {login}"
+draft = "machine"
+
 [msg.1cc829c80e22c36f]
 src = "gtk-launch isn't installed, so the default text editor can't be started: set {setting}"
 tgt = "gtk-launch ist nicht installiert, daher lässt sich der Standard-Texteditor nicht starten: Legen Sie {setting} fest"
@@ -4030,6 +4070,11 @@ src = "Your ssh config also sets for {name}: {options}."
 tgt = "Ihre SSH-Konfiguration setzt für {name} außerdem: {options}."
 draft = "machine"
 
+[msg.202d3acc3c7769ee]
+src = "Reading which hosts the login is for…"
+tgt = "Es wird gelesen, für welche Hosts die Zugangsdaten sind…"
+draft = "machine"
+
 [msg.20739c72b1f38040]
 ctx = "connection step"
 src = "host key check"
@@ -4279,6 +4324,11 @@ draft = "machine"
 [msg.221ad58dad5aa7f8]
 src = "The server's certificate isn't trusted: nothing was sent. Refresh the list."
 tgt = "Dem Zertifikat des Servers wird nicht vertraut: Es wurde nichts gesendet. Aktualisieren Sie die Liste."
+draft = "machine"
+
+[msg.221ec82c5b6d1522]
+src = "The folder “{folder}” runs “{command}” after sign-in, to become root."
+tgt = "Der Ordner „{folder}“ führt nach der Anmeldung „{command}“ aus, um root zu werden."
 draft = "machine"
 
 [msg.222a3236f7deb668]
@@ -4799,6 +4849,11 @@ draft = "machine"
 [msg.25f235e07b6ee86f]
 src = "Turn on"
 tgt = "Einschalten"
+draft = "machine"
+
+[msg.25f6a9b0f22e1e31]
+src = "MyXterm couldn't read which hosts the login is for ({why}). It is looked at again before the password is sent anywhere."
+tgt = "MyXterm konnte nicht lesen, für welche Hosts die Zugangsdaten sind ({why}). Das wird erneut geprüft, bevor das Passwort irgendwohin gesendet wird."
 draft = "machine"
 
 [msg.25f7eeaa9515e59c]
@@ -5691,6 +5746,13 @@ src = "no expiry"
 tgt = "kein Ablauf"
 draft = "machine"
 
+[msg.2d0375fadf861758]
+src_one = "{n} session would use it. Its password goes only to the host in the list, and only when you allow it here or when you connect."
+src_other = "{n} sessions would use it. The password goes only to the hosts in the list, and only when you allow it here or when you connect."
+tgt_one = "{n} Sitzung würde das verwenden. Das Passwort geht nur an den Host in der Liste und nur, wenn Sie es hier oder beim Verbinden erlauben."
+tgt_other = "{n} Sitzungen würden das verwenden. Das Passwort geht nur an die Hosts in der Liste und nur, wenn Sie es hier oder beim Verbinden erlauben."
+draft = "machine"
+
 [msg.2d09d53d6a8be811]
 src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with the other shortcuts under Settings > Keyboard. On Windows, Alt with the numeric keypad types a character by its code either way."
 tgt = "An: Alt+1 bis Alt+8 wechseln zum jeweiligen Tab, Alt+9 zum letzten. Aus: Im Terminal gehen sie an das Programm (nano, readline), und Tabs wechseln mit den anderen Tastenkürzeln unter Einstellungen > Tastatur. Unter Windows gibt Alt mit dem Ziffernblock in jedem Fall ein Zeichen über seinen Code ein."
@@ -6184,6 +6246,11 @@ draft = "machine"
 [msg.30f1d35ba7c6bd1e]
 src = "Still open: its files were being copied or edited"
 tgt = "Noch offen: Gerade wurden Dateien daraus kopiert oder bearbeitet"
+draft = "machine"
+
+[msg.3110ac67912440d5]
+src = "The login you chose here was deleted, so new sessions start without one."
+tgt = "Die hier gewählten Zugangsdaten wurden gelöscht, daher beginnen neue Sitzungen ohne."
 draft = "machine"
 
 [msg.311f1e7ddc0661d6]
@@ -7122,6 +7189,12 @@ src = "Turn off"
 tgt = "Ausschalten"
 draft = "machine"
 
+[msg.390c5a428454c4bd]
+ctx = "toast action"
+src = "Use the login…"
+tgt = "Zugangsdaten verwenden…"
+draft = "machine"
+
 [msg.390db1fd9d6226fe]
 src = "The saved shell isn't on this machine; the default shell opens instead."
 tgt = "Die gespeicherte Shell ist auf diesem Computer nicht vorhanden; stattdessen öffnet sich die Standard-Shell."
@@ -7945,6 +8018,11 @@ src = "This is a folder: Enter opens it"
 tgt = "Das ist ein Ordner: Eingabe öffnet ihn"
 draft = "machine"
 
+[msg.3f87f252018cd2ad]
+src = "{host}, port {port}"
+tgt = "{host}, Port {port}"
+draft = "machine"
+
 [msg.3f90a796071930b0]
 src = "Demo mode doesn't sync."
 tgt = "Der Demo-Modus synchronisiert nicht."
@@ -7969,6 +8047,14 @@ draft = "machine"
 [msg.3fb7e40f729b6048]
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 tgt = "Einige dieser Sitzungen verwenden Passwörter, die MobaXterm gespeichert hat. Geben Sie das Master-Passwort von MobaXterm ein, um sie zu kopieren (Ziel: {store}), oder überspringen Sie das."
+draft = "machine"
+
+[msg.3fc091509c86e33a]
+ctx = "restore bar"
+src_one = "{n} asking about its folder's login"
+src_other = "{n} asking about their folder's login"
+tgt_one = "{n} fragt nach den Zugangsdaten des Ordners"
+tgt_other = "{n} fragen nach den Zugangsdaten ihres Ordners"
 draft = "machine"
 
 [msg.3fc0c2fb94aaabb8]
@@ -8610,6 +8696,12 @@ src = "Shared folders"
 tgt = "Freigegebene Ordner"
 draft = "machine"
 
+[msg.44d3f2aa9ae51e51]
+ctx = "folder's login"
+src = "Never for this session"
+tgt = "Nie für diese Sitzung"
+draft = "machine"
+
 [msg.44d56e4a2ca1823a]
 src = "“{name}” on {host} was stopped."
 tgt = "„{name}“ auf {host} wurde gestoppt."
@@ -8687,6 +8779,11 @@ draft = "machine"
 [msg.4570a60f7cf8abf8]
 src = "The list changed while the menu was open: nothing was done."
 tgt = "Die Liste hat sich geändert, während das Menü offen war: Es wurde nichts ausgeführt."
+draft = "machine"
+
+[msg.457b0448db0ec8dd]
+src = "Every session in this folder and its subfolders that has no sign-in of its own uses this. Change it here once and it changes for all of them."
+tgt = "Jede Sitzung in diesem Ordner und seinen Unterordnern ohne eigene Anmeldung verwendet das. Hier einmal ändern, und es gilt für alle."
 draft = "machine"
 
 [msg.458098ba3eade20e]
@@ -9465,6 +9562,11 @@ src = "the saved password isn't valid text"
 tgt = "das gespeicherte Passwort ist kein gültiger Text"
 draft = "machine"
 
+[msg.4a614f6f1a6a7a48]
+src = "Not connected. ↩ connects; its folder's login is asked about first."
+tgt = "Nicht verbunden. ↩ verbindet; zuerst wird nach den Zugangsdaten des Ordners gefragt."
+draft = "machine"
+
 [msg.4a7160110e3bd158]
 src = "This session is no longer saved"
 tgt = "Diese Sitzung ist nicht mehr gespeichert"
@@ -9783,6 +9885,13 @@ draft = "machine"
 ctx = "network tools"
 src = "Start"
 tgt = "Starten"
+draft = "machine"
+
+[msg.4cbe3503513b4593]
+src_one = "{n} session no longer gets a login from its folder."
+src_other = "{n} sessions no longer get a login from their folder."
+tgt_one = "{n} Sitzung erhält keine Zugangsdaten mehr von ihrem Ordner."
+tgt_other = "{n} Sitzungen erhalten keine Zugangsdaten mehr von ihrem Ordner."
 draft = "machine"
 
 [msg.4cc38b9f61fda133]
@@ -10339,6 +10448,11 @@ draft = "machine"
 [msg.5191d8a0e9fcc8c5]
 src = "Ungroup"
 tgt = "Gruppierung aufheben"
+draft = "machine"
+
+[msg.519c5a46715a3993]
+src = "a session that no longer exists"
+tgt = "eine Sitzung, die es nicht mehr gibt"
 draft = "machine"
 
 [msg.51a84a9cbccc2b59]
@@ -11810,6 +11924,13 @@ src = "{list}; {item}"
 tgt = "{list}; {item}"
 draft = "machine"
 
+[msg.5cbbfe87d7c9c94b]
+src_one = "{n} session signs in with its folder's login."
+src_other = "{n} sessions sign in with their folder's login."
+tgt_one = "{n} Sitzung meldet sich mit den Zugangsdaten ihres Ordners an."
+tgt_other = "{n} Sitzungen melden sich mit den Zugangsdaten ihres Ordners an."
+draft = "machine"
+
 [msg.5cc4cea2aa237be0]
 src = "X11 forwarding"
 tgt = "X11-Weiterleitung"
@@ -11846,6 +11967,11 @@ draft = "machine"
 [msg.5d0332a9e533dab3]
 src = "Stopped: this computer was asleep, and may be in another network now."
 tgt = "Beendet: Dieser Computer war im Ruhezustand und ist jetzt vielleicht in einem anderen Netz."
+draft = "machine"
+
+[msg.5d2379c03139a9cf]
+src = "{session}, then {command}"
+tgt = "{session}, dann {command}"
 draft = "machine"
 
 [msg.5d2dc117b0181f2c]
@@ -13176,6 +13302,11 @@ src = "PROD and ADMIN panes won't receive typing until you include each one."
 tgt = "PROD- und ADMIN-Bereiche erhalten keine Eingaben, bis Sie jeden einzeln einbeziehen."
 draft = "machine"
 
+[msg.68233de86c161547]
+src = "This session's own. Folder “{folder}” has: {login}"
+tgt = "Eigene dieser Sitzung. Ordner „{folder}“ hat: {login}"
+draft = "machine"
+
 [msg.682a350bb9e9ae64]
 ctx = "setting search words"
 src = "download, ask, folder, save as, picker, prompt, every time"
@@ -13225,6 +13356,12 @@ draft = "machine"
 [msg.687643a2b793de40]
 src = "Give every command its usual shortcuts again? Yours are lost."
 tgt = "Allen Befehlen wieder die üblichen Tastenkürzel geben? Ihre gehen verloren."
+draft = "machine"
+
+[msg.687935aa5c0fc6be]
+ctx = "login for new sessions"
+src = "None"
+tgt = "Keine"
 draft = "machine"
 
 [msg.687f9ca9ffe8eb2b]
@@ -13401,6 +13538,12 @@ src = "Sharing stopped"
 tgt = "Freigabe beendet"
 draft = "machine"
 
+[msg.6a507d1c73867712]
+ctx = "folder's login"
+src = "Use it"
+tgt = "Verwenden"
+draft = "machine"
+
 [msg.6a57a56be0b88596]
 src = "Change password…"
 tgt = "Passwort ändern…"
@@ -13447,6 +13590,11 @@ src_one = "{n} more line"
 src_other = "{n} more lines"
 tgt_one = "{n} weitere Zeile"
 tgt_other = "{n} weitere Zeilen"
+draft = "machine"
+
+[msg.6aa0d7e3d67a422d]
+src = "{host}, port from your ssh config"
+tgt = "{host}, Port aus Ihrer SSH-Konfiguration"
 draft = "machine"
 
 [msg.6aab96da65140dee]
@@ -13747,6 +13895,11 @@ src = "Couldn't record that this host uses NLA: {e}"
 tgt = "Es konnte nicht vermerkt werden, dass dieser Host NLA nutzt: {e}"
 draft = "machine"
 
+[msg.6d3af78a9a76aeff]
+src = "Sign-in for this folder"
+tgt = "Anmeldung für diesen Ordner"
+draft = "machine"
+
 [msg.6d556c6ecc7400e8]
 src_one = "Save {n} remote file…"
 src_other = "Save {n} remote files…"
@@ -13957,6 +14110,11 @@ draft = "machine"
 [msg.6f01a193e54b49b0]
 src = "Start XQuartz"
 tgt = "XQuartz starten"
+draft = "machine"
+
+[msg.6f195b778dc3bf94]
+src = "(deleted login)"
+tgt = "(gelöschte Zugangsdaten)"
 draft = "machine"
 
 [msg.6f28779f7763f2fe]
@@ -14472,6 +14630,11 @@ draft = "machine"
 [msg.7354e6bfc338250e]
 src = "Demo mode has no team folders."
 tgt = "Im Demo-Modus gibt es keine Team-Ordner."
+draft = "machine"
+
+[msg.735e379e428d2452]
+src = "The saved login that a new SSH or RDP session starts with in the session window. You see it there and can change it before you save. In a folder that has its own sign-in, the folder’s is shown instead. Quick connect, imports, sync and team folders never use it, and sessions you have already don’t change."
+tgt = "Die gespeicherten Zugangsdaten, mit denen eine neue SSH- oder RDP-Sitzung im Sitzungsfenster beginnt. Sie sehen sie dort und können sie vor dem Speichern ändern. In einem Ordner mit eigener Anmeldung steht dort die des Ordners. Schnellverbindung, Importe, Synchronisierung und Teamordner verwenden sie nie, und vorhandene Sitzungen ändern sich nicht."
 draft = "machine"
 
 [msg.7366f3e8b0e0d038]
@@ -15082,6 +15245,13 @@ src = "{all}."
 tgt = "{all}."
 draft = "machine"
 
+[msg.77912b41ffae1a12]
+src_one = "It is the sign-in of {n} folder: {folders}. Its sessions ask for the password then."
+src_other = "It is the sign-in of {n} folders: {folders}. Their sessions ask for the password then."
+tgt_one = "Damit meldet sich {n} Ordner an: {folders}. Seine Sitzungen fragen dann nach dem Passwort."
+tgt_other = "Damit melden sich {n} Ordner an: {folders}. Ihre Sitzungen fragen dann nach dem Passwort."
+draft = "machine"
+
 [msg.7794c95f686ba7bd]
 src = "Session details"
 tgt = "Sitzungsdetails"
@@ -15411,6 +15581,11 @@ src = "Counts as PROD"
 tgt = "Zählt als PROD"
 draft = "machine"
 
+[msg.79ca3e98e69ec7ee]
+src = "Nothing was opened: {why}"
+tgt = "Es wurde nichts geöffnet: {why}"
+draft = "machine"
+
 [msg.79d4b6a16789fb9d]
 src = '''the address can't contain a backslash (\)'''
 tgt = 'die Adresse darf keinen Backslash (\) enthalten'
@@ -15517,6 +15692,12 @@ src = "Rename"
 tgt = "Umbenennen"
 draft = "machine"
 
+[msg.7b0fd01c8ba5176a]
+ctx = "setting search words"
+src = "rdp, remote desktop, password, remember, save, store, keychain, credentials, sign in"
+tgt = "rdp, remotedesktop, passwort, merken, speichern, schlüsselbund, zugangsdaten, anmelden"
+draft = "machine"
+
 [msg.7b13108d133b4f26]
 ctx = "snippet sheet"
 src = "Really remove"
@@ -15568,6 +15749,11 @@ draft = "machine"
 [msg.7b5de8c313b0288e]
 src = "Save tabs as template…"
 tgt = "Tabs als Vorlage speichern…"
+draft = "machine"
+
+[msg.7b7bff6b7d56080c]
+src = "PROD"
+tgt = "PROD"
 draft = "machine"
 
 [msg.7b7dacea41152ac6]
@@ -16140,6 +16326,11 @@ src = "Ask me again"
 tgt = "Noch einmal fragen"
 draft = "machine"
 
+[msg.7fd5132efb89965a]
+src = "{place}, through {way}"
+tgt = "{place}, über {way}"
+draft = "machine"
+
 [msg.7fd62d257a618d66]
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
 tgt = "{reason}. Die eingebaute Engine kann den Schlüssel dieses Hosts noch nicht prüfen; das System-ssh eventuell schon."
@@ -16235,6 +16426,11 @@ draft = "machine"
 [msg.80682c8f9b9a2830]
 src = "Still on the old passphrase. Type the new one on that computer."
 tgt = "Noch mit der alten Passphrase. Geben Sie dort die neue ein."
+draft = "machine"
+
+[msg.8072e212710a73da]
+src = "Open without it"
+tgt = "Ohne sie öffnen"
 draft = "machine"
 
 [msg.80a5ed889c84b57d]
@@ -16590,6 +16786,11 @@ draft = "machine"
 [msg.838a92e0bc64348e]
 src = "Remove the shared folder {path}"
 tgt = "Freigegebenen Ordner {path} entfernen"
+draft = "machine"
+
+[msg.83a848c6098b2a27]
+src = "Saved the sign-in for the folder “{folder}”."
+tgt = "Anmeldung für den Ordner „{folder}“ gespeichert."
 draft = "machine"
 
 [msg.83a8c67c46dfcb59]
@@ -16966,6 +17167,12 @@ draft = "machine"
 ctx = "commander bar"
 src = "New folder"
 tgt = "Neuer Ordner"
+draft = "machine"
+
+[msg.86f8d4eeb6cb9645]
+ctx = "sessions in a list"
+src = "Untick all"
+tgt = "Alle abwählen"
 draft = "machine"
 
 [msg.870ded88bda094a5]
@@ -17403,6 +17610,13 @@ src = "the file is damaged"
 tgt = "die Datei ist beschädigt"
 draft = "machine"
 
+[msg.8ac19814366dc1d1]
+src_one = "{n} isn't in the login's host list, so it asks for the password."
+src_other = "{n} aren't in the login's host list, so they ask for the password."
+tgt_one = "{n} steht nicht in der Host-Liste der Zugangsdaten und fragt daher nach dem Passwort."
+tgt_other = "{n} stehen nicht in der Host-Liste der Zugangsdaten und fragen daher nach dem Passwort."
+draft = "machine"
+
 [msg.8ac8ef5105795a3f]
 src = "Disconnected: reconnect the terminal to use Files again."
 tgt = "Getrennt: Verbinden Sie das Terminal neu, um Dateien wieder zu nutzen."
@@ -17714,6 +17928,11 @@ draft = "machine"
 [msg.8d868c8cb989bf84]
 src = "Theme: follow system, dark, graphite, light, high contrast"
 tgt = "Design: System folgen, dunkel, Graphit, hell, hoher Kontrast"
+draft = "machine"
+
+[msg.8da9ed5416282de2]
+src = "Send its password to {place}? MyXterm hasn't used it there yet."
+tgt = "Das Passwort an {place} senden? MyXterm hat es dort noch nicht verwendet."
 draft = "machine"
 
 [msg.8dbe66cee7edef24]
@@ -18367,6 +18586,11 @@ tgt_one = "{n} Sitzung, die jetzt PROD ist, verliert ihren PROD-Schutz."
 tgt_other = "{n} Sitzungen, die jetzt PROD sind, verlieren ihren PROD-Schutz."
 draft = "machine"
 
+[msg.9368c8c5d2440798]
+src = "The login “{login}” of the folder “{folder}” isn't used: your team's question about this session has to be answered first."
+tgt = "Die Zugangsdaten „{login}“ des Ordners „{folder}“ werden nicht verwendet: Zuerst muss die Frage Ihres Teams zu dieser Sitzung beantwortet werden."
+draft = "machine"
+
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "App-Einstellung (aus)"
@@ -18755,6 +18979,11 @@ src = "Next prompt"
 tgt = "Nächster Prompt"
 draft = "machine"
 
+[msg.95e353d293c218de]
+src = "Remember RDP passwords"
+tgt = "RDP-Passwörter merken"
+draft = "machine"
+
 [msg.95e3626fbd5ab01f]
 src = "The server refused."
 tgt = "Der Server hat abgelehnt."
@@ -18866,6 +19095,13 @@ draft = "machine"
 [msg.9675be01ccb68ae0]
 src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
 tgt = "„{program}“ ist eine Batchdatei. Windows liest die Argumente einer Batchdatei als Befehle, ein Hostname könnte dann etwas ausführen. Nehmen Sie ein Programm oder ein Skript mit seinem Interpreter: powershell -File script.ps1"
+draft = "machine"
+
+[msg.967d881c7425b9b2]
+src_one = "The login “{login}” of its folder hasn't been used for {n} session yet:"
+src_other = "The login “{login}” of their folder hasn't been used for {n} sessions yet:"
+tgt_one = "Die Zugangsdaten „{login}“ des Ordners wurden für {n} Sitzung noch nicht verwendet:"
+tgt_other = "Die Zugangsdaten „{login}“ des Ordners wurden für {n} Sitzungen noch nicht verwendet:"
 draft = "machine"
 
 [msg.967ede9c9e84c294]
@@ -19587,6 +19823,13 @@ src = "Review…"
 tgt = "Prüfen…"
 draft = "machine"
 
+[msg.9c51b1ddeaf2c341]
+src_one = "{n} session signs in with what its folder has already."
+src_other = "{n} sessions sign in with what their folder has already."
+tgt_one = "{n} Sitzung meldet sich schon mit dem an, was ihr Ordner hat."
+tgt_other = "{n} Sitzungen melden sich schon mit dem an, was ihr Ordner hat."
+draft = "machine"
+
 [msg.9c5d4bb467cd5779]
 src = "Kubernetes pods…"
 tgt = "Kubernetes-Pods…"
@@ -19782,6 +20025,11 @@ src = "The setup key is kept in Windows Credential Manager. This computer then h
 tgt = "Der Einrichtungsschlüssel liegt in der Windows-Anmeldeinformationsverwaltung. Dieser Computer enthält dann sowohl das Passwort als auch den zweiten Faktor. Jedes Programm unter Ihrem Konto kann den Schlüssel dort lesen, kopieren und jahrelang Codes erzeugen, ohne Knopfdruck und ohne Spur."
 draft = "machine"
 
+[msg.9dd86f03969bcc4a]
+src = "Nothing was saved: {why}"
+tgt = "Es wurde nichts gespeichert: {why}"
+draft = "machine"
+
 [msg.9ddb7cb1fd8bd66e]
 src = "Accepts connections from the network (listening): {binds}. Forwards are in the tab menu."
 tgt = "Nimmt Verbindungen aus dem Netzwerk an (lauscht): {binds}. Weiterleitungen stehen im Tab-Menü."
@@ -19800,6 +20048,11 @@ draft = "machine"
 [msg.9df0763faef8e577]
 src = "Can't preview: {e}"
 tgt = "Vorschau nicht möglich: {e}"
+draft = "machine"
+
+[msg.9df6c758b82a4c4c]
+src = "Nothing set here ({above})"
+tgt = "Hier nichts festgelegt ({above})"
 draft = "machine"
 
 [msg.9e20f80e6d37a04c]
@@ -19850,6 +20103,11 @@ draft = "machine"
 [msg.9eb98f1d2893a259]
 src = "keyboard captured · {chord} releases"
 tgt = "Tastatur erfasst · {chord} gibt frei"
+draft = "machine"
+
+[msg.9ed49e748e74448c]
+src = "These sessions can sign in with what their folder has. Allow it for the hosts in this list? Without it their tabs wait until you press Connect."
+tgt = "Diese Sitzungen können sich mit dem anmelden, was ihr Ordner hat. Für die Hosts in dieser Liste erlauben? Ohne das warten ihre Tabs, bis Sie Verbinden drücken."
 draft = "machine"
 
 [msg.9ed91b2956c09b59]
@@ -20193,6 +20451,11 @@ draft = "machine"
 [msg.a149a0280951b4e3]
 src = "The new list was signed by {person}, key {code}."
 tgt = "Die neue Liste wurde von {person} signiert, Schlüssel {code}."
+draft = "machine"
+
+[msg.a164412112ee05e1]
+src = "Nothing has connected yet. Tab goes through the answers, esc goes back."
+tgt = "Noch ist nichts verbunden. Tab wechselt zwischen den Antworten, Esc geht zurück."
 draft = "machine"
 
 [msg.a174ce728d62f792]
@@ -21674,6 +21937,11 @@ src = "Copied"
 tgt = "Kopiert"
 draft = "machine"
 
+[msg.ad17775f9e70b553]
+src = "(deleted)"
+tgt = "(gelöscht)"
+draft = "machine"
+
 [msg.ad26afad3ff8372e]
 ctx = "palette hint"
 src = "Run"
@@ -22114,6 +22382,11 @@ draft = "machine"
 [msg.b0040fb4c8228e32]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
 tgt = "Öffnet sich in einem MyXterm-Tab, außer „Öffnen in“ oder Einstellungen > VNC-Client legen die System-App fest: vncviewer (TigerVNC) oder Remmina, sofern installiert, die selbst nach dem Passwort fragt."
+draft = "machine"
+
+[msg.b008973794a929b2]
+src = "“{command}” of the folder “{folder}” isn't run: you haven't allowed it for this host yet."
+tgt = "„{command}“ des Ordners „{folder}“ wird nicht ausgeführt: Sie haben es für diesen Host noch nicht erlaubt."
 draft = "machine"
 
 [msg.b00a697465ed1f01]
@@ -22879,6 +23152,12 @@ src = "Remove them and leave"
 tgt = "Entfernen und verlassen"
 draft = "machine"
 
+[msg.b5960f80b3db5508]
+ctx = "what comes from a folder further up"
+src = "from “{folder}”: {login}"
+tgt = "aus „{folder}“: {login}"
+draft = "machine"
+
 [msg.b5976f82e62b409c]
 src = "There is no tcpdump on this host. Install the package “tcpdump” there."
 tgt = "Auf diesem Host gibt es kein tcpdump. Installieren Sie dort das Paket „tcpdump“."
@@ -22977,6 +23256,12 @@ draft = "machine"
 [msg.b637880b0f6949bc]
 src = "Its name can't be used in a team."
 tgt = "Ihr Name kann in einem Team nicht verwendet werden."
+draft = "machine"
+
+[msg.b63c33405c940636]
+ctx = "sessions in a list"
+src = "Tick all but PROD"
+tgt = "Alle außer PROD auswählen"
 draft = "machine"
 
 [msg.b6414e108ad72f03]
@@ -23120,6 +23405,11 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
+[msg.b7df28906b38ee60]
+src = "The session has changed since you were asked, so nothing was saved. Look again."
+tgt = "Die Sitzung hat sich seit der Frage geändert, daher wurde nichts gespeichert. Sehen Sie noch einmal nach."
+draft = "machine"
+
 [msg.b7df4f5cfab3d6ae]
 src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
 tgt = "Einfügen wartet auf den Prompt ({line} von {lines} Zeilen gesendet). Sie können eine Antwort tippen."
@@ -23149,6 +23439,13 @@ draft = "machine"
 [msg.b82d3334c2d2b26b]
 src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."
 tgt = "OpenSSH-Format, verschlüsselt mit aes256-ctr und bcrypt-pbkdf (24 Runden) wie bei ssh-keygen. Vorhandene Dateien werden nie überschrieben. Ein PuTTY-Export (.ppk) ist noch nicht verfügbar."
+draft = "machine"
+
+[msg.b82f3c58a66416d7]
+src_one = "{n} is PROD: tick it to include it."
+src_other = "{n} are PROD: tick them to include them."
+tgt_one = "{n} ist PROD: ankreuzen, um sie einzubeziehen."
+tgt_other = "{n} sind PROD: ankreuzen, um sie einzubeziehen."
 draft = "machine"
 
 [msg.b8450d1734692a32]
@@ -23436,6 +23733,12 @@ src = "Runs once per host as an SSH exec request in the account's login shell, w
 tgt = "Läuft einmal pro Host als SSH-Exec-Anfrage in der Login-Shell des Kontos, ohne Terminal: keine rc-Dateien, ein minimaler PATH, nichts kann nachfragen, sudo mit requiretty schlägt fehl. Der Befehlstext wird in den lokalen Audit-Eintrag geschrieben, sofern Sie unten nicht das Kästchen ankreuzen."
 draft = "machine"
 
+[msg.baa54c864b174a8f]
+ctx = "folder's login"
+src = "Save"
+tgt = "Speichern"
+draft = "machine"
+
 [msg.babbfd800e004e8a]
 src = "The command: {text}"
 tgt = "Der Befehl: {text}"
@@ -23534,6 +23837,11 @@ tgt_one = "{n} geänderte Kopie wurde nicht auf dem Server gespeichert. Starten 
 tgt_other = "{n} geänderte Kopien wurden nicht auf dem Server gespeichert. Starten Sie „Dateien als root“ erneut, um sie hochzuladen, oder verfolgen Sie sie nicht mehr, um sie zu löschen."
 draft = "machine"
 
+[msg.bb69274135fc5abc]
+src = "Sign in with: {login}"
+tgt = "Anmelden mit: {login}"
+draft = "machine"
+
 [msg.bb6e10e2e78a72e2]
 src_one = "at least {n} minute"
 src_other = "at least {n} minutes"
@@ -23562,6 +23870,14 @@ draft = "machine"
 [msg.bb8608c08b82f3cf]
 src = "It is sent only after the server's certificate is verified. It is not written to the sessions file."
 tgt = "Es wird erst gesendet, nachdem das Zertifikat des Servers geprüft wurde. Es wird nicht in die Sitzungsdatei geschrieben."
+draft = "machine"
+
+[msg.bb8971454ea6a2e3]
+ctx = "folder's login"
+src_one = "Use for {n} session"
+src_other = "Use for {n} sessions"
+tgt_one = "Für {n} Sitzung verwenden"
+tgt_other = "Für {n} Sitzungen verwenden"
 draft = "machine"
 
 [msg.bb8be22c2da9bfb0]
@@ -23666,6 +23982,11 @@ draft = "machine"
 [msg.bc2130693a0cf8a1]
 src = "Retry"
 tgt = "Wiederholen"
+draft = "machine"
+
+[msg.bc24d2b2ce20e604]
+src = "The login “{login}” of the folder “{folder}” isn't used: you haven't allowed it for this host yet. Open the session from Hosts to be asked."
+tgt = "Die Zugangsdaten „{login}“ des Ordners „{folder}“ werden nicht verwendet: Sie haben sie für diesen Host noch nicht erlaubt. Öffnen Sie die Sitzung unter Hosts, um gefragt zu werden."
 draft = "machine"
 
 [msg.bc2855948583fe9d]
@@ -23981,6 +24302,12 @@ draft = "machine"
 [msg.be9e6547fb0c45d0]
 src = "This computer has a host key for it."
 tgt = "Dieser Computer hat einen Hostschlüssel dafür."
+draft = "machine"
+
+[msg.beb6e1de0d755e7e]
+ctx = "session editor"
+src = "Use the folder's"
+tgt = "Die des Ordners verwenden"
 draft = "machine"
 
 [msg.bebcf7c29037fc36]
@@ -24609,6 +24936,12 @@ src = "Don't show this again for {address}"
 tgt = "Für {address} nicht mehr anzeigen"
 draft = "machine"
 
+[msg.c32f864d40a8beaf]
+ctx = "folder's login"
+src = "Not now"
+tgt = "Nicht jetzt"
+draft = "machine"
+
 [msg.c333c2ad6bee0d77]
 src = "No labels of your own yet. Add DEV, QA, DR, a customer name…"
 tgt = "Noch keine eigenen Labels. Fügen Sie DEV, QA, DR, einen Kundennamen hinzu…"
@@ -25109,6 +25442,11 @@ src = "Reports of crashes; they are never sent"
 tgt = "Absturzberichte; sie werden nie gesendet"
 draft = "machine"
 
+[msg.c6b018e3818bafde]
+src = "The login of the folder “{folder}” no longer exists. Type the password."
+tgt = "Die Zugangsdaten des Ordners „{folder}“ gibt es nicht mehr. Geben Sie das Passwort ein."
+draft = "machine"
+
 [msg.c6c877b80e91485c]
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 tgt = "„Nie“ beendet nur den automatischen Start: Bereich › Protokollierung starten oder beenden funktioniert weiterhin und nutzt die Einstellungen unten."
@@ -25413,6 +25751,11 @@ draft = "machine"
 [msg.c8da961981e73abe]
 src = "Check for Updates…"
 tgt = "Nach Updates suchen…"
+draft = "machine"
+
+[msg.c8db28413378988f]
+src = "not in the login's host list"
+tgt = "nicht in der Host-Liste der Zugangsdaten"
 draft = "machine"
 
 [msg.c8dd6618fb9d3990]
@@ -25850,6 +26193,11 @@ src = "{typed}…   ·   Backspace: other letter   ·   Esc: done"
 tgt = "{typed}…   ·   Rücktaste: anderer Buchstabe   ·   Esc: fertig"
 draft = "machine"
 
+[msg.cc43f7950df74a33]
+src = "The box “Remember this password” starts ticked when you sign in to a saved RDP session. The password is stored in the {store} once the sign-in has worked, and you can untick the box each time. The box never starts ticked for PROD, for a gateway's password, or on a computer without a keychain."
+tgt = "Das Feld „Dieses Passwort merken“ ist schon angekreuzt, wenn Sie sich bei einer gespeicherten RDP-Sitzung anmelden. Das Passwort wird in {store} gespeichert, sobald die Anmeldung gelungen ist, und Sie können das Häkchen jedes Mal entfernen. Bei PROD, beim Passwort eines Gateways und auf einem Computer ohne Schlüsselbund ist das Feld nie vorab angekreuzt."
+draft = "machine"
+
 [msg.cc4794777932d3d4]
 src = "The session it is tunnelled through isn't here."
 tgt = "Die Sitzung, durch die sie getunnelt wird, gibt es hier nicht."
@@ -26221,6 +26569,11 @@ draft = "machine"
 [msg.cf5a0a23af23909f]
 src = "Certificates and desktops you agreed to"
 tgt = "Zertifikate und Desktops, denen Sie zugestimmt haben"
+draft = "machine"
+
+[msg.cf8013fec9441858]
+src = "The login “{login}” of the folder “{folder}” isn't used: this session gives its password to its Remote Desktop Gateway as well."
+tgt = "Die Zugangsdaten „{login}“ des Ordners „{folder}“ werden nicht verwendet: Diese Sitzung gibt ihr Passwort auch an ihr Remotedesktopgateway."
 draft = "machine"
 
 [msg.cf89b789e2ae9057]
@@ -27527,6 +27880,13 @@ src = "Nothing was replaced: another certificate is recorded for this host now. 
 tgt = "Es wurde nichts ersetzt: Für diesen Host ist jetzt ein anderes Zertifikat eingetragen. Gehen Sie zurück und verbinden Sie sich erneut, um es zu prüfen."
 draft = "machine"
 
+[msg.d8fa896253faa993]
+src_one = "{n} remote desktop gives its password to its gateway as well, so it takes no login from a folder."
+src_other = "{n} remote desktops give their password to their gateway as well, so they take no login from a folder."
+tgt_one = "{n} Remotedesktop gibt sein Passwort auch an sein Gateway und übernimmt daher keine Zugangsdaten von einem Ordner."
+tgt_other = "{n} Remotedesktops geben ihr Passwort auch an ihr Gateway und übernehmen daher keine Zugangsdaten von einem Ordner."
+draft = "machine"
+
 [msg.d908c9c0d671c7de]
 src = "The new list was signed by somebody who isn't on the list you have."
 tgt = "Die neue Liste wurde von jemandem signiert, der nicht auf Ihrer Liste steht."
@@ -27729,6 +28089,12 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy host"
 tgt = "Proxy-Host"
+draft = "machine"
+
+[msg.da9165fee7556d81]
+ctx = "setting search words"
+src = "default login, credential, password, new session, sign in, user"
+tgt = "standard-zugangsdaten, zugangsdaten, passwort, neue sitzung, anmelden, benutzer"
 draft = "machine"
 
 [msg.da9b46ce2713ac07]
@@ -27934,6 +28300,11 @@ draft = "machine"
 [msg.dc55c22ca36ceb93]
 src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
 tgt = "Wenn der Server wirklich ein neues Zertifikat hat, entfernen Sie seine alte Zeile (sie beginnt mit „proxmox {address}“) aus cert_pins.txt im Datenordner von MyXterm und verbinden Sie sich dann erneut."
+draft = "machine"
+
+[msg.dc573ba2638007a9]
+src = "This session uses the system's OpenSSH: your ssh config can lead it elsewhere."
+tgt = "Diese Sitzung verwendet das OpenSSH des Systems: Ihre SSH-Konfiguration kann sie anderswohin führen."
 draft = "machine"
 
 [msg.dc5d75c08427409b]
@@ -28282,6 +28653,12 @@ src = "This pane: {identity}"
 tgt = "Dieser Bereich: {identity}"
 draft = "machine"
 
+[msg.df00b7478c5710e1]
+ctx = "a place and the login for it"
+src = "{place}, login {login}"
+tgt = "{place}, Zugangsdaten {login}"
+draft = "machine"
+
 [msg.df0ec4483adbe55e]
 ctx = "command bar button"
 src = "Find"
@@ -28545,6 +28922,11 @@ draft = "machine"
 [msg.e0f08cabc82d50e6]
 src = "Import from Xshell…"
 tgt = "Aus Xshell importieren…"
+draft = "machine"
+
+[msg.e0fa67a67fa44799]
+src = "Sign-in for this folder…"
+tgt = "Anmeldung für diesen Ordner…"
 draft = "machine"
 
 [msg.e0fb748e91ec1daa]
@@ -29787,6 +30169,11 @@ src = "Dragging files out of MyXterm isn't supported on Windows yet."
 tgt = "Dateien aus MyXterm herausziehen wird unter Windows noch nicht unterstützt."
 draft = "machine"
 
+[msg.e9809482a0812ca6]
+src = "Become root as the folder says, not done there yet:"
+tgt = "Root werden, wie im Ordner festgelegt; dort noch nicht geschehen:"
+draft = "machine"
+
 [msg.e98fbb96234585a7]
 src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "Diesen Schlüssel in {store} merken (nach erfolgreicher Anmeldung)"
@@ -29950,6 +30337,11 @@ src = "Port {port} is not 22: you allowed sending the password there in this gra
 tgt = "Port {port} ist nicht 22: Sie haben in dieser Freigabe erlaubt, das Passwort dorthin zu senden."
 draft = "machine"
 
+[msg.eaeafe7776780154]
+src = "Login for new sessions"
+tgt = "Zugangsdaten für neue Sitzungen"
+draft = "machine"
+
 [msg.eaec822438fdfe47]
 src = "New file after"
 tgt = "Neue Datei nach"
@@ -30063,6 +30455,11 @@ src = "Reopens the tabs you had open, without connecting: each waits for Connect
 tgt = "Öffnet die zuletzt offenen Tabs wieder, ohne zu verbinden: Jeder wartet auf „Verbinden“. Merkt sich offene Tabs, auch nicht gespeicherte Hosts und Ordner, in last-session.toml; beim Ausschalten wird sie gelöscht."
 draft = "machine"
 
+[msg.ebbad34817a050e2]
+src = "Use the folder's login"
+tgt = "Zugangsdaten des Ordners verwenden"
+draft = "machine"
+
 [msg.ebc3547744518729]
 src = "Right click"
 tgt = "Rechtsklick"
@@ -30099,6 +30496,11 @@ draft = "machine"
 [msg.ebedd9da4f1eadac]
 src = "The saved sessions can't be read."
 tgt = "Die gespeicherten Sitzungen sind nicht lesbar."
+draft = "machine"
+
+[msg.ebf7f54caf04e4b4]
+src = "Use it and open {n}"
+tgt = "Verwenden und {n} öffnen"
 draft = "machine"
 
 [msg.ebf886310cf8cc2c]
@@ -30341,6 +30743,11 @@ draft = "machine"
 [msg.ed78d12900ebd1b6]
 src = "Theme: follow system"
 tgt = "Design: System folgen"
+draft = "machine"
+
+[msg.ed7ee82daa80eb33]
+src = "Saving a new session, or another host, port or route, allows the folder's login for it."
+tgt = "Mit dem Speichern einer neuen Sitzung oder eines anderen Hosts, Ports oder Wegs erlauben Sie die Zugangsdaten des Ordners dafür."
 draft = "machine"
 
 [msg.ed97637f7a66ee5b]
@@ -30894,6 +31301,13 @@ src = "Wireshark didn't start: {m}"
 tgt = "Wireshark startete nicht: {m}"
 draft = "machine"
 
+[msg.f228187f5f799a62]
+src_one = "{n} session can sign in with what its new folder has. MyXterm asks before the first use."
+src_other = "{n} sessions can sign in with what their new folder has. MyXterm asks before the first use."
+tgt_one = "{n} Sitzung kann sich mit dem anmelden, was ihr neuer Ordner hat. MyXterm fragt vor der ersten Verwendung."
+tgt_other = "{n} Sitzungen können sich mit dem anmelden, was ihr neuer Ordner hat. MyXterm fragt vor der ersten Verwendung."
+draft = "machine"
+
 [msg.f250ff78e079d489]
 src = "Production-like: PROD guards"
 tgt = "Produktionsähnlich: PROD-Schutz"
@@ -30942,6 +31356,11 @@ draft = "machine"
 [msg.f2addefb30405093]
 src = "not enough room on this disk"
 tgt = "nicht genug Platz auf diesem Datenträger"
+draft = "machine"
+
+[msg.f2b6373d63fa6d5a]
+src = """the login of its folder "{folder}" hasn't been used for it yet: open it once by hand"""
+tgt = "die Zugangsdaten ihres Ordners „{folder}“ wurden für sie noch nicht verwendet: Öffnen Sie sie einmal von Hand"
 draft = "machine"
 
 [msg.f2b8cccbff6789d7]
@@ -31034,6 +31453,11 @@ draft = "machine"
 [msg.f33a91969dd0f81b]
 src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
 tgt = "Der vollständige Pfad des VNC-Viewers, der VNC-Sitzungen in der System-App öffnet, z. B. TigerVNC, aus seinem .zip entpackt (unter Windows eine .exe; Skripte und Verknüpfungen werden abgelehnt). Für TurboVNC unter Windows geben Sie dessen vncviewer.bat an: MyXterm startet den Java-Viewer daneben, nicht das Skript. Er hat Vorrang vor den Viewern, die MyXterm sucht, erhält nur die Adresse (keine anderen Optionen, nie ein Passwort) und wird bei jedem Start erneut geprüft; der Startvermerk nennt ihn. Leer: MyXterm sucht selbst einen. Verbindung zur macOS-Bildschirmfreigabe: Schalten Sie am Mac „VNC-Viewer dürfen den Bildschirm mit Passwort steuern“ ein oder nutzen Sie einen Viewer, der die Anmeldung von Apple unterstützt."
+draft = "machine"
+
+[msg.f3423b5933b79894]
+src = "PROD: MyXterm asks once more before the folder's login is used here."
+tgt = "PROD: MyXterm fragt noch einmal, bevor die Zugangsdaten des Ordners hier verwendet werden."
 draft = "machine"
 
 [msg.f34741e21aada1e9]
@@ -31266,6 +31690,11 @@ src = "Include this pane in multi-input"
 tgt = "Diesen Bereich in die Mehrfacheingabe einbeziehen"
 draft = "machine"
 
+[msg.f5091a2eb6613462]
+src = "Run it on {place}? MyXterm hasn't done that there yet."
+tgt = "Auf {place} ausführen? MyXterm hat das dort noch nicht getan."
+draft = "machine"
+
 [msg.f509ca668836b54b]
 src = "Couldn't duplicate: {e}"
 tgt = "Duplizieren nicht möglich: {e}"
@@ -31427,6 +31856,12 @@ draft = "machine"
 [msg.f620a6af4cb3328f]
 src = "Its ACL can't be kept: other users and groups may lose or get access."
 tgt = "Seine ACL bleibt nicht erhalten: andere Benutzer und Gruppen können Zugriff verlieren oder bekommen."
+draft = "machine"
+
+[msg.f63a0ed1aa0b3bbd]
+ctx = "names of folders"
+src = "{names} and {n} more"
+tgt = "{names} und {n} weitere"
 draft = "machine"
 
 [msg.f6401b696aef6c38]
@@ -31670,6 +32105,11 @@ src = "Shows which program will run, then fetches the secret once. The value is 
 tgt = "Zeigt, welches Programm läuft, und holt dann das Geheimnis einmal ab. Der Wert wird nie angezeigt."
 draft = "machine"
 
+[msg.f81791102f44cdcb]
+src = "The folder's login isn't used here: this session gives its password to its Remote Desktop Gateway as well."
+tgt = "Die Zugangsdaten des Ordners werden hier nicht verwendet: Diese Sitzung gibt ihr Passwort auch an ihr Remotedesktopgateway."
+draft = "machine"
+
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "Zum Terminalordner wechseln (dieser Server verrät nicht, in welchem Ordner das Terminal ist)"
@@ -31898,6 +32338,11 @@ draft = "machine"
 ctx = "sharp rdp picture"
 src = "Always"
 tgt = "Immer"
+draft = "machine"
+
+[msg.f9ae1fdcaa6da43c]
+src = "Nothing set here"
+tgt = "Hier nichts festgelegt"
 draft = "machine"
 
 [msg.f9ae87c52350a12e]
@@ -32168,6 +32613,12 @@ draft = "machine"
 [msg.fbb67c6dc75f29ec]
 src = "{app} closed unexpectedly last time. A report was saved on this computer: {path}. Nothing was sent anywhere."
 tgt = "{app} wurde beim letzten Mal unerwartet beendet. Ein Bericht wurde auf diesem Computer gespeichert: {path}. Es wurde nichts irgendwohin gesendet."
+draft = "machine"
+
+[msg.fbb72dd8501c1276]
+ctx = "folder's login"
+src = "Save without using it yet"
+tgt = "Speichern, noch nicht verwenden"
 draft = "machine"
 
 [msg.fbc04d4be6be7ab5]
@@ -32602,6 +33053,13 @@ draft = "machine"
 ctx = "tab menu"
 src = "Split right"
 tgt = "Rechts teilen"
+draft = "machine"
+
+[msg.ff1b539854000407]
+src_one = "{n} session has its own sign-in and keeps it."
+src_other = "{n} sessions have their own sign-in and keep it."
+tgt_one = "{n} Sitzung hat eine eigene Anmeldung und behält sie."
+tgt_other = "{n} Sitzungen haben eine eigene Anmeldung und behalten sie."
 draft = "machine"
 
 [msg.ff1cc6a6d752ac95]
