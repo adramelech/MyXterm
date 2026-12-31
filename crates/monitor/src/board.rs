@@ -12,9 +12,6 @@ pub const MAX_HOSTS: usize = 100;
 pub const MINUTES: usize = 180;
 /// Sign-ins under way at a time.
 pub const AT_ONCE: usize = 8;
-/// After this many refused sign-ins in a row no further one is tried by itself: a wrong saved password must not lock
-/// an account that many hosts share. The same number as for Run on hosts.
-pub const REFUSED_STOP: usize = 3;
 /// The CPUs are marked when they were over the limit for this long; memory and disks at once.
 pub const CPU_FOR: Duration = Duration::from_secs(60);
 /// A mark goes when the figure is this many percent under its limit, so that it doesn't flicker.
@@ -248,8 +245,10 @@ pub fn order(rows: &[(String, Option<&Brief>)], by: Column) -> Vec<usize> {
 pub enum Fault {
     /// It can't be reached, or stopped answering: tried again by itself, less and less often.
     Network,
-    /// It refused the sign-in: never tried again without a press.
+    /// The sign-in was refused, or ended in any other way after it had begun: never tried again without a press.
     SignIn,
+    /// What it would be signed in to with was refused elsewhere. Nothing was sent.
+    Held,
     /// Somebody has to answer something in a tab first: a password, a new host key. No sign-in was refused.
     Person,
     /// It would be the same the next time: its key, another system, a session that says no.
@@ -259,10 +258,7 @@ pub enum Fault {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum At {
     Waiting,
-    /// `password`: a saved password is sent, so a refusal counts at an account.
-    Connecting {
-        password: bool,
-    },
+    Connecting,
     Up,
     /// Tried again at this time.
     Later(Duration),
@@ -281,8 +277,6 @@ struct Host {
 #[derive(Debug, Clone, Default)]
 pub struct Roll {
     hosts: Vec<Host>,
-    /// Refused sign-ins in a row, over all hosts.
-    refused: usize,
 }
 
 /// From half a minute to ten minutes.
@@ -320,45 +314,29 @@ impl Roll {
         self.hosts.iter_mut().find(|h| h.id == id)
     }
 
-    /// The hosts to connect to now; they count as connecting from here on. `password` says whether a saved password
-    /// would be sent to one: with refused ones in mind, only a few of those are under way at a time, and none of the
-    /// others waits for them.
-    pub fn next(&mut self, now: Duration, password: impl Fn(&str) -> bool) -> Vec<String> {
-        let count = |hosts: &[Host], what: fn(&At) -> bool| -> usize {
-            hosts.iter().filter(|h| what(&h.at)).count()
-        };
-        let mut all = count(&self.hosts, |a| matches!(a, At::Connecting { .. }));
-        let mut risky = count(&self.hosts, |a| {
-            matches!(a, At::Connecting { password: true })
-        });
+    /// The hosts to connect to now; they count as connecting from here on. One that `may` not is left waiting and holds
+    /// up nobody.
+    pub fn next(&mut self, now: Duration, may: impl Fn(&str) -> bool) -> Vec<String> {
+        let mut all = (self.hosts.iter())
+            .filter(|h| h.at == At::Connecting)
+            .count();
         let mut go = Vec::new();
         for h in &mut self.hosts {
             if matches!(h.at, At::Later(t) if t <= now) {
                 h.at = At::Waiting;
             }
-            if h.at != At::Waiting || all >= AT_ONCE {
-                continue;
+            if h.at == At::Waiting && all < AT_ONCE && may(&h.id) {
+                h.at = At::Connecting;
+                all += 1;
+                go.push(h.id.clone());
             }
-            let password = password(&h.id);
-            if password && self.refused + risky >= REFUSED_STOP {
-                continue;
-            }
-            h.at = At::Connecting { password };
-            all += 1;
-            risky += usize::from(password);
-            go.push(h.id.clone());
         }
         go
     }
 
     pub fn up(&mut self, id: &str) {
-        let signed_in = self.host(id).is_some_and(|h| {
-            let password = h.at == At::Connecting { password: true };
+        if let Some(h) = self.host(id) {
             h.at = At::Up;
-            password
-        });
-        if signed_in {
-            self.refused = 0;
         }
     }
 
@@ -369,33 +347,20 @@ impl Roll {
         }
     }
 
-    pub fn failed(&mut self, id: &str, why: Fault, now: Duration) {
+    /// `once`: this host is never tried again by itself, whatever happened (production).
+    pub fn failed(&mut self, id: &str, why: Fault, once: bool, now: Duration) {
         let Some(h) = self.host(id) else { return };
-        let password = h.at == At::Connecting { password: true };
-        match why {
-            Fault::Network => {
+        h.at = match why {
+            Fault::Network if !once => {
                 h.failed = h.failed.saturating_add(1);
-                h.at = At::Later(now + pause(h.failed));
+                At::Later(now + pause(h.failed))
             }
-            Fault::SignIn | Fault::Person | Fault::Final => h.at = At::Stopped,
-        }
-        if why == Fault::SignIn && password {
-            self.refused += 1;
-        }
+            _ => At::Stopped,
+        };
     }
 
-    /// Somebody pressed "Try again" for one host, or for all that aren't connected.
-    pub fn retry(&mut self, id: Option<&str>) {
-        self.refused = 0;
-        for h in &mut self.hosts {
-            let this = id.is_none_or(|id| id == h.id);
-            if this && matches!(h.at, At::Later(_) | At::Stopped) {
-                (h.at, h.failed) = (At::Waiting, 0);
-            }
-        }
-    }
-
-    /// One host is asked anew: its session leads somewhere else now, or a tab has a connection to it.
+    /// One host is asked anew: somebody pressed for it, its session leads somewhere else now, or a tab has a connection
+    /// to it.
     pub fn again(&mut self, id: &str) {
         if let Some(h) = self.host(id) {
             (h.at, h.failed) = (At::Waiting, 0);
@@ -418,11 +383,6 @@ impl Roll {
             _ => None,
         });
         later.min()
-    }
-
-    /// Hosts wait although nothing is under way: too many sign-ins in a row were refused.
-    pub fn held(&self) -> bool {
-        self.refused >= REFUSED_STOP && self.hosts.iter().any(|h| h.at == At::Waiting)
     }
 }
 
@@ -559,82 +519,62 @@ mod tests {
     #[test]
     fn a_host_that_fails_never_holds_up_the_others() {
         let mut r = roll(12);
-        let first = r.next(S, |_| false);
+        let first = r.next(S, |_| true);
         assert_eq!(first.len(), AT_ONCE);
-        assert!(r.next(S, |_| false).is_empty(), "no more at a time");
+        assert!(r.next(S, |_| true).is_empty(), "no more at a time");
         // One can't be reached: the next one has its place, and it comes back later by itself.
-        r.failed("h0", Fault::Network, S);
-        assert_eq!(r.next(S, |_| false), ["h8"]);
+        r.failed("h0", Fault::Network, false, S);
+        assert_eq!(r.next(S, |_| true), ["h8"]);
         assert_eq!(r.due(), Some(S * 31));
         for id in first.iter().skip(1) {
             r.up(id);
         }
-        assert_eq!(r.next(S * 2, |_| false), ["h9", "h10", "h11"]);
-        assert!(r.next(S * 30, |_| false).is_empty());
-        assert_eq!(r.next(S * 31, |_| false), ["h0"]);
+        assert_eq!(r.next(S * 2, |_| true), ["h9", "h10", "h11"]);
+        assert!(r.next(S * 30, |_| true).is_empty());
+        assert_eq!(r.next(S * 31, |_| true), ["h0"]);
         // Less and less often, at most every ten minutes.
         let mut now = S * 31;
         let mut waits = Vec::new();
         for _ in 0..8 {
-            r.failed("h0", Fault::Network, now);
+            r.failed("h0", Fault::Network, false, now);
             let due = r.due().expect("later");
             waits.push((due - now).as_secs());
             now = due;
-            assert_eq!(r.next(now, |_| false), ["h0"]);
+            assert_eq!(r.next(now, |_| true), ["h0"]);
         }
         assert_eq!(waits, [60, 120, 240, 480, 600, 600, 600, 600]);
         r.up("h0");
         r.answered("h0");
-        r.failed("h0", Fault::Network, now);
+        r.failed("h0", Fault::Network, false, now);
         assert_eq!(r.due(), Some(now + S * 30), "it had answered");
     }
 
-    /// A wrong saved password on many hosts of one account.
+    /// Production, and whatever a sign-in ended with: only a press.
     #[test]
-    fn refused_passwords_stop_at_three_and_keys_go_on() {
-        let password = |id: &str| id != "h7";
-        let mut r = roll(8);
-        assert_eq!(r.next(S, password), ["h0", "h1", "h2", "h7"]);
-        r.failed("h0", Fault::SignIn, S);
-        assert!(r.next(S, password).is_empty(), "two more may still fail");
-        r.failed("h1", Fault::SignIn, S);
-        r.failed("h2", Fault::SignIn, S);
-        r.up("h7");
-        assert!(r.next(S * 9999, password).is_empty() && r.held());
+    fn what_needs_a_person_waits_for_one() {
+        let mut r = roll(4);
+        assert_eq!(r.next(S, |id| id != "h0"), ["h1", "h2", "h3"]);
+        assert_eq!(r.at("h0"), Some(At::Waiting), "it may not");
+        r.failed("h1", Fault::Network, true, S);
+        r.failed("h2", Fault::SignIn, false, S);
+        r.failed("h3", Fault::Held, false, S);
         assert_eq!(r.due(), None, "nothing goes on by itself");
-        // Nobody looked for a while: no reason to send them again.
+        assert!(r.next(S * 9999, |id| id != "h0").is_empty());
+        // Nobody looked for a while: no reason to send anything again.
         r.park();
-        assert!(!r.next(S * 9999, password).iter().any(|h| h != "h7"));
-        r.retry(Some("h1"));
-        assert!(!r.held());
-        assert_eq!(r.next(S, password), ["h1", "h3", "h4"]);
-        r.up("h1");
-        assert_eq!(r.at("h0"), Some(At::Stopped), "only the pressed one");
-        r.retry(None);
-        assert_eq!(r.next(S, password), ["h0"]);
-        // A refusal of a key doesn't count.
-        let mut r = roll(5);
-        assert_eq!(r.next(S, |_| false).len(), 5);
-        for i in 0..5 {
-            r.failed(&format!("h{i}"), Fault::SignIn, S);
-        }
-        assert!(!r.held());
-        // Nor does one that was never tried.
-        let mut r = roll(5);
-        for _ in 0..5 {
-            for id in r.next(S, |_| true) {
-                r.failed(&id, Fault::Person, S);
-            }
-        }
-        assert!(!r.held() && r.ids().all(|h| r.at(h) == Some(At::Stopped)));
+        assert!(r.next(S * 9999, |id| id != "h0").is_empty());
+        r.again("h1");
+        assert_eq!(r.next(S, |id| id != "h0"), ["h1"], "only the pressed one");
+        r.again("h0");
+        assert!(r.next(S, |id| id != "h0").is_empty(), "nor by this alone");
     }
 
     #[test]
     fn the_list_changes_and_the_rest_stays() {
         let mut r = roll(3);
-        r.next(S, |_| false);
+        r.next(S, |_| true);
         r.up("h1");
-        r.failed("h2", Fault::Final, S);
+        r.failed("h2", Fault::Final, false, S);
         r.set(&["h2".into(), "x".into(), "h1".into(), "x".into()]);
         assert_eq!(r.ids().collect::<Vec<_>>(), ["h2", "x", "h1"]);
         assert_eq!(
@@ -653,7 +593,7 @@ mod tests {
         assert_eq!(r.ids().count(), MAX_HOSTS);
         // Late answers of hosts that are gone.
         r.up("h1");
-        r.failed("h1", Fault::SignIn, S);
+        r.failed("h1", Fault::SignIn, false, S);
         r.answered("h1");
         assert_eq!(r.at("h1"), None);
     }

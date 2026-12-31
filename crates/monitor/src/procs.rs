@@ -6,7 +6,7 @@
 //! before it does anything, so a number that went to another process meanwhile is left alone.
 
 use crate::proc::{Cpu, clean, cpu};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
 /// Processes in one list; what is behind them is left out, and the list says so.
@@ -23,7 +23,7 @@ const MARK: &str = "MYXPROC1";
 const LIST: &str = concat!(
     "exec sh -c 'LC_ALL=C; export LC_ALL; exec 2>/dev/null; n=$1; cd /proc || exit; ",
     r#"m() { echo; echo "MYXPROC1 $n $*"; }; "#,
-    r#"m on $(uname -s) $$ $(getconf PAGESIZE); "#,
+    r#"m on $(uname -s) $$ $(getconf PAGESIZE); m as $(id -un || id -u); "#,
     r#"m a; grep "^cpu" stat; grep -H "" [0-9]*/stat; sleep 1; "#,
     r#"m b; grep "^cpu" stat; grep -H "" [0-9]*/stat; "#,
     r#"m own; stat -c "%n %u %U" [0-9]*; "#,
@@ -37,11 +37,12 @@ const LIST: &str = concat!(
 /// `$1` the word, `$2` the process, `$3` when it started, `$4` what to do, `$5` the priority.
 const ACT: &str = concat!(
     "exec sh -c 'LC_ALL=C; export LC_ALL; n=$1; p=$2; t=$3; w=$4; v=$5; ",
-    // Behind the last bracket of the name: the state, 15 numbers, the priority (19), two numbers, the start (22).
-    r#"look() { s=$(cat /proc/$p/stat 2>/dev/null); s=${s##*") "}; set -- $s; z=$1; i=${17}; b=${20}; }; "#,
+    // The name is between the first bracket and the last. Behind it: the state, 15 numbers, the priority (19), two
+    // numbers, the start (22).
+    r#"look() { s=$(cat /proc/$p/stat 2>/dev/null); c=${s#*"("}; c=${c%") "*}; s=${s##*") "}; set -- $s; z=$1; i=${17}; b=${20}; }; "#,
     r#"here() { look; [ "$b" = "$t" ]; }; say() { echo; echo "MYXPROC1 $n $*"; }; "#,
     r#"here || { say gone; exit; }; "#,
-    r#"case $w in look) say here;; "#,
+    r#"case $w in look) say here; printf %s "$c";; "#,
     r#"nice) e=$(renice $v -p $p 2>&1); here || { say ended; exit; }; "#,
     r#"if [ "$i" = "$v" ]; then say nice $i; else say no $i; echo "$e"; fi;; "#,
     r#"TERM|KILL) e=$(kill -$w $p 2>&1) || { if here; then say no; echo "$e"; else say ended; fi; exit; }; "#,
@@ -110,8 +111,9 @@ pub fn act(word: &Word, id: Id, what: Act) -> Option<String> {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-    /// It is there ([`Act::Look`]).
-    Here,
+    /// It is there ([`Act::Look`]), and this is its name now: a process keeps its number and its start when it becomes
+    /// another program.
+    Here(String),
     /// It had ended before anything was done, or its number is another process now: nothing was done.
     Gone,
     Ended,
@@ -125,15 +127,21 @@ pub enum Outcome {
 /// The answer of [`act`]. `None`: it isn't one.
 pub fn outcome(word: &Word, text: &str) -> Option<Outcome> {
     let mark = format!("{MARK} {} ", word.0);
-    let mut lines = text.lines();
-    let said = lines.find_map(|l| l.strip_prefix(&mark))?;
+    // Only at the start of a line.
+    let said = match text.strip_prefix(&mark) {
+        Some(said) => said,
+        None => text.split_once(&format!("\n{mark}"))?.1,
+    };
+    let (said, below) = said.split_once('\n').unwrap_or((said, ""));
     let rest = || {
-        let said: Vec<&str> = lines.map(str::trim).filter(|l| !l.is_empty()).collect();
+        let said: Vec<&str> = (below.lines().map(str::trim))
+            .filter(|l| !l.is_empty())
+            .collect();
         clean_line(&said.join(" "))
     };
     let mut w = said.split(' ');
     Some(match (w.next()?, w.next()) {
-        ("here", None) => Outcome::Here,
+        ("here", None) => Outcome::Here(clean(below.strip_suffix('\n').unwrap_or(below))),
         ("gone", None) => Outcome::Gone,
         ("ended", None) => Outcome::Ended,
         ("still", None) => Outcome::Still,
@@ -174,8 +182,18 @@ pub struct Row {
     pub cpu: Option<f32>,
     /// Memory in use, bytes.
     pub memory: u64,
-    /// The connection the list came over ends with it.
-    pub ours: bool,
+    pub ours: Ours,
+}
+
+/// What a process is to the connection that the list came over.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Ours {
+    #[default]
+    Not,
+    /// The connection ends with it.
+    Connection,
+    /// The service that takes the host's connections. This one goes on without it, but nobody signs in any more.
+    Service,
 }
 
 impl Row {
@@ -193,6 +211,8 @@ impl Row {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct List {
     pub rows: Vec<Row>,
+    /// The account that asked: whoever the connection is signed in as.
+    pub account: String,
     /// There are more than [`MAX`], or the answer was cut.
     pub more: bool,
 }
@@ -274,6 +294,7 @@ pub fn parse(word: &Word, text: &str) -> Result<List, Trouble> {
     let mark = format!("{MARK} {} ", word.0);
     let mut part = "";
     let (mut page, mut own_pid, mut whole) = (4096, 0, false);
+    let mut account = String::new();
     let (mut first, mut last) = (Cpus::default(), Cpus::default());
     let mut before: HashMap<Id, u64> = HashMap::new();
     let mut now: Vec<Stat> = Vec::new();
@@ -291,6 +312,9 @@ pub fn parse(word: &Word, text: &str) -> Result<List, Trouble> {
                 }
                 own_pid = w.next().and_then(|v| v.parse().ok()).unwrap_or(0);
                 page = w.next().and_then(|v| v.parse().ok()).unwrap_or(page);
+            }
+            if part == "as" {
+                account = clean(w.next().unwrap_or_default());
             }
             whole |= part == "end";
             continue;
@@ -335,22 +359,31 @@ pub fn parse(word: &Word, text: &str) -> Result<List, Trouble> {
         .map(|(t, n)| t as f32 / n as f32)
         .filter(|t| *t > 0.0);
     let parents: HashMap<u32, u32> = now.iter().map(|s| (s.id.pid, s.parent)).collect();
-    let mut ours = Vec::new();
-    let mut at = own_pid;
+    let mut ours = HashSet::new();
+    let (mut at, mut top) = (own_pid, 0);
     // Up to the server's own process that takes all connections (its parent is the first one), without a circle.
-    while let Some(up) = parents.get(&at).filter(|_| at > 1 && !ours.contains(&at)) {
-        ours.push(at);
-        at = *up;
+    while let Some(up) = parents.get(&at).filter(|_| at > 1) {
+        if !ours.insert(at) {
+            break;
+        }
+        (top, at) = (at, *up);
     }
+    let of_ours = |pid: u32, command: &str| match ours.contains(&pid) {
+        false => Ours::Not,
+        // OpenSSH calls the process of one connection "sshd: ops [priv]"; without a service of its own (started by
+        // systemd for each connection) that one is the topmost.
+        true if pid == top && ours.len() > 1 && !command.contains("[priv]") => Ours::Service,
+        true => Ours::Connection,
+    };
     let rows = now.into_iter().map(|s| Row {
         cpu: (before.get(&s.id).zip(one)).map(|(t, one)| {
             let share = s.ticks.saturating_sub(*t) as f32 / one;
             share.min(last.count as f32)
         }),
+        ours: of_ours(s.id.pid, commands.get(&s.id.pid).map_or("", String::as_str)),
         command: commands.remove(&s.id.pid).unwrap_or_default(),
         user: users.remove(&s.id.pid).unwrap_or_default(),
         memory: s.pages.saturating_mul(page),
-        ours: ours.contains(&s.id.pid),
         id: s.id,
         parent: s.parent,
         name: s.name,
@@ -359,6 +392,7 @@ pub fn parse(word: &Word, text: &str) -> Result<List, Trouble> {
     });
     Ok(List {
         rows: rows.collect(),
+        account,
         more: more || !whole,
     })
 }
@@ -449,7 +483,7 @@ mod tests {
     fn answer(a: &str, b: &str, own: &str, cmd: &str) -> String {
         let m = format!("\n{MARK} {}", word().0);
         format!(
-            "Welcome\n{m} on Linux 50 4096\n{m} a\ncpu  100 0 0 900 0 0 0 0\ncpu0 1\ncpu1 1\n{a}{m} b\n\
+            "Welcome\n{m} on Linux 50 4096\n{m} as ops\n{m} a\ncpu  100 0 0 900 0 0 0 0\ncpu0 1\ncpu1 1\n{a}{m} b\n\
              cpu  150 0 0 1050 0 0 0 0\ncpu0 1\ncpu1 1\n{b}{m} own\n{own}{m} cmd\n{cmd}{m} end\n"
         )
     }
@@ -478,12 +512,22 @@ mod tests {
             (5, 40960, "postgres")
         );
         assert_eq!(db.command, "/usr/bin/db --port 5432");
-        assert!(db.can_act() && !db.ours);
+        assert!(db.can_act() && db.ours == Ours::Not);
         // The same number, another process: no load from the one before.
         assert_eq!((row(8).cpu, row(8).user.as_str()), (None, "1234"));
         assert!(!row(8).command.contains('\u{1b}'));
         assert!(row(3).kernel() && !row(3).can_act() && !row(2).can_act());
-        assert!(row(50).ours && row(45).ours && row(40).ours && !row(9).ours);
+        assert_eq!(
+            (row(50).ours, row(45).ours),
+            (Ours::Connection, Ours::Connection)
+        );
+        assert_eq!(row(40).ours, Ours::Service, "nobody signs in without it");
+        // Started for this connection alone, there is no such process in the list.
+        let cmd = "40/cmdline:sshd: ops [priv]\0\n";
+        let l = parse(&word(), &answer(&a, &b, own, cmd)).expect("a list");
+        let top = l.rows.iter().find(|r| r.id.pid == 40).expect("row");
+        assert_eq!(top.ours, Ours::Connection);
+        assert_eq!(l.account, "ops", "as the host says it");
         let mut rows = l.rows.clone();
         let mut by = |c| {
             sort(&mut rows, c);
@@ -542,7 +586,10 @@ mod tests {
     #[test]
     fn what_became_of_it() {
         let say = |s: &str| outcome(&word(), &format!("motd\n\n{MARK} {} {s}\n", word().0));
-        assert_eq!(say("here"), Some(Outcome::Here));
+        assert_eq!(say("here\nsh"), Some(Outcome::Here("sh".into())));
+        // A name is whatever the process says, a mark too.
+        let odd = format!("here\n a) (b\n{MARK} {} gone", word().0);
+        assert!(matches!(say(&odd), Some(Outcome::Here(n)) if n != " a) (b"));
         assert_eq!(say("gone"), Some(Outcome::Gone));
         assert_eq!(say("ended"), Some(Outcome::Ended));
         assert_eq!(say("still"), Some(Outcome::Still));
@@ -578,13 +625,17 @@ mod tests {
             (row.name.as_str(), row.command.as_str()),
             ("sleep", "sleep 600")
         );
-        assert!(row.can_act() && !row.user.is_empty() && row.memory > 0 && !row.ours);
-        assert!(l.rows.iter().any(|r| r.ours), "the shell that lists");
+        assert!(row.can_act() && !row.user.is_empty() && row.memory > 0);
+        assert_eq!((row.ours, &l.account), (Ours::Not, &row.user));
+        assert!(
+            l.rows.iter().any(|r| r.ours != Ours::Not),
+            "the shell that lists"
+        );
         let go = |id: Id, what| {
             let c = act(&w, id, what).expect("a command");
             outcome(&w, &run(&c)).expect("an answer")
         };
-        assert_eq!(go(row.id, Act::Look), Outcome::Here);
+        assert_eq!(go(row.id, Act::Look), Outcome::Here("sleep".into()));
         assert_eq!(go(row.id, Act::Nice(7)), Outcome::Niced(7));
         // Its number with another start: another process, left alone.
         let other = Id {
@@ -597,6 +648,22 @@ mod tests {
         assert!(child.try_wait().expect("child").is_none(), "still there");
         // Nobody has waited for it: it stays as a zombie, which counts as ended.
         assert_eq!(go(row.id, Act::End), Outcome::Ended);
+        child.wait().expect("ended");
+        // The same number and start, another program.
+        let mut child = Command::new("sh")
+            .args(["-c", "sleep 1; exec sleep 600"])
+            .spawn()
+            .expect("sh");
+        let l = parse(&w, &run(&list(&w))).expect("a list");
+        let before = l
+            .rows
+            .iter()
+            .find(|r| r.id.pid == child.id())
+            .expect("it")
+            .clone();
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        assert_eq!(go(before.id, Act::Look), Outcome::Here("sleep".into()));
+        assert_eq!(go(before.id, Act::Kill), Outcome::Ended);
         child.wait().expect("ended");
         assert_eq!(go(row.id, Act::End), Outcome::Gone);
     }

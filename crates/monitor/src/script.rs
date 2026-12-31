@@ -18,7 +18,8 @@ pub const COMMAND: &str = concat!(
     r#"c) grep -c "^cpu[0-9]" /proc/stat; for f in memory.max cpu.max; do v=; read -r v </sys/fs/cgroup/$f; "#,
     r#"echo "$v"; done; command -v nvidia-smi >/dev/null && echo cards;; "#,
     // Without `timeout` it isn't started: a driver in trouble can hold it for ever.
-    "g) timeout 8 nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu ",
+    // A driver in trouble doesn't let it end when asked: then it is killed.
+    "g) timeout -k 2 8 nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu ",
     "--format=csv,noheader,nounits;; ",
     // Without the options: an overlay's are a page long, for every container.
     r#"m) cut -d " " -f 2,3 /proc/mounts;; d) df -P -k;; l) df -P -k -l;; "#,
