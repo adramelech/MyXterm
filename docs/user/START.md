@@ -15,6 +15,7 @@ tells you: [SSH host keys](HOST_KEYS.md).
 
 ## Work in a tab
 
+- PowerShell on Windows computers: [PowerShell on another Windows computer](WINDOWS_POWERSHELL.md).
 - Equipment that speaks only Telnet behind a jump server: [Telnet through an SSH server](TELNET_THROUGH_SSH.md).
 - The search box (⌘K / Ctrl+Shift+K) finds every command, open tab and saved session. You don't need to know where a
   command is in the menus.

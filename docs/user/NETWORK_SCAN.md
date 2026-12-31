@@ -18,6 +18,7 @@ networks you are allowed to scan: a scan shows in the logs of firewalls and intr
 
 - A click on a port opens it as an SSH, Telnet, RDP, VNC or web session, by its address. No session is saved. A host key or a
   certificate that you accept there is remembered as always.
+- **WinRM** (5985, 5986) is a Windows computer; a click opens SSH to it. See [PowerShell on another Windows computer](WINDOWS_POWERSHELL.md).
 - Beside the port stands the first line of servers that speak first, such as `SSH-2.0-OpenSSH_9.9`. MyXterm sends them nothing.
 - The hardware address (MAC) is known only for computers in the same network, not behind a router. A maker is named for a few
   common ones, mostly virtual machines. **(random)** means that phones, containers and virtual machines choose such an address themselves.

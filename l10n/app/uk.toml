@@ -13368,6 +13368,11 @@ src = "serial port: {e}"
 tgt = "послідовний порт: {e}"
 draft = "machine"
 
+[msg.6834b79524570410]
+src = "A Windows computer. Open {address} as an SSH session; its SSH server must be on."
+tgt = "Комп’ютер з Windows. Відкрити {address} як сеанс SSH; на ньому має бути ввімкнено сервер SSH."
+draft = "machine"
+
 [msg.68470a8ea58a559f]
 src = "{what}: `{s}` is not a number"
 tgt = "{what}: `{s}` не є числом"
@@ -21284,6 +21289,11 @@ draft = "machine"
 [msg.a75d67808f691a17]
 src = "There is no network card with this name. “List cards” shows them."
 tgt = "Мережевої карти з таким іменем немає. Їх покаже «Список карт»."
+draft = "machine"
+
+[msg.a768e670696aa159]
+src = "WinRM and PowerShell help"
+tgt = "Довідка: WinRM, PowerShell"
 draft = "machine"
 
 [msg.a76b6bfba67f647f]

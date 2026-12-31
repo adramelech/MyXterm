@@ -1319,6 +1319,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             CheckForUpdates
         ),
         c!("a-help", HELP, "file", tr!("Help pages"), OpenHelp),
+        // PROTO-111: who looks for WinRM finds the way that works.
+        p!(
+            "a-help-powershell",
+            HELP,
+            "file",
+            tr!("WinRM and PowerShell help"),
+            HelpPowerShell
+        ),
         c!(
             "a-notices",
             HELP,

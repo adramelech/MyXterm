@@ -13098,6 +13098,11 @@ src = "serial port: {e}"
 tgt = "串口：{e}"
 draft = "machine"
 
+[msg.6834b79524570410]
+src = "A Windows computer. Open {address} as an SSH session; its SSH server must be on."
+tgt = "这是一台 Windows 计算机。以 SSH 会话打开 {address}；其 SSH 服务器必须已启用。"
+draft = "machine"
+
 [msg.68470a8ea58a559f]
 src = "{what}: `{s}` is not a number"
 tgt = "{what}：`{s}` 不是数字"
@@ -20870,6 +20875,11 @@ draft = "machine"
 [msg.a75d67808f691a17]
 src = "There is no network card with this name. “List cards” shows them."
 tgt = "没有此名称的网卡。“列出网卡”可显示所有网卡。"
+draft = "machine"
+
+[msg.a768e670696aa159]
+src = "WinRM and PowerShell help"
+tgt = "WinRM 与 PowerShell 帮助"
 draft = "machine"
 
 [msg.a76b6bfba67f647f]

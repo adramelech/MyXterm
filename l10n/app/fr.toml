@@ -13368,6 +13368,11 @@ src = "serial port: {e}"
 tgt = "port série : {e}"
 draft = "machine"
 
+[msg.6834b79524570410]
+src = "A Windows computer. Open {address} as an SSH session; its SSH server must be on."
+tgt = "Un ordinateur Windows. Ouvrir {address} en session SSH ; son serveur SSH doit être activé."
+draft = "machine"
+
 [msg.68470a8ea58a559f]
 src = "{what}: `{s}` is not a number"
 tgt = "{what} : `{s}` n’est pas un nombre"
@@ -21284,6 +21289,11 @@ draft = "machine"
 [msg.a75d67808f691a17]
 src = "There is no network card with this name. “List cards” shows them."
 tgt = "Il n’y a pas de carte réseau de ce nom. « Lister les cartes » les affiche."
+draft = "machine"
+
+[msg.a768e670696aa159]
+src = "WinRM and PowerShell help"
+tgt = "Aide : WinRM, PowerShell"
 draft = "machine"
 
 [msg.a76b6bfba67f647f]

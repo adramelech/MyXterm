@@ -173,6 +173,7 @@ actions!(
         OpenAbout,
         /// The built-in help pages (APP-108).
         OpenHelp,
+        HelpPowerShell,
         OpenMyData,
         ShowNotices,
         TypeClipboard,

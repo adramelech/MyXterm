@@ -3836,7 +3836,7 @@ tier = "P2"
 status = "planned"
 test_status = "none"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. HTTPS by default; credentials only from the OS keychain or the opt-in vault."
+notes = "2026-12-31: help page (docs/user/WINDOWS_POWERSHELL.md) and SSH from a found WinRM port; no WinRM session yet. HTTPS by default; credentials only from the OS keychain or the opt-in vault."
 
 [[feature]]
 id = "PROTO-112"

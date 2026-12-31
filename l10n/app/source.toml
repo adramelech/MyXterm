@@ -13094,6 +13094,11 @@ kind = "plain"
 src = "serial port: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.6834b79524570410]
+kind = "plain"
+src = "A Windows computer. Open {address} as an SSH session; its SSH server must be on."
+files = ["apps/desktop/src/nettools_scan.rs"]
+
 [msg.68470a8ea58a559f]
 kind = "plain"
 src = "{what}: `{s}` is not a number"
@@ -20873,6 +20878,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "There is no network card with this name. “List cards” shows them."
 files = ["apps/desktop/src/nettools_capture.rs"]
+
+[msg.a768e670696aa159]
+kind = "plain"
+src = "WinRM and PowerShell help"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a76b6bfba67f647f]
 kind = "plain"

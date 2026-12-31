@@ -109,7 +109,7 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
-use crate::help_view::HelpAt;
+use crate::help_view::{HelpAt, POWERSHELL_PAGE};
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
 mod status_monitor;
@@ -6621,6 +6621,7 @@ impl Workspace {
         if let Some(Tab::Help(v)) = self.tabs.get(i) {
             v.update(cx, |v, cx| match at {
                 HelpAt::Pages => {}
+                HelpAt::Page(name) => v.show_page(name, cx),
                 HelpAt::Licences => v.show_licences(cx),
                 HelpAt::Data => v.show_data(cx),
             });
@@ -9076,6 +9077,9 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &OpenHelp, window, cx| {
                 ws.open_help(HelpAt::Pages, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &HelpPowerShell, window, cx| {
+                ws.open_help(HelpAt::Page(POWERSHELL_PAGE), window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &OpenMyData, window, cx| {
                 ws.open_help(HelpAt::Data, window, cx)

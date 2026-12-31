@@ -13350,6 +13350,11 @@ src = "serial port: {e}"
 tgt = "последовательный порт: {e}"
 draft = "machine"
 
+[msg.6834b79524570410]
+src = "A Windows computer. Open {address} as an SSH session; its SSH server must be on."
+tgt = "Компьютер с Windows. Открыть {address} как сессию SSH; на нём должен быть включён сервер SSH."
+draft = "machine"
+
 [msg.68470a8ea58a559f]
 src = "{what}: `{s}` is not a number"
 tgt = "{what}: `{s}` — не число"
@@ -21266,6 +21271,11 @@ draft = "machine"
 [msg.a75d67808f691a17]
 src = "There is no network card with this name. “List cards” shows them."
 tgt = "Сетевой карты с таким именем нет. Их покажет «Список карт»."
+draft = "machine"
+
+[msg.a768e670696aa159]
+src = "WinRM and PowerShell help"
+tgt = "Справка: WinRM, PowerShell"
 draft = "machine"
 
 [msg.a76b6bfba67f647f]
