@@ -187,6 +187,18 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "broadcast type in all terminals multi-exec"
         ),
+        "a-processes" => tr!(
+            ctx = "palette search words",
+            "top htop ps kill renice task manager"
+        ),
+        "a-stock" => tr!(
+            ctx = "palette search words",
+            "docker podman compose volume network prune"
+        ),
+        "a-board" => tr!(
+            ctx = "palette search words",
+            "monitor many servers dashboard load cpu memory disk"
+        ),
         "a-run-on" => tr!(
             ctx = "palette search words",
             "broadcast batch script many servers"
@@ -1150,6 +1162,20 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-kube",
             TOOLS,
             "dev-container",
+        c!(
+            "a-processes",
+            TOOLS,
+            "pulse",
+            tr!("Processes of this host\u{2026}"),
+            HostProcesses
+        ),
+        c!(
+            "a-stock",
+            TOOLS,
+            "dev-container",
+            tr!("Images, volumes and projects of this host\u{2026}"),
+            HostStock
+        ),
             tr!("Kubernetes pods\u{2026}"),
             KubePods
         ),
@@ -1231,6 +1257,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
         // deliberate (for one, the keyboard goes to the pane's own control, where it takes two presses).
         p!(
             "a-mi-include",
+        // MON-002: palette only (Tools is at its 12-row cap); the folder menu has it too.
+        p!(
+            "a-board",
+            TOOLS,
+            "pulse",
+            tr!("Board of hosts"),
+            BoardOfHosts
+        ),
             TOOLS,
             "multi-input",
             tr!("Multi-input: include pane"),

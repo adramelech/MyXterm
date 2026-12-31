@@ -3295,6 +3295,16 @@ impl Workspace {
                 cx,
             ))
             .child(sep())
+            // MON-002: signs in to these hosts and shows their load while the board is in front.
+            .child(entry(
+                "f-board",
+                "pulse",
+                tr!("Watch on the board of hosts").into(),
+                "w",
+                false,
+                false,
+                cx,
+            ))
             .child(entry(
                 "f-move",
                 "arrow-right",

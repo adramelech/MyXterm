@@ -140,6 +140,8 @@ pub(crate) use term_settings::{picture_fit_labels, picture_strength_labels};
 mod add_many;
 #[path = "conn_details_view.rs"]
 mod conn_details_view;
+#[path = "board_view.rs"]
+mod board_view;
 #[path = "containers_view.rs"]
 mod containers_view;
 #[path = "desktop_shortcut.rs"]
@@ -173,8 +175,12 @@ mod paste_history;
 mod port_lines;
 #[path = "saved_search.rs"]
 mod saved_search;
+#[path = "processes_view.rs"]
+mod processes_view;
 #[path = "tailnet_view.rs"]
 mod tailnet_view;
+#[path = "stock_view.rs"]
+mod stock_view;
 #[path = "teams_ask.rs"]
 mod teams_ask;
 #[path = "teams_page.rs"]
@@ -588,6 +594,8 @@ enum Tab {
     RunOn(Entity<RunOnView>),
     /// The Settings page (APP-007), rendered by the workspace (it owns the settings).
     Settings,
+    /// The board of many hosts (MON-002): one tab; asks only while it is in front.
+    Board(Entity<board_view::Board>),
     /// Two-panel Commander over an SSH tab's connection (SFTP-005).
     Commander(Entity<CommanderView>),
     /// A remote file to look at (SFTP-004): read into memory over an SSH tab's connection.
@@ -643,6 +651,7 @@ impl Tab {
             Tab::RunOn(v) => v.entity_id().as_u64(),
             Tab::Commander(v) => v.entity_id().as_u64(),
             Tab::Preview(v) => v.entity_id().as_u64(),
+            Tab::Board(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
             Tab::Vnc(v) => v.entity_id().as_u64(),
             #[cfg(feature = "agents")]
@@ -666,6 +675,7 @@ impl Tab {
             Tab::RunOn(_) => tr!(ctx = "tab title", "Run on hosts").into(),
             Tab::Settings => tr!(ctx = "tab title", "Settings").into(),
             Tab::Updates => tr!(ctx = "tab title", "Updates").into(),
+            Tab::Board(_) => tr!(ctx = "tab title", "Board of hosts").into(),
             Tab::Workspaces => tr!(ctx = "tab title", "Workspaces").into(),
             Tab::Cold(_) => tr!(ctx = "tab title", "Not connected").into(),
             Tab::Commander(v) => v.read(cx).title(),
@@ -692,6 +702,7 @@ impl Tab {
             Tab::RunOn(v) => Some(v.clone().into()),
             Tab::Settings | Tab::Updates | Tab::Workspaces | Tab::Cold(_) => None,
             Tab::Commander(v) => Some(v.clone().into()),
+            Tab::Board(v) => Some(v.clone().into()),
             Tab::Preview(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
             Tab::Vnc(v) => Some(v.clone().into()),
@@ -716,6 +727,7 @@ impl Tab {
             Tab::RunOn(_) => "server",
             Tab::Settings => "gear",
             Tab::Updates => "arrow-down",
+            Tab::Board(_) => "pulse",
             Tab::Workspaces => "grid",
             Tab::Cold(t) => t.icon,
             Tab::Commander(v) => v.read(cx).own_kind(cx).map_or("columns", kind_icon),
@@ -1211,6 +1223,9 @@ pub struct Workspace {
     monitor_bar: bool,
     /// The Files panel's width, set by the user (side_handle.rs).
     files_width: Option<f32>,
+    /// The sessions on the board of hosts, and from where on it marks a figure (MON-002).
+    board_hosts: Vec<String>,
+    board_limits: myxterm_monitor::board::Thresholds,
     /// The heights and folds of the transfers, as [`crate::transfers_pane`] keeps them.
     transfers: [crate::transfers_pane::Kept; 2],
     /// The handle of the session list or of a Files panel is being dragged: terminals keep their grid size until it ends.
@@ -1865,6 +1880,8 @@ impl Workspace {
                 settings.history_panel,
                 settings.history_panel_height,
                 sidebar_history::Side::from_setting(&settings.side_panel),
+            board_hosts: settings.board_hosts.clone(),
+            board_limits: settings.board_limits(),
                 cx,
             ),
             files_width: settings.files_width.map(f32::from),
@@ -2065,6 +2082,7 @@ impl Workspace {
         ws._subs.push(sub);
         if window.is_visible() {
             ws.geometry.shown(window);
+                ws.hide_board(cx);
         }
         // BUG-072: every change of the workspace is followed by a look at what the open panes' PROD state derives
         // from (two integers and a pointer); only a change there walks the panes.
@@ -2223,6 +2241,7 @@ impl Workspace {
             Ok("edition") if crate::edition::STORE => ws.open_edition(None, window, cx),
             Ok("help") => ws.open_help(HelpAt::Pages, window, cx),
             Ok("licences") => ws.open_help(HelpAt::Licences, window, cx),
+            Ok("board") => ws.open_board(Vec::new(), window, cx),
             // Settings (B45: its rows at every interface size, with MYXTERM_UI_SCALE and MYXTERM_WINDOW);
             // `settings:<words>` goes to the row they name.
             Ok("settings") => ws.open_settings(window, cx),
@@ -5417,6 +5436,7 @@ impl Workspace {
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
+            Some(Tab::Board(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Agent(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Web(v)) => window.focus(&v.read(cx).next_focus(cx), cx),
             Some(Tab::Cold(t)) => t.take_keyboard(window, cx),
@@ -5442,6 +5462,7 @@ impl Workspace {
         );
         if !page || self.asks_in(window) {
             return;
+                    | Tab::Board(_)
         }
         // A click quicker than a frame: the button was never drawn with the keyboard, so what GPUI names is what lies
         // around the place that had it before, which may be the root. Then the page itself takes it.
@@ -5574,6 +5595,7 @@ impl Workspace {
                 None => window.focus(&self.focus, cx),
             },
             Tab::Commander(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Board(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Preview(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
@@ -8337,6 +8359,7 @@ impl Workspace {
                 | Tab::Workspaces
                 | Tab::Commander(_)
                 | Tab::Preview(_)
+                | Tab::Board(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
                 | Tab::Web(_),
@@ -8859,6 +8882,9 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &OpenUpdates, window, cx| {
                 ws.open_updates(window, cx)
+            .on_action(Self::unasked(cx, |ws, _: &BoardOfHosts, window, cx| {
+                ws.open_board(Vec::new(), window, cx)
+            }))
             }))
             .on_action(Self::unasked(cx, |ws, _: &CheckForUpdates, window, cx| {
                 ws.open_updates(window, cx);
@@ -8900,6 +8926,12 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &TailnetDevices, window, cx| {
                 ws.open_tailnet(window, cx)
+            .on_action(Self::unasked(cx, |ws, _: &HostProcesses, window, cx| {
+                ws.open_processes(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &HostStock, window, cx| {
+                ws.open_stock(window, cx)
+            }))
             }))
             .on_action(Self::unasked(cx, |ws, _: &VirtualMachines, window, cx| {
                 ws.open_virt(window, cx)
@@ -11749,6 +11781,10 @@ impl Workspace {
             external_tools: self.external_tools.clone(),
             copy_on_select: self.copy_on_select,
             text_pointer: self.text_pointer,
+            board_hosts: self.board_hosts.clone(),
+            board_cpu: self.board_limits.cpu,
+            board_memory: self.board_limits.memory,
+            board_disk: self.board_limits.disk,
             long_lines: self.long_lines,
             mouse_paste: self.mouse_paste,
             command_suggestions: self.suggestions,

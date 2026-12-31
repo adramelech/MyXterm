@@ -92,6 +92,15 @@ impl Press {
     }
 }
 
+/// Above a column. One with a name sorts the list by it when pressed.
+pub(super) struct Head {
+    pub part: f32,
+    pub label: &'static str,
+    pub sorts: Option<&'static str>,
+    /// The list is sorted by it.
+    pub on: bool,
+}
+
 /// Where the keyboard is in a question.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum At {
@@ -147,6 +156,10 @@ pub(super) trait Source: Sized + 'static {
         window: &mut Window,
         cx: &mut Context<ListSheet<Self>>,
     );
+    /// What stands above the columns; none: the list needs no words there.
+    fn heads(&self) -> Vec<Head> {
+        Vec::new()
+    }
     /// What there is to say above the list, each with whether it is a problem.
     fn notes(&self) -> Vec<(bool, String)>;
     /// Escape: one step back inside the sheet. `false`: there is none, the sheet closes.
@@ -360,7 +373,11 @@ impl<S: Source> ListSheet<S> {
             .any(|p| p.id == id)
             .then(|| self.highlighted())
             .flatten();
-        if row.is_some() || self.busy.is_none() && self.s.of_all().iter().any(|p| p.id == id) {
+        let head = self.s.heads().iter().any(|h| h.sorts == Some(id));
+        if row.is_some()
+            || head
+            || self.busy.is_none() && self.s.of_all().iter().any(|p| p.id == id)
+        {
             S::press(self, id, row, window, cx);
             cx.notify();
         }
@@ -530,6 +547,7 @@ impl<S: Source> ListSheet<S> {
             let stops: Vec<Option<&'static str>> = std::iter::once(None)
                 .chain(self.offered().iter().map(|p| Some(p.id)))
                 .chain(self.s.of_all().iter().map(|p| Some(p.id)))
+                .chain(self.s.heads().iter().filter_map(|h| h.sorts).map(Some))
                 .collect();
             let i = stops.iter().position(|s| *s == self.mark).unwrap_or(0);
             self.mark = stops[next(i, stops.len())];
@@ -721,6 +739,10 @@ impl<S: Source> ListSheet<S> {
                 .child(text)
                 .into_any_element()
         }));
+        let heads = self.s.heads();
+        if n > 0 && !heads.is_empty() {
+            v.push(self.head_row(heads, cx));
+        }
         if n > 0 {
             v.push(
                 crate::page_scroll::tracked_rows(
@@ -742,6 +764,51 @@ impl<S: Source> ListSheet<S> {
             );
         }
         v
+    }
+
+    /// In line with the cells of [`Self::row`].
+    fn head_row(&self, heads: Vec<Head>, cx: &mut Context<Self>) -> gpui::AnyElement {
+        div()
+            .flex_none()
+            .w_full()
+            .pl(px(8.0))
+            .pr(px(8.0 + crate::page_scroll::ROOM))
+            .flex()
+            .items_center()
+            .gap(px(8.0))
+            .text_size(px(size::UI_SECONDARY))
+            .children(heads.into_iter().map(|h| {
+                let words = match h.on {
+                    true => format!("{} \u{25be}", h.label),
+                    false => h.label.to_owned(),
+                };
+                let cell = div()
+                    .id(h.label)
+                    .w(gpui::relative(h.part))
+                    .flex_shrink(1.0)
+                    .min_w_0()
+                    .rounded(px(size::R_SM))
+                    .overflow_hidden()
+                    .text_ellipsis()
+                    .whitespace_nowrap()
+                    .text_color(c(match h.on {
+                        true => color::TEXT,
+                        false => color::TEXT_SECONDARY,
+                    }))
+                    .child(words);
+                match h.sorts {
+                    None => cell,
+                    Some(id) => cell
+                        .debug_selector(move || id.into())
+                        .role(gpui::Role::Button)
+                        .aria_label(tr!("Sort by {column}", column = h.label))
+                        .cursor_pointer()
+                        .hover(|s| s.bg(c(color::HOVER)))
+                        .when(self.mark == Some(id), marked)
+                        .on_click(cx.listener(move |v, _, window, cx| v.press(id, window, cx))),
+                }
+            }))
+            .into_any_element()
     }
 
     fn whose(&self, cx: &App) -> gpui::AnyElement {

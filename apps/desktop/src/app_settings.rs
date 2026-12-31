@@ -384,6 +384,16 @@ pub struct Settings {
     /// Hosts of PROD sessions are monitored as any other; off = never.
     #[serde(default = "yes")]
     pub monitor_prod: bool,
+    /// The saved sessions on the board of hosts (MON-002), by id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub board_hosts: Vec<String>,
+    /// From how many percent on the board marks a figure; 0: never.
+    #[serde(default = "ninety")]
+    pub board_cpu: u8,
+    #[serde(default = "ninety")]
+    pub board_memory: u8,
+    #[serde(default = "ninety")]
+    pub board_disk: u8,
     /// The status bar shows the figures of the host in front, unless its session says no (MON-001).
     #[serde(default = "yes")]
     pub monitor_bar: bool,
@@ -885,6 +895,22 @@ fn yes() -> bool {
     true
 }
 
+fn ninety() -> u8 {
+    myxterm_monitor::board::Thresholds::default().cpu
+}
+
+impl Settings {
+    /// From where on the board marks a figure; what can't be chosen there is the usual limit.
+    pub fn board_limits(&self) -> myxterm_monitor::board::Thresholds {
+        myxterm_monitor::board::Thresholds {
+            cpu: self.board_cpu,
+            memory: self.board_memory,
+            disk: self.board_disk,
+        }
+        .checked()
+    }
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Settings {
@@ -908,6 +934,10 @@ impl Default for Settings {
             side_panel: String::new(),
             monitor_not: Vec::new(),
             monitor_prod: true,
+            board_hosts: Vec::new(),
+            board_cpu: 90,
+            board_memory: 90,
+            board_disk: 90,
             monitor_bar: true,
             sidebar_right: false,
             highlight_output: true,
