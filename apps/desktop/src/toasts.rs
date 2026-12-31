@@ -21,11 +21,16 @@ const TOAST_TTL: Duration = Duration::from_secs(4);
 const ACTION_TTL: Duration = Duration::from_secs(8);
 /// How long the "update available" toast stays on screen in an active window before it counts as seen.
 pub(crate) const UPDATE_TTL: Duration = Duration::from_secs(15);
-/// While the pointer rests on a toast, its timer re-checks after this long.
+/// While the pointer rests on a toast or its text is selected, its timer re-checks after this long.
 const HOVER_RECHECK: Duration = Duration::from_secs(2);
 pub(super) const TOAST_MAX: usize = 3;
 /// A toast's width.
 const TOAST_W: f32 = 320.0;
+
+/// The name of a toast's text for selecting it.
+fn toast_region(id: u64) -> String {
+    format!("toast-{id}")
+}
 
 pub(crate) struct Toast {
     pub id: u64,
@@ -83,6 +88,9 @@ pub(crate) enum ToastAction {
     LanguageLater,
     /// A saved language: the restart, through its sheet when something is live.
     RestartNow,
+    /// Quit, through its guard (the App Store edition: a folder macOS leaves open until then).
+    #[cfg_attr(not(feature = "mac-app-store"), allow(dead_code))]
+    Quit,
 }
 
 impl ToastAction {
@@ -101,6 +109,7 @@ impl ToastAction {
             ToastAction::LanguageNotNow => tr!(ctx = "toast action", "Not now"),
             ToastAction::LanguageLater => tr!(ctx = "toast action", "Later"),
             ToastAction::RestartNow => tr!(ctx = "toast action", "Restart now"),
+            ToastAction::Quit => tr!(ctx = "toast action", "Quit MyXterm"),
             ToastAction::Undo(_) => tr!(ctx = "toast action", "Undo"),
             ToastAction::UpdateDetails => tr!(ctx = "toast action", "Details"),
             ToastAction::UpdatesOff => tr!(ctx = "toast action", "Turn off"),
@@ -121,6 +130,7 @@ impl ToastAction {
             ToastAction::LanguageNotNow => 6,
             ToastAction::LanguageLater => 7,
             ToastAction::RestartNow => 8,
+            ToastAction::Quit => 9,
         }
     }
 }
@@ -248,6 +258,15 @@ impl Workspace {
 
     /// A problem nobody at this window caused: it stays until closed, like a banner, but moves nothing. One at a time.
     pub(crate) fn push_lasting_toast(&mut self, text: String, cx: &mut Context<Self>) {
+        self.push_lasting_toast_with(text, None, cx);
+    }
+
+    pub(crate) fn push_lasting_toast_with(
+        &mut self,
+        text: String,
+        action: Option<ToastAction>,
+        cx: &mut Context<Self>,
+    ) {
         self.keep_note(&text, Severity::Warning, cx);
         self.toasts.retain(|t| !t.lasting);
         self.toast_seq += 1;
@@ -255,7 +274,7 @@ impl Workspace {
             id: self.toast_seq,
             text,
             done: false,
-            actions: Vec::new(),
+            actions: action.into_iter().collect(),
             update: None,
             disclosure: false,
             language: None,
@@ -366,6 +385,7 @@ impl Workspace {
         #[cfg(not(feature = "agents"))]
         let active = self.win_active;
         let hover = self.toast_hover;
+        let read = |id: u64| crate::select_text::in_use(&toast_region(id), cx);
         let now = Instant::now();
         let Some(t) = self.toasts.iter_mut().find(|t| t.update.is_some()) else {
             self.update_toast_timer = None;
@@ -373,9 +393,16 @@ impl Workspace {
         };
         let id = t.id;
         let Some(u) = t.update.as_mut() else { return };
-        if u.sticky || !active || hover == Some(id) {
+        if u.sticky || !active || hover == Some(id) || read(id) {
             u.exposure.pause(now);
-            self.update_toast_timer = None;
+            // Nothing tells when its text isn't selected any more: look again.
+            let again = active && !u.sticky && hover != Some(id);
+            self.update_toast_timer = again.then(|| {
+                cx.spawn(async move |ws, cx| {
+                    cx.background_executor().timer(HOVER_RECHECK).await;
+                    let _ = ws.update(cx, |ws, cx| ws.update_toast_clock(cx));
+                })
+            });
             return;
         }
         let left = u.exposure.run(now);
@@ -413,7 +440,7 @@ impl Workspace {
         cx.spawn(async move |ws, cx| {
             cx.background_executor().timer(after).await;
             let _ = ws.update(cx, |ws, cx| {
-                if ws.toast_hover == Some(id) {
+                if ws.toast_hover == Some(id) || crate::select_text::in_use(&toast_region(id), cx) {
                     Self::expire_toast(id, HOVER_RECHECK, cx);
                     return;
                 }
@@ -478,6 +505,11 @@ impl Workspace {
             ToastAction::UpdatesOk | ToastAction::LanguageNotNow | ToastAction::LanguageLater => {}
             ToastAction::SwitchLanguage(l) => self.take_language(l, cx),
             ToastAction::RestartNow => self.settings_restart(window, cx),
+            ToastAction::Quit => {
+                if self.request_quit(window, cx) {
+                    self.leave(cx);
+                }
+            }
             ToastAction::ShowTab(key) => {
                 if let Some(i) = self.tab_index(key) {
                     self.activate(i, window, cx);
@@ -490,11 +522,11 @@ impl Workspace {
     /// How far the main window's toasts stay from its right edge: beside a sidebar on the right, not over the rows
     /// that were just moved (review SIDEBAR_448 S6), as long as the window is wide enough for both.
     pub(crate) fn toast_room(&self, window: &gpui::Window) -> f32 {
-        if !(self.sidebar_open && self.sidebar_right) {
+        if !self.sidebar_right {
             return 0.0;
         }
         let free = f32::from(window.viewport_size().width) - TOAST_W - 2.0 * 16.0;
-        self.sidebar_w(window).min(free).max(0.0)
+        self.sidebar_space(window).min(free).max(0.0)
     }
 
     /// The toast stack of one window. `main`: the main window's stack ([`Self::toast_room`] from the right edge), the
@@ -586,7 +618,12 @@ impl Workspace {
                 None if t.done => icon("status-ok", 14.0, color::OK),
                 None => icon("info", 14.0, color::ACCENT),
             };
-            let text = div().flex_1().min_w_0().child(t.text.clone());
+            let text = crate::select_text::select_text(toast_region(id), 0, t.text.clone());
+            let text = div()
+                .flex_1()
+                .min_w_0()
+                .debug_selector(|| "toast-text".into())
+                .child(text);
             // One action sits on the text's line; several get a row of their own under it.
             let body = if t.actions.len() > 1 {
                 let mut row = div().flex().justify_end().gap_1();

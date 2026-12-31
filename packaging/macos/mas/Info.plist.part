@@ -1,0 +1,5 @@
+  <key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleAllowMixedLocalizations</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>MyXterm connects to the servers, desktops and devices on your local network that you choose, and looks for them when you start a network scan.</string>
+  <key>NSDownloadsFolderUsageDescription</key><string>MyXterm shows the files in Downloads beside those of your servers and copies between them.</string>

@@ -261,6 +261,10 @@ impl TerminalView {
 
     /// Whether a paste of files or a picture may open its card now; the same guards as a text paste.
     fn upload_may_open(&mut self, cx: &mut Context<Self>) -> bool {
+        if crate::held_key::rests(cx) {
+            return false;
+        }
+        self.left_at = None;
         if self.exited
             || self.link_card.is_some()
             || self.link_focus.is_some()

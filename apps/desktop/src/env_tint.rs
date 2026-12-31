@@ -454,17 +454,25 @@ mod tests {
     /// Review §4.2: the clamped percent per scheme and role, as a snapshot. A change here is a reviewed diff.
     #[test]
     fn the_wash_per_scheme_and_role_is_the_reviewed_one() {
-        let table: Vec<(&str, Vec<u32>)> =
-            [Scheme::Night, Scheme::Day, Scheme::Slate, Scheme::Sand]
-                .iter()
-                .map(|&s| (s.id(), ROLES.iter().map(|&r| tinted(s, r).1).collect()))
-                .collect();
+        let table: Vec<(&str, Vec<u32>)> = [
+            Scheme::Night,
+            Scheme::Day,
+            Scheme::Slate,
+            Scheme::Sand,
+            Scheme::Graphite,
+            Scheme::GraphiteBlack,
+        ]
+        .iter()
+        .map(|&s| (s.id(), ROLES.iter().map(|&r| tinted(s, r).1).collect()))
+        .collect();
         let expected: Vec<(&str, Vec<u32>)> = vec![
             ("night", vec![10, 7, 7, 7, 7, 7, 7, 6]),
             ("day", vec![0, 0, 0, 0, 0, 0, 0, 0]),
             ("slate", vec![10, 5, 6, 5, 5, 5, 5, 5]),
             // Light: PROD alone, at 3 %; every other wash is under MIN_SEPARATION from it.
             ("sand", vec![3, 0, 0, 0, 0, 0, 0, 0]),
+            ("graphite", vec![5, 0, 2, 0, 0, 0, 0, 0]),
+            ("graphite-black", vec![10, 9, 10, 9, 9, 9, 0, 9]),
         ];
         assert_eq!(table, expected);
     }

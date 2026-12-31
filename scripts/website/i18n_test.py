@@ -22,6 +22,7 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import news  # noqa: E402
 import release  # noqa: E402
+import video  # noqa: E402
 from news_test import check_html  # noqa: E402
 
 TODAY = datetime.datetime.now(datetime.timezone.utc).date()
@@ -315,6 +316,19 @@ class Stale(SiteCopy):
         page = self.page(plan, "ru/ssh-client-mac-linux.html")
         self.assertIn('class="i18n-note i18n-partial"', page)
         self.assertIn('<a href="/ssh-client-mac-linux" hreflang="en" lang="en">', page)
+
+    def test_the_language_in_the_wrong_place_goes_to_the_page(self):
+        rules = i18n.make_plan(self.site).files[self.site / "_redirects"].splitlines()
+        self.assertIn("/news/ru/* /ru/news/:splat 301", rules)
+        self.assertIn("/articles/ru/* /ru/articles/:splat 301", rules)
+        self.assertIn("/guides/docs/* /docs/guides/:splat 301", rules)
+        self.assertIn("/ru/guides/docs/* /ru/docs/guides/:splat 301", rules)
+        # Cloudflare Pages counts every rule from the first one with a splat on as dynamic, takes 100 and drops the
+        # rest: with /en/* at the top, the last languages had no redirects at all.
+        rules = [r.split(" ")[0] for r in (i18n.SITE / "_redirects").read_text().splitlines() if r[:1] == "/"]
+        first = next(n for n, r in enumerate(rules) if "*" in r)
+        self.assertTrue(all("*" in r for r in rules[first:]), "a rule without a splat stands after one with a splat")
+        self.assertLessEqual(len(rules) - first, 100)
 
     def test_more_than_40_percent_drops_the_page(self):
         self.mark_stale("ssh-client-mac-linux", 0.41, 1.0)
@@ -745,6 +759,32 @@ class RealSite(unittest.TestCase):
         for key, s in catalog["segments"].items():
             m = i18n.banned_match(s.get("tgt", ""))
             self.assertTrue(m is None or i18n.says_so(s["src"], m.group(0)), f"{key}: {m and m.group(0)}")
+
+    def test_best_only_where_the_english_says_it_of_the_list(self):
+        self.assertTrue(i18n.says_so("Best MobaXterm alternatives: 10 programs compared", "besten"))
+        self.assertTrue(i18n.says_so("The best MobaXterm alternatives, by what you need", "лучшие аналог"))
+        self.assertFalse(i18n.says_so("MyXterm is a free alternative to MobaXterm", "beste"))
+        self.assertFalse(i18n.says_so("MyXterm is a free alternative to MobaXterm", "KI"))
+
+
+class Video(unittest.TestCase):
+    """The home page of every published language plays the video in that language."""
+
+    def test_every_language_has_its_own_video_and_cover(self):
+        codes = ["en"] + [l.code for l in i18n.languages()]
+        self.assertEqual(set(codes), set(video.VIDEOS))
+        self.assertEqual(len({v[0] for v in video.VIDEOS.values()}), len(codes))
+        for code in codes:
+            home = ROOT / "website" / ("" if code == "en" else code.lower()) / "index.html"
+            page = home.read_text(encoding="utf-8")
+            with self.subTest(code):
+                self.assertEqual(page.count(video.block(code)), 1)
+                self.assertTrue((ROOT / "website" / video.COVER.format(code=code.lower()).lstrip("/")).is_file())
+
+    def test_no_player_before_a_click(self):
+        self.assertNotIn("<iframe", video.block("en"))
+        headers = (ROOT / "website" / "_headers").read_text(encoding="utf-8")
+        self.assertIn("frame-src https://www.youtube-nocookie.com;", headers)
 
 
 class ReleaseTest(unittest.TestCase):

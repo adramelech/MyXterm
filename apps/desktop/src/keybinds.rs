@@ -24,6 +24,12 @@ const CONTROLS: &str = "Workspace && !Terminal && !TextInput && !SecureInput && 
 /// binding Tab runs before every key handler and moved the focus out of the card.
 pub(crate) const CARD_KEYS: &str = "CardKeys"; // l10n: not-ui key context
 
+/// The root's key context while "Shift+arrow keys switch tabs and scroll" is on.
+pub(crate) const SHIFT_ARROWS: &str = "ShiftArrows"; // l10n: not-ui key context
+/// Where the keys work then: never in a field, also not in one that does nothing with them, nor in the session list,
+/// where they move long names. A web page may have a field anywhere, and in copy mode every key is copy mode's.
+const SHIFT_ARROW_KEYS: &str = "ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode"; // l10n: not-ui key context
+
 /// Keeps a command's chords out of some places. Not a [`Command::place`]: the command still counts as working
 /// everywhere, so nothing else gets its chord.
 #[derive(Clone, Copy)]
@@ -49,6 +55,14 @@ pub(crate) struct Def {
     pub place: &'static str,
     guard: Guard,
     bind: fn(&'static str, Option<&str>) -> KeyBinding,
+}
+
+impl Def {
+    /// The action it runs, by name.
+    #[cfg(test)]
+    pub fn action(&self) -> &'static str {
+        (self.bind)("f12", None).action().name()
+    }
 }
 
 macro_rules! def {
@@ -82,8 +96,12 @@ pub(crate) fn defs(mac: bool) -> &'static [Def] {
     if mac { &MAC } else { &OTHER }
 }
 
-#[rustfmt::skip]
 fn table(mac: bool) -> Vec<Def> {
+    table_of(crate::edition::STORE, mac)
+}
+
+#[rustfmt::skip]
+pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
     const TREE: &str = "SessionTree";
     const TERMINAL: &str = "Terminal"; // l10n: not-ui key context
     const WEB: &str = "WebTab";
@@ -94,6 +112,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("new-local-terminal", "a-local", ["cmd-t"], ["ctrl-shift-t"], NewTab),
         def!("go-to-hosts", "a-hosts", ["cmd-shift-h"], ["ctrl-shift-h"], ShowHosts),
         def!("edit-session", "a-edit", ["cmd-e"], ["ctrl-shift-e"], EditSession),
+        // SFTP-110: the selected SSH session's files, this one time without a terminal.
+        def!("open-files-only", "a-files-only", [], [], OpenFilesOnly),
         def!("open-selected-in-split", "a-open-split", [], [], OpenSelectionSplit),
         def!("open-selected-shared-input", "a-open-shared", [], [], OpenSelectionShared),
         def!("duplicate-session", "a-dup", [], [], DuplicateSession),
@@ -173,10 +193,19 @@ fn table(mac: bool) -> Vec<Def> {
         // (Windows Terminal, GNOME Terminal, MobaXterm, browsers): full-screen programs in a terminal don't use it.
         def!("full-screen", "a-fullscreen", ["ctrl-cmd-f"], ["f11"], ToggleFullScreen),
         def!("sessions-sidebar", "a-sidebar", ["cmd-b"], ["ctrl-shift-b"], ToggleSidebar),
+        def!("ssh-config-hosts", "a-ssh-config", [], [], ToggleSshConfigHosts),
+        def!("fold-local", "a-fold-local", [], [], FoldLocal),
+        def!("fold-favorites", "a-fold-favorites", [], [], FoldFavorites),
+        def!("fold-ssh-config", "a-fold-ssh-config", [], [], FoldSshConfig),
         def!("sidebar-wider", "a-sidebar-wider", [], [], WidenSidebar),
         def!("sidebar-narrower", "a-sidebar-narrower", [], [], NarrowSidebar),
         def!("sort-top-level", "a-sort-top", [], [], SortTopLevel),
         def!("files-panel", "a-files", ["cmd-shift-l"], ["ctrl-shift-l"], ToggleFiles),
+        def!("files-wider", "a-files-wider", [], [], WidenFiles),
+        def!("files-narrower", "a-files-narrower", [], [], NarrowFiles),
+        def!("transfers-taller", "a-transfers-taller", [], [], TallerTransfers),
+        def!("transfers-shorter", "a-transfers-shorter", [], [], ShorterTransfers),
+        def!("transfers-fold", "a-transfers-fold", [], [], FoldTransfers),
         def!("commands-panel", "a-history-panel", [], [], ToggleHistoryPanel),
         def!("files-automatically", "a-files-auto", [], [], ToggleFilesAuto),
         def!("edit-file", "a-files-edit", [], [], EditInLocalEditor),
@@ -190,6 +219,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("actual-size", "a-zoom-0", ["cmd-0"], ["ctrl-0"], ZoomReset),
         def!("theme-system", "a-theme-system", [], [], ThemeSystem),
         def!("theme-dark", "a-theme-dark", [], [], ThemeDark),
+        def!("theme-graphite", "a-theme-graphite", [], [], ThemeGraphite),
         def!("theme-light", "a-theme-light", [], [], ThemeLight),
         def!("theme-high-contrast", "a-theme-hc", [], [], ThemeHighContrast),
         // Pane menu. ⌘D / ⌘⇧D split like iTerm2. Off macOS Ctrl+Shift+D / Ctrl+Shift+S, a pair side by side: no
@@ -261,6 +291,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("network-tools", "a-nettools", [], [], OpenNetTools),
         def!("host-monitor", "a-monitor-panel", [], [], ToggleMonitorPanel),
         def!("snippets", "a-snippets-panel", [], [], ToggleSnippetsPanel),
+        def!("session-details", "a-details", [], [], ToggleSessionDetails),
         def!("run-on-hosts", "a-run-on", [], [], RunOnHosts),
         def!("multi-input", "a-multi", ["cmd-alt-i"], ["ctrl-shift-i"], ToggleMultiInput),
         def!("multi-input-include", "a-mi-include", [], [], MultiInputIncludePane),
@@ -291,9 +322,17 @@ fn table(mac: bool) -> Vec<Def> {
         def!("tree-paste", "", ["cmd-v"], ["ctrl-v"], TreePaste, TREE),
     ];
     if mac {
-        // XQuartz and Minimize are macOS's.
+        // XQuartz, Minimize and Hide are macOS's.
         v.push(def!("start-xquartz", "a-xquartz", [], [], StartXQuartz));
         v.push(def!("minimize", "", ["cmd-m"], [], Minimize));
+        v.push(def!("hide-app", "", ["cmd-h"], [], HideApp));
+        v.push(def!("hide-others", "", ["cmd-alt-h"], [], HideOthers));
+    }
+    if store {
+        // No local terminal here: the chord for a new tab asks where to connect.
+        v.retain(|d| d.id != "connect" && crate::edition::has_command(true, d.cmd));
+        v.push(def!("about-edition", "a-edition", [], [], AboutEdition));
+        v.insert(1, def!("connect", "a-connect", ["cmd-t"], ["ctrl-shift-t"], QuickConnect));
     }
     #[cfg(feature = "agents")]
     {
@@ -336,6 +375,8 @@ pub(crate) fn extra(id: &str) -> Option<(&'static str, String)> {
             palette::VIEW,
             tr!(ctx = "keyboard shortcuts", "Minimize").into(),
         ),
+        "hide-app" => (palette::VIEW, tr!(ctx = "app menu", "Hide MyXterm").into()),
+        "hide-others" => (palette::VIEW, tr!(ctx = "app menu", "Hide Others").into()),
         "tab-1" => (palette::PANE, tab(1)),
         "tab-2" => (palette::PANE, tab(2)),
         "tab-3" => (palette::PANE, tab(3)),
@@ -420,6 +461,17 @@ pub(crate) fn bindings_of(map: &Keymap, mac: bool) -> Vec<KeyBinding> {
         "shift-tab",
         FocusPrevControl,
         Some(CONTROLS),
+    ));
+    // Settings > "Shift+arrow keys switch tabs and scroll": beside the tab commands' own chords, whatever those are.
+    b.push(KeyBinding::new(
+        "shift-right",
+        NextTab,
+        Some(SHIFT_ARROW_KEYS),
+    ));
+    b.push(KeyBinding::new(
+        "shift-left",
+        PrevTab,
+        Some(SHIFT_ARROW_KEYS),
     ));
     if !mac {
         // Issue #201: with "Ctrl+PgUp / Ctrl+PgDn switch tabs" off, a terminal's context carries the flag and these
@@ -645,7 +697,17 @@ pub(crate) fn how_with(key: &str, id: &str) -> String {
 }
 
 fn known(id: &str) -> bool {
-    (defs(true).iter().chain(defs(false))).any(|d| d.id == id || (!d.cmd.is_empty() && d.cmd == id))
+    // Of either edition: the lists are made whole and then cut to the edition's.
+    static ALL: LazyLock<Vec<Def>> = LazyLock::new(|| {
+        [table_of(false, true), table_of(false, false)]
+            .into_iter()
+            .flatten()
+            .collect()
+    });
+    id == "a-edition"
+        || ALL
+            .iter()
+            .any(|d| d.id == id || (!d.cmd.is_empty() && d.cmd == id))
 }
 
 /// `text` with the command's shortcut after it, for tooltips: "Settings…  ⌘,".

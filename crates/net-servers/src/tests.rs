@@ -702,10 +702,18 @@ fn a_flood_of_bad_requests_does_nothing() {
     let up = up_with(|_| {});
     up.put("f", b"x");
     let c = Client::new(up.tftp, 0);
+    let began = Instant::now();
     for i in 0..3000 {
         // Longer than any request (an error of its own on Windows), and a name that isn't there.
         c.send(&[7; 2000]);
         c.send(&request(1, &format!("none-{i}"), "octet", &[]));
+    }
+    // Most of that may be lost before the server sees it. These arrive.
+    for i in 0..200 {
+        c.send(&request(1, &format!("none-{i}"), "octet", &[]));
+        if i % 10 == 9 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
     }
     let t0 = Instant::now();
     let got = loop {
@@ -718,7 +726,7 @@ fn a_flood_of_bad_requests_does_nothing() {
         }
     };
     assert_eq!(got, b"\0\x03\0\x01x");
-    let seconds = t0.elapsed().as_secs() as usize + 2;
+    let seconds = began.elapsed().as_secs() as usize + 2;
     up.run.stop();
     let (mut told, mut quiet) = (0, 0);
     loop {

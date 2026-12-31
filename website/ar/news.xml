@@ -5,9 +5,71 @@
   <id>tag:myxterm.org,2026:news-ar</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ar/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>قريبًا في MyXterm: اتصال RDP بخادم Windows Server 2012 R2 وجلسات SSH للملفات فقط</title>
+    <id>tag:myxterm.org,2026-12-30:ar/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>دُمج بعد MyXterm 1.0.1: سطح المكتب البعيد لخوادم Windows القديمة، وجلسات SSH تفتح الملفات فقط، واستبدال شهادة تغيّرت.</summary>
+    <content type="html">&lt;p&gt;بعد ثلاثة أيام من &lt;a href=&quot;https://myxterm.org/ar/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; طالت قائمة الإصدار التالي. كتب @bolausson جزءًا كبيرًا منها. ولم يدخل أي منها بعد في إصدار منشور: ما زال 1.0.1 هو الأحدث.&lt;/p&gt;
+&lt;h2 id=&quot;أ-ضيف&quot;&gt;أُضيف&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;جلسات SSH تفتح الملفات فقط&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). يُسمح لبعض الحسابات بنقل الملفات دون الحصول على طرفية. كان MyXterm يطلب الطرفية أولًا، فتنتهي الجلسة بخطأ. الآن يفتح الخيار “Open as: Files only” في محرر الجلسة لوحتي الملفات مباشرة. وعندما يغلق الخادم الطرفية فورًا، تعرض علامة التبويب “Open files”.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;استبدال شهادة تغيّرت&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). يجدّد Windows شهادة سطح المكتب البعيد كل ستة أشهر تقريبًا. يتوقف MyXterm عندها، وهذا هو الصواب، لكن المتابعة كانت تتطلب تعديل ملف. الآن تحتوي البطاقة على “Replace certificate…”: تعرض البصمتين وتسأل مرة أخرى. ومع مضيف PROD تكتب نهاية البصمة الجديدة. يعمل ذلك مع RDP وRD Gateway وFTPS وS3.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;مساحة أكبر في النافذة&lt;/strong&gt;، من عمل @bolausson. لقائمة الجلسات ولوحة الملفات مقبض لإخفائهما أو تغيير عرضهما (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;)، ولقائمة عمليات النقل ارتفاع خاص بها (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;)، وتعرض قائمة الجلسات المضغوطة صفوفًا أكثر (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;بحث أقل&lt;/strong&gt;، من عمل @bolausson. تختار مجلد الجلسة وبيانات الدخول المحفوظة من قائمة قابلة للبحث (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;)، وتجمع قائمة فرعية واحدة كل خيارات الاستيراد (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;نسخ نص الرسائل&lt;/strong&gt;، من عمل @bolausson: خطأ أو بصمة، من البطاقة مباشرة (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;أ-صلح&quot;&gt;أُصلح&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;سطح المكتب البعيد إلى Windows Server 2012 R2 و2008 R2&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;). مع الشهادة التي ينشئها Windows بنفسه لا تعرض هذه الخوادم إلا خوارزميات تشفير قديمة، فكان الاتصال ينقطع أثناء مصافحة TLS. يعرض MyXterm الآن واحدة منها كخيار أخير، فتواصل الخوادم الأحدث استخدام الأفضل. وتعرض علامة التبويب عندها “Old cipher”. ويحتاج Windows Server 2008 R2 أيضًا إلى تحديث Microsoft رقم KB3080079.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;إغلاق علامة تبويب كان قد يقطع عملية نسخ&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;)، أصلحه @bolausson. إذا انتهت الصدفة والملفات ما زالت تُنسخ، كانت علامة التبويب تُغلق دون سؤال. الآن تسأل.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ألوان مقروءة&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). النص على خلفية ملونة، كما في Midnight Commander أو htop، مقروء في كل أنظمة الألوان.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;لم-ي-ختبر-بعد&quot;&gt;لم يُختبر بعد&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;جُرّب إصلاح RDP مع Windows Server 2022 مقصور على خوارزميات 2012 R2، لا مع خادم 2012 R2 أو 2008 R2 حقيقي.&lt;/li&gt;
+&lt;li&gt;جُرّب استبدال الشهادة يدويًا مع FTPS وسطح المكتب البعيد، لا مع RD Gateway أو S3.&lt;/li&gt;
+&lt;li&gt;جُرّب ارتفاع قائمة النقل والقائمة المضغوطة والنسخ من الرسائل والسؤال قبل الإغلاق يدويًا على Windows 11 فقط.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;إلى-أن-يصدر-الإصدار-التالي&quot;&gt;إلى أن يصدر الإصدار التالي&lt;/h2&gt;
+&lt;p&gt;هل يقطع خادم Windows قديم الاتصال اليوم؟ اضغط “Open in system client” في علامة تبويب سطح المكتب البعيد: عندها يتصل برنامج نظامك. وإذا تغيّرت شهادة، فقارن البصمة أولًا. تذكر البطاقة السطر الذي يجب حذفه من &lt;code&gt;cert_pins.txt&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;هل سطح المكتب البعيد في MyXterm جديد عليك؟ اقرأ عن &lt;a href=&quot;https://myxterm.org/ar/articles/free-rdp-client-mac&quot;&gt;RDP على Mac&lt;/a&gt; أو &lt;a href=&quot;https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux&quot;&gt;عبر RD Gateway&lt;/a&gt;. وعن الملفات، اقرأ &lt;a href=&quot;https://myxterm.org/ar/articles/sftp-side-panel-ssh-terminal&quot;&gt;SFTP بجانب الطرفية&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;هل ما زال لديك خادم Windows Server 2012 R2 حقيقي؟ أخبرنا بالنتيجة في &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; أو &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;افتح issue&lt;/a&gt;. ونصلح الأمور عادةً خلال ساعات إلى أيام.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>بعد MyXterm 1.0.1: مفاتيح RSA على خوادم قديمة جدًا وقائمة جلسات أقصر</title>
+    <id>tag:myxterm.org,2026-12-28:ar/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>جاهز للإصدار التالي بعد MyXterm 1.0.1: مفاتيح RSA تعمل على خوادم أقدم من OpenSSH 7.2، ومجموعات الجلسات قابلة للطي، وخمسة إصلاحات.</summary>
+    <content type="html">&lt;p&gt;بعد يوم من &lt;a href=&quot;https://myxterm.org/ar/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; دُمجت أولى تغييرات الإصدار التالي. جاء معظمها من أشخاص كتبوا إلينا. ولم تدخل بعد في أي إصدار منشور: ما زال 1.0.1 هو الأحدث.&lt;/p&gt;
+&lt;h2 id=&quot;أ-ضيف&quot;&gt;أُضيف&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;طي مجموعات قائمة الجلسات.&lt;/strong&gt; انقر Local أو Favorites أو &lt;code&gt;~/.ssh/config&lt;/code&gt; في الشريط الجانبي فتُطوى المجموعة. وإذا كان &lt;code&gt;~/.ssh/config&lt;/code&gt; طويلًا، عادت مجلداتك أمام عينيك. يبقى عدد الجلسات ظاهرًا، ويجد عامل التصفية ما هو مطوي أيضًا، ويتذكر البرنامج ذلك عند التشغيل التالي. وفي مربع الأوامر الأمر نفسه باسم “Fold or unfold…”. الجلسة التي لا تراها لا تبقى محددة، فلا يحذفها مفتاح Delete عن طريق الخطأ. الميزة من عمل @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;أ-صلح&quot;&gt;أُصلح&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;مفاتيح RSA على خوادم SSH القديمة جدًا&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;). لا تذكر الخوادم الأقدم من OpenSSH 7.2 أي التواقيع تقبل. عندها كان محرك SSH الخاص ببرنامج MyXterm يوقّع باستخدام SHA-256، حتى مع تفعيل “SHA-1 signatures with my RSA key (ssh-rsa)”، فيرفض الخادم القديم المفتاح. والآن يعمل هذا الخيار هناك أيضًا. وهو معطّل افتراضيًا ويُضبط لكل جلسة، لأن SHA-1 ضعيف. وعند رفض مفتاح تذكر الرسالة اسم الخيار.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;زر تحديث لا يفعل شيئًا&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;). على Windows لا يثبّت MyXterm التحديثات أثناء تشغيله كمسؤول، وهذه حاله دائمًا عند إيقاف User Account Control. توضح صفحة Updates ذلك الآن وتعرض التنزيل في المتصفح.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ثلاثة أعطال في لوحة المفاتيح&lt;/strong&gt;، والاكتشاف والإصلاح من @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;). بعد إغلاق قائمة الإشعارات تعود الكتابة إلى الطرفية. ويحتفظ خيار Watch only بما كتبته في مربع “Compose text…”، ويفتح المفتاح نفسه قفل الجزء. ولم يعد الضغط المطوّل على Esc في نهاية وضع النسخ يصل إلى البرنامج.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ح-س-ن&quot;&gt;حُسّن&lt;/h2&gt;
+&lt;p&gt;يسأل &lt;strong&gt;فحص الشبكة&lt;/strong&gt; الأجهزة الصامتة بأمر ping عندما لا يستطيع قراءة جدول ARP، وهو قائمة أجهزة الشبكة المحلية التي يحتفظ بها الحاسوب. وكان من قبل يُسقطها من النتائج.&lt;/p&gt;
+&lt;h2 id=&quot;لم-ي-ختبر-بعد&quot;&gt;لم يُختبر بعد&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;جُرّب الطي يدويًا على Windows 11 فقط. وعلى Linux اختبارات آلية، ولم يُجرَّب على macOS.&lt;/li&gt;
+&lt;li&gt;جُرّب إصلاح RSA مع خادم OpenSSH 6.8 حقيقي، لا مع محوّلات أو موجّهات قديمة.&lt;/li&gt;
+&lt;li&gt;ليست لدينا بعد تجربة يدوية نذكرها لصفحة التحديث وفحص الشبكة ولوحة المفاتيح.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;إلى-أن-يصدر-الإصدار-التالي&quot;&gt;إلى أن يصدر الإصدار التالي&lt;/h2&gt;
+&lt;p&gt;هل يرفض خادم قديم مفتاح RSA لديك اليوم؟ حرّر الجلسة وأوقف محرك SSH المدمج ضمن Advanced SSH: عندها يتولى OpenSSH الخاص بنظامك الاتصال. هل يتعلق الخطأ بمفتاح المضيف؟ في مقالنا عن &lt;a href=&quot;https://myxterm.org/ar/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;“no matching host key type found”&lt;/a&gt; الأسطر التي تحتاج إليها.&lt;/p&gt;
+&lt;p&gt;إذا كان زر التحديث لا يستجيب، فنزّل 1.0.1 من &lt;a href=&quot;https://myxterm.org/ar/download&quot;&gt;صفحة التنزيل&lt;/a&gt;. وتوجد إصدارات المعاينة من أحدث الشيفرة في &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt;. وهي للتجربة، لا لخوادم الإنتاج.&lt;/p&gt;
+&lt;p&gt;هل لديك جهاز قديم لا يصل إليه MyXterm؟ &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;افتح issue&lt;/a&gt; أو اكتب في &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. ونصلح الأمور عادةً خلال ساعات إلى أيام.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0، الإصدار المستقر: ما الجديد</title>
     <id>tag:myxterm.org,2026-12-27:ar/news/myxterm-1-0-0</id>

@@ -51,7 +51,7 @@ const CONTEXT: &str = "TextInput";
 /// The field's right-click menu while it is open (issue #332). The keyboard stays in the field (its owners watch its
 /// focus: a rename commits on blur, Fable M1); while the menu is open the field's context also names the menu, and
 /// the menu's bindings, registered after the field's, win over them.
-const MENU_CONTEXT: &str = "TextInputMenu";
+pub(crate) const MENU_CONTEXT: &str = "TextInputMenu";
 const CONTEXT_WITH_MENU: &str = "TextInput TextInputMenu";
 /// A name or path of the Files panel and the Commander ([`TextInput::names`]): a text field with keys of its own.
 const NAME_CONTEXT: &str = "NameField";
@@ -83,6 +83,72 @@ impl MenuRow {
             MenuRow::SelectAll => has_text,
         }
     }
+}
+
+/// The panel of a field's menu, without its rows and without what closes it. The password field has the same one.
+pub(crate) fn menu_panel() -> gpui::Stateful<gpui::Div> {
+    div()
+        .id("text-input-menu")
+        .role(gpui::Role::Menu)
+        // A menu in the UI font, also under a monospace field.
+        .font_family(theme::UI_FONT)
+        .aria_label(tr!(ctx = "text field menu name", "Edit"))
+        .occlude()
+        .min_w(px(180.0))
+        .p_1()
+        .bg(c(color::RAISED))
+        .border_1()
+        .border_color(c(color::BORDER))
+        .rounded(px(size::R_LG))
+        .shadow(theme::elevation(2))
+        .flex()
+        .flex_col()
+}
+
+/// One row of a field's menu, without its click.
+pub(crate) fn menu_row(
+    id: &'static str,
+    label: &'static str,
+    keys: &'static str,
+    on: bool,
+    current: bool,
+) -> gpui::Stateful<gpui::Div> {
+    div()
+        .id(id)
+        .debug_selector(move || id.to_string())
+        .role(gpui::Role::MenuItem)
+        .aria_label(label)
+        .aria_keyshortcuts(keys)
+        .aria_selected(current)
+        .when(current, |d| d.aria_active_descendant())
+        .when(!on, |d| {
+            d.aria_description(tr!(ctx = "text field menu", "Unavailable"))
+        })
+        .h(px(28.0))
+        .px_2()
+        .flex()
+        .items_center()
+        .gap_2()
+        .rounded(px(size::R_MD))
+        .text_size(px(size::UI_TEXT))
+        .text_color(c(color::TEXT))
+        // Greyed, not hidden: the menu keeps its shape.
+        .when(!on, |d| d.opacity(0.45))
+        .when(current, |d| d.bg(c(color::HOVER)))
+        .when(on, |d| d.cursor_pointer().hover(|s| s.bg(c(color::HOVER))))
+        .child(div().flex_1().whitespace_nowrap().child(label))
+        .child(crate::workspace::menu_shortcut(keys))
+}
+
+/// The menu at `at`, above everything (a dialog's field can sit near the window's edge).
+pub(crate) fn menu_layer(at: Point<Pixels>, panel: impl IntoElement) -> gpui::Deferred {
+    gpui::deferred(
+        gpui::anchored()
+            .position(at)
+            .snap_to_window_with_margin(px(8.0))
+            .child(panel),
+    )
+    .with_priority(3)
 }
 
 /// The next enabled row from `from` in direction `step` (+1 / -1), wrapping; `from` itself when no other is.
@@ -204,6 +270,8 @@ pub fn key_bindings() -> Vec<KeyBinding> {
     }
     // Issue #332: Shift+F10 opens a field's menu (the Menu key too: a key listener, its name differs by OS).
     b.push(KeyBinding::new("shift-f10", OpenMenu, k));
+    // A password field's menu has one row, Paste, and the same keys.
+    b.push(KeyBinding::new("shift-f10", OpenMenu, Some("SecureInput")));
     let m = Some(MENU_CONTEXT);
     b.extend([
         KeyBinding::new("up", MenuUp, m),
@@ -564,27 +632,11 @@ impl TextInput {
     /// The open menu, drawn above everything (a dialog's field can sit near the window's edge).
     fn menu_box(&self, at: Point<Pixels>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let enabled = self.menu_enabled();
-        let mut rows = div()
-            .id("text-input-menu")
-            .role(gpui::Role::Menu)
-            // A menu in the UI font, also under a monospace field.
-            .font_family(theme::UI_FONT)
-            .aria_label(tr!(ctx = "text field menu name", "Edit"))
-            .on_mouse_down_out(cx.listener(|input, _, _, cx| {
-                // The field still has the keyboard; the click's own target takes it if it is focusable.
-                input.menu = None;
-                cx.notify();
-            }))
-            .occlude()
-            .min_w(px(180.0))
-            .p_1()
-            .bg(c(color::RAISED))
-            .border_1()
-            .border_color(c(color::BORDER))
-            .rounded(px(size::R_LG))
-            .shadow(theme::elevation(2))
-            .flex()
-            .flex_col();
+        let mut rows = menu_panel().on_mouse_down_out(cx.listener(|input, _, _, cx| {
+            // The field still has the keyboard; the click's own target takes it if it is focusable.
+            input.menu = None;
+            cx.notify();
+        }));
         for (i, row) in MENU_ROWS.into_iter().enumerate() {
             let (id, label, keys) = match row {
                 MenuRow::Cut => (
@@ -610,46 +662,13 @@ impl TextInput {
             };
             let on = enabled[i];
             let current = on && i == self.menu_cursor;
-            rows = rows.child(
-                div()
-                    .id(id)
-                    .role(gpui::Role::MenuItem)
-                    .aria_label(label)
-                    .aria_keyshortcuts(keys)
-                    .aria_selected(current)
-                    .when(current, |d| d.aria_active_descendant())
-                    .when(!on, |d| {
-                        d.aria_description(tr!(ctx = "text field menu", "Unavailable"))
-                    })
-                    .h(px(28.0))
-                    .px_2()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .rounded(px(size::R_MD))
-                    .text_size(px(size::UI_TEXT))
-                    .text_color(c(color::TEXT))
-                    // Greyed, not hidden: the menu keeps its shape.
-                    .when(!on, |d| d.opacity(0.45))
-                    .when(current, |d| d.bg(c(color::HOVER)))
-                    .when(on, |d| {
-                        d.cursor_pointer()
-                            .hover(|s| s.bg(c(color::HOVER)))
-                            .on_click(cx.listener(move |input, _, window, cx| {
-                                input.run_menu_row(row, window, cx)
-                            }))
-                    })
-                    .child(div().flex_1().whitespace_nowrap().child(label))
-                    .child(crate::workspace::menu_shortcut(keys)),
-            );
+            rows = rows.child(menu_row(id, label, keys, on, current).when(on, |d| {
+                d.on_click(
+                    cx.listener(move |input, _, window, cx| input.run_menu_row(row, window, cx)),
+                )
+            }));
         }
-        gpui::deferred(
-            gpui::anchored()
-                .position(at)
-                .snap_to_window_with_margin(px(8.0))
-                .child(rows),
-        )
-        .with_priority(3)
+        menu_layer(at, rows)
     }
 
     fn move_to(&mut self, offset: usize, window: &Window, cx: &mut Context<Self>) {
@@ -1280,7 +1299,7 @@ impl TextInput {
     }
 
     fn lets_in(&self, cx: &mut Context<Self>) -> bool {
-        let ok = self.gate.as_ref().is_none_or(|g| g(cx));
+        let ok = !crate::held_key::rests(cx) && self.gate.as_ref().is_none_or(|g| g(cx));
         if !ok {
             cx.notify();
         }

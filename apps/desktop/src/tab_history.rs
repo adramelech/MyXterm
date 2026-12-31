@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
 
 /// The setting's id (settings_page.rs): a policy that locks it turns it off, never on.
-pub(super) const SETTING: &str = "tab_history";
+pub(crate) const SETTING: &str = "tab_history";
 
 /// The tab's history file, for the lines in the user's rc file.
 const VAR: &str = "MYXTERM_HISTORY";
@@ -23,8 +23,9 @@ pub(super) const ZSH_LINES: &str = "if [ -n \"$MYXTERM_HISTORY\" ]; then HISTFIL
 /// tcsh saves nothing without `savehist` (row 13).
 pub(super) const TCSH_LINES: &str = "if ($?MYXTERM_HISTORY) then\n  if (\"$MYXTERM_HISTORY\" != \"\") then\n    set savehist = (10000 merge)\n    set histfile = \"$MYXTERM_HISTORY\"\n  endif\n  unsetenv MYXTERM_HISTORY\nendif\n";
 
-/// The setting works here: Git Bash and the rest on Windows are not verified (review, "smaller first step").
-pub(super) const HERE: bool = cfg!(unix);
+/// The setting works here: Git Bash and the rest on Windows are not verified (review, "smaller first step"), and the App
+/// Store edition has no local tabs.
+pub(super) const HERE: bool = cfg!(unix) && !crate::edition::STORE;
 
 #[derive(Default)]
 struct State {
@@ -463,6 +464,10 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "starts a shell: this edition has no local terminal"
+    )]
     fn a_saved_tab_comes_back_with_its_own_history() {
         hosts_ui_tests::in_profile("workspace::tab_history::tests::saved_tab_child");
     }
@@ -528,6 +533,10 @@ mod tests {
     /// user only, and the next shell with that file has them.
     #[cfg(unix)]
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "starts a shell: this edition has no local terminal"
+    )]
     fn bash_keeps_the_commands_of_a_closed_tab() {
         use std::time::{Duration, Instant};
         let Some(bash) = ["/bin/bash", "/usr/bin/bash"]

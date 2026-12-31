@@ -1,0 +1,4 @@
+/* The question macOS asks at the first connection in the local network. */
+"NSLocalNetworkUsageDescription" = "MyXterm se conecta a los servidores, escritorios y dispositivos de su red local que usted elija, y los busca cuando usted inicia un análisis de red.";
+/* The question macOS asks when the Downloads folder is opened for the first time. */
+"NSDownloadsFolderUsageDescription" = "MyXterm muestra los archivos de Descargas junto a los de sus servidores y copia entre ellos.";

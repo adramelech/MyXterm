@@ -21,15 +21,16 @@ pub(super) struct PastePick {
 }
 
 fn rows(texts: &[Arc<str>]) -> Vec<PickItem> {
-    let row = |id: String, label: String, detail: Option<String>, icon| PickItem {
-        id: id.into(),
-        label: label.into(),
-        detail: detail.map(Into::into),
-        swatch: None,
-        font: None,
-        icon,
-        words: None,
-    };
+    let row =
+        |id: String, label: String, detail: Option<String>, icon: Option<&'static str>| PickItem {
+            id: id.into(),
+            label: label.into(),
+            detail: detail.map(Into::into),
+            swatch: None,
+            font: None,
+            icon: icon.map(Into::into),
+            words: None,
+        };
     let mut out: Vec<_> = (texts.iter().enumerate())
         .map(|(i, t)| {
             let (first, more) = pastes::row(t);

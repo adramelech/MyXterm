@@ -5,9 +5,71 @@
   <id>tag:myxterm.org,2026:news-de</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/de/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/de/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Bald in MyXterm: RDP zu Windows Server 2012 R2, SSH-Sitzungen nur für Dateien</title>
+    <id>tag:myxterm.org,2026-12-30:de/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/de/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>Fertig nach MyXterm 1.0.1: Remotedesktop zu alten Windows-Servern, SSH-Sitzungen nur für Dateien und das Ersetzen eines geänderten Zertifikats.</summary>
+    <content type="html">&lt;p&gt;Drei Tage nach &lt;a href=&quot;https://myxterm.org/de/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; ist die Liste für die nächste Version gewachsen. Vieles davon hat @bolausson geschrieben. In einer veröffentlichten Version steckt noch nichts: 1.0.1 ist weiterhin die neueste.&lt;/p&gt;
+&lt;h2 id=&quot;neu&quot;&gt;Neu&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH-Sitzungen, die nur Dateien öffnen&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). Manche Konten dürfen Dateien übertragen, bekommen aber kein Terminal. MyXterm verlangte zuerst ein Terminal, und die Sitzung endete mit einem Fehler. Jetzt öffnet „Öffnen als: Nur Dateien“ im Sitzungseditor direkt die beiden Dateifenster. Schließt ein Server das Terminal sofort, bietet der Tab an, die Dateien zu öffnen.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ein geändertes Zertifikat ersetzen&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). Windows erneuert sein Remotedesktop-Zertifikat etwa alle sechs Monate. MyXterm hält dann zu Recht an, aber zum Weitermachen mussten Sie eine Datei bearbeiten. Jetzt gibt es dort „Zertifikat ersetzen…“: MyXterm zeigt beide Fingerabdrücke und fragt noch einmal nach. Bei einem PROD-Host tippen Sie das Ende des neuen Fingerabdrucks ein. Das gilt für RDP, RD-Gateway, FTPS und S3.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Mehr Platz im Fenster&lt;/strong&gt;, von @bolausson. Sitzungsliste und Dateibereich haben einen Griff zum Ausblenden und für die Breite (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;), die Übertragungsliste hat eine eigene Höhe (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;), und eine kompakte Sitzungsliste zeigt mehr Zeilen (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Weniger suchen&lt;/strong&gt;, von @bolausson. Ordner und gespeicherte Anmeldung einer Sitzung wählen Sie aus einer durchsuchbaren Liste (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;), und ein Untermenü enthält alle Importe (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Text aus Meldungen kopieren&lt;/strong&gt;, von @bolausson: einen Fehler oder einen Fingerabdruck, direkt aus der Meldung (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;behoben&quot;&gt;Behoben&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Remotedesktop zu Windows Server 2012 R2 und 2008 R2&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;). Mit dem Zertifikat, das Windows selbst erstellt, bieten diese Server nur ältere Verschlüsselungen an, und die Verbindung endete beim TLS-Handshake. MyXterm bietet jetzt eine davon als letzte Wahl an, neuere Server nutzen also weiter die besseren. Der Tab zeigt dann „Alte Verschlüsselung“. Windows Server 2008 R2 braucht außerdem Microsofts Update KB3080079.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Das Schließen eines Tabs konnte einen Kopiervorgang abbrechen&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;), behoben von @bolausson. War die Shell beendet, während noch Dateien kopiert wurden, schloss sich der Tab ohne Rückfrage. Jetzt fragt er nach.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lesbare Farben&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). Text auf farbigem Hintergrund, etwa in Midnight Commander oder htop, ist in jedem Farbschema lesbar.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;noch-nicht-getestet&quot;&gt;Noch nicht getestet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Die RDP-Korrektur wurde mit einem Windows Server 2022 geprüft, der auf die Verschlüsselungen von 2012 R2 beschränkt war, nicht mit einem echten 2012 R2 oder 2008 R2.&lt;/li&gt;
+&lt;li&gt;Das Ersetzen eines Zertifikats wurde von Hand mit FTPS und Remotedesktop ausprobiert, nicht mit RD-Gateway oder S3.&lt;/li&gt;
+&lt;li&gt;Die Höhe der Übertragungsliste, die kompakte Liste, das Kopieren aus Meldungen und die Rückfrage beim Schließen wurden von Hand nur unter Windows 11 ausprobiert.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;bis-zur-nächsten-version&quot;&gt;Bis zur nächsten Version&lt;/h2&gt;
+&lt;p&gt;Bricht ein alter Windows-Server die Verbindung heute ab? Klicken Sie im Remotedesktop-Tab auf „Im System-Client öffnen“: Dann verbindet sich das Programm Ihres Systems. Hat sich ein Zertifikat geändert, vergleichen Sie zuerst den Fingerabdruck. Die Meldung nennt die Zeile, die aus &lt;code&gt;cert_pins.txt&lt;/code&gt; entfernt werden muss.&lt;/p&gt;
+&lt;p&gt;Remotedesktop in MyXterm ist neu für Sie? Lesen Sie über &lt;a href=&quot;https://myxterm.org/de/articles/free-rdp-client-mac&quot;&gt;RDP auf dem Mac&lt;/a&gt; oder &lt;a href=&quot;https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux&quot;&gt;über ein RD-Gateway&lt;/a&gt;. Um Dateien geht es in &lt;a href=&quot;https://myxterm.org/de/articles/sftp-side-panel-ssh-terminal&quot;&gt;SFTP neben dem Terminal&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Läuft bei Ihnen noch ein echter Windows Server 2012 R2? Schreiben Sie uns in den &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;, wie es klappt, oder &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;eröffnen Sie ein Issue&lt;/a&gt;. Korrekturen kommen meist innerhalb von Stunden bis Tagen.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Nach MyXterm 1.0.1: RSA-Schlüssel auf sehr alten Servern, kürzere Sitzungsliste</title>
+    <id>tag:myxterm.org,2026-12-28:de/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/de/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Fertig für die Version nach MyXterm 1.0.1: RSA-Schlüssel auf Servern vor OpenSSH 7.2, einklappbare Gruppen in der Sitzungsliste und fünf Korrekturen.</summary>
+    <content type="html">&lt;p&gt;Einen Tag nach &lt;a href=&quot;https://myxterm.org/de/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; sind die ersten Änderungen für die nächste Version fertig. Die meisten gehen auf Menschen zurück, die uns geschrieben haben. In einer veröffentlichten Version stecken sie noch nicht: 1.0.1 ist weiterhin die neueste.&lt;/p&gt;
+&lt;h2 id=&quot;neu&quot;&gt;Neu&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Gruppen der Sitzungsliste einklappen.&lt;/strong&gt; Klicken Sie in der Seitenleiste auf Lokal, Favoriten oder &lt;code&gt;~/.ssh/config&lt;/code&gt;, und die Gruppe klappt ein. Bei einer langen &lt;code&gt;~/.ssh/config&lt;/code&gt; haben Sie Ihre eigenen Ordner wieder im Blick. Die Zahl der Sitzungen bleibt sichtbar, ein Filter findet auch Eingeklapptes, und der nächste Start merkt es sich. In der Befehlspalette gibt es dasselbe als „… ein- oder ausklappen“. Eine Sitzung, die Sie nicht sehen, ist nicht mehr ausgewählt, also kann Entf sie nicht aus Versehen treffen. Geschrieben von @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;behoben&quot;&gt;Behoben&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;RSA-Schlüssel auf sehr alten SSH-Servern&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;). Server vor OpenSSH 7.2 sagen nicht, welche Signaturen sie annehmen. Die eigene SSH-Engine von MyXterm signierte dann mit SHA-256, auch wenn „SHA-1-Signaturen mit meinem RSA-Schlüssel (ssh-rsa)“ eingeschaltet war, und der alte Server lehnte den Schlüssel ab. Jetzt wirkt der Schalter auch dort. Er ist standardmäßig aus und gilt je Sitzung, weil SHA-1 schwach ist. Wird ein Schlüssel abgelehnt, nennt die Meldung den Schalter.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ein Update-Knopf ohne Wirkung&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;). Unter Windows installiert MyXterm keine Updates, solange es als Administrator läuft, und bei ausgeschalteter Benutzerkontensteuerung ist das immer so. Die Seite „Updates“ sagt das jetzt und bietet den Download im Browser an.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Drei Fehler bei der Tastatur&lt;/strong&gt;, gefunden und behoben von @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;). Nach dem Schließen der Benachrichtigungsliste landet das Getippte wieder im Terminal. „Nur zusehen“ behält, was Sie im Feld „Text verfassen…“ geschrieben hatten, und dieselbe Taste entsperrt den Bereich. Ein zu lang gehaltenes Esc am Ende des Kopiermodus erreicht das Programm nicht mehr.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;verbessert&quot;&gt;Verbessert&lt;/h2&gt;
+&lt;p&gt;Der &lt;strong&gt;Netzwerkscan&lt;/strong&gt; fragt stumme Geräte per Ping, wenn er die ARP-Tabelle nicht lesen kann, also die Liste der Geräte im lokalen Netz, die der Computer führt. Bisher ließ er sie weg.&lt;/p&gt;
+&lt;h2 id=&quot;noch-nicht-getestet&quot;&gt;Noch nicht getestet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Das Einklappen wurde von Hand nur unter Windows 11 ausprobiert. Für Linux gibt es automatische Tests, macOS wurde nicht ausprobiert.&lt;/li&gt;
+&lt;li&gt;Die RSA-Korrektur wurde mit einem echten OpenSSH 6.8 geprüft, nicht mit alten Switches oder Routern.&lt;/li&gt;
+&lt;li&gt;Für die Update-Seite, den Netzwerkscan und die Tastatur können wir noch keinen Versuch von Hand melden.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;bis-zur-nächsten-version&quot;&gt;Bis zur nächsten Version&lt;/h2&gt;
+&lt;p&gt;Lehnt ein alter Server Ihren RSA-Schlüssel heute ab? Bearbeiten Sie die Sitzung und schalten Sie unter „Erweitertes SSH“ die eingebaute SSH-Engine aus: Dann baut das OpenSSH Ihres Systems die Verbindung auf. Betrifft der Fehler stattdessen den Host-Schlüssel? Die nötigen Zeilen stehen in unserem Artikel zu &lt;a href=&quot;https://myxterm.org/de/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;„no matching host key type found“&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Tut der Update-Knopf nichts, holen Sie 1.0.1 von der &lt;a href=&quot;https://myxterm.org/de/download&quot;&gt;Downloadseite&lt;/a&gt;. Vorschau-Builds mit dem neuesten Code liegen auf &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt;. Sie sind zum Ausprobieren da, nicht für produktive Hosts.&lt;/p&gt;
+&lt;p&gt;Haben Sie ein altes Gerät, das MyXterm nicht erreicht? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Eröffnen Sie ein Issue&lt;/a&gt; oder schreiben Sie in den &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. Korrekturen kommen meist innerhalb von Stunden bis Tagen.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0, das stabile Release: was neu ist</title>
     <id>tag:myxterm.org,2026-12-27:de/news/myxterm-1-0-0</id>

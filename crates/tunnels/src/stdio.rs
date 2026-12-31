@@ -13,9 +13,12 @@
 //! - [`ssh_failure`] and [`StderrTail`]: ssh's last stderr lines (8 of at most 200 characters), read all the time,
 //!   matched by whole fixed lines where ssh's wording is fixed.
 //! - [`carry`]: the same stream for a client inside the app (Telnet, TUN-101): blocking reads with a time limit.
+//! - `inside`: the same three pipes and guard with the bytes carried inside this process.
 //! - [`relay`]: the tab's whole tunnel lifetime: relay threads, the first-byte timer and how the tunnel ended.
 
 pub mod carry;
+#[cfg(unix)]
+pub mod inside;
 pub mod relay;
 
 use crate::{SshVia, ValidationError, err, host_port, valid_host};
@@ -140,7 +143,11 @@ pub fn stdio_args(
 
 /// The system OpenSSH client, or `None` (the tab then says it is missing). Never looked up in `PATH`: a program
 /// planted earlier in `PATH` would get the tunnel's keys and agent.
+/// None in the Mac App Store edition, which starts no other programs (the built-in engine carries the stream there).
 pub fn stdio_program() -> Option<PathBuf> {
+    if myxterm_paths::MAC_APP_STORE {
+        return None;
+    }
     stdio_program_in(&candidates())
 }
 
@@ -158,6 +165,10 @@ fn candidates() -> Vec<PathBuf> {
     }
     #[cfg(not(windows))]
     {
+        // The App Store edition starts none: its streams are made by the built-in engine.
+        if myxterm_paths::MAC_APP_STORE {
+            return Vec::new();
+        }
         vec![PathBuf::from("/usr/bin/ssh")]
     }
 }
@@ -235,6 +246,8 @@ pub fn spawn_stdio(program: &Path, args: &[String]) -> std::io::Result<StdioChil
         guard: TunnelGuard {
             child: Mutex::new(Some(child)),
             status: Mutex::new(None),
+            #[cfg(unix)]
+            inside: None,
             #[cfg(windows)]
             job: Mutex::new(Some(job)),
         },
@@ -247,6 +260,9 @@ pub struct TunnelGuard {
     child: Mutex<Option<Child>>,
     /// How ssh exited by itself (never the status after our own signal).
     status: Mutex<Option<ExitStatus>>,
+    /// No process: the stream is carried inside this one.
+    #[cfg(unix)]
+    inside: Option<inside::Held>,
     #[cfg(windows)]
     job: Mutex<Option<win32job::Job>>,
 }
@@ -258,6 +274,10 @@ impl TunnelGuard {
 
     /// Waits up to `limit` for ssh to exit by itself; its status if it did.
     pub fn wait_exit(&self, limit: Duration) -> Option<ExitStatus> {
+        #[cfg(unix)]
+        if let Some(i) = &self.inside {
+            return i.wait(limit);
+        }
         let deadline = Instant::now() + limit;
         loop {
             {
@@ -284,6 +304,10 @@ impl TunnelGuard {
 
     /// TERM to the group, up to `grace` for it to go, then KILL, and the child reaped. The status is not read.
     pub fn terminate(&self, grace: Duration) {
+        #[cfg(unix)]
+        if let Some(i) = &self.inside {
+            return i.terminate(grace);
+        }
         let Some(mut child) = lock(&self.child).take() else {
             return;
         };

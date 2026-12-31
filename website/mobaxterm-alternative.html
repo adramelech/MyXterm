@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script src="/assets/lightbox.js" defer></script>
+  <script src="/assets/video.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "MobaXterm alternative", "item": "https://myxterm.org/mobaxterm-alternative"}]}, {"@type": "WebPage", "name": "A free, open-source MobaXterm alternative for Windows, macOS and Linux", "url": "https://myxterm.org/mobaxterm-alternative", "about": {"@id": "https://myxterm.org/#app"}}]}</script>
 </head>
 <body>
@@ -79,6 +80,7 @@
       <p data-i18n="fact" class="lede">MyXterm is a free, open-source (Apache-2.0) program of the same kind as MobaXterm: saved sessions in a sidebar, SSH terminals in tabs, an SFTP panel beside the terminal, tunnels, RDP, VNC and serial consoles. It runs on macOS and Linux as well as Windows, has no limit on sessions or tunnels, and imports your MobaXterm sessions and, if you choose, the passwords saved with them.</p>
       <p data-i18n="fact"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <data class="rel" value="v1.0.1">v1.0.1</data> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</p>
       <div class="actions"><a class="btn btn-primary" href="/download">Download MyXterm for free</a> <a class="btn" href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></div>
+      <p>Want to see other programs as well? <a href="/articles/best-mobaxterm-alternatives">Best MobaXterm alternatives: 10 programs compared</a>.</p>
       <!-- shot:v1-workstation -->
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png" aria-label="View the full MyXterm window"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" fetchpriority="high" alt="MyXterm: the session tree on the left, an SSH terminal in the middle and the Files panel (SFTP) on the right."></picture></a><figcaption>Session tree, SSH terminal and Files panel in one window. <span class="view-hint">View full window</span></figcaption></figure>
       <!-- /shot -->
@@ -134,6 +136,9 @@
         <li><strong>The source code</strong>, under a licence that lets you read, change and build it.</li>
       </ul>
       <p><a href="/features">Everything MyXterm can do</a></p>
+      <!-- shot:v1-split-prod-dark -->
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="View full window: Four terminal panes in one MyXterm tab, each with a strip that names its host; one is marked PROD."><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Four terminal panes in one MyXterm tab, each with a strip that names its host; one is marked PROD."></picture></a><figcaption>Four hosts in one tab. <span class="view-hint">View full window</span></figcaption></figure>
+      <!-- /shot -->
 
       <h2 id="table">Feature by feature</h2>
       <p data-i18n="fact" class="small muted">MobaXterm column: what Mobatek's own pages say, each cell linked to its page, as read on 27 November 2026 (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/research/MOBAXTERM_FEATURE_MATRIX.md">research notes</a>). It may have changed since. MyXterm column: version 1.0.0, 27 December 2026. Most MyXterm functions have automated tests; which ones were tried in the running app is in the <a href="/docs/changelog">release notes</a>, and the state of each one is in <a href="/docs/features">Feature status by ID</a>.</p>
@@ -191,10 +196,15 @@
         <li>If you want the saved passwords too, say so when MyXterm offers it and type your MobaXterm master password. They go into the keychain of your system; the master password is not stored.</li>
         <li>Mark your production hosts as PROD, so their panes carry the strip.</li>
       </ol>
+      <!-- shot:v1-import-menu-dark -->
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-import-menu-dark.png" aria-label="View full window: The Import menu on the Hosts page of MyXterm: MobaXterm is the first entry, then PuTTY, SecureCRT, Xshell, WindTerm, a CSV table and other programs."><picture><source type="image/webp" srcset="/assets/shots1120/v1-import-menu-dark.webp"><img src="/assets/shots1120/v1-import-menu-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The Import menu on the Hosts page of MyXterm: MobaXterm is the first entry, then PuTTY, SecureCRT, Xshell, WindTerm, a CSV table and other programs."></picture></a><figcaption>The import starts on the Hosts page. <span class="view-hint">View full window</span></figcaption></figure>
+      <!-- /shot -->
       <p><a href="/articles/move-mobaxterm-sessions-to-mac-linux">Moving MobaXterm sessions to a Mac or to Linux, step by step</a></p>
 
       <h2 id="why">On a Mac or on Linux</h2>
       <p data-i18n="fact">Mobatek makes MobaXterm for Windows. MyXterm is a native program on macOS, Windows and Linux with the same windows and panels, and with <kbd>&#8984;</kbd> on a Mac where the others use <kbd>Ctrl+Shift</kbd>. A team with mixed computers can use one program and <a href="/articles/team-folders-shared-ssh-sessions">share its sessions through a folder</a>, without the passwords. <a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a> looks at other programs for macOS as well; <a href="/articles/mobaxterm-alternative-windows">MobaXterm alternatives for Windows</a> does it for Windows.</p>
+      <div class="video"><a class="video-cover" href="https://www.youtube.com/watch?v=epRMbLj5bOk" data-video="epRMbLj5bOk" rel="noopener"><img src="/assets/video/mobaxterm-for-mac-en.webp" width="1120" height="630" loading="lazy" decoding="async" alt="Video: is there a MobaXterm for Mac?"><span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span><span class="video-time" dir="ltr" data-i18n="skip">0:37</span></a><script type="application/ld+json" data-i18n="skip">{"@context": "https://schema.org", "@type": "VideoObject", "name": "MobaXterm for Mac: does it exist? The free alternative for macOS", "description": "No, there is no MobaXterm for Mac: Mobatek makes it for Windows. MyXterm is a free, open-source program for macOS with the same idea: sessions on the left, terminals in tabs, the files of the server beside them, and RDP, VNC, tunnels and serial in the same window.", "thumbnailUrl": "https://myxterm.org/assets/video/mobaxterm-for-mac-en.webp", "uploadDate": "2026-12-29T06:00:20-08:00", "duration": "PT37S", "embedUrl": "https://www.youtube-nocookie.com/embed/epRMbLj5bOk", "url": "https://www.youtube.com/watch?v=epRMbLj5bOk", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script></div>
+      <p class="small muted">Is there a MobaXterm for Mac? The answer in 37 seconds, in English.</p>
 
       <h2 id="faq">Questions</h2>
       <h3>Does MyXterm limit sessions or tunnels as MobaXterm Home does?</h3>
@@ -210,6 +220,7 @@
       <h3>What does MobaXterm do that MyXterm does not?</h3>
       <p data-i18n="fact">It has a mature X server, recorded macros, plugins, built-in network servers, a text editor and a bundled set of Unix commands. <a href="#lacks">The full list is above</a>.</p>
 
+      <p><a href="/articles/best-mobaxterm-alternatives">Best MobaXterm alternatives: 10 programs compared</a></p>
       <p data-i18n="fact"><a href="/alternatives">Twelve more programs compared</a> &middot; <a href="/alternatives#nyaterm">NyaTerm and MyXterm side by side</a> &middot; Free SSH client for <a href="/download-macos">Mac</a>, <a href="/download-linux">Linux</a> and <a href="/download-windows">Windows</a> &middot; <a href="/faq">All questions</a></p>
     </div>
   </main>
@@ -257,7 +268,7 @@
       <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-30">2026-12-30</time></p>
     </div>
   </footer>
 </body>

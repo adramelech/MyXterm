@@ -15,15 +15,27 @@ pub struct Cmd {
     pub action: fn() -> Box<dyn gpui::Action>,
     /// Shown in its menu. `false`: palette only (a menu is at its 12-row cap).
     pub menu: bool,
+    /// In its menu's one submenu ([`side_title`]) under this name, instead of a row of its own (`menu` is `false`).
+    pub side: Option<&'static str>,
+}
+
+/// The title of the submenu of a menu's [`Cmd::side`] commands.
+pub fn side_title(menu: &str) -> &'static str {
+    match menu {
+        SESSION => tr!(ctx = "menu title", "Import from"),
+        VIEW => tr!(ctx = "menu title", "Theme"),
+        _ => "", // l10n: not-ui no other menu has a submenu
+    }
 }
 
 /// The rows of the menus in groups, in the order the menus show them: every menu, drawn here or by macOS, puts a line
-/// between two groups. A table of its own, by command id: what a command is stays in [`commands`].
+/// between two groups. A table of its own, by command id: what a command is stays in [`commands`]. A submenu is here by
+/// its first command.
 const MENU_GROUPS: &[&[&str]] = &[
     // Session
     &["a-new", "a-connect", "a-local", "a-hosts"],
     &["a-edit", "a-dup", "a-actions"],
-    &["a-imp-moba", "a-imp-putty", "a-imp-crt"],
+    &["a-imp-moba"],
     // Close alone: never beside Reconnect (MENU_GROUPS_R1 M1).
     &["a-reconnect"],
     &["a-close"],
@@ -34,14 +46,15 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-clear"],
     &["a-palette"],
     // View
-    &["a-sidebar", "a-files", "a-history-panel", "a-bar-pin"],
-    &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
     &[
-        "a-theme-system",
-        "a-theme-dark",
-        "a-theme-light",
-        "a-theme-hc",
+        "a-sidebar",
+        "a-ssh-config",
+        "a-files",
+        "a-history-panel",
+        "a-bar-pin",
     ],
+    &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
+    &["a-theme-system"],
     &["a-fullscreen"],
     // Pane
     &["a-split-r", "a-split-d", "a-layout"],
@@ -69,7 +82,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     // Help
     &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
     &["a-notices", "a-updates", "a-check-updates"],
-    &["a-about"],
+    &["a-edition", "a-about"],
 ];
 
 /// The group of a menu row; `None` for a command [`MENU_GROUPS`] doesn't know.
@@ -77,10 +90,24 @@ fn group(id: &str) -> Option<usize> {
     MENU_GROUPS.iter().position(|g| g.contains(&id))
 }
 
-/// The rows of a menu (one of [`MENUS`]), in the order shown. A command without a group comes last.
+/// The commands in the submenu of a menu, in the order shown.
+pub fn side_rows(menu: &str) -> Vec<Cmd> {
+    let all = commands().into_iter();
+    all.filter(|c| c.section == menu && c.side.is_some())
+        .collect()
+}
+
+/// The rows of a menu (one of [`MENUS`]), in the order shown. The one with a [`Cmd::side`] name stands for the submenu
+/// ([`side_title`], [`side_rows`]). A command without a group comes last.
 pub fn menu_rows(menu: &str) -> Vec<Cmd> {
-    let mut rows: Vec<Cmd> = (commands().into_iter())
-        .filter(|c| c.section == menu && c.menu)
+    menu_rows_of(commands(), menu)
+}
+
+pub(crate) fn menu_rows_of(all: Vec<Cmd>, menu: &str) -> Vec<Cmd> {
+    let mut submenu = false;
+    let mut rows: Vec<Cmd> = (all.into_iter())
+        .filter(|c| c.section == menu)
+        .filter(|c| c.menu || c.side.is_some() && !std::mem::replace(&mut submenu, true))
         // macOS has Settings… in the app menu.
         .filter(|c| !(crate::platform::IS_MAC && c.id == "a-settings"))
         .collect();
@@ -251,6 +278,11 @@ fn english_search_words(id: &str) -> Option<&'static str> {
 /// Every app command, grouped by `section` (one of [`MENUS`]) in menu order. The command bar, the menus, the macOS
 /// menu bar and the palette are all built from this one list.
 pub fn commands() -> Vec<Cmd> {
+    commands_of(crate::edition::STORE)
+}
+
+/// The commands of one edition (a parameter, so the App Store edition's list is tested in every build).
+pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
     macro_rules! c {
         ($id:literal, $sec:expr, $icon:literal, $label:expr, $action:expr) => {
             Cmd {
@@ -261,6 +293,7 @@ pub fn commands() -> Vec<Cmd> {
                 shortcut: crate::keybinds::label($id),
                 action: || Box::new($action),
                 menu: true,
+                side: None,
             }
         };
     }
@@ -270,6 +303,15 @@ pub fn commands() -> Vec<Cmd> {
             Cmd {
                 menu: false,
                 ..c!($($t)*)
+            }
+        };
+    }
+    // In the menu's submenu under this name.
+    macro_rules! i {
+        ($name:expr, $($t:tt)*) => {
+            Cmd {
+                side: Some($name),
+                ..p!($($t)*)
             }
         };
     }
@@ -290,6 +332,13 @@ pub fn commands() -> Vec<Cmd> {
             "gear",
             tr!("Edit selected session…"),
             EditSession
+        ),
+        p!(
+            "a-files-only",
+            SESSION,
+            "folder",
+            tr!(ctx = "session menu", "Open files only"),
+            OpenFilesOnly
         ),
         // #342 item 3 (MULTI_HOST_SPLIT.md §3a): the tree's selection as one split tab.
         p!(
@@ -320,40 +369,61 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Session actions…"),
             SessionActions
         ),
-        c!(
+        i!(
+            "MobaXterm…", // l10n: not-ui product name
             "a-imp-moba",
             SESSION,
             "import",
             tr!("Import from MobaXterm…"),
             ImportMobaXterm
         ),
-        c!(
+        i!(
+            "PuTTY…", // l10n: not-ui product name
             "a-imp-putty",
             SESSION,
             "import",
             tr!("Import from PuTTY…"),
             ImportPutty
         ),
-        c!(
+        i!(
+            "SecureCRT…", // l10n: not-ui product name
             "a-imp-crt",
             SESSION,
             "import",
             tr!("Import from SecureCRT…"),
             ImportSecureCrt
         ),
-        p!(
+        i!(
+            "Xshell…", // l10n: not-ui product name
             "a-imp-xsh",
             SESSION,
             "import",
             tr!("Import from Xshell…"),
             ImportXshell
         ),
-        p!(
+        i!(
+            "WindTerm…", // l10n: not-ui product name
             "a-imp-windterm",
             SESSION,
             "import",
             tr!("Import from WindTerm…"),
             ImportWindTerm
+        ),
+        i!(
+            tr!(ctx = "import source", "CSV table…"),
+            "a-imp-csv",
+            SESSION,
+            "import",
+            tr!("Import from a CSV table…"),
+            ImportCsv
+        ),
+        i!(
+            tr!(ctx = "import source", "Other programs…"),
+            "a-imp-other",
+            SESSION,
+            "import",
+            tr!("Import from another program…"),
+            ImportOther
         ),
         p!(
             "a-external-tools",
@@ -382,20 +452,6 @@ pub fn commands() -> Vec<Cmd> {
             "plus",
             tr!("Add many sessions…"),
             AddMany
-        ),
-        p!(
-            "a-imp-csv",
-            SESSION,
-            "import",
-            tr!("Import from a CSV table…"),
-            ImportCsv
-        ),
-        p!(
-            "a-imp-other",
-            SESSION,
-            "import",
-            tr!("Import from another program…"),
-            ImportOther
         ),
         p!(
             "a-exp-csv",
@@ -649,6 +705,35 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Sessions sidebar"),
             ToggleSidebar
         ),
+        c!(
+            "a-ssh-config",
+            VIEW,
+            "list",
+            tr!("Hosts from ~/.ssh/config"),
+            ToggleSshConfigHosts
+        ),
+        // The keyboard's way to a click on the header of a group in the sidebar.
+        p!(
+            "a-fold-local",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold Local"),
+            FoldLocal
+        ),
+        p!(
+            "a-fold-favorites",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold Favorites"),
+            FoldFavorites
+        ),
+        p!(
+            "a-fold-ssh-config",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold ~/.ssh/config"),
+            FoldSshConfig
+        ),
         // Issue #448: the keyboard's way to what dragging the sidebar's edge does.
         p!(
             "a-sidebar-wider",
@@ -678,6 +763,42 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Files panel"),
             ToggleFiles
         ),
+        // The keyboard's way to what dragging its handle does.
+        p!(
+            "a-files-wider",
+            VIEW,
+            "panel-right",
+            tr!("Widen the Files panel"),
+            WidenFiles
+        ),
+        p!(
+            "a-files-narrower",
+            VIEW,
+            "panel-right",
+            tr!("Narrow the Files panel"),
+            NarrowFiles
+        ),
+        p!(
+            "a-transfers-taller",
+            VIEW,
+            "panel-right",
+            tr!("Taller transfer list"),
+            TallerTransfers
+        ),
+        p!(
+            "a-transfers-shorter",
+            VIEW,
+            "panel-right",
+            tr!("Shorter transfer list"),
+            ShorterTransfers
+        ),
+        p!(
+            "a-transfers-fold",
+            VIEW,
+            "panel-right",
+            tr!("Fold or unfold transfers"),
+            FoldTransfers
+        ),
         // Issue #202.
         c!(
             "a-history-panel",
@@ -685,6 +806,14 @@ pub fn commands() -> Vec<Cmd> {
             "list",
             tr!("Commands, monitor, snippets"),
             ToggleHistoryPanel
+        ),
+        // SESS-128: palette only (View is at its 12-row cap); a page of the panel above.
+        p!(
+            "a-details",
+            VIEW,
+            "list",
+            tr!("Session details"),
+            ToggleSessionDetails
         ),
         // Palette only since the Commands panel went in (View is at its 12-row cap): also in Settings.
         p!(
@@ -750,22 +879,40 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Colours of all terminals\u{2026}"),
             TerminalColours
         ),
-        c!(
+        i!(
+            tr!(ctx = "theme", "System"),
             "a-theme-system",
             VIEW,
             "eye",
             tr!("Theme: follow system"),
             ThemeSystem
         ),
-        c!("a-theme-dark", VIEW, "eye", tr!("Theme: dark"), ThemeDark),
-        c!(
+        i!(
+            tr!(ctx = "theme menu", "Dark"),
+            "a-theme-dark",
+            VIEW,
+            "eye",
+            tr!("Theme: dark"),
+            ThemeDark
+        ),
+        i!(
+            tr!(ctx = "theme", "Graphite"),
+            "a-theme-graphite",
+            VIEW,
+            "eye",
+            tr!("Theme: graphite"),
+            ThemeGraphite
+        ),
+        i!(
+            tr!(ctx = "theme menu", "Light"),
             "a-theme-light",
             VIEW,
             "eye",
             tr!("Theme: light"),
             ThemeLight
         ),
-        c!(
+        i!(
+            tr!(ctx = "setting value", "High contrast"),
             "a-theme-hc",
             VIEW,
             "eye",
@@ -1227,6 +1374,20 @@ pub fn commands() -> Vec<Cmd> {
     if !crate::platform::IS_MAC {
         v.retain(|c| c.id != "a-xquartz");
     }
+    v.retain(|c| crate::edition::has_command(store, c.id));
+    if store {
+        let about = v.iter().position(|c| c.id == "a-about").unwrap_or(v.len());
+        v.insert(
+            about,
+            c!(
+                "a-edition",
+                HELP,
+                "info",
+                tr!("About this edition"),
+                AboutEdition
+            ),
+        );
+    }
     v
 }
 
@@ -1316,13 +1477,14 @@ const MAX_SETTINGS: usize = 6;
 
 /// The settings whose name matches `lowered`, or that have a search word starting with it. Their long help is not
 /// searched here: Settings' own search does that. Only those that Settings shows on this computer (BUG-304).
-fn setting_rows(
+pub(crate) fn setting_rows(
+    store: bool,
     lowered: &str,
     all: &[crate::workspace::settings_page::SettingDef],
 ) -> Vec<(i32, Item)> {
     let word = lowered.trim();
     let mut out: Vec<(i32, Item)> = (all.iter().enumerate())
-        .filter(|(_, d)| crate::workspace::settings_page::shown_here(d))
+        .filter(|(_, d)| crate::workspace::settings_page::shown_in(store, d))
         .filter_map(|(i, d)| {
             let (label, en) = (d.label.t(), d.label.en());
             let named = fuzzy_lowered(lowered, &label);
@@ -1352,7 +1514,11 @@ pub struct WorkspaceRow {
 /// The curated commands of the empty state (design review R3 P1), in this order.
 pub const EMPTY_COMMANDS: [&str; 6] = [
     "a-new",
-    "a-local",
+    if crate::edition::STORE {
+        "a-connect"
+    } else {
+        "a-local"
+    },
     "a-split-r",
     "a-files",
     "a-find",
@@ -1566,7 +1732,7 @@ pub fn items_with(query: &str, src: &Sources, hosts: &HostHits) -> (Vec<Item>, u
         .collect();
     snippets.sort_by_key(|a| std::cmp::Reverse(a.0));
     scored.extend(snippets);
-    scored.extend(setting_rows(&lowered, src.settings));
+    scored.extend(setting_rows(crate::edition::STORE, &lowered, src.settings));
     // Workspaces after every tab, command and host, so typing a host name never puts "open a workspace" first.
     let mut ws: Vec<(i32, Item)> = src
         .workspaces
@@ -1799,7 +1965,7 @@ mod tests {
                 d.label.en(),
                 words.split(',').next().unwrap_or("").into(),
             ] {
-                for (_, item) in setting_rows(&q.to_lowercase(), &SETTINGS) {
+                for (_, item) in setting_rows(crate::edition::STORE, &q.to_lowercase(), &SETTINGS) {
                     let Item::Setting(i) = item else {
                         panic!("not a setting");
                     };
@@ -1835,7 +2001,13 @@ mod tests {
             let pick = preselect(&rows, q, None, &|_| false);
             (ids(&rows, &cmds), pick)
         };
-        assert_eq!(find("histfile", &[]).0, ["set:tab_history"]);
+        // Local tabs have it, so not in the App Store edition.
+        let history: &[&str] = if crate::edition::STORE {
+            &[]
+        } else {
+            &["set:tab_history"]
+        };
+        assert_eq!(find("histfile", &[]).0, history);
         assert_eq!(
             find("wallpaper", &[]),
             (vec!["set:terminal_image".into()], Some(0))
@@ -1890,6 +2062,10 @@ mod tests {
             ("packet capture", "a-nettools"),
             ("scanner", "a-nettools"),
         ] {
+            if !crate::edition::has_command(crate::edition::STORE, id) {
+                assert!(find(q).is_empty(), "{q}");
+                continue;
+            }
             assert!(find(q).contains(&id.to_string()), "{q}: {:?}", find(q));
         }
         assert_eq!(find("credentials")[0], "a-creds", "a label comes first");
@@ -2061,6 +2237,12 @@ mod tests {
         assert_eq!(preselect(&hit, "x", None, &|_| false), Some(0));
     }
 
+    /// Those of `want` that this edition has.
+    fn here(want: &[&'static str]) -> Vec<&'static str> {
+        let has = |id: &&str| crate::edition::has_command(crate::edition::STORE, id);
+        want.iter().copied().filter(has).collect()
+    }
+
     #[test]
     fn empty_query_lists_tabs_by_recency_then_recent_hosts_then_six_commands() {
         let cmds = commands();
@@ -2089,7 +2271,7 @@ mod tests {
         assert_eq!(total, got.len());
         assert_eq!(
             ids(&got, &cmds),
-            [
+            here(&[
                 "tab:7",
                 "tab:6",
                 "tab:5",
@@ -2106,7 +2288,7 @@ mod tests {
                 "a-files",
                 "a-find",
                 "a-settings",
-            ]
+            ])
         );
         assert!(!ids(&got, &cmds).iter().any(|i| i.starts_with("a-imp")));
         // RC1 S5.07: an empty box selects nothing, not even the tab listed first, so Enter right after ⌘K does
@@ -2149,7 +2331,7 @@ mod tests {
         let (got, _) = items("", &src);
         assert_eq!(
             ids(&got, &cmds),
-            ["host:b", "a-new", "a-local", "a-files", "a-settings"]
+            here(&["host:b", "a-new", "a-local", "a-files", "a-settings"])
         );
         // A host first: nothing is preselected, Enter does nothing until the user chooses.
         assert_eq!(preselect(&got, "", None, &|_| false), None);
@@ -2539,7 +2721,9 @@ mod tests {
         for id in MENU_GROUPS.iter().copied().flatten() {
             assert!(seen.insert(id), "{id} twice");
             assert!(
-                rows.contains(id) || ["a-xquartz", "a-settings"].contains(id),
+                rows.contains(id)
+                    || ["a-xquartz", "a-settings", "a-edition"].contains(id)
+                    || !crate::edition::has_command(crate::edition::STORE, id),
                 "{id} is no menu row"
             );
         }
@@ -2609,6 +2793,30 @@ mod tests {
             let n = menu_rows(m).len();
             assert!(n <= 12, "{m} has {n} rows: menus must not scroll");
         }
+        // A submenu is in one piece, and complete.
+        let side = |menu: &str| {
+            let first = cmds
+                .iter()
+                .position(|c| c.section == menu && c.side.is_some());
+            let names = cmds[first.expect("a submenu")..].iter();
+            assert!(!side_title(menu).is_empty());
+            names.map_while(|c| c.side).collect::<Vec<_>>()
+        };
+        let programs = [
+            "MobaXterm…",
+            "PuTTY…",
+            "SecureCRT…",
+            "Xshell…",
+            "WindTerm…",
+            "CSV table…",
+            "Other programs…",
+        ];
+        assert_eq!(side(SESSION), programs);
+        assert_eq!(
+            side(VIEW),
+            ["System", "Dark", "Graphite", "Light", "High contrast"]
+        );
+        assert_eq!(cmds.iter().filter(|c| c.side.is_some()).count(), 12);
         for c in &cmds {
             assert!(
                 c.label.chars().count() <= 28,

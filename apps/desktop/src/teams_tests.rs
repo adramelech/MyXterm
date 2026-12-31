@@ -729,6 +729,14 @@ fn notes_child(cx: &mut TestAppContext) {
     look(&ws, cx);
     let (_, changed) = text(cx).unwrap();
     assert!(changed);
+    // The details below the session list say it, too.
+    ws.update(cx, |ws, cx| {
+        ws.set_cursor(Some(crate::session_tree::Key::Session(e.id.clone())));
+        ws.toggle_session_details(cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("detail-team").is_some());
+    ws.update(cx, |ws, cx| ws.toggle_session_details(cx));
     let marked = |cx: &mut VisualTestContext| {
         let e = get(&ws, "core-sw", cx);
         ws.read_with(cx, |ws, _| ws.team_mark(&e).is_some())
@@ -884,6 +892,10 @@ fn whatever_resolves_a_session_refuses_one_that_asks() {
 
 /// REG-296: the ssh config of the person turns nothing on for a host that somebody else chose.
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "the system's ssh, which reads the config, is not started in this edition"
+)]
 fn the_ssh_config_forwards_nothing_to_a_teams_host() {
     let ssh_program = std::path::Path::new("/usr/bin/ssh");
     if !ssh_program.exists() {
@@ -1067,7 +1079,7 @@ fn agents_child(cx: &mut TestAppContext) {
     {
         let mut seen = e.clone();
         // The only engine agents have: what is refused below is refused for the team's question.
-        seen.ssh.engine = myxterm_sessions::Engine::Builtin;
+        seen.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
         assert_eq!(ask(&seen), Some(Ask::New));
         assert!(!live(&seen), "new");
         seen.team.as_mut().unwrap().ask = Ask::Changed;

@@ -2120,7 +2120,7 @@ mod ui_tests {
             kind: myxterm_sessions::Kind::Ssh,
             ..myxterm_sessions::Entry::default()
         };
-        e.ssh.engine = myxterm_sessions::Engine::Builtin;
+        e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
         store.add(e.clone()).unwrap();
         let mut prod = e.clone();
         prod.name = "prod-db".into();

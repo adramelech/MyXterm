@@ -303,9 +303,11 @@ pub struct SshOptions {
     /// `ConnectTimeout` in seconds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub connect_timeout_secs: Option<u32>,
-    /// Which SSH implementation opens the terminal. Written only when it differs from this platform's default.
-    #[serde(default, skip_serializing_if = "Engine::is_platform_default")]
-    pub engine: Engine,
+    /// Which SSH implementation opens the terminal, as the file says it: `None` is the default of whatever system reads
+    /// it. A choice stays in the file also where it is the default, as another computer has another one (Windows and
+    /// macOS). What runs here: [`Self::engine`]; what a form saves: [`Self::choose_engine`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine: Option<Engine>,
     /// ProxyCommand as an argv list (SSH-010): element 0 is the program (absolute path or bare name), each later
     /// element one argument; `%h %p %r %%` are filled in. Never a shell string. Exclusive with `proxy`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -339,6 +341,11 @@ pub struct SshOptions {
     /// `-cert.pub` file beside the key is used. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub certificate_file: Option<String>,
+    /// "Open as: Files only" (SFTP-110): the session opens the two-panel file manager over a connection with no terminal
+    /// and no shell, for accounts that have none. Written only when set: files without it stay readable by earlier
+    /// versions, and those refuse a file with it instead of asking such an account for a shell.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub files_only: bool,
     /// Variables sent to the server at sign-in, each `NAME=value` (`SetEnv`, SSH-103). The server takes only the names
     /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -851,15 +858,24 @@ impl Engine {
             Engine::System
         }
     }
-
-    pub fn is_platform_default(&self) -> bool {
-        *self == Engine::platform_default()
-    }
 }
 
-impl Default for Engine {
-    fn default() -> Engine {
-        Engine::platform_default()
+impl SshOptions {
+    /// The engine this session gets here. The Mac App Store edition has the built-in one only, whatever is saved: the
+    /// choice stays in the file for the other edition.
+    pub fn engine(&self) -> Engine {
+        if myxterm_paths::MAC_APP_STORE {
+            Engine::Builtin
+        } else {
+            self.engine.unwrap_or(Engine::platform_default())
+        }
+    }
+
+    /// What a form saves that showed [`Self::engine`] and shows `shown` now: a choice nobody made isn't written.
+    pub fn choose_engine(&mut self, shown: Engine) {
+        if shown != self.engine() {
+            self.engine = Some(shown);
+        }
     }
 }
 
@@ -1495,6 +1511,11 @@ pub fn is_prod_tag(env: Option<&str>) -> bool {
 }
 
 impl Entry {
+    /// Opening the session opens its files, never a terminal: FTP, S3, or SSH set to "Files only".
+    pub fn opens_files(&self) -> bool {
+        self.kind.files_only() || (self.kind == Kind::Ssh && self.ssh.files_only)
+    }
+
     /// "This account has no password" holds for this session (issue #471): said by the user, and no saved credential,
     /// which always wins.
     pub fn has_no_password(&self) -> bool {
@@ -1822,6 +1843,10 @@ pub struct Imported {
 pub struct ImportPreview {
     pub counts: Imported,
     pub folders: Vec<Vec<String>>,
+    /// The new sessions that bring port forwards, which start when they connect: their places in the entries.
+    pub forwards: Vec<usize>,
+    /// New sessions whose port forwards the caller took out again, more than it can name.
+    pub forwards_left_out: usize,
 }
 
 /// The saved-session store.
@@ -2211,7 +2236,7 @@ impl Store {
             self.entries.iter().map(|e| e.id.as_str()).collect();
         let mut folders = std::collections::BTreeSet::new();
         let mut out = ImportPreview::default();
-        for e in entries {
+        for (i, e) in entries.iter().enumerate() {
             if !e.id.is_empty() && !seen.insert(e.id.as_str()) {
                 out.counts.duplicates += 1;
                 continue;
@@ -2220,6 +2245,9 @@ impl Store {
                 out.counts.log_reset += 1;
             }
             out.counts.added += 1;
+            if !e.ssh.forwards.is_empty() {
+                out.forwards.push(i);
+            }
             if !e.folder.is_empty() {
                 folders.insert(e.folder.clone());
             }
@@ -2355,6 +2383,14 @@ impl Store {
             .iter()
             .find(|(p, _)| p == path)
             .and_then(|(_, l)| l.folder_icon())
+    }
+
+    /// The user's own picture on the folder at `path`.
+    pub fn folder_own_icon(&self, path: &[String]) -> Option<icon::OwnIcon> {
+        self.looks
+            .iter()
+            .find(|(p, _)| p == path)
+            .and_then(|(_, l)| l.own_icon())
     }
 
     /// Every folder that has a look: (path, look), sorted by path.
@@ -2816,10 +2852,10 @@ impl Store {
                 true
             }
             Op::SetIcon { ids, icon } => {
-                if icon
-                    .as_deref()
-                    .is_some_and(|i| icon::SessionIcon::parse(i).is_none())
-                {
+                let known = |i: &str| {
+                    icon::SessionIcon::parse(i).is_some() || icon::OwnIcon::parse(i).is_some()
+                };
+                if icon.as_deref().is_some_and(|i| !known(i)) {
                     return invalid("That icon isn't one MyXterm has.");
                 }
                 let mut changed = false;
@@ -2835,10 +2871,10 @@ impl Store {
                 if path.is_empty() || !self.folder_exists(&path) {
                     return invalid("That folder no longer exists.");
                 }
-                if icon
-                    .as_deref()
-                    .is_some_and(|i| icon::FolderIcon::parse(i).is_none())
-                {
+                let known = |i: &str| {
+                    icon::FolderIcon::parse(i).is_some() || icon::OwnIcon::parse(i).is_some()
+                };
+                if icon.as_deref().is_some_and(|i| !known(i)) {
                     return invalid("That icon isn't one MyXterm has.");
                 }
                 self.edit_look(&path, |l| l.set_icon(icon.as_deref()))
@@ -3403,6 +3439,29 @@ mod tests {
         assert!(text(&s).contains("ask_sign_in = true"));
         let back = Store::load(s.path()).expect("reload");
         assert!(back.entries()[0].ssh.ask_sign_in);
+    }
+
+    #[test]
+    fn files_only_is_written_only_when_set() {
+        let mut s = store_with("files-only", &[("a", &[], None)]);
+        let text = |s: &Store| std::fs::read_to_string(s.path()).expect("read");
+        let before = text(&s);
+        assert!(!before.contains("files_only"));
+        // A file from before the setting: a terminal, and writing it again changes nothing.
+        let old = Store::load(s.path()).expect("an older file");
+        assert!(!old.entries()[0].ssh.files_only && !old.entries()[0].opens_files());
+        let mut e = s.entries()[0].clone();
+        s.update(e.clone()).expect("update");
+        assert_eq!(text(&s), before);
+        e.ssh.files_only = true;
+        s.update(e).expect("update");
+        assert!(text(&s).contains("files_only = true"));
+        let back = Store::load(s.path()).expect("reload");
+        assert!(back.entries()[0].opens_files());
+        // Left over in a session of another kind it means nothing.
+        let mut telnet = back.entries()[0].clone();
+        telnet.kind = Kind::Telnet;
+        assert!(!telnet.opens_files());
     }
 
     #[test]
@@ -4531,39 +4590,71 @@ folder = "2026/december"
         assert_eq!(got.x11_own, None);
     }
 
+    /// Review MAS code R2, MUST-3: what the file says of the engine is what is written back, on every system and in both editions of the Mac.
+    /// CI runs it with `mac-app-store`, too.
     #[test]
-    fn ssh_engine_defaults_per_platform_and_is_written_only_when_chosen() {
-        assert_eq!(SshOptions::default().engine, Engine::platform_default());
-        assert_eq!(
-            Engine::platform_default(),
-            if cfg!(windows) {
-                Engine::Builtin
-            } else {
-                Engine::System
-            }
-        );
-        // Old files have no `engine`: they get this platform's default.
-        let o: SshOptions = toml::from_str("compression = true").expect("parse");
-        assert_eq!(o.engine, Engine::platform_default());
-        assert!(
-            !toml::to_string(&SshOptions::default())
-                .unwrap()
-                .contains("engine")
-        );
-        let other = if cfg!(windows) {
+    fn a_saved_engine_choice_survives_a_read_and_a_write() {
+        let old = "compression = true\n"; // 1.0.1 left out what was its system's default
+        for (engine, text) in [
+            (
+                Some(Engine::Builtin),
+                format!("{old}engine = \"builtin\"\n"),
+            ),
+            (Some(Engine::System), format!("{old}engine = \"system\"\n")),
+            (None, old.to_owned()),
+        ] {
+            let o: SshOptions = toml::from_str(&text).expect("parse");
+            assert_eq!(o.engine, engine);
+            assert_eq!(toml::to_string(&o).unwrap(), text);
+            // Looked at in a form and saved.
+            let mut seen = o.clone();
+            seen.choose_engine(o.engine());
+            assert_eq!(seen, o);
+            // The whole file, written again because of something else.
+            let p = tmp("engine-choice");
+            let mut s = Store::load(&p).expect("load");
+            let mut e = entry("web", "192.0.2.1", None, None);
+            e.ssh = o;
+            let id = s.add(e).expect("add");
+            let lines = |p: &Path| -> Vec<String> {
+                let t = std::fs::read_to_string(p).unwrap();
+                t.lines()
+                    .filter(|l| l.starts_with("engine"))
+                    .map(Into::into)
+                    .collect()
+            };
+            let before = lines(&p);
+            assert_eq!(before.len(), usize::from(engine.is_some()));
+            let mut again = Store::load(&p).expect("reload");
+            let mut e = again.get(&id).expect("there").clone();
+            e.name = "web2".into();
+            again.update(e).expect("update");
+            assert_eq!(lines(&p), before);
+        }
+        assert!(toml::from_str::<SshOptions>("engine = \"putty\"").is_err());
+    }
+
+    #[test]
+    fn a_session_without_a_choice_gets_the_engine_of_its_system() {
+        let mut o = SshOptions::default();
+        assert_eq!(o.engine, None);
+        let store = myxterm_paths::MAC_APP_STORE;
+        let here = if cfg!(windows) || store {
+            Engine::Builtin
+        } else {
+            Engine::System
+        };
+        assert_eq!(o.engine(), here);
+        let other = if here == Engine::Builtin {
             Engine::System
         } else {
             Engine::Builtin
         };
-        let o = SshOptions {
-            engine: other,
-            ..SshOptions::default()
-        };
-        let text = toml::to_string(&o).unwrap();
+        o.choose_engine(other);
         assert!(!o.is_default());
-        let back: SshOptions = toml::from_str(&text).expect("reparse");
-        assert_eq!(back.engine, other);
-        assert!(toml::from_str::<SshOptions>("engine = \"putty\"").is_err());
+        assert_eq!(o.engine, Some(other));
+        // The App Store edition has one engine; the choice waits in the file.
+        assert_eq!(o.engine(), if store { here } else { other });
     }
 
     #[test]
@@ -5782,6 +5873,33 @@ folder = "2026/december"
         assert!(named(&s, "a").look.is_empty() && named(&s, "b").look.is_empty());
         let text = std::fs::read_to_string(s.path()).expect("read");
         assert!(!text.contains("look"), "{text}");
+    }
+
+    /// The user's own picture is stored by its number, on a session and on a folder; nothing like a path is.
+    #[test]
+    fn an_own_icon_is_stored_on_sessions_and_folders() {
+        let own = icon::OwnIcon(0xabc);
+        let mut s = store_with("icons-own", &[("a", &["Lab"], None)]);
+        let id = named(&s, "a").id;
+        let mut set = |icon: &str| {
+            let icon = Some(icon.to_string());
+            let session = Op::SetIcon {
+                ids: vec![id.clone()],
+                icon: icon.clone(),
+            };
+            let folder = Op::SetFolderIcon {
+                path: path(&["Lab"]),
+                icon,
+            };
+            (s.apply(session).is_ok(), s.apply(folder).is_ok())
+        };
+        assert_eq!(set("own-../../etc/pass"), (false, false));
+        assert_eq!(set("own-abc"), (false, false));
+        assert_eq!(set(&own.id()), (true, true));
+        let disk = Store::load(s.path()).expect("reload");
+        assert_eq!(named(&disk, "a").look.own_icon(), Some(own));
+        assert_eq!(disk.folder_own_icon(&path(&["Lab"])), Some(own));
+        assert_eq!(disk.folder_icon(&path(&["Lab"])), None);
     }
 
     /// Acceptance check 8 (FABLE_TINT_ICONS B-M4): a folder icon lives on the folder's record; rename, move, ungroup and

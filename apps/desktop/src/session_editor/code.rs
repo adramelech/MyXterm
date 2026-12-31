@@ -423,7 +423,7 @@ mod tests {
     fn a_code_is_bound_to_what_is_shown_child(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let mut e = myxterm_sessions::entry("gate", "gate.example", Some("ops"), None);
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         let (ed, cx) = cx.add_window_view(|window, cx| {
             SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
         });
@@ -442,9 +442,10 @@ mod tests {
         assert!(notice(cx).0.contains("once first") && notice(cx).1);
         assert!(ed.read_with(cx, |e, _| e.code.setup.is_none()));
 
-        let ssh = crate::platform::home_dir().expect("home").join(".ssh");
-        std::fs::create_dir_all(&ssh).expect("mkdir");
-        std::fs::write(ssh.join("known_hosts"), KEY_LINE).expect("known_hosts");
+        // The list this edition reads: the App Store edition has one of its own.
+        let known = crate::keys_view::known_hosts_path().expect("a path");
+        std::fs::create_dir_all(known.parent().expect("folder")).expect("mkdir");
+        std::fs::write(known, KEY_LINE).expect("known_hosts");
         open(cx);
         let prints = ed.read_with(cx, |e, _| {
             e.code.setup.as_ref().expect("open").prints.clone()

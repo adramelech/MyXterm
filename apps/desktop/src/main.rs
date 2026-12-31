@@ -5,6 +5,14 @@
 // keep the console for logs. `--version` still prints when stdout is redirected (CI, `myxterm --version > f`).
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+// The App Store edition (ADR-0021): the App Store updates it (guideline 2.4.5 vii), and only macOS has it.
+#[cfg(all(feature = "mac-app-store", feature = "update-checker"))]
+compile_error!(
+    "the App Store edition is built with --no-default-features: it never looks for updates itself"
+);
+#[cfg(all(feature = "mac-app-store", not(target_os = "macos")))]
+compile_error!("the App Store edition is for macOS only");
+
 mod about;
 mod admin;
 mod admin_launch;
@@ -35,6 +43,7 @@ mod assets;
 mod auth_card;
 mod auto_reconnect;
 mod backends;
+mod cert_replace;
 mod cli;
 mod close_sheet;
 mod cmd_history;
@@ -46,12 +55,14 @@ mod credentials_view;
 mod downloads;
 mod drag_out;
 mod edit_copy;
+mod edition;
 mod env_tint;
 mod file_conn;
 mod file_list;
 mod files_auto;
 mod files_menu;
 mod files_panel;
+mod grants;
 mod handover;
 mod held_key;
 mod help_view;
@@ -79,6 +90,7 @@ mod offline;
 mod one_time_codes;
 mod open_split;
 mod openssh_changed;
+mod own_icons;
 mod own_x;
 mod page_scroll;
 mod palette;
@@ -97,6 +109,7 @@ mod reveal;
 mod run_on;
 mod run_on_view;
 mod secure_input;
+mod select_text;
 mod self_check;
 mod session_editor;
 mod session_forwards;
@@ -108,6 +121,7 @@ mod shell_idle;
 mod shells;
 mod snippet_sheet;
 mod splits;
+mod ssh_inside;
 mod ssh_tab;
 mod strip_fit;
 mod strip_trust;
@@ -125,6 +139,7 @@ mod term_picture;
 mod terminal_view;
 mod text_input;
 mod theme;
+mod transfers_pane;
 mod tunnels_view;
 mod updates;
 mod vault_io;
@@ -148,6 +163,10 @@ actions!(
     [
         Quit,
         NewTab,
+        AboutEdition,
+        HideApp,
+        HideOthers,
+        ShowAll,
         CloseTab,
         NextTab,
         PrevTab,
@@ -170,14 +189,24 @@ actions!(
         Minimize,
         ToggleFullScreen,
         ToggleSidebar,
+        ToggleSshConfigHosts,
+        FoldLocal,
+        FoldFavorites,
+        FoldSshConfig,
         WidenSidebar,
         NarrowSidebar,
+        WidenFiles,
+        NarrowFiles,
+        TallerTransfers,
+        ShorterTransfers,
+        FoldTransfers,
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,
         ToggleHistoryPanel,
         ToggleMonitorPanel,
         ToggleSnippetsPanel,
+        ToggleSessionDetails,
         EditInLocalEditor,
         FilesAsRoot,
         PreviewFile,
@@ -240,6 +269,7 @@ actions!(
         OpenSshKeys,
         RunOnHosts,
         OpenCommander,
+        OpenFilesOnly,
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
@@ -259,6 +289,7 @@ actions!(
         FocusWebControls,
         ThemeSystem,
         ThemeDark,
+        ThemeGraphite,
         ThemeLight,
         ThemeHighContrast,
         ToggleCommandBar,
@@ -347,22 +378,50 @@ fn menus(cx: &mut App) {
         .try_global::<MenuChecks>()
         .map(|c| c.0.clone())
         .unwrap_or_default();
-    let mut menus = vec![Menu::new("MyXterm").items([
-        MenuItem::action(tr!(ctx = "app menu", "About MyXterm"), OpenAbout),
-        MenuItem::action(tr!("Check for Updates…"), CheckForUpdates),
-        MenuItem::separator(),
-        // macOS convention: Settings… (⌘,) lives in the app menu, too (it stays in Tools for the other OSes' menus).
-        MenuItem::action(tr!(ctx = "app menu", "Settings…"), OpenSettings),
-        MenuItem::separator(),
-        MenuItem::os_submenu(tr!("Services"), SystemMenuType::Services),
-        MenuItem::separator(),
-        MenuItem::action(tr!("Quit MyXterm"), Quit),
-    ])];
+    let mut menus = vec![Menu::new("MyXterm").items(app_menu(edition::STORE))];
     for name in palette::MENUS {
         menus.push(Menu::new(palette::menu_title(name)).items(menu_items(name, &checked)));
     }
     menus.push(Menu::new(tr!("Window")).items(window_menu()));
     cx.set_menus(menus);
+}
+
+/// The menu with the app's name.
+pub(crate) fn app_menu(store: bool) -> Vec<MenuItem> {
+    let updates = (!store).then(|| MenuItem::action(tr!("Check for Updates…"), CheckForUpdates));
+    [
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "About MyXterm"),
+            OpenAbout,
+        )),
+        updates,
+        Some(MenuItem::separator()),
+        // macOS convention: Settings… (⌘,) lives in the app menu, too (it stays in Tools for the other OSes' menus).
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "Settings…"),
+            OpenSettings,
+        )),
+        Some(MenuItem::separator()),
+        Some(MenuItem::os_submenu(
+            tr!("Services"),
+            SystemMenuType::Services,
+        )),
+        Some(MenuItem::separator()),
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "Hide MyXterm"),
+            HideApp,
+        )),
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "Hide Others"),
+            HideOthers,
+        )),
+        Some(MenuItem::action(tr!(ctx = "app menu", "Show All"), ShowAll)),
+        Some(MenuItem::separator()),
+        Some(MenuItem::action(tr!("Quit MyXterm"), Quit)),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 /// The commands that are on in the window in front: they carry a check in the macOS menu bar, as they do in the menu
@@ -381,18 +440,25 @@ pub(crate) fn set_menu_checks(on: Vec<&'static str>, cx: &mut App) {
 
 /// One menu of the macOS menu bar, in the same groups as the menu drawn in the window.
 fn menu_items(name: &str, on: &[&str]) -> Vec<MenuItem> {
+    let row = |label: &'static str, c: &palette::Cmd| MenuItem::Action {
+        name: label.into(),
+        action: (c.action)(),
+        os_action: None,
+        checked: on.contains(&c.id),
+        disabled: false,
+    };
     let mut rows = palette::menu_rows(name);
     // These two are in the app menu on macOS.
     rows.retain(|c| !["a-about", "a-check-updates"].contains(&c.id));
     let lines = palette::group_lines(&rows);
     (rows.iter().zip(lines))
         .flat_map(|(c, line)| {
-            let item = MenuItem::Action {
-                name: c.label.into(),
-                action: (c.action)(),
-                os_action: None,
-                checked: on.contains(&c.id),
-                disabled: false,
+            let item = if c.side.is_some() {
+                let side = palette::side_rows(name).into_iter();
+                let side = side.map(|c| row(c.side.unwrap_or(c.label), &c));
+                MenuItem::submenu(Menu::new(palette::side_title(name)).items(side))
+            } else {
+                row(c.label, c)
             };
             line.then(MenuItem::separator).into_iter().chain([item])
         })
@@ -539,18 +605,20 @@ fn main() {
     }
     // The system-OpenSSH engine's askpass helper (VAULT-101): ssh runs `myxterm "<prompt>"` with MYXTERM_ASKPASS_*
     // set. It asks the pane over its private socket, or reads ssh's own terminal; no window, no store, no logging.
-    #[cfg(unix)]
+    #[cfg(all(unix, not(feature = "mac-app-store")))]
     if let Some(code) = myxterm_vault::askpass::helper_main() {
         std::process::exit(code);
     }
     // The system-OpenSSH engine's ProxyCommand helper (SSH-010): `myxterm --proxy-connect <socks5|http> <proxy-host>
     // <proxy-port> <host> <port>` relays stdio through the proxy. No window, no session store, no secrets.
+    #[cfg(not(feature = "mac-app-store"))]
     if std::env::args().nth(1).as_deref() == Some("--proxy-connect") {
         let args: Vec<String> = std::env::args().skip(2).collect();
         std::process::exit(myxterm_ssh::proxy::stdio_main(&args));
     }
     // ... and its ProxyCommand runner: `myxterm --proxy-exec <hex argv> <host> <port>` starts the decoded argv with
     // no shell (SSH_PROXIES_R1 B5).
+    #[cfg(not(feature = "mac-app-store"))]
     if std::env::args().nth(1).as_deref() == Some("--proxy-exec") {
         let args: Vec<String> = std::env::args().skip(2).collect();
         std::process::exit(myxterm_ssh::proxy::exec_main(&args));
@@ -638,6 +706,11 @@ fn main() {
             std::process::exit(updates::msi_helper_main(&args[2..]));
         }
     }
+    // "Restart now" of the App Store edition: this copy started before the old one ended.
+    #[cfg(all(feature = "mac-app-store", target_os = "macos"))]
+    if let Some(data) = myxterm_sessions::data_dir() {
+        myxterm_mac_sandbox::restart::wait_for_the_old_one(&data);
+    }
     // Discussion #464: names for a MyXterm that is running go there, before anything that counts as a start of the app.
     // Arguments that aren't Unicode name no saved session.
     let asked = cli::parse(
@@ -654,6 +727,9 @@ fn main() {
     cli::keep(asked);
     // From here on this is the app itself (not one of its helpers): panics leave a local report.
     crash_reports();
+    // The Mac App Store edition: the folders the user gave it, before anything reads one.
+    #[cfg(all(feature = "mac-app-store", target_os = "macos"))]
+    grants::open_at_start();
     // Before the session store is read: finish or undo an interrupted update swap, count the new version's starts,
     // roll back after two failed ones (file reads only, no network).
     match updates::early_start() {
@@ -708,7 +784,12 @@ fn main() {
             keybinds::set_notice(keybinds::load());
             keybinds::bind(cx);
             reveal::watch_keys(cx);
+            held_key::watch_keys(cx);
             menus(cx);
+            // The app menu's, on macOS only; without a window in front, too.
+            cx.on_action(|_: &HideApp, cx| cx.hide());
+            cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
+            cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
             // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
             cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
             // One main window: closing it (after the live-session guard) quits, on every OS.
@@ -755,6 +836,8 @@ fn main() {
                 cx.new(|cx| Workspace::new(window, cx))
             })
             .expect("open the main window");
+            // In the background: the window doesn't wait for the pictures.
+            own_icons::load(cx).detach();
             cx.activate(true);
         });
 }
@@ -1006,6 +1089,25 @@ mod tests {
                         "{typed} in the terminal: {t:?}"
                     );
                 }
+            }
+        }
+    }
+
+    /// APP-125: only the Mac App Store edition could be hidden.
+    #[test]
+    fn every_edition_hides_like_a_mac_app() {
+        for store in [false, true] {
+            let names: Vec<String> = (super::app_menu(store).iter())
+                .filter_map(|m| match m {
+                    gpui::MenuItem::Action { action, .. } => Some(action.name().to_string()),
+                    _ => None,
+                })
+                .collect();
+            for want in ["::HideApp", "::HideOthers", "::ShowAll", "::Quit"] {
+                assert!(
+                    names.iter().any(|n| n.ends_with(want)),
+                    "{want} in {names:?}"
+                );
             }
         }
     }

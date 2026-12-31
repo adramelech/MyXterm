@@ -318,6 +318,7 @@ impl Render for MonitorWindow {
             .size_full()
             .bg(c(color::TERMINAL))
             .children(body.ok().flatten())
+            .child(crate::held_key::click_ends_rest())
     }
 }
 

@@ -556,6 +556,8 @@ pub enum NoteAction {
     GetXServer,
     /// The tab reconnected by itself and left something out that needs a person: connect it again by hand.
     Reconnect,
+    /// The account seems to have no terminal (BUG-313): open its files, on a connection that asks for none.
+    OpenFiles,
 }
 
 /// A non-blocking line for the pane (dismissible). Never contains a secret.

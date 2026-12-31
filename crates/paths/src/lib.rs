@@ -73,6 +73,10 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+/// Whether this is the Mac App Store edition (MAS-001): it runs in macOS's sandbox and starts no other programs. Set
+/// when it is built (cargo feature `mac-app-store`), never found out at run time.
+pub const MAC_APP_STORE: bool = cfg!(feature = "mac-app-store");
+
 /// The marker file next to the executable that turns portable mode on.
 pub const MARKER: &str = "MyXterm.portable";
 /// The portable data folder, next to the executable.
@@ -163,13 +167,13 @@ impl Layout {
             Os::Mac | Os::Linux => var("HOME"),
         }
         .map(PathBuf::from);
-        // The Store copy never looks for the marker (ADR-0012).
+        // A Store copy never looks for the marker (ADR-0012); neither does the Mac App Store edition.
         let store = p.package.is_some()
             || (p.os == Os::Windows
                 && p.exe.as_deref().is_some_and(|exe| {
                     var("ProgramFiles").is_some_and(|pf| in_store_folder(exe, Path::new(&pf)))
                 }));
-        let found = match p.exe.as_deref().filter(|_| !store) {
+        let found = match p.exe.as_deref().filter(|_| !store && !MAC_APP_STORE) {
             Some(exe) => find_portable(p.os, exe, home.as_deref()),
             None => Found::default(),
         };
@@ -242,7 +246,10 @@ impl Layout {
             store,
             logs: config.as_ref().map(|c| c.join("logs")),
             vault: config.as_ref().map(|c| c.join("vault")),
-            known_hosts: None,
+            // The Mac App Store edition: `~/.ssh` in its container is a folder nobody would find.
+            known_hosts: (config.as_ref())
+                .filter(|_| MAC_APP_STORE)
+                .map(|c| c.join("known_hosts")),
             edit,
             home,
             config,
@@ -355,6 +362,7 @@ impl Layout {
     pub fn summary(&self) -> String {
         match (&self.mode, &self.read_only) {
             (Mode::Installed, _) if self.store => "Installed (Microsoft Store)".into(),
+            (Mode::Installed, _) if MAC_APP_STORE => "Installed (Mac App Store)".into(),
             (Mode::Installed, _) => "Installed".into(),
             (Mode::Portable { root }, None) => format!("Portable: {}", root.display()),
             (Mode::Portable { root }, Some(_)) => {
@@ -1304,6 +1312,23 @@ mod tests {
         ] {
             assert_eq!(shared_folder(Path::new(own), h), None, "{own}");
         }
+    }
+
+    /// MAS-001: the App Store edition is never portable, whatever lies beside it, and keeps its own list of server keys.
+    /// Run by name: the tests around this one describe the other editions.
+    #[cfg(feature = "mac-app-store")]
+    #[test]
+    fn app_store_edition_is_never_portable_and_has_its_own_known_hosts() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let exe = bundle(t.path(), "Volumes/MyXterm");
+        let folder = t.path().join("Volumes/MyXterm");
+        std::fs::write(folder.join(MARKER), b"").expect("marker");
+        let l = resolve(Os::Mac, Some(&exe), &env(&[("HOME", "/Users/u")]));
+        assert_eq!(l.mode(), &Mode::Installed);
+        assert!(!folder.join(MAC_DATA).exists(), "nothing written beside it");
+        let config = Path::new("/Users/u/Library/Application Support/MyXterm");
+        assert_eq!(l.config_dir(), Some(config));
+        assert_eq!(l.known_hosts(), Some(config.join("known_hosts").as_path()));
     }
 
     /// A bundle on a read-only volume (still in the mounted .dmg, a write-protected stick) with a marker beside it:

@@ -702,6 +702,21 @@ table.stack td .st:first-of-type { margin-inline-start: 0; }
    tables share the space evenly after a slightly wider first column. */
 table.stack:has(thead th:nth-child(4)) thead th { width: auto; white-space: normal; }
 table.stack:has(thead th:nth-child(4)) thead th:first-child { width: 14%; }
+/* Ten columns (the list of MobaXterm alternatives): room for the prices, less for the yes/no columns. */
+@media (min-width: 821px) {
+  table.stack:has(thead th:nth-child(10)) { font-size: .9rem; hyphens: auto; }
+  table.stack:has(thead th:nth-child(10)) :is(th, td:nth-child(2)) { hyphens: manual; }
+  table.stack:has(thead th:nth-child(10)) :is(th, td) { padding-inline: 8px; }
+  table.stack:has(thead th:nth-child(10)) thead th:first-child { width: 11%; }
+  table.stack:has(thead th:nth-child(10)) thead th:nth-child(4) { width: 14.5%; }
+  table.stack:has(thead th:nth-child(10)) thead th:nth-child(5) { width: 5.5%; }
+  table.stack:has(thead th:nth-child(10)) thead th:is(:nth-child(6), :nth-child(7), :nth-child(8)) { width: 8.5%; }
+  table.stack:has(thead th:nth-child(10)) thead th:is(:nth-child(9), :nth-child(10)) { width: 12%; }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  table.stack:has(thead th:nth-child(10)) { font-size: .8rem; }
+  table.stack:has(thead th:nth-child(10)) :is(th, td) { padding-inline: 5px; }
+}
 /* Sticky column headers under the sticky site header. A sticky element sticks to its nearest scroll container, and
    .table-wrap (overflow-x: auto, so overflow-y computes to auto) is one: with top: 60px the thead sat 60px down
    inside the box, over the first row. Comparison tables fit by design (table-layout: fixed, width 100%), so on wide
@@ -968,3 +983,15 @@ html:lang(ja) *, html:lang(th) *, html:lang(ar) *, html:lang(he) *, html:lang(zh
 .theme-pair .detail-frame img { width: 100%; max-width: 100%; height: auto; }
 @media (max-width: 760px) { .theme-grid.theme-pair { grid-template-columns: minmax(0,1fr); } }
 @media (min-width: 960px) { .feature-row:nth-child(odd):not(.feature-row-text) { grid-template-columns: minmax(0, 1fr) minmax(0, 330px); } }
+
+/* The overview video on the home page: a cover until it is pressed, then YouTube's player (assets/video.js). */
+.overview .section-intro { margin-bottom: 24px; }
+.video { max-width: 60rem; }
+.video-cover, .video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: var(--r-lg); background: #0E0F12; }
+.video-cover { position: relative; overflow: hidden; }
+.video-cover img { display: block; width: 100%; height: 100%; }
+.video-play { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 50%; background: #4A63E0; color: #FFFFFF; box-shadow: 0 0 0 6px rgba(14, 15, 18, .55); }
+.video-cover:hover .video-play { background: #3B5BDB; }
+.video-cover:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.video-time { position: absolute; left: 0; right: 0; bottom: 4%; width: max-content; margin: 0 auto; padding: 2px 8px; border-radius: var(--r-sm); background: rgba(14, 15, 18, .88); color: #FFFFFF; font: 600 .875rem/1.5 var(--font-mono); }
+@media (max-width: 480px) { .video-play { width: 56px; height: 56px; } }

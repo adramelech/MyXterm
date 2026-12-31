@@ -160,7 +160,7 @@ pub fn clean_exit() {
 pub fn early_start() -> Early {
     // The Store package is updated by the Store (ADR-0012): it keeps no swap journal and no probation record, and
     // it must not act on one left in the shared data folder by an MSI or zip copy of MyXterm.
-    if myxterm_paths::is_store_build() {
+    if myxterm_paths::is_store_build() || crate::edition::STORE {
         return Early::Continue(None);
     }
     let Some(l) = layout() else {
@@ -231,7 +231,14 @@ pub fn early_start() -> Early {
     Early::Continue(boot::take_notice(&l).or(notice))
 }
 
+/// The App Store edition: see [`start_next_copy`].
+#[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+pub fn relaunch() -> std::io::Result<()> {
+    Err(std::io::ErrorKind::Unsupported.into())
+}
+
 /// Starts this install's executable again (after an update or a rollback), detached.
+#[cfg(not(all(target_os = "macos", feature = "mac-app-store")))]
 pub fn relaunch() -> std::io::Result<()> {
     let exe = std::env::current_exe()?;
     let mut cmd = match target::mac_bundle(&exe) {
@@ -248,6 +255,44 @@ pub fn relaunch() -> std::io::Result<()> {
         .stderr(std::process::Stdio::null())
         .spawn_alone()
         .map(|_| ())
+}
+
+/// What [`start_next_copy`] says in a test, where it starts nothing.
+#[cfg(test)]
+pub(crate) static NEXT_COPY: std::sync::Mutex<Option<&'static str>> = std::sync::Mutex::new(None);
+
+/// The App Store edition: starts the next copy of this app and waits until it is up (BUG-306, review MAS code R1, H7). It
+/// touches nothing before this process has ended.
+pub fn start_next_copy() -> Result<(), String> {
+    #[cfg(test)]
+    {
+        if let Some(e) = *NEXT_COPY.lock().unwrap() {
+            return Err(e.to_owned());
+        }
+        crate::workspace::quit_tests::RELAUNCHES.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    }
+    #[cfg(all(not(test), target_os = "macos", feature = "mac-app-store"))]
+    return next_copy_of(
+        &std::env::current_exe().map_err(|e| e.to_string())?,
+        &myxterm_sessions::data_dir().ok_or("no data folder")?, // l10n: not-ui stderr log
+    );
+    #[cfg(not(any(test, all(target_os = "macos", feature = "mac-app-store"))))]
+    Err("not this edition".into()) // l10n: not-ui never reached
+}
+
+#[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+fn next_copy_of(exe: &Path, data: &Path) -> Result<(), String> {
+    use myxterm_mac_sandbox::restart::Gate;
+    /// Closed until this process is gone.
+    static GATE: std::sync::Mutex<Option<Gate>> = std::sync::Mutex::new(None);
+    let bundle = target::mac_bundle(exe).ok_or("not started from an app")?; // l10n: not-ui stderr log
+    let gate = Gate::new(data).map_err(|e| e.to_string())?;
+    myxterm_mac_sandbox::start_another(&bundle, &|| gate.is_met())?;
+    if let Ok(mut g) = GATE.lock() {
+        *g = Some(gate);
+    }
+    Ok(())
 }
 
 /// Where an update is in its life.
@@ -627,6 +672,10 @@ impl Updater {
         );
         let mut u = Updater {
             unavailable: None,
+            // The App Store updates its edition: not even our keys are in it.
+            #[cfg(feature = "mac-app-store")]
+            anchors: None,
+            #[cfg(not(feature = "mac-app-store"))]
             anchors: myxterm_update::keys::compiled().ok(),
             strip: false,
             preset: false,
@@ -756,7 +805,7 @@ impl Updater {
 
     /// Saves the key record first (so a crash between the two never loses a key rotation), then the state.
     pub fn save(&self) {
-        if let Some(l) = &self.layout {
+        if let Some(l) = self.layout.as_ref().filter(|_| !crate::edition::STORE) {
             if let KeyRecord::Known(k) = &self.state.keys
                 && state::load_keys(&l.keys()) != KeyRecord::Known(k.clone())
             {
@@ -1118,6 +1167,12 @@ impl Updater {
     ///
     /// True: the new start is taken care of (a copy was started, or a helper or Windows Installer has the files now),
     /// so the caller must not start one beside it.
+    #[cfg(feature = "mac-app-store")]
+    pub fn apply_at_quit(&mut self) -> bool {
+        false
+    }
+
+    #[cfg(not(feature = "mac-app-store"))]
     pub fn apply_at_quit(&mut self) -> bool {
         clean_exit();
         let Some(l) = self.layout.clone() else {
@@ -1854,7 +1909,7 @@ fn run_helper(
         if job.relaunch {
             // l10n: not-ui helper log line, English in every language
             helper_log(&l, &format!("starting {}", job.wait_for.display()));
-            if let Err(e) = std::process::Command::new(&job.wait_for).spawn() {
+            if let Err(e) = std::process::Command::new(&job.wait_for).spawn_alone() {
                 // l10n: not-ui helper log line, English in every language
                 helper_log(&l, &format!("relaunch failed: {e}"));
             }
@@ -2140,6 +2195,7 @@ fn msi_outcome(l: &Layout, code: i32) -> i32 {
 fn run_msi(msi: &Path, size: u64, sha: &[u8; 32]) -> Result<i32, String> {
     let mut held = open_read_locked(msi).map_err(|e| e.to_string())?;
     myxterm_update::download::verify_open(&mut held, size, sha).map_err(|e| e.to_string())?;
+    use myxterm_spawn_lock::RunElsewhere as _;
     let msiexec = crate::platform::system32()
         .map(|s| s.join("msiexec.exe"))
         // l10n: not-ui the helper's error becomes the update notice file's reason
@@ -2147,7 +2203,7 @@ fn run_msi(msi: &Path, size: u64, sha: &[u8; 32]) -> Result<i32, String> {
     let status = std::process::Command::new(msiexec)
         .arg("/i")
         .arg(msi)
-        .status()
+        .status_elsewhere()
         .map_err(|e| e.to_string())?;
     drop(held);
     Ok(status.code().unwrap_or(1))
@@ -2630,6 +2686,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn a_portable_copy_resolves_its_own_updates_folder_and_an_installed_one_the_profile() {
         let m = Machine::new("resolve");
         let p = m.updates_of(&m.portable_exe).expect("portable");
@@ -2650,6 +2707,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn a_portable_update_is_installed_by_its_helper() {
         let m = Machine::new("portable");
         let u = m.portable_updates();
@@ -2670,9 +2728,24 @@ mod tests {
         assert!(!swap_failed(&u));
     }
 
+    /// BUG-306: "Restart now" asks macOS for a new copy there. With `open`, which that edition may not start, MyXterm ended
+    /// and didn't come back. A copy that can't start leaves nothing the next start would wait for.
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[test]
+    fn a_restart_of_the_store_edition_starts_no_program() {
+        let dir = tempfile::tempdir().expect("tmp");
+        let exe = dir.path().join("Gone.app/Contents/MacOS/MyXterm");
+        let e = next_copy_of(&std::env::current_exe().expect("exe"), dir.path());
+        assert_eq!(e, Err("not started from an app".into()));
+        let e = next_copy_of(&exe, dir.path()).expect_err("there is no such app");
+        assert!(!e.contains("App Store edition"), "{e}");
+        assert_eq!(std::fs::read_dir(dir.path()).expect("dir").count(), 0);
+    }
+
     /// The whole package through the helper, over a portable copy and over a zip copy that runs without the marker:
     /// that one must not become portable (its sessions would seem to be gone), and nothing of an earlier failed try
     /// stays behind.
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     #[test]
     fn an_update_never_adds_or_changes_the_portable_marker() {
         for portable in [true, false] {
@@ -2809,6 +2882,7 @@ mod tests {
     /// M2: a helper started as administrator acts on nothing, even on a job that is this install's own: the job is
     /// consumed, the refusal is reported (notice + log) and nothing is relaunched.
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn a_helper_started_as_administrator_refuses_every_job() {
         let m = Machine::new("elevated");
         for (exe, u) in [
@@ -2849,6 +2923,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn a_check_with_a_stop_ends_running_x_servers() {
         crate::workspace::hosts_ui_tests::in_profile("updates::tests::x_server_stop_child");
     }
@@ -2971,6 +3046,8 @@ mod tests {
 
     /// M2: an elevated MyXterm hands nothing to the helper at quit: a staged update and an armed revert are dropped
     /// with the notice and a log line, no helper folder is made, and the Updates page says why it doesn't install.
+    // Nothing is installed at the end in the App Store edition: that code isn't in it.
+    #[cfg(not(feature = "mac-app-store"))]
     #[test]
     fn an_elevated_myxterm_starts_no_helper_at_quit_and_says_why() {
         let m = Machine::new("elevated-quit");
@@ -3120,6 +3197,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn going_back_through_the_helper_restores_this_install_and_nothing_else() {
         let m = Machine::new("goback");
         let pu = m.portable_updates();
@@ -3178,6 +3256,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn after_a_failed_install_the_old_copy_is_restarted_but_never_after_a_refusal() {
         let m = Machine::new("relaunch");
         let pu = m.portable_updates();
@@ -3306,6 +3385,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn the_msi_helper_follows_the_same_folder_rule() {
         let m = Machine::new("msi");
         let iu = m.installed_updates();

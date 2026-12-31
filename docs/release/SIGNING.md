@@ -114,6 +114,25 @@ carry `SIGNED.txt`. Then download the `.dmg` artifact on a Mac and open it: no G
 Renewal: the certificate is valid until 2028-01-01; repeat 3.1–3.3 and replace `MACOS_CERT_P12_BASE64` and
 `MACOS_CERT_PASSWORD` before then. Apps signed earlier keep working (secure timestamp).
 
+**3.7 The App Store edition** (`mac-app-store.yml`, `MAC_APP_STORE.md`) has two certificates of its own, made on 2026-12-27:
+*Apple Distribution* for the app and *Mac Installer Distribution* for the package (Apple still names it "3rd Party Mac
+Developer Installer"), and the profile *MyXterm Mac App Store* for `org.myxterm.MyXterm.mas`. They are the secrets
+`MAS_CERTS_P12_BASE64`, `MAS_CERTS_PASSWORD` and `MAS_PROFILE_BASE64` in the environment `macos-signing`. No private
+key was left on the Mac: lost secrets mean new certificates, not a search.
+
+- **The `.p12` holds three things:** both certificates with their keys, and Apple's intermediate certificate *Worldwide
+  Developer Relations, G3*. Without the intermediate `security find-identity -v` calls both invalid and lists nothing, and
+  `macos-mas.sh import-cert` ends with "holds no valid … certificate", though they are in the file.
+- **Renewal, every year: all three expire on 2027-12-27.** Before that day: both certificates new, then the profile new (it names
+  the certificate), a new `.p12` with the intermediate, the three secrets replaced, one run of the workflow. An app already
+  in the store isn't touched by an expired certificate; only a new upload needs a valid one.
+- Don't revoke a certificate while a build signed with it waits for review: Apple may call that build invalid.
+- State: `import-cert` took the file on a Mac. Signing and upload **haven't run**: the workflow does both only from `main`.
+- The upload uses the API key of section 3.4. Its role, Developer, is enough: Apple's page on uploading builds names Account
+  Holder, Admin, App Manager or Developer
+  (https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/). Submitting for review needs a higher
+  role, so this key can't do it.
+
 ## Secrets to add
 
 GitHub → repository → Settings → Secrets and variables → Actions → **New repository secret**. Names are exact.

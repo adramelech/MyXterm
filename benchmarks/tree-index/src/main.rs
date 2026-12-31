@@ -143,6 +143,7 @@ fn main() {
         ssh_config: true,
         new_folder_in: None,
         heading_of: None,
+        folded: &[],
     };
     let mut all = Vec::new();
     let mut count = 0;

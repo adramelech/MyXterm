@@ -271,12 +271,15 @@ impl TerminalView {
     }
 
     fn zm_choose_dir(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Save here").into()),
-        });
+        let rx = crate::grants::pick(
+            PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Save here").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(mut paths))) = rx.await else {
                 return;
@@ -670,15 +673,19 @@ impl TerminalView {
                                 .items_center()
                                 .gap_2()
                                 .when(prod, |d| d.child(crate::workspace::env_plate("prod", true)))
-                                .child(div().font_weight(FontWeight::SEMIBOLD).child(title)),
+                                .child(
+                                    div()
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .child(crate::select_text::select_text("zmodem", 0, title)),
+                                ),
                         )
-                        .children(lines.into_iter().map(|(t, col)| {
+                        .children(lines.into_iter().enumerate().map(|(i, (t, col))| {
                             div()
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(col))
                                 .overflow_hidden()
                                 .text_ellipsis()
-                                .child(t)
+                                .child(crate::select_text::select_text("zmodem", 1 + i, t))
                         }))
                         .when_some(progress, |d, f| {
                             d.child(

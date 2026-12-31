@@ -784,6 +784,7 @@ impl Session {
             palette,
             colors: content.colors,
             hover: self.hover.lock().unwrap_or_else(|e| e.into_inner()).clone(),
+            readable: crate::readable::Readable::new(),
         };
         let cols = t.columns();
         let mut lines = vec![SnapshotLine::default(); t.screen_lines()];

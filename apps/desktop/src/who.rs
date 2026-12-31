@@ -290,7 +290,8 @@ mod tests {
                 inside = l != "}";
                 continue;
             }
-            inside = test && l.starts_with("mod ") && l.ends_with('{');
+            let module = l.starts_with("mod ") || l.starts_with("pub(") && l.contains(") mod ");
+            inside = test && module && l.ends_with('{');
             // More attributes may stand between.
             test = l.starts_with("#[") && (test || l.starts_with("#[cfg(") && l.contains("test"));
             if !inside {
@@ -310,6 +311,8 @@ mod tests {
             // Ask before a saved session opens.
             ("workspace.rs", "self.team_question("),
             ("workspaces_view.rs", "self.team_question("),
+            // Files only: every such tab starts as a cold one.
+            ("ssh_files.rs", "self.connect_cold("),
             // Every pane with the system's ssh starts here, tmux tabs and reconnects too.
             ("terminal_view.rs", "teams_gate::question("),
             // On the connection of a pane that is open already, with its target.
@@ -336,6 +339,7 @@ mod tests {
             "open_ssh_with(",
             "ssh_pane(",
             "ssh_pane_with(",
+            "ssh_view(",
             "open_quick(",
             "open_prefilled(",
             "open_entry_ready(",

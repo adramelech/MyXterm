@@ -489,6 +489,8 @@ pub fn plan(
             identity: current.clone(),
         },
         (Identity::Ssh(_), Some(e)) if e.kind == Kind::Ssh => ssh(ssh_target(e)?),
+        // A files-only connection gets a mark of its own each time (SFTP-110).
+        (Identity::Ssh(t), None) if t.files.is_some() => ssh(t.for_files()),
         (Identity::Ssh(t), None) => ssh(t.clone()),
         (Identity::Mosh { .. }, Some(e)) if e.kind == Kind::Mosh => {
             let (cmd, label) = crate::connect::mosh_session(e)?;
@@ -801,11 +803,11 @@ mod tests {
             ..Default::default()
         };
         // Explicit either way: the platform default differs (built-in on Windows).
-        t.options.engine = if builtin {
+        t.options.engine = Some(if builtin {
             Engine::Builtin
         } else {
             Engine::System
-        };
+        });
         t
     }
 
@@ -819,7 +821,7 @@ mod tests {
             kind,
             ..Default::default()
         };
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         e
     }
 
@@ -983,7 +985,16 @@ mod tests {
         )
         .expect("plan");
         assert!(
-            matches!(&r, Relaunch::Pty { identity: Identity::Ssh(t), .. } if t.host == "db1.example")
+            match &r {
+                Relaunch::Pty {
+                    identity: Identity::Ssh(t),
+                    ..
+                } => !crate::edition::STORE && t.host == "db1.example",
+                // The App Store edition has only this engine.
+                Relaunch::Engine { target: t } => crate::edition::STORE && t.host == "db1.example",
+                _ => false,
+            },
+            "{r:?}"
         );
         // Host case and an explicit default port are the same destination; the system's ssh may read another port from
         // ~/.ssh/config when none is given.
@@ -993,6 +1004,8 @@ mod tests {
                 port: None,
                 ..ssh("db1.example", builtin)
             });
+            // The App Store edition has only the built-in engine.
+            let builtin = builtin || crate::edition::STORE;
             assert_eq!(same_destination(&written, &left_out), builtin);
             // Without a user the built-in engine signs in as this computer's; the system's ssh reads one from its config.
             if let Some(me) = crate::connect::local_user() {
@@ -1106,7 +1119,7 @@ mod tests {
             other => panic!("expected a built-in-engine relaunch, got {other:?}"),
         }
         let mut e = entry(Kind::Ssh, "db1.example");
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         let saved = plan(
             &current,
             Some("s-1"),

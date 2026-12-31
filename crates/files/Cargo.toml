@@ -29,9 +29,12 @@ unicode-normalization = "0.1.25"
 # Tests of other crates only (sshterm, desktop dev-dependencies): Files as root with a program that plays sudo. Never
 # enabled in the app: there is one set of places, and all of it belongs to root.
 fake-root = []
+# The Mac App Store edition (MAS-001): the Trash through macOS's own call; a sandboxed app starts no `trash`.
+mac-app-store = ["dep:myxterm-mac-sandbox"]
 
 # A plain fsync per file and one flush of the disk's cache per batch (XFER-106); `sync_all` does both for every file.
 [target.'cfg(target_os = "macos")'.dependencies]
+myxterm-mac-sandbox = { path = "../mac-sandbox", optional = true }
 rustix = { version = "1", default-features = false, features = ["fs", "std"] }
 
 [dev-dependencies]

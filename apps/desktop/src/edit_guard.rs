@@ -194,6 +194,87 @@ impl Workspace {
             .collect()
     }
 
+    /// Transfers and file operations that closing `tabs` (only the pane `pane` of one) would cut off.
+    pub(super) fn closing_work(
+        &self,
+        tabs: &[usize],
+        pane: Option<&Entity<TerminalView>>,
+        cx: &App,
+    ) -> crate::close_sheet::Sharing {
+        let mut work = crate::close_sheet::Sharing::default();
+        // What a file server hands out right now (SRV-001).
+        for i in tabs.iter().filter(|_| pane.is_none()) {
+            if let Some(Tab::NetTools(v)) = self.tabs.get(*i) {
+                work.transfers += v.read(cx).handing_out(cx);
+            }
+        }
+        // The terminal panes on connection `c` that close, or that stay.
+        let on = |c: &Entity<FileConn>, closes: bool| -> Vec<&Pane> {
+            let mut out = Vec::new();
+            for (i, t) in self.tabs.iter().enumerate() {
+                let Tab::Terminal(t) = t else { continue };
+                let goes = |p: &Pane| tabs.contains(&i) && pane.is_none_or(|v| &p.view == v);
+                let here = t.panes.iter().filter(|p| conns_in(p, cx).contains(c));
+                out.extend(here.filter(|p| goes(p) == closes));
+            }
+            out
+        };
+        for c in self.file_conns_of(tabs, pane, cx) {
+            // A pane that stays keeps the connection; a Commander tab over it doesn't.
+            if !on(&c, false).is_empty() {
+                continue;
+            }
+            if on(&c, true).iter().any(|p| !p.view.read(cx).exited()) {
+                let stays = |i: &usize| pane.is_some() || !tabs.contains(i);
+                for (_, t) in self.tabs.iter().enumerate().filter(|(i, _)| stays(i)) {
+                    if let Tab::Commander(v) = t
+                        && v.read(cx).connection() == &c
+                    {
+                        work.commanders.push(v.read(cx).title());
+                    }
+                }
+            }
+            // A files-only tab's own connection is counted by itself (`files_work_of`): other words say what becomes of it.
+            let owned = self.tabs.iter().any(|t| {
+                matches!(t, Tab::Commander(v) if v.read(cx).owns_connection() && v.read(cx).connection() == &c)
+            });
+            if owned {
+                continue;
+            }
+            let c = c.read(cx);
+            // An upload that waits for "replace it in place?" is not among the active ones.
+            let transfers = c.transfers.active.len() + c.in_place.len();
+            let operations = c.ops_in_flight();
+            work.transfers += transfers;
+            work.operations += operations;
+            if c.is_prod() && transfers + operations > 0 {
+                work.prod.push(c.label.clone());
+            }
+        }
+        work
+    }
+
+    /// The user left `view`'s session at `left`, and its Files need the tab: something is still copied, or stopped or
+    /// ended since then (the connection can go before the terminal says so); an interrupted download waits for Retry; a
+    /// file is open in a local editor.
+    pub(super) fn files_need(
+        &self,
+        view: &Entity<TerminalView>,
+        left: std::time::Instant,
+        cx: &App,
+    ) -> bool {
+        let Some(ti) = self.tab_of_view(view) else {
+            return false;
+        };
+        !self.closing_work(&[ti], Some(view), cx).is_empty()
+            || self.file_conns_of(&[ti], Some(view), cx).iter().any(|c| {
+                let c = c.read(cx);
+                c.transfers.last_end.is_some_and(|at| at >= left)
+                    || !c.edits.items.is_empty()
+                    || c.keeps_downloads()
+            })
+    }
+
     /// Before a quit, a tab close or a pane close: when the connections it ends hold changed copies, the card asks
     /// and this returns `true` (the caller stops; the card goes on with `then`). After the card's own "keep" or
     /// "discard" the same request runs again and passes.
@@ -303,8 +384,7 @@ impl Workspace {
             GuardThen::Quit { window_close } => {
                 if self.request_quit(window, cx) {
                     if !window_close {
-                        self.backups.restart.go();
-                        quit_app(cx);
+                        self.leave(cx);
                     } else {
                         // What the main window's close handler does when nothing asks (Fable M-3: one function).
                         self.main_window_closes(cx);
@@ -451,6 +531,8 @@ impl Workspace {
         }
         cx.notify();
         if !open {
+            // Of all windows: without a choice of its own a tab there follows this one.
+            self.panel_closes(self.strips.iter().map(|x| x.win).collect());
             self.end_hidden_root(s, cx);
         }
     }
@@ -664,12 +746,15 @@ impl Workspace {
 
     /// "Choose…": the system folder picker fills the field (and so the setting).
     fn choose_download_folder(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(mut paths))) = rx.await
                 && !paths.is_empty()
@@ -704,11 +789,14 @@ impl Workspace {
                 .max_w_full()
                 .font_family(theme::MONO_FONT)
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(if saved.is_empty() {
-                    tr!("Your Downloads folder").to_string()
-                } else {
-                    saved
-                })
+                .child(super::settings_page::setting_value(
+                    "download_folder",
+                    if saved.is_empty() {
+                        tr!("Your Downloads folder").to_string()
+                    } else {
+                        saved
+                    },
+                ))
                 .into_any_element();
         }
         let typed = self
@@ -769,7 +857,7 @@ impl Workspace {
                     div()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::ERROR))
-                        .child(e),
+                        .child(super::settings_page::setting_value("download_folder", e)),
                 )
             })
             .into_any_element()
@@ -835,7 +923,10 @@ impl Workspace {
                         .pt_1()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(tr!("Another editor for these file types:")),
+                        .child(super::settings_page::setting_value(
+                            "files_edit_with",
+                            tr!("Another editor for these file types:"),
+                        )),
                 )
             })
             .children(rules)
@@ -897,6 +988,7 @@ impl Workspace {
             let ring = theme::focus_ring_for(&mut d);
             if on { d.shadow(ring) } else { d }
         };
+        let say = |at: usize, text: String| crate::select_text::select_text("edits", at, text);
         Some(
             div()
                 .absolute()
@@ -939,7 +1031,12 @@ impl Workspace {
                                     let i = g.selected;
                                     ws.edits_guard_press(i, window, cx);
                                 }
-                                _ => return,
+                                _ => {
+                                    let view = cx.entity_id();
+                                    if !crate::select_text::box_key(view, "edits", ev, window, cx) {
+                                        return;
+                                    }
+                                }
                             }
                             cx.stop_propagation();
                             cx.notify();
@@ -968,9 +1065,9 @@ impl Workspace {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(c(color::TEXT))
                                 .when(g.prod, |d| d.child(env_plate("prod", true)))
-                                .child(title),
+                                .child(say(0, title)),
                         )
-                        .child(div().text_color(c(color::TEXT_SECONDARY)).child(body))
+                        .child(div().text_color(c(color::TEXT_SECONDARY)).child(say(1, body)))
                         .child(
                             div()
                                 .flex()
@@ -979,7 +1076,13 @@ impl Workspace {
                                 .font_family(theme::MONO_FONT)
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::TEXT))
-                                .children(g.lines.iter().take(MAX_LINES).cloned())
+                                .children(
+                                    g.lines
+                                        .iter()
+                                        .take(MAX_LINES)
+                                        .enumerate()
+                                        .map(|(i, l)| say(2 + i, l.clone())),
+                                )
                                 .when(more > 0, |d| d.child(tr!("and {more} more", more = more))),
                         )
                         .child(
@@ -1112,10 +1215,14 @@ mod tests {
                 ("workspaces_view.rs", 1)
             ]
         );
-        // CloseRequested, close_now for the sheet's pane; request_close_pane.
+        // CloseRequested; the sheet's pane; request_close_pane.
         assert_eq!(
             calls(".close_pane_of("),
-            [("workspace.rs", 2), ("pane_split.rs", 1)]
+            [
+                ("workspace.rs", 1),
+                ("tab_menu_view.rs", 1),
+                ("pane_split.rs", 1)
+            ]
         );
         assert_eq!(calls("self.close("), [("workspace.rs", 1)], "close_pane_of");
         // The rest moves a pane or a tab: nothing ends.

@@ -91,11 +91,11 @@
         <h3 id="numbers">Funktionsstatus in Zahlen</h3>
         <p>Jede Funktion wird mit Abnahmekriterien in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> geführt. Diese Zahlen werden bei jedem Build der Website aus dieser Datei gezählt.</p>
         <dl class="facts">
-          <dt>Erfasste Funktionen</dt><dd><data class="fcount" value="total">270</data></dd>
-          <dt>Umgesetzt</dt><dd><data class="fcount" value="implemented">40</data></dd>
-          <dt>Teilweise</dt><dd><data class="fcount" value="partial">140</data> (sie funktionieren, erfüllen aber noch nicht alles aus ihrer Spezifikation)</dd>
+          <dt>Erfasste Funktionen</dt><dd><data class="fcount" value="total">302</data></dd>
+          <dt>Umgesetzt</dt><dd><data class="fcount" value="implemented">50</data></dd>
+          <dt>Teilweise</dt><dd><data class="fcount" value="partial">141</data> (sie funktionieren, erfüllen aber noch nicht alles aus ihrer Spezifikation)</dd>
           <dt>In Arbeit</dt><dd><data class="fcount" value="in_progress">13</data></dd>
-          <dt>Geplant</dt><dd><data class="fcount" value="planned">77</data></dd>
+          <dt>Geplant</dt><dd><data class="fcount" value="planned">98</data></dd>
           <dt>Verifiziert</dt><dd><data class="fcount" value="verified">0</data> (umgesetzt, und die Tests laufen auf jedem System durch, für das die Funktion gilt)</dd>
         </dl>
         <p><a href="/de/docs/features">Funktionsstand nach ID</a></p>
@@ -105,6 +105,7 @@
         <h2 id="next">Was nach 1.0 kommt</h2>
         <p>Gemeldete Fehler haben Vorrang vor neuen Funktionen. Danach planen wir diese. Keine davon hat einen Termin.</p>
         <ol>
+          <li><strong>Unix-Werkzeuge und Mosh unter Windows, ohne WSL</strong> <span class="st st-planned">geplant</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: eine lokale Shell mit grep, sed, awk, ssh-keygen und mehr, die mit MyXterm kommt, und Mosh-Sitzungen, für die nichts weiter installiert werden muss</li>
           <li><strong>Sitzungsaufzeichnung und Wiedergabe</strong> <span class="st st-planned">geplant</span> <span class="id">REC-001</span></li>
           <li><strong>App-Sperre</strong> <span class="st st-planned">geplant</span> <span class="id">APP-110</span>: das Fenster nach einiger Leerlaufzeit verbergen und mit der Anmeldung Ihres Systems entsperren, während die Sessions weiterlaufen</li>
           <li><strong>Ein X-Server für Windows ohne eigenes Fenster</strong> <span class="st st-partial">teilweise</span> <span class="id">SSH-018</span>: Der heutige X-Server ist experimentell und lässt ein Programm auf dem Server Ihren ganzen Bildschirm sehen, er ist also für Server gedacht, denen Sie vertrauen; der nächste soll damit Schluss machen</li>
@@ -136,22 +137,43 @@
         <ul>
           <li>FIDO2-Sicherheitsschlüssel <span class="st st-planned">geplant</span> <span class="id">SSH-007</span> und Smartcards <span class="st st-planned">geplant</span> <span class="id">SSH-105</span></li>
           <li>Kerberos in der eingebauten SSH-Engine <span class="st st-planned">geplant</span> <span class="id">SSH-110</span></li>
+          <li>Einmalcodes aus einem QR-Code und zählerbasierte Codes <span class="st st-planned">geplant</span> <span class="id">OTP-002</span></li>
           <li>Eine verschlüsselte Datei für Passwörter, wahlweise neben dem Schlüsselbund <span class="st st-partial">teilweise</span> <span class="id">VAULT-002</span></li>
         </ul>
         <h3>Remotedesktop</h3>
         <ul>
+          <li>RDP- und VNC-Tabs über eine gespeicherte SSH-Sitzung, ohne einen Tunnel von Hand zu starten <span class="st st-planned">geplant</span> <span class="id">PROTO-113</span></li>
           <li>Sitzungen mit Apple Remote Desktop (Bildschirmfreigabe) <span class="st st-planned">geplant</span> <span class="id">PROTO-109</span></li>
+          <li>VNC: gemeinsame Zwischenablage, Originalgröße und Zoom <span class="st st-planned">geplant</span> <span class="id">PROTO-114</span></li>
           <li>Mehr für RDP: Ihr Mikrofon und Drucker (Ton und freigegebene Ordner sind in 1.0.0 enthalten) <span class="st st-partial">teilweise</span> <span class="id">PROTO-107</span></li>
+        </ul>
+        <h3>Tabs und Terminal</h3>
+        <ul>
+          <li>Tab-Gruppen, angeheftete Tabs und eine senkrechte Tab-Liste <span class="st st-planned">geplant</span> <span class="id">APP-126</span></li>
+          <li>Ein Tab schließt sich von selbst, wenn seine Sitzung normal endet; standardmäßig aus <span class="st st-planned">geplant</span> <span class="id">SESS-138</span></li>
+          <li>Einen Befehl zusammen mit seiner Ausgabe kopieren <span class="st st-planned">geplant</span> <span class="id">TERM-148</span></li>
+          <li>GNU Screen: die Sitzungen eines Hosts auflisten und eine öffnen <span class="st st-planned">geplant</span> <span class="id">TERM-149</span></li>
+          <li>Hebräischer und arabischer Text von rechts nach links <span class="st st-planned">geplant</span> <span class="id">TERM-150</span></li>
+          <li>Eine Anmeldung im Browser an einen Befehl auf dem Server zurückgeben <span class="st st-planned">geplant</span> <span class="id">SSH-113</span></li>
+          <li>Eine Adresse im Terminaltext als neue Sitzung öffnen <span class="st st-planned">geplant</span> <span class="id">TERM-151</span></li>
+          <li>Ein Symbol im Infobereich oder in der Menüleiste und ein Tastenkürzel zum Ein- und Ausblenden des Fensters <span class="st st-planned">geplant</span> <span class="id">APP-107</span></li>
+          <li>Notizen zu Sitzungen und Ordnern, mit Befehlen, die sich daraus ausführen lassen <span class="st st-planned">geplant</span> <span class="id">AUTO-106</span></li>
         </ul>
         <h3>Weitere Protokolle und Dateiübertragung</h3>
         <ul>
+          <li>Dateien im Commander mit F3 ansehen und mit F4 bearbeiten <span class="st st-planned">geplant</span> <span class="id">SFTP-111</span></li>
+          <li>Zwei Server nebeneinander im Commander <span class="st st-planned">geplant</span> <span class="id">SFTP-112</span></li>
           <li>SCP als reguläre Wahl, nicht nur als Ausweichlösung für Geräte ohne SFTP <span class="st st-partial">teilweise</span> <span class="id">SFTP-002</span></li>
           <li>WebDAV <span class="st st-planned">geplant</span> <span class="id">PROTO-110</span></li>
           <li>WinRM (PowerShell-Remoting) <span class="st st-planned">geplant</span> <span class="id">PROTO-111</span></li>
+          <li>Eternal-Terminal-Sitzungen <span class="st st-planned">geplant</span> <span class="id">PROTO-115</span></li>
+          <li>Vorschau von PDF- und Markdown-Dateien <span class="st st-planned">geplant</span> <span class="id">SFTP-113</span></li>
+          <li>Synchronisierung über WebDAV oder S3-Speicher <span class="st st-planned">geplant</span> <span class="id">SYNC-002</span></li>
         </ul>
         <h3>Container und Virtualisierung</h3>
         <ul>
           <li>Hyper-V und VMware <span class="st st-in_progress">in Arbeit</span> <span class="id">VIRT-001</span></li>
+          <li>Docker-Images, -Volumes, -Netzwerke und Compose-Projekte <span class="st st-planned">geplant</span> <span class="id">CONT-002</span></li>
         </ul>
         <h3>Datenbanken</h3>
         <ul>
@@ -161,6 +183,9 @@
         <ul>
           <li>Weitere Netzwerkwerkzeuge: MTR, TLS-Prüfung, ein Subnetzrechner und DNS-Einträge (Ping, Traceroute, DNS-Abfrage, Portprüfung und Wake-on-LAN gibt es heute schon) <span class="st st-partial">teilweise</span> <span class="id">TOOL-001</span></li>
           <li>Ein eingebauter Editor und eine Diff-Ansicht <span class="st st-planned">geplant</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
+          <li>Überwachungstafel: viele Hosts auf einer Seite, mit Verlauf <span class="st st-planned">geplant</span> <span class="id">MON-002</span></li>
+          <li>Prozesse eines Hosts: auflisten, sortieren, beenden oder Priorität ändern <span class="st st-planned">geplant</span> <span class="id">MON-003</span></li>
+          <li>Grafikkarten eines Hosts: Auslastung, Speicher und Temperatur (NVIDIA) <span class="st st-planned">geplant</span> <span class="id">MON-004</span></li>
         </ul>
         <h3>Erweiterbarkeit</h3>
         <ul>
@@ -390,7 +415,7 @@
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated" data-content="7b56d1485325">Zuletzt aktualisiert: <time datetime="2026-12-27">27.12.2026</time></p>
+      <p class="updated footer-updated" data-content="8dd559960769">Zuletzt aktualisiert: <time datetime="2026-12-30">30.12.2026</time></p>
     </div>
   </footer>
 </body>

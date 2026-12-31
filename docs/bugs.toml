@@ -6585,6 +6585,19 @@ status = "fixed"
 notes = "Test: figures_of_a_real_host (crates/monitor)."
 
 [[bug]]
+id = "BUG-300"
+title = "The app overrides or names private AppKit classes and selectors (App Store rule 2.5.1)"
+source = "Study for the Mac App Store edition (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: GPUI's macOS code overrides two private window methods, calls a third and names private cursors and a layer
+# class; our own web view named a private gesture recognizer. Harmless outside the store, a reason for refusal in it.
+notes = "Only in builds with the feature mac-app-store: a copy of gpui_macos with a switch (third_party/gpui_macos), and the web view asks what the recognizer is not. Test: scripts/release/macos-private-api.sh on the finished app, in the workflow."
+
+[[bug]]
 id = "BUG-285"
 title = "VNC: opening a second address that isn't saved showed the tab of the first one"
 source = "Found while building the network scanner (TOOL-101, 2026-12-26)"
@@ -6616,6 +6629,96 @@ status = "fixed"
 # through an SSH tunnel is refused there. So no saved password could reach the VNC server that way. What a user typed into the
 # card was held back in the same way.
 notes = "Test: a_waiting_tab_connects_in_its_own_protocol (workspace.rs): VNC, RDP, Telnet, serial, FTP, S3 and web sessions through --session, Connect all and a restored window; the first two also through the card's Connect. An open VNC tab is now kept in workspaces and the last session too: a waiting one would otherwise be lost from them once connected. Second part, found in the sandbox trial of the first: the new view was never told that it is in front, so it stopped at \"Connect to …?\" and would have drawn nothing after that; the test now asks that the VNC tab in front has started."
+
+[[bug]]
+id = "BUG-302"
+title = "App Store edition: the local side of the Commander says Loading for ever and offers no folder"
+source = "Hand test of the sandbox build (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the panel opened Downloads by itself. macOS asks the user before an app reads that folder, the sandbox's right to
+# it notwithstanding; its log said "Delaying prompt" for a program in the background, and opendir didn't return until then. The
+# offer to choose a folder was drawn only after an error.
+notes = "Only in builds with the feature mac-app-store. The panel starts in the folder chosen last or offers to choose one; the button is there while a read hangs, too; Downloads is opened by a button. Copy, compare and New folder say that a folder is needed. Tests: REG-308 the_store_edition_offers_a_folder_while_none_is_open (commander_drives_tests.rs), the_last_folder_is_the_newest_that_is_a_folder_and_there (mac-sandbox)."
+
+[[bug]]
+id = "BUG-304"
+title = "The command palette offers settings that don't exist on this computer or in this edition"
+source = "Hand test of the sandbox build (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the palette searched the whole table of settings; the Settings page leaves out the rows that mean nothing here
+# (shown_here). Enter then opened Settings without the row.
+notes = "In the App Store edition the word update found Check for updates; on every Mac the Windows key in RDP tabs and Ctrl+PgUp for tabs were found. Tests: a_setting_that_is_not_shown_here_is_not_offered (palette.rs), REG-309 nothing_in_the_store_edition_leads_to_what_it_has_not (edition.rs): palette, menus, app menu, shortcuts and every search word of every setting. The Updates page itself doesn't open in that edition."
+
+[[bug]]
+id = "BUG-305"
+title = "App Store edition: Command+T in a web page didn't open Connect, Tab stopped on controls that aren't shown, and the drop-down terminal could take its key"
+source = "First full test run with the store switch, and reading the code after it (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "low"
+status = "fixed"
+# Root cause: three lists knew only the website's edition: the chords a web tab keeps from the page (new tab is Connect's
+# there), the Tab order of the SSH form (engine, X11 and agent forwarding are left out of it), and the switch of the drop-down
+# terminal, which settings brought from the website's edition may have on.
+notes = "Only in builds with the feature mac-app-store; found in the code and by tests, not seen by hand; the tests pass with the store switch. Tests: reserved_chords_are_the_documented_list_and_all_bound (web_tab.rs; that a real page never gets the chord is tried by hand), the_store_forms_tab_order_has_only_what_it_shows (session_editor.rs), it_stays_off_in_the_app_store_edition (drop_terminal_tests.rs)."
+
+[[bug]]
+id = "BUG-306"
+title = "App Store edition: \"Restart now\" (language, restored backup) ended MyXterm and didn't start it again"
+source = "Reading the code while the edition was brought up to 1.0.1 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "medium"
+status = "fixed"
+# Root cause: the new copy was started with /usr/bin/open, and this edition starts no programs. macOS's own call
+# (NSWorkspace, a new instance) does it from inside the sandbox.
+notes = "Only in builds with the feature mac-app-store. That a sandboxed app may start another copy of itself was measured with a small test app on macOS 26.6; in MyXterm it is tried by hand. Test: a_restart_of_the_store_edition_starts_no_program (updates.rs)."
+
+[[bug]]
+id = "BUG-307"
+title = "App Store edition: saving over a chosen file emptied it first, so a full disk or a crash lost the old content"
+source = "Code review MAC_APP_STORE_CODE_R1, H5 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: the sandbox allows no second file beside the chosen one, so the finished text was copied into the chosen file.
+notes = "Only in builds with the feature mac-app-store. The new file is made in the folder macOS has for this (NSItemReplacementDirectory) and takes the old one's place in one step; on a disk where that fails an existing file is left as it is and the message says so. Measured in the sandbox on two APFS disks; a network disk wasn't tried. Tests: a_file_in_a_closed_folder_is_replaced_in_one_step, a_copy_that_fails_leaves_no_half_file (sessionlog)."
+
+[[bug]]
+id = "BUG-308"
+title = "App Store edition: \"Restart now\" could end MyXterm and leave it closed"
+source = "Code review MAC_APP_STORE_CODE_R1, H7 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: macOS was asked for the new copy at the very end, when nothing could be done about a refusal.
+notes = "Only in builds with the feature mac-app-store. The new copy is started first and says that it is there; then the old one quits, and the new one waits for that before it reads or writes anything. Without a new copy MyXterm stays open and says so. Test: a_restart_macos_refuses_leaves_myxterm_open (settings_restart_tests.rs); the lock between the two: mac-sandbox restart.rs. In the app itself it is tried by hand."
+
+[[bug]]
+id = "BUG-309"
+title = "App Store edition: the 201st chosen file made MyXterm forget the first one without a word"
+source = "Code review MAC_APP_STORE_CODE_R1, H6, M4 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: a cap of 200 by the date of the pick; and a renamed folder got one more entry at every start.
+notes = "Only in builds with the feature mac-app-store. 2,000 are kept, the file used longest ago goes first, and a message names it. Tests: a_pick_is_one_file_and_the_one_used_longest_ago_goes_first, a_renewed_bookmark_takes_the_place_of_the_old_one (mac-sandbox)."
 
 [[bug]]
 id = "BUG-286"
@@ -6878,3 +6981,136 @@ severity = "medium"
 status = "fixed"
 # Root cause: the page asked for the install method without the elevation check that the download itself makes.
 notes = "With User Account Control off MyXterm always runs elevated. Now the reason and a browser download are shown. Test: an_elevated_myxterm_offers_the_file_instead_of_a_dead_button."
+
+[[bug]]
+id = "BUG-313"
+title = "SSH accounts for files only give no files with the built-in engine: the end of the shell ends the connection"
+source = "Test of accounts for files only (2026-12-28)"
+report_date = "2026-12-28"
+affected_version = "0.1.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: every SSH tab asked for a PTY and a shell first, and the tab's connection lives as long as its shell.
+notes = "ForceCommand internal-sftp, nologin. A normal exit still ends the connection. A shell that the server ends within 5 seconds, untouched, or refuses gets a note with \"Open files\", which opens a files-only tab (SFTP-110). Not with the system's OpenSSH: its Files panel works there when opened by hand. Tests: an_account_without_a_terminal_is_offered_its_files; a_normal_end_offers_nothing; only_an_untouched_login_shell_that_ends_at_once; an_account_without_a_terminal_opens_its_files_from_the_note; a_typed_address_without_a_terminal_opens_its_files."
+
+[[bug]]
+id = "BUG-314"
+title = "FTP and S3: a session edited to lead to another server opens the tab that still shows the old server's files"
+source = "Independent review of SFTP-110 (docs/reviews/files/SSH_FILES_ONLY_R1.md, B1), 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: files_tab_of (ftp_open.rs) and the lookups in workspace.rs found the tab by the session's id only.
+notes = "Shown by tests first, for FTP, FTPS and S3 (http and https): Enter, a single click, Open all and the mark in the tree went by the session's id, and the tab took the new name at once, so the old server's files stood under it (the address in the header was the old one). Now a tab is the session's only while it is where the session leads (tab_place.rs): host, port, encryption, login name, anonymous; for S3 region, addressing and bucket. Name, notes, label and start folder don't count. The old tab keeps its name until it connects anew. Other kinds had the same fault in part and are fixed with it: mosh, web, VNC and Telnet through an SSH session that was moved, and a local shell whose session became one of another kind, in every way of opening; RDP edited to go through a tunnel; a single click, the mark in the tree and a team's question for SSH, Telnet, serial and RDP. Tests: an_edited_session_never_shows_its_old_servers_files; an_edited_session_never_shows_its_old_servers_files_with_tls; a_tab_that_never_connected_follows_its_session; a_connection_is_at_the_session_that_leads_there; an_edited_telnet_serial_or_mosh_session_is_not_open_in_its_old_tab; an_edited_desktop_session_is_not_open_in_its_old_tab; an_edited_web_session_is_not_open_in_its_old_tab."
+
+[[bug]]
+id = "BUG-315"
+title = "Tabs that are still connected to the old place of a session that was edited to lead elsewhere lose PROD with that edit, and terminal, RDP, VNC and web tabs take its new name"
+source = "Found while fixing BUG-314, 2026-12-28; the PROD half: Fable review R2 of files-only SSH, S1 and S2"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "open"
+# Root cause: every open tab took the environment of its saved session as it is now, also when the session leads to another
+# place since; pane_title reads the session's name now, and RdpView, VncView and WebTab take it in set_entry and rebind.
+notes = "PROD half: fixed 2026-12-28. A PROD session on host A edited to lead to host B without PROD took the guards off the tab that was still on A: paste, multi-input, the close question, deletes and the red strip. One rule now for all kinds (keeps_prod in tab_place.rs): where a tab isn't where its session leads, an edit only adds PROD; the tab takes the session's safety again when it connects to the session's place. At the same place an edit counts at once, both ways. Failing tests first, for files-only SSH, FTP, S3, SSH, Telnet (also through an SSH session), serial, Mosh, RDP, VNC and web. A split or a duplicate of such a tab is PROD like it. Name half: open. The identity strip shows the real address, and opening the session no longer goes to such a tab (BUG-314). FTP, S3 and files-only SSH tabs keep their old name. For the others it needs a decision: SYNC_FOLDER.md (M13) and the tests of RDP, VNC and sync say that the name follows at once, and a terminal tab doesn't keep the name it was opened under."
+
+[[bug]]
+id = "BUG-316"
+title = "macOS, RDP and VNC: Cmd+H, Cmd+M and Cmd+` open the Start menu of the remote Windows"
+source = "Hand test of APP-125 on macOS, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: Cmd's press went to the remote as the Windows key; the letter stayed on this Mac, so the release that
+# followed was a lone press of the Windows key there.
+notes = "Seen by hand with Cmd+H in RDP, in a window and in full screen (2 of 2); the others follow from the same code. When a shortcut stays on this Mac, the remote's Windows key (Super in VNC) is let go at once, masked with Ctrl, and that Cmd counts for nothing more there until it is pressed again, unless a chord follows. RDP: the same for a Cmd that is held while the keyboard comes back (Cmd+Tab). VNC lets go of Super masked too when the keyboard leaves. Tests: a_shortcut_of_this_computer_is_no_lone_windows_key in crates/rdp and crates/vnc. By hand on macOS, 2026-12-28: Cmd+H (window and full screen) and Cmd+M leave Start closed, Cmd+R still opens Run, and typing in VNC goes on after Cmd+H. Not tried by hand: Cmd alone, which must still open Start."
+
+[[bug]]
+id = "BUG-317"
+title = "The preview of a tall picture shows only its upper part"
+source = "GitHub issue #517, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "1.0.0 and 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: gpui's img gives itself the aspect ratio of its picture. In the normal flow its height in per cent wasn't known
+# yet, so it came from the width: a picture of 300 x 3000 was laid out 7760 px high in a tab of 600 px.
+notes = "The picture now takes its frame from the tab alone (absolute, all four sides), and ObjectFit::ScaleDown fits it into that. Failing test first: a_picture_of_any_shape_stays_inside_the_tab (wide, tall, usual, tiny). Not tried by hand yet."
+
+[[bug]]
+id = "BUG-321"
+title = "Midnight Commander and other programs that set a background are hard to read"
+source = "Two readers on Pikabu with pictures, 2026-12-27 (light theme) and 2026-12-28 (dark theme)"
+report_date = "2026-12-27"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a scheme's sixteen colours are chosen to be read as text on its own background. Programs also use them as a
+# background: light grey on blue is dark grey on blue in Day, and grey on a pale blue in Night.
+notes = "The three dark schemes have deep red, blue and magenta as backgrounds now (Palette::fills): programs put light text on these; as text the colours stay as they were. Colours the user gave count for both. For every other pair, text on a background the program set moves towards white or black until it reaches 4.5:1 there (2.5:1 for dimmed text), no further. Left alone: text on the terminal's own background, pairs made only of fixed or program-set colours, equal colours and concealed text, block elements and Powerline separators. Also in the export with colours. Tests in crates/terminal/src/readable.rs and tests/readable.rs: all pairs of the sixteen colours in all five schemes. The screen of a real mc 4.8 on Rocky Linux, recorded and drawn in all five schemes, 2026-12-28. Not tried by hand in the program yet."
+
+[[bug]]
+id = "BUG-323"
+title = "RDP in a tab: Windows Server 2012 R2 and 2008 R2 close the connection during the TLS handshake"
+source = "A user's letter, 2026-12-28 (servers 2008 R2 SP1 and 2012 R2, os error 10054)"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+notes = "With the RSA certificate Windows makes for Remote Desktop, these systems share no TLS 1.2 cipher suite with rustls: ECDHE only with AES-CBC. The RDP engine and its RD Gateway client offer TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 as the last choice, on AWS-LC's constant-time code (crates/tls-old-windows). 2008 R2 also needs Microsoft's update KB3080079: without it its Remote Desktop has TLS 1.0 only. Reproduced and tried on Windows Server 2022 with the cipher list of 2012 R2; not on a real 2012 R2 or 2008 R2. Tests: crates/tls-old-windows, tlstrust a_server_that_ends_the_handshake_is_named_as_the_cause."
+
+[[bug]]
+id = "BUG-322"
+title = "Windows: a Mosh session is offered and saved, and only Connect says that it can't open there"
+source = "A reader on Pikabu, 2026-12-28; seen again in a hand test on Windows 11"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+notes = "The editor says it as soon as Mosh is picked. A key file with a Windows path no longer stops such a session from being saved. Tests: mosh_says_at_once_that_windows_cant_open_it, a_windows_key_path_doesnt_stop_a_mosh_session. Not tried by hand yet."
+
+[[bug]]
+id = "BUG-318"
+title = "Windows X server, limited mode: marking text or the bell ends the remote program"
+source = "Hand test of 1.0.1 on Windows 11 (2026-12-28)"
+report_date = "2026-12-28"
+affected_version = "1.0.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the SECURITY extension refuses limited programs the cut buffers on the root window (ChangeProperty) and
+# the bell (Bell) with BadAccess, and Xlib ends a program at an error it doesn't handle.
+notes = "xterm closed when text was marked, Xfce's terminal at a paste with nothing to paste. The server now drops both requests without an error (patches 25-no-cut-buffers and 26-quiet-bell): limited programs still can't ring or write to the shared buffers. X server build number 2. Hand test on Windows 11 with the new build (2026-12-28): marking, pasting, the bell, xclock and zenity all leave the programs running."
+
+[[bug]]
+id = "BUG-324"
+title = "MobaXterm import leaves out SSH bookmarks with user@host in the host field"
+source = "GitHub issue #538, 2026-12-29"
+report_date = "2026-12-29"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+notes = "check_host refused every host with '@' before the user name was looked at. A login in the host field now becomes the user name when that field is empty, <default> or the same; another user or several '@' leave the bookmark out with the reason. Test: a_login_in_the_host_field_becomes_the_user."
+
+[[bug]]
+id = "BUG-325"
+title = "Built-in SSH engine gives up after 15 s when the server is slow to answer the sign-in"
+source = "GitHub issue #555, 2026-12-31"
+report_date = "2026-12-31"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+notes = "The limit for reaching a server (15 s) also covered the whole sign-in. Repeated with OpenSSH 7.4 on CentOS 7 (UseDNS yes, the distribution's default) and name servers that never answer: the system ssh signs in after a wait, the built-in engine stopped at 15 s, and signs in at once where the lookup works. The sign-in now has its own limit of 120 s, OpenSSH's LoginGraceTime. Test: a_server_that_is_slow_to_answer_the_sign_in_gets_the_time."

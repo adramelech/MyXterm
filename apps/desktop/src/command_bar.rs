@@ -33,7 +33,10 @@ struct Btn {
     group: usize,
 }
 
-const BUTTONS: [Btn; 10] = [
+/// One fewer in the App Store edition: it has no local terminal.
+const BUTTON_COUNT: usize = if crate::edition::STORE { 9 } else { 10 };
+
+const BUTTONS: [Btn; BUTTON_COUNT] = [
     Btn {
         cmd: "a-new",
         id: "cb-new",
@@ -46,6 +49,7 @@ const BUTTONS: [Btn; 10] = [
         label: || tr!(ctx = "command bar button", "Connect"),
         group: 0,
     },
+    #[cfg(not(feature = "mac-app-store"))]
     Btn {
         cmd: "a-local",
         id: "cb-local",
@@ -287,7 +291,7 @@ impl Workspace {
                     Some(j) => tr!("{target} via {jump}", target = target.label(), jump = j),
                     None => target.label(),
                 };
-                Some((label, self.pane_is_prod(pane)))
+                Some((label, self.pane_is_prod(pane, cx)))
             }
             _ => None,
         }
@@ -401,7 +405,7 @@ impl Workspace {
         });
         let broadcast = term.is_some_and(|t| t.broadcast == crate::multi_input::Broadcast::On);
         let focused_label = term.map(|t| t.pane().view.read(cx).title().to_string());
-        let focused_prod = term.is_some_and(|t| self.pane_is_prod(t.pane()));
+        let focused_prod = term.is_some_and(|t| self.pane_is_prod(t.pane(), cx));
 
         let mut row = div()
             .id(if overlay {
@@ -680,7 +684,7 @@ impl Workspace {
             Self::bar_icon_button(
                 "cb-theme",
                 "theme",
-                tr!("Theme: follow system, dark, light, high contrast"),
+                tr!("Theme: follow system, dark, graphite, light, high contrast"),
                 cx,
             )
             .on_click(cx.listener(|ws, ev: &gpui::ClickEvent, _, cx| {
@@ -929,15 +933,24 @@ impl Workspace {
     }
 
     /// Invisible 5 px handles on the window edges for resizing, only with client-side decorations.
-    pub(super) fn csd_resize_edges(&self, window: &Window) -> Option<impl IntoElement + use<>> {
+    pub(super) fn csd_resize_edges(
+        &self,
+        win: strips::WinId,
+        window: &Window,
+    ) -> Option<impl IntoElement + use<>> {
         if !Self::csd(window) || window.is_maximized() {
             return None;
         }
         const E: f32 = 5.0;
         let edge = |id: &'static str, e: ResizeEdge, cursor: CursorStyle| {
+            let arrows = self.arrows_at.clone();
             div().id(id).absolute().cursor(cursor).on_mouse_down(
                 MouseButton::Left,
-                move |_, window, cx| {
+                move |ev, window, cx| {
+                    // The arrow of a hidden panel is at the window's edge, too.
+                    if Self::on_arrow(&arrows, win, ev.position) {
+                        return;
+                    }
                     cx.stop_propagation();
                     window.start_window_resize(e);
                 },

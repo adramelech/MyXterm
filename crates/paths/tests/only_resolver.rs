@@ -26,6 +26,21 @@ const FORBIDDEN: &[&str] = &[
 /// (file, pattern, why it is not a MyXterm data location).
 const ALLOWED: &[(&str, &str, &str)] = &[
     (
+        "crates/mac-sandbox/src/grants.rs",
+        "var_os(\"HOME\")",
+        "App Store edition: refuses the home folder as a folder to open to the app (MAS-001); compares paths, writes nothing",
+    ),
+    (
+        "apps/desktop/src/self_check.rs",
+        "var_os(\"HOME\")",
+        "--self-check of the App Store edition: looks whether the sandbox keeps it out of the real home folder (MAS-001)",
+    ),
+    (
+        "apps/desktop/src/self_check.rs",
+        "Library/Application Support",
+        "the same check, for the folder of the website edition's data",
+    ),
+    (
         "apps/desktop/src/self_check.rs",
         "\"APPDATA\"",
         "--self-check --registry-probe: a child process writes a test file straight into %APPDATA% on purpose, outside MyXterm's folders, to check MSIX virtualization (ADR-0012); never MyXterm data",

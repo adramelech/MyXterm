@@ -5,7 +5,7 @@ use super::workspaces_view::{ColdTab, Why};
 use super::*;
 use crate::who::{self, BurstGuard, Dest, Suggest};
 use myxterm_l10n::tr;
-use myxterm_sessions::workspaces::{PaneKind, SavedPane, SavedTab};
+use myxterm_sessions::workspaces::{PaneKind, SavedPane};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -136,7 +136,7 @@ impl Workspace {
     ) {
         if target.user.is_none() && self.ask_quick_user {
             let pane = SavedPane::ssh(&target.label());
-            return self.open_asking(pane, Some(Quick { target, save }), window, cx);
+            return self.open_waiting(pane, Some(Quick { target, save }), false, window, cx);
         }
         let mut session = None;
         if save {
@@ -156,32 +156,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let pane = SavedPane::session(&e.id, &e.name, e.environment.as_deref());
-        self.open_asking(pane, None, window, cx);
-    }
-
-    fn open_asking(
-        &mut self,
-        pane: SavedPane,
-        quick: Option<Quick>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let saved = SavedTab {
-            panes: vec![pane],
-            ..SavedTab::default()
-        };
-        let mut t = self.new_cold(saved, cx);
-        t.ask.quick = quick;
-        // Cold tabs live in the main window (issue #342). Asked for in a detached one, that window gives the keyboard
-        // up at once: what is typed on must not reach the shell shown there.
-        if self.strip_in(window) != MAIN_STRIP {
-            window.blur(cx);
-        }
-        let i = self.push_tab(MAIN_STRIP, Tab::Cold(t));
-        self.activate(i, window, cx);
-        self.connect_cold(i, Why::Asked, window, cx);
-        self.tabs_changed(cx);
-        cx.notify();
+        self.open_waiting(pane, None, false, window, cx);
     }
 
     /// The first pane of cold tab `i` that needs a name it doesn't have yet. `takes`: panes that move here instead of
@@ -505,16 +480,9 @@ impl Workspace {
         if self.who_names.get(&dest) == Some(user.as_str()) {
             return;
         }
-        let session = self.tab_of_view(view).and_then(|i| match &self.tabs[i] {
-            Tab::Terminal(t) => t
-                .panes
-                .iter()
-                .find(|p| p.view == *view)
-                .and_then(|p| p.session.as_deref()),
-            _ => None,
-        });
+        let session = self.session_of_pane(view).flatten();
         // A saved session's own name says nothing about who types an address by hand.
-        let counts = match session.map(|id| self.entry_by_id(id)) {
+        let counts = match session.as_deref().map(|id| self.entry_by_id(id)) {
             None => !crate::ssh_tab::hop_is_prod(&dest.0, dest.1, self.saved_entries()),
             Some(Some(e)) => e.ssh.ask_sign_in && !e.is_prod(),
             Some(None) => false,
@@ -572,7 +540,7 @@ mod tests {
             environment: environment.map(str::to_string),
             ..Entry::default()
         };
-        e.ssh.engine = myxterm_sessions::Engine::Builtin;
+        e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
         e.ssh.ask_sign_in = true;
         ws.update(cx, |ws, _| {
             ws.store.as_mut().expect("store").add(e).expect("add")
@@ -870,12 +838,12 @@ mod tests {
 
         let two = [session(&ws, cx, "one", None), session(&ws, cx, "two", None)];
         ws.update_in(cx, |ws, window, cx| {
-            let saved = SavedTab {
+            let saved = myxterm_sessions::workspaces::SavedTab {
                 panes: two
                     .iter()
                     .map(|id| SavedPane::session(id, "", None))
                     .collect(),
-                ..SavedTab::default()
+                ..Default::default()
             };
             let t = ws.new_cold(saved, cx);
             let i = ws.push_tab(MAIN_STRIP, Tab::Cold(t));

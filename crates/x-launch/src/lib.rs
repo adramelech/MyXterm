@@ -348,7 +348,7 @@ mod tests {
             .collect();
         assert_eq!(
             (myxterm_x_server::SERVER_BUILD, is.as_str()),
-            (1, "f126b3c4ff81a656")
+            (2, "89e2ffe3127dbe49")
         );
     }
 

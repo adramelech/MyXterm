@@ -437,6 +437,8 @@ fn add_jump_keys(t: &mut myxterm_sshterm::Target, sessions: &[Entry]) {
         if let Some(cert) = &own.options.certificate_file {
             hop.certificate_files.push(connect::expand_home(cert));
         }
+        crate::grants::used(&hop.identity_files);
+        crate::grants::used(&hop.certificate_files);
     }
 }
 
@@ -710,7 +712,11 @@ pub fn prepare(
     String,
 > {
     let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, unattended)?;
-    let spec = myxterm_sshterm::stream_spec_linked(&t, broker, size, link);
+    let spec = if target.files.is_some() {
+        myxterm_sshterm::stream_spec_files(&t, broker, link)
+    } else {
+        myxterm_sshterm::stream_spec_linked(&t, broker, size, link)
+    };
     Ok((target, spec, requests))
 }
 
@@ -887,7 +893,7 @@ fn tunnel_ssh_target(
             connect::asks_each_time(e)?;
             let mut e = e.clone();
             // Fable M7: a built-in tunnel over a system-engine session is built for the built-in engine.
-            e.ssh.engine = myxterm_sessions::Engine::Builtin;
+            e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
             e.ssh.agent_forwarding = false;
             e.ssh.x11 = false;
             e.ssh.x11_trusted = false;
@@ -914,13 +920,14 @@ fn tunnel_ssh_target(
                 jump: v.jump.clone(),
                 identity_file: v.identity_file.clone(),
                 options: myxterm_sessions::SshOptions {
-                    engine: myxterm_sessions::Engine::Builtin,
+                    engine: Some(myxterm_sessions::Engine::Builtin),
                     certificate_file: v.certificate_file.clone(),
                     ..Default::default()
                 },
                 term: None,
                 container: None,
                 team: false,
+                files: None,
             })
         }
         (myxterm_tunnels::Via::Session(_), None) => {

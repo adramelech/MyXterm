@@ -1,6 +1,7 @@
 //! Settings → Terminal: font, font size and colour scheme (TERM-126), applied live to every terminal pane through the
 //! [`crate::theme::TerminalLook`] global. Design review: docs/reviews/ui/FABLE_2026-12-12_terminal-settings.md (local).
 
+use super::settings_page::setting_value;
 use super::*;
 use crate::app_settings::TerminalScheme;
 use crate::list_picker::{ListPicker, PickItem, PickerEvent, Swatch};
@@ -365,12 +366,15 @@ impl Workspace {
     }
 
     fn choose_term_picture(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Use this image").into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Use this image").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(mut paths))) = rx.await
                 && !paths.is_empty()
@@ -869,7 +873,7 @@ impl Workspace {
                         .max_w(px(crate::list_picker::WIDTH - 40.0))
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(n),
+                        .child(setting_value("terminal_font", n)),
                 )
             })
             .when_some(crate::assets::user_fonts_dir(), |d, dir| {
@@ -895,7 +899,7 @@ impl Workspace {
                         .text_color(c(color::TEXT_SECONDARY))
                         // Its own block, so the hint wraps inside the card (issue #391 follow-up):
                         // as a bare flex item it kept one line and ran past the card's edge.
-                        .child(div().w_full().child(text))
+                        .child(div().w_full().child(setting_value("terminal_font", text)))
                         .child(
                             focusable_flat(div().id("open-fonts-folder"))
 .px(px(4.0))
@@ -976,7 +980,9 @@ impl Workspace {
                         cx.stop_propagation();
                     }))
                     .when(enabled, |d| d.children(self.term_ui.size_input.clone()))
-                    .when(!enabled, |d| d.child(size.to_string())),
+                    .when(!enabled, |d| {
+                        d.child(setting_value("terminal_font_size", size.to_string()))
+                    }),
             )
             .child(step("set-term-size-up", "plus", 1, enabled && size < max))
             .child(
@@ -984,7 +990,7 @@ impl Workspace {
                     .pl_1()
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::TEXT_SECONDARY))
-                    .child("px"),
+                    .child(setting_value("terminal_font_size", "px")),
             )
             .into_any_element()
     }
@@ -1021,7 +1027,7 @@ impl Workspace {
                             div()
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::TEXT_SECONDARY))
-                                .child(n),
+                                .child(setting_value("terminal_scheme", n)),
                         )
                         .when(enabled, |d| {
                             d.child(
@@ -1091,7 +1097,7 @@ impl Workspace {
                         .max_w(px(crate::list_picker::WIDTH))
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(n),
+                        .child(setting_value("terminal_env_tint", n)),
                 )
             })
             .into_any_element()
@@ -1140,7 +1146,7 @@ impl Workspace {
                     div()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::ERROR))
-                        .child(e),
+                        .child(setting_value("terminal_colors", e)),
                 )
             })
             .children(swatches)

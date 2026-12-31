@@ -92,11 +92,11 @@
         <h3 id="numbers">สถานะฟีเจอร์เป็นตัวเลข</h3>
         <p>ทุกฟีเจอร์ได้รับการติดตามพร้อมเกณฑ์ยอมรับใน <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> ตัวเลขเหล่านี้นับจากไฟล์ดังกล่าวทุกครั้งที่บิลด์เว็บไซต์</p>
         <dl class="facts">
-          <dt>ฟีเจอร์ที่ติดตาม</dt><dd><data class="fcount" value="total">270</data></dd>
-          <dt>พัฒนาแล้ว</dt><dd><data class="fcount" value="implemented">40</data></dd>
-          <dt>บางส่วน</dt><dd><data class="fcount" value="partial">140</data> (ทำงานได้ แต่ยังไม่ครบตามข้อกำหนด)</dd>
+          <dt>ฟีเจอร์ที่ติดตาม</dt><dd><data class="fcount" value="total">302</data></dd>
+          <dt>พัฒนาแล้ว</dt><dd><data class="fcount" value="implemented">50</data></dd>
+          <dt>บางส่วน</dt><dd><data class="fcount" value="partial">141</data> (ทำงานได้ แต่ยังไม่ครบตามข้อกำหนด)</dd>
           <dt>กำลังดำเนินการ</dt><dd><data class="fcount" value="in_progress">13</data></dd>
-          <dt>อยู่ในแผน</dt><dd><data class="fcount" value="planned">77</data></dd>
+          <dt>อยู่ในแผน</dt><dd><data class="fcount" value="planned">98</data></dd>
           <dt>ยืนยันแล้ว</dt><dd><data class="fcount" value="verified">0</data> (ติดตั้งใช้งานแล้ว และการทดสอบผ่านทุกระบบที่ฟีเจอร์นั้นรองรับ)</dd>
         </dl>
         <p><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></p>
@@ -106,6 +106,7 @@
         <h2 id="next">สิ่งที่จะตามมาหลัง 1.0</h2>
         <p>บั๊กที่ผู้คนรายงานมาก่อนฟังก์ชันใหม่ หลังจากนั้นเราวางแผนสิ่งต่อไปนี้ โดยไม่มีรายการใดกำหนดวันที่</p>
         <ol>
+          <li><strong>เครื่องมือ Unix และ Mosh บน Windows โดยไม่ต้องใช้ WSL</strong> <span class="st st-planned">มีแผน</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: เชลล์ในเครื่องที่มาพร้อม MyXterm มี grep, sed, awk, ssh-keygen และอื่น ๆ และเซสชัน Mosh ที่ไม่ต้องติดตั้งอะไรเพิ่ม</li>
           <li><strong>บันทึกและเล่นเซสชันซ้ำ</strong> <span class="st st-planned">มีแผน</span> <span class="id">REC-001</span></li>
           <li><strong>ล็อกแอป</strong> <span class="st st-planned">มีแผน</span> <span class="id">APP-110</span>: ซ่อนหน้าต่างเมื่อไม่ได้ใช้งานระยะหนึ่ง และปลดล็อกด้วยการลงชื่อเข้าใช้ของระบบ ขณะที่เซสชันทำงานต่อ</li>
           <li><strong>X server สำหรับ Windows ที่ไม่มีหน้าต่างของตัวเอง</strong> <span class="st st-partial">บางส่วน</span> <span class="id">SSH-018</span>: X server ปัจจุบันเป็นแบบทดลองและโปรแกรมบนเซิร์ฟเวอร์สามารถเห็นหน้าจอทั้งหมดของคุณ จึงควรใช้กับเซิร์ฟเวอร์ที่เชื่อถือ รุ่นถัดไปมุ่งแก้ปัญหานี้</li>
@@ -137,22 +138,43 @@
         <ul>
           <li>คีย์ความปลอดภัย FIDO2 <span class="st st-planned">มีแผน</span> <span class="id">SSH-007</span> และสมาร์ตการ์ด <span class="st st-planned">มีแผน</span> <span class="id">SSH-105</span></li>
           <li>Kerberos ในเอนจิน SSH ในตัว <span class="st st-planned">มีแผน</span> <span class="id">SSH-110</span></li>
+          <li>รหัสใช้ครั้งเดียวจากคิวอาร์โค้ด และรหัสแบบตัวนับ <span class="st st-planned">มีแผน</span> <span class="id">OTP-002</span></li>
           <li>ไฟล์รหัสผ่านที่เข้ารหัส เป็นทางเลือกเพิ่มเติมจากพวงกุญแจ <span class="st st-partial">บางส่วน</span> <span class="id">VAULT-002</span></li>
         </ul>
         <h3>เดสก์ท็อประยะไกล</h3>
         <ul>
+          <li>แท็บ RDP และ VNC ผ่านเซสชัน SSH ที่บันทึกไว้ โดยไม่ต้องเริ่มทันเนลเอง <span class="st st-planned">มีแผน</span> <span class="id">PROTO-113</span></li>
           <li>เซสชัน Apple Remote Desktop (การแชร์หน้าจอ) <span class="st st-planned">มีแผน</span> <span class="id">PROTO-109</span></li>
+          <li>VNC: คลิปบอร์ดร่วมกัน ขนาดจริง และการซูม <span class="st st-planned">มีแผน</span> <span class="id">PROTO-114</span></li>
           <li>เพิ่มเติมสำหรับ RDP: ไมโครโฟนและเครื่องพิมพ์ของคุณ (เสียงและโฟลเดอร์ที่แชร์มีใน 1.0.0) <span class="st st-partial">บางส่วน</span> <span class="id">PROTO-107</span></li>
+        </ul>
+        <h3>แท็บและเทอร์มินัล</h3>
+        <ul>
+          <li>กลุ่มแท็บ แท็บที่ปักหมุด และรายการแท็บแนวตั้ง <span class="st st-planned">มีแผน</span> <span class="id">APP-126</span></li>
+          <li>ปิดแท็บเองเมื่อเซสชันจบตามปกติ ปิดไว้เป็นค่าเริ่มต้น <span class="st st-planned">มีแผน</span> <span class="id">SESS-138</span></li>
+          <li>คัดลอกคำสั่งพร้อมผลลัพธ์ของคำสั่ง <span class="st st-planned">มีแผน</span> <span class="id">TERM-148</span></li>
+          <li>GNU Screen: แสดงรายการเซสชันของโฮสต์และเปิดเซสชันที่ต้องการ <span class="st st-planned">มีแผน</span> <span class="id">TERM-149</span></li>
+          <li>ข้อความภาษาฮีบรูและอาหรับจากขวาไปซ้าย <span class="st st-planned">มีแผน</span> <span class="id">TERM-150</span></li>
+          <li>ส่งการลงชื่อเข้าใช้ในเบราว์เซอร์กลับไปยังคำสั่งบนเซิร์ฟเวอร์ <span class="st st-planned">มีแผน</span> <span class="id">SSH-113</span></li>
+          <li>เปิดที่อยู่ในข้อความของเทอร์มินัลเป็นเซสชันใหม่ <span class="st st-planned">มีแผน</span> <span class="id">TERM-151</span></li>
+          <li>ไอคอนในถาดระบบหรือแถบเมนู และปุ่มลัดสำหรับแสดงและซ่อนหน้าต่าง <span class="st st-planned">มีแผน</span> <span class="id">APP-107</span></li>
+          <li>บันทึกย่อสำหรับเซสชันและโฟลเดอร์ พร้อมคำสั่งที่เรียกใช้จากบันทึกได้ <span class="st st-planned">มีแผน</span> <span class="id">AUTO-106</span></li>
         </ul>
         <h3>โปรโตคอลและการถ่ายโอนไฟล์เพิ่มเติม</h3>
         <ul>
+          <li>ดูและแก้ไขไฟล์ใน Commander ด้วย F3 และ F4 <span class="st st-planned">มีแผน</span> <span class="id">SFTP-111</span></li>
+          <li>เซิร์ฟเวอร์สองเครื่องเคียงข้างกันใน Commander <span class="st st-planned">มีแผน</span> <span class="id">SFTP-112</span></li>
           <li>SCP เป็นตัวเลือกปกติ ไม่ใช่เพียงทางเลือกสำรองสำหรับอุปกรณ์ที่ไม่มี SFTP <span class="st st-partial">บางส่วน</span> <span class="id">SFTP-002</span></li>
           <li>โปรโตคอล WebDAV <span class="st st-planned">มีแผน</span> <span class="id">PROTO-110</span></li>
           <li>WinRM (PowerShell remoting) <span class="st st-planned">มีแผน</span> <span class="id">PROTO-111</span></li>
+          <li>เซสชัน Eternal Terminal <span class="st st-planned">มีแผน</span> <span class="id">PROTO-115</span></li>
+          <li>ดูตัวอย่างไฟล์ PDF และ Markdown <span class="st st-planned">มีแผน</span> <span class="id">SFTP-113</span></li>
+          <li>ซิงค์ผ่าน WebDAV หรือที่เก็บข้อมูล S3 <span class="st st-planned">มีแผน</span> <span class="id">SYNC-002</span></li>
         </ul>
         <h3>คอนเทนเนอร์และการจำลองเสมือน</h3>
         <ul>
           <li>Hyper-V และ VMware <span class="st st-in_progress">กำลังดำเนินการ</span> <span class="id">VIRT-001</span></li>
+          <li>อิมเมจ โวลุม เครือข่ายของ Docker และโปรเจกต์ Compose <span class="st st-planned">มีแผน</span> <span class="id">CONT-002</span></li>
         </ul>
         <h3>ฐานข้อมูล</h3>
         <ul>
@@ -162,6 +184,9 @@
         <ul>
           <li>เครื่องมือเครือข่ายเพิ่มเติม: MTR การตรวจสอบ TLS เครื่องคำนวณ subnet และระเบียน DNS (มี ping, traceroute, DNS lookup การตรวจสอบพอร์ต และ Wake-on-LAN ในปัจจุบัน) <span class="st st-partial">บางส่วน</span> <span class="id">TOOL-001</span></li>
           <li>ตัวแก้ไขในตัวและมุมมองความแตกต่าง <span class="st st-planned">มีแผน</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
+          <li>หน้าเฝ้าดูระบบ: ดูโฮสต์จำนวนมากในหน้าเดียว พร้อมประวัติ <span class="st st-planned">มีแผน</span> <span class="id">MON-002</span></li>
+          <li>โพรเซสของโฮสต์: แสดงรายการ เรียงลำดับ สิ้นสุด หรือเปลี่ยนลำดับความสำคัญ <span class="st st-planned">มีแผน</span> <span class="id">MON-003</span></li>
+          <li>การ์ดจอของโฮสต์: โหลด หน่วยความจำ และอุณหภูมิ (NVIDIA) <span class="st st-planned">มีแผน</span> <span class="id">MON-004</span></li>
         </ul>
         <h3>การขยายความสามารถ</h3>
         <ul>
@@ -391,7 +416,7 @@
       <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
       <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
-      <p class="updated footer-updated" data-content="7b56d1485325">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      <p class="updated footer-updated" data-content="8dd559960769">อัปเดตล่าสุด <time datetime="2026-12-30">30/12/2026</time></p>
     </div>
   </footer>
 </body>

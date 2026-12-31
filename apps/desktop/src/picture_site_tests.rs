@@ -299,7 +299,7 @@ fn fill_store(ws: &mut Workspace, rows: &[(&str, &str, &str, &str, &str, &str)])
             environment: (!env.is_empty()).then(|| (*env).into()),
             ..Entry::default()
         };
-        e.ssh.engine = myxterm_sessions::Engine::Builtin;
+        e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
         e.look.icon = (!icon.is_empty()).then(|| (*icon).into());
         store.add(e).expect("add");
     }

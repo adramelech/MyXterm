@@ -32,6 +32,7 @@ you press **Sync now**. In between it does nothing.
 | Folders with their icon and heading | Known hosts, certificates and everything you trusted |
 | Environment labels | Port forwards, start commands, proxy commands, environment variables, key files, shared RDP folders, session logs |
 | Snippets | Local shells and serial sessions; settings, workspaces and tunnels |
+| | The pictures of your own icons: without its picture a session or folder shows the usual icon |
 | | What AI agents may do, and notes for them |
 
 So a session that arrives asks for the password once, or you pick a saved one in the session editor.

@@ -6,10 +6,11 @@
 //! not synchronizable (no iCloud Keychain). Labels never contain hostnames or user names, so Keychain Access and other
 //! apps listing items learn nothing about the user's infrastructure; the scope lives inside the item's value.
 //!
-//! No `userPresence` access control: that needs the data-protection keychain, which needs a keychain-access-group
-//! entitlement and a real signing identity (DES-005 B5). `Credential::require_presence` is an app-level gate.
+//! No `userPresence` access control: `Credential::require_presence` is an app-level gate (DES-005 B5).
 //!
-//! Items go to the user's default (login) keychain. Its ACL lets the creating application read the item without a
+//! The Mac App Store edition keeps its items in the data protection keychain, under its own access group, and nowhere else
+//! ([`options`]); its builds for tests on one's own Mac, which have no signature for that, in the login keychain.
+//! Everywhere else items go to the user's default (login) keychain. Its ACL lets the creating application read the item without a
 //! prompt; another binary (or a rebuilt, differently signed one) gets the system "allow access" prompt. The bytes
 //! pass through a `CFData` owned by Security.framework, which we cannot zeroize; our own copy is a [`Secret`].
 
@@ -53,7 +54,37 @@ impl KeychainStore {
     fn options(&self, id: &str) -> PasswordOptions {
         let mut o = PasswordOptions::new_generic_password(&self.service, id);
         o.set_access_synchronized(Some(false));
+        #[cfg(feature = "mac-app-store")]
+        if is_protected() {
+            o.use_protected_keychain();
+        }
         o
+    }
+}
+
+/// Whether this program keeps its items in the data protection keychain. The Mac App Store edition does (MAS-001): only
+/// programs with this app's own signature reach them there, and there is no "allow access" question. Decided when the app
+/// is built and never while it runs: a keychain that refuses is an error, not a reason to take the other one (ADR-0008).
+///
+/// Only a build signed ad hoc for tests, which macOS doesn't let in there, is built for the login keychain.
+/// `scripts/release/macos-mas.sh sign` refuses such a build by [`TEST_KEYCHAIN`].
+const fn is_protected() -> bool {
+    cfg!(feature = "mac-app-store") && !ADHOC
+}
+
+const ADHOC: bool = option_env!("MYXTERM_MAS_ADHOC_KEYCHAIN").is_some();
+
+/// The mark of a test build.
+const TEST_KEYCHAIN: &str = "the login keychain (a test build, not for the App Store)";
+
+/// Where the items are, for the self-check.
+pub fn place() -> &'static str {
+    if is_protected() {
+        "the app's own"
+    } else if cfg!(feature = "mac-app-store") {
+        TEST_KEYCHAIN
+    } else {
+        "the login keychain"
     }
 }
 
@@ -98,5 +129,22 @@ impl SecretStore for KeychainStore {
             Err(e) if e.code() == ERR_SEC_ITEM_NOT_FOUND => Ok(false),
             Err(e) => Err(backend("keychain delete", e)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Review MAS code R1, H3: a constant, so a question to macOS can't decide it: that doesn't compile here.
+    const CHOSEN: bool = is_protected();
+
+    #[test]
+    fn the_keychain_is_chosen_when_the_app_is_built() {
+        assert_eq!(CHOSEN, cfg!(feature = "mac-app-store") && !ADHOC);
+        assert_eq!(
+            place() == TEST_KEYCHAIN,
+            cfg!(feature = "mac-app-store") && ADHOC
+        );
     }
 }

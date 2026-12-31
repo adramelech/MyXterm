@@ -200,6 +200,7 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "ssh.no_auto_reconnect" => tr!("Never reconnect automatically"),
         "ssh.ask_sign_in" => tr!("Ask for credentials on connect"),
         "ssh.no_monitor" => tr!(ctx = "session field", "Doesn't show the host's load"),
+        "ssh.files_only" => tr!(ctx = "session field", "Open as"),
         "desktop.tunnel_via" => tr!(ctx = "session field", "SSH tunnel through"),
         "desktop.fullscreen" => tr!(ctx = "session field", "Full screen"),
         "desktop.cert_tofu" => tr!(ctx = "session field", "Trust a new certificate"),
@@ -612,12 +613,15 @@ impl Workspace {
 
     /// `again`: the folder of a connection that exists has moved.
     fn sync_choose(&mut self, again: bool, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

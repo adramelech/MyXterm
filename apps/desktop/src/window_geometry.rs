@@ -1260,6 +1260,7 @@ mod tests {
     /// it writes there comes back at the next start: a 900x600 window where it was (not clamped away by the #221
     /// room for the title bar), and a maximized one maximized.
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "this edition is never portable")]
     fn a_portable_copy_writes_window_toml_beside_the_program_and_reads_it_back() {
         use myxterm_paths::{Layout, MARKER, Os, Probe};
         let root = std::env::temp_dir().join(format!("myxterm-wg-portable-{}", std::process::id()));

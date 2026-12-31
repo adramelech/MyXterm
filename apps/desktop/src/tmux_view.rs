@@ -92,13 +92,13 @@ fn new_name(taken: &[Session]) -> String {
 }
 
 fn rows(found: &[Session]) -> Vec<PickItem> {
-    let row = |id: String, label: String, detail: Option<String>, icon| PickItem {
+    let row = |id: String, label: String, detail: Option<String>, icon: &'static str| PickItem {
         id: id.into(),
         label: label.into(),
         detail: detail.map(Into::into),
         swatch: None,
         font: None,
-        icon: Some(icon),
+        icon: Some(icon.into()),
         words: None,
     };
     let as_tabs = |id: &str, name: &str| {

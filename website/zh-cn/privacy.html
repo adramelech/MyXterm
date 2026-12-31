@@ -83,8 +83,9 @@
 
       <h2 id="site">本网站</h2>
       <ul data-i18n="fact">
-        <li><strong>来自其他站点的内容。</strong>每个页面、样式表、图片和脚本都由 <code>myxterm.org</code> 自身提供，只有 Google 的脚本（见 <a href="#analytics">Google Analytics</a>）、Cloudflare 的分析脚本和 GitHub 发布列表（见下文）例外。</li>
-        <li><strong>除 Google Tag Manager、Google Analytics 和 Cloudflare Web Analytics 之外，唯一的第三方请求</strong>由你的浏览器在<a href="/zh-cn/download">下载</a>页面、<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">macOS</a> 和 <a href="/zh-cn/download-linux">Linux</a> 的下载页面以及<a href="/zh-cn/releases">发布</a>页面上发出：它会向 <code>api.github.com</code> 请求 MyXterm 的公开发布列表。GitHub 会像处理其他请求一样接收该请求（你的 IP 地址和浏览器信息）；请求中不带 Cookie，也不发送 Referer。GitHub 对该请求的处理方式见 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a>。</li>
+        <li><strong>来自其他站点的内容。</strong>每个页面、样式表、图片和脚本都由 <code>myxterm.org</code> 自身提供，只有 Google 的脚本（见 <a href="#analytics">Google Analytics</a>）、Cloudflare 的分析脚本和 GitHub 发布列表（见下文）例外。我们视频的播放器来自 YouTube，并且只有在你点击播放后才会加载（见下文）。</li>
+        <li><strong>除 Google Tag Manager、Google Analytics 和 Cloudflare Web Analytics 之外，唯一无需你点击就会发出的第三方请求</strong>由你的浏览器在<a href="/zh-cn/download">下载</a>页面、<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">macOS</a> 和 <a href="/zh-cn/download-linux">Linux</a> 的下载页面以及<a href="/zh-cn/releases">发布</a>页面上发出：它会向 <code>api.github.com</code> 请求 MyXterm 的公开发布列表。GitHub 会像处理其他请求一样接收该请求（你的 IP 地址和浏览器信息）；请求中不带 Cookie，也不发送 Referer。GitHub 对该请求的处理方式见 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a>。</li>
+        <li><strong>本站的视频</strong>在你点击播放之前只是一张来自 <code>myxterm.org</code> 的图片。点击之后，浏览器才会从 <code>youtube-nocookie.com</code> 加载 YouTube 的播放器。从那一刻起，YouTube 会收到你的 IP 地址、浏览器信息和本站的名称，并可能在你的浏览器中存储数据。这适用 <a href="https://policies.google.com/privacy">Google 隐私权政策</a>。</li>
         <li>这些页面会把发布列表在浏览器的 <code>sessionStorage</code> 中保留 10 分钟，因此重新加载页面时不会再次请求 GitHub。这些数据不会离开你的浏览器，关闭标签页后即被清除。</li>
         <li>页眉中的主题按钮会把你的选择（跟随系统、浅色或深色）保存在浏览器的 <code>localStorage</code> 中。这些数据不会离开你的浏览器。</li>
         <li>本站托管在 Cloudflare Pages 上。与任何网站托管服务一样，Cloudflare 会处理提供页面所需的请求（例如 IP 地址和请求的 URL）。Cloudflare Web Analytics 是来自 <code>static.cloudflareinsights.com</code> 的脚本，它同样统计页面浏览量和页面加载时间，不使用 Cookie，也不在你的浏览器中存储任何内容。下方的退出选项只涵盖 Google Analytics；若要停止 Cloudflare 的统计，请在浏览器中屏蔽 <code>cloudflareinsights.com</code>。除这两项之外，MyXterm 不添加任何分析。</li>
@@ -107,6 +108,7 @@
         <li>你的会话和设置保存在电脑上的本地文件夹中；机密只存放在系统钥匙串中（macOS 钥匙串、Windows 凭据管理器、Linux Secret Service）。</li>
         <li><strong>Web 会话</strong>（macOS）在 MyXterm 标签页中用系统的网页引擎（WebKit）显示设备的页面，它只连接你保存的地址和你允许的主机。每个页面的 Cookie 和缓存只保存在内存中，不会写入磁盘。引擎的欺诈网站检查已关闭，因此设备页面不会在 Apple 或 Google 的名单中被查询，从那里打开的页面也不会收到钓鱼警告。系统仍可能在线检查证书（吊销），对所有应用都是如此。</li>
         <li>检查新版本的功能默认开启。窗口出现约 10 到 60 秒后，之后每天一次，它会从 GitHub 读取两个小型签名文件（<code>latest.json</code> 及其签名），如果 GitHub 上没有，则从 myxterm.org 读取：不带 Cookie，不带标识符，不带版本或系统信息，使用通用的 User-Agent。GitHub 会看到你的 IP 地址，与任何下载一样。你可以随时关闭它，组织也可以将它指向自己的镜像（<a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/UPDATE_SYSTEM.md">更新系统设计</a>）。在离线模式下、组织策略将其关闭时，以及由包管理器负责更新的安装方式（.deb、.rpm、Flatpak、Microsoft Store、Scoop）下，它保持关闭，也不会建立网络连接。首次启动时会显示一行提示，带有“关闭”和“确定”；你可以随时在“设置 &gt; 更新”中关闭它，明确选择关闭后绝不会被重新开启。下载并安装更新绝不会自动进行：这一步始终需要你主动选择。</li>
+        <li><strong>Mac App Store 版</strong>遵循同样的规则。它不会自行检查新版本，因为由 App Store 负责更新。您在 App Store 中的操作适用 Apple 自己的隐私政策。</li>
       </ul>
 
       <h2 id="contact">问题</h2>
@@ -159,7 +161,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-30">2026-12-30</time></p>
     </div>
   </footer>
 </body>

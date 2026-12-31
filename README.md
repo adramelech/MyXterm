@@ -28,7 +28,7 @@ Packages for macOS (Apple silicon and Intel), Windows 10 and 11 (x64) and Linux 
 
 | System | Command |
 |---|---|
-| macOS (Homebrew) | `brew install --cask adramelech/tap/myxterm` |
+| macOS (Homebrew) | `brew install --cask myxterm` |
 | Windows (Scoop) | `scoop bucket add myxterm https://github.com/adramelech/scoop-bucket` then `scoop install myxterm/myxterm` |
 | Windows (Chocolatey) | `choco install myxterm` |
 | Windows (Microsoft Store) | [MyXterm in the Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) |
@@ -89,7 +89,7 @@ More screenshots, for every system, are on [myxterm.org](https://myxterm.org/dow
 | **Import** | MobaXterm (with passwords, if you ask for it), PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, .rdp files, CSV tables, `~/.ssh/config` |
 | **Devices and network** | Serial consoles, Telnet, mosh, SSH tunnels, network tools, a scan of your network, a TFTP and HTTP file server for switches, the devices of your Tailscale network |
 | **Safety** | An identity strip on every remote pane, PROD marked in words, a stop on a changed host key, passwords only in the keychain of your system |
-| **Look** | Dark, light and high contrast, terminal colour schemes, your own shortcuts, 100 to 200 % size, eight languages |
+| **Look** | Dark, graphite, light and high contrast, terminal colour schemes, your own shortcuts, 100 to 200 % size, eight languages |
 | **Coding agents** | A built-in [MCP server](#mcp-server-model-context-protocol), with your approval of every command (preview, macOS and Linux) |
 | **Experimental** | An X server for Windows, off by default |
 | **Not there yet** | Plugins, a text editor, session recording, FIDO2 keys and smart cards, Microsoft Entra ID for RDP, phone apps |

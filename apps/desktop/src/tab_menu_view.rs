@@ -135,6 +135,7 @@ impl Workspace {
             at,
             armed: None,
             win,
+            side: None,
         });
         window.focus(&self.menu_focus, cx);
         cx.notify();
@@ -151,10 +152,9 @@ impl Workspace {
                 tt.panes
                     .iter()
                     .filter(|p| p.session.as_deref() == Some(&id))
-                    .all(|p| super::shows_session(p, &id, e, cx))
+                    .all(|p| self.shows_session(p, &id, e, cx))
             }
-            Tab::Rdp(v) => v.read(cx).leads_there(self.entry_by_id(&id)),
-            _ => true,
+            _ => (self.entry_by_id(&id)).is_some_and(|e| self.tab_leads_to(t, e, cx)),
         };
         here.then_some(id)
     }
@@ -179,8 +179,8 @@ impl Workspace {
             Some(b) => gpui::point(b.origin.x, b.origin.y + b.size.height + px(2.0)),
             // A tab in the overflow list isn't drawn: under the strip, at its start.
             None => gpui::point(
-                px(if self.sidebar_open && !self.sidebar_right {
-                    self.sidebar_w(window)
+                px(if !self.sidebar_right {
+                    self.sidebar_space(window)
                 } else {
                     0.0
                 } + 8.0),
@@ -1339,6 +1339,16 @@ impl Workspace {
                 v.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
             }
             self.activate(self.active_in(window), window, cx);
+            return;
+        }
+        // Here and not in `close_now`, which also closes tabs that need no question while this one is open, maybe in
+        // another window.
+        if let Some(view) = self.pending_pane.take() {
+            self.close_pane_of(&view, window, cx);
+            return;
+        }
+        if std::mem::take(&mut self.pending_quit) {
+            self.leave(cx);
             return;
         }
         self.close_now(tabs, window, cx);

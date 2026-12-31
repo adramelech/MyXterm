@@ -38,11 +38,7 @@ fn full() -> Entry {
             keepalive_secs: Some(9),
             remote_command: s("MARK start"),
             connect_timeout_secs: Some(8),
-            engine: if cfg!(windows) {
-                Engine::System
-            } else {
-                Engine::Builtin
-            },
+            engine: Some(Engine::Builtin),
             proxy_command: vec!["MARK".into()],
             proxy: Some(Proxy {
                 kind: ProxyKind::Http,
@@ -70,6 +66,7 @@ fn full() -> Entry {
             no_auto_reconnect: true,
             ask_sign_in: true,
             no_monitor: true,
+            files_only: true,
             certificate_file: s("MARK/cert"),
             env: vec!["MARK_NAME=MARK".into()],
         },

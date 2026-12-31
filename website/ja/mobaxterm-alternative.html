@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script src="/assets/lightbox.js" defer></script>
+  <script src="/assets/video.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "MobaXterm 代替", "item": "https://myxterm.org/ja/mobaxterm-alternative"}]}, {"@type": "WebPage", "name": "A free, open-source MobaXterm alternative for Windows, macOS and Linux", "url": "https://myxterm.org/ja/mobaxterm-alternative", "about": {"@id": "https://myxterm.org/ja/#app"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
 </head>
@@ -84,6 +85,7 @@
       <p data-i18n="fact" class="lede">MyXterm は MobaXterm と同種の無料オープンソース (Apache-2.0) ソフトウェアです。サイドバーの保存済みセッション、タブ内の SSH ターミナル、ターミナル隣の SFTP パネル、トンネル、RDP、VNC、シリアルコンソールを備えています。Windows だけでなく macOS や Linux でも動作し、セッションやトンネルに上限はありません。MobaXterm のセッションと、希望に応じてそれらに保存されたパスワードをインポートできます。</p>
       <p data-i18n="fact"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済みですが、Windows と Linux のビルドはまだコード署名されていません。</p>
       <div class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm を無料でダウンロード</a> <a class="btn" href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></div>
+      <p>ほかのプログラムも見たい場合は、<a href="/ja/articles/best-mobaxterm-alternatives">おすすめの MobaXterm 代替ソフト: 10 本を比較</a>をご覧ください。</p>
       <!-- shot:v1-workstation -->
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png" aria-label="MyXterm のウィンドウ全体を表示"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" fetchpriority="high" alt="MyXterm: 左にセッションツリー、中央に SSH ターミナル、右にファイルパネル (SFTP)。"></picture></a><figcaption>1 つのウィンドウにセッションツリー、SSH ターミナル、ファイルパネルを表示。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
       <!-- /shot -->
@@ -139,6 +141,9 @@
         <li>ソフトウェアの閲覧、変更、ビルドを認めるライセンスの <strong>ソースコード</strong>。</li>
       </ul>
       <p><a href="/ja/features">MyXterm でできることの一覧</a></p>
+      <!-- shot:v1-split-prod-dark -->
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="ウィンドウ全体を表示: MyXterm の 1 つのタブ内に 4 つのターミナルペイン。各ペインの識別バーにホスト名が表示され、そのうち 1 つには PROD と明記されています。"><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm の 1 つのタブ内に 4 つのターミナルペイン。各ペインの識別バーにホスト名が表示され、そのうち 1 つには PROD と明記されています。"></picture></a><figcaption>1 つのタブに 4 つのホスト。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <!-- /shot -->
 
       <h2 id="table">機能別比較</h2>
       <p data-i18n="fact" class="small muted">MobaXterm 列: 2026 年 11 月 27 日時点の Mobatek 公式ページの内容で、各セルから該当ページにリンクしています (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/research/MOBAXTERM_FEATURE_MATRIX.md">調査メモ</a>)。その後に変更されている可能性があります。MyXterm 列: 2026 年 12 月 27 日のバージョン 1.0.0。MyXterm のほとんどの機能には自動テストがあります。実行中のアプリで検証した機能は <a href="/ja/docs/changelog">リリースノート</a>、各機能の状態は <a href="/ja/docs/features">ID 別の機能ステータス</a> に記載しています。</p>
@@ -196,10 +201,15 @@
         <li>保存済みパスワードも移行する場合は、MyXterm から確認されたときに希望する旨を選択し、MobaXterm のマスターパスワードを入力してください。パスワードはシステムのキーチェーンに保存され、マスターパスワードは保存されません。</li>
         <li>本番環境のホストに PROD のラベルを付けて、各ペインに識別バーを表示してください。</li>
       </ol>
+      <!-- shot:v1-import-menu-dark -->
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-import-menu-dark.png" aria-label="ウィンドウ全体を表示: MyXterm のホストページにあるインポートメニュー。先頭が MobaXterm で、PuTTY、SecureCRT、Xshell、WindTerm、CSV の表、その他のプログラムが続きます。"><picture><source type="image/webp" srcset="/assets/shots1120/v1-import-menu-dark.webp"><img src="/assets/shots1120/v1-import-menu-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm のホストページにあるインポートメニュー。先頭が MobaXterm で、PuTTY、SecureCRT、Xshell、WindTerm、CSV の表、その他のプログラムが続きます。"></picture></a><figcaption>インポートはホストページから始めます。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <!-- /shot -->
       <p><a href="/ja/articles/move-mobaxterm-sessions-to-mac-linux">MobaXterm のセッションを Mac または Linux に移行する手順</a></p>
 
       <h2 id="why">Mac または Linux での利用</h2>
       <p data-i18n="fact">Mobatek は Windows 用に MobaXterm を開発しています。MyXterm は macOS、Windows、Linux のネイティブプログラムで、同じウィンドウとパネルを備え、他の OS の <kbd>Ctrl+Shift</kbd> に相当する Mac の <kbd>&#8984;</kbd> を使います。複数の OS を使用するチームでも 1 つのプログラムを使い、パスワードを共有せずに <a href="/ja/articles/team-folders-shared-ssh-sessions">フォルダーを経由してセッションを共有</a> できます。<a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a> では macOS の他のプログラムも検討し、<a href="/ja/articles/mobaxterm-alternative-windows">Windows 用 MobaXterm 代替</a> では Windows 向けに比較しています。</p>
+      <div class="video"><a class="video-cover" href="https://www.youtube.com/watch?v=epRMbLj5bOk" data-video="epRMbLj5bOk" rel="noopener"><img src="/assets/video/mobaxterm-for-mac-en.webp" width="1120" height="630" loading="lazy" decoding="async" alt="動画: Mac 版 MobaXterm はある？"><span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span><span class="video-time" dir="ltr" data-i18n="skip">0:37</span></a><script type="application/ld+json" data-i18n="skip">{"@context": "https://schema.org", "@type": "VideoObject", "name": "MobaXterm for Mac: does it exist? The free alternative for macOS", "description": "No, there is no MobaXterm for Mac: Mobatek makes it for Windows. MyXterm is a free, open-source program for macOS with the same idea: sessions on the left, terminals in tabs, the files of the server beside them, and RDP, VNC, tunnels and serial in the same window.", "thumbnailUrl": "https://myxterm.org/assets/video/mobaxterm-for-mac-en.webp", "uploadDate": "2026-12-29T06:00:20-08:00", "duration": "PT37S", "embedUrl": "https://www.youtube-nocookie.com/embed/epRMbLj5bOk", "url": "https://www.youtube.com/watch?v=epRMbLj5bOk", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script></div>
+      <p class="small muted">Mac 版 MobaXterm はあるのか。37 秒で答えます (英語)。</p>
 
       <h2 id="faq">よくある質問</h2>
       <h3>MyXterm は MobaXterm Home のようにセッションやトンネルを制限しますか？</h3>
@@ -215,6 +225,7 @@
       <h3>MobaXterm にあって MyXterm にない機能は何ですか？</h3>
       <p data-i18n="fact">成熟した X サーバー、マクロの記録、プラグイン、内蔵ネットワークサーバー、テキストエディター、統合された Unix コマンドのセットがあります。<a href="#lacks">全項目の一覧は上記</a>。</p>
 
+      <p><a href="/ja/articles/best-mobaxterm-alternatives">おすすめの MobaXterm 代替ソフト: 10 本を比較</a></p>
       <p data-i18n="fact"><a href="/ja/alternatives">他の 12 製品との比較</a> · <a href="/ja/alternatives#nyaterm">NyaTerm と MyXterm の比較</a> · <a href="/ja/download-macos">Mac</a>、<a href="/ja/download-linux">Linux</a>、<a href="/ja/download-windows">Windows</a> 用無料 SSH クライアント · <a href="/ja/faq">すべての質問</a></p>
     </div>
   </main>
@@ -263,7 +274,7 @@
       <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
       <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
-      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-30">2026/12/30</time></p>
     </div>
   </footer>
 </body>

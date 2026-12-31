@@ -5,9 +5,71 @@
   <id>tag:myxterm.org,2026:news-he</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/he/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/he/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>בקרוב ב־MyXterm: RDP ל־Windows Server 2012 R2 והתחברויות SSH לקבצים בלבד</title>
+    <id>tag:myxterm.org,2026-12-30:he/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>מוזג אחרי MyXterm 1.0.1: שולחן עבודה מרוחק לשרתי Windows ישנים, התחברויות SSH שפותחות רק קבצים, והחלפת אישור שהשתנה.</summary>
+    <content type="html">&lt;p&gt;שלושה ימים אחרי &lt;a href=&quot;https://myxterm.org/he/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, הרשימה לגרסה הבאה התארכה. חלק גדול ממנה נכתב בידי @bolausson. שום דבר מזה עדיין לא בגרסה שפורסמה: 1.0.1 היא עדיין החדשה ביותר.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;התחברויות SSH שפותחות רק קבצים&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). יש חשבונות שמותר להם להעביר קבצים אבל אין להם מסוף. MyXterm ביקשה קודם מסוף, וההתחברות הסתיימה בשגיאה. עכשיו “Open as: Files only” בעורך ההתחברות פותח ישר את שתי חלוניות הקבצים. כששרת סוגר את המסוף מיד, הלשונית מציעה “Open files”.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;החלפת אישור שהשתנה&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). Windows מחדשת את אישור שולחן העבודה המרוחק שלה בערך כל חצי שנה. MyXterm עוצרת אז, וכך צריך, אבל כדי להמשיך היה צריך לערוך קובץ. עכשיו יש בהודעה “Replace certificate…”: היא מציגה את שני ה־fingerprints ושואלת פעם נוספת. בשרת PROD מקלידים את הסוף של ה־fingerprint החדש. זה פועל ב־RDP, ב־RD Gateway, ב־FTPS וב־S3.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;יותר מקום בחלון&lt;/strong&gt;, מאת @bolausson. לרשימת ההתחברויות ולחלונית הקבצים יש ידית שמסתירה אותן או משנה את הרוחב (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;), לרשימת ההעברות יש גובה משלה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;), ורשימת התחברויות צפופה מציגה יותר שורות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;פחות חיפושים&lt;/strong&gt;, מאת @bolausson. את התיקייה ואת פרטי הכניסה השמורים בוחרים מרשימה עם חיפוש (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;), ותפריט משנה אחד מרכז את כל אפשרויות הייבוא (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;העתקת טקסט מהודעות&lt;/strong&gt;, מאת @bolausson: שגיאה או fingerprint, ישר מההודעה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;שולחן עבודה מרוחק ל־Windows Server 2012 R2 ול־2008 R2&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;). עם האישור ש־Windows יוצרת בעצמה, השרתים האלה מציעים רק צפנים ישנים, והחיבור נקטע במהלך לחיצת היד של TLS. עכשיו MyXterm מציעה אחד מהם כברירה אחרונה, ולכן שרתים חדשים יותר ממשיכים להשתמש בטובים יותר. במקרה כזה הלשונית מציגה “Old cipher”. ב־Windows Server 2008 R2 נדרש גם העדכון KB3080079 של Microsoft.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סגירת לשונית יכלה לקטוע העתקה&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;), תוקן בידי @bolausson. אם ה־shell הסתיים כשקבצים עדיין הועתקו, הלשונית נסגרה בלי לשאול. עכשיו היא שואלת.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;צבעים קריאים&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). טקסט על רקע צבעוני, כמו ב־Midnight Commander או ב־htop, קריא בכל ערכת צבעים.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;התיקון ל־RDP נוסה עם Windows Server 2022 שהוגבל לצפנים של 2012 R2, לא עם 2012 R2 או 2008 R2 אמיתיים.&lt;/li&gt;
+&lt;li&gt;החלפת אישור נוסתה ידנית עם FTPS ועם שולחן עבודה מרוחק, לא עם RD Gateway או S3.&lt;/li&gt;
+&lt;li&gt;גובה רשימת ההעברות, הרשימה הצפופה, ההעתקה מהודעות והשאלה לפני סגירה נוסו ידנית ב־Windows 11 בלבד.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עד-הגרסה-הבאה&quot;&gt;עד הגרסה הבאה&lt;/h2&gt;
+&lt;p&gt;שרת Windows ישן מנתק את החיבור כבר היום? לחצו על “Open in system client” בלשונית שולחן העבודה המרוחק: התוכנה של המערכת תתחבר במקום. אם אישור השתנה, השוו קודם את ה־fingerprint. ההודעה מציינת איזו שורה להסיר מ־&lt;code&gt;cert_pins.txt&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;שולחן עבודה מרוחק ב־MyXterm חדש לכם? קראו על &lt;a href=&quot;https://myxterm.org/he/articles/free-rdp-client-mac&quot;&gt;RDP ב־Mac&lt;/a&gt; או &lt;a href=&quot;https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux&quot;&gt;דרך RD Gateway&lt;/a&gt;. על קבצים אפשר לקרוא במאמר &lt;a href=&quot;https://myxterm.org/he/articles/sftp-side-panel-ssh-terminal&quot;&gt;SFTP ליד המסוף&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;עדיין פועל אצלכם Windows Server 2012 R2 אמיתי? ספרו לנו איך הלך ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;, או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. אנחנו בדרך כלל מתקנים בתוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>אחרי MyXterm 1.0.1: מפתחות RSA בשרתים ישנים מאוד ורשימת התחברויות קצרה יותר</title>
+    <id>tag:myxterm.org,2026-12-28:he/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>מוכן לגרסה שאחרי MyXterm 1.0.1: מפתחות RSA עובדים בשרתים שקדמו ל־OpenSSH 7.2, קבוצות ברשימת ההתחברויות מתקפלות, וחמישה תיקונים.</summary>
+    <content type="html">&lt;p&gt;יום אחרי &lt;a href=&quot;https://myxterm.org/he/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; כבר מוזגו השינויים הראשונים לגרסה הבאה. רובם הגיעו מאנשים שכתבו לנו. הם עדיין לא בגרסה שפורסמה: 1.0.1 היא עדיין החדשה ביותר.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;קיפול קבוצות ברשימת ההתחברויות.&lt;/strong&gt; לחצו על Local, על Favorites או על &lt;code&gt;~/.ssh/config&lt;/code&gt; בסרגל הצד, והקבוצה מתקפלת. כש־&lt;code&gt;~/.ssh/config&lt;/code&gt; ארוך, התיקיות שלכם שוב לנגד העיניים. מספר ההתחברויות נשאר גלוי, סינון מוצא גם את מה שמקופל, וההפעלה הבאה זוכרת את המצב. בתיבת הפקודות יש לכך “Fold or unfold…”. התחברות שלא רואים כבר לא נשארת מסומנת, ולכן Delete לא ימחק אותה בטעות. נכתב בידי @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;מפתחות RSA בשרתי SSH ישנים מאוד&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;). שרתים שקדמו ל־OpenSSH 7.2 לא מודיעים אילו חתימות הם מקבלים. מנוע ה־SSH של MyXterm חתם במקרה כזה עם SHA-256, גם כשהאפשרות “SHA-1 signatures with my RSA key (ssh-rsa)” הייתה פעילה, והשרת הישן דחה את המפתח. עכשיו האפשרות פועלת גם שם. היא כבויה כברירת מחדל ונקבעת לכל התחברות בנפרד, כי SHA-1 חלש. כשמפתח נדחה, ההודעה מציינת את שם האפשרות.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;כפתור עדכון שלא עשה כלום&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;). ב־Windows, MyXterm לא מתקינה עדכונים כשהיא פועלת כמנהל מערכת, וכש־User Account Control כבוי זה תמיד המצב. הדף Updates מסביר את זה עכשיו ומציע הורדה בדפדפן.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;שלוש תקלות מקלדת&lt;/strong&gt;, שנמצאו ותוקנו בידי @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;). אחרי סגירת רשימת ההתראות, ההקלדה שוב מגיעה למסוף. Watch only שומר את מה שכתבתם בתיבה “Compose text…”, ואותו מקש משחרר את החלונית. לחיצה ארוכה מדי על Esc בסוף מצב העתקה כבר לא מגיעה לתוכנית.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;שופר&quot;&gt;שופר&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;סריקת הרשת&lt;/strong&gt; שואלת ב־ping מכשירים שלא עונים, כשאי אפשר לקרוא את טבלת ה־ARP, רשימת המכשירים ברשת המקומית שהמחשב שומר. קודם הם הושמטו מהתוצאות.&lt;/p&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;הקיפול נוסה ידנית ב־Windows 11 בלבד. ל־Linux יש בדיקות אוטומטיות, וב־macOS הוא לא נוסה.&lt;/li&gt;
+&lt;li&gt;התיקון ל־RSA נוסה מול OpenSSH 6.8 אמיתי, לא מול מתגים או נתבים ישנים.&lt;/li&gt;
+&lt;li&gt;על דף העדכונים, סריקת הרשת והמקלדת עדיין אין לנו ניסיון ידני לדווח עליו.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עד-הגרסה-הבאה&quot;&gt;עד הגרסה הבאה&lt;/h2&gt;
+&lt;p&gt;שרת ישן דוחה היום את מפתח ה־RSA שלכם? ערכו את ההתחברות וכבו את מנוע ה־SSH המובנה תחת Advanced SSH: ה־OpenSSH של המערכת ייצור את החיבור במקומו. השגיאה נוגעת למפתח ה־host? במאמר שלנו על &lt;a href=&quot;https://myxterm.org/he/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;“no matching host key type found”&lt;/a&gt; יש את השורות הדרושות.&lt;/p&gt;
+&lt;p&gt;אם כפתור העדכון לא מגיב, הורידו את 1.0.1 מ&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;. גרסאות תצוגה מקדימה של הקוד החדש ביותר נמצאות ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt;. הן מיועדות לניסיון, לא לשרתי ייצור.&lt;/p&gt;
+&lt;p&gt;יש לכם מכשיר ישן ש־MyXterm לא מצליחה להתחבר אליו? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt; או כתבו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. אנחנו בדרך כלל מתקנים בתוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0, הגרסה היציבה: מה חדש</title>
     <id>tag:myxterm.org,2026-12-27:he/news/myxterm-1-0-0</id>

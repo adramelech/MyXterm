@@ -105,6 +105,10 @@ fn a_sheet_in_a_small_window_scrolls(cx: &mut gpui::TestAppContext) {
 
 /// Opened with its button or from the command box, the list gives the keyboard back to the terminal when it closes.
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "opens a local terminal, which this edition has not; the list is the same code"
+)]
 fn a_closed_list_gives_the_keyboard_to_the_terminal() {
     hosts_ui_tests::in_profile("workspace::notices::tests::keyboard_back_child");
 }

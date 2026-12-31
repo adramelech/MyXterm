@@ -2,7 +2,7 @@
 
 > MyXterm 1.0 is the stable release, complete for daily work. It opens SSH, SFTP, FTP, S3, RDP, VNC, Telnet and serial sessions as tabs in one window, on macOS, Windows and Linux. It has tunnels, containers, tmux, a host monitor, snippets, passwords in the keychain of your system and an MCP server for AI agents. It is free under Apache-2.0, with no paid edition and no account, and imports your sessions from MobaXterm, PuTTY, SecureCRT and other programs.
 
-Status (as of 2026-12-27): stable release 1.0.1, 27 December 2026. v1.0.1 is the current stable release, published on 27 December 2026. [Release notes](https://myxterm.org/docs/changelog) · Apache-2.0 · [★ 303 on GitHub](https://github.com/adramelech/MyXterm/stargazers) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-30): stable release 1.0.1, 27 December 2026. v1.0.1 is the current stable release, published on 27 December 2026. [Release notes](https://myxterm.org/docs/changelog) · Apache-2.0 · [★ 462 on GitHub](https://github.com/adramelech/MyXterm/stargazers) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 ## Facts
 
@@ -30,7 +30,7 @@ MyXterm is an alternative to these programs on macOS, Windows and Linux. Each li
 
 ## Install
 
-- macOS, Homebrew: `brew install --cask adramelech/tap/myxterm`
+- macOS, Homebrew: `brew install --cask myxterm`
 - Windows, Microsoft Store: https://apps.microsoft.com/detail/9P17PJMVCL8P
 - Windows, Scoop: `scoop bucket add myxterm https://github.com/adramelech/scoop-bucket && scoop install myxterm/myxterm`
 - Windows, Chocolatey: `choco install myxterm`
@@ -168,6 +168,7 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bi
 - [Articles: engineering notes from building MyXterm](https://myxterm.org/articles/): Engineering notes from building MyXterm, a free SSH client and connection manager: bugs we hunted down, how we test, design decisions.
 - [MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports](https://myxterm.org/articles/myxterm-on-windows): Install MyXterm on Windows 10 or 11 with the .msi, the portable zip, Scoop or the Store: first session, WSL tabs, RDP, COM ports and known limits.
 - [MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports](https://myxterm.org/articles/myxterm-on-linux): Install MyXterm on Linux as .deb, .rpm, AppImage or .tar.gz: Wayland and X11, first session, ~/.ssh/config, keyring, serial ports and known limits.
+- [MobaXterm alternatives by need: ten programs with licence, price, protocols, X server and session import](https://myxterm.org/articles/best-mobaxterm-alternatives): Ten MobaXterm alternatives for Windows, Mac and Linux: licence, price, SSH, SFTP, RDP, VNC, X server and session import, with a source for each fact.
 - [A MobaXterm alternative for Windows: what to check (tabs, SFTP, RDP, serial, X11, portable install, import)](https://myxterm.org/articles/mobaxterm-alternative-windows): Leaving MobaXterm on Windows? What an alternative needs: tabs, SFTP, RDP, serial, X11, a portable build and session import, and where MyXterm stands.
 - [MobaXterm Professional license key: how the per-user licence works, and why not a cracked key](https://myxterm.org/articles/mobaxterm-professional-license-key): Where a MobaXterm Professional key comes from, what it unlocks, how the per-user licence and updates work, and why a cracked key is a bad idea.
 - [Is there a free SecureCRT license? The 30-day trial, keys on GitHub, and free open-source options](https://myxterm.org/articles/securecrt-free-license): Is there a free SecureCRT license? VanDyke's 30-day trial, why SecureCRT keys on GitHub are pirated and risky, and open-source clients on GitHub.
@@ -234,6 +235,8 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bi
 
 ## News
 
+- [Next in MyXterm: RDP to Windows Server 2012 R2, files-only SSH sessions](https://myxterm.org/news/rdp-old-windows-files-only-ssh) (2026-12-30): Merged after MyXterm 1.0.1: Remote Desktop to old Windows servers, SSH sessions that open files only, and replacing a changed certificate.
+- [After MyXterm 1.0.1: RSA keys on very old servers, a shorter session list](https://myxterm.org/news/after-1-0-1-old-servers-session-list) (2026-12-28): Merged for the version after MyXterm 1.0.1: RSA keys work on SSH servers older than OpenSSH 7.2, groups of the session list fold, and five fixes.
 - [tmux windows as tabs in MyXterm 1.0](https://myxterm.org/news/tmux-windows-as-tabs) (2026-12-27): MyXterm 1.0 opens every window of a tmux session in a tab of its own, with native scrolling and no prefix key, on macOS, Windows and Linux.
 - [Remote Desktop Gateway and several monitors in MyXterm 1.0](https://myxterm.org/news/rd-gateway-and-several-monitors) (2026-12-27): MyXterm 1.0 reaches Windows desktops through a Remote Desktop Gateway and spreads one of them over all your monitors, free and open source.
 - [MyXterm 1.0.1: portable copies on Windows can update themselves](https://myxterm.org/news/myxterm-1-0-1) (2026-12-27): MyXterm 1.0.1 repairs the update of a portable copy on Windows from inside the program. Who needs it, how to update, and what was tested.

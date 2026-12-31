@@ -149,11 +149,13 @@ impl AuthPane {
             .into()
         }))
         .body(kv(
+            30,
             tr!(ctx = "host key card", "Key type"),
             p.host_key.algorithm(),
             color::TEXT,
         ))
         .body(kv(
+            31,
             tr!(ctx = "host key card", "Fingerprint"),
             fingerprint.clone(),
             color::TEXT,

@@ -91,11 +91,11 @@
         <h3 id="numbers">حالة الميزات بالأرقام</h3>
         <p>تُتتبَّع كل ميزة مع معايير القبول في <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a>. تُحتسب هذه الأرقام من ذلك الملف عند كل بناء للموقع.</p>
         <dl class="facts">
-          <dt>الميزات المتتبَّعة</dt><dd><data class="fcount" value="total">270</data></dd>
-          <dt>منفَّذة</dt><dd><data class="fcount" value="implemented">40</data></dd>
-          <dt>جزئية</dt><dd><data class="fcount" value="partial">140</data> (تعمل، لكن لم يكتمل بعد كل ما في مواصفاتها)</dd>
+          <dt>الميزات المتتبَّعة</dt><dd><data class="fcount" value="total">302</data></dd>
+          <dt>منفَّذة</dt><dd><data class="fcount" value="implemented">50</data></dd>
+          <dt>جزئية</dt><dd><data class="fcount" value="partial">141</data> (تعمل، لكن لم يكتمل بعد كل ما في مواصفاتها)</dd>
           <dt>قيد التنفيذ</dt><dd><data class="fcount" value="in_progress">13</data></dd>
-          <dt>مخطط لها</dt><dd><data class="fcount" value="planned">77</data></dd>
+          <dt>مخطط لها</dt><dd><data class="fcount" value="planned">98</data></dd>
           <dt>متحقَّق منها</dt><dd><data class="fcount" value="verified">0</data> (منفَّذة، وتنجح اختباراتها على كل نظام تنطبق عليه الميزة)</dd>
         </dl>
         <p><a href="/ar/docs/features">حالة الميزات حسب المعرّف</a></p>
@@ -105,6 +105,7 @@
         <h2 id="next">ما يأتي بعد 1.0</h2>
         <p>الأخلال التي يبلّغ عنها الناس تسبق الوظائف الجديدة. وبعدها نخطط لهذه. ولا موعد لأي منها.</p>
         <ol>
+          <li><strong>أدوات <bdi dir="ltr">Unix</bdi> و<bdi dir="ltr">Mosh</bdi> على <bdi dir="ltr">Windows</bdi> من دون <bdi dir="ltr">WSL</bdi></strong> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">TOOL-105</bdi></span> <span class="id"><bdi dir="ltr">PROTO-112</bdi></span>: صدفة محلية تأتي مع <bdi dir="ltr">MyXterm</bdi> وفيها <bdi dir="ltr">grep</bdi> و<bdi dir="ltr">sed</bdi> و<bdi dir="ltr">awk</bdi> و<bdi dir="ltr">ssh-keygen</bdi> وغيرها، وجلسات <bdi dir="ltr">Mosh</bdi> من دون تثبيت أي شيء آخر</li>
           <li><strong>تسجيل الجلسات وإعادة تشغيلها</strong> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">REC-001</bdi></span></li>
           <li><strong>قفل التطبيق</strong> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">APP-110</bdi></span>: إخفاء النافذة بعد فترة خمول وفتح قفلها بتسجيل دخول نظامك، مع استمرار الجلسات</li>
           <li><strong>خادم <bdi dir="ltr">X</bdi> لنظام <bdi dir="ltr">Windows</bdi> دون نافذة خاصة به</strong> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SSH-018</bdi></span>: خادم <bdi dir="ltr">X</bdi> الحالي تجريبي ويتيح لبرنامج على الخادم رؤية شاشتك كلها، فهو للخوادم التي تثق بها؛ والمقصود من التالي إنهاء ذلك</li>
@@ -136,22 +137,43 @@
         <ul>
           <li>مفاتيح أمان <bdi dir="ltr">FIDO2</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SSH-007</bdi></span> والبطاقات الذكية <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SSH-105</bdi></span></li>
           <li><bdi dir="ltr">Kerberos</bdi> في محرك <bdi dir="ltr">SSH</bdi> المدمج <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SSH-110</bdi></span></li>
+          <li>رموز لمرة واحدة من رمز <bdi dir="ltr">QR</bdi>، ورموز تعتمد على العداد <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">OTP-002</bdi></span></li>
           <li>ملف مشفّر لكلمات المرور، كخيار إلى جانب سلسلة المفاتيح <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">VAULT-002</bdi></span></li>
         </ul>
         <h3>سطح المكتب البعيد</h3>
         <ul>
+          <li>علامات تبويب <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> عبر جلسة <bdi dir="ltr">SSH</bdi> محفوظة، من دون تشغيل نفق يدويًا <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">PROTO-113</bdi></span></li>
           <li>جلسات <bdi dir="ltr">Apple Remote Desktop</bdi> (مشاركة الشاشة) <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">PROTO-109</bdi></span></li>
+          <li><bdi dir="ltr">VNC</bdi>: حافظة مشتركة والحجم الحقيقي والتكبير <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">PROTO-114</bdi></span></li>
           <li>المزيد لـ <bdi dir="ltr">RDP</bdi>: الميكروفون والطابعات (الصوت والمجلدات المشتركة موجودان في 1.0.0) <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">PROTO-107</bdi></span></li>
+        </ul>
+        <h3>علامات التبويب والطرفية</h3>
+        <ul>
+          <li>مجموعات علامات التبويب وعلامات التبويب المثبتة وقائمة عمودية لها <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">APP-126</bdi></span></li>
+          <li>إغلاق علامة التبويب تلقائيًا عندما تنتهي جلستها بشكل طبيعي؛ متوقف افتراضيًا <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SESS-138</bdi></span></li>
+          <li>نسخ الأمر مع مخرجاته <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">TERM-148</bdi></span></li>
+          <li><bdi dir="ltr">GNU Screen</bdi>: عرض جلسات المضيف وفتح واحدة منها <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">TERM-149</bdi></span></li>
+          <li>النص العبري والعربي من اليمين إلى اليسار <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">TERM-150</bdi></span></li>
+          <li>إعادة تسجيل الدخول الذي تم في المتصفح إلى أمر على الخادم <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SSH-113</bdi></span></li>
+          <li>فتح عنوان من نص الطرفية كجلسة جديدة <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">TERM-151</bdi></span></li>
+          <li>أيقونة في علبة النظام أو شريط القوائم، واختصار لإظهار النافذة وإخفائها <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">APP-107</bdi></span></li>
+          <li>ملاحظات للجلسات والمجلدات، مع أوامر يمكن تشغيلها منها <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">AUTO-106</bdi></span></li>
         </ul>
         <h3>بروتوكولات إضافية ونقل الملفات</h3>
         <ul>
+          <li>عرض الملفات وتحريرها في <bdi dir="ltr">Commander</bdi> بالمفتاحين <bdi dir="ltr">F3</bdi> و<bdi dir="ltr">F4</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SFTP-111</bdi></span></li>
+          <li>خادمان جنبًا إلى جنب في <bdi dir="ltr">Commander</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SFTP-112</bdi></span></li>
           <li><bdi dir="ltr">SCP</bdi> كخيار عادي، لا كبديل احتياطي فقط للأجهزة التي لا تدعم <bdi dir="ltr">SFTP</bdi> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span></li>
           <li><bdi dir="ltr">WebDAV</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">PROTO-110</bdi></span></li>
           <li><bdi dir="ltr">WinRM</bdi> (إدارة <bdi dir="ltr">PowerShell</bdi> عن بُعد) <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">PROTO-111</bdi></span></li>
+          <li>جلسات <bdi dir="ltr">Eternal Terminal</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">PROTO-115</bdi></span></li>
+          <li>معاينة ملفات <bdi dir="ltr">PDF</bdi> و<bdi dir="ltr">Markdown</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SFTP-113</bdi></span></li>
+          <li>المزامنة عبر <bdi dir="ltr">WebDAV</bdi> أو تخزين <bdi dir="ltr">S3</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SYNC-002</bdi></span></li>
         </ul>
         <h3>الحاويات والمحاكاة الافتراضية</h3>
         <ul>
           <li><bdi dir="ltr">Hyper-V</bdi> و<bdi dir="ltr">VMware</bdi> <span class="st st-in_progress">قيد التنفيذ</span> <span class="id"><bdi dir="ltr">VIRT-001</bdi></span></li>
+          <li>صور <bdi dir="ltr">Docker</bdi> ووحدات التخزين والشبكات ومشاريع <bdi dir="ltr">Compose</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">CONT-002</bdi></span></li>
         </ul>
         <h3>قواعد البيانات</h3>
         <ul>
@@ -161,6 +183,9 @@
         <ul>
           <li>مزيد من أدوات الشبكة: <bdi dir="ltr">MTR</bdi> وفحص <bdi dir="ltr">TLS</bdi> وحاسبة الشبكات الفرعية وسجلات <bdi dir="ltr">DNS</bdi> (تتوفر اليوم أدوات <bdi dir="ltr">ping</bdi> و<bdi dir="ltr">traceroute</bdi> و<bdi dir="ltr">DNS lookup</bdi> وفحص المنافذ و<bdi dir="ltr">Wake-on-LAN</bdi>) <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">TOOL-001</bdi></span></li>
           <li>محرر مدمج وعرض للفروقات <bdi dir="ltr">(diff)</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">EDIT-001</bdi></span> <span class="id"><bdi dir="ltr">EDIT-002</bdi></span></li>
+          <li>لوحة مراقبة: مضيفون كثيرون في صفحة واحدة، مع السجل <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">MON-002</bdi></span></li>
+          <li>عمليات المضيف: عرضها وفرزها وإنهاؤها أو تغيير أولويتها <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">MON-003</bdi></span></li>
+          <li>بطاقات الرسوم في المضيف: الحمل والذاكرة والحرارة <bdi dir="ltr">(NVIDIA)</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">MON-004</bdi></span></li>
         </ul>
         <h3>قابلية التوسعة</h3>
         <ul>
@@ -390,7 +415,7 @@
       <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated" data-content="7b56d1485325">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+      <p class="updated footer-updated" data-content="8dd559960769">آخر تحديث <time datetime="2026-12-30">30/12/2026</time></p>
     </div>
   </footer>
 </body>

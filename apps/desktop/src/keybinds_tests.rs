@@ -14,6 +14,8 @@ cmd-shift-] NextTab
 cmd-shift-[ PrevTab
 ctrl-tab NextTab
 ctrl-shift-tab PrevTab
+shift-right NextTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
+shift-left PrevTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
 cmd-k OpenPalette
 cmd-o OpenPalette
 cmd-c Copy
@@ -62,6 +64,8 @@ ctrl-shift-space CopyMode Terminal
 cmd-alt-b SendBreak Terminal
 cmd-alt-p SendSavedPassword Terminal
 cmd-m Minimize
+cmd-h HideApp
+cmd-alt-h HideOthers
 cmd-alt-n MoveTabToNewWindow
 cmd-ctrl-left ResizePaneLeft Terminal
 cmd-ctrl-right ResizePaneRight Terminal
@@ -86,6 +90,8 @@ ctrl-pagedown NextTab
 ctrl-pageup PrevTab
 ctrl-tab NextTab
 ctrl-shift-tab PrevTab
+shift-right NextTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
+shift-left PrevTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
 ctrl-shift-k OpenPalette
 ctrl-shift-o OpenPalette
 ctrl-shift-c Copy
@@ -201,6 +207,12 @@ fn without_changes_the_bindings_are_the_ones_from_before() {
             })
             .collect();
         let new = list(&bindings_of(&Keymap::default(), mac));
+        // The App Store edition has no local terminal: that chord asks where to connect.
+        let here = |a| match a {
+            "NewTab" if crate::edition::STORE => "QuickConnect",
+            a => a,
+        };
+        let old: Vec<_> = (old.into_iter()).map(|o| (o.0, here(o.1), o.2)).collect();
         assert_eq!(new.len(), old.len(), "mac: {mac}");
         for o in &old {
             assert!(
@@ -708,15 +720,15 @@ fn a_change_works_without_a_restart(cx: &mut TestAppContext) {
         })
     };
     cx.update(bind);
-    let old = platform::key("cmd-t", "ctrl-shift-t");
+    let old = platform::key("cmd-n", "ctrl-shift-n");
     let (y, _) = free();
     let y = y.to_string();
     assert_eq!(
         runs(cx, old, "Terminal").as_deref(),
-        Some("myxterm::NewTab")
+        Some("myxterm::NewSession")
     );
     assert_eq!(runs(cx, &y, "Terminal"), None);
-    let id = "new-local-terminal";
+    let id = "new-session";
     edit(&Edit::Remove {
         id,
         chord: Chord::parse(old).unwrap(),
@@ -736,7 +748,10 @@ fn a_change_works_without_a_restart(cx: &mut TestAppContext) {
             .is_some_and(|m| !m.is_empty())
     );
     assert_eq!(runs(cx, old, "Terminal"), None);
-    assert_eq!(runs(cx, &y, "Terminal").as_deref(), Some("myxterm::NewTab"));
+    assert_eq!(
+        runs(cx, &y, "Terminal").as_deref(),
+        Some("myxterm::NewSession")
+    );
     let paste = platform::key("cmd-v", "ctrl-v");
     assert_eq!(
         runs(cx, paste, "TextInput").as_deref(),

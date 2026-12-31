@@ -76,6 +76,8 @@ pub struct Folder {
     /// Its place among its sibling folders, when arranged by hand, and the heading above it (issue #448).
     pub order: Option<u32>,
     pub heading: Option<String>,
+    /// The user's own picture on this folder.
+    pub own_icon: Option<myxterm_sessions::icon::OwnIcon>,
 }
 
 impl Folder {
@@ -201,6 +203,7 @@ impl Index {
             if let Some(&i) = self.by_path.get(path) {
                 let f = &mut self.folders[i as usize];
                 f.icon = look.folder_icon();
+                f.own_icon = look.own_icon();
                 f.order = look.order();
                 f.heading = look.heading().map(str::to_string);
                 arranged |= f.order.is_some();
@@ -250,6 +253,7 @@ impl Index {
             icon: None,
             order: None,
             heading: None,
+            own_icon: None,
         });
         match parent {
             Some(p) => self.folders[p as usize].folders.push(i),
@@ -292,6 +296,18 @@ pub enum Group {
     Favorites,
     Saved,
     SshConfig,
+}
+
+impl Group {
+    /// Its name in settings.toml if its rows can be folded away. "Saved" has the folders for that.
+    pub fn fold_id(self) -> Option<&'static str> {
+        match self {
+            Group::Local => Some("local"),
+            Group::Favorites => Some("favorites"),
+            Group::SshConfig => Some("ssh-config"),
+            Group::Saved => None,
+        }
+    }
 }
 
 /// One visible row. Entries are referred to by index (into the store's entries, or the imported list).
@@ -356,6 +372,8 @@ pub struct ViewOpts<'a> {
     pub heading_of: Option<&'a [String]>,
     /// The `~/.ssh/config` group is shown (issue #342: some people want only their saved sessions here).
     pub ssh_config: bool,
+    /// Groups of which only the header shows ([`Group::fold_id`]). A filter shows its matches in them all the same.
+    pub folded: &'a [String],
 }
 
 /// The visible rows: Local (the default shell, then saved local shells), Favorites, Saved (the folder tree),
@@ -373,16 +391,23 @@ pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
         Vec::new()
     };
     let is_hit = |e: u32| !filtering || matched[e as usize];
+    let folded = |g: Group| {
+        !filtering
+            && g.fold_id()
+                .is_some_and(|id| o.folded.iter().any(|f| f == id))
+    };
     // Issue #361: saved local shells are listed under Local as well as in their folder, so they are found where a
     // local shell is looked for.
     let locals = ix.local.iter().copied().filter(|e| is_hit(*e));
     let local_count = locals.clone().count() as u32;
     if o.local || local_count > 0 {
         out.push(Row::Group(Group::Local, local_count + u32::from(o.local)));
-        if o.local {
-            out.push(Row::Local);
+        if !folded(Group::Local) {
+            if o.local {
+                out.push(Row::Local);
+            }
+            out.extend(locals.map(|entry| Row::LocalSaved { entry }));
         }
-        out.extend(locals.map(|entry| Row::LocalSaved { entry }));
     }
     let favs: Vec<u32> = ix
         .favorites
@@ -392,7 +417,9 @@ pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
         .collect();
     if !favs.is_empty() {
         out.push(Row::Group(Group::Favorites, favs.len() as u32));
-        out.extend(favs.into_iter().map(|entry| Row::Favorite { entry }));
+        if !folded(Group::Favorites) {
+            out.extend(favs.into_iter().map(|entry| Row::Favorite { entry }));
+        }
     }
     // Matches per folder, recursive (children have higher indices than their parents).
     let shown: Vec<u32> = if filtering {
@@ -484,7 +511,9 @@ pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
         .collect();
     if o.ssh_config && !imported.is_empty() {
         out.push(Row::Group(Group::SshConfig, imported.len() as u32));
-        out.extend(imported.into_iter().map(|entry| Row::SshConfig { entry }));
+        if !folded(Group::SshConfig) {
+            out.extend(imported.into_iter().map(|entry| Row::SshConfig { entry }));
+        }
     }
     out
 }
@@ -825,6 +854,7 @@ mod tests {
                 new_folder_in: None,
                 heading_of: None,
                 ssh_config: true,
+                folded: &[],
             },
         )
     }
@@ -948,6 +978,7 @@ mod tests {
                 new_folder_in: Some(&dc),
                 heading_of: None,
                 ssh_config: true,
+                folded: &[],
             },
         );
         assert!(matches!(r[1], Row::Folder { expanded: true, .. }));
@@ -1011,6 +1042,7 @@ mod tests {
                     new_folder_in: None,
                     heading_of: None,
                     ssh_config: true,
+                    folded: &[],
                 },
             );
             let hidden = rows(
@@ -1022,6 +1054,7 @@ mod tests {
                     new_folder_in: None,
                     heading_of: None,
                     ssh_config: false,
+                    folded: &[],
                 },
             );
             let cfg = |r: &[Row]| {
@@ -1123,6 +1156,7 @@ mod tests {
             // How it is arranged (issue #448), its own too.
             order: _,
             heading: _,
+            own_icon: _,
         } = dc;
     }
 
@@ -1240,6 +1274,7 @@ mod tests {
                 new_folder_in: None,
                 heading_of: None,
                 ssh_config: true,
+                folded: &[],
             },
         )
     }
@@ -1319,5 +1354,44 @@ mod tests {
             &local_view(&ix, "", true)[..2],
             [Row::Group(Group::Local, 1), Row::Local]
         );
+    }
+
+    /// A folded group keeps its header with the count; a filter shows its matches all the same. "Saved" can't be folded.
+    #[test]
+    fn folded_groups_show_only_their_header() {
+        let mut fav = e("core-sw", &[]);
+        fav.favorite = true;
+        let entries = vec![local("wsl-ubuntu", &[]), fav];
+        let imported = vec![e("bastion", &[]), e("core-gw", &[])];
+        let ix = Index::build(&entries, &folders_of(&entries, &[]), &imported);
+        let all: Vec<String> = ["local", "favorites", "ssh-config", "saved"]
+            .map(str::to_string)
+            .into();
+        let view = |filter: &str, folded: &[String]| {
+            rows(
+                &ix,
+                &ViewOpts {
+                    filter,
+                    collapsed: &HashSet::new(),
+                    local: true,
+                    new_folder_in: None,
+                    heading_of: None,
+                    ssh_config: true,
+                    folded,
+                },
+            )
+        };
+        let open = view("", &[]);
+        let r = view("", &all);
+        let headers = |r: &[Row]| -> Vec<Row> {
+            r.iter()
+                .copied()
+                .filter(|r| matches!(r, Row::Group(..)))
+                .collect()
+        };
+        assert_eq!(headers(&r), headers(&open), "the counts stay");
+        assert_eq!(open.len() - r.len(), 2 + 1 + 2);
+        assert!(r.iter().any(|r| matches!(r, Row::Session { .. })), "Saved");
+        assert_eq!(view("core", &all), view("core", &[]));
     }
 }

@@ -26,6 +26,7 @@ use crate::file_list::{
 use crate::files_menu::{Facts, FileAct, FileRow, MenuFor};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
+use crate::transfers_pane::{self, Pane, Place};
 use crate::workspace::{keycap, plate};
 use gpui::{
     AnyView, App, ClipboardItem, Context, DragMoveEvent, Entity, ExternalPaths, FocusHandle,
@@ -48,7 +49,9 @@ pub(crate) mod as_root;
 
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
-const FOOTER_H: f32 = 24.0;
+pub(crate) const FOOTER_H: f32 = 24.0;
+/// What stays of a question in a low panel; the rest is scrolled to.
+const QUESTION_MIN: f32 = 72.0;
 /// The dock's default width until the first layout measures it.
 const DEFAULT_W: f32 = 340.0;
 
@@ -214,6 +217,8 @@ pub struct FilesPanel {
     list_focus: FocusHandle,
     path_field: Option<Field>,
     new_folder: Option<Field>,
+    /// A files-only tab shows this panel's SCP mode in place of its list, without the frame of the dock (SFTP-110).
+    in_commander: bool,
     /// SCP mode (SFTP-002): the typed path on the device (a file to download, or the folder to upload into).
     scp_field: Option<Field>,
     /// Names of the bound host: the session's host and what `hostname` prints there (OSC 7 matching, SFTP-003).
@@ -254,6 +259,8 @@ pub struct FilesPanel {
     /// "Discard" on the notice about edited copies left from last time was pressed once.
     leftovers_armed: bool,
     width: Rc<Cell<f32>>,
+    /// The transfers under the list: their height.
+    pane: Pane,
     /// Dragging entries out of the window (SFTP-108): the platform side, the current gesture (from its start until
     /// the next one), the notice after a release outside, and the OS drags still answering the OS.
     drag_backend: Rc<dyn DragOutBackend>,
@@ -278,6 +285,23 @@ pub struct FilesPanel {
     #[cfg(test)]
     renders: u64,
     _subs: Vec<Subscription>,
+}
+
+#[cfg(test)]
+impl FilesPanel {
+    pub(crate) fn list_scroll_for_test(&self) -> gpui::ScrollHandle {
+        self.list.scroll.0.borrow().base_handle.clone()
+    }
+
+    /// Whether the keyboard is in the list, or in the card of a question.
+    pub(crate) fn keyboard_for_test(&self, window: &Window) -> (bool, bool) {
+        let list = self.list_focus.is_focused(window);
+        (list, self.nav.focus.is_focused(window))
+    }
+
+    pub(crate) fn renders_for_test(&self) -> u64 {
+        self.renders
+    }
 }
 
 /// The notice after a drag was released outside the window and nothing was saved (M1): why, and the drag-start
@@ -805,6 +829,7 @@ impl FilesPanel {
             list_focus: cx.focus_handle(),
             path_field: None,
             new_folder: None,
+            in_commander: false,
             scp_field: None,
             bound_hosts: vec![target.host.clone()],
             target_host: target.host.clone(),
@@ -837,6 +862,7 @@ impl FilesPanel {
             root_card: false,
             root_focus: None,
             width: Rc::new(Cell::new(DEFAULT_W)),
+            pane: Pane::new(Place::Dock),
             drag_backend: crate::drag_out::platform_backend(),
             drag: None,
             drag_notice: None,
@@ -852,6 +878,23 @@ impl FilesPanel {
         }
         panel.sync_state(cx);
         panel
+    }
+
+    /// The SCP mode of a files-only tab: the Commander around it has the header, the questions and the transfers.
+    pub(crate) fn for_commander(
+        fc: Entity<FileConn>,
+        target: &SshTarget,
+        cx: &mut Context<Self>,
+    ) -> FilesPanel {
+        FilesPanel {
+            in_commander: true,
+            ..FilesPanel::new(fc, target, cx)
+        }
+    }
+
+    /// The path field of SCP mode.
+    pub(crate) fn scp_focus(&self) -> Option<FocusHandle> {
+        self.scp_field.as_ref().map(|f| f.focus.clone())
     }
 
     /// Re-reads the connection's state; a connection that just became ready lists its start folder.
@@ -1197,12 +1240,15 @@ impl FilesPanel {
         remember: bool,
         cx: &mut Context<Self>,
     ) {
-        let rx = cx.prompt_for_paths(PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Download here").into()),
-        });
+        let rx = crate::grants::pick(
+            PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Download here").into()),
+            },
+            cx,
+        );
         let fc = self.fc.clone();
         cx.spawn(async move |this, cx| {
             let picked = rx.await;
@@ -1665,6 +1711,8 @@ impl FilesPanel {
         {
             return;
         }
+        // The user's own act: a question about these files is shown, also when the transfers are folded.
+        self.pane.uploaded = true;
         // One drop or one dialog = one batch: "apply to all" covers exactly these files.
         self.fc
             .update(cx, |c, cx| c.upload(paths, remote_dir, Mode::Copy, cx));
@@ -1703,7 +1751,9 @@ impl FilesPanel {
         {
             return Some(CardId::EditAsk(t.key, AskKind::of(&q.kind, self.is_root())));
         }
-        if let Some(c) = fc.transfers.conflicts.first() {
+        // Folded away it is a word of the title row, and takes no key that nobody sees arrive.
+        let seen = !self.pane.folded(cx);
+        if let Some(c) = fc.transfers.conflicts.first().filter(|_| seen) {
             return Some(CardId::Conflict(c.id));
         }
         edits
@@ -3015,8 +3065,9 @@ impl FilesPanel {
             // A narrow dock puts what doesn't fit on a second row; it never cuts a button off (BUG-232).
             .min_h(px(BAR_H))
             .py(px(1.0))
-            // In a dock too short for two rows this gives way before the list does, down to its first row.
-            .flex_shrink(1000.0)
+            // In a dock too short for two rows this gives way before the list does, down to its first row. Transfers and
+            // files do so before it.
+            .flex_shrink(if self.has_transfers(cx) { 1.0 } else { 1000.0 })
             .px(px(6.0))
             .flex()
             .flex_wrap()
@@ -3024,6 +3075,7 @@ impl FilesPanel {
             .gap(px(2.0))
             // Rows that don't fit such a dock are a turn of the wheel away.
             .id("files-toolbar")
+            .debug_selector(|| "files-toolbar".into())
             .overflow_y_scroll()
             .border_b_1()
             .border_color(c(color::SEPARATOR))
@@ -3409,7 +3461,12 @@ impl FilesPanel {
                 .text_size(px(size::UI_SECONDARY))
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(icon("status-error", 14.0, color::WARN))
-                .child(div().flex_1().min_w_0().child(text))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(crate::select_text::select_text("notice", 0, text)),
+                )
                 .child(
                     div()
                         .id("notice-close")
@@ -3590,6 +3647,7 @@ impl FilesPanel {
         };
         div()
             .id(("card-button", index))
+            .debug_selector(move || format!("card-button-{index}"))
             .h(px(24.0))
             .px(px(10.0))
             .flex_none()
@@ -3662,7 +3720,12 @@ impl FilesPanel {
             .when(self.is_prod(), |d| {
                 d.child(plate("PROD".into(), color::PROD, true))
             })
-            .child(div().flex_1().min_w_0().child(text))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(crate::select_text::select_text("card", 0, text)),
+            )
     }
 
     fn card_hint(&self) -> gpui::Div {
@@ -4176,7 +4239,9 @@ impl FilesPanel {
         field_focused: bool,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        let ask = self.fc.read(cx).in_place.shown().cloned();
+        let ask = (self.fc.read(cx).in_place.shown())
+            .filter(|_| !self.in_commander)
+            .cloned();
         let waiting = self.fc.read(cx).in_place.len();
         let mut d = Self::state_message(
             "info",
@@ -4193,9 +4258,18 @@ impl FilesPanel {
                         .into(),
                     false,
                 ),
-                (tr!("The terminal is not affected.").into(), false),
+                (
+                    match self.in_commander {
+                        true => String::new(),
+                        false => tr!("The terminal is not affected.").into(),
+                    },
+                    false,
+                ),
                 (reason.to_string(), true),
-            ],
+            ]
+            .into_iter()
+            .filter(|(line, _)| !line.is_empty())
+            .collect(),
         );
         if let Some(field) = &self.scp_field {
             d = d.child(
@@ -4903,9 +4977,22 @@ impl FilesPanel {
         }
         let ready = self.fc.read(cx).takes_transfers();
         let mut list = div().flex().flex_col();
-        if let Some(card) = self.conflict_card(&tm, cx) {
-            list = list.child(card);
-        }
+        // Above the list and as high as it is: in the list its end was cut off, in a narrow panel with some of the buttons.
+        // In a low panel it scrolls.
+        let folded = self.pane.folded(cx);
+        let question = self.conflict_card(&tm, cx).filter(|_| !folded).map(|card| {
+            crate::page_scroll::block(
+                "transfers-question-bar",
+                div().w_full().min_h_0().flex().flex_col(),
+                div()
+                    .id("transfers-question")
+                    .debug_selector(|| "transfers-question".into())
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .pr(px(crate::page_scroll::ROOM))
+                    .child(card),
+            )
+        });
         for t in &tm.active {
             let id = t.id;
             let frac = if t.total > 0 {
@@ -5080,27 +5167,21 @@ impl FilesPanel {
             );
         }
         let active = tm.active.len();
+        // What gives way in a low panel: the files down to their least, then the list, then the question to a few lines.
+        let rows = active as f32 * transfers_pane::ROW
+            + tm.history.len() as f32 * transfers_pane::DONE_ROW
+            + 4.0;
+        let least = match (&question, transfers_pane::kept(Place::Dock, cx).height) {
+            (Some(_), _) => QUESTION_MIN,
+            (_, None) => rows.min(transfers_pane::LEAST),
+            _ => transfers_pane::LEAST,
+        };
         Some(
-            div()
-                .flex_none()
-                .flex()
-                .flex_col()
-                .border_t_1()
-                .border_color(c(color::SEPARATOR))
-                .bg(c(color::SURFACE))
+            transfers_pane::block(self, least, cx)
                 .child(
-                    div()
-                        .h(px(FOOTER_H))
-                        .px(px(10.0))
-                        .flex()
-                        .items_center()
-                        .gap(px(6.0))
-                        .text_size(px(10.0))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(c(color::TEXT_TERTIARY))
-                        .child(tr!(ctx = "transfers header", "TRANSFERS"))
-                        .when(active > 0 && !tm.paused, |d| {
-                            d.child(tr!("{n} ACTIVE", n = active))
+                    transfers_pane::title(&self.pane, &tm, 0, cx)
+                        .when(folded, |d| {
+                            d.children(transfers_pane::unseen(tm.conflicts.len(), &tm, 0, cx))
                         })
                         .child(div().flex_1())
                         .children(queue_links(&self.fc, &tm, ready))
@@ -5108,6 +5189,7 @@ impl FilesPanel {
                             d.child(
                                 div()
                                     .id("transfers-clear")
+                                    .debug_selector(|| "transfers-clear".into())
                                     .px(px(6.0))
                                     .rounded(px(size::R_SM))
                                     .cursor_pointer()
@@ -5121,18 +5203,42 @@ impl FilesPanel {
                             )
                         }),
                 )
-                .child(crate::page_scroll::block(
-                    "transfers-list-bar",
-                    div().w_full().min_h_0().flex().flex_col(),
-                    div()
-                        .id("transfers-list")
-                        .max_h(px(150.0))
-                        .overflow_y_scroll()
-                        .pr(px(crate::page_scroll::ROOM))
-                        .pb(px(4.0))
-                        .child(list),
-                )),
+                .children(question)
+                .when(!folded, |d| {
+                    d.child(transfers_pane::list(
+                        &self.pane,
+                        div()
+                            .id("transfers-list")
+                            .debug_selector(|| "transfers-list".into())
+                            .track_scroll(&self.pane.scroll)
+                            .overflow_y_scroll()
+                            .pr(px(crate::page_scroll::ROOM))
+                            .pb(px(4.0))
+                            .child(list),
+                        cx,
+                    ))
+                })
+                .child(transfers_pane::arrow(self, cx)),
         )
+    }
+
+    /// Whether the transfers are drawn.
+    pub(crate) fn has_transfers(&self, cx: &App) -> bool {
+        !self.fc.read(cx).transfers.is_empty()
+    }
+}
+
+impl transfers_pane::Host for FilesPanel {
+    fn pane(&self) -> &Pane {
+        &self.pane
+    }
+
+    fn pane_mut(&mut self) -> &mut Pane {
+        &mut self.pane
+    }
+
+    fn keyboard_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.list_focus, cx);
     }
 }
 
@@ -5215,6 +5321,7 @@ pub(crate) fn queue_links(
                 "transfers-retry",
                 tr!("Retry {n} failed", n = failed.len()).into(),
             )
+            .debug_selector(|| "transfers-retry".into())
             .on_click(move |_, _, cx| fc.update(cx, |c, cx| c.retry(&failed, cx)))
             .into_any_element(),
         );
@@ -5813,6 +5920,8 @@ impl Render for FilesPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.take_root_focus(window, cx);
         self.sync_card(window, cx);
+        let asks = !self.fc.read(cx).transfers.conflicts.is_empty();
+        transfers_pane::sync(self, asks, window, cx);
         if let Some(root) = self.root_shown() {
             // What this panel still does and asks stays in sight, below the other one's frame.
             return div()
@@ -5822,9 +5931,29 @@ impl Render for FilesPanel {
                 .bg(c(color::SURFACE))
                 .font_family(theme::UI_FONT)
                 .text_size(px(size::UI_TEXT))
-                .child(div().flex_1().min_h_0().child(root))
+                .child(
+                    div()
+                        .relative()
+                        .flex_1()
+                        .min_h_0()
+                        .child(self.pane.measure_files())
+                        .child(root),
+                )
                 .children(self.transfers(cx))
                 .children(self.edits_strip(cx))
+                .into_any_element();
+        }
+        if self.in_commander {
+            let Conn::Scp(reason) = &self.conn else {
+                return div().into_any_element();
+            };
+            let focused = (self.scp_field.as_ref()).is_some_and(|f| f.focus.is_focused(window));
+            return div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .children(self.notice_row(cx))
+                .child(self.scp_body(reason, focused, cx))
                 .into_any_element();
         }
         let ready = self.conn == Conn::Ready;
@@ -5909,9 +6038,21 @@ impl Render for FilesPanel {
                 div()
                     .id("files-list-area")
                     .flex_1()
-                    // Room for the parent folder's row before the toolbar gets its second one.
-                    .flex_basis(px(crate::file_list::ROW_H + 2.0))
-                    .min_h_0()
+                    // Room for the parent folder's row before the toolbar gets its second one, and for some more before
+                    // the transfers get theirs.
+                    .flex_basis(px(if self.has_transfers(cx) && !self.pane.folded(cx) {
+                        Place::Dock.files()
+                    } else {
+                        crate::file_list::ROW_H + 2.0
+                    }))
+                    .map(|d| match self.has_transfers(cx) {
+                        // After the transfers, before the toolbar; a file stays.
+                        true => transfers_pane::shrinks(d, 1000.0)
+                            .min_h(px(crate::file_list::ROW_H + 2.0)),
+                        false => d.min_h_0(),
+                    })
+                    .relative()
+                    .child(self.pane.measure_files())
                     // Nothing in the list area ever paints over the footer below it (BUG-161).
                     .overflow_hidden()
                     .flex()
@@ -6832,6 +6973,43 @@ mod edit_ui_tests {
             })
         });
         o.cx.run_until_parked();
+    }
+
+    /// A question about a file that exists already is above the list of transfers, whole with its four buttons, however many
+    /// of them run. In a low panel it scrolls, and nothing of it is cut off at the panel's end.
+    #[gpui::test]
+    fn a_question_is_seen_whole_or_scrolls(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        listed(o, &[("a", false), ("b", false)]);
+        o.fc.update(o.cx, |c, cx| {
+            let items = (1..=40).map(|id| (id, format!("copy-{id}"), 10)).collect();
+            let copy = myxterm_files::Mode::Copy;
+            c.transfers.started(items, true, copy, "/srv".into());
+            c.transfers.conflicts.push(ConflictCard {
+                id: 1,
+                name: "copy-1".into(),
+                upload: true,
+                target: "/srv/copy-1".into(),
+                local: (1, None),
+                remote: (2, None),
+                folder: None,
+            });
+            cx.notify();
+        });
+        for (w, h, whole) in [
+            (380.0, 800.0, true),
+            (246.0, 800.0, true),
+            (246.0, 340.0, false),
+            (380.0, 800.0, true),
+        ] {
+            o.cx.simulate_resize(gpui::size(px(w), px(h)));
+            o.cx.run_until_parked();
+            let question = o.cx.debug_bounds("transfers-question").expect("asked");
+            let last = o.cx.debug_bounds("card-button-3").expect("four buttons");
+            assert!(question.bottom() <= px(h), "{w} x {h}: {question:?}");
+            assert_eq!(last.bottom() <= question.bottom(), whole, "{w} x {h}");
+            assert!(question.size.height >= px(72.0), "{w} x {h}: {question:?}");
+        }
     }
 
     /// XFER-106: what an upload left when its connection was lost is offered for deletion, which asks as always.

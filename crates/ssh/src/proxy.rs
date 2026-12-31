@@ -8,6 +8,8 @@
 
 use crate::timeline::{Place, Reason, Recorder, StepKind};
 use data_encoding::BASE64;
+#[cfg(not(unix))]
+use myxterm_spawn_lock::RunElsewhere as _;
 use myxterm_spawn_lock::SpawnAlone as _;
 use std::fmt;
 use std::net::IpAddr;
@@ -961,13 +963,14 @@ fn exec_run(args: &[String]) -> Result<i32, String> {
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
+        myxterm_spawn_lock::may_become(&cmd).map_err(|e| e.to_string())?;
         let e = cmd.exec();
         Err(format!("can't start {:?}: {e}", argv[0]))
     }
     #[cfg(not(unix))]
     {
         let status = cmd
-            .status()
+            .status_elsewhere()
             .map_err(|e| format!("can't start {:?}: {e}", argv[0]))?;
         Ok(status.code().unwrap_or(1))
     }

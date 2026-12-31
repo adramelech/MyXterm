@@ -179,7 +179,30 @@ fn in_drop<R>(
     })
 }
 
+/// MAS-001: settings brought from the website's edition may have it on. No key is taken and nothing opens.
+#[cfg(feature = "mac-app-store")]
 #[test]
+fn it_stays_off_in_the_app_store_edition() {
+    in_profile("workspace::drop_terminal::tests::store_child");
+}
+
+#[cfg(feature = "mac-app-store")]
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by it_stays_off_in_the_app_store_edition"]
+fn store_child(cx: &mut TestAppContext) {
+    let desk = Fake::new(Support::Key, true);
+    let (ws, cx) = on(&desk, cx);
+    assert_eq!(desk.holds(), None, "on in the file, and still no key");
+    ws.update(cx, |ws, cx| ws.drop_toggle(cx));
+    cx.run_until_parked();
+    assert_eq!(windows(cx), 1);
+}
+
+#[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "no drop-down terminal in this edition: it_stays_off_in_the_app_store_edition"
+)]
 fn it_is_off_until_it_is_turned_on() {
     in_profile("workspace::drop_terminal::tests::off_child");
 }
@@ -216,6 +239,10 @@ fn off_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "no drop-down terminal in this edition: it_stays_off_in_the_app_store_edition"
+)]
 fn the_key_shows_and_hides_a_shell_that_runs_on() {
     in_profile("workspace::drop_terminal::tests::shows_child");
 }
@@ -323,6 +350,10 @@ fn shows_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "no drop-down terminal in this edition: it_stays_off_in_the_app_store_edition"
+)]
 fn where_a_window_cannot_hide_it_closes_and_the_tabs_stay() {
     in_profile("workspace::drop_terminal::tests::closes_child");
 }
@@ -388,6 +419,10 @@ fn closes_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "no drop-down terminal in this edition: it_stays_off_in_the_app_store_edition"
+)]
 fn a_key_that_does_nothing_is_told() {
     in_profile("workspace::drop_terminal::tests::told_child");
 }
@@ -440,6 +475,10 @@ fn told_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "no drop-down terminal in this edition: it_stays_off_in_the_app_store_edition"
+)]
 fn a_policy_keeps_it_off() {
     in_profile("workspace::drop_terminal::tests::policy_child");
 }
@@ -460,6 +499,10 @@ fn policy_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "no drop-down terminal in this edition: it_stays_off_in_the_app_store_edition"
+)]
 fn the_row_takes_a_new_key() {
     in_profile("workspace::drop_terminal::tests::listens_child");
 }
@@ -505,6 +548,10 @@ fn listens_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "no drop-down terminal in this edition: it_stays_off_in_the_app_store_edition"
+)]
 fn the_last_session_gets_no_shell_of_its_own() {
     in_profile("workspace::drop_terminal::tests::restore_child");
 }
@@ -558,6 +605,10 @@ fn restore_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "no drop-down terminal in this edition: it_stays_off_in_the_app_store_edition"
+)]
 fn under_wayland_the_row_names_the_command() {
     in_profile("workspace::drop_terminal::tests::wayland_child");
 }

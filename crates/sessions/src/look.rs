@@ -35,8 +35,9 @@ pub struct Look {
     /// environment. Any other value (from a newer MyXterm, or a hand edit) is kept as written and read as absent.
     pub tint: Option<String>,
     /// The icon id (issue #343): one of [`crate::icon::SessionIcon`] on a session, [`crate::icon::FolderIcon`] on a
-    /// folder. Absent = the default glyph. Any other value (a newer MyXterm's icon, a hand edit) is kept as written
-    /// and shows the default glyph; it is never used as a path or a name.
+    /// folder, or on both an own picture ([`crate::icon::OwnIcon`]). Absent = the default glyph. Any other value (a
+    /// newer MyXterm's icon, a hand edit) is kept as written and shows the default glyph; it is never used as a path or
+    /// a name.
     pub icon: Option<String>,
     /// Keys from a newer MyXterm, kept as read.
     pub other: BTreeMap<String, Kept>,
@@ -193,6 +194,11 @@ impl Look {
                 other
             },
         }
+    }
+
+    /// The user's own picture, on a session or a folder.
+    pub fn own_icon(&self) -> Option<crate::icon::OwnIcon> {
+        self.icon.as_deref().and_then(crate::icon::OwnIcon::parse)
     }
 
     /// Sets the icon id (`None` = the default glyph).

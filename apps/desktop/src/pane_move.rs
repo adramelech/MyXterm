@@ -240,7 +240,7 @@ impl Workspace {
         for t in &self.tabs {
             match t {
                 Tab::Terminal(tt) => {
-                    let mine = |p: &&Pane| super::shows_session(p, id, entry, cx);
+                    let mine = |p: &&Pane| self.shows_session(p, id, entry, cx);
                     for p in tt.panes.iter().filter(mine) {
                         if !p.view.read(cx).link().is_down() {
                             return Some(Ok(p.view.entity_id()));

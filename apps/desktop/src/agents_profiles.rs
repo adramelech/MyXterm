@@ -339,7 +339,7 @@ mod tests {
             kind: Kind::Ssh,
             ..Entry::default()
         };
-        e.ssh.engine = myxterm_sessions::Engine::Builtin;
+        e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
         e
     }
 
@@ -422,7 +422,7 @@ mod tests {
         telnet.kind = Kind::Telnet;
         assert!(live_profile(&telnet, LabelState::Loaded(&labels), None).is_err());
         let mut system = ssh_entry(Some("lab"));
-        system.ssh.engine = myxterm_sessions::Engine::System;
+        system.ssh.engine = Some(myxterm_sessions::Engine::System);
         assert!(live_profile(&system, LabelState::Loaded(&labels), None).is_err());
     }
 

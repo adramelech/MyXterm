@@ -11,19 +11,24 @@ use myxterm_l10n::tr;
 use std::sync::Arc;
 
 const DEFAULT_H: f32 = 200.0;
-/// The host monitor's figures need more.
-const MONITOR_H: f32 = 300.0;
+/// The host monitor's figures need more, and the terminal's name above them has a line of its own.
+const MONITOR_H: f32 = 324.0;
 const MIN_H: f32 = 120.0;
 /// The tree above keeps at least the rest of the window.
 const MAX_SHARE: f32 = 0.6;
 const LIST_ROW: f32 = 24.0;
+/// The least width for the terminal's name and its PROD mark beside the names of the pages.
+const OF_MIN_W: f32 = 96.0;
 
-/// What the panel shows: the commands of the terminal in front, or how its host is doing (MON-001).
+/// What the panel shows: the commands of the terminal in front, how its host is doing (MON-001), the snippets, or the
+/// details of the session that is highlighted in the list.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Side {
     Commands,
     Monitor,
     Snippets,
+    /// The highlighted session (SESS-128, `session_details`).
+    Details,
 }
 
 impl Side {
@@ -32,6 +37,7 @@ impl Side {
         match s {
             "monitor" => Side::Monitor,
             "snippets" => Side::Snippets,
+            "details" => Side::Details,
             _ => Side::Commands,
         }
     }
@@ -42,6 +48,7 @@ impl Side {
             Side::Commands => "",
             Side::Monitor => "monitor",
             Side::Snippets => "snippets",
+            Side::Details => "details",
         }
     }
 
@@ -50,6 +57,7 @@ impl Side {
             Side::Commands => tr!(ctx = "panel title", "Commands"),
             Side::Monitor => tr!(ctx = "panel title", "Monitor"),
             Side::Snippets => tr!(ctx = "panel title", "Snippets"),
+            Side::Details => tr!(ctx = "panel title", "Details"),
         }
     }
 }
@@ -57,7 +65,7 @@ impl Side {
 /// The panel's height in a window `vh` px high for the height the user `set` (kept when the window is too low).
 fn height_in(vh: f32, set: Option<f32>, side: Side) -> f32 {
     let default = match side {
-        Side::Commands | Side::Snippets => DEFAULT_H,
+        Side::Commands | Side::Snippets | Side::Details => DEFAULT_H,
         Side::Monitor => MONITOR_H,
     };
     set.unwrap_or(default)
@@ -78,6 +86,8 @@ impl Render for NoPreview {
 pub(super) struct HistoryPanel {
     pub on: bool,
     pub side: Side,
+    /// The last one that was not the session's details: what "Commands, monitor, snippets" shows.
+    tool: Side,
     pub height: Option<f32>,
     filter: Entity<TextInput>,
     /// The chosen command. The text, not a row: a new command moves the rows.
@@ -111,6 +121,10 @@ impl HistoryPanel {
         HistoryPanel {
             on,
             side,
+            tool: match side {
+                Side::Details => Side::Commands,
+                tool => tool,
+            },
             height: height.map(f32::from),
             filter,
             selected: None,
@@ -157,7 +171,7 @@ impl Workspace {
     }
 
     pub(super) fn toggle_history_panel(&mut self, cx: &mut Context<Self>) {
-        self.toggle_side_panel(self.history.side, cx);
+        self.toggle_side_panel(self.history.tool, cx);
     }
 
     pub(super) fn side_shown(&self, side: Side) -> bool {
@@ -176,6 +190,10 @@ impl Workspace {
         // With the sidebar hidden the panel can't be seen: turning it on shows both.
         self.history.on = !self.side_shown(side);
         self.history.side = side;
+        self.panel_closes(vec![strips::WinId::MAIN]);
+        if side != Side::Details {
+            self.history.tool = side;
+        }
         if self.history.on {
             self.sidebar_open = true;
             if side == Side::Snippets {
@@ -299,6 +317,7 @@ impl Workspace {
                 (label, prod, vec![body])
             }
             Side::Snippets => self.snippets_body(cx),
+            Side::Details => (String::new(), false, vec![self.details_body(cx)]),
         };
         let edge = div()
             .id("side-history-edge")
@@ -356,25 +375,47 @@ impl Workspace {
                     div()
                         .flex_none()
                         .flex()
-                        .items_center()
-                        .gap_2()
-                        .px_1()
-                        .child(self.side_switch(cx))
+                        .items_start()
                         .child(
                             div()
                                 .flex_1()
                                 .min_w_0()
-                                .overflow_hidden()
-                                .whitespace_nowrap()
-                                .text_ellipsis()
-                                .text_size(px(size::UI_SECONDARY))
-                                .text_color(c(color::TEXT_TERTIARY))
-                                .child(label),
+                                .flex()
+                                .flex_wrap()
+                                .items_center()
+                                .child(self.side_switch(cx))
+                                // In a narrow sidebar it goes below the names of the pages.
+                                .when(!label.is_empty() || prod, |d| {
+                                    d.child(
+                                        div()
+                                            .debug_selector(|| "side-history-of".into())
+                                            .flex_1()
+                                            .min_w(px(OF_MIN_W))
+                                            .px_1()
+                                            .flex()
+                                            .items_center()
+                                            .gap_2()
+                                            .child(
+                                                div()
+                                                    .flex_1()
+                                                    .min_w_0()
+                                                    .overflow_hidden()
+                                                    .whitespace_nowrap()
+                                                    .text_ellipsis()
+                                                    .text_size(px(size::UI_SECONDARY))
+                                                    .text_color(c(color::TEXT_TERTIARY))
+                                                    .child(label),
+                                            )
+                                            .when(prod, |d| {
+                                                d.child(plate("PROD".into(), color::PROD, true))
+                                            }),
+                                    )
+                                }),
                         )
-                        .when(prod, |d| d.child(plate("PROD".into(), color::PROD, true)))
                         .child(
                             div()
                                 .id("side-history-close")
+                                .debug_selector(|| "side-history-close".into())
                                 .size(px(20.0))
                                 .flex_none()
                                 .flex()
@@ -478,7 +519,7 @@ impl Workspace {
         (label, prod, body)
     }
 
-    /// "Commands | Monitor | Snippets": what the panel shows.
+    /// "Commands | Monitor | Snippets | Details": what the panel shows. In two lines where one is too short.
     fn side_switch(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let item = |side: Side, id: &'static str, cx: &mut Context<Self>| {
             let on = self.history.side == side;
@@ -488,8 +529,8 @@ impl Workspace {
                 .role(gpui::Role::Tab)
                 .aria_label(text)
                 .aria_selected(on)
-                .px_1()
-                // A narrow sidebar at a large interface size shortens the names instead of cutting the last one off.
+                .px(px(2.0))
+                // Only a name that is longer than the whole line is shortened.
                 .min_w_0()
                 .whitespace_nowrap()
                 .overflow_hidden()
@@ -522,10 +563,12 @@ impl Workspace {
             .role(gpui::Role::TabList)
             .min_w_0()
             .flex()
-            .gap_1()
+            .flex_wrap()
+            .text_size(px(size::UI_SECONDARY))
             .child(item(Side::Commands, "side-commands", cx))
             .child(item(Side::Monitor, "side-monitor", cx))
             .child(item(Side::Snippets, "side-snippets", cx))
+            .child(item(Side::Details, "side-details", cx))
     }
 
     fn history_list_rows(
@@ -599,7 +642,10 @@ impl Workspace {
 
 #[cfg(test)]
 mod tests {
+    use super::super::hosts_ui_tests::{in_profile_with, open};
+    use super::super::sidebar_monitor::tests::tab;
     use super::*;
+    use gpui::{TestAppContext, VisualTestContext};
 
     #[test]
     fn the_height_stays_usable_and_leaves_the_tree_room() {
@@ -607,5 +653,80 @@ mod tests {
         assert_eq!(height_in(900.0, Some(40.0), Side::Commands), 120.0);
         assert_eq!(height_in(900.0, Some(800.0), Side::Commands), 540.0);
         assert_eq!(height_in(150.0, Some(800.0), Side::Commands), 120.0);
+    }
+
+    /// How wide a page's name is when nothing of it is cut.
+    fn written(name: &'static str, window: &Window) -> gpui::Pixels {
+        let run = gpui::TextRun {
+            len: name.len(),
+            font: gpui::Font {
+                weight: FontWeight::SEMIBOLD,
+                ..gpui::font(theme::UI_FONT)
+            },
+            color: c(color::TEXT),
+            background_color: None,
+            underline: None,
+            strikethrough: None,
+        };
+        let size = px(size::UI_SECONDARY);
+        (window.text_system())
+            .shape_line(name.into(), size, &[run], None)
+            .width()
+    }
+
+    #[test]
+    fn the_names_of_all_pages_fit_in_the_sidebar() {
+        for lang in ["en", "de", "es", "fr", "pt-BR", "ru", "uk", "zh-CN"] {
+            in_profile_with(
+                "workspace::sidebar_history::tests::names_child",
+                &[("MYXTERM_LANG", lang)],
+            );
+        }
+    }
+
+    /// At the sidebar's usual width no name of a page is cut, and none lies over the button that hides the panel or over
+    /// the terminal's name. In a wide sidebar all of it is one line.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_names_of_all_pages_fit_in_the_sidebar"]
+    fn names_child(cx: &mut TestAppContext) {
+        let lang = std::env::var("MYXTERM_LANG").expect("which language");
+        crate::lang::install_at_start();
+        let (ws, cx) = open(cx, 1);
+        cx.simulate_resize(gpui::size(px(1600.0), px(900.0)));
+        let (_, _host) = tab(&ws, "a-host-with-a-rather-long-name", Some("prod"), cx);
+        ws.update(cx, |ws, cx| ws.toggle_side_panel(Side::Commands, cx));
+        for width in [None, Some(600.0)] {
+            ws.update(cx, |ws, cx| {
+                ws.set_side_width(side_handle::Panel::Sessions, width, cx)
+            });
+            cx.run_until_parked();
+            let at = |what: &'static str, cx: &mut VisualTestContext| {
+                cx.debug_bounds(what)
+                    .unwrap_or_else(|| panic!("{lang}: {what}"))
+            };
+            let (panel, close) = (at("side-history", cx), at("side-history-close", cx));
+            let of = at("side-history-of", cx);
+            assert!(close.right() <= panel.right() && of.right() <= close.left());
+            for (side, name) in [
+                (Side::Commands, "side-commands"),
+                (Side::Monitor, "side-monitor"),
+                (Side::Snippets, "side-snippets"),
+                (Side::Details, "side-details"),
+            ] {
+                let b = at(name, cx);
+                let text = cx.update(|window, _| written(side.title(), window));
+                assert!(
+                    b.size.width >= text,
+                    "{lang}: {name} is cut: {b:?}, {text:?}"
+                );
+                assert!(b.left() >= panel.left() && b.right() <= close.left());
+                let beside = b.right() <= of.left() && b.top() < of.bottom();
+                let clear = beside || (width.is_none() && b.bottom() <= of.top());
+                assert!(
+                    clear,
+                    "{lang}: {name} at {b:?}, the terminal's name at {of:?}"
+                );
+            }
+        }
     }
 }

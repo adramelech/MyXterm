@@ -386,7 +386,7 @@ impl Render for PasswordSheet {
                     .aria_label(e.clone())
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::WARN))
-                    .child(e.clone()),
+                    .child(crate::select_text::select_text("sheet-error", 0, e.clone())),
             );
         }
         let buttons = div()

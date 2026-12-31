@@ -7,6 +7,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+# The Mac App Store edition (ADR-0021): a file chosen in a panel is replaced from the folder macOS has for that.
+mac-app-store = ["dep:myxterm-mac-sandbox"]
+
 [dependencies]
 # Newline search on the writer thread (already in the lockfile through the terminal crate).
 memchr = "2"
@@ -19,6 +23,9 @@ unicode-width = "0.2"
 [target.'cfg(unix)'.dependencies]
 # O_NOFOLLOW / O_NONBLOCK and the effective uid for appending to an existing log safely. Already in the graph.
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+myxterm-mac-sandbox = { path = "../mac-sandbox", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 # Whether a log is on a local disk whose share modes Windows enforces (issue #340): only there is the per-batch path

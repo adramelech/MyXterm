@@ -36,7 +36,7 @@ impl Workspace {
         // Web tabs open in the main window (issue #342).
         let first = self.strip_range(MAIN_STRIP).end;
         for r in go {
-            if !self.is_open(&r.id)
+            if !self.is_open(&r.id, cx)
                 && let Some(e) = self.entry_by_id(&r.id).cloned()
             {
                 self.web_tab_at_end(&e, window, cx);
@@ -58,7 +58,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Entity<WebTab> {
         if let Some((i, t)) = self.tabs.iter().enumerate().find_map(|(i, t)| match t {
-            Tab::Web(v) if v.read(cx).entry_id == entry.id => Some((i, v.clone())),
+            Tab::Web(v) if v.read(cx).entry_id == entry.id && self.tab_leads_to(t, entry, cx) => {
+                Some((i, v.clone()))
+            }
             _ => None,
         }) {
             self.activate(i, window, cx);

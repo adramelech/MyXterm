@@ -61,6 +61,7 @@ pub enum S3Stop {
     /// Another certificate than the pinned one. Nothing was signed or sent.
     CertificateChanged {
         host: String,
+        port: u16,
         pinned: [u8; 32],
         presented: Box<CertInfo>,
     },
@@ -86,10 +87,12 @@ impl S3Stop {
             Error::UntrustedCertificate { host, info } => S3Stop::Untrusted { host, info },
             Error::CertificateChanged {
                 host,
+                port,
                 pinned,
                 presented,
             } => S3Stop::CertificateChanged {
                 host,
+                port,
                 pinned,
                 presented,
             },
@@ -122,10 +125,12 @@ impl S3Stop {
             }),
             Error::CertificateChanged {
                 host,
+                port,
                 pinned,
                 presented,
             } => Some(S3Stop::CertificateChanged {
                 host: host.clone(),
+                port: *port,
                 pinned: *pinned,
                 presented: presented.clone(),
             }),
