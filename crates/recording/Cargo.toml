@@ -1,0 +1,18 @@
+[package]
+name = "myxterm-recording"
+version = "0.1.0"
+publish = false
+description = "MyXterm session recordings (REC-001): a pane's output with times as an asciicast file, the player that streams one back, the list of recordings; no UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# The queue, the writer thread and the private files of the session log: a recording is one more format of it.
+myxterm-sessionlog = { path = "../sessionlog" }
+# asciicast is lines of JSON (already in the lockfile).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

@@ -240,6 +240,10 @@ pub fn init(cx: &mut App) {
         return;
     }
     let keys = cx.intercept_keystrokes(|ev, window, cx| {
+        // APP-110: a text marked before the lock isn't copied from behind it.
+        if crate::workspace::app_lock::locked() {
+            return;
+        }
         // In a PROD terminal Ctrl+C is always the program's (TERM-127); Ctrl+Shift+C copies there, too.
         let k = &ev.keystroke;
         // Not on a card over it: that is inside the terminal, with a key context of its own.

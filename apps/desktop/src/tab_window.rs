@@ -498,6 +498,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
+        if self.is_locked() {
+            return false;
+        }
         let Some(s) = self.strip_ix(win) else {
             return true;
         };
@@ -667,6 +670,9 @@ impl Workspace {
 
     /// The OS title of detached strip `s`.
     fn detached_title(&self, s: usize, cx: &App) -> String {
+        if self.is_locked() {
+            return "MyXterm".into(); // l10n: not-ui the app's name
+        }
         let Some(tab) = self.tabs.get(self.active_of(s)) else {
             return String::new();
         };
@@ -721,6 +727,7 @@ impl Workspace {
             .child(self.with_dock(s, content, window, cx))
             .child(self.status_bar(window, cx))
             .children(edges)
+            .child(self.input_watch())
             .when_some(self.history_sheet_in(win), |d, h| d.child(h))
             .children(self.sheet_in(win))
             .when_some(self.snippet_sheet_in(win), |d, h| d.child(h))

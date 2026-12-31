@@ -100,6 +100,11 @@ myxterm-runon = { path = "../../crates/runon" }
 myxterm-sync = { path = "../../crates/sync" }
 myxterm-team = { path = "../../crates/team" }
 myxterm-sessionlog = { path = "../../crates/sessionlog" }
+# Session recordings (REC-001): asciicast files, written and played.
+myxterm-recording = { path = "../../crates/recording" }
+# "Lock MyXterm" (APP-110): when it opens again, and the question to the operating system.
+myxterm-app-lock = { path = "../../crates/app-lock" }
+myxterm-os-unlock = { path = "../../crates/os-unlock" }
 # A file on the desktop that opens a session (SESS-103).
 myxterm-shortcut = { path = "../../crates/shortcut" }
 myxterm-highlight = { path = "../../crates/highlight" }
@@ -248,6 +253,8 @@ assets = [
     ["target/release/myxterm-vnc-engine", "usr/bin/", "755"],
     ["../../packaging/linux/org.myxterm.MyXterm.desktop", "usr/share/applications/", "644"],
     ["../../packaging/linux/org.myxterm.MyXterm.metainfo.xml", "usr/share/metainfo/", "644"],
+    # "Lock MyXterm" asks polkit for this action (APP-110, crates/os-unlock).
+    ["../../packaging/linux/org.myxterm.unlock.policy", "usr/share/polkit-1/actions/", "644"],
     # The app icon the desktop file names (docs/design/APP_ICON.md).
     ["../../packaging/icon/png/tile-16.png", "usr/share/icons/hicolor/16x16/apps/org.myxterm.MyXterm.png", "644"],
     ["../../packaging/icon/png/tile-32.png", "usr/share/icons/hicolor/32x32/apps/org.myxterm.MyXterm.png", "644"],
@@ -272,6 +279,7 @@ assets = [
     { source = "target/release/myxterm-vnc-engine", dest = "/usr/bin/myxterm-vnc-engine", mode = "755" },
     { source = "packaging/linux/org.myxterm.MyXterm.desktop", dest = "/usr/share/applications/org.myxterm.MyXterm.desktop", mode = "644" },
     { source = "packaging/linux/org.myxterm.MyXterm.metainfo.xml", dest = "/usr/share/metainfo/org.myxterm.MyXterm.metainfo.xml", mode = "644" },
+    { source = "packaging/linux/org.myxterm.unlock.policy", dest = "/usr/share/polkit-1/actions/org.myxterm.unlock.policy", mode = "644" },
     { source = "packaging/icon/png/tile-16.png", dest = "/usr/share/icons/hicolor/16x16/apps/org.myxterm.MyXterm.png", mode = "644" },
     { source = "packaging/icon/png/tile-32.png", dest = "/usr/share/icons/hicolor/32x32/apps/org.myxterm.MyXterm.png", mode = "644" },
     { source = "packaging/icon/png/tile-64.png", dest = "/usr/share/icons/hicolor/64x64/apps/org.myxterm.MyXterm.png", mode = "644" },

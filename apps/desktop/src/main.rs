@@ -103,6 +103,7 @@ mod rdp_files;
 mod rdp_shares;
 mod rdp_view;
 mod reconnect;
+mod recordings_view;
 mod remote_desktop;
 mod remote_view;
 mod reveal;
@@ -175,6 +176,8 @@ actions!(
         OpenHelp,
         OpenMyData,
         ShowNotices,
+        /// "Lock MyXterm" (APP-110).
+        LockApp,
         TypeClipboard,
         OwnHighlighting,
         ShowShortcuts,
@@ -298,6 +301,8 @@ actions!(
         ReconnectDropped,
         ReconnectAllDropped,
         ToggleLogging,
+        ToggleRecording,
+        OpenRecordings,
         SaveOutput,
         SaveOutputHtml,
         SaveScreen,
@@ -408,6 +413,11 @@ pub(crate) fn app_menu(store: bool) -> Vec<MenuItem> {
         )),
         Some(MenuItem::separator()),
         Some(MenuItem::action(
+            tr!(ctx = "app menu", "Lock MyXterm"),
+            LockApp,
+        )),
+        Some(MenuItem::separator()),
+        Some(MenuItem::action(
             tr!(ctx = "app menu", "Hide MyXterm"),
             HideApp,
         )),
@@ -448,8 +458,8 @@ fn menu_items(name: &str, on: &[&str]) -> Vec<MenuItem> {
         disabled: false,
     };
     let mut rows = palette::menu_rows(name);
-    // These two are in the app menu on macOS.
-    rows.retain(|c| !["a-about", "a-check-updates"].contains(&c.id));
+    // These are in the app menu on macOS.
+    rows.retain(|c| !["a-about", "a-check-updates", "a-lock"].contains(&c.id));
     let lines = palette::group_lines(&rows);
     (rows.iter().zip(lines))
         .flat_map(|(c, line)| {
@@ -1103,7 +1113,7 @@ mod tests {
                     _ => None,
                 })
                 .collect();
-            for want in ["::HideApp", "::HideOthers", "::ShowAll", "::Quit"] {
+            for want in ["::LockApp", "::HideApp", "::HideOthers", "::ShowAll", "::Quit"] {
                 assert!(
                     names.iter().any(|n| n.ends_with(want)),
                     "{want} in {names:?}"

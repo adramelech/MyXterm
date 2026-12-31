@@ -528,6 +528,9 @@ pub struct Settings {
     /// "Long means", in seconds: one of `pane_alerts::LONG_CHOICES`.
     #[serde(default = "alert_after")]
     pub alert_after: u16,
+    /// "Lock after a time without input" (APP-110), in minutes: one of `myxterm_app_lock::CHOICES`; 0: never.
+    #[serde(default)]
+    pub app_lock_minutes: u16,
     /// "Also send a system notification", while MyXterm isn't in front. Off by default.
     #[serde(default)]
     pub alert_notify: bool,
@@ -953,6 +956,7 @@ impl Default for Settings {
             bell: Default::default(),
             alert_mark: true,
             alert_after: alert_after(),
+            app_lock_minutes: 0,
             alert_notify: false,
             open_many_cold: false,
             prod_socks_proxy: true,

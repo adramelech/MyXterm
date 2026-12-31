@@ -265,7 +265,9 @@ impl Workspace {
         let Some((ti, pi)) = self.place_of(id) else {
             return;
         };
-        let in_front = cx.active_window().is_some() || self.drop_in_front(ti);
+        // Behind the lock nobody looks at anything.
+        let in_front =
+            !self.is_locked() && (cx.active_window().is_some() || self.drop_in_front(ti));
         let shown = self.is_shown(ti);
         // The user is looking at it. (So vim, less or top left by hand says nothing either.)
         if (shown && in_front) || !self.alert_wanted(alert) {
@@ -314,12 +316,28 @@ impl Workspace {
 
     fn post(&mut self, tag: String, title: String, body: String, cx: &mut Context<Self>) {
         self.prepare_notifications(cx);
+        // APP-110: whose name and what it said are behind the lock.
+        let (title, body) = match self.is_locked() {
+            true => (
+                "MyXterm".to_owned(), // l10n: not-ui the app's name
+                tr!("Something in MyXterm needs you. Unlock it to see what.").to_owned(),
+            ),
+            false => (title, body),
+        };
         cx.show_system_notification(gpui::SystemNotification {
             tag: tag.into(),
             title: title.into(),
             body: crate::platform::notification_body(&body).into(),
             actions: Vec::new(),
         });
+    }
+
+    /// Takes back what the system still shows: names and words of the sessions.
+    pub(super) fn forget_notifications(&mut self, cx: &mut Context<Self>) {
+        for id in std::mem::take(&mut self.alerts.sent) {
+            cx.dismiss_system_notification(&self.alerts.tag(id))
+                .detach();
+        }
     }
 
     /// Once a run, when the first notification is about to be shown: where a click on one goes.

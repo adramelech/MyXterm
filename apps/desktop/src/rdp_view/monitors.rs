@@ -312,6 +312,10 @@ impl EntityInputHandler for MonitorWindow {
 
 impl Render for MonitorWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // APP-110: no picture of the desktop, no place for the mouse, no text input.
+        if let Some(cover) = crate::workspace::app_lock::cover(cx) {
+            return cover;
+        }
         let me = cx.entity();
         let body = (self.rdp).update(cx, |v, cx| v.monitor(me, window, cx));
         div()
@@ -319,6 +323,8 @@ impl Render for MonitorWindow {
             .bg(c(color::TERMINAL))
             .children(body.ok().flatten())
             .child(crate::held_key::click_ends_rest())
+            .children(crate::workspace::app_lock::input_watch(cx))
+            .into_any_element()
     }
 }
 

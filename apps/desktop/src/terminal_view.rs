@@ -56,8 +56,13 @@ pub(crate) use watch_only::TAG as LOCKED_TAG;
 mod find_bar;
 #[path = "focus_report.rs"]
 mod focus_report;
+#[path = "pane_record.rs"]
+mod pane_record;
+pub(crate) use pane_record::RecordTo;
 #[path = "paste_upload.rs"]
 mod paste_upload;
+#[path = "replay_view.rs"]
+pub(crate) mod replay_view;
 #[path = "slow_paste.rs"]
 mod slow_paste;
 #[path = "suggest_view.rs"]
@@ -806,6 +811,11 @@ pub struct TerminalView {
     built_in: bool,
     /// The pane's session log (TERM-014).
     log: Option<PaneLog>,
+    /// REC-001: a recording that runs, and what starts one with each connection.
+    recording: Option<pane_record::PaneRecording>,
+    record_each: Option<RecordTo>,
+    /// A recording asked for while a question stands where the session will be.
+    record_later: Option<RecordTo>,
     /// A split divider is being dragged: the grid keeps its size until the drag settles, so the PTY or SSH channel
     /// gets one window change instead of one per mouse move (APP_REVIEW_R1 #4).
     resize_held: bool,
@@ -1633,6 +1643,9 @@ impl TerminalView {
             past_attempts: Default::default(),
             built_in: false,
             log: None,
+            recording: None,
+            record_each: None,
+            record_later: None,
             resize_held: false,
             saved_password: None,
             _saved_task: None,
@@ -2674,6 +2687,7 @@ impl TerminalView {
         if let Some((launch, prelude, fine, hold)) = wait {
             self.wait_for_config(launch, prelude, fine, hold, cx);
         }
+        self.recording_goes_on(cx);
         // A try with nobody there doesn't mark the tab each time (S13); coming back does (`auto_came_up`).
         if !automatic && first {
             cx.emit(TerminalEvent::TitleChanged);
@@ -3803,10 +3817,11 @@ impl TerminalView {
         if self.metrics_hold.is_some() {
             return None;
         }
-        if self.tmux.is_some()
-            && let Some(l) = &self.log
-        {
-            l.logger.set_columns(self.session.size().cols);
+        if self.tmux.is_some() {
+            if let Some(l) = &self.log {
+                l.logger.set_columns(self.session.size().cols);
+            }
+            self.recording_resized();
         }
         if new == self.session.size() || self.resize_held {
             return None;
@@ -3816,6 +3831,7 @@ impl TerminalView {
         if let Some(l) = &self.log {
             l.logger.set_columns(self.session.size().cols);
         }
+        self.recording_resized();
         // Too small to apply (the session keeps its size): the screen read in `render` is still the right one.
         if self.session.size() != new {
             return None;
@@ -6433,6 +6449,7 @@ impl TerminalView {
                 admin,
                 container: container.map(|p| p.plate()),
                 locked: watch.as_deref(),
+                recording: self.recording(),
                 text: &text,
                 user: Some(user_text.as_str()).filter(|u| !u.is_empty()),
                 via: Some(via_text.as_str()).filter(|v| !v.is_empty()),
@@ -6592,6 +6609,23 @@ impl TerminalView {
                         )
                     })
                     .when_some(watch, |d, words| d.child(self.watch_plate(words, cx)))
+                    .when(self.recording(), |d| {
+                        d.child(
+                            div()
+                                .id("strip-recording")
+                                .debug_selector(|| "strip-recording".into())
+                                .flex_none()
+                                .tooltip(crate::files_panel::tip(
+                                    myxterm_l10n::tr!("What this tab receives goes into a recording. A password that a program shows on the screen is in it too; what you type isn't, unless it is shown."),
+                                    &[],
+                                ))
+                                .child(crate::workspace::plate(
+                                    crate::strip_fit::words::recording().into(),
+                                    color::WARN,
+                                    true,
+                                )),
+                        )
+                    })
                     .when_some(mi, |d, (word, why)| {
                         d.child(self.mi_control(word, why.filter(|_| fit.mi_why), cx))
                     })

@@ -116,6 +116,14 @@ attended connection to it runs no remote command, sets up no X11 and starts no r
 so, and the next connection does them. The strip says "host key replaced HH:MM". Agent grants and run-on pins are not updated: they keep failing closed.
 Removing lines on "SSH keys and known hosts" follows the same rule: typed for a PROD host's line and for lines with a wildcard or a negation, otherwise the button
 after 5 s; Enter never confirms. A system-OpenSSH tab that ended with OpenSSH's changed-key warning gets one plain sentence naming that page, no button.
+**Recording** (amendment 2026-12-26, REC-001): a pane that records has the filled plate `REC` beside the environment plate, never cut and never hidden,
+in PROD and elsewhere, and the same mark on its tab. A tab that plays a recording has the plate `RECORDING`, the title "Recording: …" and no
+identity strip of its own: nothing in it is connected and no key goes anywhere.
+
+**Lock** (amendment 2026-12-26, APP-110): while MyXterm is locked every window draws one card and nothing of its content: no names, no
+environment colours, no toasts, and "MyXterm" as its title. This is the one state without identity strips, because no key reaches a session.
+Only the operating system's yes opens it. The card never offers to quit unless there is no way to unlock left.
+
 **Identity strip in a narrow pane** (amendment 2026-12-17, APP-111 review M6; `apps/desktop/src/strip_fit.rs`): every width is the shaped width
 of the text shown, in every UI language. What gives way, first to last: the engine detail (ellipsis) · the pane's split buttons · the note's long form
 (its short form, then its key on the next line) · Send saved password and Send BREAK · LOG (and a failed log's buttons) · EXITED/DISCONNECTED ·

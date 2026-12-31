@@ -1,0 +1,36 @@
+[package]
+name = "myxterm-os-unlock"
+version = "0.1.0"
+publish = false
+description = "MyXterm: asks the operating system whether the person at the computer is the one who is signed in (APP-110): Touch ID or the account's password on macOS, Windows Hello or the account's password, polkit"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-app-lock = { path = "../app-lock" }
+
+# Everything below is in the graph already, through GPUI's backends.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSError", "NSString"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Security_Credentials_UI",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Security_Authentication_Identity",
+    "Win32_Security_Credentials",
+    "Win32_System_Com",
+    "Win32_System_SystemInformation",
+    "Win32_System_WinRT",
+    "Win32_UI_Input_KeyboardAndMouse",
+] }
+windows-future = "0.3"
+zeroize = "1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5"

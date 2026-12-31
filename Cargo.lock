@@ -4114,6 +4114,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-app-lock"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-auto-reconnect"
 version = "0.1.0"
 dependencies = [
@@ -4162,6 +4166,7 @@ dependencies = [
  "myxterm-agent-policy",
  "myxterm-agent-service",
  "myxterm-alloc-count",
+ "myxterm-app-lock",
  "myxterm-auto-reconnect",
  "myxterm-backup",
  "myxterm-containers",
@@ -4184,6 +4189,7 @@ dependencies = [
  "myxterm-net-servers",
  "myxterm-nettools",
  "myxterm-open-running",
+ "myxterm-os-unlock",
  "myxterm-output-watch",
  "myxterm-package-identity",
  "myxterm-paste-upload",
@@ -4192,6 +4198,7 @@ dependencies = [
  "myxterm-quick-terminal",
  "myxterm-rdp",
  "myxterm-rdp-folders",
+ "myxterm-recording",
  "myxterm-remote-display",
  "myxterm-runon",
  "myxterm-s3",
@@ -4499,6 +4506,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-os-unlock"
+version = "0.1.0"
+dependencies = [
+ "block2 0.6.2",
+ "myxterm-app-lock",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
+ "windows 0.62.2",
+ "windows-future 0.3.2",
+ "zbus 5.19.2",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-output-watch"
 version = "0.1.0"
 dependencies = [
@@ -4585,6 +4606,16 @@ name = "myxterm-rdp-sound"
 version = "0.1.0"
 dependencies = [
  "myxterm-alloc-count",
+]
+
+[[package]]
+name = "myxterm-recording"
+version = "0.1.0"
+dependencies = [
+ "myxterm-sessionlog",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

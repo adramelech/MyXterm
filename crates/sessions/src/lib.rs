@@ -1199,6 +1199,9 @@ pub struct LogOptions {
     pub format: Option<LogFormat>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timestamps: Option<LogStamps>,
+    /// Record every connection of this session into a file that can be played (REC-001).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub record: bool,
 }
 
 impl LogOptions {
@@ -1219,7 +1222,8 @@ impl LogOptions {
     }
 
     /// What an imported entry may keep (SESSION_LOGGING_R1 M1.3): a session file from elsewhere chooses no folder
-    /// outside the app's log folder and never appends to an existing file. Returns whether anything was dropped.
+    /// outside the app's log folder and never appends to an existing file,
+    /// and never turns recording on. Returns whether anything was dropped.
     pub fn neutralise_for_import(&mut self) -> bool {
         let mut changed = false;
         if self.folder_is_absolute() {
@@ -1230,6 +1234,8 @@ impl LogOptions {
             self.if_exists = None;
             changed = true;
         }
+        // What is recorded on this computer is decided on this computer (REC-001). Not counted: the count is about folders.
+        self.record = false;
         changed
     }
 }
@@ -5410,6 +5416,7 @@ folder = "2026/december"
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
+            record: true,
         };
         let id = s.add(e.clone()).expect("add");
         let text = std::fs::read_to_string(&p).expect("read");
@@ -5459,6 +5466,7 @@ folder = "2026/december"
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: None,
+            record: true,
         };
         let mut fine = entry("fine", "h2.example.test", None, None);
         fine.log.folder = Some("Lab/Core".into());
@@ -5477,6 +5485,7 @@ folder = "2026/december"
         let evil = got("evil");
         assert_eq!(evil.folder, None);
         assert_eq!(evil.if_exists, None);
+        assert!(!evil.record, "recording is not turned on by a file");
         assert_eq!(evil.mode, LogMode::Always, "the rest stays");
         assert_eq!(got("fine").folder.as_deref(), Some("Lab/Core"));
         assert_eq!(got("win").folder, None);

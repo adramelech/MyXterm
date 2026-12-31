@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 85] = [
+pub(crate) const SETTINGS: [SettingDef; 86] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1451,6 +1451,22 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
         synonyms: Syns(|| crate::offline::words(crate::edition::STORE)),
         needs: Needs::Now,
     },
+    // APP-110: a policy that locks it turns it on, with a short time (app_lock.rs).
+    SettingDef {
+        id: app_lock::SETTING,
+        section: "Security", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Lock after a time without input").into()),
+        help: Msg(|| {
+            tr!("Covers all windows of MyXterm, notifications included, until the system says it is you; also when the computer goes to sleep. Connections go on. It keeps out somebody who passes by, not somebody who can use your account: lock the computer for that.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "lock, screen lock, inactivity, idle, timeout, away, touch id, windows hello, password, privacy"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // MON-001: each PROD tab asks; off = never. A policy lock means off.
     SettingDef {
         id: sidebar_monitor::SETTING,
@@ -1692,6 +1708,7 @@ impl Workspace {
         self.removed_refresh(cx);
         self.sync_page_init(cx);
         self.teams_page_init(cx);
+        self.lock_page_init(cx);
         self.keys_page_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -1836,6 +1853,7 @@ impl Workspace {
                 self.always_type_fingerprint != d.always_type_fingerprint
             }
             crate::offline::SETTING => self.offline != d.offline,
+            app_lock::SETTING => self.lock.minutes != d.app_lock_minutes,
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             "terminal_font" => self.term_look.font != d.terminal_font,
@@ -1972,6 +1990,7 @@ impl Workspace {
                 self.offline = d.offline;
                 crate::offline::apply(self.offline);
             }
+            app_lock::SETTING => self.lock_reset(d.app_lock_minutes, cx),
             // These save and apply themselves.
             "terminal_font" => return self.set_term_font(d.terminal_font, cx),
             "terminal_font_size" => return self.set_term_size(d.terminal_font_size, cx),
@@ -2939,6 +2958,7 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            app_lock::SETTING => self.lock_control(locked.is_none(), cx),
             crate::offline::SETTING => self
                 .switch(
                     "set-offline",
@@ -3956,6 +3976,19 @@ impl Workspace {
         self.segment_track(group, labels, selected, true, cx, Pick::Live(pick))
     }
 
+    /// [`Self::segments_live`] with labels made for this frame.
+    pub(super) fn segments_with(
+        &self,
+        group: &'static str,
+        labels: Vec<gpui::SharedString>,
+        selected: usize,
+        enabled: bool,
+        cx: &mut Context<Self>,
+        pick: LivePick,
+    ) -> impl IntoElement + use<> {
+        self.segment_track(group, labels, selected, enabled, cx, Pick::Live(pick))
+    }
+
     fn segment_track(
         &self,
         group: &'static str,
@@ -4102,7 +4135,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 85] = [
+const SETTING_RESET_IDS: [&str; 86] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4182,6 +4215,7 @@ const SETTING_RESET_IDS: [&str; 85] = [
     "reset-open-cold",
     "reset-always-type-fingerprint",
     "reset-offline",
+    "reset-app-lock",
     "reset-monitor-prod",
     "reset-data-location",
     "reset-saved-passwords",

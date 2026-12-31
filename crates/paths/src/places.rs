@@ -77,6 +77,7 @@ pub const PLACES: &[Place] = &[
     place("agent-log", Root::Logs, &["agents"]),
     place("run-on-log", Root::Logs, &["run-on-hosts"]),
     place("crash-reports", Root::Logs, &["crash-reports"]),
+    place("recordings", Root::Logs, &[crate::RECORDINGS]),
     place("rdp-clipboard", Root::Cache, &["rdp-clipboard"]),
     place("temporary", Root::Cache, &["rdp", "cm", "tun"]),
 ];

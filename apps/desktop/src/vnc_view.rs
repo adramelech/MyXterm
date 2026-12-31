@@ -645,8 +645,8 @@ impl VncView {
         });
         let weak = cx.weak_entity();
         let intercept = cx.intercept_keystrokes(move |ev, window, cx| {
-            // Ctrl+C that copied a selected text, or a key for its menu.
-            if window.default_prevented() {
+            // Behind the lock no key is for the computer; a Ctrl+C that copied a selected text, or a key for its menu.
+            if crate::workspace::app_lock::locked() || window.default_prevented() {
                 return;
             }
             let took = weak

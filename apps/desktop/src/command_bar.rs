@@ -357,7 +357,7 @@ impl Workspace {
         })
     }
 
-    fn csd(window: &Window) -> bool {
+    pub(super) fn csd(window: &Window) -> bool {
         matches!(window.window_decorations(), Decorations::Client { .. })
     }
 
@@ -728,7 +728,7 @@ impl Workspace {
     /// (`WindowControlArea::Drag`, answered as `HTCAPTION` to `WM_NCHITTEST`) and Windows itself moves the window,
     /// snaps it, maximizes it on a double-click and shows the system menu on a right-click. The marking is ignored by
     /// the macOS and Linux backends, which use the mouse handlers instead.
-    fn window_drag_area(
+    pub(super) fn window_drag_area(
         area: gpui::Stateful<gpui::Div>,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
@@ -860,7 +860,11 @@ impl Workspace {
     }
 
     /// Minimize / maximize / close, drawn only when the compositor asked for client-side decorations.
-    fn caption_controls(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(super) fn caption_controls(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
         let wc = window.window_controls();
         let maximized = window.is_maximized();
         let btn = |id: &'static str, icon_name: &'static str, tip: &'static str, danger: bool| {

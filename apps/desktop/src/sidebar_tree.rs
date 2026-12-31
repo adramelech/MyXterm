@@ -108,6 +108,8 @@ pub(super) enum ConfirmAction {
     Restore(Box<myxterm_backup::Snapshot>),
     /// Empty the list of recently deleted sessions (SESS-119).
     ForgetRemoved,
+    /// Delete this file of the recordings folder (REC-001).
+    DeleteRecording(std::path::PathBuf),
     /// After an import: copy by selecting, paste with a right click, as that program does.
     MouseHabits,
     /// The field of a session's detail was left with another value (`session_details`): save it, or (Cancel) discard it.
@@ -121,6 +123,7 @@ impl ConfirmAction {
             ConfirmAction::Delete { .. }
             | ConfirmAction::DeleteWorkspace(_)
             | ConfirmAction::Restore(_)
+            | ConfirmAction::DeleteRecording(_)
             | ConfirmAction::ForgetRemoved => ButtonKind::Danger,
             ConfirmAction::OpenAll(_)
             | ConfirmAction::OpenSplit { .. }
@@ -147,6 +150,7 @@ impl ConfirmAction {
             | ConfirmAction::DeleteWorkspace(_)
             | ConfirmAction::Restore(_)
             | ConfirmAction::ForgetRemoved
+            | ConfirmAction::DeleteRecording(_)
             | ConfirmAction::OpenAll(_)
             | ConfirmAction::OpenSplit { .. } => tr!(button, ctx = "session tree", "Cancel"),
             ConfirmAction::LeftDetail(_) => tr!(button, ctx = "changed detail", "Discard"),
@@ -1221,6 +1225,7 @@ impl Workspace {
                 ConfirmAction::OpenAll(_)
                 | ConfirmAction::Restore(_)
                 | ConfirmAction::ForgetRemoved
+                | ConfirmAction::DeleteRecording(_)
                 | ConfirmAction::DeleteWorkspace(_)
                 | ConfirmAction::MouseHabits
                 | ConfirmAction::LeftDetail(_)
@@ -1242,6 +1247,7 @@ impl Workspace {
                 }
                 ConfirmAction::Restore(s) => self.stage_restore(*s, cx),
                 ConfirmAction::ForgetRemoved => self.forget_removed(cx),
+                ConfirmAction::DeleteRecording(path) => self.delete_recording(&path, cx),
                 ConfirmAction::PickImport(source, None) => self.pick_import(source, false, cx),
                 ConfirmAction::PickImport(source, Some(path)) => self.read_import(source, path, cx),
                 ConfirmAction::MouseHabits => self.use_mouse_habits(cx),

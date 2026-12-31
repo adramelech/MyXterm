@@ -1,0 +1,78 @@
+//! Asks the operating system whether the person at the computer is the one who is signed in (APP-110).
+//!
+//! No password of our own and nothing kept: the system asks in its own window and says yes or no. Both functions wait
+//! (for a service, or for a person): never call them on the interface's thread.
+//!
+//! | System | How |
+//! |---|---|
+//! | macOS | `LAContext`, "device owner": Touch ID, Apple Watch or the account's password |
+//! | Windows | Windows Hello (`UserConsentVerifier`); without it the system's password window, checked with `LogonUserW` for the account MyXterm runs in |
+//! | Linux | polkit, action [`ACTION`] (installed by the .deb and .rpm) |
+
+pub use myxterm_app_lock::Answer;
+
+#[cfg(target_os = "macos")]
+#[path = "mac.rs"]
+mod sys;
+#[cfg(windows)]
+#[path = "win.rs"]
+mod sys;
+#[cfg(target_os = "linux")]
+#[path = "polkit.rs"]
+mod sys;
+#[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
+#[path = "none.rs"]
+mod sys;
+
+/// Our polkit action (packaging/linux/org.myxterm.unlock.policy).
+pub const ACTION: &str = "org.myxterm.unlock";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Way {
+    /// Touch ID, Apple Watch or the account's password.
+    MacOwner,
+    WindowsHello,
+    WindowsPassword,
+    Polkit,
+}
+
+impl Way {
+    /// The system itself said that it can ask. For the others the first question shows it (polkit needs a program of
+    /// the desktop that asks; an account can have a rule against a password sign-in): ask once before relying on it.
+    pub fn sure(self) -> bool {
+        matches!(self, Way::MacOwner | Way::WindowsHello)
+    }
+}
+
+/// Why this system can't be asked.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NoWay {
+    /// The account has no password.
+    NoPassword,
+    /// polkit isn't there.
+    NoPolkit,
+    /// polkit doesn't know our action: MyXterm wasn't installed by a package.
+    NoAction,
+    NotHere,
+    Failed(String),
+}
+
+/// How this system can be asked now.
+pub fn way() -> Result<Way, NoWay> {
+    sys::way()
+}
+
+/// Asks, and waits for the answer. `reason` is a sentence of ours in the system's window (not on Linux, where the text is
+/// the one of the installed action); `window` the native handle of ours it belongs to (Windows).
+pub fn ask(reason: &str, window: Option<isize>) -> Answer {
+    match sys::way() {
+        Ok(way) => sys::ask(way, reason, window),
+        Err(e) => Answer::NoWay(format!("{e:?}")),
+    }
+}
+
+/// How long ago anything was typed or moved in the whole session, where the system tells (not on Linux). For what MyXterm
+/// can't see itself: keys typed into a web page's own view.
+pub fn idle() -> Option<std::time::Duration> {
+    sys::idle()
+}

@@ -10,11 +10,13 @@ use crate::files_panel::{FilesEvent, FilesPanel};
 use crate::keys_view::KeysView;
 use crate::multi_input::{self, Broadcast, Guard, Member, Why};
 use crate::nettools_view::{NettoolsEvent, NettoolsView};
+use crate::recordings_view::RecordingsView;
 use crate::run_on_view::RunOnView;
 use crate::select_text::page_text;
 use crate::session_editor::{EditorEvent, SessionEditor};
 use crate::session_icons::Glyph;
 use crate::splits::Splits;
+use crate::terminal_view::replay_view::ReplayView;
 use crate::terminal_view::{Identity, Launch, PaneAction, TerminalEvent, TerminalView};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
@@ -49,6 +51,8 @@ mod agents_page;
 #[cfg(feature = "agents")]
 #[path = "agents_ws.rs"]
 pub(crate) mod agents_ws;
+#[path = "app_lock.rs"]
+pub(crate) mod app_lock;
 #[path = "backup_page.rs"]
 mod backup_page;
 #[path = "command_bar.rs"]
@@ -81,6 +85,8 @@ mod panel_tests;
 mod picture_tests;
 #[path = "reach_view.rs"]
 mod reach_view;
+#[path = "recordings_ws.rs"]
+mod recordings_ws;
 #[path = "removed_page.rs"]
 mod removed_page;
 #[cfg(test)]
@@ -592,6 +598,9 @@ enum Tab {
     Commander(Entity<CommanderView>),
     /// A remote file to look at (SFTP-004): read into memory over an SSH tab's connection.
     Preview(Entity<crate::preview_view::PreviewView>),
+    /// A recording being played, and the list of recordings (REC-001).
+    Replay(Entity<ReplayView>),
+    Recordings(Entity<RecordingsView>),
     /// A remote desktop in a tab (PROTO-003, experimental): one helper process per tab.
     Rdp(Entity<crate::rdp_view::RdpView>),
     /// VNC in a tab (PROTO-004): one helper process per tab, like RDP.
@@ -643,6 +652,8 @@ impl Tab {
             Tab::RunOn(v) => v.entity_id().as_u64(),
             Tab::Commander(v) => v.entity_id().as_u64(),
             Tab::Preview(v) => v.entity_id().as_u64(),
+            Tab::Replay(v) => v.entity_id().as_u64(),
+            Tab::Recordings(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
             Tab::Vnc(v) => v.entity_id().as_u64(),
             #[cfg(feature = "agents")]
@@ -670,6 +681,8 @@ impl Tab {
             Tab::Cold(_) => tr!(ctx = "tab title", "Not connected").into(),
             Tab::Commander(v) => v.read(cx).title(),
             Tab::Preview(v) => v.read(cx).title(),
+            Tab::Replay(v) => v.read(cx).title(),
+            Tab::Recordings(_) => tr!(ctx = "tab title", "Recordings").into(),
             Tab::Rdp(v) => v.read(cx).title(),
             Tab::Vnc(v) => v.read(cx).title(),
             #[cfg(feature = "agents")]
@@ -693,6 +706,8 @@ impl Tab {
             Tab::Settings | Tab::Updates | Tab::Workspaces | Tab::Cold(_) => None,
             Tab::Commander(v) => Some(v.clone().into()),
             Tab::Preview(v) => Some(v.clone().into()),
+            Tab::Replay(v) => Some(v.clone().into()),
+            Tab::Recordings(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
             Tab::Vnc(v) => Some(v.clone().into()),
             #[cfg(feature = "agents")]
@@ -720,6 +735,8 @@ impl Tab {
             Tab::Cold(t) => t.icon,
             Tab::Commander(v) => v.read(cx).own_kind(cx).map_or("columns", kind_icon),
             Tab::Preview(_) => "eye",
+            Tab::Replay(_) => "play",
+            Tab::Recordings(_) => "record",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
             Tab::Vnc(_) => kind_icon(Kind::Vnc),
             #[cfg(feature = "agents")]
@@ -797,6 +814,7 @@ const CHECKED_COMMANDS: &[&str] = &[
     "a-bar-labels",
     "a-multi",
     "a-log",
+    "a-record",
     "a-theme-system",
     "a-theme-dark",
     "a-theme-graphite",
@@ -806,12 +824,13 @@ const CHECKED_COMMANDS: &[&str] = &[
 
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
-const PANE_MENU: [Option<(&str, &str)>; 16] = [
+const PANE_MENU: [Option<(&str, &str)>; 17] = [
     Some(("a-copy", "pm-copy")),
     Some(("a-paste", "pm-paste")),
     None,
     Some(("a-find", "pm-find")),
     Some(("a-save-out", "pm-save")),
+    Some(("a-record", "pm-record")),
     None,
     // Destructive, so in a group of its own (not next to Save output).
     Some(("a-clear", "pm-clear")),
@@ -1117,6 +1136,8 @@ pub struct Workspace {
     /// Settings > Terminal: mark the tab, from how many seconds on, and tell the system too.
     alert_mark: bool,
     alert_after: u16,
+    /// APP-110.
+    lock: app_lock::Locking,
     alert_notify: bool,
     /// The tab being renamed inline in its pill.
     renaming: Option<TabRename>,
@@ -1800,6 +1821,7 @@ impl Workspace {
             bell: settings.bell,
             alert_mark: settings.alert_mark,
             alert_after: settings.alert_after,
+            lock: app_lock::Locking::new(settings.app_lock_minutes, cx),
             alert_notify: settings.alert_notify,
             renaming: None,
             wsp: workspaces_view::WsState::new(cx),
@@ -2167,6 +2189,8 @@ impl Workspace {
             })
             .unwrap_or(true)
         });
+        // Before any tab: its look at the keys comes first.
+        ws.lock_start(cx);
         // TERM-126: the terminal font, size and scheme, before the first pane draws.
         ws.apply_terminal_look(cx);
         ws.push_tab(MAIN_STRIP, Tab::Home);
@@ -3771,6 +3795,7 @@ impl Workspace {
         if auto && !self.demo {
             self.start_pane_log(&view, session.as_deref(), forced, cx);
         }
+        self.record_if_wanted(&view, session.as_deref(), cx);
         if matches!(view.read(cx).identity(), Identity::Ssh(t) if !t.is_builtin()) {
             let auto = self.session_files_auto(session.as_deref());
             self.auto_files(&view, None, auto, window, cx);
@@ -5414,6 +5439,8 @@ impl Workspace {
             Some(Tab::RunOn(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Preview(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Replay(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Recordings(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -5575,6 +5602,8 @@ impl Workspace {
             },
             Tab::Commander(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Preview(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Replay(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Recordings(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -7605,9 +7634,12 @@ impl Workspace {
                 }));
                 let locked = matches!(tab, Tab::Terminal(t)
                     if t.panes.iter().any(|p| p.view.read(cx).watch_only()));
+                let recording = matches!(tab, Tab::Terminal(t)
+                    if t.panes.iter().any(|p| p.view.read(cx).recording()));
                 Some(crate::tab_fit::Parts {
                     root,
                     locked,
+                    recording,
                     panes,
                     prod: match (prod, size.dot) {
                         (false, _) => crate::tab_fit::Prod::No,
@@ -7680,6 +7712,7 @@ impl Workspace {
             let admin = part.is_some_and(|p| p.admin);
             let root = part.is_some_and(|p| p.root);
             let locked = part.is_some_and(|p| p.locked);
+            let recording = part.is_some_and(|p| p.recording);
             let multi = part.and_then(|p| p.multi);
             let min_w = mins.get(i - base).copied().unwrap_or(size.min);
             let key = tab.key();
@@ -8006,6 +8039,16 @@ impl Workspace {
                         d.child(
                             plate(crate::terminal_view::LOCKED_TAG.into(), color::WARN, false)
                                 .debug_selector(move || format!("tab-locked-{i}")),
+                        )
+                    })
+                    .when(recording, |d| {
+                        d.child(
+                            plate(
+                                crate::strip_fit::words::recording().into(),
+                                color::WARN,
+                                false,
+                            )
+                            .debug_selector(move || format!("tab-recording-{i}")),
                         )
                     })
                     .when(root, |d| {
@@ -8337,6 +8380,8 @@ impl Workspace {
                 | Tab::Workspaces
                 | Tab::Commander(_)
                 | Tab::Preview(_)
+                | Tab::Replay(_)
+                | Tab::Recordings(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
                 | Tab::Web(_),
@@ -8668,6 +8713,12 @@ impl Workspace {
             ))
             .on_action(Self::unasked(cx, |ws, _: &ToggleLogging, window, cx| {
                 ws.toggle_logging(ws.strip_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleRecording, window, cx| {
+                ws.toggle_recording(ws.strip_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenRecordings, window, cx| {
+                ws.open_recordings(window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &SaveOutput, window, cx| {
                 let s = ws.strip_in(window);
@@ -9039,6 +9090,7 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &ShowNotices, window, cx| {
                 ws.open_notices(window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &LockApp, window, cx| ws.lock_now(window, cx)))
             .on_action(Self::unasked(cx, |ws, _: &OpenAbout, window, cx| {
                 ws.open_about(window, cx)
             }))
@@ -9136,6 +9188,10 @@ impl Workspace {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Before anything of the content is made (APP-110), whatever window this is.
+        if self.is_locked() {
+            return self.lock_card(window, cx);
+        }
         // Issue #342: a detached window draws its own strip; a window that draws none (being closed) draws nothing.
         // What follows is the main window's.
         self.keep_banners(cx);
@@ -9349,6 +9405,7 @@ impl Render for Workspace {
             .children(peek)
             .children(edges)
             .children(self.details_mouse(cx))
+            .child(self.input_watch())
             .children(overlays)
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(Some(self.toast_room(window)), cx))
@@ -11553,6 +11610,10 @@ impl Workspace {
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        // APP-110: whoever passes by doesn't end the connections.
+        if self.is_locked() {
+            return false;
+        }
         let window_close = self.closing_window;
         let then = session_details::Then::Quit { window_close };
         if self.detail_asks(then, window, cx) {
@@ -11786,6 +11847,7 @@ impl Workspace {
             bell: self.bell,
             alert_mark: self.alert_mark,
             alert_after: self.alert_after,
+            app_lock_minutes: self.lock.minutes,
             alert_notify: self.alert_notify,
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
@@ -11843,7 +11905,7 @@ impl Workspace {
                 Some(crate::tab_menu::nothing_dropped())
             }
             "a-split-r" | "a-split-d" | "a-find" | "a-clear" | "a-zoom-in" | "a-zoom-out"
-            | "a-zoom-0" | "a-log" | "a-notes"
+            | "a-zoom-0" | "a-log" | "a-record" | "a-notes"
                 if term.is_none() =>
             {
                 if matches!(self.tabs.get(self.active_of(s)), Some(Tab::Cold(_))) {
@@ -11978,6 +12040,8 @@ impl Workspace {
             }
             "a-log" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).log_state().is_some()),
+            "a-record" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).recording()),
             "a-theme-system" => self.theme_choice == T::System,
             "a-theme-dark" => self.theme_choice == T::Dark,
             "a-theme-graphite" => self.theme_choice == T::Graphite,
@@ -14896,11 +14960,13 @@ impl Workspace {
         }
         // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change), and so do
         // its other terminal options. The tint's colour follows the environment and the labels inside the pane itself.
+        let mut recorded = Vec::new();
         let mut tints = Vec::new();
         for tab in &self.tabs {
             if let Tab::Terminal(t) = tab {
                 for p in &t.panes {
                     let id = p.session.as_deref();
+                    recorded.push((p.view.clone(), p.session.clone()));
                     tints.push((
                         p.view.clone(),
                         self.session_colours(id),
@@ -14908,6 +14974,9 @@ impl Workspace {
                     ));
                 }
             }
+        }
+        for (view, session) in recorded {
+            self.record_each(&view, session.as_deref(), cx);
         }
         for (view, colours, options) in tints {
             view.update(cx, |v, cx| {
@@ -23591,7 +23660,7 @@ mod pane_menu_ui_tests {
 
         // Clear scrollback from B's menu clears B only.
         right_click(&b, cx);
-        cx.simulate_keystrokes("down down down down");
+        cx.simulate_keystrokes("down down down down down");
         assert_eq!(cursor_row(&ws, cx), Some("a-clear"));
         cx.simulate_keystrokes("enter");
         cx.run_until_parked();

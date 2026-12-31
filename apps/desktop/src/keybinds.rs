@@ -248,6 +248,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("next-pane", "a-next", ["cmd-]"], ["alt-]"], NextPane, "", Guard::OtherDefaults(SPLIT_TAB)),
         def!("previous-pane", "a-prev", ["cmd-["], ["alt-["], PrevPane, "", Guard::OtherDefaults(SPLIT_TAB)),
         def!("logging", "a-log", [], [], ToggleLogging),
+        def!("recording", "a-record", [], [], ToggleRecording),
         def!("next-tab", "a-next-tab", ["cmd-shift-]", "ctrl-tab"], ["ctrl-pagedown", "ctrl-tab"], NextTab),
         def!("previous-tab", "a-prev-tab", ["cmd-shift-[", "ctrl-shift-tab"], ["ctrl-pageup", "ctrl-shift-tab"], PrevTab),
         def!("open-tabs", "a-tabs", [], [], ShowOpenTabs),
@@ -289,6 +290,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("ssh-keys", "a-keys", [], [], OpenSshKeys),
         def!("tunnels", "a-tunnels", [], [], OpenTunnels),
         def!("network-tools", "a-nettools", [], [], OpenNetTools),
+        def!("recordings", "a-recordings", [], [], OpenRecordings),
         def!("host-monitor", "a-monitor-panel", [], [], ToggleMonitorPanel),
         def!("snippets", "a-snippets-panel", [], [], ToggleSnippetsPanel),
         def!("session-details", "a-details", [], [], ToggleSessionDetails),
@@ -311,6 +313,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("change-shortcuts", "a-change-keys", [], [], ChangeShortcuts),
         def!("help", "a-help", [], [], OpenHelp),
         def!("my-data", "a-my-data", [], [], OpenMyData),
+        def!("lock", "a-lock", ["ctrl-cmd-l"], ["ctrl-shift-f12"], LockApp),
         def!("about", "a-about", [], [], OpenAbout),
         // The Sessions tree (SESSION_TREE_R1 §1.8): its own keys while it has focus, never in a terminal. Some are also a
         // command's everywhere else (⌘F, ⌘V): the tree's win in the tree.
