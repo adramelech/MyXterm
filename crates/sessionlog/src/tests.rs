@@ -1463,3 +1463,43 @@ fn a_logger_told_the_pane_width_writes_wrapped_lines_whole() {
         assert!(!text.lines().any(|l| l.starts_with("cho ")), "{text}");
     }
 }
+
+/// SSH-115: what MyXterm typed by itself stands in the log as such, with headers off too, and never inside a line of the
+/// session. A raw log keeps the session's own bytes in their order; the mark in it is one that terminals don't show.
+#[test]
+fn a_note_is_a_line_of_its_own() {
+    for format in [Format::Plain, Format::Raw] {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (on, rx) = events();
+        let cfg = config(dir.path(), format);
+        let opener = file::RealOpener::new(&cfg.root, &cfg.template, names()).expect("template");
+        let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+        let (first, _) = wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
+        let Event::Opened { path } = first else {
+            unreachable!()
+        };
+        let mut tap = logger.tap();
+        tap.observe(b"up\r\nfw01# ");
+        logger.note("anti-idle: one\ntwo");
+        // The writer takes it before more output comes.
+        std::thread::sleep(Duration::from_millis(200));
+        tap.observe(b"exit\r\n");
+        assert!(logger.close(Duration::from_secs(5)));
+        let text = std::fs::read_to_string(&path).expect("log");
+        assert_eq!(text.matches("anti-idle: one").count(), 1, "{text:?}");
+        match format {
+            Format::Plain => {
+                let lines: Vec<&str> = text.lines().collect();
+                assert!(lines.contains(&"fw01# exit"), "{lines:?}");
+                assert!(lines.iter().any(
+                    |l| l.starts_with("=== MyXterm log · anti-idle: one") && l.ends_with("===")
+                ));
+            }
+            Format::Raw => {
+                let (before, rest) = text.split_once("\x1b_MyXterm: ").expect("the mark");
+                let (_, after) = rest.split_once("\x1b\\").expect("its end");
+                assert_eq!((before, after), ("up\r\nfw01# ", "exit\r\n"));
+            }
+        }
+    }
+}

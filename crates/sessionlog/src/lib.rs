@@ -65,6 +65,8 @@ pub const BUF_CAP: usize = 64 * 1024;
 /// Starting size of each of the two queue buffers (and what a buffer is trimmed back to after a burst), so ordinary
 /// scheduling jitter of the writer never makes the producer grow one.
 pub(crate) const QUEUE_START: usize = 256 * 1024;
+/// Most notes waiting for the writer; more of them within one write say nothing new.
+const MAX_NOTES: usize = 16;
 /// Starting number of chunk marks per queue buffer.
 const MARKS_START: usize = 1024;
 
@@ -228,6 +230,8 @@ pub(crate) struct Queue {
     pub(crate) data: Vec<u8>,
     /// (offset into `data`, arrival time, the pane's column count then); the first mark is always at 0.
     pub(crate) marks: Vec<(usize, SystemTime, u16)>,
+    /// Lines of MyXterm's own ([`Logger::note`]), written after `data`.
+    pub(crate) notes: Vec<String>,
 }
 
 impl Queue {
@@ -235,12 +239,14 @@ impl Queue {
         Queue {
             data: Vec::with_capacity(QUEUE_START),
             marks: Vec::with_capacity(MARKS_START),
+            notes: Vec::new(),
         }
     }
 
     pub(crate) fn clear(&mut self) {
         self.data.clear();
         self.marks.clear();
+        self.notes.clear();
     }
 }
 
@@ -522,6 +528,21 @@ impl Logger {
     /// line). Output received after the call uses the new width. 0 means unknown: lines are never wrapped.
     pub fn set_columns(&self, cols: u16) {
         self.shared.cols.store(cols, Ordering::Relaxed);
+    }
+
+    /// Something MyXterm did in the session by itself, with the time: a line of its own in a plain log, whether headers are
+    /// on or not; in a raw log a control string that terminals don't show. Nothing while logging has failed.
+    pub fn note(&self, what: &str) {
+        let s = &*self.shared;
+        if s.stopping() || s.is_failed() {
+            return;
+        }
+        let mut q = s.queue.lock().unwrap_or_else(|e| e.into_inner());
+        if q.notes.len() < MAX_NOTES {
+            q.notes.push(clean_line(what, 200));
+        }
+        drop(q);
+        s.ready.notify_one();
     }
 
     /// Stops logging (same as dropping it).

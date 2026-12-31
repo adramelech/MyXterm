@@ -467,6 +467,17 @@ pub struct CellPoint {
     pub col: usize,
 }
 
+/// The cursor's line as anti-idle sees it ([`Session::idle_look`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IdleLook {
+    /// The line before the cursor; `None` on the alternate screen.
+    pub before: Option<String>,
+    /// Something visible stands behind the cursor.
+    pub after: bool,
+    /// A program has the mouse, or asked for the application keys.
+    pub modes: bool,
+}
+
 /// The text before the cursor (see [`Session::line_before_cursor`]): one [`CellPoint`] per character of `text`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct LineBeforeCursor {
@@ -836,6 +847,7 @@ impl Session {
         if self.long.on() && bytes.contains(&b'\r') {
             self.long.state().sent();
         }
+        self.alerts.input();
         true
     }
 
@@ -863,6 +875,36 @@ impl Session {
         match &self.io {
             Io::Pty { sender, .. } => sender.send(Msg::Input(bytes.into())).is_ok(),
             Io::Stream(h) => h.offer(bytes.into()),
+        }
+    }
+
+    /// Keys that MyXterm presses for a person who is away (anti-idle, SSH-115), in one piece. The same door as
+    /// [`Session::write`]: a lock, a transfer or an ended session refuses them. `false`: nothing went out.
+    #[must_use]
+    pub fn press_idle(&self, keys: &'static [u8]) -> bool {
+        if self.input_dropped() || !self.admits(keys) {
+            return false;
+        }
+        match &self.io {
+            Io::Pty { sender, .. } => sender.send(Msg::Input(keys.into())).is_ok(),
+            Io::Stream(h) => h.offer(keys.into()),
+        }
+    }
+
+    /// What anti-idle has to know of the screen.
+    pub fn idle_look(&self, max_chars: usize) -> IdleLook {
+        let (after, modes) = {
+            let t = self.term.lock();
+            let m = *t.mode();
+            (
+                marks::text_after_cursor(&*t),
+                m.intersects(TermMode::MOUSE_MODE | TermMode::APP_CURSOR | TermMode::APP_KEYPAD),
+            )
+        };
+        IdleLook {
+            before: self.line_before_cursor(max_chars).map(|l| l.text),
+            after,
+            modes,
         }
     }
 

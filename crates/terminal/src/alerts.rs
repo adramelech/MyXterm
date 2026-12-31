@@ -253,6 +253,10 @@ pub struct AlertSlot {
     held: Mutex<Held>,
     quiet: AtomicU64,
     base: Instant,
+    /// Anti-idle (SSH-115): the last output and the last input in ms, kept only while it is on.
+    clocks: AtomicBool,
+    last_output: AtomicU64,
+    last_input: AtomicU64,
 }
 
 impl Default for AlertSlot {
@@ -275,6 +279,9 @@ impl AlertSlot {
             }),
             quiet: AtomicU64::new(OFF),
             base: Instant::now(),
+            clocks: AtomicBool::new(false),
+            last_output: AtomicU64::new(0),
+            last_input: AtomicU64::new(0),
         };
         // macOS makes the lock's own memory at its first use: here, not on the output path.
         drop(slot.held());
@@ -362,6 +369,46 @@ impl AlertSlot {
         if self.quiet.load(Ordering::Relaxed) != OFF {
             self.output_at(self.now());
         }
+        if self.clocks.load(Ordering::Relaxed) {
+            self.last_output.store(self.clock(), Ordering::Relaxed);
+        }
+    }
+
+    /// For the two clocks: far from 0, so that a test can say "4 minutes ago" on a slot that is a second old.
+    #[inline]
+    fn clock(&self) -> u64 {
+        self.now().saturating_add(1 << 40)
+    }
+
+    #[inline]
+    pub(crate) fn input(&self) {
+        if self.clocks.load(Ordering::Relaxed) {
+            self.last_input.store(self.clock(), Ordering::Relaxed);
+        }
+    }
+
+    /// Keeps the times of the last output and input from now on, both starting now, or stops.
+    pub fn keep_clocks(&self, on: bool) {
+        let now = self.clock();
+        self.last_output.store(now, Ordering::Relaxed);
+        self.last_input.store(now, Ordering::Relaxed);
+        self.clocks.store(on, Ordering::Relaxed);
+    }
+
+    /// How long ago the last input and the last output were.
+    pub fn since(&self) -> (Duration, Duration) {
+        let now = self.clock();
+        let ago =
+            |t: &AtomicU64| Duration::from_millis(now.saturating_sub(t.load(Ordering::Relaxed)));
+        (ago(&self.last_input), ago(&self.last_output))
+    }
+
+    /// Tests with a clock of their own: so long ago was the last input and the last output.
+    #[doc(hidden)]
+    pub fn since_for_tests(&self, input: Duration, output: Duration) {
+        let at = |d: Duration| self.clock().saturating_sub(d.as_millis() as u64);
+        self.last_input.store(at(input), Ordering::Relaxed);
+        self.last_output.store(at(output), Ordering::Relaxed);
     }
 
     fn output_at(&self, now: u64) {

@@ -179,6 +179,23 @@ impl Out {
         self.put(line.as_bytes())
     }
 
+    fn note_line(&mut self, what: &str, format: Format) -> io::Result<()> {
+        let now = self.stamps.now_text();
+        match format {
+            Format::Plain => {
+                self.end_partial_line()?;
+                self.put(format!("=== MyXterm log · {what} · {now} ===\n").as_bytes())
+            }
+            Format::Raw => {
+                // Not the start of a line: a file must not be cut at it.
+                let at_line_start = self.at_line_start;
+                self.put(format!("\x1b_MyXterm: {what} · {now}\x1b\\").as_bytes())?;
+                self.at_line_start = at_line_start;
+                Ok(())
+            }
+        }
+    }
+
     fn end_partial_line(&mut self) -> io::Result<()> {
         if !self.at_line_start && self.in_file > 0 {
             self.put(b"\n")?;
@@ -340,7 +357,11 @@ impl Writer {
         loop {
             {
                 let mut q = shared.queue.lock().unwrap_or_else(|e| e.into_inner());
-                while q.data.is_empty() && !shared.stopping() && !shared.retry_requested() {
+                while q.data.is_empty()
+                    && q.notes.is_empty()
+                    && !shared.stopping()
+                    && !shared.retry_requested()
+                {
                     q = shared.ready.wait(q).unwrap_or_else(|e| e.into_inner());
                 }
                 std::mem::swap(&mut *q, &mut spare);
@@ -375,6 +396,15 @@ impl Writer {
                 self.plain.set_columns(cols);
                 self.chunk(&q.data[off..end], at);
             }
+        }
+        for what in &q.notes {
+            if self.out.file.is_some()
+                && let Err(e) = self.out.note_line(what, self.format)
+            {
+                self.failed(&e);
+            }
+        }
+        if !q.data.is_empty() || !q.notes.is_empty() {
             self.end_batch();
         }
         q.clear();

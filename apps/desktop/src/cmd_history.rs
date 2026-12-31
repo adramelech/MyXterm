@@ -150,6 +150,22 @@ pub fn decide(f: &Finished, screen: &LineBeforeCursor) -> Option<String> {
     if text.starts_with(' ') || text.trim().chars().count() < 2 {
         return None;
     }
+    let prompt = behind(f, screen)?;
+    if myxterm_suggest::secret::prompt_is_secret(prompt)
+        || myxterm_suggest::secret::line_is_secret(text)
+    {
+        return None;
+    }
+    let check = crate::paste_guard::check(text);
+    if check.lines > 1 || check.breaks > 0 || check.hidden > 0 {
+        return None;
+    }
+    Some(text.trim_end().to_string())
+}
+
+/// The prompt a finished line stands behind, if the terminal shows exactly the typed text there (the echo check).
+pub fn behind<'a>(f: &Finished, screen: &'a LineBeforeCursor) -> Option<&'a str> {
+    let text = f.text.as_str();
     let n = text.chars().count();
     let have = screen.cells.len();
     if have < n || screen.text.chars().count() != have {
@@ -161,19 +177,7 @@ pub fn decide(f: &Finished, screen: &LineBeforeCursor) -> Option<String> {
         .nth(have - n)
         .map_or(screen.text.len(), |(i, _)| i);
     let (prompt, echoed) = screen.text.split_at(split);
-    if echoed != text || screen.cells[have - n] < f.start {
-        return None;
-    }
-    if myxterm_suggest::secret::prompt_is_secret(prompt)
-        || myxterm_suggest::secret::line_is_secret(text)
-    {
-        return None;
-    }
-    let check = crate::paste_guard::check(text);
-    if check.lines > 1 || check.breaks > 0 || check.hidden > 0 {
-        return None;
-    }
-    Some(text.trim_end().to_string())
+    (echoed == text && screen.cells[have - n] >= f.start).then_some(prompt)
 }
 
 /// One recorded command.

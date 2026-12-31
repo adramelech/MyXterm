@@ -57,6 +57,11 @@ pub const fn keys(
 /// Keycap label of the `secondary` modifier (dialogs and text fields).
 pub const SECONDARY: &str = if IS_MAC { "⌘" } else { "Ctrl" }; // l10n: not-ui key cap
 
+/// Whether the screen is locked now, as far as the system says. Not in tests: they must not depend on whose computer it is.
+pub fn screen_locked() -> bool {
+    !cfg!(test) && myxterm_screen_lock::locked() == Some(true)
+}
+
 /// Whether the desktop is Wayland, where a program doesn't learn where on the screen its windows are.
 pub fn wayland() -> bool {
     !IS_MAC && !IS_WINDOWS && std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())

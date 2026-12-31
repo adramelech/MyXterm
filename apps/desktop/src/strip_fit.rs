@@ -11,7 +11,7 @@
 //!    lead the strip; a pane narrower than they and the host's floor clips the strip's right end. Nor, while
 //!    multi-input is on, the pane's own control's mark and word ("● Receiving" / "○ Not receiving", or its armed
 //!    question): only its reason goes.
-//! 2. The reason after "Not receiving" ("· PROD", "· signing in") goes (MULTI_HOST_SPLIT.md §3b).
+//! 2. The reason after "Not receiving" ("· PROD", "· signing in") goes (MULTI_HOST_SPLIT.md §3b), and the one after AWAKE.
 //!    2a. The explanation after the confidence word ("system OpenSSH") shrinks with an ellipsis before anything else
 //!    (BUG-081). The word itself ("connecting", "reported", "new host key") stays to the last step: a strip without
 //!    one means "host key verified" (TAB_LOOK_R1 M1).
@@ -270,6 +270,8 @@ pub(crate) struct Parts<'a> {
     pub container: Option<&'a str>,
     /// The plate of a pane that is watch only ("LOCKED", or the question before it is unlocked): never cut.
     pub locked: Option<&'a str>,
+    /// Anti-idle runs here (SSH-115): its plate is never cut, why it does nothing just now goes with `mi`'s reason.
+    pub awake: Option<Option<&'a str>>,
     /// Who and where: the host (or the shell, the port, the line settings), in the terminal font.
     pub text: &'a str,
     /// "user@" before the host; it goes before the host is cut.
@@ -481,6 +483,12 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
     if let Some(mi) = p.mi {
         base += button(m, mi.word) + GAP;
         mi_why = mi.why.map_or(0.0, |w| {
+            BUTTON_GAP + m.width(&mi_why_text(w), Face::Ui, BUTTON_TEXT)
+        });
+    }
+    if let Some(why) = p.awake {
+        base += plate(m, crate::terminal_view::AWAKE_TAG, Face::Semibold, false) + GAP;
+        mi_why += why.map_or(0.0, |w| {
             BUTTON_GAP + m.width(&mi_why_text(w), Face::Ui, BUTTON_TEXT)
         });
     }

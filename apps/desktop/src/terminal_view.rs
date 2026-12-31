@@ -50,8 +50,11 @@ pub(crate) use tmux_pane::SignIn as TmuxSignIn;
 mod watch_only;
 #[path = "watch_words.rs"]
 pub(crate) mod watch_words;
+pub(crate) use anti_idle::TAG as AWAKE_TAG;
 pub(crate) use watch_only::TAG as LOCKED_TAG;
 
+#[path = "anti_idle.rs"]
+mod anti_idle;
 #[path = "find_bar.rs"]
 mod find_bar;
 #[path = "focus_report.rs"]
@@ -657,6 +660,9 @@ pub struct TerminalView {
     title_rest: Option<Task<()>>,
     /// SAFE-002.
     watch: watch_only::Watch,
+    /// SSH-115: anti-idle of this connection, and what the saved session asks for.
+    anti: anti_idle::Pane,
+    anti_setting: Option<myxterm_anti_idle::Setting>,
     copying: copy_view::Copying,
     /// The bar for moving sideways then.
     side: long_lines::SideBar,
@@ -1564,6 +1570,8 @@ impl TerminalView {
             bell: Default::default(),
             title_rest: None,
             watch: Default::default(),
+            anti: Default::default(),
+            anti_setting: None,
             copying: Default::default(),
             side: Default::default(),
             quiet_timer: None,
@@ -2273,6 +2281,7 @@ impl TerminalView {
                 self._system = None;
             }
             self.exited = true;
+            self.anti = Default::default();
             self.unattended = false;
             self.held_since = None;
             self.link.dropped(Some(
@@ -2529,6 +2538,7 @@ impl TerminalView {
         drop(w.hold);
         if let Err(e) = started {
             self.exited = true;
+            self.anti = Default::default();
             self.link.dropped(Some(e.to_string()));
             cx.emit(TerminalEvent::Exited);
             cx.notify();
@@ -2660,6 +2670,7 @@ impl TerminalView {
             bar.update(cx, |b, cx| b.set_result(None, cx));
         }
         self.link.started();
+        self.anti_idle_begin(cx);
         // A running log continues on the new session: in a new file, or for an appending log in the same file
         // (SESSION_LOGGING_R1 M2: "if the file exists" applies once per pane, never to its own earlier file).
         // A session that only waits for ssh's answer (TEAM-001) has nothing to log: the next one goes on with it.
@@ -2824,6 +2835,7 @@ impl TerminalView {
             self._system = None;
         }
         self.exited = true;
+        self.anti = Default::default();
         self.link.disconnected_by_user();
         cx.emit(TerminalEvent::Exited);
         cx.emit(TerminalEvent::Attention);
@@ -3534,6 +3546,9 @@ impl TerminalView {
         } else if bytes == [4] {
             self.left_at = self.typed_at;
         }
+        if submitted {
+            self.anti_idle_line(finished.as_ref(), screen.as_ref());
+        }
         let command = finished
             .zip(screen)
             .and_then(|(f, screen)| crate::cmd_history::decide(&f, &screen));
@@ -3626,6 +3641,7 @@ impl TerminalView {
         }
         if got.contains(Notice::Exited) {
             self.exited = true;
+            self.anti = Default::default();
             self.stays = false;
             self.waiting = None;
             self.stop_slow(cx);
@@ -3933,6 +3949,9 @@ impl TerminalView {
             cx.stop_propagation();
             return;
         }
+        if !held {
+            self.anti_idle_person(cx);
+        }
         // While connecting: a key pressed here may be meant for the shell, so no card gets a default button.
         if let Some(auth) = self.auth.clone().filter(|a| a.read(cx).blocks_input()) {
             auth.update(cx, |a, cx| a.key_was_pressed(cx));
@@ -4218,6 +4237,7 @@ impl TerminalView {
     }
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.anti_idle_person(cx);
         let was_focused = self.mouse_focused(window, cx);
         window.focus(&self.focus, cx);
         self.tmux_free();
@@ -6437,6 +6457,7 @@ impl TerminalView {
             mi_words(m, name, env_text.as_deref(), mi_keyboard)
         });
         let watch = self.watch_words(&text, env_text.as_deref());
+        let (awake, awake_why) = (self.kept_awake(), self.awake_why());
         let widths = crate::strip_fit::measure(
             &mut crate::strip_fit::Shaper { window },
             &crate::strip_fit::Parts {
@@ -6445,6 +6466,7 @@ impl TerminalView {
                 admin,
                 container: container.map(|p| p.plate()),
                 locked: watch.as_deref(),
+                awake: awake.then_some(awake_why),
                 text: &text,
                 user: Some(user_text.as_str()).filter(|u| !u.is_empty()),
                 via: Some(via_text.as_str()).filter(|v| !v.is_empty()),
@@ -6604,6 +6626,7 @@ impl TerminalView {
                         )
                     })
                     .when_some(watch, |d, words| d.child(self.watch_plate(words, cx)))
+                    .when(awake, |d| d.child(self.awake_plate(awake_why.filter(|_| fit.mi_why), cx)))
                     .when_some(mi, |d, (word, why)| {
                         d.child(self.mi_control(word, why.filter(|_| fit.mi_why), cx))
                     })
@@ -9118,6 +9141,7 @@ impl EntityInputHandler for TerminalView {
         if crate::held_key::rests(cx) {
             return;
         }
+        self.anti_idle_person(cx);
         if self.exited {
             // Plain letters can reach an ended pane only as committed text: route them to the reconnect bar,
             // unless key_down already handled this keystroke.

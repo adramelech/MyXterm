@@ -26,7 +26,7 @@ fn on(
 }
 
 /// Every way from the app to a pane's program. A new one belongs here (`the_ways_are_all_listed` finds it).
-const WAYS: [Way; 12] = [
+const WAYS: [Way; 13] = [
     ("a key", true, |_, cx| cx.simulate_keystrokes("enter")),
     ("a letter", true, |_, cx| cx.simulate_input("q")),
     ("a paste", true, |t, cx| {
@@ -59,6 +59,11 @@ const WAYS: [Way; 12] = [
     ("the answer to a file transfer", false, |t, cx| {
         on(t, cx, |t, _| {
             let _ = t.session.raw_writer().send(b"**\x18B0100".to_vec());
+        })
+    }),
+    ("a key for a person who is away", false, |t, cx| {
+        on(t, cx, |t, _| {
+            let _ = t.session.press_idle(b" \x7f");
         })
     }),
     ("the mouse", false, |t, cx| {
@@ -143,6 +148,7 @@ fn the_ways_are_all_listed() {
                     "write(",
                     "paste(",
                     "offer(",
+                    "press_idle(",
                     "send_break(",
                     "raw_writer(",
                     "may_switch_lines(",
@@ -159,6 +165,7 @@ fn the_ways_are_all_listed() {
     found.sort();
     found.dedup();
     let known = [
+        "anti_idle.rs anti_idle_look press_idle(",
         "focus_report.rs tell_focus write(",
         "slow_paste.rs paste_now paste(",
         "slow_paste.rs slow_step offer(",
@@ -185,12 +192,12 @@ fn the_ways_are_all_listed() {
     let lib = include_str!("../../../crates/terminal/src/lib.rs");
     let code = lib.split("#[cfg(test)]\nmod ").next().unwrap_or(lib);
     for (door, times) in [
-        ("sender.send(Msg::Input(", 2),
+        ("sender.send(Msg::Input(", 3),
         ("h.write(", 1),
-        ("h.offer(", 1),
+        ("h.offer(", 2),
         ("h.send_break(", 1),
         ("h.sender()", 1),
-        ("self.admits(", 3),
+        ("self.admits(", 4),
         ("self.watched()", 3),
     ] {
         assert_eq!(code.matches(door).count(), times, "{door}");
