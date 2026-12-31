@@ -12796,11 +12796,6 @@ ctx = "status bar hint"
 src = "Sessions"
 files = ["apps/desktop/src/workspace.rs"]
 
-[msg.62e6a2fcb880efb2]
-kind = "plain"
-src = "Images, volumes and projects of this host…"
-files = ["apps/desktop/src/palette.rs"]
-
 [msg.62e7d7a78c014c8f]
 kind = "plain"
 ctx = "install kind"
@@ -26833,6 +26828,11 @@ kind = "plain"
 ctx = "session field"
 src = "Network Level Authentication"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.cfc4215e25af9904]
+kind = "plain"
+src = "Images, volumes, projects…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.cfd310a71da48315]
 kind = "plain"

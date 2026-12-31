@@ -47,7 +47,7 @@ Pods of a Kubernetes cluster have a list of their own: [Kubernetes pods](KUBERNE
 
 ## Images, volumes, networks and Compose projects
 
-**Images and volumes…** under the list of containers, or "Images, volumes and projects of this host…" in the command palette.
+**Images and volumes…** under the list of containers, or "Images, volumes, projects…" in the command palette.
 
 - **Details** shows what docker or podman says about the one you chose. It may contain secrets, such as passwords in a container's
   settings: it is shown, never saved.

@@ -2172,6 +2172,31 @@ impl Board {
                     .flex_wrap()
                     .items_center()
                     .gap_2()
+                    // At the left: notices come up in the corner at the right, over whatever is there.
+                    .child(
+                        Workspace::button_kind(
+                            "board-watch",
+                            "",
+                            trn!(
+                                n = n.min(MAX_HOSTS),
+                                one = "Watch {n} host",
+                                other = "Watch {n} hosts"
+                            ),
+                            ButtonKind::Primary,
+                        )
+                        .debug_selector(|| "board-watch".into())
+                        .on_click(cx.listener(|v, _, window, cx| v.end_choice(true, window, cx))),
+                    )
+                    .child(
+                        Workspace::button_kind(
+                            "board-cancel",
+                            "",
+                            tr!(button, ctx = "session tree", "Cancel"),
+                            ButtonKind::Secondary,
+                        )
+                        .on_click(cx.listener(|v, _, window, cx| v.end_choice(false, window, cx))),
+                    )
+                    .child(div().flex_1())
                     .child(
                         Workspace::button_kind(
                             "board-all",
@@ -2204,30 +2229,6 @@ impl Board {
                             }
                             cx.notify();
                         })),
-                    )
-                    .child(div().flex_1())
-                    .child(
-                        Workspace::button_kind(
-                            "board-cancel",
-                            "",
-                            tr!(button, ctx = "session tree", "Cancel"),
-                            ButtonKind::Secondary,
-                        )
-                        .on_click(cx.listener(|v, _, window, cx| v.end_choice(false, window, cx))),
-                    )
-                    .child(
-                        Workspace::button_kind(
-                            "board-watch",
-                            "",
-                            trn!(
-                                n = n.min(MAX_HOSTS),
-                                one = "Watch {n} host",
-                                other = "Watch {n} hosts"
-                            ),
-                            ButtonKind::Primary,
-                        )
-                        .debug_selector(|| "board-watch".into())
-                        .on_click(cx.listener(|v, _, window, cx| v.end_choice(true, window, cx))),
                     ),
             )
     }

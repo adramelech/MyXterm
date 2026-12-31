@@ -1173,7 +1173,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-stock",
             TOOLS,
             "dev-container",
-            tr!("Images, volumes and projects of this host\u{2026}"),
+            tr!("Images, volumes, projects\u{2026}"),
             HostStock
         ),
         p!(

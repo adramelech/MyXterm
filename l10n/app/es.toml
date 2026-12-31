@@ -13060,11 +13060,6 @@ src = "Sessions"
 tgt = "Sesiones"
 draft = "machine"
 
-[msg.62e6a2fcb880efb2]
-src = "Images, volumes and projects of this host…"
-tgt = "Imágenes, volúmenes y proyectos de este host…"
-draft = "machine"
-
 [msg.62e7d7a78c014c8f]
 ctx = "install kind"
 src = "Mac App Store"
@@ -27361,6 +27356,11 @@ draft = "machine"
 ctx = "session field"
 src = "Network Level Authentication"
 tgt = "Autenticación a nivel de red (NLA)"
+draft = "machine"
+
+[msg.cfc4215e25af9904]
+src = "Images, volumes, projects…"
+tgt = "Imágenes, volúmenes, proyectos…"
 draft = "machine"
 
 [msg.cfd310a71da48315]

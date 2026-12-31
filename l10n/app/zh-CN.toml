@@ -12800,11 +12800,6 @@ src = "Sessions"
 tgt = "会话"
 draft = "machine"
 
-[msg.62e6a2fcb880efb2]
-src = "Images, volumes and projects of this host…"
-tgt = "此主机的镜像、卷和项目…"
-draft = "machine"
-
 [msg.62e7d7a78c014c8f]
 ctx = "install kind"
 src = "Mac App Store"
@@ -26829,6 +26824,11 @@ draft = "machine"
 ctx = "session field"
 src = "Network Level Authentication"
 tgt = "网络级别身份验证 (NLA)"
+draft = "machine"
+
+[msg.cfc4215e25af9904]
+src = "Images, volumes, projects…"
+tgt = "镜像、卷、项目…"
 draft = "machine"
 
 [msg.cfd310a71da48315]
