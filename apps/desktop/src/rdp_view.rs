@@ -1709,7 +1709,8 @@ impl RdpView {
         };
         self.set_environment(entry.environment.clone(), cx);
         let endpoint = Endpoint::of(&entry);
-        if endpoint != self.endpoint {
+        let moved = endpoint != self.endpoint;
+        if moved {
             // What was typed for one computer or person is never sent to another.
             self.password.update(cx, |p, cx| p.clear(cx));
             self.card_error = None;
@@ -1729,8 +1730,13 @@ impl RdpView {
         }
         let login = Login::of(&entry, self.saved, self.prod);
         let id = |c: &Named| c.as_ref().map(|c| c.0.clone());
+        // Another session's login is chosen for one place and from one session: with another of either the question is a
+        // new one, also when it is the same record that was this session's own until now.
+        let twin = |s: &Option<SameLogin>| s.as_ref().map(|s| s.twin.clone());
+        let asked_anew = twin(&self.same) != twin(&login.same) || (moved && login.same.is_some());
         let other = id(&self.credential) != id(&login.credential)
-            || self.entry.desktop.gateway != entry.desktop.gateway;
+            || self.entry.desktop.gateway != entry.desktop.gateway
+            || asked_anew;
         if other || self.entry.user != entry.user {
             let user = login.user(&entry);
             self.user.update(cx, |u, cx| u.set_text(&user, cx));
@@ -1748,7 +1754,7 @@ impl RdpView {
         self.still = login.still(&entry);
         self.credential = login.credential;
         self.same = login.same;
-        self.always &= self.same.is_some();
+        self.always &= self.same.is_some() && !asked_anew;
         self.signs = crate::place::signs(&entry);
         self.folder.set(&entry, &self.signs, cx);
         self.entry = *entry;
@@ -3298,6 +3304,11 @@ impl RdpView {
     #[cfg(test)]
     pub(crate) fn asks_again_for_test(&self) -> bool {
         self.armed.is_some()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn always_for_test(&self) -> bool {
+        self.always
     }
 
     /// The login the next Connect uses.

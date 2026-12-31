@@ -224,6 +224,117 @@ fn the_store_is_asked_before_the_box_is_ticked() {
     assert!(f[..300].contains("probe_platform_store().is_ok()"));
 }
 
+#[test]
+fn an_edit_never_leaves_another_sessions_login_ticked() {
+    in_profile_with(
+        "workspace::rdp_remember_tests::edited_under_the_tick",
+        &[("MYXTERM_DEMO", "1")],
+    );
+}
+
+/// The tick is for one session's login at one computer (review SAME_LOGIN_CODE_R1, M1). A: the session's own login is
+/// removed, and the same record is offered as another session's. B: the session is edited to a second computer of the
+/// same login. Neither starts ticked, and Connect has nothing stored to send.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by an_edit_never_leaves_another_sessions_login_ticked"]
+fn edited_under_the_tick(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    cx.update(|window, _| window.activate_window());
+    let login = {
+        let mut dir = crate::credentials_view::open_store().expect("credentials");
+        let mut c = myxterm_vault::Credential::new("RDP first", myxterm_vault::Kind::Password);
+        c.username = Some("LAB\\ops".into());
+        c.hosts = vec!["127.0.0.1".into(), "127.0.0.2".into()];
+        dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
+            .expect("credential")
+    };
+    let add = |cx: &mut VisualTestContext, name: &str, host: &str, credential: Option<String>| {
+        let mut e = Entry {
+            name: name.into(),
+            host: host.into(),
+            port: Some(1),
+            kind: Kind::Rdp,
+            user: Some("LAB\\ops".into()),
+            credential,
+            ..Entry::default()
+        };
+        e.desktop.embed = Some(true);
+        ws.update(cx, |ws, _| {
+            ws.store.as_mut().expect("store").add(e).expect("add")
+        })
+    };
+    let settle = |cx: &mut VisualTestContext| {
+        for _ in 0..20 {
+            cx.run_until_parked();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        cx.run_until_parked();
+    };
+    let show = |cx: &mut VisualTestContext, id: &str| {
+        ws.update_in(cx, |ws, window, cx| {
+            let e = ws.entry_by_id(id).cloned().expect("entry");
+            ws.open_entry(&e, true, window, cx);
+        });
+        settle(cx);
+        ws.read_with(cx, |ws, _| match ws.tabs.last() {
+            Some(Tab::Rdp(v)) => v.clone(),
+            _ => panic!("an RDP tab"),
+        })
+    };
+    let edit = |cx: &mut VisualTestContext, id: &str, change: &dyn Fn(&mut Entry)| {
+        ws.update(cx, |ws, cx| {
+            let mut e = ws.entry_by_id(id).cloned().expect("entry");
+            change(&mut e);
+            ws.store.as_mut().expect("store").update(e).expect("update");
+            cx.notify();
+        });
+        settle(cx);
+    };
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let at = cx.debug_bounds(id).expect(id).center();
+        cx.simulate_click(at, gpui::Modifiers::default());
+        settle(cx);
+    };
+    // Named, but nothing of it is chosen: the next Connect has no stored login.
+    let only_named = |cx: &mut VisualTestContext, v: &gpui::Entity<crate::rdp_view::RdpView>| {
+        assert!(cx.debug_bounds("rdp-same-login").is_some(), "named");
+        assert!(cx.debug_bounds("rdp-always").is_none(), "not ticked");
+        v.read_with(cx, |v, _| {
+            assert_eq!(v.login_id_for_test(), None);
+            assert!(!v.always_for_test());
+        });
+    };
+    add(cx, "first", "127.0.0.1", Some(login.clone()));
+    add(cx, "other", "127.0.0.2", Some(login.clone()));
+
+    // A: its own login, ticked as always; then it is taken from the session.
+    let own = add(cx, "own", "127.0.0.1", Some(login.clone()));
+    let v = show(cx, &own);
+    assert_eq!(
+        v.read_with(cx, |v, _| v.login_id_for_test()),
+        Some(login.clone())
+    );
+    edit(cx, &own, &|e| e.credential = None);
+    only_named(cx, &v);
+
+    // B: ticked, with "Always", for the first computer; then the session leads to the second.
+    let second = add(cx, "second", "127.0.0.1", None);
+    let v = show(cx, &second);
+    click(cx, "rdp-use-cred");
+    click(cx, "rdp-always");
+    assert!(v.read_with(cx, |v, _| v.always_for_test()));
+    // A new name changes neither the computer nor whose login it is: the answer stays.
+    edit(cx, &second, &|e| e.name = "second, renamed".into());
+    assert_eq!(
+        v.read_with(cx, |v, _| v.login_id_for_test()),
+        Some(login.clone())
+    );
+    edit(cx, &second, &|e| e.host = "127.0.0.2".into());
+    only_named(cx, &v);
+}
+
+
 impl Workspace {
     /// A second session for a computer whose login is saved with the first, with its sign-in card up.
     #[cfg(target_os = "macos")]
