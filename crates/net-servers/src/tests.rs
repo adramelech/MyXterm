@@ -848,3 +848,35 @@ fn bug_286_only_the_chosen_address_is_served() {
         }
     });
 }
+
+/// BUG-327: two pages may hand out the same folder. Their temporary files had the same names, so the second upload was
+/// refused as long as the first one was on its way.
+#[test]
+fn bug_327_two_runs_take_files_into_one_folder() {
+    let uploads = |c: &mut Config| c.tftp.as_mut().expect("on").uploads = true;
+    let one = up_with(uploads);
+    let folder = one.dir.path().join("files");
+    let two = up_with(|c| {
+        uploads(c);
+        c.folder = folder;
+    });
+    let begin = |at: SocketAddr, name: &str| {
+        let mut c = Client::new(at, 0);
+        c.send(&request(2, name, "octet", &[]));
+        let p = (0..20).find_map(|_| c.hear()).expect("answer");
+        assert_eq!(p, [0, 4, 0, 0], "{name}: {}", String::from_utf8_lossy(&p));
+        c
+    };
+    let mut a = begin(one.tftp, "a.cfg");
+    let mut b = begin(two.tftp, "b.cfg");
+    for (c, text) in [(&mut a, "from a"), (&mut b, "from b")] {
+        c.send(&[&[0, 3, 0, 1], text.as_bytes()].concat());
+        assert_eq!((0..20).find_map(|_| c.hear()), Some(vec![0, 4, 0, 1]));
+    }
+    assert_eq!(
+        (one.end().state, two.end().state),
+        (State::Done, State::Done)
+    );
+    assert_eq!(one.has("a.cfg").as_deref(), Some(&b"from a"[..]));
+    assert_eq!(one.has("b.cfg").as_deref(), Some(&b"from b"[..]));
+}

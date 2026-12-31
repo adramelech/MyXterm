@@ -581,8 +581,8 @@ async fn transfer(hub: Arc<Hub>, r: Request, sock: UdpSocket, served: Served) {
         let share = Arc::clone(&hub.share);
         if r.write {
             // The size of a text file changes on the way.
-            let (size, id) = (r.size, follow.t.id);
-            let file = disk(move || Incoming::new(&share, names, size, id)).await??;
+            let size = r.size;
+            let file = disk(move || Incoming::new(&share, names, size)).await??;
             follow.t.total = r.size.filter(|n| *n > 0);
             follow.begin();
             take_file(&mut line, &r, file, &mut follow).await.map(Some)
