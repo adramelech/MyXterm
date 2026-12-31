@@ -7272,19 +7272,19 @@ impl TerminalView {
             // The card's words (APP-111): a safety surface, with the English original under an unreviewed draft.
             // While editing, the count follows the rows left (removing a line says "2 lines", not the original 3).
             let lines = p.edit.as_ref().map_or(p.check.lines, |e| e.rows.len());
+            let group = match (p.mirrored, self.member) {
+                (true, _) => crate::admin::PasteGroup::From,
+                (false, true) => crate::admin::PasteGroup::To,
+                (false, false) => crate::admin::PasteGroup::No,
+            };
             let card = crate::admin::paste_card(
                 lines,
                 p.check.breaks > 0,
                 p.prod,
                 p.admin,
-                match (p.mirrored, self.member) {
-                    (true, _) => crate::admin::PasteGroup::From,
-                    (false, true) => crate::admin::PasteGroup::To,
-                    (false, false) => crate::admin::PasteGroup::No,
-                },
+                (group, p.page.as_deref()),
                 p.check.hidden,
                 p.editable.is_some(),
-                p.page.as_deref(),
             );
             original = card.original.map(|o| (o.title, o.body));
             let hint = match p.edit {

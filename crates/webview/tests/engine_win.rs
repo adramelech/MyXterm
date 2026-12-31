@@ -287,7 +287,7 @@ mod win {
         async fn event(&self, p: &mut Page, what: &str, f: impl Fn(&Event) -> bool) -> Event {
             let start = Instant::now();
             loop {
-                while let Ok(Some(e)) = p.rx.try_next() {
+                while let Ok(e) = p.rx.try_recv() {
                     p.log.push(e.clone());
                     if f(&e) {
                         return e;
@@ -312,7 +312,7 @@ mod win {
         ) -> PageState {
             let start = Instant::now();
             loop {
-                while let Ok(Some(e)) = p.rx.try_next() {
+                while let Ok(e) = p.rx.try_recv() {
                     p.log.push(e);
                 }
                 let s = p.web.state();
@@ -602,7 +602,7 @@ mod win {
         p.log.clear();
         t.said("titles").await;
         t.wait(200).await;
-        while let Ok(Some(e)) = p.rx.try_next() {
+        while let Ok(e) = p.rx.try_recv() {
             p.log.push(e);
         }
         assert!(
@@ -614,7 +614,7 @@ mod win {
         step("two pages share nothing");
         p.web.load(&url("/set"));
         t.said("set").await;
-        let mut second = t.page(&base, &none);
+        let second = t.page(&base, &none);
         second.web.load(&url("/get"));
         t.said("get-empty").await;
         assert!(!hits.said("get-FOUND"));

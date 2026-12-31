@@ -27,7 +27,13 @@ version of the engine misbehaves.
 
 MyXterm sends nothing about you or your pages anywhere, and it switches off the engine's address checks and crash reports. The
 engine is still a part of Windows made by Microsoft: it may send Microsoft its required diagnostic data, and MyXterm can't
-switch that off. If that isn't acceptable for you, switch web pages off.
+switch that off.
+
+While a page is open, the engine also asks Microsoft for updates of its own parts. That tells Microsoft the versions of the
+engine and of Windows, the language, the size of the memory, what the processor can do and whether the computer is in a
+domain. In our test, the address of the open page wasn't found in what the engine sent to Microsoft.
+
+If that isn't acceptable for you, switch web pages off.
 
 ## If there is no page on Windows
 
