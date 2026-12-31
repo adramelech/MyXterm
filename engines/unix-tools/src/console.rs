@@ -38,7 +38,7 @@ mod imp {
         }
         let left = |n: u32| n.checked_sub(1);
         if OURS
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, left)
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, left)
             .is_ok()
         {
             return 1;
