@@ -219,6 +219,9 @@ jobs:
         # One at a time: run in parallel against the one fixture sshd, one of two concurrent x11-req requests was
         # refused now and then (trusted on main a66cc3a, untrusted on another run), which made main red.
         run: cargo nextest run -p myxterm-ssh -p myxterm-desktop --locked --no-fail-fast --run-ignored only --test-threads 1 -E 'test(/x11_e2e/)'
+      - name: A drag out of the window on X11 (Xvfb)
+        # SFTP-108: the drag source of crates/drag-out against a second X client that plays the file manager.
+        run: cargo nextest run -p myxterm-drag-out --locked --run-ignored only -E 'test(/xvfb/)'
       - name: X11 end-to-end logs (on failure)
         if: failure()
         run: |

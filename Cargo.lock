@@ -4269,6 +4269,9 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-uniform-type-identifiers",
  "raw-window-handle",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+ "x11rb",
 ]
 
 [[package]]
