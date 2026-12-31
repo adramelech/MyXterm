@@ -61,6 +61,7 @@ pub const PLACES: &[Place] = &[
             "ftp-plain-consent.toml",
             "forward-consent.toml",
             "rdp_folders.txt",
+            "rlogin-allowed.toml",
         ],
     ),
     place(
