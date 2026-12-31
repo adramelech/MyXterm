@@ -737,6 +737,11 @@ kind = "plain"
 src = "On: closing a tab or split pane with a connected session or a running program asks first. Off: it closes at once. PROD sessions, a running Run on hosts and quitting MyXterm always ask."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.0557e84d3f72b199]
+kind = "plain"
+src = "Searching…"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.0561880ba07851df]
 kind = "button"
 src = "Start the X server"
@@ -1194,6 +1199,11 @@ kind = "plain"
 src = "Kept only in this computer's system keychain, never in a file of MyXterm's."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.0917e75a129b5aa5]
+kind = "plain"
+src = "The log can't be read: {e}"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.091b85c245951f89]
 kind = "plain"
 src = "Loading…"
@@ -1601,6 +1611,11 @@ kind = "plain"
 ctx = "menu title"
 src = "View"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.0c63ec84c863573e]
+kind = "plain"
+src = "BREAK sent"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.0c6b2f7b326e89b8]
 kind = "plain"
@@ -2489,7 +2504,7 @@ files = ["apps/desktop/src/commander.rs"]
 [msg.1430564d0b013161]
 kind = "plain"
 src = "Show in the file manager"
-files = ["apps/desktop/src/data_page.rs", "apps/desktop/src/recordings_view.rs"]
+files = ["apps/desktop/src/data_page.rs", "apps/desktop/src/output_search_view.rs", "apps/desktop/src/recordings_view.rs"]
 
 [msg.14616d086abc42e0]
 kind = "safety"
@@ -3113,6 +3128,12 @@ ctx = "keyboard shortcuts"
 src = "None"
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.18f2b6de02e67a94]
+kind = "plain"
+ctx = "character set"
+src = "Korean"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.18fa556488cad6a4]
 kind = "plain"
 src = "Couldn't open a window again ({error}). Its tabs are in the main window."
@@ -3583,6 +3604,12 @@ files = ["apps/desktop/src/own_rules.rs"]
 kind = "plain"
 src = "That terminal has ended: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.1c53a27456a30fde]
+kind = "plain"
+ctx = "switch"
+src = "Off"
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.1c6f7efecc68b2bb]
 kind = "plain"
@@ -4057,6 +4084,11 @@ kind = "plain"
 src = "This session's credential no longer exists. Pick another or use keys."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.1fc36ab136b38787]
+kind = "plain"
+src = "There are no logs or recordings yet. Start or stop logging and Start or stop recording in the command box make them."
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.1fe1901a9357f944]
 kind = "plain"
 ctx = "when"
@@ -4339,6 +4371,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.2206c92b63e56d2e]
+kind = "plain"
+src = "{charset} works with the built-in SSH engine only: Edit session → Advanced SSH."
+files = ["apps/desktop/src/pane_charset.rs"]
 
 [msg.220d6aabcf268c7e]
 kind = "plain"
@@ -5424,6 +5461,12 @@ src_one = "Disconnect “{name}” and {n} other host?"
 src_other = "Disconnect “{name}” and {n} other hosts?"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.29da26085f43c84a]
+kind = "plain"
+ctx = "this terminal"
+src = "Character set"
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.29e8c8f237ba9fa3]
 kind = "plain"
 src = "and {n} more"
@@ -5778,6 +5821,11 @@ kind = "plain"
 src = "Session tree unlocked."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.2ca7586035722fdf]
+kind = "plain"
+src = "Delete sends DEL (127)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.2cd875403403d9a0]
 kind = "plain"
 src = "Untrusted (the default) limits what remote X programs can see and needs the xauth program; some programs only work trusted. Needs a local X server: XQuartz on macOS, VcXsrv or X410 on Windows."
@@ -6005,6 +6053,11 @@ kind = "plain"
 src = "{agent} answered."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.2e3a18fbf8cc719b]
+kind = "plain"
+src = "line {n}"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.2e3f46f5576c943d]
 kind = "plain"
 ctx = "tab menu"
@@ -6062,6 +6115,11 @@ kind = "plain"
 src_one = "This tmux session has more windows than are shown: {n} opened as a tab."
 src_other = "This tmux session has more windows than are shown: {n} opened as tabs."
 files = ["apps/desktop/src/tmux_tabs.rs"]
+
+[msg.2ed4cdb601998bb7]
+kind = "plain"
+src = "Focus view. {keys} leaves it."
+files = ["apps/desktop/src/focus_view.rs"]
 
 [msg.2edac3759fb9e5d7]
 kind = "plain"
@@ -6584,6 +6642,11 @@ ctx = "tab title"
 src = "Run on hosts"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.330d31625e2d3c66]
+kind = "plain"
+src = "{name}, unknown here: read as UTF-8"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.330ea4d1a67493ef]
 kind = "plain"
 src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."
@@ -6985,6 +7048,12 @@ kind = "plain"
 src = "To close without this question: Settings > Terminal > Confirm closing live sessions (PROD always asks)."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.368754429905bb6c]
+kind = "plain"
+ctx = "character set"
+src = "Greek"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.36887ce9c0a29448]
 kind = "plain"
 ctx = "toast action"
@@ -7211,6 +7280,12 @@ ctx = "tunnel carrier"
 src = "Change"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.387eb8daf4269434]
+kind = "plain"
+ctx = "character set"
+src = "US"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.387ff91e7c695f86]
 kind = "plain"
 src = "no user name: set Username in the session"
@@ -7305,6 +7380,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "the start folder needs a bucket and can't start with / or contain . or .. as a name"
 files = ["apps/desktop/src/ftp_conn.rs"]
+
+[msg.391d9014c851966f]
+kind = "plain"
+src = "Search logs and recordings"
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.39289d6b78513b00]
 kind = "plain"
@@ -8633,6 +8713,18 @@ kind = "plain"
 src = "No page has all these words."
 files = ["apps/desktop/src/help_view.rs"]
 
+[msg.432774ec9b6bc955]
+kind = "plain"
+ctx = "character set"
+src = "Central Europe"
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4335494e89e8e364]
+kind = "plain"
+ctx = "switch"
+src = "On"
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.4338270efabe9328]
 kind = "plain"
 src = "Not a folder: {name}"
@@ -9226,6 +9318,12 @@ kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.478be2198154a05d]
+kind = "plain"
+ctx = "character set"
+src = "Chinese, simplified"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.478c48799e60347f]
 kind = "plain"
 src = "Copied to the clipboard"
@@ -9235,6 +9333,12 @@ files = ["apps/desktop/src/copy_view.rs"]
 kind = "button"
 src = "Take back…"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.47934d55846912b4]
+kind = "plain"
+ctx = "character set"
+src = "Chinese, traditional"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.47996c33df69f4e5]
 kind = "plain"
@@ -9509,6 +9613,12 @@ kind = "plain"
 src = "{state}; waited {time} for an answer here"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.4951b0a3c4243df4]
+kind = "plain"
+ctx = "this terminal"
+src = "Smaller text"
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.4951b64bd2248f3d]
 kind = "button"
 ctx = "password manager test"
@@ -9609,6 +9719,11 @@ kind = "plain"
 src = "new password or passphrase"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.49ebbeb867ce18d1]
+kind = "plain"
+src = "There is more: only the first {n} lines are listed, and 100 of one file. Type more of it."
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.49ef58291ae0217d]
 kind = "safety"
 src = "The team's list of people is gone from the folder. The one this computer knows still holds."
@@ -9624,6 +9739,11 @@ kind = "plain"
 ctx = "palette search words"
 src = "broadcast type in all terminals multi-exec"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.4a07479765930f62]
+kind = "plain"
+src = "Show the lines around it"
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.4a0995cef77e6a09]
 kind = "safety"
@@ -9660,6 +9780,12 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "the saved password isn't valid text"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.4a6f797376962370]
+kind = "plain"
+ctx = "character set"
+src = "Turkish"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.4a7160110e3bd158]
 kind = "plain"
@@ -9978,6 +10104,12 @@ kind = "plain"
 ctx = "network tools"
 src = "Start"
 files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs"]
+
+[msg.4ca891d5d8e2fc66]
+kind = "plain"
+ctx = "a card's title"
+src = "This terminal"
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.4cc38b9f61fda133]
 kind = "safety"
@@ -10342,6 +10474,11 @@ kind = "safety"
 src = "This restart also installs MyXterm {v}."
 files = ["apps/desktop/src/settings_restart.rs"]
 
+[msg.4f93295db19ca688]
+kind = "plain"
+src = "Character set"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.4fa9433b1c143190]
 kind = "plain"
 ctx = "setting search words"
@@ -10429,6 +10566,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Sign in to the gateway as the same user as on the computer"
 files = ["apps/desktop/src/session_editor/gateway.rs"]
+
+[msg.50b07cd3f0cc752c]
+kind = "plain"
+ctx = "highlighting"
+src = "Standard"
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.50ceac117c274f18]
 kind = "plain"
@@ -10838,6 +10981,12 @@ kind = "plain"
 src = "Remote command"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.53c9b8e179785978]
+kind = "plain"
+src_one = "Not found in {n} file."
+src_other = "Not found in {n} files."
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.53cea0dad3b4a352]
 kind = "plain"
 ctx = "drag chip"
@@ -10899,6 +11048,11 @@ kind = "plain"
 ctx = "edit with setting"
 src = "{setting}: {why}"
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.54353be6cc18a6fe]
+kind = "plain"
+src = "Focus view. The command box has the way back."
+files = ["apps/desktop/src/focus_view.rs"]
 
 [msg.543dafea1d34e4bd]
 kind = "plain"
@@ -11494,6 +11648,12 @@ kind = "plain"
 src_one = "{name}: {n} tab"
 src_other = "{name}: {n} tabs"
 files = ["apps/desktop/src/tab_groups_view.rs"]
+
+[msg.586e3ee3ad10d49e]
+kind = "plain"
+src_one = "{n} file couldn't be read."
+src_other = "{n} files couldn't be read."
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.5873f2b7ce99c352]
 kind = "plain"
@@ -12386,6 +12546,12 @@ kind = "plain"
 src = "Choose a .xsh file or Xshell's Sessions folder, in your Documents under NetSarang Computer."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.600fd715f3250692]
+kind = "button"
+ctx = "a card"
+src = "Done"
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.601376608c3e5645]
 kind = "plain"
 src = "{host} uses HTTP: the login travels unencrypted."
@@ -12438,6 +12604,11 @@ files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/root_panel.rs"]
 kind = "safety"
 src = "sudo didn't take the last answer."
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.606c3bebe4f3e435]
+kind = "plain"
+src = "Counts for this terminal until its tab closes. The saved session and Settings stay as they are."
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.606f0663d16b7ef3]
 kind = "plain"
@@ -12732,7 +12903,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.62d00f4e220d944c]
 kind = "plain"
 src = "Watch only (lock input)"
-files = ["apps/desktop/src/palette.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/pane_look.rs"]
 
 [msg.62e37c81d7f2c3f2]
 kind = "plain"
@@ -13213,6 +13384,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Saved sessions; the ones deleted in the last 30 days"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.6697f2410a136fda]
+kind = "plain"
+src = "The log no longer has this line."
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.66a2bc419bd4a616]
 kind = "plain"
@@ -13854,6 +14030,12 @@ kind = "plain"
 src = "Remote desktop (Windows, xrdp, GNOME): in a MyXterm tab or the system RDP client, as set in “Open in” below."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.6c16fcea3ffb1a86]
+kind = "plain"
+ctx = "palette search words"
+src = "encoding utf-8 highlighting colour color scheme read-only this pane tab"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.6c1e29aadd44e6f0]
 kind = "plain"
 src_one = "{n} log setting pointed outside the app's log folder: reset to it."
@@ -13920,6 +14102,11 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "plain"
 src = "Enter: sign in · Esc: cancel this connection"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.6c91931ad1d368ee]
+kind = "plain"
+src = "How many lines a terminal keeps above its screen. Memory is used as they fill: about 25 MB for 10,000 lines of a terminal 100 columns wide, so 250 MB for 100,000, in each tab. A larger number is for open terminals too, a smaller one for new ones. To keep everything, log the session."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.6c9ac7fc628db75d]
 kind = "plain"
@@ -15008,6 +15195,12 @@ kind = "plain"
 src = "Scroll to the end of the command to approve it"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.74fba580cbe779ba]
+kind = "plain"
+ctx = "palette group"
+src = "Tunnels"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.75090f8f76cc38d0]
 kind = "button"
 src = "Next"
@@ -15316,6 +15509,12 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/
 kind = "plain"
 src = "{n}. {title} — {what}{env}  (focused)"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.76e04b4c9f57263a]
+kind = "plain"
+ctx = "character set"
+src = "Ukrainian"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.7707ad2791ca4ce5]
 kind = "plain"
@@ -15962,6 +16161,12 @@ ctx = "typing keys"
 src = "Type"
 files = ["apps/desktop/src/type_text.rs"]
 
+[msg.7c0ad83504bbc467]
+kind = "plain"
+ctx = "palette group"
+src = "Logs and recordings"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.7c15877f9d3e37ef]
 kind = "plain"
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
@@ -16201,6 +16406,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "The server doesn't accept the token: it is wrong, expired or removed."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.7d6dde5bc2f3bea3]
+kind = "plain"
+src = "Backspace sends Ctrl+H"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.7d763e2df5f51b6c]
 kind = "safety"
@@ -16696,6 +16906,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Change permissions of {full} on {host} from {old} ({old_perms}) to {new} ({new_perms})?"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.81e68e983c47556a]
+kind = "plain"
+src = "Programs on this computer, tmux and mosh always use UTF-8."
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.81eb8508fd515f3a]
 kind = "plain"
@@ -17585,6 +17800,11 @@ kind = "plain"
 src = "What happens when a program rings the bell, at most once a second."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.88e8810b40c8f255]
+kind = "plain"
+src = "Play from here"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.88fbae0b597ce776]
 kind = "plain"
 note = 'Shown in the language it offers, on a computer that uses this language. "This language" is the language of your translation.'
@@ -17737,6 +17957,12 @@ ctx = "tab menu"
 src = "Only terminal tabs can move to another window"
 files = ["apps/desktop/src/tab_window.rs"]
 
+[msg.8a2a941bfc05409b]
+kind = "plain"
+ctx = "highlighting"
+src = "Rich"
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.8a3507136b8343a6]
 kind = "plain"
 ctx = "macOS shows it after: MyXterm is trying to"
@@ -17796,6 +18022,12 @@ kind = "plain"
 src = "Disconnected: reconnect the terminal to use Files again."
 files = ["apps/desktop/src/file_conn.rs"]
 
+[msg.8ad7f2f6f25121be]
+kind = "plain"
+ctx = "view menu"
+src = "Focus view"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.8af15fa67f8c78e7]
 kind = "plain"
 ctx = "host monitor"
@@ -17832,7 +18064,7 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 ctx = "list name"
 src = "Colour scheme"
-files = ["apps/desktop/src/term_settings.rs"]
+files = ["apps/desktop/src/pane_look.rs", "apps/desktop/src/term_settings.rs"]
 
 [msg.8b4cde8349042f88]
 kind = "button"
@@ -18287,6 +18519,12 @@ kind = "plain"
 ctx = "update frequency"
 src = "Weekly"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.8f7fbc404bf3c77d]
+kind = "plain"
+ctx = "character set"
+src = "Cyrillic"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.8f89af607313a06f]
 kind = "plain"
@@ -18809,6 +19047,11 @@ kind = "safety"
 src_one = "{n} session that is PROD now loses its PROD guards."
 src_other = "{n} sessions that are PROD now lose their PROD guards."
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.937b598eb1355a64]
+kind = "plain"
+src = "This terminal: font, colours, character set…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.937d73ae79b6e4a4]
 kind = "plain"
@@ -20108,6 +20351,11 @@ kind = "safety"
 src = "{why}; the old name, the new one or both may be there: look before you try again"
 files = ["apps/desktop/src/file_conn.rs"]
 
+[msg.9c7aac8e6472f037]
+kind = "plain"
+src = "Not sent: {charset}, this session's character set, has no “{character}”. Change it under Edit session → Terminal."
+files = ["apps/desktop/src/pane_charset.rs"]
+
 [msg.9c811527c71d8d85]
 kind = "plain"
 src = "Merge this into ~/.config/opencode/opencode.json (add to the existing file; do not replace it):"
@@ -21029,6 +21277,11 @@ kind = "plain"
 src = "Copies the typed file into your Downloads folder"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a3d144b7f941d189]
+kind = "plain"
+src = "Lines to scroll back"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.a3d24ff5e136770a]
 kind = "button"
 ctx = "changed detail"
@@ -21300,6 +21553,11 @@ src_one = "{n} item"
 src_other = "{n} items"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.a5d3c2b341f5ce97]
+kind = "plain"
+src = "Copy the line"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.a5e92f97ade34059]
 kind = "plain"
 src = "connection refused"
@@ -21567,6 +21825,11 @@ ctx = "session icon"
 src = "Hypervisor or VM host"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.a78dabf17388afdb]
+kind = "safety"
+src = "Press again to unlock"
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.a79527a170fb30ef]
 kind = "plain"
 ctx = "palette search words"
@@ -21625,6 +21888,12 @@ files = ["apps/desktop/src/drop_terminal.rs"]
 kind = "plain"
 src = "The server's certificate changed: nothing was sent. Refresh the list."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.a7f594893819ea6f]
+kind = "plain"
+ctx = "character set"
+src = "Japanese"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.a818ccbf6a50a154]
 kind = "plain"
@@ -21809,6 +22078,12 @@ files = ["apps/desktop/src/port_lines.rs"]
 kind = "plain"
 src = "Sound on · Mute"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.a97f900da6244c47]
+kind = "plain"
+ctx = "this terminal"
+src = "Larger text"
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.a9955d0158e84b78]
 kind = "plain"
@@ -22202,6 +22477,12 @@ src_one = "Multi-input is on: typing goes to {receiving} of {n} pane in this tab
 src_other = "Multi-input is on: typing goes to {receiving} of {n} panes in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.ace63863b5f1d17d]
+kind = "plain"
+ctx = "character set"
+src = "Baltic"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.acf3863e2c785150]
 kind = "plain"
 src = "The recording stopped: {why}. What was recorded before is kept."
@@ -22574,6 +22855,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "empty: the buckets the key may list"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.af3c5f296abdcb9c]
+kind = "plain"
+src = "Search logs and recordings for “{text}”"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.af43d728e1a47a53]
 kind = "button"
@@ -23597,7 +23883,7 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 [msg.b690e98d815501fc]
 kind = "plain"
 src = "Looking for fixed-width fonts…"
-files = ["apps/desktop/src/term_settings.rs"]
+files = ["apps/desktop/src/pane_look.rs", "apps/desktop/src/term_settings.rs"]
 
 [msg.b69dfe3cccf7d5df]
 kind = "plain"
@@ -23666,6 +23952,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Join a team…"
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.b792440e2112012b]
+kind = "plain"
+ctx = "this terminal"
+src = "Highlighting"
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.b7a19b21a62de3e6]
 kind = "plain"
@@ -23853,7 +24145,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.b8fc73e8e7201d81]
 kind = "plain"
 src = "As in Settings"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/pane_look.rs", "apps/desktop/src/session_editor.rs"]
 
 [msg.b90376c0f3b80b8f]
 kind = "plain"
@@ -24494,6 +24786,12 @@ kind = "plain"
 src = "Copy public key"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.bdbed51fa31dd93c]
+kind = "plain"
+ctx = "palette search words"
+src = "find grep output history text session log"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.bdc42ba92251eab8]
 kind = "plain"
 src = "{name} can't be read: {why}"
@@ -24737,6 +25035,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Jump hosts"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.bfcf87f8b1b0b360]
+kind = "plain"
+ctx = "setting search words"
+src = "scrollback, history, buffer, lines, scroll, memory, unlimited"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.bfdb7dc20e8fbf44]
 kind = "button"
@@ -25356,6 +25660,12 @@ files = ["apps/desktop/src/sidebar_history.rs"]
 kind = "plain"
 src = "Previous prompt"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.c3ca09417343fd5d]
+kind = "plain"
+ctx = "character set"
+src = "Russian"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.c3ceceafe8fd6cec]
 kind = "plain"
@@ -26717,6 +27027,11 @@ kind = "safety"
 src = "Connect without encryption"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.ce0b242247976fbc]
+kind = "plain"
+src = "Works with the built-in SSH engine only: Edit session → Advanced SSH."
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.ce0fdc3fc3519e5c]
 kind = "plain"
 ctx = "transfers"
@@ -26763,6 +27078,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "This host has no SFTP, only SCP, where MyXterm can't make sure that nothing is overwritten. Nothing was uploaded. The Files panel can send single files there."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.ce4e419bcda9ee29]
+kind = "plain"
+src = "Search logs and recordings…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.ce645bd3b58e4cfd]
 kind = "plain"
@@ -27930,6 +28250,11 @@ kind = "plain"
 src = "{name} didn't answer in time."
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.d65161bf2991e84e]
+kind = "plain"
+src = "For devices that print ^? or ^H, or do nothing, when you delete a character."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.d6528b7bafa84828]
 kind = "safety"
 src = "FTP unencrypted"
@@ -28137,6 +28462,11 @@ kind = "plain"
 ctx = "agent log"
 src = "Waiting for you"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.d7d22b782b7c2ae1]
+kind = "plain"
+src = "Type at least three characters."
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.d818284ae763f960]
 kind = "plain"
@@ -28347,6 +28677,12 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "certificate “{id}” for {principals} · {until}"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.d9ecc81bb2febde7]
+kind = "button"
+ctx = "a list"
+src = "Back"
+files = ["apps/desktop/src/output_search_view.rs"]
 
 [msg.d9f5bbe8c98d8035]
 kind = "plain"
@@ -28953,6 +29289,12 @@ kind = "plain"
 src = "Needs a POSIX sh on the host: network devices and Windows servers are not supported."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.de8b6204666e281e]
+kind = "plain"
+ctx = "highlighting"
+src = "Off"
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.de8bd9b5360a5fd2]
 kind = "plain"
 src = """This server's file times are not exact, so "Newer only" is off."""
@@ -29012,6 +29354,11 @@ kind = "plain"
 src = "FTP · not encrypted"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.df20370de52a448d]
+kind = "plain"
+src = "Reading…"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.df2aa0c4d5ed2d27]
 kind = "button"
 src = "Upload (confirm)"
@@ -29063,6 +29410,12 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "{date}: {person} put {people} on the list."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.df9572bfd6fe8d33]
+kind = "plain"
+ctx = "this terminal"
+src = "Font size"
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.df97a91fe415df03]
 kind = "plain"
@@ -31165,6 +31518,11 @@ kind = "plain"
 src = "No saved SSH session matches. Type user@host to use a server directly."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.eea37ae04aa344e0]
+kind = "plain"
+src = "What terminals showed, as far as it was logged or recorded on this computer"
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.eeb55999ad51a20e]
 kind = "plain"
 src = "Reconnect"
@@ -31252,7 +31610,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "list name"
 src = "Font"
-files = ["apps/desktop/src/term_settings.rs"]
+files = ["apps/desktop/src/pane_look.rs", "apps/desktop/src/term_settings.rs"]
 
 [msg.ef236ff81528e179]
 kind = "plain"
@@ -31607,6 +31965,11 @@ kind = "plain"
 src = "Swap"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.f1cbdc44b1e6d422]
+kind = "plain"
+src = "The line is in the clipboard."
+files = ["apps/desktop/src/output_search_view.rs"]
+
 [msg.f1d1002b307a3943]
 kind = "plain"
 ctx = "tab width"
@@ -31657,6 +32020,12 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 kind = "plain"
 src = "Open a Telnet link?"
 files = ["apps/desktop/src/link_card.rs"]
+
+[msg.f2450dfa3bd3d75c]
+kind = "plain"
+ctx = "character set"
+src = "Western Europe"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.f250ff78e079d489]
 kind = "plain"
@@ -33031,6 +33400,11 @@ files = ["apps/desktop/src/cmd_history.rs"]
 kind = "plain"
 src = "Enter the database password to test."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.fc98c2303d35e75b]
+kind = "plain"
+src = "For devices that don't speak UTF-8. Letters it doesn't have aren't sent, and the terminal says so."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.fcb639d533aae685]
 kind = "plain"
