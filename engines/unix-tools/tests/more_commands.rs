@@ -104,6 +104,15 @@ fn awk() {
         3
     );
     assert_eq!(place.out("awk '{ print }' /dev/null"), "");
+    #[cfg(windows)]
+    for name in ["f.", "f ", "d./f", "f..."] {
+        place.file("f", "precious\n");
+        for how in [">", ">>"] {
+            let done = place.sh(&format!("awk 'BEGIN {{ print 1 {how} \"{name}\" }}'"));
+            assert_ne!(done.status, 0, "{name}: {done:?}");
+            assert_eq!(place.read("f"), "precious\n", "{name}");
+        }
+    }
     assert_eq!(
         place.out("find . -name a -exec awk 'NR==1 { print $2 }' {} ';'"),
         "1\n"
@@ -146,6 +155,9 @@ fn less() {
     console.press("!echo wrong=$((1+1))\r");
     std::thread::sleep(std::time::Duration::from_millis(700));
     assert!(!console.text().contains("wrong=2"), "{}", console.text());
+    console.press("\r1G");
+    console.wait_for("строка 3");
+    assert!(!console.text().contains(PROMPT), "{}", console.text());
     console.press("q");
     console.wait_for(PROMPT);
     assert!(console.is_alive());

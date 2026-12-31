@@ -186,6 +186,11 @@ async fn run_request(name: &str, request: Request) -> i32 {
     let shell = Arc::new(tokio::sync::Mutex::new(shell));
     let done = drive(&shell, &request).await;
     let shell = shell.lock().await;
+    if !shell.jobs().jobs.is_empty() {
+        // `server &` on the last line: this process mustn't be gone before the program has started
+        // (on another thread).
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }
     match done {
         Ok(()) => shell.last_exit_status().into(),
         Err(ShellError::ShellError(err)) => {
@@ -239,6 +244,19 @@ async fn start_shell(name: &str, request: &Request) -> Result<Shell<Extensions>,
             .register_if_absent(name.to_owned(), Registration::of::<OwnCommand>());
     }
     set_variables(&mut shell, interactive)?;
+    if let (true, Some(dropped)) = (
+        interactive,
+        start::DROPPED.get().filter(|it| !it.is_empty()),
+    ) {
+        let shown: Vec<String> = dropped
+            .iter()
+            .map(|entry| format!("'{}'", entry.display()))
+            .collect();
+        eprintln!(
+            "sh: left out of PATH, because a program there could be from any folder: {}",
+            shown.join(", ")
+        );
+    }
 
     // The user's own start file, only where someone types. `~/.bashrc` often belongs to Git Bash and is left alone.
     if interactive && !request.no_rc {

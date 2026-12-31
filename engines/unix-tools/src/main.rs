@@ -11,9 +11,11 @@
 
 mod applets;
 mod console;
+mod files;
 mod guards;
 mod helper;
 mod null;
+mod rm;
 mod script;
 mod shell;
 mod small;
@@ -22,6 +24,7 @@ mod start;
 use std::ffi::OsString;
 
 fn main() {
+    start::only_full_paths();
     let mut args = std::env::args_os();
     let program = args.next().unwrap_or_default();
     let mut rest: Vec<OsString> = args.collect();

@@ -27,6 +27,10 @@ another version, install MyXterm again: it starts only the very file it came wit
 `ssh`, `scp`, `ssh-keygen`, `tar` and `curl` are those of Windows. `git` and every other program of yours that Windows
 finds by its name works too, for example `git log | grep fix`, `notepad a.txt` or `explorer .`.
 
+Only the folders of `PATH` with a full path are searched. The current folder never is, as on Linux: write `./name` for a program in
+it. If your `PATH` has an entry such as `.` or `bin`, the shell leaves it out and says so once. `./name` is the file of exactly
+that name; without one, `name.exe`, `name.bat` or `name.cmd`.
+
 Settings of your own (aliases, functions, `PS1`) go into the file `.myxterm_unixrc` in your user folder. A `.bashrc` is
 left alone, because it often belongs to Git Bash.
 
@@ -36,9 +40,20 @@ left alone, because it often belongs to Git Bash.
   of them a backslash belongs to the shell. There is no `/c/…`, no `/bin` and no `/etc`.
 - `/dev/null`, `/dev/stdin`, `/dev/stdout` and `/dev/stderr` work. `/dev/zero` and `/dev/urandom` don't exist.
 - A file with Windows line ends keeps them: `sed -i`, `grep` and scripts take both kinds.
-- Some commands refuse what would lose files on Windows, and say why: `rm -r` on a whole drive, `mv` of a folder onto a
-  file, output into a file that the same command reads, a file name that Windows would quietly change (`a.`, `NUL`).
+- The commands that write or delete refuse what would lose files on Windows, and say why: `rm -r` on a whole drive or on
+  `C:.`, `mv` of a folder onto a file, output into a file that the same command reads, a file name that Windows would quietly
+  change (`a.` is `a` for Windows). `cp -r` and `mv` of a whole folder don't look at each name in it: that matters only for a folder
+  that WSL has filled with such names.
+- `sed -i` never deletes the file first. When Windows doesn't let it replace the file, the old text stays, and the message
+  says where the new text is. The file keeps its access rights.
+- For Windows `a` and `A` are one file, so `sort a > A` empties it before `sort` reads it, as `sort a > a` does everywhere.
 - `rm` deletes at once, not into the Recycle Bin.
+
+## In a window opened as administrator
+
+- `rm -r` asks once before it deletes a folder with everything in it; `rm -rf` doesn't ask.
+- Don't copy, move or change files as administrator in folders that other people of the computer can write to: another program
+  could put a link to a system folder there at the wrong moment. `rm -r` is safe against that, the other commands aren't.
 
 ## Ctrl+C and exit codes
 
@@ -50,12 +65,18 @@ Your commands are kept in `unix-shell-history` in MyXterm's data folder
 ([where that is](DATA_LOCATIONS.md)). A line that begins with a space isn't kept: use that when a password is in it.
 Delete the file to forget everything.
 
+In the edition from the Microsoft Store, Windows keeps what programs in MyXterm's tabs write under `%AppData%` in a copy that belongs to
+MyXterm and goes away when you uninstall it. That is so in PowerShell tabs, too.
+
 ## What doesn't work yet
 
 - **Ctrl+C also ends commands in the background** (`command &`).
 - **`trap … INT`** isn't called on Windows. `trap … EXIT` works.
 - **No job control:** no `fg`, `bg` or Ctrl+Z, and no `kill`. `taskkill /pid NUMBER` of Windows does that.
 - **`<(…)` and `>(…)`** don't work. Use a file from `mktemp`.
+- **Batch files** (`.bat`, `.cmd`) don't start while the shell is in a network folder (`//server/share`): Windows would run
+  them in its own folder. Give the share a drive letter.
+- `find -exec`, `xargs`, `env` and `timeout` find `.exe` programs only; for others write the ending, as in `find -exec npm.cmd`.
 - `less` starts no other programs: no `!command`, no `v` for an editor.
 - `ls -l` shows no real Unix rights: Windows has other ones.
 - `tee /dev/stderr` and other commands that would open `/dev/stdout` or `/dev/stderr` themselves; `> /dev/stderr` works.

@@ -1393,6 +1393,8 @@ impl Workspace {
         if let Some(Tab::Cold(t)) = self.tabs.get(i)
             && !t.logins_read
         {
+            // The built-in Unix shell is read off the UI thread, too (TOOL-105).
+            let shell = entries.iter().any(crate::shells::unix_shell_unread);
             let mut unread: Vec<(Entry, Vec<String>)> = Vec::new();
             for e in entries {
                 let ids = crate::vault_io::uncached_for(&e, &self.jump_sessions(e.jump.as_deref()));
@@ -1400,13 +1402,26 @@ impl Workspace {
                     unread.push((e, ids));
                 }
             }
-            if let Some((first, _)) = unread.first().cloned() {
-                let mut ids: Vec<String> = unread.into_iter().flat_map(|(_, ids)| ids).collect();
-                ids.sort();
-                ids.dedup();
-                self.read_credentials_then(first, ids, window, cx, move |ws, _, window, cx| {
-                    ws.cold_logins_read(uid, why, ready_asked, window, cx);
-                });
+            let first = unread.first().map(|(e, _)| e.clone());
+            let mut ids: Vec<String> = unread.into_iter().flat_map(|(_, ids)| ids).collect();
+            ids.sort();
+            ids.dedup();
+            let ids_empty = ids.is_empty();
+            let read = move |ws: &mut Self, window: &mut Window, cx: &mut Context<Self>| match first
+            {
+                Some(first) => {
+                    ws.read_credentials_then(first, ids, window, cx, move |ws, _, window, cx| {
+                        ws.cold_logins_read(uid, why, ready_asked, window, cx);
+                    });
+                }
+                None => ws.cold_logins_read(uid, why, ready_asked, window, cx),
+            };
+            if shell {
+                self.read_unix_shell_then(window, cx, read);
+                return true;
+            }
+            if !ids_empty {
+                read(self, window, cx);
                 return true;
             }
         }

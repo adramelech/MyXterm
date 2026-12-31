@@ -113,6 +113,109 @@ fn the_current_folder_is_not_searched() {
     }
 }
 
+/// The same with a PATH that has entries which aren't full paths, as many Windows PCs have: `;;`, `.`, `bin`.
+#[test]
+#[cfg(windows)]
+fn only_full_paths_are_searched() {
+    let place = Place::new();
+    for folder in ["", "bin/"] {
+        std::fs::create_dir_all(place.path().join("bin")).expect("a folder");
+        std::fs::copy(
+            common::PROGRAM,
+            place.path().join(format!("{folder}trap-xyz.exe")),
+        )
+        .expect("a copy");
+        place.file(&format!("{folder}trap-abc"), "echo MyXterm Unix shell\n");
+        place.file(
+            &format!("{folder}trap-bat.bat"),
+            "@echo MyXterm Unix shell\r\n",
+        );
+    }
+    let before = std::env::var("PATH").expect("a PATH");
+    let mut lines: Vec<String> = Vec::new();
+    for name in ["trap-xyz", "trap-abc", "trap-bat"] {
+        lines.extend([
+            format!("{name} --version"),
+            format!("env {name} --version"),
+            format!("echo --version | xargs {name}"),
+            format!("find . -maxdepth 0 -exec {name} --version ';'"),
+            format!("timeout 5 {name} --version"),
+            format!("command -v {name} && echo MyXterm Unix shell"),
+            format!("which {name} && echo MyXterm Unix shell"),
+        ]);
+    }
+    for wrong in [".;", ";", ";;", "bin;", ".\\bin;", "./bin;"] {
+        let path = format!("{wrong}{before};.;;bin");
+        for line in &lines {
+            // The PATH that the shell is born with, and one that is set in it.
+            for done in [
+                place.sh_with(line, &[("PATH", &path)]),
+                place.sh_with(&format!("export PATH=\"$P\"; {line}"), &[("P", &path)]),
+            ] {
+                assert!(
+                    !done.out.contains("MyXterm Unix shell"),
+                    "{wrong} {line}: {done:?}"
+                );
+            }
+        }
+    }
+    // With a path it runs, and a full one in PATH is searched.
+    assert!(
+        place
+            .out("./trap-xyz --version")
+            .contains("MyXterm Unix shell")
+    );
+    let full = format!(".;{}", place.path().join("bin").display());
+    let done = place.sh_with("trap-xyz --version", &[("PATH", &full)]);
+    assert!(done.out.contains("MyXterm Unix shell"), "{done:?}");
+}
+
+/// `./name` is the file of that name, although Windows would take `name.bat`.
+#[test]
+#[cfg(windows)]
+fn a_script_beside_its_batch_file() {
+    let place = Place::new();
+    place.file("gradlew", "#!/bin/sh\necho script\n");
+    place.file("gradlew.bat", "@echo batch\r\n");
+    assert_eq!(place.out("./gradlew"), "script\n");
+    assert_eq!(place.out("./gradlew.bat"), "batch\r\n");
+    // From another folder than the one the shell was started in.
+    place.file("sub/x", "");
+    assert_eq!(place.out("cd sub; ../gradlew"), "script\n");
+    assert_eq!(place.out("cd sub; ../gradlew.bat"), "batch\r\n");
+    std::fs::copy(common::PROGRAM, place.path().join("sub/own.exe")).expect("a copy");
+    for line in [
+        "cd sub; ./own.exe -c 'echo own'",
+        "cd sub; ./own -c 'echo own'",
+        "sub/own -c 'echo own'",
+    ] {
+        assert_eq!(place.out(line), "own\n", "{line}");
+    }
+    std::fs::remove_file(place.path().join("gradlew")).expect("deleted");
+    assert_eq!(place.out("./gradlew"), "batch\r\n");
+}
+
+/// `timeout` ends what its command has started, too, and nothing when the command ends by itself.
+#[test]
+#[cfg(windows)]
+fn timeout_ends_all_of_it() {
+    let place = Place::new();
+    let start = std::time::Instant::now();
+    let done = place.sh("timeout 1 sh -c 'sleep 20; echo no' | cat");
+    assert!(
+        start.elapsed().as_secs() < 10 && done.out.is_empty(),
+        "{done:?}"
+    );
+    place.file("late", "sleep 2\necho later > $1\n");
+    place.out("timeout 5 sh -c 'sh late after &'");
+    assert_eq!(
+        place.sh("timeout 1 sh -c 'sh late never & sleep 9'").status,
+        124
+    );
+    std::thread::sleep(std::time::Duration::from_secs(4));
+    assert!(place.has("after") && !place.has("never"));
+}
+
 #[test]
 fn slashes_survive_a_pipe() {
     let place = Place::new();
@@ -200,6 +303,12 @@ mod losses {
             "mv x file...",
             "ln -f x 'file '",
             "shred -u 'file.'",
+            "sort -o 'file.' x",
+            "sort -o'file ' x",
+            "shuf -o file. x",
+            "uniq x file.",
+            "sed -i s/precious/new/ 'file.'",
+            "sed -n 'w file.' x",
         ] {
             let done = place.sh(line);
             assert_ne!(done.status, 0, "{line}: {done:?}");
@@ -218,11 +327,15 @@ mod losses {
             "echo x >> 'file '",
             "echo x &> file.",
             "echo x >| file.",
+            "echo x > './a/../file.'",
         ] {
             let done = place.sh(line);
             assert_ne!(done.status, 0, "{line}: {done:?}");
             assert_eq!(place.read("file"), "precious\n", "{line}");
         }
+        place.file("dir/file", "precious\n");
+        assert_ne!(place.sh("echo x > 'dir./file'").status, 0);
+        assert_eq!(place.read("dir/file"), "precious\n");
         // Reading is harmless.
         assert_eq!(place.out("cat < file"), "precious\n");
     }
@@ -282,14 +395,157 @@ mod losses {
             "rm -r -f -- Q:",
             "echo Q: | xargs rm -rf",
             "rm -rf //?/Q:/",
+            "rm -rf Q:.",
+            "rm -rf Q:..",
+            "rm -rf Q:./",
+            "rm -rf 'Q:..\\'",
+            "rm -r Q:sub/..",
+            "find Q:/sub -maxdepth 0 -exec rm -rf Q:. ';'",
         ] {
-            let done = place.sh(line);
-            assert_ne!(done.status, 0, "{line}: {done:?}");
+            // From a folder of that drive: `Q:.` is the current one there.
+            let done = place.sh(&format!("cd Q:/sub && {line}"));
+            // `find` has its own status.
+            assert!(
+                done.status != 0 || line.starts_with("find"),
+                "{line}: {done:?}"
+            );
+            assert!(done.err.contains("rm: "), "{line}: {done:?}");
             assert!(place.has("sub/precious"), "{line}: {done:?}");
         }
         // A folder on the drive may go.
         place.out("rm -rf Q:/sub");
         assert!(!place.has("sub"));
+    }
+
+    /// Whatever happens to the file while `sed -i` runs, one of the two texts is left under its name, and the new one under
+    /// the name in the message.
+    #[test]
+    #[cfg(windows)]
+    fn sed_in_place_never_loses_both_texts() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        let place = Place::new();
+        let path = place.file("f", "old\n");
+        // Read, write and delete are what another program may allow; 1 | 2 is what most allow, 7 what scanners allow.
+        for share in [1, 3, 7] {
+            place.file("f", "old\n");
+            let held = std::fs::File::options()
+                .read(true)
+                .share_mode(share)
+                .open(&path)
+                .expect("open");
+            for line in ["sed -i s/old/new/ f", "sed -i.bak s/old/new/ f"] {
+                let done = place.sh(line);
+                let kept = std::fs::read_to_string(&path).expect("the file is there");
+                if done.status == 0 {
+                    assert_eq!(kept, "new\n", "{share} {line}: {done:?}");
+                    break;
+                }
+                assert_eq!(kept, "old\n", "{share} {line}: {done:?}");
+                let name = done.err.rsplit('\'').nth(1).expect("a name").to_owned();
+                assert_eq!(place.read(&name), "new\n", "{share} {line}: {done:?}");
+                std::fs::remove_file(place.path().join(name)).expect("deleted");
+            }
+            drop(held);
+            assert!(place.has("f"), "{share}");
+        }
+        let left = std::fs::read_dir(place.path())
+            .expect("the folder")
+            .flatten();
+        let left: Vec<_> = left
+            .map(|it| it.file_name())
+            .filter(|name| name != "f" && name != "f.bak")
+            .collect();
+        assert!(left.is_empty(), "{left:?}");
+    }
+
+    /// Who may read a file, and what else is stored with it.
+    #[test]
+    #[cfg(windows)]
+    fn sed_in_place_keeps_rights_and_streams() {
+        let place = Place::new();
+        let path = place.file("f", "old\n");
+        // `join` would take `f:` for a drive.
+        let stream = format!("{}:extra", path.display());
+        std::fs::write(&stream, "extra").expect("a data stream");
+        let icacls = |args: &[&str]| {
+            let done = std::process::Command::new("icacls")
+                .arg(&path)
+                .args(args)
+                .output()
+                .expect("icacls");
+            String::from_utf8_lossy(&done.stdout).into_owned()
+        };
+        // Nobody by inheritance, all to the group of the users.
+        icacls(&[
+            "/inheritance:r",
+            "/grant",
+            "*S-1-5-32-545:(F)",
+            "/grant",
+            "*S-1-5-32-544:(F)",
+        ]);
+        let before = icacls(&[]);
+        assert!(!before.contains("(I)"), "{before}");
+        for line in ["sed -i s/old/new/ f", "sed -i.bak s/new/newer/ f"] {
+            place.out(line);
+            assert_eq!(icacls(&[]), before, "{line}");
+            let kept = std::fs::read_to_string(&stream).expect("the stream");
+            assert_eq!(kept, "extra", "{line}");
+        }
+        assert_eq!(
+            (place.read("f"), place.read("f.bak")),
+            ("newer\n".into(), "new\n".into())
+        );
+    }
+
+    /// A junction is deleted, never what it leads to; the same for one further in.
+    #[test]
+    #[cfg(windows)]
+    fn rm_stops_at_junctions() {
+        let place = Place::new();
+        place.file("target/precious", "precious\n");
+        for (link, line) in [
+            ("link", "rm -rf link"),
+            ("a/b/link", "rm -rf a"),
+            ("a/b/link", "rm -r a"),
+            ("a/b/link", "rm -rfv a"),
+            ("a/b/link", "find a -delete"),
+        ] {
+            let at = place.path().join(link);
+            std::fs::create_dir_all(at.parent().expect("a folder")).expect("folders");
+            let made = std::process::Command::new("cmd")
+                .args(["/c", "mklink", "/J"])
+                .arg(at.to_string_lossy().replace('/', "\\"))
+                .arg(place.path().join("target"))
+                .output()
+                .expect("cmd");
+            assert!(made.status.success(), "{made:?}");
+            let done = place.sh(line);
+            assert!(!place.has(link) && !place.has("a"), "{line}: {done:?}");
+            assert_eq!(place.read("target/precious"), "precious\n", "{line}");
+        }
+    }
+
+    /// One file that can't be deleted: a message, a status, and the rest of the disk as it was.
+    #[test]
+    #[cfg(windows)]
+    fn rm_says_what_stays() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        let place = Place::new();
+        let path = place.file("a/held", "x");
+        let held = std::fs::File::options()
+            .read(true)
+            .share_mode(1)
+            .open(path)
+            .expect("open");
+        let done = place.sh("rm -rf a");
+        assert!(
+            done.status == 1 && done.err.contains("rm: cannot remove"),
+            "{done:?}"
+        );
+        assert!(place.has("a/held"));
+        drop(held);
+        place.out("rm -rf a");
+        assert!(!place.has("a"));
     }
 
     #[test]

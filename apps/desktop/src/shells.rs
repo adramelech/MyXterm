@@ -144,6 +144,20 @@ fn unix_shell() -> Result<PathBuf, String> {
         .map_err(|why| refusal(&why, cfg!(windows)))
 }
 
+/// Whether [`session_command`] would read the whole Unix shell first (23 MB, once): [`read_unix_shell`] does it off the UI
+/// thread.
+pub fn unix_shell_unread(e: &myxterm_sessions::Entry) -> bool {
+    e.kind == myxterm_sessions::Kind::Local
+        && e.wsl_distro.is_none()
+        && e.shell.as_deref() == Some(SAVED_AS)
+        && own_folder().is_some_and(|dir| myxterm_unix_shell::unread(&dir))
+}
+
+/// Checks the Unix shell beside MyXterm, so that the next [`session_command`] has the answer at once. Blocking.
+pub fn read_unix_shell() {
+    let _ = unix_shell();
+}
+
 fn refusal(why: &Refusal, windows: bool) -> String {
     match why {
         Refusal::Missing if !windows => {
@@ -348,6 +362,8 @@ pub fn detect() -> Vec<Profile> {
             add(p, n.map(str::to_string));
         }
         if own_folder().is_some_and(|dir| myxterm_unix_shell::installed(&dir)) {
+            // Who chooses it gets it at once in every tab of the session.
+            read_unix_shell();
             out.push(Profile {
                 name: tr!(ctx = "shell list", "Unix shell (built in)").into(),
                 path: SAVED_AS.into(),
@@ -605,9 +621,14 @@ mod tests {
 
     #[test]
     fn a_missing_unix_shell_opens_the_usual_one_and_says_so() {
-        let mut e = myxterm_sessions::Entry::new("tools");
-        e.kind = myxterm_sessions::Kind::Local;
-        e.shell = Some(SAVED_AS.into());
+        let e = myxterm_sessions::Entry {
+            name: "tools".into(),
+            kind: myxterm_sessions::Kind::Local,
+            shell: Some(SAVED_AS.into()),
+            ..Default::default()
+        };
+        // Nothing to read first, so it opens at once.
+        assert!(!unix_shell_unread(&e));
         let (cmd, name, notice) = session_command(&e);
         let (program, args, usual) = crate::platform::local_shell();
         assert_eq!((cmd.program, cmd.args, name), (Some(program), args, usual));

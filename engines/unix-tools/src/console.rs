@@ -1,10 +1,12 @@
-//! The Windows console: Ctrl+C and UTF-8. The only unsafe code of our own in this program.
+//! The Windows console: Ctrl+C and UTF-8. Unsafe code of our own is here, in `files.rs` (one call) and in `start.rs` (one
+//! call), nowhere else in `src/`.
 
 #[cfg(windows)]
 mod imp {
     use std::os::windows::io::AsRawHandle as _;
     use windows_sys::Win32::System::Console::{
-        CTRL_C_EVENT, GetConsoleOutputCP, SetConsoleCtrlHandler, SetConsoleOutputCP,
+        CTRL_C_EVENT, GetConsoleOutputCP, GetConsoleProcessList, SetConsoleCtrlHandler,
+        SetConsoleOutputCP,
     };
     use windows_sys::Win32::System::JobObjects::{
         AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
@@ -21,7 +23,11 @@ mod imp {
             // Ctrl+Break, or the console closes: the default, the process ends.
             return 0;
         }
-        brush_core::interrupt::pressed();
+        let mut attached = [0; 256];
+        // SAFETY: the list and its length belong together.
+        let count = unsafe { GetConsoleProcessList(attached.as_mut_ptr(), 256) };
+        // `None`: there are more than there is room for, and Windows has written none.
+        brush_core::interrupt::pressed(attached.get(..count as usize));
         1
     }
 

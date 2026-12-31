@@ -1,3 +1,4 @@
+// Modified by the MyXterm project; see MYXTERM_PATCH.md.
 //! Process management
 
 use std::{path::PathBuf, sync::PoisonError};
@@ -21,6 +22,8 @@ pub struct ChildProcess {
     pid: Option<sys::process::ProcessId>,
     /// If available, the process group ID of the child.
     pgid: Option<sys::process::ProcessId>,
+    /// If it's a native process of the shell's: when it was started, and what ends it by force.
+    started: Option<(std::time::Instant, std::sync::Arc<tokio::sync::Notify>)>,
 }
 
 impl ChildProcess {
@@ -37,6 +40,7 @@ impl ChildProcess {
             exec_future: std::sync::Mutex::new(Box::pin(future)),
             pid: None,
             pgid: None,
+            started: None,
         }
     }
 
@@ -57,6 +61,23 @@ impl ChildProcess {
         self.pid = pid;
         self.pgid = pgid;
         self
+    }
+
+    /// Notes when the process was started and what ends it by force; see [`crate::interrupt`].
+    #[must_use]
+    pub(crate) fn started_at(
+        mut self,
+        at: std::time::Instant,
+        end: std::sync::Arc<tokio::sync::Notify>,
+    ) -> Self {
+        self.started = Some((at, end));
+        self
+    }
+
+    pub(crate) fn started(
+        &self,
+    ) -> Option<(std::time::Instant, std::sync::Arc<tokio::sync::Notify>)> {
+        self.started.clone()
     }
 
     /// Returns the process's ID, if it's a native process of the shell's.

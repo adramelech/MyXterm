@@ -13,7 +13,9 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
    survive `| xargs`. The idea is from <https://github.com/uutils/findutils/pull/907> by Jeremy Mack.
 2. `OWN_COMMANDS` (`src/lib.rs`): `-exec` and `xargs` ask the program they live in what to start for a name. All our commands
    are in one program, so no `grep.exe` exists that they could find.
-3. `Cargo.toml` without the tests, benches and the programs, which are not here.
+3. `-delete` on Windows refuses names that end in a dot or a space (`src/find/matchers/delete.rs`): WSL can make `x.`, and
+   Windows would delete `x` instead. It deletes a junction (the link, never what it leads to) and not only links to files.
+4. `Cargo.toml` without the tests, benches and the programs, which are not here.
 
 ## How to leave it
 

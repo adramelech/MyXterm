@@ -1,8 +1,7 @@
+// Modified by the MyXterm project; see MYXTERM_PATCH.md.
 //! Process management utilities
 
 use std::process::Stdio;
-
-use futures::FutureExt as _;
 
 use crate::{
     ExecutionResult, ShellFd,
@@ -25,7 +24,8 @@ pub(crate) fn spawn(command: LaunchRequest) -> std::io::Result<ChildProcess> {
 
     let mut command = tokio::process::Command::from(compose_std_command(command)?);
     command.kill_on_drop(kill_on_drop);
-    let child = command.spawn()?;
+    let started = std::time::Instant::now();
+    let mut child = command.spawn()?;
 
     #[expect(clippy::cast_possible_wrap)]
     let pid = child.id().map(|id| id as ProcessId);
@@ -39,10 +39,22 @@ pub(crate) fn spawn(command: LaunchRequest) -> std::io::Result<ChildProcess> {
         ProcessGroup::New { .. } | ProcessGroup::NewSession => pid,
     };
 
-    let exited = child
-        .wait_with_output()
-        .map(|output| output.map(ExecutionResult::from));
-    Ok(ChildProcess::from_future(exited).native_child(pid, pgid))
+    // MyXterm: Ctrl+C can come before Windows tells the new process of it (see `crate::interrupt`).
+    let end = std::sync::Arc::new(tokio::sync::Notify::new());
+    let ended = end.clone();
+    let exited = async move {
+        tokio::select! {
+            biased;
+            status = child.wait() => {
+                status?;
+            }
+            () = ended.notified() => child.start_kill()?,
+        }
+        child.wait_with_output().await.map(ExecutionResult::from)
+    };
+    Ok(ChildProcess::from_future(exited)
+        .native_child(pid, pgid)
+        .started_at(started, end))
 }
 
 /// Replaces the current process with a new one. Returns only if that fails, with

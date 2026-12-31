@@ -1903,7 +1903,10 @@ impl SessionEditor {
             } else {
                 "/opt/tools/bin/fish"
             },
-            opt(&e.shell),
+            opt(&e
+                .shell
+                .clone()
+                .filter(|s| s != myxterm_unix_shell::SAVED_AS)),
             true,
             1024,
             cx,
@@ -2681,7 +2684,7 @@ impl SessionEditor {
                     return Err(tr!("invalid WSL distribution name `{name}`", name = d));
                 }
                 if let Some(s) = &e.shell
-                    && s != myxterm_unix_shell::SAVED_AS
+                    && (self.shell_other || s != myxterm_unix_shell::SAVED_AS)
                     && !std::path::Path::new(s).is_absolute()
                 {
                     return Err(tr!("shell `{path}` isn't an absolute path", path = s));

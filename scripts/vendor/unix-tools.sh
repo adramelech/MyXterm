@@ -58,7 +58,7 @@ fetch() {
   done
   # Only the libraries are built: their own programs would each need a second main.
   find "$work/a/src" -name main.rs -delete
-  rm -rf "$work/a/src/testing"
+  rm -rf "$work/a/src/testing" "$work/a/src/bin"
   compgen -G "$work/a/LICENSE*" >/dev/null || die "$1: upstream has no licence file"
 }
 
@@ -86,6 +86,10 @@ check() {
   while read -r f; do
     grep -q "Modified by the MyXterm project" "$vendor/$1/$f" || die "$1/$f is patched but doesn't say so"
   done < <(sed -n 's/^+++ b\///p' "$vendor/$1/myxterm.patch")
+  # `unsafe` that a patch adds is named in its MYXTERM_PATCH.md, so that a reader of that file knows where to look.
+  if grep -qE '^\+.*\bunsafe\b' "$vendor/$1/myxterm.patch" && ! grep -qw unsafe "$vendor/$1/MYXTERM_PATCH.md"; then
+    die "$1: the patch adds unsafe code and MYXTERM_PATCH.md doesn't say so"
+  fi
   apply_patch "$1" "$work/a"
   ours_stripped "$1"
   if ! diff -r "$work/a" "$work/b" >"$work/drift.txt"; then

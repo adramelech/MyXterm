@@ -1,6 +1,6 @@
 # ADR-0023: Unix tools in a local shell on Windows, as one program of our own
 
-- Status: **accepted** (2026-12-31). The security review of the code comes before the first release with it.
+- Status: **accepted** (2026-12-31). The code was reviewed on 2026-12-31 and changed after it.
 - Feature: TOOL-105. Changes `docs/REQUIREMENTS.md`, which says "Not in scope: a Cygwin-style Unix userland" in two places. Both are amended.
 - Design, sources, tests, dates: `docs/design/UNIX_TOOLS_WINDOWS.md` (section 13 holds the trial on Windows and wins over older sections)
 
@@ -25,7 +25,7 @@ The owner decided: ready free tools joined into one file, permissive licences fi
 5. **Windows' own ssh, scp, ssh-keygen, tar and curl are used.** No second copies.
 6. **No release without these four patches:** Ctrl+C stops every loop and never the shell; grep prints at once on a terminal; find and `grep -r` print `/`; guards for `mv dir file/`, for names ending in a dot or a space, and for `rm -rf C:`.
 7. **Patches are kept beside a copy of the source, small, each with a test, and offered to the project.**
-8. **Exact file check** before each start, as for the X server: the SHA-256 is compiled into `myxterm.exe`.
+8. **Exact file check** before each start, as for the X server: the SHA-256 is compiled into `myxterm.exe`. It keeps a wrong version or a half-finished update from running. It isn't a defence against someone who can write into MyXterm's folder.
 9. **"Beta" in the first release,** and one switch in the release job that leaves the files out.
 
 ## Reasons, where another way was close
@@ -35,11 +35,10 @@ The owner decided: ready free tools joined into one file, permissive licences fi
 
 ## Consequences
 - We carry patches in five young projects and must read their new issues before each release.
-- cargo-deny doesn't see less (C) and GoAWK (Go). Their releases are looked at every week.
-- Two more unsigned files for antivirus programs to judge. Defender found nothing in the projects' own files on 2026-12-31; ours are not looked at yet. The release files: `myxterm-unix.exe` 23.2 MB, `myxterm-awk.exe` 3.4 MB, `myxterm-less.exe` 0.25 MB (unpacked, GitHub's build of 2026-12-31).
+- cargo-deny doesn't see less (C) and GoAWK (Go), and of the uutils projects only advisories. The releases of all are looked at every day.
+- Three more unsigned files for antivirus programs to judge, until there is a certificate; signing them is possible and has an order (`docs/release/UNIX_TOOLS.md`). Defender found nothing in the projects' own files on 2026-12-31; ours are not looked at yet. The release files: `myxterm-unix.exe` 23.2 MB, `myxterm-awk.exe` 3.4 MB, `myxterm-less.exe` 0.25 MB (unpacked, GitHub's build of 2026-12-31).
 - 11 to 13 more days of work (estimate): the whole must list between 15 and 17 January 2027. A Beta without `diff -r -w -b` is possible by 14 January.
 
 ## Open
-- The security review; the questions are in section 13.7 of the design.
 - Windows 10 and Server 2022 were not tried.
 - Ctrl+C also ends commands in the background, and `trap … INT` isn't called on Windows: no cheap way was found, the help page says so.

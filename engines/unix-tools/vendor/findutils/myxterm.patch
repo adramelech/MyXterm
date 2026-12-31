@@ -62,8 +62,37 @@ index a095041..071a54a 100644
  [profile.release]
  lto = "fat"
  codegen-units = 1
+diff --git a/src/find/matchers/delete.rs b/src/find/matchers/delete.rs
+index 60446ad..7c7d225 100644
+--- a/src/find/matchers/delete.rs
++++ b/src/find/matchers/delete.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ /*
+  * This file is part of the uutils findutils package.
+  *
+@@ -31,6 +32,19 @@ impl Matcher for DeleteMatcher {
+             return true;
+         }
+ 
++        // Windows drops a dot or a space at the end of a name: `x.`, made by WSL,
++        // would delete `x`.
++        if cfg!(windows)
++            && path.file_name().is_some_and(|name| {
++                let name = name.as_encoded_bytes();
++                name != b".." && (name.ends_with(b".") || name.ends_with(b" "))
++            })
++        {
++            matcher_io.set_exit_code(1);
++            writeln!(&mut stderr(), "Refusing to delete '{path_str}': Windows would take another file").unwrap();
++            return false;
++        }
++
+         match file_info.remove() {
+             Ok(()) => true,
+             // With -ignore_readdir_race, a file that vanished since its
 diff --git a/src/find/matchers/entry.rs b/src/find/matchers/entry.rs
-index 6d0ded6..2471966 100644
+index 6d0ded6..af30459 100644
 --- a/src/find/matchers/entry.rs
 +++ b/src/find/matchers/entry.rs
 @@ -1,3 +1,4 @@
@@ -125,6 +154,21 @@ index 6d0ded6..2471966 100644
                  // Detect broken symlinks and replace them with explicit entries
                  if let (true, Some(path), Some(depth)) = (e.is_not_found(), e.path(), e.depth()) {
                      let link = Self::new(path, depth, Follow::Never);
+@@ -474,6 +504,14 @@ impl WalkEntry {
+     /// Remove this entry, which has to be empty if it is a directory.
+     pub(super) fn remove(&self) -> io::Result<()> {
+         let is_dir = self.file_type().is_dir() && !self.path_is_symlink();
++        // A junction or a link to a folder: Windows deletes the link itself as a folder.
++        #[cfg(windows)]
++        let is_dir = {
++            use std::os::windows::fs::FileTypeExt as _;
++            is_dir
++                || fs::symlink_metadata(self.path())
++                    .is_ok_and(|it| it.file_type().is_symlink_dir())
++        };
+         match (split_long_path(self.path())?, is_dir) {
+             (Some((dir, name)), true) => dir.remove_dir(name),
+             (Some((dir, name)), false) => dir.remove_file(name),
 diff --git a/src/find/matchers/exec.rs b/src/find/matchers/exec.rs
 index 7b4343c..910140d 100644
 --- a/src/find/matchers/exec.rs

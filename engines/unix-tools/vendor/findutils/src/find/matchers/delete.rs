@@ -1,3 +1,4 @@
+// Modified by the MyXterm project; see MYXTERM_PATCH.md.
 /*
  * This file is part of the uutils findutils package.
  *
@@ -29,6 +30,19 @@ impl Matcher for DeleteMatcher {
         // inherits the same behavior, so no reason to buck tradition.
         if path_str == "." {
             return true;
+        }
+
+        // Windows drops a dot or a space at the end of a name: `x.`, made by WSL,
+        // would delete `x`.
+        if cfg!(windows)
+            && path.file_name().is_some_and(|name| {
+                let name = name.as_encoded_bytes();
+                name != b".." && (name.ends_with(b".") || name.ends_with(b" "))
+            })
+        {
+            matcher_io.set_exit_code(1);
+            writeln!(&mut stderr(), "Refusing to delete '{path_str}': Windows would take another file").unwrap();
+            return false;
         }
 
         match file_info.remove() {

@@ -11,6 +11,8 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
 
 1. `UUTILS_PATH_SEPARATOR=slash` makes `grep -r` print `a/b` and not `a\b` on Windows, so that the names survive `| xargs`.
    This is the source part of <https://github.com/uutils/grep/pull/143> by Jeremy Mack (MIT), unchanged.
+   It adds one `unsafe` block (`src/searcher.rs`, `from_encoded_bytes_unchecked`): a name stays valid because only the ASCII
+   byte `\` in it becomes `/`.
 2. `Cargo.toml` without the tests, benches and the program, which are not here.
 
 ## How to leave it

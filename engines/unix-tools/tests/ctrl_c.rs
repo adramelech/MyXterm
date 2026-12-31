@@ -11,9 +11,16 @@ use common::{Console, PROMPT, Place};
 #[track_caller]
 fn stops(place: &Place, line: &str) {
     let mut console = place.console();
-    console.enter(line);
+    begin(&mut console, line);
     std::thread::sleep(Duration::from_millis(1500));
     interrupt(&mut console, line);
+}
+
+/// Types `line` and waits until the shell runs it: a key pressed earlier is only typed ahead.
+#[track_caller]
+fn begin(console: &mut Console, line: &str) {
+    console.enter(&format!("echo beg$((1))un; {line}"));
+    console.wait_for("beg1un");
 }
 
 #[track_caller]
@@ -57,6 +64,27 @@ cases! {
     a_list: "sleep 20; echo tick";
     a_list_with_or: "sleep 20 || echo tick";
     find_with_a_command: "find . -exec sleep 20 ';'; echo tick";
+}
+
+/// Pressed while the program is only just starting: Windows doesn't tell it then.
+#[test]
+fn a_program_that_starts() {
+    let place = Place::new();
+    let mut console = place.console();
+    for wait in (0..60).step_by(3) {
+        let line = "sleep 0; sleep 0; sleep 20";
+        begin(&mut console, line);
+        std::thread::sleep(Duration::from_millis(wait));
+        interrupt(&mut console, line);
+    }
+    // Most of the time one of them is starting.
+    for wait in [300, 307, 315, 324] {
+        let line = "while :; do basename a >x; done; echo tick";
+        console.clear();
+        begin(&mut console, line);
+        std::thread::sleep(Duration::from_millis(wait));
+        interrupt(&mut console, line);
+    }
 }
 
 #[test]

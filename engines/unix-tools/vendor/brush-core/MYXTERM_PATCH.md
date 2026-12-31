@@ -14,13 +14,18 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
    not be stopped at all. Now the program that holds the shell tells it of the key (`interrupt::pressed()`), and the command
    line ends with status 130 as in bash: before the next command, or when the running program has ended from the key. Programs
    that handle Ctrl+C themselves and end normally don't stop a script. Background lists don't look at the key.
+   A program that is just starting isn't told of the key by Windows: the command line ends with one younger than half a
+   second, and one that wasn't attached to the console yet is ended after 0.2 s (`src/processes.rs`, `src/sys/tokio_process.rs`).
    `ExecutionSpawnResult::wait_in_foreground` gives the same wait to a builtin that starts a program.
 2. **Scripts with CRLF line ends** (`src/crlf.rs`, `src/shell/execution.rs`), on Windows only: `\r\n` is read as `\n`.
-3. **Redirects to names that Windows changes** (`src/sys/windows/fs.rs`): `> "file."` would empty `file`; it is an error now.
+3. **Redirects to names that Windows changes** (`src/sys/windows/fs.rs`): `> "file."` would empty `file`; it is an error now,
+   in any part of the name.
    `> /dev/stderr` and the like go to the open file they name (`src/shell/fs.rs`), not to a folder `C:\dev`.
-4. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
+4. **Only full paths in PATH are searched** (`src/sys/windows/fs.rs`): `.`, `bin` or nothing between two `;` would make a name start
+   a file of the current folder. And `./name` is the file of that name, although `name.bat` lies beside it.
+5. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
 
 ## How to leave it
 
 Upstream issue for 1: none that we could take over; <https://github.com/reubeno/brush/pull/1485> solves a part of it in
-another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 and 3 can go upstream as they are.
+another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 to 4 can go upstream as they are.

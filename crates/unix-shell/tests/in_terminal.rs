@@ -86,10 +86,16 @@ fn a_tab_with_the_unix_shell() {
         "got-scp",
     );
     tab.run("ssh -V 2>&1 | tr a-z A-Z", "OPENSSH");
-    // Our commands don't leak into programs that this shell starts.
+    // Our commands don't leak into programs that this shell starts: those find what they find anywhere else (Git's grep
+    // on GitHub's computers).
+    let outside = std::process::Command::new("cmd")
+        .args(["/c", "where grep"])
+        .output()
+        .expect("cmd");
+    let outside = String::from_utf8_lossy(&outside.stdout).lines().count();
     tab.run(
-        "cmd /c 'where grep' >/dev/null 2>&1 || echo no-$((1))-grep-outside",
-        "no-1-grep-outside",
+        "echo $(cmd /c 'where grep' 2>/dev/null | wc -l)-grep-outside",
+        &format!("{outside}-grep-outside"),
     );
 
     tab.0.write(&b"sleep 60\r"[..]);

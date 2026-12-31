@@ -13,7 +13,7 @@ on:
   workflow_call:
     inputs:
       for_release:
-        description: "Only the programs, as packaging/windows/unix-tools/in-release says; format, clippy and tests ran on the push"
+        description: "What a release packs, as packaging/windows/unix-tools/in-release says, with the tests, without a cache; format and clippy ran on the push"
         type: boolean
         default: false
     outputs:
@@ -86,7 +86,9 @@ jobs:
         run: if [ -f "$(cygpath -u "$RUNNER_TEMP")/helpers/LEFT-OUT.txt" ]; then echo MAKE=no; else echo MAKE=yes; fi | tee -a "$GITHUB_ENV"
       - name: Toolchain (from rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
+      # A program that is shipped is built from nothing but the sources.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: ${{ !inputs.for_release }}
         with:
           workspaces: engines/unix-tools
       - name: Format, clippy
@@ -96,12 +98,15 @@ jobs:
           cargo fmt -p myxterm-unix --check
           cargo clippy --all-targets --locked -- -D warnings
       - name: Tests (real console, real drive letter)
-        if: ${{ !inputs.for_release }}
+        if: env.MAKE == 'yes'
         working-directory: engines/unix-tools
         env:
           MYXTERM_UNIX_HELPERS: ${{ runner.temp }}\helpers
         run: cargo test --locked --no-fail-fast
-      # The sums of awk and less go into myxterm-unix.exe, which starts no other files; its own sum goes into the app.
+      # The sums of awk and less go into myxterm-unix.exe, which starts no other files; its own sum goes into the app. Every
+      # sum is taken here from the very files that are packed. With a certificate for Windows two jobs of their own come in
+      # between, as sign-windows (no secret beside a build): one signs awk and less after `helpers` and writes SHA256SUMS
+      # anew, one signs myxterm-unix.exe after this job, and `sha256` is then its output (docs/release/UNIX_TOOLS.md).
       - name: Build (release profile)
         id: build
         if: env.MAKE == 'yes'
@@ -127,7 +132,7 @@ jobs:
           if grep -a -i -q 'vcruntime140\.dll' ../out/myxterm-unix.exe; then echo "::error::myxterm-unix.exe needs VCRUNTIME140.dll"; exit 1; fi
       # crates/unix-shell/tests/in_terminal.rs. This package's build doesn't know the sum: `changed` above is what checks it.
       - name: In MyXterm's own terminal
-        if: ${{ !inputs.for_release }}
+        if: env.MAKE == 'yes'
         env:
           MYXTERM_UNIX_PROGRAMS: ${{ github.workspace }}\engines\unix-tools\out
           MYXTERM_UNIX_REQUIRED: "yes"

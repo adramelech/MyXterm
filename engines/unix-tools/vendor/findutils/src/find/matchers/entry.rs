@@ -504,6 +504,14 @@ impl WalkEntry {
     /// Remove this entry, which has to be empty if it is a directory.
     pub(super) fn remove(&self) -> io::Result<()> {
         let is_dir = self.file_type().is_dir() && !self.path_is_symlink();
+        // A junction or a link to a folder: Windows deletes the link itself as a folder.
+        #[cfg(windows)]
+        let is_dir = {
+            use std::os::windows::fs::FileTypeExt as _;
+            is_dir
+                || fs::symlink_metadata(self.path())
+                    .is_ok_and(|it| it.file_type().is_symlink_dir())
+        };
         match (split_long_path(self.path())?, is_dir) {
             (Some((dir, name)), true) => dir.remove_dir(name),
             (Some((dir, name)), false) => dir.remove_file(name),

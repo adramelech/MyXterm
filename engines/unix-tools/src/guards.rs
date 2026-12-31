@@ -20,10 +20,15 @@ pub fn check(command: &str, app: clap::Command, args: &[OsString]) -> Result<(),
             | "rm"
             | "rmdir"
             | "shred"
+            | "shuf"
+            | "sort"
+            | "split"
             | "tee"
             | "touch"
             | "truncate"
+            | "uniq"
             | "unlink"
+            | "csplit"
     );
     if !writes {
         return Ok(());
@@ -44,8 +49,17 @@ pub fn check(command: &str, app: clap::Command, args: &[OsString]) -> Result<(),
     };
     let flag = |id: &str| matches!(matches.try_get_one::<bool>(id), Ok(Some(true)));
     let operands: Vec<OsString> = positionals.iter().flat_map(|id| raw(id)).collect();
-    let mut named = operands.clone();
-    named.extend(raw("target-directory"));
+    // Only what is written to, where the command also reads files.
+    let named = match command {
+        "sort" | "shuf" => raw("output"),
+        "csplit" => raw("prefix"),
+        "split" | "uniq" => operands.iter().skip(1).cloned().collect(),
+        _ => {
+            let mut named = operands.clone();
+            named.extend(raw("target-directory"));
+            named
+        }
+    };
 
     for name in &named {
         let shown = name.to_string_lossy();
@@ -79,6 +93,15 @@ pub fn check(command: &str, app: clap::Command, args: &[OsString]) -> Result<(),
                     return Err(format!("mv: target '{shown}': Not a directory"));
                 }
             }
+        }
+        // uutils looks only behind a slash: `rm -rf C:.` would empty the current folder of that drive.
+        "rm" if operands
+            .iter()
+            .any(|path| is_dot_on_a_drive(&path.to_string_lossy())) =>
+        {
+            return Err(
+                "rm: refusing to remove '.' or '..' directory on a drive: skipping all".to_owned(),
+            );
         }
         "rm" if flag("recursive") && !flag("no-preserve-root") => {
             if let Some(root) = operands
@@ -150,8 +173,31 @@ fn loses_its_end(path: &str) -> bool {
         .any(|part| !matches!(part, "" | "." | "..") && part.ends_with(['.', ' ']))
 }
 
+/// `C:.`, `C:..` and `C:x/..`: folders that lead somewhere else on another day.
+fn is_dot_on_a_drive(path: &str) -> bool {
+    let mut chars = path.chars();
+    let drive =
+        chars.next().is_some_and(|it| it.is_ascii_alphabetic()) && chars.next() == Some(':');
+    let rest = chars.as_str().trim_end_matches(is_separator);
+    cfg!(windows)
+        && drive
+        && !chars.as_str().starts_with(is_separator)
+        && matches!(rest.rsplit(is_separator).next(), Some("." | ".."))
+}
+
+/// Takes `operands` out of `args`. From the end, where operands are: an option may be spelled like one (`rm -r -- -r`).
+pub fn take_out(args: &mut Vec<OsString>, operands: &[OsString]) {
+    let mut end = args.len();
+    for operand in operands.iter().rev() {
+        if let Some(position) = args[1..end].iter().rposition(|arg| arg == operand) {
+            end = position + 1;
+            args.remove(end);
+        }
+    }
+}
+
 /// Whether `path` is a whole drive or share, however it is written: `Q:`, `Q:/`, `Q:/x/..`, `//server/share`.
-fn is_root(path: &str) -> bool {
+pub fn is_root(path: &str) -> bool {
     if path.is_empty() {
         return false;
     }
@@ -160,15 +206,15 @@ fn is_root(path: &str) -> bool {
         return cfg!(windows) && drive.is_ascii_alphabetic();
     }
     // `absolute` resolves `..` on Windows only.
-    let Ok(mut absolute) = std::path::absolute(path) else {
+    let Ok(absolute) = std::path::absolute(path) else {
         return false;
     };
-    if let Ok(real) = absolute.canonicalize()
-        && !absolute.is_symlink()
-    {
-        absolute = real;
-    }
+    // Both: a drive made by `subst` is really a folder, and a folder can be where a whole drive is mounted.
     absolute.parent().is_none()
+        || (!absolute.is_symlink()
+            && absolute
+                .canonicalize()
+                .is_ok_and(|real| real.parent().is_none()))
 }
 
 #[cfg(test)]
@@ -219,6 +265,32 @@ mod tests {
             "null", "a.nul", "console", "com", "com10", "nul/x", "", "common",
         ] {
             assert!(!is_device(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn dots_on_a_drive() {
+        for path in ["C:.", "c:..", "C:./", r"Q:..\\", "C:x/..", r"C:x\."] {
+            assert_eq!(is_dot_on_a_drive(path), cfg!(windows), "{path}");
+        }
+        for path in [
+            "C:", "C:/", "C:x", "C:.x", "C:...x", ".", "..", "C:/x/..", "/", "",
+        ] {
+            assert!(!is_dot_on_a_drive(path), "{path}");
+        }
+    }
+
+    #[test]
+    fn operands_are_taken_out_and_options_stay() {
+        let words = |line: &str| -> Vec<OsString> { line.split(' ').map(Into::into).collect() };
+        for (line, out, left) in [
+            ("rm -r -- -r x", "-r", "rm -r -- x"),
+            ("rm a -r b a", "a b a", "rm -r"),
+            ("rm a b", "b", "rm a"),
+        ] {
+            let mut args = words(line);
+            take_out(&mut args, &words(out));
+            assert_eq!(args, words(left), "{line}");
         }
     }
 

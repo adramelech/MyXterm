@@ -24,6 +24,12 @@ impl ProcessLauncher for Starter {
             request.args = args;
             request.program.clone_from(program);
         }
+        // cmd can't be in a network folder; it takes `C:\Windows` instead, and `del *.tmp` in the file works there.
+        if is_batch(&request.program) && is_network(&request.working_dir) {
+            return Err(Error::other(
+                "a .bat or .cmd file can't run in a network folder; give the folder a drive letter first (net use)",
+            ));
+        }
         DefaultProcessLauncher.spawn(request)
     }
 }
@@ -37,6 +43,23 @@ fn is_program(path: &Path) -> bool {
                 .iter()
                 .any(|known| extension.eq_ignore_ascii_case(known))
         })
+}
+
+fn is_batch(path: &Path) -> bool {
+    path.extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| {
+            extension.eq_ignore_ascii_case("bat") || extension.eq_ignore_ascii_case("cmd")
+        })
+}
+
+/// `\\server\share\…`, however it is written.
+fn is_network(folder: &Path) -> bool {
+    use std::path::{Component, Prefix};
+    matches!(
+        folder.components().next(),
+        Some(Component::Prefix(prefix)) if matches!(prefix.kind(), Prefix::UNC(..) | Prefix::VerbatimUNC(..))
+    )
 }
 
 /// The arguments for this program that run the script at `path`; `None` if it isn't a script.

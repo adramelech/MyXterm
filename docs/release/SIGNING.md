@@ -33,6 +33,9 @@ What signing does **not** do: a brand-new certificate can still show a SmartScre
 downloads, until reputation accrues. The Store route avoids that. Never tell users to turn SmartScreen or Gatekeeper
 off; "More info → Run anyway" / "Open Anyway" is acceptable for preview builds only.
 
+**The Unix shell's three programs** (`myxterm-unix.exe`, `myxterm-awk.exe`, `myxterm-less.exe`) have to be signed before `myxterm.exe` is built,
+because it knows their sums. The order and the places in the workflow: `docs/release/UNIX_TOOLS.md`, "Signing".
+
 ## Owner steps
 
 ### 1. SignPath Foundation (Windows, free)

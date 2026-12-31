@@ -21,6 +21,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I packaging/windows/x-server/newer.py
-      - name: awk and less beside the Unix shell (docs/release/UNIX_TOOLS.md)
+      - name: The Unix shell's parts, awk and less (docs/release/UNIX_TOOLS.md)
         if: always()
         run: python3 -I packaging/windows/unix-tools/newer.py

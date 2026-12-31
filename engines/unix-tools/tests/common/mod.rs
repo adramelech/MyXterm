@@ -63,25 +63,14 @@ impl Place {
     }
 
     pub fn run_with(&self, args: &[&str], input: &str) -> Done {
-        let mut child = self
-            .command(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .expect("the program starts");
-        // A program that reads nothing closes the pipe first.
-        let _ = child
-            .stdin
-            .take()
-            .expect("stdin")
-            .write_all(input.as_bytes());
-        let output = child.wait_with_output().expect("the program ends");
-        Done {
-            status: output.status.code().unwrap_or(-1),
-            out: String::from_utf8_lossy(&output.stdout).into_owned(),
-            err: String::from_utf8_lossy(&output.stderr).into_owned(),
-        }
+        finish(self.command(args), input)
+    }
+
+    /// Runs one command line in the shell, with these variables besides.
+    pub fn sh_with(&self, line: &str, variables: &[(&str, &str)]) -> Done {
+        let mut command = self.command(&["-c", line]);
+        command.envs(variables.iter().copied());
+        finish(command, "")
     }
 
     /// Runs one command line in the shell.
@@ -100,6 +89,27 @@ impl Place {
     /// The shell at a prompt, in a console.
     pub fn console(&self) -> Console {
         Console::start(self.path())
+    }
+}
+
+fn finish(mut command: Command, input: &str) -> Done {
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("the program starts");
+    // A program that reads nothing closes the pipe first.
+    let _ = child
+        .stdin
+        .take()
+        .expect("stdin")
+        .write_all(input.as_bytes());
+    let output = child.wait_with_output().expect("the program ends");
+    Done {
+        status: output.status.code().unwrap_or(-1),
+        out: String::from_utf8_lossy(&output.stdout).into_owned(),
+        err: String::from_utf8_lossy(&output.stderr).into_owned(),
     }
 }
 

@@ -14,9 +14,15 @@ T=x86_64-w64-mingw32ucrt
 export LC_ALL=C SOURCE_DATE_EPOCH=1797552000
 
 echo "== tools"
-dnf -q -y --setopt=install_weak_deps=False --setopt=tsflags= install ucrt64-gcc ucrt64-crt ucrt64-headers \
+mkdir "$W/tools"
+while read -r sum url; do
+  curl -fsSL --proto '=https' --retry 4 --retry-all-errors --max-time 600 -o "$W/tools/$(basename "$url")" "$url"
+  echo "$sum  $W/tools/$(basename "$url")" | sha256sum --check --quiet
+done < <(grep -v '^#' "$HERE/tools.txt")
+# What makes the file is pinned by tools.txt (no signature there, so no check of one); the helpers around it are Fedora's of today.
+dnf -q -y --setopt=install_weak_deps=False --setopt=tsflags= --setopt=localpkg_gpgcheck=False install "$W"/tools/*.rpm \
   make patch unzip findutils diffutils tar gzip curl perl-interpreter > "$W/dnf.log" 2>&1 || { tail -20 "$W/dnf.log"; exit 1; }
-rpm -q ucrt64-gcc ucrt64-crt
+rpm -q ucrt64-gcc ucrt64-binutils ucrt64-crt
 
 echo "== sources"
 while read -r sum name url; do
@@ -76,11 +82,12 @@ cmp "$W/go/LICENSE" "$HERE/licenses/Go.txt"
 cmp "$W/less/LICENSE" "$HERE/licenses/less.txt"
 runtime=/usr/share/licenses/ucrt64-crt
 {
-  echo "myxterm-awk.exe is GoAWK 1.34.0, https://github.com/benhoyt/goawk, with one change (patches/goawk-shell.patch):"
+  echo "myxterm-awk.exe is GoAWK 1.34.0, https://github.com/benhoyt/goawk, with one change (patches/goawk-windows.patch):"
   echo; cat "$W/goawk/LICENSE.txt"
   echo; echo "It contains the Go standard library and runtime:"; echo; cat "$W/go/LICENSE"
   echo; echo "myxterm-less.exe is less 710, https://www.greenwoodsoftware.com/less/, built without the ways to start other programs:"
   echo; cat "$W/less/LICENSE"
-  echo; echo "It contains parts of the MinGW-w64 runtime ($(rpm -q ucrt64-crt)):"; echo; cat "$runtime"/{COPYING,DISCLAIMER,DISCLAIMER.PD}
+  echo; echo "It contains parts of the MinGW-w64 runtime ($(rpm -q ucrt64-crt)),"
+  echo "and was built with $(rpm -q ucrt64-gcc) and $(rpm -q ucrt64-binutils). The runtime's licence:"; echo; cat "$runtime"/{COPYING,DISCLAIMER,DISCLAIMER.PD}
 } > "$OUT/UNIX-TOOLS-NOTICES.txt"
 (cd "$OUT" && sha256sum myxterm-awk.exe myxterm-less.exe | tee SHA256SUMS)

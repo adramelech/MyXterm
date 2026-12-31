@@ -257,7 +257,19 @@ pub fn run(mut args: Vec<OsString>) -> i32 {
     }
     // Set before anything is started; both commands only read it.
     let _ = findutils::OWN_COMMANDS.set(start::own_command);
-    let code = (applet.run)(args);
+    let _ = sed::sed::in_place::REPLACE_FILE.set(crate::files::replace);
+    let mut code = 0;
+    let mut more = true;
+    if applet.name == "rm" {
+        (code, more) = crate::rm::folders(uu_rm::uu_app(), &mut args);
+    }
+    if more {
+        // The status of a program that Ctrl+C has ended is below zero.
+        code = match (applet.run)(args) {
+            0 => code,
+            other => other,
+        };
+    }
     // `exit` doesn't write out what std still holds.
     let _ = std::io::Write::flush(&mut std::io::stdout());
     code

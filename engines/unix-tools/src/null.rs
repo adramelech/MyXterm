@@ -71,12 +71,13 @@ pub fn device(
             };
             let nulls = before.iter().filter(|name| is_null(name)).count();
             if nulls > 0 {
-                let mut position = 0;
-                // The name of the command stays, whatever it is.
-                args.retain(|arg| {
-                    position += 1;
-                    position == 1 || !is_null(arg)
-                });
+                // Not the value of an option, as in `touch -r nul x`.
+                let names: Vec<_> = before
+                    .iter()
+                    .filter(|name| is_null(name))
+                    .cloned()
+                    .collect();
+                guards::take_out(args, &names);
                 match command {
                     "ls" => (0..nulls).for_each(|_| println!("{NULL}")),
                     "tail" if before.len() == nulls && follows(args) => loop {
@@ -109,7 +110,13 @@ pub fn device(
             args.splice(1..1, others);
         }
         "cp" => {
-            let last = args.len() - 1;
+            // The last one is the target, unless `-t` names it.
+            let into = |arg: &OsString| {
+                let arg = arg.to_string_lossy();
+                arg.starts_with("--target")
+                    || (arg.starts_with('-') && !arg.starts_with("--") && arg.contains('t'))
+            };
+            let last = args.len() - usize::from(!args[1..].iter().any(into));
             for arg in args[1..last].iter_mut().filter(|arg| is_null(arg)) {
                 match empty.get_or_insert_with(EmptyFile::new) {
                     Ok(file) => *arg = file.0.clone().into(),

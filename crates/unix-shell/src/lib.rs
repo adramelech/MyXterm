@@ -8,6 +8,7 @@ use std::fs::{File, OpenOptions};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
+use std::time::SystemTime;
 
 /// What a saved session holds instead of a path: the program's folder is another one in every kind of installation. No
 /// absolute path looks like this, so an earlier MyXterm opens its usual shell and says why.
@@ -41,33 +42,81 @@ struct Checked {
     _open: File,
 }
 
+/// What is known about the program without reading it again.
+enum Known {
+    Ours(Checked),
+    /// Another program, by its path, length and change time.
+    Another(PathBuf, Stamp),
+}
+
+type Stamp = Option<(u64, SystemTime)>;
+
+static KNOWN: Mutex<Option<Known>> = Mutex::new(None);
+
+impl Known {
+    /// The answer for the program at `path`; `None`: it has to be read.
+    fn answer(&self, path: &Path) -> Option<Result<PathBuf, Refusal>> {
+        match self {
+            Self::Ours(it) => (it.path == path).then(|| Ok(it.path.clone())),
+            Self::Another(it, seen) => (it == path && seen.is_some() && stamp(path) == *seen)
+                .then_some(Err(Refusal::Another)),
+        }
+    }
+}
+
+fn stamp(path: &Path) -> Stamp {
+    let file = std::fs::metadata(path).ok()?;
+    Some((file.len(), file.modified().ok()?))
+}
+
 /// Whether the program lies in `folder`, the one with MyXterm's own program. Reads nothing.
 pub fn installed(folder: &Path) -> bool {
     cfg!(windows) && folder.is_absolute() && folder.join(PROGRAM).is_file()
 }
 
-/// The program in `folder` when it is the one that came with this MyXterm. It is read once (23 MB) and then stays open as long as
-/// MyXterm runs, as MyXterm's own program does: what can't change needs no second look.
-pub fn checked(folder: &Path) -> Result<PathBuf, Refusal> {
-    static OURS: Mutex<Option<Checked>> = Mutex::new(None);
-    let mut ours = OURS.lock().unwrap_or_else(PoisonError::into_inner);
-    if let Some(ours) = ours.as_ref().filter(|it| it.path.parent() == Some(folder)) {
-        return Ok(ours.path.clone());
-    }
-    let found = first_check(folder)?;
-    Ok(ours.insert(found).path.clone())
+/// Whether [`checked`] has to read the program first: then it is called off the UI thread. Never waits.
+pub fn unread(folder: &Path) -> bool {
+    let path = folder.join(PROGRAM);
+    // Another thread that holds the lock is reading it now.
+    installed(folder)
+        && KNOWN.try_lock().map_or(true, |known| {
+            known.as_ref().and_then(|it| it.answer(&path)).is_none()
+        })
 }
 
-fn first_check(folder: &Path) -> Result<Checked, Refusal> {
+/// The program in `folder` when it is the one that came with this MyXterm. It is read once (23 MB) and then stays open as long as
+/// MyXterm runs, as MyXterm's own program does: what can't change needs no second look. Another program is read again only
+/// when its length or change time is another.
+pub fn checked(folder: &Path) -> Result<PathBuf, Refusal> {
     if !installed(folder) {
         return Err(Refusal::Missing);
     }
+    let path = folder.join(PROGRAM);
+    let mut known = KNOWN.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(answer) = known.as_ref().and_then(|it| it.answer(&path)) {
+        return answer;
+    }
+    let before = stamp(&path);
+    let found = first_check(&path);
+    let answer = found
+        .as_ref()
+        .map(|it| it.path.clone())
+        .map_err(Clone::clone);
+    *known = match found {
+        Ok(ours) => Some(Known::Ours(ours)),
+        Err(Refusal::Another) => Some(Known::Another(path, before)),
+        Err(_) => None,
+    };
+    answer
+}
+
+fn first_check(path: &Path) -> Result<Checked, Refusal> {
     // A developer's build knows no sum and takes what lies there; a finished one without a sum takes nothing.
     let sum = match SUM {
         None | Some("") if cfg!(debug_assertions) => None,
         sum => Some(sum.unwrap_or_default()),
     };
-    check(folder.join(PROGRAM), sum)
+    check(path.to_path_buf(), sum)
 }
 
 fn check(path: PathBuf, sum: Option<&str>) -> Result<Checked, Refusal> {
@@ -120,6 +169,25 @@ mod tests {
         }
         std::fs::write(&path, "abd").expect("write");
         assert_eq!(check(path, Some(ABC)).err(), Some(Refusal::Another));
+    }
+
+    #[test]
+    fn known_without_reading() {
+        let dir = tempfile::tempdir().expect("a folder");
+        let path = dir.path().join(PROGRAM);
+        std::fs::write(&path, "abc").expect("write");
+        let ours = Known::Ours(check(path.clone(), Some(ABC)).expect("ours"));
+        assert_eq!(ours.answer(&path), Some(Ok(path.clone())));
+        assert_eq!(ours.answer(Path::new("elsewhere")), None);
+        drop(ours);
+        let another = Known::Another(path.clone(), stamp(&path));
+        assert_eq!(another.answer(&path), Some(Err(Refusal::Another)));
+        // A new file has to be read.
+        std::fs::write(&path, "abcd").expect("write");
+        assert_eq!(another.answer(&path), None);
+        std::fs::remove_file(&path).expect("deleted");
+        assert_eq!(another.answer(&path), None);
+        assert_eq!(Known::Another(path.clone(), None).answer(&path), None);
     }
 
     #[test]

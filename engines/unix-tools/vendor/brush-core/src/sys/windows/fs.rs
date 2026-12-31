@@ -81,7 +81,13 @@ pub fn resolve_executable(path: PathBuf) -> Option<PathBuf> {
 /// For example, if the cwd is `C:/` and there's an executable at `C:/tools/my_tool.cmd`, we expect `tools/my_tool`
 /// to resolve to the executable `my_tool.cmd` (assuming `.CMD` is part of `PATHEXT`).
 pub(crate) fn resolve_executable_path(path: PathBuf, working_dir: &Path) -> PathBuf {
-    resolve_executable(working_dir.join(&path)).unwrap_or(path)
+    // `./gradlew` is the script of that name, although `gradlew.bat` lies beside it.
+    // The full path: the shell's folder isn't the one that this process is in, where Windows would look.
+    let full = working_dir.join(&path);
+    if full.is_file() {
+        return full;
+    }
+    resolve_executable(full).unwrap_or(path)
 }
 
 impl crate::sys::fs::PathExt for Path {
@@ -143,8 +149,11 @@ impl crate::sys::fs::PathExt for Path {
 /// Splits a platform-specific PATH-like value into individual paths.
 ///
 /// On Windows, this delegates to [`std::env::split_paths`].
-pub fn split_paths<T: AsRef<OsStr> + ?Sized>(s: &T) -> std::env::SplitPaths<'_> {
-    std::env::split_paths(s)
+///
+/// Entries that aren't full paths are left out: they are common in a Windows PATH (`;;`, `.`), and
+/// each would make a name that is typed start a file of the current folder.
+pub fn split_paths<T: AsRef<OsStr> + ?Sized>(s: &T) -> impl Iterator<Item = PathBuf> + '_ {
+    std::env::split_paths(s).filter(|entry| entry.is_absolute())
 }
 
 /// Opens a null file that will discard all I/O.
@@ -161,9 +170,12 @@ pub fn try_open_special_file(path: &Path) -> Option<Result<std::fs::File, std::i
     if path.ends_with("dev/null") && path.is_absolute() {
         Some(open_null_file().map_err(std::io::Error::other))
     } else if !path.as_os_str().as_encoded_bytes().starts_with(br"\\?\")
-        && path
-            .file_name()
-            .is_some_and(|name| name.as_encoded_bytes().ends_with(b".") || name.as_encoded_bytes().ends_with(b" "))
+        && path.components().any(|part| match part {
+            std::path::Component::Normal(name) => {
+                name.as_encoded_bytes().ends_with(b".") || name.as_encoded_bytes().ends_with(b" ")
+            }
+            _ => false,
+        })
     {
         // `echo x > "file."` would empty `file`.
         Some(Err(std::io::Error::new(

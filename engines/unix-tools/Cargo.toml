@@ -120,7 +120,9 @@ uu_whoami = "=0.13.0"
 uu_yes = "=0.13.0"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Console", "Win32_System_JobObjects"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_JobObjects"] }
+# The same as brush's: whether the window has an administrator's rights.
+check_elevation = "0.3"
 
 [dev-dependencies]
 tempfile = "3"
@@ -150,3 +152,4 @@ codegen-units = 16
 # Our patched copies; scripts/vendor/unix-tools.sh checks each against its upstream (vendor/*/MYXTERM_PATCH.md).
 [patch.crates-io]
 brush-core = { path = "vendor/brush-core" }
+sed = { path = "vendor/sed" }
