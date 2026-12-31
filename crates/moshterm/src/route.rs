@@ -61,7 +61,7 @@ mod system {
 
     #[cfg(any(target_os = "linux", target_os = "android"))]
     fn source() -> io::Result<OwnedFd> {
-        use rustix::net::netlink::{self, SocketAddrNetlink};
+        use rustix::net::netlink::SocketAddrNetlink;
         use rustix::net::{AddressFamily, SocketFlags, SocketType, bind, socket_with};
         /// RTMGRP_IPV4_IFADDR and RTMGRP_IPV6_IFADDR of `linux/rtnetlink.h`.
         const ADDRESSES: u32 = 0x10 | 0x100;
@@ -69,7 +69,8 @@ mod system {
             AddressFamily::NETLINK,
             SocketType::RAW,
             SocketFlags::CLOEXEC,
-            Some(netlink::ROUTE),
+            // NETLINK_ROUTE, which is 0.
+            None,
         )?;
         bind(&s, &SocketAddrNetlink::new(0, ADDRESSES))?;
         Ok(s)
