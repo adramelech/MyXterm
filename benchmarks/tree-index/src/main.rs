@@ -141,6 +141,7 @@ fn main() {
         collapsed: &none,
         local: true,
         ssh_config: true,
+        sessions_first: false,
         new_folder_in: None,
         heading_of: None,
         folded: &[],

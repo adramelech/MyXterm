@@ -282,7 +282,13 @@ fn a_restore_needs_to_be_alone_on_the_profile() {
     });
     let (held, s) = h.start(T0 + 2, Duration::from_secs(10));
     ending.join().unwrap();
-    assert_eq!(s, Start::Restored(Restored { created: T0 }));
+    assert_eq!(
+        s,
+        Start::Restored(Restored {
+            created: T0,
+            icons: Vec::new()
+        })
+    );
     assert_eq!(get(&d, "sessions.toml"), sessions);
     // It is in use from then on.
     h.stage(&Snapshot::read(&p).unwrap()).unwrap();
@@ -350,4 +356,54 @@ fn a_damaged_settings_file_makes_no_backup_and_is_named() {
     let e = h.snapshot(Reason::Automatic, T0).unwrap_err();
     assert!(e.to_string().ends_with("sessions.toml is damaged"), "{e}");
     assert_eq!(h.list(&[]).unwrap().0, []);
+}
+
+/// SESS-127: an exported file brings the pictures along; the restore hands them to the app.
+#[test]
+fn an_exported_file_carries_the_own_icons() {
+    let (d, h) = profile();
+    let icon = |name: &str, len| Icon {
+        name: name.into(),
+        png: vec![7; len],
+    };
+    let plain = Snapshot::take(d.path(), "x", Reason::Manual, T0).unwrap();
+    let text = String::from_utf8(plain.to_bytes().unwrap()).unwrap();
+    assert!(!text.contains("icons"), "as before without any");
+    let s = plain.clone().with_icons(vec![
+        icon("own-0123456789abcdef Rack.png", 300),
+        icon("own-0123456789abcdee.png", MAX_ICON + 1),
+    ]);
+    let back = Snapshot::parse(&s.to_bytes().unwrap()).unwrap();
+    assert_eq!(back, s);
+    assert_eq!(back.icons, [icon("own-0123456789abcdef Rack.png", 300)]);
+    assert!(back.same_files(&plain));
+
+    h.stage(&back).unwrap();
+    let (_held, start) = h.start(T0 + 60, Duration::ZERO);
+    let Start::Restored(r) = start else {
+        panic!("{start:?}");
+    };
+    assert_eq!(r.icons, back.icons);
+}
+
+#[test]
+fn icons_that_are_no_icons_make_the_file_unusable() {
+    let (d, _h) = profile();
+    let s = Snapshot::take(d.path(), "x", Reason::Manual, T0).unwrap();
+    let with = |icon: serde_json::Value| {
+        let mut v = serde_json::to_value(&s).unwrap();
+        v["icons"] = serde_json::json!([icon]);
+        Snapshot::parse(&serde_json::to_vec(&v).unwrap())
+    };
+    let name = "own-0123456789abcdef.png";
+    assert!(with(serde_json::json!({"name": name, "png": "AAAA"})).is_ok());
+    let long = "A".repeat(MAX_ICON * 2);
+    for odd in [
+        serde_json::json!({"name": name, "png": "not base64!"}),
+        serde_json::json!({"name": name, "png": long}),
+        serde_json::json!({"name": "x".repeat(MAX_ICON_NAME + 1), "png": "AAAA"}),
+        serde_json::json!({"name": name, "png": "AAAA", "path": "/etc/passwd"}),
+    ] {
+        assert!(matches!(with(odd), Err(Error::Invalid(_))));
+    }
 }

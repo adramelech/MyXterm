@@ -4,6 +4,7 @@
 //! Every word comes from the record's types. An error's own text never gets in here, so a password or a prompt can't.
 
 use myxterm_l10n::tr;
+use myxterm_ssh::knock::NotKnocked;
 use myxterm_ssh::timeline::{
     Algorithms, Attempt, HopRecord, Outcome, Reason, Role, StepKind, StepRecord,
 };
@@ -15,6 +16,7 @@ pub const KEPT: usize = 5;
 pub fn step_name(k: StepKind) -> &'static str {
     match k {
         StepKind::Dns => tr!(ctx = "connection step", "name lookup"),
+        StepKind::Knock => tr!(ctx = "connection step", "port knocking"),
         StepKind::Tcp => tr!(ctx = "connection step", "TCP connection"),
         StepKind::Proxy => tr!(ctx = "connection step", "proxy"),
         StepKind::JumpChannel => {
@@ -27,6 +29,18 @@ pub fn step_name(k: StepKind) -> &'static str {
         StepKind::Pty => tr!(ctx = "connection step", "terminal request"),
         StepKind::Shell => tr!(ctx = "connection step", "shell"),
         StepKind::Sftp => "SFTP", // l10n: not-ui protocol name
+    }
+}
+
+pub fn not_knocked(why: NotKnocked) -> &'static str {
+    match why {
+        NotKnocked::Proxy => tr!("Not knocked: the connection goes through a proxy."),
+        NotKnocked::Jump => tr!("Not knocked: the connection goes through another host."),
+        NotKnocked::AlreadyOpen => {
+            tr!(
+                "Not knocked again: another connection to this host is open, and the port still was."
+            )
+        }
     }
 }
 
@@ -232,8 +246,20 @@ pub fn lines(attempts: &[Attempt], open: impl Fn(usize) -> bool) -> Vec<Line> {
         let longest = steps.map(|s| s.duration).max().unwrap_or_default();
         for h in &a.hops {
             out.push(Line::Hop(hop_text(h)));
+            if let Some(why) = h.not_knocked {
+                out.push(Line::Note(not_knocked(why).into()));
+            }
             for s in &h.steps {
                 out.push(step_line(s, longest));
+                if h.terrapin && s.kind == StepKind::KeyExchange {
+                    out.push(Line::Note(
+                        tr!(
+                            safety,
+                            "Somebody on the way could remove messages at the start of this connection unseen (the Terrapin attack). What you type and read stays secret. An update of the server's SSH software closes it."
+                        )
+                        .into(),
+                    ));
+                }
                 if let Outcome::Failed(Reason::NoCommon(n)) = &s.outcome {
                     let list = |v: &[String]| match v {
                         [] => "\u{2014}".to_string(),
@@ -306,6 +332,8 @@ pub(crate) mod tests {
             port: 22,
             user: "ops".into(),
             steps,
+            terrapin: false,
+            not_knocked: None,
         }
     }
 
@@ -400,6 +428,17 @@ pub(crate) mod tests {
                 .unwrap()
                 .ends_with("edge.example: sign-in refused")
         );
+        assert!(!said.iter().any(|l| l.contains("Terrapin")));
+        // Said once, below the key exchange of the host it is about.
+        a.hops[0].terrapin = true;
+        let rows = lines(&[a.clone()], |_| true);
+        let at: Vec<_> = (rows.iter().enumerate())
+            .filter(|(_, l)| l.spoken().contains("Terrapin"))
+            .map(|(i, l)| (i, matches!(l, Line::Note(_))))
+            .collect();
+        assert_eq!(at, [(4, true)]);
+        assert!(rows[3].spoken().starts_with("key exchange"));
+        assert_eq!(a.report(false).matches("Terrapin").count(), 1);
         let shares: Vec<f32> = (rows.iter())
             .filter_map(|l| match l {
                 Line::Step { share, .. } => Some(*share),

@@ -27,7 +27,7 @@ tells you: [SSH host keys](HOST_KEYS.md).
 - Drag a tab out of the window and it gets a window of its own; drag it back when you like. Nothing reconnects. In a
   maximized window drop it on **New window** at the right end of the tabs.
 - Files of an SSH host: the Files panel at the right side of its tab. Drag files in, or
-  [paste them into the terminal](PASTE_FILES.md).
+  [paste them into the terminal](PASTE_FILES.md). You want it on the left? Settings > Files > **Files panel position**.
 - A coloured strip above a terminal says which host it is. Mark a session as PROD when you edit it, and MyXterm asks
   before risky steps there.
 

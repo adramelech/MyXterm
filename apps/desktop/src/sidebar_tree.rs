@@ -73,6 +73,7 @@ type RowsKey = (
     Option<Vec<String>>,
     bool,
     Option<Vec<String>>,
+    bool,
 );
 
 /// A drag's origin and what it moves: (session id, folder) pairs and top-most folders.
@@ -252,6 +253,8 @@ pub(super) struct TreeState {
     pub locked: bool,
     /// The `~/.ssh/config` group is in the tree (Settings → Hosts, issue #342).
     pub show_ssh_config: bool,
+    /// Sessions above the folders at every level (Settings → Hosts).
+    pub sessions_first: bool,
     /// Groups of which only the header shows ([`Group::fold_id`]).
     pub folded: Vec<String>,
 }
@@ -302,6 +305,7 @@ impl TreeState {
             icon_pick: None,
             locked: settings.lock_arrangement,
             show_ssh_config: settings.show_ssh_config,
+            sessions_first: settings.sessions_first,
             folded: settings.folded_groups.clone(),
         }
     }
@@ -389,6 +393,7 @@ impl Workspace {
             new_in,
             self.tree.show_ssh_config,
             heading_of,
+            self.tree.sessions_first,
         );
         if self.tree.rows_of.as_ref() != Some(&rows_key) {
             self.tree.rows = st::rows(
@@ -400,6 +405,7 @@ impl Workspace {
                     new_folder_in: rows_key.4.as_deref(),
                     heading_of: rows_key.6.as_deref(),
                     ssh_config: self.tree.show_ssh_config,
+                    sessions_first: self.tree.sessions_first,
                     folded: &self.tree.folded,
                 },
             );

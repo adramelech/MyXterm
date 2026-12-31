@@ -26,6 +26,9 @@ time". They are gone when you close the tab.
 - Time spent waiting for you (a password, a new host key) isn't in the step's time. It is written after it.
 - If both sides have no algorithm in common, the list names what MyXterm and what the server offered. Old network gear often
   needs the session's legacy algorithms.
+- A line about the **Terrapin attack** below the key exchange means that the server's SSH software is from before December 2023
+  or hasn't got the fix: somebody on the way could remove messages at the start of the connection unseen. What you type and
+  read stays secret. An update of the server closes it; nothing needs to be changed in MyXterm.
 - Behind a jump host or a proxy, the lookup and the TCP connection are made by that machine. MyXterm sees them as one step.
 - A tab duplicated on the same connection shows the steps of the connection it shares, and says so.
 

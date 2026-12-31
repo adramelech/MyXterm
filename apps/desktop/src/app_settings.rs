@@ -434,6 +434,12 @@ pub struct Settings {
     /// the tree: those hosts are still found by the command box and the palette.
     #[serde(default = "yes")]
     pub show_ssh_config: bool,
+    /// In the Sessions tree a folder's sessions stand above its sub-folders instead of below them.
+    #[serde(default)]
+    pub sessions_first: bool,
+    /// The Hosts page's cards are grouped by the whole folder path instead of the top folder.
+    #[serde(default)]
+    pub hosts_by_path: bool,
     /// "RDP client" (PROTO-003): MyXterm's own RDP tab (default) or the system's RDP app. A session's own "Open in"
     /// choice wins over this. The older `rdp_in_tab` switch (default off) is no longer read.
     #[serde(default)]
@@ -938,6 +944,8 @@ impl Default for Settings {
             folded_groups: Vec::new(),
             lock_arrangement: false,
             show_ssh_config: true,
+            sessions_first: false,
+            hosts_by_path: false,
             rdp_client: RdpClient::Builtin,
             vnc_client: VncClient::Builtin,
             copy_on_select: false,

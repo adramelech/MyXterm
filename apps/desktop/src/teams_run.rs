@@ -584,6 +584,7 @@ impl Workspace {
             if asked {
                 self.forward_consent.save()?;
             }
+            knock_first::forget(&rerouted)?;
         }
         let store = (self.store.as_mut())
             .ok_or_else(|| tr!("The saved sessions can't be read.").to_owned())?;

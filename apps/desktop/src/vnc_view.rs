@@ -1182,6 +1182,9 @@ impl VncView {
         if v.ssh.ask_sign_in || crate::connect::seen_once(v).is_err() {
             return Err(TunnelEnd::ViaAsks);
         }
+        if v.ssh.knock.is_some() {
+            return Err(TunnelEnd::ViaKnocks);
+        }
         let jump = v.jump.as_deref().is_some_and(|j| !j.trim().is_empty());
         if let Some(w) = policy::jump_refused(cfg!(windows), self.portable(), jump) {
             return Err(TunnelEnd::ViaJump(w));

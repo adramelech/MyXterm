@@ -285,6 +285,16 @@ impl Workspace {
             std::mem::replace(&mut *s, Start::Nothing)
         });
         self.say_start(&start, cx);
+        if let Start::Restored(r) = start
+            && !r.icons.is_empty()
+        {
+            let kept = cx.background_spawn(async move { crate::own_icons::take_in(r.icons) });
+            cx.spawn(async move |_, cx| {
+                kept.await;
+                cx.update(|cx| crate::own_icons::load(cx).detach());
+            })
+            .detach();
+        }
         cx.on_next_frame(window, |ws, _, cx| ws.backups_first_frame(cx));
     }
 
@@ -534,8 +544,10 @@ impl Workspace {
         };
         let now = crate::file_list::now_secs();
         let take = cx.background_spawn(async move {
-            Snapshot::take(&data, crate::about::version(), Reason::Manual, now)
-                .and_then(|s| s.to_bytes())
+            Snapshot::take(&data, crate::about::version(), Reason::Manual, now).and_then(|s| {
+                let icons = crate::own_icons::used_in(s.text("sessions.toml").unwrap_or_default());
+                s.with_icons(icons).to_bytes()
+            })
         });
         cx.spawn(async move |this, cx| {
             let bytes = take.await;

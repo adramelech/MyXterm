@@ -37,6 +37,19 @@ pub struct HomeOrder {
     imported: Vec<u32>,
 }
 
+/// The heading of the Hosts page's group a session in `folder` belongs to: the top folder, or the whole path.
+pub fn hosts_group<'a>(
+    folder: &'a [String],
+    by_path: bool,
+    other: &'a str,
+) -> std::borrow::Cow<'a, str> {
+    match folder {
+        [] => other.into(),
+        [_, _, ..] if by_path => folder.join(" / ").into(),
+        [top, ..] => top.into(),
+    }
+}
+
 impl HomeOrder {
     /// Brings the rows up to date; does nothing when neither the hosts (`key`) nor the filter changed.
     pub fn refresh(&mut self, key: HostsKey, filter: &str, saved: &[Entry], imported: &[Entry]) {
@@ -376,6 +389,19 @@ mod tests {
     }
 
     /// P1-9: the cached order is the order the page computed per frame before, for every filter.
+    #[test]
+    fn the_hosts_page_groups_by_the_top_folder_or_the_whole_path() {
+        let f: Vec<String> = ["Lab", "kvm"].map(String::from).into();
+        for (folder, by_path, heading) in [
+            (&f[..], false, "Lab"),
+            (&f[..], true, "Lab / kvm"),
+            (&f[..1], true, "Lab"),
+            (&[], true, "Other hosts"),
+        ] {
+            assert_eq!(hosts_group(folder, by_path, "Other hosts"), heading);
+        }
+    }
+
     #[test]
     fn hosts_page_order_is_the_old_order() {
         for seed in [1, 2, 3] {

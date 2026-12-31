@@ -9,7 +9,7 @@ can be undone. Nothing is sent anywhere. The list is in **Settings › Backups**
 |---|---|
 | Saved sessions and folders, tunnels, snippets, workspaces and templates, environment labels, changed shortcuts, settings | Passwords, passphrases, private keys, one-time code keys (they are in your system's keychain) |
 | | The list of saved credentials, known host keys, certificate pins, and what AI agents may do |
-| | The pictures of your own icons (the folder `icons` beside your settings: copy it yourself) |
+| The pictures of your own icons, in a file you export, as far as sessions and folders use them | |
 
 Known host keys and agent permissions are left out on purpose: an old copy could undo a decision about security. For the
 same reason a restore never turns AI agents on or off.
@@ -23,6 +23,9 @@ same reason a restore never turns AI agents on or off.
 If nothing has changed since the newest backup, no new one is made. The newest 20 stay, and one a day for 30 more days;
 this counts for all of them, also for those you made yourself. **Export backup…** makes a file that stays until you
 delete it.
+
+These backups don't have the pictures of your own icons, which stay in the folder `icons` beside your settings. A file you
+export has them.
 
 The files are in the folder `history` beside your settings ([where that is](DATA_LOCATIONS.md)). Each is checked when it
 is written, and has a checksum. A damaged one is counted under the list and can't be restored.
@@ -47,7 +50,7 @@ sessions.
 ## Export and restore from a file
 
 **Export backup…** writes the present state to one `.json` file, for example to move to another computer. It has no
-passwords in it, but anyone who has the file can read host names, user names, notes and snippets. **Restore from a file…**
+passwords in it, but anyone who has the file can read host names, user names, notes and snippets, and see your own icons. **Restore from a file…**
 works like a restore from the list. Do it only with a file you trust: a backup can hold commands and programs that MyXterm
 runs, for example an editor or a snippet.
 

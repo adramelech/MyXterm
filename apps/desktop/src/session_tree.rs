@@ -3,7 +3,7 @@
 //! recursive counts, and each entry's lower-cased search text is computed here once, so a filter keystroke is a
 //! scan of precomputed strings.
 //!
-//! Order (R1 §1.2): folders first, then sessions, at every level; case-insensitive natural order (`sw-2` before
+//! Order (R1 §1.2): folders first, then sessions, at every level (or the other way round, [`ViewOpts::sessions_first`]); case-insensitive natural order (`sw-2` before
 //! `sw-10`). Collapse state lives outside `sessions.toml` (settings), keyed by folder path.
 //!
 //! Pure data: no GPUI, so the 10k-session benchmark (`benchmarks/tree-index`) compiles this file as is.
@@ -372,6 +372,8 @@ pub struct ViewOpts<'a> {
     pub heading_of: Option<&'a [String]>,
     /// The `~/.ssh/config` group is shown (issue #342: some people want only their saved sessions here).
     pub ssh_config: bool,
+    /// At every level the sessions stand above the folders instead of below them.
+    pub sessions_first: bool,
     /// Groups of which only the header shows ([`Group::fold_id`]). A filter shows its matches in them all the same.
     pub folded: &'a [String],
 }
@@ -447,16 +449,24 @@ pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
         if o.new_folder_in.is_some_and(<[String]>::is_empty) {
             out.push(Row::NewFolder { depth: 0 });
         }
-        // Folders first, then sessions, at every level: emit a folder, its subtree, then the next folder; the
+        // Folders first, then sessions, at every level (unless `sessions_first`): emit a folder, its subtree, then the next folder; the
         // level's sessions follow its last folder. An explicit stack keeps deep trees off the call stack.
         enum Step {
             Folder(u32, u16),
             Sessions(Option<u32>, u16),
         }
-        let mut steps: Vec<Step> = vec![Step::Sessions(None, 0)];
-        for f in ix.root_folders.iter().rev() {
-            steps.push(Step::Folder(*f, 0));
-        }
+        let mut steps: Vec<Step> = Vec::new();
+        let level = |steps: &mut Vec<Step>, of, folders: &[u32], depth| {
+            // The last one pushed comes first.
+            if !o.sessions_first {
+                steps.push(Step::Sessions(of, depth));
+            }
+            steps.extend(folders.iter().rev().map(|f| Step::Folder(*f, depth)));
+            if o.sessions_first {
+                steps.push(Step::Sessions(of, depth));
+            }
+        };
+        level(&mut steps, None, &ix.root_folders, 0);
         while let Some(step) = steps.pop() {
             match step {
                 Step::Folder(f, depth) => {
@@ -482,10 +492,7 @@ pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
                         out.push(Row::NewFolder { depth: depth + 1 });
                     }
                     if expanded {
-                        steps.push(Step::Sessions(Some(f), depth + 1));
-                        for c in node.folders.iter().rev() {
-                            steps.push(Step::Folder(*c, depth + 1));
-                        }
+                        level(&mut steps, Some(f), &node.folders, depth + 1);
                     }
                 }
                 Step::Sessions(of, depth) => {
@@ -854,6 +861,7 @@ mod tests {
                 new_folder_in: None,
                 heading_of: None,
                 ssh_config: true,
+                sessions_first: false,
                 folded: &[],
             },
         )
@@ -926,6 +934,41 @@ mod tests {
         assert_eq!(ix.folder(&path(&["DC", "Empty"])).expect("empty").total, 0);
     }
 
+    /// A user's wish: a session such as the host itself above the folders with what runs on it, at every level.
+    #[test]
+    fn sessions_can_stand_above_the_folders() {
+        let entries = vec![
+            e("pve-01", &["Lab"]),
+            e("vm1", &["Lab", "kvm"]),
+            e("ct1", &["Lab", "lxc"]),
+            e("top", &[]),
+        ];
+        let ix = Index::build(&entries, &folders_of(&entries, &[]), &[]);
+        let r = |filter| {
+            let rows = rows(
+                &ix,
+                &ViewOpts {
+                    filter,
+                    collapsed: &HashSet::new(),
+                    local: false,
+                    new_folder_in: None,
+                    heading_of: None,
+                    ssh_config: true,
+                    sessions_first: true,
+                    folded: &[],
+                },
+            );
+            render(&ix, &entries, &rows)
+        };
+        assert_eq!(
+            r(""),
+            [
+                "top", "Lab/", "  pve-01", "  kvm/", "    vm1", "  lxc/", "    ct1"
+            ]
+        );
+        assert_eq!(r("ct1"), ["Lab/", "  lxc/", "    ct1"]);
+    }
+
     #[test]
     fn natural_order_compares_numbers_by_value_and_ignores_case() {
         let mut v = vec![
@@ -978,6 +1021,7 @@ mod tests {
                 new_folder_in: Some(&dc),
                 heading_of: None,
                 ssh_config: true,
+                sessions_first: false,
                 folded: &[],
             },
         );
@@ -1042,6 +1086,7 @@ mod tests {
                     new_folder_in: None,
                     heading_of: None,
                     ssh_config: true,
+                    sessions_first: false,
                     folded: &[],
                 },
             );
@@ -1054,6 +1099,7 @@ mod tests {
                     new_folder_in: None,
                     heading_of: None,
                     ssh_config: false,
+                    sessions_first: false,
                     folded: &[],
                 },
             );
@@ -1274,6 +1320,7 @@ mod tests {
                 new_folder_in: None,
                 heading_of: None,
                 ssh_config: true,
+                sessions_first: false,
                 folded: &[],
             },
         )
@@ -1377,6 +1424,7 @@ mod tests {
                     new_folder_in: None,
                     heading_of: None,
                     ssh_config: true,
+                    sessions_first: false,
                     folded,
                 },
             )

@@ -21,6 +21,8 @@
 
 #![forbid(unsafe_code)]
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use myxterm_paths::store;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -42,6 +44,10 @@ const FORMAT: &str = "myxterm-backup";
 const VERSION: u32 = 1;
 /// Largest backup file read: 10,000 sessions are about 5 MB.
 pub const MAX_BYTES: u64 = 128 << 20;
+/// The user's own icons in an exported file: how many, how large one can be, and the longest name.
+const MAX_ICONS: usize = 1000;
+const MAX_ICON: usize = 64 * 1024;
+const MAX_ICON_NAME: usize = 200;
 /// Automatic snapshots kept whatever their age.
 const KEEP_NEWEST: usize = 20;
 /// After those, the newest of each day, for this many days.
@@ -107,6 +113,31 @@ struct File {
     text: String,
 }
 
+/// One of the user's own icons (SESS-127), for a computer that doesn't have it. Whoever takes it in checks the picture.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Icon {
+    /// Its file name in the `icons` folder.
+    pub name: String,
+    #[serde(serialize_with = "to_base64", deserialize_with = "from_base64")]
+    pub png: Vec<u8>,
+}
+
+impl std::fmt::Debug for Icon {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Icon({:?}, {} bytes)", self.name, self.png.len())
+    }
+}
+
+fn to_base64<S: serde::Serializer>(png: &[u8], s: S) -> Result<S::Ok, S::Error> {
+    s.serialize_str(&BASE64.encode(png))
+}
+
+fn from_base64<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<u8>, D::Error> {
+    let text = String::deserialize(d)?;
+    BASE64.decode(text).map_err(serde::de::Error::custom)
+}
+
 /// The settings files at one moment.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Snapshot {
@@ -118,6 +149,9 @@ pub struct Snapshot {
     pub app: String,
     pub reason: Reason,
     files: Vec<File>,
+    /// Only in a file the user exports: on this computer the pictures are never deleted. An older MyXterm passes over them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    icons: Vec<Icon>,
 }
 
 /// What a snapshot holds, for a list. `None`: that file isn't in it, and a restore leaves the present one.
@@ -139,6 +173,12 @@ fn hex(bytes: &[u8]) -> String {
         let _ = write!(s, "{b:02x}");
     }
     s
+}
+
+impl Icon {
+    fn fits(&self) -> bool {
+        self.png.len() <= MAX_ICON && self.name.len() <= MAX_ICON_NAME
+    }
 }
 
 impl Snapshot {
@@ -169,7 +209,16 @@ impl Snapshot {
             app: app.chars().take(40).collect(),
             reason,
             files,
+            icons: Vec::new(),
         })
+    }
+
+    /// With the pictures its sessions and folders use. More than a file can hold are left out.
+    pub fn with_icons(mut self, icons: Vec<Icon>) -> Snapshot {
+        self.icons = icons;
+        self.icons.retain(Icon::fits);
+        self.icons.truncate(MAX_ICONS);
+        self
     }
 
     /// Reads a backup and checks everything: format, version, names, sums, and that each file is TOML.
@@ -192,6 +241,9 @@ impl Snapshot {
             serde_json::from_slice(bytes).map_err(|_| bad("its contents are damaged"))?;
         if s.files.is_empty() {
             return Err(bad("it holds no settings"));
+        }
+        if s.icons.len() > MAX_ICONS || !s.icons.iter().all(Icon::fits) {
+            return Err(bad("its icons are too many or too large"));
         }
         for (i, f) in s.files.iter().enumerate() {
             if !FILES.contains(&f.name.as_str()) || s.files[..i].iter().any(|g| g.name == f.name) {
@@ -311,6 +363,8 @@ fn keep_settings(restored: &str, present: &Path) -> String {
 pub struct Restored {
     /// When the restored snapshot was made.
     pub created: u64,
+    /// The own icons in it, for the caller to check and to keep.
+    pub icons: Vec<Icon>,
 }
 
 /// What [`History::start`] did.
@@ -575,7 +629,10 @@ impl History {
             store::write_atomic(&p, text.as_bytes(), true).map_err(|e| io(&p, e))?;
         }
         self.cancel_staged()?;
-        Ok(Some(Restored { created: s.created }))
+        Ok(Some(Restored {
+            created: s.created,
+            icons: s.icons,
+        }))
     }
 
     /// Copies the present files as they are into `history/before-restore-<time>/`.

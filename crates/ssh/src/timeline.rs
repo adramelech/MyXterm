@@ -42,6 +42,8 @@ pub enum Role {
 pub enum StepKind {
     /// Looking the name up. Not there for an address, nor behind a jump host or a proxy, which look it up themselves.
     Dns,
+    /// Port knocking: how many and which ports is not recorded.
+    Knock,
     Tcp,
     /// The proxy's own handshake: its sign-in and its connection to the first host. With a proxy command, starting it.
     Proxy,
@@ -63,6 +65,7 @@ impl StepKind {
     pub fn name(self) -> &'static str {
         match self {
             StepKind::Dns => "name lookup",
+            StepKind::Knock => "port knocking",
             StepKind::Tcp => "TCP connection",
             StepKind::Proxy => "proxy",
             StepKind::JumpChannel => "connection from the previous host",
@@ -358,6 +361,10 @@ pub struct HopRecord {
     pub user: String,
     /// In their order; empty for a hop that wasn't reached.
     pub steps: Vec<StepRecord>,
+    /// The server knows no strict key exchange, so the start of the connection is open to the Terrapin attack.
+    pub terrapin: bool,
+    /// The session has a row of ports for this host, and it was not used.
+    pub not_knocked: Option<crate::knock::NotKnocked>,
 }
 
 impl HopRecord {
@@ -465,6 +472,14 @@ impl Attempt {
             let _ = writeln!(out, "  {}{kind}", hop.title(names));
             if hop.steps.is_empty() {
                 out.push_str("    not reached\n");
+            }
+            if hop.terrapin {
+                out.push_str(
+                    "    no strict key exchange: open to the Terrapin attack (CVE-2023-48795)\n",
+                );
+            }
+            if let Some(why) = hop.not_knocked {
+                let _ = writeln!(out, "    not knocked: {}", why.words());
             }
             for s in &hop.steps {
                 let _ = write!(
@@ -701,6 +716,23 @@ impl Recorder {
         new
     }
 
+    /// What the key exchange with `place` came to.
+    pub(crate) fn terrapin(&self, place: Place, open: bool) {
+        let Some(mut inner) = self.lock() else { return };
+        let hop = inner.index(place);
+        if let Some(h) = inner.attempt.hops.get_mut(hop) {
+            h.terrapin = open;
+        }
+    }
+
+    pub(crate) fn not_knocked(&self, place: Place, why: crate::knock::NotKnocked) {
+        let Some(mut inner) = self.lock() else { return };
+        let hop = inner.index(place);
+        if let Some(h) = inner.attempt.hops.get_mut(hop) {
+            h.not_knocked = Some(why);
+        }
+    }
+
     /// The way to the target, before the first step. `proxy`: its kind, host and port.
     pub(crate) fn route(&self, proxy: Option<(&'static str, &str, u16)>, hops: &[HopLabel]) {
         let Some(mut inner) = self.lock() else { return };
@@ -710,6 +742,8 @@ impl Recorder {
             port,
             user: user.chars().take(255).collect(),
             steps: Vec::new(),
+            terrapin: false,
+            not_knocked: None,
         };
         let proxy = proxy.map(|(kind, host, port)| hop(Role::Proxy(kind), host, port, ""));
         let hosts = hops.iter().map(|h| {
