@@ -314,6 +314,17 @@ pub(crate) fn sending(left: usize) -> Option<StripNote> {
     Some(note)
 }
 
+/// The same while the host doesn't confirm: the paste waits, and goes on by itself if the host answers soon.
+pub(crate) fn paste_waits(state: &State, left: usize) -> Option<StripNote> {
+    let State::NotConfirmed(d) = state else {
+        return None;
+    };
+    let mut note = sending(left)?;
+    let first = tr!(safety, "Not confirmed for {time}.", time = time(*d));
+    note.text = format!("{first} {}", note.text);
+    Some(note)
+}
+
 pub(crate) fn stopped(left: usize) -> String {
     tr!(
         "The paste stopped. Its last {n} bytes weren't sent; what was sent before may still arrive.",
@@ -440,7 +451,10 @@ impl TerminalView {
 
     pub(crate) fn mosh_strip(&self) -> Option<StripNote> {
         let m = self.mosh.as_ref().filter(|_| !self.exited())?;
-        strip(&m.live.state(), &self.mosh_host(), m.cut).or_else(|| sending(m.live.sending()?))
+        let (state, left) = (m.live.state(), m.live.sending());
+        left.and_then(|n| paste_waits(&state, n))
+            .or_else(|| strip(&state, &self.mosh_host(), m.cut))
+            .or_else(|| sending(left?))
     }
 
     /// Keys while a paste is still going out: they would come after it, much later on a slow line. So they are held

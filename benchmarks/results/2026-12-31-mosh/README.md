@@ -45,10 +45,13 @@ quick attempts and, twice, a new socket.
 | 0 % | 100 ms | 9 of 9 | 0.97 s | 1.02 s |
 | 0 % | 200 ms | 9 of 9 | 1.98 s | 2.01 s |
 | 2 % | 40 ms | 9 of 9 | 1.04 s | 1.27 s |
-| 10 % | 40 ms | 6 of 9 | 3.72 s | cut off |
+| 10 % | 40 ms | 9 of 9 | 3.38 s | 8.11 s |
+| 20 % | 40 ms | 9 of 9 | 6.84 s | 11.06 s |
+| 30 % | 40 ms | 9 of 9 | 10.62 s | 14.38 s |
 
-A paste ends when the host confirms nothing for a second (more on slow lines); the rest is dropped, never sent later. That is what
-happened in the runs that didn't arrive whole: what arrived was always its beginning, without a gap.
+This is the simulated line and the fake server of the tests, with a clock of its own. The first version of the client ended a paste
+when nothing was confirmed for a second: at 10 % loss 3 of 9 were cut off. Now a paste waits, and ends only after 6.5 s without a
+confirmation. Real servers, with the original client beside ours: job `mosh-interop`.
 
 Not measured: the app itself with Mosh tabs, drawing in the window, a real network, a battery. Windows and Linux: `mosh-cost` in
 GitHub Actions, on shared machines; its numbers aren't in this file.

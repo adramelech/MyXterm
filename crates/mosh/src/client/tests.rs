@@ -276,11 +276,59 @@ fn a_long_paste_arrives_in_order() {
         assert!(loss > 0 || sent == paste.len());
         whole += usize::from(sent == paste.len());
     }
-    // The two clean ones, and most with 5 % lost.
-    assert!(whole >= 25, "{whole}");
+    // The two clean ones, and all with 5 % lost.
+    assert!(whole >= 32, "{whole}");
 }
 
-/// Code review M1: what no packet had when the link stopped being confirmed never runs later.
+/// A line that loses packets but lives: the paste takes longer and arrives whole.
+#[test]
+fn a_paste_arrives_whole_with_loss() {
+    let paste = long(30_000);
+    let mut longest = 0;
+    for (loss, delay) in [(10, 40), (10, 150), (30, 40)] {
+        for seed in 1..=40 {
+            let mut n = Net::new(loss, delay, seed);
+            n.run(3_000);
+            let began = n.now;
+            let taken = hand_over(&mut n, &paste);
+            while n.server.keys().len() < paste.len() && n.client.outages() == 0 {
+                n.run(10);
+            }
+            longest = longest.max(n.now - began);
+            assert!(
+                taken == paste.len() && n.server.keys() == paste,
+                "{loss} % {delay} ms {seed}: {} of {taken}, {:?}",
+                n.server.keys().len(),
+                n.client.counters()
+            );
+            assert_eq!((n.client.dropped(), n.client.unsent()), (0, 0));
+        }
+    }
+    println!("longest: {longest} ms");
+}
+
+/// A few seconds without the host: new keys are refused at once, the running paste waits and goes on.
+#[test]
+fn a_paste_waits_for_a_short_outage() {
+    let paste = long(60_000);
+    let mut n = Net::new(0, 40, 5);
+    n.run(3_000);
+    assert_eq!(n.client.keys(n.at(), &paste), Taken::All);
+    n.run(300);
+    n.cut = true;
+    n.run(2_000);
+    let arrived = n.server.keys().len();
+    assert!(matches!(n.health(), Health::NotConfirmed(_)));
+    assert_eq!(n.client.keys(n.at(), b"x"), Taken::No);
+    n.run(3_000);
+    assert_eq!(n.server.keys().len(), arrived);
+    n.cut = false;
+    n.run(10_000);
+    assert_eq!((n.client.outages(), n.client.dropped()), (0, 0));
+    assert!(n.server.keys() == paste, "{}", n.server.keys().len());
+}
+
+/// Code review M1: what no packet had when the link was lost never runs later.
 #[test]
 fn a_paste_stops_with_the_link() {
     let paste = long(200_000);
@@ -336,8 +384,9 @@ fn a_dead_host_is_asked_once_a_minute() {
         n.run(60_000);
         minutes.push(n.sent.len() - before);
     }
+    // The key goes again after each round trip until the link counts as lost (6.5 s), then rarely.
     assert!(
-        minutes[0] <= 25 && minutes[1..].iter().all(|m| *m <= 4),
+        minutes[0] <= 32 && minutes[1..].iter().all(|m| *m <= 4),
         "{minutes:?}"
     );
     assert!(minutes[6..].iter().all(|m| *m == 1), "{minutes:?}");
@@ -857,7 +906,16 @@ fn the_fuzz_targets_run() {
 #[ignore = "measures"]
 fn measure_paste() {
     let paste = long(30_000);
-    for (loss, delay) in [(0, 10), (0, 40), (0, 100), (0, 200), (2, 40), (10, 40)] {
+    for (loss, delay) in [
+        (0, 10),
+        (0, 40),
+        (0, 100),
+        (0, 200),
+        (2, 40),
+        (10, 40),
+        (20, 40),
+        (30, 40),
+    ] {
         let mut all = Vec::new();
         for seed in 1..=9 {
             let mut n = Net::new(loss, delay, seed);

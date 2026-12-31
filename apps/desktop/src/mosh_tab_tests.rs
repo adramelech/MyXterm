@@ -88,6 +88,13 @@ fn a_paste_on_its_way_says_how_to_stop_it() {
         "Still sending a paste, 59 KB left. Keys aren't taken. Esc stops it."
     );
     assert_eq!(n.parts().1, "Keys aren't taken. Esc stops it.", "never cut");
+    let n = paste_waits(&State::NotConfirmed(Duration::from_secs(3)), 60_000).unwrap();
+    assert_eq!(
+        n.text,
+        "Not confirmed for 3 s. Still sending a paste, 59 KB left. Keys aren't taken. Esc stops it."
+    );
+    assert_eq!(n.parts().1, "Keys aren't taken. Esc stops it.", "never cut");
+    assert!(paste_waits(&State::Live { round_trip: None }, 60_000).is_none());
 }
 
 #[test]

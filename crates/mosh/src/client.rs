@@ -40,7 +40,7 @@ const LATE: u64 = 30_000;
 /// next one waits for its confirmation, because a newer instruction ends an unfinished older one (W 3). It gets smaller
 /// when it doesn't arrive.
 const WINDOW: usize = 8 * STATE_KEYS;
-/// After so many tries in vain the next ones come later and later.
+/// After so many tries in vain the next ones come later and later, once the link is lost.
 const QUICK_TRIES: u32 = 3;
 const CLOSE_RESEND: u64 = 250;
 /// Closing a tab ends its threads within a second.
@@ -166,9 +166,9 @@ struct State {
     hasher: RandomState,
     events: Vec<Event>,
     counters: Counters,
-    /// The link was confirmed when we looked last; how often it has stopped being so, and the keys that were dropped
-    /// then because no packet had had them.
-    live: bool,
+    /// The link was lost when we looked last; how often that has happened, and the keys that were dropped then because no
+    /// packet had had them.
+    lost: bool,
     outages: u64,
     dropped: usize,
     closing: Option<u64>,
@@ -194,8 +194,7 @@ struct Outgoing {
     calm: usize,
     /// The packet that asks for a lost confirmation is out, and the input itself comes again right after it.
     probing: bool,
-    /// The number that packet had, and the highest one that went out with everything before it.
-    probe: u64,
+    /// The highest number that went out with everything before it.
     high: u64,
     /// The state the latest datagrams lead to.
     cursor: u64,
@@ -238,7 +237,7 @@ impl Client {
                 hasher: RandomState::new(),
                 events: Vec::new(),
                 counters: Counters::default(),
-                live: false,
+                lost: false,
                 outages: 0,
                 dropped: 0,
                 closing: None,
@@ -333,7 +332,7 @@ impl Client {
 
     pub fn keys(&mut self, now: Millis, bytes: &[u8]) -> Taken {
         if !self.look(now.0) || self.state.closing.is_some() {
-            if !bytes.is_empty() {
+            if !bytes.is_empty() && self.state.lost {
                 self.ask(now);
             }
             return Taken::No;
@@ -344,26 +343,28 @@ impl Client {
         }
     }
 
-    /// Whether the link is confirmed. When it stops being so, the keys that no packet has had are dropped: they would
-    /// run much later, into whatever the host shows then.
+    /// Whether the link is confirmed. When it isn't, new keys are refused at once and a running paste waits. When that
+    /// lasts, the link is lost: the keys that no packet has had are dropped, because they would run much later, into
+    /// whatever the host shows then.
     fn look(&mut self, now: u64) -> bool {
         let live = matches!(self.health(Millis(now)), Health::Live { .. });
         let s = &mut self.state;
-        if s.live && !live {
+        let lost = s.lost_at().is_some_and(|t| now >= t);
+        if lost && !s.lost {
             s.outages += 1;
             s.dropped += s.input.drop_unsent();
         }
-        s.live = live;
+        s.lost = lost;
         live
     }
 
-    /// How often the link stopped being confirmed. Whoever hands over a paste piece by piece gives up the rest when
+    /// How often the link was lost. Whoever hands over a paste piece by piece gives up the rest when
     /// this changes.
     pub fn outages(&self) -> u64 {
         self.state.outages
     }
 
-    /// Bytes of taken input that were dropped since the last call, because the link stopped being confirmed before any
+    /// Bytes of taken input that were dropped since the last call, because the link was lost before any
     /// packet had them.
     pub fn dropped(&mut self) -> usize {
         std::mem::take(&mut self.state.dropped)
@@ -447,7 +448,7 @@ impl Client {
         let s = &self.state;
         let silent = s.heard.map(|t| t + SILENT);
         let late = s.unconfirmed_since().map(|t| t + s.patience());
-        let changes = [silent, late]
+        let changes = [silent, late, s.lost_at()]
             .into_iter()
             .flatten()
             .filter(|t| *t > now.0 && s.end.is_none());
@@ -497,7 +498,7 @@ impl Client {
         let again = s
             .input
             .waiting_since()
-            .map(|_| o.whole_at + self.resend_after());
+            .map(|_| o.whole_at + self.resend_after(now));
         let confirmed = s.input.confirmed();
         if s.input.cost(confirmed, o.cursor) > STATE_KEYS {
             // Several datagrams are on their way: anything newer would end them.
@@ -515,8 +516,13 @@ impl Client {
             .min()
     }
 
-    fn resend_after(&self) -> u64 {
+    /// Until the link is lost this stays the same, always more than a round trip: on a line that loses packets the next
+    /// try is what brings a paste through before that.
+    fn resend_after(&self, now: u64) -> u64 {
         let first = self.state.rtt.late() + SERVER_WAIT;
+        if self.state.lost_at().is_some_and(|t| now < t) {
+            return first.min(LONGEST_RESEND);
+        }
         let later = self.out.tries.saturating_sub(QUICK_TRIES).min(6);
         (first << later).min(LONGEST_RESEND)
     }
@@ -595,7 +601,7 @@ impl Client {
     /// Builds the next instruction: new input or old input again, always with our newest ack. `input`: whether an end
     /// still takes the last keys along.
     fn pack(&mut self, now: u64, input: bool) {
-        let resend_after = self.resend_after();
+        let resend_after = self.resend_after(now);
         let may_begin = self.may_begin(now);
         let (s, o) = (&mut self.state, &mut self.out);
         let closing = s.closing.is_some();
@@ -619,24 +625,12 @@ impl Client {
                 o.window = STATE_KEYS;
             }
             let step = s.input.reach(confirmed, STATE_KEYS);
-            let step = if o.tries > 0 || step == o.cursor {
-                step.max(o.cursor + 1)
+            if !o.probing && s.input.cost(step, o.high) > 0 {
+                // More than that went out. If the server has all of it, this brings the confirmation, and if it doesn't, it
+                // doesn't know where this begins and ignores it.
+                (from, again_to) = (o.high, Some(s.input.renumber(o.high)));
             } else {
-                step
-            };
-            if step >= s.input.newest() {
-                s.input.renumber();
-                again_to = Some(s.input.newest());
-            } else if o.probing || o.high <= confirmed {
-                again_to = Some(step);
-            } else {
-                // Not everything goes again at once. If the server has all that went out, this brings the confirmation, and
-                // if it doesn't, it doesn't know where this begins and ignores it.
-                o.probe = o.probe.max(o.high) + 1;
-                while s.input.newest() < o.probe {
-                    s.input.renumber();
-                }
-                (from, again_to) = (o.high, Some(o.probe));
+                again_to = Some(s.input.renumber(step));
             }
         }
         o.probing = from != confirmed;
@@ -709,6 +703,16 @@ impl Client {
 }
 
 impl State {
+    /// When the link is lost unless something comes: nothing was heard, or nothing confirmed, for the time in which two
+    /// beats of the server would have come.
+    fn lost_at(&self) -> Option<u64> {
+        let unconfirmed = self
+            .unconfirmed_since()
+            .map(|t| t + SILENT.max(self.patience()));
+        let silent = self.heard? + SILENT;
+        Some(unconfirmed.map_or(silent, |t| t.min(silent)))
+    }
+
     fn patience(&self) -> u64 {
         NOT_CONFIRMED.max(4 * self.rtt.mean().unwrap_or(0))
     }

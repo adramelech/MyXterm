@@ -46,9 +46,12 @@ network does the same. The key itself isn't sent.
 Mosh carries input in small pieces and waits for the host to confirm them, so a long paste takes a while: about a second for
 30 KB when the host is 200 ms away and back. The strip says how much is left, and **Esc** stops it.
 
-If the connection fails meanwhile, the paste ends there. The strip and a note say how many bytes went out; the rest is
-dropped and never sent later. The last bytes may not have arrived, so look at the screen before you paste again. On a line that
-loses many packets this can happen more than once: use an SSH session or a file transfer there.
+On a line that loses packets a paste takes longer. When the host confirms nothing for a moment the paste waits, and goes on when
+the host answers. New keys aren't taken meanwhile.
+
+If the host confirms nothing for 6.5 seconds, or the computer slept longer than that, the paste ends there. The strip and a note
+say how many bytes went out; the rest is dropped and never sent later. The last bytes may not have arrived, so look at the screen
+before you paste again.
 
 ### AI agents
 

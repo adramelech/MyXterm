@@ -255,39 +255,6 @@ fn a_real_server() {
         "seq 1 5000 | sed 's/^/n /' > /tmp/mx.txt; cat /tmp/mx.txt; echo al''l\r",
         "all",
     );
-    // A paste of several datagrams at once, then one line after the other. With loss it can be cut off, and says so.
-    say(
-        "stty -echo; cat > /tmp/mx.paste; stty echo; echo sav''ed\r",
-        "",
-    );
-    let paste: String = (1..=600)
-        .map(|i| format!("{i} a line of the paste\r"))
-        .collect();
-    session.borrow().write(paste.clone().into_bytes());
-    let began = std::time::Instant::now();
-    wait_for("the paste", || live.sending().is_none());
-    let cut = live.take_cut();
-    println!(
-        "paste: {} bytes in {:?}, {cut:?}",
-        paste.len(),
-        began.elapsed()
-    );
-    say("\x04", "");
-    if cut.is_some() {
-        say("\x04", "");
-    }
-    shows("saved");
-    let kept = std::process::Command::new("sh")
-        .args(["-c", &format!("{on} cat /tmp/mx.paste")])
-        .output()
-        .unwrap();
-    let (kept, want) = (kept.stdout, paste.replace('\r', "\n").into_bytes());
-    match cut {
-        None => assert_eq!(kept.len(), want.len()),
-        // The line it stopped in isn't in the file before its end is.
-        Some(c) => assert!(kept.len() <= c.sent, "{} of {c:?}", kept.len()),
-    }
-    assert!(want.starts_with(&kept), "the paste is in order");
     say("vim -u NONE -c 'set nu nocp' /tmp/mx.txt\r", "5 n 5");
     say("\x06\x06\x06", "70 n 70");
     say("yyppO\u{6f22}\u{5b57} new line\x1b", "new line");
@@ -314,4 +281,86 @@ fn a_real_server() {
         session.borrow().exit_reason().unwrap(),
         "the remote shell ended"
     );
+}
+
+/// A paste of 30 KB into a real mosh-server arrives whole, nine times. CI runs it with 10 % loss each way too, next to the
+/// original client (`original_paste.py`). For the variables see [`a_real_server`].
+#[test]
+#[ignore = "needs mosh-server"]
+fn a_real_paste() {
+    let s = setup();
+    let options = Options {
+        server: std::env::var("MYXTERM_MOSH_SERVER").unwrap_or("mosh-server".into()),
+        ..Options::default()
+    };
+    let on = std::env::var("MYXTERM_MOSH_ON").unwrap_or_default();
+    let sh = |command: String| {
+        let done = std::process::Command::new("sh")
+            .args(["-c", &format!("{on} {command}")])
+            .output();
+        done.unwrap().stdout
+    };
+    let (session, live) = s.open(&s.target(), options);
+    let long = |what: &str, f: &mut dyn FnMut() -> bool| {
+        let began = std::time::Instant::now();
+        while !f() {
+            assert!(
+                began.elapsed().as_secs() < 120,
+                "waiting for {what}: {:?}\n{}",
+                live.state(),
+                text(&session)
+            );
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        began.elapsed()
+    };
+    let is_live = || matches!(live.state(), State::Live { .. });
+    // Refused keys are typed again, as a person would.
+    let say = |keys: &str| {
+        long("keys that are taken", &mut || {
+            live.take_dropped();
+            is_live() && {
+                session.write(keys.as_bytes().to_vec());
+                std::thread::sleep(std::time::Duration::from_millis(1_500));
+                live.take_dropped() == 0
+            }
+        });
+    };
+    let paste: String = (1..=1200)
+        .map(|i| format!("{i} a line of the paste\r"))
+        .collect();
+    let want = paste.replace('\r', "\n").into_bytes();
+    let id = std::process::id();
+    let mut whole = 0;
+    for n in 1..=9 {
+        let file = format!("/tmp/mx-paste-{id}-{n}");
+        say(&format!(
+            "stty -echo; echo rea''dy{n}; cat > {file}; stty echo; echo sav''ed{n}\r"
+        ));
+        long("cat", &mut || text(&session).contains(&format!("ready{n}")));
+        long("a confirmed link", &mut || is_live());
+        session.write(paste.clone().into_bytes());
+        // The writer has it in its hands.
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        let took = long("the paste", &mut || live.sending().is_none());
+        let cut = live.take_cut();
+        say("\x04");
+        if cut.is_some() {
+            // The first one only ends the line it stopped in.
+            say("\x04");
+        }
+        long("its end", &mut || {
+            text(&session).contains(&format!("saved{n}"))
+        });
+        let kept = sh(format!("cat {file}"));
+        sh(format!("rm -f {file}"));
+        println!(
+            "ours: {} of {} bytes, {took:?}, {cut:?}",
+            kept.len(),
+            want.len()
+        );
+        assert!(want.starts_with(&kept), "the paste is in order");
+        whole += usize::from(kept == want && cut.is_none());
+    }
+    assert_eq!(whole, 9);
 }

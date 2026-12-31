@@ -216,7 +216,7 @@ impl Core {
         false
     }
 
-    /// The link stopped being confirmed: what no packet had is gone, also what the writer still holds. Says it.
+    /// The link was lost: what no packet had is gone, also what the writer still holds. Says it.
     fn give_up(&self, c: &mut Client) -> bool {
         let n = c.dropped();
         if n == 0 {
@@ -227,8 +227,9 @@ impl Core {
         true
     }
 
-    /// Takes the input or says that it didn't. A paste that is larger than what may wait goes on piece by piece, but
-    /// only as long as the link is confirmed all the time: after an outage or a sleep nothing goes on by itself.
+    /// Takes the input or says that it didn't. A paste that is larger than what may wait goes on piece by piece. It waits
+    /// while a line that loses packets confirms nothing, but once the link was lost, or after a sleep, nothing goes on by
+    /// itself.
     fn type_in(&self, bytes: &[u8]) -> io::Result<()> {
         let mut c = lock(&self.client);
         // An outage before this paste isn't one during it.
@@ -246,11 +247,14 @@ impl Core {
             }
             let n = left.len().min(c.room());
             let taken = c.keys(now, &left[..n]);
-            if taken == Taken::No || c.outages() != outages {
+            let begun = left.len() < bytes.len();
+            if taken == Taken::No && !begun || c.outages() != outages {
                 self.live.lost(c.dropped() + left.len());
                 break;
             }
-            left = &left[n..];
+            if taken == Taken::All {
+                left = &left[n..];
+            }
             let news = self.live.unsent(c.unsent() + left.len());
             self.left.store(left.len(), Ordering::Release);
             drop(c);
@@ -261,7 +265,7 @@ impl Core {
             }
             c = lock(&self.client);
             // Zero: stopped, or given up after an outage.
-            if self.left.load(Ordering::Acquire) != 0 && c.room() == 0 {
+            if self.left.load(Ordering::Acquire) != 0 && (c.room() == 0 || taken == Taken::No) {
                 let wait = self.room.wait_timeout(c, Duration::from_millis(500));
                 c = wait.unwrap_or_else(|e| e.into_inner()).0;
             }

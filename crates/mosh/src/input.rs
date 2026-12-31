@@ -38,10 +38,16 @@ pub(crate) const STATE_KEYS: usize = 1024;
 /// A state has room for at least a size.
 const STATE_LEAST: usize = 16;
 
+/// The server confirms a number once (W 4). So a state that follows another unconfirmed one leaves this many numbers free
+/// before it: the older one can go again under each of them.
+const NUMBERS: u64 = 256;
+
 /// One sent state the server hasn't confirmed.
 #[derive(Debug, Clone, Copy)]
 struct Sent {
     number: u64,
+    /// The highest number it went out under.
+    again: u64,
     first: u64,
 }
 
@@ -156,7 +162,7 @@ impl Input {
         if !self.unsent() || room < STATE_LEAST {
             return false;
         }
-        self.newest += 1;
+        self.newest += if self.sent.is_empty() { 1 } else { NUMBERS };
         let mut left = room.min(STATE_KEYS);
         let mut at = self.items.partition_point(|i| i.state.is_some());
         while let Some(i) = self.items.get_mut(at) {
@@ -186,15 +192,29 @@ impl Input {
         }
         self.sent.push_back(Sent {
             number: self.newest,
+            again: self.newest,
             first: now,
         });
         true
     }
 
-    /// A new number for the newest state. The server never confirms a number twice, so when its confirmation was lost only
-    /// a new one brings it back (W 4).
-    pub(crate) fn renumber(&mut self) {
+    /// A number that was never used, for the same input as `number` stands for: the server can't have confirmed it yet.
+    /// When a state has used up its own, it is one for all input that was sent.
+    pub(crate) fn renumber(&mut self, number: u64) -> u64 {
+        let at = self.sent.partition_point(|s| s.number <= number);
+        let next = self.sent.get(at).map(|s| s.number);
+        let own = at.checked_sub(1).and_then(|at| self.sent.get_mut(at));
+        if let (Some(s), Some(next)) = (own, next)
+            && s.again + 1 < next
+        {
+            s.again += 1;
+            return s.again;
+        }
         self.newest += 1;
+        if let Some(s) = self.sent.back_mut() {
+            s.again = self.newest;
+        }
+        self.newest
     }
 
     /// Whether [`Input::make_state`] would make one.
@@ -256,6 +276,7 @@ impl Input {
     /// The newest state a diff from `from` of at most `limit` can lead to, but always one further if there is one.
     pub(crate) fn reach(&self, from: u64, limit: usize) -> u64 {
         let mut total = 0;
+        let mut reached = None;
         for i in &self.items {
             let Some(state) = i.state else {
                 break;
@@ -264,9 +285,12 @@ impl Input {
                 continue;
             }
             total += i.what.cost();
-            if total > limit {
-                return (state - 1).max(from + 1);
+            if total > limit
+                && let Some(r) = reached.filter(|r| *r < state)
+            {
+                return r;
             }
+            reached = Some(state);
         }
         self.newest.max(from)
     }
@@ -331,6 +355,11 @@ mod tests {
         parts.iter().map(text).collect()
     }
 
+    /// The number of the nth state when none was confirmed meanwhile.
+    fn nth(n: u64) -> u64 {
+        1 + (n - 1) * NUMBERS
+    }
+
     #[test]
     fn states_never_change() {
         let mut i = Input::default();
@@ -340,27 +369,27 @@ mod tests {
         assert!(i.keys(b"a") && i.keys(b"b"));
         i.make_state(1, STATE_KEYS);
         i.keys(b"c");
-        assert_eq!((i.newest(), i.unsent()), (2, true));
+        assert_eq!((i.newest(), i.unsent()), (nth(2), true));
         assert_eq!(diff(&i, 0), "[81x24]ab", "what isn't in a state isn't sent");
         i.make_state(2, STATE_KEYS);
         i.size(90, 30);
         i.keys(b"d");
         i.make_state(3, STATE_KEYS);
         assert_eq!(diff(&i, 0), "[81x24]abc[90x30]d");
-        assert_eq!(diff(&i, 2), "c[90x30]d");
-        assert_eq!(diff(&i, 4), "");
-        assert_eq!(i.confirm(2, 50), Some(Confirmed { bytes: 2, age: 50 }));
-        assert_eq!(diff(&i, 2), "c[90x30]d");
+        assert_eq!(diff(&i, nth(2)), "c[90x30]d");
+        assert_eq!(diff(&i, nth(4)), "");
+        assert_eq!(i.confirm(nth(2), 50), Some(Confirmed { bytes: 2, age: 50 }));
+        assert_eq!(diff(&i, nth(2)), "c[90x30]d");
         assert_eq!(i.waiting_since(), Some(2));
         assert_eq!(i.confirm(1, 60), Some(Confirmed { bytes: 0, age: 0 }));
-        assert_eq!((i.confirmed(), i.confirm(5, 60)), (2, None));
-        assert_eq!(i.confirm(4, 60), Some(Confirmed { bytes: 2, age: 58 }));
+        assert_eq!((i.confirmed(), i.confirm(nth(4) + 1, 60)), (nth(2), None));
+        assert_eq!(i.confirm(nth(4), 60), Some(Confirmed { bytes: 2, age: 58 }));
         assert_eq!(
             (diff(&i, 0), i.keys.len(), i.items.len()),
             (String::new(), 0, 0)
         );
         i.make_state(9, STATE_KEYS);
-        assert_eq!(i.newest(), 4, "nothing new, no new state");
+        assert_eq!(i.newest(), nth(4), "nothing new, no new state");
     }
 
     /// Packs what is unsent into states, and returns how many keys each has.
@@ -389,7 +418,7 @@ mod tests {
         i.make_state(2, STATE_KEYS);
         assert_eq!(diff(&i, 1), "[90x30]next", "the size still goes out");
         assert_eq!(diff(&i, 0).len(), STATE_KEYS + "[90x30]next".len());
-        i.confirm(2, 3);
+        i.confirm(nth(2), 3);
         assert_eq!((i.keys.len(), i.items.len()), (0, 0));
     }
 
@@ -400,7 +429,8 @@ mod tests {
             assert!(i.keys(b"xxxxxxxxxx"));
             i.make_state(n, STATE_KEYS);
         }
-        assert_eq!((i.newest(), i.unsent()), (MAX_INPUT_STATES as u64, false));
+        assert_eq!((i.sent.len(), i.unsent()), (MAX_INPUT_STATES, false));
+        assert_eq!(i.newest(), nth(MAX_INPUT_STATES as u64));
         assert_eq!(i.room(), MAX_UNCONFIRMED - 1000);
         assert!(!i.keys(&vec![0; MAX_UNCONFIRMED - 999]));
         assert!(i.keys(&vec![b'y'; MAX_UNCONFIRMED - 1000]) && !i.keys(b"z") && i.keys(b""));
@@ -413,16 +443,27 @@ mod tests {
         let mut i = Input::default();
         i.keys(b"a");
         i.make_state(1, STATE_KEYS);
-        for _ in 0..1_000 {
-            i.renumber();
+        for n in 2..=1_001 {
+            assert_eq!(i.renumber(1), n);
         }
         assert_eq!((i.newest(), i.reach(0, 1), i.sent.len()), (1_001, 1_001, 1));
         assert_eq!((diff(&i, 0), i.waiting_since()), ("a".into(), Some(1)));
         i.keys(b"b");
         i.make_state(5, STATE_KEYS);
         assert_eq!((diff(&i, 0), diff(&i, 700)), ("ab".into(), "b".into()));
+        // The older one can still go again by itself, until its numbers are used up.
+        let newest = 1_001 + NUMBERS;
+        assert_eq!((i.newest(), i.reach(0, 1)), (newest, 1));
+        for n in 1_002..newest {
+            // By the first number it had, or any later one.
+            assert_eq!(i.renumber(if n % 2 == 0 { 1 } else { 1_001 }), n);
+        }
+        assert_eq!(i.renumber(1), newest + 1);
+        assert_eq!(i.renumber(newest), newest + 2);
         assert_eq!(i.confirm(700, 9).map(|c| c.bytes), Some(1));
-        assert_eq!((i.newest(), i.waiting_since()), (1_002, Some(5)));
+        assert_eq!((diff(&i, 700), i.waiting_since()), ("b".into(), Some(5)));
+        assert_eq!(i.confirm(newest + 2, 9).map(|c| c.bytes), Some(1));
+        assert_eq!(i.waiting_since(), None);
     }
 
     #[test]
@@ -433,12 +474,22 @@ mod tests {
         i.size(90, 24);
         i.keys(&[b'q'; 10]);
         assert_eq!(make_all(&mut i), [1008 + 7, 1024, 468 + 7 + 10]);
-        assert_eq!([0, 1, 2, 3].map(|n| i.reach(n, STATE_KEYS)), [1, 2, 3, 3]);
-        assert_eq!([2047, 2048, 9999].map(|n| i.reach(0, n)), [1, 2, 3]);
-        assert_eq!((i.cost(0, 2), i.cost(1, 3), i.cost(3, 3)), (2048, 1518, 0));
+        let (two, three, four) = (nth(2), nth(3), nth(4));
+        assert_eq!(
+            [0, 1, two, three].map(|n| i.reach(n, STATE_KEYS)),
+            [1, two, three, three]
+        );
+        assert_eq!([2047, 2048, 9999].map(|n| i.reach(0, n)), [1, two, three]);
+        assert_eq!(
+            (i.cost(0, two), i.cost(1, three), i.cost(three, three)),
+            (2048, 1518, 0)
+        );
         i.keys(b"r");
         i.make_state(0, STATE_KEYS);
-        assert_eq!([2, 3, 4].map(|n| i.reach(n, STATE_KEYS)), [4, 4, 4]);
+        assert_eq!(
+            [two, three, four].map(|n| i.reach(n, STATE_KEYS)),
+            [four; 3]
+        );
         i.keys(b"tight");
         assert!(!i.make_state(0, 15) && !i.can_make(15) && i.can_make(16));
         i.drop_unsent();
@@ -451,7 +502,7 @@ mod tests {
         );
 
         // Across the ring's seam.
-        i.confirm(4, 0);
+        i.confirm(four, 0);
         for n in b'a'..=b'z' {
             assert!(i.keys(&[n; 999]) && i.keys(&[n; 500]));
             let from = i.newest();

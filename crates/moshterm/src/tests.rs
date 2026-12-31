@@ -225,6 +225,26 @@ fn a_stopped_paste() {
     assert_eq!(t.live.take_dropped(), 0);
 }
 
+/// A short time without the host: new keys are refused, and the running paste waits, goes on and arrives whole.
+#[test]
+fn a_paste_waits_for_a_short_outage() {
+    let t = tab(80, 24);
+    let paste: Vec<u8> = (0..400_000u32).map(|i| b'a' + (i % 23) as u8).collect();
+    t.session.write(paste.clone());
+    wait_for("some of it", || !t.host.keys().is_empty());
+    t.host.mute.store(true, Ordering::Relaxed);
+    wait_for("not confirmed", || {
+        matches!(t.live.state(), State::NotConfirmed(_))
+    });
+    std::thread::sleep(Duration::from_secs(1));
+    assert!(t.live.sending().is_some());
+    t.host.mute.store(false, Ordering::Relaxed);
+    wait_for("the paste", || t.host.keys().len() >= paste.len());
+    assert!(t.host.keys() == paste);
+    wait_for("its end", || t.live.sending().is_none());
+    assert_eq!((t.live.take_cut(), t.live.take_dropped()), (None, 0));
+}
+
 /// Code review M1, through the session's own writer: after an outage the rest of a paste is gone, and the pane learns
 /// how much of it went out.
 #[test]
