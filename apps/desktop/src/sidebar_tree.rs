@@ -7,6 +7,7 @@ use super::*;
 use crate::app_settings::SessionList;
 use crate::session_icons::Glyph;
 use crate::session_tree::{self as st, Group, Index, Key, Row};
+use crate::snippet_sheet::Owner;
 use gpui::{ScrollStrategy, UniformListScrollHandle};
 use myxterm_l10n::{tr, trn};
 use myxterm_sessions::Op;
@@ -908,7 +909,7 @@ impl Workspace {
     }
 
     /// Folder menu by access key: new **S**ession here, **A**dd many, **N**ew subfolder, **O**pen all, **R**ename, change **I**con…,
-    /// **H**eading above…, **U**ngroup, **D**elete folder….
+    /// **W**atch on the board of hosts, **H**eading above…, no**T**es (runbook), **U**ngroup, **D**elete folder….
     pub(super) fn folder_menu_key(
         &mut self,
         path: &[String],
@@ -941,6 +942,14 @@ impl Workspace {
                     self.set_cursor(Some(key));
                 }
                 self.open_run_on(window, cx);
+            }
+            "t" => self.edit_runbook(Owner::Folder(path.to_vec()), window, cx),
+            "w" => {
+                self.menu = None;
+                let ids = (self.store.as_ref())
+                    .map(|s| s.in_folder(path))
+                    .unwrap_or_default();
+                self.open_board(ids, window, cx);
             }
             "a" => {
                 self.menu = None;
@@ -1032,6 +1041,8 @@ impl Workspace {
                 self.menu = None;
                 self.check_hosts_with(id, cx);
             }
+            // AUTO-106.
+            "n" => self.edit_runbook(Owner::Session(id.to_owned()), window, cx),
             // "Change saved password…": offered only when the menu found a stored login password.
             "p" if self.menu_password.as_deref() == Some(id) => {
                 self.open_password_sheet(id, window, cx);
@@ -3284,6 +3295,16 @@ impl Workspace {
                 false,
                 cx,
             ))
+            // MON-002: signs in to these hosts and shows their load while the board is in front.
+            .child(entry(
+                "f-board",
+                "pulse",
+                tr!("Watch on the board of hosts").into(),
+                "w",
+                false,
+                false,
+                cx,
+            ))
             // SESS-112: one TCP connection to each, nothing sent.
             .child(entry(
                 "f-reach",
@@ -3295,16 +3316,6 @@ impl Workspace {
                 cx,
             ))
             .child(sep())
-            // MON-002: signs in to these hosts and shows their load while the board is in front.
-            .child(entry(
-                "f-board",
-                "pulse",
-                tr!("Watch on the board of hosts").into(),
-                "w",
-                false,
-                false,
-                cx,
-            ))
             .child(entry(
                 "f-move",
                 "arrow-right",
@@ -3339,6 +3350,16 @@ impl Workspace {
                 "h",
                 false,
                 true,
+                cx,
+            ))
+            // AUTO-106: kept in a file of its own; only the first writing changes the folder.
+            .child(entry(
+                "f-runbook",
+                "",
+                tr!(ctx = "session tree menu", "Runbook…").into(),
+                "t",
+                false,
+                false,
                 cx,
             ))
             .child(entry(

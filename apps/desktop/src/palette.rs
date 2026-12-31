@@ -212,6 +212,10 @@ fn search_words(id: &str) -> Option<&'static str> {
             "dark terminal light terminal colour scheme color theme palette background"
         ),
         "a-snippets-panel" => tr!(ctx = "palette search words", "macro saved command"),
+        "a-runbook" => tr!(
+            ctx = "palette search words",
+            "runbooks notes markdown documentation how to playbook"
+        ),
         "a-history-panel" => tr!(
             ctx = "palette search words",
             "macro snippets history cpu memory"
@@ -1158,10 +1162,6 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             HostContainers
         ),
         // Palette only: the Tools menu is full.
-        p!(
-            "a-kube",
-            TOOLS,
-            "dev-container",
         c!(
             "a-processes",
             TOOLS,
@@ -1176,6 +1176,10 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Images, volumes and projects of this host\u{2026}"),
             HostStock
         ),
+        p!(
+            "a-kube",
+            TOOLS,
+            "dev-container",
             tr!("Kubernetes pods\u{2026}"),
             KubePods
         ),
@@ -1238,6 +1242,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Snippets"),
             ToggleSnippetsPanel
         ),
+        p!(
+            "a-runbook",
+            TOOLS,
+            "list",
+            tr!("Runbook of this session"),
+            ToggleRunbookPanel
+        ),
         // AUTO-002: opens the tab with the sidebar selection; nothing runs from here.
         c!(
             "a-run-on",
@@ -1245,6 +1256,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "server",
             tr!("Run command on hosts…"),
             RunOnHosts
+        ),
+        // MON-002: palette only (Tools is at its 12-row cap); the folder menu has it too.
+        p!(
+            "a-board",
+            TOOLS,
+            "pulse",
+            tr!("Board of hosts"),
+            BoardOfHosts
         ),
         c!(
             "a-multi",
@@ -1257,14 +1276,6 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
         // deliberate (for one, the keyboard goes to the pane's own control, where it takes two presses).
         p!(
             "a-mi-include",
-        // MON-002: palette only (Tools is at its 12-row cap); the folder menu has it too.
-        p!(
-            "a-board",
-            TOOLS,
-            "pulse",
-            tr!("Board of hosts"),
-            BoardOfHosts
-        ),
             TOOLS,
             "multi-input",
             tr!("Multi-input: include pane"),

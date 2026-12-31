@@ -4193,6 +4193,7 @@ dependencies = [
  "myxterm-rdp",
  "myxterm-rdp-folders",
  "myxterm-remote-display",
+ "myxterm-runbooks",
  "myxterm-runon",
  "myxterm-s3",
  "myxterm-s3-mock",

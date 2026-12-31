@@ -90,6 +90,7 @@ impl Workspace {
         );
         self.suggest_snippets(cx);
         self.read_for_open_panel(cx);
+        self.read_runbooks_for_open_panel(cx);
     }
 
     /// The panel was left open at the last end: nobody presses its button, so its file is read here, off the UI thread.
@@ -165,7 +166,7 @@ impl Workspace {
     }
 
     /// The terminal that has the keyboard in the tab in front of strip `s`.
-    fn snippet_target(&self, s: usize, cx: &App) -> Option<Target> {
+    pub(super) fn snippet_target(&self, s: usize, cx: &App) -> Option<Target> {
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
             return None;
         };
@@ -195,20 +196,31 @@ impl Workspace {
             );
             return;
         };
+        if let Err(why) = self.insert_or_ask(s, target, window, cx) {
+            self.snippet_says(why.into(), window, cx);
+        }
+    }
+
+    /// Puts a text into that terminal, without Enter; its variables are asked for first.
+    pub(super) fn insert_or_ask(
+        &mut self,
+        s: Snippet,
+        target: Target,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<(), &'static str> {
         if !myxterm_snippets::variables(&s.text).is_empty() {
             let to = Use::Insert(target);
             self.open_snippet_sheet(window, cx, |w, cx| SnippetSheet::fill(s, to, w, cx));
-            return;
+            return Ok(());
         }
         let text = myxterm_snippets::fill(&s.text, |_| "");
-        let Some(view) = target.view.upgrade() else {
-            return;
-        };
-        match view.update(cx, |v, cx| v.insert_command(&text, cx)) {
-            Ok(()) => window.focus(&view.focus_handle(cx), cx),
-            Err(why) => self.snippet_says(why.into(), window, cx),
+        if let Some(view) = target.view.upgrade() {
+            view.update(cx, |v, cx| v.insert_command(&text, cx))?;
+            window.focus(&view.focus_handle(cx), cx);
         }
         cx.notify();
+        Ok(())
     }
 
     /// In the panel when it is in sight, else at the bottom of the window.
@@ -242,7 +254,12 @@ impl Workspace {
         }
     }
 
-    fn command_to_run_on(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn command_to_run_on(
+        &mut self,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.open_run_on(window, cx);
         let view = self.tabs.iter().find_map(|t| match t {
             Tab::RunOn(v) => Some(v.clone()),
@@ -283,7 +300,7 @@ impl Workspace {
         });
     }
 
-    fn open_snippet_sheet(
+    pub(super) fn open_snippet_sheet(
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -316,6 +333,7 @@ impl Workspace {
             SheetEvent::Remove(id) => {
                 (self.snippets()).and_then(|s| s.remove(id).map_err(|e| not_saved(&e)))
             }
+            SheetEvent::SaveRunbook(owner, text) => self.save_runbook(owner, text, cx),
             SheetEvent::Save { id, name, text } => self.snippets().and_then(|s| {
                 match id {
                     Some(id) => s

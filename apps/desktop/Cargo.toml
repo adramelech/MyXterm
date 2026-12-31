@@ -76,6 +76,7 @@ myxterm-tailnet = { path = "../../crates/tailnet" }
 # The virtual machines of a Proxmox server (VIRT-001).
 myxterm-virt = { path = "../../crates/virt" }
 myxterm-snippets = { path = "../../crates/snippets" }
+myxterm-runbooks = { path = "../../crates/runbooks" }
 # TERM-147: what a command suggestion may offer, and the hints that a line holds a secret (TERM-125).
 myxterm-suggest = { path = "../../crates/suggest" }
 myxterm-help = { path = "../../crates/help" }
