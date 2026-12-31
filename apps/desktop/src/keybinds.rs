@@ -129,6 +129,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("external-tools", "a-external-tools", [], [], ExternalTools),
         def!("desktop-shortcut", "a-desktop-shortcut", [], [], DesktopShortcut),
         def!("folder-menu", "a-folder-menu", [], [], FolderMenu),
+        def!("link-programs", "a-link-programs", [], [], LinkPrograms),
         def!("add-many-sessions", "a-add-many", [], [], AddMany),
         def!("import-csv", "a-imp-csv", [], [], ImportCsv),
         def!("import-other", "a-imp-other", [], [], ImportOther),

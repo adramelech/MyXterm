@@ -2578,6 +2578,9 @@ impl Workspace {
             if r.drop_terminal {
                 self.drop_toggle(cx)
             }
+            if !r.links.is_empty() {
+                self.links_in(r.links.clone(), cx)
+            }
         }));
         if ok.is_err() {
             eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log

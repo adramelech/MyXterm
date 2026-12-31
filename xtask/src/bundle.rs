@@ -355,6 +355,13 @@ fn info_plist(version: &str, commit: &str) -> String {
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleURLTypes</key><array>
+    <dict>
+      <key>CFBundleTypeRole</key><string>Shell</string>
+      <key>CFBundleURLName</key><string>SSH and Telnet addresses</string>
+      <key>CFBundleURLSchemes</key><array><string>ssh</string><string>telnet</string></array>
+    </dict>
+  </array>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
   <key>NSAppleEventsUsageDescription</key><string>A program you started in a MyXterm tab wants to control another app.</string>
   <key>NSLocalNetworkUsageDescription</key><string>MyXterm connects to servers and devices in your network: for your sessions and the programs in your tabs, for the network scan and for the file server.</string>
@@ -375,6 +382,8 @@ mod tests {
         assert!(plist.contains("<key>CFBundleIconFile</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleIconName</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleShortVersionString</key><string>1.2.3</string>"));
+        // SESS-004: what the app reads of other programs' links (crates/links).
+        assert!(plist.contains("<string>ssh</string><string>telnet</string>"));
     }
 
     /// Review MAS code R1, H2: a build variable can't bring the updater into the App Store edition.

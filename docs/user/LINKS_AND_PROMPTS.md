@@ -25,6 +25,8 @@ Limits: an address longer than 2083 characters, with spaces or non-ASCII charact
 treated as a link (the text still shows). A session keeps at most 4096 link addresses (1 MB); the oldest are forgotten
 first and their text stops being a link.
 
+`ssh:` and `telnet:` links come back to MyXterm if it is [the program for them](OPEN_LINKS.md): then you see its own card.
+
 Plain web addresses without OSC 8 still open with ⌘/Ctrl-click as before.
 
 ## Host addresses

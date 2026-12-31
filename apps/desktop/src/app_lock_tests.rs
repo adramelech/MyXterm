@@ -502,10 +502,12 @@ fn outside_child(cx: &mut TestAppContext) {
 #[test]
 fn every_way_in_passes_the_lock() {
     // l10n: not-ui names of functions
-    const WAYS: [(&str, &str, &str); 9] = [
+    const WAYS: [(&str, &str, &str); 11] = [
         ("cli::asked()", "workspace.rs", "WayIn::Start"),
         ("cli::asked()", "workspaces_view.rs", "WayIn::HandedOver"),
         ("cli::drop_asked()", "workspace.rs", "WayIn::Start"),
+        ("cli::link_asked()", "link_card.rs", "WayIn::Link"),
+        ("on_open_urls(", "link_card.rs", "WayIn::Link"),
         (
             "handover::take()",
             "workspaces_view.rs",
@@ -525,10 +527,11 @@ fn every_way_in_passes_the_lock() {
         ("on_window_should_close(", "tab_window.rs", "WayIn::Quit"),
         ("on_window_should_close(", "workspace.rs", "WayIn::Quit"),
     ];
-    // Of GPUI, not used so far: links and files the system hands over, a click on the Dock's icon.
-    const CALLS: [&str; 10] = [
+    // Of GPUI, not used so far: a click on the Dock's icon and its menu.
+    const CALLS: [&str; 11] = [
         "cli::asked()",
         "cli::drop_asked()",
+        "cli::link_asked()",
         "handover::take()",
         "quick_terminal::register(",
         "on_system_notification_response(",

@@ -225,6 +225,7 @@ actions!(
         ExternalTools,
         DesktopShortcut,
         FolderMenu,
+        LinkPrograms,
         ImportOther,
         ExportCsv,
         RecentlyDeleted,
@@ -752,95 +753,96 @@ fn main() {
         gpui_platform::current_platform(false),
         factor.clone(),
     );
-    gpui::Application::with_platform(std::rc::Rc::new(platform))
-        .with_assets(assets::Assets)
-        .run(move |cx: &mut App| {
-            cx.set_global(factor);
-            // Bundled mono font before the first frame measures any text. A failure only means the per-OS fallback.
-            if let Err(e) = cx.text_system().add_fonts(assets::fonts()) {
-                eprintln!("myxterm: couldn't load the bundled font, using the system mono: {e}"); // l10n: not-ui log text
-            }
-            // Issue #391: font files from the `fonts` folder of the data folder (one stat when it doesn't exist),
-            // each on its own so one bad file costs only itself.
-            if let Some(dir) = assets::user_fonts_dir() {
-                let (files, skipped) = assets::read_user_fonts(&dir);
-                let mut loaded = 0;
-                for (name, bytes) in files {
-                    match cx
-                        .text_system()
-                        .add_fonts(vec![std::borrow::Cow::Owned(bytes)])
-                    {
-                        Ok(()) => loaded += 1,
-                        Err(e) => eprintln!("myxterm: font {name} not loaded: {e}"), // l10n: not-ui log text
-                    }
+    let app =
+        gpui::Application::with_platform(std::rc::Rc::new(platform)).with_assets(assets::Assets);
+    workspace::link_card::listen(&app);
+    app.run(move |cx: &mut App| {
+        cx.set_global(factor);
+        // Bundled mono font before the first frame measures any text. A failure only means the per-OS fallback.
+        if let Err(e) = cx.text_system().add_fonts(assets::fonts()) {
+            eprintln!("myxterm: couldn't load the bundled font, using the system mono: {e}"); // l10n: not-ui log text
+        }
+        // Issue #391: font files from the `fonts` folder of the data folder (one stat when it doesn't exist),
+        // each on its own so one bad file costs only itself.
+        if let Some(dir) = assets::user_fonts_dir() {
+            let (files, skipped) = assets::read_user_fonts(&dir);
+            let mut loaded = 0;
+            for (name, bytes) in files {
+                match cx
+                    .text_system()
+                    .add_fonts(vec![std::borrow::Cow::Owned(bytes)])
+                {
+                    Ok(()) => loaded += 1,
+                    Err(e) => eprintln!("myxterm: font {name} not loaded: {e}"), // l10n: not-ui log text
                 }
-                for s in skipped {
-                    eprintln!("myxterm: font left out: {s}"); // l10n: not-ui log text
-                }
-                assets::USER_FONTS_LOADED.store(loaded, std::sync::atomic::Ordering::Relaxed);
             }
-            // Said by the first window: a file that can't be used isn't quietly ignored.
-            keybinds::set_notice(keybinds::load());
-            keybinds::bind(cx);
-            reveal::watch_keys(cx);
-            held_key::watch_keys(cx);
-            menus(cx);
-            // The app menu's, on macOS only; without a window in front, too.
-            cx.on_action(|_: &HideApp, cx| cx.hide());
-            cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
-            cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
-            // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
-            cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
-            // Nor may the lock depend on which window is in front: a desktop on several monitors has windows of its own.
-            cx.on_action(|_: &LockApp, cx| workspace::app_lock::lock_app(cx));
-            // One main window: closing it (after the live-session guard) quits, on every OS.
-            cx.on_window_closed(|cx, _| {
-                if cx.windows().is_empty() {
-                    cx.quit();
-                }
-            })
-            .detach();
-            if app_settings::saved_alert_notify() {
-                workspace::pane_alerts::name_the_app(cx);
+            for s in skipped {
+                eprintln!("myxterm: font left out: {s}"); // l10n: not-ui log text
             }
-            let (bounds, display_id) = initial_window(cx);
-            let options = WindowOptions {
-                window_bounds: Some(bounds),
-                display_id,
-                titlebar: Some(TitlebarOptions {
-                    // Issue #360 M6: "Administrator: MyXterm" when MyXterm itself runs elevated.
-                    title: Some(
-                        admin::window_title("MyXterm", myxterm_elevation::app_elevated()).into(),
-                    ),
-                    // macOS: content under a transparent title bar, traffic lights in the command bar row. Windows
-                    // and Linux keep the OS title bar (DES-006 B1: a hidden one has no caption buttons and no
-                    // drag region unless the app draws them).
-                    appears_transparent: platform::IS_MAC,
-                    traffic_light_position: Some(interface_size::traffic_lights(
-                        myxterm_ui_scale::current(cx),
-                    )),
-                }),
-                // Linux: ask for server-side decorations; compositors without them (GNOME Wayland) fall back to
-                // client-side, and the top row then draws the window controls itself.
-                window_decorations: (!platform::IS_MAC).then_some(gpui::WindowDecorations::Server),
-                // Layout px: the platform wrapper multiplies the minimum by the interface size.
-                window_min_size: Some(size(
-                    px(window_geometry::MIN_SIZE.0),
-                    px(window_geometry::MIN_SIZE.1),
+            assets::USER_FONTS_LOADED.store(loaded, std::sync::atomic::Ordering::Relaxed);
+        }
+        // Said by the first window: a file that can't be used isn't quietly ignored.
+        keybinds::set_notice(keybinds::load());
+        keybinds::bind(cx);
+        reveal::watch_keys(cx);
+        held_key::watch_keys(cx);
+        menus(cx);
+        // The app menu's, on macOS only; without a window in front, too.
+        cx.on_action(|_: &HideApp, cx| cx.hide());
+        cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
+        cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
+        // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
+        cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
+        // Nor may the lock depend on which window is in front: a desktop on several monitors has windows of its own.
+        cx.on_action(|_: &LockApp, cx| workspace::app_lock::lock_app(cx));
+        // One main window: closing it (after the live-session guard) quits, on every OS.
+        cx.on_window_closed(|cx, _| {
+            if cx.windows().is_empty() {
+                cx.quit();
+            }
+        })
+        .detach();
+        if app_settings::saved_alert_notify() {
+            workspace::pane_alerts::name_the_app(cx);
+        }
+        let (bounds, display_id) = initial_window(cx);
+        let options = WindowOptions {
+            window_bounds: Some(bounds),
+            display_id,
+            titlebar: Some(TitlebarOptions {
+                // Issue #360 M6: "Administrator: MyXterm" when MyXterm itself runs elevated.
+                title: Some(
+                    admin::window_title("MyXterm", myxterm_elevation::app_elevated()).into(),
+                ),
+                // macOS: content under a transparent title bar, traffic lights in the command bar row. Windows
+                // and Linux keep the OS title bar (DES-006 B1: a hidden one has no caption buttons and no
+                // drag region unless the app draws them).
+                appears_transparent: platform::IS_MAC,
+                traffic_light_position: Some(interface_size::traffic_lights(
+                    myxterm_ui_scale::current(cx),
                 )),
-                // Linux: Wayland app_id and X11 WM_CLASS. Must equal the installed desktop file's name
-                // (packaging/linux/org.myxterm.MyXterm.desktop) so docks and task switchers group the window under it.
-                app_id: Some(about::APP_ID.into()),
-                ..Default::default()
-            };
-            cx.open_window(options, |window, cx| {
-                cx.new(|cx| Workspace::new(window, cx))
-            })
-            .expect("open the main window");
-            // In the background: the window doesn't wait for the pictures.
-            own_icons::load(cx).detach();
-            cx.activate(true);
-        });
+            }),
+            // Linux: ask for server-side decorations; compositors without them (GNOME Wayland) fall back to
+            // client-side, and the top row then draws the window controls itself.
+            window_decorations: (!platform::IS_MAC).then_some(gpui::WindowDecorations::Server),
+            // Layout px: the platform wrapper multiplies the minimum by the interface size.
+            window_min_size: Some(size(
+                px(window_geometry::MIN_SIZE.0),
+                px(window_geometry::MIN_SIZE.1),
+            )),
+            // Linux: Wayland app_id and X11 WM_CLASS. Must equal the installed desktop file's name
+            // (packaging/linux/org.myxterm.MyXterm.desktop) so docks and task switchers group the window under it.
+            app_id: Some(about::APP_ID.into()),
+            ..Default::default()
+        };
+        cx.open_window(options, |window, cx| {
+            cx.new(|cx| Workspace::new(window, cx))
+        })
+        .expect("open the main window");
+        // In the background: the window doesn't wait for the pictures.
+        own_icons::load(cx).detach();
+        cx.activate(true);
+    });
 }
 
 #[cfg(test)]

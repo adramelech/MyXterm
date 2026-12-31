@@ -44,6 +44,8 @@ struct Input {
     wall: Cell<SystemTime>,
     /// The time without input after which it locks.
     limit: Cell<Option<Duration>>,
+    /// There was one: until then `at` is the start.
+    used: Cell<bool>,
 }
 
 impl Input {
@@ -52,6 +54,7 @@ impl Input {
             at: Cell::new(now),
             wall: Cell::new(SystemTime::now()),
             limit: Cell::new(None),
+            used: Cell::new(false),
         }
     }
 
@@ -69,6 +72,7 @@ impl Input {
         }
         self.at.set(now);
         self.wall.set(wall);
+        self.used.set(true);
         true
     }
 }
@@ -186,6 +190,8 @@ pub(crate) enum WayIn {
     Start,
     /// Another start of MyXterm hands something over (`handover`).
     HandedOver,
+    /// An `ssh://` or `telnet://` link that another program opened (`link_card`).
+    Link,
     /// The system-wide key of the drop-down terminal, or `--drop-terminal`.
     DropKey,
     /// A click on a notification.
@@ -209,9 +215,10 @@ pub(crate) enum Pass {
 
 impl WayIn {
     #[cfg(test)]
-    pub(crate) const ALL: [WayIn; 6] = [
+    pub(crate) const ALL: [WayIn; 7] = [
         WayIn::Start,
         WayIn::HandedOver,
+        WayIn::Link,
         WayIn::DropKey,
         WayIn::Notification,
         WayIn::Tray,
@@ -220,7 +227,7 @@ impl WayIn {
 
     fn while_locked(self) -> Pass {
         match self {
-            WayIn::Start | WayIn::HandedOver => Pass::Later,
+            WayIn::Start | WayIn::HandedOver | WayIn::Link => Pass::Later,
             WayIn::DropKey | WayIn::Notification | WayIn::Quit => Pass::No,
             // The windows it shows are the card.
             WayIn::Tray => Pass::Go,
@@ -486,10 +493,17 @@ impl Workspace {
         if !self.is_locked() {
             return Pass::Go;
         }
-        if matches!(way, WayIn::DropKey | WayIn::Notification) {
+        if matches!(way, WayIn::Link | WayIn::DropKey | WayIn::Notification) {
             self.lock_in_view(cx);
         }
         way.while_locked()
+    }
+
+    /// How long nobody has used MyXterm's keyboard or mouse; `None`: not in this run.
+    pub(super) fn unused_for(&self, cx: &App) -> Option<Duration> {
+        let last = &self.lock.last_input;
+        let now = cx.background_executor().now();
+        (last.used.get()).then(|| now.saturating_duration_since(last.at.get()))
     }
 
     /// The user pressed something of MyXterm's outside its windows: the main one comes to the front with the card.

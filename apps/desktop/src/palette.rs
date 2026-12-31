@@ -456,6 +456,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             FolderMenu
         ),
         p!(
+            "a-link-programs",
+            SESSION,
+            "link",
+            tr!("Open ssh:// links with MyXterm…"),
+            LinkPrograms
+        ),
+        p!(
             "a-add-many",
             SESSION,
             "plus",

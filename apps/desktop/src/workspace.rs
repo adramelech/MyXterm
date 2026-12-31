@@ -170,6 +170,10 @@ mod folder_menu;
 mod ftp_open;
 #[path = "kube_view.rs"]
 mod kube_view;
+#[path = "link_card.rs"]
+pub(crate) mod link_card;
+#[path = "link_programs.rs"]
+mod link_programs;
 #[path = "ssh_files.rs"]
 mod ssh_files;
 #[path = "tab_place.rs"]
@@ -1296,6 +1300,8 @@ pub struct Workspace {
     /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
     copy_on_select: bool,
     primary_selection: bool,
+    /// SESS-004: links of other programs that wait.
+    links: link_card::Links,
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
     /// TERM-146: long lines without wrapping, for panes without a switch of their own.
@@ -1958,6 +1964,7 @@ impl Workspace {
                 crate::terminal_view::set_copy_on_select(settings.copy_on_select);
                 settings.copy_on_select
             },
+            links: Default::default(),
             primary_selection: {
                 crate::terminal_view::set_primary_selection(settings.primary_selection);
                 settings.primary_selection
@@ -2253,6 +2260,7 @@ impl Workspace {
             });
         }
         ws.take_handed(cx);
+        ws.take_links(cx);
         // The Hosts page lists the saved workspaces: read after the first frame. A file that can't be read is said
         // where workspaces are used, not here.
         cx.on_next_frame(window, |ws, _, cx| {
@@ -8306,9 +8314,11 @@ impl Workspace {
                 } else {
                     0.0
                 }
-                + self.tab_bar_tail_w(window);
+                + self.tab_bar_tail_w(window)
+        };
+        let order: Vec<usize> = {
             let active = Some(active_tab).filter(|i| range.contains(i)).and_then(at);
-            ov::plan(&mins, home, active.unwrap_or(0), avail, fixed)
+            crate::tab_overflow::plan(&mins, home, active.unwrap_or(0), avail, fixed)
                 .unwrap_or_else(|| (0..items.len()).collect())
         };
         // What is left goes to the names that need it. Their width is that of the session's own name in the active
@@ -9396,6 +9406,9 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &FolderMenu, window, cx| {
                 ws.open_folder_menu(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &LinkPrograms, window, cx| {
+                ws.open_link_programs(window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &AddMany, window, cx| {
                 ws.open_add_many(None, window, cx)

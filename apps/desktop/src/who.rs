@@ -330,6 +330,7 @@ mod tests {
             ("who_view.rs", "fn open_quick("),
             ("tailnet_view.rs", "ws.open_entry(&e"),
             ("virt_view.rs", "ws.open_entry(&e"),
+            ("link_card.rs", "self.open_entry(&e"),
         ];
         // l10n: not-ui function names
         let calls = [

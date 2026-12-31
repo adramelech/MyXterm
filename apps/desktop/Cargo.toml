@@ -133,6 +133,7 @@ myxterm-displays = { path = "../../crates/displays" }
 myxterm-ui-scale = { path = "../../crates/ui-scale" }
 # UI translations (APP-111): tr!/trn! and the static tables. Only this crate may depend on it (review M1; deny.toml).
 myxterm-l10n = { path = "../../crates/l10n" }
+myxterm-links = { path = "../../crates/links" }
 # The OS's preferred UI languages (macOS CFLocaleCopyPreferredLanguages, Windows GetUserPreferredUILanguages, Linux
 # LC_ALL/LC_MESSAGES/LANG). Already in the graph on Linux (cosmic-text); MIT OR Apache-2.0, depends only on libc.
 sys-locale = "0.3"

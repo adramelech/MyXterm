@@ -81,6 +81,8 @@ pub(crate) enum ToastAction {
     UpdatesOk,
     /// Go to the tab with this key (discussion #464: tabs added from the command line).
     ShowTab(u64),
+    /// The card of a link that waits (SESS-004).
+    ShowLink,
     /// The language offer: save this language.
     SwitchLanguage(myxterm_l10n::Lang),
     LanguageNotNow,
@@ -114,7 +116,7 @@ impl ToastAction {
             ToastAction::UpdateDetails => tr!(ctx = "toast action", "Details"),
             ToastAction::UpdatesOff => tr!(ctx = "toast action", "Turn off"),
             ToastAction::UpdatesOk => tr!(ctx = "toast action", "OK"),
-            ToastAction::ShowTab(_) => tr!(ctx = "toast action", "Show"),
+            ToastAction::ShowTab(_) | ToastAction::ShowLink => tr!(ctx = "toast action", "Show"),
         })
     }
 
@@ -131,6 +133,7 @@ impl ToastAction {
             ToastAction::LanguageLater => 7,
             ToastAction::RestartNow => 8,
             ToastAction::Quit => 9,
+            ToastAction::ShowLink => 10,
         }
     }
 }
@@ -453,7 +456,10 @@ impl Workspace {
                 // Tabs from the command line: whoever typed it is at another window, and comes here next.
                 if !ws.win_active
                     && let Some(t) = ws.toasts.iter_mut().find(|t| t.id == id)
-                    && matches!(t.actions[..], [ToastAction::ShowTab(_)])
+                    && matches!(
+                        t.actions[..],
+                        [ToastAction::ShowTab(_) | ToastAction::ShowLink]
+                    )
                 {
                     t.unseen = true;
                     return;
@@ -510,6 +516,7 @@ impl Workspace {
                     self.leave(cx);
                 }
             }
+            ToastAction::ShowLink => self.in_main(cx, |ws, window, cx| ws.show_link(window, cx)),
             ToastAction::ShowTab(key) => {
                 if let Some(i) = self.tab_index(key) {
                     self.activate(i, window, cx);
