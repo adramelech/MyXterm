@@ -79,6 +79,9 @@ mod panel_tests;
 #[cfg(all(test, target_os = "macos"))]
 #[path = "picture_tests.rs"]
 mod picture_tests;
+#[cfg(test)]
+#[path = "rdp_remember_tests.rs"]
+mod rdp_remember_tests;
 #[path = "reach_view.rs"]
 mod reach_view;
 #[path = "removed_page.rs"]
@@ -974,6 +977,8 @@ pub struct Workspace {
     rdp_win_key: bool,
     /// "Sharp RDP picture on scaled displays" (issue #354).
     rdp_sharp: crate::app_settings::RdpSharp,
+    /// "Remember RDP passwords" (issue #539).
+    rdp_remember: bool,
     /// "Option as Meta" in Settings (S14.02); the terminals read the app-wide copy in `terminal_view`.
     pub(crate) option_as_meta: crate::app_settings::OptionAsMeta,
     /// Saved session id of each RDP tab (by view entity).
@@ -1742,6 +1747,10 @@ impl Workspace {
             rdp_sharp: {
                 crate::rdp_view::set_sharp(settings.rdp_sharp);
                 settings.rdp_sharp
+            },
+            rdp_remember: {
+                crate::rdp_view::set_remember(settings.rdp_remember);
+                settings.rdp_remember
             },
             option_as_meta: {
                 crate::terminal_view::set_option_as_meta(settings.option_as_meta);
@@ -11838,6 +11847,7 @@ impl Workspace {
             rdp_clipboard: self.rdp_clipboard,
             rdp_win_key: self.rdp_win_key,
             rdp_sharp: self.rdp_sharp,
+            rdp_remember: self.rdp_remember,
             restore_last_session: self.restore_last,
             option_as_meta: self.option_as_meta,
             connect_restored: self.connect_restored,

@@ -2400,6 +2400,14 @@ fn index_writable() -> Result<(), String> {
     myxterm_sessions::data_writable()
 }
 
+/// Whether a password can be stored here at all: the folder of the index is writable and the system's store answers.
+/// Nothing is read or written there. May take a while on Linux: never on the UI thread.
+pub(crate) fn can_store() -> bool {
+    index_writable().is_ok()
+        && (std::env::var_os("MYXTERM_DEMO").is_some()
+            || myxterm_vault::probe_platform_store().is_ok())
+}
+
 pub(crate) fn store_name() -> &'static str {
     if std::env::var_os("MYXTERM_DEMO").is_some() {
         tr!("demo memory store (discarded on quit)")

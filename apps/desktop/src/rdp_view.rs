@@ -128,6 +128,13 @@ fn desktop_for(w: f32, h: f32, u: f32, device: f32, sharp: RdpSharp) -> (u16, u1
     (w, h, (os * 100.0).round().clamp(100.0, 500.0) as u16)
 }
 
+/// Settings > Remote desktop > "Remember RDP passwords" (issue #539), for sign-in cards from now on.
+static REMEMBER: AtomicBool = AtomicBool::new(false);
+
+pub fn set_remember(on: bool) {
+    REMEMBER.store(on, Ordering::Relaxed);
+}
+
 /// Settings > Remote desktop > "Sharp RDP picture on scaled displays" (issue #354), for sessions connected from now on:
 /// the place in [`RdpSharp::ALL`].
 static SHARP: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
@@ -781,6 +788,7 @@ pub(crate) fn checkbox<V: 'static>(
     cx: &mut Context<V>,
 ) -> gpui::AnyElement {
     crate::workspace::focusable_flat(div().id(id))
+        .debug_selector(move || id.into())
         .track_focus(focus)
         .role(Role::CheckBox)
         .aria_label(text.clone())
@@ -1100,6 +1108,9 @@ pub struct RdpView {
     saved: bool,
     /// "Remember this password in the keychain" (off by default; typed passwords on NLA sessions only).
     remember: bool,
+    /// The person ticked or unticked it: the setting no longer does.
+    remember_answered: bool,
+    remember_task: Option<Task<()>>,
     /// "Update the saved password": shown instead of Remember while the saved credential is marked refused (the
     /// password was changed on the server). Ticked by default, except on PROD.
     update_saved: bool,
@@ -1442,7 +1453,7 @@ impl RdpView {
         });
         let gateway = Gateway::new(entry, cx);
         let signs = crate::place::signs(entry);
-        RdpView {
+        let mut view = RdpView {
             folder: from_folder::FromFolder::new(entry, &signs, cx),
             gateway,
             endpoint: Endpoint::of(entry),
@@ -1469,6 +1480,8 @@ impl RdpView {
             blank: login.blank,
             saved,
             remember: false,
+            remember_answered: false,
+            remember_task: None,
             update_saved: login.update_saved,
             credential_users: login.users,
             pending_remember: None,
@@ -1566,7 +1579,9 @@ impl RdpView {
             home: window.window_handle(),
             monitors: monitors::Monitors::new(entry.desktop.monitors.clone(), cx),
             _subs: vec![intercept, blur, to_field, Self::watch_displays(cx)],
-        }
+        };
+        view.preset_remember(cx);
+        view
     }
 
     pub fn title(&self) -> String {
@@ -1601,8 +1616,11 @@ impl RdpView {
         if self.prod != prod {
             self.disarm();
         }
-        self.prod = prod;
+        let was = std::mem::replace(&mut self.prod, prod);
         self.entry.environment = environment;
+        if was != prod {
+            self.preset_remember(cx);
+        }
         cx.notify();
     }
 
@@ -1671,7 +1689,7 @@ impl RdpView {
             self.use_credential = login.use_credential;
             self.update_saved = login.update_saved;
             self.blank = login.blank;
-            self.remember = false;
+            self.remember_answered = false;
         }
         self.credential_unproven = login.unproven;
         self.credential_new_place = login.new_place;
@@ -1682,6 +1700,7 @@ impl RdpView {
         self.signs = crate::place::signs(&entry);
         self.folder.set(&entry, &self.signs, cx);
         self.entry = *entry;
+        self.preset_remember(cx);
         cx.notify();
     }
 
@@ -3088,6 +3107,12 @@ impl RdpView {
         std::mem::take(&mut self.sent_for_test)
     }
 
+    /// Whether the box is on the card, and ticked.
+    #[cfg(test)]
+    pub(crate) fn remember_for_test(&self) -> (bool, bool) {
+        (self.can_remember(), self.remember)
+    }
+
     #[cfg(test)]
     pub(crate) fn connected_for_test(&mut self, w: u16, h: u16) {
         self.phase = Phase::Connected;
@@ -3108,6 +3133,31 @@ impl RdpView {
     #[cfg(test)]
     pub(crate) fn card_focus_for_test(&self, window: &Window, cx: &App) -> Option<CardStop> {
         self.focused_card_stop(window, cx)
+    }
+
+    /// The box as the setting has it (issue #539), unless the person has answered it: never ticked for PROD, and only
+    /// where the password can be stored, which is found out on another thread.
+    fn preset_remember(&mut self, cx: &mut Context<Self>) {
+        if self.remember_answered {
+            return;
+        }
+        self.remember = false;
+        self.remember_task = None;
+        if !REMEMBER.load(Ordering::Relaxed) || !self.saved || self.prod {
+            return;
+        }
+        let can = cx
+            .background_executor()
+            .spawn(async { crate::credentials_view::can_store() });
+        self.remember_task = Some(cx.spawn(async move |this, cx| {
+            let can = can.await;
+            let _ = this.update(cx, |v, cx| {
+                if can && !v.remember_answered && !v.prod && matches!(v.phase, Phase::Card) {
+                    v.remember = true;
+                    cx.notify();
+                }
+            });
+        }));
     }
 
     /// "Remember this password" is stored only after an NLA success; on the TLS path it is dropped with a notice.
@@ -4851,7 +4901,10 @@ impl RdpView {
                         "Remember this password in the {store} (after a successful sign-in)",
                         store = crate::credentials_view::store_name()
                     ),
-                    |this, _| this.remember = !this.remember,
+                    |this, _| {
+                        this.remember = !this.remember;
+                        this.remember_answered = true;
+                    },
                     cx,
                 ));
             }

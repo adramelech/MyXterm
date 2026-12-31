@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 86] = [
+pub(crate) const SETTINGS: [SettingDef; 87] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1317,6 +1317,25 @@ pub(crate) const SETTINGS: [SettingDef; 86] = [
         }),
         needs: Needs::Reconnect,
     },
+    // Issue #539.
+    SettingDef {
+        id: "rdp_remember",
+        section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Remember RDP passwords").into()),
+        help: Msg(|| {
+            tr!(
+                "The box \u{201c}Remember this password\u{201d} starts ticked when you sign in to a saved RDP session. The password is stored in the {store} once the sign-in has worked, and you can untick the box each time. The box never starts ticked for PROD, for a gateway's password, or on a computer without a keychain.",
+                store = crate::credentials_view::store_name()
+            ).into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "rdp, remote desktop, password, remember, save, store, keychain, credentials, sign in"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #356.
     SettingDef {
         id: "plus_opens",
@@ -1832,6 +1851,7 @@ impl Workspace {
             "rdp_clipboard" => self.rdp_clipboard != d.rdp_clipboard,
             "rdp_win_key" => self.rdp_win_key != d.rdp_win_key,
             "rdp_sharp" => self.rdp_sharp != d.rdp_sharp,
+            "rdp_remember" => self.rdp_remember != d.rdp_remember,
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
@@ -1957,6 +1977,10 @@ impl Workspace {
             "rdp_sharp" => {
                 self.rdp_sharp = d.rdp_sharp;
                 crate::rdp_view::set_sharp(self.rdp_sharp);
+            }
+            "rdp_remember" => {
+                self.rdp_remember = d.rdp_remember;
+                crate::rdp_view::set_remember(self.rdp_remember);
             }
             "restore_last_session" => self.set_restore_last(d.restore_last_session),
             "option_as_meta" => {
@@ -2794,6 +2818,20 @@ impl Workspace {
                     |ws, _, cx| {
                         ws.rdp_win_key = !ws.rdp_win_key;
                         crate::rdp_view::set_win_key(ws.rdp_win_key);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "rdp_remember" => self
+                .switch(
+                    "set-rdp-remember",
+                    self.rdp_remember,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.rdp_remember = !ws.rdp_remember;
+                        crate::rdp_view::set_remember(ws.rdp_remember);
                         ws.save_settings();
                         cx.notify();
                     },
@@ -4121,7 +4159,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 86] = [
+const SETTING_RESET_IDS: [&str; 87] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4192,6 +4230,7 @@ const SETTING_RESET_IDS: [&str; 86] = [
     "reset-rdp-clipboard",
     "reset-rdp-win-key",
     "reset-rdp-sharp",
+    "reset-rdp-remember",
     "reset-plus",
     "reset-tab-width",
     "reset-tab-title",

@@ -494,6 +494,9 @@ pub struct Settings {
     /// "Sharp RDP picture on scaled displays" (issue #354).
     #[serde(default)]
     pub rdp_sharp: RdpSharp,
+    /// "Remember RDP passwords" (issue #539): the sign-in card's box starts ticked, never for PROD. Off by default.
+    #[serde(default)]
+    pub rdp_remember: bool,
     /// Workspaces (WS-001): reopen the tabs of the last run as cold tabs (nothing connects). Off by default; turning it
     /// off deletes `last-session.toml`.
     #[serde(default)]
@@ -946,6 +949,7 @@ impl Default for Settings {
             rdp_clipboard: true,
             rdp_win_key: true,
             rdp_sharp: RdpSharp::Auto,
+            rdp_remember: false,
             restore_last_session: false,
             option_as_meta: default_option_as_meta(),
             connect_restored: false,
