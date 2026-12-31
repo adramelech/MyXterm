@@ -3,7 +3,7 @@
 //! - **While a guest has control MyXterm takes no input and starts nothing.** [`on`] is the one place that says so. The
 //!   system switches our windows off (`myxterm-window-guard`); besides, no key gets past [`watch_keys`] and no click or
 //!   drop past [`frame`], and every way in that needs no window of ours asks here: the global key, a click on a system
-//!   notification, another start of MyXterm.
+//!   notification, another start of MyXterm, a call of an AI agent. A reconnect that is due waits.
 //! - **A secret in view covers the whole shared picture.** A page that draws one calls [`secret`]; [`frame`] sees at the
 //!   end of each frame whether some window has one.
 //!
@@ -14,12 +14,15 @@ use gpui::{AnyWindowHandle, App, Window, WindowId, canvas, div, prelude::*, px};
 use myxterm_l10n::tr;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Told when the first secret comes into view, and when the last one goes.
 type Told = Rc<dyn Fn(bool, &mut App)>;
 
 thread_local! {
-    static ON: Cell<bool> = const { Cell::new(false) };
+    /// Shared with other threads: see [`flag`].
+    static ON: Arc<AtomicBool> = Arc::default();
     static BARS: RefCell<Vec<AnyWindowHandle>> = const { RefCell::new(Vec::new()) };
     /// `None`: nothing is shared.
     static TOLD: RefCell<Option<Told>> = const { RefCell::new(None) };
@@ -27,11 +30,20 @@ thread_local! {
     static HERE: Cell<bool> = const { Cell::new(false) };
     /// Windows with a secret in their last frame.
     static WITH: RefCell<Vec<WindowId>> = const { RefCell::new(Vec::new()) };
+    /// Windows that were hidden before their first frame.
+    static HIDDEN: RefCell<Vec<WindowId>> = const { RefCell::new(Vec::new()) };
 }
 
 /// A guest has control, or had it a moment ago: no input, and nothing new starts.
 pub(crate) fn on() -> bool {
-    ON.get()
+    ON.with(|o| o.load(Ordering::SeqCst))
+}
+
+/// The same for whoever doesn't live on this thread: the endpoint for AI agents refuses every call while it is `true`
+/// (code review C3).
+#[cfg_attr(not(feature = "agents"), allow(dead_code))]
+pub(crate) fn flag() -> Arc<AtomicBool> {
+    ON.with(Arc::clone)
 }
 
 /// Whether windows are told apart by neutral titles now: the taskbar and Alt+Tab show them.
@@ -40,7 +52,7 @@ pub(crate) fn sharing() -> bool {
 }
 
 pub(super) fn set(on: bool, cx: &mut App) {
-    if ON.replace(on) != on {
+    if ON.with(|o| o.swap(on, Ordering::SeqCst)) != on {
         redraw(cx);
     }
 }
@@ -52,6 +64,7 @@ pub(super) fn set_bars(bars: Vec<AnyWindowHandle>) {
 /// From here on secrets in view are told; `None`: sharing is over.
 pub(super) fn tell(told: Option<Told>, cx: &mut App) {
     WITH.take();
+    HIDDEN.take();
     TOLD.set(told);
     redraw(cx);
 }
@@ -116,6 +129,15 @@ pub(crate) fn frame() -> Option<gpui::Div> {
 
 fn looked(window: &Window, cx: &mut App) {
     let (id, here) = (window.window_handle().window_id(), HERE.get());
+    // In the first frame that is made while the screen is shared, before it is on the screen.
+    if HIDDEN.with_borrow_mut(|h| {
+        !h.contains(&id) && {
+            h.push(id);
+            true
+        }
+    }) {
+        myxterm_window_guard::hide_new(crate::platform::window_hwnd(window));
+    }
     let (before, now) = WITH.with_borrow_mut(|w| {
         let before = !w.is_empty();
         w.retain(|o| *o != id);
@@ -131,6 +153,7 @@ fn looked(window: &Window, cx: &mut App) {
 
 /// A window went away, and what it showed with it.
 pub(crate) fn window_gone(open: &[AnyWindowHandle], cx: &mut App) {
+    HIDDEN.with_borrow_mut(|h| h.retain(|id| open.iter().any(|o| o.window_id() == *id)));
     let last = WITH.with_borrow_mut(|w| {
         let before = !w.is_empty();
         w.retain(|id| open.iter().any(|o| o.window_id() == *id));

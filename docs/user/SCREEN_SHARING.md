@@ -1,0 +1,80 @@
+# Share this computer's screen
+
+**Windows only. No released version has it yet.**
+
+Somebody you know sees one of your monitors in a VNC program, and may use your mouse and keyboard if you allow it.
+**Network tools > Servers > This screen**.
+
+Never share your screen with somebody who called you or wrote to you out of the blue.
+
+## How it goes
+
+1. Choose the monitor and how long, then press **Share this screen**. The page shows an address, such as
+   `127.0.0.1:5901`, and a password for one guest.
+2. Give the password to the guest, by telephone or another way that isn't this screen.
+3. When somebody connects with it, a bar at the top of your screen asks you. **Only look** lets the guest in, **No**
+   doesn't. Without your answer nobody sees anything.
+4. **Give control...** lets the guest use mouse and keyboard. **Take back** ends that at once, **End** ends everything.
+
+Each password is for one guest. For the next guest press **New password**.
+
+## What the password is worth
+
+- **VNC encrypts nothing.** The picture, every key and the answer to the password question go in the clear. That is
+  why MyXterm takes connections from this computer only.
+- For somebody far away you need an SSH tunnel. **Only the tunnel encrypts.**
+- Whoever runs the server at the far end of the tunnel, or can read along there, sees your screen and every key the
+  guest types, and can take the guest's place. Use a server of your own, or one whose administrator you trust.
+- MyXterm can't tell who sits at the other end. If you didn't expect somebody at that moment, press **No**.
+
+## The tunnel
+
+Start it in a terminal **outside of MyXterm** (Windows Terminal or the command prompt). The page shows the line with the
+right port:
+
+```
+ssh -R 127.0.0.1:5901:127.0.0.1:5901 user@server
+```
+
+The guest signs in to that server and connects there, for example with a tunnel from the other side:
+
+```
+ssh -L 5901:127.0.0.1:5901 guest@server
+```
+
+and then a VNC program to `127.0.0.1:5901`.
+
+MyXterm's own tunnels are refused for this address: a session you have open, or its server, must not be a way to your
+screen that you didn't think of.
+
+## What a guest sees and can do
+
+- A guest sees the monitor you chose, and never another one. If you unplug it, sharing ends.
+- Not in the picture: MyXterm's own windows, Windows' own questions (administrator rights), the lock screen.
+- A guest with control can do everything you can do on this computer. That includes saved passwords in other programs and
+  every server you can reach.
+- While a guest has control, MyXterm takes no input, starts nothing, and refuses AI agents.
+- After a guest had control, treat the computer as one that somebody else has used.
+
+## Earlier sharing
+
+The page lists who asked, who looked and who had control, with times: the last 200, on this computer only
+(`screen-sharing.txt` in MyXterm's folder). It holds no picture and no key. **Clear** empties it. A guest who had control
+can delete it, too.
+
+## One MyXterm
+
+While the screen is shared there is one MyXterm on this desktop. A second one would be in the picture, and in reach of
+the guest.
+
+- If another MyXterm is open, sharing doesn't start, and says which one to close.
+- MyXterm can't be started a second time meanwhile, whatever its version or folder. An older version that doesn't know
+  this rule turns the picture grey and ends control until you close it.
+- A copy of MyXterm whose program file you renamed is another program for MyXterm. Close it yourself.
+- Tabs with windows of programs on servers (X11) must be closed first.
+
+## If something is wrong
+
+- **The guest sees grey.** A page with a password is open, the computer is locked, Windows asks something, or the bar at
+  the top can't be seen.
+- **A key seems stuck** after the end: press Shift, Ctrl, Alt and the Windows key once.

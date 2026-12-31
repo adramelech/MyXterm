@@ -13,7 +13,17 @@ struct Fake {
     notify: RefCell<Option<Notify>>,
     /// The bar can't be seen.
     blind: Cell<bool>,
-    x_servers: Cell<usize>,
+    /// Why no run may start.
+    not_alone: Cell<Option<&'static str>>,
+    /// The walls saw another MyXterm; one didn't start.
+    another: RefCell<Option<Notify>>,
+    started: RefCell<Option<Notify>>,
+    /// A window of ours that can't be hidden.
+    seen: RefCell<Option<Notify>>,
+    /// The releaser can't start.
+    no_releaser: Cell<bool>,
+    history: RefCell<Option<std::path::PathBuf>>,
+    crowded: Cell<bool>,
 }
 
 struct Ends(Rc<Fake>);
@@ -65,6 +75,7 @@ impl Walls for Ends {
         Look {
             hidden: true,
             bars: !self.0.blind.get(),
+            alone: !self.0.crowded.get(),
         }
     }
 }
@@ -77,16 +88,35 @@ impl Here for Ends {
                 self.0.log(format!("share on {}", plan.port));
                 *self.0.notify.borrow_mut() = Some(notify);
             }
+            First::Release(_) if self.0.no_releaser.get() => return Err("no".into()),
             First::Release(_) => self.0.log("release"),
         }
         Ok(Rc::new(Ends(Rc::clone(&self.0))))
     }
-    fn walls(&self) -> Result<Rc<dyn Walls>, String> {
+    fn walls(&self, another: Notify, seen: Notify) -> Result<Rc<dyn Walls>, String> {
         self.0.log("walls");
+        *self.0.another.borrow_mut() = Some(another);
+        *self.0.seen.borrow_mut() = Some(seen);
         Ok(Rc::new(Ends(Rc::clone(&self.0))))
     }
-    fn x_servers(&self) -> usize {
-        self.0.x_servers.get()
+    fn alone(&self, started: Notify) -> Result<Box<dyn Any>, String> {
+        *self.0.started.borrow_mut() = Some(started);
+        match self.0.not_alone.get() {
+            Some(why) => Err(why.into()),
+            None => Ok(Box::new(Alone(Rc::clone(&self.0)))),
+        }
+    }
+    fn history(&self) -> Option<std::path::PathBuf> {
+        self.0.history.borrow().clone()
+    }
+}
+
+/// Says when others may start again.
+struct Alone(Rc<Fake>);
+
+impl Drop for Alone {
+    fn drop(&mut self) {
+        self.0.log("others may start");
     }
 }
 
@@ -124,6 +154,14 @@ fn with_control(cx: &mut TestAppContext) -> (Rc<Fake>, Entity<Share>) {
     cx.executor().advance_clock(SOON * 2);
     cx.run_until_parked();
     (fake, share)
+}
+
+/// Until everything after a run is done.
+fn all_over(cx: &mut TestAppContext) {
+    for _ in 0..LETS_GO + 6 {
+        cx.executor().advance_clock(SOON);
+        cx.run_until_parked();
+    }
 }
 
 fn bars(share: &Entity<Share>, cx: &mut TestAppContext) -> usize {
@@ -283,8 +321,12 @@ fn a_dead_helper_leaves_no_key_down_and_no_wall(cx: &mut TestAppContext) {
     fake.says(Update::Exited(Some("gone".into())), cx);
     assert!(fake.took().contains(&"release".to_string()));
     assert!(share_lock::on());
-    cx.executor().advance_clock(Duration::from_secs(2));
+    cx.executor().advance_clock(SOON * 3);
     cx.run_until_parked();
+    // The releaser hasn't ended yet, so our windows stay switched off.
+    assert!(share_lock::on());
+    fake.says(Update::Exited(None), cx);
+    all_over(cx);
     assert!(!share_lock::on());
     assert!(!share_lock::sharing());
     let log = fake.took();
@@ -292,6 +334,35 @@ fn a_dead_helper_leaves_no_key_down_and_no_wall(cx: &mut TestAppContext) {
     assert_eq!(bars(&share, cx), 0);
     assert!(!share.read_with(cx, |s, _| s.running()));
     assert!(cx.windows().is_empty());
+    assert!(share.read_with(cx, |s, _| s.note.is_none()));
+}
+
+/// The person must know what to do about a key that nobody can let go.
+#[gpui::test]
+fn a_releaser_that_fails_is_said(cx: &mut TestAppContext) {
+    for hangs in [true, false] {
+        let (fake, share) = with_control(cx);
+        fake.no_releaser.set(!hangs);
+        fake.says(Update::Exited(Some("gone".into())), cx);
+        all_over(cx);
+        assert!(!share_lock::on());
+        assert!(share.read_with(cx, |s, _| s.note.is_some() && !s.running()));
+    }
+}
+
+/// A new window that the system can't take out of the picture.
+#[gpui::test]
+fn a_window_that_is_seen_covers_the_picture_at_once(cx: &mut TestAppContext) {
+    let (fake, share) = with_guest(cx);
+    fake.seen.borrow().as_ref().unwrap()();
+    cx.run_until_parked();
+    assert!(fake.took().contains(&"Secret(true)".to_string()));
+    for _ in 0..3 {
+        cx.executor().advance_clock(LOOK);
+        cx.run_until_parked();
+    }
+    assert!(fake.took().contains(&"Secret(false)".to_string()));
+    assert!(share.read_with(cx, |s, _| !s.wants_cover()));
 }
 
 #[gpui::test]
@@ -329,16 +400,114 @@ impl gpui::Render for Root {
     }
 }
 
-/// Their windows are another process's: nothing here could hide them or keep a guest's keys from them.
+/// Windows of another process, a second MyXterm or our X server: nothing here could hide them or keep a guest's keys
+/// from them.
 #[gpui::test]
-fn not_beside_windows_of_our_x_server(cx: &mut TestAppContext) {
+fn not_beside_another_of_ours(cx: &mut TestAppContext) {
     let fake = Rc::new(Fake::default());
-    fake.x_servers.set(1);
+    fake.not_alone.set(Some("somebody is there"));
     let share = cx.new(|_| Share::with(Rc::new(Ends(Rc::clone(&fake)))));
     share.update(cx, Share::start);
     cx.run_until_parked();
     assert_eq!(fake.took(), Vec::<String>::new());
     assert!(share.read_with(cx, |s, _| s.error.is_some() && !s.running()));
+}
+
+/// Code review C1: one that doesn't know that it must not start, as an older version.
+#[gpui::test]
+fn another_myxterm_covers_the_picture_and_ends_control(cx: &mut TestAppContext) {
+    let (fake, share) = with_control(cx);
+    fake.took();
+    fake.crowded.set(true);
+    fake.another.borrow().as_ref().unwrap()();
+    cx.run_until_parked();
+    let log = fake.took();
+    let at = |s: &str| log.iter().position(|l| l == s);
+    assert!(
+        at("Control(None)").unwrap() < at("Secret(true)").unwrap(),
+        "{log:?}"
+    );
+    assert!(share.read_with(cx, |s, _| s.note.is_some() && !s.may_give()));
+    fake.event(Event::Closed, cx);
+    // As long as it is there.
+    cx.executor().advance_clock(LOOK * 3);
+    cx.run_until_parked();
+    assert!(!fake.took().contains(&"Secret(false)".to_string()));
+    fake.crowded.set(false);
+    for _ in 0..3 {
+        cx.executor().advance_clock(LOOK);
+        cx.run_until_parked();
+    }
+    assert!(fake.took().contains(&"Secret(false)".to_string()));
+    assert!(share.read_with(cx, |s, _| s.note.is_none()));
+}
+
+/// Also while nobody is in, when nothing else looks.
+#[gpui::test]
+fn another_myxterm_before_the_first_guest(cx: &mut TestAppContext) {
+    let (fake, share) = started(cx);
+    fake.took();
+    fake.crowded.set(true);
+    fake.another.borrow().as_ref().unwrap()();
+    cx.run_until_parked();
+    assert_eq!(fake.took(), ["Secret(true)"]);
+    fake.crowded.set(false);
+    for _ in 0..3 {
+        cx.executor().advance_clock(LOOK);
+        cx.run_until_parked();
+    }
+    assert!(fake.took().contains(&"Secret(false)".to_string()));
+    // And nothing runs again.
+    assert!(share.read_with(cx, |s, _| s.next(Instant::now()).is_none()));
+}
+
+#[gpui::test]
+fn others_may_start_only_when_all_is_over(cx: &mut TestAppContext) {
+    let (fake, share) = with_control(cx);
+    fake.took();
+    fake.started.borrow().as_ref().unwrap()();
+    cx.run_until_parked();
+    assert!(share.read_with(cx, |s, _| s.note.is_some()));
+    fake.says(Update::Exited(Some("gone".into())), cx);
+    assert!(!fake.took().contains(&"others may start".to_string()));
+    all_over(cx);
+    let log = fake.took();
+    let at = |s: &str| log.iter().position(|l| l == s);
+    assert!(
+        at("lock false").unwrap() < at("others may start").unwrap(),
+        "{log:?}"
+    );
+}
+
+/// Every way to a window of MyXterm goes through `main`: there is no second place that would have to ask.
+#[test]
+fn a_start_asks_before_it_opens_or_reads_anything() {
+    let main = include_str!("main.rs");
+    let at = |s: &str| main.find(s).unwrap_or_else(|| panic!("{s}"));
+    let ask = at("share_screen::shared_elsewhere()");
+    assert!(at("handover::start(") < ask);
+    for later in [
+        "\n    crash_reports();",
+        "updates::early_start()",
+        "handover::begin(",
+        "with_platform(",
+    ] {
+        assert!(ask < at(later), "{later}");
+    }
+}
+
+/// Code review C2: the monitor that was shared is gone, and no other one takes its place.
+#[gpui::test]
+fn a_monitor_that_goes_away_ends_the_run(cx: &mut TestAppContext) {
+    let (fake, share) = with_guest(cx);
+    assert!(share.read_with(cx, |s, _| s.monitor.is_some()));
+    fake.event(Event::Ended(End::NoScreen), cx);
+    fake.says(Update::Exited(None), cx);
+    all_over(cx);
+    assert!(!fake.took().iter().any(|l| l.starts_with("share on")));
+    assert!(share.read_with(cx, |s, _| s.error.is_some()
+        && s.monitor.is_none()
+        && !s.running()));
 }
 
 #[gpui::test]
@@ -420,4 +589,42 @@ fn only_the_bar_lets_somebody_in() {
     assert!(seen > 100);
     let bar = include_str!("share_bar.rs");
     assert!(!bar.contains("on_action") && !bar.contains("key_context") && !bar.contains("on_key"));
+}
+
+#[gpui::test]
+fn who_was_here_is_kept(cx: &mut TestAppContext) {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("screen-sharing.txt");
+    std::fs::write(&file, "100\t160\t127.0.0.1\t0\t\n").unwrap();
+    let fake = Rc::new(Fake::default());
+    *fake.history.borrow_mut() = Some(file.clone());
+    cx.update(share_lock::watch_keys);
+    let share = cx.new(|_| Share::with(Rc::new(Ends(Rc::clone(&fake)))));
+    share.update(cx, Share::start);
+    cx.run_until_parked();
+    fake.event(Event::Listening(PORT), cx);
+    knocks(&fake, 7, cx);
+    share.update(cx, |s, cx| s.answer(7, true, cx));
+    cx.run_until_parked();
+    let lines = || std::fs::read_to_string(&file).unwrap().lines().count();
+    // While somebody is here, too: MyXterm may be ended.
+    assert_eq!(lines(), 2);
+    fake.event(Event::Left(7), cx);
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.starts_with("100\t160\t"), "{text}");
+    assert!(!text.contains("\t-\t"), "{text}");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&file).unwrap().permissions().mode();
+        assert_eq!(mode & 0o77, 0);
+    }
+    share.update(cx, |s, cx| {
+        assert!(s.earlier(cx).is_some());
+        s.clear_earlier(cx);
+        assert!(s.earlier(cx).is_none());
+    });
+    cx.run_until_parked();
+    assert_eq!(lines(), 0);
+    share.update(cx, Share::end);
 }

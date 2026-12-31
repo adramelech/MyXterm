@@ -43,6 +43,7 @@ fn what(id: &str) -> &'static str {
         "updates" => tr!("Update checks and downloads"),
         "x-server" => tr!("What Windows keeps for MyXterm's own X server while it runs"),
         "agent-log" => tr!("What AI agents did"),
+        "screen-sharing" => tr!("Who saw this screen, and when"),
         "run-on-log" => tr!("Commands run on many hosts"),
         "crash-reports" => tr!("Reports of crashes; they are never sent"),
         "rdp-clipboard" => tr!("Files copied in a remote desktop, until MyXterm quits"),

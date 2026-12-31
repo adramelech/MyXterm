@@ -14,6 +14,19 @@ use std::time::Duration;
 /// Minutes offered before the start.
 const AFTER: [u64; 3] = [15, 30, 60];
 
+/// What the VNC password is worth (code review C4). On the page before the start and while the screen is shared.
+fn worth() -> &'static str {
+    tr!(
+        safety,
+        "VNC encrypts nothing, only the tunnel does. Whoever runs the server at its far end, or can read along there, sees this screen and every key the guest types, and can take the guest's place."
+    )
+}
+
+/// From this computer to a server that the guest reaches, too: the same port there, for that server's own users only.
+fn tunnel(port: u16) -> String {
+    format!("ssh -R 127.0.0.1:{port}:127.0.0.1:{port} user@server")
+}
+
 impl Share {
     fn before(&mut self, cx: &mut Context<Self>) -> gpui::Div {
         let mut after = div().flex().flex_wrap().gap_2();
@@ -68,8 +81,9 @@ impl Share {
                 .gap_1()
                 .child(tr!("This computer only"))
                 .child(caption(tr!(
-                    "For somebody far away: a tunnel of your own to this computer."
+                    "For somebody far away you start an SSH tunnel yourself, in a terminal outside of MyXterm. MyXterm's own tunnels don't lead to this screen."
                 )))
+                .child(caption(worth()))
                 .into_any_element(),
         ))
         .child(form_row(
@@ -133,6 +147,43 @@ impl Share {
                                 cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
                             }),
                         )
+                        .into_any_element(),
+                ))
+                .child(form_row(
+                    tr!(ctx = "network tools form", "From far away"),
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_1()
+                        .children(self.sharing().port().map(|port| {
+                            let line = tunnel(port);
+                            div()
+                                .flex()
+                                .flex_wrap()
+                                .items_center()
+                                .gap_2()
+                                .child(
+                                    div()
+                                        .debug_selector(|| "share-tunnel".into())
+                                        .font_family(theme::MONO_FONT)
+                                        .child(line.clone()),
+                                )
+                                .child(
+                                    Workspace::button(
+                                        "share-tunnel-copy",
+                                        "copy",
+                                        tr!(ctx = "network tools", "Copy"),
+                                        false,
+                                    )
+                                    .on_click(move |_, _, cx| {
+                                        cx.write_to_clipboard(ClipboardItem::new_string(line.clone()));
+                                    }),
+                                )
+                        }))
+                        .child(caption(tr!(
+                            "In a terminal outside of MyXterm, with your own server. The guest then connects on that server."
+                        )))
+                        .child(caption(worth()))
                         .into_any_element(),
                 ))
                 .child(form_row(
@@ -235,6 +286,7 @@ impl Render for Share {
             .debug_selector(|| "share-start".into())
             .on_click(cx.listener(|s, _, _, cx| s.start(cx))),
         };
+        let earlier = self.earlier(cx);
         let more = self.may_have_more();
         let body = body
             .child(warning(
@@ -266,7 +318,8 @@ impl Render for Share {
                         )
                     })
                     .child(button),
-            );
+            )
+            .children(earlier);
         form_card().child(body)
     }
 }

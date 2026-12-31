@@ -1437,6 +1437,11 @@ ctx = "credential kind"
 src = "Key passphrase"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.0af6afa1df3bb064]
+kind = "plain"
+src = "For somebody far away you start an SSH tunnel yourself, in a terminal outside of MyXterm. MyXterm's own tunnels don't lead to this screen."
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.0afbf97ab3b66826]
 kind = "plain"
 src = "{language} (not reviewed yet)"
@@ -1920,6 +1925,11 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "Files are being handed out"
 files = ["apps/desktop/src/nettools_serve.rs", "apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_ssh.rs"]
+
+[msg.0f8c3f55cca8a347]
+kind = "plain"
+src = "In a terminal outside of MyXterm, with your own server. The guest then connects on that server."
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.0f90da7c080fed6c]
 kind = "plain"
@@ -4496,6 +4506,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "copied for editing · {check}"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.2363fdb1e25a2ab7]
+kind = "plain"
+src = "Another MyXterm is open: {file}. Close it first: a guest would see and reach it, too."
+files = ["apps/desktop/src/share_screen.rs"]
 
 [msg.2365b5352468b137]
 kind = "plain"
@@ -7254,6 +7269,11 @@ kind = "plain"
 src = "No home directory: saved sessions are unavailable."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.3913f41c3bb9917f]
+kind = "plain"
+src = "only looked"
+files = ["apps/desktop/src/share_history.rs"]
+
 [msg.3915d7b6cdf71e91]
 kind = "plain"
 src = "identity files: {files}"
@@ -7720,6 +7740,11 @@ kind = "plain"
 src = "kubectl failed."
 files = ["apps/desktop/src/kube_view.rs"]
 
+[msg.3cf9921ceca5c556]
+kind = "plain"
+src = "Another MyXterm shares this screen already."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.3d0670d9fba3778a]
 kind = "safety"
 src = "Without encryption."
@@ -7949,6 +7974,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "unavailable (no home folder)"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.3eb63bb6de84fc93]
+kind = "safety"
+src = "VNC encrypts nothing, only the tunnel does. Whoever runs the server at its far end, or can read along there, sees this screen and every key the guest types, and can take the guest's place."
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.3eb6a69189f1940f]
 kind = "plain"
@@ -8928,6 +8958,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "ended by the device: {text}"
 files = ["apps/desktop/src/servers_parts.rs"]
+
+[msg.46005686d2e5e79a]
+kind = "safety"
+src = "Another MyXterm didn't start: there is only one while this screen is shared."
+files = ["apps/desktop/src/share_screen.rs"]
 
 [msg.4603200565f47040]
 kind = "plain"
@@ -11284,6 +11319,11 @@ ctx = "card button"
 src = "Connect"
 files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.56f1989d8b21da16]
+kind = "safety"
+src = "A key of the guest may still be held down. Press Shift, Ctrl, Alt and the Windows key once."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.570e33dc8be939b5]
 kind = "safety"
 src = "The server's certificate names no host."
@@ -12319,6 +12359,11 @@ kind = "plain"
 src = "Can't move a folder into itself or one of its sub-folders."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.5fbb3878b5ab6c49]
+kind = "plain"
+src = "wasn't let in"
+files = ["apps/desktop/src/share_history.rs"]
+
 [msg.5fd143202bdca721]
 kind = "plain"
 src = "The server refused the key: {reason}"
@@ -13129,11 +13174,6 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "safety"
 src = "This can't be undone."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/workspaces_view.rs"]
-
-[msg.65e953324cf3d351]
-kind = "safety"
-src = "Somebody on this computer, or behind a tunnel to it, knows the password and wants to see this screen."
-files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.6604eec3db97e6bd]
 kind = "plain"
@@ -15881,6 +15921,11 @@ kind = "plain"
 src = "Type the full path of the shell, or choose one from the list."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.7beeb1fdd5a5f423]
+kind = "plain"
+src = "That monitor isn't there any more. Choose what to share again."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.7bf346f60a7c6fb9]
 kind = "plain"
 src = "This password was imported, and no server has accepted it yet. If it is wrong, it counts as a failed sign-in."
@@ -17078,6 +17123,11 @@ kind = "plain"
 src = "not renamed to “{to}”, or not completely: {why}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.8548054f487beb7f]
+kind = "safety"
+src = "Sharing ended: the shared monitor isn't there any more, or Windows arranged the monitors anew. Choose what to share again."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.856da1227b69feef]
 kind = "plain"
 src = "→ can't log: {e}"
@@ -17682,6 +17732,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Only terminal tabs can move to another window"
 files = ["apps/desktop/src/tab_window.rs"]
+
+[msg.8a1ba5d7e9b14f73]
+kind = "safety"
+src = "Another MyXterm is open. Guests see nothing until you close it."
+files = ["apps/desktop/src/share_screen.rs"]
 
 [msg.8a44a72ba18817ec]
 kind = "plain"
@@ -18507,6 +18562,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "The saved password isn't meant for the gateway {gateway}: nothing was sent. Type the password, or add the gateway to the hosts of that credential in Credentials."
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.91852d0dcc82b896]
+kind = "plain"
+ctx = "share"
+src = "Show all"
+files = ["apps/desktop/src/share_history.rs"]
 
 [msg.918776449cd24cc5]
 kind = "safety"
@@ -21387,11 +21448,6 @@ ctx = "session icon"
 src = "Hypervisor or VM host"
 files = ["apps/desktop/src/session_icons.rs"]
 
-[msg.a78beda405edd4fa]
-kind = "plain"
-src = "For somebody far away: a tunnel of your own to this computer."
-files = ["apps/desktop/src/share_page.rs"]
-
 [msg.a79527a170fb30ef]
 kind = "plain"
 ctx = "palette search words"
@@ -21628,6 +21684,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "safety"
 src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm save (or Confirm & connect) to apply."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a950fdd3379ab00c]
+kind = "plain"
+ctx = "network tools form"
+src = "Earlier sharing"
+files = ["apps/desktop/src/share_history.rs"]
 
 [msg.a9543d7d0b6de19c]
 kind = "plain"
@@ -22921,6 +22983,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "Stopped: this computer doesn't have the address {ip} any more."
 files = ["apps/desktop/src/servers_stand.rs"]
+
+[msg.b37ed107808c6059]
+kind = "plain"
+src = "had control: {when}"
+files = ["apps/desktop/src/share_history.rs"]
 
 [msg.b381ebe7f4e3536f]
 kind = "plain"
@@ -24874,6 +24941,11 @@ kind = "plain"
 src = "The servers couldn't start: {m}"
 files = ["apps/desktop/src/servers_stand.rs"]
 
+[msg.c2042904539c385c]
+kind = "plain"
+src = "Kept on this computer only. A guest who had control can delete it."
+files = ["apps/desktop/src/share_history.rs"]
+
 [msg.c21125bef1cdca12]
 kind = "plain"
 src = "opening files without a terminal needs the built-in SSH engine here: turn it on in the session's Advanced SSH"
@@ -25946,6 +26018,12 @@ kind = "plain"
 src = "A file didn't reach the remote: it asked for more pieces at once than MyXterm serves. Paste again on the remote."
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.c9817ba2fe5501b9]
+kind = "plain"
+ctx = "network tools form"
+src = "From far away"
+files = ["apps/desktop/src/share_page.rs"]
+
 [msg.c988eee0776cb764]
 kind = "plain"
 src = "The server is handing the session over (same computer, one-time sign-in)…"
@@ -26056,6 +26134,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Folder (type a new path to create it)"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.ca2103f7a29e75ac]
+kind = "safety"
+src = "Somebody on this computer, or behind a tunnel to it, knows the password and wants to see this screen. MyXterm can't tell who it is: ask the person you gave the password to."
+files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.ca22535d080aff21]
 kind = "plain"
@@ -26953,6 +27036,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "the new MyXterm.app is incomplete"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.d0eec2ccc7323065]
+kind = "plain"
+src = "Who saw this screen, and when"
+files = ["apps/desktop/src/data_page.rs"]
 
 [msg.d0f9fab3a8aba5ff]
 kind = "safety"
@@ -32492,6 +32580,12 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/settings_page.r
 kind = "plain"
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.f9bb24c260e98485]
+kind = "plain"
+ctx = "share"
+src = "Clear"
+files = ["apps/desktop/src/share_history.rs"]
 
 [msg.f9c2c22719238653]
 kind = "plain"

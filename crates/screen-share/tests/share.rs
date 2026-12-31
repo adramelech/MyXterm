@@ -1,6 +1,7 @@
 use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
+use myxterm_screen_share::history::{History, MOST};
 use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, Ours, Password};
 use myxterm_screen_share::plan::{LONGEST, PORT, Plan, Refused, USUAL, Way};
 use myxterm_screen_share::state::{ANSWER, Do, GUESTS, HANGS, REST, Sharing};
@@ -350,4 +351,67 @@ fn made_passwords() {
     assert!(!one.show().contains(['0', '1', 'i', 'l', 'o']));
     assert_ne!(one, Password::made().expect("made"));
     assert_eq!(format!("{one:?}"), "Password");
+}
+
+/// Review R1, Q13: after a bad day the person needs who looked and who had control.
+#[test]
+fn everybody_who_asked_is_written_down() {
+    let mut t = Test::new();
+    let mut h = History::default();
+    assert!(!h.see(&t.s, 100));
+    t.event(Event::Knock { guest: 1, ip: HERE });
+    assert!(h.see(&t.s, 110));
+    assert!(!h.see(&t.s, 111));
+    t.s.answer(1, true).unwrap();
+    assert!(h.see(&t.s, 120));
+    t.s.give(1, t.now).unwrap();
+    assert!(h.see(&t.s, 130));
+    // Written at once: the guest may end MyXterm. Nobody of now is "earlier".
+    assert_eq!(h.text(), "110\t-\t127.0.0.1\t1\t130-130\n");
+    assert!(h.is_empty());
+    t.s.take_back(t.now).unwrap();
+    assert!(h.see(&t.s, 140));
+    t.event(Event::Knock { guest: 2, ip: HERE });
+    h.see(&t.s, 150);
+    t.s.answer(2, false).unwrap();
+    assert!(h.see(&t.s, 160));
+    // The end of the run is the end of everybody.
+    t.s.gone(t.now);
+    assert!(h.see(&t.s, 170));
+    let all: Vec<_> = h.earlier().cloned().collect();
+    assert_eq!(all.len(), 2);
+    assert_eq!((all[0].until, all[0].looked), (Some(170), true));
+    assert_eq!(all[0].control, [(130, 140)]);
+    assert_eq!(
+        (all[1].from, all[1].until, all[1].looked),
+        (150, Some(160), false)
+    );
+
+    let again = History::read(&h.text());
+    assert!(again.earlier().eq(h.earlier()));
+    // Another version's line, and nonsense.
+    let odd = format!(
+        "x\ty\n\n5\t-\tnowhere\t1\t\n{}{}",
+        h.text(),
+        "7\t-\t::1\t0\t\tmore\n"
+    );
+    assert_eq!(History::read(&odd).earlier().count(), 3);
+    h.clear();
+    assert!(h.is_empty() && h.text().is_empty());
+}
+
+#[test]
+fn the_oldest_visits_go_first() {
+    let line = |n: i64| format!("{n}\t{n}\t127.0.0.1\t0\t\n");
+    let text: String = (0..MOST as i64 + 3).map(line).collect();
+    let mut h = History::read(&text);
+    assert_eq!(h.earlier().count(), MOST);
+    let mut t = Test::new();
+    t.event(Event::Knock { guest: 1, ip: HERE });
+    h.see(&t.s, 1000);
+    t.event(Event::Left(1));
+    h.see(&t.s, 1001);
+    assert_eq!(h.earlier().count(), MOST);
+    assert_eq!(h.earlier().next().unwrap().from, 1000);
+    assert_eq!(h.earlier().last().unwrap().from, 4);
 }

@@ -7,6 +7,9 @@
 //!   the program would do with an event. Only the bars stay on.
 //! - **The bar is there.** [`Guard::look`] asks the system whether each bar is visible, above the others, and what is
 //!   really seen at three places of it.
+//! - **No second MyXterm.** Another process of MyXterm would be outside of all this. [`Only`] is one for the whole Windows
+//!   session, each start of MyXterm asks [`shared_elsewhere`] before it opens a window, and one that doesn't know that
+//!   (an older version) is seen by its first window.
 //!
 //! Call [`Guard::lock`] and [`Guard::look`] on the thread of the windows, but outside of any handler of them: the system
 //! answers by calling the windows back before the call returns.
@@ -17,20 +20,31 @@
 
 #[cfg(windows)]
 #[allow(unsafe_code)]
+mod alone;
+#[cfg(windows)]
+#[allow(unsafe_code)]
 mod win;
 #[cfg(windows)]
-use win as imp;
+mod imp {
+    pub use crate::alone::Only;
+    pub use crate::win::{Guard, hide_new, stretch};
+}
+
+use std::path::PathBuf;
+use std::time::Duration;
 
 #[cfg(not(windows))]
 mod imp {
     use super::Bar;
 
     pub enum Guard {}
+    pub enum Only {}
 
     pub fn stretch(_: isize, _: f32) {}
+    pub fn hide_new(_: isize) {}
 
     impl Guard {
-        pub fn start() -> std::io::Result<Guard> {
+        pub fn start(_: super::Told, _: super::Told) -> std::io::Result<Guard> {
             Err(std::io::ErrorKind::Unsupported.into())
         }
         pub fn bars(&self, _: &[Bar]) {}
@@ -55,6 +69,69 @@ pub struct Look {
     pub hidden: bool,
     /// There is a bar, and every one is really seen.
     pub bars: bool,
+    /// No other MyXterm has a window here.
+    pub alone: bool,
+}
+
+/// Called on a thread of the guard's: it may only pass the word on.
+pub type Told = Box<dyn Fn() + Send + Sync>;
+
+/// Another process of MyXterm.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Another {
+    pub process: u32,
+    /// Its program file, if the system says it.
+    pub file: Option<PathBuf>,
+}
+
+/// While it lives no other MyXterm of this Windows session starts: see [`shared_elsewhere`].
+pub struct Only(#[allow(dead_code)] imp::Only);
+
+impl Only {
+    /// `None`: somebody has it already. `another` is told each time a MyXterm didn't start because of it.
+    pub fn take(another: Told) -> std::io::Result<Option<Only>> {
+        #[cfg(windows)]
+        return Ok(alone::Only::take(another)?.map(Only));
+        #[cfg(not(windows))]
+        {
+            drop(another);
+            Err(std::io::ErrorKind::Unsupported.into())
+        }
+    }
+}
+
+/// Other processes of MyXterm with a window on this desktop, whatever their version, edition or folder. A copy whose
+/// program file has another name isn't found: to MyXterm it is another program.
+pub fn others() -> std::io::Result<Vec<Another>> {
+    #[cfg(windows)]
+    return alone::others();
+    #[cfg(not(windows))]
+    Ok(Vec::new())
+}
+
+/// Whether another MyXterm shares the screen of this session, so that this one must not open a window. That one is told.
+/// Asks for `wait` before it says yes: at a restart the old process may still be on its way out.
+pub fn shared_elsewhere(wait: Duration) -> bool {
+    #[cfg(windows)]
+    {
+        if !alone::taken() {
+            return false;
+        }
+        alone::tell();
+        let end = std::time::Instant::now() + wait;
+        while std::time::Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(100));
+            if !alone::taken() {
+                return false;
+            }
+        }
+        true
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = wait;
+        false
+    }
 }
 
 /// Makes a window of ours higher or lower by this factor. The keyboard stays where it is: a question that comes up must
@@ -63,12 +140,19 @@ pub fn stretch(window: isize, by: f32) {
     imp::stretch(window, by);
 }
 
+/// Takes a new window of ours out of the picture before it draws anything, if there is a [`Guard`]. The guard itself
+/// hears of a window a moment after it was made.
+pub fn hide_new(window: isize) {
+    imp::hide_new(window);
+}
+
 /// While it lives the windows are out of the picture. Dropped: they are as before.
 pub struct Guard(imp::Guard);
 
 impl Guard {
-    pub fn start() -> std::io::Result<Guard> {
-        imp::Guard::start().map(Guard)
+    /// `another` is told when a window of another MyXterm appears, `seen` when a new window of ours can't be hidden.
+    pub fn start(another: Told, seen: Told) -> std::io::Result<Guard> {
+        imp::Guard::start(another, seen).map(Guard)
     }
 
     /// All bars there are. They keep their input, and [`Guard::look`] keeps them at the top of their monitors, above

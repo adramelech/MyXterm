@@ -36,7 +36,7 @@ pub(crate) enum Role {
 
 const EXIT_USAGE: i32 = 2;
 const EXIT_NO_ANSWER: i32 = 3;
-const EXIT_REFUSED: i32 = 4;
+pub(crate) const EXIT_REFUSED: i32 = 4;
 
 /// Hands `r` over, or says how this process starts. `data`: the data folder; `None` for a demo, whose invented sessions
 /// are nobody's target.

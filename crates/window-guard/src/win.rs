@@ -1,6 +1,6 @@
 //! The calls to Windows.
 
-use crate::{Bar, Look, places};
+use crate::{Bar, Look, Told, alone, places};
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, mpsc};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
@@ -12,12 +12,12 @@ use windows_sys::Win32::System::Threading::{GetCurrentProcessId, GetCurrentThrea
 use windows_sys::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, IsWindowEnabled};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EVENT_OBJECT_CREATE, EVENT_OBJECT_SHOW, EnumWindows, GA_ROOT, GWL_EXSTYLE, GetAncestor,
-    GetMessageW, GetWindowDisplayAffinity, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId,
-    HWND_TOPMOST, IsIconic, IsWindow, IsWindowVisible, MSG, OBJID_WINDOW, PostThreadMessageW,
-    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSIZE, SWP_NOZORDER,
+    EVENT_OBJECT_CREATE, EVENT_OBJECT_SHOW, EVENT_SYSTEM_FOREGROUND, EnumWindows, GA_ROOT,
+    GWL_EXSTYLE, GetAncestor, GetMessageW, GetWindowDisplayAffinity, GetWindowLongW, GetWindowRect,
+    GetWindowThreadProcessId, HWND_TOPMOST, IsIconic, IsWindow, IsWindowVisible, MSG, OBJID_WINDOW,
+    PostThreadMessageW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSIZE, SWP_NOZORDER,
     SetWindowDisplayAffinity, SetWindowPos, WDA_EXCLUDEFROMCAPTURE, WDA_MONITOR, WDA_NONE,
-    WINEVENT_OUTOFCONTEXT, WM_QUIT, WS_EX_TOPMOST, WindowFromPoint,
+    WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_QUIT, WS_EX_TOPMOST, WindowFromPoint,
 };
 
 #[derive(Default)]
@@ -27,6 +27,8 @@ struct State {
     bars: Vec<Bar>,
     /// Switched off by us. A window that somebody else switched off stays so.
     off: Vec<isize>,
+    another: Option<Arc<Told>>,
+    seen: Option<Arc<Told>>,
 }
 
 /// The one guard there may be: the system calls back without a word of ours.
@@ -129,6 +131,16 @@ fn put(bar: &Bar) {
     }
 }
 
+/// Nothing without a guard.
+pub fn hide_new(w: isize) {
+    let now = lock(&NOW).clone();
+    if let Some(s) = now
+        && !lock(&s).over
+    {
+        hide(w);
+    }
+}
+
 pub fn stretch(w: isize, by: f32) {
     let Some(r) = rect(w).filter(|_| by.is_finite() && by > 0.0) else {
         return;
@@ -203,17 +215,50 @@ unsafe extern "system" fn came(
     let Some(s) = lock(&NOW).clone() else {
         return;
     };
-    let locked = {
+    let (locked, seen) = {
         let s = lock(&s);
         if s.over {
             return;
         }
         // Under the lock, so that nothing is hidden after the guard has gone.
-        hide(w as isize);
-        s.locked
+        let seen = !hide(w as isize) && on_screen(w as isize);
+        (s.locked, s.seen.clone().filter(|_| seen))
     };
+    // Not only at the next look, which may be 2 s away.
+    if let Some(seen) = seen {
+        seen();
+    }
     if locked {
         off(&s, w as isize);
+    }
+}
+
+/// A window of another process was shown or came to the front.
+unsafe extern "system" fn other_came(
+    _: HWINEVENTHOOK,
+    _: u32,
+    w: HWND,
+    object: i32,
+    child: i32,
+    _: u32,
+    _: u32,
+) {
+    // SAFETY: as in `hidden`.
+    if object != OBJID_WINDOW || child != 0 || unsafe { GetAncestor(w, GA_ROOT) } != w {
+        return;
+    }
+    let mut process = 0;
+    // SAFETY: as in `ours`.
+    unsafe { GetWindowThreadProcessId(w, &raw mut process) };
+    if process == 0 || process == std::process::id() || !alone::is_another(process) {
+        return;
+    }
+    let told = lock(&NOW).clone().and_then(|s| {
+        let s = lock(&s);
+        s.another.clone().filter(|_| !s.over)
+    });
+    if let Some(told) = told {
+        told();
     }
 }
 
@@ -223,8 +268,12 @@ pub struct Guard {
 }
 
 impl Guard {
-    pub fn start() -> io::Result<Guard> {
-        let state = Arc::new(Mutex::new(State::default()));
+    pub fn start(another: Told, seen: Told) -> io::Result<Guard> {
+        let state = Arc::new(Mutex::new(State {
+            another: Some(Arc::new(another)),
+            seen: Some(Arc::new(seen)),
+            ..State::default()
+        }));
         {
             let mut now = lock(&NOW);
             if now.is_some() {
@@ -236,8 +285,8 @@ impl Guard {
         let spawned = std::thread::Builder::new()
             .name("window-guard".into())
             .spawn(move || {
-                // SAFETY: a hook out of context: nothing is loaded into another program, and only this process is asked
-                // about. It is called by `GetMessageW` below, on this thread, and taken away before the thread ends.
+                // SAFETY: hooks out of context: nothing is loaded into another program. They are called by `GetMessageW`
+                // below, on this thread, and taken away before the thread ends.
                 unsafe {
                     let hook = SetWinEventHook(
                         EVENT_OBJECT_CREATE,
@@ -248,6 +297,19 @@ impl Guard {
                         0,
                         WINEVENT_OUTOFCONTEXT,
                     );
+                    let others = [EVENT_OBJECT_SHOW, EVENT_SYSTEM_FOREGROUND].map(|e| {
+                        SetWinEventHook(
+                            e,
+                            e,
+                            std::ptr::null_mut(),
+                            Some(other_came),
+                            0,
+                            0,
+                            WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+                        )
+                    });
+                    let all = [hook, others[0], others[1]];
+                    let there = all.iter().all(|h| !h.is_null());
                     let mut msg = MSG::default();
                     // The thread has a queue from here on, so a message to it can't be lost.
                     windows_sys::Win32::UI::WindowsAndMessaging::PeekMessageW(
@@ -257,12 +319,11 @@ impl Guard {
                         0,
                         0,
                     );
-                    let _ = tx.send((!hook.is_null()).then(|| GetCurrentThreadId()));
-                    if hook.is_null() {
-                        return;
+                    let _ = tx.send(there.then(|| GetCurrentThreadId()));
+                    while there && GetMessageW(&raw mut msg, std::ptr::null_mut(), 0, 0) > 0 {}
+                    for h in all.into_iter().filter(|h| !h.is_null()) {
+                        UnhookWinEvent(h);
                     }
-                    while GetMessageW(&raw mut msg, std::ptr::null_mut(), 0, 0) > 0 {}
-                    UnhookWinEvent(hook);
                 }
             });
         let thread = spawned.ok().and_then(|_| rx.recv().ok()).flatten();
@@ -337,6 +398,8 @@ impl Guard {
         Look {
             hidden: all_hidden,
             bars: !bars.is_empty() && bars.iter().all(bar_seen),
+            // Not known: not alone.
+            alone: alone::others().is_ok_and(|all| all.is_empty()),
         }
     }
 }

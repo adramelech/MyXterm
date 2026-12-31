@@ -127,6 +127,7 @@ mod session_log;
 mod session_tree;
 mod setting_help;
 mod share_bar;
+mod share_history;
 mod share_lock;
 mod share_page;
 mod share_screen;
@@ -738,6 +739,12 @@ fn main() {
         handover::Start::Exit(code) => std::process::exit(code),
         handover::Start::Window(role) => role,
     };
+    // While the screen is shared there is one MyXterm: this one would lie outside of what keeps guests away (SRV-102).
+    if share_screen::shared_elsewhere() {
+        platform::attach_console();
+        eprintln!("myxterm: another MyXterm shares this screen. End that first."); // l10n: not-ui command line output
+        std::process::exit(handover::EXIT_REFUSED);
+    }
     cli::keep(asked);
     // From here on this is the app itself (not one of its helpers): panics leave a local report.
     crash_reports();

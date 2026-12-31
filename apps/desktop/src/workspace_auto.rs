@@ -12,6 +12,9 @@ use myxterm_auto_reconnect::{
 };
 use std::time::{Duration, Instant, SystemTime};
 
+/// So often it is looked whether something that is due may start again.
+const LATER: Duration = Duration::from_secs(1);
+
 /// The workspace's automatic-reconnect state.
 pub(crate) struct AutoState {
     pub(crate) scheduler: Scheduler,
@@ -362,6 +365,10 @@ impl Workspace {
             let wait = at.saturating_duration_since(Instant::now());
             cx.spawn(async move |this, cx| {
                 cx.background_executor().timer(wait).await;
+                // A guest controls this computer (SRV-102): nothing starts by itself, and what is due comes after that.
+                while cx.update(|_| crate::share_lock::on()) {
+                    cx.background_executor().timer(LATER).await;
+                }
                 let _ = this.update(cx, |ws, cx| {
                     ws.auto.timer = None;
                     ws.auto.armed_for = None;

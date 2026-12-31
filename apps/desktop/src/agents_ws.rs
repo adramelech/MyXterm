@@ -251,6 +251,8 @@ impl Workspace {
             Ok(Prepared { mut host, events }) => {
                 let backend: Rc<dyn Backend> =
                     Rc::new(crate::agents_backend::ServiceBackend(host.service.clone()));
+                // A guest who controls this computer gets nothing through an agent (SRV-102).
+                host.service.refuse_while(crate::share_lock::flag());
                 // The switch went off while the files were read: keep the service, serve nothing, hold no lock.
                 if !self.agents_enabled {
                     host.lock = None;

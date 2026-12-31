@@ -2836,7 +2836,12 @@ The page is there only on Windows and only with the helper's file beside the pro
 1. A guest sees nothing before a press on **Only look**; every password is for one guest. Tests: tests/helper.rs, share_screen_tests.rs.
 2. Control is a second press; before the helper hears of it every monitor has a bar and MyXterm takes no input. Tests: share_screen_tests.rs.
 3. Nothing but the bar leads to either. Test: only_the_bar_lets_somebody_in.
-Open: the code review, a run of the whole on Windows, X11, through a server, real VNC programs, the hand tests of the security review.
+4. One MyXterm while the screen is shared: no other one starts, and one that is open stops sharing from starting. Tests:
+   crates/window-guard/tests/alone.rs (Windows, real processes), share_screen_tests.rs.
+5. The end of the shared monitor is the end of sharing, never another monitor. Test: the_monitor_goes_away.
+6. AI agents are refused while a guest has control. Test: every_call_is_refused_while_a_guest_controls_this_computer.
+7. The helper ends by itself when MyXterm is killed, and lets go of the keys. Tests: tests/parent_killed.rs (Windows).
+Open: a run of the whole on Windows, X11, through a server, real VNC programs, the hand tests of the security review, a list of who was in.
 '''
 
 [[feature]]

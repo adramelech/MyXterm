@@ -1302,6 +1302,14 @@ src = "Pane: {title}"
 tgt = "Volet : {title}"
 draft = "machine"
 
+[msg.0999ec83961a10b6]
+src_one = "{n} production session is open."
+src_other = "{n} production sessions are open."
+tgt_one = "{n} session de production est ouverte."
+tgt_many = "{n} sessions de production sont ouvertes."
+tgt_other = "{n} sessions de production sont ouvertes."
+draft = "machine"
+
 [msg.09a9952182ac60f4]
 src = "Allow AI agents to use MyXterm"
 tgt = "Autoriser les agents IA à utiliser MyXterm"
@@ -1480,6 +1488,11 @@ src = "Key passphrase"
 tgt = "Phrase secrète de clé"
 draft = "machine"
 
+[msg.0af6afa1df3bb064]
+src = "For somebody far away you start an SSH tunnel yourself, in a terminal outside of MyXterm. MyXterm's own tunnels don't lead to this screen."
+tgt = "Pour quelqu’un qui est loin, démarrez vous-même un tunnel SSH, dans un terminal hors de MyXterm. Les tunnels de MyXterm ne mènent pas à cet écran."
+draft = "machine"
+
 [msg.0afbf97ab3b66826]
 src = "{language} (not reviewed yet)"
 tgt = "{language} (pas encore relue)"
@@ -1525,6 +1538,11 @@ draft = "machine"
 [msg.0b934e5a8dd14f08]
 src = "Couldn't save the session: {e}"
 tgt = "Impossible d’enregistrer la session : {e}"
+draft = "machine"
+
+[msg.0ba6044663fa1794]
+src = "Nobody sees this screen now."
+tgt = "Personne ne voit cet écran en ce moment."
 draft = "machine"
 
 [msg.0bacbed3c22ef06e]
@@ -1969,6 +1987,11 @@ draft = "machine"
 [msg.0f8a9c4bcae2135f]
 src = "Files are being handed out"
 tgt = "Des fichiers sont servis"
+draft = "machine"
+
+[msg.0f8c3f55cca8a347]
+src = "In a terminal outside of MyXterm, with your own server. The guest then connects on that server."
+tgt = "Dans un terminal hors de MyXterm, avec votre propre serveur. L’invité se connecte ensuite sur ce serveur."
 draft = "machine"
 
 [msg.0f90da7c080fed6c]
@@ -2861,6 +2884,12 @@ src = "Serial port *"
 tgt = "Port série *"
 draft = "machine"
 
+[msg.1682a1469a22df68]
+ctx = "network tools form"
+src = "Screen"
+tgt = "Écran"
+draft = "machine"
+
 [msg.168ddde577df4208]
 src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
 tgt = "Lisez d'abord la carte : le certificat peut être remplacé 5 secondes après l'apparition de l'avertissement."
@@ -3284,6 +3313,11 @@ src = "Stop"
 tgt = "Arrêter"
 draft = "machine"
 
+[msg.1a0b0d5fec06f2f2]
+src = "A guest controls this computer. MyXterm takes no input until you press Take back in the bar at the top of the screen."
+tgt = "Un invité contrôle cet ordinateur. MyXterm n’accepte aucune saisie tant que vous n’avez pas appuyé sur Reprendre dans la barre en haut de l’écran."
+draft = "machine"
+
 [msg.1a2466d9342bfd1e]
 src = "Updates come from the App Store."
 tgt = "Les mises à jour viennent de l’App Store."
@@ -3564,6 +3598,11 @@ draft = "machine"
 [msg.1c13be5c3e20d4a5]
 src = "How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
 tgt = "Largeur maximale d’un onglet dans la barre. Large convient aux noms de session longs ; Compact permet plus d’onglets et affiche l’étiquette PROD sous forme de point coloré (la couleur PROD de l’onglet et le bandeau d’identité au-dessus du terminal ne changent pas). Survolez un onglet pour voir son nom complet."
+draft = "machine"
+
+[msg.1c15ce969dfe9207]
+src = "Give control…"
+tgt = "Donner le contrôle…"
 draft = "machine"
 
 [msg.1c1a0f50ab32659c]
@@ -4555,6 +4594,12 @@ src = "New folder"
 tgt = "Nouveau dossier"
 draft = "machine"
 
+[msg.2345f87278ce8dee]
+ctx = "share"
+src = "Take back"
+tgt = "Reprendre"
+draft = "machine"
+
 [msg.2358472d9c424dff]
 ctx = "backup history"
 src = "None yet"
@@ -4569,6 +4614,11 @@ draft = "machine"
 [msg.236337cbd82cac1b]
 src = "copied for editing · {check}"
 tgt = "copié pour modification · {check}"
+draft = "machine"
+
+[msg.2363fdb1e25a2ab7]
+src = "Another MyXterm is open: {file}. Close it first: a guest would see and reach it, too."
+tgt = "Un autre MyXterm est ouvert : {file}. Fermez-le d’abord : un invité le verrait et pourrait l’utiliser aussi."
 draft = "machine"
 
 [msg.2365b5352468b137]
@@ -7387,6 +7437,11 @@ src = "No home directory: saved sessions are unavailable."
 tgt = "Pas de dossier personnel : les sessions enregistrées sont indisponibles."
 draft = "machine"
 
+[msg.3913f41c3bb9917f]
+src = "only looked"
+tgt = "a seulement regardé"
+draft = "machine"
+
 [msg.3915d7b6cdf71e91]
 src = "identity files: {files}"
 tgt = "fichiers d’identité : {files}"
@@ -7540,6 +7595,11 @@ draft = "machine"
 [msg.3a3197f04b8cc2bd]
 src = "e.g. aws ssm start-session --target %h --document-name AWS-StartSSHSession"
 tgt = "p. ex. aws ssm start-session --target %h --document-name AWS-StartSSHSession"
+draft = "machine"
+
+[msg.3a3edeb2222a2ae1]
+src = "Give control"
+tgt = "Donner le contrôle"
 draft = "machine"
 
 [msg.3a4381a1210a97f9]
@@ -7856,6 +7916,11 @@ src = "kubectl failed."
 tgt = "kubectl a échoué."
 draft = "machine"
 
+[msg.3cf9921ceca5c556]
+src = "Another MyXterm shares this screen already."
+tgt = "Un autre MyXterm partage déjà cet écran."
+draft = "machine"
+
 [msg.3d0670d9fba3778a]
 src = "Without encryption."
 tgt = "Sans chiffrement."
@@ -8092,6 +8157,11 @@ draft = "machine"
 [msg.3eb42b808a66f1ce]
 src = "unavailable (no home folder)"
 tgt = "indisponible (pas de dossier personnel)"
+draft = "machine"
+
+[msg.3eb63bb6de84fc93]
+src = "VNC encrypts nothing, only the tunnel does. Whoever runs the server at its far end, or can read along there, sees this screen and every key the guest types, and can take the guest's place."
+tgt = "VNC ne chiffre rien, seul le tunnel le fait. Quiconque gère le serveur à l’autre bout, ou peut y lire le trafic, voit cet écran et chaque touche de l’invité, et peut prendre sa place."
 draft = "machine"
 
 [msg.3eb6a69189f1940f]
@@ -8931,6 +9001,11 @@ src = "“{name}” on {host} was stopped."
 tgt = "« {name} » sur {host} a été arrêté."
 draft = "machine"
 
+[msg.44d66b226f095f47]
+src = "MyXterm's own windows, Windows' own questions, the lock screen"
+tgt = "Les fenêtres de MyXterm, les questions de Windows, l’écran de verrouillage"
+draft = "machine"
+
 [msg.44e539ba4a190307]
 src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
 tgt = "Cette session passe par un autre programme (ProxyCommand), et l’édition App Store ne peut pas lancer de programmes. Un hôte de rebond ou un proxy SOCKS ou HTTP fonctionne à la place."
@@ -9090,6 +9165,11 @@ draft = "machine"
 [msg.4600271207eef9a4]
 src = "ended by the device: {text}"
 tgt = "arrêté par l’équipement : {text}"
+draft = "machine"
+
+[msg.46005686d2e5e79a]
+src = "Another MyXterm didn't start: there is only one while this screen is shared."
+tgt = "Un autre MyXterm n’a pas démarré : il n’y en a qu’un tant que cet écran est partagé."
 draft = "machine"
 
 [msg.4603200565f47040]
@@ -9398,6 +9478,11 @@ draft = "machine"
 [msg.47b98523bfc9e76e]
 src = "sudo on {host} only works in a terminal (requiretty), so Files as root can't use it."
 tgt = "sudo sur {host} ne fonctionne que dans un terminal (requiretty) ; « Fichiers en root » ne peut pas l’utiliser."
+draft = "machine"
+
+[msg.47bcfeb2b476063c]
+src = "Control wasn't given: the bar can't be shown on every monitor."
+tgt = "Le contrôle n’a pas été donné : la barre ne peut pas être affichée sur chaque moniteur."
 draft = "machine"
 
 [msg.47c25dd7543bbe33]
@@ -10330,6 +10415,11 @@ src = "It is PROD on the other computer and would not be PROD here."
 tgt = "Elle est PROD sur l’autre ordinateur et ne serait pas PROD ici."
 draft = "machine"
 
+[msg.4e342a2d739f0303]
+src = "Ready. Nobody sees this screen now."
+tgt = "Prêt. Personne ne voit cet écran en ce moment."
+draft = "machine"
+
 [msg.4e3472e72f1e7620]
 src = "Looking who is there: {done} of {all}"
 tgt = "Recherche des présents : {done} sur {all}"
@@ -10505,6 +10595,11 @@ draft = "machine"
 [msg.4fdeeed3dc9e7c2d]
 src = "Commands run on many hosts"
 tgt = "Commandes exécutées sur plusieurs hôtes"
+draft = "machine"
+
+[msg.4fe13c0a30399ff2]
+src = "Monitor {n}, {w} × {h}"
+tgt = "Moniteur {n}, {w} × {h}"
 draft = "machine"
 
 [msg.4fff9e7ebb8a88de]
@@ -11462,6 +11557,11 @@ draft = "machine"
 ctx = "card button"
 src = "Connect"
 tgt = "Connecter"
+draft = "machine"
+
+[msg.56f1989d8b21da16]
+src = "A key of the guest may still be held down. Press Shift, Ctrl, Alt and the Windows key once."
+tgt = "Une touche de l’invité est peut-être encore enfoncée. Appuyez une fois sur Maj, Ctrl, Alt et la touche Windows."
 draft = "machine"
 
 [msg.570e33dc8be939b5]
@@ -12477,6 +12577,11 @@ src = "SHA-1 signatures with my RSA key (ssh-rsa)"
 tgt = "Signatures SHA-1 avec ma clé RSA (ssh-rsa)"
 draft = "machine"
 
+[msg.5f81b0b6e0295b63]
+src = "Windows of a program on a server (X11) are open on this screen. Close those tabs first: a guest would see and reach these windows, too."
+tgt = "Des fenêtres d’un programme d’un serveur (X11) sont ouvertes sur cet écran. Fermez d’abord ces onglets : un invité verrait aussi ces fenêtres et pourrait les utiliser."
+draft = "machine"
+
 [msg.5f88a2d79dc68ea4]
 src = "Not exported: {e}."
 tgt = "Non exporté : {e}."
@@ -12513,6 +12618,11 @@ draft = "machine"
 [msg.5fb7ccf53e4a11a3]
 src = "Can't move a folder into itself or one of its sub-folders."
 tgt = "Impossible de déplacer un dossier dans lui-même ou dans un de ses sous-dossiers."
+draft = "machine"
+
+[msg.5fbb3878b5ab6c49]
+src = "wasn't let in"
+tgt = "n’a pas été admis"
 draft = "machine"
 
 [msg.5fd143202bdca721]
@@ -14183,6 +14293,11 @@ src = "Agent's description (unverified)"
 tgt = "Description de l’agent (non vérifiée)"
 draft = "machine"
 
+[msg.6d031dcb9c742bff]
+src = "Sharing ended because the bar couldn't be shown."
+tgt = "Le partage a pris fin parce que la barre ne pouvait pas être affichée."
+draft = "machine"
+
 [msg.6d04efdda40992d8]
 src = "All namespaces"
 tgt = "Tous les espaces de noms"
@@ -14534,6 +14649,11 @@ src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 tgt = "Modifié depuis votre vérification à {time} : il faisait alors {bytes} octets."
 draft = "machine"
 
+[msg.700c8d1dc6c9fa26]
+src = "This screen is shared. The guest sees grey now."
+tgt = "Cet écran est partagé. L’invité voit du gris en ce moment."
+draft = "machine"
+
 [msg.70142b3d506283de]
 ctx = "remote desktop"
 src = "Open in system client"
@@ -14607,6 +14727,12 @@ draft = "machine"
 ctx = "connect stage"
 src = "Connecting…"
 tgt = "Connexion en cours…"
+draft = "machine"
+
+[msg.70841f355910f080]
+ctx = "share"
+src = "Starting…"
+tgt = "Démarrage…"
 draft = "machine"
 
 [msg.7087991ce20381a5]
@@ -14811,6 +14937,11 @@ draft = "machine"
 [msg.71e7a4acc070f3b6]
 src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
 tgt = "La passerelle a refusé l’identifiant enregistré « {label} » : il ne sera plus utilisé avant sa mise à jour. Reconnectez-vous et saisissez le nouveau mot de passe."
+draft = "machine"
+
+[msg.71f7ce407fb76065]
+src = "Sharing ended: the chosen time is over."
+tgt = "Le partage a pris fin : la durée choisie est écoulée."
 draft = "machine"
 
 [msg.71ff717dc437db48]
@@ -16122,6 +16253,11 @@ src = "Type the full path of the shell, or choose one from the list."
 tgt = "Saisissez le chemin complet du shell ou choisissez-en un dans la liste."
 draft = "machine"
 
+[msg.7beeb1fdd5a5f423]
+src = "That monitor isn't there any more. Choose what to share again."
+tgt = "Ce moniteur n’est plus là. Choisissez à nouveau quoi partager."
+draft = "machine"
+
 [msg.7bf346f60a7c6fb9]
 src = "This password was imported, and no server has accepted it yet. If it is wrong, it counts as a failed sign-in."
 tgt = "Ce mot de passe a été importé et aucun serveur ne l'a encore accepté. S'il est faux, il compte comme un échec de connexion."
@@ -16891,6 +17027,11 @@ src = "Change permissions of {full} on {host} from {old} ({old_perms}) to {new} 
 tgt = "Changer les permissions de {full} sur {host} de {old} ({old_perms}) à {new} ({new_perms}) ?"
 draft = "machine"
 
+[msg.81ea5824f4a5e2b4]
+src = "Who controls this computer can do everything you can do here. That includes saved passwords and every server you can reach."
+tgt = "Qui contrôle cet ordinateur peut faire tout ce que vous pouvez y faire. Cela comprend les mots de passe enregistrés et tous les serveurs que vous pouvez atteindre."
+draft = "machine"
+
 [msg.81eb8508fd515f3a]
 src = "Save as template"
 tgt = "Enregistrer comme modèle"
@@ -17252,6 +17393,11 @@ src = "{name} got a second connection: its tab wasn't connected."
 tgt = "{name} a reçu une seconde connexion : son onglet n’était pas connecté."
 draft = "machine"
 
+[msg.846f382a5c0059f6]
+src = "Guests see grey while a password is shown here."
+tgt = "Les invités voient du gris tant qu’un mot de passe est affiché ici."
+draft = "machine"
+
 [msg.846f9b8f1667835d]
 src = "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
 tgt = "Via {via} : SSH protège le trajet jusque-là ; de là à {host}, Telnet n’est pas chiffré, mots de passe compris."
@@ -17330,6 +17476,11 @@ src = "not renamed to “{to}”, or not completely: {why}"
 tgt = "pas renommé en « {to} », ou pas complètement : {why}"
 draft = "machine"
 
+[msg.8548054f487beb7f]
+src = "Sharing ended: the shared monitor isn't there any more, or Windows arranged the monitors anew. Choose what to share again."
+tgt = "Le partage a pris fin : le moniteur partagé n’est plus là, ou Windows a réorganisé les moniteurs. Choisissez à nouveau quoi partager."
+draft = "machine"
+
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ journalisation impossible : {e}"
@@ -17376,6 +17527,12 @@ draft = "machine"
 [msg.85951ba58da12d7d]
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
 tgt = "Le texte sélectionné à la souris dans un terminal va dans le presse-papiers dès que vous relâchez le bouton, comme dans PuTTY. Il remplace le contenu du presse-papiers. Désactivé : copiez avec {key}."
+draft = "machine"
+
+[msg.85a22c58905426d7]
+ctx = "share"
+src = "No"
+tgt = "Non"
 draft = "machine"
 
 [msg.85a9949ca8e9996b]
@@ -17908,6 +18065,11 @@ tgt_many = "{n} éléments vont de cet ordinateur vers le dossier."
 tgt_other = "{n} éléments vont de cet ordinateur vers le dossier."
 draft = "machine"
 
+[msg.89f097116d61d613]
+src = "Sharing ended because of a fault."
+tgt = "Le partage a pris fin à cause d’une erreur."
+draft = "machine"
+
 [msg.89f34d9816e43e93]
 ctx = "workspace sheet"
 src = "Rename"
@@ -17930,6 +18092,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Only terminal tabs can move to another window"
 tgt = "Seuls les onglets de terminal peuvent aller dans une autre fenêtre"
+draft = "machine"
+
+[msg.8a1ba5d7e9b14f73]
+src = "Another MyXterm is open. Guests see nothing until you close it."
+tgt = "Un autre MyXterm est ouvert. Les invités ne voient rien tant que vous ne l’avez pas fermé."
 draft = "machine"
 
 [msg.8a44a72ba18817ec]
@@ -18374,6 +18541,11 @@ src = "The team's folder can't be used: {error}"
 tgt = "Le dossier de l’équipe est inutilisable : {error}"
 draft = "machine"
 
+[msg.8e9737f1a29d0e7d]
+src = "The guest doesn't control this computer any more."
+tgt = "L’invité ne contrôle plus cet ordinateur."
+draft = "machine"
+
 [msg.8e9a589ff41a98dc]
 src = "the agent query stopped"
 tgt = "l’interrogation de l’agent s’est arrêtée"
@@ -18759,6 +18931,12 @@ draft = "machine"
 [msg.918430ca8e735744]
 src = "The saved password isn't meant for the gateway {gateway}: nothing was sent. Type the password, or add the gateway to the hosts of that credential in Credentials."
 tgt = "Le mot de passe enregistré n’est pas destiné à la passerelle {gateway} : rien n’a été envoyé. Saisissez le mot de passe, ou ajoutez la passerelle aux hôtes de cet identifiant dans Identifiants."
+draft = "machine"
+
+[msg.91852d0dcc82b896]
+ctx = "share"
+src = "Show all"
+tgt = "Tout afficher"
 draft = "machine"
 
 [msg.918776449cd24cc5]
@@ -20444,6 +20622,14 @@ src = "Filter keyboard shortcuts"
 tgt = "Filtrer les raccourcis clavier"
 draft = "machine"
 
+[msg.9e9cdfc313e49a73]
+src_one = "{n} guest sees this screen."
+src_other = "{n} guests see this screen."
+tgt_one = "{n} invité voit cet écran."
+tgt_many = "{n} invités voient cet écran."
+tgt_other = "{n} invités voient cet écran."
+draft = "machine"
+
 [msg.9ea8896e39f270d2]
 src = "Not a saved session"
 tgt = "Pas une session enregistrée"
@@ -21122,6 +21308,11 @@ src = "Nothing deleted in the last 30 days."
 tgt = "Rien n’a été supprimé au cours des 30 derniers jours."
 draft = "machine"
 
+[msg.a3b1fdf46df02ca9]
+src = "Stop sharing"
+tgt = "Arrêter le partage"
+draft = "machine"
+
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Copie le fichier saisi dans votre dossier Téléchargements"
@@ -21151,6 +21342,12 @@ draft = "machine"
 [msg.a40abbf0170a5916]
 src = "No folder"
 tgt = "Aucun dossier"
+draft = "machine"
+
+[msg.a4151c7d61f4277d]
+ctx = "share"
+src = "End"
+tgt = "Terminer"
 draft = "machine"
 
 [msg.a4219133af202074]
@@ -21588,6 +21785,11 @@ src = "Count: enter a number from 1 to 100."
 tgt = "Nombre : saisissez un nombre de 1 à 100."
 draft = "machine"
 
+[msg.a714357029439113]
+src = "MyXterm itself takes no input until you take control back."
+tgt = "MyXterm lui-même n’accepte aucune saisie tant que vous n’avez pas repris le contrôle."
+draft = "machine"
+
 [msg.a7165dbb12adda3c]
 src = "You know the name “{name}”, but it led to {place}."
 tgt = "Vous connaissez le nom « {name} », mais il menait à {place}."
@@ -21731,6 +21933,11 @@ src = "The server's certificate changed: nothing was sent. Refresh the list."
 tgt = "Le certificat du serveur a changé : rien n’a été envoyé. Actualisez la liste."
 draft = "machine"
 
+[msg.a80d4eda604d5cde]
+src = "Only look"
+tgt = "Regarder seulement"
+draft = "machine"
+
 [msg.a818ccbf6a50a154]
 src = "No grants: agents can reach no profile."
 tgt = "Aucune autorisation : les agents n’atteignent aucun profil."
@@ -21781,6 +21988,11 @@ draft = "machine"
 [msg.a84a10b8cd87b9c9]
 src = "Desktop shortcut…"
 tgt = "Raccourci sur le bureau…"
+draft = "machine"
+
+[msg.a854c5bd9ec07ade]
+src = "Sharing ends in 5 minutes."
+tgt = "Le partage prend fin dans 5 minutes."
 draft = "machine"
 
 [msg.a85e1d4c0f922342]
@@ -21901,6 +22113,12 @@ draft = "machine"
 [msg.a94ac0cfadad5d5d]
 src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm save (or Confirm & connect) to apply."
 tgt = "Retire le marquage PROD : {changes}. Rien n’est encore enregistré : appuyez sur Confirmer l’enregistrement (ou Confirmer et se connecter) pour l’appliquer."
+draft = "machine"
+
+[msg.a950fdd3379ab00c]
+ctx = "network tools form"
+src = "Earlier sharing"
+tgt = "Partages précédents"
 draft = "machine"
 
 [msg.a9543d7d0b6de19c]
@@ -22223,6 +22441,11 @@ src = "this name has no address"
 tgt = "ce nom n’a pas d’adresse"
 draft = "machine"
 
+[msg.ac52b4876e312a1f]
+src = "The part of MyXterm that shares the screen is missing. Install MyXterm again."
+tgt = "La partie de MyXterm qui partage l’écran est absente. Réinstallez MyXterm."
+draft = "machine"
+
 [msg.ac63dbf66d38255f]
 src = "sudo on {host} asks something more, for Files as root. The text below is the server's own."
 tgt = "sudo sur {host} demande autre chose, pour « Fichiers en root ». Le texte ci-dessous vient du serveur."
@@ -22353,6 +22576,11 @@ draft = "machine"
 ctx = "open in split"
 src = "Move them here"
 tgt = "Les déplacer ici"
+draft = "machine"
+
+[msg.ad28737c4a207723]
+src = "Never share your screen with somebody who called you or wrote to you out of the blue."
+tgt = "Ne partagez jamais votre écran avec quelqu’un qui vous a appelé ou écrit à l’improviste."
 draft = "machine"
 
 [msg.ad31b3c3b5be5646]
@@ -23218,6 +23446,11 @@ src = "Stopped: this computer doesn't have the address {ip} any more."
 tgt = "Arrêté : cet ordinateur n’a plus l’adresse {ip}."
 draft = "machine"
 
+[msg.b37ed107808c6059]
+src = "had control: {when}"
+tgt = "a eu le contrôle : {when}"
+draft = "machine"
+
 [msg.b381ebe7f4e3536f]
 src = "Choose Never if text on this computer is too small. Used from the next connection. MyXterm tab only."
 tgt = "Choisissez Jamais si le texte de cet ordinateur est trop petit. S’applique à partir de la prochaine connexion. Onglet MyXterm uniquement."
@@ -23825,6 +24058,11 @@ draft = "machine"
 ctx = "address then stage"
 src = "{address} {stage}"
 tgt = "{address} {stage}"
+draft = "machine"
+
+[msg.b7c4e960b4ae3ed8]
+src = "Share this screen"
+tgt = "Partager cet écran"
 draft = "machine"
 
 [msg.b7df4f5cfab3d6ae]
@@ -24493,6 +24731,12 @@ src = "not changed"
 tgt = "inchangé"
 draft = "machine"
 
+[msg.bcf7a44ebc768bc0]
+ctx = "built-in server"
+src = "This screen (VNC)"
+tgt = "Cet écran (VNC)"
+draft = "machine"
+
 [msg.bcf90f5a833c7615]
 src = "Saved on this computer in settings.toml. No account needed."
 tgt = "Enregistré sur cet ordinateur dans settings.toml. Aucun compte nécessaire."
@@ -25035,6 +25279,12 @@ src = "Import sessions"
 tgt = "Importer des sessions"
 draft = "machine"
 
+[msg.c0e122c3202089b2]
+ctx = "share"
+src = "Cancel"
+tgt = "Annuler"
+draft = "machine"
+
 [msg.c0e23c7bee08cd01]
 src = "The file of {names} is older than one seen before, so it is ignored. Somebody may have put an old copy back."
 tgt = "Le fichier de {names} est plus ancien qu’un fichier déjà vu ; il est donc ignoré. Quelqu’un a peut-être remis une ancienne copie."
@@ -25056,6 +25306,11 @@ draft = "machine"
 [msg.c10cc803bb13284f]
 src = "the saved session now points to {now} (this tab was {was}); open it from Hosts to connect there"
 tgt = "la session enregistrée pointe maintenant vers {now} (cet onglet était {was}) ; ouvrez-la depuis Hôtes pour vous y connecter"
+draft = "machine"
+
+[msg.c10db44e784ec2b0]
+src = "30 minutes more"
+tgt = "30 minutes de plus"
 draft = "machine"
 
 [msg.c10e673104f4f22e]
@@ -25183,6 +25438,11 @@ draft = "machine"
 [msg.c20157bcebd74023]
 src = "The servers couldn't start: {m}"
 tgt = "Les serveurs n’ont pas pu démarrer : {m}"
+draft = "machine"
+
+[msg.c2042904539c385c]
+src = "Kept on this computer only. A guest who had control can delete it."
+tgt = "Conservé uniquement sur cet ordinateur. Un invité qui a eu le contrôle peut le supprimer."
 draft = "machine"
 
 [msg.c21125bef1cdca12]
@@ -26120,6 +26380,11 @@ src = "Saved. Applies the next time MyXterm starts."
 tgt = "Enregistré. S’applique au prochain démarrage de MyXterm."
 draft = "machine"
 
+[msg.c879890362dfa27e]
+src = "Not while this computer's screen is shared: windows of programs on servers would be seen, too."
+tgt = "Pas tant que l’écran de cet ordinateur est partagé : les fenêtres des programmes de serveurs seraient visibles aussi."
+draft = "machine"
+
 [msg.c881aa1be90286a8]
 ctx = "setting value"
 src = "High contrast"
@@ -26276,6 +26541,12 @@ src = "A file didn't reach the remote: it asked for more pieces at once than MyX
 tgt = "Un fichier n’est pas arrivé sur l’ordinateur distant : il a demandé plus de morceaux à la fois que MyXterm n’en fournit. Collez à nouveau sur l’ordinateur distant."
 draft = "machine"
 
+[msg.c9817ba2fe5501b9]
+ctx = "network tools form"
+src = "From far away"
+tgt = "De loin"
+draft = "machine"
+
 [msg.c988eee0776cb764]
 src = "The server is handing the session over (same computer, one-time sign-in)…"
 tgt = "Le serveur transfère la session (même ordinateur, connexion unique)…"
@@ -26387,6 +26658,11 @@ draft = "machine"
 [msg.ca10ab943bb4abc4]
 src = "Folder (type a new path to create it)"
 tgt = "Dossier (saisissez un nouveau chemin pour le créer)"
+draft = "machine"
+
+[msg.ca2103f7a29e75ac]
+src = "Somebody on this computer, or behind a tunnel to it, knows the password and wants to see this screen. MyXterm can't tell who it is: ask the person you gave the password to."
+tgt = "Quelqu’un sur cet ordinateur, ou derrière un tunnel vers lui, connaît le mot de passe et veut voir cet écran. MyXterm ne peut pas savoir qui c’est : demandez à la personne à qui vous avez donné le mot de passe."
 draft = "machine"
 
 [msg.ca22535d080aff21]
@@ -27302,6 +27578,11 @@ src = "the new MyXterm.app is incomplete"
 tgt = "la nouvelle MyXterm.app est incomplète"
 draft = "machine"
 
+[msg.d0eec2ccc7323065]
+src = "Who saw this screen, and when"
+tgt = "Qui a vu cet écran, et quand"
+draft = "machine"
+
 [msg.d0f9fab3a8aba5ff]
 src = "Run this program for {manager}?"
 tgt = "Exécuter ce programme pour {manager} ?"
@@ -28187,6 +28468,11 @@ src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is f
 tgt = "Enter : Faire confiance et enregistrer, qui ajoute la clé à known_hosts. Faire confiance une fois ne vaut que pour cette connexion · Esc : annuler"
 draft = "machine"
 
+[msg.d725c912fd58a04f]
+src = "A guest controls this computer."
+tgt = "Un invité contrôle cet ordinateur."
+draft = "machine"
+
 [msg.d726f0e65227f125]
 ctx = "password sheet"
 src = "Cancel"
@@ -28794,6 +29080,12 @@ draft = "machine"
 [msg.dc55c22ca36ceb93]
 src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
 tgt = "Si le serveur a vraiment un nouveau certificat, supprimez son ancienne ligne (elle commence par « proxmox {address} ») de cert_pins.txt dans le dossier de données de MyXterm, puis reconnectez-vous."
+draft = "machine"
+
+[msg.dc5a6018fa4765c6]
+ctx = "network tools form"
+src = "Reached from"
+tgt = "Accessible depuis"
 draft = "machine"
 
 [msg.dc5d75c08427409b]
@@ -29500,6 +29792,15 @@ draft = "machine"
 ctx = "log if exists"
 src = "Append"
 tgt = "Ajouter à la suite"
+draft = "machine"
+
+[msg.e1cdf20f94b20111]
+ctx = "share"
+src_one = "{n} minute"
+src_other = "{n} minutes"
+tgt_one = "{n} minute"
+tgt_many = "{n} minutes"
+tgt_other = "{n} minutes"
 draft = "machine"
 
 [msg.e1dec3dde0737bcb]
@@ -31119,6 +31420,12 @@ src = "Use a saved session instead"
 tgt = "Utiliser plutôt une session enregistrée"
 draft = "machine"
 
+[msg.ec666986f41d78d9]
+ctx = "network tools form"
+src = "VNC address"
+tgt = "Adresse VNC"
+draft = "machine"
+
 [msg.ec702852521d0d57]
 ctx = "external tools"
 src = "Close"
@@ -31644,6 +31951,11 @@ src = "No file chosen"
 tgt = "Aucun fichier choisi"
 draft = "machine"
 
+[msg.f0c37a4ba33bdeb7]
+src = "The ports 5901 to 5909 are in use by other programs."
+tgt = "Les ports 5901 à 5909 sont utilisés par d’autres programmes."
+draft = "machine"
+
 [msg.f0ce2ccbf1b358f3]
 src = "Delete the file {full} on {host}? This can't be undone."
 tgt = "Supprimer le fichier {full} sur {host} ? Cette action est irréversible."
@@ -31958,6 +32270,11 @@ src = "{keys} does something in most programs, and none of them would get it any
 tgt = "{keys} sert dans la plupart des programmes, et aucun ne la recevrait plus."
 draft = "machine"
 
+[msg.f308ad1f2bbe7d6e]
+src = "A guest sees this screen now."
+tgt = "Un invité voit cet écran en ce moment."
+draft = "machine"
+
 [msg.f30ef2e1a56f715b]
 src = "Plain-text terminal for legacy devices. Unencrypted."
 tgt = "Terminal en texte clair pour les appareils anciens. Non chiffré."
@@ -32002,6 +32319,11 @@ draft = "machine"
 [msg.f34b316a2da0a913]
 src = "type the characters shown"
 tgt = "saisissez les caractères affichés"
+draft = "machine"
+
+[msg.f36485b65ec334da]
+src = "New password"
+tgt = "Nouveau mot de passe"
 draft = "machine"
 
 [msg.f36c6c9523e1f924]
@@ -32070,6 +32392,11 @@ draft = "machine"
 [msg.f3e6d225426554ed]
 src = "Network"
 tgt = "Réseau"
+draft = "machine"
+
+[msg.f3eb19d326587254]
+src = "You are asked about each guest. A guest only looks until you give control."
+tgt = "On vous demande pour chaque invité. Un invité ne fait que regarder tant que vous ne donnez pas le contrôle."
 draft = "machine"
 
 [msg.f3ed8331e6dd990d]
@@ -32433,6 +32760,12 @@ src = "the proxy signs in with a stored password"
 tgt = "le proxy se connecte avec un mot de passe enregistré"
 draft = "machine"
 
+[msg.f65fe377cca94453]
+ctx = "network tools"
+src = "Show"
+tgt = "Afficher"
+draft = "machine"
+
 [msg.f6626d11918e9d27]
 ctx = "a virtual machine"
 src = "Console"
@@ -32767,6 +33100,12 @@ src = "Workspaces, the last tabs, the window's place"
 tgt = "Espaces de travail, derniers onglets, position de la fenêtre"
 draft = "machine"
 
+[msg.f8b89c4cf6ae9a6c]
+ctx = "network tools form"
+src = "Not shown"
+tgt = "Non affiché"
+draft = "machine"
+
 [msg.f8bc45cd6feb585e]
 src = "New local terminal"
 tgt = "Nouveau terminal local"
@@ -32797,6 +33136,11 @@ draft = "machine"
 [msg.f8e24fc872c4d898]
 src = "Left out, can't be read (a letter outside English, or another master password): {names}"
 tgt = "Laissés de côté, illisibles (une lettre absente de l'anglais ou un autre mot de passe principal) : {names}"
+draft = "machine"
+
+[msg.f8f7c7b29811eb36]
+src = "This screen can't be shared."
+tgt = "Cet écran ne peut pas être partagé."
 draft = "machine"
 
 [msg.f8fabe8d00825ba6]
@@ -32898,6 +33242,12 @@ draft = "machine"
 [msg.f9ae87c52350a12e]
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 tgt = "Connecté, mais MyXterm n’a pas pu noter que {address} utilise TLS : {e}"
+draft = "machine"
+
+[msg.f9bb24c260e98485]
+ctx = "share"
+src = "Clear"
+tgt = "Effacer"
 draft = "machine"
 
 [msg.f9c2c22719238653]
@@ -33253,6 +33603,11 @@ draft = "machine"
 [msg.fc977e609c40675f]
 src = "Enter the database password to test."
 tgt = "Saisissez le mot de passe de la base à tester."
+draft = "machine"
+
+[msg.fcac964405d34762]
+src = "used up; each one is for one guest"
+tgt = "déjà utilisé ; chacun est pour un invité"
 draft = "machine"
 
 [msg.fcb639d533aae685]

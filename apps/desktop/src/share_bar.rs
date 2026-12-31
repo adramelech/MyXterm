@@ -100,7 +100,7 @@ impl ShareBar {
             About::Nobody => (color::TEXT_SECONDARY, tr!("Nobody sees this screen now.").into()),
             About::Knock(_) => (
                 color::TEXT,
-                tr!(safety, "Somebody on this computer, or behind a tunnel to it, knows the password and wants to see this screen.").into(),
+                tr!(safety, "Somebody on this computer, or behind a tunnel to it, knows the password and wants to see this screen. MyXterm can't tell who it is: ask the person you gave the password to.").into(),
             ),
             About::Watching(n) => match s.sharing().away() {
                 Some(_) => (color::WARN, tr!("This screen is shared. The guest sees grey now.").into()),

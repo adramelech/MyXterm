@@ -8,6 +8,8 @@
 //!   the question is on the screen;
 //! - every 2 s while somebody is in, the system is asked whether each bar is really seen and each window of ours hidden.
 //!   Only then the helper hears that the app is alive; without that word it covers the picture and ends;
+//! - there is one MyXterm: a run doesn't start beside another process of it, and one that appears covers the picture and
+//!   ends control until it is closed (code review C1);
 //! - control: first every monitor has a bar, then our windows are switched off, then the helper is told. Back: first the
 //!   helper says that all keys are let go, then our windows are switched on.
 //!
@@ -28,11 +30,12 @@ use myxterm_screen_share::link::{self, First, Helper};
 use myxterm_screen_share::pipe::{Command, End, Event, Ours, Password};
 use myxterm_screen_share::plan::{LONGEST, PORT, PORTS, Plan, USUAL, Way};
 use myxterm_screen_share::state::{Do, LOOK, Sharing};
-use myxterm_window_guard::{Bar, Guard, Look};
+use myxterm_window_guard::{Bar, Guard, Look, Only};
+use std::any::Any;
 use std::cell::Cell;
 use std::rc::Rc;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// After a page with a secret has gone, until its last frame has gone from the screen, too.
@@ -41,6 +44,8 @@ const GONE: Duration = Duration::from_millis(500);
 const SOON: Duration = Duration::from_millis(100);
 /// A new bar is looked for so often before control is given up.
 const TRIES: usize = 20;
+/// A releaser gets so many times [`SOON`].
+const LETS_GO: usize = 20;
 /// So long after a look that should have come after [`LOOK`].
 const SLEPT: Duration = Duration::from_secs(5);
 /// "More time", each press.
@@ -93,13 +98,15 @@ impl Walls for Guard {
 /// Where the two come from. Tests have their own.
 pub(crate) trait Here {
     fn helper(&self, first: First, notify: Notify) -> Result<Rc<dyn Link>, String>;
-    fn walls(&self) -> Result<Rc<dyn Walls>, String>;
-    /// Our own X servers that run now.
-    fn x_servers(&self) -> usize {
-        0
+    /// `another`: a window of another MyXterm appeared; `seen`: one of ours that can't be hidden.
+    fn walls(&self, another: Notify, seen: Notify) -> Result<Rc<dyn Walls>, String>;
+    /// From the press on Start until everything is let go: no other MyXterm and no X server of ours starts while what it
+    /// returns lives. An error when one is there already. `started`: a MyXterm didn't start because of it.
+    fn alone(&self, started: Notify) -> Result<Box<dyn Any>, String>;
+    /// The file of "Earlier sharing". `None`: it isn't kept.
+    fn history(&self) -> Option<std::path::PathBuf> {
+        None
     }
-    /// For [`on_the_way`].
-    fn on_the_way(&self, _: bool) {}
 }
 
 struct System;
@@ -115,17 +122,32 @@ impl Here for System {
         Ok(Rc::new(helper))
     }
 
-    fn walls(&self) -> Result<Rc<dyn Walls>, String> {
-        let guard = Guard::start().map_err(|e| e.to_string())?;
+    fn walls(&self, another: Notify, seen: Notify) -> Result<Rc<dyn Walls>, String> {
+        let guard = Guard::start(another, seen).map_err(|e| e.to_string())?;
         Ok(Rc::new(guard))
     }
 
-    fn x_servers(&self) -> usize {
-        myxterm_x_server::running()
+    fn alone(&self, started: Notify) -> Result<Box<dyn Any>, String> {
+        // First the word, then the look: who starts at the same moment sees the one or is seen by the other.
+        let only = Only::take(started).map_err(|e| e.to_string())?;
+        let Some(only) = only else {
+            return Err(tr!("Another MyXterm shares this screen already.").into());
+        };
+        let way = OnTheWay::new(only);
+        if myxterm_x_server::running() > 0 {
+            return Err(tr!("Windows of a program on a server (X11) are open on this screen. Close those tabs first: a guest would see and reach these windows, too.").into());
+        }
+        let others = myxterm_window_guard::others().map_err(|e| e.to_string())?;
+        if let Some(o) = others.first() {
+            let file =
+                (o.file.as_ref()).map_or_else(|| "myxterm.exe".into(), |f| f.display().to_string());
+            return Err(tr!("Another MyXterm is open: {file}. Close it first: a guest would see and reach it, too.", file = file).into());
+        }
+        Ok(Box::new(way))
     }
 
-    fn on_the_way(&self, on: bool) {
-        ON_THE_WAY.store(on, Ordering::SeqCst);
+    fn history(&self) -> Option<std::path::PathBuf> {
+        crate::share_history::file()
     }
 }
 
@@ -142,8 +164,32 @@ pub(crate) fn offered() -> bool {
 /// The port of our door, if one is open: tunnels of our own SSH sessions don't lead there ([`leads_to`]).
 static DOOR: Mutex<Option<u16>> = Mutex::new(None);
 
-/// From the press on Start until everything is let go. MyXterm's own X server doesn't start meanwhile (`own_x`).
+/// See [`Here::alone`]. MyXterm's own X server asks (`own_x`).
 static ON_THE_WAY: AtomicBool = AtomicBool::new(false);
+
+struct OnTheWay(#[allow(dead_code)] Only);
+
+impl OnTheWay {
+    fn new(only: Only) -> OnTheWay {
+        ON_THE_WAY.store(true, Ordering::SeqCst);
+        OnTheWay(only)
+    }
+}
+
+impl Drop for OnTheWay {
+    fn drop(&mut self) {
+        ON_THE_WAY.store(false, Ordering::SeqCst);
+    }
+}
+
+/// So long a start waits for a MyXterm that shares the screen: at a restart the old one is still on its way out.
+const LEAVES: Duration = Duration::from_secs(5);
+
+/// Whether this start of MyXterm must end without a window, because another one shares the screen (code review C1). In
+/// every edition, also in one that can't share. Before anything is opened, read or counted.
+pub(crate) fn shared_elsewhere() -> bool {
+    myxterm_window_guard::shared_elsewhere(LEAVES)
+}
 
 pub(crate) fn on_the_way() -> bool {
     ON_THE_WAY.load(Ordering::SeqCst)
@@ -164,6 +210,39 @@ fn leads(to: std::net::SocketAddr, door: Option<u16>) -> bool {
     (here.is_loopback() || here.is_unspecified()) && door == Some(to.port())
 }
 
+/// What the helper and the walls say on threads of theirs.
+#[derive(Default)]
+struct Wake {
+    to: Mutex<Option<mpsc::Sender<()>>>,
+    /// Another MyXterm appeared.
+    another: AtomicBool,
+    /// A window of ours can't be hidden.
+    seen: AtomicBool,
+    /// One didn't start, because of this one.
+    started: AtomicBool,
+}
+
+impl Wake {
+    fn to(&self, to: Option<mpsc::Sender<()>>) {
+        *self.to.lock().unwrap_or_else(|p| p.into_inner()) = to;
+    }
+
+    fn wake(&self) {
+        if let Some(to) = &mut *self.to.lock().unwrap_or_else(|p| p.into_inner()) {
+            // Full: there is a word already that there is news.
+            let _ = to.try_send(());
+        }
+    }
+
+    fn tells(self: &Arc<Self>, what: fn(&Wake) -> &AtomicBool) -> Notify {
+        let me = Arc::clone(self);
+        Box::new(move || {
+            what(&me).store(true, Ordering::SeqCst);
+            me.wake();
+        })
+    }
+}
+
 /// One run, from Start to the end of the helper.
 struct Run {
     link: Rc<dyn Link>,
@@ -178,15 +257,21 @@ struct Run {
     more: Duration,
     /// A window of ours that the system couldn't take out of the picture.
     uncovered: bool,
+    /// Another MyXterm is open: nothing of the screen is shown until it is closed.
+    another: bool,
     looked: Option<Instant>,
 }
 
 pub(crate) struct Share {
-    here: Rc<dyn Here>,
+    pub(crate) here: Rc<dyn Here>,
+    pub(crate) kept: crate::share_history::Kept,
     /// Chosen before Start.
     pub after: Duration,
     pub monitor: Option<DisplayId>,
     run: Option<Run>,
+    /// See [`Here::alone`].
+    alone: Option<Box<dyn Any>>,
+    wake: Arc<Wake>,
     /// Kept for [`Share::sharing`] when nothing runs.
     nobody: Sharing,
     starting: bool,
@@ -220,9 +305,12 @@ impl Share {
     pub(crate) fn with(here: Rc<dyn Here>) -> Share {
         Share {
             here,
+            kept: Default::default(),
             after: USUAL,
             monitor: None,
             run: None,
+            alone: None,
+            wake: Arc::default(),
             nobody: Sharing::default(),
             starting: false,
             closing: false,
@@ -288,10 +376,27 @@ impl Share {
             return;
         }
         (self.error, self.note) = (None, None);
-        // First the word, then the look: a server that starts at the same moment sees the one or is seen by the other.
-        self.here.on_the_way(true);
-        if self.here.x_servers() > 0 {
-            return self.failed(tr!("Windows of a program on a server (X11) are open on this screen. Close those tabs first: a guest would see and reach these windows, too.").into(), cx);
+        // One monitor for the whole run, also when it was the main one that nobody chose: what is shared never moves to
+        // another one (code review C2).
+        let there = |id: DisplayId| cx.displays().iter().any(|d| d.id() == id);
+        match self.monitor {
+            Some(id) if !there(id) => {
+                self.monitor = None;
+                return self.failed(
+                    tr!("That monitor isn't there any more. Choose what to share again.").into(),
+                    cx,
+                );
+            }
+            Some(_) => {}
+            None => self.monitor = cx.primary_display().map(|d| d.id()),
+        }
+        self.wake = Arc::default();
+        match self.here.alone(self.wake.tells(|w| &w.started)) {
+            Ok(alone) => {
+                self.alone = Some(alone);
+                self.read_again();
+            }
+            Err(e) => return self.failed(e, cx),
         }
         self.starting = true;
         self.stopped.set(false);
@@ -317,15 +422,15 @@ impl Share {
             windows: Vec::new(),
         };
         let (tx, mut rx) = mpsc::channel::<()>(1);
-        let tx = Mutex::new(tx);
-        let notify: Notify = Box::new(move || {
-            // Full: there is a word already that there is news.
-            let _ = (tx.lock().unwrap_or_else(|p| p.into_inner())).try_send(());
-        });
+        self.wake.to(Some(tx));
+        let wake = Arc::clone(&self.wake);
+        let notify: Notify = Box::new(move || wake.wake());
+        let another = self.wake.tells(|w| &w.another);
+        let seen = self.wake.tells(|w| &w.seen);
         let here = Rc::clone(&self.here);
         self._news = Some(cx.spawn(async move |this, cx| {
             // First our windows go out of the picture, then something may look at the screen.
-            let made = here.walls().and_then(|walls| {
+            let made = here.walls(another, seen).and_then(|walls| {
                 let first = First::Share(ours, plan, password.clone());
                 Ok((walls, here.helper(first, notify)?))
             });
@@ -352,7 +457,7 @@ impl Share {
 
     fn failed(&mut self, why: String, cx: &mut Context<Self>) {
         self.starting = false;
-        self.here.on_the_way(false);
+        self.alone = None;
         self.error = Some(why);
         cx.emit(ServeChanged);
         cx.notify();
@@ -377,6 +482,7 @@ impl Share {
             soon: false,
             more: LONGEST.saturating_sub(self.after),
             uncovered: false,
+            another: false,
             looked: None,
         });
         door(Some(port));
@@ -419,6 +525,24 @@ impl Share {
             r.link.poll(&mut all);
         }
         let now = Instant::now();
+        if self.wake.another.swap(false, Ordering::SeqCst) {
+            self.another(true, cx);
+        }
+        if self.wake.seen.swap(false, Ordering::SeqCst)
+            && let Some(r) = &mut self.run
+        {
+            // Until the next look finds everything hidden.
+            r.uncovered = true;
+            self.cover(cx);
+        }
+        if self.wake.started.swap(false, Ordering::SeqCst) {
+            let text = tr!(
+                safety,
+                "Another MyXterm didn't start: there is only one while this screen is shared."
+            );
+            self.note = Some(text.into());
+            notify(text, cx);
+        }
         for u in all {
             let Some(r) = &mut self.run else { return };
             match u {
@@ -435,6 +559,29 @@ impl Share {
             }
         }
         self.changed(cx);
+    }
+
+    /// Its windows are neither hidden nor switched off by us.
+    fn another(&mut self, there: bool, cx: &mut Context<Self>) {
+        let Some(r) = &mut self.run else { return };
+        if r.another == there {
+            return;
+        }
+        r.another = there;
+        if there {
+            // Control first: a guest's key may be on its way there.
+            self.take_back(cx);
+            let text = tr!(
+                safety,
+                "Another MyXterm is open. Guests see nothing until you close it."
+            );
+            self.note = Some(text.into());
+            notify(text, cx);
+        } else {
+            self.note = None;
+        }
+        self.cover(cx);
+        self.clock(cx);
     }
 
     fn follow(&mut self, act: Vec<Do>, send: Vec<Command>, cx: &mut Context<Self>) {
@@ -461,6 +608,7 @@ impl Share {
     fn over(&mut self, why: Option<String>, cx: &mut Context<Self>) {
         let Some(mut r) = self.run.take() else { return };
         door(None);
+        self.wake.to(None);
         (self._clock, self._giving, self._uncover) = (None, None, None);
         let held = r.sharing.gone(Instant::now());
         // Somebody else has the port: the next one, a few times.
@@ -473,6 +621,14 @@ impl Share {
                 Some(tr!("The ports 5901 to 5909 are in use by other programs.").to_string()),
                 None,
             ),
+            (Some(End::NoScreen), _) if r.sharing.port().is_some() => {
+                // To be chosen anew, never put in its place by another one.
+                self.monitor = None;
+                (
+                    Some(tr!(safety, "Sharing ended: the shared monitor isn't there any more, or Windows arranged the monitors anew. Choose what to share again.").into()),
+                    None,
+                )
+            }
             (Some(End::NoScreen), _) => (Some(tr!("This screen can't be shared.").into()), None),
             (Some(End::NoApp), _) => (
                 None,
@@ -495,7 +651,23 @@ impl Share {
         let this = cx.weak_entity();
         // Kept until the next start: it lets go of keys, and gives our windows back.
         self._giving = Some(cx.spawn(async move |_, cx| {
-            let releaser = held.and_then(|h| here.helper(First::Release(h), Box::new(|| {})).ok());
+            // It ends when it has let go. Our windows take input again after that: a key that is still down would reach
+            // them.
+            let releaser = held.map(|h| here.helper(First::Release(h), Box::new(|| {})));
+            let mut let_go = !matches!(releaser, Some(Err(_)));
+            if let Some(Ok(r)) = &releaser {
+                let_go = false;
+                for _ in 0..LETS_GO {
+                    let mut said = Vec::new();
+                    r.poll(&mut said);
+                    let_go = said.iter().any(|u| matches!(u, Update::Exited(None)));
+                    if said.iter().any(|u| matches!(u, Update::Exited(_))) {
+                        break;
+                    }
+                    cx.background_executor().timer(SOON).await;
+                }
+                r.end();
+            }
             if was_on {
                 // What was sent before is through by then.
                 cx.background_executor()
@@ -514,21 +686,21 @@ impl Share {
             }
             let _ = this.update(cx, |s, cx| {
                 s.closing = false;
+                if !let_go {
+                    s.note = Some(tr!(safety, "A key of the guest may still be held down. Press Shift, Ctrl, Alt and the Windows key once.").into());
+                }
                 match next {
                     Some(port) if !s.stopped.get() => s.open(port, cx),
                     _ => {
                         s.starting = false;
-                        s.here.on_the_way(false);
+                        s.alone = None;
                     }
                 }
                 cx.emit(ServeChanged);
                 cx.notify();
             });
-            if let Some(r) = releaser {
-                cx.background_executor().timer(Duration::from_secs(1)).await;
-                r.end();
-            }
         }));
+        self.write_down(cx);
         if next.is_none() {
             (self.error, self.note) = (error, note.map(String::from).or(self.note.take()));
         }
@@ -584,7 +756,7 @@ impl Share {
                 walls.bars(&bars);
                 walls.lock(true);
                 let look = walls.look();
-                seen = all && look.bars && look.hidden;
+                seen = all && look.bars && look.hidden && look.alone;
                 if seen {
                     break;
                 }
@@ -595,6 +767,8 @@ impl Share {
                     return;
                 }
                 if seen {
+                    // The look is the word the helper waits for, before it gives control to anybody.
+                    s.send(&Command::Beat);
                     s.send(&give);
                 } else {
                     s.note = Some(
@@ -655,7 +829,7 @@ impl Share {
     }
 
     fn wants_cover(&self) -> bool {
-        self.secret || self.run.as_ref().is_some_and(|r| r.uncovered)
+        self.secret || (self.run.as_ref()).is_some_and(|r| r.uncovered || r.another)
     }
 
     fn cover(&mut self, cx: &mut Context<Self>) {
@@ -690,6 +864,7 @@ impl Share {
     fn changed(&mut self, cx: &mut Context<Self>) {
         self.sync_bars(cx);
         self.clock(cx);
+        self.write_down(cx);
         cx.emit(ServeChanged);
         cx.notify();
     }
@@ -746,7 +921,8 @@ impl Share {
         if on_the_way {
             return Some(SOON);
         }
-        if r.sharing.looks() {
+        // Another MyXterm: until it is closed, also when nobody is in.
+        if r.sharing.looks() || r.another {
             let since = r.looked.map(|t| now.saturating_duration_since(t));
             return Some(since.map_or(SOON, |s| LOOK.saturating_sub(s)));
         }
@@ -761,10 +937,12 @@ impl Share {
         self._clock = Some(cx.spawn(async move |this, cx| {
             while let Ok(Some(wait)) = this.update(cx, |s, _| s.next(Instant::now())) {
                 cx.background_executor().timer(wait).await;
-                let due = this.update(cx, |s, _| {
+                let due = this.update(cx, |s, cx| {
+                    // A monitor may have come: it needs a bar as the others do.
+                    s.sync_bars(cx);
                     let r = s.run.as_ref()?;
                     let due = r.looked.is_none_or(|t| t.elapsed() >= LOOK) || cfg!(test);
-                    (r.sharing.looks() && due).then(|| Rc::clone(&r.walls))
+                    ((r.sharing.looks() || r.another) && due).then(|| Rc::clone(&r.walls))
                 });
                 let look = match due {
                     Ok(Some(walls)) => {
@@ -813,6 +991,8 @@ impl Share {
             if look.bars {
                 r.link.send(&Command::Beat);
             }
+            self.another(!look.alone, cx);
+            let r = self.run.as_mut()?;
             if r.uncovered == look.hidden {
                 r.uncovered = !look.hidden;
                 self.cover(cx);
@@ -825,6 +1005,7 @@ impl Share {
             self.follow(act, send, cx);
             self.sync_bars(cx);
         }
+        self.write_down(cx);
         let r = self.run.as_ref()?;
         (share_lock::on() && r.sharing.takes_input(now)).then(|| Rc::clone(&r.walls))
     }
@@ -883,11 +1064,15 @@ fn open_bar(share: &gpui::Entity<Share>, display: DisplayId, cx: &mut App) {
 
 /// The second sign beside the bar: a program that fills the screen may lie over it.
 fn notice(cx: &App) {
+    notify(tr!(safety, "A guest sees this screen now."), cx);
+}
+
+fn notify(text: &'static str, cx: &App) {
     crate::workspace::pane_alerts::name_the_app(cx);
     cx.show_system_notification(gpui::SystemNotification {
         tag: "share-guest".into(),
         title: crate::about::NAME.into(),
-        body: tr!(safety, "A guest sees this screen now.").into(),
+        body: text.into(),
         actions: Vec::new(),
     });
 }
