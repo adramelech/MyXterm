@@ -41,6 +41,8 @@ pub(super) enum Panel {
     Sessions,
     /// The Files panel of a window.
     Files(WinId),
+    /// The list of tabs at the side of every window (APP-126). Its handle has no arrow.
+    Tabs,
 }
 
 /// A view with transfers under its files.
@@ -138,6 +140,14 @@ impl Workspace {
         }
     }
 
+    /// The same for the list of tabs at the side.
+    pub(super) fn tabs_drawn_at_side(&self) -> bool {
+        match &self.side_drag {
+            Some(d) if d.panel == Panel::Tabs => d.open,
+            _ => self.tabs_side,
+        }
+    }
+
     /// The same for the Files dock of strip `s`.
     pub(super) fn dock_drawn(&self, s: usize, cx: &App) -> bool {
         match &self.side_drag {
@@ -173,7 +183,7 @@ impl Workspace {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> gpui::Div {
-        let area = f32::from(window.viewport_size().width) - self.sidebar_space(window);
+        let area = self.tab_area(window);
         let (panel, open) = (self.files_panel(s), self.dock_drawn(s, cx));
         let dock = files_auto::dock_width(area, self.files_width);
         let handle = open || self.can_have_files(s, cx);
@@ -251,6 +261,7 @@ impl Workspace {
         match panel {
             Panel::Sessions => self.sidebar_right,
             Panel::Files(_) => !self.files_left,
+            Panel::Tabs => false,
         }
     }
 
@@ -268,6 +279,7 @@ impl Workspace {
         let name = match panel {
             Panel::Sessions => "side-handle-sessions",
             Panel::Files(_) => "side-handle-files",
+            Panel::Tabs => "side-handle-tabs",
         };
         div()
             .id(name)
@@ -317,12 +329,14 @@ impl Workspace {
         let (name, command, open) = match panel {
             Panel::Sessions => ("side-arrow-sessions", "a-sidebar", self.sidebar_drawn()),
             Panel::Files(_) => ("side-arrow-files", "a-files", self.dock_drawn(s, cx)),
+            Panel::Tabs => ("side-arrow-tabs", "a-tabs-side", self.tabs_drawn_at_side()),
         };
         let what = match (panel, open) {
             (Panel::Sessions, true) => tr!("Hide Sessions"),
             (Panel::Sessions, false) => tr!("Show Sessions"),
             (Panel::Files(_), true) => tr!("Hide Files"),
             (Panel::Files(_), false) => tr!("Show Files"),
+            (Panel::Tabs, _) => tr!("Tabs as a list at the side"),
         };
         let right = self.on_the_right(panel);
         // It points to where the panel goes.
@@ -416,6 +430,7 @@ impl Workspace {
         let open = match panel {
             Panel::Sessions => self.sidebar_drawn(),
             Panel::Files(_) => self.dock_drawn(s, cx),
+            Panel::Tabs => self.tabs_drawn_at_side(),
         };
         // The Files panel is between the tab and that edge.
         let over_files = self.both_on_one_side(s) && self.dock_drawn(s, cx);
@@ -559,6 +574,7 @@ impl Workspace {
             let here = match p {
                 Panel::Sessions => win == WinId::MAIN,
                 Panel::Files(w) => *w == win,
+                Panel::Tabs => false,
             };
             here && arrow.contains(&at)
         })
@@ -609,6 +625,7 @@ impl Workspace {
     fn toggle_side(&mut self, panel: Panel, cx: &mut Context<Self>) {
         match panel {
             Panel::Sessions => self.toggle_sidebar(cx),
+            Panel::Tabs => self.set_tabs_side(!self.tabs_side, cx),
             Panel::Files(win) => {
                 if let Some(s) = self.strip_ix(win) {
                     self.toggle_files(s, cx);
@@ -620,6 +637,7 @@ impl Workspace {
     fn side_open(&self, panel: Panel, cx: &App) -> bool {
         match panel {
             Panel::Sessions => self.sidebar_open,
+            Panel::Tabs => self.tabs_side,
             Panel::Files(win) => (self.strip_ix(win)).is_some_and(|s| self.dock_visible(s, cx)),
         }
     }
@@ -628,6 +646,7 @@ impl Workspace {
         match panel {
             Panel::Sessions => &mut self.sidebar_width,
             Panel::Files(_) => &mut self.files_width,
+            Panel::Tabs => &mut self.tabs_width,
         }
     }
 
@@ -662,6 +681,10 @@ impl Workspace {
             Panel::Files(_) => (
                 files_auto::dock_least(area),
                 files_auto::dock_width(area, Some(w)),
+            ),
+            Panel::Tabs => (
+                tab_list::MIN,
+                tab_list::width_in(window.viewport_size().width.into(), Some(w)),
             ),
         };
         let open = w >= least / 2.0;
@@ -712,7 +735,7 @@ impl Workspace {
         if !self.dock_visible(s, cx) {
             self.toggle_files(s, cx);
         }
-        let area = f32::from(window.viewport_size().width) - self.sidebar_space(window);
+        let area = self.tab_area(window);
         let now = files_auto::dock_width(area, self.files_width);
         let to = files_auto::dock_width(area, Some(now + by)).round();
         self.set_side_width(self.files_panel(s), Some(to), cx);

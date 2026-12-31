@@ -174,14 +174,17 @@ impl ServeView {
     }
 
     fn choose_folder(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(gpui::SharedString::new_static(tr!(
-                "Choose the folder to hand out"
-            ))),
-        });
+        let rx = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(gpui::SharedString::new_static(tr!(
+                    "Choose the folder to hand out"
+                ))),
+            },
+            cx,
+        );
         self._pick = Some(cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

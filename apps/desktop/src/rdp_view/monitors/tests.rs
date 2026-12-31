@@ -104,6 +104,57 @@ fn a_desktop_goes_onto_the_monitors_and_back(cx: &mut TestAppContext) {
     assert!(with(&rdp, cx, |v, _| v.is_live()), "still connected");
 }
 
+/// APP-110: a monitor's window has a root of its own, and shows nothing of the desktop while MyXterm is locked.
+#[gpui::test]
+fn the_lock_covers_the_monitors(cx: &mut TestAppContext) {
+    use crate::workspace::app_lock::set_locked_for_test;
+    let (rdp, cx) = on_two(cx);
+    let first = windows(&rdp, cx)[0];
+    let at = middle(&rdp, 0, cx);
+    let drawn = |cx: &mut VisualTestContext| {
+        let _ = cx.update(|_, cx| first.update(cx, |_, w, _| w.refresh()));
+        cx.run_until_parked();
+        let mut there = of(first, cx);
+        there.debug_bounds("rdp-one-window").is_some()
+    };
+    assert!(drawn(cx), "the strip is there");
+    of(first, cx).simulate_click(at, gpui::Modifiers::none());
+    assert!(
+        with(&rdp, cx, |v, _| v.captured),
+        "the desktop has the keyboard"
+    );
+    sent(&rdp, cx);
+    let name = with(&rdp, cx, |v, _| v.title());
+    let titles = |cx: &mut VisualTestContext| {
+        cx.update(|_, cx| cx.defer(monitor_titles));
+        cx.run_until_parked();
+        let all = windows(&rdp, cx);
+        all.into_iter()
+            .map(|w| of(w, cx).window_title().unwrap_or_default())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(titles(cx), [name.clone(), name.clone()]);
+    set_locked_for_test(true);
+    let shown = drawn(cx);
+    let hidden = titles(cx);
+    let closed = of(first, cx).simulate_close();
+    let mut there = of(first, cx);
+    there.simulate_click(at, gpui::Modifiers::none());
+    there.simulate_input("secret");
+    there.simulate_keystrokes("enter");
+    let got = sent(&rdp, cx);
+    set_locked_for_test(false);
+    assert!(!shown, "nothing of the tab is drawn");
+    assert_eq!(hidden, ["MyXterm", "MyXterm"], "nor named");
+    assert!(!closed && windows(&rdp, cx).len() == 2, "nor closed");
+    assert_eq!(titles(cx), [name.clone(), name]);
+    assert!(
+        got.is_empty(),
+        "no click and no key goes to the computer: {got:?}"
+    );
+    assert!(drawn(cx), "and back");
+}
+
 /// The session's own choice opens them after Connected, but never over another tab or program.
 #[gpui::test]
 fn monitors_open_by_themselves_only_in_front(cx: &mut TestAppContext) {

@@ -11,12 +11,15 @@
 //! [`Workspace::remove_tab`], which keep the strips' lengths right. The list itself is a [`Tabs`]: outside this file
 //! it can be read and its tabs changed in place, but not grown, shrunk or reordered, so that rule is checked by the
 //! compiler (Fable S1).
+//!
+//! Inside a strip the Hosts tab is first, then the pinned tabs, then the others with every group together (APP-126):
+//! [`Workspace::settle`] puts a strip in that order after every change (`myxterm-tab-groups` decides it).
 
 use super::*;
 use gpui::AnyWindowHandle;
 
 /// A window's identity for the hub, stable while it is open (a strip's index changes when a window before it closes).
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Hash)]
 pub(crate) struct WinId(pub(super) u64);
 
 impl WinId {
@@ -92,6 +95,10 @@ pub(super) struct Strip {
     pub(super) title: String,
     /// What had the detached window's keyboard when it last drew (Fable M-2, `watch_focus`).
     pub(super) seen_focus: Option<gpui::WeakFocusHandle>,
+    /// Where the list of tabs at the side is scrolled to (tab_list.rs).
+    pub(super) list_scroll: gpui::UniformListScrollHandle,
+    /// Where a detached window is, for the last session (window_restore.rs).
+    pub(super) place: crate::window_geometry::Tracker,
 }
 
 impl Strip {
@@ -104,6 +111,8 @@ impl Strip {
             focus: None,
             title: String::new(),
             seen_focus: None,
+            list_scroll: Default::default(),
+            place: crate::window_geometry::Tracker::beside(None, None),
         }
     }
 }
@@ -169,7 +178,7 @@ impl Workspace {
     /// Whether tab `ti` is the one its window shows. A hidden drop-down window shows none (TERM-101).
     pub(super) fn is_shown(&self, ti: usize) -> bool {
         let s = self.strip_of(ti);
-        ti < self.tabs.len() && self.active_of(s) == ti && !self.strip_hidden(s)
+        ti < self.tabs.len() && self.active_of(s) == ti && !self.strip_unseen(s)
     }
 
     /// Makes tab `ti` strip `s`'s active tab (clamped into the strip).
@@ -180,16 +189,71 @@ impl Workspace {
         }
     }
 
-    /// Adds `tab` at the end of strip `s`; returns its index in `tabs`.
+    /// Adds `tab` at the end of strip `s` (a pinned one behind the pinned tabs); returns its index in `tabs`.
     pub(super) fn push_tab(&mut self, s: usize, tab: Tab) -> usize {
         let at = self.strip_range(s).end;
-        self.insert_tab(s, at, tab);
-        at
+        let key = tab.key();
+        let at = self.put_tab(s, at, tab);
+        self.settle(s);
+        self.tab_index(key).unwrap_or(at)
     }
 
-    /// Inserts `tab` into strip `s` at `at` (an index into `tabs`, clamped into the strip). The strip's active tab
-    /// stays the same tab.
+    /// Inserts `tab` into strip `s` at `at` (an index into `tabs`, clamped into the strip), into the group of the tab
+    /// before it. The strip's active tab stays the same tab. Returns its index in `tabs`.
     pub(super) fn insert_tab(&mut self, s: usize, at: usize, tab: Tab) -> usize {
+        let key = tab.key();
+        let at = self.put_tab(s, at, tab);
+        let keys = self.strip_keys(s);
+        self.groups.opened_beside(&keys, at - self.strip_start(s));
+        self.settle(s);
+        self.tab_index(key).unwrap_or(at)
+    }
+
+    /// The keys of strip `s`'s tabs, in order.
+    pub(super) fn strip_keys(&self, s: usize) -> Vec<u64> {
+        self.tabs[self.strip_range(s)]
+            .iter()
+            .map(Tab::key)
+            .collect()
+    }
+
+    /// How many tabs at the start of strip `s` never move: Hosts.
+    pub(super) fn strip_fixed(&self, s: usize) -> usize {
+        let r = self.strip_range(s);
+        usize::from(matches!(self.tabs.get(r.start), Some(Tab::Home)) && !r.is_empty())
+    }
+
+    /// Puts strip `s` in the order its pinned tabs and groups ask for.
+    pub(super) fn settle(&mut self, s: usize) {
+        let order = (self.groups).arrange(&self.strip_keys(s), self.strip_fixed(s));
+        self.reorder(s, &order);
+    }
+
+    /// Reorders strip `s`: `order` has every place of the strip once. The active tab stays the same tab.
+    pub(super) fn reorder(&mut self, s: usize, order: &[usize]) {
+        let r = self.strip_range(s);
+        if order.len() != r.len() || order.iter().copied().eq(0..r.len()) {
+            return;
+        }
+        let active = self.active_of(s).wrapping_sub(r.start);
+        let mut tabs: Vec<Option<Tab>> = self.tabs.0.drain(r.clone()).map(Some).collect();
+        let sorted: Vec<Tab> = order
+            .iter()
+            .filter_map(|&i| tabs.get_mut(i).and_then(Option::take))
+            .collect();
+        debug_assert_eq!(sorted.len(), r.len(), "an order holds every tab once");
+        // Never lose a tab, whatever the order was.
+        let rest: Vec<Tab> = tabs.into_iter().flatten().collect();
+        self.tabs
+            .0
+            .splice(r.start..r.start, sorted.into_iter().chain(rest));
+        if let Some(at) = order.iter().position(|&i| i == active) {
+            self.set_active(s, r.start + at);
+        }
+    }
+
+    /// Inserts `tab` into strip `s` at `at` as it is: in the group it has, or in none.
+    pub(super) fn put_tab(&mut self, s: usize, at: usize, tab: Tab) -> usize {
         let range = self.strip_range(s);
         let at = at.clamp(range.start, range.end);
         self.tabs.0.insert(at, tab);
@@ -229,22 +293,34 @@ impl Workspace {
         }
     }
 
-    /// The tab `delta` steps from strip `s`'s active tab, wrapping round the strip (Next / Previous tab).
+    /// The tab `delta` steps from strip `s`'s active tab, wrapping round the strip (Next / Previous tab). The tabs of a
+    /// folded group are passed over.
     pub(super) fn strip_step(&self, s: usize, delta: isize) -> usize {
         let r = self.strip_range(s);
         if r.is_empty() {
             return usize::MAX;
         }
-        let n = r.len() as isize;
-        let pos = (self.active_of(s) - r.start) as isize;
-        r.start + (pos + delta).rem_euclid(n) as usize
+        let active = self.active_of(s);
+        (self.groups)
+            .next_shown(&self.strip_keys(s), active - r.start, delta)
+            .map_or(active, |i| r.start + i)
     }
 
-    /// ⌘1 … ⌘8: the `n`-th tab (from 0) of the window's own strip.
+    /// The tabs strip `s` shows, as indices into `tabs`: those of a folded group only while one is the active tab.
+    pub(super) fn shown_tabs(&self, s: usize) -> Vec<usize> {
+        let r = self.strip_range(s);
+        let keys = self.strip_keys(s);
+        let active = self.active_of(s).checked_sub(r.start);
+        (0..keys.len())
+            .filter(|&i| self.groups.shown(&keys, i, active))
+            .map(|i| r.start + i)
+            .collect()
+    }
+
+    /// ⌘1 … ⌘8: the `n`-th tab (from 0) that the window's own strip shows.
     pub(super) fn select_nth(&mut self, n: usize, window: &mut Window, cx: &mut Context<Self>) {
-        let r = self.strip_range(self.strip_in(window));
-        if n < r.len() {
-            self.activate(r.start + n, window, cx);
+        if let Some(&i) = self.shown_tabs(self.strip_in(window)).get(n) {
+            self.activate(i, window, cx);
         }
     }
 

@@ -1,8 +1,8 @@
-//! One-time codes for sign-in (OTP-001; docs/reviews/security/OTP_STORE_R1.md). TOTP (RFC 6238) only.
+//! One-time codes for sign-in (OTP-001, OTP-002): time-based (TOTP, RFC 6238) and counter-based (HOTP, RFC 4226).
 //!
 //! A code belongs to one destination: user, host, port and the host keys the person bound it to. The seed never leaves
-//! this module: [`OtpStore::release_code`] hands out one code, for exactly that destination, each time step at most
-//! once. Seeds have their own record format, their own keychain accounts (`otp-…`) and their own index file, so no path
+//! this module: [`OtpStore::release_code`] hands out one code, for exactly that destination, each time step or count at
+//! most once. Seeds have their own record format, their own keychain accounts (`otp-…`) and their own index file, so no path
 //! that releases passwords can ever reach one, and versions without this module keep reading `credentials.toml`.
 //!
 //! No text of an error here ever contains what was typed or stored.
@@ -25,8 +25,11 @@ pub const MAX_KEYS: usize = 8;
 const SEED_BYTES: std::ops::RangeInclusive<usize> = 10..=128;
 const MAX_CODES: usize = 10_000;
 const MAX_FILE_BYTES: usize = 8 * 1024 * 1024;
-const FILE_VERSION: u32 = 1;
+/// 2 added [`OtpRow::counter`], and is written only where one is there.
+const FILE_VERSION: u32 = 2;
 const MAGIC: &[u8; 4] = b"MXO\x01";
+/// A record with a counter where the other has the period. A version that knows only the first refuses it.
+const MAGIC_COUNTER: &[u8; 4] = b"MXO\x02";
 /// A code with less than this left in its step isn't handed out: it would arrive too late.
 const TOO_LATE_SECS: u64 = 2;
 
@@ -38,23 +41,32 @@ pub enum Algorithm {
     Sha512,
 }
 
-/// A code generator as typed or pasted: not stored yet.
+/// What changes from code to code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Moving {
+    /// The time, in steps of this many seconds.
+    Time(u16),
+    /// The count of the next code. It is stored counted on before the code is handed out.
+    Counter(u64),
+}
+
+/// A code generator as typed, pasted or read from a picture: not stored yet.
 #[derive(Debug)]
-pub struct Totp {
+pub struct Generator {
     seed: Secret,
     algorithm: Algorithm,
     digits: u8,
-    period: u16,
+    moving: Moving,
 }
 
 fn invalid(why: &str) -> Error {
     Error::Invalid(why.into())
 }
 
-impl Totp {
-    /// What a person pasted or typed: an `otpauth://totp/…` link, or the setup key alone (base32, as sites show it
-    /// under "can't scan the code?": SHA-1, 6 digits, 30 seconds).
-    pub fn parse(input: &str) -> Result<Totp> {
+impl Generator {
+    /// What a person pasted or typed: an `otpauth://totp/…` or `otpauth://hotp/…` link, or the setup key alone (base32,
+    /// as sites show it under "can't scan the code?": SHA-1, 6 digits, 30 seconds).
+    pub fn parse(input: &str) -> Result<Generator> {
         let input = input.trim();
         if input.len() > MAX_INPUT {
             return Err(invalid("the setup key is too long"));
@@ -70,31 +82,40 @@ impl Totp {
             ));
         }
         if scheme("otpauth://") {
-            return Totp::parse_link(&input["otpauth://".len()..]);
+            return Generator::parse_link(&input["otpauth://".len()..]);
         }
-        Totp::new(decode_seed(input)?, Algorithm::Sha1, 6, 30)
+        Generator::new(decode_seed(input)?, Algorithm::Sha1, 6, Moving::Time(30))
     }
 
-    fn parse_link(rest: &str) -> Result<Totp> {
+    /// Whether its codes count up instead of following the time.
+    pub fn counts(&self) -> bool {
+        matches!(self.moving, Moving::Counter(_))
+    }
+
+    pub fn digits(&self) -> u8 {
+        self.digits
+    }
+
+    fn parse_link(rest: &str) -> Result<Generator> {
         let (path, query) = rest
             .split_once('?')
             .ok_or_else(|| invalid("the otpauth link has no setup key"))?;
         let kind = path.split('/').next().unwrap_or_default();
-        if kind.eq_ignore_ascii_case("hotp") {
+        let counts = kind.eq_ignore_ascii_case("hotp");
+        if !counts && !kind.eq_ignore_ascii_case("totp") {
             return Err(invalid(
-                "this link is for counter-based codes; only time-based ones are supported",
+                "this otpauth link is for neither time-based nor counter-based codes",
             ));
         }
-        if !kind.eq_ignore_ascii_case("totp") {
-            return Err(invalid("this otpauth link isn't for time-based codes"));
-        }
         let (mut seed, mut algorithm, mut digits, mut period) = (None, Algorithm::Sha1, 6, 30);
+        let mut counter = None;
         let mut seen = std::collections::HashSet::new();
         let query = query.split('#').next().unwrap_or_default();
         for pair in query.split('&') {
             let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
             let name = name.to_ascii_lowercase();
-            let known = ["secret", "algorithm", "digits", "period"].contains(&name.as_str());
+            let known =
+                ["secret", "algorithm", "digits", "period", "counter"].contains(&name.as_str());
             if known && !seen.insert(name.clone()) {
                 return Err(invalid("the otpauth link names a setting twice"));
             }
@@ -121,7 +142,13 @@ impl Totp {
                         .parse()
                         .map_err(|_| invalid("codes must have 6 to 8 digits"))?;
                 }
-                "period" => {
+                "counter" if counts => {
+                    counter = Some(
+                        (value.parse().ok())
+                            .ok_or_else(|| invalid("the otpauth link's counter isn't a number"))?,
+                    );
+                }
+                "period" if !counts => {
                     period = value
                         .parse()
                         .map_err(|_| invalid("codes must change every 15 to 120 seconds"))?;
@@ -131,10 +158,15 @@ impl Totp {
             }
         }
         let seed = seed.ok_or_else(|| invalid("the otpauth link has no setup key"))?;
-        Totp::new(seed, algorithm, digits, period)
+        let moving = if counts {
+            Moving::Counter(counter.ok_or_else(|| invalid("the otpauth link has no counter"))?)
+        } else {
+            Moving::Time(period)
+        };
+        Generator::new(seed, algorithm, digits, moving)
     }
 
-    fn new(seed: Secret, algorithm: Algorithm, digits: u8, period: u16) -> Result<Totp> {
+    fn new(seed: Secret, algorithm: Algorithm, digits: u8, moving: Moving) -> Result<Generator> {
         if !SEED_BYTES.contains(&seed.len()) {
             return Err(invalid(
                 "the setup key is too short or too long; copy all of it",
@@ -143,18 +175,22 @@ impl Totp {
         if !(6..=8).contains(&digits) {
             return Err(invalid("codes must have 6 to 8 digits"));
         }
-        if !(15..=120).contains(&period) {
+        if matches!(moving, Moving::Time(p) if !(15..=120).contains(&p)) {
             return Err(invalid("codes must change every 15 to 120 seconds"));
         }
-        Ok(Totp {
+        // A counter at its end has no next code to store.
+        if moving == Moving::Counter(u64::MAX) {
+            return Err(invalid("the otpauth link's counter is too large"));
+        }
+        Ok(Generator {
             seed,
             algorithm,
             digits,
-            period,
+            moving,
         })
     }
 
-    /// The code of time step `step` (RFC 6238 over RFC 4226's truncation).
+    /// The code of time step or count `step` (RFC 6238 over RFC 4226's truncation).
     fn code(&self, step: u64) -> Secret {
         fn mac<M: Mac + KeyInit>(seed: &[u8], step: u64) -> Zeroizing<Vec<u8>> {
             // HMAC takes a key of any length: this can't fail.
@@ -228,8 +264,16 @@ pub struct OtpRow {
     pub user: String,
     pub host: String,
     pub port: u16,
-    /// Seconds a code lasts.
+    /// Seconds a code lasts; 0 for a counter-based one.
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub period: u16,
+    /// Its codes count up (HOTP). The count itself is in the keychain record.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub counter: bool,
+}
+
+fn is_zero(n: &u16) -> bool {
+    *n == 0
 }
 
 impl OtpRow {
@@ -246,7 +290,8 @@ impl OtpRow {
             || !text(&self.user, 256)
             || !text(&self.host, 255)
             || self.port == 0
-            || !(15..=120).contains(&self.period)
+            || (self.counter && self.period != 0)
+            || (!self.counter && !(15..=120).contains(&self.period))
         {
             return Err(invalid("a one-time code entry is not valid"));
         }
@@ -281,7 +326,7 @@ pub enum NoCode {
 }
 
 struct Record {
-    totp: Totp,
+    code: Generator,
     user: String,
     host: String,
     port: u16,
@@ -291,14 +336,20 @@ struct Record {
 impl Record {
     fn encode(&self) -> Secret {
         let mut out = Zeroizing::new(Vec::with_capacity(1024));
-        out.extend_from_slice(MAGIC);
-        out.push(match self.totp.algorithm {
+        out.extend_from_slice(match self.code.moving {
+            Moving::Time(_) => MAGIC,
+            Moving::Counter(_) => MAGIC_COUNTER,
+        });
+        out.push(match self.code.algorithm {
             Algorithm::Sha1 => 1,
             Algorithm::Sha256 => 2,
             Algorithm::Sha512 => 3,
         });
-        out.push(self.totp.digits);
-        out.extend_from_slice(&self.totp.period.to_be_bytes());
+        out.push(self.code.digits);
+        match self.code.moving {
+            Moving::Time(period) => out.extend_from_slice(&period.to_be_bytes()),
+            Moving::Counter(next) => out.extend_from_slice(&next.to_be_bytes()),
+        }
         push_text(&mut out, &self.user);
         push_text(&mut out, &self.host);
         out.extend_from_slice(&self.port.to_be_bytes());
@@ -306,14 +357,16 @@ impl Record {
         for k in &self.keys {
             push_text(&mut out, k);
         }
-        out.push(self.totp.seed.len() as u8);
-        out.extend_from_slice(self.totp.seed.expose());
+        out.push(self.code.seed.len() as u8);
+        out.extend_from_slice(self.code.seed.expose());
         Secret::from_slice(&out)
     }
 
     fn decode(blob: &Secret) -> Option<Record> {
         let mut r = Reader(blob.expose());
-        if r.take(4)? != MAGIC {
+        let magic = r.take(4)?;
+        let counts = magic == MAGIC_COUNTER;
+        if !counts && magic != MAGIC {
             return None;
         }
         let algorithm = match r.u8()? {
@@ -322,7 +375,12 @@ impl Record {
             3 => Algorithm::Sha512,
             _ => return None,
         };
-        let (digits, period) = (r.u8()?, r.u16()?);
+        let digits = r.u8()?;
+        let moving = if counts {
+            Moving::Counter(u64::from_be_bytes(r.take(8)?.try_into().ok()?))
+        } else {
+            Moving::Time(r.u16()?)
+        };
         fn text(r: &mut Reader<'_>) -> Option<String> {
             let n = r.u16()? as usize;
             String::from_utf8(r.take(n)?.to_vec()).ok()
@@ -339,7 +397,7 @@ impl Record {
             return None;
         }
         Some(Record {
-            totp: Totp::new(seed, algorithm, digits, period).ok()?,
+            code: Generator::new(seed, algorithm, digits, moving).ok()?,
             user,
             host,
             port,
@@ -369,8 +427,18 @@ fn next_free(last: Option<u64>, period: u16, now: u64) -> Option<u64> {
     (period - now % period < TOO_LATE_SECS).then(|| (step + 1) * period)
 }
 
+/// Held while a count is read, stored counted on and used, so that two tabs never get the same code. Never taken by
+/// the UI thread: the keychain may be asking the person meanwhile.
+fn counting() -> std::sync::MutexGuard<'static, ()> {
+    static COUNTING: Mutex<()> = Mutex::new(());
+    COUNTING.lock().unwrap_or_else(|p| p.into_inner())
+}
+
 /// When the next unused code of `row` can be had (Unix time); `None` = now. Reads no secret.
 pub fn available_at(row: &OtpRow, now: u64) -> Option<u64> {
+    if row.counter {
+        return None;
+    }
     next_free(used_steps().get(&row.id).copied(), row.period, now)
 }
 
@@ -451,12 +519,12 @@ impl<S: SecretStore> OtpStore<S> {
         self.rows.iter().find(|r| r.is_for(user, host, port))
     }
 
-    /// Sets up `totp` for `user`@`host`:`port`, bound to `keys` (the fingerprints the person was shown). A code already
+    /// Sets up `code` for `user`@`host`:`port`, bound to `keys` (the fingerprints the person was shown). A code already
     /// there for this destination is replaced. The index is written first: a crash in between leaves a row that says so,
     /// never a seed nobody can see.
     pub fn bind(
         &mut self,
-        totp: Totp,
+        code: Generator,
         user: &str,
         host: &str,
         port: u16,
@@ -485,7 +553,11 @@ impl<S: SecretStore> OtpStore<S> {
             user: user.into(),
             host: host.into(),
             port,
-            period: totp.period,
+            period: match code.moving {
+                Moving::Time(period) => period,
+                Moving::Counter(_) => 0,
+            },
+            counter: code.counts(),
         };
         row.validate()?;
         let old = at.map(|i| self.rows[i].clone());
@@ -510,7 +582,7 @@ impl<S: SecretStore> OtpStore<S> {
             return Err(e);
         }
         let record = Record {
-            totp,
+            code,
             user: user.into(),
             host: host.into(),
             port,
@@ -558,29 +630,43 @@ impl<S: SecretStore> OtpStore<S> {
         if !row.is_for(to.user, to.host, to.port) {
             return Err(NoCode::OtherDestination);
         }
+        let counting = row.counter.then(counting);
         let blob = self
             .secrets
             .get(id)
             .map_err(NoCode::Store)?
             .ok_or_else(|| NoCode::Store(Error::MissingSecret(id.into())))?;
-        let rec = Record::decode(&blob).ok_or_else(|| {
+        let malformed = || {
             NoCode::Store(Error::Backend(format!(
                 "keychain record for `{id}` is malformed"
             )))
-        })?;
+        };
+        let mut rec = Record::decode(&blob).ok_or_else(malformed)?;
         if rec.user != to.user || !rec.host.eq_ignore_ascii_case(to.host) || rec.port != to.port {
             return Err(NoCode::OtherDestination);
         }
         if !rec.keys.iter().any(|k| k == to.key) {
             return Err(NoCode::OtherKey);
         }
-        let mut used = used_steps();
-        if let Some(at) = next_free(used.get(id).copied(), rec.totp.period, now) {
-            return Err(NoCode::Wait(at));
+        match rec.code.moving {
+            Moving::Time(period) => {
+                let mut used = used_steps();
+                if let Some(at) = next_free(used.get(id).copied(), period, now) {
+                    return Err(NoCode::Wait(at));
+                }
+                let step = now / u64::from(period);
+                used.insert(id.into(), step);
+                Ok(rec.code.code(step))
+            }
+            // The index says it is time-based: nobody holds the lock.
+            Moving::Counter(_) if counting.is_none() => Err(malformed()),
+            Moving::Counter(count) => {
+                // Counted on in the keychain first: a crash or a refusal costs a code, and none is ever used twice.
+                rec.code.moving = Moving::Counter(count.checked_add(1).ok_or_else(malformed)?);
+                self.secrets.set(id, &rec.encode()).map_err(NoCode::Store)?;
+                Ok(rec.code.code(count))
+            }
         }
-        let step = now / u64::from(rec.totp.period);
-        used.insert(id.into(), step);
-        Ok(rec.totp.code(step))
     }
 
     fn save(&mut self) -> Result<()> {
@@ -601,7 +687,11 @@ impl<S: SecretStore> OtpStore<S> {
                 }
             };
             let file = File {
-                version: FILE_VERSION,
+                version: if rows.iter().any(|r| r.counter) {
+                    FILE_VERSION
+                } else {
+                    1
+                },
                 codes: rows.clone(),
             };
             let text = toml::to_string_pretty(&file)
@@ -624,8 +714,8 @@ mod tests {
     use super::*;
     use crate::MemoryStore;
 
-    fn totp(seed: &[u8], a: Algorithm, digits: u8) -> Totp {
-        Totp::new(Secret::from_slice(seed), a, digits, 30).expect("totp")
+    fn totp(seed: &[u8], a: Algorithm, digits: u8) -> Generator {
+        Generator::new(Secret::from_slice(seed), a, digits, Moving::Time(30)).expect("totp")
     }
 
     fn text(s: &Secret) -> String {
@@ -650,8 +740,111 @@ mod tests {
             assert_eq!(text(&totp(s256, Algorithm::Sha256, 8).code(step)), b);
             assert_eq!(text(&totp(s512, Algorithm::Sha512, 8).code(step)), c);
         }
-        // RFC 4226, counter 1: the same truncation with 6 digits.
-        assert_eq!(text(&totp(s1, Algorithm::Sha1, 6).code(1)), "287082");
+    }
+
+    /// RFC 4226, appendix D.
+    #[test]
+    fn rfc_4226_vectors() {
+        let g = totp(b"12345678901234567890", Algorithm::Sha1, 6);
+        let codes: Vec<String> = (0..10).map(|n| text(&g.code(n))).collect();
+        assert_eq!(
+            codes,
+            [
+                "755224", "287082", "359152", "969429", "338314", "254676", "287922", "162583",
+                "399871", "520489"
+            ]
+        );
+    }
+
+    /// OTP-002: each count is stored before its code is given, and used once, by whatever process.
+    #[test]
+    fn a_counter_goes_on_and_never_back() {
+        let (d, secrets) = (dir(), MemoryStore::new());
+        let p = d.join(FILE_NAME);
+        let link = format!("otpauth://hotp/Lab:ops?secret={KEY}&counter=3");
+        let mut s = OtpStore::load(&p, &secrets).expect("load");
+        bound(&d, &secrets);
+        let mut s2 = OtpStore::load(&p, &secrets).expect("load");
+        let version = |v: u32| {
+            let text = std::fs::read_to_string(&p).expect("index");
+            assert!(text.contains(&format!("version = {v}\n")), "{text}");
+        };
+        version(1);
+        let code = Generator::parse(&link).expect("link");
+        assert!(code.counts());
+        let id = s2
+            .bind(code, "ops", "count.example", 22, &[HOST_KEY.into()])
+            .expect("bind");
+        version(2);
+        let to = OtpDestination {
+            host: "count.example",
+            ..to(HOST_KEY)
+        };
+        s = OtpStore::load(&p, &secrets).unwrap_or(s);
+        let row = s.find("ops", "count.example", 22).expect("row").clone();
+        assert!(row.counter && row.period == 0);
+        assert_eq!(available_at(&row, 59), None, "no time to wait for");
+        let ask = |s: &OtpStore<&MemoryStore>| {
+            text(
+                &s.release_code(&id, &to, 59, Pressed::by_a_person())
+                    .expect("code"),
+            )
+        };
+        assert_eq!([ask(&s), ask(&s2), ask(&s)], ["969429", "338314", "254676"]);
+        // Another host gets none, and nothing is counted for it.
+        let wrong = OtpDestination { user: "root", ..to };
+        assert!(matches!(
+            s.release_code(&id, &wrong, 59, Pressed::by_a_person()),
+            Err(NoCode::OtherDestination)
+        ));
+        assert_eq!(ask(&s), "287922");
+        // An index that calls it time-based gets no code out of it.
+        let edited = std::fs::read_to_string(&p)
+            .expect("index")
+            .replace("counter = true", "period = 30");
+        std::fs::write(&p, edited).expect("write");
+        let s = OtpStore::load(&p, &secrets).expect("load");
+        assert!(matches!(
+            s.release_code(&id, &to, 59, Pressed::by_a_person()),
+            Err(NoCode::Store(_))
+        ));
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// The keychain doesn't take the new count: no code, or the next one would be the same.
+    #[test]
+    fn a_count_that_cant_be_stored_gives_no_code() {
+        struct ReadOnly<'a>(&'a MemoryStore);
+        impl SecretStore for ReadOnly<'_> {
+            fn set(&self, _: &str, _: &Secret) -> Result<()> {
+                Err(Error::Unsupported)
+            }
+            fn get(&self, id: &str) -> Result<Option<Secret>> {
+                self.0.get(id)
+            }
+            fn delete(&self, id: &str) -> Result<bool> {
+                self.0.delete(id)
+            }
+        }
+        let (d, secrets) = (dir(), MemoryStore::new());
+        let p = d.join(FILE_NAME);
+        let code = Generator::parse(&format!("otpauth://hotp/x?secret={KEY}&counter=0"));
+        let id = OtpStore::load(&p, &secrets)
+            .expect("load")
+            .bind(
+                code.expect("link"),
+                "ops",
+                "gate.example",
+                22,
+                &[HOST_KEY.into()],
+            )
+            .expect("bind");
+        let s = OtpStore::load(&p, ReadOnly(&secrets)).expect("load");
+        assert!(matches!(
+            s.release_code(&id, &to(HOST_KEY), 59, Pressed::by_a_person()),
+            Err(NoCode::Store(_))
+        ));
+        let _ = std::fs::remove_dir_all(d);
     }
 
     const KEY: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
@@ -665,18 +858,23 @@ mod tests {
             format!("otpauth://totp/Lab:ops?secret={KEY}&issuer=Lab"),
             format!("OTPAUTH://TOTP/x?SECRET={KEY}%3D&algorithm=sha1&digits=6&period=30#f"),
         ] {
-            let t = Totp::parse(&ok).unwrap_or_else(|e| panic!("{ok}: {e}"));
+            let t = Generator::parse(&ok).unwrap_or_else(|e| panic!("{ok}: {e}"));
             assert_eq!(t.seed.expose(), b"12345678901234567890", "{ok}");
-            assert_eq!((t.digits, t.period), (6, 30));
+            assert_eq!((t.digits, t.moving), (6, Moving::Time(30)));
         }
-        let t = Totp::parse(&format!(
+        let t = Generator::parse(&format!(
             "otpauth://totp/x?secret={KEY}&algorithm=SHA512&digits=8&period=60"
         ))
         .expect("all settings");
         assert_eq!(
-            (t.algorithm, t.digits, t.period),
-            (Algorithm::Sha512, 8, 60)
+            (t.algorithm, t.digits, t.moving),
+            (Algorithm::Sha512, 8, Moving::Time(60))
         );
+        let t = Generator::parse(&format!(
+            "otpauth://hotp/x?secret={KEY}&counter=41&digits=8&period=1"
+        ))
+        .expect("a counter");
+        assert_eq!((t.digits, t.moving), (8, Moving::Counter(41)));
     }
 
     #[test]
@@ -689,7 +887,11 @@ mod tests {
             &long,
             "otpauth://totp/SECRETW",
             "otpauth://totp/x?issuer=SECRETW",
-            "otpauth://hotp/x?secret=GEZDGNBVGY3TQOJQSECRETW&counter=1",
+            "otpauth://hotp/x?secret=GEZDGNBVGY3TQOJQSECRETW",
+            "otpauth://hotp/x?secret=GEZDGNBVGY3TQOJQ&counter=SECRETW",
+            "otpauth://hotp/x?secret=GEZDGNBVGY3TQOJQ&counter=-1",
+            "otpauth://hotp/x?secret=GEZDGNBVGY3TQOJQ&counter=18446744073709551615",
+            "otpauth://steam/x?secret=GEZDGNBVGY3TQOJQ",
             "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQSECRETW&secret=GEZDGNBVGY3TQOJQ",
             "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQ&digits=SECRETW",
             "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQ&digits=5",
@@ -699,10 +901,10 @@ mod tests {
             "otpauth-migration://offline?data=SECRETW",
             "пароль",
         ] {
-            let e = Totp::parse(bad).expect_err(bad).to_string();
+            let e = Generator::parse(bad).expect_err(bad).to_string();
             assert!(!e.contains("SECRETW") && !e.contains("GEZD"), "{e}");
         }
-        assert!(!format!("{:?}", Totp::parse(KEY)).contains("12345"));
+        assert!(!format!("{:?}", Generator::parse(KEY)).contains("12345"));
     }
 
     fn dir() -> PathBuf {
@@ -728,7 +930,7 @@ mod tests {
     fn bound(d: &Path, secrets: &MemoryStore) -> String {
         let mut s = OtpStore::load(d.join(FILE_NAME), secrets).expect("load");
         s.bind(
-            Totp::parse(KEY).expect("key"),
+            Generator::parse(KEY).expect("key"),
             "ops",
             "gate.example",
             22,
@@ -829,7 +1031,7 @@ mod tests {
         let p = d.join(FILE_NAME);
         let mut mine = OtpStore::load(&p, Refuses(&secrets)).expect("load");
         let theirs = bound(&d, &secrets);
-        let totp = Totp::parse(KEY).expect("key");
+        let totp = Generator::parse(KEY).expect("key");
         assert!(
             mine.bind(totp, "a", "b", 22, &[HOST_KEY.into()]).is_err(),
             "the keychain says no"
@@ -899,30 +1101,34 @@ mod tests {
         );
         // No store of the system: nothing is kept anywhere.
         let mut s = OtpStore::load(d.join(FILE_NAME), crate::Unsupported).expect("load");
-        let totp = Totp::parse(KEY).expect("key");
+        let totp = Generator::parse(KEY).expect("key");
         assert!(s.bind(totp, "a", "b", 22, &[HOST_KEY.into()]).is_err());
         assert!(s.list().is_empty());
-        let totp = Totp::parse(KEY).expect("key");
+        let totp = Generator::parse(KEY).expect("key");
         assert!(s.bind(totp, "a", "b", 22, &[]).is_err(), "no key known");
         let _ = std::fs::remove_dir_all(d);
     }
 
     #[test]
     fn damaged_records_are_refused_without_a_panic() {
-        let rec = Record {
-            totp: Totp::parse(KEY).expect("key"),
-            user: "ops".into(),
-            host: "h".into(),
-            port: 22,
-            keys: vec![HOST_KEY.into()],
-        };
-        let blob = rec.encode();
-        assert!(Record::decode(&blob).is_some());
-        for n in 0..blob.len() {
-            assert!(Record::decode(&Secret::from_slice(&blob.expose()[..n])).is_none());
-            let mut b = blob.expose().to_vec();
-            b[n] ^= 0xff;
-            let _ = Record::decode(&Secret::new(b));
+        let counter = format!("otpauth://hotp/x?secret={KEY}&counter=7");
+        for code in [KEY, counter.as_str()] {
+            let rec = Record {
+                code: Generator::parse(code).expect("key"),
+                user: "ops".into(),
+                host: "h".into(),
+                port: 22,
+                keys: vec![HOST_KEY.into()],
+            };
+            let blob = rec.encode();
+            let back = Record::decode(&blob).expect("a record");
+            assert_eq!(back.code.moving, rec.code.moving);
+            for n in 0..blob.len() {
+                assert!(Record::decode(&Secret::from_slice(&blob.expose()[..n])).is_none());
+                let mut b = blob.expose().to_vec();
+                b[n] ^= 0xff;
+                let _ = Record::decode(&Secret::new(b));
+            }
         }
     }
 }

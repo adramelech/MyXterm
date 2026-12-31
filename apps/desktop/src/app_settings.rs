@@ -446,6 +446,10 @@ pub struct Settings {
     /// when the button is released. Off by default.
     #[serde(default)]
     pub copy_on_select: bool,
+    /// "Middle click pastes the selection" (TERM-152, Linux): what is selected in a terminal becomes the desktop's
+    /// primary selection, and a middle click pastes that. On by default, as in every terminal there.
+    #[serde(default = "yes")]
+    pub primary_selection: bool,
     /// "Text pointer over the terminal" (issue #391): the I-beam pointer over terminal text, as MobaXterm and Linux
     /// terminals show it. On by default; off keeps the arrow.
     #[serde(default = "yes")]
@@ -540,6 +544,12 @@ pub struct Settings {
     /// "Long means", in seconds: one of `pane_alerts::LONG_CHOICES`.
     #[serde(default = "alert_after")]
     pub alert_after: u16,
+    /// "Lock after a time without input" (APP-110), in minutes: one of `myxterm_app_lock::CHOICES`; 0: never.
+    #[serde(default)]
+    pub app_lock_minutes: u16,
+    /// The way the person unlocked MyXterm the last time, and on which computer (`app_lock::kept`); empty: never.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub app_lock_proven: String,
     /// "Also send a system notification", while MyXterm isn't in front. Off by default.
     #[serde(default)]
     pub alert_notify: bool,
@@ -634,6 +644,15 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// MyXterm's icon in the menu bar, the notification area or the panel (APP-107). Off by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tray_icon: bool,
+    /// "Tabs as a list at the side" (APP-126) instead of a bar over the window. Off by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tabs_side: bool,
+    /// The width the user gave that list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tabs_width: Option<u16>,
     /// "Session list" (APP-117): roomy by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub session_list: SessionList,
@@ -948,6 +967,7 @@ impl Default for Settings {
             rdp_client: RdpClient::Builtin,
             vnc_client: VncClient::Builtin,
             copy_on_select: false,
+            primary_selection: true,
             text_pointer: true,
             long_lines: false,
             mouse_paste: MousePaste::Off,
@@ -976,6 +996,8 @@ impl Default for Settings {
             bell: Default::default(),
             alert_mark: true,
             alert_after: alert_after(),
+            app_lock_minutes: 0,
+            app_lock_proven: String::new(),
             alert_notify: false,
             open_many_cold: false,
             prod_socks_proxy: true,
@@ -1003,6 +1025,9 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            tray_icon: false,
+            tabs_side: false,
+            tabs_width: None,
             session_list: SessionList::Roomy,
             tab_title: Default::default(),
             elevated_note_shown: false,

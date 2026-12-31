@@ -246,9 +246,13 @@ impl Workspace {
         self.strip_ix(self.drop.win?)
     }
 
+    pub(super) fn strip_is_drop(&self, s: usize) -> bool {
+        s != MAIN_STRIP && self.drop_strip() == Some(s)
+    }
+
     /// Whether strip `s` is the drop-down window's and off the screen.
     pub(super) fn strip_hidden(&self, s: usize) -> bool {
-        !self.drop.shown && s != MAIN_STRIP && self.drop_strip() == Some(s)
+        !self.drop.shown && self.strip_is_drop(s)
     }
 
     /// Whether the user looks at tab `ti` in the drop-down window: on macOS it has the keyboard while MyXterm is not
@@ -339,6 +343,9 @@ impl Workspace {
 
     fn drop_pressed(&mut self, cx: &mut Context<Self>) {
         if !self.drop_on() || self.shut_down {
+            return;
+        }
+        if self.way_in(app_lock::WayIn::DropKey, cx) != app_lock::Pass::Go {
             return;
         }
         let window = match self.drop_strip() {

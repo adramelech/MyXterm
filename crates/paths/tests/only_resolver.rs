@@ -26,6 +26,12 @@ const FORBIDDEN: &[&str] = &[
 /// (file, pattern, why it is not a MyXterm data location).
 const ALLOWED: &[(&str, &str, &str)] = &[
     (
+        "apps/desktop/src/link_programs.rs",
+        "XDG_DATA_HOME",
+        "SESS-004: where the desktop looks for the entries of programs that open links; written only when the user presses \
+         \"Use MyXterm\", no data of MyXterm",
+    ),
+    (
         "crates/mac-sandbox/src/grants.rs",
         "var_os(\"HOME\")",
         "App Store edition: refuses the home folder as a folder to open to the app (MAS-001); compares paths, writes nothing",

@@ -790,12 +790,15 @@ impl WebTab {
             tr!("Choose files for {host}", host = host)
         };
         let generation = self.generation;
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple,
-            prompt: Some(prompt.into()),
-        });
+        let rx = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple,
+                prompt: Some(prompt.into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let files = match rx.await {
                 Ok(Ok(Some(paths))) => paths,

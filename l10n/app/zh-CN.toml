@@ -63,6 +63,11 @@ src = "TLS · no NLA"
 tgt = "TLS · 无 NLA"
 draft = "machine"
 
+[msg.00979ecf4a86f11e]
+src = "This desktop doesn’t show the icon, so MyXterm stays in its windows."
+tgt = "此桌面环境不显示该图标，因此 MyXterm 保留在其窗口中。"
+draft = "machine"
+
 [msg.00a7f0349f299cd3]
 src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
 tgt = "尚未运行任何内容：由您在终端中按 Enter，或先经过“在主机上运行命令”的预览。"
@@ -208,6 +213,12 @@ src = """The SSH tunnel through "{via}" failed: {reason}. "{name}" wasn't opened
 tgt = "通过“{via}”的 SSH 隧道失败：{reason}。未打开“{name}”（隧道仅通过密钥或 SSH 代理登录）。"
 draft = "machine"
 
+[msg.01be26c8c1f5d95f]
+ctx = "tray icon"
+src = "Show MyXterm"
+tgt = "显示 MyXterm"
+draft = "machine"
+
 [msg.01c2c884fdeffd17]
 src = "Checking… {s} s"
 tgt = "正在检查… {s} 秒"
@@ -323,6 +334,11 @@ draft = "machine"
 [msg.02c7e213a13240b5]
 src = "It is sent in clear text. It is not written to the sessions file."
 tgt = "它以明文发送。不会写入会话文件。"
+draft = "machine"
+
+[msg.02cc029aff91e3df]
+src = "the disk didn't keep up with the output"
+tgt = "磁盘跟不上输出速度"
 draft = "machine"
 
 [msg.02d51292a0775fe1]
@@ -631,6 +647,11 @@ src = "The remote computer hasn't taken the folders yet. If it stays like this, 
 tgt = "远程计算机尚未接受这些文件夹。如果一直如此，请重新连接。"
 draft = "machine"
 
+[msg.04d79150f7b3aa3b]
+src = "Links of other programs wait: {n}. The first is {target}. Nothing is connected."
+tgt = "等待中的其他程序链接：{n}。第一个是 {target}。尚未建立任何连接。"
+draft = "machine"
+
 [msg.04d9f8fee5a51e64]
 src = "Logging can't be stopped: a policy requires it for production sessions."
 tgt = "无法停止日志记录：策略要求生产会话必须记录日志。"
@@ -784,6 +805,12 @@ src = "Deleting {name}…"
 tgt = "正在删除 {name}…"
 draft = "machine"
 
+[msg.05c4ee84b6d4f345]
+ctx = "links of other programs"
+src = "Use MyXterm"
+tgt = "使用 MyXterm"
+draft = "machine"
+
 [msg.05c8938c23fcf19b]
 ctx = "session menu"
 src = "Duplicate"
@@ -805,6 +832,11 @@ draft = "machine"
 src_one = "Delete {what}, {n} items in all"
 src_other = "Delete {what}, {n} items in all"
 tgt_other = "删除 {what}，共 {n} 项"
+draft = "machine"
+
+[msg.05dfcd7f1f56e21a]
+src = "Reading the picture…"
+tgt = "正在读取图片…"
 draft = "machine"
 
 [msg.05e8d1e907368878]
@@ -948,6 +980,11 @@ draft = "machine"
 [msg.073b45482c996690]
 src = "Import SecureCRT sessions (XML or Config folder)"
 tgt = "导入 SecureCRT 会话（XML 或 Config 文件夹）"
+draft = "machine"
+
+[msg.073cf33e0b1b58fc]
+src = "the disk is full"
+tgt = "磁盘已满"
 draft = "machine"
 
 [msg.07466fc6b03f6456]
@@ -1375,6 +1412,11 @@ src_other = "{n} contexts aren't listed: their names have characters that MyXter
 tgt_other = "有 {n} 个上下文未列出：其名称包含 MyXterm 不会放入命令的字符。"
 draft = "machine"
 
+[msg.0a831ed2acb9af64]
+src = "there is no permission to write the file"
+tgt = "没有写入该文件的权限"
+draft = "machine"
+
 [msg.0a91272d45198cad]
 src = """"{via}" accepted none of your SSH keys. This way signs in only with a key from the SSH agent or the session's key file, never with a password"""
 tgt = "“{via}”未接受您的任何 SSH 密钥。此方式只能用 SSH 代理中的密钥或会话的密钥文件登录，从不使用密码"
@@ -1530,6 +1572,11 @@ draft = "machine"
 ctx = "updates page"
 src = "Previous version"
 tgt = "上一个版本"
+draft = "machine"
+
+[msg.0bfeebc3a4786ea3]
+src = "Nothing was disconnected. “Tiles: back to tabs” in the command box makes them tabs again."
+tgt = "没有断开任何连接。命令框中的“平铺：恢复为标签页”可将它们变回标签页。"
 draft = "machine"
 
 [msg.0c0142a81cf6be0c]
@@ -1878,6 +1925,11 @@ src = "Take them as one"
 tgt = "视为同一个"
 draft = "machine"
 
+[msg.0f2dab1215aa57d6]
+src = "Open the saved session {name}"
+tgt = "打开已保存的会话 {name}"
+draft = "machine"
+
 [msg.0f2fd8a3c04980c5]
 src = "through kubectl on {host}"
 tgt = "通过 {host} 上的 kubectl"
@@ -2019,6 +2071,11 @@ src = "certificate file is too long (max {max} characters)"
 tgt = "证书文件路径过长（最多 {max} 个字符）"
 draft = "machine"
 
+[msg.109e854e6c14318e]
+src = "Icon in the menu bar"
+tgt = "菜单栏图标"
+draft = "machine"
+
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "正在读取文件…"
@@ -2093,6 +2150,16 @@ draft = "machine"
 ctx = "state of a step"
 src = "done"
 tgt = "完成"
+draft = "machine"
+
+[msg.11405a547f0415e3]
+src = "This is no picture that MyXterm can read (PNG, JPEG, WebP, GIF or BMP)."
+tgt = "MyXterm 无法读取此图片（支持 PNG、JPEG、WebP、GIF 或 BMP）。"
+draft = "machine"
+
+[msg.11419162900ef72a]
+src = "The Hosts tab stays where it is"
+tgt = "“主机”标签页保持在原位"
 draft = "machine"
 
 [msg.114a5ae2663b12ef]
@@ -2182,6 +2249,11 @@ draft = "machine"
 [msg.11edb523d3e5b8eb]
 src = "{name}: every window a tab"
 tgt = "{name}：每个窗口一个标签页"
+draft = "machine"
+
+[msg.11ef551ff3f52ad7]
+src = "The recording wasn't deleted: {e}."
+tgt = "录像未删除：{e}。"
 draft = "machine"
 
 [msg.11f1702580a6851e]
@@ -2575,6 +2647,11 @@ src = "Accept and continue"
 tgt = "接受并继续"
 draft = "machine"
 
+[msg.15098178a7d81fc1]
+src = "Something else is in the clipboard by now. It was left as it is."
+tgt = "剪贴板中现在是其他内容，已保持原样。"
+draft = "machine"
+
 [msg.15107f53cb8f100c]
 src = "gateway port"
 tgt = "网关端口"
@@ -2652,6 +2729,11 @@ draft = "machine"
 [msg.158585b6fe3c808a]
 src = "From the selection."
 tgt = "来自所选内容。"
+draft = "machine"
+
+[msg.158732ce7bb16c15]
+src = "Another program wants to open {target}. Nothing is connected."
+tgt = "另一个程序想打开 {target}。尚未建立任何连接。"
 draft = "machine"
 
 [msg.158a18a5b7b015ee]
@@ -2743,6 +2825,11 @@ src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use pro
 tgt = "“{name}”经过代理，而远程桌面隧道暂不支持代理。请为隧道选择另一个会话。"
 draft = "machine"
 
+[msg.1626a3b1acb3d405]
+src = "Tabs as a list at the side"
+tgt = "在侧边以列表显示标签页"
+draft = "machine"
+
 [msg.162aee62b566acc9]
 src = "received, {size}"
 tgt = "已接收，{size}"
@@ -2815,9 +2902,19 @@ src = "Read the card first: the certificate can be replaced 5 seconds after the 
 tgt = "请先阅读此卡片：警告出现 5 秒后才能替换证书。"
 draft = "machine"
 
+[msg.169b52851d87e9bd]
+src = "A window with administrator rights is still open. It isn't locked: close it, or lock the computer."
+tgt = "仍有一个具有管理员权限的窗口处于打开状态。它未被锁定：请关闭该窗口，或锁定电脑。"
+draft = "machine"
+
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} 仍在处理 {what}。请刷新以查看结果。"
+draft = "machine"
+
+[msg.16a9864133824d78]
+src = "Tiles: back to tabs"
+tgt = "平铺：恢复为标签页"
 draft = "machine"
 
 [msg.16abf88be3d05ec6]
@@ -2869,6 +2966,11 @@ draft = "machine"
 [msg.1716bef6d6029eb9]
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
 tgt = "在 Windows 上，已保存的密码需要内置 SSH 引擎：请在“高级 SSH”中开启。"
+draft = "machine"
+
+[msg.17419cc782877391]
+src = "No command found (needs shell integration, OSC 133)"
+tgt = "未找到命令（需要 Shell 集成，OSC 133）"
 draft = "machine"
 
 [msg.17493c6db6d975a2]
@@ -3074,6 +3176,11 @@ src = "None"
 tgt = "无"
 draft = "machine"
 
+[msg.18fa556488cad6a4]
+src = "Couldn't open a window again ({error}). Its tabs are in the main window."
+tgt = "无法重新打开窗口（{error}）。其标签页位于主窗口中。"
+draft = "machine"
+
 [msg.19057a9c4db94e08]
 src = "Bundled, default"
 tgt = "内置，默认"
@@ -3120,6 +3227,12 @@ draft = "machine"
 [msg.19336610e8c6d20e]
 src = "The page stopped"
 tgt = "页面已停止"
+draft = "machine"
+
+[msg.195fe1573b5fbe96]
+ctx = "tab group colour"
+src = "Grey"
+tgt = "灰色"
 draft = "machine"
 
 [msg.1962087baacc23e1]
@@ -3178,6 +3291,11 @@ draft = "machine"
 [msg.19a1ff975bfcabb1]
 src = "host can't contain spaces or control characters"
 tgt = "主机不能包含空格或控制字符"
+draft = "machine"
+
+[msg.19a3a418ef650d99]
+src = "The recording is damaged from here on."
+tgt = "录像从这里开始已损坏。"
 draft = "machine"
 
 [msg.19b6cb782caa7c99]
@@ -3323,6 +3441,11 @@ draft = "machine"
 ctx = "tab title setting"
 src = "Both"
 tgt = "两者"
+draft = "machine"
+
+[msg.1b085af5b56888c7]
+src = "This recording has the old format of asciinema before 2018 (version 1). “asciinema convert” makes a newer one of it."
+tgt = "此录像使用 2018 年以前 asciinema 的旧格式（版本 1）。“asciinema convert”可将其转换为新格式。"
 draft = "machine"
 
 [msg.1b105077d1770e81]
@@ -3476,11 +3599,6 @@ src = "opened last"
 tgt = "最近打开"
 draft = "machine"
 
-[msg.1c13be5c3e20d4a5]
-src = "How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
-tgt = "标签栏中标签页的宽度。“宽”适合较长的会话名；“紧凑”可容纳更多标签页，并将 PROD 标签显示为彩色圆点（标签页的 PROD 颜色和终端上方的身份栏保持不变）。将鼠标悬停在标签页上可查看完整名称。"
-draft = "machine"
-
 [msg.1c1a0f50ab32659c]
 src = "Without a shortcut now: {commands}."
 tgt = "现在没有快捷键：{commands}。"
@@ -3550,6 +3668,11 @@ draft = "machine"
 ctx = "known hosts row"
 src = "Remove…"
 tgt = "移除…"
+draft = "machine"
+
+[msg.1c96b1f0e0e5f56a]
+src = "Lock MyXterm"
+tgt = "锁定 MyXterm"
 draft = "machine"
 
 [msg.1ca8946e678f009d]
@@ -3774,6 +3897,11 @@ src = "has no usable name"
 tgt = "没有可用的名称"
 draft = "machine"
 
+[msg.1e578457bc72d3a9]
+src = "The system can't ask who you are: {e}."
+tgt = "系统无法确认你的身份：{e}。"
+draft = "machine"
+
 [msg.1e5afe9dfe060d57]
 src = "no target"
 tgt = "没有目标"
@@ -3783,6 +3911,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "font, typeface, mono, monospace, consolas, cascadia, blurry, fuzzy, sharp, cleartype"
 tgt = "字体, 等宽, 模糊, 清晰, consolas, cascadia, font, typeface, mono, monospace, blurry, fuzzy, sharp, cleartype"
+draft = "machine"
+
+[msg.1e6843330f8d57a4]
+src = "Copies recordings made with asciinema (.cast files) into this list"
+tgt = "将用 asciinema 录制的录像（.cast 文件）复制到此列表"
 draft = "machine"
 
 [msg.1e6cf83fd5f652ba]
@@ -4304,6 +4437,11 @@ src = "The folder “{folder}” runs “{command}” after sign-in, to become r
 tgt = "文件夹“{folder}”会在登录后运行“{command}”以切换为 root。"
 draft = "machine"
 
+[msg.222447cb226a6108]
+src = "It was found in the terminal's text. Nothing connects until you choose, and then from this computer, not from the host in this pane."
+tgt = "该地址来自终端中的文本。在您选择之前不会建立任何连接；连接将从本机发起，而不是从此窗格中的主机发起。"
+draft = "machine"
+
 [msg.222a3236f7deb668]
 src = "Split right: a new connection to {target} (PROD)  {keys}"
 tgt = "向右拆分：新建到 {target} 的连接（PROD）  {keys}"
@@ -4413,6 +4551,12 @@ src = "Sharp picture on scaled displays"
 tgt = "在缩放显示器上显示清晰的画面"
 draft = "machine"
 
+[msg.2324361e4f67830d]
+ctx = "tray icon"
+src = "Quit MyXterm"
+tgt = "退出 MyXterm"
+draft = "machine"
+
 [msg.23328d9ce5d5cf40]
 ctx = "port state"
 src = "filtered"
@@ -4450,6 +4594,11 @@ src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's tracerou
 tgt = "最多 30 跳，每跳 3 次探测，等待 2 s，使用此计算机的 traceroute。"
 draft = "machine"
 
+[msg.2369a770ec2c739b]
+src = "Waiting for the system…"
+tgt = "正在等待系统…"
+draft = "machine"
+
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "数量超出此列表所显示的。"
@@ -4480,6 +4629,11 @@ draft = "machine"
 [msg.2395658e3a4c99a3]
 src = "PROD: press Connect again within {secs} s to connect to {address}."
 tgt = "PROD：请在 {secs} 秒内再次点击“连接”以连接到 {address}。"
+draft = "machine"
+
+[msg.2395eb40fb2153d0]
+src = "There is no picture in the clipboard. Copy a screenshot of the QR code first."
+tgt = "剪贴板中没有图片。请先复制二维码的截图。"
 draft = "machine"
 
 [msg.239fe514b338c647]
@@ -4702,6 +4856,11 @@ src = "mosh can't use a proxy: its UDP traffic goes straight to the host"
 tgt = "mosh 无法使用代理：其 UDP 流量会直接发往主机"
 draft = "machine"
 
+[msg.24df59f1504ad379]
+src = "Middle click pastes the selection"
+tgt = "中键单击粘贴所选内容"
+draft = "machine"
+
 [msg.24e610bd3600c137]
 src = "Send stored password"
 tgt = "发送已存储的密码"
@@ -4760,6 +4919,11 @@ draft = "machine"
 [msg.25532f7b843b41bf]
 src = "The sync folder can't be used: {e}."
 tgt = "无法使用同步文件夹：{e}。"
+draft = "machine"
+
+[msg.255809c83d1e6ad8]
+src = "Icon in the notification area"
+tgt = "通知区域图标"
 draft = "machine"
 
 [msg.25634389d0c54fb2]
@@ -4897,6 +5061,11 @@ src = "Show hidden files"
 tgt = "显示隐藏文件"
 draft = "machine"
 
+[msg.26a53cebc884c043]
+src = "Windows doesn't let the Store version open these links."
+tgt = "Windows 不允许应用商店版本打开这些链接。"
+draft = "machine"
+
 [msg.26b07de03662e57c]
 src_one = "Delete {n} session"
 src_other = "Delete {n} sessions"
@@ -4942,6 +5111,11 @@ draft = "machine"
 [msg.26e3b6bdc4b115d9]
 src = "{name} (read only)"
 tgt = "{name}（只读）"
+draft = "machine"
+
+[msg.270d0993299aaf9a]
+src = "Opens a tab that waits for Connect."
+tgt = "打开一个标签页，等待您按“连接”。"
 draft = "machine"
 
 [msg.271aa08db3ccf7d8]
@@ -5012,6 +5186,11 @@ draft = "machine"
 [msg.27c2435ed1663199]
 src = "High contrast"
 tgt = "高对比度"
+draft = "machine"
+
+[msg.27ce0684b68eb609]
+src = "Tiles: four tabs as a grid"
+tgt = "平铺：四个标签页排成网格"
 draft = "machine"
 
 [msg.27d5dc52435c03e7]
@@ -5160,6 +5339,11 @@ src = "Edit tunnel"
 tgt = "编辑隧道"
 draft = "machine"
 
+[msg.28acf67d14ef5979]
+src = "The system couldn't ask: {e}."
+tgt = "系统无法询问：{e}。"
+draft = "machine"
+
 [msg.28b6d94f6a5cff83]
 src = "Your typing is not sent until it ends; Esc stops it."
 tgt = "结束前您的输入不会发送；按 Esc 停止。"
@@ -5299,6 +5483,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "certificate only"
 tgt = "仅凭证书"
+draft = "machine"
+
+[msg.29a9b0db50784be5]
+src = "The picture with the setup key is still in the clipboard. Whoever has it can make your codes."
+tgt = "包含设置密钥的图片仍在剪贴板中。任何拿到它的人都能生成您的验证码。"
 draft = "machine"
 
 [msg.29af059806ec097d]
@@ -5941,6 +6130,11 @@ src = "Click into MyXterm to decide"
 tgt = "点击 MyXterm 窗口后再做决定"
 draft = "machine"
 
+[msg.2e748d90ffbfdf9c]
+src = "A link was not opened: MyXterm reads only ssh:// and telnet:// with a user name, a host and a port."
+tgt = "有一个链接未打开：MyXterm 只读取带有用户名、主机和端口的 ssh:// 和 telnet://。"
+draft = "machine"
+
 [msg.2e91697be30e3ff6]
 ctx = "card title"
 src = "Untrusted certificate"
@@ -6039,6 +6233,11 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.2f5b6f0390279a5c]
+src = "Unlock with Touch ID, Apple Watch or your account's password."
+tgt = "使用 Touch ID、Apple Watch 或账户密码解锁。"
+draft = "machine"
+
 [msg.2f986dee29ad4b5d]
 src = "Ask the person who changed it if you didn't expect this. A password typed at the wrong host is lost."
 tgt = "如果您没有料到此更改，请询问更改它的人。在错误的主机上输入的密码就等于泄露了。"
@@ -6052,6 +6251,11 @@ draft = "machine"
 [msg.2f9caa388894cd70]
 src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 tgt = "向 {address} 发送 Ctrl+Alt+Del？这可能会重启 Linux 控制台。"
+draft = "machine"
+
+[msg.2fbde3d414210702]
+src = "The recordings can't be listed: {e}."
+tgt = "无法列出录像：{e}。"
 draft = "machine"
 
 [msg.2fc48b95993c556a]
@@ -6260,6 +6464,11 @@ src = "Full screen"
 tgt = "全屏"
 draft = "machine"
 
+[msg.319c877be819e1a4]
+src = "QR code from the clipboard"
+tgt = "剪贴板中的二维码"
+draft = "machine"
+
 [msg.31a7520dd6c91f2a]
 src = "This session is PROD now: nothing more was sent. Connect starts again."
 tgt = "此会话现在是 PROD：未再发送任何内容。“连接”将重新开始。"
@@ -6311,6 +6520,11 @@ draft = "machine"
 [msg.31e04e045f8532e4]
 src = "Left as they are, because they were edited since: {names}."
 tgt = "保持原样，因为之后已被编辑：{names}。"
+draft = "machine"
+
+[msg.31e5faa9d8a69fa8]
+src = "Open a terminal tab first, then record it."
+tgt = "请先打开终端标签页，再进行录制。"
 draft = "machine"
 
 [msg.31f547707c6d01c4]
@@ -6398,6 +6612,11 @@ src = "No Trash here ({why})."
 tgt = "此处没有回收站（{why}）。"
 draft = "machine"
 
+[msg.32b33e707ce9e509]
+src = "Each connection becomes a recording that can be played: what the programs show, never your keys. A password that a program shows on the screen is in it. The tab says REC all the time. Applies to the next connection; the command box has Recordings."
+tgt = "每次连接都会成为可播放的录像：录下程序显示的内容，绝不录下你的按键。程序显示在屏幕上的密码也会在其中。标签页会一直显示 REC。从下次连接起生效；在命令框中可打开“录像”。"
+draft = "machine"
+
 [msg.32b3df70a56b29d7]
 src = "Your saved sessions can't be read. The newest backup with sessions is of {date}: {contents}."
 tgt = "无法读取您保存的会话。包含会话的最新备份日期为 {date}：{contents}。"
@@ -6449,6 +6668,11 @@ draft = "machine"
 [msg.32ee3f1efc332d75]
 src = "baud rate"
 tgt = "波特率"
+draft = "machine"
+
+[msg.32f7e8619bd4976f]
+src = "only a recording: nothing here is connected"
+tgt = "这只是录像：此处没有任何连接"
 draft = "machine"
 
 [msg.330186f1271ef880]
@@ -6507,6 +6731,11 @@ draft = "machine"
 [msg.337a8c847465f07e]
 src = "If it asks for a password, answer in the terminal pane."
 tgt = "如果它询问密码，请在终端窗格中回答。"
+draft = "machine"
+
+[msg.33870f99da233be0]
+src = "MyXterm shows where a link leads and connects only after you press a button there. A password in a link is never used."
+tgt = "MyXterm 会显示链接指向的位置，只有在您按下其中的按钮后才会连接。链接中的密码绝不会被使用。"
 draft = "machine"
 
 [msg.338d8799f3d81e54]
@@ -6587,6 +6816,12 @@ src = "MyXterm can't tell where its own program is."
 tgt = "MyXterm 无法确定自身程序的位置。"
 draft = "machine"
 
+[msg.342ead3988afd6d1]
+ctx = "tray icon"
+src = "Lock MyXterm"
+tgt = "锁定 MyXterm"
+draft = "machine"
+
 [msg.343a3443cc8f39e0]
 src = "MyXterm can't read which VNC hosts used TLS before ({file}): {e}. Without it MyXterm can't tell whether {address} may connect without TLS, so nothing was sent. Repair the file, or remove it to start over: MyXterm then forgets which hosts used TLS, so every VNC host may connect without TLS again until it uses TLS once more."
 tgt = "MyXterm 无法读取哪些 VNC 主机以前使用过 TLS（{file}）：{e}。没有它，MyXterm 无法判断 {address} 是否可以不用 TLS 连接，因此未发送任何内容。请修复该文件，或删除它以重新开始：MyXterm 随后会忘记哪些主机使用过 TLS，每个 VNC 主机都可以再次不用 TLS 连接，直到它再使用一次 TLS。"
@@ -6600,6 +6835,12 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target}，经 {jump}"
+draft = "machine"
+
+[msg.34730cc7177b3b89]
+ctx = "tab menu"
+src = "Add to “{group}”"
+tgt = "添加到“{group}”"
 draft = "machine"
 
 [msg.347dc6eaefb2d161]
@@ -6887,6 +7128,11 @@ draft = "machine"
 [msg.3707c1dad604d69e]
 src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
 tgt = "最后一行会停在提示符处，等您按 Enter。如果其后有一个空行，它也会执行。"
+draft = "machine"
+
+[msg.371076178066aee6]
+src = "This tab has no tiles."
+tgt = "此标签页没有平铺。"
 draft = "machine"
 
 [msg.37129413a55959ab]
@@ -7365,6 +7611,11 @@ src = "This is your whole home folder. MyXterm asks before each tab shares it."
 tgt = "这是您的整个主文件夹。每个标签页共享它之前，MyXterm 都会询问。"
 draft = "machine"
 
+[msg.3a7fd7b62740e89e]
+src = "A click on it hides the windows, also from the taskbar, and brings them back; its menu also locks and quits MyXterm. What runs in the tabs goes on while the windows are hidden. Windows may put the icon behind the arrow beside the clock."
+tgt = "单击图标可隐藏窗口（包括任务栏中的窗口）并将其恢复；其菜单还可锁定和退出 MyXterm。窗口隐藏时，标签页中运行的内容会继续。Windows 可能会将图标放在时钟旁的箭头后面。"
+draft = "machine"
+
 [msg.3a81502358d8a72f]
 src = "Sort folder by name"
 tgt = "文件夹按名称排序"
@@ -7491,6 +7742,11 @@ src = "Slowly"
 tgt = "慢速"
 draft = "machine"
 
+[msg.3bd44ca387b6a317]
+src = "Group name"
+tgt = "组名称"
+draft = "machine"
+
 [msg.3bdd7d1bdf6db093]
 src = "“{person}” has another key than the one you have under this name: {new}, not {old}. It may be somebody else."
 tgt = "“{person}”的密钥与您在此名字下保存的不同：是 {new}，而不是 {old}。可能是另一个人。"
@@ -7514,6 +7770,11 @@ draft = "machine"
 [msg.3bfaaeb0edabe230]
 src = "This grant or its session no longer exists."
 tgt = "此授权或其会话已不存在。"
+draft = "machine"
+
+[msg.3c11952efc157f76]
+src = "MyXterm can't lock its windows after a time without input. {why}"
+tgt = "MyXterm 无法在一段时间无输入后锁定窗口。{why}"
 draft = "machine"
 
 [msg.3c1e865615e9834a]
@@ -7747,6 +8008,11 @@ draft = "machine"
 ctx = "tunnels"
 src = "Press again"
 tgt = "再按一次"
+draft = "machine"
+
+[msg.3dd263dcbd71eb72]
+src = "The file is deleted from this computer for good."
+tgt = "该文件将从此计算机上永久删除。"
 draft = "machine"
 
 [msg.3dd41d5492286789]
@@ -8049,6 +8315,11 @@ src = "waiting for your answer"
 tgt = "等待你的回应"
 draft = "machine"
 
+[msg.4001dbaa494f0e1f]
+src = "Tiles: all tabs of this window as a grid"
+tgt = "平铺：此窗口的所有标签页排成网格"
+draft = "machine"
+
 [msg.40184f2900692c4f]
 src = "the secret that Proxmox showed once"
 tgt = "Proxmox 只显示过一次的密钥"
@@ -8272,6 +8543,11 @@ src = "Written into the team's folder."
 tgt = "已写入团队文件夹。"
 draft = "machine"
 
+[msg.412f402e2dd0b43a]
+src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
+tgt = "MyXterm 会在一段时间无输入后锁定，但将无法再解锁：只能退出。{why} 请在设置中关闭锁定，或修复该问题。"
+draft = "machine"
+
 [msg.416b685fd3f4954c]
 src = "Recent hosts shown"
 tgt = "显示的最近主机数"
@@ -8442,6 +8718,11 @@ src = "Colours of all terminals"
 tgt = "所有终端的颜色"
 draft = "machine"
 
+[msg.42e4eb937267d311]
+src = "A click on it minimizes the windows and brings them back; its menu also locks and quits MyXterm. What runs in the tabs goes on meanwhile. Not every desktop shows such icons; GNOME needs an extension for them."
+tgt = "单击图标可最小化窗口并将其恢复；其菜单还可锁定和退出 MyXterm。期间标签页中运行的内容会继续。并非所有桌面环境都显示此类图标；GNOME 需要扩展。"
+draft = "machine"
+
 [msg.42e6f788847a7e48]
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 tgt = "无法读取首选项（{name}：{e}）。MyXterm 已使用默认值启动，且本次运行不会保存首选项，因此该文件保持原样。除非会话自行开启，否则会话日志处于关闭状态。"
@@ -8604,6 +8885,12 @@ src = "Log folder"
 tgt = "日志文件夹"
 draft = "machine"
 
+[msg.4450b7b79d91febb]
+ctx = "link card"
+src = "Don't open"
+tgt = "不打开"
+draft = "machine"
+
 [msg.44538c1a58cb9e5c]
 ctx = "tab title"
 src = "SSH keys"
@@ -8693,6 +8980,11 @@ draft = "machine"
 [msg.4516fb03d6d33915]
 src = "This account seems to have no terminal. Its files may still open."
 tgt = "此账户似乎没有终端，但其文件也许仍可打开。"
+draft = "machine"
+
+[msg.45174fb3153cdfb9]
+src = "Not enough room: a tab holds at most 16 panes"
+tgt = "空间不足：一个标签页最多容纳 16 个窗格"
 draft = "machine"
 
 [msg.451940ae424c36d0]
@@ -8981,6 +9273,11 @@ src = "Paste history…"
 tgt = "粘贴历史…"
 draft = "machine"
 
+[msg.4724ab61eee4886b]
+src = "Speed {speed}"
+tgt = "速度 {speed}"
+draft = "machine"
+
 [msg.4724feb7a284feed]
 src = "{what}: downloading, installs when you quit."
 tgt = "{what}：正在下载，退出时安装。"
@@ -9102,6 +9399,12 @@ src = "Serial settings"
 tgt = "串口设置"
 draft = "machine"
 
+[msg.47b0ca2e8e113cd6]
+ctx = "recording"
+src = "Play"
+tgt = "播放"
+draft = "machine"
+
 [msg.47b437c78acdc765]
 ctx = "banner"
 src = "Dismiss"
@@ -9152,6 +9455,11 @@ draft = "machine"
 [msg.47ddcae32aa4acb1]
 src = "This host has no file channel, so nothing was uploaded: {why}"
 tgt = "此主机没有文件通道，因此没有上传任何文件：{why}"
+draft = "machine"
+
+[msg.47dde0652cc337c0]
+src = "The recording ended: it reached its largest size, {size}. The file {file} has everything up to now."
+tgt = "录制已结束：已达到最大大小 {size}。文件 {file} 包含到目前为止的全部内容。"
 draft = "machine"
 
 [msg.47e49ed70eb245a6]
@@ -9362,12 +9670,6 @@ draft = "machine"
 [msg.49661a00e164f7bb]
 src = "Formatted"
 tgt = "格式化"
-draft = "machine"
-
-[msg.496cb69cf9260d6c]
-ctx = "tab menu"
-src = "Move or split tab ›"
-tgt = "移动或拆分标签页 ›"
 draft = "machine"
 
 [msg.49717aa3afbfd803]
@@ -9878,6 +10180,11 @@ draft = "machine"
 [msg.4d241fad17f779ba]
 src = "Where every terminal pane starts, 8–32. {zoom_in} and {zoom_out} zoom only the pane you are in, and so does {wheel} + mouse wheel over a pane; {reset} brings it back to this size."
 tgt = "每个终端窗格的起始大小，8–32。{zoom_in} 和 {zoom_out} 只缩放你所在的窗格，{wheel} + 鼠标滚轮悬停在窗格上时也一样；{reset} 会恢复为此大小。"
+draft = "machine"
+
+[msg.4d2690aa7bceafe0]
+src = "Unlock with the password of your account."
+tgt = "使用你的账户密码解锁。"
 draft = "machine"
 
 [msg.4d291331526acf67]
@@ -10762,6 +11069,12 @@ src = "{setting}: {why}"
 tgt = "{setting}：{why}"
 draft = "machine"
 
+[msg.543dafea1d34e4bd]
+ctx = "recordings"
+src = "Delete recording"
+tgt = "删除录像"
+draft = "machine"
+
 [msg.54451e9fef4bdd40]
 src = "the secret-store task stopped unexpectedly; nothing was saved anywhere else"
 tgt = "机密存储任务意外停止；未在其他任何位置保存任何内容"
@@ -11258,6 +11571,11 @@ src = "unpacking failed ({s})"
 tgt = "解压失败（{s}）"
 draft = "machine"
 
+[msg.57d91064b6b74f45]
+src = "This recording has a newer format (version {n}) than this MyXterm knows."
+tgt = "此录像的格式（版本 {n}）比当前 MyXterm 支持的更新。"
+draft = "machine"
+
 [msg.57f70b760cb2de9f]
 src = "Shutting down {what}…"
 tgt = "正在关闭 {what}…"
@@ -11276,6 +11594,11 @@ draft = "machine"
 [msg.581021a8cff7f80d]
 src = "Start cancelled; nothing was sent."
 tgt = "已取消启动；未发送任何内容。"
+draft = "machine"
+
+[msg.5814e72ade87a2cd]
+src = "The first time, the system has to say that it can unlock MyXterm for you."
+tgt = "首次使用时，系统必须先证明能为你解锁 MyXterm。"
 draft = "machine"
 
 [msg.5826fe31b23533bf]
@@ -11333,6 +11656,18 @@ draft = "machine"
 [msg.585eea61234bc2aa]
 src = "Connect restored tabs automatically"
 tgt = "自动连接已恢复的标签页"
+draft = "machine"
+
+[msg.586c928c079d9c76]
+src_one = "{name}: {n} tab"
+src_other = "{name}: {n} tabs"
+tgt_other = "{name}：{n} 个标签页"
+draft = "machine"
+
+[msg.5873f2b7ce99c352]
+ctx = "tab menu"
+src = "Group ›"
+tgt = "组 ›"
 draft = "machine"
 
 [msg.587f42080b55ed58]
@@ -11521,6 +11856,11 @@ src_other = "{n} sessions here have the same type, host, port and user as one in
 tgt_other = "此处有 {n} 个会话的类型、主机、端口和用户与文件夹中的某个会话相同，但名称或文件夹不同。"
 draft = "machine"
 
+[msg.59c28d3d23d59b52]
+src = "Icon in the panel"
+tgt = "面板图标"
+draft = "machine"
+
 [msg.59d47c3a6ef3bca6]
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 tgt = "“{credential}”每次使用前都要求确认。以 {user} 的身份发送给 {proxy} 代理？"
@@ -11595,6 +11935,11 @@ src = "Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed i
 tgt = "Enter：发送给 sudo · Esc：取消。它不会被保存，也不会输入到终端。"
 draft = "machine"
 
+[msg.5a6d76c10a3a6a3e]
+src = "The picture is too large. Cut out the QR code."
+tgt = "图片太大。请裁剪出二维码。"
+draft = "machine"
+
 [msg.5a78599049e41c96]
 src = "Files as root on {host}?"
 tgt = "在 {host} 上以 root 打开文件？"
@@ -11603,6 +11948,11 @@ draft = "machine"
 [msg.5a882a9ff8e68b47]
 src = 'User name (DOMAIN\user or user@domain)'
 tgt = '用户名（DOMAIN\user 或 user@domain）'
+draft = "machine"
+
+[msg.5a8a2820f1a483f3]
+src = "The system has no window to ask for your password."
+tgt = "系统没有用于询问密码的窗口。"
 draft = "machine"
 
 [msg.5a90375e6a4b1bf1]
@@ -12423,6 +12773,11 @@ src = "Never"
 tgt = "从不"
 draft = "machine"
 
+[msg.61c41252cf5e3d19]
+src = "This system has no polkit, so MyXterm can't ask who you are."
+tgt = "此系统没有 polkit，因此 MyXterm 无法确认你的身份。"
+draft = "machine"
+
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Windows 上暂不支持将密码管理器作为凭据来源：MyXterm 目前还无法在那里同时停止 CLI 及其启动的辅助进程。"
@@ -12448,6 +12803,11 @@ draft = "machine"
 [msg.61ee5e5e0e2220b9]
 src = "You trusted another certificate for this host and port. The page wasn't loaded: someone may be intercepting the connection. If the device really got a new certificate, remove its old entry from cert_pins.txt in MyXterm's data folder, then load the page again."
 tgt = "你为此主机和端口信任过另一个证书。页面未加载：可能有人在拦截连接。如果设备确实换了新证书，请从 MyXterm 数据文件夹的 cert_pins.txt 中删除旧条目，然后重新加载页面。"
+draft = "machine"
+
+[msg.61f087854cc3798a]
+src = "Open ssh:// links here…"
+tgt = "用 MyXterm 打开 ssh:// 链接…"
 draft = "machine"
 
 [msg.61f3a3d1bcda62df]
@@ -12611,6 +12971,11 @@ src = "Send to the proxy"
 tgt = "发送给代理"
 draft = "machine"
 
+[msg.631262e919c51f46]
+src = "This system offers no way to ask who you are."
+tgt = "此系统没有提供确认你身份的方式。"
+draft = "machine"
+
 [msg.6314a17dbeed52b3]
 src = "The login “{login}” of the folder “{folder}” isn't used here: you allowed it for the built-in SSH engine, and this tab uses the system's OpenSSH, which may reach another computer. Open the session again to use it."
 tgt = "此处不使用文件夹“{folder}”的凭据“{login}”：您允许将其用于内置 SSH 引擎，而此标签页使用系统的 OpenSSH，可能会到达另一台计算机。请重新打开会话以使用它。"
@@ -12697,6 +13062,12 @@ draft = "machine"
 [msg.639d023c7712a8de]
 src = "Show report"
 tgt = "显示报告"
+draft = "machine"
+
+[msg.63a29ab8f37fc51a]
+src_one = "Copied the command and {n} line of output"
+src_other = "Copied the command and {n} lines of output"
+tgt_other = "已复制命令和 {n} 行输出"
 draft = "machine"
 
 [msg.63a2c16bf0d48735]
@@ -12840,6 +13211,12 @@ src = "“{name}” didn't reach the remote: reading it on this computer took lo
 tgt = "“{name}”未到达远程：在这台计算机上读取它花了超过 30 秒。"
 draft = "machine"
 
+[msg.64b2060af63456e1]
+ctx = "palette search words"
+src = "capture play replay asciinema asciicast video of the terminal"
+tgt = "录制 播放 回放 asciinema asciicast 终端录像"
+draft = "machine"
+
 [msg.64b9568fe655b7d6]
 ctx = "settings"
 src = "One-click SOCKS proxy on PROD"
@@ -12885,6 +13262,11 @@ draft = "machine"
 [msg.6513b6788dea52d0]
 src = "Your own 16 ANSI colours over the scheme, for programs such as Midnight Commander. Paste #RRGGBB colours (16, then optionally foreground, background and cursor), or a script that sets them, and press Enter. Empty: the scheme's colours."
 tgt = "在配色方案之上使用你自己的 16 种 ANSI 颜色，适用于 Midnight Commander 等程序。粘贴 #RRGGBB 颜色（16 个，之后可选前景、背景和光标），或设置它们的脚本，然后按 Enter。留空：使用配色方案的颜色。"
+draft = "machine"
+
+[msg.6516e3ab1941dd1d]
+src = "Unlock MyXterm"
+tgt = "解锁 MyXterm"
 draft = "machine"
 
 [msg.651dfac7fe6d8e19]
@@ -12943,6 +13325,11 @@ draft = "machine"
 ctx = "button: restart a container, asks first"
 src = "Restart…"
 tgt = "重启…"
+draft = "machine"
+
+[msg.65c64d371fe44a0b]
+src = "Empty the clipboard"
+tgt = "清空剪贴板"
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -13053,6 +13440,12 @@ src = "Preview"
 tgt = "预览"
 draft = "machine"
 
+[msg.66db7d061786d2a6]
+ctx = "app lock"
+src = "{m} min"
+tgt = "{m} 分钟"
+draft = "machine"
+
 [msg.66deda8c48eb38f8]
 ctx = "network tools form"
 src = "Folder"
@@ -13089,6 +13482,16 @@ draft = "machine"
 [msg.6706aca4a3b8505b]
 src = "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXterm stops: it never goes on without encryption."
 tgt = "在常用 FTP 端口上使用显式 TLS。如果服务器不提供，MyXterm 会停止：绝不会在不加密的情况下继续。"
+draft = "machine"
+
+[msg.670a06eaf0638af6]
+src = "The open tabs of every window stand in a list beside the terminal instead of in a bar above it: more of them fit, with longer names. Drag its edge for the width."
+tgt = "每个窗口中打开的标签页以列表形式显示在终端旁边，而不是显示在上方的标签栏中：可容纳更多标签页，名称也更完整。拖动其边缘可调整宽度。"
+draft = "machine"
+
+[msg.6710cad303b07325]
+src = "Recordings"
+tgt = "录像"
 draft = "machine"
 
 [msg.67176c17acebcca7]
@@ -13308,10 +13711,21 @@ src = "excluded: {reason}"
 tgt = "已排除：{reason}"
 draft = "machine"
 
+[msg.6893a3cf2e70f242]
+ctx = "tab title"
+src = "Recording: {name}"
+tgt = "录像：{name}"
+draft = "machine"
+
 [msg.68adfbdbbdba72f6]
 ctx = "where a shortcut works"
 src = "in the sessions list"
 tgt = "在会话列表中"
+draft = "machine"
+
+[msg.68bf72bc556def68]
+src = "There are several setup codes in the picture. Cut out the one you want."
+tgt = "图片中有多个设置二维码。请裁剪出您需要的那个。"
 draft = "machine"
 
 [msg.68cd1e9a9feaf4d6]
@@ -13340,6 +13754,11 @@ draft = "machine"
 ctx = "background image"
 src = "Remove"
 tgt = "移除"
+draft = "machine"
+
+[msg.6910f4ea1010259c]
+src = "Not unlocked. Try again."
+tgt = "未解锁。请重试。"
 draft = "machine"
 
 [msg.691448180f8ad92b]
@@ -13495,6 +13914,11 @@ draft = "machine"
 [msg.6a682b76d4b9ff36]
 src = "All {n} workspaces…"
 tgt = "全部 {n} 个工作区…"
+draft = "machine"
+
+[msg.6a68cb4cb18195ca]
+src = "No recordings yet. In a terminal tab, choose “Start or stop recording” in the command box or in the right-click menu."
+tgt = "还没有录像。在终端标签页中，从命令框或右键菜单选择“开始或停止录制”。"
 draft = "machine"
 
 [msg.6a787cc66e80b228]
@@ -13889,6 +14313,12 @@ src_one = "{n} signing in"
 src_other = "{n} signing in"
 tgt_other = "{n} 个正在登录"
 
+[msg.6ddbbec5df7c5c5e]
+ctx = "app lock"
+src = "1 h"
+tgt = "1 小时"
+draft = "machine"
+
 [msg.6ddff3f6036c40a6]
 ctx = "card title"
 src = "Untrusted certificate of the gateway"
@@ -13969,6 +14399,11 @@ src = "Move tab right"
 tgt = "标签页右移"
 draft = "machine"
 
+[msg.6e7081c75c1f9f02]
+src = "Recorded into {file}. The command box has Recordings, to play it."
+tgt = "已录制到 {file}。要播放，请在命令框中选择“录像”。"
+draft = "machine"
+
 [msg.6e85ceb69365af19]
 src = "When an SSH session's server offers SFTP, the Files panel connects and opens by itself. A session can turn it off or on for itself in Edit session > Advanced SSH."
 tgt = "当 SSH 会话的服务器提供 SFTP 时，文件面板会自动连接并打开。会话可在“编辑会话 > 高级 SSH”中自行关闭或开启。"
@@ -14026,6 +14461,11 @@ draft = "machine"
 ctx = "folder icon"
 src = "Home"
 tgt = "家"
+draft = "machine"
+
+[msg.6ef320f6802fc292]
+src = "Reopens the tabs you had open, in their windows, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
+tgt = "在原来的窗口中重新打开您之前打开的标签页，但不连接：每个标签页都等待“连接”。在 last-session.toml 中记住打开的标签页，包括未保存的主机和文件夹；关闭此选项会删除该文件。"
 draft = "machine"
 
 [msg.6ef981274e190c19]
@@ -14094,6 +14534,12 @@ draft = "machine"
 [msg.6f70c7b9c9ae9526]
 src = "macOS keeps MyXterm from the local network. Allow it in System Settings > Privacy & Security > Local Network."
 tgt = "macOS 不允许 MyXterm 访问本地网络。请在“系统设置”>“隐私与安全性”>“本地网络”中允许。"
+draft = "machine"
+
+[msg.6f81b3d4ae8156f6]
+ctx = "tray icon"
+src = "Hide MyXterm"
+tgt = "隐藏 MyXterm"
 draft = "machine"
 
 [msg.6f86744514fb6327]
@@ -14381,6 +14827,11 @@ src = "Every {m} min without input, the remote pointer moves one pixel and back,
 tgt = "每 {m} 分钟无输入时，远程指针会移动一个像素再移回，使远程会话不会锁定或注销。不发送任何按键。编辑会话可将其关闭。"
 draft = "machine"
 
+[msg.71b92cd8306669af]
+src = "No QR code was found in the picture. Take one that shows the whole code, sharp and straight."
+tgt = "图片中未找到二维码。请使用完整、清晰、端正的二维码图片。"
+draft = "machine"
+
 [msg.71cd2e5a7447f3c4]
 ctx = "tab menu"
 src = "Open as administrator"
@@ -14646,6 +15097,12 @@ src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM：远程程序正在等待文件"
 draft = "machine"
 
+[msg.740a1e8dd64020f9]
+ctx = "setting search words"
+src = "tabs, vertical, side, list, left, sidebar, tab bar, position"
+tgt = "标签页, 垂直, 侧边, 列表, 左侧, 侧边栏, 标签栏, 位置"
+draft = "machine"
+
 [msg.740c3f81afdb72fc]
 src = "Show the desktop on"
 tgt = "桌面显示在"
@@ -14727,6 +15184,12 @@ draft = "machine"
 [msg.748dea9af233a95c]
 src = "Choose a folder on the drive, not the whole drive."
 tgt = "请选择驱动器上的文件夹，而不是整个驱动器。"
+draft = "machine"
+
+[msg.7498cfc7430e70d7]
+ctx = "links of other programs"
+src = "Don't use MyXterm"
+tgt = "不使用 MyXterm"
 draft = "machine"
 
 [msg.749e444a7600ad91]
@@ -14923,6 +15386,11 @@ draft = "machine"
 [msg.75d5ca9b5824b53e]
 src = "Already sorted by name."
 tgt = "已按名称排序。"
+draft = "machine"
+
+[msg.75d67dbfe328a509]
+src = "This recording is still being written. Stop it first."
+tgt = "此录像仍在录制。请先停止。"
 draft = "machine"
 
 [msg.75daa9a93dc2a280]
@@ -15140,6 +15608,11 @@ src = "Each file is written to a temporary name, verified, then moved into place
 tgt = "每个文件先以临时名称写入并校验，然后移到目标位置；对已存在的文件会询问你。"
 draft = "machine"
 
+[msg.776d596891a5d33c]
+src = "Tiles need at least two connected terminal tabs in this window."
+tgt = "平铺至少需要此窗口中有两个已连接的终端标签页。"
+draft = "machine"
+
 [msg.7777bf0f06610e0d]
 src = "Leave it out here"
 tgt = "不纳入此处"
@@ -15243,6 +15716,11 @@ draft = "machine"
 [msg.78007c52da4348ee]
 src = "root files"
 tgt = "root 文件"
+draft = "machine"
+
+[msg.780e4f87c04c246f]
+src = "The system can't ask who you are any more, so MyXterm can't be unlocked. Try again, or quit: that ends every connection."
+tgt = "系统已无法确认你的身份，因此无法解锁 MyXterm。请重试或退出：退出会结束所有连接。"
 draft = "machine"
 
 [msg.7811d4831dfdc9b9]
@@ -15379,6 +15857,12 @@ src = "autocomplete, autosuggestion, complete, completion, history, snippet, gre
 tgt = "自动补全, 补全, 建议, 历史, 命令片段, 灰色文字, 提示符, 预测, autocomplete"
 draft = "machine"
 
+[msg.78f8258f3da7d9fb]
+ctx = "tab menu"
+src = "Colour ›"
+tgt = "颜色 ›"
+draft = "machine"
+
 [msg.78fba50b47142826]
 src = "MyXterm is writing into a team folder. Try again in a moment."
 tgt = "MyXterm 正在写入团队文件夹。请稍后重试。"
@@ -15499,6 +15983,11 @@ src = "Nothing was opened: {why}"
 tgt = "未打开任何内容：{why}"
 draft = "machine"
 
+[msg.79d1ec5bc325a3f8]
+src = "Whether MyXterm is locked"
+tgt = "MyXterm 是否已锁定"
+draft = "machine"
+
 [msg.79d4b6a16789fb9d]
 src = '''the address can't contain a backslash (\)'''
 tgt = '地址不能包含反斜杠（\）'
@@ -15526,6 +16015,12 @@ src = "connected to {ip} · host key {key}"
 tgt = "已连接到 {ip} · 主机密钥 {key}"
 draft = "machine"
 
+[msg.79ed9ff1be1b000c]
+ctx = "tab menu"
+src = "New group…"
+tgt = "新建组…"
+draft = "machine"
+
 [msg.79f97227db0766fd]
 src = "The connection broke before the answer: look at the list before you try again."
 tgt = "连接在收到回答前中断：重试之前请先查看列表。"
@@ -15534,6 +16029,12 @@ draft = "machine"
 [msg.7a1ae393542f665d]
 src = "The first shortcut of a command is the one menus and tooltips show. Keys that a shell or an editor needs can't be used. Saved in keys.toml beside the other settings."
 tgt = "菜单和工具提示显示命令的第一个快捷键。Shell 或编辑器需要的按键不能使用。保存在其他设置旁边的 keys.toml 中。"
+draft = "machine"
+
+[msg.7a24d21c19872998]
+src_one = "{n} more saved session leads there. Open it from the session list."
+src_other = "{n} more saved sessions lead there. Open them from the session list."
+tgt_other = "还有 {n} 个已保存的会话指向那里。请从会话列表中打开。"
 draft = "machine"
 
 [msg.7a42f28aee580986]
@@ -15700,6 +16201,12 @@ src = "font, typeface, text"
 tgt = "字体, 文本, font, typeface, text"
 draft = "machine"
 
+[msg.7be6cd2226e425c6]
+ctx = "tab title"
+src = "Recordings"
+tgt = "录像"
+draft = "machine"
+
 [msg.7bee2afbc4a05e19]
 src = "Type the full path of the shell, or choose one from the list."
 tgt = "请输入 Shell 的完整路径，或从列表中选择一个。"
@@ -15729,6 +16236,11 @@ draft = "machine"
 [msg.7c15877f9d3e37ef]
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
 tgt = "现在与授权没有任何不同。如果仍处于暂停状态，请撤销后重新授权。"
+draft = "machine"
+
+[msg.7c189c96645cd70a]
+src = "Asking the system…"
+tgt = "正在询问系统…"
 draft = "machine"
 
 [msg.7c1bd9fe5beb8e80]
@@ -15816,6 +16328,12 @@ draft = "machine"
 src_one = "{n} session of theirs that you use will be signed again by you."
 src_other = "{n} sessions of theirs that you use will be signed again by you."
 tgt_other = "您使用的对方的 {n} 个会话将由您重新签名。"
+draft = "machine"
+
+[msg.7c81b2097b37128f]
+ctx = "tab menu"
+src = "Close the group's tabs ({count})"
+tgt = "关闭组中的标签页 ({count})"
 draft = "machine"
 
 [msg.7c86549e3f023a34]
@@ -15984,6 +16502,12 @@ draft = "machine"
 ctx = "network tool"
 src = "DNS"
 tgt = "DNS"
+draft = "machine"
+
+[msg.7d9cbf39e3a50bac]
+ctx = "tab group colour"
+src = "Green"
+tgt = "绿色"
 draft = "machine"
 
 [msg.7db54b491a27fccf]
@@ -16479,6 +17003,12 @@ src = "Sent the saved password of “{label}”"
 tgt = "已发送“{label}”的已保存密码"
 draft = "machine"
 
+[msg.8219f803ce5e0d46]
+ctx = "recording"
+src = "Pause"
+tgt = "暂停"
+draft = "machine"
+
 [msg.821d0d40468ce132]
 src = "{dir} isn't a folder here; nothing was downloaded"
 tgt = "{dir} 在此处不是文件夹；未下载任何内容"
@@ -16588,6 +17118,16 @@ draft = "machine"
 ctx = "download folder"
 src = "Downloads"
 tgt = "下载"
+draft = "machine"
+
+[msg.82d8ae29606a2555]
+src = "There was a password in the link. MyXterm didn't keep it: whoever sees the link sees the password."
+tgt = "链接中包含密码。MyXterm 没有保留它：任何看到链接的人都能看到密码。"
+draft = "machine"
+
+[msg.82db9d2bc59dab35]
+src = "Fold or unfold tab group"
+tgt = "折叠或展开标签页组"
 draft = "machine"
 
 [msg.82de40910e69d1bb]
@@ -16852,6 +17392,12 @@ draft = "machine"
 [msg.84a801274837392b]
 src = "No hosts match “{f}”."
 tgt = "没有与“{f}”匹配的主机。"
+draft = "machine"
+
+[msg.84b529f35576ad2b]
+ctx = "name of a tab group"
+src = "Group {n}"
+tgt = "组 {n}"
 draft = "machine"
 
 [msg.84bc0dcb1d436d25]
@@ -17159,10 +17705,20 @@ src = "too many files with this name"
 tgt = "同名文件太多"
 draft = "machine"
 
+[msg.87786a61ffd87a23]
+src = "Quit and end every connection"
+tgt = "退出并结束所有连接"
+draft = "machine"
+
 [msg.877c48de1ec7fd6b]
 ctx = "VNC"
 src = "View only"
 tgt = "仅查看"
+draft = "machine"
+
+[msg.8781c70feb91363b]
+src = "This tab is in no group"
+tgt = "此标签页不在任何组中"
 draft = "machine"
 
 [msg.8791cc3f2bcba727]
@@ -17377,6 +17933,11 @@ src = "tab, title, name, rename, OSC, window title, program, lock, host"
 tgt = "标签页, 标题, 名称, 重命名, OSC, 窗口标题, 程序, 锁定, 主机"
 draft = "machine"
 
+[msg.89555dbd50575c08]
+src = "Import…"
+tgt = "导入…"
+draft = "machine"
+
 [msg.89725698a310fc39]
 src = "Files in S3 buckets, in the Commander. No terminal."
 tgt = "在 Commander 中管理 S3 存储桶里的文件。没有终端。"
@@ -17470,6 +18031,12 @@ src = "Only terminal tabs can move to another window"
 tgt = "只有终端标签页可以移到其他窗口"
 draft = "machine"
 
+[msg.8a3507136b8343a6]
+ctx = "macOS shows it after: MyXterm is trying to"
+src = "unlock its windows"
+tgt = "解锁其窗口"
+draft = "machine"
+
 [msg.8a44a72ba18817ec]
 src = "Fonts you added"
 tgt = "您添加的字体"
@@ -17532,6 +18099,11 @@ draft = "machine"
 ctx = "host monitor"
 src = "Paused"
 tgt = "已暂停"
+draft = "machine"
+
+[msg.8af3e1da0f93ca78]
+src = "QR code from a file…"
+tgt = "文件中的二维码…"
 draft = "machine"
 
 [msg.8af7ff8ae6b4e5f8]
@@ -17831,6 +18403,12 @@ src = "The server's certificate is for another host: {names}."
 tgt = "服务器的证书属于另一台主机：{names}。"
 draft = "machine"
 
+[msg.8d814f755e79c39e]
+src_one = "{n} recording imported."
+src_other = "{n} recordings imported."
+tgt_other = "已导入 {n} 个录像。"
+draft = "machine"
+
 [msg.8d868c8cb989bf84]
 src = "Theme: follow system, dark, graphite, light, high contrast"
 tgt = "主题：跟随系统、深色、石墨色、浅色、高对比度"
@@ -17906,6 +18484,11 @@ draft = "machine"
 ctx = "session field"
 src = "Service"
 tgt = "服务"
+draft = "machine"
+
+[msg.8e4dba1e6bbadb9f]
+src = "MyXterm wasn't locked. {why}"
+tgt = "MyXterm 未锁定。{why}"
 draft = "machine"
 
 [msg.8e52a1ad97311b68]
@@ -18036,6 +18619,11 @@ src = "Settings…"
 tgt = "设置…"
 draft = "machine"
 
+[msg.8facde11ad1c2b88]
+src = "Tab group actions…"
+tgt = "标签页组操作…"
+draft = "machine"
+
 [msg.8fbc5057fd18cd5a]
 ctx = "password field"
 src = "MobaXterm master password"
@@ -18063,6 +18651,11 @@ draft = "machine"
 ctx = "agents review"
 src = "addresses shown"
 tgt = "显示地址"
+draft = "machine"
+
+[msg.8ff6cb842a7aef03]
+src = "The system couldn't ask. Try again."
+tgt = "系统无法询问。请重试。"
 draft = "machine"
 
 [msg.8ffadb263c36824d]
@@ -18161,6 +18754,12 @@ draft = "machine"
 [msg.909e14560cdf0cd3]
 src = "MyXterm is running as administrator. Everything it starts runs elevated too: local shells (marked ADMIN), ssh, helpers, the external editor and a browser opened from a link. Windows blocks dragging files from Explorer onto an elevated window. To work as administrator in one shell only, start MyXterm normally."
 tgt = "MyXterm 正以管理员身份运行。它启动的一切也都以提升的权限运行：本地 Shell（标记为 ADMIN）、ssh、辅助程序、外部编辑器，以及从链接打开的浏览器。Windows 会阻止将文件从资源管理器拖到提升权限的窗口。若只想在某一个 Shell 中以管理员身份工作，请正常启动 MyXterm。"
+draft = "machine"
+
+[msg.90a02b3dbdf3ba50]
+ctx = "app menu"
+src = "Lock MyXterm"
+tgt = "锁定 MyXterm"
 draft = "machine"
 
 [msg.90b6f8dc5a4eeb89]
@@ -18267,6 +18866,11 @@ draft = "machine"
 [msg.915c12f7e5da2371]
 src = "Host key revoked: not connecting"
 tgt = "主机密钥已被吊销：未连接"
+draft = "machine"
+
+[msg.916897e35b85533d]
+src = "Unlock"
+tgt = "解锁"
 draft = "machine"
 
 [msg.9169d07cb4269928]
@@ -18397,6 +19001,12 @@ src = "This host has no kubectl."
 tgt = "此主机上没有 kubectl。"
 draft = "machine"
 
+[msg.923dd084017afaa0]
+ctx = "app lock"
+src = "Quit MyXterm"
+tgt = "退出 MyXterm"
+draft = "machine"
+
 [msg.923fbc2c28b4d5d2]
 src = "Requests from this agent on this host appear here."
 tgt = "此代理在此主机上的请求显示在这里。"
@@ -18430,9 +19040,26 @@ src = "Include {host} ({tag})? Press again"
 tgt = "加入 {host}（{tag}）？再按一次"
 draft = "machine"
 
+[msg.92c6c85e8c393ed0]
+ctx = "palette search words"
+src = "lock screen, hide, cover the windows, away, password, privacy"
+tgt = "锁屏, 隐藏, 遮住窗口, 离开, 密码, 隐私"
+draft = "machine"
+
+[msg.92cf773df87f13a6]
+ctx = "tray icon"
+src = "Minimize MyXterm"
+tgt = "最小化 MyXterm"
+draft = "machine"
+
 [msg.92d58121c4c3a634]
 src = "Every agent client is paused."
 tgt = "所有代理客户端均已暂停。"
+draft = "machine"
+
+[msg.92ddad5fdf1c6f8f]
+src = "The QR code in the picture isn't for an authenticator app."
+tgt = "图片中的二维码不是用于身份验证器应用的。"
 draft = "machine"
 
 [msg.92e362e1c207ff23]
@@ -18500,6 +19127,12 @@ draft = "machine"
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "应用设置（关）"
+draft = "machine"
+
+[msg.939815c3ec9912c3]
+ctx = "tab menu"
+src = "Fold group"
+tgt = "折叠组"
 draft = "machine"
 
 [msg.93a2cdcdd5364f60]
@@ -18697,6 +19330,12 @@ src = "memory: {n}"
 tgt = "内存：{n}"
 draft = "machine"
 
+[msg.94f020126f86fa72]
+ctx = "tab menu"
+src = "Rename group…"
+tgt = "重命名组…"
+draft = "machine"
+
 [msg.94f3a0812c6528d8]
 src = "{why}; it was not started"
 tgt = "{why}；尚未开始"
@@ -18796,6 +19435,11 @@ draft = "machine"
 [msg.955d41cb6988ea47]
 src = "Not checked, because you haven't confirmed yet where your team says they are: {names}."
 tgt = "未检查，因为您尚未确认团队给出的地址：{names}。"
+draft = "machine"
+
+[msg.956b6c24cc24cec2]
+src = "Copies the text you selected"
+tgt = "复制所选文本"
 draft = "machine"
 
 [msg.956beb62f01056e2]
@@ -18906,6 +19550,12 @@ draft = "machine"
 [msg.95f609838655e5d7]
 src = "Copy on select"
 tgt = "选中即复制"
+draft = "machine"
+
+[msg.95fbb1443791fc5d]
+ctx = "setting search words"
+src = "primary, primary selection, x11, middle click, middle button, mouse, copy, paste, select"
+tgt = "主选区, primary selection, x11, 中键, 鼠标, 复制, 粘贴, 选择"
 draft = "machine"
 
 [msg.960bfa24071f53e7]
@@ -19044,6 +19694,11 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM：正在接收…（等待远程程序）"
 draft = "machine"
 
+[msg.9722f50d4c4e3767]
+src = "Copy command and its output"
+tgt = "复制命令及其输出"
+draft = "machine"
+
 [msg.977dd59cee066c48]
 src = "Your ssh config couldn't be asked about this name, so it wasn't published."
 tgt = "无法就此名称查询您的 ssh 配置，因此未发布。"
@@ -19119,6 +19774,16 @@ draft = "machine"
 [msg.981bc7d01572425f]
 src = "applies to new sessions"
 tgt = "应用于新会话"
+draft = "machine"
+
+[msg.981c5811ac8a21fc]
+src = "Another program asked MyXterm to open it. Nothing connects until you choose."
+tgt = "另一个程序请求 MyXterm 打开它。在您选择之前不会建立任何连接。"
+draft = "machine"
+
+[msg.983997ac309779b5]
+src = "Recordings stay on this computer and are not encrypted. A password that a program showed on the screen is in them: look before you give one away."
+tgt = "录像保存在此计算机上，且未加密。程序显示在屏幕上的密码也在其中：交给他人之前请先查看。"
 draft = "machine"
 
 [msg.9844c0ed2ea2115b]
@@ -19222,6 +19887,11 @@ src_other = "Quit with {n} edited files not uploaded?"
 tgt_other = "仍有 {n} 个已编辑的文件未上传，确定退出？"
 draft = "machine"
 
+[msg.98f039df2336d147]
+src = "Read from the picture: time-based codes with {n} digits. Now press Save setup key."
+tgt = "已从图片读取：基于时间的 {n} 位验证码。现在请按“保存设置密钥”。"
+draft = "machine"
+
 [msg.98f04b84fbc160c9]
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "“{name}”不是有效的文件夹名（不能是“/”、“.”或“..”）"
@@ -19264,6 +19934,12 @@ draft = "machine"
 [msg.99348ecd50c9562d]
 src = "this session type has no terminal to log"
 tgt = "此会话类型没有可记录日志的终端"
+draft = "machine"
+
+[msg.993766a7fa3e58e4]
+ctx = "file dialog"
+src = "Import"
+tgt = "导入"
 draft = "machine"
 
 [msg.9940307e9bbe2418]
@@ -19487,6 +20163,11 @@ src = "colour: six hex digits such as #3366FF"
 tgt = "颜色：六位十六进制数字，例如 #3366FF"
 draft = "machine"
 
+[msg.9a94a920909a9aae]
+src = "This recording is too large to play here."
+tgt = "此录像过大，无法在此播放。"
+draft = "machine"
+
 [msg.9a969814609405ab]
 src = "Press the new shortcut. Esc cancels."
 tgt = "请按新的快捷键。Esc 取消。"
@@ -19537,6 +20218,11 @@ draft = "machine"
 [msg.9ad8cdb7d9520cf3]
 src = "This is PROD. Check the host before you answer."
 tgt = "这是 PROD。请先核对主机再回答。"
+draft = "machine"
+
+[msg.9ada7e46ba398829]
+src = "Recording stopped."
+tgt = "录制已停止。"
 draft = "machine"
 
 [msg.9ade18ec070a4024]
@@ -19626,6 +20312,12 @@ src = "Go to tab {n}"
 tgt = "转到标签页 {n}"
 draft = "machine"
 
+[msg.9b93cddfac07e936]
+ctx = "tab menu"
+src = "Ungroup (the tabs stay)"
+tgt = "取消分组（保留标签页）"
+draft = "machine"
+
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "忘记密码"
@@ -19634,6 +20326,11 @@ draft = "machine"
 [msg.9ba2fade4da06cfb]
 src = "Coming from the MyXterm of our website? Save a backup there and restore it here, under Backups. The keys of SSH servers you agreed to are a file of their own, usually ~/.ssh/known_hosts. To reach that folder in the file window, press Cmd+Shift+G and type the path."
 tgt = "从我们网站的 MyXterm 迁移过来？请在那边保存一份备份，然后在此处的“备份”中恢复。您已同意的 SSH 服务器密钥保存在单独的文件中，通常是 ~/.ssh/known_hosts。要在文件窗口中打开该文件夹，请按 Cmd+Shift+G 并输入路径。"
+draft = "machine"
+
+[msg.9bae67238a025743]
+src = "Place in the recording"
+tgt = "录像中的位置"
 draft = "machine"
 
 [msg.9bbcfa0c1d885840]
@@ -19691,6 +20388,11 @@ draft = "machine"
 src_one = "On {date}, {n} item here was changed by sync."
 src_other = "On {date}, {n} items here were changed by sync."
 tgt_other = "{date}，同步更改了此处的 {n} 项。"
+draft = "machine"
+
+[msg.9bfc23e73c8bdb59]
+src = "Demo mode never records."
+tgt = "演示模式从不录制。"
 draft = "machine"
 
 [msg.9c07bbc21e860496]
@@ -19804,6 +20506,11 @@ draft = "machine"
 [msg.9d09587ca24255ce]
 src = "Keep the existing file"
 tgt = "保留现有文件"
+draft = "machine"
+
+[msg.9d0a2958f96b7252]
+src = "Delete this recording?"
+tgt = "删除此录像？"
 draft = "machine"
 
 [msg.9d0e43b378371a03]
@@ -19956,6 +20663,11 @@ src = "Host names are resolved by the proxy (no local DNS lookup). With jump hos
 tgt = "主机名由代理解析（不做本地 DNS 查询）。使用跳板机时（仅内置引擎），代理用于连接第一个跳板机。"
 draft = "machine"
 
+[msg.9e247295e499cef9]
+src = "Its menu shows and hides MyXterm, locks it and quits it. What runs in the tabs goes on while MyXterm is hidden."
+tgt = "通过其菜单可显示、隐藏、锁定和退出 MyXterm。MyXterm 隐藏时，标签页中运行的内容会继续。"
+draft = "machine"
+
 [msg.9e3e02fb35d63ff2]
 src = "Switch on TFTP, HTTP or both."
 tgt = "请开启 TFTP、HTTP 或两者。"
@@ -19964,6 +20676,11 @@ draft = "machine"
 [msg.9e4172d2a70a61dd]
 src = "Click to forget"
 tgt = "点击忘记"
+draft = "machine"
+
+[msg.9e54189d36647980]
+src = "Session recordings you made or imported"
+tgt = "你录制或导入的会话录像"
 draft = "machine"
 
 [msg.9e57ff3db8e109dc]
@@ -20019,6 +20736,11 @@ draft = "machine"
 [msg.9eefc75083dc5e83]
 src = "First connection to {host}:{port} from this computer: its identity can't be checked yet. Compare the fingerprint with one from the host's owner before trusting it."
 tgt = "此计算机首次连接 {host}:{port}：暂时无法确认其身份。请先将指纹与主机所有者提供的指纹比对，再决定是否信任。"
+draft = "machine"
+
+[msg.9ef25f869983857b]
+src = "A folded tab waits for you"
+tgt = "有折叠的标签页在等待您"
 draft = "machine"
 
 [msg.9f113aaa36d2fe17]
@@ -20159,6 +20881,11 @@ draft = "machine"
 [msg.9fec45bd7b8e179e]
 src = "the folder for edited copies is a file; remove it and try again"
 tgt = "用于存放已编辑副本的文件夹是一个文件；请将其删除后重试"
+draft = "machine"
+
+[msg.9ffe148faaad7f9d]
+src = "No program opens ssh:// and telnet:// links on this computer."
+tgt = "此计算机上没有程序打开 ssh:// 和 telnet:// 链接。"
 draft = "machine"
 
 [msg.a000831163c1e31f]
@@ -20647,6 +21374,12 @@ src = "Nothing deleted in the last 30 days."
 tgt = "过去 30 天内没有删除任何内容。"
 draft = "machine"
 
+[msg.a3a92fab93e76f06]
+src_one = "{n} tab stays as it is: a tab holds at most {max} panes."
+src_other = "{n} tabs stay as they are: a tab holds at most {max} panes."
+tgt_other = "{n} 个标签页保持原样：一个标签页最多容纳 {max} 个窗格。"
+draft = "machine"
+
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "将输入的文件复制到“下载”文件夹"
@@ -20728,6 +21461,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm 在启动时以及每天一次检查 GitHub 上的新版本。"
+draft = "machine"
+
+[msg.a4aca8dd4d1edabb]
+src = "Open an SSH link?"
+tgt = "打开 SSH 链接？"
 draft = "machine"
 
 [msg.a4bcabf0f72dbb87]
@@ -20844,6 +21582,11 @@ draft = "machine"
 [msg.a55489eecaacca3f]
 src = "Nothing has changed since the newest backup."
 tgt = "自最新备份以来没有任何更改。"
+draft = "machine"
+
+[msg.a562212b8dc2a687]
+src = "Start or stop recording"
+tgt = "开始或停止录制"
 draft = "machine"
 
 [msg.a564df632f228e38]
@@ -21113,6 +21856,11 @@ src = "Another encoding"
 tgt = "换一种编码"
 draft = "machine"
 
+[msg.a7187e87be9e15d4]
+src = "Your account on this computer has no password, so there would be no way to unlock."
+tgt = "你在此计算机上的账户没有密码，因此将无法解锁。"
+draft = "machine"
+
 [msg.a71fba803f3b2b46]
 ctx = "strip button"
 src = "Refresh"
@@ -21318,6 +22066,11 @@ src = "“{name}”: {fields}"
 tgt = "“{name}”：{fields}"
 draft = "machine"
 
+[msg.a8705bdf3c37cae5]
+src = "This system would unlock MyXterm without asking for a password: MyXterm runs as root, or an administrator set it so. Then the lock would keep nobody out."
+tgt = "此系统会在不询问密码的情况下解锁 MyXterm：MyXterm 以 root 身份运行，或者管理员如此设置。这样锁定就拦不住任何人。"
+draft = "machine"
+
 [msg.a87351cc4bd25d65]
 ctx = "session details"
 src = "Edit session"
@@ -21480,6 +22233,12 @@ src = "It is no longer as the list says: {state}. Refresh the list."
 tgt = "状态已与列表不同：{state}。请刷新列表。"
 draft = "machine"
 
+[msg.a9df3d88678f6ffb]
+ctx = "tab group colour"
+src = "Orange"
+tgt = "橙色"
+draft = "machine"
+
 [msg.a9e55d38ceef811a]
 src = "Sharing stopped. One change was being made at that moment and may still have been completed."
 tgt = "已停止共享。当时有一项更改正在进行，可能仍已完成。"
@@ -21500,6 +22259,11 @@ draft = "machine"
 ctx = "settings section"
 src = "Security"
 tgt = "安全"
+draft = "machine"
+
+[msg.aa25ff9d3cdba478]
+src = "Tiles: all tabs as a grid"
+tgt = "平铺：所有标签页排成网格"
 draft = "machine"
 
 [msg.aa31da9ead43e7a8]
@@ -21737,6 +22501,11 @@ src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving th
 tgt = "已略过，不是 MobaXterm 25 及更高版本的格式：{names}。在新版 MobaXterm 中重新保存可能会转换它们。"
 draft = "machine"
 
+[msg.ac7ca084cd51dbf3]
+src = "recorded {when}"
+tgt = "录制于 {when}"
+draft = "machine"
+
 [msg.ac893e3d0f395470]
 src = "Containers of {host}"
 tgt = "{host} 的容器"
@@ -21814,6 +22583,11 @@ draft = "machine"
 src_one = "Multi-input is on: typing goes to {receiving} of {n} pane in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
 src_other = "Multi-input is on: typing goes to {receiving} of {n} panes in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
 tgt_other = "同步输入已开启：输入将发送到此标签页 {n} 个窗格中的 {receiving} 个。PROD 窗格除非在栏中勾选，否则不包含在内。点击关闭。  {keys}"
+draft = "machine"
+
+[msg.acf3863e2c785150]
+src = "The recording stopped: {why}. What was recorded before is kept."
+tgt = "录制已停止：{why}。之前录制的内容已保留。"
 draft = "machine"
 
 [msg.acfe7a3280fb0340]
@@ -21900,6 +22674,12 @@ draft = "machine"
 [msg.ad848d36ee31e4bc]
 src = "Import from WindTerm…"
 tgt = "从 WindTerm 导入…"
+draft = "machine"
+
+[msg.ad8eb82922403aee]
+ctx = "links of other programs"
+src = "Close"
+tgt = "关闭"
 draft = "machine"
 
 [msg.ad90cdefa7a73231]
@@ -22036,9 +22816,20 @@ src = "Keyboard shortcuts"
 tgt = "键盘快捷键"
 draft = "machine"
 
+[msg.aea41287da2eb1a8]
+src = "How wide a tab in the strip can be. A longer name gets more while the strip has room, except in Compact. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
+tgt = "标签栏中标签页的宽度。只要标签栏有空间，较长的名称会获得更多宽度（“紧凑”除外）。“宽”适合较长的会话名；“紧凑”可容纳更多标签页，并将 PROD 标签显示为彩色圆点（标签页的 PROD 颜色和终端上方的身份栏保持不变）。将鼠标悬停在标签页上可查看完整名称。"
+draft = "machine"
+
 [msg.aea559ff11a904dc]
 src = "proxy command: type the program and its arguments"
 tgt = "代理命令：请输入程序及其参数"
+draft = "machine"
+
+[msg.aeb12ac1282596d7]
+ctx = "tab menu"
+src = "Take out of “{group}”"
+tgt = "从“{group}”中移出"
 draft = "machine"
 
 [msg.aeb625c701346995]
@@ -22387,6 +23178,11 @@ src = "Sound is on, but the remote computer has no sound channel open right now.
 tgt = "声音已开启，但远程计算机目前没有打开声音通道。"
 draft = "machine"
 
+[msg.b0bb648bf8a54c60]
+src = "The program xdg-mime is missing: your system can't be asked. It is in the package xdg-utils."
+tgt = "缺少程序 xdg-mime：无法询问您的系统。它包含在 xdg-utils 软件包中。"
+draft = "machine"
+
 [msg.b0bd9011b8c22314]
 src = "Password managers are not available on Windows yet."
 tgt = "Windows 上暂不支持密码管理器。"
@@ -22440,6 +23236,11 @@ src = "this computer"
 tgt = "此计算机"
 draft = "machine"
 
+[msg.b102e2528e8d2f0b]
+src = "A file dialog was open when MyXterm locked. What was chosen there was not used."
+tgt = "MyXterm 锁定时有一个文件对话框处于打开状态。在其中所做的选择未被使用。"
+draft = "machine"
+
 [msg.b110d7aeee27f066]
 src = "Take them off the list"
 tgt = "从名单中移除"
@@ -22491,6 +23292,12 @@ draft = "machine"
 ctx = "toast action"
 src = "Show"
 tgt = "显示"
+draft = "machine"
+
+[msg.b16de037d954e562]
+ctx = "tab group colour"
+src = "Violet"
+tgt = "紫色"
 draft = "machine"
 
 [msg.b16ec8049670f247]
@@ -22727,6 +23534,12 @@ draft = "machine"
 [msg.b3b72f5967cd4a5f]
 src = "Missing session"
 tgt = "缺失的会话"
+draft = "machine"
+
+[msg.b3bb3333cb9457b0]
+ctx = "tab menu"
+src = "Pin, group or move tab ›"
+tgt = "固定、分组或移动标签页 ›"
 draft = "machine"
 
 [msg.b3c175929ae6da78]
@@ -23130,6 +23943,11 @@ src_other = "{n} unsupported settings not applied"
 tgt_other = "{n} 项不支持的设置未应用"
 draft = "machine"
 
+[msg.b62ef15d8f0c91df]
+src = "Open ssh:// and telnet:// links with MyXterm"
+tgt = "用 MyXterm 打开 ssh:// 和 telnet:// 链接"
+draft = "machine"
+
 [msg.b62fce700d765afc]
 src = "through kubectl on this computer"
 tgt = "通过此电脑上的 kubectl"
@@ -23303,6 +24121,11 @@ src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type a
 tgt = "粘贴在等待提示符（已发送 {line}/{lines} 行）。您可以输入回答。"
 draft = "machine"
 
+[msg.b7dfd5e6678dcdbc]
+src = "Lock after a time without input"
+tgt = "一段时间无输入后锁定"
+draft = "machine"
+
 [msg.b7e37a84e7456c1a]
 src = "No suggestions while several panes get what you type"
 tgt = "多个窗格同时接收输入时没有建议"
@@ -23375,6 +24198,12 @@ src = "{keys} belongs to the program in the terminal: shells and editors need it
 tgt = "{keys} 属于终端中的程序：Shell 和编辑器需要它。"
 draft = "machine"
 
+[msg.b88c9bc8fc06a8ca]
+ctx = "tab menu"
+src = "Move group left"
+tgt = "向左移动组"
+draft = "machine"
+
 [msg.b896d1ff8e7d2f6b]
 src = "The session was changed and leads somewhere else now: open its files from the session tree."
 tgt = "会话已被修改，现在指向别处：请从会话树中打开其文件。"
@@ -23417,9 +24246,19 @@ src = "Name"
 tgt = "名称"
 draft = "machine"
 
+[msg.b8e30b30550bccbd]
+src = "The clipboard is empty. If your system keeps a history of it, delete the picture there, too."
+tgt = "剪贴板已清空。如果您的系统保留剪贴板历史记录，请在那里也删除该图片。"
+draft = "machine"
+
 [msg.b8e88455088d5616]
 src = "page title: {title}"
 tgt = "页面标题：{title}"
+draft = "machine"
+
+[msg.b8eb94a944847aab]
+src = 'As in other Linux programs: what you select with the mouse in a terminal can be pasted with a middle click, here and elsewhere, without touching the clipboard. Several lines or hidden characters still wait for Enter, and PROD sessions refuse it. If "Paste with the mouse" uses the middle click, that pastes the clipboard instead.'
+tgt = "与其他 Linux 程序一样：在终端中用鼠标选择的内容可以在此处和其他程序中用中键单击粘贴，而不影响剪贴板。多行或隐藏字符仍会等待按 Enter，PROD 会话会拒绝粘贴。如果“用鼠标粘贴”使用中键单击，则改为粘贴剪贴板内容。"
 draft = "machine"
 
 [msg.b8f73e3d70cff0c9]
@@ -23527,6 +24366,11 @@ src = "The host stopped answering."
 tgt = "主机停止了回应。"
 draft = "machine"
 
+[msg.ba2ba5617c10cc8f]
+src = "Can't record this tab: the output of local shells can't be recorded on Windows yet."
+tgt = "无法录制此标签页：在 Windows 上尚不能录制本地 shell 的输出。"
+draft = "machine"
+
 [msg.ba31405f6e17c181]
 src = "HTTPS · the certificate you trusted"
 tgt = "HTTPS · 你信任的证书"
@@ -23617,6 +24461,12 @@ draft = "machine"
 ctx = "folder's login"
 src = "Save"
 tgt = "保存"
+draft = "machine"
+
+[msg.babbf523f854a6e7]
+ctx = "setting search words"
+src = "lock, screen lock, inactivity, idle, timeout, away, touch id, windows hello, password, privacy"
+tgt = "锁定, 锁屏, 不活动, 空闲, 超时, 离开, touch id, windows hello, 密码, 隐私"
 draft = "machine"
 
 [msg.babbfd800e004e8a]
@@ -23724,6 +24574,11 @@ draft = "machine"
 src_one = "at least {n} minute"
 src_other = "at least {n} minutes"
 tgt_other = "至少 {n} 分钟"
+draft = "machine"
+
+[msg.bb6f5192b7f2156f]
+src = "The clipboard couldn't be emptied. Copy something else."
+tgt = "无法清空剪贴板。请复制其他内容。"
 draft = "machine"
 
 [msg.bb77523e045af021]
@@ -24043,6 +24898,11 @@ src = "Jan"
 tgt = "1月"
 draft = "machine"
 
+[msg.bd70bea526a138b2]
+src = "can't be played"
+tgt = "无法播放"
+draft = "machine"
+
 [msg.bd86f4dc80b8bfa0]
 src = "(no answer before the timeout)"
 tgt = "（超时前无应答）"
@@ -24204,6 +25064,11 @@ src = "→ {path} (a number is added if it exists) · outside the app log folder
 tgt = "→ {path}（若已存在则加编号）· 位于应用日志文件夹之外"
 draft = "machine"
 
+[msg.beed8bef295c8c93]
+src = "The recording can't start: {e}"
+tgt = "无法开始录制：{e}"
+draft = "machine"
+
 [msg.beefd2ae7edf6501]
 src = "Line {line} loses this name and stays for {names}: {key}"
 tgt = "第 {line} 行将去掉此主机名，并为 {names} 保留：{key}"
@@ -24235,6 +25100,11 @@ draft = "machine"
 src_one = "Open {n} selected"
 src_other = "Open {n} selected"
 tgt_other = "打开所选的 {n} 个"
+draft = "machine"
+
+[msg.bf25efc6146fbed3]
+src = "Only with MyXterm’s icon, so that you find it again: Settings, Workspaces turns it on"
+tgt = "仅在显示 MyXterm 图标时可用，以便您再次找到它：可在“设置 > 工作区”中打开"
 draft = "machine"
 
 [msg.bf2a0a7a2fc7943a]
@@ -24459,6 +25329,12 @@ src = "Copied."
 tgt = "已复制。"
 draft = "machine"
 
+[msg.c0b8d4f1129a58b7]
+ctx = "tab menu"
+src = "Move group right"
+tgt = "向右移动组"
+draft = "machine"
+
 [msg.c0c5f8a35b702dbd]
 src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
 src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
@@ -24645,6 +25521,11 @@ src = "The servers couldn't start: {m}"
 tgt = "服务器无法启动：{m}"
 draft = "machine"
 
+[msg.c203ef3ba237fdd5]
+src = "Delete recording"
+tgt = "删除录像"
+draft = "machine"
+
 [msg.c21125bef1cdca12]
 src = "opening files without a terminal needs the built-in SSH engine here: turn it on in the session's Advanced SSH"
 tgt = "在此系统上，不带终端打开文件需要内置 SSH 引擎：请在会话的高级 SSH 中启用"
@@ -24726,6 +25607,11 @@ draft = "machine"
 [msg.c294d4749a67d179]
 src = "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there."
 tgt = "保留的副本会在下次启动时列在“文件”中（在文件夹中显示 / 丢弃）；无法从那里上传。"
+draft = "machine"
+
+[msg.c2989ed4f2597431]
+src = "What this tab receives goes into a recording. A password that a program shows on the screen is in it too; what you type isn't, unless it is shown."
+tgt = "此标签页收到的内容会写入录像。程序显示在屏幕上的密码也在其中；你输入的内容只有显示出来时才会录下。"
 draft = "machine"
 
 [msg.c2b5726190681782]
@@ -25007,6 +25893,11 @@ draft = "machine"
 src_one = "{n} file isn't on this computer yet; the cloud app still has to bring it."
 src_other = "{n} files aren't on this computer yet; the cloud app still has to bring them."
 tgt_other = "有 {n} 个文件尚未到达此计算机；云应用还需将其下载。"
+draft = "machine"
+
+[msg.c4a8c144fe77df55]
+src = "MyXterm is locked"
+tgt = "MyXterm 已锁定"
 draft = "machine"
 
 [msg.c4b00ccc2e8174a3]
@@ -25659,6 +26550,12 @@ src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD：MyXterm 只通过 TLS 连接，且桌面以仅查看模式打开。"
 draft = "machine"
 
+[msg.c944ed43abc69cc2]
+ctx = "recording"
+src = "Play again"
+tgt = "重新播放"
+draft = "machine"
+
 [msg.c9462389ac804d71]
 ctx = "toast action"
 src = "Quit MyXterm"
@@ -25684,6 +26581,11 @@ draft = "machine"
 [msg.c95f161ed777ffed]
 src = "Clear all"
 tgt = "全部清除"
+draft = "machine"
+
+[msg.c9644b4a2059adf4]
+src = "Open ssh:// links with MyXterm…"
+tgt = "用 MyXterm 打开 ssh:// 链接…"
 draft = "machine"
 
 [msg.c9685eec8614fde9]
@@ -25763,6 +26665,11 @@ draft = "machine"
 [msg.c9c9b1f6d80dd9fb]
 src = "The key was saved as “{label}”, but the session couldn't be updated: {e}. Pick the credential in the session editor."
 tgt = "密钥已保存为“{label}”，但无法更新会话：{e}。请在会话编辑器中选择该凭据。"
+draft = "machine"
+
+[msg.c9ce1e0b7b61ca5d]
+src = "It was locked when it ended, or another window of MyXterm is locked."
+tgt = "它在结束时处于锁定状态，或者另一个 MyXterm 窗口已锁定。"
 draft = "machine"
 
 [msg.c9d75e049d2b4e91]
@@ -25849,6 +26756,17 @@ src = "paused by you"
 tgt = "已由你暂停"
 draft = "machine"
 
+[msg.ca8399bd20514437]
+src = "Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection."
+tgt = "未解锁。请重试。如果此电脑无法再解锁 MyXterm，请退出：这会结束所有连接。"
+draft = "machine"
+
+[msg.ca9c9e684e7c74b0]
+ctx = "tab menu"
+src = "Unfold group"
+tgt = "展开组"
+draft = "machine"
+
 [msg.caa1b42608ad96f2]
 src = "Any program running as you can use any paired client. Agents together can reach everything granted below."
 tgt = "以你的身份运行的任何程序都可以使用任何已配对客户端。所有代理合计可访问下方授予的全部内容。"
@@ -25873,6 +26791,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Saving…"
 tgt = "正在保存…"
+draft = "machine"
+
+[msg.cad93700f1153c3e]
+src = "another copy of MyXterm"
+tgt = "MyXterm 的另一个副本"
 draft = "machine"
 
 [msg.cadc23481dff6815]
@@ -25936,6 +26859,11 @@ draft = "machine"
 [msg.cb32dfbefa85a2b5]
 src = "This host didn't answer like a Linux host, so it isn't asked by itself."
 tgt = "该主机的回答不像 Linux 主机，因此不会自动查询。"
+draft = "machine"
+
+[msg.cb434ae57ef93d04]
+src = "The recording can't be read: {e}."
+tgt = "无法读取录像：{e}。"
 draft = "machine"
 
 [msg.cb4d696705f463e8]
@@ -26162,6 +27090,11 @@ draft = "machine"
 [msg.cd36d84200332eac]
 src = "Asking the agent…"
 tgt = "正在询问 SSH 代理…"
+draft = "machine"
+
+[msg.cd3fd517395245c9]
+src = "Connect without a saved session"
+tgt = "不使用已保存的会话连接"
 draft = "machine"
 
 [msg.cd40e138d5105f93]
@@ -26414,6 +27347,12 @@ src = "Own command history per local tab"
 tgt = "每个本地标签页使用单独的命令历史"
 draft = "machine"
 
+[msg.cf5344c31cd47071]
+ctx = "recording"
+src = "Copy"
+tgt = "复制"
+draft = "machine"
+
 [msg.cf5a0a23af23909f]
 src = "Certificates and desktops you agreed to"
 tgt = "您已同意的证书和桌面"
@@ -26552,6 +27491,12 @@ draft = "machine"
 [msg.d0392fabc483f5ce]
 src = "Add many sessions here…"
 tgt = "在此批量添加会话…"
+draft = "machine"
+
+[msg.d0449aabafc92371]
+ctx = "setting search words"
+src = "tray, system tray, notification area, menu bar, panel, icon, hide, minimize, background, status icon"
+tgt = "托盘, 系统托盘, 通知区域, 菜单栏, 面板, 图标, 隐藏, 最小化, 后台, 状态图标"
 draft = "machine"
 
 [msg.d04a3451fa50a16e]
@@ -26834,6 +27779,11 @@ src_other = "{n} targets ({prod} PROD or environment not set), {excluded} exclud
 tgt_other = "{n} 个目标（{prod} 个为 PROD 或未设置环境），已排除 {excluded} 个 · 将在 {running} 个上运行（其中 {running_prod} 个为 PROD） · 用户：{users}"
 draft = "machine"
 
+[msg.d1f8f30218aa7874]
+src = "Add tab to a group…"
+tgt = "将标签页添加到组…"
+draft = "machine"
+
 [msg.d1f94f1f41841692]
 src = "Files aren't copied to PROD hosts."
 tgt = "不会向 PROD 主机复制文件。"
@@ -27008,6 +27958,11 @@ draft = "machine"
 [msg.d37a90ad86ff9f9f]
 src = "This server used NLA before"
 tgt = "此服务器以前使用过 NLA"
+draft = "machine"
+
+[msg.d38405db120db708]
+src = "Unlock with Windows Hello."
+tgt = "使用 Windows Hello 解锁。"
 draft = "machine"
 
 [msg.d392c4ed8452631b]
@@ -27210,6 +28165,11 @@ src = "couldn't write the .rdp file: {e}"
 tgt = "无法写入 .rdp 文件：{e}"
 draft = "machine"
 
+[msg.d4a56801986ec175]
+src = "This isn't a terminal recording (asciicast)."
+tgt = "这不是终端录像（asciicast）。"
+draft = "machine"
+
 [msg.d4a66628fb1350c6]
 src = "Or, in MobaXterm, right-click User sessions, export the sessions and choose that .mxtsessions file."
 tgt = "或者在 MobaXterm 中右键单击 User sessions，导出会话并选择该 .mxtsessions 文件。"
@@ -27228,6 +28188,11 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "筛选已打开的标签页"
+draft = "machine"
+
+[msg.d4c6783c42b25be6]
+src = "the file or its folder was removed"
+tgt = "文件或其文件夹已被移除"
 draft = "machine"
 
 [msg.d4ca4dcf9617b34f]
@@ -27493,6 +28458,11 @@ src = "File name"
 tgt = "文件名"
 draft = "machine"
 
+[msg.d6dc579c4b8e2517]
+src = "The recording can't be played: {e}."
+tgt = "无法播放录像：{e}。"
+draft = "machine"
+
 [msg.d6e0a160f2eb50b1]
 src = "choose files first"
 tgt = "请先选择文件"
@@ -27545,6 +28515,11 @@ draft = "machine"
 [msg.d751f64491054c8c]
 src = "Ask where to save each download"
 tgt = "每次下载时询问保存位置"
+draft = "machine"
+
+[msg.d7535ffb6f86cddf]
+src = "Telnet is not encrypted: what you type, passwords too, can be read on the way."
+tgt = "Telnet 未加密：您输入的内容（包括密码）可能在传输途中被读取。"
 draft = "machine"
 
 [msg.d75380a5b99eca1d]
@@ -27621,6 +28596,12 @@ src = "The chain is broken in {file} at line {line}: {reason}"
 tgt = "链在 {file} 第 {line} 行断开：{reason}"
 draft = "machine"
 
+[msg.d7c77a8e1d236ee8]
+ctx = "heading of the list of open tabs"
+src = "Tabs"
+tgt = "标签页"
+draft = "machine"
+
 [msg.d7cbdca63a829a0b]
 ctx = "agent log"
 src = "Waiting for you"
@@ -27630,6 +28611,11 @@ draft = "machine"
 [msg.d818284ae763f960]
 src = "Own icon"
 tgt = "自定义图标"
+draft = "machine"
+
+[msg.d821de1066e6d26a]
+src = "MyXterm opens ssh:// and telnet:// links."
+tgt = "MyXterm 会打开 ssh:// 和 telnet:// 链接。"
 draft = "machine"
 
 [msg.d8238666a8aba25a]
@@ -27906,6 +28892,11 @@ src = "Confirm save"
 tgt = "确认保存"
 draft = "machine"
 
+[msg.da3d46c49bbcee65]
+src = "There is no folder for recordings on this computer."
+tgt = "此计算机上没有用于录像的文件夹。"
+draft = "machine"
+
 [msg.da446d3c35387751]
 src_one = "{n} left out: {list}."
 src_other = "{n} left out: {list}."
@@ -27945,9 +28936,9 @@ src = "default login, credential, password, new session, sign in, user"
 tgt = "默认凭据, 凭据, 密码, 新建会话, 登录, 用户, login, password"
 draft = "machine"
 
-[msg.da9b46ce2713ac07]
-src = "Not enough room: a tab holds at most 9 panes"
-tgt = "空间不足：一个标签页最多容纳 9 个窗格"
+[msg.daa58033bd0fca32]
+src = "Recording. Everything programs show in this tab goes into a file, also a password they show."
+tgt = "正在录制。程序在此标签页中显示的一切都会写入文件，包括显示出来的密码。"
 draft = "machine"
 
 [msg.daac89fce7411c9c]
@@ -28017,6 +29008,12 @@ src_other = "{n} sessions were signed by people who aren't in the team any more.
 tgt_other = "有 {n} 个会话由已不在团队中的人签名。新成员不会收到它们。"
 draft = "machine"
 
+[msg.db425570a614b360]
+ctx = "tab menu"
+src = "Unpin tab"
+tgt = "取消固定标签页"
+draft = "machine"
+
 [msg.db589eb8397c45a0]
 src = "This file holds keys of other programs too. Export only the MobaXterm key."
 tgt = "此文件还包含其他程序的注册表项。请只导出 MobaXterm 的项。"
@@ -28053,6 +29050,11 @@ draft = "machine"
 [msg.db9402e223cba509]
 src = "Use the server's sign-in screen"
 tgt = "使用服务器自带的登录屏幕"
+draft = "machine"
+
+[msg.db9dece1ba4d6810]
+src = "Read from the picture: counter-based codes with {n} digits. Now press Save setup key."
+tgt = "已从图片读取：基于计数器的 {n} 位验证码。现在请按“保存设置密钥”。"
 draft = "machine"
 
 [msg.dba556bad48a1b97]
@@ -28150,6 +29152,12 @@ draft = "machine"
 [msg.dc573ba2638007a9]
 src = "This session uses the system's OpenSSH: your ssh config can lead it elsewhere."
 tgt = "此会话使用系统的 OpenSSH：您的 ssh 配置可能会将其引向别处。"
+draft = "machine"
+
+[msg.dc5bcdc7a4bf3cba]
+ctx = "a way to open an address"
+src = "Web page"
+tgt = "网页"
 draft = "machine"
 
 [msg.dc5d75c08427409b]
@@ -29388,6 +30396,11 @@ src = "own connection"
 tgt = "独立连接"
 draft = "machine"
 
+[msg.e58c76240326f118]
+src = "Reading the folder…"
+tgt = "正在读取文件夹…"
+draft = "machine"
+
 [msg.e59a809d0f692b3e]
 src = "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
 tgt = "此服务器使用网络级别身份验证（NLA）登录：请输入用户名，然后点击“连接”。未发送任何内容。"
@@ -29462,6 +30475,11 @@ draft = "machine"
 [msg.e5ed754215d60afa]
 src = "Close “{name}”?"
 tgt = "关闭“{name}”？"
+draft = "machine"
+
+[msg.e5ee0df5eb677f07]
+src = "Open folder"
+tgt = "打开文件夹"
 draft = "machine"
 
 [msg.e5ff41b6f96dad50]
@@ -29978,6 +30996,11 @@ src = "Grant ends at {time}"
 tgt = "授权于 {time} 结束"
 draft = "machine"
 
+[msg.e93076a9d751d295]
+src = "Connections go on in the background."
+tgt = "连接在后台继续。"
+draft = "machine"
+
 [msg.e9416139916f7d4d]
 ctx = "session list"
 src = "Roomy"
@@ -30286,11 +31309,6 @@ src = "Disconnected by you. Press R or click Reconnect to connect again."
 tgt = "已由你断开连接。按 R 或点击“重新连接”可再次连接。"
 draft = "machine"
 
-[msg.ebb45dc7f14c4c50]
-src = "Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
-tgt = "重新打开你上次打开的标签页，但不连接：每个都等待你点击“连接”。会在 last-session.toml 中记住已打开的标签页，包括未保存的主机和文件夹；关闭此项会删除它。"
-draft = "machine"
-
 [msg.ebbad34817a050e2]
 src = "Use the folder's login"
 tgt = "使用文件夹的凭据"
@@ -30410,6 +31428,11 @@ src = "Download here"
 tgt = "下载到此处"
 draft = "machine"
 
+[msg.ec3352c5f117373e]
+src = "The QR code can't be used: {e}."
+tgt = "无法使用该二维码：{e}。"
+draft = "machine"
+
 [msg.ec45ce4e00a9fc0d]
 src = "Signs in as {user} on {place}."
 tgt = "以 {user} 身份登录 {place}。"
@@ -30428,6 +31451,11 @@ draft = "machine"
 [msg.ec5c31d198c78a1a]
 src = "Use a saved session instead"
 tgt = "改用已保存的会话"
+draft = "machine"
+
+[msg.ec602b670489c3ba]
+src = "New tab group from this tab…"
+tgt = "用此标签页新建标签页组…"
 draft = "machine"
 
 [msg.ec702852521d0d57]
@@ -30586,6 +31614,11 @@ src = "Saving a new session, or another host, port or route, allows the folder's
 tgt = "保存新会话，或保存其他主机、端口或路径，即表示允许对其使用文件夹的凭据。"
 draft = "machine"
 
+[msg.ed83e1a5499ea1e1]
+src = "Record every connection"
+tgt = "录制每次连接"
+draft = "machine"
+
 [msg.ed97637f7a66ee5b]
 src = "with an EtM MAC and no strict key exchange, open to the Terrapin attack"
 tgt = "使用 EtM MAC 且无严格密钥交换，易受 Terrapin 攻击"
@@ -30638,6 +31671,11 @@ src = "The capture ended without saying why."
 tgt = "抓包已结束，未说明原因。"
 draft = "machine"
 
+[msg.ee19e4b1120d80c1]
+src = "No pause is longer than {n} seconds"
+tgt = "任何停顿都不超过 {n} 秒"
+draft = "machine"
+
 [msg.ee35e5556cd93acc]
 src = "if the server is still finishing this upload, the file won't appear: press Remove again"
 tgt = "如果服务器仍在完成此上传，该文件将不会出现：请再次按“移除”"
@@ -30646,6 +31684,11 @@ draft = "machine"
 [msg.ee3b934b9111b50b]
 src = "PROD: “{name}” would accept connections from the network into a PROD host. Press Start again to allow network listeners for this app run and start it; Esc cancels."
 tgt = "PROD：“{name}”将接受来自网络、通往 PROD 主机的连接。再次按“启动”以在本次运行中允许网络监听并启动它；按 Esc 取消。"
+draft = "machine"
+
+[msg.ee57854df27dc078]
+src = "Another program opens these links now: {name}"
+tgt = "目前由另一个程序打开这些链接：{name}"
 draft = "machine"
 
 [msg.ee5828b4169bf236]
@@ -30737,6 +31780,17 @@ src = "proxy.example or 192.0.2.1"
 tgt = "proxy.example 或 192.0.2.1"
 draft = "machine"
 
+[msg.eef823741be5cfc8]
+src = "Pin or unpin tab"
+tgt = "固定或取消固定标签页"
+draft = "machine"
+
+[msg.ef017bc51184ee17]
+ctx = "app lock"
+src = "Never"
+tgt = "从不"
+draft = "machine"
+
 [msg.ef07a26ce6feed1c]
 src = "The log folder can't be the home folder itself: choose a folder inside it."
 tgt = "日志文件夹不能是主目录本身：请选择其中的一个文件夹。"
@@ -30783,6 +31837,11 @@ src = "Finish the open close dialog or tab rename first"
 tgt = "请先完成已打开的关闭对话框或标签页重命名"
 draft = "machine"
 
+[msg.ef3fb729afb53973]
+src = "Something in MyXterm needs you. Unlock it to see what."
+tgt = "MyXterm 中有事项需要你处理。解锁后即可查看。"
+draft = "machine"
+
 [msg.ef425a612a29ad02]
 ctx = "setting search words"
 src = "log, time, timestamp, date, utc, iso"
@@ -30813,6 +31872,11 @@ draft = "machine"
 ctx = "identity strip: the new host key was"
 src = "accepted by you at this connect"
 tgt = "由您在此次连接时接受"
+draft = "machine"
+
+[msg.ef6e035151d4a580]
+src = "Open this address?"
+tgt = "打开此地址？"
 draft = "machine"
 
 [msg.ef7dd2c8f8a565cd]
@@ -31046,6 +32110,11 @@ src_other = "Delete the commands of {n} tabs? A tab that is open writes its own 
 tgt_other = "删除 {n} 个标签页的命令？打开的标签页在关闭时会重新写入自己的命令。"
 draft = "machine"
 
+[msg.f185ba686269022a]
+src = "Covers all windows of MyXterm, notifications included, until the system says it is you; also when the computer goes to sleep. Connections go on. It keeps out somebody who passes by, not somebody who can use your account: lock the computer for that."
+tgt = "遮住 MyXterm 的所有窗口（包括通知内容），直到系统确认是你本人；计算机进入睡眠时也会锁定。连接会继续。它能防住路过的人，但防不住能使用你账户的人：那种情况请锁定计算机。"
+draft = "machine"
+
 [msg.f18ec7e63bcdfa12]
 src = "Couldn't start ssh: {e}"
 tgt = "无法启动 ssh：{e}"
@@ -31122,6 +32191,11 @@ src = "{name}, process {pid}"
 tgt = "{name}，进程 {pid}"
 draft = "machine"
 
+[msg.f211bca6ad569991]
+src = "Skip pauses"
+tgt = "跳过停顿"
+draft = "machine"
+
 [msg.f2142839f15c2dcf]
 src = "Type its name to go on: {name}"
 tgt = "请输入其名称以继续：{name}"
@@ -31136,6 +32210,11 @@ draft = "machine"
 src_one = "{n} session can sign in with what its new folder has. MyXterm asks before the first use."
 src_other = "{n} sessions can sign in with what their new folder has. MyXterm asks before the first use."
 tgt_other = "{n} 个会话可以使用新文件夹的登录方式。MyXterm 会在首次使用前询问。"
+draft = "machine"
+
+[msg.f23bf07048ec8ff7]
+src = "Open a Telnet link?"
+tgt = "打开 Telnet 链接？"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -31196,6 +32275,11 @@ draft = "machine"
 [msg.f2b8cccbff6789d7]
 src = "This is the list of drives, not a folder. Open a drive first."
 tgt = "这是驱动器列表，不是文件夹。请先打开一个驱动器。"
+draft = "machine"
+
+[msg.f2bd291a449876f1]
+src = "This copy of MyXterm wasn't installed from a .deb or .rpm package, so the system doesn't know how to ask for your password for it."
+tgt = "此 MyXterm 不是通过 .deb 或 .rpm 软件包安装的，因此系统不知道如何为它询问你的密码。"
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
@@ -31766,6 +32850,12 @@ src = "unclosed {ch} in the proxy command"
 tgt = "代理命令中的 {ch} 未闭合"
 draft = "machine"
 
+[msg.f6db11815587e91d]
+ctx = "tab group colour"
+src = "Blue"
+tgt = "蓝色"
+draft = "machine"
+
 [msg.f6df3fba21ce7537]
 src = "The labels couldn't be saved ({e}); nothing changed."
 tgt = "无法保存标签（{e}）；未做任何更改。"
@@ -32206,6 +33296,11 @@ src = "From a newer MyXterm (kept)"
 tgt = "来自更新版本的 MyXterm（已保留）"
 draft = "machine"
 
+[msg.f9ea2ef13d834f53]
+src = "Unlock with the password of your Windows account."
+tgt = "使用 Windows 账户密码解锁。"
+draft = "machine"
+
 [msg.f9fa75b64026f459]
 src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
 tgt = "没有建议：需要提示符标记（OSC 133），且该行输入时未用 Tab 或方向键"
@@ -32219,6 +33314,11 @@ draft = "machine"
 [msg.fa02759423c5ca3a]
 src = "{name} → {path}  {size}  SHA-256 {sha}"
 tgt = "{name} → {path}  {size}  SHA-256 {sha}"
+draft = "machine"
+
+[msg.fa0372055a622259]
+src = "Tiles: two tabs side by side"
+tgt = "平铺：并排两个标签页"
 draft = "machine"
 
 [msg.fa076cd4618fd8ed]
@@ -32286,6 +33386,12 @@ draft = "machine"
 [msg.fa9b8c150be5ffad]
 src = "Delete template “{name}”?"
 tgt = "删除模板“{name}”？"
+draft = "machine"
+
+[msg.faa88d2c2735eb6d]
+ctx = "tab menu"
+src = "Pin tab"
+tgt = "固定标签页"
 draft = "machine"
 
 [msg.fab112af55a7b8a6]

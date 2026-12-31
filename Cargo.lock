@@ -262,6 +262,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed"
 
 [[package]]
+name = "arc-swap"
+version = "1.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "84a22b5d51209f6de83d37a0b33d320acb8da88823e42a94c075140708f032a5"
+dependencies = [
+ "rustversion",
+]
+
+[[package]]
 name = "arg_enum_proc_macro"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2014,7 +2023,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2398,6 +2407,34 @@ dependencies = [
  "pin-project-lite",
  "slab",
 ]
+
+[[package]]
+name = "g2gen"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c5c1b042097b9fc05991db35ac14ce81de96911ac373fbfc800a3d87dcac148"
+dependencies = [
+ "g2poly",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "g2p"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a2fb2916a5196656eaeda350632a13fb562ff01f0c2aecdcee1fe45eceede0e"
+dependencies = [
+ "g2gen",
+ "g2poly",
+]
+
+[[package]]
+name = "g2poly"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a961754eeacdb04c44ab933048356f612bdcd729c9a35c942208b796ee518b1c"
 
 [[package]]
 name = "generic-array"
@@ -3657,6 +3694,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
+name = "ksni"
+version = "0.3.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5a8d7f1e0780c380123b30566c46f273a42612eb54b607724ed99a6f7dedb332"
+dependencies = [
+ "arc-swap",
+ "async-executor",
+ "async-io",
+ "async-lock",
+ "crossbeam-queue",
+ "futures-channel",
+ "futures-lite",
+ "futures-util",
+ "pastey 0.2.3",
+ "serde",
+ "task-local",
+ "zbus 5.19.2",
+]
+
+[[package]]
 name = "kurbo"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3782,6 +3839,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fae87c125b03c1d2c0150c90365d7d6bcc53fb73a9acaef207d2d065860f062"
 dependencies = [
  "imgref",
+]
+
+[[package]]
+name = "lru"
+version = "0.16.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f66e8d5d03f609abc3a39e6f08e4164ebf1447a732906d39eb9b99b7919ef39"
+dependencies = [
+ "hashbrown 0.16.1",
 ]
 
 [[package]]
@@ -4114,6 +4180,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-app-lock"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-auto-reconnect"
 version = "0.1.0"
 dependencies = [
@@ -4162,6 +4232,7 @@ dependencies = [
  "myxterm-agent-policy",
  "myxterm-agent-service",
  "myxterm-alloc-count",
+ "myxterm-app-lock",
  "myxterm-auto-reconnect",
  "myxterm-backup",
  "myxterm-containers",
@@ -4175,6 +4246,7 @@ dependencies = [
  "myxterm-kbd-probe",
  "myxterm-keymap",
  "myxterm-l10n",
+ "myxterm-links",
  "myxterm-local-endpoint",
  "myxterm-local-tool",
  "myxterm-mac-sandbox",
@@ -4184,14 +4256,17 @@ dependencies = [
  "myxterm-net-servers",
  "myxterm-nettools",
  "myxterm-open-running",
+ "myxterm-os-unlock",
  "myxterm-output-watch",
  "myxterm-package-identity",
  "myxterm-paste-upload",
  "myxterm-paths",
  "myxterm-preview",
+ "myxterm-qr-read",
  "myxterm-quick-terminal",
  "myxterm-rdp",
  "myxterm-rdp-folders",
+ "myxterm-recording",
  "myxterm-remote-display",
  "myxterm-runon",
  "myxterm-s3",
@@ -4206,6 +4281,7 @@ dependencies = [
  "myxterm-sshterm",
  "myxterm-suggest",
  "myxterm-sync",
+ "myxterm-tab-groups",
  "myxterm-tailnet",
  "myxterm-team",
  "myxterm-telnet",
@@ -4214,6 +4290,7 @@ dependencies = [
  "myxterm-tlstrust",
  "myxterm-tmux",
  "myxterm-tmux-tabs",
+ "myxterm-tray",
  "myxterm-tunnels",
  "myxterm-ui-scale",
  "myxterm-update",
@@ -4222,10 +4299,12 @@ dependencies = [
  "myxterm-vnc",
  "myxterm-webview",
  "myxterm-win-key",
+ "myxterm-window-picture",
  "myxterm-x-launch",
  "myxterm-x-server",
  "myxterm-zmodem",
  "proptest",
+ "qrcode",
  "raw-window-handle",
  "rcgen",
  "russh",
@@ -4382,6 +4461,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-links"
+version = "0.1.0"
+dependencies = [
+ "myxterm-shortcut",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+]
+
+[[package]]
 name = "myxterm-local-endpoint"
 version = "0.1.0"
 dependencies = [
@@ -4499,6 +4588,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-os-unlock"
+version = "0.1.0"
+dependencies = [
+ "block2 0.6.2",
+ "myxterm-app-lock",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
+ "windows 0.62.2",
+ "windows-future 0.3.2",
+ "zbus 5.19.2",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-output-watch"
 version = "0.1.0"
 dependencies = [
@@ -4548,6 +4651,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-qr-read"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "qrcode",
+ "rqrr",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-quick-terminal"
 version = "0.1.0"
 dependencies = [
@@ -4585,6 +4698,16 @@ name = "myxterm-rdp-sound"
 version = "0.1.0"
 dependencies = [
  "myxterm-alloc-count",
+]
+
+[[package]]
+name = "myxterm-recording"
+version = "0.1.0"
+dependencies = [
+ "myxterm-sessionlog",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -4807,6 +4930,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-tab-groups"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-tailnet"
 version = "0.1.0"
 dependencies = [
@@ -4891,6 +5018,18 @@ dependencies = [
  "getrandom 0.3.4",
  "myxterm-terminal",
  "myxterm-tmux",
+]
+
+[[package]]
+name = "myxterm-tray"
+version = "0.1.0"
+dependencies = [
+ "ksni",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "raw-window-handle",
+ "windows 0.62.2",
 ]
 
 [[package]]
@@ -5059,6 +5198,16 @@ dependencies = [
 [[package]]
 name = "myxterm-win-key"
 version = "0.1.0"
+
+[[package]]
+name = "myxterm-window-picture"
+version = "0.1.0"
+dependencies = [
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "raw-window-handle",
+]
 
 [[package]]
 name = "myxterm-x-launch"
@@ -5411,6 +5560,7 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
+ "objc2-quartz-core 0.3.2",
  "objc2-uniform-type-identifiers",
 ]
 
@@ -6382,6 +6532,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "qrcode"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d68782463e408eb1e668cf6152704bd856c78c5b6417adaee3203d8f4c1fc9ec"
+
+[[package]]
 name = "quick-error"
 version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6803,6 +6959,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rqrr"
+version = "0.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ffbe87d9e8db95652c25ded2418150e00b08c2fde09e23ec15896d2c470c6631"
+dependencies = [
+ "g2p",
+ "lru",
+]
+
+[[package]]
 name = "rsa"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6991,7 +7157,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7058,7 +7224,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7955,6 +8121,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c1bbb9f3c5c463a01705937a24fdabc5047929ac764b2d5b9cf681c1f5041ed5"
 
 [[package]]
+name = "task-local"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2972044a9e5e448a506a7ff6f0d03b566d8ef4cd6918a58fc59835a0f8666626"
+dependencies = [
+ "pin-project-lite",
+]
+
+[[package]]
 name = "tauri-winrt-notification"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7972,10 +8147,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -9075,7 +9250,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

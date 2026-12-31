@@ -321,7 +321,8 @@ impl CaptureView {
             .strftime("%Y%m%d-%H%M%S")
             .to_string();
         let name = cap::file_name(host.unwrap_or(&o.card), &stamp);
-        let rx = cx.prompt_for_new_path(&crate::platform::downloads_dir(), Some(&name));
+        let rx =
+            crate::system_dialog::save_path(&crate::platform::downloads_dir(), Some(&name), cx);
         self._task = Some(cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let (tx, mut rx) = futures::channel::mpsc::unbounded::<Event>();

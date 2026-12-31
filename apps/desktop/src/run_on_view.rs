@@ -592,7 +592,7 @@ impl RunOnView {
         };
         let name = format!("run-{}.{}", plan.run_id, if json { "json" } else { "tsv" });
         let dir = crate::platform::home_dir().unwrap_or_else(std::env::temp_dir);
-        let rx = cx.prompt_for_new_path(&dir, Some(&name));
+        let rx = crate::system_dialog::save_path(&dir, Some(&name), cx);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let msg = match write_private(&path, body.as_bytes()) {

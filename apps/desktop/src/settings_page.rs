@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 90] = [
+pub(crate) const SETTINGS: [SettingDef; 94] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -645,6 +645,22 @@ pub(crate) const SETTINGS: [SettingDef; 90] = [
             tr!(
                 ctx = "setting search words",
                 "putty, copy, select, selection, clipboard, mouse, auto copy, highlight to copy"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // TERM-152: the primary selection, Linux only.
+    SettingDef {
+        id: "primary_selection",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Middle click pastes the selection").into()),
+        help: Msg(|| {
+            tr!("As in other Linux programs: what you select with the mouse in a terminal can be pasted with a middle click, here and elsewhere, without touching the clipboard. Several lines or hidden characters still wait for Enter, and PROD sessions refuse it. If \"Paste with the mouse\" uses the middle click, that pastes the clipboard instead.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "primary, primary selection, x11, middle click, middle button, mouse, copy, paste, select"
             )
         }),
         needs: Needs::Now,
@@ -1400,13 +1416,43 @@ pub(crate) const SETTINGS: [SettingDef; 90] = [
         }),
         needs: Needs::Now,
     },
+    // APP-107.
+    SettingDef {
+        id: tray_view::SETTING,
+        section: "Workspaces", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tray_view::setting_label().into()),
+        help: Msg(|| tray_view::setting_help().into()),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tray, system tray, notification area, menu bar, panel, icon, hide, minimize, background, status icon"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // APP-126.
+    SettingDef {
+        id: "tabs_side",
+        section: "Workspaces", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Tabs as a list at the side").into()),
+        help: Msg(|| {
+            tr!("The open tabs of every window stand in a list beside the terminal instead of in a bar above it: more of them fit, with longer names. Drag its edge for the width.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tabs, vertical, side, list, left, sidebar, tab bar, position"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #358.
     SettingDef {
         id: "tab_width",
         section: "Workspaces", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Tab width").into()),
         help: Msg(|| {
-            tr!("How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab\u{2019}s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name.").into()
+            tr!("How wide a tab in the strip can be. A longer name gets more while the strip has room, except in Compact. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab\u{2019}s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1438,7 +1484,7 @@ pub(crate) const SETTINGS: [SettingDef; 90] = [
         section: "Workspaces", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Restore last session on start").into()),
         help: Msg(|| {
-            tr!("Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it.").into()
+            tr!("Reopens the tabs you had open, in their windows, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1532,6 +1578,22 @@ pub(crate) const SETTINGS: [SettingDef; 90] = [
         label: Msg(|| tr!("Offline mode").into()),
         help: Msg(|| crate::offline::help(crate::edition::STORE).into()),
         synonyms: Syns(|| crate::offline::words(crate::edition::STORE)),
+        needs: Needs::Now,
+    },
+    // APP-110: a policy that locks it turns it on, with a short time (app_lock.rs).
+    SettingDef {
+        id: app_lock::SETTING,
+        section: "Security", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Lock after a time without input").into()),
+        help: Msg(|| {
+            tr!("Covers all windows of MyXterm, notifications included, until the system says it is you; also when the computer goes to sleep. Connections go on. It keeps out somebody who passes by, not somebody who can use your account: lock the computer for that.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "lock, screen lock, inactivity, idle, timeout, away, touch id, windows hello, password, privacy"
+            )
+        }),
         needs: Needs::Now,
     },
     // MON-001: each PROD tab asks; off = never. A policy lock means off.
@@ -1776,6 +1838,7 @@ impl Workspace {
         self.removed_refresh(cx);
         self.sync_page_init(cx);
         self.teams_page_init(cx);
+        self.lock_page_init(cx);
         self.keys_page_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -1869,6 +1932,7 @@ impl Workspace {
             "text_pointer" => self.text_pointer != d.text_pointer,
             "long_lines" => self.long_lines != d.long_lines,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
+            "primary_selection" => self.primary_selection != d.primary_selection,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             SUGGESTIONS => self.suggestions != d.command_suggestions,
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
@@ -1907,6 +1971,10 @@ impl Workspace {
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
+            tray_view::SETTING => self.tray.on != d.tray_icon,
+            "tabs_side" => {
+                self.tabs_side != d.tabs_side || self.tabs_width != d.tabs_width.map(f32::from)
+            }
             "session_list" => self.session_list != d.session_list,
             "tab_title" => self.title_from != d.tab_title,
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
@@ -1925,6 +1993,7 @@ impl Workspace {
                 self.always_type_fingerprint != d.always_type_fingerprint
             }
             crate::offline::SETTING => self.offline != d.offline,
+            app_lock::SETTING => self.lock.minutes != d.app_lock_minutes,
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             "terminal_font" => self.term_look.font != d.terminal_font,
@@ -1977,6 +2046,10 @@ impl Workspace {
             "copy_on_select" => {
                 self.copy_on_select = d.copy_on_select;
                 crate::terminal_view::set_copy_on_select(self.copy_on_select);
+            }
+            "primary_selection" => {
+                self.primary_selection = d.primary_selection;
+                crate::terminal_view::set_primary_selection(self.primary_selection);
             }
             "text_pointer" => {
                 self.text_pointer = d.text_pointer;
@@ -2035,7 +2108,10 @@ impl Workspace {
                 self.rdp_remember = d.rdp_remember;
                 crate::rdp_view::set_remember(self.rdp_remember);
             }
-            "restore_last_session" => self.set_restore_last(d.restore_last_session),
+            "restore_last_session" => {
+                self.set_restore_last(d.restore_last_session);
+                self.tabs_changed(cx);
+            }
             "option_as_meta" => {
                 self.option_as_meta = d.option_as_meta;
                 crate::terminal_view::set_option_as_meta(self.option_as_meta);
@@ -2067,6 +2143,7 @@ impl Workspace {
                 self.offline = d.offline;
                 crate::offline::apply(self.offline);
             }
+            app_lock::SETTING => self.lock_reset(d.app_lock_minutes, cx),
             // These save and apply themselves.
             "terminal_font" => return self.set_term_font(d.terminal_font, cx),
             "terminal_font_size" => return self.set_term_size(d.terminal_font_size, cx),
@@ -2094,6 +2171,14 @@ impl Workspace {
                 self.plus_session = d.plus_session;
             }
             "tab_width" => self.tab_width = d.tab_width,
+            tray_view::SETTING => {
+                self.tray.on = d.tray_icon;
+                self.sync_tray(cx);
+            }
+            "tabs_side" => {
+                self.tabs_side = d.tabs_side;
+                self.tabs_width = d.tabs_width.map(f32::from);
+            }
             "session_list" => self.session_list = d.session_list,
             "tab_title" => self.title_from = d.tab_title,
             "log_sessions" => self.log_settings.enabled = d.logging.enabled,
@@ -2543,6 +2628,20 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "primary_selection" => self
+                .switch(
+                    "set-primary-selection",
+                    self.primary_selection,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.primary_selection = !ws.primary_selection;
+                        crate::terminal_view::set_primary_selection(ws.primary_selection);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
             "text_pointer" => self
                 .switch(
                     "set-text-pointer",
@@ -2941,6 +3040,16 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            tray_view::SETTING => self.tray_control(locked.is_none(), cx),
+            "tabs_side" => self
+                .switch(
+                    "set-tabs-side",
+                    self.tabs_side,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.set_tabs_side(!ws.tabs_side, cx),
+                )
+                .into_any_element(),
             "restore_last_session" => self
                 .switch(
                     "set-restore-last",
@@ -2950,6 +3059,7 @@ impl Workspace {
                     |ws, _, cx| {
                         let on = !ws.restore_last;
                         ws.set_restore_last(on);
+                        ws.tabs_changed(cx);
                         ws.save_settings();
                         cx.notify();
                     },
@@ -3067,6 +3177,7 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            app_lock::SETTING => self.lock_control(locked.is_none(), cx),
             crate::offline::SETTING => self
                 .switch(
                     "set-offline",
@@ -4113,6 +4224,19 @@ impl Workspace {
         self.segment_track(group, labels, selected, true, cx, Pick::Live(pick))
     }
 
+    /// [`Self::segments_live`] with labels made for this frame.
+    pub(super) fn segments_with(
+        &self,
+        group: &'static str,
+        labels: Vec<gpui::SharedString>,
+        selected: usize,
+        enabled: bool,
+        cx: &mut Context<Self>,
+        pick: LivePick,
+    ) -> impl IntoElement + use<> {
+        self.segment_track(group, labels, selected, enabled, cx, Pick::Live(pick))
+    }
+
     fn segment_track(
         &self,
         group: &'static str,
@@ -4237,6 +4361,9 @@ pub(crate) fn shown_in(store: bool, d: &SettingDef) -> bool {
     if d.id == "rdp_win_key" {
         return myxterm_win_key::SUPPORTED;
     }
+    if d.id == "primary_selection" {
+        return cfg!(target_os = "linux");
+    }
     if d.id == "ui_language" {
         return crate::lang::row_shown(myxterm_l10n::catalog);
     }
@@ -4262,7 +4389,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 90] = [
+const SETTING_RESET_IDS: [&str; 94] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4291,6 +4418,7 @@ const SETTING_RESET_IDS: [&str; 90] = [
     "reset-highlight",
     "reset-highlight-rich",
     "reset-copy-on-select",
+    "reset-primary-selection",
     "reset-text-pointer",
     "reset-long-lines",
     "reset-mouse-paste",
@@ -4338,6 +4466,8 @@ const SETTING_RESET_IDS: [&str; 90] = [
     "reset-rdp-sharp",
     "reset-rdp-remember",
     "reset-plus",
+    "reset-tray-icon",
+    "reset-tabs-side",
     "reset-tab-width",
     "reset-tab-title",
     "reset-restore-last",
@@ -4347,6 +4477,7 @@ const SETTING_RESET_IDS: [&str; 90] = [
     "reset-open-cold",
     "reset-always-type-fingerprint",
     "reset-offline",
+    "reset-app-lock",
     "reset-monitor-prod",
     "reset-data-location",
     "reset-saved-passwords",

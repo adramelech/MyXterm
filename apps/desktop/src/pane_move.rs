@@ -14,9 +14,9 @@ pub(crate) fn busy_reason() -> &'static str {
     tr!("Finish the open close dialog or tab rename first")
 }
 
-/// "A tab holds at most 9 panes" for a join that would pass [`MAX_PANES`].
+/// "A tab holds at most 16 panes" for a join that would pass [`MAX_PANES`].
 pub(crate) fn too_many_panes() -> &'static str {
-    tr!("Not enough room: a tab holds at most 9 panes")
+    tr!("Not enough room: a tab holds at most 16 panes")
 }
 
 /// The toast after panes joined a tab whose multi-input is on (Fable M3): they don't receive until included.
@@ -216,7 +216,7 @@ impl Workspace {
     }
 
     /// Where terminal view `id` is: (tab index, pane index).
-    fn pane_at(&self, id: gpui::EntityId) -> Option<(usize, usize)> {
+    pub(super) fn pane_at(&self, id: gpui::EntityId) -> Option<(usize, usize)> {
         self.tabs.iter().enumerate().find_map(|(ti, t)| match t {
             Tab::Terminal(tt) => tt
                 .panes
@@ -520,9 +520,10 @@ mod tests {
     #[test]
     fn a_join_takes_all_panes_or_none() {
         assert!(join_fits(1, 1));
-        assert!(join_fits(4, 5));
-        assert!(!join_fits(5, 5));
-        assert!(!join_fits(9, 1));
+        assert!(join_fits(8, 8));
+        assert!(!join_fits(8, 9));
+        assert!(!join_fits(16, 1));
+        assert!(too_many_panes().contains(&MAX_PANES.to_string()));
     }
 
     /// One path out of a tab: closing a pane goes through `remove_pane`, so a close and a move leave the source tab

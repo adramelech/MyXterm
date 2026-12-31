@@ -1383,7 +1383,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "UI_SPEC §15"
-notes = "v0.1: quick connect ⌘K: user@host[:port], ssh://, ssh -p/-l/-J/-i; launches system OpenSSH; parser tests. Planned (Royal TSX gap 2026-11-28): also telnet://, sftp://, rdp:// and vnc:// URIs; a password in a URI is stripped before history or a session file (FTP_COMMANDER_R1 m3)"
+notes = "v0.1: quick connect ⌘K: user@host[:port], ssh://, ssh -p/-l/-J/-i; launches system OpenSSH; parser tests. Links of other programs (feature/window-tabs): ssh:// and telnet:// open a card with the exact target and the saved sessions for it, nothing connects by itself, a link waits while MyXterm is locked or in use; opt-in registration per user (HKCU classes, xdg-mime, NSWorkspace), --link for other programs; user, host and port only (crates/links). A host written as a number is shown and compared as the address it means; a PROD session, one with a startup command and a PROD host open a tab that waits for Connect; on macOS the bundle claims the links with the rank Alternate. Not in the MSIX Store package (telnet is reserved there) and not in the App Store edition. NOT verified by hand on any system. Planned: sftp://, rdp:// and vnc:// links; a password in a URI is stripped before history or a session file (FTP_COMMANDER_R1 m3)"
 acceptance = '''
 1. Paste-to-connect parser fixtures (ssh with -p -l -i -J -L/-R/-D -A -X/-Y -4/-6 -o, user@host, trailing command; ssh:// sftp:// telnet:// rdp:// vnc://; telnet host port; mosh user@host) give the expected "Interpreted as" fields; a matching saved session is offered first. [all]
 2. Safety rules (UI_SPEC §15): nothing connects on paste and no DNS/network traffic while typing (socket test); only the first line is parsed; ProxyCommand/LocalCommand/Match exec refused; StrictHostKeyChecking=no-style options ignored and listed; trailing command and -A unticked; embedded passwords dropped and absent from DB/keychain. [all]
@@ -1488,7 +1488,7 @@ acceptance = '''
 Regression requirements: REG-024, REG-049
 '''
 wave = 2
-notes = "ARCH-001 (2026-11-27): narrowed. v1.0: workspace save/restore. P1: templates | 2026-12-02 (branch feature/workspaces, review WORKSPACES_R1): done = named workspaces in workspaces.toml (tabs, splits, layout, focused pane, renamed titles, active tab, local folders; session references only, versioned, read-only when newer or over a cap, fsync+rename), Workspaces page (open/rename/duplicate/delete, save as template), palette rows, Save workspace / Workspaces in Tools, cold tabs (nothing connects on restore or focus; PROD, startup commands, unsaved hosts and missing sessions never connect in bulk; deleted-session placeholder), restore last session (off by default, own file, deleted when turned off), connect queue (4 at a time, pause on a failed sign-in), templates (sessions only). Not yet: switching that parks live tabs (increment 2, R1 S1), windows and monitor placement (REG-049), tunnel groups, Files/sidebar state, export/import, layout presets, restore timing (acceptance 2), GPUI-level tests; UI not verified on screen. | 2026-12-03 (RC1 re-test S7.06, BUG-040): the cold card takes the workspace's Tab / Shift+Tab actions itself (FocusNextControl ran before its key handler and moved focus to New session), so on a PROD cold tab Tab reaches Connect and Enter connects; Enter alone still does nothing."
+notes = "ARCH-001 (2026-11-27): narrowed. v1.0: workspace save/restore. P1: templates | 2026-12-02 (branch feature/workspaces, review WORKSPACES_R1): done = named workspaces in workspaces.toml (tabs, splits, layout, focused pane, renamed titles, active tab, local folders; session references only, versioned, read-only when newer or over a cap, fsync+rename), Workspaces page (open/rename/duplicate/delete, save as template), palette rows, Save workspace / Workspaces in Tools, cold tabs (nothing connects on restore or focus; PROD, startup commands, unsaved hosts and missing sessions never connect in bulk; deleted-session placeholder), restore last session (off by default, own file, deleted when turned off), connect queue (4 at a time, pause on a failed sign-in), templates (sessions only). Not yet: switching that parks live tabs (increment 2, R1 S1), windows and monitor placement (REG-049), tunnel groups, Files/sidebar state, export/import, layout presets, restore timing (acceptance 2), GPUI-level tests; UI not verified on screen. | 2026-12-03 (RC1 re-test S7.06, BUG-040): the cold card takes the workspace's Tab / Shift+Tab actions itself (FocusNextControl ran before its key handler and moved focus to New session), so on a PROD cold tab Tab reaches Connect and Enter connects; Enter alone still does nothing. | 2026-12-31: windows beside the main one are saved with their place and come back, at the start and with a workspace (issue #342, apps/desktop/src/window_restore.rs); not verified by hand on several displays."
 
 [[feature]]
 id = "SAFE-001"
@@ -1928,9 +1928,16 @@ id = "REC-001"
 name = "Session recording and replay"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "DES-001 R1 §7.5"
+acceptance = '''
+1. Start and stop per pane; REC on the strip and the tab as long as it runs; per session: Record every connection. [all; local shells: macOS, Linux]
+2. The file has output, times and sizes, never keys; private to the user; capped with a notice; a broken-off file plays. [all]
+3. Replay (speed, skip pauses, seek, copy) answers no query, opens no link, sets no clipboard; a foreign asciicast file is read in bounds. [all]
+4. A recording of MyXterm plays in asciinema, and one of asciinema in MyXterm (by hand). [all]
+'''
+notes = "2026-12-26: crates/recording (asciicast v2 written; v2 and v3 read as hostile input, bounded and streamed; player; the folder), crates/terminal replay.rs (a terminal without a session: no replies, nothing leaves it), the bounded queue, writer thread and private files of crates/sessionlog, apps/desktop/src/{pane_record,recordings_ws,recordings_view,replay_view}.rs, docs/user/RECORDINGS.md. Off by default; REC plate in the strip and on the tab; per session: Record every connection (never set by an import or by sync). 256 MB a file. No export to video. Not on Windows local shells. Not verified by hand on any system. 2026-12-31, after the code review: a large event is played in pieces, and a failure of the player is said in the tab."
 
 [[feature]]
 id = "API-001"
@@ -2072,11 +2079,11 @@ id = "APP-107"
 name = "System tray / menu-bar presence and global show/hide hotkey; start hidden"
 area = "app"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_3; https://mobaxterm.mobatek.net/documentation.html#5_4"
-notes = "MobaXterm Ctrl+M show/hide, -hideterm. Linux tray support varies by desktop (StatusNotifier); Wayland global hotkeys need portal support."
+notes = "2026-12-31: crates/tray (macOS NSStatusItem, Windows Shell_NotifyIcon on its own thread, Linux StatusNotifierItem through ksni), apps/desktop/src/tray_view.rs; off by default, hiding only while the system shows the icon. Windows hides the windows, macOS the program, Linux minimizes (Wayland can't hide). Not verified by hand on any system. Not done: a system-wide key for it (the drop-down terminal has one), start hidden (left out: no hidden program without the user knowing). MobaXterm Ctrl+M show/hide, -hideterm. Linux tray support varies by desktop (StatusNotifier); Wayland global hotkeys need portal support."
 
 [[feature]]
 id = "APP-108"
@@ -3134,12 +3141,19 @@ id = "TERM-120"
 name = "Tile view: show N tabs/sessions as an auto grid in one tab (2 and 4 pane presets, up to 16), entry point for broadcast"
 area = "terminal"
 tier = "P0"
-status = "planned"
+status = "partial"
 wave = 2
-test_status = "none"
+test_status = "partial"
 mobaxterm = "both"
 source = "MobaXterm docs §1.3 (2/4-terminal split, MultiExec view); Termius Split View up to 16 (termius.com/blog/broadcast-input); owner request 2026-11-27 'split view and multi input'"
-notes = "Builds on TERM-004 PaneTree; each tile keeps its own identity strip; no reconnect when leaving tile view."
+notes = "Tiles from the command box (feature/window-tabs): 2, 4 or all terminal tabs of a window become a grid in one tab, up to 16 panes (was 9), and tabs again with name, pin, group and split. Moves panes (pane_move), nothing disconnects; each tile keeps its identity strip and stays out of multi-input until included. Tests in GPUI test windows. Not yet: choosing the tabs from a list, tiles across windows; NOT looked at on a screen."
+acceptance = '''
+1. Two, four or all terminal tabs of a window become a grid in one tab, at most 16 panes; the active tab is always among them and the tabs that don't fit stay as they are. [all]
+2. No session reconnects or ends on the way in or back; the scrollback stays and the keyboard stays in the pane that had it. [all]
+3. Back to tabs: every tab has its place, name, pin, group and split again; a closed tile stays closed. [all]
+4. Each tile shows its own identity strip, and no tile gets another one's typing before it is included in multi-input; PROD and ADMIN tiles need the confirmed include. [all]
+5. Every terminal gets its size once per change, not once for each tab that joins. [all]
+'''
 
 [[feature]]
 id = "SESS-112"
@@ -3239,11 +3253,16 @@ id = "APP-110"
 name = "App lock: lock the window after inactivity or on demand, unlock via OS authentication; sessions keep running, content hidden"
 area = "app"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "WindTerm lock screen (github.com/kingToolbox/WindTerm)"
-notes = "Shares the unlock path with VAULT-003; never stores an app password of its own."
+acceptance = '''
+1. Locked by hand, after the chosen time without input and at sleep: every window shows the card only, no key reaches a session, titles and notifications name nothing, connections go on. [all]
+2. Only the system's yes opens it; without a way to ask it can't be turned on. [all]
+3. Touch ID or password, Windows Hello and the account's password, polkit from the .deb and .rpm (by hand). [macOS, Windows, Linux]
+'''
+notes = "2026-12-26: crates/app-lock (when it is locked, only a yes to the last question opens it), crates/os-unlock (macOS LAContext, Windows Hello or the account's password, polkit with packaging/linux/org.myxterm.unlock.policy), apps/desktop/src/app_lock.rs (every window shows one card and nothing of its content, keys, titles, notifications, idle time, sleep), docs/user/APP_LOCK.md. Off by default; setting and policy id app_lock (forced: 15 minutes at most). No password of its own. Not in it: unlocking with a vault's master password and locking the vault, because the app has no vault with one yet (VAULT-003); the lock of the computer's screen, which the platform layer doesn't tell. Not verified by hand on any system: Touch ID, Windows Hello, polkit. 2026-12-31: merged with files-only sessions, session details, several windows and snippets: the lock also covers the monitor windows of a remote desktop, ends a snippet's key sequence and refuses to copy selected text; in the macOS app menu. After the code review APP_LOCK_RECORDING_R1: a start after a lock begins locked (crates/app-lock/src/marker.rs), sleep locks whenever the lock is on, every way in from outside passes app_lock::way_in (source test), file dialogs opened before a lock are dropped (apps/desktop/src/system_dialog.rs), the pictures of minimized windows (crates/window-picture), polkit that says yes without asking is no way to unlock. Open point: the administrator window (Windows) is a program of its own and is not covered by the lock; the card says when one is open. To do in a later release: lock it, too, or close it. After round 2 of the review: only a refusal, never a closed question, offers Quit, and the way that worked on this computer is kept in the settings (app_lock_proven)."
 
 [[feature]]
 id = "AUTO-106"
@@ -3264,7 +3283,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "none"
 source = "NyaTerm comparison (N3, owner 2026-12-21)"
-notes = "2026-12-25: crates/vault/src/otp.rs (RFC 6238, own record format, own index one-time-codes.toml, own keychain accounts), crates/sshterm/src/broker.rs (Fill code, Send saved password), apps/desktop/src/session_editor/code.rs (set up, replace, remove), Credentials page (list, remove). Built-in SSH engine only. Not done: counter-based codes, QR codes, export, showing a code. Known limits: a host whose key changes (also with every renewal of a certified host key) needs the code set up again; two MyXterm processes don't know of each other's last used code. A host trusted only through a certificate authority can't have a code; machines cloned with one host key behind different jump hosts count as one. 2026-12-25: a test through the broker signed in twice to OpenSSH 9.9 with pam_google_authenticator. Tried on Windows 11 (set up, fill in, the next code, remove, nothing in a session log)."
+notes = "2026-12-25: crates/vault/src/otp.rs (RFC 6238, own record format, own index one-time-codes.toml, own keychain accounts), crates/sshterm/src/broker.rs (Fill code, Send saved password), apps/desktop/src/session_editor/code.rs (set up, replace, remove), Credentials page (list, remove). Built-in SSH engine only. QR codes and counter-based codes: OTP-002. Not done: export, showing a code. Known limits: a host whose key changes (also with every renewal of a certified host key) needs the code set up again; two MyXterm processes don't know of each other's last used code. A host trusted only through a certificate authority can't have a code; machines cloned with one host key behind different jump hosts count as one. 2026-12-25: a test through the broker signed in twice to OpenSSH 9.9 with pam_google_authenticator. Tried on Windows 11 (set up, fill in, the next code, remove, nothing in a session log)."
 acceptance = '''
 1. A code is bound to user, host, port and the host's known keys, all shown before it is stored; a host whose key isn't known can't be set up. [all]
 2. A code is sent only after a press on the sign-in card, only as the answer to a single keyboard-interactive question of that host, at most two per hop and connection, and never the same one twice. [all]
@@ -3916,11 +3935,11 @@ id = "APP-126"
 name = "Tab groups, pinned tabs and a vertical list of tabs"
 area = "app"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "docs/research 2026-12-25; GitHub discussion #464"
-notes = "Kitty, iTerm2 and Warp have them. A pinned tab opens at start and stays in front."
+notes = "Kitty, iTerm2 and Warp have them. Order, folding and drops in crates/tab-groups (pure, tested); the bar and the list draw the same pills. Pinned tabs come back at start also with 'Restore last session' off. A folded group's label carries PROD, REC, multi-input, a waiting sign-in and new output. A whole group can't be moved to another window at once; its tabs move singly and leave it. Not tried by hand on any system yet."
 acceptance = '''
 1. Tabs can be pinned and put into named groups that fold; a workspace keeps both. [all]
 2. The tabs can stand as a list at the side. [all]
@@ -3945,11 +3964,11 @@ id = "TERM-148"
 name = "Copy a command together with its output"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "docs/research 2026-12-25 (OxideTerm)"
-notes = "Needs shell marks (OSC 133), like the copy of the last output today."
+notes = "Needs shell marks (OSC 133), like the copy of the last output. In the command box; the Edit menu is at its 12 rows. Without mark B the prompt is copied with the command."
 acceptance = '''
 1. One menu entry copies the command line and what it printed. [all]
 '''
@@ -4115,11 +4134,11 @@ id = "OTP-002"
 name = "One-time codes: add by a QR code, and counter-based codes"
 area = "vault"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Extends OTP-001. The picture is read on this computer and not kept."
+notes = "Extends OTP-001. The picture is read on this computer and not kept. 2026-12-31: crates/qr-read (rqrr, size limits, one code only), counters in crates/vault/src/otp.rs (the new count is stored before the code is given out), two buttons in apps/desktop/src/session_editor/code.rs. A counter needs the otpauth link or its QR code. The decoded picture is wiped (not what the decoder and the QR reader keep inside); a button empties the clipboard after a picture from it. Known limit: two MyXterm processes could use the same count at the same moment. Not verified by hand: screenshots from the clipboard on each system, a server that counts."
 acceptance = '''
 1. A picture with a QR code sets up the code of a host. [all]
 2. Counter-based codes (HOTP, RFC 4226) work like the time-based ones. [all]
@@ -4130,13 +4149,28 @@ id = "TERM-151"
 name = "Open an address in the terminal text as a new session"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Only by a press with the modifier key, and always through the quick connection card: remote text never connects by itself."
+notes = "Only by a press with the modifier key, and always through a card that shows each exact target (crates/terminal/src/address.rs): remote text never connects by itself. SSH goes on through the connection box, for the user name."
 acceptance = '''
 1. An IP address or host:port in the text offers SSH, Telnet, web page and ping. [all]
+'''
+
+[[feature]]
+id = "TERM-152"
+name = "Primary selection: select copies, middle click pastes"
+area = "terminal"
+tier = "P2"
+status = "in_progress"
+test_status = "partial"
+mobaxterm = "both"
+source = "Users' wish 2026-12-31"
+notes = "Linux only, as in the other programs there; a setting, on at first. The paste goes through the paste guard like any other, and PROD refuses it. With Paste with the mouse on the middle button, that pastes the clipboard. Not verified by hand on X11 or Wayland."
+acceptance = '''
+1. Text selected with the mouse can be pasted with a middle click here and in other programs, and the clipboard stays as it is. [Linux]
+2. Several lines and hidden characters wait for a yes; PROD refuses. [Linux]
 '''
 
 [[feature]]

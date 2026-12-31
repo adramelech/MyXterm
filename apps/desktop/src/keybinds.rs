@@ -129,6 +129,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("external-tools", "a-external-tools", [], [], ExternalTools),
         def!("desktop-shortcut", "a-desktop-shortcut", [], [], DesktopShortcut),
         def!("folder-menu", "a-folder-menu", [], [], FolderMenu),
+        def!("link-programs", "a-link-programs", [], [], LinkPrograms),
         def!("add-many-sessions", "a-add-many", [], [], AddMany),
         def!("import-csv", "a-imp-csv", [], [], ImportCsv),
         def!("import-other", "a-imp-other", [], [], ImportOther),
@@ -154,6 +155,13 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("previous-prompt", "a-prev-prompt", ["cmd-up"], ["ctrl-shift-pageup"], PrevPrompt, TERMINAL),
         def!("next-prompt", "a-next-prompt", ["cmd-down"], ["ctrl-shift-pagedown"], NextPrompt, TERMINAL),
         def!("copy-last-output", "a-copy-output", [], [], CopyLastOutput),
+        def!(
+            "copy-command-output",
+            "a-copy-command",
+            [],
+            [],
+            CopyCommandAndOutput
+        ),
         def!("line-times", "a-line-times", [], [], ToggleLineTimes),
         def!("copy-with-line-times", "a-copy-times", [], [], CopyWithTimes),
         // Only while the pane doesn't wrap long lines (TERM-146): otherwise the chords go to the program as before. Off
@@ -232,6 +240,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         // free Ctrl+Shift letter there).
         def!("tab-to-new-window", "a-tab-new-window", ["cmd-alt-n"], [], MoveTabToNewWindow),
         def!("tab-to-main-window", "a-tab-main-window", [], [], MoveTabToMainWindow),
+        def!("hide-to-icon", "a-tray-hide", [], [], HideToIcon),
         def!("drop-terminal", "a-drop-terminal", [], [], ToggleDropTerminal),
         def!("change-split-layout", "a-layout", [], [], CycleLayout),
         def!("equal-pane-sizes", "a-size-eq", [], [], EqualPaneSizes),
@@ -248,6 +257,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("next-pane", "a-next", ["cmd-]"], ["alt-]"], NextPane, "", Guard::OtherDefaults(SPLIT_TAB)),
         def!("previous-pane", "a-prev", ["cmd-["], ["alt-["], PrevPane, "", Guard::OtherDefaults(SPLIT_TAB)),
         def!("logging", "a-log", [], [], ToggleLogging),
+        def!("recording", "a-record", [], [], ToggleRecording),
         def!("next-tab", "a-next-tab", ["cmd-shift-]", "ctrl-tab"], ["ctrl-pagedown", "ctrl-tab"], NextTab),
         def!("previous-tab", "a-prev-tab", ["cmd-shift-[", "ctrl-shift-tab"], ["ctrl-pageup", "ctrl-shift-tab"], PrevTab),
         def!("open-tabs", "a-tabs", [], [], ShowOpenTabs),
@@ -256,6 +266,16 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         // the remote program inside a terminal). Shift-qualified, so a terminal never loses a chord (UI_SPEC §6).
         def!("rename-tab", "a-rename-tab", ["cmd-shift-r"], ["ctrl-shift-f2"], RenameTab),
         def!("lock-tab-title", "a-lock-title", [], [], ToggleTitleLock),
+        def!("pin-tab", "a-tab-pin", [], [], TogglePinTab),
+        def!("tiles-two", "a-tiles-2", [], [], TilesTwo),
+        def!("tiles-four", "a-tiles-4", [], [], TilesFour),
+        def!("tiles-all", "a-tiles-all", [], [], TilesAll),
+        def!("tiles-apart", "a-tiles-apart", [], [], TilesApart),
+        def!("new-tab-group", "a-group-new", [], [], NewTabGroup),
+        def!("add-to-tab-group", "a-group-add", [], [], AddTabToGroup),
+        def!("fold-tab-group", "a-group-fold", [], [], FoldTabGroup),
+        def!("tab-group-actions", "a-group-actions", [], [], TabGroupActions),
+        def!("tabs-at-the-side", "a-tabs-side", [], [], ToggleTabsSide),
         def!("tab-actions", "a-tab-actions", [], [], TabActions),
         // ⌘1…⌘9 on macOS; Alt+1…Alt+9 on Windows/Linux (GNOME Terminal, Konsole).
         def!("tab-1", "", ["cmd-1"], ["alt-1"], SelectTab1),
@@ -289,6 +309,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("ssh-keys", "a-keys", [], [], OpenSshKeys),
         def!("tunnels", "a-tunnels", [], [], OpenTunnels),
         def!("network-tools", "a-nettools", [], [], OpenNetTools),
+        def!("recordings", "a-recordings", [], [], OpenRecordings),
         def!("host-monitor", "a-monitor-panel", [], [], ToggleMonitorPanel),
         def!("snippets", "a-snippets-panel", [], [], ToggleSnippetsPanel),
         def!("session-details", "a-details", [], [], ToggleSessionDetails),
@@ -311,6 +332,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("change-shortcuts", "a-change-keys", [], [], ChangeShortcuts),
         def!("help", "a-help", [], [], OpenHelp),
         def!("my-data", "a-my-data", [], [], OpenMyData),
+        def!("lock", "a-lock", ["ctrl-cmd-l"], ["ctrl-shift-f12"], LockApp),
         def!("about", "a-about", [], [], OpenAbout),
         // The Sessions tree (SESSION_TREE_R1 §1.8): its own keys while it has focus, never in a terminal. Some are also a
         // command's everywhere else (⌘F, ⌘V): the tree's win in the tree.

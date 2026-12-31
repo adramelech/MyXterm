@@ -360,7 +360,7 @@ impl Workspace {
 
     /// Whether this window's own top row draws the window controls: client-side decorations (Linux), or "Slim title bar"
     /// on Windows, whose full screen has none.
-    fn csd(window: &Window) -> bool {
+    pub(super) fn csd(window: &Window) -> bool {
         matches!(window.window_decorations(), Decorations::Client { .. })
             || (crate::platform::own_title_bar() && !window.is_fullscreen())
     }
@@ -732,7 +732,7 @@ impl Workspace {
     /// (`WindowControlArea::Drag`, answered as `HTCAPTION` to `WM_NCHITTEST`) and Windows itself moves the window,
     /// snaps it, maximizes it on a double-click and shows the system menu on a right-click. The marking is ignored by
     /// the macOS and Linux backends, which use the mouse handlers instead.
-    fn window_drag_area(
+    pub(super) fn window_drag_area(
         area: gpui::Stateful<gpui::Div>,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
@@ -811,6 +811,11 @@ impl Workspace {
                     ws.drop_tab(d, n, cx);
                 }),
             )
+            .on_drop(
+                cx.listener(|ws, d: &super::tab_groups_view::DraggedGroup, _, cx| {
+                    ws.drop_group(d, None, cx);
+                }),
+            )
             // The strip's empty area: New local terminal / New session… / Connect… (TAB_MENU_R1).
             .on_mouse_down(
                 MouseButton::Right,
@@ -868,7 +873,11 @@ impl Workspace {
     /// Windows ("Slim title bar"): the buttons are marked as the system's own (`WindowControlArea`), so Windows runs them,
     /// shows its snap layouts on the maximize button and closes through `WM_CLOSE` and the same guard as ever. A mouse
     /// click must do nothing here then, or it would count twice; the keyboard still presses them.
-    fn caption_controls(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(super) fn caption_controls(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
         let native = crate::platform::own_title_bar();
         let wc = window.window_controls();
         let maximized = window.is_maximized();

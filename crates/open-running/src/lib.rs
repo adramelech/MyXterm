@@ -1,8 +1,8 @@
 //! `myxterm --session …` and `--workspace …` handed to the MyXterm that is already running (discussion #464, design
 //! `docs/design/OPEN_IN_RUNNING_464.md`, review `OPEN_IN_RUNNING_464_R1`).
 //!
-//! - A request carries names of saved sessions and workspaces, nothing else: no host, user, option or command. The
-//!   answer says only whether the request was taken, never whether a name exists.
+//! - A request carries names of saved sessions and workspaces, and links that are only shown on a card: no option or
+//!   command. The answer says only whether the request was taken, never whether a name exists.
 //! - What the app does with it is the app's side of the contract: tabs that wait for Connect, nothing that connects,
 //!   reads a password or binds a port (review M1).
 //! - One instance per data folder listens: the one holding [`LOCK_FILE`]. Another waits for the lock in the kernel and
@@ -64,13 +64,19 @@ pub struct Request {
     /// Show the drop-down terminal, or hide it (TERM-101). A MyXterm from before it refuses the request.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub drop_terminal: bool,
+    /// `ssh://` and `telnet://` links another program opened (SESS-004), without their passwords; an empty one couldn't
+    /// be read. They become a card, nothing else. A MyXterm from before them refuses the request.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<String>,
 }
 
 impl Request {
     /// Within the limits, and no name could break the line it is shown on.
     fn is_valid(&self) -> bool {
         self.open.len() <= MAX_NAMES
-            && (self.drop_terminal || !self.open.is_empty())
+            && (self.drop_terminal || !self.open.is_empty() || !self.links.is_empty())
+            && self.links.len() <= MAX_WAITING
+            && (self.links.iter()).all(|l| l.len() <= MAX_NAME && !l.chars().any(char::is_control))
             && self.open.iter().all(|i| {
                 let n = i.name();
                 !n.trim().is_empty() && n.len() <= MAX_NAME && !n.chars().any(char::is_control)

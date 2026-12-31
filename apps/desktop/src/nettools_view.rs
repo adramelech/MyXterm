@@ -339,6 +339,14 @@ impl NettoolsView {
         self.start(cx);
     }
 
+    /// Ping with `host` filled in, ready for Enter (TERM-151). A run under way keeps going, and is stopped by its own
+    /// button only.
+    pub fn fill_ping(&mut self, host: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.target.update(cx, |i, cx| i.set_text(host, cx));
+        self.suggestion = None;
+        self.select(Tool::Ping, window, cx);
+    }
+
     /// Offers `host` (the selected session's) as a target when the tab is shown again. Never runs anything.
     pub fn suggest(&mut self, host: Option<String>, cx: &mut Context<Self>) {
         let current = self.target.read(cx).text();

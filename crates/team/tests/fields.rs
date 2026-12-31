@@ -127,6 +127,7 @@ fn full() -> Entry {
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
+            record: true,
         },
         terminal: terminal::TerminalOptions {
             bell: Some(terminal::BellMode::Flash),
@@ -223,7 +224,8 @@ const STAYS: &[(&str, &str)] = &[
     ),
     (
         "writes on this computer only",
-        "log.folder log.format log.if_exists log.mode log.template log.timestamps",
+        "log.folder log.format log.if_exists log.mode log.record log.template \
+         log.timestamps",
     ),
     (
         "of kinds that no team can share",

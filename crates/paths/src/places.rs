@@ -23,6 +23,10 @@ const fn place(id: &'static str, root: Root, names: &'static [&'static str]) -> 
     Place { id, root, names }
 }
 
+/// Whether MyXterm was locked when it ended (APP-110), and what each locked one holds while it runs.
+pub const APP_LOCK: &str = "app-lock.txt";
+pub const APP_LOCK_HELD: &str = "app-lock.lock";
+
 pub const PLACES: &[Place] = &[
     place(
         "sessions",
@@ -68,6 +72,7 @@ pub const PLACES: &[Place] = &[
         Root::Config,
         &["agent_clients.toml", "agent_grants.toml"],
     ),
+    place("app-lock", Root::Config, &[APP_LOCK, APP_LOCK_HELD]),
     place("sync", Root::Config, &["sync-state.json", "sync.lock"]),
     place("teams", Root::Config, &["teams.json", "teams.lock"]),
     place("backups", Root::Config, &["history"]),
@@ -77,6 +82,7 @@ pub const PLACES: &[Place] = &[
     place("agent-log", Root::Logs, &["agents"]),
     place("run-on-log", Root::Logs, &["run-on-hosts"]),
     place("crash-reports", Root::Logs, &["crash-reports"]),
+    place("recordings", Root::Logs, &[crate::RECORDINGS]),
     place("rdp-clipboard", Root::Cache, &["rdp-clipboard"]),
     place("temporary", Root::Cache, &["rdp", "cm", "tun"]),
 ];

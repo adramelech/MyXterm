@@ -351,6 +351,8 @@ enum Check {
     LegacyRsaSig,
     NoAutoReconnect,
     AskSignIn,
+    /// "Record every connection" (REC-001).
+    Record,
     /// "Show the host's load" (MON-001).
     Monitor,
     /// RDP: "This account has no password" (issue #471).
@@ -380,6 +382,7 @@ impl Check {
             Check::RequireTls => "o-require-tls",
             Check::Compress => "o-compress",
             Check::X11 => "o-x11",
+            Check::Record => "o-record",
             Check::Agent => "o-agent",
             Check::X11Trusted => "o-x11-trusted",
             Check::X11Own => "o-x11-own",
@@ -412,8 +415,11 @@ enum Button {
     PwCancel,
     CodeSet,
     CodeRemove,
+    CodePicture,
+    CodeClipboard,
     CodeSave,
     CodeCancel,
+    CodeEmpty,
     TlsForget,
     EngineHint,
     PickKey,
@@ -744,7 +750,7 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
         if s.engine_hint {
             o.push(B::EngineHint.into());
         }
-        let (set_up, remove, fields) = s.code;
+        let (set_up, remove, fields, empty) = s.code;
         if set_up {
             o.push(B::CodeSet.into());
         }
@@ -754,9 +760,14 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
         if fields {
             o.extend([
                 Stop::from(F::CodeKey),
+                B::CodePicture.into(),
+                B::CodeClipboard.into(),
                 B::CodeSave.into(),
                 B::CodeCancel.into(),
             ]);
+        }
+        if empty {
+            o.push(B::CodeEmpty.into());
         }
     }
     o.extend([Stop::from(F::Name), G::Env.into()]);
@@ -1386,6 +1397,8 @@ pub struct SessionEditor {
     confirm: Option<Vec<String>>,
     /// Logging page (TERM-014): `None` = the app setting.
     log_mode: LogMode,
+    /// REC-001: "Record every connection".
+    record: bool,
     log_folder: Entity<TextInput>,
     log_template: Entity<TextInput>,
     log_if_exists: Option<LogIfExists>,
@@ -2276,6 +2289,7 @@ impl SessionEditor {
             error: None,
             confirm: None,
             log_mode: base_log.mode,
+            record: base_log.record,
             log_folder,
             log_template,
             log_if_exists: base_log.if_exists,
@@ -2459,6 +2473,11 @@ impl SessionEditor {
         })
     }
 
+    /// A local shell on Windows: its output can't be read off for a log or a recording.
+    fn no_tap(&self) -> bool {
+        self.kind == Kind::Local && cfg!(windows)
+    }
+
     fn build_log(&self, cx: &App) -> Result<LogOptions, String> {
         let folder = none_if_empty(self.text(&self.log_folder, cx).trim().to_string());
         if let Some(f) = &folder
@@ -2477,6 +2496,7 @@ impl SessionEditor {
             if_exists: self.log_if_exists,
             format: self.log_format,
             timestamps: self.log_stamps,
+            record: self.record && !self.no_tap(),
         };
         if o.folder_is_absolute() {
             let f = o.folder.as_deref().unwrap_or("");
@@ -6269,6 +6289,14 @@ impl SessionEditor {
         cx.notify();
     }
 
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn show_logging_for_picture(&mut self, cx: &mut Context<Self>) {
+        self.page = Page::Logging;
+        self.record = true;
+        self.body_scroll.handle.scroll_to_bottom();
+        cx.notify();
+    }
+
     fn choose_picture(&mut self, cx: &mut Context<Self>) {
         let rx = crate::grants::pick(
             gpui::PathPromptOptions {
@@ -6416,7 +6444,7 @@ impl SessionEditor {
             }
             Err(e) => (tr!("→ can't log: {e}", e = e), true),
         };
-        let local_note = (self.kind == Kind::Local && cfg!(windows)).then_some(tr!(
+        let local_note = self.no_tap().then_some(tr!(
             "Local shells can't be logged on Windows yet: their output isn't tapped."
         ));
         div()
@@ -6508,6 +6536,21 @@ impl SessionEditor {
             .child(Self::hint_line(
                 tr!("Only received output is logged, never what you type, so passwords never reach a log. Writes are flushed continuously. Applies to the next connection."),
             ))
+            .when(!self.no_tap(), |d| {
+                d.child(
+                    div().pt_2().child(self.checkbox(
+                        Check::Record,
+                        self.record,
+                        tr!("Record every connection"),
+                        None,
+                        |t| t.record = !t.record,
+                        cx,
+                    )),
+                )
+                .child(Self::hint_line(tr!(
+                    "Each connection becomes a recording that can be played: what the programs show, never your keys. A password that a program shows on the screen is in it. The tab says REC all the time. Applies to the next connection; the command box has Recordings."
+                )))
+            })
             .into_any_element()
     }
 
@@ -8503,7 +8546,7 @@ mod tests {
             use_folders: false,
             pw_fields: false,
             engine_hint: false,
-            code: (false, false, false),
+            code: (false, false, false, false),
             x11: false,
             agent: false,
             own_x: OwnXShape::NotOffered,
@@ -8982,7 +9025,7 @@ mod tests {
                             pw_listed: bit(2),
                             pw_fields: bit(3),
                             engine_hint: bit(4),
-                            code: (bit(3), bit(4), bit(5)),
+                            code: (bit(3), bit(4), bit(5), bit(6)),
                             x11: bit(5),
                             agent: bit(6),
                             own_x: [
@@ -9193,8 +9236,11 @@ mod tests {
                 B::PwCancel,
                 B::CodeSet,
                 B::CodeRemove,
+                B::CodePicture,
+                B::CodeClipboard,
                 B::CodeSave,
                 B::CodeCancel,
+                B::CodeEmpty,
                 B::TlsForget,
                 B::EngineHint,
                 B::PickKey,

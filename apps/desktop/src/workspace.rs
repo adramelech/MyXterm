@@ -10,11 +10,13 @@ use crate::files_panel::{FilesEvent, FilesPanel};
 use crate::keys_view::KeysView;
 use crate::multi_input::{self, Broadcast, Guard, Member, Why};
 use crate::nettools_view::{NettoolsEvent, NettoolsView};
+use crate::recordings_view::RecordingsView;
 use crate::run_on_view::RunOnView;
 use crate::select_text::page_text;
 use crate::session_editor::{EditorEvent, SessionEditor};
 use crate::session_icons::Glyph;
 use crate::splits::Splits;
+use crate::terminal_view::replay_view::ReplayView;
 use crate::terminal_view::{Identity, Launch, PaneAction, TerminalEvent, TerminalView};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
@@ -49,6 +51,8 @@ mod agents_page;
 #[cfg(feature = "agents")]
 #[path = "agents_ws.rs"]
 pub(crate) mod agents_ws;
+#[path = "app_lock.rs"]
+pub(crate) mod app_lock;
 #[path = "backup_page.rs"]
 mod backup_page;
 #[path = "command_bar.rs"]
@@ -84,6 +88,8 @@ mod picture_tests;
 mod rdp_remember_tests;
 #[path = "reach_view.rs"]
 mod reach_view;
+#[path = "recordings_ws.rs"]
+mod recordings_ws;
 #[path = "removed_page.rs"]
 mod removed_page;
 #[cfg(test)]
@@ -112,6 +118,8 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+#[path = "tray_view.rs"]
+pub(crate) mod tray_view;
 use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
@@ -131,12 +139,20 @@ mod tab_menu_view;
 pub(crate) use tab_history::give as give_history;
 #[path = "tab_drag_out.rs"]
 mod tab_drag_out;
+#[path = "tab_groups_view.rs"]
+mod tab_groups_view;
+#[path = "tab_list.rs"]
+mod tab_list;
 #[path = "tab_split_drag.rs"]
 mod tab_split_drag;
 #[path = "tab_window.rs"]
 pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
+#[path = "tiles.rs"]
+mod tiles;
+#[path = "window_restore.rs"]
+mod window_restore;
 pub(crate) use term_settings::colour_sample;
 pub(crate) use term_settings::{picture_fit_labels, picture_strength_labels};
 #[path = "add_many.rs"]
@@ -161,6 +177,10 @@ mod folder_sheet;
 mod ftp_open;
 #[path = "kube_view.rs"]
 mod kube_view;
+#[path = "link_card.rs"]
+pub(crate) mod link_card;
+#[path = "link_programs.rs"]
+mod link_programs;
 #[path = "ssh_files.rs"]
 mod ssh_files;
 #[path = "tab_place.rs"]
@@ -484,7 +504,7 @@ fn cant_take_input() -> &'static str {
 }
 
 /// Panes per tab; beyond this a split is refused (each pane is a PTY + connection).
-const MAX_PANES: usize = 9;
+const MAX_PANES: usize = myxterm_sessions::workspaces::MAX_PANES;
 
 /// The order a tab's tooltip lists its panes (MULTI_HOST_SPLIT.md §2.6, Fable MI-B S8): the PROD ones (`prod[i]`)
 /// first, each group in pane order.
@@ -514,6 +534,8 @@ struct TermTab {
     narrow_warned: bool,
     /// The tmux window this tab shows (TERM-113): its panes are placed by tmux.
     tmux: Option<tmux_tabs::Shown>,
+    /// What the tabs were whose panes are its tiles (TERM-120); empty: an ordinary tab.
+    tiles: Vec<tiles::Home>,
 }
 
 /// A tab's title with its number among the tabs on the same host: "sw-1", "sw-1 (2)".
@@ -550,6 +572,7 @@ impl TermTab {
             area: Default::default(),
             narrow_warned: false,
             tmux: None,
+            tiles: Vec::new(),
         };
         t.fit_splits();
         t
@@ -599,6 +622,9 @@ enum Tab {
     Commander(Entity<CommanderView>),
     /// A remote file to look at (SFTP-004): read into memory over an SSH tab's connection.
     Preview(Entity<crate::preview_view::PreviewView>),
+    /// A recording being played, and the list of recordings (REC-001).
+    Replay(Entity<ReplayView>),
+    Recordings(Entity<RecordingsView>),
     /// A remote desktop in a tab (PROTO-003, experimental): one helper process per tab.
     Rdp(Entity<crate::rdp_view::RdpView>),
     /// VNC in a tab (PROTO-004): one helper process per tab, like RDP.
@@ -650,6 +676,8 @@ impl Tab {
             Tab::RunOn(v) => v.entity_id().as_u64(),
             Tab::Commander(v) => v.entity_id().as_u64(),
             Tab::Preview(v) => v.entity_id().as_u64(),
+            Tab::Replay(v) => v.entity_id().as_u64(),
+            Tab::Recordings(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
             Tab::Vnc(v) => v.entity_id().as_u64(),
             #[cfg(feature = "agents")]
@@ -677,6 +705,8 @@ impl Tab {
             Tab::Cold(_) => tr!(ctx = "tab title", "Not connected").into(),
             Tab::Commander(v) => v.read(cx).title(),
             Tab::Preview(v) => v.read(cx).title(),
+            Tab::Replay(v) => v.read(cx).title(),
+            Tab::Recordings(_) => tr!(ctx = "tab title", "Recordings").into(),
             Tab::Rdp(v) => v.read(cx).title(),
             Tab::Vnc(v) => v.read(cx).title(),
             #[cfg(feature = "agents")]
@@ -700,6 +730,8 @@ impl Tab {
             Tab::Settings | Tab::Updates | Tab::Workspaces | Tab::Cold(_) => None,
             Tab::Commander(v) => Some(v.clone().into()),
             Tab::Preview(v) => Some(v.clone().into()),
+            Tab::Replay(v) => Some(v.clone().into()),
+            Tab::Recordings(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
             Tab::Vnc(v) => Some(v.clone().into()),
             #[cfg(feature = "agents")]
@@ -727,6 +759,8 @@ impl Tab {
             Tab::Cold(t) => t.icon,
             Tab::Commander(v) => v.read(cx).own_kind(cx).map_or("columns", kind_icon),
             Tab::Preview(_) => "eye",
+            Tab::Replay(_) => "play",
+            Tab::Recordings(_) => "record",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
             Tab::Vnc(_) => kind_icon(Kind::Vnc),
             #[cfg(feature = "agents")]
@@ -775,6 +809,8 @@ enum MenuTarget {
     Tab(u64),
     /// The tab strip's empty area and the Hosts tab: new terminal / session / connect.
     Strip,
+    /// The label of a tab group (APP-126).
+    Group(myxterm_tab_groups::GroupId),
     /// The "+" button's menu (issue #356): the strip's commands and these recent saved sessions (ids, captured when
     /// the menu opened, so a session opened meanwhile can't shift a row onto another host).
     Plus(Vec<String>),
@@ -789,6 +825,9 @@ enum MenuTarget {
 const CHECKED_COMMANDS: &[&str] = &[
     "a-copy-mode",
     "a-lock-title",
+    "a-tab-pin",
+    "a-tabs-side",
+    "a-group-fold",
     "a-watch",
     "a-sidebar",
     "a-ssh-config",
@@ -804,6 +843,7 @@ const CHECKED_COMMANDS: &[&str] = &[
     "a-bar-labels",
     "a-multi",
     "a-log",
+    "a-record",
     "a-theme-system",
     "a-theme-dark",
     "a-theme-graphite",
@@ -813,12 +853,13 @@ const CHECKED_COMMANDS: &[&str] = &[
 
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
-const PANE_MENU: [Option<(&str, &str)>; 16] = [
+const PANE_MENU: [Option<(&str, &str)>; 17] = [
     Some(("a-copy", "pm-copy")),
     Some(("a-paste", "pm-paste")),
     None,
     Some(("a-find", "pm-find")),
     Some(("a-save-out", "pm-save")),
+    Some(("a-record", "pm-record")),
     None,
     // Destructive, so in a group of its own (not next to Save output).
     Some(("a-clear", "pm-clear")),
@@ -1117,6 +1158,13 @@ pub struct Workspace {
     /// Custom tab titles (Rename tab…), for the tab's life only. The pill shows it; everything that identifies a host
     /// (PROD plate, band, tooltip, close sheet, identity strip) keeps the real names (TAB_MENU_R1 M7).
     tab_names: std::collections::HashMap<u64, String>,
+    /// Pinned tabs and tab groups of every window (APP-126): tab_groups_view.rs.
+    groups: myxterm_tab_groups::Groups,
+    /// The group whose name is being typed in its label.
+    naming_group: Option<tab_groups_view::GroupNaming>,
+    /// The tabs stand as a list at the side of the window instead of over it, and its width if the user set one.
+    tabs_side: bool,
+    tabs_width: Option<f32>,
     /// Background tabs with output since they were last shown (issue #322): their pill says so until shown.
     new_output: std::collections::HashSet<u64>,
     /// Long commands that ended, programs that wait, panes that went quiet (TERM-145).
@@ -1126,6 +1174,8 @@ pub struct Workspace {
     /// Settings > Terminal: mark the tab, from how many seconds on, and tell the system too.
     alert_mark: bool,
     alert_after: u16,
+    /// APP-110.
+    lock: app_lock::Locking,
     alert_notify: bool,
     /// The tab being renamed inline in its pill.
     renaming: Option<TabRename>,
@@ -1139,6 +1189,7 @@ pub struct Workspace {
     tab_history: bool,
     /// TERM-101: the drop-down terminal, its settings and its key.
     drop: drop_terminal::DropTerminal,
+    tray: tray_view::Tray,
     open_many_cold: bool,
     /// Settings > Hosts > "One-click SOCKS proxy on PROD" (issue #335): ask twice (true) or off.
     pub(super) prod_socks_proxy: bool,
@@ -1265,6 +1316,9 @@ pub struct Workspace {
     external_tools: Vec<crate::app_settings::ExternalTool>,
     /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
     copy_on_select: bool,
+    primary_selection: bool,
+    /// SESS-004: links of other programs that wait.
+    links: link_card::Links,
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
     /// TERM-146: long lines without wrapping, for panes without a switch of their own.
@@ -1828,11 +1882,21 @@ impl Workspace {
             reconnect_after: None,
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
+            groups: Default::default(),
+            naming_group: None,
+            tabs_side: settings.tabs_side,
+            tabs_width: settings.tabs_width.map(f32::from),
             new_output: Default::default(),
             alerts: pane_alerts::PaneAlerts::new(),
             bell: settings.bell,
             alert_mark: settings.alert_mark,
             alert_after: settings.alert_after,
+            lock: app_lock::Locking::new(
+                settings.app_lock_minutes,
+                &settings.app_lock_proven,
+                myxterm_paths::config_dir().filter(|_| !demo),
+                cx,
+            ),
             alert_notify: settings.alert_notify,
             renaming: None,
             wsp: workspaces_view::WsState::new(cx),
@@ -1840,6 +1904,7 @@ impl Workspace {
             connect_restored: settings.connect_restored,
             tab_history: settings.tab_history,
             drop: drop_terminal::DropTerminal::new(&settings),
+            tray: tray_view::Tray::new(settings.tray_icon),
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
@@ -1935,6 +2000,11 @@ impl Workspace {
             copy_on_select: {
                 crate::terminal_view::set_copy_on_select(settings.copy_on_select);
                 settings.copy_on_select
+            },
+            links: Default::default(),
+            primary_selection: {
+                crate::terminal_view::set_primary_selection(settings.primary_selection);
+                settings.primary_selection
             },
             text_pointer: {
                 crate::terminal_view::set_text_pointer(settings.text_pointer);
@@ -2070,6 +2140,7 @@ impl Workspace {
         let sub = cx.observe_window_activation(window, |ws, window, cx| {
             let active = window.is_window_active();
             ws.toast_window_active(active, cx);
+            ws.tray_active(strips::WinId::MAIN, active);
             // Leaving the window (or sleep) ends a two-step include: the second press must follow the first.
             if !active {
                 ws.disarm(cx);
@@ -2204,24 +2275,30 @@ impl Workspace {
             })
             .unwrap_or(true)
         });
+        // Before any tab: its look at the keys comes first.
+        ws.lock_start(cx);
         // TERM-126: the terminal font, size and scheme, before the first pane draws.
         ws.apply_terminal_look(cx);
         ws.push_tab(MAIN_STRIP, Tab::Home);
         ws.activate(0, window, cx);
         // WS-001: the last session's tabs come back cold (nothing connects; local shells start when looked at).
-        if let Some(r) = crate::cli::asked() {
-            ws.wsp.apart = true;
-            ws.open_asked(r, window, cx);
-        } else if !demo {
+        ws.wsp.apart = crate::cli::asked().is_some();
+        if !demo {
             ws.wsp.start = settings.start_workspace.clone();
-            if !ws.after_settings_restart(&settings.after_restart, window, cx)
-                && !ws.open_start_workspace(window, cx)
-                && ws.restore_last
-            {
-                ws.restore_last_session(window, cx);
-            }
+        }
+        let after = settings.after_restart.clone();
+        // APP-110: nothing starts or connects behind the card.
+        if ws.way_in(app_lock::WayIn::Start, cx) == app_lock::Pass::Go {
+            ws.begin(&after, window, cx);
+        } else {
+            ws.lock.start_waits = true;
+            ws.lock_later(move |ws, window, cx| {
+                ws.lock.start_waits = false;
+                ws.begin(&after, window, cx);
+            });
         }
         ws.take_handed(cx);
+        ws.take_links(cx);
         // The Hosts page lists the saved workspaces: read after the first frame. A file that can't be read is said
         // where workspaces are used, not here.
         cx.on_next_frame(window, |ws, _, cx| {
@@ -2231,6 +2308,10 @@ impl Workspace {
             // TERM-101: the drop-down terminal's key, if it has one.
             if ws.drop.on {
                 ws.sync_drop(cx);
+            }
+            // APP-107: the icon, if it is wanted.
+            if ws.tray.on {
+                ws.sync_tray(cx);
             }
             if crate::cli::drop_asked() {
                 ws.drop_toggle(cx);
@@ -3783,6 +3864,10 @@ impl Workspace {
                     ws.follow_pane_focus(view, window, cx);
                     ws.open_palette_with(palette_placeholder(), host, window, cx);
                 }
+                TerminalEvent::OpenAddress(a, how) => {
+                    ws.follow_pane_focus(view, window, cx);
+                    ws.open_address(a, *how, window, cx);
+                }
                 TerminalEvent::Command { text, here } => {
                     let (source, label, prod) = ws.history_source(view, cx);
                     crate::cmd_history::record(text, source, label, prod, here.clone(), cx);
@@ -3831,6 +3916,7 @@ impl Workspace {
         if auto && !self.demo {
             self.start_pane_log(&view, session.as_deref(), forced, cx);
         }
+        self.record_if_wanted(&view, session.as_deref(), cx);
         if matches!(view.read(cx).identity(), Identity::Ssh(t) if !t.is_builtin()) {
             let auto = self.session_files_auto(session.as_deref());
             self.auto_files(&view, None, auto, window, cx);
@@ -5356,7 +5442,7 @@ impl Workspace {
     fn sync_output_watch(&mut self, cx: &mut Context<Self>) {
         self.sync_alerts(cx.active_window().is_some(), cx);
         for s in 0..self.strips.len() {
-            if self.strip_hidden(s) {
+            if self.strip_unseen(s) {
                 continue;
             }
             if let Some(k) = self.tabs.get(self.active_of(s)).map(Tab::key) {
@@ -5474,6 +5560,8 @@ impl Workspace {
             Some(Tab::RunOn(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Preview(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Replay(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Recordings(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -5604,6 +5692,9 @@ impl Workspace {
             self.disarm(cx);
         }
         self.set_active(s, i);
+        if self.tabs_side {
+            self.reveal_in_tab_list(s);
+        }
         // A session edited to PROD since this cold tab was restored: the card starts on its body, not Connect.
         self.refresh_cold_gate(i);
         let key = self.tabs[i].key();
@@ -5635,6 +5726,8 @@ impl Workspace {
             },
             Tab::Commander(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Preview(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Replay(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Recordings(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -6283,6 +6376,7 @@ impl Workspace {
         self.files_ids.retain(|id, _| id.as_u64() != key);
         self.ssh_files.retain(|id, _| id.as_u64() != key);
         self.tab_names.remove(&key);
+        self.groups.forget(key);
         self.tab_bounds.borrow_mut().remove(&key);
         if self.renaming.as_ref().is_some_and(|r| r.key == key) {
             self.renaming = None;
@@ -6555,31 +6649,73 @@ impl Workspace {
                     self.open_entry(&e, false, window, cx);
                 }
             }
-            OpenAs::Telnet => {
-                let host = f.ip.to_string();
-                let term = myxterm_sessions::DEFAULT_TERM;
-                let spec = crate::backends::telnet_spec(&host, f.port, term, (100, 30), None);
-                let identity = Identity::Telnet {
-                    host,
-                    port: f.port,
-                    via: None,
-                };
-                self.open_stream(spec, identity, None, window, cx);
-            }
+            OpenAs::Telnet => self.open_telnet_at(f.ip.to_string(), f.port, window, cx),
             OpenAs::Http | OpenAs::Https => {
                 let scheme = if f.how == OpenAs::Http {
                     "http"
                 } else {
                     "https"
                 };
-                let mut e = myxterm_sessions::entry(&at, "", None, None);
-                e.kind = Kind::Web;
-                e.web.url = format!("{scheme}://{at}/");
-                // Web tabs are told apart by their session; this one is none that is saved.
-                e.id = format!("found:{scheme}:{at}");
-                self.open_web(&e, window, cx);
-                self.web_ids.retain(|_, id| *id != e.id);
+                self.open_web_at(&at, format!("{scheme}://{at}/"), window, cx);
             }
+        }
+    }
+
+    fn open_telnet_at(
+        &mut self,
+        host: String,
+        port: u16,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let term = myxterm_sessions::DEFAULT_TERM;
+        let spec = crate::backends::telnet_spec(&host, port, term, (100, 30), None);
+        let identity = Identity::Telnet {
+            host,
+            port,
+            via: None,
+        };
+        self.open_stream(spec, identity, None, window, cx);
+    }
+
+    /// A web page that belongs to no saved session.
+    fn open_web_at(
+        &mut self,
+        name: &str,
+        url: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let mut e = myxterm_sessions::entry(name, "", None, None);
+        e.kind = Kind::Web;
+        // Web tabs are told apart by their session; this one is none that is saved.
+        e.id = format!("found:{url}");
+        e.web.url = url;
+        self.open_web(&e, window, cx);
+        self.web_ids.retain(|_, id| *id != e.id);
+    }
+
+    /// What the user chose on the card of an address in a terminal's text (TERM-151): exactly the target the card
+    /// showed, and nothing is saved.
+    fn open_address(
+        &mut self,
+        a: &myxterm_terminal::address::Address,
+        how: myxterm_terminal::address::How,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use myxterm_terminal::address::How;
+        match (how, a.port_for(how)) {
+            (How::Telnet, Some(port)) => self.open_telnet_at(a.host.clone(), port, window, cx),
+            (How::Web, _) => self.open_web_at(&a.host, a.target(how), window, cx),
+            (How::Ping, _) => {
+                self.open_nettools(window, cx);
+                if let Some(v) = self.nettools_page() {
+                    v.update(cx, |v, cx| v.fill_ping(&a.host, window, cx));
+                }
+            }
+            // SSH comes as `ConnectTo`: through the connection box.
+            _ => {}
         }
     }
 
@@ -7605,14 +7741,593 @@ impl Workspace {
             .map(|d| self.history_drag_area(d, cx))
     }
 
-    fn tab_bar(&self, s: usize, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
+    /// What the pill of `tab` shows besides its title; `None` for Hosts. `dot`: PROD is a dot (Compact tabs).
+    fn tab_parts(&self, tab: &Tab, dot: bool, cx: &App) -> Option<crate::tab_fit::Parts> {
+        // Multi-input on: the pill's glyph and how many panes receive (findable from other tabs).
+        let multi = match tab {
+            Tab::Terminal(t) if t.broadcast == Broadcast::On => Some(
+                t.panes
+                    .iter()
+                    .filter(|p| self.pane_receives(t, p, cx))
+                    .count(),
+            ),
+            _ => None,
+        };
+        let (panes, exited, waiting, admin) = match tab {
+            Tab::Home => return None,
+            Tab::Terminal(t) => (
+                t.panes.len(),
+                t.panes.iter().all(|p| p.view.read(cx).exited()),
+                // A sign-in card waits in this tab: badge it; the card never takes focus from the active tab.
+                t.panes.iter().any(|p| p.view.read(cx).needs_attention(cx)),
+                // Issue #360: an elevated local shell in any pane; the tag is text, shown at every tab width.
+                t.panes.iter().any(|p| self.pane_is_admin(p, cx)),
+            ),
+            Tab::Cold(t) => (t.saved.panes.len(), false, false, false),
+            // MCP-001: an agent tab with requests waiting carries the WAITING plate.
+            #[cfg(feature = "agents")]
+            Tab::Agent(v) => (1, false, v.read(cx).waiting() > 0, false),
+            // SFTP-110: the sign-in of a files-only tab, as of a terminal.
+            Tab::Commander(v) => match v.read(cx).carrier().map(|p| p.read(cx)) {
+                Some(p) => (1, p.exited(), p.needs_attention(cx), false),
+                None => (1, false, false, false),
+            },
+            _ => (1, false, false, false),
+        };
+        let env = self.tab_env(tab, cx);
+        let prod = env_style(env.as_deref()).is_some_and(|(col, _)| col == color::PROD);
+        let root = matches!(tab, Tab::Terminal(t) if t.panes.iter().any(|p| {
+            p.files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx))
+        }));
+        let locked = matches!(tab, Tab::Terminal(t)
+            if t.panes.iter().any(|p| p.view.read(cx).watch_only()));
+        let recording = matches!(tab, Tab::Terminal(t)
+            if t.panes.iter().any(|p| p.view.read(cx).recording()));
+        Some(crate::tab_fit::Parts {
+            root,
+            locked,
+            recording,
+            panes,
+            prod: match (prod, dot) {
+                (false, _) => crate::tab_fit::Prod::No,
+                (true, false) => crate::tab_fit::Prod::Plate,
+                (true, true) => crate::tab_fit::Prod::Dot,
+            },
+            admin,
+            exited,
+            cold: matches!(tab, Tab::Cold(_)),
+            waiting,
+            multi,
+        })
+    }
+
+    /// The pill of tab `i`: in the tab bar with its least and its wanted width, or as a row of the list at the side.
+    pub(super) fn tab_pill(
+        &self,
+        i: usize,
+        active: bool,
+        widths: Option<(f32, f32)>,
+        front: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<gpui::Stateful<gpui::Div>> {
+        let tab = self.tabs.get(i)?;
+        let size = crate::tab_overflow::tab_size(self.tab_width);
+        let part = self.tab_parts(tab, size.dot, cx);
+        let row = widths.is_none();
+        let pinned = self.groups.is_pinned(tab.key());
+        let in_group =
+            (self.groups.group_of(tab.key())).map(|g| tab_groups_view::colour_role(g.colour));
+        let exited = part.is_some_and(|p| p.exited);
+        let home = matches!(tab, Tab::Home);
+        let waiting = part.is_some_and(|p| p.waiting);
+        let group: gpui::SharedString = format!("tab-{i}").into();
+        let env = self.tab_env(tab, cx);
+        let prod = part.is_some_and(|p| p.prod != crate::tab_fit::Prod::No);
+        let admin = part.is_some_and(|p| p.admin);
+        let root = part.is_some_and(|p| p.root);
+        let locked = part.is_some_and(|p| p.locked);
+        let recording = part.is_some_and(|p| p.recording);
+        let multi = part.and_then(|p| p.multi);
+        let key = tab.key();
+        // Output since this background tab was last shown (issue #322): a brighter title in medium weight and an
+        // accent dot on its icon; neither changes the pill's width, so no tab moves when output arrives.
+        let fresh = !active && self.new_output.contains(&key);
+        // TERM-145: a long command that ended or a program that waits has a mark of its own, in the dot's place.
+        let alert = self.tab_alert(tab).filter(|_| !active);
+        let fresh = fresh || alert.is_some();
+        let look = crate::tab_look::pill(theme::theme(), active, fresh, exited, front);
+        let custom = self.tab_names.get(&key).cloned();
+        let cold = matches!(tab, Tab::Cold(_));
+        // MCP-001 design 1.6: the agent tab's WAITING plate with the count, instead of the sign-in key.
+        #[cfg(feature = "agents")]
+        let agent_waiting = match tab {
+            Tab::Agent(v) => Some(v.read(cx).waiting()),
+            _ => None,
+        };
+        #[cfg(not(feature = "agents"))]
+        let agent_waiting: Option<usize> = None;
+        let (panes, tooltip) = match tab {
+            // A cold tab says it isn't connected in words and glyph, not only in colour (R1 Q9).
+            Tab::Cold(t) => (t.saved.panes.len(), Some(self.cold_tooltip(t))),
+            Tab::Terminal(t) if t.panes.len() > 1 => (t.panes.len(), Some(self.tab_tooltip(t, cx))),
+            // A renamed tab's tooltip keeps the real name (TAB_MENU_R1 M7).
+            Tab::Terminal(t) if custom.is_some() => (1, Some(self.tab_tooltip(t, cx))),
+            // TAB_LOOK_R1 M3: the title may be the host alone; here is always who too.
+            Tab::Terminal(t) => (1, Some(self.one_pane_tooltip(tab, t, cx))),
+            // The full name of a tab too narrow for it (issue #358).
+            _ => (1, Some(self.tab_title(tab, cx))),
+        };
+        // Compact tabs show PROD as a dot: the tooltip says it in words (issue #358).
+        let tooltip = tooltip.map(|t| {
+            if size.dot && prod {
+                format!("{t}\n{}", env_label(env.as_deref().unwrap_or_default()))
+            } else {
+                t
+            }
+        });
+        // The mark in words too, not only in colour (issue #322).
+        let tooltip = tooltip.map(|t| {
+            if alert.is_some() {
+                format!("{t}\n{}", self.tab_alert_lines(tab).join("\n"))
+            } else if fresh {
+                format!("{t}\n{}", new_output_label())
+            } else {
+                t
+            }
+        });
+        // Multi-input in words: the glyph and count say it in the pill (MULTI_HOST_SPLIT.md §3b).
+        // The active tab says where the focused pane's typing goes (the strip's own sentence, A1 review M3); a
+        // background tab has no typing, only a group (Fable A2 review M2).
+        let tooltip = tooltip.map(|t| match tab {
+            Tab::Terminal(term) => match self.pill_multi_input(term, active, cx) {
+                Some(line) => format!("{t}\n{line}"),
+                None => t,
+            },
+            _ => t,
+        });
+        // The menu is about this tab (it may not be the active one): show it (TAB_MENU_R1 M8).
+        // (The strip menu is about no tab, so nothing is marked for it.)
+        let targeted =
+            matches!(self.menu.as_ref().map(|m| &m.target), Some(MenuTarget::Tab(k)) if *k == key);
+        let renaming = self
+            .renaming
+            .as_ref()
+            .filter(|r| r.key == key)
+            .map(|r| r.input.clone());
+        let bounds = self.tab_bounds.clone();
+        let is_renaming = renaming.is_some();
+        let shown = custom.unwrap_or_else(|| self.shown_title(tab, cx));
+        let custom_title_for_drag = shown.clone();
+        let mut t = focusable_flat(div().id(("tab", i)))
+            .debug_selector(move || format!("tab-pill-{i}"))
+            .group(group.clone())
+            .relative()
+            .h(px(28.0))
+            .flex()
+            .items_center()
+            .rounded(px(size::R_MD))
+            .overflow_hidden()
+            .cursor_pointer()
+            .text_size(px(size::UI_TEXT))
+            // TAB_LOOK_R1 §1 (`tab_look`): fill, border, mark and weight tell the active tab; no shadow in any theme.
+            .text_color(c(look.title))
+            .when_some(look.fill, |d, role| d.bg(c(role)))
+            .when_some(look.border, |d, role| d.border_1().border_color(c(role)))
+            .when_some(look.mark, |d, (role, h)| {
+                d.child(
+                    div()
+                        .debug_selector(move || format!("tab-mark-{i}"))
+                        .absolute()
+                        .bottom_0()
+                        .left(px(if home {
+                            crate::tab_look::MARK_LEFT_HOME
+                        } else {
+                            crate::tab_look::MARK_LEFT
+                        }))
+                        .right(px(crate::tab_look::MARK_RIGHT))
+                        .h(px(h))
+                        .rounded(px(1.0))
+                        .bg(c(role)),
+                )
+            })
+            // The tab's group: a line in its colour (its name is on the label before it).
+            .when_some(in_group, |d, role| {
+                d.child(
+                    div()
+                        .debug_selector(move || format!("tab-group-line-{i}"))
+                        .absolute()
+                        .bg(c(role))
+                        .map(|d| {
+                            if row {
+                                d.left_0().top_0().bottom_0().w(px(2.0))
+                            } else {
+                                d.top_0().left(px(6.0)).right(px(6.0)).h(px(2.0))
+                            }
+                        }),
+                )
+            })
+            .when(!active, |d| {
+                d.hover(|s| s.bg(c(color::HOVER)).text_color(c(color::TEXT)))
+            })
+            .when(targeted, |d| {
+                d.bg(c(color::HOVER))
+                    .text_color(c(color::TEXT))
+                    .shadow(theme::focus_ring())
+            })
+            // Where the pill is, for a menu opened from the keyboard (drawn tabs only).
+            .child(
+                gpui::canvas(
+                    move |b, _, _| {
+                        bounds.borrow_mut().insert(key, b);
+                    },
+                    |_, _, _, _| {},
+                )
+                .absolute()
+                .size_full(),
+            )
+            .on_click(cx.listener(move |ws, _, window, cx| ws.activate(i, window, cx)))
+            // Right-click: the tab's menu, without activating the tab (TAB_MENU_R1); on Hosts, the strip's.
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
+                    let target = if home {
+                        MenuTarget::Strip
+                    } else {
+                        MenuTarget::Tab(key)
+                    };
+                    ws.open_tab_menu(target, ev.position, false, window, cx);
+                    cx.stop_propagation();
+                }),
+            )
+            // Shift+F10 (bound to "actions") and the Menu key on a focused tab open the same menu (UI_SPEC §6).
+            .on_action(cx.listener(move |ws, _: &SessionActions, window, cx| {
+                ws.open_tab_menu_by_key(key, window, cx);
+            }))
+            .on_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
+                let k = &ev.keystroke;
+                if k.modifiers.modified() {
+                    return;
+                }
+                match k.key.as_str() {
+                    "menu" | "contextmenu" | "apps" => ws.open_tab_menu_by_key(key, window, cx),
+                    "f2" if !home => ws.start_tab_rename(key, window, cx),
+                    _ => return,
+                }
+                cx.stop_propagation();
+            }))
+            // Drag along the strip to reorder (owner request 2026-12-01). The marker is an accent edge on the side the
+            // tab will land; a drop outside the strip does nothing. Hosts neither moves nor takes a drop.
+            .when(!home && !is_renaming, |d| {
+                let title: gpui::SharedString = custom_title_for_drag.clone().into();
+                let this = cx.weak_entity();
+                d.on_drag(
+                    tab_menu_view::DraggedTab {
+                        key,
+                        from: i,
+                        title,
+                    },
+                    move |v, _, _, cx| {
+                        let _ = this.update(cx, |ws, cx| ws.tab_drag_started(key, cx));
+                        cx.new(|_| tab_menu_view::TabChip(v.title.clone()))
+                    },
+                )
+            })
+            .when(!home, |d| {
+                d.on_drag_move(cx.listener(
+                    move |ws, ev: &gpui::DragMoveEvent<tab_menu_view::DraggedTab>, _, cx| {
+                        let inside = ev.bounds.contains(&ev.event.position);
+                        ws.tab_drag_on_pill(key, inside, cx);
+                    },
+                ))
+                .drag_over::<tab_menu_view::DraggedTab>(move |style, dragged, _, _| {
+                    if dragged.key == key {
+                        style
+                    } else {
+                        drop_edge(style, dragged.from < i, !row)
+                    }
+                })
+                .on_drop(
+                    cx.listener(move |ws, d: &tab_menu_view::DraggedTab, _, cx| {
+                        ws.drop_tab(d, i, cx);
+                    }),
+                )
+                .drag_over::<tab_groups_view::DraggedGroup>(move |style, d, _, _| {
+                    drop_edge(style, d.from < i, !row)
+                })
+                .on_drop(cx.listener(
+                    move |ws, d: &tab_groups_view::DraggedGroup, _, cx| {
+                        ws.drop_group(d, Some(i), cx);
+                    },
+                ))
+            })
+            .when(!home, |d| {
+                // Middle-click closes, through the same close guard as every close.
+                d.on_mouse_down(
+                    MouseButton::Middle,
+                    cx.listener(move |ws, _, window, cx| {
+                        // Not a pinned tab: it takes more than one slip of the wheel (APP-126).
+                        if let Some(i) = ws.tab_index(key)
+                            && !ws.groups.is_pinned(key)
+                        {
+                            ws.request_close(vec![i], window, cx);
+                        }
+                        cx.stop_propagation();
+                    }),
+                )
+            });
+        if home {
+            // Pinned Hosts tab: icon only, never closes (DES-004 §3.2).
+            t = t
+                .map(|d| if row { d.w_full() } else { d.w(px(32.0)) })
+                .flex_none()
+                .justify_center()
+                .child(icon(
+                    "home",
+                    16.0,
+                    if active {
+                        color::TEXT
+                    } else {
+                        color::TEXT_TERTIARY
+                    },
+                ));
+        } else {
+            // A pinned tab has the pin where the others have the close button; a click lets it go.
+            let pin = div()
+                .id(("tab-pin", i))
+                .debug_selector(move || format!("tab-pin-{i}"))
+                .size(px(18.0))
+                .flex()
+                .items_center()
+                .justify_center()
+                .flex_none()
+                .rounded(px(size::R_SM))
+                .hover(|s| s.bg(c(color::HOVER)))
+                .tooltip(crate::files_panel::tip(
+                    crate::tab_menu::pin_label(true),
+                    crate::keybinds::short_caps("a-tab-pin"),
+                ))
+                .on_click(cx.listener(move |ws, _, _, cx| {
+                    cx.stop_propagation();
+                    if let Some(i) = ws.tab_index(key) {
+                        ws.toggle_pin(i, cx);
+                    }
+                }))
+                .child(icon("pin", 12.0, color::TEXT_TERTIARY))
+                .into_any_element();
+            let close = div()
+                .id(("tab-close", i))
+                .size(px(18.0))
+                .flex()
+                .items_center()
+                .justify_center()
+                .flex_none()
+                .rounded(px(size::R_SM))
+                .hover(|s| s.bg(c(color::HOVER)))
+                .when(!look.close, |d| {
+                    d.invisible().group_hover(group.clone(), |s| s.visible())
+                })
+                // A background tab's title has the button's place too, until the pointer is on the tab.
+                .when(
+                    !look.close && !targeted && part.is_some_and(|p| p.plain()),
+                    |d| d.absolute().right(px(6.0)).top(px(5.0)).bg(c(color::HOVER)),
+                )
+                .on_click(cx.listener(move |ws, _, window, cx| {
+                    cx.stop_propagation();
+                    ws.request_close(vec![i], window, cx);
+                }))
+                .child(icon("close", 12.0, color::TEXT_TERTIARY));
+            t = t
+                .map(|d| match widths {
+                    // BUG-146: never narrower than the badges and the close button need; the title gives way.
+                    Some((min_w, w)) => d
+                        .w(px(w))
+                        .min_w(px(min_w))
+                        .flex_shrink(1.0)
+                        .when(is_renaming, |d| d.min_w(px(180.0)).flex_none()),
+                    None => d.w_full(),
+                })
+                .pl(px(12.0))
+                .pr(px(6.0))
+                .gap(px(6.0))
+                .children(
+                    band(env.as_deref(), true)
+                        .or_else(|| admin.then(|| admin_band(true)))
+                        .map(|b| {
+                            div()
+                                .absolute()
+                                .left(px(4.0))
+                                .top(px(6.0))
+                                .bottom(px(6.0))
+                                .rounded(px(2.0))
+                                .overflow_hidden()
+                                .child(b)
+                        }),
+                )
+                .child(
+                    div()
+                        .relative()
+                        .flex_none()
+                        .child(icon(tab.icon(cx), 16.0, look.glyph))
+                        .children(alert.map(|a| pane_alerts::mark(i, a)))
+                        .when(fresh && alert.is_none(), |d| d.child(new_output_dot(i))),
+                )
+                .child(match renaming {
+                    // Inline rename: the field fills the title's place; Enter commits, Esc cancels.
+                    Some(input) => div()
+                        .flex_1()
+                        .min_w(px(120.0))
+                        .h(px(22.0))
+                        .px_1()
+                        .rounded(px(size::R_SM))
+                        .border_1()
+                        .border_color(c(color::ACCENT))
+                        .bg(c(crate::text_input::field_fill(theme::theme())))
+                        .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
+                            match ev.keystroke.key.as_str() {
+                                "enter" => ws.end_tab_rename(true, true, window, cx),
+                                "escape" => ws.end_tab_rename(false, true, window, cx),
+                                _ => return,
+                            }
+                            cx.stop_propagation();
+                        }))
+                        .child(input)
+                        .into_any_element(),
+                    None => div()
+                        .flex_1()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .font_weight(look.weight)
+                        // Ended: quiet also under the pointer.
+                        .when(exited, |d| d.text_color(c(look.title)))
+                        .child(shown)
+                        .into_any_element(),
+                })
+                // R3 T6: the pane count is a quiet chip, not "+1" in the title (that read as unread count).
+                .when(panes > 1, |d| d.child(count_chip(panes)))
+                .when(prod && !size.dot, |d| {
+                    d.child(plate("PROD".into(), color::PROD, false))
+                })
+                // Tab width Compact (issue #358): the label is a dot; the band and the identity strip stay.
+                .when(prod && size.dot, |d| {
+                    d.child(
+                        div()
+                            .debug_selector(move || format!("tab-prod-dot-{i}"))
+                            .size(px(8.0))
+                            .flex_none()
+                            .rounded_full()
+                            .bg(c(color::PROD)),
+                    )
+                })
+                .when(admin, |d| {
+                    d.child(admin_plate().debug_selector(move || format!("tab-admin-{i}")))
+                })
+                .when(locked, |d| {
+                    d.child(
+                        plate(crate::terminal_view::LOCKED_TAG.into(), color::WARN, false)
+                            .debug_selector(move || format!("tab-locked-{i}")),
+                    )
+                })
+                .when(recording, |d| {
+                    d.child(
+                        plate(
+                            crate::strip_fit::words::recording().into(),
+                            color::WARN,
+                            false,
+                        )
+                        .debug_selector(move || format!("tab-recording-{i}")),
+                    )
+                })
+                .when(root, |d| {
+                    use crate::files_panel::as_root::{TAB_TAG, root_plate};
+                    d.child(
+                        root_plate(TAB_TAG.into()).debug_selector(move || format!("tab-root-{i}")),
+                    )
+                })
+                .when(exited, |d| {
+                    d.child(icon("disconnected", 14.0, color::TEXT_TERTIARY))
+                })
+                .when(cold, |d| d.child(icon("plug", 12.0, color::TEXT_SECONDARY)))
+                .when(waiting && agent_waiting.is_none(), |d| {
+                    d.child(icon("key", 12.0, color::WARN))
+                })
+                .when_some(agent_waiting.filter(|n| *n > 0), |d, n| {
+                    d.child(
+                        // l10n: not-ui plate
+                        plate(format!("WAITING {n}"), color::WARN, true)
+                            .debug_selector(move || format!("tab-agent-waiting-{i}")),
+                    )
+                })
+                .when_some(multi, |d, r| {
+                    d.child(
+                        div()
+                            .debug_selector(move || format!("tab-mi-{i}"))
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .gap(px(crate::tab_fit::MULTI_GAP))
+                            .text_size(px(size::TAG))
+                            .font_family(theme::MONO_FONT)
+                            .text_color(c(color::BROADCAST))
+                            .child(icon("multi-input", 12.0, color::BROADCAST))
+                            .child(r.to_string()),
+                    )
+                })
+                .child(if pinned {
+                    pin
+                } else {
+                    close.into_any_element()
+                })
+                .when_some(tooltip, |d, text| {
+                    d.tooltip(crate::files_panel::tip(text, &[]))
+                });
+        }
+        Some(t)
+    }
+
+    /// "+" and its arrow.
+    pub(super) fn plus_buttons(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let (plus_tip, plus_keys) = self.plus_tooltip();
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .child(
+                focusable_flat(div().id("new-tab").debug_selector(|| "new-tab".into()))
+                    .flex_none()
+                    .size(px(crate::tab_overflow::NEW_TAB_W))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(size::R_MD))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(c(color::HOVER)))
+                    .on_click(cx.listener(|ws, ev, window, cx| ws.plus_click(ev, window, cx)))
+                    // Issue #356: the right click offers every way to open a tab, as the arrow does.
+                    .on_mouse_down(
+                        MouseButton::Right,
+                        cx.listener(|ws, ev: &MouseDownEvent, window, cx| {
+                            cx.stop_propagation();
+                            ws.open_plus_menu(ev.position, false, window, cx);
+                        }),
+                    )
+                    // Says what it opens (the setting), never a guess.
+                    .tooltip(crate::files_panel::tip(plus_tip, plus_keys))
+                    .child(icon("plus", 16.0, color::TEXT_SECONDARY)),
+            )
+            .children(self.plus_has_arrow().then(|| {
+                focusable_flat(
+                    div()
+                        .id("new-tab-menu")
+                        .debug_selector(|| "new-tab-menu".into()),
+                )
+                .flex_none()
+                .w(px(crate::tab_overflow::PLUS_MENU_W))
+                .h(px(28.0))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(size::R_MD))
+                .cursor_pointer()
+                .hover(|s| s.bg(c(color::HOVER)))
+                .on_click(cx.listener(|ws, ev, window, cx| ws.plus_menu_click(ev, window, cx)))
+                .tooltip(crate::files_panel::tip(
+                    tr!("Open a terminal, a new session, or a recent saved session"),
+                    &[],
+                ))
+                .child(icon("chevron-down", 12.0, color::TEXT_TERTIARY))
+            }))
+    }
+
+    fn tab_bar(&self, s: usize, window: &Window, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        use myxterm_tab_groups::Item;
         // DES-007 §5.3: inset pills, 4 px apart, no accent line. R3 T5: a 1 × 14 divider in the gap between two
         // inactive, unhovered tabs, so fixed-width inactive tabs still read as separate targets.
         let front = window.is_window_active();
-        // This window's tabs (issue #342): indices below are into `tabs`; `parts` and `mins` count from `base`.
+        // This window's tabs (issue #342): indices below are into `tabs`, those of an `Item` count from `base`.
         let range = self.strip_range(s);
         let base = range.start;
-        let n_tabs = range.len();
         let active_tab = self.active_of(s);
         // Refilled by the drawn pills' prepaint: a tab that moved into the overflow list has no position. Only this
         // window's pills: another window's are drawn by its own frame.
@@ -7633,496 +8348,115 @@ impl Workspace {
             .border_b_1()
             .border_color(c(color::SEPARATOR))
             .pl(px(self.tab_bar_lead(s)));
+        if self.tabs_drawn_at_side() {
+            // The tabs are in the list. A bar is left where the window is moved by it and has its buttons there.
+            let needed = s != MAIN_STRIP || !self.bar_pinned;
+            return needed.then(|| bar.child(self.tab_bar_tail(window, cx)));
+        }
         // APP_REVIEW_R1 #6: when the tabs don't fit at their minimum width, draw the ones that do (always the active
         // tab and Hosts) and a trailing "N open" button that lists them all.
-        let size = crate::tab_overflow::tab_size(self.tab_width);
+        // What the bar shows: the tabs, and a label before each group (APP-126).
+        let items = self.strip_items(s);
         // What each pill shows besides its title, and so the least it is drawn in (BUG-146): its badges whole, the
         // title ellipsized. The Hosts tab has its own fixed width.
-        let parts: Vec<Option<crate::tab_fit::Parts>> = self.tabs[range.clone()]
+        let size = crate::tab_overflow::tab_size(self.tab_width);
+        let mins: Vec<f32> = items
             .iter()
-            .map(|tab| {
-                // Multi-input on: the pill's glyph and how many panes receive (findable from other tabs).
-                let multi = match tab {
-                    Tab::Terminal(t) if t.broadcast == Broadcast::On => Some(
-                        t.panes
-                            .iter()
-                            .filter(|p| self.pane_receives(t, p, cx))
-                            .count(),
-                    ),
-                    _ => None,
-                };
-                let (panes, exited, waiting, admin) = match tab {
-                    Tab::Home => return None,
-                    Tab::Terminal(t) => (
-                        t.panes.len(),
-                        t.panes.iter().all(|p| p.view.read(cx).exited()),
-                        // A sign-in card waits in this tab: badge it; the card never takes focus from the active tab.
-                        t.panes.iter().any(|p| p.view.read(cx).needs_attention(cx)),
-                        // Issue #360: an elevated local shell in any pane; the tag is text, shown at every tab width.
-                        t.panes.iter().any(|p| self.pane_is_admin(p, cx)),
-                    ),
-                    Tab::Cold(t) => (t.saved.panes.len(), false, false, false),
-                    // MCP-001: an agent tab with requests waiting carries the WAITING plate.
-                    #[cfg(feature = "agents")]
-                    Tab::Agent(v) => (1, false, v.read(cx).waiting() > 0, false),
-                    // SFTP-110: the sign-in of a files-only tab, as of a terminal.
-                    Tab::Commander(v) => match v.read(cx).carrier().map(|p| p.read(cx)) {
-                        Some(p) => (1, p.exited(), p.needs_attention(cx), false),
-                        None => (1, false, false, false),
-                    },
-                    _ => (1, false, false, false),
-                };
-                let env = self.tab_env(tab, cx);
-                let prod = env_style(env.as_deref()).is_some_and(|(col, _)| col == color::PROD);
-                let root = matches!(tab, Tab::Terminal(t) if t.panes.iter().any(|p| {
-                    p.files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx))
-                }));
-                let locked = matches!(tab, Tab::Terminal(t)
-                    if t.panes.iter().any(|p| p.view.read(cx).watch_only()));
-                Some(crate::tab_fit::Parts {
-                    root,
-                    locked,
-                    panes,
-                    prod: match (prod, size.dot) {
-                        (false, _) => crate::tab_fit::Prod::No,
-                        (true, false) => crate::tab_fit::Prod::Plate,
-                        (true, true) => crate::tab_fit::Prod::Dot,
-                    },
-                    admin,
-                    exited,
-                    cold: matches!(tab, Tab::Cold(_)),
-                    waiting,
-                    multi,
-                })
+            .map(|item| {
+                let mut m = crate::strip_fit::Shaper { window };
+                match item {
+                    Item::Label(id) => self.group_label_w(*id, s, &mut m, cx),
+                    Item::Tab(l) => (self.tabs.get(base + l))
+                        .and_then(|t| self.tab_parts(t, size.dot, cx))
+                        .map_or(crate::tab_overflow::HOME_W, |p| {
+                            crate::tab_fit::min_width(&mut m, size.min, &p)
+                        }),
+                }
             })
             .collect();
-        let mins: Vec<f32> = {
-            let mut m = crate::strip_fit::Shaper { window };
-            parts
-                .iter()
-                .map(|p| {
-                    p.as_ref().map_or(crate::tab_overflow::HOME_W, |p| {
-                        crate::tab_fit::min_width(&mut m, size.min, p)
-                    })
-                })
-                .collect()
-        };
-        let order: Vec<usize> = {
+        let at = |i: usize| items.iter().position(|x| *x == Item::Tab(i - base));
+        let avail = f32::from(window.viewport_size().width) - self.sidebar_space(window);
+        let home = (range.clone())
+            .find(|i| matches!(self.tabs.get(*i), Some(Tab::Home)))
+            .and_then(at);
+        let fixed = {
             use crate::tab_overflow as ov;
-            let avail = f32::from(window.viewport_size().width) - self.sidebar_space(window);
             let lead = self.tab_bar_lead(s);
-            let home = self.tabs[range.clone()]
-                .iter()
-                .position(|t| matches!(t, Tab::Home));
-            let fixed = lead
-                + home.map_or(0.0, |_| ov::HOME_W + ov::TAB_GAP)
+            lead + home.map_or(0.0, |_| ov::HOME_W + ov::TAB_GAP)
                 + ov::NEW_TAB_W
                 + if self.plus_has_arrow() {
                     ov::PLUS_MENU_W
                 } else {
                     0.0
                 }
-                + self.tab_bar_tail_w(window);
-            ov::plan(&mins, home, active_tab.saturating_sub(base), avail, fixed)
-                .unwrap_or_else(|| (0..n_tabs).collect())
-                .into_iter()
-                .map(|l| l + base)
-                .collect()
+                + self.tab_bar_tail_w(window)
         };
-        let open_tabs = self.tabs[range.clone()]
-            .iter()
-            .filter(|t| !matches!(t, Tab::Home))
+        let order: Vec<usize> = {
+            let active = Some(active_tab).filter(|i| range.contains(i)).and_then(at);
+            crate::tab_overflow::plan(&mins, home, active.unwrap_or(0), avail, fixed)
+                .unwrap_or_else(|| (0..items.len()).collect())
+        };
+        // What is left goes to the names that need it. Their width is that of the session's own name in the active
+        // tab's weight: no title from the other side and no output ever moves a tab.
+        let widths: Vec<f32> = {
+            let mut taken = fixed;
+            if order.len() < items.len() {
+                taken += crate::tab_overflow::OVERFLOW_W;
+            }
+            let rooms: Vec<crate::tab_fit::Room> = (order.iter())
+                .map(|&n| {
+                    let tab = match items[n] {
+                        Item::Tab(l) => self.tabs.get(base + l),
+                        Item::Label(_) => None,
+                    };
+                    if matches!(tab, Some(Tab::Home)) {
+                        return Default::default();
+                    }
+                    taken += crate::tab_overflow::TAB_GAP;
+                    let Some((t, p)) =
+                        tab.and_then(|t| Some((t, self.tab_parts(t, size.dot, cx)?)))
+                    else {
+                        return crate::tab_fit::Room::fixed(mins[n]);
+                    };
+                    use crate::strip_fit::Measure as _;
+                    let mut m = crate::strip_fit::Shaper { window };
+                    let face = crate::strip_fit::Face::Semibold;
+                    let title = match self.tab_names.get(&t.key()) {
+                        Some(name) => m.width(name, face, size::UI_TEXT),
+                        None => m.width(&self.tab_title(t, cx), face, size::UI_TEXT),
+                    };
+                    crate::tab_fit::Room::of(&mut m, &size, mins[n], &p, title)
+                })
+                .collect();
+            let mut out = vec![0.0; rooms.len()];
+            crate::tab_fit::share(&rooms, avail - taken, &mut out);
+            out
+        };
+        let real = |i: usize| !matches!(self.tabs.get(i), Some(Tab::Home));
+        let open_tabs = range.clone().filter(|i| real(*i)).count();
+        let shown_tabs = (order.iter())
+            .filter(|k| matches!(items[**k], Item::Tab(l) if real(base + l)))
             .count();
-        let shown_tabs = order
-            .iter()
-            .filter(|i| !matches!(self.tabs.get(**i), Some(Tab::Home)))
-            .count();
-        let overflow = shown_tabs < open_tabs;
-        for (k, &i) in order.iter().enumerate() {
-            let Some(tab) = self.tabs.get(i) else {
+        let overflow = order.len() < items.len();
+        for (k, &n) in order.iter().enumerate() {
+            let i = match items[n] {
+                Item::Tab(l) => base + l,
+                Item::Label(id) => {
+                    bar = bar
+                        .children(self.group_label(id, s, false, cx))
+                        .child(div().w(px(crate::tab_overflow::TAB_GAP)).flex_none());
+                    continue;
+                }
+            };
+            let next = order.get(k + 1).and_then(|n| match items[*n] {
+                Item::Tab(l) => Some(base + l),
+                Item::Label(_) => None,
+            });
+            let active = i == active_tab;
+            let group: gpui::SharedString = format!("tab-{i}").into();
+            let Some(t) = self.tab_pill(i, active, Some((mins[n], widths[k])), front, cx) else {
                 continue;
             };
-            let next = order.get(k + 1).copied();
-            let active = i == active_tab;
-            let part = parts.get(i - base).copied().flatten();
-            let exited = part.is_some_and(|p| p.exited);
-            let home = matches!(tab, Tab::Home);
-            let waiting = part.is_some_and(|p| p.waiting);
-            let group: gpui::SharedString = format!("tab-{i}").into();
-            let env = self.tab_env(tab, cx);
-            let prod = part.is_some_and(|p| p.prod != crate::tab_fit::Prod::No);
-            let admin = part.is_some_and(|p| p.admin);
-            let root = part.is_some_and(|p| p.root);
-            let locked = part.is_some_and(|p| p.locked);
-            let multi = part.and_then(|p| p.multi);
-            let min_w = mins.get(i - base).copied().unwrap_or(size.min);
-            let key = tab.key();
-            // Output since this background tab was last shown (issue #322): a brighter title in medium weight and an
-            // accent dot on its icon; neither changes the pill's width, so no tab moves when output arrives.
-            let fresh = !active && self.new_output.contains(&key);
-            // TERM-145: a long command that ended or a program that waits has a mark of its own, in the dot's place.
-            let alert = self.tab_alert(tab).filter(|_| !active);
-            let fresh = fresh || alert.is_some();
-            let look = crate::tab_look::pill(theme::theme(), active, fresh, exited, front);
-            let custom = self.tab_names.get(&key).cloned();
-            let cold = matches!(tab, Tab::Cold(_));
-            // MCP-001 design 1.6: the agent tab's WAITING plate with the count, instead of the sign-in key.
-            #[cfg(feature = "agents")]
-            let agent_waiting = match tab {
-                Tab::Agent(v) => Some(v.read(cx).waiting()),
-                _ => None,
-            };
-            #[cfg(not(feature = "agents"))]
-            let agent_waiting: Option<usize> = None;
-            let (panes, tooltip) = match tab {
-                // A cold tab says it isn't connected in words and glyph, not only in colour (R1 Q9).
-                Tab::Cold(t) => (t.saved.panes.len(), Some(self.cold_tooltip(t))),
-                Tab::Terminal(t) if t.panes.len() > 1 => {
-                    (t.panes.len(), Some(self.tab_tooltip(t, cx)))
-                }
-                // A renamed tab's tooltip keeps the real name (TAB_MENU_R1 M7).
-                Tab::Terminal(t) if custom.is_some() => (1, Some(self.tab_tooltip(t, cx))),
-                // TAB_LOOK_R1 M3: the title may be the host alone; here is always who too.
-                Tab::Terminal(t) => (1, Some(self.one_pane_tooltip(tab, t, cx))),
-                // The full name of a tab too narrow for it (issue #358).
-                _ => (1, Some(self.tab_title(tab, cx))),
-            };
-            // Compact tabs show PROD as a dot: the tooltip says it in words (issue #358).
-            let tooltip = tooltip.map(|t| {
-                if size.dot && prod {
-                    format!("{t}\n{}", env_label(env.as_deref().unwrap_or_default()))
-                } else {
-                    t
-                }
-            });
-            // The mark in words too, not only in colour (issue #322).
-            let tooltip = tooltip.map(|t| {
-                if alert.is_some() {
-                    format!("{t}\n{}", self.tab_alert_lines(tab).join("\n"))
-                } else if fresh {
-                    format!("{t}\n{}", new_output_label())
-                } else {
-                    t
-                }
-            });
-            // Multi-input in words: the glyph and count say it in the pill (MULTI_HOST_SPLIT.md §3b).
-            // The active tab says where the focused pane's typing goes (the strip's own sentence, A1 review M3); a
-            // background tab has no typing, only a group (Fable A2 review M2).
-            let tooltip = tooltip.map(|t| match tab {
-                Tab::Terminal(term) => match self.pill_multi_input(term, active, cx) {
-                    Some(line) => format!("{t}\n{line}"),
-                    None => t,
-                },
-                _ => t,
-            });
-            // The menu is about this tab (it may not be the active one): show it (TAB_MENU_R1 M8).
-            // (The strip menu is about no tab, so nothing is marked for it.)
-            let targeted = matches!(self.menu.as_ref().map(|m| &m.target), Some(MenuTarget::Tab(k)) if *k == key);
-            let renaming = self
-                .renaming
-                .as_ref()
-                .filter(|r| r.key == key)
-                .map(|r| r.input.clone());
-            let bounds = self.tab_bounds.clone();
-            let is_renaming = renaming.is_some();
-            let shown = custom.unwrap_or_else(|| self.shown_title(tab, cx));
-            let custom_title_for_drag = shown.clone();
-            let mut t = focusable_flat(div().id(("tab", i)))
-                .debug_selector(move || format!("tab-pill-{i}"))
-                .group(group.clone())
-                .relative()
-                .h(px(28.0))
-                .flex()
-                .items_center()
-                .rounded(px(size::R_MD))
-                .overflow_hidden()
-                .cursor_pointer()
-                .text_size(px(size::UI_TEXT))
-                // TAB_LOOK_R1 §1 (`tab_look`): fill, border, mark and weight tell the active tab; no shadow in any theme.
-                .text_color(c(look.title))
-                .when_some(look.fill, |d, role| d.bg(c(role)))
-                .when_some(look.border, |d, role| d.border_1().border_color(c(role)))
-                .when_some(look.mark, |d, (role, h)| {
-                    d.child(
-                        div()
-                            .debug_selector(move || format!("tab-mark-{i}"))
-                            .absolute()
-                            .bottom_0()
-                            .left(px(if home {
-                                crate::tab_look::MARK_LEFT_HOME
-                            } else {
-                                crate::tab_look::MARK_LEFT
-                            }))
-                            .right(px(crate::tab_look::MARK_RIGHT))
-                            .h(px(h))
-                            .rounded(px(1.0))
-                            .bg(c(role)),
-                    )
-                })
-                .when(!active, |d| {
-                    d.hover(|s| s.bg(c(color::HOVER)).text_color(c(color::TEXT)))
-                })
-                .when(targeted, |d| {
-                    d.bg(c(color::HOVER))
-                        .text_color(c(color::TEXT))
-                        .shadow(theme::focus_ring())
-                })
-                // Where the pill is, for a menu opened from the keyboard (drawn tabs only).
-                .child(
-                    gpui::canvas(
-                        move |b, _, _| {
-                            bounds.borrow_mut().insert(key, b);
-                        },
-                        |_, _, _, _| {},
-                    )
-                    .absolute()
-                    .size_full(),
-                )
-                .on_click(cx.listener(move |ws, _, window, cx| ws.activate(i, window, cx)))
-                // Right-click: the tab's menu, without activating the tab (TAB_MENU_R1); on Hosts, the strip's.
-                .on_mouse_down(
-                    MouseButton::Right,
-                    cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
-                        let target = if home {
-                            MenuTarget::Strip
-                        } else {
-                            MenuTarget::Tab(key)
-                        };
-                        ws.open_tab_menu(target, ev.position, false, window, cx);
-                        cx.stop_propagation();
-                    }),
-                )
-                // Shift+F10 (bound to "actions") and the Menu key on a focused tab open the same menu (UI_SPEC §6).
-                .on_action(cx.listener(move |ws, _: &SessionActions, window, cx| {
-                    ws.open_tab_menu_by_key(key, window, cx);
-                }))
-                .on_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
-                    let k = &ev.keystroke;
-                    if k.modifiers.modified() {
-                        return;
-                    }
-                    match k.key.as_str() {
-                        "menu" | "contextmenu" | "apps" => ws.open_tab_menu_by_key(key, window, cx),
-                        "f2" if !home => ws.start_tab_rename(key, window, cx),
-                        _ => return,
-                    }
-                    cx.stop_propagation();
-                }))
-                // Drag along the strip to reorder (owner request 2026-12-01). The marker is an accent edge on the side the
-                // tab will land; a drop outside the strip does nothing. Hosts neither moves nor takes a drop.
-                .when(!home && !is_renaming, |d| {
-                    let title: gpui::SharedString = custom_title_for_drag.clone().into();
-                    let this = cx.weak_entity();
-                    d.on_drag(
-                        tab_menu_view::DraggedTab {
-                            key,
-                            from: i,
-                            title,
-                        },
-                        move |v, _, _, cx| {
-                            let _ = this.update(cx, |ws, cx| ws.tab_drag_started(key, cx));
-                            cx.new(|_| tab_menu_view::TabChip(v.title.clone()))
-                        },
-                    )
-                })
-                .when(!home, |d| {
-                    d.on_drag_move(cx.listener(
-                        move |ws, ev: &gpui::DragMoveEvent<tab_menu_view::DraggedTab>, _, cx| {
-                            let inside = ev.bounds.contains(&ev.event.position);
-                            ws.tab_drag_on_pill(key, inside, cx);
-                        },
-                    ))
-                    .drag_over::<tab_menu_view::DraggedTab>(move |style, dragged, _, _| {
-                        if dragged.key == key {
-                            style
-                        } else if dragged.from < i {
-                            style.border_r_2().border_color(c(color::ACCENT))
-                        } else {
-                            style.border_l_2().border_color(c(color::ACCENT))
-                        }
-                    })
-                    .on_drop(cx.listener(
-                        move |ws, d: &tab_menu_view::DraggedTab, _, cx| {
-                            ws.drop_tab(d, i, cx);
-                        },
-                    ))
-                })
-                .when(!home, |d| {
-                    // Middle-click closes, through the same close guard as every close.
-                    d.on_mouse_down(
-                        MouseButton::Middle,
-                        cx.listener(move |ws, _, window, cx| {
-                            if let Some(i) = ws.tab_index(key) {
-                                ws.request_close(vec![i], window, cx);
-                            }
-                            cx.stop_propagation();
-                        }),
-                    )
-                });
-            if home {
-                // Pinned Hosts tab: icon only, never closes (DES-004 §3.2).
-                t = t.w(px(32.0)).flex_none().justify_center().child(icon(
-                    "home",
-                    16.0,
-                    if active {
-                        color::TEXT
-                    } else {
-                        color::TEXT_TERTIARY
-                    },
-                ));
-            } else {
-                let close = div()
-                    .id(("tab-close", i))
-                    .size(px(18.0))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .flex_none()
-                    .rounded(px(size::R_SM))
-                    .hover(|s| s.bg(c(color::HOVER)))
-                    .when(!look.close, |d| {
-                        d.invisible().group_hover(group.clone(), |s| s.visible())
-                    })
-                    // A background tab's title has the button's place too, until the pointer is on the tab.
-                    .when(
-                        !look.close && !targeted && part.is_some_and(|p| p.plain()),
-                        |d| d.absolute().right(px(6.0)).top(px(5.0)).bg(c(color::HOVER)),
-                    )
-                    .on_click(cx.listener(move |ws, _, window, cx| {
-                        cx.stop_propagation();
-                        ws.request_close(vec![i], window, cx);
-                    }))
-                    .child(icon("close", 12.0, color::TEXT_TERTIARY));
-                t = t
-                    .w(px(size.max))
-                    // BUG-146: never narrower than the badges and the close button need; the title is what gives way.
-                    .min_w(px(min_w))
-                    .flex_shrink(1.0)
-                    .when(is_renaming, |d| d.min_w(px(180.0)).flex_none())
-                    .pl(px(12.0))
-                    .pr(px(6.0))
-                    .gap(px(6.0))
-                    .children(
-                        band(env.as_deref(), true)
-                            .or_else(|| admin.then(|| admin_band(true)))
-                            .map(|b| {
-                                div()
-                                    .absolute()
-                                    .left(px(4.0))
-                                    .top(px(6.0))
-                                    .bottom(px(6.0))
-                                    .rounded(px(2.0))
-                                    .overflow_hidden()
-                                    .child(b)
-                            }),
-                    )
-                    .child(
-                        div()
-                            .relative()
-                            .flex_none()
-                            .child(icon(tab.icon(cx), 16.0, look.glyph))
-                            .children(alert.map(|a| pane_alerts::mark(i, a)))
-                            .when(fresh && alert.is_none(), |d| d.child(new_output_dot(i))),
-                    )
-                    .child(match renaming {
-                        // Inline rename: the field fills the title's place; Enter commits, Esc cancels.
-                        Some(input) => div()
-                            .flex_1()
-                            .min_w(px(120.0))
-                            .h(px(22.0))
-                            .px_1()
-                            .rounded(px(size::R_SM))
-                            .border_1()
-                            .border_color(c(color::ACCENT))
-                            .bg(c(crate::text_input::field_fill(theme::theme())))
-                            .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
-                                match ev.keystroke.key.as_str() {
-                                    "enter" => ws.end_tab_rename(true, true, window, cx),
-                                    "escape" => ws.end_tab_rename(false, true, window, cx),
-                                    _ => return,
-                                }
-                                cx.stop_propagation();
-                            }))
-                            .child(input)
-                            .into_any_element(),
-                        None => div()
-                            .flex_1()
-                            .min_w_0()
-                            .overflow_hidden()
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .font_weight(look.weight)
-                            // Ended: quiet also under the pointer.
-                            .when(exited, |d| d.text_color(c(look.title)))
-                            .child(shown)
-                            .into_any_element(),
-                    })
-                    // R3 T6: the pane count is a quiet chip, not "+1" in the title (that read as unread count).
-                    .when(panes > 1, |d| d.child(count_chip(panes)))
-                    .when(prod && !size.dot, |d| {
-                        d.child(plate("PROD".into(), color::PROD, false))
-                    })
-                    // Tab width Compact (issue #358): the label is a dot; the band and the identity strip stay.
-                    .when(prod && size.dot, |d| {
-                        d.child(
-                            div()
-                                .debug_selector(move || format!("tab-prod-dot-{i}"))
-                                .size(px(8.0))
-                                .flex_none()
-                                .rounded_full()
-                                .bg(c(color::PROD)),
-                        )
-                    })
-                    .when(admin, |d| {
-                        d.child(admin_plate().debug_selector(move || format!("tab-admin-{i}")))
-                    })
-                    .when(locked, |d| {
-                        d.child(
-                            plate(crate::terminal_view::LOCKED_TAG.into(), color::WARN, false)
-                                .debug_selector(move || format!("tab-locked-{i}")),
-                        )
-                    })
-                    .when(root, |d| {
-                        use crate::files_panel::as_root::{TAB_TAG, root_plate};
-                        d.child(
-                            root_plate(TAB_TAG.into())
-                                .debug_selector(move || format!("tab-root-{i}")),
-                        )
-                    })
-                    .when(exited, |d| {
-                        d.child(icon("disconnected", 14.0, color::TEXT_TERTIARY))
-                    })
-                    .when(cold, |d| d.child(icon("plug", 12.0, color::TEXT_SECONDARY)))
-                    .when(waiting && agent_waiting.is_none(), |d| {
-                        d.child(icon("key", 12.0, color::WARN))
-                    })
-                    .when_some(agent_waiting.filter(|n| *n > 0), |d, n| {
-                        d.child(
-                            // l10n: not-ui plate
-                            plate(format!("WAITING {n}"), color::WARN, true)
-                                .debug_selector(move || format!("tab-agent-waiting-{i}")),
-                        )
-                    })
-                    .when_some(multi, |d, r| {
-                        d.child(
-                            div()
-                                .debug_selector(move || format!("tab-mi-{i}"))
-                                .flex()
-                                .flex_none()
-                                .items_center()
-                                .gap(px(crate::tab_fit::MULTI_GAP))
-                                .text_size(px(size::TAG))
-                                .font_family(theme::MONO_FONT)
-                                .text_color(c(color::BROADCAST))
-                                .child(icon("multi-input", 12.0, color::BROADCAST))
-                                .child(r.to_string()),
-                        )
-                    })
-                    .child(close)
-                    .when_some(tooltip, |d, text| {
-                        d.tooltip(crate::files_panel::tip(text, &[]))
-                    });
-            }
             bar = bar.child(t);
             // The 4 px gap after this tab; between two tabs it carries the divider, which hides while either tab is
             // active or hovered (each level of the slot hides on one neighbour's hover).
@@ -8177,54 +8511,11 @@ impl Workspace {
                     .child(icon("chevron-down", 12.0, color::TEXT_TERTIARY)),
             );
         }
-        let (plus_tip, plus_keys) = self.plus_tooltip();
-        bar.child(
-            focusable_flat(div().id("new-tab").debug_selector(|| "new-tab".into()))
-                .flex_none()
-                .size(px(crate::tab_overflow::NEW_TAB_W))
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(size::R_MD))
-                .cursor_pointer()
-                .hover(|s| s.bg(c(color::HOVER)))
-                .on_click(cx.listener(|ws, ev, window, cx| ws.plus_click(ev, window, cx)))
-                // Issue #356: the right click offers every way to open a tab, as the arrow does.
-                .on_mouse_down(
-                    MouseButton::Right,
-                    cx.listener(|ws, ev: &MouseDownEvent, window, cx| {
-                        cx.stop_propagation();
-                        ws.open_plus_menu(ev.position, false, window, cx);
-                    }),
-                )
-                // Says what it opens (the setting), never a guess.
-                .tooltip(crate::files_panel::tip(plus_tip, plus_keys))
-                .child(icon("plus", 16.0, color::TEXT_SECONDARY)),
+        Some(
+            bar.child(self.plus_buttons(cx))
+                .child(self.tab_bar_tail(window, cx))
+                .children(self.new_window_target(s, cx)),
         )
-        .children(self.plus_has_arrow().then(|| {
-            focusable_flat(
-                div()
-                    .id("new-tab-menu")
-                    .debug_selector(|| "new-tab-menu".into()),
-            )
-            .flex_none()
-            .w(px(crate::tab_overflow::PLUS_MENU_W))
-            .h(px(28.0))
-            .flex()
-            .items_center()
-            .justify_center()
-            .rounded(px(size::R_MD))
-            .cursor_pointer()
-            .hover(|s| s.bg(c(color::HOVER)))
-            .on_click(cx.listener(|ws, ev, window, cx| ws.plus_menu_click(ev, window, cx)))
-            .tooltip(crate::files_panel::tip(
-                tr!("Open a terminal, a new session, or a recent saved session"),
-                &[],
-            ))
-            .child(icon("chevron-down", 12.0, color::TEXT_TERTIARY))
-        }))
-        .child(self.tab_bar_tail(window, cx))
-        .children(self.new_window_target(s, cx))
     }
 
     /// What the agents plate says now. Until the agent service runs in the app, nothing is allowed for this run.
@@ -8411,6 +8702,8 @@ impl Workspace {
                 | Tab::Workspaces
                 | Tab::Commander(_)
                 | Tab::Preview(_)
+                | Tab::Replay(_)
+                | Tab::Recordings(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
                 | Tab::Web(_),
@@ -8555,7 +8848,7 @@ impl Workspace {
 
     /// Width of the main column (window minus the sidebar and the Files dock).
     fn main_width(&self, window: &Window, cx: &App) -> f32 {
-        let w = f32::from(window.viewport_size().width) - self.sidebar_space(window);
+        let w = self.tab_area(window);
         let s = self.strip_in(window);
         w - self.dock_space(s, w, cx) - self.arrow_room(s, cx).0
     }
@@ -8675,6 +8968,7 @@ impl Workspace {
                 },
             ))
             .on_action(cx.listener(|ws, _: &ToggleDropTerminal, _, cx| ws.drop_toggle(cx)))
+            .on_action(cx.listener(|ws, _: &HideToIcon, _, cx| ws.tray_hide(cx)))
             .on_action(Self::unasked(
                 cx,
                 |ws, _: &MoveTabToMainWindow, window, cx| {
@@ -8742,6 +9036,12 @@ impl Workspace {
             ))
             .on_action(Self::unasked(cx, |ws, _: &ToggleLogging, window, cx| {
                 ws.toggle_logging(ws.strip_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleRecording, window, cx| {
+                ws.toggle_recording(ws.strip_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenRecordings, window, cx| {
+                ws.open_recordings(window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &SaveOutput, window, cx| {
                 let s = ws.strip_in(window);
@@ -8830,6 +9130,40 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleTitleLock, window, cx| {
                 ws.toggle_title_lock(ws.active_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TogglePinTab, window, cx| {
+                ws.toggle_pin(ws.active_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TilesTwo, window, cx| {
+                ws.show_tiles(2, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TilesFour, window, cx| {
+                ws.show_tiles(4, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TilesAll, window, cx| {
+                ws.show_tiles(MAX_PANES, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TilesApart, window, cx| {
+                ws.tiles_apart(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &NewTabGroup, window, cx| {
+                ws.new_group(ws.active_in(window), window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &AddTabToGroup, window, cx| {
+                ws.open_group_section(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &FoldTabGroup, window, cx| {
+                if let Some(id) = ws.active_group(window) {
+                    ws.toggle_fold(id, cx);
+                }
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TabGroupActions, window, cx| {
+                if let Some(id) = ws.active_group(window) {
+                    ws.open_group_menu_by_key(id, window, cx);
+                }
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleTabsSide, _, cx| {
+                ws.set_tabs_side(!ws.tabs_side, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &TabActions, window, cx| {
                 if let Some(key) = ws.tabs.get(ws.active_in(window)).map(Tab::key) {
@@ -9020,8 +9354,9 @@ impl Workspace {
                 ws.select_nth(7, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &SelectTab9, window, cx| {
-                let last = ws.strip_range(ws.strip_in(window)).end.saturating_sub(1);
-                ws.activate(last, window, cx)
+                if let Some(&last) = ws.shown_tabs(ws.strip_in(window)).last() {
+                    ws.activate(last, window, cx)
+                }
             }))
             .on_action(cx.listener(|_, _: &Minimize, window, _| window.minimize_window()))
             // Issue #337: the window's own full screen (macOS: its own Space). The layout follows the new size.
@@ -9113,6 +9448,7 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &ShowNotices, window, cx| {
                 ws.open_notices(window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &LockApp, window, cx| ws.lock_now(window, cx)))
             .on_action(Self::unasked(cx, |ws, _: &OpenAbout, window, cx| {
                 ws.open_about(window, cx)
             }))
@@ -9145,6 +9481,9 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &FolderMenu, window, cx| {
                 ws.open_folder_menu(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &LinkPrograms, window, cx| {
+                ws.open_link_programs(window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &AddMany, window, cx| {
                 ws.open_add_many(None, window, cx)
@@ -9210,6 +9549,10 @@ impl Workspace {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Before anything of the content is made (APP-110), whatever window this is.
+        if self.is_locked() {
+            return self.lock_card(window, cx);
+        }
         // Issue #342: a detached window draws its own strip; a window that draws none (being closed) draws nothing.
         // What follows is the main window's.
         self.keep_banners(cx);
@@ -9392,25 +9735,30 @@ impl Render for Workspace {
                             .child(self.side_handle(side_handle::Panel::Sessions, cx))
                     })
                     .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .flex()
-                            .flex_col()
-                            .child(self.tab_bar(strip, window, cx))
-                            .when_some(self.data_notice.clone(), |d, b| {
-                                d.child(self.banner_bar(b, true, cx))
-                            })
-                            .when_some(self.banner.clone(), |d, b| {
-                                d.child(self.banner_bar(b, false, cx))
-                            })
-                            .when_some(self.crash_notice.clone(), |d, p| {
-                                d.child(self.crash_bar(p, cx))
-                            })
-                            .children(self.rescue_bar(cx))
-                            .children(self.restore_bar(cx))
-                            .child(self.with_dock(strip, content, window, cx))
-                            .child(self.status_bar(window, cx)),
+                        self.with_tab_list(
+                            strip,
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .flex()
+                                .flex_col()
+                                .children(self.tab_bar(strip, window, cx))
+                                .when_some(self.data_notice.clone(), |d, b| {
+                                    d.child(self.banner_bar(b, true, cx))
+                                })
+                                .when_some(self.banner.clone(), |d, b| {
+                                    d.child(self.banner_bar(b, false, cx))
+                                })
+                                .when_some(self.crash_notice.clone(), |d, p| {
+                                    d.child(self.crash_bar(p, cx))
+                                })
+                                .children(self.rescue_bar(cx))
+                                .children(self.restore_bar(cx))
+                                .child(self.with_dock(strip, content, window, cx))
+                                .child(self.status_bar(window, cx)),
+                            window,
+                            cx,
+                        ),
                     )
                     // Last: it lies over what is on both sides of the strip.
                     .child(self.side_arrow(
@@ -9423,6 +9771,7 @@ impl Render for Workspace {
             .children(peek)
             .children(edges)
             .children(self.details_mouse(cx))
+            .child(self.input_watch())
             .children(overlays)
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(Some(self.toast_room(window)), cx))
@@ -10005,6 +10354,17 @@ pub(crate) fn keycap(k: &'static str) -> gpui::Div {
 }
 
 /// The tooltip line of a background tab with new output (issue #322).
+/// The edge of a tab on which a dragged one will land: behind it or before it, in a bar or in a list.
+fn drop_edge(style: gpui::StyleRefinement, behind: bool, bar: bool) -> gpui::StyleRefinement {
+    match (bar, behind) {
+        (true, true) => style.border_r_2(),
+        (true, false) => style.border_l_2(),
+        (false, true) => style.border_b_2(),
+        (false, false) => style.border_t_2(),
+    }
+    .border_color(c(color::ACCENT))
+}
+
 fn new_output_label() -> String {
     tr!("New output since you last looked at this tab").to_string()
 }
@@ -11576,6 +11936,7 @@ impl Workspace {
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         // TERM-101: the key belongs to the other programs again.
         self.drop_release();
+        self.tray_release();
         // A kubectl or tailscale that is being asked, with what it started.
         myxterm_local_tool::end_all();
         self.flush_last();
@@ -11645,6 +12006,10 @@ impl Workspace {
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        // APP-110: whoever passes by doesn't end the connections.
+        if self.way_in(app_lock::WayIn::Quit, cx) != app_lock::Pass::Go {
+            return false;
+        }
         let window_close = self.closing_window;
         let then = session_details::Then::Quit { window_close };
         if self.detail_asks(then, window, cx) {
@@ -11842,6 +12207,7 @@ impl Workspace {
             highlight_rules: self.highlight_rules.clone(),
             external_tools: self.external_tools.clone(),
             copy_on_select: self.copy_on_select,
+            primary_selection: self.primary_selection,
             text_pointer: self.text_pointer,
             long_lines: self.long_lines,
             mouse_paste: self.mouse_paste,
@@ -11876,12 +12242,15 @@ impl Workspace {
             connect_restored: self.connect_restored,
             tab_history: self.tab_history,
             drop_terminal: self.drop.on,
+            tray_icon: self.tray.on,
             drop_terminal_key: self.drop.key.clone(),
             drop_terminal_width: self.drop.width,
             drop_terminal_height: self.drop.height,
             bell: self.bell,
             alert_mark: self.alert_mark,
             alert_after: self.alert_after,
+            app_lock_minutes: self.lock.minutes,
+            app_lock_proven: self.lock.proven_word(),
             alert_notify: self.alert_notify,
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
@@ -11913,6 +12282,8 @@ impl Workspace {
             plus_session: self.plus_session.clone(),
             vnc_viewer: crate::remote_desktop::vnc_viewer(),
             tab_width: self.tab_width,
+            tabs_side: self.tabs_side,
+            tabs_width: self.tabs_width.map(|w| w.round() as u16),
             session_list: self.session_list,
             tab_title: self.title_from,
             elevated_note_shown: self.elevated_note_shown,
@@ -11941,7 +12312,7 @@ impl Workspace {
                 Some(crate::tab_menu::nothing_dropped())
             }
             "a-split-r" | "a-split-d" | "a-find" | "a-clear" | "a-zoom-in" | "a-zoom-out"
-            | "a-zoom-0" | "a-log" | "a-notes"
+            | "a-zoom-0" | "a-log" | "a-record" | "a-notes"
                 if term.is_none() =>
             {
                 if matches!(self.tabs.get(self.active_of(s)), Some(Tab::Cold(_))) {
@@ -12021,8 +12392,14 @@ impl Workspace {
                 self.transfers_blocked(s, cx)
             }
             "a-term-scheme" => term_settings::scheme_locked(),
+            "a-tab-pin" | "a-group-new" | "a-group-add" => self.groups_blocked(self.active_of(s)),
+            "a-group-fold" | "a-group-actions" => (self.tabs.get(self.active_of(s)))
+                .is_none_or(|t| self.groups.group_of(t.key()).is_none())
+                .then(tab_groups_view::in_no_group),
+            "a-tabs-side" => settings_page::Policy::current().lock_of("tabs_side"),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
+            "a-tray-hide" => self.tray_blocked(),
             "a-drop-terminal" => (!self.drop_on()).then(drop_terminal::off_text),
             "a-tab-main-window" if s == MAIN_STRIP => Some(tab_window::in_main_already()),
             "a-tab-main-window" => self.window_move_blocked(self.active_of(s)),
@@ -12068,6 +12445,13 @@ impl Workspace {
                 .is_some_and(|t| self.tab_names.contains_key(&t.key())),
             "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).long_lines()),
+            "a-tab-pin" => {
+                (self.tabs.get(self.active_of(s))).is_some_and(|t| self.groups.is_pinned(t.key()))
+            }
+            "a-tabs-side" => self.tabs_side,
+            "a-group-fold" => (self.tabs.get(self.active_of(s)))
+                .and_then(|t| self.groups.group_of(t.key()))
+                .is_some_and(|g| g.folded),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-drop-terminal" => self.drop_shown(),
@@ -12076,6 +12460,8 @@ impl Workspace {
             }
             "a-log" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).log_state().is_some()),
+            "a-record" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).recording()),
             "a-theme-system" => self.theme_choice == T::System,
             "a-theme-dark" => self.theme_choice == T::Dark,
             "a-theme-graphite" => self.theme_choice == T::Graphite,
@@ -12773,6 +13159,7 @@ impl Workspace {
             MenuTarget::Tab(_)
                 | MenuTarget::Strip
                 | MenuTarget::Plus(_)
+                | MenuTarget::Group(_)
                 | MenuTarget::Pane(_)
                 | MenuTarget::Files(..)
         );
@@ -13248,7 +13635,7 @@ impl Workspace {
                         });
                 }
             }
-            MenuTarget::Tab(_) | MenuTarget::Strip | MenuTarget::Plus(_) => {
+            MenuTarget::Tab(_) | MenuTarget::Strip | MenuTarget::Plus(_) | MenuTarget::Group(_) => {
                 items = self.tab_menu_items(items, &m.target, cx);
             }
             MenuTarget::Menu(which) => {
@@ -15027,11 +15414,13 @@ impl Workspace {
         }
         // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change), and so do
         // its other terminal options. The tint's colour follows the environment and the labels inside the pane itself.
+        let mut recorded = Vec::new();
         let mut tints = Vec::new();
         for tab in &self.tabs {
             if let Tab::Terminal(t) = tab {
                 for p in &t.panes {
                     let id = p.session.as_deref();
+                    recorded.push((p.view.clone(), p.session.clone()));
                     tints.push((
                         p.view.clone(),
                         self.session_colours(id),
@@ -15039,6 +15428,9 @@ impl Workspace {
                     ));
                 }
             }
+        }
+        for (view, session) in recorded {
+            self.record_each(&view, session.as_deref(), cx);
         }
         for (view, colours, options) in tints {
             view.update(cx, |v, cx| {
@@ -16514,7 +16906,7 @@ mod tests {
             (
                 "tab",
                 code(include_str!("workspace.rs")),
-                ".when(prod && !size.dot, |d| {\n                        d.child(plate(\"PROD\".into(), color::PROD, false))\n                    })",
+                ".when(prod && !size.dot, |d| {\n                    d.child(plate(\"PROD\".into(), color::PROD, false))\n                })",
             ),
             // Palette rows: filled for PROD (Enter would connect there).
             (
@@ -19277,7 +19669,9 @@ pub(crate) mod close_guard_ui_tests {
         // A live tab opens, and the PROD tab is dragged to the front.
         let new = ws.update(cx, |ws, cx| live_tab(ws, "prod-new", Some("prod"), cx));
         let from = index(&ws, cx, prod).expect("open");
-        ws.update(cx, |ws, cx| ws.move_tab(from, 1, cx));
+        ws.update(cx, |ws, cx| {
+            ws.drop_tab_on(from, myxterm_tab_groups::Onto::Tab(1), cx)
+        });
         cx.run_until_parked();
         let (title, _) = sheet(&ws, cx).expect("still asks");
         assert!(title.contains("prod-db"), "{title}");
@@ -20652,7 +21046,7 @@ mod tab_width_ui_tests {
         ws.update_in(cx, |ws, window, cx| {
             ws.wsp.closed.push(
                 SavedTab {
-                    panes: vec![SavedPane::session("gone-id", "db-primary", Some("prod"))],
+                    panes: vec![SavedPane::session("gone-id", "db1", Some("prod"))],
                     ..SavedTab::default()
                 }
                 .into(),
@@ -22330,8 +22724,8 @@ mod multi_input_ui_tests {
         );
         assert_eq!(got(&v[2], cx), b"ab");
 
-        // A join that would pass nine panes moves nothing.
-        let (b, _) = tab(&ws, &[false; 7], cx);
+        // A join that would pass the most panes a tab may have moves nothing.
+        let (b, _) = tab(&ws, &[false; crate::multi_input::MAX - 2], cx);
         let (src, dst) = ws.read_with(cx, |ws, _| (ws.tabs[a].key(), ws.tabs[b].key()));
         ws.update_in(cx, |ws, window, cx| ws.join_tab_into(src, dst, window, cx));
         cx.run_until_parked();
@@ -23755,7 +24149,7 @@ mod pane_menu_ui_tests {
 
         // Clear scrollback from B's menu clears B only.
         right_click(&b, cx);
-        cx.simulate_keystrokes("down down down down");
+        cx.simulate_keystrokes("down down down down down");
         assert_eq!(cursor_row(&ws, cx), Some("a-clear"));
         cx.simulate_keystrokes("enter");
         cx.run_until_parked();
