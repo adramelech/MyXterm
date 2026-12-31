@@ -207,11 +207,8 @@ impl Source for Sets {
         tr!("Panel sets")
     }
 
-    fn refresh(v: &mut View, cx: &mut Context<View>) {
-        if let Some(ws) = v.ws.upgrade() {
-            v.s.own = ws.read(cx).panel_sets.clone();
-        }
-    }
+    /// Nothing to ask: `open_panel_sets` brings the user's own, and [`store`] keeps them up to date.
+    fn refresh(_: &mut View, _: &mut Context<View>) {}
 
     fn typed(v: &mut View, cx: &mut Context<View>) {
         v.s.typed = clean(&v.search.read(cx).text());
