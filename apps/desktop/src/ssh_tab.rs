@@ -587,31 +587,32 @@ pub fn system_sign_in(
     prod: bool,
     cmd: &mut myxterm_terminal::Command,
 ) -> Result<SystemPlan, String> {
-    system_sign_in_with(askpass_helper(), target, entry, prod, cmd)
+    let dir = connect::control_dir().ok_or(tr!(
+        "MyXterm has no private folder for ssh's control socket"
+    ))?;
+    system_sign_in_with(&dir, askpass_helper(), target, entry, prod, cmd)
 }
 
 #[cfg(unix)]
 fn system_sign_in_with(
+    dir: &std::path::Path,
     helper: Option<std::path::PathBuf>,
     target: &mut SshTarget,
     entry: Option<&Entry>,
     prod: bool,
     cmd: &mut myxterm_terminal::Command,
 ) -> Result<SystemPlan, String> {
-    let dir = connect::control_dir().ok_or(tr!(
-        "MyXterm has no private folder for ssh's control socket"
-    ))?;
     let ready = helper
         .ok_or(tr!("MyXterm's own program file changed or is no longer where it started (an update or an unmounted AppImage); restart MyXterm").to_string())
         .and_then(|helper| {
-            let sign_in = myxterm_sshterm::system::SystemSignIn::bind(&dir)
+            let sign_in = myxterm_sshterm::system::SystemSignIn::bind(dir)
                 .map_err(|e| tr!("the sign-in helper couldn't start: {e}", e = e))?;
             Ok((helper, sign_in))
         });
     // Nobody would hold this tab's turn at the common socket, so it doesn't sign in there.
     let (helper, sign_in) = ready.inspect_err(|_| target.own_socket(cmd))?;
     cmd.env.extend(sign_in.env(&helper));
-    let at = target.sign_in_at(&dir, cmd);
+    let at = target.sign_in_at(dir, cmd);
     let remote = target.files_remote().ok_or(tr!(
         "this target's ssh options can't be shared with MyXterm's sign-in helper"
     ))?;
@@ -1350,6 +1351,16 @@ mod tests {
         if connect::control_dir().is_none() {
             return; // no private control directory on this machine: ssh asks in the terminal, nothing to check
         }
+        // Turns are taken in a folder of the test's own: other tests run beside it, in processes of their own. A short
+        // path, for the sockets in it.
+        let dir = tempfile::Builder::new()
+            .prefix("mxcm")
+            .permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700))
+            .tempdir_in("/tmp")
+            .unwrap();
+        let system_sign_in = |t: &mut SshTarget, e: Option<&Entry>, prod: bool, cmd: &mut _| {
+            system_sign_in_with(dir.path(), askpass_helper(), t, e, prod, cmd)
+        };
         let mut t = SshTarget {
             user: Some("ops".into()),
             host: "db1.lab".into(),
@@ -1416,7 +1427,14 @@ mod tests {
         // No helper, so nobody holds a turn for this tab: it signs in at a socket of its own, not at the common one.
         let mut fourth = t.clone();
         let mut cmd4 = fourth.command();
-        let none = system_sign_in_with(None, &mut fourth, Some(&entry), false, &mut cmd4);
+        let none = system_sign_in_with(
+            dir.path(),
+            None,
+            &mut fourth,
+            Some(&entry),
+            false,
+            &mut cmd4,
+        );
         assert!(none.is_err() && fourth.apart.is_some());
         assert_ne!(path(&cmd4.args), path(&cmd.args));
         assert_eq!(path(&cmd4.args), path(&fourth.shared_options()));
