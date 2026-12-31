@@ -53,23 +53,31 @@ pub(crate) const SHORT: usize = 6;
 
 /// AUTO-107: a secret was just written to the remote side. What comes back is held back from the observers for a moment,
 /// so an echo of it never gets into a log. The terminal itself isn't delayed.
+///
+/// An observer that begins with the screen as it is (a recording does) could still draw the echo from there. So the I/O
+/// thread lets every observer begin before the first byte that is held back, and takes on no new one until the UI says
+/// that the screen is clean, too ([`Tee::open`]).
 #[derive(Default)]
 struct Guard {
     /// The secret and when the time is over.
     secret: Option<(Zeroizing<Vec<u8>>, Instant)>,
     held: Zeroizing<Vec<u8>>,
     echoed: bool,
+    /// The time is over or it was too much: the observers get what comes.
+    flows: bool,
+    /// The UI is done with the screen.
+    open: bool,
 }
 
 impl Guard {
-    /// The time is over: `held` may go to the observers. Gives the secret back, for the screen.
-    fn end(&mut self) -> Option<Zeroizing<Vec<u8>>> {
-        let (secret, _) = self.secret.take()?;
-        if let Some(clean) = without(&self.held, &secret) {
+    /// Takes the secret out of what is held back.
+    fn clean(&mut self) {
+        if let Some((secret, _)) = &self.secret
+            && let Some(clean) = without(&self.held, secret)
+        {
             self.held = clean;
             self.echoed = true;
         }
-        Some(secret)
     }
 }
 
@@ -147,34 +155,45 @@ impl Tee {
     /// Holds back what comes from now on, for at most `time`. Called before `secret` is written.
     pub(crate) fn hold(&self, secret: Zeroizing<Vec<u8>>, time: Duration) {
         let mut g = self.guard();
-        g.end();
+        g.clean();
         g.secret = Some((secret, Instant::now() + time));
-        g.echoed = false;
+        (g.echoed, g.flows, g.open) = (false, false, false);
         self.guarding.store(true, Ordering::Release);
     }
 
-    /// The end of [`Self::hold`]: whether the secret came back, and the secret for a look at the screen. The bytes go to
-    /// the observers with the next output, or when the session ends.
-    pub(crate) fn release(&self) -> (bool, Option<Zeroizing<Vec<u8>>>) {
+    /// The end of [`Self::hold`]: whether the secret came back, and the secret for a look at the screen. After that look
+    /// comes [`Self::open`].
+    pub(crate) fn judge(&self) -> (bool, Option<Zeroizing<Vec<u8>>>) {
         let mut g = self.guard();
-        let secret = g.end();
-        (g.echoed, secret)
+        if !g.flows {
+            g.clean();
+        }
+        (g.echoed, g.secret.take().map(|(s, _)| s))
     }
 
-    /// The I/O thread, while something is held back: what the observers get now.
-    fn next(&self, bytes: &[u8]) -> Zeroizing<Vec<u8>> {
+    /// The secret isn't on the screen any more. The bytes go to the observers with the next output, or when the session
+    /// ends.
+    pub(crate) fn open(&self) {
+        let mut g = self.guard();
+        g.secret = None;
+        g.open = true;
+    }
+
+    /// The I/O thread, while something is held back: what the observers get now, and whether it is over.
+    fn next(&self, bytes: &[u8]) -> (Zeroizing<Vec<u8>>, bool) {
         let mut g = self.guard();
         g.held.extend_from_slice(bytes);
-        let over = |until: &Instant| Instant::now() >= *until;
-        let full = g.held.len() > HELD_MAX;
-        if g.secret.as_ref().is_some_and(|(_, t)| full || over(t)) {
-            g.end();
+        let over = (g.secret.as_ref()).is_some_and(|(_, until)| Instant::now() >= *until);
+        if !g.flows && (over || g.held.len() > HELD_MAX) {
+            g.clean();
+            g.flows = true;
         }
-        if g.secret.is_some() {
-            return Zeroizing::default();
+        if g.open {
+            self.guarding.store(false, Ordering::Release);
+        } else if !g.flows {
+            return (Zeroizing::default(), false);
         }
-        self.guarding.store(false, Ordering::Release);
-        std::mem::take(&mut g.held)
+        (std::mem::take(&mut g.held), g.open)
     }
 
     pub(crate) fn set(&self, which: For, sink: Option<OutputSink>) {
@@ -188,12 +207,18 @@ impl Tee {
 pub(crate) struct TeeReader {
     tee: Arc<Tee>,
     sinks: [Option<OutputSink>; 2],
+    /// Something is held back, and every observer has begun.
+    guarded: bool,
 }
 
 impl TeeReader {
     pub(crate) fn new(tee: Arc<Tee>) -> TeeReader {
         let sinks = [None, None];
-        TeeReader { tee, sinks }
+        TeeReader {
+            tee,
+            sinks,
+            guarded: false,
+        }
     }
 
     pub(crate) fn observe(&mut self, bytes: &[u8]) {
@@ -201,17 +226,25 @@ impl TeeReader {
         self.tee
             .seen
             .fetch_add(bytes.len() as u64, Ordering::AcqRel);
-        if self.tee.guarding.load(Ordering::Acquire) {
-            let now = self.tee.next(bytes);
-            if !now.is_empty() {
-                self.pass(&now);
-            }
-        } else {
-            self.pass(bytes);
+        if !self.tee.guarding.load(Ordering::Acquire) {
+            self.take_on();
+            return self.give(bytes);
+        }
+        if !self.guarded {
+            self.guarded = true;
+            self.take_on();
+            // One that begins with the screen draws it now, before the parser gets `bytes`.
+            self.give(&[]);
+        }
+        let (now, over) = self.tee.next(bytes);
+        self.guarded = !over;
+        if !now.is_empty() {
+            self.give(&now);
         }
     }
 
-    fn pass(&mut self, bytes: &[u8]) {
+    /// The observers that the UI installed or removed since.
+    fn take_on(&mut self) {
         for (b, sink) in self.tee.boxes.iter().zip(&mut self.sinks) {
             if b.changed.load(Ordering::Relaxed) && b.changed.swap(false, Ordering::AcqRel) {
                 let next = b.pending.lock().unwrap_or_else(|e| e.into_inner()).take();
@@ -219,9 +252,13 @@ impl TeeReader {
                     *sink = next;
                 }
             }
-            if let Some(s) = sink {
-                s(bytes);
-            }
+        }
+    }
+
+    /// The only place that calls an observer.
+    fn give(&mut self, bytes: &[u8]) {
+        for s in self.sinks.iter_mut().flatten() {
+            s(bytes);
         }
     }
 }
@@ -230,10 +267,11 @@ impl Drop for TeeReader {
     fn drop(&mut self) {
         // The session is over; what was held back still belongs into the log.
         if self.tee.guarding.load(Ordering::Acquire) {
-            self.tee.release();
-            let rest = self.tee.next(&[]);
+            self.tee.judge();
+            self.tee.open();
+            let (rest, _) = self.tee.next(&[]);
             if !rest.is_empty() {
-                self.pass(&rest);
+                self.give(&rest);
             }
         }
     }
@@ -251,14 +289,88 @@ pub(crate) fn locked(lock: &AtomicBool) -> bool {
 mod tests {
     use super::*;
 
+    type Got = Arc<Mutex<Vec<u8>>>;
+
+    /// An observer in mailbox `i`, and what it got. With a `screen` it begins with what stands there, as a recording does.
+    fn observer(tee: &Tee, i: usize, screen: Option<Got>) -> Got {
+        let got = Got::default();
+        let (g, mut screen) = (got.clone(), screen);
+        let sink: OutputSink = Box::new(move |b: &[u8]| {
+            let mut g = g.lock().expect("log");
+            if let Some(s) = screen.take() {
+                g.extend_from_slice(&s.lock().expect("screen"));
+            }
+            g.extend_from_slice(b);
+        });
+        *tee.boxes[i].pending.lock().expect("mailbox") = Some(Some(sink));
+        tee.boxes[i].changed.store(true, Ordering::Release);
+        got
+    }
+
     /// A log, and what it got.
-    fn logged() -> (Arc<Tee>, TeeReader, Arc<Mutex<Vec<u8>>>) {
+    fn logged() -> (Arc<Tee>, TeeReader, Got) {
         let tee = Arc::new(Tee::default());
-        let got = Arc::new(Mutex::new(Vec::new()));
-        let g = got.clone();
-        let sink = move |b: &[u8]| g.lock().expect("log").extend_from_slice(b);
-        tee.set(For::Log, Some(Box::new(sink)));
+        let got = observer(&tee, For::Log as usize, None);
         (tee.clone(), TeeReader::new(tee), got)
+    }
+
+    fn end(tee: &Tee) -> (bool, Option<Zeroizing<Vec<u8>>>) {
+        let said = tee.judge();
+        tee.open();
+        said
+    }
+
+    /// Every mailbox there is, so an observer that is added later is in this test, too: none gets an echoed secret, neither
+    /// from the output nor from the screen it begins with, whenever it was installed.
+    #[test]
+    fn no_observer_ever_gets_an_echoed_secret() {
+        const ECHO: &[u8] = b"hunter22\r\n";
+        for i in 0..Tee::default().boxes.len() {
+            for (installed, much) in [(0, false), (1, false), (2, false), (0, true), (1, true)] {
+                let tee = Arc::new(Tee::default());
+                let mut r = TeeReader::new(tee.clone());
+                let screen = Got::default();
+                let mut out = |b: &[u8]| {
+                    r.observe(b);
+                    // The parser comes after the observers.
+                    screen.lock().expect("screen").extend_from_slice(b);
+                };
+                out(b"Password: ");
+                let mut got = None;
+                let add = |at, got: &mut Option<Got>| {
+                    if installed == at {
+                        *got = Some(observer(&tee, i, Some(screen.clone())));
+                    }
+                };
+                add(0, &mut got);
+                tee.hold(secret("hunter22"), LONG);
+                out(ECHO);
+                add(1, &mut got);
+                if much {
+                    out(&vec![b'x'; HELD_MAX]);
+                }
+                out(b"more\r\n");
+                let (echoed, of) = tee.judge();
+                assert!(echoed && of.is_some_and(|s| *s == b"hunter22"));
+                add(2, &mut got);
+                out(b"and more\r\n");
+                // What the UI does with the terminal.
+                let blank = |b: &mut Vec<u8>| {
+                    let at = b.windows(8).position(|w| w == b"hunter22").expect("echo");
+                    b[at..at + 8].fill(b'*');
+                };
+                blank(&mut screen.lock().expect("screen"));
+                tee.open();
+                out(b"the end");
+                out(b".");
+                let log = text(&got.expect("installed"));
+                let what = format!("box {i}, installed {installed}, much {much}: {log:.200}");
+                assert!(!log.contains("hunter22"), "{what}");
+                assert_eq!(log.matches("Password: ").count(), 1, "{what}");
+                assert_eq!(log.matches("and more").count(), 1, "{what}");
+                assert!(log.ends_with("the end."), "{what}");
+            }
+        }
     }
 
     fn text(got: &Mutex<Vec<u8>>) -> String {
@@ -285,7 +397,7 @@ mod tests {
                 r.observe(&[*b]);
             }
             assert_eq!(text(&got), "Password: ", "held back");
-            let (echoed, of) = tee.release();
+            let (echoed, of) = end(&tee);
             assert!(echoed && of.is_some_and(|s| *s == b"hunter22"));
             r.observe(b"next");
             let log = text(&got);
@@ -302,7 +414,7 @@ mod tests {
         assert_eq!(tee.seen(), 14);
         drop(r);
         assert_eq!(text(&got), "\r\nroot@db1:~# ", "at the session's end");
-        assert!(!tee.release().0);
+        assert!(!end(&tee).0);
 
         // Without anybody who ends it: with the first output after its time, or when there is too much.
         for (time, more) in [(Duration::ZERO, 1), (LONG, HELD_MAX + 1)] {
@@ -322,7 +434,7 @@ mod tests {
             let (tee, mut r, _) = logged();
             tee.hold(secret("1234"), LONG);
             r.observe(out.as_bytes());
-            assert_eq!(tee.release().0, echoed, "{out:?}");
+            assert_eq!(end(&tee).0, echoed, "{out:?}");
         }
     }
 }

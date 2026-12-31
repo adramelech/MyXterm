@@ -876,7 +876,8 @@ impl Session {
         }
         let taken = h.secret(bytes);
         if !taken && let Some(tee) = &self.tee {
-            tee.release();
+            tee.judge();
+            tee.open();
         }
         taken
     }
@@ -887,11 +888,13 @@ impl Session {
         let Some(tee) = &self.tee else {
             return false;
         };
-        let (echoed, secret) = tee.release();
+        let (echoed, secret) = tee.judge();
         let blanked = secret
             .as_ref()
             .and_then(|s| std::str::from_utf8(s).ok())
             .is_some_and(|s| question::blank(&mut self.term.lock(), s, echoed));
+        // Only now: a recording that begins draws the screen.
+        tee.open();
         echoed || blanked
     }
 
