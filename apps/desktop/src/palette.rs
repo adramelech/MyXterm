@@ -1144,6 +1144,35 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Tab group actions…"),
             TabGroupActions
         ),
+        // TERM-120, palette only: the View menu is at its cap.
+        p!(
+            "a-tiles-2",
+            VIEW,
+            "columns",
+            tr!("Tiles: two tabs side by side"),
+            TilesTwo
+        ),
+        p!(
+            "a-tiles-4",
+            VIEW,
+            "columns",
+            tr!("Tiles: four tabs as a grid"),
+            TilesFour
+        ),
+        p!(
+            "a-tiles-all",
+            VIEW,
+            "columns",
+            tr!("Tiles: all tabs of this window as a grid"),
+            TilesAll
+        ),
+        p!(
+            "a-tiles-apart",
+            VIEW,
+            "columns",
+            tr!("Tiles: back to tabs"),
+            TilesApart
+        ),
         // Palette only: the icon's own menu has it, too.
         p!(
             "a-tray-hide",

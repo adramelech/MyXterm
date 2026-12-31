@@ -32,7 +32,7 @@ pub const MAX_WORKSPACES: usize = 200;
 /// At most this many tabs in one workspace.
 pub const MAX_TABS: usize = 100;
 /// At most this many panes in one tab (the app's split limit).
-pub const MAX_PANES: usize = 9;
+pub const MAX_PANES: usize = 16;
 /// At most this many windows beside the main one in one workspace.
 pub const MAX_WINDOWS: usize = 32;
 /// Longest workspace name and tab title, in characters.

@@ -146,6 +146,8 @@ mod tab_split_drag;
 pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
+#[path = "tiles.rs"]
+mod tiles;
 #[path = "window_restore.rs"]
 mod window_restore;
 pub(crate) use term_settings::colour_sample;
@@ -491,7 +493,7 @@ fn cant_take_input() -> &'static str {
 }
 
 /// Panes per tab; beyond this a split is refused (each pane is a PTY + connection).
-const MAX_PANES: usize = 9;
+const MAX_PANES: usize = myxterm_sessions::workspaces::MAX_PANES;
 
 /// The order a tab's tooltip lists its panes (MULTI_HOST_SPLIT.md §2.6, Fable MI-B S8): the PROD ones (`prod[i]`)
 /// first, each group in pane order.
@@ -521,6 +523,8 @@ struct TermTab {
     narrow_warned: bool,
     /// The tmux window this tab shows (TERM-113): its panes are placed by tmux.
     tmux: Option<tmux_tabs::Shown>,
+    /// What the tabs were whose panes are its tiles (TERM-120); empty: an ordinary tab.
+    tiles: Vec<tiles::Home>,
 }
 
 /// A tab's title with its number among the tabs on the same host: "sw-1", "sw-1 (2)".
@@ -557,6 +561,7 @@ impl TermTab {
             area: Default::default(),
             narrow_warned: false,
             tmux: None,
+            tiles: Vec::new(),
         };
         t.fit_splits();
         t
@@ -9043,6 +9048,18 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &TogglePinTab, window, cx| {
                 ws.toggle_pin(ws.active_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TilesTwo, window, cx| {
+                ws.show_tiles(2, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TilesFour, window, cx| {
+                ws.show_tiles(4, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TilesAll, window, cx| {
+                ws.show_tiles(MAX_PANES, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TilesApart, window, cx| {
+                ws.tiles_apart(window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &NewTabGroup, window, cx| {
                 ws.new_group(ws.active_in(window), window, cx)
