@@ -172,17 +172,18 @@ pub(crate) fn tell_of<V>(g: &GuestNews, seen: &mut HashSet<IpAddr>, cx: &mut Con
         return;
     }
     let who = client_text(g.ip);
-    let text = match g.kind {
-        Kind::Ssh => tr!(
+    let text = if g.kind == Kind::Ssh {
+        tr!(
             safety,
             "{who} signed in by SSH and can control this computer now.",
             who = who
-        ),
-        _ => tr!(
+        )
+    } else {
+        tr!(
             safety,
             "{who} signed in by Telnet and controls this computer now.",
             who = who
-        ),
+        )
     };
     cx.default_global::<Notices>().add(&text, Severity::Warning);
 }
