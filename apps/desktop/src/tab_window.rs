@@ -327,6 +327,7 @@ impl Workspace {
         let from = (self.strips[s].win, i - self.strip_start(s));
         let key = self.tabs[i].key();
         self.leave_tab(i, cx);
+        self.leave_group_behind(i);
         let tab = self.take_tab(i);
         let win = WinId(self.next_win);
         self.next_win += 1;
@@ -388,7 +389,9 @@ impl Workspace {
         }
         let back = self.strip_ix(from.0).unwrap_or(MAIN_STRIP);
         let at = self.strip_start(back) + from.1;
-        let at = self.insert_tab(back, at, tab);
+        self.put_tab(back, at, tab);
+        self.settle(back);
+        let at = self.tab_index(key).unwrap_or(at);
         self.set_active(back, at);
         self.banner = Some(tr!(
             "Couldn't open a new window ({error}). The tab stayed where it was.",
@@ -438,6 +441,18 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.tab_to_window(i, win, false, window, cx)
+    }
+
+    /// `whole`: all tabs of its window go there, so their groups stay as they are.
+    fn tab_to_window(
+        &mut self,
+        i: usize,
+        win: WinId,
+        whole: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let s = self.strip_of(i);
         if self.strips[s].win == win || self.strip_ix(win).is_none() {
             return;
@@ -449,6 +464,9 @@ impl Workspace {
         }
         let key = self.tabs[i].key();
         self.leave_tab(i, cx);
+        if !whole {
+            self.leave_group_behind(i);
+        }
         let tab = self.take_tab(i);
         let to = self.strip_ix(win).unwrap_or(MAIN_STRIP);
         let at = self.push_tab(to, tab);
@@ -485,7 +503,7 @@ impl Workspace {
         let keys = self.keys_of(&self.strip_range(s).collect::<Vec<_>>());
         for k in keys {
             if let Some(i) = self.tab_index(k) {
-                self.move_tab_to_main(i, window, cx);
+                self.tab_to_window(i, WinId::MAIN, true, window, cx);
             }
         }
     }
@@ -724,8 +742,8 @@ impl Workspace {
         crate::select_text::root(self.strips[s].focus.as_ref(), window, cx);
         let edges = self.csd_resize_edges(win, window);
         Self::bind_actions(root, cx)
-            .child(self.tab_bar(s, window, cx))
-            .child(self.with_dock(s, content, window, cx))
+            .children(self.tab_bar(s, window, cx))
+            .child(self.with_tab_list(s, self.with_dock(s, content, window, cx), window, cx))
             .child(self.status_bar(window, cx))
             .children(edges)
             .child(self.input_watch())

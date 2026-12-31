@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 86] = [
+pub(crate) const SETTINGS: [SettingDef; 88] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1993,7 +1993,10 @@ impl Workspace {
                 self.rdp_sharp = d.rdp_sharp;
                 crate::rdp_view::set_sharp(self.rdp_sharp);
             }
-            "restore_last_session" => self.set_restore_last(d.restore_last_session),
+            "restore_last_session" => {
+                self.set_restore_last(d.restore_last_session);
+                self.tabs_changed(cx);
+            }
             "option_as_meta" => {
                 self.option_as_meta = d.option_as_meta;
                 crate::terminal_view::set_option_as_meta(self.option_as_meta);
@@ -2049,9 +2052,6 @@ impl Workspace {
                 self.plus_session = d.plus_session;
             }
             "tab_width" => self.tab_width = d.tab_width,
-            "session_list" => self.session_list = d.session_list,
-            "tab_title" => self.title_from = d.tab_title,
-            "log_sessions" => self.log_settings.enabled = d.logging.enabled,
             tray_view::SETTING => {
                 self.tray.on = d.tray_icon;
                 self.sync_tray(cx);
@@ -2060,6 +2060,9 @@ impl Workspace {
                 self.tabs_side = d.tabs_side;
                 self.tabs_width = d.tabs_width.map(f32::from);
             }
+            "session_list" => self.session_list = d.session_list,
+            "tab_title" => self.title_from = d.tab_title,
+            "log_sessions" => self.log_settings.enabled = d.logging.enabled,
             "log_folder" | "log_template" => {
                 let folder = id == "log_folder";
                 let value = if folder {
@@ -2875,9 +2878,6 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
-            "restore_last_session" => self
-                .switch(
-                    "set-restore-last",
             tray_view::SETTING => self.tray_control(locked.is_none(), cx),
             "tabs_side" => self
                 .switch(
@@ -2888,12 +2888,16 @@ impl Workspace {
                     |ws, _, cx| ws.set_tabs_side(!ws.tabs_side, cx),
                 )
                 .into_any_element(),
+            "restore_last_session" => self
+                .switch(
+                    "set-restore-last",
                     self.restore_last,
                     locked.is_none(),
                     cx,
                     |ws, _, cx| {
                         let on = !ws.restore_last;
                         ws.set_restore_last(on);
+                        ws.tabs_changed(cx);
                         ws.save_settings();
                         cx.notify();
                     },
@@ -4187,7 +4191,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 86] = [
+const SETTING_RESET_IDS: [&str; 88] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4258,12 +4262,12 @@ const SETTING_RESET_IDS: [&str; 86] = [
     "reset-rdp-win-key",
     "reset-rdp-sharp",
     "reset-plus",
+    "reset-tray-icon",
+    "reset-tabs-side",
     "reset-tab-width",
     "reset-tab-title",
     "reset-restore-last",
     "reset-tab-history",
-    "reset-tray-icon",
-    "reset-tabs-side",
     "reset-connect-restored",
     "reset-auto-reconnect",
     "reset-open-cold",

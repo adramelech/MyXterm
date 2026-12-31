@@ -807,6 +807,11 @@ impl Workspace {
                     ws.drop_tab(d, n, cx);
                 }),
             )
+            .on_drop(
+                cx.listener(|ws, d: &super::tab_groups_view::DraggedGroup, _, cx| {
+                    ws.drop_group(d, None, cx);
+                }),
+            )
             // The strip's empty area: New local terminal / New session… / Connect… (TAB_MENU_R1).
             .on_mouse_down(
                 MouseButton::Right,

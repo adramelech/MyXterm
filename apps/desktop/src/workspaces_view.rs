@@ -124,12 +124,25 @@ pub(super) struct Closed {
     pub saved: SavedTab,
     /// The whole destination of an unsaved one that a saved address can't hold (jump host, key file). Memory only.
     pub quick: Option<who_view::Quick>,
+    /// The group it was in; it goes back there while there is one.
+    pub group: Option<myxterm_tab_groups::GroupId>,
 }
 
 impl From<SavedTab> for Closed {
     fn from(saved: SavedTab) -> Closed {
-        Closed { saved, quick: None }
+        Closed {
+            saved,
+            quick: None,
+            group: None,
+        }
     }
+}
+
+/// Leaves only the pinned tabs, which are in no group.
+fn keep_pinned(w: &mut SavedWorkspace) {
+    w.tabs.retain(|t| t.pinned);
+    w.groups.clear();
+    w.active = 0;
 }
 
 /// Whether a saved address would lose the way to `t`: without its jump host or key file the tab would come back
@@ -323,6 +336,11 @@ fn files_only_line(n: usize) -> String {
     )
 }
 
+/// Whether two saved tabs would open the same; a pin or a group makes no difference.
+fn same_tab(a: &SavedTab, b: &SavedTab) -> bool {
+    (&a.panes, &a.title, a.layout) == (&b.panes, &b.title, b.layout)
+}
+
 impl Workspace {
     // ---------------------------------------------------------------- files
 
@@ -423,7 +441,7 @@ impl Workspace {
     /// [`Self::snapshot`].
     pub(super) fn saved_tab_of(&self, tab: &Tab, transient: bool, cx: &App) -> Option<SavedTab> {
         let title = self.tab_names.get(&tab.key()).cloned();
-        let saved = match tab {
+        let mut saved = match tab {
             Tab::Terminal(t) => {
                 let mut focused = 0;
                 let mut panes = Vec::new();
@@ -448,6 +466,7 @@ impl Workspace {
                     layout: layout_to_saved(t.layout),
                     focused: if transient { focused } else { 0 },
                     panes,
+                    ..SavedTab::default()
                 }
             }
             Tab::Cold(t) => {
@@ -509,6 +528,8 @@ impl Workspace {
             // Tool tabs (Settings, Tunnels, …) are window-wide, not part of a workspace.
             _ => return None,
         };
+        saved.pinned = self.groups.is_pinned(tab.key());
+        saved.group = None; // of the workspace it was opened from; `snapshot` numbers the groups anew
         (!saved.panes.is_empty()).then_some(saved)
     }
 
@@ -517,6 +538,7 @@ impl Workspace {
     pub(super) fn snapshot(&self, transient: bool, cx: &App) -> SavedWorkspace {
         let mut tabs = Vec::new();
         let mut active = 0;
+        let mut groups: Vec<myxterm_tab_groups::GroupId> = Vec::new();
         for (i, tab) in self.tabs.iter().enumerate() {
             if transient && matches!(tab, Tab::Cold(t) if t.handed) {
                 continue;
@@ -525,17 +547,33 @@ impl Workspace {
             if self.drop_shell_only(i, cx) {
                 continue;
             }
-            let Some(saved) = self.saved_tab_of(tab, transient, cx) else {
+            let Some(mut saved) = self.saved_tab_of(tab, transient, cx) else {
                 continue;
             };
+            if let Some(g) = self.groups.group_of(tab.key()).map(|g| g.id) {
+                let at = groups.iter().position(|x| *x == g).unwrap_or_else(|| {
+                    groups.push(g);
+                    groups.len() - 1
+                });
+                saved.group = Some(at);
+            }
             if i == self.active_of(MAIN_STRIP) && transient {
                 active = tabs.len();
             }
             tabs.push(saved);
         }
+        let groups = (groups.into_iter())
+            .filter_map(|id| self.groups.group(id))
+            .map(|g| wsf::SavedGroup {
+                name: g.name.clone(),
+                colour: g.colour.id().into(),
+                folded: g.folded,
+            })
+            .collect();
         SavedWorkspace {
             active,
             tabs,
+            groups,
             ..SavedWorkspace::default()
         }
     }
@@ -554,7 +592,8 @@ impl Workspace {
             Some(saved) => Some(saved.into()),
             None => self.closed_whole(tab, cx),
         };
-        if let Some(closed) = closed {
+        if let Some(mut closed) = closed {
+            closed.group = self.groups.group_of(tab.key()).map(|g| g.id);
             crate::tab_menu::remember_closed(&mut self.wsp.closed, closed);
         }
     }
@@ -583,6 +622,7 @@ impl Workspace {
                 target,
                 save: false,
             }),
+            group: None,
         })
     }
 
@@ -625,14 +665,28 @@ impl Workspace {
     /// Reopen closed tab: the newest one comes back as a waiting tab at the end of the strip. Local shells start when
     /// it is shown (as a restored workspace's do); anything remote waits for its own Connect, PROD rules included.
     pub(super) fn reopen_closed_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(Closed { saved, quick }) = self.wsp.closed.pop() else {
+        let Some(Closed {
+            saved,
+            quick,
+            group,
+        }) = self.wsp.closed.pop()
+        else {
             self.info = Some(format!("{}.", crate::tab_menu::nothing_closed()));
             cx.notify();
             return;
         };
         let title = saved.title.clone();
+        let pinned = saved.pinned;
         let mut cold = self.new_cold(saved, cx);
         cold.ask.quick = quick;
+        match group {
+            _ if pinned => self.groups.set_pinned(cold.uid, true),
+            // Not into one that moved to another window.
+            Some(id) if (self.groups.among(&self.strip_keys(MAIN_STRIP))).contains(&id) => {
+                self.groups.join(cold.uid, id);
+            }
+            _ => {}
+        }
         if let Some(title) = title {
             self.tab_names.insert(cold.uid, title);
         }
@@ -863,8 +917,10 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Vec<u64> {
         // Saved tabs open in the main window (issue #342: cold tabs don't move to other windows yet).
-        let first = self.strip_range(MAIN_STRIP).end;
         let mut keys = Vec::new();
+        // Every new tab's key, also of those that aren't cold, and the groups by their place in the file.
+        let mut all = Vec::new();
+        let mut groups = std::collections::HashMap::new();
         let counts: Vec<usize> = w.tabs.iter().map(|t| t.panes.len()).collect();
         let (order, shown) = cold::restore_order(&counts, w.active);
         for t in order.iter().map(|&i| &w.tabs[i]) {
@@ -879,6 +935,8 @@ impl Workspace {
                     .cloned()
             {
                 let v = self.web_tab_at_end(&e, window, cx);
+                all.push(v.entity_id().as_u64());
+                self.mark_restored(v.entity_id().as_u64(), t, w, &mut groups);
                 if let Some(title) = &t.title {
                     self.tab_names.insert(v.entity_id().as_u64(), title.clone());
                 }
@@ -895,6 +953,8 @@ impl Workspace {
                     .cloned()
                 && let Ok(v) = self.files_tab_at_end(&e, cx)
             {
+                all.push(v.entity_id().as_u64());
+                self.mark_restored(v.entity_id().as_u64(), t, w, &mut groups);
                 if let Some(title) = &t.title {
                     self.tab_names.insert(v.entity_id().as_u64(), title.clone());
                 }
@@ -905,16 +965,20 @@ impl Workspace {
                 self.tab_names.insert(cold.uid, title.clone());
             }
             keys.push(cold.uid);
+            all.push(cold.uid);
+            self.mark_restored(cold.uid, t, w, &mut groups);
             self.push_tab(MAIN_STRIP, Tab::Cold(cold));
         }
-        if self.strip_range(MAIN_STRIP).end == first {
+        // In order again: a tab may have got its pin or group only after it was opened.
+        self.settle(MAIN_STRIP);
+        if all.is_empty() {
             return keys;
         }
         if !keys.is_empty() {
             self.wsp.bar = true;
         }
-        if activate {
-            self.activate(first + shown, window, cx);
+        if activate && let Some(i) = all.get(shown).and_then(|k| self.tab_index(*k)) {
+            self.activate(i, window, cx);
         }
         if queue {
             self.enqueue_eligible(&keys, window, cx);
@@ -1308,6 +1372,8 @@ impl Workspace {
             let s = self.strip_of(i);
             let pos = self.active_pos(s);
             self.remove_tab(i);
+            // Its pin or group goes on with the tab that takes its place.
+            self.groups.rekey(uid, myxterm_tab_groups::IN_BETWEEN);
             self.forget_tab(uid);
             if pos > i - self.strip_start(s) || pos >= self.strip_range(s).len() {
                 self.set_active_pos(s, pos.saturating_sub(1));
@@ -1316,8 +1382,12 @@ impl Workspace {
             if self.tabs.len() == before {
                 // The new tab was pushed at the end of the strip (and activated): put it where the cold tab was.
                 let last = self.strip_range(s).end - 1;
+                let key = self.tabs[last].key();
+                self.groups.rekey(myxterm_tab_groups::IN_BETWEEN, key);
                 self.move_in_strip(last, i);
+                self.settle(s);
             } else {
+                self.groups.forget(myxterm_tab_groups::IN_BETWEEN);
                 let a = self.active_of(s);
                 self.activate(a, window, cx);
             }
@@ -1693,6 +1763,7 @@ impl Workspace {
             }
             _ => return false,
         };
+        self.groups.rekey(uid, key);
         self.forget_tab(uid);
         self.tabs[i] = tab;
         // The tab keeps its place in the most-recently-used order under its new key.
@@ -2384,7 +2455,7 @@ impl Workspace {
     fn tab_is_there(&self, t: &SavedTab, cx: &App) -> bool {
         self.tabs
             .iter()
-            .any(|open| matches!(open, Tab::Cold(c) if c.saved == *t))
+            .any(|open| matches!(open, Tab::Cold(c) if same_tab(&c.saved, t)))
             || t.panes.iter().all(|p| {
                 p.session
                     .as_deref()
@@ -2448,6 +2519,7 @@ impl Workspace {
         let room = MAX.saturating_sub(waiting);
         let (mut said, mut names) = (Vec::new(), Vec::new());
         let mut tabs: Vec<SavedTab> = Vec::new();
+        let mut groups = Vec::new();
         let (mut there, mut left_out) = (0, 0);
         for item in items {
             let asked = match item {
@@ -2459,7 +2531,14 @@ impl Workspace {
                     };
                     (crate::cli::path_of(e), vec![tab])
                 }),
-                Item::Workspace(name) => self.asked_workspace(name).map(|w| (w.name, w.tabs)),
+                // Its groups keep their place behind those of the workspaces before it.
+                Item::Workspace(name) => self.asked_workspace(name).map(|mut w| {
+                    for g in w.tabs.iter_mut().filter_map(|t| t.group.as_mut()) {
+                        *g += groups.len();
+                    }
+                    groups.append(&mut w.groups);
+                    (w.name, w.tabs)
+                }),
             };
             let (name, asked) = match asked {
                 Ok(a) => a,
@@ -2470,7 +2549,7 @@ impl Workspace {
             };
             let before = tabs.len();
             for t in asked {
-                if tabs.contains(&t) || self.tab_is_there(&t, cx) {
+                if tabs.iter().any(|o| same_tab(o, &t)) || self.tab_is_there(&t, cx) {
                     there += 1;
                 } else if tabs.len() == room {
                     left_out += 1;
@@ -2502,6 +2581,7 @@ impl Workspace {
             let at = self.strip_range(MAIN_STRIP).end;
             let w = SavedWorkspace {
                 tabs,
+                groups,
                 ..SavedWorkspace::default()
             };
             // Nobody here asked for them: the bar about waiting tabs, which moves the terminal, stays as it is.
@@ -2729,6 +2809,7 @@ impl Workspace {
         self.restore_last_with(false, window, cx);
         if !self.restore_last {
             self.set_restore_last(false);
+            self.tabs_changed(cx); // the pinned tabs stay remembered
         }
     }
 
@@ -2751,7 +2832,7 @@ impl Workspace {
 
     /// The tabs changed: write the last session a few seconds later (coalesced; nothing while the setting is off).
     pub(super) fn tabs_changed(&mut self, cx: &mut Context<Self>) {
-        if !self.restore_last || self.demo || self.wsp.apart || self.wsp.last_task.is_some() {
+        if self.demo || self.wsp.apart || self.wsp.last_task.is_some() {
             return;
         }
         self.wsp.last_task = Some(cx.spawn(async move |ws, cx| {
@@ -2766,11 +2847,15 @@ impl Workspace {
     /// Writes the last session now (skipped when the text is unchanged; an empty window removes the file).
     pub(super) fn write_last_session_now(&mut self, cx: &mut Context<Self>) {
         // "Restart now" for a setting brings the tabs back also without the setting.
-        if (!self.restore_last && self.after_restart.is_empty()) || self.wsp.apart {
+        if self.wsp.apart {
             return;
         }
         let Some(path) = self.last_path() else { return };
-        let w = self.snapshot(true, cx);
+        let mut w = self.snapshot(true, cx);
+        if !self.restore_last && self.after_restart.is_empty() {
+            // Only what the user pinned is kept without the setting.
+            keep_pinned(&mut w);
+        }
         if w.tabs.is_empty() {
             if self.wsp.last_written.is_some() || path.exists() {
                 let _ = wsf::delete_last(&path);
@@ -2788,7 +2873,27 @@ impl Workspace {
         }
     }
 
-    /// Settings → Restore last session. Off deletes the file (the list of hosts goes with it, R1 S2).
+    /// The tabs pinned when MyXterm was last used open at every start (APP-126), also without "Restore last session" and
+    /// beside a workspace of its own for the start; not twice when that one has the same tab pinned.
+    pub(super) fn restore_pinned(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(path) = self.last_path() else { return };
+        // A file that can't be read is said by `restore_last_session`, where it is about all tabs.
+        let Ok(Some(mut w)) = wsf::load_last(&path) else {
+            return;
+        };
+        keep_pinned(&mut w);
+        let here: Vec<Vec<SavedPane>> = (self.tabs.iter())
+            .filter(|t| self.groups.is_pinned(t.key()))
+            .filter_map(|t| Some(self.saved_tab_of(t, true, cx)?.panes))
+            .collect();
+        w.tabs.retain(|t| !here.contains(&t.panes));
+        if !w.tabs.is_empty() {
+            self.add_cold_tabs(&w, false, self.connect_restored, window, cx);
+        }
+    }
+
+    /// Settings → Restore last session. Off deletes the file (the list of hosts goes with it, R1 S2); the pinned tabs
+    /// are written into a new one.
     pub(super) fn set_restore_last(&mut self, on: bool) {
         self.restore_last = on;
         if !on {
@@ -2931,7 +3036,7 @@ impl Workspace {
         let result: Result<String, String> = match &mode {
             NameMode::SaveWorkspace => {
                 if let Some((id, _, _)) = pending_replace.filter(|_| replace) {
-                    ws.replace(&id, snapshot.tabs.clone(), snapshot.active)
+                    ws.replace(&id, snapshot.clone())
                         .map(|()| id)
                         .map_err(|e| e.to_string())
                 } else if let Some(existing) = ws.by_name(name.trim()) {
@@ -2950,7 +3055,7 @@ impl Workspace {
                     cx.notify();
                     return;
                 } else {
-                    ws.create(&name, snapshot.tabs.clone(), snapshot.active)
+                    ws.create_from(&name, snapshot.clone())
                         .map_err(|e| e.to_string())
                 }
             }
