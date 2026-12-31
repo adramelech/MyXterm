@@ -312,10 +312,11 @@ pub enum Stop {
     Root,
     /// It belongs to someone else. On Windows only asked outside the user's profile folder.
     SomebodyElses,
-    /// Its owner says nothing: on a drive that keeps none, as sticks with FAT or exFAT (Windows), or in a network folder
-    /// of the desktop (GNOME, KDE), where everything seems to be the user's.
+    /// Its owner says nothing: on a drive that keeps none, as sticks with FAT or exFAT and disks of which macOS ignores the
+    /// ownership, or in a network folder of the desktop (GNOME, KDE), where everything seems to be the user's.
     NoOwner,
-    /// Everybody may write there, or a group that isn't the user's private one (Unix).
+    /// Others may write there: everybody or a group that isn't the user's private one (Unix), or somebody on the access
+    /// list (Windows, outside the user's profile folder).
     WritableByOthers,
     /// Whose it is could not be found out.
     Unknown,
@@ -329,8 +330,8 @@ pub enum Stop {
 /// the user's own, too, also where a link leads to it. The path that comes back is the resolved one (`\\?\C:\…` on
 /// Windows).
 ///
-/// On Windows the owner decides, not the access list: a second drive lets every user of the computer change files there
-/// unless its owner took that away, and the user's own folder on it should still be found.
+/// On a second drive Windows lets every user of the computer change files by default, also in the user's own folder: such a
+/// folder isn't searched either.
 pub fn find_dir(sessions: &Path) -> Result<PathBuf, NotFound> {
     find_dir_by(sessions, &judge)
 }
@@ -408,6 +409,9 @@ fn other_file_system(_dir: &Path, _above: &Path) -> Result<bool, Stop> {
 fn own(dir: &Path) -> Result<(), Stop> {
     use std::os::unix::fs::MetadataExt;
     let meta = std::fs::metadata(dir).map_err(|_| Stop::Unknown)?;
+    if !keeps_owners(&rustix::fs::statfs(dir).map_err(|_| Stop::Unknown)?) {
+        return Err(Stop::NoOwner);
+    }
     if meta.uid() != rustix::process::geteuid().as_raw() {
         return Err(Stop::SomebodyElses);
     }
@@ -416,11 +420,52 @@ fn own(dir: &Path) -> Result<(), Stop> {
         rustix::process::getegid().as_raw(),
     );
     // With an access list the group's bits stand for everybody on it.
-    let listed = rustix::fs::getxattr_query(dir, "system.posix_acl_access").is_ok();
+    let listed = meta.mode() & 0o020 != 0 && has_access_list(dir)?;
     if others_may_write(meta.mode(), meta.gid(), ids, listed) {
         return Err(Stop::WritableByOthers);
     }
     Ok(())
+}
+
+/// Whether the file system knows whose a file is. One in user space (NTFS through FUSE) isn't recognised.
+#[cfg(target_os = "linux")]
+fn keeps_owners(fs: &rustix::fs::StatFs) -> bool {
+    const MSDOS: u32 = 0x4d44;
+    const EXFAT: u32 = 0x2011_bab0;
+    !matches!(fs.f_type as u32, MSDOS | EXFAT)
+}
+
+/// "Ignore ownership on this volume", which FAT and exFAT have, too.
+#[cfg(target_os = "macos")]
+fn keeps_owners(fs: &rustix::fs::StatFs) -> bool {
+    fs.f_flags & libc::MNT_IGNORE_OWNERSHIP as u32 == 0
+}
+
+#[cfg(all(unix, not(any(target_os = "linux", target_os = "macos"))))]
+fn keeps_owners(_fs: &rustix::fs::StatFs) -> bool {
+    true
+}
+
+#[cfg(target_os = "linux")]
+fn has_access_list(dir: &Path) -> Result<bool, Stop> {
+    access_list(rustix::fs::getxattr_query(dir, "system.posix_acl_access"))
+}
+
+/// Only these two answers mean that there is none.
+#[cfg(target_os = "linux")]
+fn access_list(answer: rustix::io::Result<usize>) -> Result<bool, Stop> {
+    use rustix::io::Errno;
+    match answer {
+        Ok(_) => Ok(true),
+        Err(Errno::NODATA | Errno::NOTSUP) => Ok(false),
+        Err(_) => Err(Stop::Unknown),
+    }
+}
+
+/// Not asked elsewhere: so no group counts as private there.
+#[cfg(all(unix, not(target_os = "linux")))]
+fn has_access_list(_dir: &Path) -> Result<bool, Stop> {
+    Ok(true)
 }
 
 /// Whether more than the user, `(uid, gid)`, may write to a folder of this mode and group. The user's private group is
@@ -434,16 +479,17 @@ fn others_may_write(mode: u32, group: u32, (uid, gid): (u32, u32), listed: bool)
 
 #[cfg(windows)]
 fn own(dir: &Path) -> Result<(), Stop> {
-    use myxterm_elevation::folder::Whose;
+    use myxterm_elevation::folder::{self, Whose};
     // The profile folder itself often belongs to the system.
     let profile = myxterm_paths::home_dir().and_then(|h| std::fs::canonicalize(h).ok());
     if profile.is_some_and(|p| p.parent().is_some() && dir.starts_with(p)) {
         return Ok(());
     }
     let me = myxterm_elevation::this_user_sid().map_err(|_| Stop::Unknown)?;
-    let owner = myxterm_elevation::folder::owner(dir).map_err(|_| Stop::Unknown)?;
+    let sec = folder::security(dir).map_err(|_| Stop::Unknown)?;
     let administrator = myxterm_elevation::this_user_is_administrator();
-    match myxterm_elevation::folder::whose(&owner, &me, administrator) {
+    match folder::whose(&sec.owner, &me, administrator) {
+        Whose::Own if folder::others_may_change(&sec, &me) => Err(Stop::WritableByOthers),
         Whose::Own => Ok(()),
         Whose::SomebodyElses => Err(Stop::SomebodyElses),
         Whose::Nobodys => Err(Stop::NoOwner),
@@ -1191,23 +1237,67 @@ mod tests {
         std::fs::remove_dir_all(&d).unwrap();
     }
 
-    /// Outside the profile, where every user may make a folder: it is found by its owner, and the search ends above it.
+    /// Outside the profile, where every user may make a folder: by default others may write in it, too. It counts once only
+    /// the user is on its access list, and the search ends above it.
     #[cfg(windows)]
     #[test]
-    fn a_folder_outside_the_profile_is_taken_by_its_owner() {
+    fn a_folder_outside_the_profile_is_taken_when_nobody_else_can_write_there() {
         let home = std::fs::canonicalize(myxterm_paths::home_dir().unwrap()).unwrap();
         let data = home.ancestors().last().unwrap().join("ProgramData");
         let d = data.join(format!("myxterm-nsssh-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
-        let sessions = own_dir(d.join("Sessions"));
-        assert!(!sessions.starts_with(&home));
-        let none = find_dir(&sessions);
-        let keys = own_dir(d.join("SECSH/UserKeys"));
+        let shared = own_dir(d.join("shared/Sessions"));
+        assert!(!shared.starts_with(&home));
+        let open = find_dir(&shared);
+        let mine = own_dir(d.join("mine"));
+        let me = myxterm_elevation::this_user_sid().unwrap();
+        let system = myxterm_elevation::shells::system_dir().unwrap();
+        let done = std::process::Command::new(system.join("icacls.exe"))
+            .arg(d.join("mine"))
+            .args(["/inheritance:r", "/grant:r", &format!("*{me}:(OI)(CI)F")])
+            .output()
+            .unwrap();
+        let sessions = own_dir(mine.join("Sessions"));
+        let keys = own_dir(mine.join("SECSH/UserKeys"));
         let found = find_dir(&sessions);
         std::fs::remove_dir_all(&d).unwrap();
+        assert!(done.status.success(), "{done:?}");
+        let stopped = |at, why| Err(NotFound::StoppedAt(at, why));
+        assert_eq!(open, stopped(shared, Stop::WritableByOthers));
         assert_eq!(found, Ok(keys));
-        let data = std::fs::canonicalize(data).unwrap();
-        assert_eq!(none, Err(NotFound::StoppedAt(data, Stop::SomebodyElses)));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn only_two_answers_mean_that_there_is_no_access_list() {
+        use rustix::io::Errno;
+        assert_eq!(access_list(Ok(44)), Ok(true));
+        for none in [Errno::NODATA, Errno::NOTSUP] {
+            assert_eq!(access_list(Err(none)), Ok(false));
+        }
+        for other in [Errno::IO, Errno::ACCESS, Errno::PERM, Errno::STALE] {
+            assert_eq!(access_list(Err(other)), Err(Stop::Unknown), "{other}");
+        }
+    }
+
+    /// FAT and exFAT, by their numbers in the kernel's list. A mounted one, where the computer has it (the EFI partition).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_drive_without_owners_is_nobodys() {
+        let mut fs = rustix::fs::statfs(std::env::temp_dir()).unwrap();
+        for (number, keeps) in [(0x4d44, false), (0x2011_bab0, false), (0xef53, true)] {
+            fs.f_type = number;
+            assert_eq!(keeps_owners(&fs), keeps, "{number:x}");
+        }
+        let mounts = std::fs::read_to_string("/proc/mounts").unwrap();
+        for mount in mounts.lines() {
+            let mut parts = mount.split(' ').skip(1);
+            if let (Some(at), Some("vfat" | "exfat")) = (parts.next(), parts.next())
+                && std::fs::metadata(at).is_ok()
+            {
+                assert_eq!(own(Path::new(at)), Err(Stop::NoOwner), "{at}");
+            }
+        }
     }
 
     #[test]

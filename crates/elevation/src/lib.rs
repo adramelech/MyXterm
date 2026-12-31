@@ -132,7 +132,7 @@ pub fn this_account() -> std::io::Result<String> {
     imp::this_account()
 }
 
-/// The user MyXterm's own process runs as, as a string SID (`S-1-5-21-…`), to compare with [`folder::owner`]. Off Windows:
+/// The user MyXterm's own process runs as, as a string SID (`S-1-5-21-…`), to compare with [`folder::Security::owner`]. Off Windows:
 /// an `Unsupported` error.
 pub fn this_user_sid() -> std::io::Result<String> {
     imp::this_user_sid()
@@ -499,7 +499,7 @@ mod tests {
     #[test]
     fn no_account_is_read_off_windows() {
         assert!(process_account(1234).is_err());
-        assert!(this_user_sid().is_err() && folder::owner("/".as_ref()).is_err());
+        assert!(this_user_sid().is_err() && folder::security("/".as_ref()).is_err());
     }
 
     /// Windows CI: a file of this process belongs to its user, or to the administrators when it runs elevated; Windows'
@@ -511,7 +511,7 @@ mod tests {
         assert!(me.starts_with("S-1-5-"), "{me}");
         let file = std::env::temp_dir().join(format!("myxterm-owner-{}", std::process::id()));
         std::fs::write(&file, "x").expect("a file");
-        let owner = folder::owner(&file);
+        let owner = folder::security(&file).map(|s| s.owner);
         let _ = std::fs::remove_file(&file);
         let owner = owner.expect("its owner");
         let admin = this_user_is_administrator();
@@ -525,7 +525,7 @@ mod tests {
             "{owner}, not {me}"
         );
         let system = shells::system_dir().expect("System32");
-        assert_ne!(folder::owner(&system).expect("the owner"), me);
+        assert_ne!(folder::security(&system).expect("the owner").owner, me);
     }
 
     /// Windows CI: a spawned child's account is read from its own handle, names a user, and the token handle is

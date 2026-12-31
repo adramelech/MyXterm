@@ -340,7 +340,7 @@ pub enum Whose {
     Nobodys,
 }
 
-/// Judges an [`owner`] for the user `me`, who is an `administrator` or not. Pure.
+/// Judges the `owner` of a file or folder for the user `me`, who is an `administrator` or not. Pure.
 pub fn whose(owner: &str, me: &str, administrator: bool) -> Whose {
     match owner {
         EVERYONE => Whose::Nobodys,
@@ -350,9 +350,30 @@ pub fn whose(owner: &str, me: &str, administrator: bool) -> Whose {
     }
 }
 
-/// The owner of a file or folder as a string SID. Off Windows: an `Unsupported` error.
-pub fn owner(path: &Path) -> std::io::Result<String> {
-    imp::security(path).map(|s| s.owner)
+/// `OBJECT_INHERIT_ACE` (winnt.h): the entry is passed on to files.
+const TO_FILES: u8 = 0x01;
+
+/// Whether somebody else than the user `me` and the administrators may change a folder, or a file that is made or already
+/// lies in it: a file has the entries that its folder passes on. Pure.
+pub fn others_may_change(sec: &Security, me: &str) -> bool {
+    let Some(dacl) = &sec.dacl else {
+        return true;
+    };
+    dacl.iter().any(|ace| {
+        let applies = ace.flags & INHERIT_ONLY == 0 || ace.flags & TO_FILES != 0;
+        let mine = ace.sid == me || trusted(&ace.sid) || PLACEHOLDERS.contains(&ace.sid.as_str());
+        applies
+            && match ace.kind {
+                AceKind::Ignored => false,
+                AceKind::Unreadable => true,
+                AceKind::Allow => !mine && ace.mask & FOLDER_FORBIDDEN != 0,
+            }
+    })
+}
+
+/// The owner and the access list of a file or folder. Off Windows: an `Unsupported` error.
+pub fn security(path: &Path) -> std::io::Result<Security> {
+    imp::security(path)
 }
 
 #[cfg(windows)]
@@ -625,6 +646,48 @@ mod tests {
             (theirs(true), theirs(false)),
             (Whose::Own, Whose::SomebodyElses)
         );
+    }
+
+    #[test]
+    fn an_access_list_says_whether_others_may_change_a_folder() {
+        const ME: &str = "S-1-5-21-1-2-3-1002";
+        let changed = |more: Option<Ace>| {
+            let own = [ME, SYSTEM, ADMINISTRATORS].map(|sid| allow(sid, FULL));
+            others_may_change(&sec(ME, own.into_iter().chain(more).collect()), ME)
+        };
+        let passed_on = |flags, sid, mask| Ace {
+            flags,
+            ..allow(sid, mask)
+        };
+        assert!(!changed(None));
+        assert!(!changed(Some(allow(USERS, READ_EXECUTE))));
+        // What a second drive gives everybody who signs in, and what that is on the files in the folder only.
+        assert!(changed(Some(allow(AUTH_USERS, MODIFY))));
+        assert!(changed(Some(passed_on(
+            INHERIT_ONLY | TO_FILES,
+            AUTH_USERS,
+            MODIFY
+        ))));
+        // For folders below, which are judged themselves; and for whoever makes something there.
+        assert!(!changed(Some(passed_on(
+            INHERIT_ONLY | 0x02,
+            AUTH_USERS,
+            MODIFY
+        ))));
+        assert!(!changed(Some(passed_on(
+            INHERIT_ONLY | TO_FILES,
+            "S-1-3-0",
+            FULL
+        ))));
+        assert!(changed(Some(Ace {
+            kind: AceKind::Unreadable,
+            ..allow("", 0)
+        })));
+        let everybody = Security {
+            owner: ME.into(),
+            dacl: None,
+        };
+        assert!(others_may_change(&everybody, ME));
     }
 
     /// A Program Files folder as Windows ships it: administrators and SYSTEM full, users read and execute.
