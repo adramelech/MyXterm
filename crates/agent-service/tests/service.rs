@@ -1651,3 +1651,27 @@ async fn page_actions_are_audited_and_a_replacing_grant_leaves_one() {
         Verdict::Consistent
     ));
 }
+
+/// Code review of SRV-102, C3: a guest who controls this computer gets nothing out of the endpoint, whatever was granted.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn every_call_is_refused_while_a_guest_controls_this_computer() {
+    let r = rig();
+    let guest = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    r.service.refuse_while(guest.clone());
+    let waiting = call(&r, run("uptime", 0)).await.request_id.unwrap();
+    guest.store(true, std::sync::atomic::Ordering::SeqCst);
+    let list = ToolCall::ListProfiles {
+        filter: None,
+        limit: 20,
+        cursor: None,
+    };
+    for c in [list, run("id", 0), status(&waiting, 0), cancel(&waiting)] {
+        let res = call(&r, c.clone()).await;
+        assert_eq!(res.error, Some(ErrorCode::ScreenShared), "{c:?}: {res:?}");
+        assert!(res.request_id.is_none(), "{res:?}");
+    }
+    guest.store(false, std::sync::atomic::Ordering::SeqCst);
+    // The person's own request is where it was.
+    let after = call(&r, status(&waiting, 0)).await;
+    assert_eq!(after.status, Status::PendingApproval, "{after:?}");
+}

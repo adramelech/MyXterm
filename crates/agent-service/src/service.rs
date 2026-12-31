@@ -34,7 +34,8 @@ use myxterm_mcp::wire::{ErrorCode, HostInfo, ProfileInfo, Status, StreamOut, Too
 use serde_json::{Map, Value};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::Duration;
 use tokio::runtime::Handle;
 use tokio::sync::{oneshot, watch};
@@ -423,6 +424,8 @@ struct Inner {
     audit: AuditWriter,
     events: Box<dyn Fn(Event) + Send + Sync>,
     rt: Handle,
+    /// See [`Service::refuse_while`].
+    refuse: OnceLock<Arc<AtomicBool>>,
 }
 
 /// A panic while the approval state was held stops the service (review R2-S10): nothing more is approved or started.
@@ -780,8 +783,16 @@ impl Service {
                 audit,
                 events: Box::new(events),
                 rt,
+                refuse: OnceLock::new(),
             }),
         }
+    }
+
+    /// While this is `true` every call is refused, also the question how an earlier one went: a guest who controls this
+    /// computer through the shared screen can type into the agent program, or read its token from its settings (code
+    /// review of SRV-102, C3). Set by the app before that guest can press anything. Once for a service.
+    pub fn refuse_while(&self, flag: Arc<AtomicBool>) {
+        let _ = self.inner.refuse.set(flag);
     }
 
     /// What the start-up review shows now, with its digest.
@@ -1275,6 +1286,9 @@ impl Service {
         progress: impl Fn(Status) + Send + Sync + 'static,
         on_request: impl FnOnce(&str) + Send + 'static,
     ) -> ToolResult {
+        if (self.inner.refuse.get()).is_some_and(|f| f.load(Ordering::SeqCst)) {
+            return err(ErrorCode::ScreenShared);
+        }
         // Status and cancel always work for a permitted, paired client: a pause or a used-up budget must not keep it
         // from stopping its own command or reading a result (review S4).
         let follow_up = matches!(

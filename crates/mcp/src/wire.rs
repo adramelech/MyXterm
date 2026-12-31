@@ -274,6 +274,9 @@ pub enum ErrorCode {
     /// The command runs a file, and the file on the host is not the one the user checked or opened a repeat window
     /// for (MCP_SCRIPT_FILES 6). Nothing ran; the same request again gets a new card.
     FileChanged,
+    /// Somebody else controls this computer through MyXterm's shared screen (SRV-102). Nothing was done, and nothing is
+    /// said about earlier requests either.
+    ScreenShared,
 }
 
 impl ErrorCode {
@@ -321,6 +324,9 @@ impl ErrorCode {
             ErrorCode::FileChanged => {
                 "The file this command runs is not the one the user checked, so nothing ran; send the command again and the user is asked again."
             }
+            ErrorCode::ScreenShared => {
+                "A guest controls this computer through MyXterm's shared screen, so MyXterm takes no requests now; try again when that is over."
+            }
             ErrorCode::HostKeyReplaced => {
                 "The host's key was replaced, so MyXterm sends it no saved password yet: the user must open the session in MyXterm and answer its sign-in question first."
             }
@@ -333,7 +339,8 @@ impl ErrorCode {
             ErrorCode::Busy
             | ErrorCode::Limit
             | ErrorCode::Unreachable
-            | ErrorCode::FileChanged => Next::RetryLater,
+            | ErrorCode::FileChanged
+            | ErrorCode::ScreenShared => Next::RetryLater,
             ErrorCode::InvalidArguments | ErrorCode::UnknownRequest => Next::FixCall,
             ErrorCode::NotGranted
             | ErrorCode::GrantExpired
@@ -448,7 +455,8 @@ impl Status {
                     | ErrorCode::InvalidArguments
                     | ErrorCode::NotGrantable
                     | ErrorCode::HostKeyReplaced
-                    | ErrorCode::FileChanged,
+                    | ErrorCode::FileChanged
+                    | ErrorCode::ScreenShared,
                 )
                 | None => Ran::No,
             },
