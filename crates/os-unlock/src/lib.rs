@@ -37,6 +37,23 @@ pub enum Way {
 }
 
 impl Way {
+    pub const ALL: [Way; 4] = [
+        Way::MacOwner,
+        Way::WindowsHello,
+        Way::WindowsPassword,
+        Way::Polkit,
+    ];
+
+    /// Its name in the settings file.
+    pub fn word(self) -> &'static str {
+        match self {
+            Way::MacOwner => "mac-owner",
+            Way::WindowsHello => "windows-hello",
+            Way::WindowsPassword => "windows-password",
+            Way::Polkit => "polkit",
+        }
+    }
+
     /// The system itself said that it can ask. For the others the first question shows it (polkit needs a program of
     /// the desktop that asks; an account can have a rule against a password sign-in): ask once before relying on it.
     pub fn sure(self) -> bool {
@@ -74,4 +91,18 @@ pub fn ask(way: Way, reason: &str, window: Option<isize>) -> Answer {
 /// can't see itself: keys typed into a web page's own view.
 pub fn idle() -> Option<std::time::Duration> {
     sys::idle()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// They are in settings files: never renamed, never twice.
+    #[test]
+    fn each_way_has_a_word_of_its_own() {
+        assert_eq!(
+            Way::ALL.map(Way::word),
+            ["mac-owner", "windows-hello", "windows-password", "polkit"]
+        );
+    }
 }

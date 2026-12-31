@@ -325,12 +325,19 @@ fn lost_child(cx: &mut TestAppContext) {
     let os = system(&ws, Ok(Way::WindowsPassword), cx);
     ws.update_in(cx, |ws, w, cx| ws.lock_choose(5, w, cx));
     cx.run_until_parked();
-    // As after a start: nobody has unlocked anything in this run.
+    // As on another computer, or with a way that changed: it never worked.
     ws.update(cx, |ws, _| ws.lock.proven = None);
     ws.update(cx, |ws, cx| ws.lock_auto(Why::Sleep, cx));
     cx.run_until_parked();
     assert!(is_locked(&ws, cx), "the lid closed");
     assert!(!drawn("app-lock-quit", cx));
+    // Whoever passes by and closes the question, however often, gets no Quit.
+    say(&os, Answer::Cancelled);
+    for _ in 0..3 {
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(is_locked(&ws, cx) && !drawn("app-lock-quit", cx));
+    }
     // An account with a PIN only: no password can be right, and nothing says so.
     say(&os, Answer::No);
     cx.simulate_keystrokes("enter");
@@ -350,6 +357,47 @@ fn lost_child(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(asked(&os), before, "nobody to ask");
     assert!(drawn("app-lock-said", cx) && drawn("app-lock-quit", cx));
+}
+
+#[test]
+fn a_way_that_worked_is_kept_for_the_next_start() {
+    in_profile(&format!("{CHILD}kept_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_way_that_worked_is_kept_for_the_next_start"]
+fn kept_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    let os = system(&ws, Ok(Way::Polkit), cx);
+    ws.update_in(cx, |ws, w, cx| ws.lock_choose(5, w, cx));
+    cx.run_until_parked();
+    // What the next start reads.
+    let saved = crate::app_settings::load().0.app_lock_proven;
+    assert_eq!(saved, kept(Way::Polkit));
+    let next = |saved: &str, cx: &mut VisualTestContext| {
+        let saved = saved.to_owned();
+        ws.update(cx, |ws, cx| {
+            let lock = Locking::new(5, &saved, None, cx);
+            ws.lock.proven = lock.proven;
+            ws.lock.proven
+        })
+    };
+    for other in ["", "polkit", "polkit another-computer", "a later way"] {
+        assert_eq!(next(other, cx), None, "{other}");
+    }
+    assert_eq!(next(&saved, cx), Some(Way::Polkit));
+    // So a wrong password in the first minutes of a run offers no Quit.
+    ws.update(cx, |ws, cx| ws.lock_auto(Why::Sleep, cx));
+    cx.run_until_parked();
+    say(&os, Answer::No);
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert!(is_locked(&ws, cx) && !drawn("app-lock-quit", cx));
+    // Another way than the one that worked: that is the doubt.
+    *os.way.lock().expect("way") = Ok(Way::WindowsPassword);
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert!(is_locked(&ws, cx) && drawn("app-lock-quit", cx));
 }
 
 #[test]

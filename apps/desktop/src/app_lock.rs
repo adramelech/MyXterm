@@ -317,9 +317,9 @@ pub(super) struct Locking {
     system: Arc<dyn System>,
     /// How the system can be asked, once it was looked up.
     way: Option<Result<Way, NoWay>>,
-    /// The person unlocked something this way in this run.
+    /// The person unlocked something this way on this computer, now or in an earlier run ([`kept`]).
     proven: Option<Way>,
-    /// The last question was refused in a way that never worked in this run: perhaps it can't.
+    /// The system refused in a way that never worked here: perhaps it can't. A question that was only closed says nothing.
     doubtful: bool,
     /// What the next start reads. `None`: no data folder (a demo).
     marker: Option<Marker>,
@@ -348,7 +348,7 @@ pub(super) struct Locking {
 
 impl Locking {
     /// `data`: the data folder; `None` for a demo.
-    pub(super) fn new(saved: u16, data: Option<PathBuf>, cx: &App) -> Locking {
+    pub(super) fn new(saved: u16, proven: &str, data: Option<PathBuf>, cx: &App) -> Locking {
         use myxterm_paths::places::{APP_LOCK, APP_LOCK_HELD};
         let now = cx.background_executor().now();
         #[cfg(not(test))]
@@ -361,7 +361,7 @@ impl Locking {
             minutes: saved,
             system,
             way: None,
-            proven: None,
+            proven: Way::ALL.into_iter().find(|w| kept(*w) == proven),
             doubtful: false,
             marker: data.map(|d| Marker::new(d, APP_LOCK, APP_LOCK_HELD)),
             held: None,
@@ -380,10 +380,20 @@ impl Locking {
         }
     }
 
+    pub(super) fn proven_word(&self) -> String {
+        self.proven.map(kept).unwrap_or_default()
+    }
+
     /// The person can unlock it, as far as anybody can know.
     fn sure(&self) -> bool {
         matches!(&self.way, Some(Ok(w)) if w.sure() || self.proven == Some(*w))
     }
+}
+
+/// A way that worked, as the settings keep it: with the computer, because the data folder may be carried to another one.
+fn kept(way: Way) -> String {
+    let computer = gethostname::gethostname();
+    format!("{} {}", way.word(), computer.to_string_lossy())
 }
 
 /// Runs `work`, which may wait for a person, off the interface's thread and off the pool of the background tasks.
@@ -747,7 +757,7 @@ impl Workspace {
                         match answer {
                             None => Ok(()),
                             Some(Answer::Yes) => {
-                                ws.lock.proven = Some(way);
+                                ws.lock_proved(Some(way));
                                 Ok(())
                             }
                             Some(Answer::No | Answer::Cancelled) => Err(tr!("The first time, the system has to say that it can unlock MyXterm for you.").into()),
@@ -852,13 +862,20 @@ impl Workspace {
                 let now = cx.background_executor().now();
                 let used = way.as_ref().and_then(|w| w.as_ref().ok().copied());
                 // An account with a PIN only has no password that could be right, once Windows Hello is gone.
-                ws.lock.doubtful = matches!(answer, Answer::No | Answer::Cancelled)
-                    && used.is_some_and(|w| !w.sure() && ws.lock.proven != Some(w));
+                // Closing the question is no proof of that: a passer-by would get to Quit with it.
+                match answer {
+                    Answer::Cancelled => {}
+                    Answer::No => {
+                        ws.lock.doubtful =
+                            used.is_some_and(|w| !w.sure() && ws.lock.proven != Some(w));
+                    }
+                    _ => ws.lock.doubtful = false,
+                }
                 if way.is_some() {
                     ws.lock.way = way;
                 }
                 if ws.lock.core.answered(asked, answer, now) {
-                    ws.lock.proven = used;
+                    ws.lock_proved(used);
                     ws.lock_opened(cx);
                 }
                 cx.notify();
@@ -866,6 +883,14 @@ impl Workspace {
         })
         .detach();
         cx.notify();
+    }
+
+    /// The system said yes. The next start knows it, too.
+    fn lock_proved(&mut self, way: Option<Way>) {
+        if way.is_some() && self.lock.proven != way {
+            self.lock.proven = way;
+            self.save_settings();
+        }
     }
 
     fn lock_opened(&mut self, cx: &mut Context<Self>) {

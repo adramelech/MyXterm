@@ -535,6 +535,9 @@ pub struct Settings {
     /// "Lock after a time without input" (APP-110), in minutes: one of `myxterm_app_lock::CHOICES`; 0: never.
     #[serde(default)]
     pub app_lock_minutes: u16,
+    /// The way the person unlocked MyXterm the last time, and on which computer (`app_lock::kept`); empty: never.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub app_lock_proven: String,
     /// "Also send a system notification", while MyXterm isn't in front. Off by default.
     #[serde(default)]
     pub alert_notify: bool,
@@ -971,6 +974,7 @@ impl Default for Settings {
             alert_mark: true,
             alert_after: alert_after(),
             app_lock_minutes: 0,
+            app_lock_proven: String::new(),
             alert_notify: false,
             open_many_cold: false,
             prod_socks_proxy: true,

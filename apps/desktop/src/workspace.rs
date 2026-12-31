@@ -1860,6 +1860,7 @@ impl Workspace {
             alert_after: settings.alert_after,
             lock: app_lock::Locking::new(
                 settings.app_lock_minutes,
+                &settings.app_lock_proven,
                 myxterm_paths::config_dir().filter(|_| !demo),
                 cx,
             ),
@@ -12153,6 +12154,7 @@ impl Workspace {
             alert_mark: self.alert_mark,
             alert_after: self.alert_after,
             app_lock_minutes: self.lock.minutes,
+            app_lock_proven: self.lock.proven_word(),
             alert_notify: self.alert_notify,
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
