@@ -801,24 +801,48 @@ impl VaultFile {
 
 impl SecretStore for VaultFile {
     fn get(&self, id: &str) -> Result<Option<Secret>> {
-        check_id(id)?;
+        let found = self.get_many(&[id])?;
+        Ok(found.into_iter().next().flatten())
+    }
+
+    /// The file is read and decrypted once.
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        ids.iter().try_for_each(|id| check_id(id))?;
         self.with_table(|t| {
-            Ok(t.binary_search_by(|(i, _)| (*i).cmp(id))
-                .ok()
-                .map(|at| Secret::from_slice(t[at].1)))
+            let one = |id: &&str| {
+                let at = t.binary_search_by(|(i, _)| (*i).cmp(id)).ok()?;
+                Some(Secret::from_slice(t[at].1))
+            };
+            Ok(ids.iter().map(one).collect())
         })
     }
 
     fn set(&self, id: &str, secret: &Secret) -> Result<()> {
-        check_id(id)?;
-        check_secret(secret)?;
-        self.write(true, |t| table::with(t, id, Some(secret.expose())))?;
+        self.set_many(&[(id, secret)])
+    }
+
+    /// One write: all of them or none.
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        for (id, secret) in items {
+            check_id(id)?;
+            check_secret(secret)?;
+        }
+        let changes: Vec<_> = (items.iter())
+            .map(|(id, secret)| (*id, Some(secret.expose())))
+            .collect();
+        self.write(true, |t| table::with(t, &changes))?;
         Ok(())
     }
 
     fn delete(&self, id: &str) -> Result<bool> {
-        check_id(id)?;
-        match self.write(false, |t| table::with(t, id, None))? {
+        self.delete_many(&[id])
+    }
+
+    /// One write, and one new backup.
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        ids.iter().try_for_each(|id| check_id(id))?;
+        let changes: Vec<_> = ids.iter().map(|id| (*id, None)).collect();
+        match self.write(false, |t| table::with(t, &changes))? {
             Some(written) => self.renew_backup(&written).map(|()| true),
             None => Ok(false),
         }
@@ -841,6 +865,7 @@ fn heavy(kdf: &vf::KdfParams) -> Option<Problem> {
 mod table {
     use super::{Problem, Result};
     use crate::{MemoryStore, Secret, valid_id};
+    use std::collections::BTreeMap;
     use zeroize::Zeroizing;
 
     const VERSION: u16 = 1;
@@ -892,37 +917,32 @@ mod table {
         rest.is_empty().then_some(out)
     }
 
-    /// `entries` with `id` set to `secret`, or without it. `None`: that changes nothing. Written into one buffer of the
-    /// right size, so growing never leaves a copy behind.
+    /// `entries` with each `id` of `changes` set to its secret, or without it. `None`: that changes nothing. Written into one
+    /// buffer of the right size, so growing never leaves a copy behind.
     pub(super) fn with(
         entries: &[(&str, &[u8])],
-        id: &str,
-        secret: Option<&[u8]>,
+        changes: &[(&str, Option<&[u8]>)],
     ) -> Result<Option<Zeroizing<Vec<u8>>>> {
-        let at = entries.partition_point(|(i, _)| *i < id);
-        let old = entries.get(at).filter(|(i, _)| *i == id);
-        let after = at + usize::from(old.is_some());
-        match (old, secret) {
-            (None, None) => return Ok(None),
-            (Some((_, was)), Some(is)) if *was == is => return Ok(None),
-            (None, Some(_)) if entries.len() >= MemoryStore::MAX_ITEMS => {
-                return Err(Problem::TooLarge.into());
-            }
-            _ => {}
+        let mut all: BTreeMap<&str, &[u8]> = entries.iter().copied().collect();
+        let mut changed = false;
+        for (id, secret) in changes {
+            changed |= match secret {
+                Some(s) => all.insert(id, s) != Some(*s),
+                None => all.remove(id).is_some(),
+            };
         }
-        let all = || {
-            entries[..at]
-                .iter()
-                .copied()
-                .chain(secret.map(|s| (id, s)))
-                .chain(entries[after..].iter().copied())
-        };
-        let size = HEAD + all().map(|(i, s)| 5 + i.len() + s.len()).sum::<usize>();
+        if !changed {
+            return Ok(None);
+        }
+        if all.len() > MemoryStore::MAX_ITEMS {
+            return Err(Problem::TooLarge.into());
+        }
+        let size = HEAD + all.iter().map(|(i, s)| 5 + i.len() + s.len()).sum::<usize>();
         let mut out = Zeroizing::new(Vec::with_capacity(size));
         out.extend_from_slice(&VERSION.to_le_bytes());
-        out.extend_from_slice(&(all().count() as u32).to_le_bytes());
-        for (i, s) in all() {
-            // Ids are at most 64 bytes and secrets at most 64 KiB, checked before they come here.
+        out.extend_from_slice(&(all.len() as u32).to_le_bytes());
+        for (i, s) in all {
+            // Ids are at most 64 bytes and secrets at most `Secret::MAX_LEN`, checked before they come here.
             out.push(i.len() as u8);
             out.extend_from_slice(i.as_bytes());
             out.extend_from_slice(&(s.len() as u32).to_le_bytes());

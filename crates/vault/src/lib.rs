@@ -13,6 +13,7 @@
 //!   may name an [`ExternalRef`] instead of holding a secret; the secret is fetched through the vendor CLI only at
 //!   release time, after the scope check, and never cached.
 //! - [`file_store`]: the encrypted vault file (VAULT-002, ADR-0008), a store the person chooses. Never a fallback.
+//! - [`moving`]: the way of all secrets from one store to the other; [`auto_lock`]: when the vault file locks by itself.
 //! - `askpass` (Unix): the `SSH_ASKPASS` adapter that hands one stored password to system OpenSSH without argv,
 //!   environment secrets or typing into the PTY. On Windows, stored passwords reach SSH only with the native SSH
 //!   engine (M06): Windows OpenSSH has no ControlMaster and the adapter's peer checks are Unix-specific.
@@ -24,9 +25,11 @@
 pub mod api_tokens;
 #[cfg(unix)]
 pub mod askpass;
+pub mod auto_lock;
 pub mod credentials;
 pub mod external;
 pub mod file_store;
+pub mod moving;
 #[cfg(target_os = "macos")]
 mod keychain;
 pub mod otp;
@@ -349,6 +352,20 @@ pub trait SecretStore: Send + Sync {
     fn set(&self, id: &str, secret: &Secret) -> Result<()>;
     /// `Ok(true)` if a secret was deleted, `Ok(false)` if there was none.
     fn delete(&self, id: &str) -> Result<bool>;
+
+    /// [`SecretStore::get`] for each of `ids`, in their order.
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        ids.iter().map(|id| self.get(id)).collect()
+    }
+    /// [`SecretStore::set`] for each. After an error some may be stored.
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        items.iter().try_for_each(|(id, s)| self.set(id, s))
+    }
+    /// [`SecretStore::delete`] for each: whether any was there. After an error some may be gone.
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        ids.iter()
+            .try_fold(false, |any, id| Ok(self.delete(id)? || any))
+    }
 }
 
 impl<T: SecretStore + ?Sized> SecretStore for &T {
@@ -360,6 +377,15 @@ impl<T: SecretStore + ?Sized> SecretStore for &T {
     }
     fn delete(&self, id: &str) -> Result<bool> {
         (**self).delete(id)
+    }
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        (**self).get_many(ids)
+    }
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        (**self).set_many(items)
+    }
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        (**self).delete_many(ids)
     }
 }
 
@@ -373,6 +399,15 @@ impl<T: SecretStore + ?Sized> SecretStore for Box<T> {
     fn delete(&self, id: &str) -> Result<bool> {
         (**self).delete(id)
     }
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        (**self).get_many(ids)
+    }
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        (**self).set_many(items)
+    }
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        (**self).delete_many(ids)
+    }
 }
 
 impl<T: SecretStore + ?Sized> SecretStore for Arc<T> {
@@ -384,6 +419,15 @@ impl<T: SecretStore + ?Sized> SecretStore for Arc<T> {
     }
     fn delete(&self, id: &str) -> Result<bool> {
         (**self).delete(id)
+    }
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        (**self).get_many(ids)
+    }
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        (**self).set_many(items)
+    }
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        (**self).delete_many(ids)
     }
 }
 

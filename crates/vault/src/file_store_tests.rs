@@ -408,7 +408,7 @@ fn the_table_refuses_every_wrong_shape_as_a_whole() {
         let mut now = Zeroizing::new(Vec::new());
         for (id, secret) in entries {
             let t = table::entries(&now).unwrap();
-            let next = table::with(&t, id, Some(secret)).unwrap().unwrap();
+            let next = table::with(&t, &[(id, Some(secret))]).unwrap().unwrap();
             now = next;
         }
         now
@@ -486,6 +486,51 @@ fn new_master_passwords() {
 fn a_real_key_derivation_is_never_below_the_floor() {
     let k = new_kdf(1 << 30);
     assert!(!k.below_floor() && heavy(&k).is_none(), "{k:?}");
+}
+
+/// Moving 10,000 logins is one write each way, not 10,000, and the backup keeps none that were taken out.
+#[test]
+fn many_secrets_move_in_and_out_with_one_write() {
+    let p = Place::new();
+    let v = p.made();
+    let old = crate::MemoryStore::new();
+    let ids: Vec<String> = (0..10_000).map(|n| format!("c-{n:05}")).collect();
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    for id in &ids {
+        old.set(id, &s(id)).unwrap();
+    }
+    let generation = || vf::peek(&p.bytes()).unwrap().generation;
+    let before = generation();
+    let start = std::time::Instant::now();
+    assert_eq!(crate::moving::copy(&old, &v, &ids).unwrap().written, 10_000);
+    assert!(crate::moving::clear(&old, &v, &ids).unwrap().is_empty());
+    println!("10,000 in: {:?}", start.elapsed());
+    assert_eq!(generation(), before + 1);
+    assert!(old.is_empty());
+    assert_eq!(text(&v, "c-09999").unwrap(), "c-09999");
+
+    let start = std::time::Instant::now();
+    crate::moving::copy(&v, &old, &ids).unwrap();
+    crate::moving::clear(&v, &old, &ids).unwrap();
+    println!("10,000 out: {:?}", start.elapsed());
+    assert_eq!(generation(), before + 2);
+    assert_eq!(old.len(), 10_000);
+    assert!(v.ids().unwrap().is_empty());
+    let backup = std::fs::read(v.backup_path()).unwrap();
+    assert_eq!(vf::peek(&backup).unwrap().generation, before + 2);
+}
+
+/// Locked: neither side of a move goes on, and nothing is deleted.
+#[test]
+fn a_locked_vault_stops_a_move() {
+    let p = Place::new();
+    let v = p.made();
+    let old = crate::MemoryStore::new();
+    old.set("c-1", &s("one")).unwrap();
+    v.lock();
+    assert_eq!(problem(crate::moving::copy(&old, &v, &["c-1"])), Problem::Locked);
+    assert_eq!(problem(crate::moving::clear(&old, &v, &["c-1"])), Problem::Locked);
+    assert_eq!(old.len(), 1);
 }
 
 // ---- another process ----
