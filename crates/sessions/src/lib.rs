@@ -1751,6 +1751,14 @@ impl SessionsNow {
         Some((e.clone(), resolve_in(e, &tree.0, &tree.3)))
     }
 
+    /// [`Self::resolved`] with what the person has to agree to first; `None` when there is nothing.
+    pub fn offered(&self, id: &str) -> Option<(Entry, Resolved, Offer)> {
+        let tree = self.tree();
+        let look = folder_sign_in::Tree::new(&tree.0, &tree.3);
+        let e = look.get(id)?;
+        Some((e.clone(), look.resolve(e), look.offer(e)?))
+    }
+
     /// [`Self::resolved`] for many sessions, all from one state of the file; a session that is gone is left out.
     pub fn resolved_all<'a>(
         &self,
