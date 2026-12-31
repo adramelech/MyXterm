@@ -11,6 +11,9 @@ pulse in the status bar of an SSH tab. It shows the host whose tab is in front.
 It starts by itself once you are signed in: one shell command that only reads runs over the tab's own connection and
 answers a question every two seconds. Nothing is installed on the host; the host may log the command.
 
+The figures and the names of disks and processes can be copied: drag over them, then Ctrl+C (macOS: Command+C) or right-click >
+**Copy**. What is copied are the figures of that moment.
+
 ## Turning it off
 
 - **For one session**: Edit session, under "Sign in with", untick **Show the host's load (CPU, memory, disks, network)**.
