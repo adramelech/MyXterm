@@ -63,7 +63,7 @@ pub use client::{
 };
 pub use config::{
     AgentConnectSpec, AgentSource, AuthMethods, ConnectConfig, HopConfig, Keepalive,
-    LegacyAlgorithms, ReplacedHost,
+    LegacyAlgorithms, ReplacedHost, SIGN_IN_TIMEOUT,
 };
 pub use connection::{Connection, ExecFailure, MAX_COMMAND, SftpStream, connect, connect_recorded};
 pub use error::{Error, ErrorKind, Result};
