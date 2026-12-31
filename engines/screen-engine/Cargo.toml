@@ -1,0 +1,14 @@
+[package]
+name = "myxterm-screen-engine"
+version = "0.1.0"
+publish = false
+description = "MyXterm screen sharing helper process: the VNC server's door, its guests, and the rules for keys and mouse"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-screen = { path = "../../crates/screen" }
+
+[dev-dependencies]
+myxterm-keysym = { path = "../../crates/keysym" }

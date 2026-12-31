@@ -4699,6 +4699,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-screen-engine"
+version = "0.1.0"
+dependencies = [
+ "myxterm-keysym",
+ "myxterm-screen",
+]
+
+[[package]]
+name = "myxterm-screen-share"
+version = "0.1.0"
+dependencies = [
+ "myxterm-remote-display",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-send-room"
 version = "0.1.0"
 

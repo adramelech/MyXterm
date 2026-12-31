@@ -1,0 +1,318 @@
+use std::net::IpAddr;
+use std::time::{Duration, Instant};
+
+use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, Ours, Password};
+use myxterm_screen_share::plan::{LONGEST, PORT, Plan, Refused, USUAL, Way};
+use myxterm_screen_share::state::{ANSWER, Do, GUESTS, HANGS, REST, Sharing};
+
+const HERE: IpAddr = IpAddr::V4(std::net::Ipv4Addr::LOCALHOST);
+
+fn plan() -> Plan {
+    Plan {
+        way: Way::ThisComputer,
+        port: PORT,
+        monitor: None,
+        stop_after: USUAL,
+    }
+}
+
+struct Test {
+    s: Sharing,
+    now: Instant,
+    act: Vec<Do>,
+    send: Vec<Command>,
+}
+
+impl Test {
+    fn new() -> Test {
+        Test {
+            s: Sharing::default(),
+            now: Instant::now(),
+            act: Vec::new(),
+            send: Vec::new(),
+        }
+    }
+
+    fn event(&mut self, e: Event) -> (Vec<Do>, Vec<Command>) {
+        self.s.event(e, self.now, &mut self.act, &mut self.send);
+        self.took()
+    }
+
+    fn wait(&mut self, d: Duration) -> (Vec<Do>, Vec<Command>) {
+        self.now += d;
+        self.s.pass(self.now, &mut self.act, &mut self.send);
+        self.took()
+    }
+
+    fn took(&mut self) -> (Vec<Do>, Vec<Command>) {
+        (
+            std::mem::take(&mut self.act),
+            std::mem::take(&mut self.send),
+        )
+    }
+
+    fn let_in(&mut self, guest: u64) {
+        let (act, _) = self.event(Event::Knock { guest, ip: HERE });
+        assert_eq!(act, [Do::Ask(guest)]);
+        let said = self.s.answer(guest, true);
+        assert_eq!(said, Some(Command::Answer { guest, look: true }));
+    }
+}
+
+#[test]
+fn a_guest_starts_by_looking() {
+    let mut t = Test::new();
+    assert!(!t.s.looks());
+    t.let_in(1);
+    assert!(t.s.looks());
+    assert_eq!(t.s.in_control(), None);
+    assert!(t.s.takes_input(t.now));
+    // Nobody who isn't in gets control.
+    assert_eq!(t.s.give(2, t.now), None);
+    t.event(Event::Knock { guest: 2, ip: HERE });
+    assert_eq!(t.s.give(2, t.now), None);
+    // The helper can't bring anybody in.
+    t.event(Event::In(9));
+    assert_eq!(t.s.present().len(), 1);
+}
+
+#[test]
+fn no_input_while_a_guest_has_control() {
+    let mut t = Test::new();
+    t.let_in(1);
+    assert_eq!(t.s.give(1, t.now), Some(Command::Control(Some(1))));
+    assert!(!t.s.takes_input(t.now));
+    t.wait(Duration::from_secs(600));
+    assert!(!t.s.takes_input(t.now));
+    assert_eq!(t.s.take_back(t.now), Some(Command::Control(None)));
+    assert_eq!(t.s.take_back(t.now), None);
+    assert!(!t.s.takes_input(t.now));
+    t.event(Event::Closed);
+    t.wait(REST - Duration::from_millis(1));
+    assert!(!t.s.takes_input(t.now));
+    t.wait(Duration::from_millis(1));
+    assert!(t.s.takes_input(t.now));
+    assert!(t.s.give(1, t.now).is_some());
+}
+
+#[test]
+fn one_at_a_time() {
+    let mut t = Test::new();
+    t.let_in(1);
+    t.let_in(2);
+    assert!(t.s.give(1, t.now).is_some());
+    assert_eq!(t.s.give(2, t.now), None);
+}
+
+#[test]
+fn a_helper_that_hangs_is_killed_and_the_keys_are_let_go() {
+    let mut t = Test::new();
+    t.let_in(1);
+    t.s.give(1, t.now);
+    let held = Held {
+        keys: vec![(0xa0, false)],
+        buttons: 1,
+    };
+    t.event(Event::Held(held.clone()));
+    t.s.take_back(t.now);
+    assert_eq!(t.wait(HANGS - Duration::from_millis(1)).0, []);
+    assert_eq!(t.wait(Duration::from_millis(1)).0, [Do::Kill]);
+    assert_eq!(t.s.gone(t.now), Some(held));
+    assert!(!t.s.takes_input(t.now));
+    t.wait(REST);
+    assert!(t.s.takes_input(t.now));
+    assert_eq!(t.s.gone(t.now), None);
+}
+
+#[test]
+fn lock_takes_control_away() {
+    for why in [Away::Locked, Away::OtherSession] {
+        let mut t = Test::new();
+        t.let_in(1);
+        t.s.give(1, t.now);
+        let (act, send) = t.event(Event::Away(Some(why)));
+        assert_eq!(act, [Do::ControlLost]);
+        assert_eq!(send, [Command::Control(None)]);
+        t.event(Event::Closed);
+        t.wait(REST);
+        assert_eq!(
+            t.s.give(1, t.now),
+            None,
+            "given while nobody sees the screen"
+        );
+        t.event(Event::Away(None));
+        assert_eq!(t.s.in_control(), None);
+        assert!(t.s.give(1, t.now).is_some());
+    }
+}
+
+#[test]
+fn the_helper_ends_control_by_itself() {
+    let mut t = Test::new();
+    t.let_in(1);
+    t.s.give(1, t.now);
+    assert_eq!(t.event(Event::Away(Some(Away::Question))).0, []);
+    assert_eq!(t.event(Event::Closed).0, [Do::ControlLost]);
+    assert_eq!(t.s.in_control(), None);
+
+    let mut t = Test::new();
+    t.let_in(1);
+    t.s.give(1, t.now);
+    assert_eq!(t.event(Event::Left(1)).0, [Do::ControlLost]);
+    assert!(!t.s.takes_input(t.now));
+    assert!(!t.s.looks());
+}
+
+#[test]
+fn a_question_is_a_no_after_a_while() {
+    let mut t = Test::new();
+    t.event(Event::Knock { guest: 1, ip: HERE });
+    let (act, send) = t.wait(ANSWER);
+    assert_eq!(act, [Do::AskNoMore(1)]);
+    let no = Command::Answer {
+        guest: 1,
+        look: false,
+    };
+    assert_eq!(send, [no]);
+    assert_eq!(t.s.answer(1, true), None);
+    assert!(t.s.present().is_empty());
+}
+
+#[test]
+fn too_many_guests() {
+    let mut t = Test::new();
+    for guest in 0..GUESTS as u64 {
+        t.let_in(guest);
+    }
+    let (act, send) = t.event(Event::Knock { guest: 9, ip: HERE });
+    assert!(act.is_empty());
+    let no = Command::Answer {
+        guest: 9,
+        look: false,
+    };
+    assert_eq!(send, [no]);
+    // The same number twice, too.
+    t.event(Event::Left(0));
+    assert_eq!(t.event(Event::Knock { guest: 1, ip: HERE }).0, []);
+}
+
+#[test]
+fn plans() {
+    assert_eq!(plan().check(), Ok(()));
+    let port = Plan {
+        port: 1023,
+        ..plan()
+    };
+    assert_eq!(port.check(), Err(Refused::Port));
+    for stop_after in [Duration::ZERO, LONGEST + Duration::from_secs(1)] {
+        let long = Plan {
+            stop_after,
+            ..plan()
+        };
+        assert_eq!(long.check(), Err(Refused::Time));
+    }
+}
+
+#[test]
+fn passwords() {
+    for bad in ["", "123456789", "a b", "\u{e4}", "a\n"] {
+        assert_eq!(Password::new(bad), None);
+    }
+    let p = Password::new("k3xq9vma").unwrap();
+    assert!(!format!("{:?}", Command::Start(plan(), p)).contains("k3xq"));
+}
+
+fn commands() -> Vec<Command> {
+    let p = || Password::new("k3xq9vma").unwrap();
+    let far = Plan {
+        way: Way::ThroughServer,
+        monitor: Some(-7),
+        ..plan()
+    };
+    vec![
+        Command::Hello(1),
+        Command::Start(plan(), p()),
+        Command::Start(far, p()),
+        Command::Answer {
+            guest: 3,
+            look: true,
+        },
+        Command::Control(Some(0)),
+        Command::Control(None),
+        Command::Beat,
+        Command::Ours(Ours {
+            processes: vec![1, 2],
+            windows: vec![u64::MAX],
+        }),
+        Command::Secret(true),
+        Command::Drop(4),
+        Command::NewPassword(p()),
+        Command::Release(Held {
+            keys: vec![(0x41, false), (0xa3, true)],
+            buttons: 5,
+        }),
+        Command::End,
+    ]
+}
+
+fn events() -> Vec<Event> {
+    let mut all = vec![
+        Event::Hello(1),
+        Event::Listening(5901),
+        Event::Knock { guest: 1, ip: HERE },
+        Event::Knock {
+            guest: 2,
+            ip: "2001:db8::1".parse().unwrap(),
+        },
+        Event::In(1),
+        Event::Left(1),
+        Event::Held(Held::default()),
+        Event::Closed,
+        Event::Away(None),
+        Event::Used,
+    ];
+    let away = [
+        Away::Question,
+        Away::Locked,
+        Away::OtherSession,
+        Away::App,
+        Away::Failed,
+    ];
+    all.extend(away.map(|a| Event::Away(Some(a))));
+    let ends = [
+        End::Asked,
+        End::TimeUp,
+        End::NoApp,
+        End::PortTaken,
+        End::NoScreen,
+        End::Failed,
+    ];
+    all.extend(ends.map(Event::Ended));
+    all
+}
+
+/// Every message comes back as it was; cut anywhere or with a byte more it is refused.
+#[test]
+fn the_pipe() {
+    fn all<T: PartialEq + std::fmt::Debug, E: std::fmt::Debug>(
+        what: Vec<T>,
+        encode: impl Fn(&T) -> Vec<u8>,
+        decode: impl Fn(u8, &[u8]) -> Result<T, E>,
+    ) {
+        for m in what {
+            let frame = encode(&m);
+            let (tag, body) = (frame[4], &frame[5..]);
+            assert_eq!(decode(tag, body).unwrap(), m);
+            for n in 0..body.len() {
+                assert!(decode(tag, &body[..n]).is_err(), "{m:?} cut at {n}");
+            }
+            assert!(decode(tag, &[body, &[0]].concat()).is_err());
+        }
+    }
+    all(commands(), |c| c.encode().to_vec(), Command::decode);
+    all(events(), |e| e.encode().to_vec(), Event::decode);
+    // A list that says it is longer than any may be.
+    assert!(Command::decode(6, &[0xff, 0xff]).is_err());
+    assert!(Event::decode(6, &[17, 0]).is_err());
+    assert!(Command::decode(99, &[]).is_err());
+}

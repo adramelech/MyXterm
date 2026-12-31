@@ -190,12 +190,15 @@ jobs:
         # dependency can't slip in on another OS.
         run: |
           tree=$(cargo tree -p myxterm-desktop -e normal,build --target all --locked --prefix none)
-          for c in myxterm-helper myxterm-alloc-cap myxterm-rfb myxterm-rfb-server myxterm-screen myxterm-vnc-engine; do
+          for c in myxterm-helper myxterm-alloc-cap myxterm-rfb myxterm-rfb-server myxterm-screen myxterm-screen-engine myxterm-vnc-engine; do
             if grep -q "^$c v" <<<"$tree"; then echo "myxterm-desktop links $c"; exit 1; fi
           done
           # The app-side VNC crate never links the parser either.
           vnc=$(cargo tree -p myxterm-vnc -e normal,build --target all --locked --prefix none)
           if grep -q "^myxterm-rfb v" <<<"$vnc"; then echo "myxterm-vnc links myxterm-rfb"; exit 1; fi
+          # Nor does the app's side of screen sharing.
+          share=$(cargo tree -p myxterm-screen-share -e normal,build --target all --locked --prefix none)
+          if grep -qE "^myxterm-(rfb|rfb-server|screen) v" <<<"$share"; then echo "myxterm-screen-share links the server"; exit 1; fi
       - name: Vault KDF timings (informational, never a gate)
         continue-on-error: true
         run: cargo run --profile fast -p vault-kdf --locked -- --quick

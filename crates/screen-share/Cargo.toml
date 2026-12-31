@@ -1,0 +1,13 @@
+[package]
+name = "myxterm-screen-share"
+version = "0.1.0"
+publish = false
+description = "MyXterm screen sharing, the app's side without a user interface: what may be shared, the pipe to the helper, who is in"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Never the protocol (crates/rfb-server): no byte of a guest is read in the app.
+[dependencies]
+myxterm-remote-display = { path = "../remote-display" }
+zeroize = "1.7"

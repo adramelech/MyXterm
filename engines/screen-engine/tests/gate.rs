@@ -1,0 +1,233 @@
+use std::cell::Cell;
+use std::net::IpAddr;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+use myxterm_keysym::named;
+use myxterm_screen::fake::{Did, FakeDesk};
+use myxterm_screen::input::{Button, Held, Rules};
+use myxterm_screen::keys::Stroke;
+use myxterm_screen::{Hit, Monitor};
+use myxterm_screen_engine::gate::{Dropped, Gate, MAX_KEYS_PER_SECOND};
+use myxterm_screen_engine::limits::{Noes, Whole};
+
+const A: u32 = b'a' as u32;
+
+fn secs(n: f64) -> Duration {
+    Duration::from_secs_f64(n)
+}
+
+struct Test {
+    gate: Gate<Rules<FakeDesk>>,
+    desk: FakeDesk,
+    built: Rc<Cell<u32>>,
+    start: Instant,
+}
+
+impl Test {
+    fn new() -> Test {
+        let start = Instant::now();
+        Test {
+            gate: Gate::new(start),
+            desk: FakeDesk::new(),
+            built: Rc::default(),
+            start,
+        }
+    }
+
+    fn at(&self, s: f64) -> Instant {
+        self.start + secs(s)
+    }
+
+    fn give(&mut self, guest: u64, s: f64) -> bool {
+        let (desk, built, now) = (self.desk.clone(), Rc::clone(&self.built), self.at(s));
+        self.gate.give(guest, now, || {
+            built.set(built.get() + 1);
+            let monitor = Monitor {
+                id: 1,
+                x: 0,
+                y: 0,
+                width: 800,
+                height: 600,
+                first: true,
+            };
+            Rules::new(desk, monitor)
+        })
+    }
+
+    fn key(&mut self, guest: u64, down: bool, s: f64) -> Result<Hit, Dropped> {
+        let now = self.at(s);
+        self.gate.key(guest, A, down, now)
+    }
+
+    /// Whether the letter A was let go since the last look at the desk.
+    fn let_go(&self) -> bool {
+        self.desk
+            .did()
+            .iter()
+            .any(|d| matches!(d, Did::Stroke(Stroke::Key(k, false)) if k.code == b'A'))
+    }
+}
+
+#[test]
+fn no_hand_before_control_and_none_after() {
+    let mut t = Test::new();
+    assert_eq!(t.key(7, true, 0.1), Err(Dropped::NoControl));
+    let now = t.at(0.1);
+    assert_eq!(t.gate.pointer(7, (5, 5), 1, now), Err(Dropped::NoControl));
+    assert_eq!(t.built.get(), 0, "a hand was built for a guest who looks");
+
+    assert!(t.give(7, 0.2));
+    assert_eq!(t.built.get(), 1);
+    assert_eq!(t.key(7, true, 0.3), Ok(Hit::Done));
+    assert_eq!(t.key(8, true, 0.3), Err(Dropped::NoControl));
+
+    t.desk.did();
+    t.gate.take_back();
+    assert!(t.let_go());
+    assert_eq!(t.key(7, true, 0.4), Err(Dropped::NoControl));
+    assert!(t.desk.did().is_empty());
+}
+
+#[test]
+fn control_moves_from_one_guest_to_another() {
+    let mut t = Test::new();
+    assert!(t.give(1, 0.0));
+    t.key(1, true, 0.1).unwrap();
+    t.desk.did();
+    assert!(t.give(2, 0.2));
+    assert!(t.let_go());
+    assert_eq!(t.gate.in_control(), Some(2));
+    assert_eq!(t.key(1, true, 0.3), Err(Dropped::NoControl));
+    assert!(!t.gate.left(1));
+    assert!(t.gate.left(2));
+    assert_eq!(t.gate.in_control(), None);
+}
+
+#[test]
+fn a_silent_guest_holds_nothing() {
+    let mut t = Test::new();
+    t.give(1, 0.0);
+    t.key(1, true, 1.0).unwrap();
+    t.desk.did();
+    t.gate.beat(t.start + secs(2.0));
+    assert_eq!(t.gate.next(t.at(2.0)), t.at(4.0));
+    t.gate.pass(t.start + secs(3.9));
+    assert!(!t.let_go());
+    t.gate.pass(t.start + secs(4.0));
+    assert!(t.let_go());
+    // It keeps control, and what it says next counts.
+    assert_eq!(t.key(1, true, 4.1), Ok(Hit::Done));
+}
+
+#[test]
+fn without_a_word_from_the_app() {
+    let mut t = Test::new();
+    t.give(1, 0.0);
+    t.key(1, true, 4.0).unwrap();
+    t.desk.did();
+    assert!(!t.gate.pass(t.start + secs(4.9)).end);
+    assert!(!t.gate.grey());
+    // Also when nobody looked at the clock in between.
+    assert_eq!(t.key(1, true, 5.0), Err(Dropped::Grey));
+    assert!(t.gate.grey());
+    assert!(t.let_go());
+
+    let mut again = Test::new();
+    again.give(1, 0.0);
+    again.gate.pass(again.start + secs(5.0));
+    again.gate.beat(again.start + secs(6.0));
+    assert!(!again.gate.grey());
+    assert_eq!(again.key(1, true, 6.1), Ok(Hit::Done));
+
+    let passed = t.gate.pass(t.start + secs(15.0));
+    assert!(passed.end && passed.lost);
+    assert_eq!(t.gate.in_control(), None);
+}
+
+#[test]
+fn a_locked_screen_takes_control_away_after_a_while() {
+    let mut t = Test::new();
+    t.give(1, 0.0);
+    t.key(1, true, 0.5).unwrap();
+    t.desk.did();
+    t.gate.away(true, t.start + secs(1.0));
+    assert!(t.let_go());
+    assert_eq!(t.key(1, true, 1.5), Err(Dropped::Grey));
+    for s in [2.0, 4.0, 6.0, 8.0, 10.0] {
+        t.gate.beat(t.start + secs(s));
+    }
+    assert_eq!(t.gate.in_control(), Some(1));
+    let passed = t.gate.pass(t.start + secs(11.0));
+    assert!(passed.lost && !passed.end);
+    t.gate.away(false, t.start + secs(11.5));
+    assert_eq!(t.key(1, true, 11.6), Err(Dropped::NoControl));
+    // Nor is it given while the picture is grey.
+    t.gate.away(true, t.start + secs(12.0));
+    assert!(!t.give(1, 12.1));
+    assert_eq!(t.built.get(), 1);
+}
+
+#[test]
+fn a_flood_of_keys() {
+    let mut t = Test::new();
+    t.give(1, 0.0);
+    for _ in 0..MAX_KEYS_PER_SECOND {
+        assert_ne!(t.key(1, true, 0.5), Err(Dropped::TooMany));
+    }
+    assert_eq!(t.key(1, true, 0.9), Err(Dropped::TooMany));
+    t.desk.did();
+    // Letting go still works, or the key would stay down.
+    assert_eq!(t.key(1, false, 0.9), Ok(Hit::Done));
+    assert!(t.let_go());
+    assert_ne!(t.key(1, true, 1.6), Err(Dropped::TooMany));
+}
+
+#[test]
+fn the_app_hears_what_is_held() {
+    let mut t = Test::new();
+    assert_eq!(t.gate.held_news(), None);
+    t.give(1, 0.0);
+    assert_eq!(t.gate.held_news(), None);
+    t.gate
+        .key(1, named::SHIFT_L, true, t.start + secs(0.1))
+        .unwrap();
+    let held = t.gate.held_news().expect("something is down");
+    assert_eq!(held.keys.len(), 1);
+    assert_eq!(t.gate.held_news(), None);
+    t.gate.pointer(1, (9, 9), 1, t.start + secs(0.2)).unwrap();
+    assert_eq!(t.gate.held_news().map(|h| h.buttons), Some(1));
+    t.desk.did();
+    t.gate.take_back();
+    assert_eq!(t.gate.held_news(), Some(Held::default()));
+    assert!(t.desk.did().contains(&Did::Button(Button::Left, false)));
+}
+
+#[test]
+fn two_whole_pictures_a_second() {
+    let start = Instant::now();
+    let mut whole = Whole::default();
+    assert_eq!(whole.take(start), Ok(()));
+    assert_eq!(whole.take(start + secs(0.4)), Ok(()));
+    let wait = whole.take(start + secs(0.5)).unwrap_err();
+    assert_eq!(wait, start + secs(1.0));
+    assert_eq!(whole.take(wait), Ok(()));
+    assert_eq!(whole.take(wait), Err(start + secs(1.4)));
+}
+
+#[test]
+fn a_no_counts() {
+    let ip = |s: &str| s.parse::<IpAddr>().unwrap();
+    let mut noes = Noes::default();
+    assert!(noes.may_ask(ip("192.0.2.1")));
+    noes.no(ip("192.0.2.1"));
+    assert!(!noes.may_ask(ip("192.0.2.1")));
+    assert!(!noes.may_ask(ip("::ffff:192.0.2.1")));
+    assert!(noes.may_ask(ip("192.0.2.2")));
+    noes.new_password();
+    assert!(noes.may_ask(ip("192.0.2.1")));
+    for n in 0..=255 {
+        noes.no(IpAddr::from([198, 51, 100, n]));
+    }
+    assert!(!noes.may_ask(ip("192.0.2.1")));
+}
