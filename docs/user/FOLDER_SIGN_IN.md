@@ -69,3 +69,21 @@ its sessions ask for the password.
 - **Settings > Remote desktop > Remember RDP passwords**: the box "Remember this password" starts ticked for saved RDP
   sessions. Off by default, never for PROD, and not on a computer without a keychain. The password is stored only after the
   sign-in has worked.
+
+## Two sessions for the same computer
+
+If a session has no saved password, but another saved session with the same host, port, way there and user has one, the
+sign-in card names that login:
+
+- **SSH**: the button **Use "name"** below the password field. With "Remember this password" ticked, this session signs in
+  with the same login from then on.
+- **RDP**: the box **Use the saved credential "name"**, not ticked. Once you tick it, **Always sign in to this session with
+  it** can be ticked, too.
+
+Nothing is sent before you press or tick, and nothing is stored twice: a changed password is changed for both sessions. For
+a computer that is PROD in either session, MyXterm asks once more. The login is not offered
+
+- if its host list doesn't name this computer (a login for any host is not offered),
+- if the RDP session has no user name and there are saved logins of several accounts for the computer,
+- if a server refused it since MyXterm was started,
+- on a host whose key SSH doesn't know yet, and for sessions that ask who signs in every time.
