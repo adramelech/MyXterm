@@ -2738,7 +2738,7 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 [msg.165f273e2a1611e4]
 kind = "safety"
 src = "Now: {path}"
-files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.16640c832c1b34c0]
 kind = "plain"
@@ -7749,6 +7749,12 @@ kind = "plain"
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.3e37e02b47a16345]
+kind = "button"
+ctx = "text editor"
+src = "Overwrite theirs"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.3e56f26dd096b5df]
 kind = "plain"
 src = "it uses a pattern or a filter, which an icon can't have"
@@ -8413,6 +8419,12 @@ kind = "button"
 ctx = "changed certificate card"
 src = "Back"
 files = ["apps/desktop/src/cert_replace.rs", "apps/desktop/src/ftp_card.rs"]
+
+[msg.4300ca825bd92fb0]
+kind = "plain"
+ctx = "text editor"
+src = "Not found"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.430e757323a6dc7a]
 kind = "plain"
@@ -10020,6 +10032,12 @@ files = ["apps/desktop/src/reach_view.rs"]
 kind = "plain"
 src = "Plain"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.4e87a0b3088ce619]
+kind = "safety"
+ctx = "text editor"
+src = "Opened: {path}"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.4e9cf4249b714d72]
 kind = "plain"
@@ -14022,6 +14040,12 @@ src_one = "{n} control character"
 src_other = "{n} control characters"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.6fc82bf1fd2a7a93]
+kind = "plain"
+ctx = "text editor"
+src = "Previous match"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.6fdd6f7e557a4869]
 kind = "safety"
 src = "Continue without NLA"
@@ -15205,6 +15229,11 @@ src_one = "Connect moves {n} open session here from another tab, without reconne
 src_other = "Connect moves {n} open sessions here from other tabs, without reconnecting them."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.7874cea11879edce]
+kind = "plain"
+src = "this isn't the server the file was opened on"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.787860ec4a9975da]
 kind = "plain"
 src = "home folder"
@@ -15955,7 +15984,7 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 [msg.7e2117a74870ad71]
 kind = "plain"
 src = "Previous match"
-files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.7e30891fa0a2216a]
 kind = "plain"
@@ -16911,7 +16940,7 @@ files = ["apps/desktop/src/files_menu.rs"]
 [msg.8625e375e9251d43]
 kind = "safety"
 src = "Opened: {path}"
-files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.864873e454f952fd]
 kind = "plain"
@@ -17296,6 +17325,12 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "Couldn't put the files on the clipboard: {e}. Use “Save remote files…”."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.89938241c8a147d2]
+kind = "safety"
+ctx = "text editor"
+src = "Now: {path}"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.899bd4c43b78b8a6]
 kind = "safety"
@@ -18095,7 +18130,7 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src_one = "{n} line"
 src_other = "{n} lines"
-files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.9128d6223fd46577]
 kind = "plain"
@@ -23039,11 +23074,6 @@ kind = "plain"
 src = "Restart now…"
 files = ["apps/desktop/src/update_view.rs"]
 
-[msg.b74c9994ff12ec38]
-kind = "plain"
-src = "Too large to edit here: at most {mib} MiB and {n} lines. Download it instead."
-files = ["apps/desktop/src/editor_view.rs"]
-
 [msg.b74d478d39225bed]
 kind = "plain"
 src = "MyXterm asks once for this session on this computer. Use https where the server supports it."
@@ -23672,11 +23702,6 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Show as list"
 files = ["apps/desktop/src/workspace.rs"]
-
-[msg.bc3418d2ec315062]
-kind = "plain"
-src = "Not saved: this isn't the server the file was opened on. Your text is still here."
-files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.bc39583679529a0c]
 kind = "plain"
@@ -26919,6 +26944,13 @@ kind = "plain"
 src = "A different host key was presented. Revoke this grant, connect in a normal tab to check the new key, and grant again."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.d42e5c75237b67d0]
+kind = "plain"
+ctx = "text editor"
+src_one = "{n} line"
+src_other = "{n} lines"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.d42fe158f4f0b619]
 kind = "plain"
 src = "shown while typing (server's choice)"
@@ -28196,7 +28228,7 @@ files = ["apps/desktop/src/tailnet_view.rs"]
 [msg.de75a270fc6a3b63]
 kind = "button"
 src = "Overwrite theirs"
-files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.de7e0dec2a5f86a4]
 kind = "plain"
@@ -29268,7 +29300,7 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 [msg.e621c98443899371]
 kind = "plain"
 src = "Next match"
-files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.e6226adb5b0cddcb]
 kind = "plain"
@@ -29401,7 +29433,7 @@ files = ["apps/desktop/src/run_on_view.rs"]
 [msg.e73ebaa3c684dd32]
 kind = "plain"
 src = "Not found"
-files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.e7497ae1ad02c24a]
 kind = "safety"
@@ -32107,6 +32139,12 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "proxy port"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fb72d22ac99df067]
+kind = "plain"
+ctx = "text editor"
+src = "Next match"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.fb755dc70a59ed6c]
 kind = "plain"

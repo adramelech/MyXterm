@@ -1532,10 +1532,16 @@ name = "Built-in remote editor (syntax, encodings, large files, safe save)"
 area = "editor"
 tier = "P1"
 status = "partial"
-test_status = "unit"
+test_status = "partial"
 mobaxterm = "both"
 source = "M08 T8.4"
 notes = "2026-12-31: crates/editor (own text buffer, 21 old encodings by encoding_rs, simple colours, no GUI types), read and save from memory in crates/files (the checked replace of SFTP-006: temporary file, compare, rename, question when the server's file changed), apps/desktop/src/editor_view.rs. Nothing of a server's file goes to this computer's disk, so a crash loses unsaved text. Above 5 MiB, 500,000 lines or 20,000 bytes in a line: read-only, in parts of 1 MiB. SFTP only; Files as root keeps the own editor. Not verified: a real server through the desktop app, Windows and Linux beyond CI, screen readers, input methods."
+acceptance = '''
+1. A text file of a server or of this computer opens in a tab; encoding and line ends stay as they were. [all]
+2. Saving goes through the checked replace and asks when the file changed meanwhile; PROD takes a second press. [all]
+3. Unsaved text is never lost without a question, and nothing of a server's file is written to this computer's disk. [all]
+4. A file that is too big to edit opens read-only, in parts. [all]
+'''
 
 [[feature]]
 id = "EDIT-002"

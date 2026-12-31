@@ -885,7 +885,7 @@ impl EditorView {
                     let next = self.beside(self.seeks.as_ref().is_some_and(|s| s.back));
                     return self.go_to_part(next, cx);
                 }
-                None => self.say(tr!("Not found").into(), Note::Said),
+                None => self.say(tr!(ctx = "text editor", "Not found").into(), Note::Said),
             }
         }
         if let Some(line) = self.buffer().map(|b| b.sel.head.line) {
@@ -1385,7 +1385,7 @@ impl EditorView {
                     pick(b, hit);
                     self.show_cursor(window, cx);
                 }
-                None => self.say(tr!("Not found").into(), Note::Said),
+                None => self.say(tr!(ctx = "text editor", "Not found").into(), Note::Said),
             }
         }
         cx.notify();
@@ -1740,7 +1740,12 @@ impl EditorView {
                 line = at.line + 1,
                 column = column
             ),
-            trn!(n = n, one = "{n} line", other = "{n} lines"),
+            trn!(
+                ctx = "text editor",
+                n = n,
+                one = "{n} line",
+                other = "{n} lines"
+            ),
             if b.crlf() { "CRLF" } else { "LF" }.into(),
         ]
         .join(" \u{b7} ")
@@ -1993,8 +1998,8 @@ impl EditorView {
                     "\u{201c}{name}\u{201d} is not the file you opened any more",
                     name = name
                 ),
-                tr!(safety, "Opened: {path}", path = path),
-                tr!(safety, "Now: {path}", path = display_name(now)),
+                tr!(safety, ctx = "text editor", "Opened: {path}", path = path),
+                tr!(safety, ctx = "text editor", "Now: {path}", path = display_name(now)),
                 tr!(
                     safety,
                     "Your text is not written through a changed path; it stays in this tab."
@@ -2069,7 +2074,9 @@ impl EditorView {
         let row = || div().flex().flex_wrap().items_center().gap_2().pt(px(2.0));
         if let Some(q) = &self.question {
             let go = match q.kind {
-                EditQuestionKind::Changed { .. } => Some(tr!(button, "Overwrite theirs")),
+                EditQuestionKind::Changed { .. } => {
+                    Some(tr!(button, ctx = "text editor", "Overwrite theirs"))
+                }
                 EditQuestionKind::Missing => Some(tr!(button, "Create it again")),
                 EditQuestionKind::Retargeted { .. } => None,
                 EditQuestionKind::OwnerChange { .. } | EditQuestionKind::AttributesLost { .. } => {
@@ -2218,7 +2225,7 @@ impl EditorView {
         let found = match f.found {
             0 if f.what.read(cx).text().is_empty() => String::new(),
             0 if self.part.is_some() => tr!("not in this part").into(),
-            0 => tr!("Not found").into(),
+            0 => tr!(ctx = "text editor", "Not found").into(),
             n if n > MANY => tr!("more than {n} found", n = MANY),
             n => trn!(n = n, one = "{n} found", other = "{n} found"),
         };
@@ -2237,12 +2244,20 @@ impl EditorView {
                 .text_size(px(size::UI_SECONDARY))
                 .child(field(&f.what))
                 .child(
-                    step("editor-find-prev", "chevron-up", tr!("Previous match"))
-                        .on_click(cx.listener(|v, _, w, cx| v.find_next(true, w, cx))),
+                    step(
+                        "editor-find-prev",
+                        "chevron-up",
+                        tr!(ctx = "text editor", "Previous match"),
+                    )
+                    .on_click(cx.listener(|v, _, w, cx| v.find_next(true, w, cx))),
                 )
                 .child(
-                    step("editor-find-next", "chevron-down", tr!("Next match"))
-                        .on_click(cx.listener(|v, _, w, cx| v.find_next(false, w, cx))),
+                    step(
+                        "editor-find-next",
+                        "chevron-down",
+                        tr!(ctx = "text editor", "Next match"),
+                    )
+                    .on_click(cx.listener(|v, _, w, cx| v.find_next(false, w, cx))),
                 )
                 .child(
                     flat("editor-find-case", "Aa") // l10n: not-ui sign for upper and lower case

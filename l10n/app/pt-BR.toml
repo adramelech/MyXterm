@@ -541,6 +541,11 @@ src = "OK, a secret was received. {cli} {version} at {path} (owner {owner})."
 tgt = "OK, um segredo foi recebido. {cli} {version} em {path} (proprietário {owner})."
 draft = "machine"
 
+[msg.0403e535cd25ec8a]
+src = "Overwrite theirs replaces that version with yours; Don’t save writes nothing."
+tgt = "Substituir a deles troca essa versão pela sua; Não salvar não grava nada."
+draft = "machine"
+
 [msg.040d7718e6fae9d8]
 ctx = "run on section"
 src = "Preview"
@@ -914,6 +919,11 @@ draft = "machine"
 [msg.06b77a9242d15427]
 src = "Connecting to the Remote Desktop Gateway…"
 tgt = "Conectando ao Gateway de Área de Trabalho Remota…"
+draft = "machine"
+
+[msg.06db1605f636707b]
+src = "Find and replace"
+tgt = "Localizar e substituir"
 draft = "machine"
 
 [msg.06f38015332e45a1]
@@ -1591,6 +1601,11 @@ src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-w
 tgt = "quake, guake, dropdown, terminal rápido, tecla de atalho, atalho global, tecla do sistema todo, deslizar"
 draft = "machine"
 
+[msg.0c44802231d1c2eb]
+src = "Another program changed “{name}” since you opened it"
+tgt = "Outro programa alterou “{name}” desde que você o abriu"
+draft = "machine"
+
 [msg.0c4ec5bf666956fb]
 ctx = "password field"
 src = "new password"
@@ -2095,6 +2110,11 @@ draft = "machine"
 [msg.1133657c8dd55cce]
 src = "Not on Windows yet."
 tgt = "Ainda não no Windows."
+draft = "machine"
+
+[msg.1136015590c460a6]
+src = "{path} would belong to you after the save. Nothing is written yet."
+tgt = "{path} passaria a ser seu depois de salvar. Nada foi gravado ainda."
 draft = "machine"
 
 [msg.113e0ea1272737e0]
@@ -2919,6 +2939,11 @@ src = "Files as root isn't for a tab in a container: open a tab on the host itse
 tgt = "“Arquivos como root” não funciona na aba de um contêiner: abra uma aba no próprio host."
 draft = "machine"
 
+[msg.178df0c0b5b99f76]
+src = "Your text is not written through a changed path; it stays in this tab."
+tgt = "Seu texto não é gravado por um caminho alterado; ele permanece nesta aba."
+draft = "machine"
+
 [msg.179773a928af60a8]
 ctx = "reset all shortcuts"
 src = "Reset all"
@@ -2928,6 +2953,11 @@ draft = "machine"
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "pasta não encontrada"
+draft = "machine"
+
+[msg.17a81ed622c8f49b]
+src = "Read as:"
+tgt = "Ler como:"
 draft = "machine"
 
 [msg.17ad6f0ab7a4e687]
@@ -3859,6 +3889,14 @@ src = "Remove"
 tgt = "Remover"
 draft = "machine"
 
+[msg.1ea7e8c9f7c7707e]
+src_one = "{n} place replaced"
+src_other = "{n} places replaced"
+tgt_one = "{n} ocorrência substituída"
+tgt_many = "{n} ocorrências substituídas"
+tgt_other = "{n} ocorrências substituídas"
+draft = "machine"
+
 [msg.1eaa4889ad3668fe]
 src = "“{name}” was removed."
 tgt = "“{name}” foi removido."
@@ -4160,6 +4198,11 @@ src = "Secret comes from"
 tgt = "O segredo vem de"
 draft = "machine"
 
+[msg.20e95df6813efc54]
+src = "Read-only."
+tgt = "Somente leitura."
+draft = "machine"
+
 [msg.20ecf6e8a5e6db22]
 src_one = "{n} paired client"
 src_other = "{n} paired clients"
@@ -4263,6 +4306,11 @@ src = "{state}, through {host}"
 tgt = "{state}, por {host}"
 draft = "machine"
 
+[msg.21a24a156f412666]
+src = "Don’t save"
+tgt = "Não salvar"
+draft = "machine"
+
 [msg.21a36b1b8dafd5cd]
 ctx = "import result"
 src = "{counts} {tail}"
@@ -4305,6 +4353,11 @@ draft = "machine"
 [msg.21d9de6ddf076cc4]
 src = "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
 tgt = "Qualquer tabela salva como CSV, uma sessão por linha. A primeira linha dá nome às colunas; só host é necessária."
+draft = "machine"
+
+[msg.220849ea37a9de97]
+src = "Save to production: {path} on {host}?"
+tgt = "Salvar em produção: {path} em {host}?"
 draft = "machine"
 
 [msg.220d6aabcf268c7e]
@@ -5722,6 +5775,14 @@ src = "Session tree unlocked."
 tgt = "Árvore de sessões desbloqueada."
 draft = "machine"
 
+[msg.2cbc94d0bdd502e5]
+src_one = "{n} found"
+src_other = "{n} found"
+tgt_one = "{n} encontrado"
+tgt_many = "{n} encontrados"
+tgt_other = "{n} encontrados"
+draft = "machine"
+
 [msg.2cd875403403d9a0]
 src = "Untrusted (the default) limits what remote X programs can see and needs the xauth program; some programs only work trusted. Needs a local X server: XQuartz on macOS, VcXsrv or X410 on Windows."
 tgt = "Não confiável (o padrão) limita o que programas X remotos podem ver e exige o programa xauth; alguns programas só funcionam no modo confiável. Exige um servidor X local: XQuartz no macOS, VcXsrv ou X410 no Windows."
@@ -5980,6 +6041,11 @@ src = "Untrusted certificate"
 tgt = "Certificado não confiável"
 draft = "machine"
 
+[msg.2ea2354c469a3ce5]
+src = "Next part"
+tgt = "Próxima parte"
+draft = "machine"
+
 [msg.2eccfeaa0dbb5e47]
 src = "not loaded"
 tgt = "não carregada"
@@ -6112,6 +6178,11 @@ draft = "machine"
 [msg.2fed73b7add63491]
 src = "Require TLS (VeNCrypt with a certificate)"
 tgt = "Exigir TLS (VeNCrypt com certificado)"
+draft = "machine"
+
+[msg.2ffb6055fe943355]
+src = "Writes the file, unless somebody changed it meanwhile: then it asks"
+tgt = "Grava o arquivo, a menos que alguém o tenha alterado nesse meio-tempo: aí pergunta"
 draft = "machine"
 
 [msg.2ffd42284df682ed]
@@ -6826,6 +6897,11 @@ draft = "machine"
 [msg.3616ea831f68d027]
 src = "Copy user"
 tgt = "Copiar usuário"
+draft = "machine"
+
+[msg.3618cf2ff65c0087]
+src = "Esc: don’t save · F6: to the buttons"
+tgt = "Esc: não salvar · F6: para os botões"
 draft = "machine"
 
 [msg.363bb45c73ccebe0]
@@ -7599,6 +7675,11 @@ tgt_many = "{n} PERGUNTAS"
 tgt_other = "{n} PERGUNTAS"
 draft = "machine"
 
+[msg.3c69c196c2a74d19]
+src = "Save {path} on {host}?"
+tgt = "Salvar {path} em {host}?"
+draft = "machine"
+
 [msg.3c6af0e29c505334]
 src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to “{via}”, then unencrypted to {address}; the session after it is readable on that network."
 tgt = "Pelo túnel SSH até “{via}” vai só uma prova fraca (DES) da senha e, depois, sem criptografia até {address}; a sessão depois disso é legível nessa rede."
@@ -7680,6 +7761,11 @@ draft = "machine"
 [msg.3d084420ed5691e9]
 src = "Updates install the next time MyXterm starts normally (not as administrator)."
 tgt = "As atualizações são instaladas na próxima vez que o MyXterm iniciar normalmente (não como administrador)."
+draft = "machine"
+
+[msg.3d10ca51baee32d4]
+src = "Not changed: a line here can have at most {n} bytes."
+tgt = "Não foi alterado: aqui uma linha pode ter no máximo {n} bytes."
 draft = "machine"
 
 [msg.3d331da344262456]
@@ -7837,9 +7923,20 @@ src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove
 tgt = "a pasta das cópias editadas é um link; o MyXterm não o segue (remova o link e tente novamente)"
 draft = "machine"
 
+[msg.3e37e02b47a16345]
+ctx = "text editor"
+src = "Overwrite theirs"
+tgt = "Substituir a deles"
+draft = "machine"
+
 [msg.3e56f26dd096b5df]
 src = "it uses a pattern or a filter, which an icon can't have"
 tgt = "ele usa um padrão ou um filtro, o que um ícone não pode ter"
+draft = "machine"
+
+[msg.3e5b9ab72f088f5f]
+src = "Read-only: line {line} is too long to edit here."
+tgt = "Somente leitura: a linha {line} é longa demais para editar aqui."
 draft = "machine"
 
 [msg.3e600c377276dd0d]
@@ -8320,6 +8417,11 @@ src = "Written into the team's folder."
 tgt = "Gravado na pasta da equipe."
 draft = "machine"
 
+[msg.4138ba814ce472cd]
+src = "This isn't a text file. Download it to open it."
+tgt = "Este não é um arquivo de texto. Baixe-o para abri-lo."
+draft = "machine"
+
 [msg.416b685fd3f4954c]
 src = "Recent hosts shown"
 tgt = "Hosts recentes exibidos"
@@ -8508,6 +8610,12 @@ draft = "machine"
 ctx = "changed certificate card"
 src = "Back"
 tgt = "Voltar"
+draft = "machine"
+
+[msg.4300ca825bd92fb0]
+ctx = "text editor"
+src = "Not found"
+tgt = "Não encontrado"
 draft = "machine"
 
 [msg.430e757323a6dc7a]
@@ -8765,6 +8873,11 @@ draft = "machine"
 [msg.454a10a9a4ae8a65]
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "As senhas VNC usam apenas os primeiros 8 bytes; o resto é ignorado."
+draft = "machine"
+
+[msg.454e38d3de63601e]
+src = "This file can't be read as {encoding}."
+tgt = "Este arquivo não pode ser lido como {encoding}."
 draft = "machine"
 
 [msg.4564fe0094fb8a0d]
@@ -9342,6 +9455,11 @@ src = "Reading the list…"
 tgt = "Lendo a lista…"
 draft = "machine"
 
+[msg.48c3c04cfffaa4e6]
+src = "“{name}” is not the file you opened any more"
+tgt = "“{name}” não é mais o arquivo que você abriu"
+draft = "machine"
+
 [msg.48cec703a3a25ca5]
 src = "unclosed `[` in IPv6 address"
 tgt = "`[` não fechado no endereço IPv6"
@@ -9506,6 +9624,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "download, folder, directory, save, path, sftp, files, location"
 tgt = "download, pasta, diretório, salvar, caminho, sftp, arquivos, local"
+draft = "machine"
+
+[msg.49e48f903c5d1a65]
+src = "Replace with"
+tgt = "Substituir por"
 draft = "machine"
 
 [msg.49e929bf4b68e941]
@@ -10126,6 +10249,12 @@ src = "Plain"
 tgt = "Simples"
 draft = "machine"
 
+[msg.4e87a0b3088ce619]
+ctx = "text editor"
+src = "Opened: {path}"
+tgt = "Aberto: {path}"
+draft = "machine"
+
 [msg.4e9cf4249b714d72]
 ctx = "key tag"
 src = "IN AGENT"
@@ -10659,6 +10788,11 @@ tgt_many = "{n} túneis"
 tgt_other = "{n} túneis"
 draft = "machine"
 
+[msg.530cde1a298791e2]
+src = "End of the file"
+tgt = "Fim do arquivo"
+draft = "machine"
+
 [msg.53108ff870f86289]
 src = "Up to date. Checked at {date}."
 tgt = "Em dia. Verificado: {date}."
@@ -10824,6 +10958,11 @@ draft = "machine"
 ctx = "session editor"
 src = "Background image"
 tgt = "Imagem de fundo"
+draft = "machine"
+
+[msg.545aa3e0d650e555]
+src = "Not put in: a file here can have at most {mib} MiB and {n} lines."
+tgt = "Não foi inserido: aqui um arquivo pode ter no máximo {mib} MiB e {n} linhas."
 draft = "machine"
 
 [msg.54648eb9e6f3eeec]
@@ -11879,6 +12018,11 @@ src = "Minimize"
 tgt = "Minimizar"
 draft = "machine"
 
+[msg.5c3ecba7890184ff]
+src = "Start of the file"
+tgt = "Início do arquivo"
+draft = "machine"
+
 [msg.5c4d4368c5a6bf46]
 ctx = "label list"
 src = "Import…"
@@ -12323,6 +12467,12 @@ draft = "machine"
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
 tgt = "○ NÃO RECEBE · {tag}"
+draft = "machine"
+
+[msg.605d7aa0218d1f62]
+ctx = "text editor"
+src = "Replace all"
+tgt = "Substituir tudo"
 draft = "machine"
 
 [msg.605f32548c0a76b9]
@@ -13301,6 +13451,11 @@ src = "The password goes only to this computer after its certificate is verified
 tgt = "A senha vai apenas para este computador depois que o certificado dele é verificado, dentro da autenticação em nível de rede quando o servidor a oferece; um servidor sem NLA só a recebe depois que você concordar para este host. Deixe em branco para entrar na tela do próprio servidor (servidores sem NLA)."
 draft = "machine"
 
+[msg.68193aa7c2f78f8f]
+src = "Not saved: {why}. Your text is still here."
+tgt = "Não foi salvo: {why}. O seu texto continua aqui."
+draft = "machine"
+
 [msg.681cbbc92e64fd0f]
 src = "Full mode"
 tgt = "Modo completo"
@@ -14190,6 +14345,12 @@ tgt_many = "{n} caracteres de controle"
 tgt_other = "{n} caracteres de controle"
 draft = "machine"
 
+[msg.6fc82bf1fd2a7a93]
+ctx = "text editor"
+src = "Previous match"
+tgt = "Resultado anterior"
+draft = "machine"
+
 [msg.6fdd6f7e557a4869]
 src = "Continue without NLA"
 tgt = "Continuar sem NLA"
@@ -14597,6 +14758,11 @@ src = "The gateway doesn't allow the clipboard"
 tgt = "O gateway não permite a área de transferência"
 draft = "machine"
 
+[msg.730e1fc442a1fbe1]
+src = "Not put in: this file is in {encoding}, which has no “{what}”."
+tgt = "Não foi inserido: este arquivo está em {encoding}, que não tem “{what}”."
+draft = "machine"
+
 [msg.730efeea3378e42f]
 src = "Widen the sidebar"
 tgt = "Alargar a barra lateral"
@@ -14928,6 +15094,11 @@ draft = "machine"
 ctx = "tunnel form"
 src = "Name"
 tgt = "Nome"
+draft = "machine"
+
+[msg.756be41121fcba53]
+src = "Edit selected file in a tab"
+tgt = "Editar arquivo em uma aba"
 draft = "machine"
 
 [msg.7574ceffc7d06c7e]
@@ -15275,6 +15446,11 @@ src = "Queue"
 tgt = "Fila"
 draft = "machine"
 
+[msg.77aead70efb3c3f1]
+src = "Save or undo your changes first: the file is read again in the other encoding."
+tgt = "Salve ou desfaça primeiro as suas alterações: o arquivo é lido de novo na outra codificação."
+draft = "machine"
+
 [msg.77b7f79ce126457c]
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
 tgt = "↩ instala ao sair · Tab e depois espaço para reiniciar · Esc cancela"
@@ -15373,6 +15549,11 @@ src_other = "Connect moves {n} open sessions here from other tabs, without recon
 tgt_one = "Conectar traz para cá {n} sessão aberta de outra aba, sem reconectá-la."
 tgt_many = "Conectar traz para cá {n} sessões abertas de outras abas, sem reconectá-las."
 tgt_other = "Conectar traz para cá {n} sessões abertas de outras abas, sem reconectá-las."
+draft = "machine"
+
+[msg.7874cea11879edce]
+src = "this isn't the server the file was opened on"
+tgt = "este não é o servidor em que o arquivo foi aberto"
 draft = "machine"
 
 [msg.787860ec4a9975da]
@@ -16184,6 +16365,11 @@ src = "Third-party licenses"
 tgt = "Licenças de terceiros"
 draft = "machine"
 
+[msg.7e7857dbd51fb08a]
+src = "Write this file as UTF-8"
+tgt = "Gravar este arquivo em UTF-8"
+draft = "machine"
+
 [msg.7e833f41158bfb35]
 src = "Choose the files to send."
 tgt = "Escolha os arquivos a enviar."
@@ -16388,6 +16574,11 @@ src = "cipher"
 tgt = "cifra"
 draft = "machine"
 
+[msg.8034914c475ef307]
+src = "{from}–{to} of {size}"
+tgt = "{from}–{to} de {size}"
+draft = "machine"
+
 [msg.804736a362273baa]
 ctx = "when an update is found"
 src = "Tell me"
@@ -16507,6 +16698,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
 tgt = "clique simples, clique duplo, barra lateral, aba aberta, trocar de aba, foco, nova aba, duplicar"
+draft = "machine"
+
+[msg.81c8a1774c39fbb1]
+src = "Read the file in another encoding"
+tgt = "Ler o arquivo em outra codificação"
 draft = "machine"
 
 [msg.81e5596a59c0fe36]
@@ -16645,6 +16841,11 @@ draft = "machine"
 ctx = "download folder"
 src = "Downloads"
 tgt = "Downloads"
+draft = "machine"
+
+[msg.82d1bb1a370b3780]
+src = "read back"
+tgt = "relido"
 draft = "machine"
 
 [msg.82de40910e69d1bb]
@@ -17000,6 +17201,11 @@ src = "(more results were not kept)"
 tgt = "(mais resultados não foram mantidos)"
 draft = "machine"
 
+[msg.85a9cc1b43500abf]
+src = "The connection ended during the save: the server has the old text or yours. Yours is still here; reconnect and save again."
+tgt = "A conexão terminou durante o salvamento: o servidor tem o texto antigo ou o seu. O seu continua aqui; reconecte e salve de novo."
+draft = "machine"
+
 [msg.85b2c862dc9df4b5]
 src = "Add a grant"
 tgt = "Adicionar uma permissão"
@@ -17223,6 +17429,11 @@ draft = "machine"
 ctx = "copy the command"
 src = "Copy"
 tgt = "Copiar"
+draft = "machine"
+
+[msg.879859a704b37610]
+src = "not in this part"
+tgt = "não nesta parte"
 draft = "machine"
 
 [msg.87a9761407d365db]
@@ -17464,6 +17675,12 @@ draft = "machine"
 [msg.8991cab514ef1b71]
 src = "Couldn't put the files on the clipboard: {e}. Use “Save remote files…”."
 tgt = "Não foi possível colocar os arquivos na área de transferência: {e}. Use “Salvar arquivos remotos…”."
+draft = "machine"
+
+[msg.89938241c8a147d2]
+ctx = "text editor"
+src = "Now: {path}"
+tgt = "Agora: {path}"
 draft = "machine"
 
 [msg.899bd4c43b78b8a6]
@@ -19064,6 +19281,12 @@ src = "{name}  {keys}"
 tgt = "{name}  {keys}"
 draft = "machine"
 
+[msg.96cc0476033fc8ce]
+ctx = "files menu"
+src = "Edit in a tab"
+tgt = "Editar em uma aba"
+draft = "machine"
+
 [msg.96ce56d9520e7903]
 src = "a port or a program, or empty for all"
 tgt = "uma porta ou um programa; vazio para todos"
@@ -19486,6 +19709,11 @@ draft = "machine"
 [msg.9a4ef95860e7c702]
 src = "SSH tunnel failed"
 tgt = "O túnel SSH falhou"
+draft = "machine"
+
+[msg.9a4efd9991e21c42]
+src = "Upper and lower case count"
+tgt = "Diferenciar maiúsculas de minúsculas"
 draft = "machine"
 
 [msg.9a53641f04237695]
@@ -19953,6 +20181,12 @@ draft = "machine"
 [msg.9da1159707496e1b]
 src = "Scroll to the left"
 tgt = "Rolar para a esquerda"
+draft = "machine"
+
+[msg.9da6a8b848f0527b]
+ctx = "text editor"
+src = "Save anyway"
+tgt = "Salvar mesmo assim"
 draft = "machine"
 
 [msg.9daef3d4092f7a9e]
@@ -20528,6 +20762,14 @@ src = "recent, number, count, home page, hide, last used"
 tgt = "recentes, número, quantidade, página inicial, ocultar, último usado"
 draft = "machine"
 
+[msg.a24a22272a28889a]
+src_one = "Quit with {n} file not saved?"
+src_other = "Quit with {n} files not saved?"
+tgt_one = "Sair com {n} arquivo não salvo?"
+tgt_many = "Sair com {n} arquivos não salvos?"
+tgt_other = "Sair com {n} arquivos não salvos?"
+draft = "machine"
+
 [msg.a269a030cbf817de]
 ctx = "card title"
 src = "Disconnected"
@@ -20748,6 +20990,11 @@ draft = "machine"
 [msg.a4487cb96e9e9af0]
 src = "Duplicated."
 tgt = "Duplicado."
+draft = "machine"
+
+[msg.a4566995bf7769f5]
+src = "line {line}, column {column}"
+tgt = "linha {line}, coluna {column}"
 draft = "machine"
 
 [msg.a460062a08969b4a]
@@ -21702,6 +21949,11 @@ src = "Back"
 tgt = "Voltar"
 draft = "machine"
 
+[msg.abc357c705cd6ddd]
+src = "saved · {check}"
+tgt = "salvo · {check}"
+draft = "machine"
+
 [msg.abc8830f6df8d8b6]
 src = "The file is damaged or not complete yet."
 tgt = "O arquivo está danificado ou ainda incompleto."
@@ -22250,6 +22502,11 @@ src = "Not accepted: repeating is not allowed for this host."
 tgt = "Não aceito: repetir não é permitido para este host."
 draft = "machine"
 
+[msg.af600030f03f5d13]
+src = "no changes"
+tgt = "sem alterações"
+draft = "machine"
+
 [msg.af6d3788b0af1b53]
 src = "Nothing is recorded until you press Start and choose a file."
 tgt = "Nada é gravado até você clicar em Iniciar e escolher um arquivo."
@@ -22392,6 +22649,14 @@ draft = "machine"
 [msg.b061c20c30615b4c]
 src = '"{name}": {why}; signing in without it.'
 tgt = "“{name}”: {why}; entrando sem ele."
+draft = "machine"
+
+[msg.b065453116cf34c4]
+src_one = "Close with {n} file not saved?"
+src_other = "Close with {n} files not saved?"
+tgt_one = "Fechar com {n} arquivo não salvo?"
+tgt_many = "Fechar com {n} arquivos não salvos?"
+tgt_other = "Fechar com {n} arquivos não salvos?"
 draft = "machine"
 
 [msg.b06580bc496ffa99]
@@ -25264,6 +25529,11 @@ src = "Stop and delete its file"
 tgt = "Parar e excluir o arquivo dele"
 draft = "machine"
 
+[msg.c61d2479c22ad4dc]
+src = "Nothing to save: the file has this text."
+tgt = "Nada a salvar: o arquivo já tem este texto."
+draft = "machine"
+
 [msg.c62ec5e4a5f030ed]
 src = "proxy {proxy}"
 tgt = "proxy {proxy}"
@@ -25748,6 +26018,11 @@ src = "The program in it ends on the host, also for others who have this tmux se
 tgt = "O programa dentro dele é encerrado no host, também para outras pessoas com esta sessão do tmux aberta:"
 draft = "machine"
 
+[msg.c96ddc23a85d2af5]
+src = "saving…"
+tgt = "salvando…"
+draft = "machine"
+
 [msg.c97e2ed86d456c3c]
 src = "PROD: Tab to Connect, then ↩ connects without shared input. Tab twice, then ↩, connects with shared input ready. Nothing connects by itself."
 tgt = "PROD: Tab até Conectar e depois ↩ conecta sem entrada compartilhada. Tab duas vezes e depois ↩ conecta com a entrada compartilhada pronta. Nada se conecta sozinho."
@@ -26085,6 +26360,11 @@ draft = "machine"
 [msg.cc15eb08a4fb12b1]
 src = "Public key copied."
 tgt = "Chave pública copiada."
+draft = "machine"
+
+[msg.cc18583ff27a340f]
+src = "Part before"
+tgt = "Parte anterior"
 draft = "machine"
 
 [msg.cc20fe5a686cd12c]
@@ -26655,6 +26935,11 @@ src = "Press again: delete them"
 tgt = "Pressione novamente: excluí-los"
 draft = "machine"
 
+[msg.d0868dab34d39f91]
+src = "“{name}” is no longer on this computer"
+tgt = "“{name}” não está mais neste computador"
+draft = "machine"
+
 [msg.d090f9afb9151be8]
 src = "{check} · copied, source kept ({why})"
 tgt = "{check} · copiado, origem mantida ({why})"
@@ -26793,6 +27078,12 @@ draft = "machine"
 [msg.d142cad0837bfccf]
 src = "The password is longer than {max} bytes, which MyXterm doesn't send (it would be cut). Nothing was sent."
 tgt = "A senha tem mais de {max} bytes, e o MyXterm não a envia (ela seria cortada). Nada foi enviado."
+draft = "machine"
+
+[msg.d14a5ce5ee8a7dbf]
+ctx = "text editor"
+src = "Edit"
+tgt = "Editar"
 draft = "machine"
 
 [msg.d14d7dd17d4fe5f7]
@@ -27192,6 +27483,15 @@ draft = "machine"
 [msg.d427cb0b9b953367]
 src = "A different host key was presented. Revoke this grant, connect in a normal tab to check the new key, and grant again."
 tgt = "Uma chave de host diferente foi apresentada. Revogue esta permissão, conecte-se em uma aba normal para verificar a nova chave e conceda novamente."
+draft = "machine"
+
+[msg.d42e5c75237b67d0]
+ctx = "text editor"
+src_one = "{n} line"
+src_other = "{n} lines"
+tgt_one = "{n} linha"
+tgt_many = "{n} linhas"
+tgt_other = "{n} linhas"
 draft = "machine"
 
 [msg.d42fe158f4f0b619]
@@ -27813,6 +28113,11 @@ draft = "machine"
 [msg.d92503d5c35f3641]
 src = "Close tab or pane"
 tgt = "Fechar aba ou painel"
+draft = "machine"
+
+[msg.d925cb7cf1f32392]
+src = "read-only"
+tgt = "somente leitura"
 draft = "machine"
 
 [msg.d933f01b00feb62e]
@@ -28667,6 +28972,11 @@ src = "Notes for agents, sent with this grant (edit them in the session):"
 tgt = "Notas para agentes, enviadas com esta permissão (edite-as na sessão):"
 draft = "machine"
 
+[msg.dfc6fcb47499ea05]
+src = "not saved"
+tgt = "não salvo"
+draft = "machine"
+
 [msg.dfca946ba208c65a]
 src_one = "At most {n} more run. It signs in to the host again."
 src_other = "At most {n} more runs. Each one signs in to the host again."
@@ -29116,6 +29426,11 @@ draft = "machine"
 [msg.e31f306173136cec]
 src = "Stopped: the chosen time is over."
 tgt = "Parado: o tempo escolhido acabou."
+draft = "machine"
+
+[msg.e31f66577ec4150c]
+src = "What you changed is only in the editor tab. To save it, press Cancel and save there:"
+tgt = "As suas alterações estão só na aba do editor. Para salvá-las, pressione Cancelar e salve lá:"
 draft = "machine"
 
 [msg.e3322a8844a94ccb]
@@ -29733,6 +30048,11 @@ tgt_many = "{n} encaminhamentos de porta"
 tgt_other = "{n} encaminhamentos de porta"
 draft = "machine"
 
+[msg.e766a166b285b18e]
+src = "read-only: too large to edit"
+tgt = "somente leitura: grande demais para editar"
+draft = "machine"
+
 [msg.e76d1f82952f88b1]
 src = "Load"
 tgt = "Carga"
@@ -29917,6 +30237,11 @@ src = "Not on in this pane"
 tgt = "Não está ativado neste painel"
 draft = "machine"
 
+[msg.e8a78414b52d8317]
+src = "more than {n} found"
+tgt = "mais de {n} encontrados"
+draft = "machine"
+
 [msg.e8a96cede3a998d6]
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
 tgt = "Aguardando o agente SSH assinar com {fingerprint} (toque ou confirme a sua chave, se ele pedir)…"
@@ -30073,6 +30398,11 @@ draft = "machine"
 [msg.e954adca289908f1]
 src = "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
 tgt = "Um programa no servidor remoto pode ver a tela deste computador. Ele também pode abrir uma janela sem título que cobre a tela inteira e parece a entrada do Windows, e recebe a senha que você digitar ali. Se o servidor X tiver uma falha, ele poderia enviar teclas a este computador. Use somente com servidores em que você confia."
+draft = "machine"
+
+[msg.e95dac35e80ee2e8]
+src = "“{name}” belongs to another user of this computer"
+tgt = "“{name}” pertence a outro usuário deste computador"
 draft = "machine"
 
 [msg.e95de6fd8f19e2f0]
@@ -30583,6 +30913,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "preferências opções fonte cor clique direito"
+draft = "machine"
+
+[msg.ed099ea9950a545a]
+src = "looking on… (Esc stops)"
+tgt = "continua procurando… (Esc para)"
 draft = "machine"
 
 [msg.ed0dc020a9486cb8]
@@ -31873,6 +32208,12 @@ src = "{a}; {b}"
 tgt = "{a}; {b}"
 draft = "machine"
 
+[msg.f73741393e05e7be]
+ctx = "text editor"
+src = "Save"
+tgt = "Salvar"
+draft = "machine"
+
 [msg.f73bcca094f18141]
 src = "{prod}No default: click a button, or Tab to one and press Enter. Trust and save adds the key to known_hosts; Trust once is for this connection only · Esc: cancel"
 tgt = "{prod}Sem padrão: clique em um botão, ou use Tab até um e pressione Enter. Confiar e salvar adiciona a chave ao known_hosts; Confiar uma vez vale somente para esta conexão · Esc: cancelar"
@@ -32454,6 +32795,12 @@ src = "proxy port"
 tgt = "porta do proxy"
 draft = "machine"
 
+[msg.fb72d22ac99df067]
+ctx = "text editor"
+src = "Next match"
+tgt = "Próximo resultado"
+draft = "machine"
+
 [msg.fb755dc70a59ed6c]
 src = "Theme: dark"
 tgt = "Tema: escuro"
@@ -32711,6 +33058,12 @@ draft = "machine"
 [msg.fd7fc0060294541c]
 src = "Each file appears in the bucket only when all of it has arrived; existing files are asked about."
 tgt = "Cada arquivo só aparece no bucket quando chega por inteiro; há uma pergunta sobre os arquivos existentes."
+draft = "machine"
+
+[msg.fd81d599fbae759d]
+ctx = "text editor"
+src = "Replace"
+tgt = "Substituir"
 draft = "machine"
 
 [msg.fd82db73b0f259e5]
@@ -33027,6 +33380,14 @@ draft = "machine"
 [msg.ffe98228b53d4315]
 src = "Proxy sign-in is not encrypted: anyone on the path to the proxy can read it."
 tgt = "O login no proxy não é criptografado: qualquer pessoa no caminho até o proxy pode lê-lo."
+draft = "machine"
+
+[msg.ffe997cc64ac7312]
+src_one = "Discard changes in {n} file"
+src_other = "Discard changes in {n} files"
+tgt_one = "Descartar as alterações de {n} arquivo"
+tgt_many = "Descartar as alterações de {n} arquivos"
+tgt_other = "Descartar as alterações de {n} arquivos"
 draft = "machine"
 
 [msg.ffed178f56c33d22]
