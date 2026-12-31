@@ -15,9 +15,10 @@ use myxterm_rfb_server::reader::Request;
 use myxterm_rfb_server::{FromGuest, Guest, Reader, Scene};
 
 fuzz_target!(|data: &[u8]| {
-    let [w, h, seed, more, mut bytes @ ..] = data else {
+    let [w, h, seed, more, bytes @ ..] = data else {
         return;
     };
+    let mut bytes = bytes;
     let (w, h) = (u16::from(*w) + 1, u16::from(*h) + 1);
     let mut state = u32::from(*seed) << 8 | u32::from(*more) | 1 << 16;
     let mut next = |max: u16| {
