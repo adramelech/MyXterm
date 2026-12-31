@@ -203,6 +203,10 @@ jobs:
           # Nor does the app's side of screen sharing.
           share=$(cargo tree -p myxterm-screen-share -e normal,build --target all --locked --prefix none)
           if grep -qE "^myxterm-(rfb|rfb-server|screen) v" <<<"$share"; then echo "myxterm-screen-share links the server"; exit 1; fi
+      - name: No package holds the helper that shares the screen (SRV-102)
+        run: |
+          scripts/release/no-screen-sharing.sh self-test
+          scripts/release/no-screen-sharing.sh sources
       - name: Vault KDF timings (informational, never a gate)
         continue-on-error: true
         run: cargo run --profile fast -p vault-kdf --locked -- --quick
