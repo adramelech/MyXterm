@@ -15604,6 +15604,12 @@ src = "This sets setuid/setgid/sticky bits."
 tgt = "这会设置 setuid/setgid/sticky 位。"
 draft = "machine"
 
+[msg.7633ba4f73083c53]
+ctx = "session field"
+src = "Highlighting"
+tgt = "高亮"
+draft = "machine"
+
 [msg.763ef2436f14d99f]
 src = "Added {fp} to ~/.ssh/authorized_keys of {target}. Test it by opening a new connection with this key (the server may read keys from another file)."
 tgt = "已将 {fp} 添加到 {target} 的 ~/.ssh/authorized_keys。请用此密钥新建连接来测试（服务器可能从其他文件读取密钥）。"
@@ -22027,6 +22033,12 @@ src = "There is no network card with this name. “List cards” shows them."
 tgt = "没有此名称的网卡。“列出网卡”可显示所有网卡。"
 draft = "machine"
 
+[msg.a76a79e79837e16a]
+ctx = "session field"
+src = "Colour scheme"
+tgt = "配色方案"
+draft = "machine"
+
 [msg.a76b6bfba67f647f]
 ctx = "s3 object"
 src = "tags"
@@ -22240,6 +22252,11 @@ draft = "machine"
 ctx = "this machine"
 src = "this computer"
 tgt = "这台计算机"
+draft = "machine"
+
+[msg.a8d73ae42a9ec6da]
+src = "Search output and logs…"
+tgt = "搜索输出和日志…"
 draft = "machine"
 
 [msg.a8e2b09bebfb145e]
@@ -31749,6 +31766,12 @@ draft = "machine"
 [msg.ee19e4b1120d80c1]
 src = "No pause is longer than {n} seconds"
 tgt = "任何停顿都不超过 {n} 秒"
+draft = "machine"
+
+[msg.ee2c276c8594194b]
+ctx = "session field"
+src = "Font size"
+tgt = "字号"
 draft = "machine"
 
 [msg.ee35e5556cd93acc]

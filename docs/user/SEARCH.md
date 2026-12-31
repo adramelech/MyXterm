@@ -13,7 +13,7 @@ The last row, **Search terminals, logs and recordings for “…”**, looks for
 
 ## Search terminals, logs and recordings
 
-Also as **Search terminals, logs and recordings…** in the command box. It finds a text anywhere in a line, first in the
+Also as **Search output and logs…** in the command box. It finds a text anywhere in a line, first in the
 terminals that are open now, in every tab and window, then in the [session logs](SESSION_LOGS.md) in the log folder and the
 [recordings](RECORDINGS.md) of this computer, the newest file first. Capital and small letters are the same; there are no
 patterns.

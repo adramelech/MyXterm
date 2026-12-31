@@ -15580,6 +15580,12 @@ kind = "safety"
 src = "This sets setuid/setgid/sticky bits."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.7633ba4f73083c53]
+kind = "plain"
+ctx = "session field"
+src = "Highlighting"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.763ef2436f14d99f]
 kind = "plain"
 src = "Added {fp} to ~/.ssh/authorized_keys of {target}. Test it by opening a new connection with this key (the server may read keys from another file)."
@@ -21992,6 +21998,12 @@ kind = "plain"
 src = "There is no network card with this name. “List cards” shows them."
 files = ["apps/desktop/src/nettools_capture.rs"]
 
+[msg.a76a79e79837e16a]
+kind = "plain"
+ctx = "session field"
+src = "Colour scheme"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.a76b6bfba67f647f]
 kind = "plain"
 ctx = "s3 object"
@@ -22206,6 +22218,11 @@ kind = "plain"
 ctx = "this machine"
 src = "this computer"
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.a8d73ae42a9ec6da]
+kind = "plain"
+src = "Search output and logs…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a8e2b09bebfb145e]
 kind = "plain"
@@ -30047,11 +30064,6 @@ ctx = "keys section"
 src = "Agent"
 files = ["apps/desktop/src/keys_view.rs"]
 
-[msg.e29f0b4ea60461fa]
-kind = "plain"
-src = "Search terminals, logs and recordings…"
-files = ["apps/desktop/src/palette.rs"]
-
 [msg.e2a60d68b4c5ef0f]
 kind = "plain"
 src = "Checking…"
@@ -31698,6 +31710,12 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 kind = "plain"
 src = "No pause is longer than {n} seconds"
 files = ["apps/desktop/src/replay_view.rs"]
+
+[msg.ee2c276c8594194b]
+kind = "plain"
+ctx = "session field"
+src = "Font size"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.ee35e5556cd93acc]
 kind = "safety"

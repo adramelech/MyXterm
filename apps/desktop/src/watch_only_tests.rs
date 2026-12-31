@@ -143,6 +143,7 @@ fn the_ways_are_all_listed() {
                 }
                 for call in [
                     "write(",
+                    "write_typed(",
                     "paste(",
                     "offer(",
                     "send_break(",
@@ -162,17 +163,18 @@ fn the_ways_are_all_listed() {
     found.dedup();
     let known = [
         "focus_report.rs tell_focus write(",
+        "pane_keys.rs tell_release write_typed(",
         "slow_paste.rs paste_now paste(",
         "slow_paste.rs slow_step offer(",
         "slow_paste.rs stop_slow write(",
         "terminal_view.rs may_switch_lines may_switch_lines(",
         "terminal_view.rs scroll_wheel write(",
         "terminal_view.rs send_break send_break(",
-        "terminal_view.rs send_input write(",
+        "terminal_view.rs send_input write_typed(",
         "terminal_view.rs send_mouse write(",
         "terminal_view.rs send_saved_password write(",
         "terminal_view.rs settle_type_ahead write(",
-        "terminal_view.rs typed write(",
+        "terminal_view.rs typed write_typed(",
         // Built for tests only. A paste into a tmux pane goes past the session and asks `input_dropped` itself.
         "tmux_pane.rs write_for_test write(",
         "zmodem_card.rs zm_accept raw_writer(",

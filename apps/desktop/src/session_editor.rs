@@ -5618,7 +5618,7 @@ impl SessionEditor {
             .child(self.checkbox(
                 Check::BackspaceCtrlH,
                 self.backspace_ctrl_h,
-                tr!("Backspace sends Ctrl+H"),
+                Self::backspace_title(),
                 None,
                 |t| t.backspace_ctrl_h = !t.backspace_ctrl_h,
                 cx,
@@ -5626,7 +5626,7 @@ impl SessionEditor {
             .child(self.checkbox(
                 Check::DeleteDel,
                 self.delete_del,
-                tr!("Delete sends DEL (127)"),
+                Self::delete_title(),
                 None,
                 |t| t.delete_del = !t.delete_del,
                 cx,
@@ -5644,7 +5644,7 @@ impl SessionEditor {
                 "For devices that print ^? or ^H, or do nothing, when you delete a character."
             )))
             .child(Self::row(
-                tr!("Function keys"),
+                Self::function_keys_title(),
                 self.chip_row(
                     Group::FunctionKeys,
                     &[
@@ -5664,8 +5664,20 @@ impl SessionEditor {
             )))
     }
 
-    fn charset_title() -> &'static str {
+    pub(crate) fn charset_title() -> &'static str {
         tr!("Character set")
+    }
+
+    pub(crate) fn function_keys_title() -> &'static str {
+        tr!("Function keys")
+    }
+
+    pub(crate) fn backspace_title() -> &'static str {
+        tr!("Backspace sends Ctrl+H")
+    }
+
+    pub(crate) fn delete_title() -> &'static str {
+        tr!("Delete sends DEL (127)")
     }
 
     /// Opens the list of character sets under its button, or closes it.
@@ -8914,18 +8926,22 @@ mod tests {
             .unwrap();
         assert_eq!(o[at + 1], Stop::Group(Group::TermType));
         assert!(!o.contains(&Stop::Field(Field::TermOther)));
-        assert_eq!(
-            o[at + 2],
+        // What an old device needs (TERM-016), then Background tint (#330).
+        let device = [
+            Stop::Button(Button::Charset),
+            Stop::Check(Check::BackspaceCtrlH),
+            Stop::Check(Check::DeleteDel),
+            Stop::Group(Group::FunctionKeys),
             Stop::Group(Group::Tint),
-            "then Background tint (#330)"
-        );
+        ];
+        assert_eq!(o[at + 2..at + 7], device);
         s.term_other = true;
         let o = tab_order(&s);
         assert_eq!(o[at + 2], Stop::Field(Field::TermOther));
-        assert_eq!(o[at + 3], Stop::Group(Group::Tint));
-        assert_eq!(o[at + 4], Stop::Field(Field::CursorColour));
+        assert_eq!(o[at + 3..at + 8], device);
+        assert_eq!(o[at + 8], Stop::Field(Field::CursorColour));
         s.tint_own = true;
-        assert_eq!(tab_order(&s)[at + 4], Stop::Field(Field::TintColour));
+        assert_eq!(tab_order(&s)[at + 8], Stop::Field(Field::TintColour));
     }
 
     /// The pages and the optional controls slot in where they are drawn.
@@ -10132,27 +10148,33 @@ mod env_custom_ui_tests {
             cx.run_until_parked();
             cx.update(|_, cx| ed.read(cx).build(cx).expect("form").terminal)
         };
+        // A box is ticked when the key comes up.
+        let space = |cx: &mut VisualTestContext| {
+            cx.simulate_keystrokes("space");
+            let keystroke = gpui::Keystroke::parse("space").expect("key");
+            cx.simulate_event(gpui::KeyUpEvent { keystroke });
+        };
         assert_eq!(saved(cx).charset.as_deref(), Some("utf-9"));
         focus(&ed, Stop::Button(Button::Charset), cx);
-        cx.simulate_keystrokes("enter");
+        cx.simulate_keystrokes("down");
         cx.run_until_parked();
         cx.simulate_input("437");
         cx.simulate_keystrokes("enter");
         assert_eq!(saved(cx).charset.as_deref(), Some("cp437"));
         focus(&ed, Stop::Check(Check::BackspaceCtrlH), cx);
-        cx.simulate_keystrokes("space");
+        space(cx);
         focus(&ed, Stop::Check(Check::DeleteDel), cx);
-        cx.simulate_keystrokes("space");
+        space(cx);
         assert!(saved(cx).backspace_ctrl_h && saved(cx).delete_del);
-        cx.simulate_keystrokes("space");
+        space(cx);
         focus(&ed, Stop::Group(Group::FunctionKeys), cx);
         cx.simulate_keystrokes("end");
         assert_eq!(saved(cx).function_keys, FunctionKeys::Sco);
         cx.simulate_keystrokes("home");
         focus(&ed, Stop::Check(Check::BackspaceCtrlH), cx);
-        cx.simulate_keystrokes("space");
+        space(cx);
         focus(&ed, Stop::Button(Button::Charset), cx);
-        cx.simulate_keystrokes("enter");
+        cx.simulate_keystrokes("down");
         cx.run_until_parked();
         cx.simulate_input("utf-8");
         cx.simulate_keystrokes("enter");

@@ -15924,6 +15924,12 @@ src = "This sets setuid/setgid/sticky bits."
 tgt = "Це встановлює біти setuid/setgid/sticky."
 draft = "machine"
 
+[msg.7633ba4f73083c53]
+ctx = "session field"
+src = "Highlighting"
+tgt = "Підсвічування"
+draft = "machine"
+
 [msg.763ef2436f14d99f]
 src = "Added {fp} to ~/.ssh/authorized_keys of {target}. Test it by opening a new connection with this key (the server may read keys from another file)."
 tgt = "Додано {fp} до ~/.ssh/authorized_keys на {target}. Перевірте, відкривши нове підключення з цим ключем (сервер може читати ключі з іншого файлу)."
@@ -22457,6 +22463,12 @@ src = "There is no network card with this name. “List cards” shows them."
 tgt = "Мережевої карти з таким іменем немає. Їх покаже «Список карт»."
 draft = "machine"
 
+[msg.a76a79e79837e16a]
+ctx = "session field"
+src = "Colour scheme"
+tgt = "Кольорова схема"
+draft = "machine"
+
 [msg.a76b6bfba67f647f]
 ctx = "s3 object"
 src = "tags"
@@ -22674,6 +22686,11 @@ draft = "machine"
 ctx = "this machine"
 src = "this computer"
 tgt = "цей комп’ютер"
+draft = "machine"
+
+[msg.a8d73ae42a9ec6da]
+src = "Search output and logs…"
+tgt = "Пошук у виводі й журналах…"
 draft = "machine"
 
 [msg.a8e2b09bebfb145e]
@@ -32379,6 +32396,12 @@ draft = "machine"
 [msg.ee19e4b1120d80c1]
 src = "No pause is longer than {n} seconds"
 tgt = "Паузи не довші за {n} с"
+draft = "machine"
+
+[msg.ee2c276c8594194b]
+ctx = "session field"
+src = "Font size"
+tgt = "Розмір шрифту"
 draft = "machine"
 
 [msg.ee35e5556cd93acc]

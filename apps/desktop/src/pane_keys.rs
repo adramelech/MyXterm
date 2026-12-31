@@ -96,6 +96,7 @@ mod tests {
 
     #[gpui::test]
     fn a_program_gets_the_keys_it_asked_for(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
         let (term, wire, mut feed, cx) = pane_fed(cx, b"$ ");
         settle(cx);
         let sent = || {
@@ -141,6 +142,18 @@ mod tests {
         let_go(cx, "down");
         settle(cx);
         assert_eq!(sent(), "^[[A^[[1;1:3A^[[B");
+
+        // Watch only: a key that is let go after the lock says nothing.
+        press(cx, "up");
+        settle(cx);
+        sent();
+        term.update(cx, |t, cx| t.press_watch(cx));
+        let_go(cx, "up");
+        settle(cx);
+        assert_eq!(sent(), "");
+        term.update(cx, |t, cx| t.press_watch(cx));
+        settle(cx);
+        sent();
 
         // Typed for the whole group: each program gets what it asked for itself.
         let escape = Typed::Key(Key {

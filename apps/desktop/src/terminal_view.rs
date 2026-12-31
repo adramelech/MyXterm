@@ -14905,6 +14905,8 @@ mod ctrl_clip_tests {
     #[gpui::test]
     fn composing_sends_nothing_until_it_is_done(cx: &mut TestAppContext) {
         let (term, wire, cx) = pane(cx);
+        // Only a window in front tells that the keyboard went somewhere else.
+        cx.update(|window, _| window.activate_window());
         settle(cx);
         take(&wire);
         let compose = |text: &str, cx: &mut gpui::VisualTestContext| {
@@ -14915,7 +14917,14 @@ mod ctrl_clip_tests {
         for text in ["k", "か", "かn", "かんじ"] {
             compose(text, cx);
         }
-        cx.simulate_keystrokes("enter left ctrl-c");
+        // As the system sends them. `simulate_keystrokes` would hand Enter's line break over as finished text.
+        for key in ["enter", "left", "ctrl-c"] {
+            cx.simulate_event(gpui::KeyDownEvent {
+                keystroke: gpui::Keystroke::parse(key).expect("key"),
+                is_held: false,
+                prefer_character_input: false,
+            });
+        }
         settle(cx);
         assert_eq!(take(&wire), "", "the keys belong to the input method");
         term.update_in(cx, |t, window, cx| {

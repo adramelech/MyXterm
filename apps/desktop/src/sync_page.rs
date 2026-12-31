@@ -233,6 +233,13 @@ pub(super) fn field_name(f: &str) -> &'static str {
         | "terminal.paste_block"
         | "terminal.paste_block_ms"
         | "terminal.paste_wait" => tr!("Slow paste, for consoles that lose pasted text"),
+        "terminal.charset" => crate::session_editor::SessionEditor::charset_title(),
+        "terminal.backspace_ctrl_h" => crate::session_editor::SessionEditor::backspace_title(),
+        "terminal.delete_del" => crate::session_editor::SessionEditor::delete_title(),
+        "terminal.function_keys" => crate::session_editor::SessionEditor::function_keys_title(),
+        "terminal.scheme" => tr!(ctx = "session field", "Colour scheme"),
+        "terminal.highlight" => tr!(ctx = "session field", "Highlighting"),
+        "terminal.zoom" => tr!(ctx = "session field", "Font size"),
         "term" => tr!(ctx = "session field", "Terminal type"),
         "files_auto" => tr!("Open Files automatically"),
         "look.tint" | "tint" => tr!(ctx = "session field", "Background tint"),

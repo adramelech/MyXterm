@@ -1318,7 +1318,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-search-output",
             TOOLS,
             "search",
-            tr!("Search terminals, logs and recordings\u{2026}"),
+            tr!("Search output and logs\u{2026}"),
             SearchOutput
         ),
         p!(
