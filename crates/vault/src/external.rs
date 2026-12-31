@@ -52,7 +52,7 @@ pub use crate::queue::{
 /// External sources are available on this system. The Mac App Store edition starts no other programs.
 pub const SUPPORTED: bool =
     (cfg!(unix) || cfg!(windows) && ON_WINDOWS) && !myxterm_paths::MAC_APP_STORE;
-/// The one switch for Windows. The check and the start are written and tested there (`myxterm-pm-launch`); it goes on when
+/// The one switch for Windows (then crates/sshterm/tests/managers.rs has to run there, too). The check and the start are written and tested there (`myxterm-pm-launch`); it goes on when
 /// they have been seen with the real programs on a real machine.
 const ON_WINDOWS: bool = false;
 /// Largest stdout accepted from a provider CLI; anything larger is rejected (a password is far smaller).
@@ -2394,16 +2394,15 @@ mod tests {
         assert!(!format!("{s:?}").contains(canary));
     }
 
+    /// On Windows: `on_windows::a_program_is_checked_run_and_never_run_when_it_is_another_one`.
+    #[cfg(unix)]
     #[test]
     fn exec_identity_round_trips_and_compares() {
+        use std::os::unix::fs::PermissionsExt;
         let dir = tmpdir("ident");
         let exe = dir.join("op");
         std::fs::write(&exe, "#!/bin/sh\n").expect("write");
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).expect("chmod");
-        }
+        std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).expect("chmod");
         let id = inspect(ProviderKind::OnePassword, &exe, false).expect("inspect");
         let back = ExecIdentity::decode(&id.encode().expect("encode")).expect("decode");
         assert!(back.same_file(&id));

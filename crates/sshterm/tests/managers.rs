@@ -1,5 +1,8 @@
 //! Passwords from a password manager while signing in (VAULT-102): the engine against the in-process server, a manager
 //! that is a few lines of this file, and a pane that says what a person would press. No real manager, no real keychain.
+//! Not on Windows, where a login can't point to a manager yet (`external::SUPPORTED`): goes with `ON_WINDOWS` there.
+
+#![cfg(unix)]
 
 #[path = "../../ssh/tests/support/mod.rs"]
 mod support;

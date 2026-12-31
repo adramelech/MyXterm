@@ -76,7 +76,8 @@ mod pane_split;
 #[cfg(test)]
 #[path = "panel_tests.rs"]
 mod panel_tests;
-#[cfg(all(test, unix))]
+// Neither Windows nor the App Store edition has password managers.
+#[cfg(all(test, unix, not(feature = "mac-app-store")))]
 #[path = "password_manager_tests.rs"]
 mod password_manager_tests;
 #[cfg(all(test, target_os = "macos"))]
