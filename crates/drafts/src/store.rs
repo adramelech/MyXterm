@@ -38,8 +38,16 @@ pub struct Store {
     /// Locked for as long as this run lives; the system gives it back after a crash too.
     _alive: File,
     next: AtomicU64,
-    /// Those of this run. A lock over each write, so that a removed one isn't written again by an older order.
-    own: Mutex<HashMap<Id, bool>>,
+    /// A lock over each write, so that a removed one isn't written again by an older order.
+    own: Mutex<Own>,
+}
+
+#[derive(Default)]
+struct Own {
+    /// Those of this run, and whether they are there.
+    ids: HashMap<Id, bool>,
+    /// Nothing is written any more.
+    ended: bool,
 }
 
 /// `<run>-<number>.draft`: the run.
@@ -101,20 +109,29 @@ fn names(dir: &Path) -> io::Result<Vec<String>> {
     Ok(out)
 }
 
-/// Deletes every draft in `dir`, also those of other runs: they were switched off. Needs no key.
+/// Deletes every draft in `dir`, also those of other runs, and the folder if nothing else is in it: they were switched off.
+/// Needs no key.
 pub fn clear(dir: &Path) -> io::Result<()> {
     let mut first = Ok(());
     for name in names(dir)? {
+        let path = dir.join(&name);
         // The lock of a run that is alive stays.
-        if name.ends_with(RUN) {
+        if name.ends_with(RUN) && dead(&path).is_none() {
             continue;
         }
-        let r = gone(std::fs::remove_file(dir.join(name)));
+        let r = gone(std::fs::remove_file(path));
         if first.is_ok() {
             first = r;
         }
     }
+    let _ = std::fs::remove_dir(dir);
     first
+}
+
+/// The lock of a run that ended, held by us now.
+fn dead(path: &Path) -> Option<File> {
+    let f = File::options().write(true).open(path).ok()?;
+    f.try_lock().is_ok().then_some(f)
 }
 
 impl Store {
@@ -149,7 +166,8 @@ impl Store {
     pub fn put(&self, id: &Id, about: &About, text: &str) -> Result<(), Error> {
         let sealed = sealed::seal(&self.key, &id.0, about, text)?;
         let mut own = self.own.lock().unwrap_or_else(|e| e.into_inner());
-        match own.get(id) {
+        match own.ids.get(id) {
+            _ if own.ended => return Ok(()),
             Some(false) => return Ok(()),
             Some(true) => {}
             None => {
@@ -172,7 +190,7 @@ impl Store {
             let _ = std::fs::remove_file(&temp);
             return Err(e.into());
         }
-        own.insert(id.clone(), true);
+        own.ids.insert(id.clone(), true);
         Ok(())
     }
 
@@ -180,16 +198,18 @@ impl Store {
     pub fn remove(&self, id: &Id) -> io::Result<()> {
         let mut own = self.own.lock().unwrap_or_else(|e| e.into_inner());
         if run_of(&id.0) == Some(&self.run) {
-            own.insert(id.clone(), false);
+            own.ids.insert(id.clone(), false);
         }
         gone(std::fs::remove_file(self.dir.join(&id.0)))
     }
 
-    /// MyXterm ends, and whatever there was to ask is answered: nothing of this run is left.
+    /// MyXterm ends, and whatever there was to ask is answered, or drafts are switched off: nothing of this run is left, and
+    /// nothing is written after this.
     pub fn end(&self) -> io::Result<()> {
         let mut own = self.own.lock().unwrap_or_else(|e| e.into_inner());
+        own.ended = true;
         let mut first = Ok(());
-        for (id, there) in own.iter_mut() {
+        for (id, there) in own.ids.iter_mut() {
             *there = false;
             let r = gone(std::fs::remove_file(self.dir.join(&id.0)));
             if first.is_ok() {
@@ -226,9 +246,7 @@ impl Store {
                 continue;
             }
             // Held while its drafts are looked at.
-            let lock = File::options().write(true).open(self.dir.join(name));
-            let dead = lock.ok().filter(|f| f.try_lock().is_ok());
-            runs.insert(run, dead);
+            runs.insert(run, dead(&self.dir.join(name)));
         }
         let mut stays = std::collections::HashSet::new();
         for name in &names {
@@ -269,7 +287,7 @@ impl Drop for Store {
     fn drop(&mut self) {
         // Whoever comes next tidies up if there are drafts.
         let own = self.own.get_mut().unwrap_or_else(|e| e.into_inner());
-        if !own.values().any(|there| *there) {
+        if !own.ids.values().any(|there| *there) {
             let _ = std::fs::remove_file(self.dir.join(format!("{}{RUN}", self.run)));
         }
     }
@@ -357,8 +375,12 @@ mod tests {
         a.put(&id, &about("/a", NOW), "x").expect("put");
         a.end().expect("ends");
         a.put(&id, &about("/a", NOW), "x").expect("ignored");
+        a.put(&a.id(), &about("/new", NOW), "x").expect("ignored");
         drop(a);
         assert_eq!(p.files(), 0);
+        clear(&p.dir()).expect("cleared");
+        assert!(!p.dir().exists());
+        clear(&p.dir()).expect("nothing there");
     }
 
     #[test]
