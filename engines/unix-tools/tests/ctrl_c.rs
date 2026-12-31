@@ -91,14 +91,18 @@ fn a_program_that_starts() {
 #[test]
 fn a_program_with_a_window() {
     let place = Place::new();
-    let window = std::path::Path::new(common::PROGRAM).with_file_name("examples");
-    std::fs::copy(window.join("window.exe"), place.path().join("window.exe")).expect("the example");
+    // Our own program, marked as one with a window: Windows doesn't attach it to the console.
+    let mut program = std::fs::read(common::PROGRAM).expect("our program");
+    let header = u32::from_le_bytes(program[0x3C..0x40].try_into().expect("4 bytes")) as usize;
+    assert_eq!(program[header + 92], 3, "a console program");
+    program[header + 92] = 2;
+    std::fs::write(place.path().join("window.exe"), program).expect("the copy");
+    place.file("w.sh", "echo >began; sleep 2; echo >saved\n");
+    // A virus scanner reads a new program at its first start, for longer than the test may take.
+    assert_eq!(place.sh("./window.exe true").status, 0);
     let mut console = place.console();
     for wait in [0, 20, 40, 80, 160, 320, 1000] {
-        for line in [
-            "./window.exe began saved",
-            "sleep 20 | ./window.exe began saved",
-        ] {
+        for line in ["./window.exe sh w.sh", "sleep 20 | ./window.exe sh w.sh"] {
             let is_there = |name| place.path().join(name).is_file();
             for name in ["began", "saved"] {
                 let _ = std::fs::remove_file(place.path().join(name));

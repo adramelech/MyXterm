@@ -58,8 +58,8 @@ left alone, because it often belongs to Git Bash.
 ## Ctrl+C and exit codes
 
 Ctrl+C ends the command that runs, a loop or a script, and never the shell; `$?` is then 130.
-Pressed just after the start of a program, it may need a second press; and when `env`, `timeout`, `xargs`, `find -exec` or a
-batch file started that program, the program can run on: end it in the Task Manager.
+Pressed just after the start of a program, it can take half a second. When `env`, `timeout`, `xargs`, `find -exec` or a batch
+file has only just started a program, that program can miss the key and run on: end it in the Task Manager.
 A program with a window of its own, such as `notepad`, doesn't notice Ctrl+C. The shell waits until you close it; write
 `notepad a.txt &` to go on at once.
 

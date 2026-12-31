@@ -16,17 +16,19 @@
 //!   Python prompt), the script goes on.
 //! * A program that has only just been started may not be attached to the console yet: Windows then
 //!   doesn't tell it. Without more, `while :; do date; done` would lose about every third Ctrl+C, and
-//!   `sleep 100` would sleep on. So the command line ends when a program younger than [`YOUNG`] does,
-//!   and one that wasn't attached is ended by force after [`GRACE`].
+//!   `sleep 100` would sleep on. So the command line ends when a program younger than [`YOUNG`] does.
+//!   If it still runs after [`GRACE`], everybody is told once more ([`SEND_AGAIN`]): it may have been
+//!   attached a moment too late, which nobody can see. If it wasn't attached at all, it is ended by
+//!   force after that.
 //! * A program with a window of its own (`notepad`) is never attached, whenever the key comes. It isn't
 //!   ended by force, because it may hold text that nobody has saved: the shell waits for it.
 //!
 //! "Ends" means: each pipeline that starts or finishes afterwards reports status 130 and leaves the
 //! function or script around it. Background lists never look.
 
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex, PoisonError};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{LazyLock, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
 const YOUNG: Duration = Duration::from_millis(500);
@@ -43,6 +45,9 @@ static PRESSED_AT: AtomicU64 = AtomicU64::new(u64::MAX);
 static START: LazyLock<Instant> = LazyLock::new(Instant::now);
 /// The processes that were attached to the console then.
 static ATTACHED: Mutex<Option<Vec<u32>>> = Mutex::new(None);
+/// Sends Ctrl+C once more to every process of the console. The handler must not call [`pressed`] for it.
+/// Set by the program that installs the handler.
+pub static SEND_AGAIN: OnceLock<fn()> = OnceLock::new();
 /// Wakes those who wait for a program.
 static PRESS: tokio::sync::Notify = tokio::sync::Notify::const_new();
 
@@ -158,10 +163,13 @@ impl ForegroundProgram {
     /// Whether Ctrl+C was pressed while the program was starting or soon after.
     fn is_early(&self) -> bool {
         // Between two looks of the shell, while it was starting the program.
+        self.command_line.is_interrupted() || self.was_young()
+    }
+
+    fn was_young(&self) -> bool {
         let pressed = PRESSED_AT.load(Ordering::SeqCst);
-        self.command_line.is_interrupted()
-            || (pressed >= self.begun
-                && u128::from(pressed.saturating_sub(self.started)) < YOUNG.as_millis())
+        pressed >= self.begun
+            && u128::from(pressed.saturating_sub(self.started)) < YOUNG.as_millis()
     }
 
     /// Whether Ctrl+C came so early that Windows didn't tell the program.
@@ -179,15 +187,24 @@ impl ForegroundProgram {
 
     /// Returns when the program has to be ended because it has missed Ctrl+C.
     pub(crate) async fn missed(&self) {
+        let grace = || tokio::task::spawn_blocking(|| std::thread::sleep(GRACE));
         loop {
             let mut press = std::pin::pin!(PRESS.notified());
             press.as_mut().enable();
-            if self.is_missed() {
-                break;
+            if self.is_early() {
+                let _ = grace().await;
+                if self.was_young()
+                    && let Some(send_again) = SEND_AGAIN.get()
+                {
+                    send_again();
+                    let _ = grace().await;
+                }
+                if self.is_missed() {
+                    return;
+                }
             }
             press.await;
         }
-        let _ = tokio::task::spawn_blocking(|| std::thread::sleep(GRACE)).await;
     }
 
     /// Notes that the program ended, with status 130 or not.
