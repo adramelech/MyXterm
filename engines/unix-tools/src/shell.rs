@@ -19,7 +19,7 @@ use brush_interactive::{
 };
 
 use crate::script::Starter;
-use crate::{applets, console, start};
+use crate::{applets, console, guards, start};
 
 const VERSION: &str = concat!(
     "MyXterm Unix shell ",
@@ -168,6 +168,7 @@ pub fn run(name: OsString, args: Vec<OsString>) -> i32 {
             return 1;
         }
     };
+    let _ = brush_core::outputs::REFUSES.set(guards::cat_reads_its_output);
     console::keep_shell_alive_on_ctrl_c();
     let status = runtime.block_on(run_request(&name.to_string_lossy(), request));
     // A background command may still be waiting for something; the shell doesn't wait for it.

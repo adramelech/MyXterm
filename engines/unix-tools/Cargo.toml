@@ -32,7 +32,7 @@ findutils = { path = "vendor/findutils" }
 diffutils = { path = "vendor/diffutils" }
 sed = { version = "=0.3.0", default-features = false, features = ["sed"] }
 # Two versions: sed 0.3.0 still uses 0.12, and each keeps the name of the running command for itself.
-uucore = "=0.13.0"
+uucore = { version = "=0.13.0", features = ["fs"] }
 uucore-of-sed = { package = "uucore", version = "=0.12.0" }
 uu_arch = "=0.13.0"
 uu_b2sum = "=0.13.0"

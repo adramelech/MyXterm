@@ -1,3 +1,4 @@
+// Modified by the MyXterm project; see MYXTERM_PATCH.md.
 //! Module defining the core shell structure and behavior.
 
 use std::borrow::Cow;
@@ -32,7 +33,7 @@ mod completion;
 mod env;
 mod execution;
 mod expansion;
-mod fs;
+pub(crate) mod fs;
 mod funcs;
 mod history;
 mod initscripts;

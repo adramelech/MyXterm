@@ -25,9 +25,12 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
    `> /dev/stderr` and the like go to the open file they name (`src/shell/fs.rs`), not to a folder `C:\dev`.
 4. **Only full paths in PATH are searched** (`src/sys/windows/fs.rs`): `.`, `bin` or nothing between two `;` would make a name start
    a file of the current folder. And `./name` is the file of that name, although `name.bat` lies beside it.
-5. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
+5. **The files of `>` are emptied when the whole command line is known** (`src/outputs.rs`, `src/interp.rs`), as in bash, and not
+   while it is still being read. The program that holds the shell is asked before that (`REFUSES`): `cat a b > b` is refused
+   while the text of `b` is still there.
+6. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
 
 ## How to leave it
 
 Upstream issue for 1: none that we could take over; <https://github.com/reubeno/brush/pull/1485> solves a part of it in
-another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 to 4 can go upstream as they are.
+another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 to 5 can go upstream as they are.

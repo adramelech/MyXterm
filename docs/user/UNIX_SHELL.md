@@ -46,6 +46,7 @@ left alone, because it often belongs to Git Bash.
   that WSL has filled with such names.
 - `sed -i` never deletes the file first. When Windows doesn't let it replace the file, the old text stays, and the message
   says where the new text is (with `-i.bak` also where the old one is, if it has that name already). The file keeps its access rights.
+- `cat a b > b` says that it would read its own output and leaves `b` as it is. On Linux the text of `b` is gone by then.
 - For Windows `a` and `A` are one file, so `sort a > A` empties it before `sort` reads it, as `sort a > a` does everywhere.
 - `rm` deletes at once, not into the Recycle Bin.
 
