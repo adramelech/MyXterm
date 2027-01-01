@@ -77,9 +77,11 @@ MyXterm and goes away when you uninstall it. That is so in PowerShell tabs, too.
 
 ## What doesn't work yet
 
-- **Ctrl+C also ends commands in the background** (`command &`).
+- **Ctrl+C while a command runs also ends those in the background** (`command &`): Windows tells every program of the tab. At
+  the prompt it only drops the line you are typing, as on Linux, and commands in the background go on. To end one, find its
+  number with `tasklist` and use `taskkill /pid NUMBER`, or close the tab.
 - **`trap … INT`** isn't called on Windows. `trap … EXIT` works.
-- **No job control:** no `fg`, `bg` or Ctrl+Z, and no `kill`. `taskkill /pid NUMBER` of Windows does that.
+- **No job control:** no `fg`, `bg` or Ctrl+Z, and no `kill`: use `taskkill` as above.
 - **`<(…)` and `>(…)`** don't work. Use a file from `mktemp`.
 - **Batch files** (`.bat`, `.cmd`) don't start while the shell is in a network folder (`//server/share`): Windows would run
   them in its own folder. Give the share a drive letter.

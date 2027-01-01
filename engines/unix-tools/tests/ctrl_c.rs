@@ -119,6 +119,30 @@ fn right_after_enter() {
     }
 }
 
+/// As in bash: Ctrl+C at the prompt is for the line that is being typed, and a command in the background goes on.
+#[test]
+fn the_background_at_the_prompt() {
+    let place = Place::new();
+    let mut console = place.console();
+    console.enter("ping.exe -t 127.0.0.1 > pings &");
+    console.wait_for(PROMPT);
+    std::thread::sleep(Duration::from_millis(1500));
+    console.clear();
+    console.press("\x03");
+    console.wait_for(PROMPT);
+    std::thread::sleep(Duration::from_millis(1500));
+    console.enter("jobs; echo li''st");
+    console.wait_for("list");
+    assert!(console.text().contains("Running"), "{}", console.text());
+    // With a command in front of it, the key goes to every program of the tab, as the help page says.
+    begin(&mut console, "sleep 20");
+    std::thread::sleep(Duration::from_millis(1500));
+    interrupt(&mut console, "sleep 20");
+    console.enter("jobs; echo li''st");
+    console.wait_for("list");
+    assert!(!console.text().contains("Running"), "{}", console.text());
+}
+
 /// It may hold text that nobody has saved: Ctrl+C never ends it by force, however early the key comes.
 #[test]
 fn a_program_with_a_window() {
