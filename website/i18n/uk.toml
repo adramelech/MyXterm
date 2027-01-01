@@ -969,11 +969,11 @@ fact = true
 src = "FIDO2 security keys and smart cards don't work at sign-in."
 tgt = "Ключі безпеки FIDO2 і смарт-картки не працюють під час входу."
 
-[segments.2c9e0dc4ec8f]
+[segments.dbd7ec4ed7fb]
 pages = ["index"]
 fact = true
-src = "There are no plugins, no text editor and no session recording."
-tgt = "Немає плагінів, текстового редактора та запису сесій."
+src = "There are no plugins. The text editor and session recording come with the next version."
+tgt = "Плагінів немає. Текстовий редактор і запис сесій з’являться в наступній версії."
 
 [segments.59d75f6ebcf3]
 pages = ["index"]
@@ -3033,23 +3033,23 @@ fact = true
 src = "Plugins"
 tgt = "Плагіни"
 
-[segments.84ecf561f3bc]
+[segments.381215efe763]
 pages = ["features"]
 fact = true
-src = "A text editor inside the program"
-tgt = "Текстовий редактор усередині програми"
+src = "A text editor inside the program (from the next version on)"
+tgt = "Текстовий редактор усередині програми (починаючи з наступної версії)"
 
-[segments.cf7b36f146e4]
-pages = ["features", "docs/features"]
-fact = true
-src = "Session recording and replay"
-tgt = "Запис і відтворення сесій"
-
-[segments.68019cf0e171]
+[segments.9d9990098adc]
 pages = ["features"]
 fact = true
-src = "A lock for the program after some idle time"
-tgt = "Блокування програми після певного часу бездіяльності"
+src = "Session recording and replay (from the next version on)"
+tgt = "Запис і відтворення сесій (починаючи з наступної версії)"
+
+[segments.f306ebf90400]
+pages = ["features"]
+fact = true
+src = "A lock for the program after some idle time (from the next version on)"
+tgt = "Блокування програми після певного часу бездіяльності (починаючи з наступної версії)"
 
 [segments.11b08c76ee65]
 pages = ["features"]
@@ -5455,11 +5455,11 @@ fact = true
 src = "<strong>Recorded macros.</strong> MyXterm has snippets that you write yourself."
 tgt = "<strong>Записані макроси.</strong> У MyXterm є сніпети, які ви пишете самі."
 
-[segments.8633c9b31e2e]
+[segments.cb55b1f2b235]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "<strong>Plugins and a text editor.</strong> Neither exists in MyXterm."
-tgt = "<strong>Плагіни й текстовий редактор.</strong> У MyXterm немає ні того, ні іншого."
+src = "<strong>Plugins and a text editor.</strong> There are no plugins. The text editor comes with the next version."
+tgt = "<strong>Плагіни й текстовий редактор.</strong> Плагінів немає. Текстовий редактор з’явиться в наступній версії."
 
 [segments.2793ff83f4d9]
 pages = ["mobaxterm-alternative"]
@@ -7929,23 +7929,29 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "Помилки, про які повідомляють, мають пріоритет над новими функціями. Після цього ми плануємо таке. Жодне не має дати."
 
-[segments.ec382f7fa9e8]
+[segments.900184789b90]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
-tgt = '''<strong>Утиліти Unix і Mosh у Windows без WSL</strong> <span class="st st-planned">заплановано</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: локальна оболонка з grep, sed, awk, ssh-keygen та іншими утилітами, яка постачається разом із MyXterm, і сесії Mosh, для яких більше нічого не треба встановлювати'''
+src = '''<strong>Unix tools on Windows, without WSL</strong> <span class="st st-in_progress">in progress</span> <span class="id">TOOL-105</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm'''
+tgt = '''<strong>Утиліти Unix у Windows без WSL</strong> <span class="st st-in_progress">у роботі</span> <span class="id">TOOL-105</span>: локальна оболонка з grep, sed, awk, ssh-keygen та іншими утилітами, яка йде разом із MyXterm'''
 
-[segments.862ab7e2971c]
+[segments.6b6ab813a59c]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Session recording and replay</strong> <span class="st st-planned">planned</span> <span class="id">REC-001</span>'''
-tgt = '''<strong>Запис і відтворення сесій</strong> <span class="st st-planned">заплановано</span> <span class="id">REC-001</span>'''
+src = '''<strong>Mosh without installing anything</strong> <span class="st st-planned">planned</span> <span class="id">PROTO-112</span>: Mosh sessions with nothing else to install, on Windows too'''
+tgt = '''<strong>Mosh без встановлення</strong> <span class="st st-planned">заплановано</span> <span class="id">PROTO-112</span>: сесії Mosh, для яких більше нічого не треба встановлювати, зокрема у Windows'''
 
-[segments.8cbd8f121cee]
+[segments.0eea563433ed]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>App lock</strong> <span class="st st-planned">planned</span> <span class="id">APP-110</span>: hide the window after some idle time and unlock it with the sign-in of your system, while the sessions go on'''
-tgt = '''<strong>Блокування застосунку</strong> <span class="st st-planned">заплановано</span> <span class="id">APP-110</span>: ховати вікно після певного часу бездіяльності та розблоковувати його входом вашої системи, а сесії тим часом тривають'''
+src = '''<strong>Session recording and replay</strong> <span class="st st-partial">partial</span> <span class="id">REC-001</span>'''
+tgt = '''<strong>Запис і відтворення сесій</strong> <span class="st st-partial">частково</span> <span class="id">REC-001</span>'''
+
+[segments.7bc876643cf2]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>App lock</strong> <span class="st st-partial">partial</span> <span class="id">APP-110</span>: hide the window after some idle time and unlock it with the sign-in of your system, while the sessions go on'''
+tgt = '''<strong>Блокування застосунку</strong> <span class="st st-partial">частково</span> <span class="id">APP-110</span>: ховати вікно після певного часу бездіяльності та розблоковувати його входом вашої системи, а сесії тим часом тривають'''
 
 [segments.5234b68f8f7e]
 pages = ["roadmap"]
@@ -8067,11 +8073,11 @@ fact = true
 src = '''Kerberos in the built-in SSH engine <span class="st st-planned">planned</span> <span class="id">SSH-110</span>'''
 tgt = '''Kerberos у вбудованому SSH-рушії <span class="st st-planned">заплановано</span> <span class="id">SSH-110</span>'''
 
-[segments.98837d2ed0a9]
+[segments.5244961643ab]
 pages = ["roadmap"]
 fact = true
-src = '''One-time codes from a QR code, and counter-based codes <span class="st st-planned">planned</span> <span class="id">OTP-002</span>'''
-tgt = '''Одноразові коди з QR-коду та коди за лічильником <span class="st st-planned">заплановано</span> <span class="id">OTP-002</span>'''
+src = '''One-time codes from a QR code, and counter-based codes <span class="st st-in_progress">in progress</span> <span class="id">OTP-002</span>'''
+tgt = '''Одноразові коди з QR-коду та коди за лічильником <span class="st st-in_progress">у роботі</span> <span class="id">OTP-002</span>'''
 
 [segments.58fd0ed68921]
 pages = ["roadmap"]
@@ -8085,11 +8091,11 @@ fact = true
 src = "Remote desktop"
 tgt = "Віддалений робочий стіл"
 
-[segments.a5f25a553b0d]
+[segments.303e7817a0e0]
 pages = ["roadmap"]
 fact = true
-src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
-tgt = '''Вкладки RDP і VNC через збережену SSH-сесію, без тунелю, який треба запускати вручну <span class="st st-planned">заплановано</span> <span class="id">PROTO-113</span>'''
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-partial">partial</span> <span class="id">PROTO-113</span>'''
+tgt = '''Вкладки RDP і VNC через збережену SSH-сесію, без тунелю, який треба запускати вручну <span class="st st-partial">частково</span> <span class="id">PROTO-113</span>'''
 
 [segments.ee8ab694e219]
 pages = ["roadmap"]
@@ -8097,11 +8103,11 @@ fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
 tgt = '''Сесії Apple Remote Desktop (спільний доступ до екрана) <span class="st st-planned">заплановано</span> <span class="id">PROTO-109</span>'''
 
-[segments.f0c5c0d90ff0]
+[segments.dc78881f6ebe]
 pages = ["roadmap"]
 fact = true
-src = '''VNC: shared clipboard, real size and zoom <span class="st st-planned">planned</span> <span class="id">PROTO-114</span>'''
-tgt = '''VNC: спільний буфер обміну, реальний розмір і масштаб <span class="st st-planned">заплановано</span> <span class="id">PROTO-114</span>'''
+src = '''VNC: shared clipboard, real size and zoom <span class="st st-partial">partial</span> <span class="id">PROTO-114</span>'''
+tgt = '''VNC: спільний буфер обміну, реальний розмір і масштаб <span class="st st-partial">частково</span> <span class="id">PROTO-114</span>'''
 
 [segments.c4a48b5d5507]
 pages = ["roadmap"]
@@ -8115,23 +8121,23 @@ fact = true
 src = "Tabs and terminal"
 tgt = "Вкладки й термінал"
 
-[segments.b5addd989bd4]
+[segments.cf0e071b0a44]
 pages = ["roadmap"]
 fact = true
-src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
-tgt = '''Групи вкладок, закріплені вкладки та вертикальний список вкладок <span class="st st-planned">заплановано</span> <span class="id">APP-126</span>'''
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-in_progress">in progress</span> <span class="id">APP-126</span>'''
+tgt = '''Групи вкладок, закріплені вкладки та вертикальний список вкладок <span class="st st-in_progress">у роботі</span> <span class="id">APP-126</span>'''
 
-[segments.caa6ad9fd345]
+[segments.d9362096f073]
 pages = ["roadmap"]
 fact = true
-src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
-tgt = '''Вкладка закривається сама, коли сесія завершилася нормально; типово вимкнено <span class="st st-planned">заплановано</span> <span class="id">SESS-138</span>'''
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-implemented">implemented</span> <span class="id">SESS-138</span>'''
+tgt = '''Вкладка закривається сама, коли сесія завершилася нормально; типово вимкнено <span class="st st-implemented">реалізовано</span> <span class="id">SESS-138</span>'''
 
-[segments.10bde0a048d5]
+[segments.698f839fc997]
 pages = ["roadmap"]
 fact = true
-src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
-tgt = '''Копіювання команди разом з її виводом <span class="st st-planned">заплановано</span> <span class="id">TERM-148</span>'''
+src = '''Copy a command together with its output <span class="st st-in_progress">in progress</span> <span class="id">TERM-148</span>'''
+tgt = '''Копіювання команди разом з її виводом <span class="st st-in_progress">у роботі</span> <span class="id">TERM-148</span>'''
 
 [segments.5ffb72ab3211]
 pages = ["roadmap"]
@@ -8151,23 +8157,23 @@ fact = true
 src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
 tgt = '''Вхід у браузері повертається до команди на сервері <span class="st st-planned">заплановано</span> <span class="id">SSH-113</span>'''
 
-[segments.7643449e1e79]
+[segments.95f842942734]
 pages = ["roadmap"]
 fact = true
-src = '''Open an address in the terminal text as a new session <span class="st st-planned">planned</span> <span class="id">TERM-151</span>'''
-tgt = '''Відкриття адреси з тексту термінала як нової сесії <span class="st st-planned">заплановано</span> <span class="id">TERM-151</span>'''
+src = '''Open an address in the terminal text as a new session <span class="st st-in_progress">in progress</span> <span class="id">TERM-151</span>'''
+tgt = '''Відкриття адреси з тексту термінала як нової сесії <span class="st st-in_progress">у роботі</span> <span class="id">TERM-151</span>'''
 
-[segments.bfd2673def85]
+[segments.b23a74df320d]
 pages = ["roadmap"]
 fact = true
-src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-planned">planned</span> <span class="id">APP-107</span>'''
-tgt = '''Значок у системному треї або рядку меню та клавіша, щоб показати й сховати вікно <span class="st st-planned">заплановано</span> <span class="id">APP-107</span>'''
+src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-in_progress">in progress</span> <span class="id">APP-107</span>'''
+tgt = '''Значок у системному треї або рядку меню та клавіша, щоб показати й сховати вікно <span class="st st-in_progress">у роботі</span> <span class="id">APP-107</span>'''
 
-[segments.7c86980d0237]
+[segments.8ee214fda779]
 pages = ["roadmap"]
 fact = true
-src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-planned">planned</span> <span class="id">AUTO-106</span>'''
-tgt = '''Нотатки до сесій і папок із командами, які можна запустити просто з них <span class="st st-planned">заплановано</span> <span class="id">AUTO-106</span>'''
+src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-implemented">implemented</span> <span class="id">AUTO-106</span>'''
+tgt = '''Нотатки до сесій і папок із командами, які можна запустити просто з них <span class="st st-implemented">реалізовано</span> <span class="id">AUTO-106</span>'''
 
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
@@ -8175,17 +8181,17 @@ fact = true
 src = "More protocols and file transfer"
 tgt = "Інші протоколи та передача файлів"
 
-[segments.c626586e72c6]
+[segments.1dcbf8772010]
 pages = ["roadmap"]
 fact = true
-src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
-tgt = '''Перегляд і редагування файлів у Commander клавішами F3 і F4 <span class="st st-planned">заплановано</span> <span class="id">SFTP-111</span>'''
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-partial">partial</span> <span class="id">SFTP-111</span>'''
+tgt = '''Перегляд і редагування файлів у Commander клавішами F3 і F4 <span class="st st-partial">частково</span> <span class="id">SFTP-111</span>'''
 
-[segments.f625ee29cc58]
+[segments.f95e71771028]
 pages = ["roadmap"]
 fact = true
-src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
-tgt = '''Два сервери поруч у Commander <span class="st st-planned">заплановано</span> <span class="id">SFTP-112</span>'''
+src = '''Two servers side by side in Commander <span class="st st-partial">partial</span> <span class="id">SFTP-112</span>'''
+tgt = '''Два сервери поруч у Commander <span class="st st-partial">частково</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
@@ -8235,11 +8241,11 @@ fact = true
 src = '''Hyper-V and VMware <span class="st st-in_progress">in progress</span> <span class="id">VIRT-001</span>'''
 tgt = '''Hyper-V і VMware <span class="st st-in_progress">у роботі</span> <span class="id">VIRT-001</span>'''
 
-[segments.eda39fea24f2]
+[segments.fff0d17ae99d]
 pages = ["roadmap"]
 fact = true
-src = '''Docker images, volumes, networks and Compose projects <span class="st st-planned">planned</span> <span class="id">CONT-002</span>'''
-tgt = '''Образи, томи, мережі Docker і проєкти Compose <span class="st st-planned">заплановано</span> <span class="id">CONT-002</span>'''
+src = '''Docker images, volumes, networks and Compose projects <span class="st st-implemented">implemented</span> <span class="id">CONT-002</span>'''
+tgt = '''Образи, томи, мережі Docker і проєкти Compose <span class="st st-implemented">реалізовано</span> <span class="id">CONT-002</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
@@ -8265,29 +8271,29 @@ fact = true
 src = '''More network tools: MTR, TLS inspection, a subnet calculator and DNS records (ping, traceroute, DNS lookup, port check and Wake-on-LAN exist today) <span class="st st-partial">partial</span> <span class="id">TOOL-001</span>'''
 tgt = '''Більше мережевих інструментів: MTR, перевірка TLS, калькулятор підмереж і DNS-записи (ping, traceroute, DNS-запит, перевірка портів і Wake-on-LAN уже є) <span class="st st-partial">частково</span> <span class="id">TOOL-001</span>'''
 
-[segments.8a7108761f39]
+[segments.d835f67c5484]
 pages = ["roadmap"]
 fact = true
-src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
-tgt = '''Вбудований редактор і порівняння файлів <span class="st st-planned">заплановано</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+src = '''A built-in editor and diff view <span class="st st-partial">partial</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+tgt = '''Вбудований редактор і порівняння файлів <span class="st st-partial">частково</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 
-[segments.173d1c103e66]
+[segments.c0958437fdb8]
 pages = ["roadmap"]
 fact = true
-src = '''Monitoring board: many hosts on one page, with history <span class="st st-planned">planned</span> <span class="id">MON-002</span>'''
-tgt = '''Панель моніторингу: багато хостів на одній сторінці, з історією <span class="st st-planned">заплановано</span> <span class="id">MON-002</span>'''
+src = '''Monitoring board: many hosts on one page, with history <span class="st st-implemented">implemented</span> <span class="id">MON-002</span>'''
+tgt = '''Панель моніторингу: багато хостів на одній сторінці, з історією <span class="st st-implemented">реалізовано</span> <span class="id">MON-002</span>'''
 
-[segments.f5a67e7068e5]
+[segments.69302ecf7316]
 pages = ["roadmap"]
 fact = true
-src = '''Processes of a host: list, sort, end or renice one <span class="st st-planned">planned</span> <span class="id">MON-003</span>'''
-tgt = '''Процеси хоста: список, сортування, завершення та зміна пріоритету <span class="st st-planned">заплановано</span> <span class="id">MON-003</span>'''
+src = '''Processes of a host: list, sort, end or renice one <span class="st st-implemented">implemented</span> <span class="id">MON-003</span>'''
+tgt = '''Процеси хоста: список, сортування, завершення та зміна пріоритету <span class="st st-implemented">реалізовано</span> <span class="id">MON-003</span>'''
 
-[segments.10d0657bcf98]
+[segments.0213f1867c41]
 pages = ["roadmap"]
 fact = true
-src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-planned">planned</span> <span class="id">MON-004</span>'''
-tgt = '''Відеокарти хоста: навантаження, пам’ять і температура (NVIDIA) <span class="st st-planned">заплановано</span> <span class="id">MON-004</span>'''
+src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-implemented">implemented</span> <span class="id">MON-004</span>'''
+tgt = '''Відеокарти хоста: навантаження, пам’ять і температура (NVIDIA) <span class="st st-implemented">реалізовано</span> <span class="id">MON-004</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]
@@ -20898,6 +20904,12 @@ pages = ["docs/features"]
 fact = true
 src = "REC-001"
 tgt = "REC-001"
+
+[segments.cf7b36f146e4]
+pages = ["docs/features"]
+fact = true
+src = "Session recording and replay"
+tgt = "Запис і відтворення сесій"
 
 [segments.42fa2561e57a]
 pages = ["docs/features"]

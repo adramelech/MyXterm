@@ -174,7 +174,7 @@ Dark, light and high-contrast themes, terminal colour schemes, your own keyboard
 
 - Remote desktop has no Microsoft Entra sign-in and no Azure Virtual Desktop, and one monitor only on Linux.
 - FIDO2 security keys and smart cards don't work at sign-in.
-- There are no plugins, no text editor and no session recording.
+- There are no plugins. The text editor and session recording come with the next version.
 - The X server for Windows is experimental and off by default. Windows and Linux files are not code-signed yet.
 
 [The longer list](https://myxterm.org/features#not-yet) · [Roadmap](https://myxterm.org/roadmap)
@@ -398,9 +398,9 @@ These are not in the program today. The order says nothing about dates.
 - Smart cards
 - Kerberos in the built-in SSH engine
 - Plugins
-- A text editor inside the program
-- Session recording and replay
-- A lock for the program after some idle time
+- A text editor inside the program (from the next version on)
+- Session recording and replay (from the next version on)
+- A lock for the program after some idle time (from the next version on)
 - Built-in FTP and NFS servers
 - Apps for iOS and Android
 
@@ -814,7 +814,7 @@ MobaXterm columns: Mobatek's own pages, read on 6 December 2026. Prices change; 
 
 - **A mature X server.** MyXterm's own one for Windows is experimental and off by default. With VcXsrv, XQuartz or Xorg, X11 forwarding works on every system.
 - **Recorded macros.** MyXterm has snippets that you write yourself.
-- **Plugins and a text editor.** Neither exists in MyXterm.
+- **Plugins and a text editor.** There are no plugins. The text editor comes with the next version.
 - **More network servers,** such as NFS and Cron. MyXterm serves files over TFTP and HTTP only.
 - **A bundled set of Unix commands on Windows.** MyXterm runs the shells you have: PowerShell, cmd, Git Bash, WSL.
 - **XDMCP and Rsh sessions**, and in the VNC tab clipboard and file transfer.
