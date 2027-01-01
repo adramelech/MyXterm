@@ -858,11 +858,15 @@ async fn connect(
                     .ok()
                     .and_then(|p| p.checked_mul(4))
                     .ok_or(memory)?;
-                let mut pixels = Vec::new();
-                if pixels.try_reserve_exact(cap).is_err() || ALLOC.budget().in_use() > SOFT_LIMIT {
+                // Only whether there is room. The memory itself comes zeroed from the system, a page when it is first used:
+                // filling all of it here kept the server waiting for our first message (a second in a debug build on a slow
+                // Mac, and the Mac hung up meanwhile) and took memory a small desktop never needs.
+                let mut room = Vec::<u8>::new();
+                if room.try_reserve_exact(cap).is_err() || ALLOC.budget().in_use() > SOFT_LIMIT {
                     return Err(memory.into());
                 }
-                pixels.resize(cap, 0);
+                drop(room);
+                let pixels = vec![0u8; cap];
                 let limits = Limits {
                     max_width: req.max_width,
                     max_height: req.max_height,
