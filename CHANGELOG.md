@@ -6,9 +6,21 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [1.0.2] - 2027-01-05
+
+### Highlights
+
+- **Security fixes, please update**: X11 forwarding on Linux, uploads over SFTP, the built-in SSH engine and the D-Bus libraries. See Security below.
+- **SSH sessions that open files only**, for accounts without a terminal.
+- **Certificates that changed** (Remote Desktop, RD Gateway, FTPS, S3) can be replaced from the card, after a look at both fingerprints.
+- **"Remember this password"** works with the system's `ssh` on macOS and Linux.
+- **Old servers**: Remote Desktop to Windows Server 2012 R2, RSA keys on OpenSSH before 7.2, SSH servers that are slow to answer.
+- **Session list and Files panel**, much of it by @bolausson: groups that fold, a compact list, your own icons, widths and heights that stay, text you can select and copy.
+- **New versions** are announced in a window with the list of changes. It waits while you type and never covers a PROD session.
+
 ### Added
 
-- **A window tells you about a new version (UPD-001)**, once per version: the list of changes with **Update**, **Later** and **Skip this version**, instead of the small message in the corner. It waits while MyXterm asks something else and never covers a tab with a PROD session, and what you type still goes to your terminal. **Go to the update window** in the command palette takes the keyboard there. MyXterm now looks for a new version 3 seconds after it starts (before: 10 to 60 seconds).
+- **A window tells you about a new version (UPD-001)**, once per version: the list of changes with **Update**, **Later** and **Skip this version**, instead of the small message in the corner. It waits while MyXterm asks something else or you type in a terminal (until 10 seconds without a key), and it never covers a tab with a PROD session. What you type still goes to your terminal. **Go to the update window** in the command palette takes the keyboard there. MyXterm now looks for a new version 3 seconds after it starts (before: 10 to 60 seconds).
 - SSH sessions can open files only: "Open as: Files only" in the session editor opens the two-panel Commander directly and never asks the server for a terminal, for accounts that may only transfer files. "Open files only" in a session's right-click menu and in the command palette does it once. Host-key check, sign-in, jump hosts, proxy and PROD rules are those of a terminal session. Nothing but the file transfer runs on the server, so copies over SFTP are checked by size, not by checksum. If you share a portable profile between two versions: once a session is set to "Files only", an older MyXterm can't read the sessions file (it leaves it as it is) until it is updated, too (SFTP-110).
 - **Right-click menu in password fields (APP-121)**: a right click, Shift+F10 or the Menu key opens a menu with **Paste**, in every password, passphrase and secret field. It pastes as ⌘V / Ctrl+V does: the first line only. There is no Copy or Cut: a password never leaves the field that way.
 - **Fold groups in the session list (SESS-137)**: a click on Local, Favorites or `~/.ssh/config` folds the group away; its count stays, a filter still finds its sessions, and the next start remembers it.
@@ -65,6 +77,12 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - Keyboard, found and fixed by @bolausson (#489): after the notifications list is closed, typing goes to the terminal in front again, also when the list was opened from the command box or its pane has ended. Locking a pane ("Watch only") while a text is being composed keeps the text, and the same key unlocks. Esc held a moment too long at the end of copy mode is no longer sent to the program.
 - X11 forwarding on macOS: open files that an X server sends along with an answer are closed. Before, they stayed open in MyXterm, and enough of them could have kept new tabs from opening (BUG-326).
 - X11 forwarding on Linux without an X server: the tab now says whether there is no desktop, no XWayland, or WSL without WSLg.
+
+### Known limitations
+
+- X11 forwarding through the system's `ssh`: MyXterm can't check there whether the X server still limits remote programs. Use MyXterm's SSH engine for X11.
+- Not tried with this version: Remote Desktop to a real Windows Server 2012 R2 or 2008 R2, and SFTP to Windows OpenSSH and network storage.
+- The limitations of 1.0.0 that are not named as fixed above still hold.
 
 ## [1.0.1] - 2026-12-27
 

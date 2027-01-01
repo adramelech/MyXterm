@@ -65,9 +65,12 @@ Rust 1.100.1, arm64, with every fix of this round: `myxterm-ssh`, `myxterm-sshte
 `myxterm-spawn-lock`, 861 tests, all passed. Clippy without a warning for Linux and for Windows (`x86_64-pc-windows-gnu`, compiled only, not run)
 for the same crates without `myxterm-spawn-lock`.
 
-Two things to know: with `umask 0002` the tests of the root helper fail, because it refuses folders that the group can write to; with 022 they
-pass. And `apply_to_all_covers_the_rest_of_the_batch_only` failed once in five runs: two questions about existing files came in the
-other order, which the test takes for granted.
+Two tests depended on chance or on the machine, and both are repaired since. The fault was in the tests, not in the program:
+
+- `apply_to_all_covers_the_rest_of_the_batch_only` failed once in five runs. Two files are looked at at the same time, so the question about
+  the second can come first; each question names its file. The test expected an order that nobody is promised.
+- With `umask 0002` the tests of the root helper failed: cargo then makes the build folder writable for the group, and the helper rightly
+  refuses to do anything there. The tests look for a folder that only its owner can change now.
 
 ## Open
 
