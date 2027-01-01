@@ -31,6 +31,19 @@ tells you: [SSH host keys](HOST_KEYS.md).
 - A coloured strip above a terminal says which host it is. Mark a session as PROD when you edit it, and MyXterm asks
   before risky steps there.
 
+## New versions
+
+MyXterm looks for a new version shortly after it starts and once a day. When there is one, a window shows it once, with the
+list of changes:
+
+- **Update** downloads it and installs it when you quit. A copy that came from a package manager shows the command instead.
+- **Later**, or Esc, closes the window. It doesn't come back for this version; the mark in the status bar stays, and a click
+  on it opens the **Updates** tab.
+- **Skip this version** hides the mark, too. A security update can only be muted for 7 days.
+
+What you type goes on to your terminal while the window is open. It waits while MyXterm asks you something else. **Updates** in
+the search box opens the tab where you can look yourself, change how often MyXterm looks, or turn it off.
+
 ## Where things are kept
 
 Everything stays on this computer: [where MyXterm keeps your files](DATA_LOCATIONS.md) and [backups](BACKUP.md).
