@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-zh-CN</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/zh-cn/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news"/>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0 已上架 Microsoft Store</title>
+    <id>tag:myxterm.org,2027-01-01:zh-cn/news/myxterm-1-0-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news/myxterm-1-0-in-the-microsoft-store"/>
+    <published>2027-01-01T00:00:00Z</published>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Microsoft 已批准 MyXterm 1.0.0：面向 Windows 11 的稳定版，免费，由 Microsoft 签名，安装时没有 SmartScreen 警告。</summary>
+    <content type="html">&lt;p&gt;Microsoft 已批准 &lt;strong&gt;MyXterm 1.0.0&lt;/strong&gt;，自 2027 年 1 月 1 日起可在 Microsoft Store 获取：&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;从 Microsoft Store 获取 MyXterm&lt;/a&gt;。这是稳定版，与其他安装方式一样免费。该版本由 Microsoft 签名，因此安装时 SmartScreen 不会发出警告。需要 Windows 11。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm：左侧是会话树，中间是 SSH 终端，右侧是文件面板（SFTP）。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;如果你已经从-store-安装了-myxterm&quot;&gt;如果你已经从 Store 安装了 MyXterm&lt;/h2&gt;
+&lt;p&gt;此前 Store 提供的是 0.1.5。新版本会自动到达，你无需做任何操作。如果不想等待，可以在 Store 应用中检查更新。你的会话、设置和已保存的密码都会保留。&lt;/p&gt;
+&lt;h2 id=&quot;与-0-1-5-相比有哪些新内容&quot;&gt;与 0.1.5 相比有哪些新内容&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;远程桌面&lt;/strong&gt;：可通过&lt;a href=&quot;https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux&quot;&gt;远程桌面网关&lt;/a&gt;连接，支持&lt;a href=&quot;https://myxterm.org/zh-cn/articles/rdp-multiple-monitors-mac-windows&quot;&gt;多显示器&lt;/a&gt;；经你允许后还可使用声音和共享文件夹。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP、FTPS 和 S3 存储&lt;/strong&gt;：在双面板 Commander 中使用，与 SFTP 并列。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;主机监控&lt;/strong&gt;：工作时查看 Linux 服务器的负载、内存、磁盘和网络，服务器上无需安装任何东西。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;管理员终端&lt;/strong&gt;：命令提示符和 PowerShell 在单独的窗口中打开，现在 Store 版本也支持。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows 版 X 服务器&lt;/strong&gt;：实验性功能，默认关闭，需要时可为某个会话开启。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;其余内容请看带图片的 &lt;a href=&quot;https://myxterm.org/zh-cn/news/myxterm-1-0-0&quot;&gt;1.0 新闻&lt;/a&gt;，所有更改见&lt;a href=&quot;https://myxterm.org/zh-cn/docs/changelog#v1.0.0&quot;&gt;发行说明&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;选择-store-还是直接下载&quot;&gt;选择 Store 还是直接下载？&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store&lt;/strong&gt;：需要 Windows 11，由 Microsoft 签名，由 Store 更新。没有便携模式，也没有资源管理器的文件夹菜单项。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;.zip、.msi、Scoop 和 Chocolatey&lt;/strong&gt;：支持 Windows 10 和 11。这些文件尚未进行代码签名，因此首次启动前 SmartScreen 会发出警告。步骤见 &lt;a href=&quot;https://myxterm.org/zh-cn/download-windows&quot;&gt;Windows 下载页面&lt;/a&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;直接下载的版本已经是 1.0.1，它主要修复便携版 .zip 的更新功能，而 Store 版本并不使用该功能。Microsoft 会在发布前检查每个版本，因此 Store 可能会晚几天。&lt;/p&gt;
+&lt;h2 id=&quot;告诉我们&quot;&gt;告诉我们&lt;/h2&gt;
+&lt;p&gt;Store 版本的表现与你的预期不同？欢迎在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; 发起讨论，或&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;提交 issue&lt;/a&gt;。我们通常在几小时到几天内修复。&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 下一版：RDP 连接 Windows Server 2012 R2，SSH 会话可只打开文件</title>
     <id>tag:myxterm.org,2026-12-30:zh-cn/news/rdp-old-windows-files-only-ssh</id>
@@ -294,7 +323,8 @@
     <published>2026-12-22T00:00:00Z</published>
     <updated>2026-12-22T00:00:00Z</updated>
     <summary>MyXterm 现已在 Microsoft Store 上架，免费。目前提供 0.1.2；0.1.5 正在认证中，之后会以更新的形式推送。</summary>
-    <content type="html">&lt;p&gt;MyXterm 现已在 Microsoft Store 上架：&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;从 Microsoft Store 获取 MyXterm&lt;/a&gt;。和其他任何获取方式一样，它是免费的，发布者是 Pavel Stegnii。如果你习惯在 Windows 上从应用商店安装工具，从今天起就可以这样安装 MyXterm。Store 版本需要 Windows 11；在 Windows 10 上请使用 .zip 或 .msi。&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;strong&gt;2027 年 1 月 1 日更新：&lt;/strong&gt; Store 现在提供 1.0.0 版本。&lt;/p&gt;
+&lt;p&gt;MyXterm 现已在 Microsoft Store 上架：&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;从 Microsoft Store 获取 MyXterm&lt;/a&gt;。和其他任何获取方式一样，它是免费的，发布者是 Pavel Stegnii。如果你习惯在 Windows 上从应用商店安装工具，从今天起就可以这样安装 MyXterm。Store 版本需要 Windows 11；在 Windows 10 上请使用 .zip 或 .msi。&lt;/p&gt;
 &lt;h2 id=&quot;现在能拿到哪个版本&quot;&gt;现在能拿到哪个版本&lt;/h2&gt;
 &lt;p&gt;Store 目前提供的是 &lt;strong&gt;0.1.2&lt;/strong&gt;。这是我们第一次提交的软件包，因为声明了受限功能（restricted capabilities），从 12 月 12 日起一直在等待认证。它不是最新版本。&lt;/p&gt;
 &lt;p&gt;我们已于 12 月 22 日提交 &lt;strong&gt;0.1.5&lt;/strong&gt;，目前正在认证中。Microsoft 批准后，Store 会自动更新应用，你什么都不用做。这通常需要几天时间，但我们无法承诺具体日期。如果现在就想用 0.1.5，请选择下面的其他安装包。&lt;/p&gt;

@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-vi</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/vi/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/vi/news"/>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0 đã có trên Microsoft Store</title>
+    <id>tag:myxterm.org,2027-01-01:vi/news/myxterm-1-0-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/vi/news/myxterm-1-0-in-the-microsoft-store"/>
+    <published>2027-01-01T00:00:00Z</published>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Microsoft đã duyệt MyXterm 1.0.0: bản ổn định cho Windows 11, miễn phí, do Microsoft ký và không có cảnh báo SmartScreen.</summary>
+    <content type="html">&lt;p&gt;Microsoft đã duyệt &lt;strong&gt;MyXterm 1.0.0&lt;/strong&gt;, và bản này có trên Microsoft Store từ ngày 1 tháng 1 năm 2027: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;tải MyXterm từ Microsoft Store&lt;/a&gt;. Đây là bản ổn định, miễn phí như mọi cách cài đặt khác. Microsoft ký bản này nên SmartScreen không cảnh báo khi cài đặt. Cần Windows 11.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm: cây phiên ở bên trái, terminal SSH ở giữa và bảng tệp (SFTP) ở bên phải.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;nếu-bạn-đã-cài-myxterm-từ-store&quot;&gt;Nếu bạn đã cài MyXterm từ Store&lt;/h2&gt;
+&lt;p&gt;Trước đây Store có bản 0.1.5. Bản mới sẽ tự đến, bạn không cần làm gì. Nếu không muốn chờ, hãy kiểm tra cập nhật trong ứng dụng Store. Các phiên, thiết lập và mật khẩu đã lưu vẫn được giữ nguyên.&lt;/p&gt;
+&lt;h2 id=&quot;có-gì-mới-so-với-0-1-5&quot;&gt;Có gì mới so với 0.1.5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt; qua &lt;a href=&quot;https://myxterm.org/vi/articles/rd-gateway-client-mac-windows-linux&quot;&gt;Remote Desktop Gateway&lt;/a&gt; và trên &lt;a href=&quot;https://myxterm.org/vi/articles/rdp-multiple-monitors-mac-windows&quot;&gt;nhiều màn hình&lt;/a&gt;, có âm thanh và thư mục chia sẻ nếu bạn cho phép.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS và lưu trữ S3&lt;/strong&gt; trong Commander hai bảng, bên cạnh SFTP.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Giám sát máy chủ&lt;/strong&gt;: tải, bộ nhớ, đĩa và mạng của máy chủ Linux trong lúc bạn làm việc, không cần cài gì lên máy chủ.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shell quản trị viên&lt;/strong&gt;: Command Prompt và PowerShell trong cửa sổ riêng, nay có cả trong bản từ Store.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Máy chủ X cho Windows&lt;/strong&gt;, còn thử nghiệm và tắt cho đến khi bạn bật cho một phiên.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/vi/news/myxterm-1-0-0&quot;&gt;Tin về bản 1.0&lt;/a&gt; giới thiệu phần còn lại kèm hình ảnh, còn &lt;a href=&quot;https://myxterm.org/vi/docs/changelog#v1.0.0&quot;&gt;ghi chú phát hành&lt;/a&gt; liệt kê mọi thay đổi.&lt;/p&gt;
+&lt;h2 id=&quot;chọn-store-hay-tải-trực-tiếp&quot;&gt;Chọn Store hay tải trực tiếp?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store&lt;/strong&gt;: Windows 11, do Microsoft ký, được Store cập nhật. Bản này không có chế độ di động và không có mục dành cho thư mục trong menu của Explorer.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;.zip, .msi, Scoop và Chocolatey&lt;/strong&gt;: Windows 10 và 11. Các tệp này chưa được ký mã nên SmartScreen cảnh báo trước lần chạy đầu tiên. Các bước có trên &lt;a href=&quot;https://myxterm.org/vi/download-windows&quot;&gt;trang tải cho Windows&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Các bản tải trực tiếp đã lên 1.0.1. Bản đó chủ yếu sửa phần cập nhật của tệp .zip di động, thứ mà bản từ Store không dùng. Microsoft kiểm tra từng phiên bản trước khi phát hành, nên Store có thể chậm hơn vài ngày.&lt;/p&gt;
+&lt;h2 id=&quot;hãy-cho-chúng-tôi-biết&quot;&gt;Hãy cho chúng tôi biết&lt;/h2&gt;
+&lt;p&gt;Có gì trong bản từ Store hoạt động khác với mong đợi của bạn không? Hãy mở một &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;thảo luận trên GitHub&lt;/a&gt; hoặc &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;tạo issue&lt;/a&gt;. Chúng tôi thường sửa trong vài giờ đến vài ngày.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Sắp có trong MyXterm: RDP tới Windows Server 2012 R2, phiên SSH chỉ mở tệp</title>
     <id>tag:myxterm.org,2026-12-30:vi/news/rdp-old-windows-files-only-ssh</id>
@@ -294,7 +323,8 @@
     <published>2026-12-22T00:00:00Z</published>
     <updated>2026-12-22T00:00:00Z</updated>
     <summary>MyXterm nay có trên Microsoft Store, miễn phí. Hiện có 0.1.2; 0.1.5 đang chứng nhận và sẽ đến dưới dạng cập nhật.</summary>
-    <content type="html">&lt;p&gt;MyXterm nay có trên Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;tải MyXterm từ Microsoft Store&lt;/a&gt;. Miễn phí như mọi cách tải khác, do Pavel Stegnii phát hành. Nếu thích cài công cụ từ Store trên Windows, từ hôm nay bạn có thể làm vậy. Bản Store cần Windows 11; trên Windows 10 dùng .zip hoặc .msi.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;strong&gt;Cập nhật ngày 1 tháng 1 năm 2027:&lt;/strong&gt; Store hiện có phiên bản 1.0.0.&lt;/p&gt;
+&lt;p&gt;MyXterm nay có trên Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;tải MyXterm từ Microsoft Store&lt;/a&gt;. Miễn phí như mọi cách tải khác, do Pavel Stegnii phát hành. Nếu thích cài công cụ từ Store trên Windows, từ hôm nay bạn có thể làm vậy. Bản Store cần Windows 11; trên Windows 10 dùng .zip hoặc .msi.&lt;/p&gt;
 &lt;h2 id=&quot;bạn-nhận-được-phiên-bản-nào-hôm-nay&quot;&gt;Bạn nhận được phiên bản nào hôm nay&lt;/h2&gt;
 &lt;p&gt;Store hiện có &lt;strong&gt;0.1.2&lt;/strong&gt;. Đó là gói từ lần gửi đầu tiên, chờ chứng nhận từ ngày 12 tháng 12 vì khai báo quyền hạn chế. Đây không phải bản mới nhất.&lt;/p&gt;
 &lt;p&gt;Chúng tôi gửi &lt;strong&gt;0.1.5&lt;/strong&gt; ngày 22 tháng 12 và hiện đang chứng nhận. Khi Microsoft chấp thuận, Store sẽ tự cập nhật ứng dụng, bạn không cần làm gì. Thường mất vài ngày nhưng chúng tôi không thể cam kết ngày. Nếu muốn 0.1.5 ngay, dùng một trong các gói khác bên dưới.&lt;/p&gt;

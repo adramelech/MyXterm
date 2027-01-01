@@ -4,8 +4,10 @@ slug: myxterm-in-the-microsoft-store
 publish: 2026-12-22
 kind: announcement
 summary: أصبح MyXterm متوفرًا في Microsoft Store مجانًا. فيه اليوم الإصدار 0.1.2؛ والإصدار 0.1.5 قيد الاعتماد وسيصل كتحديث.
-source: 5d08a84a1297
+source: 569b0ef6ef58
 ---
+
+**تحديث، 1 يناير 2027:** يقدّم المتجر الآن الإصدار 1.0.0.
 
 أصبح MyXterm متوفرًا في Microsoft Store: [احصل على MyXterm من Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P). وهو مجاني، كما في أي طريقة أخرى للحصول عليه، وناشره Pavel Stegnii. إذا كنت تفضّل تثبيت أدواتك على Windows من المتجر، فيمكنك ذلك من اليوم. يتطلب إصدار المتجر Windows 11؛ وعلى Windows 10 استخدم .zip أو .msi.
 
