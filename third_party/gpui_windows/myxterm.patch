@@ -1,12 +1,14 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index 83e2d2d..9c3c4e1 100644
+old mode 100644
+new mode 100755
+index 83e2d2d..4df5e44
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -1,12 +1,14 @@
+@@ -1 +1,3 @@
 +# Modified by the MyXterm project: Zed's workspace-inherited keys written out (values from Zed's root Cargo.toml at
 +# the pinned revision, see MYXTERM_PATCH.md), so this copy builds outside Zed's workspace.
  [package]
- name = "gpui_windows"
+@@ -3,8 +5,8 @@ name = "gpui_windows"
  version = "0.1.0"
 -edition.workspace = true
 -publish.workspace = true
@@ -19,11 +21,7 @@ index 83e2d2d..9c3c4e1 100644
 +[lints.rust]
 +unexpected_cfgs = { level = "allow" }
  
- [lib]
- path = "src/gpui_windows.rs"
-@@ -19,25 +21,42 @@ screen-capture = ["gpui/screen-capture", "scap"]
- 
- 
+@@ -21,21 +23,38 @@ screen-capture = ["gpui/screen-capture", "scap"]
  [target.'cfg(target_os = "windows")'.dependencies]
 -accesskit.workspace = true
 -accesskit_windows.workspace = true
@@ -81,14 +79,15 @@ index 83e2d2d..9c3c4e1 100644
 +    "Win32_UI_WindowsAndMessaging",
 +    # this crate's own:
      "Data_Xml_Dom",
-     "UI_Notifications",
-     "UI_ViewManagement",
-@@ -65,16 +84,20 @@ windows = { workspace = true, features = [
-     "Win32_UI_Input_Ime",
-     "Win32_UI_Input_Pointer",
+@@ -45,2 +64,3 @@ windows = { workspace = true, features = [
+     "Win32_Graphics_Direct3D11",
++    "Win32_Graphics_Direct2D_Common",
+     "Win32_Graphics_Direct3D_Fxc",
+@@ -67,8 +87,13 @@ windows = { workspace = true, features = [
  ] }
 -windows-core.workspace = true
 +windows-core = "0.62"
++webview2-com-sys = "0.39.1"
  windows-numerics = "0.3"
 -windows-registry.workspace = true
 +windows-registry = "0.6.0"
@@ -101,35 +100,45 @@ index 83e2d2d..9c3c4e1 100644
 +package = "zed-scap"
 +version = "0.0.8-zed"
  optional = true
- 
+@@ -76,3 +101,3 @@ optional = true
  [target.'cfg(target_os = "windows")'.build-dependencies]
 -windows-registry.workspace = true
 +windows-registry = "0.6.0"
  
- [package.metadata.cargo-shear]
- ignored = ["scap"]
+diff --git a/build.rs b/build.rs
+old mode 100644
+new mode 100755
+diff --git a/src/alpha_correction.hlsl b/src/alpha_correction.hlsl
+old mode 100644
+new mode 100755
+diff --git a/src/clipboard.rs b/src/clipboard.rs
+old mode 100644
+new mode 100755
+diff --git a/src/destination_list.rs b/src/destination_list.rs
+old mode 100644
+new mode 100755
+diff --git a/src/dialog.rs b/src/dialog.rs
+old mode 100644
+new mode 100755
+diff --git a/src/direct_manipulation.rs b/src/direct_manipulation.rs
+old mode 100644
+new mode 100755
 diff --git a/src/direct_write.rs b/src/direct_write.rs
-index fcefdfb..ac4ec1e 100644
+old mode 100644
+new mode 100755
+index fcefdfb..ac4ec1e
 --- a/src/direct_write.rs
 +++ b/src/direct_write.rs
-@@ -1,3 +1,5 @@
+@@ -1 +1,3 @@
 +// Modified by the MyXterm project: honour Windows "Smooth edges of screen fonts" = off (aliased glyphs, BUG-128), see
 +// MYXTERM_PATCH.md.
  use std::{
-     borrow::Cow,
-     ffi::{c_uint, c_void},
-@@ -46,6 +48,8 @@ struct DirectWriteComponents {
-     text_renderer: TextRendererWrapper,
-     system_ui_font_name: SharedString,
+@@ -48,2 +50,4 @@ struct DirectWriteComponents {
      system_subpixel_rendering: bool,
 +    /// MyXterm: false when the user turned Windows font smoothing off; glyphs are then rasterized aliased (1 bit).
 +    system_font_smoothing: bool,
  }
- 
- impl Drop for DirectWriteComponents {
-@@ -81,7 +85,10 @@ impl DirectWriteTextSystem {
-         let locale = HSTRING::from_wide(&locale);
-         let text_renderer = TextRendererWrapper::new(locale.clone());
+@@ -83,3 +87,6 @@ impl DirectWriteTextSystem {
  
 -        let system_subpixel_rendering = get_system_subpixel_rendering();
 +        let system_text_smoothing = get_system_text_smoothing();
@@ -137,19 +146,11 @@ index fcefdfb..ac4ec1e 100644
 +        let system_font_smoothing = system_text_smoothing != SystemTextSmoothing::Off;
 +        log::info!("Windows font smoothing: {system_text_smoothing:?}");
          let system_ui_font_name = get_system_ui_font_name();
-         let components = DirectWriteComponents {
-             locale,
-@@ -91,6 +98,7 @@ impl DirectWriteTextSystem {
-             text_renderer,
-             system_ui_font_name,
+@@ -93,2 +100,3 @@ impl DirectWriteTextSystem {
              system_subpixel_rendering,
 +            system_font_smoothing,
          };
- 
-         let system_font_collection = unsafe {
-@@ -659,6 +667,19 @@ impl DirectWriteState {
-         &self,
-         params: &RenderGlyphParams,
+@@ -661,2 +669,15 @@ impl DirectWriteState {
      ) -> Result<(DWRITE_RENDERING_MODE1, DWRITE_GRID_FIT_MODE)> {
 +        self.rendering_mode_for(params, true)
 +    }
@@ -165,22 +166,14 @@ index fcefdfb..ac4ec1e 100644
 +            return Ok((DWRITE_RENDERING_MODE1_ALIASED, DWRITE_GRID_FIT_MODE_ENABLED));
 +        }
          let font = &self.fonts[params.font_id.0];
-         let mut rendering_mode = DWRITE_RENDERING_MODE1::default();
-         let mut grid_fit_mode = DWRITE_GRID_FIT_MODE::default();
-@@ -689,7 +710,9 @@ impl DirectWriteState {
-         components: &DirectWriteComponents,
-         params: &RenderGlyphParams,
+@@ -691,3 +712,5 @@ impl DirectWriteState {
      ) -> Result<IDWriteGlyphRunAnalysis> {
 -        let (rendering_mode, grid_fit_mode) = self.rendering_mode(params)?;
 +        // Aliased analyses have no ClearType texture: a caller that asks for subpixel text gets it antialiased.
 +        let font_smoothing = components.system_font_smoothing || params.subpixel_rendering;
 +        let (rendering_mode, grid_fit_mode) = self.rendering_mode_for(params, font_smoothing)?;
          let antialias_mode = if params.subpixel_rendering {
-             DWRITE_TEXT_ANTIALIAS_MODE_CLEARTYPE
-         } else {
-@@ -1710,21 +1733,57 @@ fn get_name(string: IDWriteLocalizedStrings, locale: &HSTRING) -> Result<String>
-     Ok(String::from_utf16_lossy(&name_vec[..name_length]))
- }
+@@ -1712,5 +1735,43 @@ fn get_name(string: IDWriteLocalizedStrings, locale: &HSTRING) -> Result<String>
  
 -fn get_system_subpixel_rendering() -> bool {
 +/// MyXterm: the system's text smoothing, from both `SPI_GETFONTSMOOTHING` (on/off) and `SPI_GETFONTSMOOTHINGTYPE`
@@ -226,10 +219,7 @@ index fcefdfb..ac4ec1e 100644
 -    let result = unsafe {
 +    let smoothing_type = unsafe {
          SystemParametersInfoW(
-             SPI_GETFONTSMOOTHINGTYPE,
-             0,
-             Some((&mut value) as *mut c_uint as *mut c_void),
-             SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS::default(),
+@@ -1721,8 +1782,6 @@ fn get_system_subpixel_rendering() -> bool {
          )
 -    };
 -    if result.log_err().is_some() {
@@ -241,11 +231,7 @@ index fcefdfb..ac4ec1e 100644
 +    .map(|()| value);
 +    text_smoothing_from(smoothing, smoothing_type)
  }
- 
- fn get_system_ui_font_name() -> SharedString {
-@@ -2074,3 +2133,87 @@ mod tests {
-         assert_eq!(next, None);
-     }
+@@ -2076 +2135,85 @@ mod tests {
  }
 +
 +/// MyXterm: the smoothing decision (issue adramelech/MyXterm#277).
@@ -331,27 +317,254 @@ index fcefdfb..ac4ec1e 100644
 +        );
 +    }
 +}
+diff --git a/src/directx_atlas.rs b/src/directx_atlas.rs
+old mode 100644
+new mode 100755
+diff --git a/src/directx_devices.rs b/src/directx_devices.rs
+old mode 100644
+new mode 100755
+diff --git a/src/directx_renderer.rs b/src/directx_renderer.rs
+old mode 100644
+new mode 100755
+index ad733bd..c438d5f
+--- a/src/directx_renderer.rs
++++ b/src/directx_renderer.rs
+@@ -1,2 +1,4 @@
++// Modified by the MyXterm project: composites WebView2 as a DirectComposition visual, see MYXTERM_PATCH.md.
+ use std::{
++    cell::Cell,
+     ops::Range,
+@@ -10,3 +12,3 @@ use windows::{
+     Win32::{
+-        Foundation::HWND,
++        Foundation::{HWND, RECT},
+         Graphics::{
+@@ -25,2 +27,5 @@ use crate::*;
+ use gpui::*;
++use webview2_com_sys::Microsoft::Web::WebView2::Win32::{
++    ICoreWebView2CompositionController, ICoreWebView2Controller,
++};
+ 
+@@ -121,2 +126,181 @@ struct DirectComposition {
+ 
++/// A WebView2 composition controller embedded in GPUI's DirectComposition tree.
++///
++/// The visual belongs to the same DirectComposition device as GPUI, so cards and other GPUI
++/// content can be rendered above it. WebView2 receives input through its composition controller.
++pub(crate) struct CompositionNativeView {
++    device: IDCompositionDevice,
++    parent_visual: IDCompositionVisual,
++    visual: IDCompositionVisual,
++    composition_controller: ICoreWebView2CompositionController,
++    controller: ICoreWebView2Controller,
++    bounds: Cell<Option<Bounds<ScaledPixels>>>,
++}
++
++impl CompositionNativeView {
++    fn new(
++        composition: &DirectComposition,
++        composition_controller: ICoreWebView2CompositionController,
++    ) -> Result<Self> {
++        let visual = unsafe { composition.comp_device.CreateVisual() }
++            .context("Creating WebView2 DirectComposition visual")?;
++        let controller: ICoreWebView2Controller = composition_controller
++            .cast()
++            .context("Getting WebView2 controller")?;
++        unsafe {
++            composition_controller
++                .SetRootVisualTarget(&visual)
++                .context("Attaching WebView2 visual target")?;
++            composition
++                .comp_visual
++                .AddVisual(&visual, true, None::<&IDCompositionVisual>)
++                .context("Adding WebView2 visual to GPUI")?;
++            controller
++                .SetIsVisible(false)
++                .context("Hiding WebView2 until its native view is painted")?;
++            composition.comp_device.Commit()?;
++        }
++        Ok(Self {
++            device: composition.comp_device.clone(),
++            parent_visual: composition.comp_visual.clone(),
++            visual,
++            composition_controller,
++            controller,
++            bounds: Cell::new(None),
++        })
++    }
++
++    pub(crate) fn update(&self, bounds: Option<Bounds<ScaledPixels>>) -> Result<()> {
++        let Some(bounds) = bounds else {
++            self.bounds.set(None);
++            unsafe { self.controller.SetIsVisible(false) }?;
++            unsafe { self.device.Commit() }?;
++            return Ok(());
++        };
++
++        let left = bounds.origin.x.0;
++        let top = bounds.origin.y.0;
++        let width = bounds.size.width.0.max(1.0);
++        let height = bounds.size.height.0.max(1.0);
++        let rect = RECT {
++            left: left.floor() as i32,
++            top: top.floor() as i32,
++            right: (left + width).ceil() as i32,
++            bottom: (top + height).ceil() as i32,
++        };
++        let clip = windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F {
++            left: 0.0,
++            top: 0.0,
++            right: width,
++            bottom: height,
++        };
++        unsafe {
++            self.controller.SetBounds(rect)?;
++            self.controller.SetIsVisible(true)?;
++            self.visual.SetOffsetX2(left)?;
++            self.visual.SetOffsetY2(top)?;
++            self.visual.SetClip2(&clip)?;
++            self.device.Commit()?;
++        }
++        self.bounds.set(Some(bounds));
++        Ok(())
++    }
++
++    /// Forwards mouse messages only while the page itself is visible. An auth card removes the page's native view from
++    /// the scene, so its clicks stay with GPUI.
++    pub(crate) fn forward_mouse(&self, message: u32, virtual_keys: u32, x: i32, y: i32) -> bool {
++        use webview2_com_sys::Microsoft::Web::WebView2::Win32::{
++            COREWEBVIEW2_MOUSE_EVENT_KIND_HORIZONTAL_WHEEL,
++            COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOWN,
++            COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP,
++            COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_DOWN,
++            COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_UP, COREWEBVIEW2_MOUSE_EVENT_KIND_MOVE,
++            COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOWN,
++            COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_UP, COREWEBVIEW2_MOUSE_EVENT_KIND_WHEEL,
++            COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS,
++        };
++        use windows::Win32::{
++            Foundation::POINT,
++            UI::WindowsAndMessaging::{
++                WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEHWHEEL,
++                WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_RBUTTONDOWN, WM_RBUTTONUP,
++            },
++        };
++
++        let Some(bounds) = self.bounds.get() else {
++            return false;
++        };
++        let left = bounds.origin.x.0.floor() as i32;
++        let top = bounds.origin.y.0.floor() as i32;
++        let right = (bounds.origin.x.0 + bounds.size.width.0).ceil() as i32;
++        let bottom = (bounds.origin.y.0 + bounds.size.height.0).ceil() as i32;
++        let kind = match message {
++            WM_MOUSEMOVE => COREWEBVIEW2_MOUSE_EVENT_KIND_MOVE,
++            WM_LBUTTONDOWN => COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOWN,
++            WM_LBUTTONUP => COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP,
++            WM_RBUTTONDOWN => COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOWN,
++            WM_RBUTTONUP => COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_UP,
++            WM_MBUTTONDOWN => COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_DOWN,
++            WM_MBUTTONUP => COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_UP,
++            WM_MOUSEWHEEL => COREWEBVIEW2_MOUSE_EVENT_KIND_WHEEL,
++            WM_MOUSEHWHEEL => COREWEBVIEW2_MOUSE_EVENT_KIND_HORIZONTAL_WHEEL,
++            _ => return false,
++        };
++        let (x, y) = if matches!(message, WM_MOUSEWHEEL | WM_MOUSEHWHEEL) {
++            let mut parent = HWND::default();
++            let mut point = POINT { x, y };
++            if unsafe { self.controller.ParentWindow(&mut parent) }.is_err()
++                || unsafe { windows::Win32::Graphics::Gdi::ScreenToClient(parent, &mut point) }.0
++                    == 0
++            {
++                return false;
++            }
++            (point.x, point.y)
++        } else {
++            (x, y)
++        };
++        if x < left || y < top || x >= right || y >= bottom {
++            return false;
++        }
++        if matches!(message, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN) {
++            let _ = unsafe {
++                self.controller.MoveFocus(
++                    webview2_com_sys::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC,
++                )
++            };
++        }
++        let point = POINT {
++            x: x - left,
++            y: y - top,
++        };
++        let mouse_data = if matches!(message, WM_MOUSEWHEEL | WM_MOUSEHWHEEL) {
++            ((virtual_keys >> 16) as i16 as i32) as u32
++        } else {
++            0
++        };
++        unsafe {
++            self.composition_controller.SendMouseInput(
++                kind,
++                COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS((virtual_keys & 0xffff) as i32),
++                mouse_data,
++                point,
++            )
++        }
++        .is_ok()
++    }
++}
++
++impl Drop for CompositionNativeView {
++    fn drop(&mut self) {
++        unsafe {
++            let _ = self.controller.SetIsVisible(false);
++            let _ = self
++                .composition_controller
++                .SetRootVisualTarget(None::<&windows::core::IUnknown>);
++            let _ = self.parent_visual.RemoveVisual(&self.visual);
++            let _ = self.device.Commit();
++        }
++    }
++}
++
+ impl DirectXRendererDevices {
+@@ -203,2 +387,13 @@ impl DirectXRenderer {
+ 
++    pub(crate) fn attach_composition_native_view(
++        &self,
++        controller: ICoreWebView2CompositionController,
++    ) -> Result<CompositionNativeView> {
++        let composition = self
++            .direct_composition
++            .as_ref()
++            .context("DirectComposition is unavailable on this Windows version")?;
++        CompositionNativeView::new(composition, controller)
++    }
++
+     fn pre_draw(&self, clear_color: &[f32; 4], depth_scale: f32) -> Result<()> {
+diff --git a/src/dispatcher.rs b/src/dispatcher.rs
+old mode 100644
+new mode 100755
+diff --git a/src/display.rs b/src/display.rs
+old mode 100644
+new mode 100755
 diff --git a/src/events.rs b/src/events.rs
-index d7511dc..f7d7c0d 100644
+old mode 100644
+new mode 100755
+index d7511dc..dc65239
 --- a/src/events.rs
 +++ b/src/events.rs
-@@ -1,3 +1,5 @@
+@@ -1 +1,3 @@
 +// Modified by the MyXterm project: title-bar presses keep Windows' activation (BUG-136), Alt codes stay
 +// Windows' own (BUG-215), see MYXTERM_PATCH.md.
  use std::{cell::Cell, rc::Rc, sync::atomic::Ordering};
- 
- use anyhow::Context as _;
-@@ -86,6 +88,7 @@ impl WindowsWindowInner {
-         wparam: WPARAM,
-         lparam: LPARAM,
+@@ -88,2 +90,6 @@ impl WindowsWindowInner {
      ) -> LRESULT {
 +        crate::myxterm_caption::trace(handle, msg, wparam, lparam);
++        if let Some(result) = self.forward_webview_mouse(msg, wparam, lparam) {
++            return LRESULT(result);
++        }
          let handled = match msg {
-             // `DefWindowProc` answers `MA_NOACTIVATE` for a left click on `HTCAPTION`.
-             // The activation is only triggered when `DefWindowProc` handles the following `WM_NCLBUTTONDOWN`.
-@@ -93,7 +96,12 @@ impl WindowsWindowInner {
-             // whichever window was active before the click. If that handler consumes the
-             // press, `DefWindowProc` never sees it, so the window is never activated at all.
+@@ -95,3 +101,8 @@ impl WindowsWindowInner {
              // So, let's eagerly activate the window.
 -            WM_MOUSEACTIVATE => Some(MA_ACTIVATE as isize),
 +            // MyXterm (BUG-136): except for a left press on the caption, which keeps Windows' own answer, see
@@ -361,11 +574,7 @@ index d7511dc..f7d7c0d 100644
 +                lparam.hiword() as u32,
 +            ),
              WM_ACTIVATE => self.handle_activate_msg(wparam),
-             WM_CREATE => self.handle_create_msg(handle),
-             WM_MOVE => self.handle_move_msg(handle, lparam),
-@@ -426,6 +434,11 @@ impl WindowsWindowInner {
-     // It's a known bug that you can't trigger `ctrl-shift-0`. See:
-     // https://superuser.com/questions/1455762/ctrl-shift-number-key-combination-has-stopped-working-for-a-few-numbers
+@@ -428,2 +439,7 @@ impl WindowsWindowInner {
      pub(crate) fn handle_keydown_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {
 +        // MyXterm: Alt with the numeric keypad types a character by its code; Windows collects the digits itself, and
 +        // only for keys the application leaves alone.
@@ -373,11 +582,7 @@ index d7511dc..f7d7c0d 100644
 +            return Some(1);
 +        }
          let Some(input) = handle_key_event(
-             wparam,
-             lparam,
-@@ -1071,6 +1084,11 @@ impl WindowsWindowInner {
-         wparam: WPARAM,
-         lparam: LPARAM,
+@@ -1073,2 +1089,7 @@ impl WindowsWindowInner {
      ) -> Option<isize> {
 +        // MyXterm (BUG-136): a left press on the caption activates the window before any click handler runs (upstream
 +        // does that through `MA_ACTIVATE`), and `DefWindowProc` then moves it; see `myxterm_caption`.
@@ -385,11 +590,7 @@ index d7511dc..f7d7c0d 100644
 +            crate::myxterm_caption::prepare_caption_press(handle);
 +        }
          if let Some(mut func) = self.state.callbacks.input.take() {
-             let scale_factor = self.state.scale_factor.get();
-             let mut cursor_point = POINT {
-@@ -1540,6 +1558,15 @@ impl Drop for ImeContext {
-     }
- }
+@@ -1542,2 +1563,11 @@ impl Drop for ImeContext {
  
 +/// A digit of an Alt code (Alt held alone, a keypad digit). MyXterm patch, item 5.
 +fn is_alt_code_digit(vkey: VIRTUAL_KEY, m: Modifiers) -> bool {
@@ -401,11 +602,7 @@ index d7511dc..f7d7c0d 100644
 +}
 +
  fn handle_key_event<F>(
-     wparam: WPARAM,
-     lparam: LPARAM,
-@@ -1855,3 +1882,32 @@ fn notify_frame_changed(handle: HWND) {
-         .log_err();
-     }
+@@ -1857 +1887,30 @@ fn notify_frame_changed(handle: HWND) {
  }
 +
 +#[cfg(test)]
@@ -437,25 +634,24 @@ index d7511dc..f7d7c0d 100644
 +    }
 +}
 diff --git a/src/gpui_windows.rs b/src/gpui_windows.rs
-index e7a45a0..2acf675 100644
+old mode 100644
+new mode 100755
+index e7a45a0..2acf675
 --- a/src/gpui_windows.rs
 +++ b/src/gpui_windows.rs
-@@ -1,3 +1,4 @@
+@@ -1 +1,2 @@
 +// Modified by the MyXterm project: adds `myxterm_caption` (BUG-136), see MYXTERM_PATCH.md.
  #![cfg(target_os = "windows")]
- 
- mod clipboard;
-@@ -12,6 +13,8 @@ mod dispatcher;
- mod display;
- mod events;
+@@ -14,2 +15,4 @@ mod events;
  mod keyboard;
 +// Modified by the MyXterm project: title-bar presses and activation diagnostics (BUG-136), see MYXTERM_PATCH.md.
 +mod myxterm_caption;
  mod platform;
- mod system_notifications;
- mod system_settings;
+diff --git a/src/keyboard.rs b/src/keyboard.rs
+old mode 100644
+new mode 100755
 diff --git b/src/myxterm_caption.rs b/src/myxterm_caption.rs
-new file mode 100644
+new file mode 100755
 index 0000000..b350381
 --- /dev/null
 +++ b/src/myxterm_caption.rs
@@ -938,17 +1134,15 @@ index 0000000..b350381
 +    }
 +}
 diff --git a/src/platform.rs b/src/platform.rs
-index 8145ae9..648155e 100644
+old mode 100644
+new mode 100755
+index 8145ae9..648155e
 --- a/src/platform.rs
 +++ b/src/platform.rs
-@@ -1,3 +1,4 @@
+@@ -1 +1,2 @@
 +// Modified by the MyXterm project: DirectComposition off by default on Windows 10 before 2004 (issue #287), see MYXTERM_PATCH.md.
  use std::{
-     cell::{Cell, RefCell},
-     ffi::{OsStr, OsString},
-@@ -251,8 +252,12 @@ impl WindowsPlatform {
-             .context("CreateWindowExW did not run correctly")?;
-         let handle = result?;
+@@ -253,4 +254,8 @@ impl WindowsPlatform {
  
 -        let disable_direct_composition = std::env::var(DISABLE_DIRECT_COMPOSITION)
 -            .is_ok_and(|value| value == "true" || value == "1");
@@ -959,24 +1153,137 @@ index 8145ae9..648155e 100644
 +            crate::myxterm_caption::windows_build(),
 +        );
          let background_executor = BackgroundExecutor::new(dispatcher.clone());
-         let foreground_executor = ForegroundExecutor::new(dispatcher);
- 
+diff --git a/src/shaders.hlsl b/src/shaders.hlsl
+old mode 100644
+new mode 100755
+diff --git a/src/system_notifications.rs b/src/system_notifications.rs
+old mode 100644
+new mode 100755
+diff --git a/src/system_settings.rs b/src/system_settings.rs
+old mode 100644
+new mode 100755
+diff --git a/src/util.rs b/src/util.rs
+old mode 100644
+new mode 100755
+diff --git a/src/vsync.rs b/src/vsync.rs
+old mode 100644
+new mode 100755
 diff --git a/src/window.rs b/src/window.rs
-index 3418138..1ed56b4 100644
+old mode 100644
+new mode 100755
+index 3418138..6c61baa
 --- a/src/window.rs
 +++ b/src/window.rs
-@@ -1,3 +1,5 @@
+@@ -1 +1,3 @@
 +// Modified by the MyXterm project: logs where activation stands once the window is shown (BUG-136), see
 +// MYXTERM_PATCH.md.
  #![deny(unsafe_op_in_unsafe_fn)]
+@@ -36,2 +38,20 @@ pub(crate) struct WindowsWindow(pub Rc<WindowsWindowInner>);
  
- use std::{
-@@ -581,6 +583,8 @@ impl WindowsWindow {
-                 placement.showCmd = SW_SHOWNOACTIVATE.0 as u32;
-             }
++struct AttachedNativeView {
++    id: NativeViewId,
++    composition: CompositionNativeView,
++}
++
++struct NativeViewAttachment {
++    views: Weak<RefCell<Vec<AttachedNativeView>>>,
++    id: NativeViewId,
++}
++
++impl Drop for NativeViewAttachment {
++    fn drop(&mut self) {
++        if let Some(views) = self.views.upgrade() {
++            views.borrow_mut().retain(|view| view.id != self.id);
++        }
++    }
++}
++
+ impl std::ops::Deref for WindowsWindow {
+@@ -67,2 +87,4 @@ pub struct WindowsWindowState {
+     pub renderer: RefCell<DirectXRenderer>,
++    /// WebView2 composition controllers placed into the same DirectComposition tree as the renderer.
++    native_views: Rc<RefCell<Vec<AttachedNativeView>>>,
+     /// Set when the next `draw_window` call must be treated as a forced
+@@ -181,2 +203,3 @@ impl WindowsWindowState {
+             renderer: RefCell::new(renderer),
++            native_views: Rc::new(RefCell::new(Vec::new())),
+             force_render_pending: Cell::new(false),
+@@ -258,2 +281,23 @@ impl WindowsWindowState {
+ impl WindowsWindowInner {
++    /// Gives mouse input in the visible native-view rectangle to WebView2's composition controller.
++    pub(crate) fn forward_webview_mouse(
++        &self,
++        message: u32,
++        wparam: WPARAM,
++        lparam: LPARAM,
++    ) -> Option<isize> {
++        let x = lparam.0 as i16 as i32;
++        let y = (lparam.0 >> 16) as i16 as i32;
++        let views = self.state.native_views.borrow();
++        for attached in views.iter().rev() {
++            if attached
++                .composition
++                .forward_mouse(message, wparam.0 as u32, x, y)
++            {
++                return Some(0);
++            }
++        }
++        None
++    }
++
+     /// Whether the window is being presented: shown and not minimized. Windows
+@@ -583,2 +627,4 @@ impl WindowsWindow {
              unsafe { SetWindowPlacement(hwnd, &placement)? };
 +            // MyXterm (BUG-136): where activation stands once the window is shown (opt-in log).
 +            crate::myxterm_caption::note_shown(hwnd);
          } else {
-             this.state.initial_placement.set(Some(WindowOpenStatus {
-                 placement,
+@@ -1041,2 +1087,46 @@ impl PlatformWindow for WindowsWindow {
+             .log_err();
++        let views = self.state.native_views.borrow();
++        for attached in views.iter() {
++            let painted = scene
++                .native_views
++                .iter()
++                .find(|painted| painted.id == attached.id)
++                .and_then(|painted| {
++                    let clipped = painted.bounds.intersect(&painted.content_mask.bounds);
++                    (!clipped.is_empty() && clipped == painted.bounds).then_some(painted.bounds)
++                });
++            attached
++                .composition
++                .update(painted)
++                .context("positioning a WebView2 native view")
++                .log_err();
++        }
++    }
++
++    // Modified by MyXterm: host WebView2 composition controllers in GPUI's DirectComposition tree.
++    unsafe fn attach_native_view(
++        &self,
++        id: NativeViewId,
++        view: std::ptr::NonNull<std::ffi::c_void>,
++    ) -> Option<Box<dyn std::any::Any>> {
++        let raw = view.as_ptr();
++        let controller = unsafe {
++            <webview2_com_sys::Microsoft::Web::WebView2::Win32::ICoreWebView2CompositionController as windows::core::Interface>::from_raw_borrowed(&raw)
++        }?
++        .clone();
++        let composition = self
++            .state
++            .renderer
++            .borrow()
++            .attach_composition_native_view(controller)
++            .context("attaching WebView2 to DirectComposition")
++            .log_err()?;
++        self.state
++            .native_views
++            .borrow_mut()
++            .push(AttachedNativeView { id, composition });
++        Some(Box::new(NativeViewAttachment {
++            views: Rc::downgrade(&self.state.native_views),
++            id,
++        }))
+     }
+diff --git a/src/wrapper.rs b/src/wrapper.rs
+old mode 100644
+new mode 100755

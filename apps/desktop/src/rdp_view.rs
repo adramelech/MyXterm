@@ -431,21 +431,51 @@ pub(crate) fn card_tab(stops: &[CardStop], from: Option<CardStop>, back: bool) -
 
 /// Whether a keep-alive wake sends its nudge (issue #288): only while connected, idle for the whole interval, and
 /// never in the middle of a drag.
-fn keep_alive_due(connected: bool, button_held: bool, idle: bool) -> bool {
-    connected && !button_held && idle
+fn keep_alive_due(connected: bool, button_held: bool, shift_held: bool, idle: bool) -> bool {
+    connected && !button_held && !shift_held && idle
 }
 
-/// The keep-alive nudge (issue #288): the pointer one pixel aside and back to where it was (the desktop's centre if
-/// it never moved). Pointer moves only: never a key, never a click.
-fn keep_alive_nudge(pointer: Option<(u16, u16)>, remote: (u16, u16)) -> [Command; 2] {
+/// The keep-alive nudge (issue #288): move one pixel and leave it there until the next interval. The next nudge
+/// returns to the anchor; this spaces the two positions apart so the remote desktop can observe both changes. A
+/// balanced left-Shift pulse makes the remote Windows session observe keyboard input too.
+fn keep_alive_nudge(
+    pointer: Option<(u16, u16)>,
+    anchor: Option<(u16, u16)>,
+    remote: (u16, u16),
+) -> ([Command; 3], (u16, u16)) {
     let (w, h) = (remote.0.max(2), remote.1.max(1));
-    let (x, y) = pointer.unwrap_or((w / 2, h / 2));
-    let (x, y) = (x.min(w - 1), y.min(h - 1));
-    let aside = if x + 1 < w { x + 1 } else { x - 1 };
-    [
-        Command::MouseMove { x: aside, y },
-        Command::MouseMove { x, y },
-    ]
+    let clamp = |(x, y): (u16, u16)| (x.min(w - 1), y.min(h - 1));
+    let current = clamp(pointer.unwrap_or((w / 2, h / 2)));
+    let aside = |(x, y): (u16, u16)| (if x + 1 < w { x + 1 } else { x - 1 }, y);
+    let nudge = |(x, y), next_anchor| {
+        (
+            [
+                Command::MouseMove { x, y },
+                Command::Key {
+                    scancode: 0x2A,
+                    down: true,
+                },
+                Command::Key {
+                    scancode: 0x2A,
+                    down: false,
+                },
+            ],
+            next_anchor,
+        )
+    };
+
+    if let Some(anchor) = anchor.map(clamp) {
+        let away = aside(anchor);
+        if current == away {
+            return nudge(anchor, anchor);
+        }
+        if current == anchor {
+            return nudge(away, anchor);
+        }
+    }
+
+    let away = aside(current);
+    nudge(away, current)
 }
 
 fn button_index(b: MouseButton) -> Option<u8> {
@@ -1138,6 +1168,8 @@ pub struct RdpView {
     /// remote, where the remote pointer is, the timer (only while one is set and the tab is connected) and how many
     /// nudges were sent.
     keep_alive: Option<u16>,
+    /// The anchor for one-pixel keep-alive moves, held until a real pointer move resets it.
+    keep_alive_anchor: Option<(u16, u16)>,
     last_sent: Option<Instant>,
     last_pointer: Option<(u16, u16)>,
     keep_alive_task: Option<Task<()>>,
@@ -1492,6 +1524,7 @@ impl RdpView {
             remote_echo: None,
             last_input: None,
             keep_alive: entry.desktop.keep_alive(),
+            keep_alive_anchor: None,
             last_sent: None,
             last_pointer: None,
             keep_alive_task: None,
@@ -1747,6 +1780,7 @@ impl RdpView {
         for c in cmds {
             if let Command::MouseMove { x, y } = c {
                 self.last_pointer = Some((*x, *y));
+                self.keep_alive_anchor = None;
             }
         }
         if self.client.is_none() {
@@ -1767,40 +1801,47 @@ impl RdpView {
         }
     }
 
-    /// Keep-alive (issue #288): starts the session's timer once the desktop is up. It wakes once per interval, so an
-    /// idle tab costs one wake-up every few minutes, only for a session that asked for it.
+    /// Keep-alive (issue #288): starts checking once the desktop is up. The short check interval prevents a recent
+    /// user input just before a wake from postponing the next nudge by another full keep-alive interval.
     fn start_keep_alive(&mut self, cx: &mut Context<Self>) {
-        let Some(mins) = self.keep_alive_now() else {
+        if self.keep_alive_now().is_none() {
             return;
         };
         if self.keep_alive_task.is_some() {
             return;
         }
-        let every = std::time::Duration::from_secs(u64::from(mins) * 60);
+        let check_every = std::time::Duration::from_secs(15);
         self.keep_alive_task = Some(cx.spawn(async move |this, cx| {
             loop {
-                cx.background_executor().timer(every).await;
-                if this
-                    .update(cx, |v, cx| v.keep_alive_tick(every, cx))
-                    .is_err()
-                {
+                cx.background_executor().timer(check_every).await;
+                if this.update(cx, |v, cx| v.keep_alive_tick(cx)).is_err() {
                     return;
                 }
             }
         }));
     }
 
-    /// One keep-alive wake: a nudge when the desktop is up, no button is held and nothing went to the remote for a
-    /// whole interval (the user's own input keeps it awake by itself). Hidden tabs too: a remote that locks while
-    /// you look at another tab is what this is for.
-    fn keep_alive_tick(&mut self, every: std::time::Duration, cx: &mut Context<Self>) {
+    /// A keep-alive check: nudge after the configured idle interval, even when this tab is hidden or its window is
+    /// inactive. `send` routes an alternating pointer move and balanced Shift pulse through this session client.
+    fn keep_alive_tick(&mut self, cx: &mut Context<Self>) {
+        let Some(mins) = self.keep_alive_now() else {
+            return;
+        };
+        let every = std::time::Duration::from_secs(u64::from(mins) * 60);
         let connected = matches!(self.phase, Phase::Connected);
         let idle = self.last_sent.is_none_or(|t| t.elapsed() >= every);
-        if !keep_alive_due(connected, self.buttons != 0, idle) {
+        if !keep_alive_due(
+            connected,
+            self.buttons != 0,
+            !self.keyboard.can_keep_alive_shift(),
+            idle,
+        ) {
             return;
         }
-        let cmds = keep_alive_nudge(self.last_pointer, self.remote);
+        let (cmds, anchor) =
+            keep_alive_nudge(self.last_pointer, self.keep_alive_anchor, self.remote);
         self.send(&cmds);
+        self.keep_alive_anchor = Some(anchor);
         self.keep_alive_nudges += 1;
         cx.notify();
     }
@@ -5735,49 +5776,77 @@ mod tests {
         }
     }
 
-    /// Issue #288: the nudge fires only while connected, idle and with no button held.
+    /// Issue #288: the nudge fires only while connected, idle and with no mouse button or Shift held.
     #[test]
     fn keep_alive_waits_for_idle_and_never_interrupts_a_drag() {
-        assert!(keep_alive_due(true, false, true));
+        assert!(keep_alive_due(true, false, false, true));
         assert!(
-            !keep_alive_due(false, false, true),
+            !keep_alive_due(false, false, false, true),
             "not before the desktop is up"
         );
         assert!(
-            !keep_alive_due(true, true, true),
+            !keep_alive_due(true, true, false, true),
             "never in the middle of a drag"
         );
         assert!(
-            !keep_alive_due(true, false, false),
+            !keep_alive_due(true, false, true, true),
+            "never while the user's Shift is held"
+        );
+        assert!(
+            !keep_alive_due(true, false, false, false),
             "the user's own input keeps it awake"
         );
     }
 
-    /// Issue #288: one pixel aside and back to where the pointer was; the centre when it never moved; inward at the
-    /// right edge; pointer moves only.
+    /// Issue #288: each nudge leaves the pointer one pixel aside until the next interval, then returns it, with a
+    /// balanced left-Shift tap in the same batch.
     #[test]
-    fn the_keep_alive_nudge_moves_one_pixel_and_back() {
-        let mv = |x, y| Command::MouseMove { x, y };
+    fn the_keep_alive_nudge_keeps_a_stable_pair_of_positions() {
+        let position = |commands: &[Command; 3]| match &commands[0] {
+            Command::MouseMove { x, y } => (*x, *y),
+            other => panic!("keep-alive must send a pointer move: {other:?}"),
+        };
+        let shift_is_balanced = |commands: &[Command; 3]| {
+            matches!(
+                &commands[1],
+                Command::Key {
+                    scancode: 0x2A,
+                    down: true
+                }
+            ) && matches!(
+                &commands[2],
+                Command::Key {
+                    scancode: 0x2A,
+                    down: false
+                }
+            )
+        };
+        let (first, anchor) = keep_alive_nudge(Some((100, 50)), None, (1280, 720));
+        assert_eq!(position(&first), (101, 50));
+        assert!(shift_is_balanced(&first), "{first:?}");
+        assert_eq!(anchor, (100, 50));
+        let (second, next_anchor) = keep_alive_nudge(Some((101, 50)), Some(anchor), (1280, 720));
+        assert_eq!(position(&second), (100, 50));
+        assert!(shift_is_balanced(&second), "{second:?}");
+        assert_eq!(next_anchor, anchor);
+        let (third, _) = keep_alive_nudge(Some((100, 50)), Some(next_anchor), (1280, 720));
+        assert_eq!(position(&third), (101, 50));
+
+        let (first_at_edge, edge_anchor) = keep_alive_nudge(Some((1279, 719)), None, (1280, 720));
+        assert_eq!(position(&first_at_edge), (1278, 719));
+        let (second_at_edge, _) =
+            keep_alive_nudge(Some((1278, 719)), Some(edge_anchor), (1280, 720));
+        assert_eq!(position(&second_at_edge), (1279, 719));
+        let (stale, _) = keep_alive_nudge(Some((5000, 5000)), None, (1280, 720));
         assert_eq!(
-            format!("{:?}", keep_alive_nudge(Some((100, 50)), (1280, 720))),
-            format!("{:?}", [mv(101, 50), mv(100, 50)])
-        );
-        assert_eq!(
-            format!("{:?}", keep_alive_nudge(None, (1280, 720))),
-            format!("{:?}", [mv(641, 360), mv(640, 360)])
-        );
-        assert_eq!(
-            format!("{:?}", keep_alive_nudge(Some((1279, 719)), (1280, 720))),
-            format!("{:?}", [mv(1278, 719), mv(1279, 719)])
-        );
-        assert_eq!(
-            format!("{:?}", keep_alive_nudge(Some((5000, 5000)), (1280, 720))),
-            format!("{:?}", [mv(1278, 719), mv(1279, 719)]),
+            position(&stale),
+            (1278, 719),
             "a stale pointer past a resized desktop is clamped"
         );
+        let (zero_sized, _) = keep_alive_nudge(None, None, (0, 0));
         assert_eq!(
-            format!("{:?}", keep_alive_nudge(None, (0, 0))),
-            format!("{:?}", [mv(0, 0), mv(1, 0)]),
+            position(&zero_sized),
+            (0, 0),
             "a zero-sized desktop does not underflow"
         );
     }
@@ -7686,27 +7755,32 @@ mod pane_ui_tests {
     #[gpui::test]
     fn keep_alive_nudges_only_an_idle_desktop(cx: &mut TestAppContext) {
         let (rdp, _, cx) = connected(cx);
-        let every = std::time::Duration::from_secs(240);
         let tick = |rdp: &Entity<RdpView>, cx: &mut VisualTestContext| {
-            cx.update(|_, cx| rdp.update(cx, |v, cx| v.keep_alive_tick(every, cx)));
+            cx.update(|_, cx| rdp.update(cx, |v, cx| v.keep_alive_tick(cx)));
         };
         assert_eq!(
             cx.update(|_, cx| rdp.read(cx).keep_alive),
             None,
             "off by default"
         );
+        cx.update(|_, cx| rdp.update(cx, |v, _| v.keep_alive = Some(4)));
         sent(&rdp, cx);
         cx.update(|_, cx| rdp.update(cx, |v, _| v.last_sent = None));
         tick(&rdp, cx);
         let s = sent(&rdp, cx);
-        assert_eq!(s.len(), 2, "{s:?}");
+        assert_eq!(s.len(), 3, "one move and a balanced Shift tap: {s:?}");
+        assert!(s[0].starts_with("MouseMove"), "{s:?}");
         assert!(
-            s.iter().all(|c| c.starts_with("MouseMove")),
-            "pointer moves only: {s:?}"
+            s[0].contains("x: 641") && s[0].contains("y: 360"),
+            "from the centre: {s:?}"
         );
         assert!(
-            s[1].contains("x: 640") && s[1].contains("y: 360"),
-            "back to the centre: {s:?}"
+            s[1].contains("scancode: 42") && s[1].contains("down: true"),
+            "{s:?}"
+        );
+        assert!(
+            s[2].contains("scancode: 42") && s[2].contains("down: false"),
+            "{s:?}"
         );
         tick(&rdp, cx);
         assert!(
@@ -7716,11 +7790,80 @@ mod pane_ui_tests {
         cx.update(|_, cx| {
             rdp.update(cx, |v, _| {
                 v.last_sent = None;
+                let _ = v.keyboard.modifiers_changed(m(false, false, true, false));
+            })
+        });
+        tick(&rdp, cx);
+        assert!(sent(&rdp, cx).is_empty(), "never while Shift is held");
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, _| {
+                v.last_sent = None;
+                let _ = v.keyboard.modifiers_changed(Mods::default());
+            })
+        });
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, _| {
+                v.last_sent = None;
                 v.buttons = 1;
             })
         });
         tick(&rdp, cx);
         assert!(sent(&rdp, cx).is_empty(), "never during a drag");
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, _| {
+                v.last_sent = None;
+                v.buttons = 0;
+            })
+        });
+        tick(&rdp, cx);
+        let s = sent(&rdp, cx);
+        assert_eq!(s.len(), 3, "one move and a balanced Shift tap: {s:?}");
+        assert!(
+            s[0].contains("x: 640"),
+            "the next move returns to the anchor: {s:?}"
+        );
+        assert_eq!(cx.update(|_, cx| rdp.read(cx).keep_alive_nudges), 2);
+    }
+
+    /// Issue #288: the periodic keep-alive task still nudges its own session after focus moves to a sibling.
+    #[gpui::test]
+    fn keep_alive_timer_runs_after_the_rdp_loses_focus(cx: &mut TestAppContext) {
+        let (rdp, other, cx) = connected(cx);
+        sent(&rdp, cx);
+        cx.update(|window, cx| {
+            rdp.update(cx, |v, cx| {
+                v.keep_alive = Some(1);
+                v.last_sent = None;
+                v.start_keep_alive(cx);
+            });
+            window.focus(&other, cx);
+        });
+        cx.run_until_parked();
+        sent(&rdp, cx); // Focus loss releases the keyboard and counts as input.
+        cx.update(|_, cx| rdp.update(cx, |v, _| v.last_sent = None));
+
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(15));
+        cx.run_until_parked();
+
+        let s = sent(&rdp, cx);
+        assert_eq!(
+            s.len(),
+            3,
+            "timer should send one move and a balanced Shift tap: {s:?}"
+        );
+        assert!(
+            s[0].starts_with("MouseMove"),
+            "keep-alive sends a pointer move and a Shift tap: {s:?}"
+        );
+        assert!(
+            s[1].contains("down: true") && s[1].contains("scancode: 42"),
+            "{s:?}"
+        );
+        assert!(
+            s[2].contains("down: false") && s[2].contains("scancode: 42"),
+            "{s:?}"
+        );
         assert_eq!(cx.update(|_, cx| rdp.read(cx).keep_alive_nudges), 1);
     }
 

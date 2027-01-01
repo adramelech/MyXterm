@@ -284,7 +284,7 @@ jobs:
           cp "$RUNNER_TEMP/notices/THIRD_PARTY_LICENSES.md" THIRD_PARTY_LICENSES.md
           scripts/release/check-notices.sh THIRD_PARTY_LICENSES.md
           echo "NOTICES=$PWD/THIRD_PARTY_LICENSES.md" >> "$GITHUB_ENV"
-      - name: GPUI Linux system dependencies
+      - name: Linux X11 and GTK system dependencies
         if: runner.os == 'Linux'
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources  # packages.microsoft.com is not needed and its 403s break apt
@@ -292,7 +292,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends \
             pkg-config \
             libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev \
-            libfontconfig-dev libfreetype-dev patchelf
+            libfontconfig-dev libfreetype-dev libgtk-3-dev patchelf
       # Each Linux leg builds and packs its own architecture only (#363): the x86_64 packages on the x64 runner, the
       # aarch64 ones on the ARM runner. Every package name and package header below comes from these values, and the
       # binaries are checked against them after the build.
@@ -429,7 +429,7 @@ jobs:
               # as documentation, so without it the licence that goes with the bundled libxcb-xkb is missing.
               dnf -y -q --setopt=tsflags= install gcc gcc-c++ make cmake perl-core git pkgconf-pkg-config \
                 libxkbcommon-devel libxkbcommon-x11-devel libxcb libxcb-devel libX11-devel wayland-devel \
-                fontconfig-devel freetype-devel
+                fontconfig-devel freetype-devel gtk3-devel
               git config --global --add safe.directory /src
               export PATH=/root/.cargo/bin:$PATH
               # The MCP server for AI agents ships as a preview on Linux and macOS (MCP-001, 0.1.5); off until the user
@@ -577,6 +577,12 @@ jobs:
               ditto -c -k --keepParent "$PKG_DIR" "$PKG_DIR.zip"
               echo "PKG=$PKG_DIR.zip" >> "$GITHUB_ENV" ;;
             Windows)
+              # Copy the architecture-matched loader produced by webview2-com-sys before launching or staging MyXterm.
+              loader=(target/release/build/webview2-com-sys-*/out/x64/WebView2Loader.dll)
+              if [[ ! -f "${loader[0]}" || ${#loader[@]} -ne 1 ]]; then
+                echo "::error::expected one x64 WebView2Loader.dll from webview2-com-sys, found ${#loader[@]}"; exit 1
+              fi
+              cp "${loader[0]}" target/release/WebView2Loader.dll
               target/release/myxterm.exe --version
               # The runner has the VC++ redistributable, so the launch above can't catch a dynamic CRT; check the imports.
               for exe in target/release/myxterm.exe target/release/myxterm-rdp-engine.exe target/release/myxterm-vnc-engine.exe target/release/myxterm-admin-shell.exe; do
@@ -584,7 +590,7 @@ jobs:
                   echo "::error::$exe imports VCRUNTIME140.dll: it would not start on a clean Windows"; exit 1
                 fi
               done
-              cp target/release/myxterm.exe LICENSE NOTICE THIRD_PARTY_LICENSES.md packaging/portable/MyXterm.portable "$PKG_DIR/"
+              cp target/release/myxterm.exe target/release/WebView2Loader.dll LICENSE NOTICE THIRD_PARTY_LICENSES.md packaging/portable/MyXterm.portable "$PKG_DIR/"
               # RDP helper (PROTO-003): shipped beside myxterm.exe once the build produces it.
               if [ -f target/release/myxterm-rdp-engine.exe ]; then cp target/release/myxterm-rdp-engine.exe "$PKG_DIR/"; fi
               # VNC helper (PROTO-004): built with the app, so it must exist.
@@ -597,6 +603,7 @@ jobs:
               # The administrator shell is never in the zip (TERM-112, ADR-0015): a portable folder can be changed
               # without administrator rights. The .msi alone carries it; the .msix, made from this zip, doesn't either.
               if [ -e "$PKG_DIR/myxterm-admin-shell.exe" ]; then echo "::error::the zip must not carry myxterm-admin-shell.exe"; exit 1; fi
+              7z l "$PKG_DIR.zip" | grep -q 'WebView2Loader.dll' || { echo "::error::the Windows zip is missing WebView2Loader.dll"; exit 1; }
               if [[ "$note_file" == UNSIGNED.txt ]]; then note="$note SmartScreen: More info > Run anyway."; fi
               echo "$note" > "$PKG_DIR/$note_file"
               scripts/release/check-notices.sh "$PKG_DIR/THIRD_PARTY_LICENSES.md" "$NOTICES"
@@ -814,7 +821,7 @@ jobs:
           docker run --rm -v "$check:/c:ro" "$BARE_UBUNTU_IMAGE" bash -euo pipefail -c '
             apt-get update -qq
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-              libxkbcommon0 libxcb1 libx11-xcb1 libfontconfig1 libfreetype6 libwayland-client0 libvulkan1 > /dev/null
+              libxkbcommon0 libxcb1 libx11-xcb1 libfontconfig1 libfreetype6 libgtk-3-0t64 libwayland-client0 libvulkan1 > /dev/null
             if dpkg -s libxkbcommon-x11-0 >/dev/null 2>&1; then echo "::error::the check needs a desktop without libxkbcommon-x11-0"; exit 1; fi
             for b in /c/tar/*/myxterm /c/tar/*/myxterm-rdp-engine /c/tar/*/myxterm-vnc-engine /c/appimage/usr/bin/myxterm /c/appimage/usr/bin/myxterm-rdp-engine /c/appimage/usr/bin/myxterm-vnc-engine; do
               if ldd "$b" | grep "not found"; then echo "::error::$b has unresolved libraries on a stock desktop"; exit 1; fi
@@ -904,7 +911,7 @@ jobs:
           Write-Output "ProductIcon: $icon"
           if (-not $icon -or -not (Test-Path $icon)) { throw "no Installed-apps icon ($icon)" }
           Get-ChildItem $dir | Format-Table Name, Length
-          foreach ($f in @('myxterm.exe', 'myxterm-admin-shell.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md')) {
+          foreach ($f in @('myxterm.exe', 'WebView2Loader.dll', 'myxterm-admin-shell.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md')) {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "missing $f" }
           }
           # The installed notices are the generated file of this run, not the placeholder in the repository.

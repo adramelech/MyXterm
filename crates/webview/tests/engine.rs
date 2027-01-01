@@ -37,14 +37,11 @@ fn main() {
 #[allow(unsafe_code)]
 mod mac {
     use myxterm_webview::{
-        Config, Denied, DialogAnswer, DialogKind, Event, Origin, PageState, PinLookup, Stop, Trust,
-        WebView,
+        Config, Denied, DialogAnswer, DialogKind, Event, Origin, PageState, Stop, WebView,
     };
-    use std::cell::Cell;
     use std::ffi::c_void;
     use std::io::{Read, Write};
     use std::net::{TcpListener, TcpStream};
-    use std::rc::Rc;
     use std::sync::atomic::{AtomicU16, AtomicUsize, Ordering};
     use std::sync::{Arc, OnceLock};
     use std::time::{Duration, Instant};
@@ -58,7 +55,6 @@ mod mac {
         fn CFRunLoopRunInMode(mode: *const c_void, seconds: f64, ret: u8) -> i32;
     }
 
-    static TLS_PORT: AtomicU16 = AtomicU16::new(0);
     /// A second loopback HTTP server: the same host as the page on another port (RS2).
     static SIDE_PORT: AtomicU16 = AtomicU16::new(0);
     static AUTH_ASKS: AtomicUsize = AtomicUsize::new(0);
@@ -99,7 +95,6 @@ mod mac {
             .lines()
             .any(|l| l.eq_ignore_ascii_case("authorization: basic dTpw"));
         let other = format!("http://localhost:{port}/");
-        let tport = TLS_PORT.load(Ordering::Relaxed);
         let canary = CANARY.get().cloned().unwrap_or_default();
         let deny = || {
             AUTH_ASKS.fetch_add(1, Ordering::Relaxed);
@@ -137,11 +132,6 @@ mod mac {
                 script("O", &format!("location = '{other}'")),
             ),
             "/redirect-other" => ("302 Found", format!("Location: {other}\r\n"), String::new()),
-            "/to-https" => (
-                "200 OK",
-                String::new(),
-                script("T", &format!("location = 'https://127.0.0.1:{tport}/'")),
-            ),
             "/ssh" => (
                 "200 OK",
                 String::new(),
@@ -259,64 +249,6 @@ mod mac {
         let _ = s.write_all(body.as_bytes());
     }
 
-    /// A loopback HTTPS server with a new self-signed certificate for 127.0.0.1 only; returns its port and the leaf.
-    fn tls_server(http_port: u16) -> (u16, Vec<u8>) {
-        let key = rcgen::KeyPair::generate().expect("key");
-        let cert = rcgen::CertificateParams::new(vec!["127.0.0.1".to_string()])
-            .expect("params")
-            .self_signed(&key)
-            .expect("cert");
-        let der = cert.der().to_vec();
-        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-        let cfg = rustls::ServerConfig::builder_with_provider(provider)
-            .with_safe_default_protocol_versions()
-            .expect("versions")
-            .with_no_client_auth()
-            .with_single_cert(
-                vec![cert.der().clone()],
-                rustls::pki_types::PrivateKeyDer::Pkcs8(key.serialize_der().into()),
-            )
-            .expect("server config");
-        let cfg = Arc::new(cfg);
-        let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
-        let port = listener.local_addr().expect("addr").port();
-        std::thread::spawn(move || {
-            for s in listener.incoming().flatten() {
-                let cfg = cfg.clone();
-                std::thread::spawn(move || {
-                    let Ok(conn) = rustls::ServerConnection::new(cfg) else {
-                        return;
-                    };
-                    let mut tls = rustls::StreamOwned::new(conn, s);
-                    let Some(req) = read_head(&mut tls) else {
-                        return;
-                    };
-                    let path = req.split_whitespace().nth(1).unwrap_or("/").to_string();
-                    let body = match path.as_str() {
-                        "/down" => script(
-                            "down",
-                            &format!("location = 'http://127.0.0.1:{http_port}/'"),
-                        ),
-                        "/mixed" => page(
-                            "secure2",
-                            &format!("<img src=\"https://localhost:{port}/img.png\">"),
-                        ),
-                        _ => page("secure", "tls"),
-                    };
-                    let _ = write!(
-                        tls,
-                        "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                        body.len()
-                    );
-                    let _ = tls.flush();
-                    tls.conn.send_close_notify();
-                    let _ = tls.flush();
-                });
-            }
-        });
-        (port, der)
-    }
-
     struct Page {
         view: WebView,
         rx: futures_channel::mpsc::Receiver<Event>,
@@ -324,10 +256,9 @@ mod mac {
     }
 
     impl Page {
-        fn new(home: &str, pins: myxterm_webview::PinFn) -> Page {
+        fn new(home: &str) -> Page {
             let (view, rx) = WebView::new(Config {
                 home: Origin::of(home).expect("origin"),
-                pins,
             })
             .expect("a web view on the main thread");
             Page {
@@ -462,7 +393,7 @@ mod mac {
             return;
         }
         let fqdn = format!("http://{name}:{port}/");
-        let mut n = Page::new(&fqdn, Box::new(|_, _| PinLookup::None));
+        let mut n = Page::new(&fqdn);
         n.view.load(&fqdn);
         let end = Instant::now() + Duration::from_secs(15);
         let failed = loop {
@@ -519,10 +450,8 @@ mod mac {
                 std::thread::spawn(move || respond(s, side_port));
             }
         });
-        let (tport, leaf) = tls_server(port);
-        TLS_PORT.store(tport, Ordering::Relaxed);
         let base = format!("http://127.0.0.1:{port}");
-        let mut p = Page::new(&format!("{base}/"), Box::new(|_, _| PinLookup::None));
+        let mut p = Page::new(&format!("{base}/"));
 
         step(
             "context menu: kept items only, through the KVO-swizzled class (M1); no link preview or force click (M9)",
@@ -550,7 +479,7 @@ mod mac {
         p.view.load(&format!("{base}/"));
         let s = p.until("home", |s| s.title == "Home" && !s.loading);
         assert_eq!(s.committed.as_deref(), Some(format!("{base}/").as_str()));
-        assert!(!s.posted && !s.crashed && s.trust.is_none());
+        assert!(!s.posted && !s.crashed);
 
         step(
             "a thousand title changes and a navigation, nothing read meanwhile: the state is right (M4)",
@@ -716,13 +645,13 @@ mod mac {
             assert!(!retry, "{what}: a first ask, not a retry");
             id
         };
-        let mut b = Page::new(&format!("{base}/"), Box::new(|_, _| PinLookup::None));
+        let mut b = Page::new(&format!("{base}/"));
         let id = asks(&mut b, "a second page asks while the first is signed in");
         b.view.answer_auth(id, None);
         drop(b);
         drop(p);
         spin(0.5);
-        p = Page::new(&format!("{base}/"), Box::new(|_, _| PinLookup::None));
+        p = Page::new(&format!("{base}/"));
         let id = asks(&mut p, "a new page after the signed-in one closed asks");
         p.view.answer_auth(id, None);
         p.title("a cancelled sign-in shows the server's own page", "no");
@@ -769,129 +698,13 @@ mod mac {
         assert_ne!(cam.title, "granted", "camera: granted; events {:?}", p.log);
         let _ = Denied::Camera;
 
-        step("http → https on the same host is followed (to the certificate check)");
-        p.log.clear();
-        p.view.load(&format!("{base}/to-https"));
-        let Event::Certificate {
-            host,
-            port: cp,
-            trust,
-            ..
-        } = p.wait("followed", |e| matches!(e, Event::Certificate { .. }))
-        else {
-            unreachable!()
-        };
-        assert_eq!(
-            (host.as_str(), cp, trust),
-            ("127.0.0.1", tport, Trust::FirstUse)
-        );
-        assert!(!p.log.iter().any(|e| matches!(e, Event::Stopped(_))));
-
-        step("a self-signed certificate: first-use card, never loaded until pinned (W4)");
-        let turl = format!("https://127.0.0.1:{tport}/");
-        let pin: Rc<Cell<PinLookup>> = Rc::new(Cell::new(PinLookup::None));
-        let lookup = pin.clone();
-        let mut t = Page::new(
-            &turl,
-            Box::new(move |h, port| {
-                if (h, port) == ("127.0.0.1", tport) {
-                    lookup.get()
-                } else {
-                    PinLookup::None
-                }
-            }),
-        );
-        t.view.load(&turl);
-        // `cport`, not `port`: shadowing the HTTP server's port here once sent the name-based step (M8) to the TLS
-        // server, whose answer to plain HTTP is "cannot parse response" (-1017).
-        let Event::Certificate {
-            host,
-            port: cport,
-            url,
-            der,
-            trust,
-            ..
-        } = t.wait("certificate", |e| matches!(e, Event::Certificate { .. }))
-        else {
-            unreachable!()
-        };
-        assert_eq!(
-            (host.as_str(), cport, url.as_str()),
-            ("127.0.0.1", tport, turl.as_str())
-        );
-        assert_eq!(der, leaf, "the leaf the server sent");
-        assert_eq!(trust, Trust::FirstUse);
-        assert_eq!(t.view.committed_url(), None, "nothing committed");
-
-        step("pinned: it loads, and the state says how it was accepted (S9)");
-        pin.set(PinLookup::Pinned(myxterm_webview::policy::sha256(&der)));
-        t.view.load(&turl);
-        let s = t.title("secure", "secure");
-        assert_eq!(s.trust, Some(myxterm_webview::Accepted::Pinned));
-
-        step("an untrusted part from another host isn't covered by the pin (M11)");
-        t.view.load(&format!("{turl}mixed"));
-        t.wait(
-            "subresource",
-            |e| matches!(e, Event::SubresourceCertificate { host } if host == "localhost"),
-        );
-        t.title("mixed page", "secure2");
-        assert!(!t.log.iter().any(|e| matches!(e, Event::Certificate { .. })));
-
-        step("https → http on the same host is stopped (W5)");
-        t.view.load(&format!("{turl}down"));
-        t.wait(
-            "downgrade",
-            |e| matches!(e, Event::Stopped(Stop::Downgrade { host, .. }) if host == "127.0.0.1"),
-        );
-
-        step("another certificate on that host:port: refused, no accept-once");
-        let mut other = myxterm_webview::policy::sha256(&der);
-        other[0] ^= 0xff;
-        pin.set(PinLookup::Pinned(other));
-        let mut c = Page::new(&turl, {
-            let p = pin.clone();
-            Box::new(move |_, _| p.get())
-        });
-        c.view.load(&turl);
-        c.wait("changed", |e| {
-            matches!(
-                e,
-                Event::Certificate {
-                    trust: Trust::Changed,
-                    ..
-                }
-            )
-        });
-        drop(c);
-        drop(t);
-
-        step(
-            "a pin lookup that panics: the load is cancelled, the page says it broke, the process lives (R2)",
-        );
-        let mut bad = Page::new(&turl, Box::new(|_, _| panic!("test: the pin store broke")));
-        bad.view.load(&turl);
-        bad.until("crashed", |s| s.crashed);
-        assert!(
-            !bad.log
-                .iter()
-                .any(|e| matches!(e, Event::Certificate { .. })),
-            "no card from a broken lookup"
-        );
-        assert_eq!(bad.view.committed_url(), None, "nothing loaded");
-        drop(bad);
-        let mut after = Page::new(&format!("{base}/"), Box::new(|_, _| PinLookup::None));
-        after.view.load(&format!("{base}/"));
-        after.title("the next page loads", "Home");
-        drop(after);
-
         step("two pages don't share cookies (W8)");
-        let mut a = Page::new(&format!("{base}/"), Box::new(|_, _| PinLookup::None));
+        let mut a = Page::new(&format!("{base}/"));
         a.view.load(&format!("{base}/setcookie"));
         a.title("set", "set");
         a.view.load(&format!("{base}/showcookie"));
         a.title("has", "has");
-        let mut b = Page::new(&format!("{base}/"), Box::new(|_, _| PinLookup::None));
+        let mut b = Page::new(&format!("{base}/"));
         b.view.load(&format!("{base}/showcookie"));
         b.title("none", "none");
         drop(a);
@@ -1026,7 +839,7 @@ mod mac {
         let mut pages = Vec::new();
         for n in [1usize, 8] {
             while pages.len() < n {
-                let mut p = Page::new(&format!("{base}/"), Box::new(|_, _| PinLookup::None));
+                let mut p = Page::new(&format!("{base}/"));
                 p.view.load(&format!("{base}/poll"));
                 p.title("poll", "poll");
                 pages.push(p);

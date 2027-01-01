@@ -78,6 +78,16 @@ MyXterm project" line (Apache-2.0 section 4(b)).
    digits. Unit test
    (`myxterm_alt_code_tests`, Windows CI): which presses count.
 
+6. **`src/directx_renderer.rs`, `src/window.rs`, `Cargo.toml`: WebView2 composition views**. The Windows renderer
+   accepts a `ICoreWebView2CompositionController` through GPUI's native-view API, assigns it a visual from GPUI's own
+   DirectComposition device, and updates the visual and controller bounds from each painted view. It hides the
+   controller when the view is absent from the scene (for example while a blocking sign-in card is visible), and
+   removes the visual when the view is detached. The WebView2 composition controller is passed through the
+   `gpui::NativeView` pointer contract; callers must keep it alive while the native-view handle is attached. Browser
+   mouse and wheel input is forwarded to the composition controller, including the correct screen-to-client
+   conversion for wheel coordinates. WebView2 keeps keyboard focus through its controller; the view is hidden when
+   it is not present in the painted scene.
+
 ## Re-vendoring
 
 When GPUI's revision changes in `apps/desktop/Cargo.toml`: set `ZED_REV` in `scripts/vendor/gpui_windows.env`, copy the

@@ -62,6 +62,7 @@ windows = { version = "0.62", features = [
     "UI_ViewManagement",
     "Wdk_System_SystemServices",
     "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Direct2D_Common",
     "Win32_Graphics_Direct3D_Fxc",
     "Win32_Graphics_DirectComposition",
     "Win32_Graphics_DirectManipulation",
@@ -85,6 +86,7 @@ windows = { version = "0.62", features = [
     "Win32_UI_Input_Pointer",
 ] }
 windows-core = "0.62"
+webview2-com-sys = "0.39.1"
 windows-numerics = "0.3"
 windows-registry = "0.6.0"
 

@@ -2,7 +2,7 @@
 name = "myxterm-webview"
 version = "0.1.0"
 publish = false
-description = "MyXterm web sessions in a tab (PROTO-008): the system web engine (WKWebView on macOS) behind a small safe API, its navigation, certificate and dialog policy, and the cap on live pages. Its only unsafe is the WebKit calls in src/mac.rs"
+description = "MyXterm web sessions in a tab (PROTO-008): the system web engine (WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux X11) behind a small safe API, its navigation and dialog policy, and the cap on live pages."
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -21,18 +21,24 @@ myxterm-sessions = { path = "../sessions" }
 gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 # The bounded queue of page events to the tab (runtime-agnostic; already in the graph through futures).
 futures-channel = "0.3"
-# The leaf certificate's SHA-256, compared with the pin (already in the graph).
-sha2 = "0.10"
+[target.'cfg(target_os = "linux")'.dependencies]
+libloading = "0.8"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+raw-window-handle = "0.6"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_DirectComposition",
+    "Win32_System_Com",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.62"
+webview2-com-sys = "0.39.1"
 
 # WebKit through the Objective-C runtime, as GPUI's own native_view example does (already in the graph through GPUI).
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 block2 = "0.6"
-
-[dev-dependencies]
-# The engine test's self-signed HTTPS server (W4 against the real engine); both already in the graph.
-rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
-rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
 
 [[test]]
 # A real WKWebView on the main thread against a loopback HTTP server (macOS only; does nothing elsewhere).

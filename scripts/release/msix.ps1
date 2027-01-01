@@ -65,6 +65,7 @@ $stage = Join-Path $Work 'stage'
 New-Item -ItemType Directory -Force $stage | Out-Null
 $files = [ordered]@{
   'myxterm.exe'             = 'myxterm.exe'
+  'WebView2Loader.dll'      = 'WebView2Loader.dll'
   'myxterm-rdp-engine.exe'  = 'myxterm-rdp-engine.exe'
   'myxterm-vnc-engine.exe'  = 'myxterm-vnc-engine.exe'
   'myxterm-admin-shell.exe' = 'myxterm-admin-shell.exe'

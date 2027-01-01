@@ -2676,7 +2676,6 @@ dependencies = [
 [[package]]
 name = "gpui_linux"
 version = "0.1.0"
-source = "git+https://github.com/zed-industries/zed?rev=46375fbf64574f01dc08fd2d2998aa7bbb7f0377#46375fbf64574f01dc08fd2d2998aa7bbb7f0377"
 dependencies = [
  "accesskit",
  "accesskit_unix",
@@ -2883,6 +2882,7 @@ dependencies = [
  "scheduler",
  "smallvec",
  "uuid",
+ "webview2-com-sys",
  "windows 0.62.2",
  "windows-core 0.62.2",
  "windows-numerics 0.3.1",
@@ -5047,11 +5047,13 @@ dependencies = [
  "block2 0.6.2",
  "futures-channel",
  "gpui",
+ "libloading",
  "myxterm-sessions",
  "objc2 0.6.5",
- "rcgen",
- "rustls",
- "sha2 0.10.9",
+ "raw-window-handle",
+ "webview2-com-sys",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
 ]
 
 [[package]]
@@ -8831,6 +8833,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "293198dcebfb821155b5092ab94b5a82ff180eddd7241df3bd6e66a4ffd1a585"
 dependencies = [
  "rustls-pki-types",
+]
+
+[[package]]
+name = "webview2-com-sys"
+version = "0.39.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b3a07132775117d6065853d9d1178157b8c90e228de47129d6bce2c7edebedfb"
+dependencies = [
+ "thiserror 2.0.21",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
 ]
 
 [[package]]

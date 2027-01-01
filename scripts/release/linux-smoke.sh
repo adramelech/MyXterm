@@ -35,7 +35,7 @@ apt-get update -qq
 # What a desktop session has before MyXterm is installed. Mesa brings the software Vulkan and GL drivers (no GPU here).
 apt-get install -y -qq --no-install-recommends \
   xvfb x11-utils xkb-data mesa-vulkan-drivers libgl1-mesa-dri libegl1 libgl1 \
-  libxkbcommon0 libxcb1 libx11-xcb1 libfontconfig1 libfreetype6 libwayland-client0 libvulkan1 \
+  libxkbcommon0 libxcb1 libx11-xcb1 libfontconfig1 libfreetype6 libgtk-3-0t64 libwayland-client0 libvulkan1 \
   fonts-dejavu-core ca-certificates > /dev/null
 if [ "${SMOKE_GDB:-0}" = 1 ]; then apt-get install -y -qq --no-install-recommends gdb > /dev/null; fi
 extra=${SMOKE_EXTRA_PACKAGES:-}

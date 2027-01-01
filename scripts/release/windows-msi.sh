@@ -18,6 +18,7 @@ bin=${2:?} repo=${3:?} out=${4:?}
 wixbin="$(cygpath -u "${WIX:-C:\\Program Files (x86)\\WiX Toolset v3.14\\}")/bin"
 ls -l "$wixbin/candle.exe" "$wixbin/light.exe" > /dev/null
 test -f "$bin/myxterm.exe" || { echo "::error::no myxterm.exe in $bin"; exit 1; }
+test -f "$bin/WebView2Loader.dll" || { echo "::error::no WebView2Loader.dll in $bin"; exit 1; }
 test -f "$bin/myxterm-admin-shell.exe" || { echo "::error::no myxterm-admin-shell.exe in $bin"; exit 1; }
 xserver=no
 if [ -f "$bin/myxterm-xserver.exe" ]; then xserver=yes; test -f "$bin/X-SERVER-NOTICES.txt" || { echo "::error::no X-SERVER-NOTICES.txt in $bin"; exit 1; }; fi

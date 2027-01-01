@@ -9,6 +9,7 @@
 | Tango `utilities-terminal` icon | public domain | the AppImage only (its file icon) | from the Tango Desktop Project's icon theme, released into the public domain; a placeholder until MyXterm has its own logo |
 | Rust standard library (`std`, `core`, `alloc` and the crates they are built from) | MIT OR Apache-2.0 (used under Apache-2.0) | linked into `myxterm`, `myxterm-vnc-engine` and `myxterm-rdp-engine` | © The Rust Project contributors (rust-lang.org); the Apache-2.0 text is in the crates section below |
 | Microsoft Visual C++ runtime (static) | Microsoft Visual Studio licence terms (redistributable code) | linked into the Windows binaries only | so the program starts on a Windows without the Visual C++ redistributable |
+| Microsoft WebView2Loader.dll | Microsoft Edge WebView2 SDK/runtime redistribution terms ([official distribution guidance](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution)) | beside `myxterm.exe` in Windows `.zip`, `.msi`, and `.msix` packages | the loader is redistributed unmodified from the x64 WebView2 SDK assets in `webview2-com-sys`; the Evergreen WebView2 Runtime remains installed and serviced by Microsoft |
 
 Used from the user's own system, and not part of any package: the ALSA library, `libasound.so.2` (LGPL-2.1-or-later,
 alsa-project.org). No package of MyXterm contains it or any part of its source; MyXterm holds only the declarations of

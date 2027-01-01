@@ -1,0 +1,547 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index a91818a..1520ad6 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,12 +1,12 @@
+ [package]
+ name = "gpui_linux"
+ version = "0.1.0"
+-edition.workspace = true
+-publish.workspace = true
++edition = "2024"
++publish = false
+ license = "Apache-2.0"
+ 
+-[lints]
+-workspace = true
++[lints.rust]
++unexpected_cfgs = { level = "allow" }
+ 
+ [lib]
+ path = "src/gpui_linux.rs"
+@@ -134,3 +134,40 @@ gpui = { workspace = true, features = ["test-support"] }
+ 
+ [package.metadata.cargo-shear]
+ ignored = ["scap"]
++
++# Modified by MyXterm: the vendored Linux backend is built outside the Zed workspace.
++[workspace]
++resolver = "2"
++
++[workspace.package]
++edition = "2024"
++publish = false
++
++[workspace.lints.rust]
++unexpected_cfgs = { level = "allow" }
++
++[workspace.dependencies]
++accesskit = { version = "0.24.0", features = ["enumn"] }
++accesskit_unix = "0.22"
++anyhow = "1.0.86"
++ashpd = { version = "0.13", default-features = false, features = ["async-io", "inhibit", "open_uri", "file_chooser", "settings"] }
++bytemuck = "1"
++collections = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++futures = "0.3.34"
++gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", default-features = false }
++gpui_util = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++gpui_wgpu = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++http_client = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++libc = "0.2"
++log = { version = "0.4", default-features = false, features = ["std"] }
++notify-rust = "4"
++oo7 = { git = "https://github.com/zed-industries/oo7", rev = "731c1215edb6905876c6137ab300428c7b8d7c13", version = "0.6", default-features = false }
++parking_lot = "0.12.1"
++raw-window-handle = "0.6"
++scap = { git = "https://github.com/zed-industries/scap", rev = "b5c86ec58dd4b6b7732bf6ac8be03d6b1f190a82", default-features = false, package = "zed-scap", version = "0.0.8-zed" }
++smallvec = { version = "1.6", features = ["union", "const_new"] }
++smol = "2.0"
++strum = { version = "0.28", features = ["derive"] }
++url = "2.2"
++uuid = { version = "1.1", features = ["serde"] }
++xkbcommon = { version = "0.8", default-features = false }
+diff --git a/src/linux/platform.rs b/src/linux/platform.rs
+index ed77695..426404c 100644
+--- a/src/linux/platform.rs
++++ b/src/linux/platform.rs
+@@ -1330,9 +1330,11 @@ pub(super) fn get_xkb_compose_state(cx: &xkb::Context) -> Option<xkb::compose::S
+ }
+ 
+ #[cfg(any(feature = "wayland", feature = "x11"))]
++#[allow(dead_code)]
+ pub(super) const PIPE_READ_TIMEOUT: Duration = Duration::from_secs(4);
+ 
+ #[cfg(any(feature = "wayland", feature = "x11"))]
++#[allow(dead_code)]
+ pub(super) fn read_fd_with_timeout(
+     mut fd: filedescriptor::FileDescriptor,
+     timeout: Duration,
+diff --git a/src/linux/x11/client.rs b/src/linux/x11/client.rs
+index 1a5fc8f..fee6fa2 100644
+--- a/src/linux/x11/client.rs
++++ b/src/linux/x11/client.rs
+@@ -185,7 +185,7 @@ pub struct X11ClientState {
+     pub(crate) loop_handle: LoopHandle<'static, ()>,
+     /// Long-lived sources this client registered on the loop, removed when its
+     /// [`X11Connection`] drops.
+-    registrations: Vec<RegistrationToken>,
++    pub(crate) registrations: Vec<RegistrationToken>,
+     /// The environment this connection was made in, without its activation token.
+     graphical_environment: GraphicalEnvironment,
+ 
+diff --git a/src/linux/x11/window.rs b/src/linux/x11/window.rs
+index fc280b8..6d8d044 100644
+--- a/src/linux/x11/window.rs
++++ b/src/linux/x11/window.rs
+@@ -3,8 +3,9 @@ use x11rb::connection::RequestConnection;
+ 
+ use crate::linux::X11ClientStatePtr;
+ use gpui::{
+-    AnyWindowHandle, Bounds, Decorations, DevicePixels, ForegroundExecutor, GpuSpecs, Modifiers,
+-    Pixels, PlatformAtlas, PlatformDisplay, PlatformInput, PlatformInputHandler, PlatformWindow,
++    AnyWindowHandle, Bounds, Decorations, DevicePixels, ForegroundExecutor, GpuSpecs, KeyDownEvent,
++    Keystroke, Modifiers, Pixels, PlatformAtlas, PlatformDisplay, PlatformInput,
++    PlatformInputHandler, PlatformWindow,
+     Point, PromptButton, PromptLevel, RequestFrameOptions, ResizeEdge, ScaledPixels, Scene, Size,
+     Tiling, WindowAppearance, WindowBackgroundAppearance, WindowBounds, WindowControlArea,
+     WindowDecorations, WindowKind, WindowParams, WindowVisibility, popup::PopupNotSupportedError,
+@@ -31,8 +32,176 @@ use x11rb::{
+ 
+ use std::{
+     cell::RefCell, ffi::c_void, fmt::Display, num::NonZeroU32, ptr::NonNull, rc::Rc, sync::Arc,
++    time::Duration,
+ };
+ 
++// Modified by MyXterm for the built-in X11 web page.
++#[link(name = "gtk-3")]
++unsafe extern "C" {
++    fn gtk_widget_get_window(widget: *mut c_void) -> *mut c_void;
++    fn gtk_widget_get_scale_factor(widget: *mut c_void) -> i32;
++    fn gtk_widget_show(widget: *mut c_void);
++    fn gtk_widget_hide(widget: *mut c_void);
++    fn gtk_widget_grab_focus(widget: *mut c_void) -> i32;
++    fn gtk_bin_get_child(container: *mut c_void) -> *mut c_void;
++    fn gtk_window_present(window: *mut c_void);
++    fn gtk_window_move(window: *mut c_void, x: i32, y: i32);
++    fn gtk_window_resize(window: *mut c_void, width: i32, height: i32);
++    fn gtk_events_pending() -> i32;
++    fn gtk_main_iteration_do(blocking: i32) -> i32;
++}
++
++#[link(name = "gdk-3")]
++unsafe extern "C" {
++    fn gdk_x11_window_get_xid(window: *mut c_void) -> u32;
++    fn gdk_keyval_name(keyval: u32) -> *const i8;
++    fn gdk_keyval_to_unicode(keyval: u32) -> u32;
++}
++
++#[link(name = "gobject-2.0")]
++unsafe extern "C" {
++    fn g_signal_connect_data(
++        instance: *mut c_void,
++        signal: *const i8,
++        callback: Option<unsafe extern "C" fn()>,
++        data: *mut c_void,
++        destroy: Option<unsafe extern "C" fn(*mut c_void, *mut c_void)>,
++        flags: u32,
++    ) -> u64;
++}
++
++thread_local! {
++    static GTK_EVENT_PUMP_REGISTERED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
++}
++
++#[derive(Clone, Copy)]
++struct AttachedNativeView {
++    id: gpui::NativeViewId,
++    widget: *mut c_void,
++}
++
++struct NativeViewAttachment {
++    views: std::rc::Weak<RefCell<Vec<AttachedNativeView>>>,
++    id: gpui::NativeViewId,
++}
++
++struct NativeViewSignalData {
++    callbacks: std::rc::Weak<RefCell<Callbacks>>,
++    id: gpui::NativeViewId,
++}
++
++#[repr(C)]
++struct GdkEventKey {
++    event_type: i32,
++    window: *mut c_void,
++    send_event: i8,
++    _padding: [u8; 3],
++    time: u32,
++    state: u32,
++    keyval: u32,
++    length: i32,
++    string: *const i8,
++    hardware_keycode: u16,
++    group: u8,
++    is_modifier: i32,
++}
++
++unsafe extern "C" fn drop_native_view_signal_data(data: *mut c_void, _: *mut c_void) {
++    if !data.is_null() {
++        unsafe { drop(Box::from_raw(data.cast::<NativeViewSignalData>())) };
++    }
++}
++
++unsafe extern "C" fn native_view_focus_in(
++    _: *mut c_void,
++    _: *mut c_void,
++    data: *mut c_void,
++) -> i32 {
++    let data = unsafe { &*data.cast::<NativeViewSignalData>() };
++    let Some(callbacks) = data.callbacks.upgrade() else {
++        return 0;
++    };
++    if let Some(callback) = callbacks.borrow_mut().native_view_focused.as_mut() {
++        callback(data.id);
++    }
++    0
++}
++
++unsafe extern "C" fn native_view_key_down(
++    _: *mut c_void,
++    event: *mut GdkEventKey,
++    data: *mut c_void,
++) -> i32 {
++    if event.is_null() {
++        return 0;
++    }
++    let event = unsafe { &*event };
++    let key_name = unsafe { gdk_keyval_name(event.keyval) };
++    if key_name.is_null() {
++        return 0;
++    }
++    let name = unsafe { std::ffi::CStr::from_ptr(key_name) }.to_string_lossy();
++    let unicode = unsafe { gdk_keyval_to_unicode(event.keyval) };
++    let character = char::from_u32(unicode).filter(|ch| !ch.is_control());
++    let modifiers = Modifiers {
++        shift: event.state & (1 << 0) != 0,
++        control: event.state & (1 << 2) != 0,
++        alt: event.state & (1 << 3) != 0,
++        platform: event.state & (1 << 6) != 0,
++        function: false,
++    };
++    let key = if let Some(ch) = character {
++        if ch.is_ascii_alphabetic() {
++            ch.to_ascii_lowercase().to_string()
++        } else {
++            ch.to_string()
++        }
++    } else {
++        match name.as_ref() {
++            "Return" | "KP_Enter" => "enter".to_owned(),
++            "Escape" => "escape".to_owned(),
++            "BackSpace" => "backspace".to_owned(),
++            "Tab" | "ISO_Left_Tab" => "tab".to_owned(),
++            "Left" => "left".to_owned(),
++            "Right" => "right".to_owned(),
++            "Up" => "up".to_owned(),
++            "Down" => "down".to_owned(),
++            "space" => "space".to_owned(),
++            other => other.to_ascii_lowercase().replace('_', "-"),
++        }
++    };
++    let key_char = (!modifiers.control && !modifiers.alt && !modifiers.platform)
++        .then(|| character.map(|ch| ch.to_string()))
++        .flatten();
++    let key_event = KeyDownEvent {
++        keystroke: Keystroke {
++            modifiers,
++            key,
++            key_char,
++        },
++        is_held: false,
++        prefer_character_input: false,
++    };
++    let data = unsafe { &*data.cast::<NativeViewSignalData>() };
++    let Some(callbacks) = data.callbacks.upgrade() else {
++        return 0;
++    };
++    callbacks
++        .borrow_mut()
++        .key_down_before_native_view
++        .as_mut()
++        .is_some_and(|callback| callback(key_event)) as i32
++}
++
++impl Drop for NativeViewAttachment {
++    fn drop(&mut self) {
++        if let Some(views) = self.views.upgrade() {
++            views.borrow_mut().retain(|view| view.id != self.id);
++        }
++    }
++}
++
++
+ use super::{X11Display, XINPUT_ALL_DEVICE_GROUPS, XINPUT_ALL_DEVICES};
+ 
+ x11rb::atom_manager! {
+@@ -254,6 +423,8 @@ pub struct Callbacks {
+     close: Option<Box<dyn FnOnce()>>,
+     appearance_changed: Option<Box<dyn FnMut()>>,
+     button_layout_changed: Option<Box<dyn FnMut()>>,
++    native_view_focused: Option<Box<dyn FnMut(gpui::NativeViewId)>>,
++    key_down_before_native_view: Option<Box<dyn FnMut(KeyDownEvent) -> bool>>,
+ }
+ 
+ pub struct X11WindowState {
+@@ -318,6 +489,7 @@ pub(crate) struct X11WindowStatePtr {
+     pub(crate) callbacks: Rc<RefCell<Callbacks>>,
+     xcb: Rc<XCBConnection>,
+     pub(crate) x_window: xproto::Window,
++    native_views: Rc<RefCell<Vec<AttachedNativeView>>>,
+ }
+ 
+ impl rwh::HasWindowHandle for RawWindow {
+@@ -963,6 +1135,7 @@ impl X11Window {
+             callbacks: Rc::new(RefCell::new(Callbacks::default())),
+             xcb: xcb.clone(),
+             x_window,
++            native_views: Rc::new(RefCell::new(Vec::new())),
+         };
+ 
+         let state = ptr.state.borrow_mut();
+@@ -971,6 +1144,92 @@ impl X11Window {
+         Ok(Self(ptr))
+     }
+ 
++    fn ensure_gtk_event_pump(&self) {
++        let already = GTK_EVENT_PUMP_REGISTERED.with(|registered| registered.replace(true));
++        if already {
++            return;
++        }
++        let Some(client) = self.0.state.borrow().client.get_client() else {
++            GTK_EVENT_PUMP_REGISTERED.with(|registered| registered.set(false));
++            return;
++        };
++        let loop_handle = client.0.borrow().loop_handle.clone();
++        match loop_handle.insert_source(
++            calloop::timer::Timer::from_duration(Duration::from_millis(16)),
++            |_, _, _| {
++                let mut count = 0;
++                unsafe {
++                    while count < 128 && gtk_events_pending() != 0 {
++                        gtk_main_iteration_do(0);
++                        count += 1;
++                    }
++                    if count == 0 {
++                        gtk_main_iteration_do(0);
++                    }
++                }
++                calloop::timer::TimeoutAction::ToDuration(Duration::from_millis(16))
++            },
++        ) {
++            Ok(token) => client.0.borrow_mut().registrations.push(token),
++            Err(error) => {
++                GTK_EVENT_PUMP_REGISTERED.with(|registered| registered.set(false));
++                log::error!("Could not integrate the GTK event loop with GPUI: {error:?}");
++            }
++        }
++    }
++
++    fn update_native_views(&self, scene: &Scene) {
++        let (root, hidden) = {
++            let state = self.0.state.borrow();
++            (
++                state.x_root_window,
++                state.visibility == WindowVisibility::Hidden,
++            )
++        };
++        let views = self.0.native_views.borrow().clone();
++        for attached in views {
++            let Some(view) = (!hidden)
++                .then(|| scene.native_views.iter().find(|view| view.id == attached.id))
++                .flatten()
++            else {
++                unsafe { gtk_widget_hide(attached.widget) };
++                continue;
++            };
++            let bounds = view.bounds.intersect(&view.content_mask.bounds);
++            if bounds.is_empty() {
++                unsafe { gtk_widget_hide(attached.widget) };
++                continue;
++            }
++            let x = bounds.origin.x.0.round() as i32;
++            let y = bounds.origin.y.0.round() as i32;
++            let width = bounds.size.width.0.ceil().max(1.0) as i32;
++            let height = bounds.size.height.0.ceil().max(1.0) as i32;
++            let Ok(point) = get_reply(
++                || "X11 TranslateCoordinates for native view failed.",
++                self.0.xcb.translate_coordinates(
++                    self.0.x_window,
++                    root,
++                    x.clamp(i16::MIN as i32, i16::MAX as i32) as i16,
++                    y.clamp(i16::MIN as i32, i16::MAX as i32) as i16,
++                ),
++            ) else {
++                unsafe { gtk_widget_hide(attached.widget) };
++                continue;
++            };
++            let top = attached.widget;
++            unsafe {
++                let gtk_scale = gtk_widget_get_scale_factor(top).max(1);
++                gtk_window_move(
++                    top,
++                    i32::from(point.dst_x) / gtk_scale,
++                    i32::from(point.dst_y) / gtk_scale,
++                );
++                gtk_window_resize(top, (width / gtk_scale).max(1), (height / gtk_scale).max(1));
++                gtk_widget_show(top);
++            }
++        }
++    }
++
+     fn set_wm_hints<C: Display + Send + Sync + 'static, F: FnOnce() -> C>(
+         &self,
+         failure_context: F,
+@@ -1740,6 +1999,40 @@ impl PlatformWindow for X11Window {
+         self.0.callbacks.borrow_mut().active_status_change = Some(callback);
+     }
+ 
++    fn set_focused_native_view(&self, id: Option<gpui::NativeViewId>) {
++        if let Some(widget) = id.and_then(|id| {
++            self.0
++                .native_views
++                .borrow()
++                .iter()
++                .find(|view| view.id == id)
++                .map(|view| view.widget)
++        }) {
++            unsafe {
++                gtk_window_present(widget);
++                let child = gtk_bin_get_child(widget);
++                if !child.is_null() {
++                    gtk_widget_grab_focus(child);
++                }
++            }
++        } else {
++            let _ = self.0.xcb.set_input_focus(
++                xproto::InputFocus::PARENT,
++                self.0.x_window,
++                x11rb::CURRENT_TIME,
++            );
++            xcb_flush(&self.0.xcb);
++        }
++    }
++
++    fn on_native_view_focused(&self, callback: Box<dyn FnMut(gpui::NativeViewId)>) {
++        self.0.callbacks.borrow_mut().native_view_focused = Some(callback);
++    }
++
++    fn on_key_down_before_native_view(&self, callback: Box<dyn FnMut(KeyDownEvent) -> bool>) {
++        self.0.callbacks.borrow_mut().key_down_before_native_view = Some(callback);
++    }
++
+     fn on_visibility_change(&self, callback: Box<dyn FnMut(WindowVisibility)>) {
+         self.0.callbacks.borrow_mut().visibility_change = Some(callback);
+     }
+@@ -1780,8 +2073,8 @@ impl PlatformWindow for X11Window {
+     }
+ 
+     fn draw(&self, scene: &Scene) {
+-        let mut inner = self.0.state.borrow_mut();
+-        let inner = &mut *inner;
++        let mut state = self.0.state.borrow_mut();
++        let inner = &mut *state;
+         let Some(renderer) = &mut inner.renderer else {
+             return;
+         };
+@@ -1811,6 +2104,92 @@ impl PlatformWindow for X11Window {
+         if renderer.needs_redraw() {
+             inner.force_render_after_recovery = true;
+         }
++
++        drop(state);
++        self.update_native_views(scene);
++    }
++
++    // Modified by MyXterm: Linux native views are GTK windows tracked beside the GPUI X11 window.
++    unsafe fn attach_native_view(
++        &self,
++        id: gpui::NativeViewId,
++        view: NonNull<c_void>,
++    ) -> Option<Box<dyn std::any::Any>> {
++        self.ensure_gtk_event_pump();
++        let widget = view.as_ptr();
++        let gdk_window = unsafe { gtk_widget_get_window(widget) };
++        if gdk_window.is_null() {
++            return None;
++        }
++        let window = unsafe { gdk_x11_window_get_xid(gdk_window) };
++        if window == 0 {
++            return None;
++        }
++        let transient_result = self
++            .0
++            .xcb
++            .change_property32(
++                xproto::PropMode::REPLACE,
++                window,
++                xproto::AtomEnum::WM_TRANSIENT_FOR,
++                xproto::AtomEnum::WINDOW,
++                &[self.0.x_window],
++            )
++            .map_err(|_| ())
++            .and_then(|cookie| cookie.check().map_err(|_| ()));
++        if transient_result.is_err() {
++            log::warn!("Could not attach the GTK web page to its MyXterm window");
++        }
++        let signal_data = || {
++            Box::into_raw(Box::new(NativeViewSignalData {
++                callbacks: Rc::downgrade(&self.0.callbacks),
++                id,
++            }))
++            .cast::<c_void>()
++        };
++        let focus_callback = unsafe {
++            std::mem::transmute::<
++                unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void) -> i32,
++                unsafe extern "C" fn(),
++            >(native_view_focus_in)
++        };
++        unsafe {
++            g_signal_connect_data(
++                widget,
++                c"focus-in-event".as_ptr(),
++                Some(focus_callback),
++                signal_data(),
++                Some(drop_native_view_signal_data),
++                0,
++            );
++        }
++        let child = unsafe { gtk_bin_get_child(widget) };
++        if !child.is_null() {
++            let key_callback = unsafe {
++                std::mem::transmute::<
++                    unsafe extern "C" fn(*mut c_void, *mut GdkEventKey, *mut c_void) -> i32,
++                    unsafe extern "C" fn(),
++                >(native_view_key_down)
++            };
++            unsafe {
++                g_signal_connect_data(
++                    child,
++                    c"key-press-event".as_ptr(),
++                    Some(key_callback),
++                    signal_data(),
++                    Some(drop_native_view_signal_data),
++                    0,
++                );
++            }
++        }
++        self.0
++            .native_views
++            .borrow_mut()
++            .push(AttachedNativeView { id, widget });
++        Some(Box::new(NativeViewAttachment {
++            views: Rc::downgrade(&self.0.native_views),
++            id,
++        }))
+     }
+ 
+     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {

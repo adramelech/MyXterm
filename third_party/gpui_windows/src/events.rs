@@ -89,6 +89,9 @@ impl WindowsWindowInner {
         lparam: LPARAM,
     ) -> LRESULT {
         crate::myxterm_caption::trace(handle, msg, wparam, lparam);
+        if let Some(result) = self.forward_webview_mouse(msg, wparam, lparam) {
+            return LRESULT(result);
+        }
         let handled = match msg {
             // `DefWindowProc` answers `MA_NOACTIVATE` for a left click on `HTCAPTION`.
             // The activation is only triggered when `DefWindowProc` handles the following `WM_NCLBUTTONDOWN`.

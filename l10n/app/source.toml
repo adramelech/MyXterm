@@ -2511,6 +2511,11 @@ kind = "plain"
 src = "Couldn't pick a local port for the tunnel: {err}."
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.152530316e35ce82]
+kind = "safety"
+src = "HTTPS · certificate not checked"
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.152986e622d6ce4c]
 kind = "plain"
 ctx = "remote desktop client"
@@ -7125,11 +7130,6 @@ kind = "plain"
 src = "name is too long"
 files = ["apps/desktop/src/rdp_files.rs"]
 
-[msg.39f28d3fb2628089]
-kind = "safety"
-src = "The certificate of {host}:{port} changed"
-files = ["apps/desktop/src/web_tab.rs"]
-
 [msg.39fc06bdd042fb7a]
 kind = "plain"
 ctx = "tab menu"
@@ -7856,11 +7856,6 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "Import from SecureCRT…"
 files = ["apps/desktop/src/palette.rs"]
-
-[msg.4022557e03bcb3b6]
-kind = "plain"
-src = "HTTPS · trusted by this computer"
-files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.4023581cc1b9dd97]
 kind = "plain"
@@ -9486,12 +9481,6 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "This tab uses the system's ssh. MyXterm sees only what ssh prints in the terminal, not its steps or their times."
 files = ["apps/desktop/src/conn_details_view.rs"]
-
-[msg.4bfed6e8412f5080]
-kind = "button"
-ctx = "web certificate"
-src = "Cancel"
-files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.4c00009cf3eb3215]
 kind = "plain"
@@ -12172,11 +12161,6 @@ kind = "plain"
 src = "tmux sessions can be listed in an SSH tab."
 files = ["apps/desktop/src/tmux_view.rs"]
 
-[msg.61ee5e5e0e2220b9]
-kind = "safety"
-src = "You trusted another certificate for this host and port. The page wasn't loaded: someone may be intercepting the connection. If the device really got a new certificate, remove its old entry from cert_pins.txt in MyXterm's data folder, then load the page again."
-files = ["apps/desktop/src/web_tab.rs"]
-
 [msg.61f3a3d1bcda62df]
 kind = "plain"
 src_one = "{n} selected session no longer exists and is skipped."
@@ -13590,11 +13574,6 @@ kind = "plain"
 src = "Commands are kept in the audit log as plain text for 90 days, and commands can carry secrets."
 files = ["apps/desktop/src/agents_page.rs"]
 
-[msg.6de3d61aac3e8c97]
-kind = "safety"
-src = "{host}:{port} has a certificate this computer doesn't trust"
-files = ["apps/desktop/src/web_tab.rs"]
-
 [msg.6e13b322a85c6774]
 kind = "plain"
 src = "{v} available"
@@ -14547,11 +14526,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
 files = ["apps/desktop/src/session_editor.rs"]
-
-[msg.75a640848416df4f]
-kind = "plain"
-src = "A part of this page from {host} was blocked: its certificate isn't trusted."
-files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.75a9de220b530b75]
 kind = "plain"
@@ -16621,11 +16595,6 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "{what} · Stop"
 files = ["apps/desktop/src/rdp_view/folders.rs"]
-
-[msg.8612356af813cdbb]
-kind = "safety"
-src = "A certificate is already trusted for {host}:{port}. MyXterm doesn't replace it from here."
-files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.86190a9d9a36f00e]
 kind = "plain"
@@ -21883,11 +21852,6 @@ kind = "plain"
 src = "This computer is in this team already."
 files = ["apps/desktop/src/teams_words.rs"]
 
-[msg.b0e95058c37adb18]
-kind = "safety"
-src = "The certificate of {host}:{port} can't be checked"
-files = ["apps/desktop/src/web_tab.rs"]
-
 [msg.b0ea8f85813791e9]
 kind = "plain"
 src = "Several items are selected: select just one file to preview"
@@ -22953,11 +22917,6 @@ kind = "plain"
 src = "The host stopped answering."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
-[msg.ba31405f6e17c181]
-kind = "plain"
-src = "HTTPS · the certificate you trusted"
-files = ["apps/desktop/src/web_tab.rs"]
-
 [msg.ba35b74b02c22eab]
 kind = "plain"
 src = "A key that works in every program shows a terminal at the top of the screen with the pointer; the same key hides it. What runs in it goes on while it is hidden. As long as this is on, no other program gets the key. Turned off, the tabs move to the main window."
@@ -23538,11 +23497,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "No default: click a button, or Tab to one and press Enter. Trust and save records this key, and this host then needs no certificate · Esc: cancel"
 files = ["apps/desktop/src/auth_card/authority.rs"]
-
-[msg.be6bda174c957b02]
-kind = "safety"
-src = "Trust this certificate for {host}:{port}"
-files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.be6ce77537857974]
 kind = "plain"
@@ -26373,7 +26327,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 ctx = "data folder"
 src = "no data folder"
-files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/web_tab.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.d3c2677296598103]
 kind = "safety"
@@ -32028,11 +31982,6 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "couldn't create a temporary file"
 files = ["apps/desktop/src/rdp_files.rs"]
-
-[msg.ff203aaae415a12b]
-kind = "safety"
-src = "Check the SHA-256 fingerprint against the device (its console or label) before you trust it. MyXterm then trusts this certificate for {host}:{port} only, and refuses any other one there."
-files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.ff231a11208eddb5]
 kind = "plain"

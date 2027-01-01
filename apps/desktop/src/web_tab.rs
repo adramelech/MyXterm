@@ -1,11 +1,10 @@
 //! A web session in a MyXterm tab (PROTO-008, issue #301; binding review FABLE_WEB_TAB_301, W1–W16; code review
 //! FABLE_WEB_TAB_CODE_404, M1–M11).
 //!
-//! The tab is GPUI: the identity strip (the engine's committed origin, the class plate, the HTTP mark, how the
-//! certificate was accepted, back/forward/reload, Copy address, Copy user), notes, and every card the page can cause
-//! (another host, leaving HTTPS, a JavaScript dialog, HTTP sign-in, the certificate card, a load error). The page
-//! itself is the system engine (`myxterm_webview`), shown through `gpui::NativeView` beneath GPUI, so cards and
-//! toasts draw over it; the card's scrim takes the mouse, so a click beside a card never reaches the page.
+//! The tab is GPUI: the identity strip (the engine's committed origin, the class plate, the HTTP mark, back/forward/
+//! reload, Copy address, Copy user), notes, and every card the page can cause (another host, leaving HTTPS, a
+//! JavaScript dialog, HTTP sign-in, a load error). HTTPS is encrypted, but its server certificate isn't checked.
+//! The page itself is the system engine (`myxterm_webview`), shown through `gpui::NativeView`.
 //!
 //! - A tab starts **cold** ("Load page"); restore, startup, presets and bulk open never load it (W13). A PROD session
 //!   over HTTP takes two presses of Load page, as it takes two presses of Open.
@@ -14,8 +13,8 @@
 //! - Nothing here moves the keyboard on a page event: no load, card or note focuses anything (W3). F6 (or ⌘L / Ctrl+L)
 //!   moves from the page to the front card, or to the strip, and back (M6); Tab cycles inside the card or the strip,
 //!   Esc is Cancel / Stay, Enter acts only on the focused button.
-//! - Where there is no engine (Windows and Linux in this step) the tab says so, with Copy address, and starts no
-//!   program (W12).
+//! - Where there is no engine (Linux Wayland) the tab says so, with Copy address, and starts no program
+//!   (W12).
 //! - At most `myxterm_webview::MAX_LIVE` pages are loaded; the workspace unloads the oldest hidden one (W14).
 
 use crate::remote_view::capture::plain_tab;
@@ -32,17 +31,12 @@ use gpui::{
 use myxterm_l10n::tr;
 use myxterm_sessions::Entry;
 use myxterm_sessions::web::{WebUrl, parse_url};
-use myxterm_tlstrust::{CertInfo, CertPin};
 use myxterm_webview::policy::clean_text;
 use myxterm_webview::{
-    Accepted, Denied, DialogAnswer, DialogKind, Event, LoadError, Origin, PageState, PinLookup,
-    Stop, Trust, WebView,
+    Denied, DialogAnswer, DialogKind, Event, LoadError, Origin, PageState, Stop, WebView,
 };
 use std::collections::VecDeque;
 use std::time::Instant;
-
-/// The pin scope of web pages in the shared pin file (`cert_pins.txt`): host:port pins of web tabs, never RDP's.
-pub(crate) const PIN_SCOPE: &str = "web";
 
 /// Cards waiting at once; more are answered "cancel" at once (CLAUDE.md §4: bounded).
 const MAX_CARDS: usize = 8;
@@ -50,6 +44,8 @@ const MAX_CARDS: usize = 8;
 const MAX_NOTES: usize = 4;
 /// The identity's longest form in the strip, in characters; a longer host keeps its end (the registrable part).
 const IDENTITY_CHARS: usize = 64;
+/// A remembered HTTP-auth password is wiped if its page doesn't finish the sign-in within two minutes.
+const WEB_AUTH_REMEMBER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
 
 /// The app chords that reach MyXterm before the page sees them (W2): the command palette, new and close tab, moving
 /// between tabs, and the way from the page to the tab's own controls (M6). Nothing else: every other key, Esc
@@ -126,14 +122,8 @@ pub(crate) enum Card {
         realm: String,
         https: bool,
         retry: bool,
-    },
-    Certificate {
-        host: String,
-        port: u16,
-        url: String,
-        info: Box<CertInfo>,
-        trust: Trust,
-        damaged: Option<String>,
+        rememberable: bool,
+        remember: bool,
     },
     Error {
         text: String,
@@ -158,13 +148,14 @@ pub(crate) enum CardStop {
     Prompt,
     User,
     Password,
+    Remember,
     Cancel,
     Extra,
     Mute,
     Ok,
 }
 
-/// The card's stops in Tab order. The first-use certificate card starts on Cancel (see [`Card::entry_stop`]).
+/// The card's stops in Tab order.
 fn card_stops(card: &Card, mute: bool) -> Vec<CardStop> {
     use CardStop::*;
     match card {
@@ -186,24 +177,20 @@ fn card_stops(card: &Card, mute: bool) -> Vec<CardStop> {
             v.push(Ok);
             v
         }
-        Card::Auth { .. } => vec![User, Password, Cancel, Ok],
-        Card::Certificate { trust, .. } => {
-            if *trust == Trust::FirstUse {
-                vec![Cancel, Ok]
+        Card::Auth { rememberable, .. } => {
+            if *rememberable {
+                vec![User, Password, Remember, Cancel, Ok]
             } else {
-                vec![Cancel]
+                vec![User, Password, Cancel, Ok]
             }
         }
     }
 }
 
 impl Card {
-    /// Where the keyboard lands when it comes to this card: a safe place (Cancel on a certificate card, no default).
+    /// Where the keyboard lands when it comes to this card.
     fn entry_stop(&self, mute: bool) -> CardStop {
-        match self {
-            Card::Certificate { .. } => CardStop::Cancel,
-            _ => card_stops(self, mute)[0],
-        }
+        card_stops(self, mute)[0]
     }
 }
 
@@ -236,11 +223,23 @@ pub(crate) enum Page {
 /// Boxed so a cold tab stays small.
 pub(crate) struct LiveSlot(Live);
 
+/// A web password stays in zeroizing memory until the page finishes the sign-in navigation. It is never written for a
+/// refused password or a cancelled load.
+struct PendingAuthRemember {
+    id: u64,
+    host: String,
+    port: u16,
+    username: String,
+    password: myxterm_vault::Secret,
+    commits: u64,
+}
+
 /// The focus handles of the tab's own controls (M6).
 struct Handles {
     cancel: FocusHandle,
     extra: FocusHandle,
     mute: FocusHandle,
+    remember: FocusHandle,
     ok: FocusHandle,
     back: FocusHandle,
     forward: FocusHandle,
@@ -257,6 +256,7 @@ impl Handles {
             cancel: h(),
             extra: h(),
             mute: h(),
+            remember: h(),
             ok: h(),
             back: h(),
             forward: h(),
@@ -282,6 +282,7 @@ pub(crate) struct WebTab {
     focus: FocusHandle,
     handles: Handles,
     cards: VecDeque<Card>,
+    pending_auth_remember: Vec<PendingAuthRemember>,
     notes: Vec<Note>,
     /// What the engine last said the page is (M4).
     state: PageState,
@@ -356,6 +357,7 @@ impl WebTab {
             focus: cx.focus_handle(),
             handles: Handles::new(cx),
             cards: VecDeque::new(),
+            pending_auth_remember: Vec::new(),
             notes: Vec::new(),
             state: PageState::default(),
             title: String::new(),
@@ -518,13 +520,11 @@ impl WebTab {
         let Some(home) = Origin::of(&url.url) else {
             return;
         };
-        let pins: myxterm_webview::PinFn = Box::new(pin_lookup);
         #[cfg(not(test))]
-        let made =
-            WebView::new(myxterm_webview::Config { home, pins }).map(|(w, rx)| (w, Some(rx)));
+        let made = WebView::new(myxterm_webview::Config { home }).map(|(w, rx)| (w, Some(rx)));
         #[cfg(test)]
         let made: Result<_, myxterm_webview::Unsupported> = {
-            let _ = (home, pins);
+            let _ = home;
             let (w, log) = WebView::fake();
             self.log = Some(log);
             Ok((w, None::<futures::channel::mpsc::Receiver<Event>>))
@@ -671,17 +671,25 @@ impl WebTab {
     pub(crate) fn on_event(&mut self, ev: Event, window: &mut Window, cx: &mut Context<Self>) {
         let _ = window;
         match ev {
-            Event::Changed => self.read_state(),
-            Event::Failed(e) => {
+            Event::Changed => {
+                let was_loading = self.state.loading;
                 self.read_state();
-                let cert = self.cards.iter().any(|c| matches!(c, Card::Certificate { .. }));
-                if !e.cancelled() && !cert {
+                if was_loading && !self.state.loading {
+                    self.remember_auth_after_load(cx);
+                }
+            }
+            Event::Failed(e) => {
+                self.pending_auth_remember.clear();
+                self.read_state();
+                if !e.cancelled() {
                     self.cards.retain(|c| !matches!(c, Card::Error { .. }));
                     let text = load_error_text(&e, &self.host_label());
                     self.push_card(Card::Error { text });
                 }
             }
-            Event::Stopped(stop) => match stop {
+            Event::Stopped(stop) => {
+                self.pending_auth_remember.clear();
+                match stop {
                 Stop::Scheme(s) => self.note(Note::Text(scheme_note(&s))),
                 Stop::Invalid => self.note(Note::Text(
                     tr!("Blocked an address that isn't valid (a user name in it, or a hidden character).").into(),
@@ -696,24 +704,8 @@ impl WebTab {
                 }
                 // Only a user's click reaches us (script pop-ups are dropped by the engine): each is offered.
                 Stop::NewWindow { url, .. } => self.note(Note::Popup { url }),
-            },
-            Event::Certificate { host, port, url, der, trust, reason } => {
-                let damaged = (trust == Trust::Damaged).then(|| {
-                    match crate::rdp_view::pins_path() {
-                        Some(p) => crate::rdp_view::pin_in_scope(&p, PIN_SCOPE, &host, port)
-                            .err()
-                            .unwrap_or_default(),
-                        None => String::new(),
-                    }
-                });
-                let info = Box::new(myxterm_tlstrust::describe(&der, clean_text(&reason, 200)));
-                self.cards.retain(|c| !matches!(c, Card::Certificate { .. } | Card::Error { .. }));
-                self.push_card(Card::Certificate { host, port, url, info, trust, damaged });
+                }
             }
-            Event::SubresourceCertificate { host } => self.note(Note::Text(tr!(
-                "A part of this page from {host} was blocked: its certificate isn't trusted.",
-                host = clean_text(&host, 80)
-            ))),
             Event::Dialog { id, kind, text, origin } => {
                 self.dialogs_seen = self.dialogs_seen.saturating_add(1);
                 if let DialogKind::Prompt { default } = &kind {
@@ -728,6 +720,10 @@ impl WebTab {
                 });
             }
             Event::Auth { id, host, port, realm, https, retry } => {
+                if retry {
+                    // WebKit reports a rejected answer as a retry challenge. Never retain or reuse that password.
+                    self.pending_auth_remember.clear();
+                }
                 // M5: the session's user name is offered only to the session's own host and port.
                 let own = self
                     .home()
@@ -738,14 +734,25 @@ impl WebTab {
                 {
                     self.auth_user.update(cx, |i, cx| i.set_text(&u, cx));
                 }
+                let lookup_user = self.auth_user.read(cx).text();
                 self.push_card(Card::Auth {
                     id,
-                    host,
+                    host: host.clone(),
                     port,
                     realm: clean_text(&realm, 120),
                     https,
                     retry,
+                    rememberable: https && self.state.loading,
+                    remember: false,
                 });
+                if https
+                    && !retry
+                    && self.cards.iter().any(|card| {
+                        matches!(card, Card::Auth { id: card_id, .. } if *card_id == id)
+                    })
+                {
+                    self.load_saved_auth(id, host, port, lookup_user, cx);
+                }
             }
             Event::SignInRefused { host, proxy } => self.note(Note::Text(if proxy {
                 tr!("A proxy asked for a sign-in: refused. Web tabs don't sign in to proxies.").into()
@@ -768,6 +775,89 @@ impl WebTab {
             })),
         }
         cx.notify();
+    }
+
+    /// Looks up a single saved HTTP-auth credential for this exact HTTPS host and port. The password is only placed
+    /// into MyXterm's secure field; the user still presses Sign in, which is important because this webview doesn't
+    /// authenticate server certificates.
+    fn load_saved_auth(
+        &self,
+        id: u64,
+        host: String,
+        port: u16,
+        expected_user: String,
+        cx: &mut Context<Self>,
+    ) {
+        let generation = self.generation;
+        let rx = crate::vault_io::spawn(move || read_saved_web_auth(&host, port, &expected_user));
+        cx.spawn(async move |this, cx| {
+            let Some((username, password)) = rx.await.ok().flatten() else {
+                return;
+            };
+            let _ = this.update(cx, |tab, cx| {
+                if tab.generation != generation
+                    || !matches!(tab.cards.front(), Some(Card::Auth { id: front, .. }) if *front == id)
+                {
+                    return;
+                }
+                let current_user = tab.auth_user.read(cx).text();
+                if (!current_user.is_empty() && current_user != username)
+                    || !tab.auth_pass.read(cx).is_empty()
+                {
+                    return;
+                }
+                if current_user.is_empty() {
+                    tab.auth_user.update(cx, |input, cx| input.set_text(&username, cx));
+                }
+                tab.auth_pass
+                    .update(cx, |input, cx| input.set_from_secret(&password, cx));
+            });
+        })
+        .detach();
+    }
+
+    /// A successful top-level navigation settles the held secret into the OS credential store. The host and port must
+    /// still match the committed page; a failed or redirected sign-in is discarded.
+    fn remember_auth_after_load(&mut self, cx: &mut Context<Self>) {
+        let Some(origin) = self.committed() else {
+            self.pending_auth_remember.clear();
+            return;
+        };
+        let commits = self.state.commits;
+        let completed: Vec<_> = std::mem::take(&mut self.pending_auth_remember)
+            .into_iter()
+            .filter(|p| {
+                p.commits < commits
+                    && p.host.eq_ignore_ascii_case(&origin.host)
+                    && p.port == origin.port
+            })
+            .collect();
+        if completed.is_empty() {
+            return;
+        }
+        let rx = crate::vault_io::spawn(move || {
+            completed
+                .into_iter()
+                .map(save_web_auth_password)
+                .collect::<Vec<_>>()
+        });
+        cx.spawn(async move |this, cx| {
+            let saved = rx
+                .await
+                .ok()
+                .unwrap_or_else(|| vec![Err(crate::vault_io::lost().to_string())]);
+            let store_name = crate::credentials_view::store_name();
+            let mut messages = Vec::with_capacity(saved.len());
+            for result in saved {
+                let (message, _) = myxterm_vault::remember::notice(&result, store_name);
+                messages.push(message);
+            }
+            let _ = this.update(cx, |tab, cx| {
+                tab.note(Note::Text(messages.join(" ")));
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// The file input's picker: ours, titled with the host (and PROD) (W7).
@@ -869,14 +959,34 @@ impl WebTab {
                     w.answer_dialog(id, answer);
                 }
             }
-            Card::Auth { id, .. } => {
+            Card::Auth {
+                id,
+                host,
+                port,
+                https,
+                remember,
+                ..
+            } => {
                 let user = self.auth_user.read(cx).text();
                 let pass = self.auth_pass.update(cx, |p, cx| p.take_zeroizing(cx));
                 // M5: nothing typed for one sign-in waits in the field for the next one.
                 self.auth_user.update(cx, |i, cx| i.set_text("", cx));
+                let pending =
+                    (ok && https && remember && !user.trim().is_empty() && !pass.is_empty()).then(
+                        || PendingAuthRemember {
+                            id,
+                            host,
+                            port,
+                            username: user.trim().to_string(),
+                            password: myxterm_vault::Secret::from_slice(pass.as_bytes()),
+                            commits: self.state.commits,
+                        },
+                    );
+                let mut accepted = false;
                 if let Some(w) = self.web() {
                     if ok && !user.trim().is_empty() {
                         w.answer_auth(id, Some((user.trim(), pass.as_str())));
+                        accepted = true;
                     } else {
                         w.answer_auth(id, None);
                         self.note(Note::Text(
@@ -884,25 +994,22 @@ impl WebTab {
                         ));
                     }
                 }
-            }
-            Card::Certificate {
-                host,
-                port,
-                url,
-                info,
-                trust,
-                ..
-            } => {
-                // First use only: a changed or unreadable pin has no accept path here (W4).
-                if ok && trust == Trust::FirstUse {
-                    match trust_first_use(&host, port, info.sha256) {
-                        Ok(()) => {
-                            if let Some(w) = self.web() {
-                                w.load(&url);
-                            }
-                        }
-                        Err(text) => self.note(Note::Text(text)),
+                if accepted && let Some(pending) = pending {
+                    let pending_id = pending.id;
+                    if self.pending_auth_remember.len() >= MAX_CARDS {
+                        self.pending_auth_remember.remove(0);
                     }
+                    self.pending_auth_remember.push(pending);
+                    cx.spawn(async move |this, cx| {
+                        cx.background_executor()
+                            .timer(WEB_AUTH_REMEMBER_TIMEOUT)
+                            .await;
+                        let _ = this.update(cx, |tab, _| {
+                            tab.pending_auth_remember
+                                .retain(|pending| pending.id != pending_id);
+                        });
+                    })
+                    .detach();
                 }
             }
             Card::Error { .. } | Card::Crashed => {
@@ -1005,6 +1112,7 @@ impl WebTab {
             CardStop::Prompt => self.prompt.read(cx).focus_handle(cx),
             CardStop::User => self.auth_user.read(cx).focus_handle(cx),
             CardStop::Password => self.auth_pass.read(cx).focus_handle(cx),
+            CardStop::Remember => self.handles.remember.clone(),
             CardStop::Cancel => self.handles.cancel.clone(),
             CardStop::Extra => self.handles.extra.clone(),
             CardStop::Mute => self.handles.mute.clone(),
@@ -1123,9 +1231,36 @@ impl WebTab {
         if (on_card || on_strip) && k.key == "tab" && plain_tab(&k.modifiers) {
             self.tab_action(k.modifiers.shift, window, cx);
             cx.stop_propagation();
+        } else if on_card
+            && self.focused_card_stop(window, cx) == Some(CardStop::Remember)
+            && !k.modifiers.modified()
+            && k.key == "space"
+        {
+            self.toggle_auth_remember(cx);
+            window.prevent_default();
+            cx.stop_propagation();
+        } else if on_card
+            && self.focused_card_stop(window, cx) == Some(CardStop::Remember)
+            && !k.modifiers.modified()
+            && k.key == "enter"
+        {
+            window.prevent_default();
+            cx.stop_propagation();
         } else if on_card && k.key == "escape" && !k.modifiers.modified() {
             self.answer(false, window, cx);
             cx.stop_propagation();
+        }
+    }
+
+    fn toggle_auth_remember(&mut self, cx: &mut Context<Self>) {
+        if let Some(Card::Auth {
+            remember,
+            rememberable: true,
+            ..
+        }) = self.cards.front_mut()
+        {
+            *remember = !*remember;
+            cx.notify();
         }
     }
 }
@@ -1168,35 +1303,71 @@ fn load_error_text(e: &LoadError, host: &str) -> String {
     clean_text(&e.text, 300)
 }
 
-/// The pin of host:port in the web scope.
-fn pin_lookup(host: &str, port: u16) -> PinLookup {
-    let Some(path) = crate::rdp_view::pins_path() else {
-        return PinLookup::None;
-    };
-    match crate::rdp_view::pin_in_scope(&path, PIN_SCOPE, host, port) {
-        Ok(Some(p)) => PinLookup::Pinned(p),
-        Ok(None) => PinLookup::None,
-        Err(_) => PinLookup::Damaged,
+/// A stored web password is scoped to the exact `host:port` string, never a wildcard or a sibling port. Ambiguous
+/// matches are left for the user to enter manually.
+fn read_saved_web_auth(
+    host: &str,
+    port: u16,
+    expected_user: &str,
+) -> Option<(String, myxterm_vault::Secret)> {
+    let endpoint = format!("{host}:{port}");
+    let store = crate::ssh_tab::opened_store().ok()?;
+    let mut found = None;
+    for row in store
+        .list()
+        .iter()
+        .filter(|row| row.kind == myxterm_vault::Kind::Password && !row.asks_first())
+    {
+        if row.provider.is_some() {
+            continue;
+        }
+        let details = match store.details(&row.id) {
+            Ok(details) => details,
+            Err(_) => continue,
+        };
+        let Some(username) = details.username.as_deref() else {
+            continue;
+        };
+        if details.source.is_some()
+            || details.hosts.len() != 1
+            || !details.hosts[0].eq_ignore_ascii_case(&endpoint)
+            || (!expected_user.is_empty() && username != expected_user)
+        {
+            continue;
+        }
+        if found.is_some() {
+            return None;
+        }
+        found = Some(row.id.clone());
     }
+    let id = found?;
+    let release = store.release_for_host(&id, &endpoint).ok()?;
+    Some((release.username?, release.secret))
 }
 
-/// Stores a first-use pin; never replaces one (a changed certificate has no path here).
-fn trust_first_use(host: &str, port: u16, sha256: [u8; 32]) -> Result<(), String> {
-    let path = crate::rdp_view::pins_path()
-        .ok_or_else(|| tr!(ctx = "data folder", "no data folder").to_string())?;
-    let saved = myxterm_tlstrust::pins::PinStore::open(&path)
-        .and_then(|mut s| s.insert_new(PIN_SCOPE, host, port, CertPin(sha256)))
-        .map_err(|e| e.to_string())?;
-    if saved {
-        Ok(())
-    } else {
-        Err(tr!(
-            safety,
-            "A certificate is already trusted for {host}:{port}. MyXterm doesn't replace it from here.",
-            host = host,
-            port = port
-        ))
+/// Writes one explicitly selected password after the web server accepted the sign-in. Its exact host and port are the
+/// entire scope; no site data, cookies, or unencrypted HTTP passwords are saved.
+fn save_web_auth_password(pending: PendingAuthRemember) -> Result<(String, String), String> {
+    let endpoint = format!("{}:{}", pending.host, pending.port);
+    let label = myxterm_vault::credentials::default_label(
+        Some(&pending.username),
+        &pending.host,
+        Some(pending.port),
+    );
+    let held = myxterm_vault::remember::Held::new(
+        pending.password,
+        Some(&pending.username),
+        &endpoint,
+        &label,
+        false,
+    );
+    let _one_at_a_time = crate::vault_io::write_lock();
+    let mut store = crate::credentials_view::open_store()?;
+    let (id, label) = held.store(&mut store).map_err(|error| error.to_string())?;
+    if let Ok(details) = store.details(&id) {
+        crate::vault_io::remember_details(&details);
     }
+    Ok((id, label))
 }
 
 // --------------------------------------------------------------------------------------------------- render
@@ -1232,16 +1403,6 @@ impl WebTab {
         };
         let (back, fwd) = (self.state.can_go_back, self.state.can_go_forward);
         let off = self.off_host();
-        let certificate = match (https && live && committed.is_some(), self.state.trust) {
-            (false, _) => None,
-            (true, Some(Accepted::System)) => {
-                Some(tr!("HTTPS · trusted by this computer").to_string())
-            }
-            (true, Some(Accepted::Pinned)) => {
-                Some(tr!("HTTPS · the certificate you trusted").to_string())
-            }
-            (true, None) => Some("HTTPS".to_string()),
-        };
         div()
             .id("web-strip")
             .h(px(size::IDENTITY_STRIP))
@@ -1285,14 +1446,12 @@ impl WebTab {
                     self.prod,
                 )))
             })
-            .when_some(certificate, |d, t| {
-                d.child(
-                    div()
-                        .flex_none()
-                        .whitespace_nowrap()
-                        .text_color(c(color::TEXT_TERTIARY))
-                        .child(t),
-                )
+            .when(https && live && committed.is_some(), |d| {
+                d.child(crate::workspace::plate(
+                    tr!(safety, "HTTPS · certificate not checked").into(),
+                    if self.prod { color::PROD } else { color::WARN },
+                    self.prod,
+                ))
             })
             .when(!live, |d| {
                 d.child(
@@ -1569,84 +1728,95 @@ impl WebTab {
                         ),
                 )
             }
-            Card::Auth { host, port, realm, https, retry, .. } => frame(
-                tr!("Sign in to {host}:{port}", host = host, port = port),
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_3()
-                    .when(!realm.is_empty(), |d| {
-                        d.child(text(tr!("The server says: {realm}", realm = realm)))
-                    })
-                    .when(*retry, |d| {
-                        d.child(chrome::note(tr!("The user name or password was refused."), color::ERROR))
-                    })
-                    .when(!https, |d| {
-                        d.child(chrome::note(
-                            tr!(safety, "This sign-in travels unencrypted (HTTP)."),
-                            if self.prod { color::PROD } else { color::WARN },
-                        ))
-                    })
-                    .child(self.auth_user.clone())
-                    .child(self.auth_pass.clone())
-                    .child(chrome::note(tr!("MyXterm doesn't save this password."), color::TEXT_TERTIARY))
-                    .child(
-                        row()
-                            .child(btn("web-card-cancel", tr!(ctx = "web", "Cancel").into(), ButtonKind::Secondary, false, f_cancel, cx))
-                            .child(btn("web-card-ok", tr!("Sign in").into(), ButtonKind::Secondary, true, f_ok, cx)),
-                    ),
-            ),
-            Card::Certificate { host, port, info, trust, damaged, .. } => {
-                let (title, body, accept) = match trust {
-                    Trust::FirstUse => (
-                        tr!(safety, "{host}:{port} has a certificate this computer doesn't trust", host = host, port = port),
-                        tr!(
-                            safety,
-                            "Check the SHA-256 fingerprint against the device (its console or label) before you trust it. MyXterm then trusts this certificate for {host}:{port} only, and refuses any other one there.",
-                            host = host,
-                            port = port
-                        ),
-                        true,
-                    ),
-                    Trust::Changed => (
-                        tr!(safety, "The certificate of {host}:{port} changed", host = host, port = port),
-                        tr!(
-                            safety,
-                            "You trusted another certificate for this host and port. The page wasn't loaded: someone may be intercepting the connection. If the device really got a new certificate, remove its old entry from cert_pins.txt in MyXterm's data folder, then load the page again."
-                        )
-                        .to_string(),
-                        false,
-                    ),
-                    Trust::Damaged | Trust::Accept => (
-                        tr!(safety, "The certificate of {host}:{port} can't be checked", host = host, port = port),
-                        damaged.clone().unwrap_or_default(),
-                        false,
-                    ),
-                };
-                // M7: the PROD plate only for a PROD session, as on every other card.
+            Card::Auth {
+                host,
+                port,
+                realm,
+                https,
+                retry,
+                rememberable,
+                remember,
+                ..
+            } => {
+                let user = self.auth_user.read(cx).text();
+                let remember_label = tr!(
+                    "Remember this password in the {store} as \u{201c}{label}\u{201d} (stored only after a successful sign-in)",
+                    store = crate::credentials_view::store_name(),
+                    label = myxterm_vault::credentials::default_label(
+                        (!user.is_empty()).then_some(user.as_str()),
+                        host,
+                        Some(*port)
+                    )
+                );
                 frame(
-                    title,
+                    tr!("Sign in to {host}:{port}", host = host, port = port),
                     div()
                         .flex()
                         .flex_col()
                         .gap_3()
-                        .child(text(body))
-                        .child(crate::rdp_view::RdpView::cert_lines(info))
+                        .when(!realm.is_empty(), |d| {
+                            d.child(text(tr!("The server says: {realm}", realm = realm)))
+                        })
+                        .when(*retry, |d| {
+                            d.child(chrome::note(tr!("The user name or password was refused."), color::ERROR))
+                        })
+                        .when(*https, |d| {
+                            d.child(chrome::note(
+                                tr!(safety, "HTTPS · certificate not checked"),
+                                if self.prod { color::PROD } else { color::WARN },
+                            ))
+                        })
+                        .when(!https, |d| {
+                            d.child(chrome::note(
+                                tr!(safety, "This sign-in travels unencrypted (HTTP)."),
+                                if self.prod { color::PROD } else { color::WARN },
+                            ))
+                        })
+                        .child(self.auth_user.clone())
+                        .child(self.auth_pass.clone())
+                        .when(*rememberable, |d| {
+                            let on = *remember;
+                            d.child(
+                                crate::workspace::focusable_flat(div().id("web-auth-remember"))
+                                    .track_focus(&h(CardStop::Remember))
+                                    .role(gpui::Role::CheckBox)
+                                    .aria_label(remember_label.clone())
+                                    .aria_toggled(if on { gpui::Toggled::True } else { gpui::Toggled::False })
+                                    .flex()
+                                    .items_center()
+                                    .gap_2()
+                                    .min_h(px(24.0))
+                                    .px_1()
+                                    .rounded(px(size::R_SM))
+                                    .cursor_pointer()
+                                    .on_click(cx.listener(|tab, event: &gpui::ClickEvent, _, cx| {
+                                        if let gpui::ClickEvent::Keyboard(key) = event
+                                            && key.button == gpui::KeyboardButton::Enter
+                                        {
+                                            return;
+                                        }
+                                        tab.toggle_auth_remember(cx);
+                                    }))
+                                    .child(crate::auth_card::check_mark(on))
+                                    .child(
+                                        div()
+                                            .min_w_0()
+                                            .text_size(px(size::UI_SECONDARY))
+                                            .text_color(c(color::TEXT))
+                                            .child(remember_label.clone()),
+                                    ),
+                            )
+                        })
+                        .when(!rememberable, |d| {
+                            d.child(chrome::note(
+                                tr!("MyXterm doesn't save this password."),
+                                color::TEXT_TERTIARY,
+                            ))
+                        })
                         .child(
-                            // No default button (UI_SPEC §5): the keyboard comes to Cancel, Enter acts only on the
-                            // focused button.
                             row()
-                                .child(btn("web-card-cancel", tr!(button, ctx = "web certificate", "Cancel").into(), ButtonKind::Secondary, false, f_cancel, cx))
-                                .when(accept, |r| {
-                                    r.child(btn(
-                                        "web-card-trust",
-                                        tr!(safety, "Trust this certificate for {host}:{port}", host = host, port = port),
-                                        ButtonKind::Secondary,
-                                        true,
-                                        f_ok,
-                                        cx,
-                                    ))
-                                }),
+                                .child(btn("web-card-cancel", tr!(ctx = "web", "Cancel").into(), ButtonKind::Secondary, false, f_cancel, cx))
+                                .child(btn("web-card-ok", tr!("Sign in").into(), ButtonKind::Secondary, true, f_ok, cx)),
                         ),
                 )
             }
@@ -1780,11 +1950,14 @@ impl Render for WebTab {
         let strip = self.strip(cx);
         let notes = self.notes_rows(cx);
         let card = self.cards.front().cloned().map(|k| self.card_view(&k, cx));
+        // Linux X11 surfaces are separate GTK toplevels. Hide the page while a blocking card is shown so it cannot
+        // cover navigation decision UI.
+        let has_card = card.is_some();
         let page: gpui::AnyElement = match &self.page {
             Page::Live(l) => div()
                 .size_full()
                 .relative()
-                .child(l.0.view.clone())
+                .when(!has_card, |d| d.child(l.0.view.clone()))
                 .when_some(card, |d, card| {
                     d.child(
                         div()
@@ -1914,25 +2087,10 @@ mod tests {
         );
     }
 
-    /// M6: the card's Tab order, and where the keyboard lands (Cancel on a certificate card: no default).
+    /// M6: the card's Tab order and entry point.
     #[test]
     fn card_stops_and_entry() {
         use CardStop::*;
-        let cert = |trust| Card::Certificate {
-            host: "h".into(),
-            port: 443,
-            url: "https://h/".into(),
-            info: Box::new(myxterm_tlstrust::describe(&[], String::new())),
-            trust,
-            damaged: None,
-        };
-        assert_eq!(card_stops(&cert(Trust::FirstUse), false), [Cancel, Ok]);
-        assert_eq!(cert(Trust::FirstUse).entry_stop(false), Cancel);
-        assert_eq!(
-            card_stops(&cert(Trust::Changed), false),
-            [Cancel],
-            "no accept path"
-        );
         let prompt = Card::Dialog {
             id: 1,
             kind: DialogKind::Prompt {
@@ -2044,17 +2202,6 @@ mod tests {
             keystroke: Keystroke::parse(key).expect("key"),
         });
         cx.run_until_parked();
-    }
-
-    fn cert(trust: Trust) -> Event {
-        Event::Certificate {
-            host: "192.0.2.30".into(),
-            port: 443,
-            url: "https://192.0.2.30/".into(),
-            der: vec![1, 2, 3],
-            trust,
-            reason: "not trusted".into(),
-        }
     }
 
     fn drawn(cx: &mut VisualTestContext, id: &'static str) -> Option<gpui::Bounds<gpui::Pixels>> {
@@ -2308,51 +2455,6 @@ mod tests {
         });
     }
 
-    /// W4: a changed certificate has no way to accept it here; a first-use card offers Trust (never by default).
-    #[gpui::test]
-    fn a_changed_certificate_is_refused(cx: &mut TestAppContext) {
-        let (t, cx) = tab(cx, entry("https://192.0.2.30/", Some("lab")));
-        load(&t, cx);
-        let loads = log(&t, cx).loads.len();
-        ev(&t, cert(Trust::Changed), cx);
-        assert!(matches!(
-            t.read_with(cx, |t, _| t.cards().front().cloned()),
-            Some(Card::Certificate {
-                trust: Trust::Changed,
-                ..
-            })
-        ));
-        // A load error from the refused handshake doesn't hide the certificate card.
-        ev(
-            &t,
-            Event::Failed(LoadError {
-                domain: "NSURLErrorDomain".into(),
-                code: -1202,
-                text: "untrusted".into(),
-            }),
-            cx,
-        );
-        assert_eq!(t.read_with(cx, |t, _| t.cards().len()), 1);
-        answer(&t, true, cx);
-        assert_eq!(
-            log(&t, cx).loads.len(),
-            loads,
-            "nothing loads on a changed certificate"
-        );
-    }
-
-    /// M7: the PROD plate on a card only for a PROD session, the certificate card included.
-    #[gpui::test]
-    fn only_a_prod_sessions_cards_carry_the_prod_plate(cx: &mut TestAppContext) {
-        for (env, prod) in [(Some("lab"), false), (Some("prod"), true)] {
-            let (t, cx) = tab(cx, entry("https://192.0.2.30/", env));
-            load(&t, cx);
-            ev(&t, cert(Trust::FirstUse), cx);
-            assert!(drawn(cx, "web-card-cancel").is_some(), "the card is drawn");
-            assert_eq!(drawn(cx, "card-prod-plate").is_some(), prod, "env {env:?}");
-        }
-    }
-
     /// Bounded: at most MAX_CARDS wait; more dialogs are answered "cancel" at once, never left hanging. From the
     /// second dialog, "Stop dialogs from this page" answers them all and mutes the page (S8).
     #[gpui::test]
@@ -2506,20 +2608,16 @@ mod tests {
             },
             cx,
         );
-        ev(&t, cert(Trust::FirstUse), cx);
         engine(&t, cx, |s| s.crashed = true);
         assert!(page_focused(&t, cx), "the keyboard stayed in the page");
         assert_eq!(card_stop(&t, cx), None);
     }
 
-    /// M6: F6 from the page (the native view has the keyboard) reaches the front card, on Cancel for a certificate;
-    /// Tab cycles inside the card; Enter acts only on the focused button; a held Enter can't accept the certificate;
-    /// Esc is Cancel; after the last card the keyboard is back in the page.
+    /// M6: F6 reaches the front card; Tab cycles through its controls and Enter acts only on the focused button.
     #[gpui::test]
     fn the_keyboard_reaches_cards_and_goes_back_to_the_page(cx: &mut TestAppContext) {
         let (t, cx) = tab(cx, entry("https://192.0.2.30/", None));
         load(&t, cx);
-        ev(&t, cert(Trust::FirstUse), cx);
         ev(
             &t,
             Event::Stopped(Stop::OtherHost {
@@ -2529,26 +2627,23 @@ mod tests {
             cx,
         );
         focus_page(&t, cx);
-        // A key released in the card that was pressed in the page clicks nothing (GPUI's keyboard click needs the
-        // press and the release on the same focused control).
+        // A release in the card without a matching press there does nothing.
         cx.simulate_keystrokes("f6");
         cx.run_until_parked();
-        assert_eq!(
-            card_stop(&t, cx),
-            Some(CardStop::Cancel),
-            "certificate: Cancel first"
-        );
+        assert_eq!(card_stop(&t, cx), Some(CardStop::Cancel));
         cx.simulate_keystrokes("tab");
-        assert_eq!(card_stop(&t, cx), Some(CardStop::Ok));
+        assert_eq!(card_stop(&t, cx), Some(CardStop::Extra));
         cx.simulate_event(KeyUpEvent {
             keystroke: Keystroke::parse("enter").expect("key"),
         });
         cx.run_until_parked();
         assert_eq!(
             t.read_with(cx, |t, _| t.cards().len()),
-            2,
-            "a lone release accepts nothing"
+            1,
+            "no unmatched click"
         );
+        cx.simulate_keystrokes("tab");
+        assert_eq!(card_stop(&t, cx), Some(CardStop::Ok));
         cx.simulate_keystrokes("tab");
         assert_eq!(
             card_stop(&t, cx),
@@ -2556,23 +2651,10 @@ mod tests {
             "wraps inside the card"
         );
         press(cx, "enter");
-        assert_eq!(
-            t.read_with(cx, |t, _| t.cards().len()),
-            1,
-            "Enter on Cancel cancels"
-        );
         assert!(
-            log(&t, cx).loads.len() == 1,
-            "nothing trusted, nothing loaded"
+            t.read_with(cx, |t, _| t.cards().is_empty()),
+            "Cancel closes the card"
         );
-        assert_eq!(
-            card_stop(&t, cx),
-            Some(CardStop::Cancel),
-            "the next card's Stay"
-        );
-        cx.simulate_keystrokes("escape");
-        cx.run_until_parked();
-        assert!(t.read_with(cx, |t, _| t.cards().is_empty()), "Esc is Stay");
         assert!(log(&t, cx).allowed.is_empty());
         assert!(page_focused(&t, cx), "back in the page");
     }
@@ -2615,8 +2697,6 @@ mod tests {
         let b = drawn(cx, "web-copy-user").expect("Copy user drawn");
         assert!(b.right() <= px(900.0), "inside the window: {b:?}");
         let events = [
-            cert(Trust::FirstUse),
-            cert(Trust::Changed),
             Event::Stopped(Stop::Downgrade {
                 url: "http://x/".into(),
                 host: host.clone(),

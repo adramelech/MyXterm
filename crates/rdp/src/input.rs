@@ -284,6 +284,11 @@ impl Keyboard {
         Keyboard::default()
     }
 
+    /// A synthetic keep-alive Shift tap is safe only when neither the user nor this pane already holds Shift.
+    pub fn can_keep_alive_shift(&self) -> bool {
+        !self.local.shift && !self.remote.shift && !self.raw_mod(Mod::Shift)
+    }
+
     fn set(out: &mut Vec<Command>, held: &mut bool, want: bool, code: u16) {
         if *held != want {
             *held = want;

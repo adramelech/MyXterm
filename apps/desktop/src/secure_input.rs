@@ -513,6 +513,27 @@ impl SecureInput {
         cx.notify();
     }
 
+    /// Prefills an empty password field from the OS-backed vault without creating an ordinary `String` copy.
+    pub(crate) fn set_from_secret(
+        &mut self,
+        secret: &myxterm_vault::Secret,
+        cx: &mut Context<Self>,
+    ) {
+        if self.buf.is_empty()
+            && let Ok(text) = std::str::from_utf8(secret.expose())
+        {
+            if self.buf.insert(text) {
+                self.dropped = false;
+                cx.notify();
+            } else {
+                // `insert` rejects controls and can accept a prefix; never leave a partial saved password to submit.
+                self.buf.clear();
+                self.dropped = false;
+                cx.notify();
+            }
+        }
+    }
+
     /// Why what the field holds can't be used as it is, whatever it holds: an input method is composing, or text
     /// was dropped. A single-entry form (sign-in card, RDP card) refuses with it; pairs go through
     /// [`Self::check_again`].

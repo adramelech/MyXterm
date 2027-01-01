@@ -2,8 +2,6 @@
 //!
 //! - [`decide`]: whether a navigation goes ahead, decided on the origin (scheme, host, port) with the address rules
 //!   of [`myxterm_sessions::web::parse_url`] (review M7), never by string prefixes.
-//! - [`trust`]: what an untrusted server certificate meets: its pin, a first-use card, or a refusal. A changed
-//!   certificate has no "accept once" anywhere: [`Trust`] has no such case.
 //! - [`LiveSet`]: at most [`MAX_LIVE`] live pages; the oldest page not on screen is unloaded first.
 //! - [`clean_text`]: remote text (page titles, dialog messages, file names) made safe to show.
 
@@ -211,42 +209,6 @@ pub fn decide(s: &mut NavState, url: &str, target: Target) -> Nav {
     Nav::Allow
 }
 
-/// The pin store's answer for a host:port.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PinLookup {
-    None,
-    Pinned([u8; 32]),
-    /// The pin file can't be read: nothing is accepted until it is fixed.
-    Damaged,
-}
-
-/// What a certificate the system doesn't trust meets (tab review W4). A system-trusted one needs no pin.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Trust {
-    /// It is the pinned certificate.
-    Accept,
-    /// No pin yet: the first-use card (no default button). The load is cancelled meanwhile.
-    FirstUse,
-    /// Not the pinned certificate: refused, no "accept once".
-    Changed,
-    Damaged,
-}
-
-pub fn trust(lookup: PinLookup, leaf_sha256: &[u8; 32]) -> Trust {
-    match lookup {
-        PinLookup::None => Trust::FirstUse,
-        PinLookup::Pinned(p) if &p == leaf_sha256 => Trust::Accept,
-        PinLookup::Pinned(_) => Trust::Changed,
-        PinLookup::Damaged => Trust::Damaged,
-    }
-}
-
-/// The SHA-256 of a certificate (DER), as pins store it.
-pub fn sha256(der: &[u8]) -> [u8; 32] {
-    use sha2::Digest as _;
-    sha2::Sha256::digest(der).into()
-}
-
 /// Most live web pages at once (tab review W14: a page costs a content process of 60–150 MB).
 pub const MAX_LIVE: usize = 8;
 
@@ -336,8 +298,8 @@ pub fn clean_text(s: &str, max: usize) -> String {
 }
 
 /// Whether a challenge for `host:port` is for the top-level page's own place (`top`: its host and port, from the
-/// address being loaded or the committed one). A sign-in card, a certificate card and the session's user name are
-/// only ever offered there (review M5, S5).
+/// address being loaded or the committed one). A sign-in card and the session's user name are only ever offered
+/// there (review M5, S5).
 pub fn same_place(top: Option<&(String, u16)>, host: &str, port: u16) -> bool {
     top.is_some_and(|(h, p)| h.eq_ignore_ascii_case(host) && *p == port)
 }
@@ -636,16 +598,6 @@ mod tests {
             decide(&mut s, "mailto:x@y", Target::NewWindow { user: true }),
             Nav::Cancel(Stop::Scheme(_))
         ));
-    }
-
-    #[test]
-    fn pins_accept_only_the_pinned_certificate_and_have_no_accept_once() {
-        let a = sha256(b"leaf a");
-        let b = sha256(b"leaf b");
-        assert_eq!(trust(PinLookup::None, &a), Trust::FirstUse);
-        assert_eq!(trust(PinLookup::Pinned(a), &a), Trust::Accept);
-        assert_eq!(trust(PinLookup::Pinned(a), &b), Trust::Changed);
-        assert_eq!(trust(PinLookup::Damaged, &a), Trust::Damaged);
     }
 
     #[test]

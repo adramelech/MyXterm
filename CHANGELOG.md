@@ -6,6 +6,22 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [1.0.2-rc.2] - 2027-01-01
+
+### Added
+
+- Embedded HTTP/HTTPS tabs using WebView2 on Windows and WebKitGTK on Linux X11.
+- Optional saving of HTTPS HTTP Basic credentials, scoped to the exact host and port; saved credentials are sent only after clicking **Sign in**.
+
+### Changed
+
+- RDP keep-alive now works when its tab or window is inactive, using spaced pointer movement and a balanced Shift pulse while avoiding user-held mouse buttons or Shift.
+
+### Security and testing notes
+
+- Embedded web tabs do not validate server TLS certificates in this test build. Use them only with servers you intend to test.
+- Windows requires the WebView2 Evergreen Runtime. Native Windows WebView2 interaction has not yet been verified. File chooser integration and HTML-form password saving are not supported.
+
 ## [1.0.2-rc.1] - 2026-12-29
 
 ### Added

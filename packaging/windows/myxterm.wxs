@@ -81,6 +81,10 @@
       <Component Id="MyXtermExe" Guid="*" Win64="yes">
         <File Id="MyXtermExeFile" Source="$(var.BinDir)\myxterm.exe" KeyPath="yes" />
       </Component>
+      <!-- WebView2 loader is redistributed by webview2-com-sys and must stay beside myxterm.exe. -->
+      <Component Id="WebView2Loader" Guid="*" Win64="yes">
+        <File Id="WebView2LoaderFile" Source="$(var.BinDir)\WebView2Loader.dll" KeyPath="yes" />
+      </Component>
       <!-- RDP helper (PROTO-003, PR #5): included automatically when the release build produced it
            (the workflow passes -dRdpEngine=yes when target\release\myxterm-rdp-engine.exe exists). -->
       <?if $(var.RdpEngine) = "yes" ?>

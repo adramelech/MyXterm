@@ -53,3 +53,5 @@ gpui_windows = { path = "third_party/gpui_windows" }
 # `public-api-only` (no private names of AppKit) and `no-programs` (starts none). Without them the copy is upstream's code
 # unchanged.
 gpui_macos = { path = "third_party/gpui_macos" }
+# GPUI's Linux X11 backend with the GTK native-view host used by the built-in WebKitGTK page.
+gpui_linux = { path = "third_party/gpui_linux" }

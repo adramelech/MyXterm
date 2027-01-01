@@ -1,4 +1,6 @@
+// Modified by the MyXterm project: composites WebView2 as a DirectComposition visual, see MYXTERM_PATCH.md.
 use std::{
+    cell::Cell,
     ops::Range,
     slice,
     sync::{Arc, OnceLock},
@@ -8,7 +10,7 @@ use anyhow::{Context, Result};
 use gpui_util::ResultExt;
 use windows::{
     Win32::{
-        Foundation::HWND,
+        Foundation::{HWND, RECT},
         Graphics::{
             Direct3D::*,
             Direct3D11::*,
@@ -23,6 +25,9 @@ use windows::{
 use crate::directx_renderer::shader_resources::{RawShaderBytes, ShaderModule, ShaderTarget};
 use crate::*;
 use gpui::*;
+use webview2_com_sys::Microsoft::Web::WebView2::Win32::{
+    ICoreWebView2CompositionController, ICoreWebView2Controller,
+};
 
 pub(crate) const DISABLE_DIRECT_COMPOSITION: &str = "GPUI_DISABLE_DIRECT_COMPOSITION";
 const RENDER_TARGET_FORMAT: DXGI_FORMAT = DXGI_FORMAT_B8G8R8A8_UNORM;
@@ -119,6 +124,185 @@ struct DirectComposition {
     comp_visual: IDCompositionVisual,
 }
 
+/// A WebView2 composition controller embedded in GPUI's DirectComposition tree.
+///
+/// The visual belongs to the same DirectComposition device as GPUI, so cards and other GPUI
+/// content can be rendered above it. WebView2 receives input through its composition controller.
+pub(crate) struct CompositionNativeView {
+    device: IDCompositionDevice,
+    parent_visual: IDCompositionVisual,
+    visual: IDCompositionVisual,
+    composition_controller: ICoreWebView2CompositionController,
+    controller: ICoreWebView2Controller,
+    bounds: Cell<Option<Bounds<ScaledPixels>>>,
+}
+
+impl CompositionNativeView {
+    fn new(
+        composition: &DirectComposition,
+        composition_controller: ICoreWebView2CompositionController,
+    ) -> Result<Self> {
+        let visual = unsafe { composition.comp_device.CreateVisual() }
+            .context("Creating WebView2 DirectComposition visual")?;
+        let controller: ICoreWebView2Controller = composition_controller
+            .cast()
+            .context("Getting WebView2 controller")?;
+        unsafe {
+            composition_controller
+                .SetRootVisualTarget(&visual)
+                .context("Attaching WebView2 visual target")?;
+            composition
+                .comp_visual
+                .AddVisual(&visual, true, None::<&IDCompositionVisual>)
+                .context("Adding WebView2 visual to GPUI")?;
+            controller
+                .SetIsVisible(false)
+                .context("Hiding WebView2 until its native view is painted")?;
+            composition.comp_device.Commit()?;
+        }
+        Ok(Self {
+            device: composition.comp_device.clone(),
+            parent_visual: composition.comp_visual.clone(),
+            visual,
+            composition_controller,
+            controller,
+            bounds: Cell::new(None),
+        })
+    }
+
+    pub(crate) fn update(&self, bounds: Option<Bounds<ScaledPixels>>) -> Result<()> {
+        let Some(bounds) = bounds else {
+            self.bounds.set(None);
+            unsafe { self.controller.SetIsVisible(false) }?;
+            unsafe { self.device.Commit() }?;
+            return Ok(());
+        };
+
+        let left = bounds.origin.x.0;
+        let top = bounds.origin.y.0;
+        let width = bounds.size.width.0.max(1.0);
+        let height = bounds.size.height.0.max(1.0);
+        let rect = RECT {
+            left: left.floor() as i32,
+            top: top.floor() as i32,
+            right: (left + width).ceil() as i32,
+            bottom: (top + height).ceil() as i32,
+        };
+        let clip = windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F {
+            left: 0.0,
+            top: 0.0,
+            right: width,
+            bottom: height,
+        };
+        unsafe {
+            self.controller.SetBounds(rect)?;
+            self.controller.SetIsVisible(true)?;
+            self.visual.SetOffsetX2(left)?;
+            self.visual.SetOffsetY2(top)?;
+            self.visual.SetClip2(&clip)?;
+            self.device.Commit()?;
+        }
+        self.bounds.set(Some(bounds));
+        Ok(())
+    }
+
+    /// Forwards mouse messages only while the page itself is visible. An auth card removes the page's native view from
+    /// the scene, so its clicks stay with GPUI.
+    pub(crate) fn forward_mouse(&self, message: u32, virtual_keys: u32, x: i32, y: i32) -> bool {
+        use webview2_com_sys::Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_MOUSE_EVENT_KIND_HORIZONTAL_WHEEL,
+            COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOWN,
+            COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP,
+            COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_DOWN,
+            COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_UP, COREWEBVIEW2_MOUSE_EVENT_KIND_MOVE,
+            COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOWN,
+            COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_UP, COREWEBVIEW2_MOUSE_EVENT_KIND_WHEEL,
+            COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS,
+        };
+        use windows::Win32::{
+            Foundation::POINT,
+            UI::WindowsAndMessaging::{
+                WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEHWHEEL,
+                WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_RBUTTONDOWN, WM_RBUTTONUP,
+            },
+        };
+
+        let Some(bounds) = self.bounds.get() else {
+            return false;
+        };
+        let left = bounds.origin.x.0.floor() as i32;
+        let top = bounds.origin.y.0.floor() as i32;
+        let right = (bounds.origin.x.0 + bounds.size.width.0).ceil() as i32;
+        let bottom = (bounds.origin.y.0 + bounds.size.height.0).ceil() as i32;
+        let kind = match message {
+            WM_MOUSEMOVE => COREWEBVIEW2_MOUSE_EVENT_KIND_MOVE,
+            WM_LBUTTONDOWN => COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOWN,
+            WM_LBUTTONUP => COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP,
+            WM_RBUTTONDOWN => COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOWN,
+            WM_RBUTTONUP => COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_UP,
+            WM_MBUTTONDOWN => COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_DOWN,
+            WM_MBUTTONUP => COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_UP,
+            WM_MOUSEWHEEL => COREWEBVIEW2_MOUSE_EVENT_KIND_WHEEL,
+            WM_MOUSEHWHEEL => COREWEBVIEW2_MOUSE_EVENT_KIND_HORIZONTAL_WHEEL,
+            _ => return false,
+        };
+        let (x, y) = if matches!(message, WM_MOUSEWHEEL | WM_MOUSEHWHEEL) {
+            let mut parent = HWND::default();
+            let mut point = POINT { x, y };
+            if unsafe { self.controller.ParentWindow(&mut parent) }.is_err()
+                || unsafe { windows::Win32::Graphics::Gdi::ScreenToClient(parent, &mut point) }.0
+                    == 0
+            {
+                return false;
+            }
+            (point.x, point.y)
+        } else {
+            (x, y)
+        };
+        if x < left || y < top || x >= right || y >= bottom {
+            return false;
+        }
+        if matches!(message, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN) {
+            let _ = unsafe {
+                self.controller.MoveFocus(
+                    webview2_com_sys::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC,
+                )
+            };
+        }
+        let point = POINT {
+            x: x - left,
+            y: y - top,
+        };
+        let mouse_data = if matches!(message, WM_MOUSEWHEEL | WM_MOUSEHWHEEL) {
+            ((virtual_keys >> 16) as i16 as i32) as u32
+        } else {
+            0
+        };
+        unsafe {
+            self.composition_controller.SendMouseInput(
+                kind,
+                COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS((virtual_keys & 0xffff) as i32),
+                mouse_data,
+                point,
+            )
+        }
+        .is_ok()
+    }
+}
+
+impl Drop for CompositionNativeView {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = self.controller.SetIsVisible(false);
+            let _ = self
+                .composition_controller
+                .SetRootVisualTarget(None::<&windows::core::IUnknown>);
+            let _ = self.parent_visual.RemoveVisual(&self.visual);
+            let _ = self.device.Commit();
+        }
+    }
+}
+
 impl DirectXRendererDevices {
     pub(crate) fn new(
         directx_devices: &DirectXDevices,
@@ -199,6 +383,17 @@ impl DirectXRenderer {
 
     pub(crate) fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {
         self.atlas.clone()
+    }
+
+    pub(crate) fn attach_composition_native_view(
+        &self,
+        controller: ICoreWebView2CompositionController,
+    ) -> Result<CompositionNativeView> {
+        let composition = self
+            .direct_composition
+            .as_ref()
+            .context("DirectComposition is unavailable on this Windows version")?;
+        CompositionNativeView::new(composition, controller)
     }
 
     fn pre_draw(&self, clear_color: &[f32; 4], depth_scale: f32) -> Result<()> {

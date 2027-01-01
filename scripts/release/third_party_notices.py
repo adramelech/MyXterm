@@ -93,7 +93,7 @@ def generate(out: Path, xkb_license: Path) -> None:
         "every package. It covers all platforms at once, so it also names crates that only one platform's build uses.",
         "",
         "Contents: components that are not Rust crates · crates in `myxterm` · crates in `myxterm-vnc-engine` · crates in `myxterm-rdp-engine` · licence",
-        "texts of the font and the bundled libraries.",
+        "texts of the font and bundled Linux libraries, plus Microsoft's WebView2 redistribution terms reference.",
         "",
         (ROOT / "packaging/notices/components.md").read_text(encoding="utf-8").strip(),
         "",
@@ -122,6 +122,12 @@ def generate(out: Path, xkb_license: Path) -> None:
         "### libxcb, which libxcb-xkb is part of (X11)",
         "",
         fenced(ROOT / "packaging/licenses/libxcb-COPYING"),
+        "",
+        "### Microsoft WebView2Loader.dll",
+        "",
+        "Redistributed unmodified under Microsoft's WebView2 SDK/runtime redistribution terms. The license and current",
+        "distribution conditions are published in the [WebView2 distribution guidance](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution).",
+        "The Evergreen WebView2 Runtime itself is installed and serviced by Microsoft; MyXterm ships only the loader DLL.",
         "",
     ]
     text = "\n".join(parts)

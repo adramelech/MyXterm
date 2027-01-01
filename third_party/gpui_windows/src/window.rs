@@ -36,6 +36,24 @@ use gpui::*;
 
 pub(crate) struct WindowsWindow(pub Rc<WindowsWindowInner>);
 
+struct AttachedNativeView {
+    id: NativeViewId,
+    composition: CompositionNativeView,
+}
+
+struct NativeViewAttachment {
+    views: Weak<RefCell<Vec<AttachedNativeView>>>,
+    id: NativeViewId,
+}
+
+impl Drop for NativeViewAttachment {
+    fn drop(&mut self) {
+        if let Some(views) = self.views.upgrade() {
+            views.borrow_mut().retain(|view| view.id != self.id);
+        }
+    }
+}
+
 impl std::ops::Deref for WindowsWindow {
     type Target = WindowsWindowInner;
 
@@ -67,6 +85,8 @@ pub struct WindowsWindowState {
     pub direct_manipulation: DirectManipulationHandler,
 
     pub renderer: RefCell<DirectXRenderer>,
+    /// WebView2 composition controllers placed into the same DirectComposition tree as the renderer.
+    native_views: Rc<RefCell<Vec<AttachedNativeView>>>,
     /// Set when the next `draw_window` call must be treated as a forced
     /// render. Used after a GPU device-lost recovery, where the next frame
     /// must both re-enable drawing (via `mark_drawable`) and bypass the GPUI
@@ -181,6 +201,7 @@ impl WindowsWindowState {
             hovered: Cell::new(hovered),
             last_visibility: Cell::new(None),
             renderer: RefCell::new(renderer),
+            native_views: Rc::new(RefCell::new(Vec::new())),
             force_render_pending: Cell::new(false),
             click_state,
             current_cursor: Cell::new(current_cursor),
@@ -258,6 +279,27 @@ impl WindowsWindowState {
 }
 
 impl WindowsWindowInner {
+    /// Gives mouse input in the visible native-view rectangle to WebView2's composition controller.
+    pub(crate) fn forward_webview_mouse(
+        &self,
+        message: u32,
+        wparam: WPARAM,
+        lparam: LPARAM,
+    ) -> Option<isize> {
+        let x = lparam.0 as i16 as i32;
+        let y = (lparam.0 >> 16) as i16 as i32;
+        let views = self.state.native_views.borrow();
+        for attached in views.iter().rev() {
+            if attached
+                .composition
+                .forward_mouse(message, wparam.0 as u32, x, y)
+            {
+                return Some(0);
+            }
+        }
+        None
+    }
+
     /// Whether the window is being presented: shown and not minimized. Windows
     /// has no notification for a window fully covered by other windows, so
     /// that case reports `Visible`.
@@ -1043,6 +1085,50 @@ impl PlatformWindow for WindowsWindow {
             .borrow_mut()
             .draw(scene, self.state.background_appearance.get())
             .log_err();
+        let views = self.state.native_views.borrow();
+        for attached in views.iter() {
+            let painted = scene
+                .native_views
+                .iter()
+                .find(|painted| painted.id == attached.id)
+                .and_then(|painted| {
+                    let clipped = painted.bounds.intersect(&painted.content_mask.bounds);
+                    (!clipped.is_empty() && clipped == painted.bounds).then_some(painted.bounds)
+                });
+            attached
+                .composition
+                .update(painted)
+                .context("positioning a WebView2 native view")
+                .log_err();
+        }
+    }
+
+    // Modified by MyXterm: host WebView2 composition controllers in GPUI's DirectComposition tree.
+    unsafe fn attach_native_view(
+        &self,
+        id: NativeViewId,
+        view: std::ptr::NonNull<std::ffi::c_void>,
+    ) -> Option<Box<dyn std::any::Any>> {
+        let raw = view.as_ptr();
+        let controller = unsafe {
+            <webview2_com_sys::Microsoft::Web::WebView2::Win32::ICoreWebView2CompositionController as windows::core::Interface>::from_raw_borrowed(&raw)
+        }?
+        .clone();
+        let composition = self
+            .state
+            .renderer
+            .borrow()
+            .attach_composition_native_view(controller)
+            .context("attaching WebView2 to DirectComposition")
+            .log_err()?;
+        self.state
+            .native_views
+            .borrow_mut()
+            .push(AttachedNativeView { id, composition });
+        Some(Box::new(NativeViewAttachment {
+            views: Rc::downgrade(&self.state.native_views),
+            id,
+        }))
     }
 
     #[cfg(feature = "test-support")]

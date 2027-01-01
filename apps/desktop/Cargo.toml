@@ -238,7 +238,7 @@ The package is not signed: check it against the SHA256SUMS file of its release."
 # CI). The Vulkan loader, fontconfig and freetype are opened at run time, which shlibdeps cannot see, so they are
 # listed by hand. A Vulkan driver is recommended.
 depends = "$auto, libfontconfig1, libfreetype6, libvulkan1"
-recommends = "mesa-vulkan-drivers | vulkan-icd"
+recommends = "mesa-vulkan-drivers | vulkan-icd, libwebkit2gtk-4.1-0 | libwebkit2gtk-4.0-37"
 assets = [
     ["target/release/myxterm", "usr/bin/", "755"],
     # The RDP helper (PROTO-003): the app looks for it beside its own executable (crates/rdp/src/client.rs).

@@ -9,19 +9,16 @@
 //!   "cancel" and marks the page crashed; it never unwinds into Objective-C (which aborts the process).
 //! - A completion handler WebKit gives us is answered exactly once: held in [`Once`] while the callback runs, then in
 //!   `Shared::pending` under a process-wide id until the tab answers; never called while `pending` is borrowed.
-//! - What the strip shows (the committed address, form post, loading, crashed, title, how the certificate was
-//!   accepted) lives here, in `Shared::core`; events only wake the tab, which reads [`Page::state`] (M4).
-//! - The server-trust check's block captures only two ids; the handler and the certificate wait in `pending` (M2).
+//! - What the strip shows (the committed address, form post, loading, crashed and title) lives here, in `Shared::core`;
+//!   events only wake the tab, which reads [`Page::state`] (M4).
 
 #![allow(unsafe_code)]
 
-use crate::policy::{self, Nav, NavState, Origin, Stop, Target, Trust};
-use crate::{
-    Accepted, Config, Denied, DialogAnswer, DialogKind, Event, LoadError, PageState, Probe,
-};
-use block2::{Block, RcBlock};
+use crate::policy::{self, Nav, NavState, Origin, Stop, Target};
+use crate::{Config, Denied, DialogAnswer, DialogKind, Event, LoadError, PageState, Probe};
+use block2::RcBlock;
 use futures_channel::mpsc;
-use objc2::encode::{Encode, Encoding, RefEncode};
+use objc2::encode::{Encode, Encoding};
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, Bool, ClassBuilder, Sel};
 use objc2::{class, msg_send, sel};
@@ -30,7 +27,7 @@ use std::collections::HashMap;
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr::{self, NonNull};
-use std::rc::{Rc, Weak};
+use std::rc::Rc;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -70,45 +67,7 @@ unsafe impl Encode for CGRect {
     const ENCODING: Encoding = Encoding::Struct("CGRect", &[CGPoint::ENCODING, CGSize::ENCODING]);
 }
 
-/// `SecTrustRef`'s target, so that the runtime's type checks see `^{__SecTrust=}`.
-#[repr(C)]
-struct SecTrust {
-    _p: [u8; 0],
-}
-// SAFETY: an opaque CoreFoundation type, only ever used behind a pointer.
-unsafe impl RefEncode for SecTrust {
-    const ENCODING_REF: Encoding = Encoding::Pointer(&Encoding::Struct("__SecTrust", &[]));
-}
-
-#[repr(C)]
-struct DispatchQueue {
-    _p: [u8; 0],
-}
-
-type TrustCallback = Block<dyn Fn(*mut SecTrust, u8, *mut c_void)>;
-
-#[link(name = "Security", kind = "framework")]
 unsafe extern "C" {
-    fn SecTrustEvaluateAsyncWithError(
-        trust: *mut SecTrust,
-        queue: *const DispatchQueue,
-        result: *const TrustCallback,
-    ) -> i32;
-    fn SecTrustGetCertificateCount(trust: *mut SecTrust) -> isize;
-    fn SecTrustGetCertificateAtIndex(trust: *mut SecTrust, ix: isize) -> *const c_void;
-    fn SecCertificateCopyData(cert: *const c_void) -> *const c_void;
-}
-
-#[link(name = "CoreFoundation", kind = "framework")]
-unsafe extern "C" {
-    fn CFRetain(cf: *const c_void) -> *const c_void;
-    fn CFRelease(cf: *const c_void);
-    fn CFDataGetLength(data: *const c_void) -> isize;
-    fn CFDataGetBytePtr(data: *const c_void) -> *const u8;
-}
-
-unsafe extern "C" {
-    static _dispatch_main_q: DispatchQueue;
     fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
 }
 
@@ -382,24 +341,6 @@ fn next_id() -> u64 {
     NEXT_ID.fetch_add(1, Ordering::Relaxed)
 }
 
-thread_local! {
-    /// The live pages on this (the main) thread, by id: what the server-trust result finds its page by.
-    static PAGES: RefCell<HashMap<u64, Weak<Shared>>> = RefCell::new(HashMap::new());
-}
-
-/// The certificate a server-trust check holds until it is answered; released once, on the main thread.
-struct HeldTrust(*mut SecTrust);
-
-impl Drop for HeldTrust {
-    fn drop(&mut self) {
-        // Null only in this file's unit tests, which never evaluate.
-        if !self.0.is_null() {
-            // SAFETY: retained once in `server_trust`, released once here.
-            unsafe { CFRelease(self.0 as *const c_void) }
-        }
-    }
-}
-
 /// A completion handler WebKit is waiting on.
 enum Pending {
     Alert(Answer<dyn Fn()>),
@@ -407,16 +348,6 @@ enum Pending {
     Prompt(Answer<dyn Fn(*mut AnyObject)>),
     Auth(Answer<dyn Fn(isize, *mut AnyObject)>),
     Files(Answer<dyn Fn(*mut AnyObject)>),
-    Trust(Box<TrustWait>),
-}
-
-struct TrustWait {
-    handler: Answer<dyn Fn(isize, *mut AnyObject)>,
-    trust: HeldTrust,
-    host: String,
-    port: u16,
-    url: String,
-    top: bool,
 }
 
 impl Pending {
@@ -434,14 +365,11 @@ struct Core {
     loading: bool,
     crashed: bool,
     title: String,
-    trust: Option<Accepted>,
     commits: u64,
 }
 
 struct Shared {
-    id: u64,
     nav: RefCell<NavState>,
-    pins: crate::PinFn,
     tx: RefCell<mpsc::Sender<Event>>,
     pending: RefCell<HashMap<u64, Pending>>,
     /// The top-level address being loaded and whether it is a form post.
@@ -449,8 +377,6 @@ struct Shared {
     /// The web view, for reading its committed address and title in callbacks (not retained: the page owns it).
     view: Cell<*mut AnyObject>,
     core: RefCell<Core>,
-    /// How each host:port's certificate was accepted on this page, for the strip (review S9).
-    accepted: RefCell<HashMap<(String, u16), Accepted>>,
     /// A wake-up is queued and the tab hasn't read the state since.
     woken: Cell<bool>,
     notes_left: Cell<u32>,
@@ -624,7 +550,7 @@ extern "C" fn decide_action(
                         answer(POLICY_CANCEL);
                         // A frame's refused scheme is dropped quietly; the top level and pop-ups are reported, all
                         // within the page's note budget: a page looping `location = other-host` can't fill the queue
-                        // and crowd out a certificate card or a load error (recheck RS3).
+                        // and crowd out a load error (recheck RS3).
                         if target != Target::Frame {
                             sh.note(Event::Stopped(stop));
                         }
@@ -723,16 +649,11 @@ extern "C" fn did_commit(this: *mut AnyObject, _: Sel, wv: *mut AnyObject, _nav:
                     .borrow()
                     .as_ref()
                     .is_some_and(|(u, p)| *p && *u == url);
-                let trust = origin
-                    .as_ref()
-                    .filter(|o| o.https)
-                    .and_then(|o| sh.accepted.borrow().get(&(o.host.clone(), o.port)).copied());
                 {
                     let mut c = sh.core.borrow_mut();
                     c.committed = Some(url);
                     c.posted = posted;
                     c.title = title;
-                    c.trust = trust;
                     c.crashed = false;
                     c.commits += 1;
                 }
@@ -892,12 +813,14 @@ unsafe fn challenge_body(
         let top = policy::same_place(sh.top_origin().as_ref(), &host, port);
         match method.as_str() {
             "NSURLAuthenticationMethodServerTrust" => {
-                let trust: *mut SecTrust = msg_send![space, serverTrust];
-                // No trust object: the handler left in `h` answers "cancel" when the callback ends.
-                if !trust.is_null()
-                    && let Some(handler) = h.take()
-                {
-                    server_trust(&sh, trust, host, port, top, handler);
+                // HTTPS stays encrypted, but server identity is deliberately not checked for embedded web pages.
+                let trust: *mut AnyObject = msg_send![space, serverTrust];
+                if trust.is_null() {
+                    answer(CHALLENGE_CANCEL);
+                } else if let Some(handler) = h.take() {
+                    let credential: *mut AnyObject =
+                        msg_send![class!(NSURLCredential), credentialForTrust: trust];
+                    handler.send().call((CHALLENGE_USE, credential));
                 }
             }
             "NSURLAuthenticationMethodHTTPBasic"
@@ -932,196 +855,6 @@ unsafe fn challenge_body(
             }
             _ => answer(CHALLENGE_CANCEL),
         }
-    }
-}
-
-/// What a server-trust result carries: plain data only.
-struct TrustResult {
-    page: u64,
-    id: u64,
-    ok: bool,
-    der: Option<Vec<u8>>,
-    reason: String,
-}
-
-/// The server-trust challenge (W4): the system evaluates (off the main thread, calling back on it); a certificate the
-/// system doesn't trust meets the pin of this host:port. WebKit's handler, the certificate and the host wait in
-/// `pending` under an id (M2).
-fn server_trust(
-    sh: &Rc<Shared>,
-    trust: *mut SecTrust,
-    host: String,
-    port: u16,
-    top: bool,
-    handler: Answer<dyn Fn(isize, *mut AnyObject)>,
-) {
-    let url = sh
-        .loading
-        .borrow()
-        .as_ref()
-        .map(|(u, _)| u.clone())
-        .unwrap_or_default();
-    // SAFETY: the challenge's trust is live for this call; retained here, released once by `HeldTrust`.
-    let held = unsafe {
-        CFRetain(trust as *const c_void);
-        HeldTrust(trust)
-    };
-    let id = next_id();
-    sh.pending.borrow_mut().insert(
-        id,
-        Pending::Trust(Box::new(TrustWait {
-            handler,
-            trust: held,
-            host,
-            port,
-            url,
-            top,
-        })),
-    );
-    let page = sh.id;
-    // The system calls back on the queue the evaluation was started from (it must be the same queue), here the main
-    // one. The block captures two integers: wherever the system drops its copy, nothing else is freed there; the
-    // handler, the certificate and the host are found again by id.
-    let done = RcBlock::new(move |trust: *mut SecTrust, ok: u8, err: *mut c_void| {
-        let answered = catch_unwind(AssertUnwindSafe(|| {
-            // SAFETY: the system passes the trust it evaluated (alive for this call) and a CFError (an NSError) or
-            // null.
-            let (der, reason) = unsafe {
-                (
-                    if ok != 0 { None } else { leaf(trust) },
-                    load_error(err.cast()).text,
-                )
-            };
-            trust_answer(TrustResult {
-                page,
-                id,
-                ok: ok != 0,
-                der,
-                reason,
-            });
-        }));
-        if answered.is_err() {
-            // The handler was already answered "cancel" by its owner's drop; the page says it broke (as `guard`).
-            let page = PAGES.with(|p| p.borrow().get(&page).and_then(Weak::upgrade));
-            if let Some(sh) = page {
-                let _ = catch_unwind(AssertUnwindSafe(|| sh.crashed()));
-            }
-        }
-    });
-    // SAFETY: on the main thread (pages exist only there), with the main queue as the callback queue; the trust is
-    // retained (above); the block is copied by the call.
-    let status =
-        unsafe { SecTrustEvaluateAsyncWithError(trust, &raw const _dispatch_main_q, &*done) };
-    if status != 0 {
-        // Not evaluated: nothing is trusted. The waiting handler is cancelled here, once; if the system calls the
-        // block anyway, it finds nothing under `id`.
-        let p = sh.take(id);
-        if let Some(p) = p {
-            let top = matches!(&p, Pending::Trust(t) if t.top);
-            p.cancel();
-            if top {
-                sh.emit(Event::Failed(LoadError {
-                    domain: "MyXterm".into(),
-                    code: i64::from(status),
-                    text: "The certificate couldn't be checked.".into(),
-                }));
-            }
-        }
-    }
-}
-
-/// On the main thread: the verdict on one server-trust check.
-fn trust_answer(r: TrustResult) {
-    let Some(sh) = PAGES.with(|p| p.borrow().get(&r.page).and_then(Weak::upgrade)) else {
-        return;
-    };
-    let Some(Pending::Trust(t)) = sh.take(r.id) else {
-        return;
-    };
-    // From here on `handler` answers "cancel" if anything below returns or panics before it is sent (R2).
-    let TrustWait {
-        handler,
-        trust,
-        host,
-        port,
-        url,
-        top,
-    } = *t;
-    let (how, refused) = match (r.ok, r.der) {
-        (true, _) => (Some(Accepted::System), None),
-        // No certificate to show: refused, and said plainly (never a "changed" card with nothing in it: M2).
-        (false, None) => (None, None),
-        (false, Some(der)) => {
-            let verdict = policy::trust((sh.pins)(&host, port), &policy::sha256(&der));
-            if verdict == Trust::Accept {
-                (Some(Accepted::Pinned), None)
-            } else {
-                (None, Some((der, verdict)))
-            }
-        }
-    };
-    if let Some(how) = how {
-        // SAFETY: the held trust is live; NSURLCredential copies what it needs.
-        unsafe {
-            let cred: *mut AnyObject =
-                msg_send![class!(NSURLCredential), credentialForTrust: trust.0];
-            handler.send().call((CHALLENGE_USE, cred));
-        }
-        sh.accepted.borrow_mut().insert((host, port), how);
-        return;
-    }
-    drop(handler);
-    match refused {
-        None if top => {
-            sh.emit(Event::Failed(LoadError {
-                domain: "MyXterm".into(),
-                code: 0,
-                text: r.reason,
-            }));
-        }
-        None => {}
-        Some((der, verdict)) if top => {
-            sh.emit(Event::Certificate {
-                host,
-                port,
-                url,
-                der,
-                trust: verdict,
-                reason: r.reason,
-            });
-        }
-        Some(_) => sh.note(Event::SubresourceCertificate { host }),
-    }
-}
-
-/// The leaf certificate's DER.
-///
-/// # Safety
-///
-/// `trust` is a live `SecTrustRef`.
-unsafe fn leaf(trust: *mut SecTrust) -> Option<Vec<u8>> {
-    // SAFETY: as documented; the copied data is released here.
-    unsafe {
-        if trust.is_null() || SecTrustGetCertificateCount(trust) < 1 {
-            return None;
-        }
-        let cert = SecTrustGetCertificateAtIndex(trust, 0);
-        if cert.is_null() {
-            return None;
-        }
-        let data = SecCertificateCopyData(cert);
-        if data.is_null() {
-            return None;
-        }
-        let len = usize::try_from(CFDataGetLength(data)).unwrap_or(0);
-        let p = CFDataGetBytePtr(data);
-        let out = if p.is_null() {
-            Vec::new()
-        } else {
-            std::slice::from_raw_parts(p, len).to_vec()
-        };
-        CFRelease(data);
-        Some(out)
     }
 }
 
@@ -1680,15 +1413,12 @@ impl Page {
             return Err("WebKit couldn't be loaded".into());
         }
         let shared = Rc::new(Shared {
-            id: next_id(),
             nav: RefCell::new(NavState::new(config.home)),
-            pins: config.pins,
             tx: RefCell::new(tx),
             pending: RefCell::new(HashMap::new()),
             loading: RefCell::new(None),
             view: Cell::new(ptr::null_mut()),
             core: RefCell::new(Core::default()),
-            accepted: RefCell::new(HashMap::new()),
             woken: Cell::new(false),
             notes_left: Cell::new(NOTES_PER_PAGE),
             mute_dialogs: Cell::new(false),
@@ -1757,7 +1487,6 @@ impl Page {
                 ];
             }
             shared.view.set(vp);
-            PAGES.with(|p| p.borrow_mut().insert(shared.id, Rc::downgrade(&shared)));
             Ok(Page {
                 view,
                 delegate,
@@ -1857,7 +1586,6 @@ impl Page {
             title: c.title.clone(),
             can_go_back: back,
             can_go_forward: forward,
-            trust: c.trust,
             commits: c.commits,
         }
     }
@@ -1999,7 +1727,6 @@ impl Page {
 
 impl Drop for Page {
     fn drop(&mut self) {
-        PAGES.with(|p| p.borrow_mut().remove(&self.shared.id));
         // SAFETY: main thread (the page is not Send); public WebKit API. The view may outlive this page inside GPUI or
         // an autorelease pool (review S1): the delegate stays attached (the view keeps it weakly, so it is retained
         // until here and then released by the view's own lifetime), with its state cleared, so any late callback
@@ -2052,134 +1779,4 @@ unsafe extern "C" {
         value: *mut AnyObject,
         policy: usize,
     );
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::{EVENT_QUEUE, PinLookup};
-
-    /// The page, the waiting id, its events, and the answers its handler got.
-    type Waiting = (
-        Rc<Shared>,
-        u64,
-        mpsc::Receiver<Event>,
-        Rc<RefCell<Vec<isize>>>,
-    );
-
-    /// A page's shared state with no web view, registered like a real page; and the answers its handler got.
-    fn waiting(top: bool, pins: crate::PinFn) -> Waiting {
-        let (tx, rx) = mpsc::channel(EVENT_QUEUE);
-        let sh = Rc::new(Shared {
-            id: next_id(),
-            nav: RefCell::new(NavState::new(Origin::of("https://fw.example/").expect("o"))),
-            pins,
-            tx: RefCell::new(tx),
-            pending: RefCell::new(HashMap::new()),
-            loading: RefCell::new(None),
-            view: Cell::new(ptr::null_mut()),
-            core: RefCell::new(Core::default()),
-            accepted: RefCell::new(HashMap::new()),
-            woken: Cell::new(false),
-            notes_left: Cell::new(NOTES_PER_PAGE),
-            mute_dialogs: Cell::new(false),
-            provisional: Cell::new(false),
-        });
-        PAGES.with(|p| p.borrow_mut().insert(sh.id, Rc::downgrade(&sh)));
-        let calls = Rc::new(RefCell::new(Vec::new()));
-        let seen = calls.clone();
-        let block: RcBlock<dyn Fn(isize, *mut AnyObject)> =
-            RcBlock::new(move |v: isize, _: *mut AnyObject| seen.borrow_mut().push(v));
-        let id = next_id();
-        sh.pending.borrow_mut().insert(
-            id,
-            Pending::Trust(Box::new(TrustWait {
-                handler: Answer::new(block, cancel_challenge),
-                trust: HeldTrust(ptr::null_mut()),
-                host: "fw.example".into(),
-                port: 443,
-                url: "https://fw.example/".into(),
-                top,
-            })),
-        );
-        (sh, id, rx, calls)
-    }
-
-    fn events(rx: &mut mpsc::Receiver<Event>) -> Vec<Event> {
-        std::iter::from_fn(|| rx.try_recv().ok()).collect()
-    }
-
-    #[test]
-    fn a_trust_result_without_a_certificate_is_refused_plainly_and_answered_once() {
-        let (sh, id, mut rx, calls) = waiting(true, Box::new(|_, _| PinLookup::None));
-        let r = || TrustResult {
-            page: sh.id,
-            id,
-            ok: false,
-            der: None,
-            reason: "no certificate".into(),
-        };
-        trust_answer(r());
-        trust_answer(r());
-        assert_eq!(*calls.borrow(), vec![CHALLENGE_CANCEL], "cancelled, once");
-        let ev = events(&mut rx);
-        assert!(
-            matches!(ev.as_slice(), [Event::Failed(f)] if f.text == "no certificate"),
-            "said plainly, never a certificate card: {ev:?}"
-        );
-        assert!(sh.pending.borrow().is_empty());
-    }
-
-    #[test]
-    fn a_panicking_pin_lookup_still_answers_cancel() {
-        let (sh, id, mut rx, calls) = waiting(true, Box::new(|_, _| panic!("test: pins")));
-        let r = catch_unwind(AssertUnwindSafe(|| {
-            trust_answer(TrustResult {
-                page: sh.id,
-                id,
-                ok: false,
-                der: Some(vec![1, 2, 3]),
-                reason: String::new(),
-            })
-        }));
-        assert!(r.is_err(), "the lookup panicked");
-        assert_eq!(
-            *calls.borrow(),
-            vec![CHALLENGE_CANCEL],
-            "the owner's drop answered"
-        );
-        assert!(events(&mut rx).is_empty());
-    }
-
-    #[test]
-    fn a_result_for_a_gone_page_or_id_reaches_nothing() {
-        let (sh, id, _rx, calls) = waiting(false, Box::new(|_, _| PinLookup::None));
-        trust_answer(TrustResult {
-            page: sh.id,
-            id: id + 1_000_000,
-            ok: true,
-            der: None,
-            reason: String::new(),
-        });
-        assert!(calls.borrow().is_empty(), "another id: nothing");
-        let page = sh.id;
-        PAGES.with(|p| p.borrow_mut().remove(&page));
-        trust_answer(TrustResult {
-            page,
-            id,
-            ok: true,
-            der: None,
-            reason: String::new(),
-        });
-        assert!(calls.borrow().is_empty(), "a gone page: nothing");
-        // The page's own end answers what waited.
-        let p = sh
-            .pending
-            .borrow_mut()
-            .drain()
-            .map(|(_, p)| p)
-            .collect::<Vec<_>>();
-        drop(p);
-        assert_eq!(*calls.borrow(), vec![CHALLENGE_CANCEL]);
-    }
 }
