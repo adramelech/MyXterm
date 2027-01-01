@@ -4676,6 +4676,12 @@ kind = "plain"
 src = "Remove this editor"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.2542dc74c345caaa]
+kind = "plain"
+ctx = "update window"
+src = "Later"
+files = ["apps/desktop/src/update_window.rs"]
+
 [msg.25532f7b843b41bf]
 kind = "plain"
 src = "The sync folder can't be used: {e}."
@@ -4862,6 +4868,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 files = ["apps/desktop/src/session_editor/monitors.rs"]
+
+[msg.2724517fd22171ee]
+kind = "plain"
+ctx = "update window"
+src = "All changes"
+files = ["apps/desktop/src/update_window.rs"]
 
 [msg.27341a8abf125146]
 kind = "button"
@@ -8833,11 +8845,6 @@ files = ["apps/desktop/src/rdp_shares.rs"]
 kind = "plain"
 src = "Paste history…"
 files = ["apps/desktop/src/palette.rs"]
-
-[msg.4724feb7a284feed]
-kind = "plain"
-src = "{what}: downloading, installs when you quit."
-files = ["apps/desktop/src/updates.rs"]
 
 [msg.4726914c24691eb7]
 kind = "plain"
@@ -13940,6 +13947,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "passphrase (at least 5 characters)"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.703651f4f1fabf61]
+kind = "plain"
+ctx = "update window"
+src = "Update"
+files = ["apps/desktop/src/update_window.rs"]
 
 [msg.703af13b9316dfc5]
 kind = "button"
@@ -22376,11 +22389,6 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "no folder yet"
 files = ["apps/desktop/src/nettools_serve.rs"]
-
-[msg.b3e627e704be2cb3]
-kind = "plain"
-src = "{what}."
-files = ["apps/desktop/src/updates.rs"]
 
 [msg.b3fee6eac042ebd7]
 kind = "plain"

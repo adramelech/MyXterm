@@ -4736,6 +4736,12 @@ src = "Remove this editor"
 tgt = "Diesen Editor entfernen"
 draft = "machine"
 
+[msg.2542dc74c345caaa]
+ctx = "update window"
+src = "Later"
+tgt = "Später"
+draft = "machine"
+
 [msg.25532f7b843b41bf]
 src = "The sync folder can't be used: {e}."
 tgt = "Der Sync-Ordner kann nicht verwendet werden: {e}."
@@ -4923,6 +4929,12 @@ draft = "machine"
 [msg.271ec5aeb04a8fa7]
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 tgt = "Wählen Sie mindestens zwei angeschlossene; sonst bleibt der Desktop in diesem Fenster."
+draft = "machine"
+
+[msg.2724517fd22171ee]
+ctx = "update window"
+src = "All changes"
+tgt = "Alle Änderungen"
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -8935,11 +8947,6 @@ draft = "machine"
 [msg.472082c95412c4e4]
 src = "Paste history…"
 tgt = "Einfüge-Verlauf…"
-draft = "machine"
-
-[msg.4724feb7a284feed]
-src = "{what}: downloading, installs when you quit."
-tgt = "{what}: wird heruntergeladen, Installation beim Beenden."
 draft = "machine"
 
 [msg.4726914c24691eb7]
@@ -14092,6 +14099,12 @@ draft = "machine"
 [msg.70351daa571e9b9d]
 src = "passphrase (at least 5 characters)"
 tgt = "Passphrase (mindestens 5 Zeichen)"
+draft = "machine"
+
+[msg.703651f4f1fabf61]
+ctx = "update window"
+src = "Update"
+tgt = "Aktualisieren"
 draft = "machine"
 
 [msg.703af13b9316dfc5]
@@ -22599,11 +22612,6 @@ draft = "machine"
 [msg.b3d4d0a6833c1728]
 src = "no folder yet"
 tgt = "noch kein Ordner"
-draft = "machine"
-
-[msg.b3e627e704be2cb3]
-src = "{what}."
-tgt = "{what}."
 draft = "machine"
 
 [msg.b3fee6eac042ebd7]

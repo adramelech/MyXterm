@@ -4771,6 +4771,12 @@ src = "Remove this editor"
 tgt = "Убрать этот редактор"
 draft = "machine"
 
+[msg.2542dc74c345caaa]
+ctx = "update window"
+src = "Later"
+tgt = "Позже"
+draft = "machine"
+
 [msg.25532f7b843b41bf]
 src = "The sync folder can't be used: {e}."
 tgt = "Папку синхронизации нельзя использовать: {e}."
@@ -4960,6 +4966,12 @@ draft = "machine"
 [msg.271ec5aeb04a8fa7]
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 tgt = "Выберите хотя бы два подключённых, иначе рабочий стол останется в этом окне."
+draft = "machine"
+
+[msg.2724517fd22171ee]
+ctx = "update window"
+src = "All changes"
+tgt = "Все изменения"
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -9014,11 +9026,6 @@ draft = "machine"
 [msg.472082c95412c4e4]
 src = "Paste history…"
 tgt = "История вставок…"
-draft = "machine"
-
-[msg.4724feb7a284feed]
-src = "{what}: downloading, installs when you quit."
-tgt = "{what}: скачивается, установится при выходе."
 draft = "machine"
 
 [msg.4726914c24691eb7]
@@ -14224,6 +14231,12 @@ draft = "machine"
 [msg.70351daa571e9b9d]
 src = "passphrase (at least 5 characters)"
 tgt = "парольная фраза (не менее 5 символов)"
+draft = "machine"
+
+[msg.703651f4f1fabf61]
+ctx = "update window"
+src = "Update"
+tgt = "Обновить"
 draft = "machine"
 
 [msg.703af13b9316dfc5]
@@ -22807,11 +22820,6 @@ draft = "machine"
 [msg.b3d4d0a6833c1728]
 src = "no folder yet"
 tgt = "папка не выбрана"
-draft = "machine"
-
-[msg.b3e627e704be2cb3]
-src = "{what}."
-tgt = "{what}."
 draft = "machine"
 
 [msg.b3fee6eac042ebd7]

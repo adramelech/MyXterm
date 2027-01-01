@@ -5,7 +5,7 @@
 //!   first such launch shows a one-line disclosure with "Turn off". An explicit Off is never flipped. Where policy or
 //!   packaging decides, Undecided still means no automatic checks. A manual "Check now" is the user asking, so it is
 //!   allowed in any consent state.
-//! - **Automatic**: 10–60 s after the first frame if the last success is older than 6 h ("At launch and daily"),
+//! - **Automatic**: 3 s after the first frame if the last success is older than 6 h ("At launch and daily"),
 //!   then one timer for the next due time. **Hard floor 1 h** between automatic attempts, measured from the last
 //!   *attempt* (persisted before the request leaves), so a crash loop can't turn into a request loop.
 //! - **Failures** back off 1 h → 6 h → 24 h, silently. Manual checks at most once a minute.
@@ -119,7 +119,7 @@ impl Schedule {
 /// What started a check.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Trigger {
-    /// The one-shot 10–60 s after the first frame.
+    /// The one-shot 3 s after the first frame.
     Launch,
     /// The daily OS timer (or a re-evaluation on wake).
     Timer,
@@ -290,10 +290,8 @@ pub fn download_permit(env: Environment) -> Option<Permit> {
     })
 }
 
-/// The launch check's delay after the first frame: 10–60 s, from any random-ish `seed`.
-pub fn launch_delay(seed: u64) -> Duration {
-    Duration::from_secs(10 + seed % 51)
-}
+/// The launch check's delay after the first frame (owner, 2027-01-01; was 10–60 s).
+pub const LAUNCH_DELAY: Duration = Duration::from_secs(3);
 
 /// How many launches show the "update checks are on" disclosure at most (fewer when the user answers it).
 pub const DISCLOSURE_SHOWS: u32 = 2;
@@ -534,7 +532,7 @@ mod tests {
     fn checks_are_on_by_default_unless_turned_off_or_decided_by_policy_or_packaging() {
         let s = Schedule::default();
         let u = Consent::Undecided;
-        // Not chosen, default on: the launch check (10–60 s after the first frame) and the daily timer run.
+        // Not chosen, default on: the launch check (3 s after the first frame) and the daily timer run.
         assert!(ok(&gate(u, DAILY, &s, DEFAULT_ON, Trigger::Launch, T0)));
         assert!(ok(&gate(u, DAILY, &s, DEFAULT_ON, Trigger::Timer, T0)));
         assert_eq!(next_due(u, DAILY, &s, DEFAULT_ON), Some(Secs::MIN));
@@ -653,15 +651,6 @@ mod tests {
             None
         ));
         assert!(!build_age_notice(None, T0, u, DAILY, None));
-    }
-
-    #[test]
-    fn launch_delay_is_10_to_60_seconds() {
-        for seed in 0..500 {
-            let d = launch_delay(seed).as_secs();
-            assert!((10..=60).contains(&d));
-        }
-        assert_eq!(launch_delay(50).as_secs(), 60);
     }
 
     #[test]

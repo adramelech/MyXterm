@@ -7,7 +7,7 @@
 use crate::Secs;
 use crate::decision::{Decisions, Offer};
 use crate::metadata::Severity;
-use crate::schedule::{Consent, Frequency, Schedule};
+use crate::schedule::{self, Consent, Environment, Frequency, Schedule};
 use crate::source::Policy;
 use crate::verify::{KeyRecord, KeyState};
 use crate::version::{self, Version};
@@ -71,32 +71,26 @@ pub struct State {
     pub offer: Option<SavedOffer>,
     /// When the build-age notice was last shown.
     pub build_notice_at: Option<Secs>,
-    /// The "is available" toast of the latest offer: how often it was shown and whether the user was told.
-    pub toast: Option<ToastRecord>,
+    /// The offer that the window "a new version is available" was last seen for.
+    pub window: Option<WindowSeen>,
     /// On how many launches the "update checks are on" disclosure was shown ([`crate::schedule::show_disclosure`];
     /// OK and Turn off set it to the maximum).
     pub disclosure_shown: u32,
 }
 
-/// Most times the "is available" toast is shown for one offer without the user having been told.
-pub const TOAST_SHOWS_MAX: u32 = 3;
-
-/// The "is available" toast for one offer (Fable review M1/F1). Shown after a check, at most [`TOAST_SHOWS_MAX`]
-/// times, until the user was told: they clicked Details or closed it, or it stayed on screen in an active window for
-/// its full time. The record is for a version at a severity: the same version re-signed with a higher severity, or
-/// now below its minimum safe version, is a new announcement.
+/// The window about a new version was seen for this offer: once per version, also after a restart. The record is for a
+/// version at a severity (Fable review F1): the same version re-signed with a higher severity, or now below its minimum
+/// safe version, is new.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(default)]
-pub struct ToastRecord {
+pub struct WindowSeen {
     pub version: String,
     pub severity: Severity,
     pub installed_unsafe: bool,
-    pub shows: u32,
-    pub told: bool,
 }
 
-impl ToastRecord {
-    /// This record already announces `offer` (same version, at least as severe).
+impl WindowSeen {
+    /// This record already covers `offer` (same version, at least as severe).
     fn covers(&self, offer: &Offer) -> bool {
         self.version == offer.version.to_string()
             && self.severity >= offer.severity
@@ -125,43 +119,24 @@ impl State {
         self.previews_set = true;
     }
 
-    /// After a check found `offer`: whether to show the "is available" toast. Only while the offer would show in the
-    /// status bar (not skipped, not snoozed, not failed here unless it is a security release), and only until the
-    /// user was told about this version at this severity, at most [`TOAST_SHOWS_MAX`] times.
-    pub fn toast_due(&self, offer: &Offer, now: Secs) -> bool {
-        if !self.decisions.indicator_visible(offer, now) {
-            return false;
-        }
-        match &self.toast {
-            Some(r) if r.covers(offer) => !r.told && r.shows < TOAST_SHOWS_MAX,
-            _ => true,
-        }
+    /// Whether the window about `offer` is to come up now: MyXterm looks for updates by itself here (not turned off,
+    /// offline, or left to a policy or package manager), the offer isn't skipped or snoozed and didn't fail on this
+    /// computer, and it wasn't seen yet. `busy`: a dialog, a question or the lock has the screen, so it waits.
+    pub fn window_due(&self, offer: &Offer, env: Environment, busy: bool, now: Secs) -> bool {
+        !busy
+            && !self.window.as_ref().is_some_and(|w| w.covers(offer))
+            && schedule::next_due(self.consent, self.frequency, &self.schedule, env).is_some()
+            && self.decisions.indicator_visible(offer, now)
+            && !self.decisions.failed.contains(&offer.version.to_string())
     }
 
-    /// The toast for `offer` was put on screen (persist the state afterwards).
-    pub fn toast_shown(&mut self, offer: &Offer) {
-        match &mut self.toast {
-            Some(r) if r.covers(offer) => r.shows = r.shows.saturating_add(1),
-            slot => {
-                *slot = Some(ToastRecord {
-                    version: offer.version.to_string(),
-                    severity: offer.severity,
-                    installed_unsafe: offer.installed_unsafe,
-                    shows: 1,
-                    told: false,
-                })
-            }
-        }
-    }
-
-    /// The user was told about `version` (clicked Details, closed the toast, or it stayed its full time in an active
-    /// window): it is not shown again (persist the state afterwards).
-    pub fn toast_told(&mut self, version: &str) {
-        if let Some(r) = self.toast.as_mut()
-            && r.version == version
-        {
-            r.told = true;
-        }
+    /// The window about `offer` was seen (persist the state afterwards).
+    pub fn window_seen(&mut self, offer: &Offer) {
+        self.window = Some(WindowSeen {
+            version: offer.version.to_string(),
+            severity: offer.severity,
+            installed_unsafe: offer.installed_unsafe,
+        });
     }
 
     /// One more launch (call once per process start).
@@ -326,67 +301,105 @@ mod tests {
         }
     }
 
+    /// A copy that checks by itself.
+    const CHECKS: Environment = Environment {
+        offline: false,
+        policy_off: false,
+        unavailable: false,
+        default_on: true,
+    };
+    const NOW: Secs = 1_800_000_000;
+
     #[test]
-    fn the_update_toast_returns_until_the_user_was_told_at_most_three_times() {
-        use crate::decision::Snooze;
-        const NOW: Secs = 1_800_000_000;
-        let mut s = State::default();
-        let o = offer("0.1.2", Severity::None);
-        // Shown, but expired unseen (window inactive, evicted, app quit): owed again after the next check, 3 times.
-        for i in 0..TOAST_SHOWS_MAX {
-            assert!(s.toast_due(&o, NOW + i64::from(i) * 86_400), "show {i}");
-            s.toast_shown(&o);
-        }
-        assert!(!s.toast_due(&o, NOW + 4 * 86_400), "at most three times");
-        // Told: never again for this version, also after a save and a load.
-        let mut s = State::default();
-        assert!(s.toast_due(&o, NOW));
-        s.toast_shown(&o);
-        s.toast_told("0.1.2");
+    fn the_window_comes_once_per_version_also_after_a_restart() {
+        let due = |s: &State, o: &Offer| s.window_due(o, CHECKS, false, NOW);
         let dir = tempfile::tempdir().expect("d");
         let p = dir.path().join("state.json");
+        // A file of an earlier version, with the record of its toast: loads, and nothing was seen.
+        std::fs::write(
+            &p,
+            r#"{"consent":"on","toast":{"version":"1.1.0","shows":3,"told":true}}"#,
+        )
+        .expect("w");
+        let mut s = load(&p);
+        assert_eq!((s.consent, &s.window), (Consent::On, &None));
+        let o = offer("1.1.0", Severity::None);
+        // Something else has the screen: it waits, and is still owed.
+        assert!(!s.window_due(&o, CHECKS, true, NOW));
+        assert!(due(&s, &o));
+        assert!(due(&s, &o), "asking is not seeing");
+        s.window_seen(&o);
         save(&p, &s).expect("save");
         let mut s = load(&p);
-        assert!(!s.toast_due(&o, NOW + 86_400));
-        // "Told" for another version changes nothing.
-        s.toast_told("9.9.9");
-        // A newer version is a new announcement.
-        let newer = offer("0.1.3", Severity::None);
-        assert!(s.toast_due(&newer, NOW + 2 * 86_400));
-        s.toast_shown(&newer);
-        s.toast_told("0.1.3");
-        assert!(!s.toast_due(&newer, NOW + 2 * 86_400));
-        // The same version re-signed as a security release (or now below its minimum safe version): once more.
-        let raised = offer("0.1.3", Severity::High);
-        assert!(s.toast_due(&raised, NOW + 3 * 86_400));
-        s.toast_shown(&raised);
-        s.toast_told("0.1.3");
-        assert!(!s.toast_due(&raised, NOW + 3 * 86_400));
-        assert!(
-            !s.toast_due(&newer, NOW + 3 * 86_400),
-            "a lower severity is covered"
-        );
+        assert!(!due(&s, &o), "after a restart too");
+        let newer = offer("1.1.1", Severity::None);
+        assert!(due(&s, &newer));
+        s.window_seen(&newer);
+        // Re-signed as a security release, or now below its minimum safe version: once more.
+        let raised = offer("1.1.1", Severity::High);
+        assert!(due(&s, &raised));
+        s.window_seen(&raised);
+        assert!(!due(&s, &raised) && !due(&s, &newer), "covered");
         let unsafe_now = Offer {
             installed_unsafe: true,
-            ..raised.clone()
+            ..raised
         };
-        assert!(s.toast_due(&unsafe_now, NOW + 3 * 86_400));
-        // Skipped: never.
-        let mut s = State::default();
-        let skipped = offer("0.2.0", Severity::None);
-        s.decisions.skip(&skipped, NOW);
-        assert!(!s.toast_due(&skipped, NOW));
-        // Snoozed: not while the snooze runs; afterwards it is still owed.
-        let mut s = State::default();
-        let snoozed = offer("0.2.1", Severity::None);
-        s.decisions.remind_later(&snoozed, Snooze::Day, NOW);
-        assert!(!s.toast_due(&snoozed, NOW + 3600));
-        assert!(s.toast_due(&snoozed, NOW + 86_400));
-        // Files from earlier versions have no record: nothing was shown yet.
-        std::fs::write(&p, r#"{"consent":"on"}"#).expect("w");
-        let old = load(&p);
-        assert_eq!(old.toast, None);
-        assert_eq!(old.disclosure_shown, 0);
+        assert!(due(&s, &unsafe_now));
+    }
+
+    #[test]
+    fn the_window_stays_away_where_checks_are_off_or_the_version_is_not_wanted() {
+        use crate::decision::Snooze;
+        let o = offer("1.1.0", Severity::None);
+        let due = |s: &State, env| s.window_due(&o, env, false, NOW);
+        let s = State::default();
+        assert!(due(&s, CHECKS), "on by default");
+        for (why, env) in [
+            (
+                "offline",
+                Environment {
+                    offline: true,
+                    ..CHECKS
+                },
+            ),
+            (
+                "policy",
+                Environment {
+                    policy_off: true,
+                    ..CHECKS
+                },
+            ),
+            (
+                "store",
+                Environment {
+                    unavailable: true,
+                    ..CHECKS
+                },
+            ),
+            (
+                "package manager",
+                Environment {
+                    default_on: false,
+                    ..CHECKS
+                },
+            ),
+        ] {
+            assert!(!due(&s, env), "{why}");
+        }
+        let with = |change: &dyn Fn(&mut State)| {
+            let mut s = State::default();
+            change(&mut s);
+            due(&s, CHECKS)
+        };
+        assert!(!with(&|s| s.consent = Consent::Off));
+        assert!(!with(&|s| s.frequency = Frequency::OnlyWhenAsked));
+        assert!(!with(&|s| s.decisions.mark_failed("1.1.0")));
+        assert!(!with(&|s| {
+            s.decisions.skip(&o, NOW);
+        }));
+        assert!(!with(&|s| {
+            s.decisions.remind_later(&o, Snooze::Day, NOW);
+        }));
     }
 
     #[test]

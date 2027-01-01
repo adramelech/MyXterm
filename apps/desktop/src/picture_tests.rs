@@ -33,6 +33,10 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("settings-ssh", |ws, w, cx| {
         ws.open_settings_words("clipboard", w, cx)
     }),
+    #[cfg(feature = "update-checker")]
+    ("update-window", |ws, _, cx| {
+        update_window::tests::for_picture(ws, cx)
+    }),
     ("updates", |ws, w, cx| ws.open_updates(w, cx)),
     ("workspaces", |ws, w, cx| ws.open_workspaces_page(w, cx)),
     ("credentials", |ws, w, cx| ws.open_credentials(w, cx)),

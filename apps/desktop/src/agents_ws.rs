@@ -977,15 +977,12 @@ impl Workspace {
         if overlay || cx.has_active_drag() {
             covers.push(viewport);
         }
-        // M7: toasts that would lie on the card are held back; the update toast's clock waits meanwhile. The place is
+        // M7: toasts that would lie on the card are held back. The place is
         // decided here once per frame; the stack drawn later in this frame uses it (recheck R2).
         let place = self.agent_toast_place(cx);
         self.agents.toast_place = Some(place);
         let held = !self.toasts.is_empty() && place == ToastPlace::Held;
-        if held != self.agents.toasts_held {
-            self.agents.toasts_held = held;
-            self.update_toast_clock(cx);
-        }
+        self.agents.toasts_held = held;
         if self.toasts.is_empty() {
             self.agents.toast_height.set(None);
         }
