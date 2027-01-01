@@ -17288,6 +17288,11 @@ src = "Files in S3 buckets, in the Commander. No terminal."
 tgt = "Dateien in S3-Buckets, im Commander. Kein Terminal."
 draft = "machine"
 
+[msg.897261df6451ac3d]
+src = "Your system's ssh forwards X11 here, and MyXterm can't check whether the X server still limits remote programs. The built-in SSH engine does: turn it on in Edit session > Advanced SSH."
+tgt = "Das ssh Ihres Systems leitet X11 hier weiter, und MyXterm kann nicht prüfen, ob der X-Server entfernte Programme noch einschränkt. Die eingebaute SSH-Engine prüft das: Aktivieren Sie sie unter Sitzung bearbeiten > Erweitertes SSH."
+draft = "machine"
+
 [msg.897c036e6226bee1]
 src = "Long lines will not be wrapped here once the program gives back the whole screen or the mouse."
 tgt = "Lange Zeilen werden hier nicht mehr umbrochen, sobald das Programm den ganzen Bildschirm oder die Maus freigibt."

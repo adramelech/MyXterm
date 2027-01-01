@@ -140,7 +140,8 @@ have been trusted before, because some distributions (Debian, Ubuntu) default `F
 - Built-in engine, untrusted: when a remote program connects, MyXterm first asks your X server whether it still limits
   remote programs. One that was started again doesn't (XWayland can be, while you work): a Linux desktop usually lets every
   program of the signed-in user in, and would give the remote one full rights. MyXterm then refuses it and says so; reconnect
-  the tab. **With system OpenSSH nothing checks this.**
+  the tab. **With system OpenSSH, the default on Linux, MyXterm can't check this**, and the tab says so when the session starts.
+  ssh itself takes no new X11 connections after 20 minutes. To have it checked, turn the built-in engine on in Edit session > Advanced SSH.
 - An X server without the SECURITY extension can't limit anything (Xvnc, some self-built ones; Xorg and XWayland of the
   usual distributions have it). Untrusted X11 isn't available there, and the tab says so. If you trust the server, choose
   Trusted in the session.

@@ -1202,7 +1202,11 @@ fn push_note(notes: &mut Vec<Note>, n: Note) {
 /// start it (the X11 status itself is the dim line in the terminal). The built-in engine sends its own.
 fn initial_notes(identity: &Identity) -> Vec<Note> {
     let mut notes = match identity {
-        Identity::Ssh(t) if !t.is_builtin() && t.system_x11().start_xquartz => vec![xquartz_note()],
+        Identity::Ssh(t) if !t.is_builtin() => {
+            system_x11_note(&t.system_x11(), cfg!(target_os = "linux"))
+                .into_iter()
+                .collect()
+        }
         _ => Vec::new(),
     };
     if let Identity::Ssh(t) = identity
@@ -1322,6 +1326,23 @@ fn xquartz_note() -> Note {
         .into(),
         action: Some(NoteAction::StartXQuartz),
     }
+}
+
+/// What a system-ssh tab says about its X11 beyond the dim line. Untrusted on Linux (BUG-312): an X server that was
+/// started again may let remote programs in with full rights, and only the built-in engine asks it.
+fn system_x11_note(x: &crate::connect::SystemX11, linux: bool) -> Option<Note> {
+    if x.start_xquartz {
+        return Some(xquartz_note());
+    }
+    let limited = x.display.is_some() && x.mode == myxterm_sessions::X11Forward::Untrusted;
+    (linux && limited).then(|| Note {
+        level: NoteLevel::Info,
+        text: myxterm_l10n::tr!(
+            "Your system's ssh forwards X11 here, and MyXterm can't check whether the X server still limits remote programs. The built-in SSH engine does: turn it on in Edit session > Advanced SSH."
+        )
+        .into(),
+        action: None,
+    })
 }
 
 /// The note after "Start XQuartz" was pressed.
@@ -12086,6 +12107,36 @@ mod type_ahead_tests {
         type_line(&term, cx, "x", false);
         settle(cx);
         assert_eq!(wire.text(), "x");
+    }
+
+    /// BUG-312: with the system's ssh nothing asks the X server whether it still limits remote programs; the tab says so.
+    #[test]
+    fn system_ssh_on_linux_says_that_limited_x11_is_not_checked() {
+        use crate::connect::SystemX11;
+        use myxterm_sessions::X11Forward;
+        let x = |mode, display: Option<&str>| SystemX11 {
+            mode,
+            display: display.map(Into::into),
+            notice: None,
+            start_xquartz: false,
+        };
+        let limited = x(X11Forward::Untrusted, Some(":0"));
+        let note = system_x11_note(&limited, true).expect("said");
+        assert_eq!((note.level, note.action), (NoteLevel::Info, None));
+        assert!(note.text.contains("Advanced SSH"), "{}", note.text);
+        assert!(system_x11_note(&limited, false).is_none(), "Linux only");
+        for other in [
+            x(X11Forward::Trusted, Some(":0")),
+            x(X11Forward::Untrusted, None),
+            x(X11Forward::Off, None),
+        ] {
+            assert!(system_x11_note(&other, true).is_none(), "{other:?}");
+        }
+        // The built-in engine checks for itself.
+        let mut t = crate::connect::parse("ops@127.0.0.1").expect("target");
+        t.options.set_x11_mode(X11Forward::Untrusted);
+        t.options.engine = Some(myxterm_sessions::Engine::Builtin);
+        assert!(initial_notes(&Identity::Ssh(t)).is_empty());
     }
 
     /// BUILTIN_REMOTE_CMD_R1 M2: the pane names the command that runs instead of the login shell, and the note is a

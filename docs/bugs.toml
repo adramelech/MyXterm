@@ -7167,7 +7167,7 @@ verification = "confirmed"
 severity = "high"
 status = "fixed"
 # Root cause: a new X server doesn't know the untrusted cookie and lets the connection in by its rule for the signed-in user.
-notes = "The built-in SSH engine asks the X server after it has let the program in, and cuts the program off when it isn't limited. System OpenSSH isn't covered. Tests: untrusted_programs_never_get_full_rights_from_a_restarted_x_server, an_x_server_is_asked_after_it_has_let_the_program_in, an_x_server_that_cannot_limit_gets_no_untrusted_programs (stand-in X server). What limited, full and unknown cookies are told was measured with XWayland 24.1, Xvfb 1.20 and Xvnc 1.16 of Rocky Linux 9."
+notes = "The built-in SSH engine asks the X server after it has let the program in, and cuts the program off when it isn't limited. System OpenSSH isn't covered; on Linux the tab says so at the start of a session in untrusted mode. Tests: system_ssh_on_linux_says_that_limited_x11_is_not_checked, untrusted_programs_never_get_full_rights_from_a_restarted_x_server, an_x_server_is_asked_after_it_has_let_the_program_in, an_x_server_that_cannot_limit_gets_no_untrusted_programs (stand-in X server). What limited, full and unknown cookies are told was measured with XWayland 24.1, Xvfb 1.20 and Xvnc 1.16 of Rocky Linux 9."
 
 [[bug]]
 id = "BUG-326"

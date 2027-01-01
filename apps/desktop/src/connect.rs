@@ -2996,6 +2996,8 @@ mod tests {
                             .windows(2)
                             .any(|w| w[0] == "-o" && w[1] == format!("ForwardX11Trusted={want}"))
                     );
+                    // OpenSSH's own limit of 20 minutes for new X11 connections stays (BUG-312).
+                    assert!(!c.args.iter().any(|a| a.contains("ForwardX11Timeout")));
                     assert_eq!(c.env[0], ("DISPLAY".to_string(), d.clone()));
                     // XAUTHORITY: inherited, or named explicitly (the real home's ~/.Xauthority).
                     match std::env::var_os("XAUTHORITY").filter(|v| !v.is_empty()) {

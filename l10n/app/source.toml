@@ -17116,6 +17116,11 @@ kind = "plain"
 src = "Files in S3 buckets, in the Commander. No terminal."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.897261df6451ac3d]
+kind = "plain"
+src = "Your system's ssh forwards X11 here, and MyXterm can't check whether the X server still limits remote programs. The built-in SSH engine does: turn it on in Edit session > Advanced SSH."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.897c036e6226bee1]
 kind = "plain"
 src = "Long lines will not be wrapped here once the program gives back the whole screen or the mouse."

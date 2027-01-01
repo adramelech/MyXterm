@@ -77,6 +77,7 @@ Two tests depended on chance or on the machine, and both are repaired since. The
 | What | Needs |
 |---|---|
 | The same BUG-312 sequence with the whole program on a Wayland desktop, XWayland started again by the desktop; Xorg after `xhost -` | a person at a Linux desktop |
+| The line in the tab when a session with limited X11 starts over the system's `ssh` on Linux, seen on a screen | a person at a Linux desktop |
 | An X server without SECURITY (Xvnc) with the whole program | a person at a Linux desktop |
 | XQuartz with programs that use shared memory (`glxgears`), open files counted before and after a hundred windows (BUG-326) | a person at a Mac with XQuartz |
 | The finished Windows and Linux packages: connect, flood, SFTP both ways, X11, agent | the packages, a Windows computer |
