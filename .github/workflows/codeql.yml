@@ -1,13 +1,11 @@
 # GitHub's CodeQL over the Rust code, the workflows and the Python scripts. Its findings go to the repository's
-# Security tab, which only the maintainers see.
+# Security tab, which only the maintainers see. Not on pull requests: the Rust part takes half an hour of a runner.
 name: codeql
 
 on:
   push:
     branches: [main]
     paths-ignore: ["website/**", "docs/**", "**.md"]
-  pull_request:
-    paths: ["apps/**", "crates/**", "engines/**", ".github/workflows/**", "scripts/**"]
   schedule:
     - cron: "41 4 * * 2" # weekly: new queries find new things in old code
   workflow_dispatch:
@@ -41,7 +39,7 @@ jobs:
           build-mode: none
           queries: security-extended
           config: |
-            paths-ignore: [website]
+            paths-ignore: [website, benchmarks, "**/tests/**", "**/tests.rs", "**/*_tests.rs", "**/examples/**", "**/fuzz/**"]
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
