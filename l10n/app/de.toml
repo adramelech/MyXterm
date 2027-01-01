@@ -17613,6 +17613,11 @@ src = "This computer adds: {what}."
 tgt = "Dieser Computer ergänzt: {what}."
 draft = "machine"
 
+[msg.76d68966f4eb42ec]
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+tgt = "Ohne Enter eingefügt: Das Terminal konnte es gerade nicht annehmen. Sehen Sie sich die Zeile an, bevor Sie Enter drücken."
+draft = "machine"
+
 [msg.76dcc5b30875bcdd]
 src = "The text has a control character in it: type it again."
 tgt = "Der Text enthält ein Steuerzeichen: Geben Sie ihn neu ein."
@@ -19270,6 +19275,11 @@ draft = "machine"
 [msg.81f31db5aa10a8ee]
 src = "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
 tgt = "Dateien ist nicht verbunden; neu verbinden, dann erneut „Hochladen“ drücken (die Kopie bleibt erhalten)"
+draft = "machine"
+
+[msg.81f796405d0747c5]
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+tgt = "Ohne Enter eingefügt: Dieser Host oder einer auf dem Weg dorthin ist als PROD gespeichert."
 draft = "machine"
 
 [msg.820d826de9649837]

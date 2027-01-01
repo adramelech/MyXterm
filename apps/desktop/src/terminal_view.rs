@@ -1412,6 +1412,10 @@ struct PendingPaste {
     alone: bool,
 }
 
+fn no_input() -> &'static str {
+    myxterm_l10n::tr!("That terminal can't take input right now: nothing was inserted.")
+}
+
 /// A line that a button runs.
 struct Run {
     text: String,
@@ -3559,11 +3563,12 @@ impl TerminalView {
         self.asked = Some(self.session.outputs());
     }
 
-    /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
-    fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
+    /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members. Whether
+    /// it was written: not when it was dropped or is kept for later.
+    fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) -> bool {
         self.bar_guard.typed(std::time::Instant::now());
         if self.tmux_holds() || crate::held_key::rests(cx) {
-            return;
+            return false;
         }
         self.left_at = None;
         if self.auto.holds_input() || self.unattended {
@@ -3583,15 +3588,15 @@ impl TerminalView {
             {
                 self.dropped_at = None;
                 self.acknowledge_auto(cx);
-                return;
+                return false;
             }
             if bytes == b"\x1b" && matches!(self.auto, crate::auto_reconnect::Auto::Trying { .. }) {
                 self.stop_auto_with(crate::auto_reconnect::Auto::Off, cx);
                 cx.emit(TerminalEvent::AutoChanged);
-                return;
+                return false;
             }
             self.dropped_at = Some(now);
-            return;
+            return false;
         }
         if self.input_blocked(cx) {
             // A locked pane keeps nothing for later either.
@@ -3599,16 +3604,16 @@ impl TerminalView {
                 self.input_held_back(cx);
             }
             self.locked_out(cx);
-            return;
+            return false;
         }
         if self.locked_out(cx) {
-            return;
+            return false;
         }
         if self.rest_of_a_cut_line(cx) {
-            return;
+            return false;
         }
         if self.slow_keys(&bytes, cx) {
-            return;
+            return false;
         }
         // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
         self.settle_type_ahead(cx);
@@ -3654,13 +3659,23 @@ impl TerminalView {
         #[cfg(test)]
         self.written.extend_from_slice(&bytes);
         self.count_input();
-        self.session.write(bytes);
-        if let Some(text) = command {
+        let written = self.session.write(bytes);
+        if let Some(text) = command.filter(|_| written) {
             cx.emit(TerminalEvent::Command { text, here });
         }
         if submitted {
             cx.emit(TerminalEvent::Submitted);
         }
+        written
+    }
+
+    /// Enter for the line that a button put here, whether it was written. Where it can't be right now it isn't typed at all:
+    /// it would be kept for the next shell, or taken for the user's yes to one that came back by itself.
+    fn press_enter(&mut self, cx: &mut Context<Self>) -> bool {
+        self.can_take_input(cx)
+            && !self.tmux_rests()
+            && !crate::held_key::resting(cx)
+            && self.typed(b"\r".to_vec(), cx)
     }
 
     /// `alone`: the other panes of a multi-input group don't get it.
@@ -6094,7 +6109,8 @@ impl TerminalView {
         text: &str,
         cx: &mut Context<Self>,
     ) -> Result<Option<&'static str>, &'static str> {
-        let why = self.not_run(text);
+        let prod_place = crate::place::leads_to_prod(&self.identity);
+        let why = self.with_line(|line| self.no_enter(text, Some(line), prod_place));
         self.enter_next = why.is_none().then(|| Run {
             text: text.to_owned(),
             on_empty: self.with_line(|line| line.waits_empty()),
@@ -6102,24 +6118,43 @@ impl TerminalView {
         let put = self.insert(text, true, cx);
         self.enter_next = None;
         put?;
-        if self.pending_paste.is_some() {
-            return Ok(Some(myxterm_l10n::tr!(
-                "Without Enter: the terminal asks about this text first."
-            )));
-        }
-        Ok(why)
+        Ok(self.asks_first().or(why))
     }
 
-    /// Why Enter isn't pressed behind `text` here.
+    /// AUTO-001: [`Self::insert_here`] for a button that presses no Enter here because of `why`; what there is to say then.
+    pub(crate) fn insert_only(
+        &mut self,
+        text: &str,
+        why: &'static str,
+        cx: &mut Context<Self>,
+    ) -> Result<Option<&'static str>, &'static str> {
+        self.insert_here(text, cx)?;
+        Ok(Some(self.asks_first().unwrap_or(why)))
+    }
+
+    /// The paste card is up: nothing of the text is there yet.
+    fn asks_first(&self) -> Option<&'static str> {
+        (self.pending_paste.is_some())
+            .then(|| myxterm_l10n::tr!("Without Enter: the terminal asks about this text first."))
+    }
+
+    /// Why Enter isn't pressed behind `text` here. For every frame, so without [`crate::place::leads_to_prod`]: whoever
+    /// promises an Enter asks that once.
     pub(crate) fn not_run(&self, text: &str) -> Option<&'static str> {
-        self.with_line(|line| self.no_enter(text, Some(line)))
+        self.with_line(|line| self.no_enter(text, Some(line), false))
     }
 
-    /// The same once the text is there and Enter is due (`line`: `None`).
-    fn no_enter(&self, text: &str, line: Option<enter_rule::Line>) -> Option<&'static str> {
+    /// `line`: `None` once the text is there and Enter is due. `prod_place`: [`crate::place::leads_to_prod`].
+    fn no_enter(
+        &self,
+        text: &str,
+        line: Option<enter_rule::Line>,
+        prod_place: bool,
+    ) -> Option<&'static str> {
         use enter_rule::Why;
         let place = enter_rule::Place {
             prod: self.link.prod(),
+            prod_place,
             group: self.member,
             admin: self.admin(),
             away: !self.suggest_at_home(),
@@ -6130,6 +6165,7 @@ impl TerminalView {
         let why = enter_rule::why_not(crate::workspace::only_at_prompt(), &place)?;
         Some(match why {
             Why::Prod | Why::Admin => crate::snippet_sheet::guarded(),
+            Why::ProdPlace => crate::snippet_sheet::prod_place(),
             Why::Group => myxterm_l10n::tr!(
                 safety,
                 "Inserted without Enter: this pane is in a multi-input group."
@@ -6203,13 +6239,12 @@ impl TerminalView {
             ));
         }
         if self.input_blocked(cx)
+            || self.session.input_dropped()
             || self.link_card.is_some()
             || self.link_focus.is_some()
             || self.session.copy_mode()
         {
-            return Err(myxterm_l10n::tr!(
-                "That terminal can't take input right now: nothing was inserted."
-            ));
+            return Err(no_input());
         }
         if self.slow.is_some() {
             return Err(myxterm_l10n::tr!(

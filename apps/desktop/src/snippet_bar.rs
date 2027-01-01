@@ -62,6 +62,8 @@ pub(super) struct SnippetBar {
 pub(crate) enum Enter {
     No,
     Yes,
+    /// It was ticked, but this terminal leads to the machine of a saved PROD session ([`crate::place::leads_to_prod`]).
+    ProdPlace,
     /// It was ticked, but for another name or text.
     Changed,
 }

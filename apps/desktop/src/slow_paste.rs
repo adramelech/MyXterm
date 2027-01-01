@@ -96,8 +96,11 @@ impl TerminalView {
         }
         let pace = pace(&self.options);
         if !pace.is_on() {
-            if !self.tmux_paste(text) {
-                self.session.paste(text);
+            if !self.tmux_paste(text) && !self.session.paste(text) {
+                if enter.is_some() {
+                    self.add_note(NoteLevel::Warn, no_input().into(), cx);
+                }
+                return cx.notify();
             }
             self.alone_line = waits_after(self.alone_line, text, alone, bracketed);
             if let Some(run) = enter {
@@ -283,10 +286,17 @@ impl TerminalView {
             let start = self.session.cursor_point();
             self.line_buf.known(&run.text, start);
         }
-        if let Some(why) = self.no_enter(&run.text, None) {
+        let prod_place = crate::place::leads_to_prod(&self.identity);
+        let why = self.no_enter(&run.text, None, prod_place).or_else(|| {
+            (!self.press_enter(cx)).then(|| {
+                myxterm_l10n::tr!(
+                    "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+                )
+            })
+        });
+        if let Some(why) = why {
             return self.add_note(NoteLevel::Warn, why.into(), cx);
         }
-        self.typed(b"\r".to_vec(), cx);
         // Its echo may still be under way, so the Enter alone doesn't always record it.
         if run.on_empty
             && let Some(text) = crate::cmd_history::worth_keeping(&run.text)

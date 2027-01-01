@@ -17771,6 +17771,11 @@ src = "This computer adds: {what}."
 tgt = "Этот компьютер добавляет: {what}."
 draft = "machine"
 
+[msg.76d68966f4eb42ec]
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+tgt = "Вставлено без Enter: терминал не мог его принять в этот момент. Посмотрите на строку, прежде чем нажать Enter."
+draft = "machine"
+
 [msg.76dcc5b30875bcdd]
 src = "The text has a control character in it: type it again."
 tgt = "В тексте есть управляющий символ: наберите его заново."
@@ -19444,6 +19449,11 @@ draft = "machine"
 [msg.81f31db5aa10a8ee]
 src = "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
 tgt = "«Файлы» не подключены; переподключитесь и снова нажмите «Отправить» (копия сохранена)"
+draft = "machine"
+
+[msg.81f796405d0747c5]
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+tgt = "Вставлено без Enter: этот хост или один из хостов на пути к нему сохранён как PROD."
 draft = "machine"
 
 [msg.820d826de9649837]

@@ -24,7 +24,7 @@ impl StreamControl for Sizes {
 pub(super) struct Term {
     pub(super) view: Entity<TerminalView>,
     pub(super) tx: Sender<Vec<u8>>,
-    written: Arc<Mutex<Vec<u8>>>,
+    pub(super) written: Arc<Mutex<Vec<u8>>>,
     pub(super) sizes: Sizes,
 }
 

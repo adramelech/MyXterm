@@ -53,7 +53,7 @@ const WAYS: [Way; 12] = [
     }),
     ("a saved password", false, |t, cx| {
         on(t, cx, |t, _| {
-            t.session.write(saved_password_bytes(b"hunter2"))
+            t.session.write(saved_password_bytes(b"hunter2"));
         })
     }),
     ("the answer to a file transfer", false, |t, cx| {

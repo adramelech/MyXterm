@@ -65,18 +65,13 @@ impl Target {
         if text.is_empty() {
             return Err(tr!("The snippet is empty: nothing was inserted."));
         }
-        let put = |v: &mut TerminalView, cx: &mut Context<TerminalView>| {
-            match self.enter {
-                Enter::Yes if self.prod => v.insert_here(text, cx).map(|()| Some(guarded())),
-                Enter::Yes => v.insert_and_run(text, cx),
-                Enter::Changed => v.insert_here(text, cx).map(|()| {
-                    Some(tr!(
-                        "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
-                    ))
-                }),
-                Enter::No if self.alone => v.insert_here(text, cx).map(|()| None),
-                Enter::No => v.insert_command(text, cx).map(|()| None),
-            }
+        let put = |v: &mut TerminalView, cx: &mut Context<TerminalView>| match self.enter {
+            Enter::Yes | Enter::ProdPlace if self.prod => v.insert_only(text, guarded(), cx),
+            Enter::Yes => v.insert_and_run(text, cx),
+            Enter::ProdPlace => v.insert_only(text, prod_place(), cx),
+            Enter::Changed => v.insert_only(text, changed(), cx),
+            Enter::No if self.alone => v.insert_here(text, cx).map(|()| None),
+            Enter::No => v.insert_command(text, cx).map(|()| None),
         };
         (self.view.update(cx, put))
             .unwrap_or(Err(tr!("The terminal it was opened from is closed.")))
@@ -88,6 +83,21 @@ pub fn guarded() -> &'static str {
     tr!(
         safety,
         "Inserted without Enter: this is a PROD or administrator session."
+    )
+}
+
+/// The tick is for the snippet as it was.
+fn changed() -> &'static str {
+    tr!(
+        "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+    )
+}
+
+/// The same where only the saved sessions say so: the terminal itself has no PROD label.
+pub fn prod_place() -> &'static str {
+    tr!(
+        safety,
+        "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
     )
 }
 

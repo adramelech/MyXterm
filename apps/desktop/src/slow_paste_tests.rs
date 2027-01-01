@@ -262,7 +262,9 @@ fn a_line_for_this_pane_waits_until_it_is_run(cx: &mut TestAppContext) {
                 c.term.update(c.cx, |t, cx| match *what {
                     Here(text) => t.pasted(text, false, true, cx),
                     All(text) => t.send_paste(text, false, cx),
-                    Key(k) => t.typed(vec![k], cx),
+                    Key(k) => {
+                        t.typed(vec![k], cx);
+                    }
                     Other(k) => t.send_input(&[k], cx),
                 });
                 c.after(200);

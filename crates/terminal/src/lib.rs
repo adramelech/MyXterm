@@ -846,16 +846,15 @@ impl Session {
         true
     }
 
-    /// Writes user input (keystrokes, paste) to the child or stream. Dropped while the input lock is set.
-    pub fn write(&self, bytes: impl Into<Cow<'static, [u8]>>) {
+    /// Writes user input (keystrokes, paste) to the child or stream; whether it was taken. Dropped while the input lock is
+    /// set.
+    pub fn write(&self, bytes: impl Into<Cow<'static, [u8]>>) -> bool {
         let bytes = bytes.into();
         if !self.admits(&bytes) {
-            return;
+            return false;
         }
         match &self.io {
-            Io::Pty { sender, .. } => {
-                let _ = sender.send(Msg::Input(bytes));
-            }
+            Io::Pty { sender, .. } => sender.send(Msg::Input(bytes)).is_ok(),
             Io::Stream(h) => h.write(bytes),
         }
     }
@@ -1091,15 +1090,16 @@ impl Session {
         self.term.lock().mode().contains(TermMode::BRACKETED_PASTE)
     }
 
-    /// Pastes text, honouring bracketed-paste mode; the paste guard (TERM-009) runs in the UI before this.
-    pub fn paste(&self, text: &str) {
+    /// Pastes text, honouring bracketed-paste mode; whether it was taken, as [`Session::write`] says. The paste guard
+    /// (TERM-009) runs in the UI before this.
+    pub fn paste(&self, text: &str) -> bool {
         let clean = paced::clean(text);
         let bytes = if self.bracketed_paste() {
             format!("\x1b[200~{clean}\x1b[201~")
         } else {
             clean
         };
-        self.write(bytes.into_bytes());
+        self.write(bytes.into_bytes())
     }
 
     /// The size of the view. No effect once the stream decides it ([`Grid::resize`]).

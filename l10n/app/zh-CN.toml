@@ -17438,6 +17438,11 @@ src = "This computer adds: {what}."
 tgt = "此计算机会附加：{what}。"
 draft = "machine"
 
+[msg.76d68966f4eb42ec]
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+tgt = "已插入，未按 Enter：终端当时无法接收。按 Enter 前请先查看该行。"
+draft = "machine"
+
 [msg.76dcc5b30875bcdd]
 src = "The text has a control character in it: type it again."
 tgt = "文本中含有控制字符：请重新输入。"
@@ -19079,6 +19084,11 @@ draft = "machine"
 [msg.81f31db5aa10a8ee]
 src = "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
 tgt = "文件功能未连接；请重新连接后再次点击“上传”（已保留副本）"
+draft = "machine"
+
+[msg.81f796405d0747c5]
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+tgt = "已插入，未按 Enter：此主机或途经的某台主机已保存为 PROD。"
 draft = "machine"
 
 [msg.820d826de9649837]

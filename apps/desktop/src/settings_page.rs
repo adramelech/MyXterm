@@ -378,21 +378,6 @@ pub(crate) const SETTINGS: [SettingDef; 97] = [
         needs: Needs::Now,
     },
     SettingDef {
-        id: snippet_bar::AT_PROMPT,
-        section: "Appearance", // l10n: not-ui section key; shown through section_title()
-        label: Msg(|| tr!("Press Enter only at an empty prompt").into()),
-        help: Msg(|| {
-            tr!("For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD.").into()
-        }),
-        synonyms: Syns(|| {
-            tr!(
-                ctx = "setting search words",
-                "snippet, button, run command, execute, return, auto enter, macro"
-            )
-        }),
-        needs: Needs::Now,
-    },
-    SettingDef {
         id: "terminal_font",
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Terminal font").into()),
@@ -767,6 +752,21 @@ pub(crate) const SETTINGS: [SettingDef; 97] = [
             tr!(
                 ctx = "setting search words",
                 "prod, production, paste, right click, mouse, clipboard, safety"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: snippet_bar::AT_PROMPT,
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Press Enter only at an empty prompt").into()),
+        help: Msg(|| {
+            tr!("For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "snippet, button, run command, execute, return, auto enter, macro"
             )
         }),
         needs: Needs::Now,
@@ -4502,7 +4502,6 @@ const SETTING_RESET_IDS: [&str; 97] = [
     "reset-ui-font",
     "reset-monitor-bar",
     "reset-snippet-bar",
-    "reset-snippet-enter-prompt",
     "reset-term-font",
     "reset-term-size",
     "reset-term-scheme",
@@ -4527,6 +4526,7 @@ const SETTING_RESET_IDS: [&str; 97] = [
     "reset-long-lines",
     "reset-mouse-paste",
     "reset-prod-right-paste",
+    "reset-snippet-enter-prompt",
     "reset-ctrl-page-tabs",
     "reset-alt-digit-tabs",
     "reset-shift-arrows",

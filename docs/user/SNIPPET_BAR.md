@@ -15,17 +15,20 @@ A button only inserts its text; you press Enter. Tick **The button presses Enter
 **↵** on the button shows it. Nothing else presses Enter: not the Snippets panel, not the command box, not a command of a
 [runbook](RUNBOOKS.md).
 
-Three things always hold: the text is one line, the session is not PROD, and the pane is not in a multi-input group. Else the text
-is inserted, a note says why there was no Enter, and you press it. The same when the snippet changed since you ticked it, by
-[sync](SYNC.md) or by another program: open it and tick it again. Where MyXterm asks about the text first, for example because of
-hidden characters, your answer inserts it without Enter.
+Three things always hold: the text is one line, the session is not PROD, and the pane is not in a multi-input group. A quick
+connection, or a session without the label, counts as PROD too if a saved PROD session has the same host and port, or those of a
+jump host on the way. Where the system's ssh connects and you gave no port, `~/.ssh/config` may have one, so the same host is
+enough; write the port (`-p 22`) to say which machine you mean. MyXterm doesn't know what `~/.ssh/config` makes of a name: give a
+session that only it leads to PROD the label itself. Else the text is inserted, a note says why there was no Enter, and you press it. The same when the snippet
+changed since you ticked it, by [sync](SYNC.md) or by another program: open it and tick it again. Where MyXterm asks about the
+text first, for example because of hidden characters, your answer inserts it without Enter.
 
 In a pane that is [watch only](WATCH_ONLY.md) or where a paste still runs, nothing is inserted. With a
 [slow paste](SLOW_PASTE.md) Enter comes after the text, and waits for the echo if the session does.
 
 ### Only at an empty prompt
 
-**Settings > Appearance > Press Enter only at an empty prompt** is on at first. Then Enter comes only where MyXterm is sure that an
+**Settings > Terminal > Press Enter only at an empty prompt** is on at first. Then Enter comes only where MyXterm is sure that an
 empty line waits at a prompt of the session's own computer. So it is not pressed
 
 - when something may stand on the line already, at a question, or in a pager,
@@ -53,4 +56,5 @@ back: the one at which you typed last.
 - MyXterm knows the usual ways to another computer (`ssh`, `mosh`, `telnet`, `tsh ssh`, `Enter-PSSession` and more) and sees another
   name behind the `@` of the prompt, but not every way there is. Don't tick Enter for a button that would do harm there.
 
-Which snippets have a button, and which buttons press Enter, is kept on this computer and not synced.
+Which snippets have a button, and which buttons press Enter, is kept on this computer and not synced. A second MyXterm that is
+already open learns of a changed tick only when it starts again.

@@ -2771,3 +2771,254 @@ fn first_child(cx: &mut TestAppContext) {
     far.types("rm ", cx);
     assert!(!far.runs(cx), "something was typed");
 }
+
+#[test]
+fn a_machine_that_is_saved_as_prod_gets_no_enter() {
+    in_profile(&format!("{CHILD}saved_twice_child"));
+}
+
+/// A quick connection, or a second session without the label, to the machine of a saved PROD session or through it.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_machine_that_is_saved_as_prod_gets_no_enter"]
+fn saved_twice_child(cx: &mut TestAppContext) {
+    use crate::terminal_view::Identity;
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime", "uptime {{x=1}}", "id\nuptime"], cx);
+    // A PROD session for as long as `f` runs.
+    let saved = |kind,
+                 host: &str,
+                 port,
+                 cx: &mut VisualTestContext,
+                 f: &mut dyn FnMut(&mut VisualTestContext)| {
+        let mut e = myxterm_sessions::entry("the real one", host, Some("root"), None);
+        (e.kind, e.port, e.environment) = (kind, port, Some("prod".into()));
+        let add = |ws: &mut Workspace, _: &mut Context<Workspace>| {
+            ws.store
+                .as_mut()
+                .expect("store")
+                .add(e.clone())
+                .expect("add")
+        };
+        let id = ws.update(cx, add);
+        f(cx);
+        ws.update(cx, |ws, _| {
+            ws.store
+                .as_mut()
+                .expect("store")
+                .remove(&id)
+                .expect("remove");
+        });
+    };
+    let telnet = |port| Identity::Telnet {
+        host: "sw1".into(),
+        port,
+        via: None,
+    };
+    let jump = Identity::Ssh(crate::connect::SshTarget {
+        jump: Some("ops@other,ops@gate:2200".into()),
+        host: "db".into(),
+        ..Default::default()
+    });
+    // Written in another way than the saved one.
+    let jump6 = Identity::Ssh(crate::connect::SshTarget {
+        jump: Some("ops@[2001:DB8:0::5]".into()),
+        host: "db".into(),
+        ..Default::default()
+    });
+    // The system's ssh may have the port from ~/.ssh/config. The App Store edition never asks it.
+    let mut system = crate::connect::SshTarget {
+        host: "web".into(),
+        ..Default::default()
+    };
+    system.options.engine = Some(myxterm_sessions::Engine::System);
+    let mut system_jump = system.clone();
+    system_jump.host = "db".into();
+    system_jump.jump = Some("other,gate".into());
+    let (system, system_jump) = (Identity::Ssh(system), Identity::Ssh(system_jump));
+    let store = crate::edition::STORE;
+    let far = Far::new(&ws, DEVICE, cx);
+    let v = far.t.view.clone();
+    let web = Identity::Ssh(crate::connect::SshTarget {
+        host: "web".into(),
+        port: Some(22),
+        ..Default::default()
+    });
+    for (pane, kind, host, port, runs) in [
+        (&web, Kind::Ssh, "WEB", None, false),
+        (&web, Kind::Ssh, "web", Some(22), false),
+        (&web, Kind::Mosh, "web", None, false),
+        (&web, Kind::Ssh, "web", Some(2222), true),
+        (&web, Kind::Telnet, "web", None, true),
+        (&jump, Kind::Ssh, "gate", Some(2200), false),
+        (&jump, Kind::Ssh, "gate", None, true),
+        (&jump6, Kind::Ssh, "2001:db8::5", None, false),
+        (&system, Kind::Ssh, "web", Some(2222), store),
+        (&system_jump, Kind::Ssh, "gate", Some(2200), store),
+        (&telnet(23), Kind::Telnet, "sw1", None, false),
+        (&telnet(2001), Kind::Telnet, "sw1", Some(2001), false),
+        (&telnet(2002), Kind::Telnet, "sw1", Some(2001), true),
+    ] {
+        let what = format!("{kind:?} {host} {port:?}");
+        v.update(cx, |v, _| v.identity_for_test(pane.clone()));
+        saved(kind, host, port, cx, &mut |cx| {
+            far.fresh(DEVICE, cx);
+            let (ran, why) = far.click(cx);
+            assert_eq!(ran, runs, "{what}: {why}");
+            assert_eq!(why.contains("is saved as PROD"), !runs, "{what}: {why}");
+            if runs {
+                return;
+            }
+            // The sheet for a variable doesn't promise it either.
+            far.fresh(DEVICE, cx);
+            click("snippet-button-1", cx);
+            ws.read_with(cx, |ws, cx| {
+                let (sheet, _) = ws.snip.sheet.as_ref().expect("a sheet");
+                assert!(!sheet.read(cx).runs_for_test(cx), "{what}");
+            });
+            far.t.sent();
+            click("snippet-use", cx);
+            super::super::panel_tests::settle(cx);
+            assert_eq!(far.t.sent(), "uptime 1", "{what}");
+            assert!(said(&ws, cx).contains("is saved as PROD"), "{what}");
+        });
+        far.fresh(DEVICE, cx);
+        assert!(far.runs(cx), "without it: {what}");
+    }
+    // Saved while the sheet was open, and while a slow paste ran.
+    v.update(cx, |v, _| v.identity_for_test(web));
+    far.fresh(DEVICE, cx);
+    click("snippet-button-1", cx);
+    far.t.sent();
+    saved(Kind::Ssh, "web", None, cx, &mut |cx| {
+        click("snippet-use", cx);
+        super::super::panel_tests::settle(cx);
+        assert_eq!(far.t.sent(), "uptime 1");
+    });
+    far.fresh(DEVICE, cx);
+    v.update(cx, |v, cx| {
+        v.set_options(pace(Default::default(), Some(2)), cx);
+        v.dismiss_notes_for_test(cx);
+    });
+    far.t.sent();
+    click("snippet-button-0", cx);
+    saved(Kind::Ssh, "web", None, cx, &mut |cx| {
+        wait(6_000, cx);
+        assert_eq!(far.t.sent(), "uptime");
+        let notes = v.read_with(cx, |v, _| v.note_texts().join("\n"));
+        assert!(notes.contains("is saved as PROD"), "{notes}");
+    });
+    v.update(cx, |v, cx| v.set_options(Default::default(), cx));
+    // Two lines: the card asks, and nothing is there yet.
+    far.fresh(DEVICE, cx);
+    far.t.sent();
+    said(&ws, cx);
+    saved(Kind::Ssh, "web", None, cx, &mut |cx| {
+        click("snippet-button-2", cx);
+        let why = said(&ws, cx);
+        assert!(why.contains("asks about this text first"), "{why}");
+        keys("escape", cx);
+        assert_eq!(far.t.sent(), "");
+    });
+    // The file can't be understood any more, and the list still shows the session.
+    let path = ws.update(cx, |ws, _| {
+        let store = ws.store.as_mut().expect("store");
+        let mut e = myxterm_sessions::entry("the real one", "web", Some("root"), None);
+        e.environment = Some("prod".into());
+        store.add(e).expect("add");
+        store.path().to_owned()
+    });
+    std::fs::write(path, "no sessions").expect("write");
+    far.fresh(DEVICE, cx);
+    let (ran, why) = far.click(cx);
+    assert!(!ran && why.contains("is saved as PROD"), "{why}");
+}
+
+#[test]
+fn an_enter_that_cannot_be_typed_is_said() {
+    in_profile(&format!("{CHILD}untyped_child"));
+}
+
+/// The text is there, and when Enter is due the terminal takes none: it is not kept for the next shell, it does not wake a
+/// terminal that came back by itself, a note says so, and the history has no line that never ran.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by an_enter_that_cannot_be_typed_is_said"]
+fn untyped_child(cx: &mut TestAppContext) {
+    use myxterm_sessions::terminal::PasteWait;
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    let kept = |cx: &mut VisualTestContext| {
+        cx.update(|_, cx| {
+            let h = cx.default_global::<crate::cmd_history::History>();
+            h.entries().iter().any(|e| e.text == "uptime")
+        })
+    };
+    type Stop = fn(&mut TerminalView, &mut Context<TerminalView>);
+    let stops: [(&str, Stop); 4] = [
+        ("its log failed", |v, _| v.lock_input_for_test(true)),
+        ("it reconnects", |v, cx| v.try_for_test(1, cx)),
+        ("it came back by itself", |v, cx| {
+            v.try_for_test(1, cx);
+            v.auto_up_for_test(cx);
+            v.age_hold_for_test();
+        }),
+        ("a tab has just closed", |_, cx| crate::held_key::rest(cx)),
+    ];
+    for (what, stop) in stops {
+        let far = Far::new(&ws, DEVICE, cx);
+        let v = far.t.view.clone();
+        v.update(cx, |v, cx| v.set_options(pace(PasteWait::Echo, None), cx));
+        far.t.sent();
+        click("snippet-button-0", cx);
+        wait(1_000, cx);
+        assert_eq!(far.t.sent(), "uptime", "{what}");
+        let held = v.update(cx, |v, cx| {
+            v.dismiss_notes_for_test(cx);
+            stop(v, cx);
+            v.unattended_for_test()
+        });
+        far.says("uptime", cx);
+        wait(1_000, cx);
+        assert_eq!(far.t.sent(), "", "{what}");
+        let notes = v.read_with(cx, |v, _| v.note_texts().join("\n"));
+        assert!(notes.contains("Inserted without Enter"), "{what}: {notes}");
+        assert!(!kept(cx), "{what}");
+        v.read_with(cx, |v, _| {
+            assert_eq!(v.unattended_for_test(), held, "{what}: still held");
+        });
+        cx.update(|_, cx| crate::held_key::rested(cx));
+    }
+    // Without a pace the text doesn't get there either.
+    let far = Far::new(&ws, DEVICE, cx);
+    far.t.view.update(cx, |v, _| v.lock_input_for_test(true));
+    far.t.sent();
+    said(&ws, cx);
+    click("snippet-button-0", cx);
+    super::super::panel_tests::settle(cx);
+    assert_eq!(far.t.sent(), "");
+    let why = said(&ws, cx);
+    assert!(why.contains("nothing was inserted"), "{why}");
+    assert!(!kept(cx));
+    far.t.view.update(cx, |v, _| v.lock_input_for_test(false));
+    // Its queue is full: the other end takes nothing.
+    ws.update(cx, |ws, cx| ws.set_enter_at_prompt(false, cx));
+    let other_end = far.t.written.clone();
+    let stuck = other_end.lock().expect("the other end");
+    far.t.view.update(cx, |v, cx| {
+        for _ in 0..myxterm_terminal::INPUT_QUEUE + 2 {
+            v.type_for_test(b"x", cx);
+        }
+        v.dismiss_notes_for_test(cx);
+    });
+    click("snippet-button-0", cx);
+    let notes = (far.t.view).read_with(cx, |v, _| v.note_texts().join("\n"));
+    drop(stuck);
+    assert!(notes.contains("nothing was inserted"), "{notes}");
+    assert!(!notes.contains("without Enter"), "{notes}");
+    assert!(!kept(cx));
+    ws.update(cx, |ws, cx| ws.set_enter_at_prompt(true, cx));
+    far.fresh(DEVICE, cx);
+    assert!(far.runs(cx));
+    assert!(kept(cx));
+}

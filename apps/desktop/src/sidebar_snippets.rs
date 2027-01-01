@@ -224,6 +224,13 @@ impl Workspace {
         };
         if alone {
             target.enter = self.snippet_bar.enter_of(&s);
+            // Once, at the click: the sheet for the variables says in every frame whether Enter comes.
+            if target.enter == Enter::Yes
+                && (target.view.upgrade())
+                    .is_some_and(|v| crate::place::leads_to_prod(v.read(cx).identity()))
+            {
+                target.enter = Enter::ProdPlace;
+            }
         }
         if let Err(why) = self.insert_or_ask(s, target, window, cx) {
             self.snippet_says(why.into(), window, cx);

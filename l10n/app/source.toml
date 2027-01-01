@@ -17410,6 +17410,11 @@ kind = "safety"
 src = "This computer adds: {what}."
 files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.76d68966f4eb42ec]
+kind = "plain"
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.76dcc5b30875bcdd]
 kind = "plain"
 src = "The text has a control character in it: type it again."
@@ -19053,6 +19058,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.81f796405d0747c5]
+kind = "safety"
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.820d826de9649837]
 kind = "plain"

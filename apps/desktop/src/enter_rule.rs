@@ -1,7 +1,7 @@
 //! Whether a button may press Enter behind the text it put into a terminal (AUTO-001).
 //!
-//! Three things forbid it always: a PROD session, a multi-input group, several lines. The rest is there so that it comes only
-//! at an empty prompt, and the user can switch that off ("Press Enter only at an empty prompt").
+//! Three things forbid it always: a PROD session or its machine, a multi-input group, several lines. The rest is there so
+//! that it comes only at an empty prompt, and the user can switch that off ("Press Enter only at an empty prompt").
 //!
 //! Whether an empty prompt waits, a shell that marks its prompts (OSC 133) says itself. Elsewhere the same prompt as before must
 //! be back: the one that was on the screen when the user last began to type there, or the first of a new session if it has a name. The tables below show what that means.
@@ -12,6 +12,8 @@ use myxterm_terminal::paced::ends_like_prompt;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Why {
     Prod,
+    /// A saved PROD session is at this machine or on the way there.
+    ProdPlace,
     Group,
     Lines,
     Admin,
@@ -25,6 +27,7 @@ pub enum Why {
 #[derive(Clone, Copy)]
 pub struct Place<'a> {
     pub prod: bool,
+    pub prod_place: bool,
     pub group: bool,
     pub admin: bool,
     /// The shell may be on another computer (`ssh` typed here).
@@ -40,6 +43,7 @@ pub struct Place<'a> {
 pub fn why_not(only_at_prompt: bool, p: &Place) -> Option<Why> {
     let always = [
         (p.prod, Why::Prod),
+        (p.prod_place, Why::ProdPlace),
         (p.group, Why::Group),
         (p.text.contains(crate::paste_guard::is_break), Why::Lines),
     ];
@@ -162,6 +166,7 @@ mod tests {
     fn at<'a>(text: &'a str, line: Line<'a>) -> Place<'a> {
         Place {
             prod: false,
+            prod_place: false,
             group: false,
             admin: false,
             away: false,
@@ -188,6 +193,15 @@ mod tests {
         let cases = [
             ("an empty prompt", ok, YES, YES),
             ("PROD", Place { prod: true, ..ok }, NO, NO),
+            (
+                "a machine that is saved as PROD",
+                Place {
+                    prod_place: true,
+                    ..ok
+                },
+                NO,
+                NO,
+            ),
             ("a multi-input group", Place { group: true, ..ok }, NO, NO),
             ("two lines", at("id\nmount", empty), NO, NO),
             ("a tab", at("up\tx", empty), NO, YES),
