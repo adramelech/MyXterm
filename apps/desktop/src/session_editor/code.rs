@@ -5,9 +5,57 @@
 use super::*;
 use crate::one_time_codes as codes;
 use crate::workspace::ButtonKind;
-use myxterm_vault::otp::OtpRow;
+use myxterm_qr_read::Why;
+use myxterm_vault::otp::{Generator, OtpRow};
+use zeroize::Zeroizing;
 
 pub(super) type To = (String, String, u16);
+
+/// Where a picture with a QR code comes from (OTP-002).
+enum Picture {
+    File(std::path::PathBuf),
+    Bytes(Zeroizing<Vec<u8>>),
+}
+
+impl Picture {
+    /// The setup link in it. Blocks; neither the picture nor the link is kept.
+    fn link(self) -> Result<Zeroizing<String>, Why> {
+        use std::io::Read as _;
+        let bytes = match self {
+            Picture::Bytes(b) => b,
+            Picture::File(p) => {
+                // A pipe or a device could block for ever.
+                if !std::fs::metadata(&p).is_ok_and(|m| m.is_file()) {
+                    return Err(Why::NotAPicture);
+                }
+                let mut b = Zeroizing::new(Vec::new());
+                std::fs::File::open(&p)
+                    .and_then(|f| f.take(myxterm_qr_read::MAX_FILE + 1).read_to_end(&mut b))
+                    .map_err(|_| Why::NotAPicture)?;
+                b
+            }
+        };
+        myxterm_qr_read::setup_link(&bytes)
+    }
+}
+
+fn why_text(why: Why) -> &'static str {
+    match why {
+        Why::NotAPicture => {
+            tr!("This is no picture that MyXterm can read (PNG, JPEG, WebP, GIF or BMP).")
+        }
+        Why::TooLarge => tr!("The picture is too large. Cut out the QR code."),
+        Why::NoCode => {
+            tr!(
+                "No QR code was found in the picture. Take one that shows the whole code, sharp and straight."
+            )
+        }
+        Why::OtherCode => tr!("The QR code in the picture isn't for an authenticator app."),
+        Why::Several => {
+            tr!("There are several setup codes in the picture. Cut out the one you want.")
+        }
+    }
+}
 
 /// The open "Set up" fields.
 pub(super) struct Setup {
@@ -25,6 +73,34 @@ pub(super) struct CodeRow {
     busy: Option<String>,
     notice: Option<(String, bool)>,
     _task: Option<Task<()>>,
+    /// A picture being read.
+    _read: Option<Task<()>>,
+    /// The picture that was read is still in the clipboard.
+    copied: Copied,
+}
+
+/// The setup key's picture in the clipboard: whoever pastes it can make the codes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Copied {
+    #[default]
+    No,
+    /// Its number ([`gpui::Image::id`]). A button offers to empty the clipboard.
+    There(u64),
+    /// What became of it.
+    Said(&'static str),
+}
+
+/// The number of the picture in the clipboard, if there is one.
+fn picture_there(cx: &App) -> Option<u64> {
+    let item = cx.read_from_clipboard()?;
+    item.into_entries().find_map(|e| match e {
+        gpui::ClipboardEntry::Image(i) => {
+            let id = i.id;
+            drop(Zeroizing::new(i.bytes));
+            Some(id)
+        }
+        _ => None,
+    })
 }
 
 impl CodeRow {
@@ -40,8 +116,8 @@ impl CodeRow {
     }
 }
 
-/// What the Tab order needs: (the row's button shows, Remove shows, the fields are open).
-pub(super) type CodeShape = (bool, bool, bool);
+/// What the Tab order needs: (the row's button shows, Remove shows, the fields are open, the clipboard can be emptied).
+pub(super) type CodeShape = (bool, bool, bool, bool);
 
 impl SessionEditor {
     /// Whom this session signs in as, as the connection would: Username, else the credential's name, else this
@@ -56,7 +132,9 @@ impl SessionEditor {
         let user = Some(self.text(&self.user, cx).trim().to_string())
             .filter(|u| !u.is_empty())
             .or_else(|| {
-                (self.credential.as_deref())
+                (self.credential.clone())
+                    .or_else(|| self.login_from_folder(cx))
+                    .as_deref()
                     .and_then(crate::vault_io::cached)
                     .and_then(|c| c.username)
             })
@@ -71,17 +149,19 @@ impl SessionEditor {
 
     pub(super) fn code_shape(&self, cx: &App) -> CodeShape {
         if !self.code_offered() || self.engine != Engine::Builtin {
-            return (false, false, false);
+            return (false, false, false, false);
         }
         let open = self.code.setup.is_some();
         let to = self.code_to(cx);
         let set = (to.as_ref()).is_some_and(|t| self.code.find(t).is_some());
-        (to.is_some() && !open, set && !open, open)
+        let copied = to.is_some() && matches!(self.code.copied, Copied::There(_));
+        (to.is_some() && !open, set && !open, open, copied)
     }
 
     fn open_code_setup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.code.armed = None;
         self.code.notice = None;
+        self.code.copied = Copied::No;
         let Some(to) = self.code_to(cx) else { return };
         let prints = codes::known_keys(&to.1, to.2);
         if prints.is_empty() {
@@ -102,6 +182,7 @@ impl SessionEditor {
     }
 
     pub(super) fn close_code_setup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.code._read = None;
         if let Some(s) = self.code.setup.take() {
             s.key.update(cx, |k, cx| k.clear(cx));
             if let Some(h) = self.stop_handle(Button::CodeSet.into(), cx) {
@@ -109,6 +190,133 @@ impl SessionEditor {
             }
         }
         cx.notify();
+    }
+
+    fn code_from_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let chosen = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: None,
+            },
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            let path = match chosen.await {
+                Ok(Ok(paths)) => paths.and_then(|mut p| p.pop()).map(Ok),
+                _ => Some(Err(tr!("This system has no file picker."))),
+            };
+            let _ = this.update_in(cx, |t, window, cx| match path {
+                Some(Ok(p)) => t.read_code_picture(Picture::File(p), None, window, cx),
+                Some(Err(e)) => {
+                    t.code.notice = Some((e.into(), true));
+                    cx.notify();
+                }
+                None => {}
+            });
+        })
+        .detach();
+    }
+
+    /// A picture, or a picture's file copied in the file manager.
+    fn code_from_clipboard(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let found = cx.read_from_clipboard().and_then(|item| {
+            item.into_entries().find_map(|e| match e {
+                gpui::ClipboardEntry::Image(i) if !i.bytes.is_empty() => {
+                    Some((Picture::Bytes(Zeroizing::new(i.bytes)), Some(i.id)))
+                }
+                gpui::ClipboardEntry::ExternalPaths(p) => {
+                    (p.paths().first().cloned()).map(|p| (Picture::File(p), None))
+                }
+                _ => None,
+            })
+        });
+        match found {
+            Some((p, copied)) => self.read_code_picture(p, copied, window, cx),
+            None => {
+                self.code.notice = Some((
+                    tr!("There is no picture in the clipboard. Copy a screenshot of the QR code first.").into(),
+                    true,
+                ));
+                cx.notify();
+            }
+        }
+    }
+
+    /// "Empty the clipboard": only while the picture that was read is in it.
+    fn empty_clipboard(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Copied::There(id) = self.code.copied else {
+            return;
+        };
+        self.code.copied = Copied::Said(if picture_there(cx) != Some(id) {
+            tr!("Something else is in the clipboard by now. It was left as it is.")
+        } else {
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string(String::new()));
+            if picture_there(cx) == Some(id) {
+                tr!("The clipboard couldn't be emptied. Copy something else.")
+            } else {
+                tr!(
+                    "The clipboard is empty. If your system keeps a history of it, delete the picture there, too."
+                )
+            }
+        });
+        // The button is gone.
+        let next = match self.code.setup {
+            Some(_) => Button::CodeSave,
+            None => Button::CodeSet,
+        };
+        if let Some(h) = self.stop_handle(next.into(), cx) {
+            window.focus(&h, cx);
+        }
+        cx.notify();
+    }
+
+    /// Fills the field with the link in the picture. Storing it still takes "Save setup key". `copied`: the number of
+    /// the clipboard's picture, where it comes from there.
+    fn read_code_picture(
+        &mut self,
+        p: Picture,
+        copied: Option<u64>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(key) = self.code.setup.as_ref().map(|s| s.key.clone()) else {
+            return;
+        };
+        self.code.notice = Some((tr!("Reading the picture\u{2026}").into(), false));
+        cx.notify();
+        let read = cx.background_spawn(async move { p.link() });
+        self.code._read = Some(cx.spawn_in(window, async move |this, cx| {
+            let link = read.await;
+            let _ = this.update(cx, |t, cx| {
+                // Closed or opened anew meanwhile: the picture was for the fields that are gone.
+                if t.code.setup.as_ref().is_none_or(|s| s.key != key) {
+                    return;
+                }
+                let said = match link {
+                    Err(why) => Err(why_text(why).to_owned()),
+                    Ok(link) => match Generator::parse(&link) {
+                        Err(e) => Err(tr!("The QR code can't be used: {e}.", e = e)),
+                        Ok(g) if key.update(cx, |k, cx| k.fill(&link, cx)) => Ok(if g.counts() {
+                            tr!("Read from the picture: counter-based codes with {n} digits. Now press Save setup key.", n = g.digits())
+                        } else {
+                            tr!("Read from the picture: time-based codes with {n} digits. Now press Save setup key.", n = g.digits())
+                        }),
+                        Ok(_) => Err(why_text(Why::OtherCode).to_owned()),
+                    },
+                };
+                t.code.copied = match copied {
+                    Some(id) if said.is_ok() => Copied::There(id),
+                    _ => Copied::No,
+                };
+                t.code.notice = Some(match said {
+                    Ok(s) => (s, false),
+                    Err(s) => (s, true),
+                });
+                cx.notify();
+            });
+        }));
     }
 
     pub(super) fn save_code(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -290,6 +498,34 @@ impl SessionEditor {
                         .child(div().w(px(300.0)).child(self.input(Field::CodeKey)))
                         .child(
                             self.stop(
+                                Button::CodePicture.into(),
+                                Workspace::button(
+                                    "code-picture",
+                                    "qr-code",
+                                    tr!("QR code from a file\u{2026}"),
+                                    false,
+                                ),
+                                cx,
+                            )
+                            .h(px(26.0))
+                            .on_click(cx.listener(|t, _, w, cx| t.code_from_file(w, cx))),
+                        )
+                        .child(
+                            self.stop(
+                                Button::CodeClipboard.into(),
+                                Workspace::button(
+                                    "code-clipboard",
+                                    "copy",
+                                    tr!("QR code from the clipboard"),
+                                    false,
+                                ),
+                                cx,
+                            )
+                            .h(px(26.0))
+                            .on_click(cx.listener(|t, _, w, cx| t.code_from_clipboard(w, cx))),
+                        )
+                        .child(
+                            self.stop(
                                 Button::CodeSave.into(),
                                 Workspace::button(
                                     "code-save",
@@ -389,6 +625,44 @@ impl SessionEditor {
                     .aria_label(n.clone()),
             );
         }
+        match self.code.copied {
+            Copied::No => {}
+            Copied::There(_) => {
+                col = col.child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .gap_2()
+                        .child(line(
+                            tr!(safety, "The picture with the setup key is still in the clipboard. Whoever has it can make your codes.").into(),
+                            color::WARN,
+                        ))
+                        .child(
+                            self.stop(
+                                Button::CodeEmpty.into(),
+                                Workspace::button(
+                                    "code-empty",
+                                    "trash",
+                                    tr!(button, "Empty the clipboard"),
+                                    false,
+                                ),
+                                cx,
+                            )
+                            .h(px(26.0))
+                            .on_click(cx.listener(|t, _, w, cx| t.empty_clipboard(w, cx))),
+                        ),
+                );
+            }
+            Copied::Said(text) => {
+                col = col.child(
+                    line(text.into(), color::TEXT_SECONDARY)
+                        .id("code-emptied")
+                        .role(gpui::Role::Status)
+                        .aria_label(text),
+                );
+            }
+        }
         Some(col)
     }
 }
@@ -416,6 +690,23 @@ mod tests {
     }
 
     const KEY_LINE: &str = "gate.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO6FPkt8VXsrChbksNDKuA1vtwhIcR3YGP8gzVJV4wGj\n";
+
+    /// A QR code of `text` as a PNG file.
+    fn qr(text: &str) -> Vec<u8> {
+        let code = qrcode::QrCode::new(text).expect("fits");
+        let (n, dark) = (code.width() as u32, code.to_colors());
+        let img = image::RgbaImage::from_fn((n + 8) * 4, (n + 8) * 4, |x, y| {
+            let (x, y) = ((x / 4).wrapping_sub(4), (y / 4).wrapping_sub(4));
+            let on = x < n && y < n && dark[(y * n + x) as usize] == qrcode::Color::Dark;
+            let v = if on { 0 } else { 255 };
+            image::Rgba([v, v, v, 255])
+        });
+        let mut png = std::io::Cursor::new(Vec::new());
+        img.write_to(&mut png, image::ImageFormat::Png)
+            .expect("png");
+        png.into_inner()
+    }
+
     const PRINT: &str = "SHA256:NiA0hX4FuA1FILGUUdNTj+CbJIptbJDLeuSpprRYjUQ";
 
     #[gpui::test]
@@ -451,6 +742,72 @@ mod tests {
             e.code.setup.as_ref().expect("open").prints.clone()
         });
         assert_eq!(prints, [PRINT], "the key it binds to is on screen");
+
+        // OTP-002: a picture in the clipboard fills the field and stores nothing; one without a code says so.
+        let read = |cx: &mut VisualTestContext, picture: Option<&[u8]>| {
+            let item = match picture {
+                Some(p) => gpui::ClipboardItem::new_image(&gpui::Image::from_bytes(
+                    gpui::ImageFormat::Png,
+                    p.to_vec(),
+                )),
+                None => gpui::ClipboardItem::new_string("text".into()),
+            };
+            cx.update(|_, cx| cx.write_to_clipboard(item));
+            ed.update_in(cx, |e, window, cx| e.code_from_clipboard(window, cx));
+            until(cx, "read", |cx| {
+                let n = notice(cx).0;
+                !n.is_empty() && !n.starts_with("Reading")
+            });
+            let len = ed.read_with(cx, |e, cx| {
+                e.code
+                    .setup
+                    .as_ref()
+                    .expect("open")
+                    .key
+                    .read(cx)
+                    .byte_count()
+            });
+            (notice(cx), len)
+        };
+        let ((said, failed), len) = read(cx, None);
+        assert!(failed && len == 0 && said.contains("no picture"), "{said}");
+        let ((said, failed), len) = read(
+            cx,
+            Some(&qr(
+                "otpauth://hotp/Lab:ops?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&counter=3",
+            )),
+        );
+        assert!(
+            !failed && len > 0 && said.contains("counter-based"),
+            "{said}"
+        );
+        assert!(!said.contains("GEZD"));
+        assert!(codes::rows().is_empty(), "not before Save");
+        // The picture is still in the clipboard: a button empties it, but never what was copied after it.
+        let copied = |cx: &mut VisualTestContext| ed.read_with(cx, |e, _| e.code.copied);
+        let text = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| cx.read_from_clipboard().and_then(|i| i.text()))
+        };
+        assert!(matches!(copied(cx), Copied::There(_)));
+        assert!(ed.read_with(cx, |e, cx| e.code_shape(cx).3));
+        cx.update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string("mine".into())));
+        ed.update_in(cx, |e, window, cx| e.empty_clipboard(window, cx));
+        assert!(matches!(copied(cx), Copied::Said(s) if s.contains("left as it is")));
+        assert_eq!(text(cx).as_deref(), Some("mine"));
+        let link = "otpauth://totp/Lab:ops?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Lab";
+        assert!(!read(cx, Some(&qr(link))).0.1);
+        ed.update_in(cx, |e, window, cx| e.empty_clipboard(window, cx));
+        assert!(matches!(copied(cx), Copied::Said(s) if s.contains("is empty")));
+        assert_eq!(cx.update(|_, cx| picture_there(cx)), None);
+        assert!(!ed.read_with(cx, |e, cx| e.code_shape(cx).3));
+        ed.update_in(cx, |e, window, cx| {
+            let field = e.code.setup.as_ref().expect("open").key.focus_handle(cx);
+            window.focus(&field, cx);
+        });
+        ed.update(cx, |e, cx| {
+            let key = e.code.setup.as_ref().expect("open").key.clone();
+            key.update(cx, |k, cx| k.clear(cx));
+        });
         cx.simulate_mouse_move(gpui::point(px(1.0), px(1.0)), None, Modifiers::none());
         assert!(cx.debug_bounds("code-keys").is_some());
 
@@ -476,7 +833,7 @@ mod tests {
         // Another user of the same host has none; the host in the form changing while the fields are open stores
         // nothing.
         let shape = |cx: &mut VisualTestContext| ed.read_with(cx, |e, cx| e.code_shape(cx));
-        assert_eq!(shape(cx), (true, true, false));
+        assert_eq!(shape(cx), (true, true, false, false));
         // Replacing says to check the keys first; so does nothing else.
         let warned = |cx: &mut VisualTestContext| {
             cx.simulate_mouse_move(gpui::point(px(2.0), px(2.0)), None, Modifiers::none());
@@ -495,7 +852,7 @@ mod tests {
             cx.run_until_parked();
         };
         set(cx, "root");
-        assert_eq!(shape(cx), (true, false, false));
+        assert_eq!(shape(cx), (true, false, false, false));
         open(cx);
         set(cx, "admin");
         cx.simulate_input("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ");
@@ -514,6 +871,6 @@ mod tests {
             ed.read_with(cx, |e, _| e.code.busy.is_none())
         });
         assert!(codes::rows().is_empty());
-        assert_eq!(shape(cx), (true, false, false));
+        assert_eq!(shape(cx), (true, false, false, false));
     }
 }

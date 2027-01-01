@@ -125,10 +125,14 @@ icons!(
     "multi-input",
     "panel-right",
     "pencil",
+    "pause",
     "pin",
+    "play",
     "plug",
     "plus",
     "pulse",
+    "qr-code",
+    "record",
     "refresh",
     "search",
     "server",
@@ -192,7 +196,7 @@ icons!(
 /// the one source of the icon (docs/design/APP_ICON.md). Shown at 56 logical px, so 256 stays sharp on 2x and 3x.
 /// Only the bytes are embedded; GPUI decodes the PNG off the UI thread the first time About is drawn.
 pub const APP_ICON: &str = "images/app-icon.png";
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../packaging/icon/png/tile-256.png");
+pub(crate) const APP_ICON_PNG: &[u8] = include_bytes!("../../../packaging/icon/png/tile-256.png");
 
 pub struct Assets;
 

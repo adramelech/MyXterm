@@ -100,7 +100,7 @@ pub(crate) fn identity(e: &Entry) -> Result<Identity, String> {
             let mut run = built_in(e)?;
             if run.target.user.is_none() {
                 // The login's own name (`target_of`): the tab must say who it is from the start.
-                run.target.user = e
+                run.target.user = crate::place::signs_on(e, Engine::Builtin)
                     .credential
                     .as_deref()
                     .and_then(crate::vault_io::cached)
@@ -160,8 +160,10 @@ pub(crate) fn prepare(
         .filter(|e| moved(e, run))
         .map(crate::ssh_tab::without_saved_sign_in);
     let entry = without.as_ref().or(entry);
+    // Somebody opened it: a Mosh tab never reconnects by itself. A password manager is asked only on a press.
+    let by = Some(myxterm_sshterm::Managers::Ask);
     let (target, t, broker, requests) =
-        crate::ssh_tab::sign_in_parts(&run.target, entry, sessions, prod, false)?;
+        crate::ssh_tab::sign_in_parts(&run.target, entry, sessions, prod, by)?;
     let (tell, news) = tokio::sync::watch::channel(());
     let live = Live::new(move || {
         let _ = tell.send(());

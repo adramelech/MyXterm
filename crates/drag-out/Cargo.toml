@@ -2,14 +2,16 @@
 name = "myxterm-drag-out"
 version = "0.1.0"
 publish = false
-description = "MyXterm: hands a drag of remote files to the OS as file promises (macOS NSFilePromiseProvider), so the user's drop folder comes from Finder and MyXterm's own verified download writes into it; its only unsafe is these AppKit calls"
+description = "MyXterm: hands a drag of remote files to the OS, as file promises on macOS, as virtual files on Windows and with direct save on X11; its only unsafe is the calls of macOS and Windows"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Only macOS has code (SFTP-108, docs/design/FILES_DRAG_OUT.md); elsewhere the crate is empty and the app shows its
-# "Download to…" notice. Every crate below is already in the graph through GPUI's macOS backend; `exception` adds
-# objc2's small helper that turns an Objective-C exception into an error instead of an abort (review M3).
+# SFTP-108, docs/design/FILES_DRAG_OUT.md. Every crate below is already in the graph through GPUI's backends; `exception`
+# adds objc2's small helper that turns an Objective-C exception into an error instead of an abort (review M3).
+[dependencies]
+raw-window-handle = "0.6"
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = { version = "0.6", features = ["exception"] }
 objc2-foundation = { version = "0.3.2", default-features = false, features = [
@@ -43,9 +45,39 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = [
 ] }
 objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
 block2 = "0.6"
-raw-window-handle = "0.6"
 futures = "0.3"
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 # The promise names are checked against the real rule (review M2).
 myxterm-files = { path = "../files" }
+
+# The same version as GPUI's Windows backend: nothing new in the graph.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Com_Marshal",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.62"
+futures = "0.3"
+
+[target.'cfg(windows)'.dev-dependencies]
+windows = { version = "0.62", features = ["Win32_System_LibraryLoader", "Win32_UI_Shell_Common"] }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+x11rb = "0.13.2"
+futures = "0.3"
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dev-dependencies]
+x11rb = { version = "0.13.2", features = ["xtest"] }

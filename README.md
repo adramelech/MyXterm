@@ -92,7 +92,7 @@ More screenshots, for every system, are on [myxterm.org](https://myxterm.org/dow
 | **Look** | Dark, graphite, light and high contrast, terminal colour schemes, your own shortcuts, 100 to 200 % size, eight languages |
 | **Coding agents** | A built-in [MCP server](#mcp-server-model-context-protocol), with your approval of every command (preview, macOS and Linux) |
 | **Experimental** | An X server for Windows, off by default |
-| **Not there yet** | Plugins, a text editor, session recording, FIDO2 keys and smart cards, Microsoft Entra ID for RDP, phone apps |
+| **Not there yet** | Plugins, session recording, FIDO2 keys and smart cards, Microsoft Entra ID for RDP, phone apps |
 
 What each function does, by task: [myxterm.org/features](https://myxterm.org/features). Every feature and its state is
 tracked in [`docs/features.toml`](docs/features.toml). What's next is in the

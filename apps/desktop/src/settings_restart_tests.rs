@@ -180,6 +180,87 @@ fn restart_idle_child(cx: &mut TestAppContext) {
     assert_eq!(crate::app_settings::load().0.after_restart, SETTINGS);
 }
 
+#[test]
+fn every_way_out_asks_about_unsaved_text() {
+    in_profile(&format!("{CHILD}unsaved_child"));
+}
+
+/// EDITOR_COMMANDER_R1 M2: text in an editor tab that isn't saved, and nothing else: no restart and no quit passes it over.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by every_way_out_asks_about_unsaved_text"]
+fn unsaved_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    cx.executor().allow_parking();
+    cx.simulate_resize(gpui::size(px(1280.0), px(1000.0)));
+    let dir = tempfile::tempdir().expect("dir");
+    let file = dir.path().join("a.conf");
+    std::fs::write(&file, "one\n").expect("write");
+    let path = file.display().to_string();
+    ws.update_in(cx, |ws, window, cx| {
+        ws.open_text(Place::Local, &path, false, window, cx);
+    });
+    cx.run_until_parked();
+    let tab = ws.read_with(cx, |ws, _| {
+        (ws.tabs.iter())
+            .find_map(|t| match t {
+                Tab::Editor(v) => Some(v.clone()),
+                _ => None,
+            })
+            .expect("open")
+    });
+    tab.update(cx, |v, cx| v.type_for_test("x", cx));
+    cx.run_until_parked();
+    type Way = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+    let ways: [(&str, Way); 6] = [
+        ("setting", |ws, w, cx| ws.settings_restart(w, cx)),
+        ("update", |ws, w, cx| ws.updates_restart_request(w, cx)),
+        ("sheet", |ws, w, cx| {
+            ws.upd_sheet = Some(update_view::UpdateSheet {
+                mode: update_view::SheetMode::Revert,
+                focus: SheetButton::RestartNow,
+            });
+            ws.sheet_act(crate::updates::SheetAction::RestartNow, w, cx);
+        }),
+        ("quit", |ws, w, cx| assert!(!ws.request_quit(w, cx))),
+        ("tab", |ws, w, cx| {
+            let i = (ws.tabs.iter()).position(|t| matches!(t, Tab::Editor(_)));
+            ws.request_close(vec![i.expect("open")], w, cx);
+        }),
+        ("log out", |_, _, cx| crate::workspace::quit_guarded(cx)),
+    ];
+    for (name, way) in ways {
+        ws.update_in(cx, way);
+        cx.run_until_parked();
+        assert!(shown("edits-guard", cx), "{name} asks");
+        assert_eq!(state(&ws, cx), (0, 0, false), "{name}");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(!shown("edits-guard", cx), "{name}: Enter is Cancel");
+        assert_eq!(state(&ws, cx), (0, 0, false), "{name}");
+        tab.read_with(cx, |v, _| assert!(v.unsaved(), "{name}"));
+        ws.read_with(cx, |ws, _| {
+            assert!(!ws.upd.restart_after && !ws.upd.revert_on_quit, "{name}");
+        });
+    }
+    // Agreed to: it restarts.
+    ws.update_in(cx, |ws, w, cx| ws.settings_restart(w, cx));
+    cx.run_until_parked();
+    cx.simulate_keystrokes("tab enter");
+    cx.run_until_parked();
+    assert_eq!(state(&ws, cx), (1, UP_BEFORE, false));
+}
+
+/// Who ends the app: each of these asks first ([`Workspace::request_quit`], [`Workspace::restart_now`]) or closes the last
+/// tab, which asked. A new caller has to as well, and is then added here.
+#[test]
+fn every_end_of_the_app_is_known() {
+    let calls = |src: &str| src.matches("quit_app(cx)").count();
+    assert_eq!(calls(include_str!("update_view.rs")), 0);
+    assert_eq!(calls(include_str!("command_bar.rs")), 1);
+    assert_eq!(calls(include_str!("settings_restart.rs")), 4);
+    assert_eq!(calls(include_str!("workspace.rs")), 5);
+}
+
 #[cfg(feature = "mac-app-store")]
 #[test]
 fn a_restart_macos_refuses_leaves_myxterm_open() {
@@ -401,6 +482,50 @@ fn gear_child(cx: &mut TestAppContext) {
                 ws.activate(0, window, cx);
             });
             cx.run_until_parked();
+        }
+    }
+}
+
+#[test]
+fn the_slim_title_bar_has_the_window_controls_in_the_corner() {
+    in_profile(&format!("{CHILD}slim_child"));
+}
+
+/// "Slim title bar" (Windows): the drawn controls end in the window's corner with the bar pinned, unpinned and peeking; a
+/// mouse click on them is the system's and does nothing here, and without the setting nothing is drawn.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_slim_title_bar_has_the_window_controls_in_the_corner"]
+fn slim_child(cx: &mut TestAppContext) {
+    const NAMES: [&str; 3] = ["wc-min", "wc-max", "wc-close"];
+    let (ws, cx) = open(cx, 0);
+    for on in [true, false] {
+        crate::platform::TEST_OWN_TITLE_BAR.with(|t| t.set(Some(on)));
+        for (pinned, peek) in [(true, false), (false, false), (false, true)] {
+            for w in [1280.0, 640.0] {
+                ws.update(cx, |ws, cx| {
+                    (ws.bar_pinned, ws.bar_peek) = (pinned, peek);
+                    cx.notify();
+                });
+                cx.simulate_resize(gpui::size(px(w), px(600.0)));
+                cx.run_until_parked();
+                let at = NAMES.map(|n| cx.debug_bounds(n));
+                let state = format!("{on} {pinned} {peek} {w}: {at:?}");
+                if !on {
+                    assert_eq!(at, [None; 3], "{state}");
+                    continue;
+                }
+                let [Some(min), Some(max), Some(close)] = at else {
+                    panic!("{state}");
+                };
+                assert_eq!((close.top(), close.right()), (px(0.0), px(w)), "{state}");
+                assert!(
+                    min.right() <= max.left() && max.right() <= close.left(),
+                    "{state}"
+                );
+                cx.simulate_click(close.center(), Modifiers::none());
+                cx.run_until_parked();
+                assert_eq!(QUITS.load(Ordering::SeqCst), 0, "{state}");
+            }
         }
     }
 }

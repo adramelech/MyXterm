@@ -114,12 +114,59 @@ index c6362c4..a7eef69 100644
 -gpui_apple = { workspace = true, features = ["test-support"] }
 +gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", default-features = false, features = ["test-support"] }
 +gpui_apple = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["test-support"] }
+diff --git a/src/gpui_macos.rs b/src/gpui_macos.rs
+index 7f1f124..8e8c4b8 100644
+--- a/src/gpui_macos.rs
++++ b/src/gpui_macos.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project: adds `myxterm_before_end` (EDIT-001), see MYXTERM_PATCH.md.
+ #![cfg(target_os = "macos")]
+ //! macOS platform implementation for GPUI.
+ //!
+@@ -8,6 +9,7 @@ mod display;
+ mod display_link;
+ mod events;
+ mod keyboard;
++mod myxterm_before_end;
+ mod pasteboard;
+ mod system_notifications;
+ 
+@@ -42,6 +44,7 @@ pub(crate) use keyboard::*;
+ pub(crate) use platform::*;
+ pub(crate) use window::*;
+ 
++pub use myxterm_before_end::myxterm_before_end;
+ pub use platform::MacPlatform;
+ 
+ trait BoolExt {
+diff --git b/src/myxterm_before_end.rs b/src/myxterm_before_end.rs
+new file mode 100644
+index 0000000..6ec6d88
+--- /dev/null
++++ b/src/myxterm_before_end.rs
+@@ -0,0 +1,16 @@
++// Added by the MyXterm project (EDIT-001), see MYXTERM_PATCH.md.
++//! The app may ask before macOS ends it: Quit in the Dock, log out, restart, shut down.
++
++use std::sync::OnceLock;
++
++static WAITS: OnceLock<fn() -> bool> = OnceLock::new();
++
++/// `waits` is asked, on the main thread, whenever something wants to end the app, the app's own quit among it. With
++/// `true` the app stays open and macOS stops the logout. It may be called while the app is borrowed.
++pub fn myxterm_before_end(waits: fn() -> bool) {
++    let _ = WAITS.set(waits);
++}
++
++pub(crate) fn may_end() -> bool {
++    !WAITS.get().is_some_and(|w| w())
++}
 diff --git a/src/platform.rs b/src/platform.rs
-index 218b296..1754c6e 100644
+index 218b296..2bd63a1 100644
 --- a/src/platform.rs
 +++ b/src/platform.rs
 @@ -1,10 +1,13 @@
-+// Modified by the MyXterm project: feature `no-programs` (MYXTERM_PATCH.md).
++// Modified by the MyXterm project: feature `no-programs`, a question before the end (MYXTERM_PATCH.md).
  use crate::{
      AppleActivity, AppleDispatcher, BoolExt, MacDisplay, MacKeyboardLayout, MacKeyboardMapper,
      MacWindow, events::key_to_menu_equivalent, main_thread_marker, ns_string,
@@ -141,7 +188,29 @@ index 218b296..1754c6e 100644
  use gpui_util::{ResultExt, new_std_command};
  use itertools::Itertools;
  use objc2::{
-@@ -598,6 +602,12 @@ impl Platform for MacPlatform {
+@@ -39,8 +43,8 @@ use objc2_app_kit::{
+     NSWorkspaceWillSleepNotification,
+ };
+ use objc2_foundation::{
+-    NSActivityOptions, NSArray, NSBundle, NSError, NSInteger, NSProcessInfo, NSString, NSURL,
+-    NSUTF8StringEncoding,
++    NSActivityOptions, NSArray, NSBundle, NSError, NSInteger, NSProcessInfo, NSString, NSUInteger,
++    NSURL, NSUTF8StringEncoding,
+ };
+ use parking_lot::Mutex;
+ use semver::Version;
+@@ -90,6 +94,10 @@ unsafe fn build_classes() {
+                 sel!(applicationShouldHandleReopen:hasVisibleWindows:),
+                 should_handle_reopen as extern "C-unwind" fn(_, Sel, *mut AnyObject, Bool) -> Bool,
+             );
++            decl.add_method(
++                sel!(applicationShouldTerminate:),
++                should_terminate as extern "C-unwind" fn(_, Sel, *mut AnyObject) -> NSUInteger,
++            );
+             decl.add_method(
+                 sel!(applicationWillTerminate:),
+                 will_terminate as extern "C-unwind" fn(_, Sel, *mut AnyObject),
+@@ -598,6 +606,12 @@ impl Platform for MacPlatform {
          }
      }
  
@@ -154,7 +223,7 @@ index 218b296..1754c6e 100644
      fn restart(&self, binary_path: Option<PathBuf>, arguments: Vec<std::ffi::OsString>) {
          use std::os::unix::process::CommandExt as _;
  
-@@ -1020,6 +1030,16 @@ impl Platform for MacPlatform {
+@@ -1020,6 +1034,16 @@ impl Platform for MacPlatform {
              .detach();
      }
  
@@ -171,6 +240,18 @@ index 218b296..1754c6e 100644
      fn open_with_system(&self, path: &Path) {
          let path = path.to_owned();
          self.0
+@@ -1436,6 +1460,11 @@ extern "C-unwind" fn should_handle_reopen(
+     Bool::YES
+ }
+ 
++/// NSTerminateCancel (0) or NSTerminateNow (1).
++extern "C-unwind" fn should_terminate(_: &AnyObject, _: Sel, _: *mut AnyObject) -> NSUInteger {
++    crate::myxterm_before_end::may_end().into()
++}
++
+ extern "C-unwind" fn will_terminate(this: &AnyObject, _: Sel, _: *mut AnyObject) {
+     let platform = unsafe { get_mac_platform(this) };
+     let mut lock = platform.0.lock();
 diff --git a/src/window.rs b/src/window.rs
 index 2601fc5..be6fa58 100644
 --- a/src/window.rs

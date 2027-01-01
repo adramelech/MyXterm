@@ -14,6 +14,7 @@ pub mod demo;
 pub mod detect;
 pub mod electerm;
 pub mod env_labels;
+pub mod folder_sign_in;
 pub mod ftp;
 mod gateway;
 mod hops;
@@ -48,9 +49,14 @@ pub mod xshell;
 mod yaml;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
+pub use folder_sign_in::{
+    Agreed, BecomeRoot, FolderSignIn, Offer, Own, Preview, Resolved, SignInWith, Source, State,
+    folder_says,
+};
 pub use gateway::{RDP_GATEWAY_PORT, RdpGateway};
 pub use mosh::{MoshClient, MoshOptions};
 
+use folder_sign_in::SignIns;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -935,11 +941,14 @@ fn is_prefer(n: &RdpNla) -> bool {
     *n == RdpNla::Prefer
 }
 
-/// RDP in a tab (PROTO-105): the monitors that show the desktop, full screen. In the file `"all"` or a list of ids.
+/// RDP in a tab (PROTO-105): the monitors that show the desktop, full screen. In the file `"all"`, `"one"` or
+/// a list of ids.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "MonitorsFile", into = "MonitorsFile")]
 pub enum RdpMonitors {
     All,
+    /// The one MyXterm's window is on (issue #561).
+    One,
     /// Ids of this computer's monitors. Those that aren't connected are left out.
     These(Vec<String>),
 }
@@ -961,7 +970,10 @@ impl TryFrom<MonitorsFile> for RdpMonitors {
     fn try_from(f: MonitorsFile) -> Result<RdpMonitors, String> {
         match f {
             MonitorsFile::Word(w) if w == "all" => Ok(RdpMonitors::All),
-            MonitorsFile::Word(w) => Err(format!("monitors: \"all\" or a list, not {w:?}")),
+            MonitorsFile::Word(w) if w == "one" => Ok(RdpMonitors::One),
+            MonitorsFile::Word(w) => {
+                Err(format!("monitors: \"all\", \"one\" or a list, not {w:?}"))
+            }
             MonitorsFile::Ids(mut ids) => {
                 ids.retain(|i| !i.is_empty() && i.len() <= MAX_MONITOR_ID);
                 ids.truncate(MAX_MONITOR_IDS);
@@ -975,7 +987,44 @@ impl From<RdpMonitors> for MonitorsFile {
     fn from(m: RdpMonitors) -> MonitorsFile {
         match m {
             RdpMonitors::All => MonitorsFile::Word("all".into()),
+            RdpMonitors::One => MonitorsFile::Word("one".into()),
             RdpMonitors::These(ids) => MonitorsFile::Ids(ids),
+        }
+    }
+}
+
+/// RDP in a tab (issue #544): the remote computer's keyboard layout decides what a key types, so MyXterm sends which key
+/// was pressed. In the file `"remote"` (the remote computer is told this computer's layout) or the Windows id of the
+/// layout it is told, eight hex digits (`"00000419"`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub enum RdpKeyboard {
+    Remote,
+    RemoteAs(u32),
+}
+
+impl TryFrom<String> for RdpKeyboard {
+    type Error = String;
+
+    fn try_from(s: String) -> Result<RdpKeyboard, String> {
+        if s == "remote" {
+            return Ok(RdpKeyboard::Remote);
+        }
+        let hex = s.len() == 8 && s.bytes().all(|b| b.is_ascii_hexdigit());
+        match u32::from_str_radix(&s, 16) {
+            Ok(id) if hex && id != 0 => Ok(RdpKeyboard::RemoteAs(id)),
+            _ => Err(format!(
+                "keyboard: \"remote\" or eight hex digits, not {s:?}"
+            )),
+        }
+    }
+}
+
+impl From<RdpKeyboard> for String {
+    fn from(k: RdpKeyboard) -> String {
+        match k {
+            RdpKeyboard::Remote => "remote".into(),
+            RdpKeyboard::RemoteAs(id) => format!("{id:08x}"),
         }
     }
 }
@@ -1010,7 +1059,18 @@ pub struct DesktopOptions {
     /// becomes unreadable for an older build when the user really set it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub require_tls: bool,
-    /// RDP in a tab (issue #288): every this many minutes without input, nudge the remote pointer one pixel and
+    /// VNC in a tab (PROTO-114): `Some(true)` shares clipboard text with the desktop, `Some(false)` never, `None`: shared
+    /// unless the session is PROD. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clipboard: Option<bool>,
+    /// VNC in a tab (PROTO-114): a server that can't ask for text gets this computer's as soon as the desktop has the
+    /// keyboard, not only by a paste. Never on PROD or a line without encryption. Written only when chosen.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub clipboard_on_click: bool,
+    /// VNC in a tab (issue #422): JPEG pictures, less exact and with less to send. Written only when chosen.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub fast_picture: bool,
+    /// RDP and VNC in a tab (issue #288): every this many minutes without input, nudge the remote pointer one pixel and
     /// back, so the remote session doesn't lock or log off on its idle timeout. `None`: off (the default). Never
     /// a key. Written only when set. Values are clamped to [`KEEP_ALIVE_MINS`] when used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1023,6 +1083,9 @@ pub struct DesktopOptions {
     /// `None` follows Settings > Remote desktop. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sharp_picture: Option<bool>,
+    /// RDP in a tab (issue #544): `None`: this computer's keyboard layout decides what a key types. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keyboard: Option<RdpKeyboard>,
     /// RDP in a tab (PROTO-107): play the remote computer's sound here. Off by default; never the microphone. Written
     /// only when ticked.
     #[serde(default, skip_serializing_if = "is_false")]
@@ -1089,11 +1152,19 @@ struct DesktopOptionsFile {
     #[serde(default)]
     require_tls: bool,
     #[serde(default)]
+    clipboard: Option<bool>,
+    #[serde(default)]
+    clipboard_on_click: bool,
+    #[serde(default)]
+    fast_picture: bool,
+    #[serde(default)]
     keep_alive_mins: Option<u16>,
     #[serde(default)]
     blank_password: bool,
     #[serde(default)]
     sharp_picture: Option<bool>,
+    #[serde(default)]
+    keyboard: Option<RdpKeyboard>,
     #[serde(default)]
     play_sound: bool,
     #[serde(default)]
@@ -1124,9 +1195,13 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             nla,
             legacy_graphics: f.legacy_graphics,
             require_tls: f.require_tls,
+            clipboard: f.clipboard,
+            clipboard_on_click: f.clipboard_on_click,
+            fast_picture: f.fast_picture,
             keep_alive_mins: f.keep_alive_mins,
             blank_password: f.blank_password,
             sharp_picture: f.sharp_picture,
+            keyboard: f.keyboard,
             play_sound: f.play_sound,
             monitors: f.monitors,
             gateway: f.gateway,
@@ -1202,6 +1277,9 @@ pub struct LogOptions {
     pub format: Option<LogFormat>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timestamps: Option<LogStamps>,
+    /// Record every connection of this session into a file that can be played (REC-001).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub record: bool,
 }
 
 impl LogOptions {
@@ -1222,7 +1300,8 @@ impl LogOptions {
     }
 
     /// What an imported entry may keep (SESSION_LOGGING_R1 M1.3): a session file from elsewhere chooses no folder
-    /// outside the app's log folder and never appends to an existing file. Returns whether anything was dropped.
+    /// outside the app's log folder and never appends to an existing file,
+    /// and never turns recording on. Returns whether anything was dropped.
     pub fn neutralise_for_import(&mut self) -> bool {
         let mut changed = false;
         if self.folder_is_absolute() {
@@ -1233,6 +1312,8 @@ impl LogOptions {
             self.if_exists = None;
             changed = true;
         }
+        // What is recorded on this computer is decided on this computer (REC-001). Not counted: the count is about folders.
+        self.record = false;
         changed
     }
 }
@@ -1310,7 +1391,8 @@ pub struct Entry {
     /// Local shell sessions: start directory.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub working_dir: Option<String>,
-    /// Local shell sessions: absolute path of the shell (TERM-111); `None` = the platform default.
+    /// Local shell sessions: absolute path of the shell (TERM-111), or `unix`, MyXterm's own on Windows (TOOL-105); `None` =
+    /// the platform default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shell: Option<String>,
     /// Local shell sessions on Windows: a WSL distribution, opened as `wsl.exe -d <name>`; wins over `shell`.
@@ -1360,6 +1442,15 @@ pub struct Entry {
     /// keys instead of refusing the file ([`look`]).
     #[serde(default, skip_serializing_if = "look::Look::is_empty")]
     pub look: look::Look,
+    /// What the session chose for itself although it names nothing (SESS-002): `[session.own]`, written only when set. A
+    /// file with one is file version 7 ([`FILE_VERSION`]).
+    #[serde(default, skip_serializing_if = "Own::is_default")]
+    pub own: Own,
+    /// What the person agreed to take from the session's folder, for the place it leads to now (SESS-002):
+    /// `[session.agreed]`. Made by [`Op::Agree`] only and deleted by the store as soon as it no longer fits. A file with
+    /// one is file version 7.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agreed: Option<Agreed>,
     #[serde(skip)]
     pub origin: Origin,
 }
@@ -1525,6 +1616,8 @@ impl Entry {
             Kind::Local => {
                 let shell = match (&self.wsl_distro, &self.shell) {
                     (Some(d), _) => Some(format!("WSL {d}")),
+                    // `myxterm_unix_shell::SAVED_AS`
+                    (None, Some(s)) if s == "unix" => Some("Unix shell".into()),
                     (None, Some(s)) => Some(
                         s.rsplit(['/', '\\'])
                             .next()
@@ -1653,14 +1746,18 @@ struct FolderRecord {
     /// The folder's icon (issue #343), written only when set; keeps a newer build's cosmetic keys (B-S10).
     #[serde(default, skip_serializing_if = "look::Look::is_empty")]
     look: look::Look,
+    /// How the sessions in it sign in (SESS-002): `[folder.sign_in]`, written only when set. Not cosmetic: a key that
+    /// isn't known here refuses the file.
+    #[serde(default, skip_serializing_if = "FolderSignIn::is_empty")]
+    sign_in: FolderSignIn,
 }
 
 /// Explicit folders' looks, sorted by path; every path is also an explicit folder (so a file with a folder icon is
 /// always a version-2 file with a folder record: review FABLE_TINT_ICONS B-M4).
 type Looks = Vec<(Vec<String>, look::Look)>;
 
-/// Sessions, explicit folders and folder looks: what the file holds.
-type Tree = (Vec<Entry>, Vec<Vec<String>>, Looks);
+/// Sessions, explicit folders, folder looks and folder sign-ins: what the file holds.
+type Tree = (Vec<Entry>, Vec<Vec<String>>, Looks, SignIns);
 
 /// The saved sessions as the file has them, for other threads: a change is seen once it is saved. Follows its [`Store`]
 /// and shares its copy.
@@ -1729,6 +1826,44 @@ impl SessionsNow {
     pub fn get(&self, id: &str) -> Option<Entry> {
         self.tree().0.iter().find(|e| e.id == id).cloned()
     }
+
+    /// `f` of all sessions, from one state of the file.
+    pub fn look<R>(&self, f: impl FnOnce(&[Entry]) -> R) -> R {
+        f(&self.tree().0)
+    }
+
+    /// The session as it is saved and what signs it in, with what its folders give (SESS-002), both from one state of the
+    /// file.
+    pub fn resolved(&self, id: &str) -> Option<(Entry, Resolved)> {
+        let tree = self.tree();
+        let e = tree.0.iter().find(|e| e.id == id)?;
+        Some((e.clone(), resolve_in(e, &tree.0, &tree.3)))
+    }
+
+    /// [`Self::resolved`] with what the person has to agree to first; `None` when there is nothing.
+    pub fn offered(&self, id: &str) -> Option<(Entry, Resolved, Offer)> {
+        let tree = self.tree();
+        let look = folder_sign_in::Tree::new(&tree.0, &tree.3);
+        let e = look.get(id)?;
+        Some((e.clone(), look.resolve(e), look.offer(e)?))
+    }
+
+    /// [`Self::resolved`] for many sessions, all from one state of the file; a session that is gone is left out.
+    pub fn resolved_all<'a>(
+        &self,
+        ids: impl IntoIterator<Item = &'a str>,
+    ) -> std::collections::HashMap<String, (Entry, Resolved)> {
+        let tree = self.tree();
+        let look = folder_sign_in::Tree::new(&tree.0, &tree.3);
+        (ids.into_iter())
+            .filter_map(|id| look.get(id))
+            .map(|e| (e.id.clone(), (e.clone(), look.resolve(e))))
+            .collect()
+    }
+}
+
+fn resolve_in(e: &Entry, entries: &[Entry], sign_ins: &SignIns) -> Resolved {
+    folder_sign_in::resolve(e, sign_ins, |id| entries.iter().find(|e| e.id == id))
 }
 
 /// Three-way merge of folder looks, key by key ([`look::Look::merge`]). A folder that has a look afterwards also has a
@@ -1780,11 +1915,20 @@ fn merge_looks(
 /// 5: an S3 session (`kind = "s3"`, PROTO-007), refused by builds with FTP but without S3 in the same way.
 /// 6: a session of a team folder (`[session.team]`, TEAM-001), refused by older builds in the same way: they don't know
 /// that it must ask before it connects.
-pub const FILE_VERSION: u32 = 6;
+/// 7: a folder with a sign-in, or a session that chose against one or agreed to one (SESS-002), refused in the same way:
+/// an older build would sign in differently than the person said.
+/// 8: an RDP session in full screen on one monitor (`monitors = "one"`, PROTO-105), refused by builds up to 1.0.1 in the
+/// same way: they don't know the word.
+pub const FILE_VERSION: u32 = 8;
 
 /// The version a file with these sessions and explicit folders is written as (see [`FILE_VERSION`]).
-fn version_for(entries: &[Entry], folders: &[Vec<String>]) -> u32 {
-    if entries.iter().any(|e| e.team.is_some()) {
+fn version_for(entries: &[Entry], folders: &[Vec<String>], sign_ins: &SignIns) -> u32 {
+    let signs_in = |e: &Entry| !e.own.is_default() || e.agreed.is_some();
+    if (entries.iter()).any(|e| e.desktop.monitors == Some(RdpMonitors::One)) {
+        8
+    } else if !sign_ins.is_empty() || entries.iter().any(signs_in) {
+        7
+    } else if entries.iter().any(|e| e.team.is_some()) {
         6
     } else if entries.iter().any(|e| e.kind == Kind::S3) {
         5
@@ -1844,6 +1988,8 @@ pub struct Store {
     on_disk: Option<(Tree, myxterm_paths::store::Fingerprint)>,
     /// Explicit folders' looks (issue #343), sorted by path, each path also in `folders`.
     looks: Looks,
+    /// Folders' sign-in settings (SESS-002), sorted by path, each path also in `folders`.
+    sign_ins: SignIns,
     /// See [`Store::watch`].
     watcher: Option<Watcher>,
 }
@@ -1907,6 +2053,11 @@ pub enum Op {
         path: Vec<String>,
         heading: Option<String>,
     },
+    /// Says which note is a folder's runbook (AUTO-106), by its id. It goes with the folder when that moves.
+    SetFolderRunbook {
+        path: Vec<String>,
+        id: Option<String>,
+    },
     /// Sets (`Some`, a [`icon::SessionIcon`] id) or clears (`None`) the icon of these sessions (issue #343). Only the
     /// icon changes; other look keys stay.
     SetIcon {
@@ -1919,6 +2070,16 @@ pub enum Op {
         path: Vec<String>,
         icon: Option<String>,
     },
+    /// Sets or clears (`None`) how the sessions in a folder and its subfolders sign in (SESS-002). No session uses a login
+    /// from it before an [`Op::Agree`].
+    SetFolderSignIn {
+        path: Vec<String>,
+        sign_in: Option<FolderSignIn>,
+    },
+    /// The person agreed that these sessions take what was offered ([`Store::offer`], [`Store::offers`]). Refused as a
+    /// whole when anything of it has changed since it was shown, or when a PROD session is in it and `prod` doesn't say that
+    /// the person chose it by name.
+    Agree { offers: Vec<Offer>, prod: bool },
     /// Several operations as one: one write and one undo (a multi-selection move). If any part is refused,
     /// nothing changes.
     Batch(Vec<Op>),
@@ -1930,9 +2091,10 @@ pub struct Undo {
     entries: Vec<Entry>,
     folders: Vec<Vec<String>>,
     looks: Looks,
+    sign_ins: SignIns,
     /// The state right after the operation: undoing reverts only what the operation changed, so changes another
     /// MyXterm made meanwhile (merged on save) stay.
-    after: Tree,
+    after: std::sync::Arc<Tree>,
 }
 
 /// Why a folder name is refused, in words for the inline editor.
@@ -2021,8 +2183,8 @@ impl Store {
             None => File::default(),
         };
         let version = file.version;
-        let (entries, folders, looks) = file_state(file);
-        let base = std::sync::Arc::new((entries.clone(), folders.clone(), looks.clone()));
+        let base = std::sync::Arc::new(file_state(file));
+        let (entries, folders, looks, sign_ins) = (*base).clone();
         let disk = myxterm_paths::store::Fingerprint::of(bytes.as_deref());
         Ok(Store {
             now: SessionsNow::new(path.clone(), base.clone(), disk),
@@ -2031,6 +2193,7 @@ impl Store {
             entries,
             folders,
             looks,
+            sign_ins,
             read_only: version > FILE_VERSION,
             locked: None,
             revision: next_revision(),
@@ -2100,6 +2263,12 @@ impl Store {
     /// Adds a session (a fresh id is assigned) and saves. Returns the id. A copy of a team's session is the person's own;
     /// of one that must ask before it connects there is no copy, or the copy would connect without the question (TEAM-001).
     pub fn add(&mut self, mut entry: Entry) -> Result<String, Error> {
+        // SESS-002: only a copy of the session as it is now has an agreement ([`Store::duplicate`]).
+        entry.agreed = None;
+        self.add_as_is(entry)
+    }
+
+    fn add_as_is(&mut self, mut entry: Entry) -> Result<String, Error> {
         self.writable()?;
         if entry.team.take().is_some_and(|m| m.ask != Ask::No) {
             let why = "Open this session of the team once before you copy it.";
@@ -2154,6 +2323,8 @@ impl Store {
             e.terminal.picture = None;
             // SSH-018: who may use MyXterm's own X server on this computer is chosen here.
             e.ssh.x11_own = None;
+            // SESS-002: that a folder's login may go to a session is agreed here.
+            e.agreed = None;
             if e.id.is_empty() {
                 e.id = new_id();
             }
@@ -2218,6 +2389,8 @@ impl Store {
         let Some(slot) = self.entries.iter_mut().find(|e| e.id == entry.id) else {
             return Ok(false);
         };
+        // SESS-002: `entry` may be a copy from before the agreement ended or was given (review R2, M1).
+        entry.agreed.clone_from(&slot.agreed);
         let old = std::mem::replace(
             slot,
             Entry {
@@ -2247,6 +2420,7 @@ impl Store {
             if let Some(mut e) = new.remove(&slot.id) {
                 web_host_from_url(&mut e);
                 e.origin = Origin::Saved;
+                e.agreed = slot.agreed.take();
                 *slot = e;
                 n += 1;
             }
@@ -2283,11 +2457,7 @@ impl Store {
             self.on_disk = Some((file_state(file), now));
             self.adopt_disk();
         }
-        let before = (
-            self.entries.clone(),
-            self.folders.clone(),
-            self.looks.clone(),
-        );
+        let before = self.state();
         let out = f(&mut self.entries, &mut self.folders, &mut self.looks);
         for e in &mut self.entries {
             web_host_from_url(e);
@@ -2299,14 +2469,16 @@ impl Store {
         self.folders.retain(|p| !p.is_empty());
         self.folders.sort();
         self.folders.dedup();
+        // `f` never sees them: they are this computer's own. One ends with its folder's record.
+        let folders = &self.folders;
+        (self.sign_ins).retain(|(p, _)| folders.binary_search(p).is_ok());
         // A file that is gone is written also without a change: these sessions are the only copy of it.
-        if !lost && (&self.entries, &self.folders, &self.looks) == (&before.0, &before.1, &before.2)
-        {
+        if !lost && self.state() == before {
             return Ok(out);
         }
         self.revision = next_revision();
         if let Err(e) = self.save() {
-            (self.entries, self.folders, self.looks) = before;
+            self.put_state(before);
             self.adopt_disk();
             return Err(e);
         }
@@ -2324,7 +2496,7 @@ impl Store {
             return Ok(None);
         };
         e.name = format!("{} (copy)", e.name);
-        self.add(e).map(Some)
+        self.add_as_is(e).map(Some)
     }
 
     /// The icon set on the folder at `path` (issue #343), if it is one this build draws.
@@ -2346,6 +2518,78 @@ impl Store {
     /// Every folder that has a look: (path, look), sorted by path.
     pub fn folder_looks(&self) -> &[(Vec<String>, look::Look)] {
         &self.looks
+    }
+
+    /// How the folder at `path` itself says its sessions sign in (SESS-002).
+    pub fn folder_sign_in(&self, path: &[String]) -> Option<&FolderSignIn> {
+        folder_sign_in::at(&self.sign_ins, path)
+    }
+
+    /// Every folder with a sign-in, sorted by path.
+    pub fn folder_sign_ins(&self) -> &[(Vec<String>, FolderSignIn)] {
+        &self.sign_ins
+    }
+
+    /// What signs `e` in, a saved session or one in the editor that isn't saved yet: its own values, else the nearest
+    /// folder's, and whether that may be used.
+    pub fn resolve(&self, e: &Entry) -> Resolved {
+        resolve_in(e, &self.entries, &self.sign_ins)
+    }
+
+    /// [`Store::resolve`] for the saved session `id`.
+    pub fn resolved(&self, id: &str) -> Option<Resolved> {
+        self.get(id).map(|e| self.resolve(e))
+    }
+
+    /// What the person has to agree to before session `id` takes it from its folders; `None`: nothing. It counts once
+    /// [`Op::Agree`] with it was applied, that is, saved.
+    pub fn offer(&self, id: &str) -> Option<Offer> {
+        folder_sign_in::Tree::new(&self.entries, &self.sign_ins).offer(self.get(id)?)
+    }
+
+    /// The same for every session in `path` and its subfolders, as if the folder had `sign_in`: the list a person is shown
+    /// before it is set.
+    pub fn offers(&self, path: &[String], sign_in: &FolderSignIn) -> Vec<Offer> {
+        self.preview(path, sign_in).offers
+    }
+
+    /// What the sessions in `path` and its subfolders would do with `sign_in` there, for the sheet that sets it.
+    pub fn preview(&self, path: &[String], sign_in: &FolderSignIn) -> Preview {
+        let mut all = self.sign_ins.clone();
+        all.retain(|(p, _)| p != path);
+        all.push((path.to_vec(), sign_in.clone()));
+        all.sort_by(|a, b| a.0.cmp(&b.0));
+        let inside = self.entries.iter().filter(|e| e.folder.starts_with(path));
+        folder_sign_in::Tree::new(&self.entries, &all).preview(inside)
+    }
+
+    /// [`Self::offer`] for each of `ids` that has something to agree to.
+    pub fn offers_of<'a>(&self, ids: impl IntoIterator<Item = &'a str>) -> Vec<Offer> {
+        if self.sign_ins.is_empty() {
+            return Vec::new();
+        }
+        let tree = folder_sign_in::Tree::new(&self.entries, &self.sign_ins);
+        (ids.into_iter())
+            .filter_map(|id| tree.offer(tree.get(id)?))
+            .collect()
+    }
+
+    /// The logins that folders have, each with its folder and how many sessions get it there, agreed to or not.
+    pub fn folder_logins(&self) -> Vec<(String, Vec<String>, usize)> {
+        folder_sign_in::given(&self.entries, &self.sign_ins)
+    }
+
+    fn state(&self) -> Tree {
+        (
+            self.entries.clone(),
+            self.folders.clone(),
+            self.looks.clone(),
+            self.sign_ins.clone(),
+        )
+    }
+
+    fn put_state(&mut self, t: Tree) {
+        (self.entries, self.folders, self.looks, self.sign_ins) = t;
     }
 
     /// Distinct folder paths (every prefix included), sorted, for folder pickers and the tree.
@@ -2448,6 +2692,7 @@ impl Store {
             entries: self.entries.clone(),
             folders: self.folders.clone(),
             looks: self.looks.clone(),
+            sign_ins: self.sign_ins.clone(),
             after: Default::default(),
         };
         let changed = match self.apply_in_memory(op) {
@@ -2457,6 +2702,7 @@ impl Store {
                 self.entries = undo.entries;
                 self.folders = undo.folders;
                 self.looks = undo.looks;
+                self.sign_ins = undo.sign_ins;
                 return Err(e);
             }
         };
@@ -2467,16 +2713,16 @@ impl Store {
         self.folders.dedup();
         self.looks.sort_by(|a, b| a.0.cmp(&b.0));
         self.looks.dedup_by(|a, b| a.0 == b.0);
+        self.sign_ins.sort_by(|a, b| a.0.cmp(&b.0));
+        // Part of the operation, so that undoing it finds the sessions as it left them.
+        folder_sign_in::settle(&mut self.entries, &self.sign_ins);
         self.revision = next_revision();
-        undo.after = (
-            self.entries.clone(),
-            self.folders.clone(),
-            self.looks.clone(),
-        );
-        if let Err(e) = self.save() {
+        undo.after = std::sync::Arc::new(self.state());
+        if let Err(e) = self.save_as(Some(&undo.after)) {
             self.entries = undo.entries;
             self.folders = undo.folders;
             self.looks = undo.looks;
+            self.sign_ins = undo.sign_ins;
             self.adopt_disk();
             return Err(e);
         }
@@ -2532,7 +2778,8 @@ impl Store {
                         f[at] = name.clone();
                     }
                 }
-                for (f, _) in &mut self.looks {
+                let looks = self.looks.iter_mut().map(|(f, _)| f);
+                for f in looks.chain(self.sign_ins.iter_mut().map(|(f, _)| f)) {
                     if f.starts_with(&path) {
                         f[at] = name.clone();
                     }
@@ -2615,6 +2862,7 @@ impl Store {
                 self.entries.iter_mut().for_each(|e| rebase(&mut e.folder));
                 self.folders.iter_mut().for_each(rebase);
                 self.looks.iter_mut().for_each(|(p, _)| rebase(p));
+                self.sign_ins.iter_mut().for_each(|(p, _)| rebase(p));
                 // Arrives after the arranged folders, by name, as a moved session does.
                 self.edit_look(&target, |l| l.set_order(None));
                 // Keep the moved folder even if it has no sessions.
@@ -2692,7 +2940,10 @@ impl Store {
                     .find(|(f, _)| f == &path)
                     .and_then(|(_, l)| l.heading().map(str::to_string));
                 self.looks.retain(|(f, _)| f != &path);
-                for (f, _) in &mut self.looks {
+                // Its sign-in goes with it, too: its sessions have the parent's from now on, if they agree to it.
+                self.sign_ins.retain(|(f, _)| f != &path);
+                let looks = self.looks.iter_mut().map(|(f, _)| f);
+                for f in looks.chain(self.sign_ins.iter_mut().map(|(f, _)| f)) {
                     if f.starts_with(&path) {
                         f.remove(at);
                     }
@@ -2717,6 +2968,7 @@ impl Store {
                 self.entries.retain(|e| !e.folder.starts_with(&path));
                 self.folders.retain(|f| !f.starts_with(&path));
                 self.looks.retain(|(f, _)| !f.starts_with(&path));
+                self.sign_ins.retain(|(f, _)| !f.starts_with(&path));
                 true
             }
             Op::DeleteSessions(ids) => {
@@ -2744,6 +2996,8 @@ impl Store {
                 let Some(e) = self.entries.iter_mut().find(|e| e.id == entry.id) else {
                     return invalid("That session no longer exists.");
                 };
+                // Only `Op::Agree` agrees (SESS-002); one that no longer fits the new values ends with this write.
+                entry.agreed = e.agreed.clone();
                 if *e == *entry {
                     return Ok(false);
                 }
@@ -2803,6 +3057,62 @@ impl Store {
                 };
                 self.edit_look(&path, |l| l.set_heading(heading))
             }
+            Op::SetFolderSignIn { path, sign_in } => {
+                if path.is_empty() || !self.folder_exists(&path) {
+                    return invalid("That folder no longer exists.");
+                }
+                let sign_in = sign_in.filter(|s| !s.is_empty());
+                if let Some(s) = &sign_in {
+                    s.check().map_err(Error::Invalid)?;
+                }
+                // Not `folder_sign_in`: a rename earlier in the batch may have left them unsorted.
+                let old = self.sign_ins.iter().position(|(p, _)| *p == path);
+                if old.map(|i| &self.sign_ins[i].1) == sign_in.as_ref() {
+                    return Ok(false);
+                }
+                if let Some(i) = old {
+                    self.sign_ins.remove(i);
+                }
+                if let Some(s) = sign_in {
+                    if !self.folders.contains(&path) {
+                        self.folders.push(path.clone());
+                    }
+                    self.sign_ins.push((path, s));
+                }
+                self.sign_ins.sort_by(|a, b| a.0.cmp(&b.0));
+                true
+            }
+            Op::Agree { offers, prod } => {
+                if !prod && offers.iter().any(|o| o.prod) {
+                    return invalid("A PROD session has to be chosen by name.");
+                }
+                self.sign_ins.sort_by(|a, b| a.0.cmp(&b.0));
+                let tree = folder_sign_in::Tree::new(&self.entries, &self.sign_ins);
+                let mut new = std::collections::HashMap::new();
+                for o in offers {
+                    let now = tree.get(&o.id).and_then(|e| tree.needs(e));
+                    if now.as_ref() != Some(&o) {
+                        return invalid(
+                            "A session or its folder's sign-in changed meanwhile, so nothing was changed. Look at the list again.",
+                        );
+                    }
+                    new.insert(o.id.clone(), o.agreed());
+                }
+                let mut changed = false;
+                for e in &mut self.entries {
+                    if let Some(a) = new.remove(&e.id).map(Some).filter(|a| *a != e.agreed) {
+                        e.agreed = a;
+                        changed = true;
+                    }
+                }
+                changed
+            }
+            Op::SetFolderRunbook { path, id } => {
+                if path.is_empty() || !self.folder_exists(&path) {
+                    return invalid("That folder no longer exists.");
+                }
+                self.edit_look(&path, |l| l.set_runbook(id))
+            }
             Op::Batch(ops) => {
                 let mut changed = false;
                 for op in ops {
@@ -2837,14 +3147,33 @@ impl Store {
             &mut folders,
             &entries,
         );
-        let redo = (
-            std::mem::replace(&mut self.entries, entries),
-            std::mem::replace(&mut self.folders, folders),
-            std::mem::replace(&mut self.looks, looks),
-        );
+        // A folder of an old name made since then has sessions that never had its sign-in (as in `restore_in_memory`).
+        let mut back = undo.sign_ins.clone();
+        back.retain(|(p, _)| {
+            folder_sign_in::exists(p, &undo.after.1, &undo.after.0)
+                || !folder_sign_in::exists(p, &self.folders, &self.entries)
+        });
+        let sign_ins = folder_sign_in::merge(
+            [&undo.after.3, &back, &self.sign_ins],
+            [
+                (&undo.after.1, &undo.after.0),
+                (&undo.folders, &undo.entries),
+                (&self.folders, &self.entries),
+            ],
+            &mut folders,
+            &entries,
+        )
+        .map_err(|paths| {
+            Error::Conflict(format!(
+                "Can't undo: the sign-in of folder {} changed since, in another MyXterm window or by hand.",
+                folder_sign_in::names(&paths)
+            ))
+        })?;
+        let redo = self.state();
+        self.put_state((entries, folders, looks, sign_ins));
         self.revision = next_revision();
         if let Err(e) = self.save() {
-            (self.entries, self.folders, self.looks) = redo;
+            self.put_state(redo);
             self.adopt_disk();
             return Err(e);
         }
@@ -2881,10 +3210,16 @@ impl Store {
     /// MyXterm changed the file since this store read or wrote it, both changes are merged by session id and folder
     /// path and the store takes the merged state; a clash is refused with [`Error::Conflict`] and nothing is written.
     pub fn save(&mut self) -> Result<(), Error> {
+        self.save_as(None)
+    }
+
+    /// `settled`: the state in memory, when [`folder_sign_in::settle`] has just looked through it. Once is enough for one
+    /// write, unless another window's file comes in.
+    fn save_as(&mut self, settled: Option<&std::sync::Arc<Tree>>) -> Result<(), Error> {
         self.writable()?;
         let path = self.path.clone();
         let io = |e| Error::Io(path.clone(), e);
-        let mut merged: Option<Tree> = None;
+        let mut merged: Option<std::sync::Arc<Tree>> = None;
         let mut clash = None;
         let disk = myxterm_paths::store::save_checked(&self.path, self.disk, true, |on_disk| {
             use myxterm_paths::store::OnDisk;
@@ -2904,36 +3239,60 @@ impl Store {
                     Some((file_state(file), fp))
                 }
             };
-            let (entries, folders, looks) = match theirs {
-                None => (
-                    self.entries.clone(),
-                    self.folders.clone(),
-                    self.looks.clone(),
-                ),
-                Some(((t_entries, t_folders, t_looks), fp)) => {
+            let (mut entries, folders, looks, sign_ins) = match theirs {
+                None => {
+                    if let Some(tree) = settled {
+                        let text = file_text(&tree.0, &tree.1, &tree.2, &tree.3)
+                            .map_err(|e| Error::Parse(path.clone(), e))?;
+                        merged = Some(tree.clone());
+                        return Ok(text.into_bytes());
+                    }
+                    self.state()
+                }
+                Some((theirs, fp)) => {
+                    let (t_entries, t_folders, t_looks, t_sign_ins) = &theirs;
                     let entries = myxterm_paths::store::merge_keyed(
                         &self.base.0,
                         &self.entries,
-                        &t_entries,
+                        t_entries,
                         |e| e.id.as_str(),
                     )
                     .map_err(|ids| {
-                        clash = Some(((t_entries.clone(), t_folders.clone(), t_looks.clone()), fp));
+                        clash = Some((theirs.clone(), fp));
                         Error::Conflict(format!(
                             "Not saved: {} was also changed in another MyXterm window (or by hand) at the same time. That version was kept; make the change again.",
                             self.names(&ids)
                         ))
                     })?;
                     let mut folders =
-                        myxterm_paths::store::merge_set(&self.base.1, &self.folders, &t_folders);
+                        myxterm_paths::store::merge_set(&self.base.1, &self.folders, t_folders);
                     let looks =
-                        merge_looks(&self.base.2, &self.looks, &t_looks, &mut folders, &entries);
-                    (entries, folders, looks)
+                        merge_looks(&self.base.2, &self.looks, t_looks, &mut folders, &entries);
+                    let sign_ins = folder_sign_in::merge(
+                        [&self.base.3, &self.sign_ins, t_sign_ins],
+                        [
+                            (&self.base.1, &self.base.0),
+                            (&self.folders, &self.entries),
+                            (t_folders, t_entries),
+                        ],
+                        &mut folders,
+                        &entries,
+                    )
+                    .map_err(|paths| {
+                        clash = Some((theirs.clone(), fp));
+                        Error::Conflict(format!(
+                            "Not saved: folder {} or its sign-in was also changed in another MyXterm window (or by hand) at the same time. That version was kept; make the change again.",
+                            folder_sign_in::names(&paths)
+                        ))
+                    })?;
+                    (entries, folders, looks, sign_ins)
                 }
             };
-            let text =
-                file_text(&entries, &folders, &looks).map_err(|e| Error::Parse(path.clone(), e))?;
-            merged = Some((entries, folders, looks));
+            // The last word on every write, whoever made the change: what no longer fits doesn't reach the file.
+            folder_sign_in::settle(&mut entries, &sign_ins);
+            let text = file_text(&entries, &folders, &looks, &sign_ins)
+                .map_err(|e| Error::Parse(path.clone(), e))?;
+            merged = Some((entries, folders, looks, sign_ins).into());
             Ok::<_, Error>(text.into_bytes())
         });
         let disk = match disk {
@@ -2944,14 +3303,13 @@ impl Store {
                 return Err(e);
             }
         };
-        let (entries, folders, looks) = merged.unwrap_or_default();
-        if entries != self.entries || folders != self.folders || looks != self.looks {
-            self.entries = entries.clone();
-            self.folders = folders.clone();
-            self.looks = looks.clone();
+        let merged = merged.unwrap_or_default();
+        let same = settled.is_some_and(|s| std::sync::Arc::ptr_eq(s, &merged));
+        if !same && *merged != self.state() {
+            self.put_state((*merged).clone());
             self.revision = next_revision();
         }
-        self.base = std::sync::Arc::new((entries, folders, looks));
+        self.base = merged;
         self.now.set(self.base.clone(), disk);
         self.disk = disk;
         self.tell();
@@ -2960,12 +3318,10 @@ impl Store {
 
     /// After a refused save and its rollback: takes over the file as it is now (see `on_disk`).
     fn adopt_disk(&mut self) {
-        if let Some(((entries, folders, looks), disk)) = self.on_disk.take() {
-            self.base = std::sync::Arc::new((entries.clone(), folders.clone(), looks.clone()));
+        if let Some((state, disk)) = self.on_disk.take() {
+            self.base = std::sync::Arc::new(state.clone());
             self.now.set(self.base.clone(), disk);
-            self.entries = entries;
-            self.folders = folders;
-            self.looks = looks;
+            self.put_state(state);
             self.disk = disk;
             self.revision = next_revision();
             self.tell();
@@ -3014,6 +3370,32 @@ pub fn sessions_in(text: &str) -> Option<Vec<Entry>> {
     (file.version <= FILE_VERSION).then(|| file_state(file).0)
 }
 
+/// Whether a folder in the text of a `sessions.toml` has a sign-in for its sessions.
+pub fn has_folder_sign_in(text: &str) -> bool {
+    toml::from_str::<File>(text).is_ok_and(|f| f.folders.iter().any(|f| !f.sign_in.is_empty()))
+}
+
+/// The text of a `sessions.toml` from somewhere else, without what a person agreed to there ([`Entry::agreed`]): that a
+/// folder's login may go to a session's host is said on this computer (SESS-002). Everything else stays, also what this
+/// version doesn't know. `None`: it can't be read, so nobody can say what is in it.
+pub fn without_agreements(text: &str) -> Option<String> {
+    let mut file = text.parse::<toml::Table>().ok()?;
+    let mut found = false;
+    match file.get_mut("session") {
+        None => {}
+        Some(toml::Value::Array(all)) => {
+            for e in all {
+                found |= e.as_table_mut()?.remove("agreed").is_some();
+            }
+        }
+        Some(_) => return None,
+    }
+    if !found {
+        return Some(text.to_owned());
+    }
+    toml::to_string_pretty(&file).ok()
+}
+
 fn parse_file(path: &Path, bytes: &[u8]) -> Result<File, Error> {
     let text =
         std::str::from_utf8(bytes).map_err(|e| Error::Parse(path.to_path_buf(), e.to_string()))?;
@@ -3030,6 +3412,12 @@ fn file_state(file: File) -> Tree {
     let mut folders: Vec<Vec<String>> = records.iter().map(|f| f.path.clone()).collect();
     folders.sort();
     folders.dedup();
+    let mut sign_ins: SignIns = (records.iter())
+        .filter(|f| !f.sign_in.is_empty())
+        .map(|f| (f.path.clone(), f.sign_in.clone()))
+        .collect();
+    sign_ins.sort_by(|a, b| a.0.cmp(&b.0));
+    sign_ins.dedup_by(|a, b| a.0 == b.0);
     let mut looks: Looks = records
         .into_iter()
         .filter(|f| !f.look.is_empty())
@@ -3040,7 +3428,7 @@ fn file_state(file: File) -> Tree {
     looks.dedup_by(|a, b| a.0 == b.0);
     let mut sessions = file.sessions;
     sessions.iter_mut().for_each(web_host_from_url);
-    (sessions, folders, looks)
+    (sessions, folders, looks, sign_ins)
 }
 
 /// A web session's `host` is the parsed address's host, never a second source (code review S2): a hand-edited or
@@ -3053,11 +3441,16 @@ fn web_host_from_url(e: &mut Entry) {
     }
 }
 
-/// The file text for `entries`, `folders` and the folders' `looks`.
-fn file_text(entries: &[Entry], folders: &[Vec<String>], looks: &Looks) -> Result<String, String> {
+/// The file text for `entries`, `folders` and the folders' `looks` and `sign_ins`.
+fn file_text(
+    entries: &[Entry],
+    folders: &[Vec<String>],
+    looks: &Looks,
+    sign_ins: &SignIns,
+) -> Result<String, String> {
     // Version 1 unless explicit folders or web sessions exist, so files without them stay readable by older builds.
     let file = File {
-        version: version_for(entries, folders),
+        version: version_for(entries, folders, sign_ins),
         folders: folders
             .iter()
             .map(|p| FolderRecord {
@@ -3067,6 +3460,7 @@ fn file_text(entries: &[Entry], folders: &[Vec<String>], looks: &Looks) -> Resul
                     .find(|(q, _)| q == p)
                     .map(|(_, l)| l.clone())
                     .unwrap_or_default(),
+                sign_in: folder_sign_in::at(sign_ins, p).cloned().unwrap_or_default(),
             })
             .collect(),
         sessions: entries.to_vec(),
@@ -3102,7 +3496,7 @@ pub(crate) fn test_unlock(p: &std::path::Path) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     #[test]
@@ -3404,7 +3798,7 @@ host = "192.0.2.1"
         );
         let (entries, folders, looks) = (s.entries().to_vec(), Vec::new(), Vec::new());
         assert_eq!(
-            file_text(&entries, &folders, &looks).expect("text"),
+            file_text(&entries, &folders, &looks, &SignIns::new()).expect("text"),
             WEB_FIXTURE,
             "round trip"
         );
@@ -3418,7 +3812,7 @@ host = "192.0.2.1"
             file_state(parse_file(&p, old.as_bytes()).expect("an old browser key kept loading"));
         assert_eq!(t.0[0].web.url, "http://192.0.2.20:8080/admin?tab=ports");
         assert_eq!(
-            file_text(&t.0, &t.1, &t.2).expect("text"),
+            file_text(&t.0, &t.1, &t.2, &SignIns::new()).expect("text"),
             WEB_FIXTURE,
             "written without it"
         );
@@ -3498,7 +3892,7 @@ folder = "/srv/www"
         assert_eq!((e.kind, e.ftp.mode), (Kind::Ftp, ftp::FtpMode::Plain));
         assert_eq!(e.label(), "ftp deploy@192.0.2.21:21");
         assert_eq!(
-            file_text(s.entries(), &[], &Vec::new()).expect("text"),
+            file_text(s.entries(), &[], &Vec::new(), &SignIns::new()).expect("text"),
             FTP_FIXTURE,
             "round trip"
         );
@@ -3617,7 +4011,7 @@ folder = "2026/december"
         assert_eq!(e.s3.check(&e.host, e.port), Ok(()));
         assert_eq!(e.label(), "s3 http nas.example:9000/backups");
         assert_eq!(
-            file_text(s.entries(), &[], &Vec::new()).expect("text"),
+            file_text(s.entries(), &[], &Vec::new(), &SignIns::new()).expect("text"),
             S3_FIXTURE,
             "round trip"
         );
@@ -3747,6 +4141,36 @@ folder = "2026/december"
 
     /// Issue #448: folders keep a hand-made order and a heading, in the file and through moves; an older build keeps
     /// the keys it doesn't know.
+    /// AUTO-106: the note's id goes with a folder that is renamed or moved, and undo knows it.
+    #[test]
+    fn a_folder_keeps_its_runbook() {
+        let dir = tempfile::tempdir().expect("folder");
+        let mut s = Store::load(dir.path().join("sessions.toml")).expect("load");
+        let path = |p: &[&str]| p.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        let id = |s: &Store, p: &[&str]| {
+            (s.folder_looks().iter())
+                .find(|(q, _)| *q == path(p))
+                .and_then(|(_, l)| l.runbook().map(str::to_owned))
+        };
+        s.apply(Op::CreateFolder(path(&["a"]))).expect("folder");
+        s.apply(Op::CreateFolder(path(&["b"]))).expect("folder");
+        let set = |p: &[&str]| Op::SetFolderRunbook {
+            path: path(p),
+            id: Some("f-0123456789abcdef".into()),
+        };
+        let undo = s.apply(set(&["a"])).expect("set").expect("changed");
+        assert!(s.apply(set(&["nowhere"])).is_err());
+        s.apply(Op::RenameFolder {
+            path: path(&["a"]),
+            name: "c".into(),
+        })
+        .expect("rename");
+        assert_eq!(id(&s, &["c"]).as_deref(), Some("f-0123456789abcdef"));
+        let s = Store::load(dir.path().join("sessions.toml")).expect("load");
+        assert_eq!(id(&s, &["c"]).as_deref(), Some("f-0123456789abcdef"));
+        drop(undo);
+    }
+
     #[test]
     fn folders_are_arranged_and_have_headings() {
         let file = tmp("folder-order");
@@ -4899,7 +5323,7 @@ folder = "2026/december"
             ..Default::default()
         });
         let these = RdpMonitors::These(vec!["a-1".into(), "b-2".into()]);
-        for m in [RdpMonitors::All, these] {
+        for m in [RdpMonitors::All, RdpMonitors::One, these] {
             rdp.desktop.monitors = Some(m.clone());
             let id = s.add(rdp.clone()).expect("add");
             let r = Store::load(&p).expect("reload");
@@ -5025,6 +5449,24 @@ folder = "2026/december"
         assert_eq!(d(1000).keep_alive(), Some(29));
     }
 
+    /// Issue #422 and PROTO-114: a VNC session's picture and clipboard are written only when chosen.
+    #[test]
+    fn vnc_picture_and_clipboard_round_trip_and_are_absent_by_default() {
+        let p = tmp("vnc-choices");
+        let mut s = Store::load(&p).expect("load");
+        let mut vnc = entry("desk", "desk01.lab.example", None, None);
+        vnc.kind = Kind::Vnc;
+        s.add(vnc.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("clipboard") && !text.contains("fast_picture"));
+        vnc.desktop.clipboard = Some(false);
+        vnc.desktop.clipboard_on_click = true;
+        vnc.desktop.fast_picture = true;
+        let id = s.add(vnc.clone()).expect("add");
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(r.get(&id).expect("vnc").desktop, vnc.desktop);
+    }
+
     /// Issue #354: the session's own answer to "sharp picture" is written only when it has one.
     #[test]
     fn rdp_sharp_picture_round_trips_and_is_absent_by_default() {
@@ -5040,6 +5482,56 @@ folder = "2026/december"
         let r = Store::load(&p).expect("reload");
         assert_eq!(r.get(&id).expect("rdp").desktop.sharp_picture, Some(false));
         assert_eq!(r.get(&plain).expect("rdp").desktop.sharp_picture, None);
+    }
+
+    /// Issue #561: older builds can't read the word, so the file has a version of its own, and only while it is needed.
+    #[test]
+    fn one_monitor_is_version_8_and_only_with_it() {
+        let p = tmp("rdp-one-monitor");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        rdp.desktop.monitors = Some(RdpMonitors::All);
+        s.add(rdp.clone()).expect("add");
+        let read = || std::fs::read_to_string(&p).expect("read");
+        assert!(read().contains("version = 1"), "{}", read());
+        rdp.desktop.monitors = Some(RdpMonitors::One);
+        let id = s.add(rdp).expect("add");
+        assert!(read().contains("version = 8"), "{}", read());
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(
+            r.get(&id).expect("rdp").desktop.monitors,
+            Some(RdpMonitors::One)
+        );
+        s.remove(&id).expect("remove");
+        assert!(read().contains("version = 1"));
+    }
+
+    /// Issue #544: whose keyboard layout counts is written only when it isn't this computer's, and anything but the word
+    /// or a layout id is refused.
+    #[test]
+    fn rdp_keyboard_round_trips_and_is_absent_by_default() {
+        let p = tmp("rdp-keyboard");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        let plain = s.add(rdp.clone()).expect("add");
+        let read = || std::fs::read_to_string(&p).expect("read");
+        assert!(!read().contains("keyboard"));
+        rdp.desktop.keyboard = Some(RdpKeyboard::Remote);
+        let auto = s.add(rdp.clone()).expect("add");
+        rdp.desktop.keyboard = Some(RdpKeyboard::RemoteAs(0x419));
+        let ru = s.add(rdp).expect("add");
+        assert!(read().contains("keyboard = \"remote\""));
+        assert!(read().contains("keyboard = \"00000419\""));
+        let r = Store::load(&p).expect("reload");
+        let of = |id: &str| r.get(id).expect("rdp").desktop.keyboard;
+        assert_eq!(of(&plain), None);
+        assert_eq!(of(&auto), Some(RdpKeyboard::Remote));
+        assert_eq!(of(&ru), Some(RdpKeyboard::RemoteAs(0x419)));
+        for bad in ["", "here", "0", "419", "00000000", "+0000419", "0000041g"] {
+            assert!(RdpKeyboard::try_from(bad.to_string()).is_err(), "{bad:?}");
+        }
     }
 
     /// PROTO-004: `require_tls` is written only when ticked and reads back.
@@ -5183,12 +5675,18 @@ folder = "2026/december"
         let mut plain = entry("db", "db.example", Some("ops"), None);
         plain.ssh.compression = true;
         // The store's own writer and reader.
-        let text = file_text(std::slice::from_ref(&plain), &[], &Vec::new()).expect("serialise");
+        let text = file_text(
+            std::slice::from_ref(&plain),
+            &[],
+            &Vec::new(),
+            &SignIns::new(),
+        )
+        .expect("serialise");
         assert!(!text.contains("legacy"), "{text}");
-        let (entries, folders, looks) =
+        let (entries, folders, looks, _) =
             file_state(parse_file(Path::new("sessions.toml"), text.as_bytes()).expect("reparse"));
         assert_eq!(
-            file_text(&entries, &folders, &looks).expect("again"),
+            file_text(&entries, &folders, &looks, &SignIns::new()).expect("again"),
             text,
             "byte-identical"
         );
@@ -5222,18 +5720,28 @@ folder = "2026/december"
     #[test]
     fn files_auto_is_written_only_when_set() {
         let plain = entry("sw", "192.0.2.7", Some("admin"), None);
-        let text = file_text(std::slice::from_ref(&plain), &[], &Vec::new()).expect("serialise");
+        let text = file_text(
+            std::slice::from_ref(&plain),
+            &[],
+            &Vec::new(),
+            &SignIns::new(),
+        )
+        .expect("serialise");
         assert!(!text.contains("files_auto"), "{text}");
-        let (entries, folders, looks) =
+        let (entries, folders, looks, _) =
             file_state(parse_file(Path::new("sessions.toml"), text.as_bytes()).expect("reparse"));
-        assert_eq!(file_text(&entries, &folders, &looks).expect("again"), text);
+        assert_eq!(
+            file_text(&entries, &folders, &looks, &SignIns::new()).expect("again"),
+            text
+        );
         assert_eq!(entries[0].files_auto, None);
         for v in [false, true] {
             let mut e = plain.clone();
             e.files_auto = Some(v);
-            let text = file_text(std::slice::from_ref(&e), &[], &Vec::new()).expect("serialise");
+            let text = file_text(std::slice::from_ref(&e), &[], &Vec::new(), &SignIns::new())
+                .expect("serialise");
             assert!(text.contains(&format!("files_auto = {v}")), "{text}");
-            let (back, _, _) =
+            let (back, _, _, _) =
                 file_state(parse_file(Path::new("s.toml"), text.as_bytes()).expect("reparse"));
             assert_eq!(back[0].files_auto, Some(v));
         }
@@ -5244,22 +5752,32 @@ folder = "2026/december"
     #[test]
     fn look_is_written_only_when_set_and_keeps_newer_keys() {
         let plain = entry("sw", "192.0.2.7", Some("admin"), None);
-        let text = file_text(std::slice::from_ref(&plain), &[], &Vec::new()).expect("serialise");
+        let text = file_text(
+            std::slice::from_ref(&plain),
+            &[],
+            &Vec::new(),
+            &SignIns::new(),
+        )
+        .expect("serialise");
         assert!(!text.contains("look"), "{text}");
         let mut e = plain.clone();
         e.look.set_tint_off(true);
-        let text = file_text(std::slice::from_ref(&e), &[], &Vec::new()).expect("serialise");
+        let text = file_text(std::slice::from_ref(&e), &[], &Vec::new(), &SignIns::new())
+            .expect("serialise");
         assert!(
             text.contains("[session.look]") && text.contains("tint = \"none\""),
             "{text}"
         );
-        let (back, _, _) =
+        let (back, _, _, _) =
             file_state(parse_file(Path::new("s.toml"), text.as_bytes()).expect("reparse"));
         assert!(back[0].look.tint_off());
         let newer = format!("{text}glow = \"soft\"\n");
-        let (back, folders, looks) =
+        let (back, folders, looks, _) =
             file_state(parse_file(Path::new("s.toml"), newer.as_bytes()).expect("newer key kept"));
-        assert_eq!(file_text(&back, &folders, &looks).expect("again"), newer);
+        assert_eq!(
+            file_text(&back, &folders, &looks, &SignIns::new()).expect("again"),
+            newer
+        );
         // Outside `look`, an unknown key still refuses the file.
         let unknown = text.replace("[session.look]", "glow = 1\n[session.look]");
         assert!(parse_file(Path::new("s.toml"), unknown.as_bytes()).is_err());
@@ -5271,7 +5789,13 @@ folder = "2026/december"
     #[test]
     fn session_forwards_round_trip_parse_and_validate() {
         let plain = entry("db", "db.example", Some("ops"), None);
-        let text = file_text(std::slice::from_ref(&plain), &[], &Vec::new()).expect("serialise");
+        let text = file_text(
+            std::slice::from_ref(&plain),
+            &[],
+            &Vec::new(),
+            &SignIns::new(),
+        )
+        .expect("serialise");
         assert!(!text.contains("forwards"), "{text}");
 
         let lines = "L 8080 db.internal:5432; D 1080   # socks\nR 0.0.0.0:9000 localhost:3000\nL [::1]:8443 [fd00::5]:443";
@@ -5301,10 +5825,11 @@ folder = "2026/december"
 
         let mut e = plain.clone();
         e.ssh.forwards = f.clone();
-        let text = file_text(std::slice::from_ref(&e), &[], &Vec::new()).expect("serialise");
+        let text = file_text(std::slice::from_ref(&e), &[], &Vec::new(), &SignIns::new())
+            .expect("serialise");
         assert!(text.contains("[[session.ssh.forwards]]"), "{text}");
         assert!(text.contains("network = true"), "{text}");
-        let (back, _, _) =
+        let (back, _, _, _) =
             file_state(parse_file(Path::new("s.toml"), text.as_bytes()).expect("reparse"));
         assert_eq!(back[0].ssh.forwards, f);
 
@@ -5416,6 +5941,7 @@ folder = "2026/december"
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
+            record: true,
         };
         let id = s.add(e.clone()).expect("add");
         let text = std::fs::read_to_string(&p).expect("read");
@@ -5465,6 +5991,7 @@ folder = "2026/december"
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: None,
+            record: true,
         };
         let mut fine = entry("fine", "h2.example.test", None, None);
         fine.log.folder = Some("Lab/Core".into());
@@ -5483,6 +6010,7 @@ folder = "2026/december"
         let evil = got("evil");
         assert_eq!(evil.folder, None);
         assert_eq!(evil.if_exists, None);
+        assert!(!evil.record, "recording is not turned on by a file");
         assert_eq!(evil.mode, LogMode::Always, "the rest stays");
         assert_eq!(got("fine").folder.as_deref(), Some("Lab/Core"));
         assert_eq!(got("win").folder, None);
@@ -5951,5 +6479,73 @@ folder = "2026/december"
             times[times.len() / 2],
             times[times.len() - 1]
         );
+    }
+
+    /// `ms`: the most that it may cost on the reference computer (M1 Pro) in an optimized build. CI sets
+    /// `MYXTERM_COST_FACTOR` to what its computers need; without it this is a plain test run, unoptimized and beside others.
+    pub(crate) fn costs_at_most(took: std::time::Duration, ms: u64) {
+        let factor = std::env::var("MYXTERM_COST_FACTOR").ok();
+        let factor = factor.and_then(|f| f.parse::<u64>().ok()).unwrap_or(20);
+        let limit = std::time::Duration::from_millis(ms * factor);
+        assert!(took <= limit, "{took:?}, at most {limit:?}");
+    }
+
+    /// A move at 10,000 sessions that all use their folder's login (SESS-002, acceptance 4: at most 50 ms). The numbers are
+    /// in `docs/performance/PERFORMANCE_BUDGET.md`.
+    #[test]
+    fn move_cost_at_10k_agreed_sessions() {
+        let p = tmp("move-cost");
+        let mut s = Store::load(&p).expect("load");
+        let many = (0..10_000).map(|i| {
+            let mut e = entry(
+                &format!("host-{i}"),
+                &format!("10.0.{}.{}", i / 250, i % 250),
+                Some("ops"),
+                None,
+            );
+            e.id = format!("s-{i}");
+            e.folder = vec![format!("Site {}", i % 40), format!("Rack {}", i % 7)];
+            e
+        });
+        s.import(many.collect()).expect("import");
+        for i in 0..40 {
+            let path = vec![format!("Site {i}")];
+            let sign_in = FolderSignIn {
+                with: Some(SignInWith::Login("c-1".into())),
+                root: None,
+            };
+            let offers = s.offers(&path, &sign_in);
+            s.apply(Op::Batch(vec![
+                Op::SetFolderSignIn {
+                    path,
+                    sign_in: Some(sign_in),
+                },
+                Op::Agree {
+                    offers,
+                    prod: false,
+                },
+            ]))
+            .expect("agree");
+        }
+        assert!(s.entries().iter().all(|e| e.agreed.is_some()));
+        let mut times: Vec<_> = (0..20)
+            .map(|i| {
+                let op = Op::Move {
+                    ids: vec![format!("s-{i}")],
+                    folder: vec![format!("Site {}", (i + 1) % 40)],
+                };
+                let t = std::time::Instant::now();
+                s.apply(op).expect("move");
+                t.elapsed()
+            })
+            .collect();
+        times.sort();
+        assert!(s.entries().iter().all(|e| e.agreed.is_some()));
+        println!(
+            "10k agreed sessions, move one: median {:?}, max {:?}",
+            times[times.len() / 2],
+            times[times.len() - 1]
+        );
+        costs_at_most(times[times.len() / 2], 50);
     }
 }

@@ -33,6 +33,10 @@ pub struct Vnc;
 pub mod slot {
     pub const BELL: u8 = 0;
     pub const CUT_TEXT: u8 = 1;
+    /// The server's newest text, or that it was too long.
+    pub const REMOTE_TEXT: u8 = 2;
+    pub const NEED_TEXT: u8 = 3;
+    pub const NOT_SENT: u8 = 4;
 }
 
 impl Protocol for Vnc {
@@ -79,6 +83,16 @@ impl Protocol for Vnc {
             Event::Bell => Control::Latest { slot: slot::BELL },
             Event::CutTextDropped { .. } => Control::Latest {
                 slot: slot::CUT_TEXT,
+            },
+            // A server that floods these takes one place in the queue, and the newest text wins.
+            Event::RemoteText(_) | Event::RemoteTextTooLong => Control::Latest {
+                slot: slot::REMOTE_TEXT,
+            },
+            Event::NeedText => Control::Latest {
+                slot: slot::NEED_TEXT,
+            },
+            Event::TextNotSent => Control::Latest {
+                slot: slot::NOT_SENT,
             },
             _ => Control::Other,
         }
@@ -184,6 +198,8 @@ mod tests {
             max_height: 4096,
             max_pixels: proto::DEFAULT_MAX_PIXELS,
             pin: None,
+            fast: false,
+            clipboard: false,
         };
         let mut seq = Sequence::new(
             request,

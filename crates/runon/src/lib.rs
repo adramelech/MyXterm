@@ -31,6 +31,7 @@
 pub mod audit;
 pub mod command;
 pub mod flow;
+pub mod ledger;
 pub mod outcome;
 pub mod plan;
 pub mod results;
@@ -39,6 +40,7 @@ pub mod runner;
 pub use audit::{AuditLog, AuditWriter};
 pub use command::{CommandCheck, check_command};
 pub use flow::{Activation, Blocker, ChordGuard, EndReason, Flow, Options, Stage, StageKind, Step};
+pub use ledger::{Key, Ledger};
 pub use outcome::{
     Failure, HostResult, HostState, Knowledge, Output, StopReason, StopRule, StopTracker,
 };

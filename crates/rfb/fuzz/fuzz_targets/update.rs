@@ -5,7 +5,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use myxterm_rfb::messages::ENCODINGS;
+use myxterm_rfb::clipboard;
+use myxterm_rfb::messages::encodings;
 use myxterm_rfb::update::{Canvas, DecodeError, Decoder, Event, Limits};
 
 const LIMITS: Limits = Limits {
@@ -20,8 +21,9 @@ fn decode(
     server: &[u8],
     read: usize,
 ) -> (Vec<u8>, Vec<Event>, Option<DecodeError>) {
-    let mut dec = Decoder::new(w, h, LIMITS, &ENCODINGS).expect("encodings fit");
+    let mut dec = Decoder::new(w, h, LIMITS, &encodings(true, true)).expect("encodings fit");
     dec.requested_update();
+    dec.keep_cut_text();
     let mut size = (w, h);
     let mut pixels = vec![0u8; usize::from(w) * usize::from(h) * 4];
     let mut events = Vec::new();
@@ -52,7 +54,12 @@ fn decode(
                             assert!(u32::from(r.y) + u32::from(r.height) <= u32::from(size.1));
                             events.push(Event::Damage(r));
                         }
-                        Some(e) => events.push(e),
+                        Some(e) => {
+                            if matches!(e, Event::CutText { kept: true, .. }) {
+                                let _ = clipboard::parse(dec.cut_text());
+                            }
+                            events.push(e);
+                        }
                         None => {
                             assert!(data.is_empty(), "no event, bytes left");
                             break;

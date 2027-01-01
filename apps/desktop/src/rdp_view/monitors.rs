@@ -4,6 +4,12 @@
 //!
 //! The windows come first and are measured, then the remote is asked for monitors of exactly these sizes. Whatever goes
 //! wrong ends the same way: the windows close and the desktop is in its tab again. The connection never ends by it.
+//!
+//! **Full screen on one monitor** (issue #561) is the same with one window, on macOS in a Space of its own. The remote
+//! keeps one monitor and only gets another size, so it works with every server and on every system.
+//!
+//! In every one of these windows the identity strip has its own place above the picture and stays there, a little flatter
+//! than in a tab.
 
 use super::*;
 use gpui::{AnyWindowHandle, DisplayId, Entity, WeakEntity, WindowBounds, WindowId, WindowOptions};
@@ -135,6 +141,8 @@ pub(super) struct Monitors {
     /// How many monitors are connected.
     pub(super) count: usize,
     opening: bool,
+    /// Full screen on one monitor (issue #561), not a desktop of several.
+    one: bool,
     shown: Vec<Shown>,
     /// What the remote was asked for.
     layout: Option<Layout>,
@@ -158,6 +166,17 @@ impl Monitors {
         !self.shown.is_empty()
     }
 
+    /// Full screen on one monitor: where its picture is, and device pixels per layout px.
+    fn single(&self) -> Option<(Bounds<Pixels>, f32)> {
+        let seen = self.shown.first().filter(|_| self.one)?.seen.get();
+        Some((seen.picture, seen.device))
+    }
+
+    /// The desktop is on several monitors.
+    pub(super) fn several(&self) -> bool {
+        self.on() && !self.one
+    }
+
     fn at(&self, window: &Window) -> Option<usize> {
         let id = window.window_handle().window_id();
         (self.shown.iter()).position(|s| s.window.window_id() == id)
@@ -171,7 +190,7 @@ impl Monitors {
 /// The monitors a session asks for that are connected.
 fn chosen(own: &RdpMonitors, all: Vec<Display>) -> Vec<Display> {
     match own {
-        RdpMonitors::All => all,
+        RdpMonitors::All | RdpMonitors::One => all,
         RdpMonitors::These(keys) => all.into_iter().filter(|d| keys.contains(&d.key)).collect(),
     }
 }
@@ -188,9 +207,16 @@ impl MonitorWindow {
         let focus = rdp.read(cx).focus.clone();
         window.focus(&focus, cx);
         let blur = rdp.update(cx, |_, cx| cx.on_blur(&focus, window, RdpView::blurred));
+        let active = rdp.update(cx, |_, cx| {
+            cx.observe_window_activation(window, RdpView::window_active)
+        });
         let here = window.window_handle().window_id();
         let weak = rdp.downgrade();
         window.on_window_should_close(cx, move |_, cx| {
+            // APP-110: as every other window.
+            if crate::workspace::app_lock::locked() {
+                return false;
+            }
             // The system closes this one.
             let _ = weak.update(cx, |v, cx| {
                 v.monitors.shown.retain(|s| s.window.window_id() != here);
@@ -215,6 +241,7 @@ impl MonitorWindow {
             rdp: rdp.downgrade(),
             _subs: vec![
                 blur,
+                active,
                 cx.observe(rdp, |_, _, cx| cx.notify()),
                 cx.observe_release_in(rdp, window, |_, _, window, _| window.remove_window()),
             ],
@@ -312,6 +339,10 @@ impl EntityInputHandler for MonitorWindow {
 
 impl Render for MonitorWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // APP-110: no picture of the desktop, no place for the mouse, no text input.
+        if let Some(cover) = crate::workspace::app_lock::cover(cx) {
+            return cover;
+        }
         let me = cx.entity();
         let body = (self.rdp).update(cx, |v, cx| v.monitor(me, window, cx));
         div()
@@ -319,6 +350,8 @@ impl Render for MonitorWindow {
             .bg(c(color::TERMINAL))
             .children(body.ok().flatten())
             .child(crate::held_key::click_ends_rest())
+            .children(crate::workspace::app_lock::input_watch(cx))
+            .into_any_element()
     }
 }
 
@@ -349,16 +382,20 @@ impl RdpView {
             self.monitors.answer = None;
             return;
         }
-        if self.monitors.own.is_none() || !self.visible {
+        let Some(own) = &self.monitors.own else {
+            return;
+        };
+        let one = *own == RdpMonitors::One;
+        if !self.visible {
             return;
         }
         let home = self.home;
         cx.spawn(async move |this, cx| {
             if cx.update(|cx| in_front(home, cx)) {
-                let _ = this.update(cx, |v, cx| {
-                    if v.visible {
-                        v.use_monitors(cx);
-                    }
+                let _ = this.update(cx, |v, cx| match v.visible {
+                    true if one => v.full_screen_on_one(cx),
+                    true => v.use_monitors(cx),
+                    false => {}
                 });
             }
         })
@@ -402,7 +439,23 @@ impl RdpView {
         self.release_keyboard(cx);
         let me = cx.entity();
         // Opening a window draws it at once, and it draws this view.
-        App::defer(cx, move |cx| open_all(me, take, cx));
+        App::defer(cx, move |cx| open_all(me, take, false, cx));
+    }
+
+    /// Full screen on the monitor the tab is on (issue #561).
+    pub(super) fn full_screen_on_one(&mut self, cx: &mut Context<Self>) {
+        if self.monitors.on() || self.monitors.opening || !matches!(self.phase, Phase::Connected) {
+            return;
+        }
+        self.monitors.opening = true;
+        self.release_keyboard(cx);
+        let (me, home) = (cx.entity(), self.home);
+        App::defer(cx, move |cx| {
+            let here = home.update(cx, |_, window, cx| window.display(cx));
+            let here = here.ok().flatten().or_else(|| cx.primary_display());
+            let take = here.map(|d| on_display(&*d, cx));
+            open_all(me, take.into_iter().collect(), true, cx);
+        });
     }
 
     /// Back to one window: all close, the desktop is in its tab. `why`: shown there as an error.
@@ -417,6 +470,7 @@ impl RdpView {
         self.monitors.layout = None;
         self.monitors.answer = None;
         self.monitors.keys = None;
+        self.monitors.one = false;
         self.release_keyboard(cx);
         close(shown.iter().map(|s| s.window).collect(), cx);
         if let Some(text) = why {
@@ -447,6 +501,14 @@ impl RdpView {
         if !self.monitors.on() {
             return;
         }
+        if self.monitors.one {
+            let here = self.monitors.shown[0].display.id;
+            if !cx.displays().iter().any(|d| d.id() == here) {
+                let why = tr!("A monitor was disconnected: the desktop is in one window again.");
+                self.back_to_tab(Some(why.into()), cx);
+            }
+            return;
+        }
         let mut gone = Vec::new();
         self.monitors.shown.retain_mut(|s| {
             match now.iter().find(|d| d.id == s.display.id) {
@@ -474,6 +536,17 @@ impl RdpView {
     /// Asks the remote for the monitors as they are now (after the sizes settled).
     pub(super) fn ask_monitors(&mut self, cx: &mut Context<Self>) {
         let u = myxterm_ui_scale::current(cx);
+        if let Some((picture, device)) = self.monitors.single() {
+            let (w, h) = (
+                f32::from(picture.size.width),
+                f32::from(picture.size.height),
+            );
+            // Not drawn yet: that asks again. Without a new size from the server the picture is fitted, as in the tab.
+            if w > 0.0 && !self.resize_unavailable {
+                self.ask_size(desktop_for(w, h, u, device, self.sharp));
+            }
+            return;
+        }
         let locals = |sharp| {
             let one = |s: &Shown| {
                 let seen = s.seen.get();
@@ -544,6 +617,10 @@ impl RdpView {
         pos: gpui::Point<Pixels>,
         window: &Window,
     ) -> Option<(u16, u16)> {
+        if let Some((picture, device)) = self.monitors.single() {
+            let live = matches!(self.phase, Phase::Connected) && self.remote.0 > 0;
+            return live.then(|| tiles::place(picture, self.remote, device).to_remote(pos));
+        }
         let layout = self.arranged()?;
         let (x, y) = self.monitors.shown[self.monitors.at(window)?].on_desk(pos);
         layout.remote_point(&self.monitors.pictures(), x, y)
@@ -551,6 +628,9 @@ impl RdpView {
 
     /// Every window's picture is drawn pixel for pixel.
     pub(super) fn monitors_exact(&self) -> bool {
+        if let Some((picture, device)) = self.monitors.single() {
+            return tiles::place(picture, self.remote, device).exact;
+        }
         let Some(layout) = self.arranged() else {
             return false;
         };
@@ -581,7 +661,12 @@ impl RdpView {
         self.fresh_picture(window, cx);
         let connected = matches!(self.phase, Phase::Connected);
         let focused = window.is_window_active() && self.focus.contains_focused(window, cx);
-        let part = self.arranged().map(|l| l.part(i));
+        let part = if self.monitors.one {
+            let (w, h) = self.remote;
+            (connected && w > 0).then_some(Rect { x: 0, y: 0, w, h })
+        } else {
+            self.arranged().map(|l| l.part(i))
+        };
         let tiles: Vec<(Rect, Arc<RenderImage>)> = part.map_or(Vec::new(), |p| {
             (self.tiles.iter())
                 .filter(|t| t.rect.intersects(&p))
@@ -648,7 +733,13 @@ impl RdpView {
             .size_full()
             .flex()
             .flex_col()
-            .child(self.strip(focused, false, cx))
+            .relative()
+            .when(self.monitors.one, |d| {
+                d.on_action(cx.listener(|v, _: &crate::ToggleFullScreen, _, cx| {
+                    v.leave_monitors(None, cx);
+                }))
+            })
+            .child(self.strip(focused, true, cx))
             .child(
                 self.desktop(connected, cx)
                     .child(surface)
@@ -688,27 +779,38 @@ impl RdpView {
             .flex()
             .flex_col()
             .gap_2()
-            .child(trn!(
-                n = n,
-                one = "This desktop is on {n} monitor now.",
-                other = "This desktop is on {n} monitors now."
-            ))
+            .child(if self.monitors.one {
+                tr!("This desktop is in full screen now.").to_string()
+            } else {
+                trn!(
+                    n = n,
+                    one = "This desktop is on {n} monitor now.",
+                    other = "This desktop is on {n} monitors now."
+                )
+            })
             .child(
                 div()
                     .flex()
                     .flex_wrap()
                     .gap_2()
                     .child(
-                        strip_button("rdp-monitors-show", tr!("Show the monitor windows"))
-                            .debug_selector(|| "rdp-monitors-show".into())
-                            .on_click(move |_, _, cx| {
-                                let all = first.clone();
-                                cx.defer(move |cx| {
-                                    for w in all.into_iter().rev() {
-                                        let _ = w.update(cx, |_, w, _| w.activate_window());
-                                    }
-                                });
-                            }),
+                        strip_button(
+                            "rdp-monitors-show",
+                            if self.monitors.one {
+                                tr!("Show it")
+                            } else {
+                                tr!("Show the monitor windows")
+                            },
+                        )
+                        .debug_selector(|| "rdp-monitors-show".into())
+                        .on_click(move |_, _, cx| {
+                            let all = first.clone();
+                            cx.defer(move |cx| {
+                                for w in all.into_iter().rev() {
+                                    let _ = w.update(cx, |_, w, _| w.activate_window());
+                                }
+                            });
+                        }),
                     )
                     .child(
                         strip_button("rdp-monitors-back", tr!("Back to one window"))
@@ -722,20 +824,35 @@ impl RdpView {
         )
     }
 
-    /// The strip's button: onto the monitors, or back.
-    pub(super) fn monitors_button(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+    /// The strip's buttons: full screen and onto the monitors, or back.
+    pub(super) fn monitors_buttons(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
         if !matches!(self.phase, Phase::Connected) {
-            return None;
+            return Vec::new();
         }
         if self.monitors.on() {
-            return Some(
+            return vec![
                 strip_button("rdp-one-window", tr!("Back to one window"))
                     .debug_selector(|| "rdp-one-window".into())
                     .on_click(cx.listener(|v, _, _, cx| v.leave_monitors(None, cx)))
                     .into_any_element(),
-            );
+            ];
         }
-        (self.monitors.count > 1).then(|| {
+        // A sign, not words: the strip is full on a narrow PROD pane with a gateway.
+        let one = strip_button("rdp-full-screen", "")
+            .child(crate::assets::icon("maximize", 12.0, color::TEXT_SECONDARY))
+            .role(gpui::Role::Button).aria_label(tr!(ctx = "view menu", "Full screen"))
+            .debug_selector(|| "rdp-full-screen".into())
+            .tooltip(crate::files_panel::tip(
+                if crate::platform::IS_MAC {
+                    tr!("Shows this desktop in full screen on this monitor, in a Space of its own: swipe to change between desktops.")
+                } else {
+                    tr!("Shows this desktop in full screen on this monitor.")
+                },
+                &[],
+            ))
+            .on_click(cx.listener(|v, _, _, cx| v.full_screen_on_one(cx)))
+            .into_any_element();
+        let several = (self.monitors.count > 1).then(|| {
             strip_button("rdp-use-monitors", tr!("Use monitors"))
                 .debug_selector(|| "rdp-use-monitors".into())
                 .tooltip(crate::files_panel::tip(
@@ -744,7 +861,8 @@ impl RdpView {
                 ))
                 .on_click(cx.listener(|v, _, _, cx| v.use_monitors(cx)))
                 .into_any_element()
-        })
+        });
+        std::iter::once(one).chain(several).collect()
     }
 }
 
@@ -766,8 +884,49 @@ fn close(windows: Vec<AnyWindowHandle>, cx: &mut App) {
     });
 }
 
-fn open_all(rdp: Entity<RdpView>, take: Vec<Display>, cx: &mut App) {
-    let title = rdp.read(cx).title();
+/// What the system calls a monitor's window: the session's name, and nothing of it while MyXterm is locked (APP-110).
+fn window_title(rdp: &RdpView) -> String {
+    match crate::workspace::app_lock::locked() {
+        true => "MyXterm".to_owned(), // l10n: not-ui the app's name
+        false => rdp.title(),
+    }
+}
+
+/// MyXterm was locked or unlocked.
+pub(crate) fn monitor_titles(cx: &mut App) {
+    for w in cx.windows() {
+        if let Some(w) = w.downcast::<MonitorWindow>() {
+            let _ = w.update(cx, |m, window, cx| {
+                if let Some(rdp) = m.rdp.upgrade() {
+                    window.set_window_title(&window_title(rdp.read(cx)));
+                }
+            });
+        }
+    }
+}
+
+/// A monitor for one window: where it stands among the others doesn't matter then, so Linux has it too.
+fn on_display(d: &dyn gpui::PlatformDisplay, cx: &App) -> Display {
+    if let Some(known) = displays(cx).into_iter().find(|k| k.id == d.id()) {
+        return known;
+    }
+    let bounds = d.bounds();
+    Display {
+        id: d.id(),
+        key: String::new(),
+        area: Area {
+            x: f32::from(bounds.origin.x),
+            y: f32::from(bounds.origin.y),
+            w: f32::from(bounds.size.width),
+            h: f32::from(bounds.size.height),
+        },
+        primary: true,
+        bounds,
+    }
+}
+
+fn open_all(rdp: Entity<RdpView>, take: Vec<Display>, one: bool, cx: &mut App) {
+    let title = window_title(rdp.read(cx));
     let mut shown: Vec<Shown> = Vec::with_capacity(take.len());
     let mut failed = None;
     for display in take {
@@ -779,7 +938,7 @@ fn open_all(rdp: Entity<RdpView>, take: Vec<Display>, cx: &mut App) {
                 appears_transparent: false,
                 traffic_light_position: None,
             }),
-            focus: display.primary,
+            focus: one || display.primary,
             app_id: Some(crate::about::APP_ID.into()),
             ..Default::default()
         };
@@ -802,6 +961,7 @@ fn open_all(rdp: Entity<RdpView>, take: Vec<Display>, cx: &mut App) {
         v.monitors.opening = false;
         // The connection can have ended meanwhile.
         if failed.is_none() && matches!(v.phase, Phase::Connected) {
+            v.monitors.one = one && !shown.is_empty();
             v.monitors.shown = shown;
             if !v.visible {
                 v.send(&[Command::Visible(true)]);

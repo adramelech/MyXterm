@@ -223,11 +223,16 @@ fn build_number_ok(s: &str) -> bool {
 }
 
 /// The website edition's Info.plist with the store's differences: its own id, a plain build number, the reason for the
-/// local network, and no Apple Events (nothing here sends any).
+/// local network, no Apple Events (nothing here sends any), and no links of other programs (that edition can't become
+/// their program: docs/user/OPEN_LINKS.md).
 fn mas_plist(version: &str, build: &str, id: &str) -> String {
     let mut out = String::new();
+    let mut links = false;
     for line in info_plist(version, "0").lines() {
-        if line.contains("<key>CFBundleIdentifier</key>") {
+        links |= line.contains("<key>CFBundleURLTypes</key>");
+        if links {
+            links = line != "  </array>";
+        } else if line.contains("<key>CFBundleIdentifier</key>") {
             out += &format!("  <key>CFBundleIdentifier</key><string>{id}</string>\n");
         } else if line.contains("<key>CFBundleVersion</key>") {
             out += &format!("  <key>CFBundleVersion</key><string>{build}</string>\n");
@@ -330,6 +335,9 @@ fn workspace_version(root: &Path) -> Result<String, String> {
 /// web engine's test, which embeds the same keys.
 const ATS: &str = include_str!("../../crates/webview/ats-keys.plist.part");
 
+/// The links of other programs (SESS-004): "Alternate" says that MyXterm can open them and leaves them with the program
+/// that has them, Terminal on a new Mac, until the person presses "Use MyXterm". Without a rank it would be as good a
+/// choice for macOS as Terminal is.
 fn info_plist(version: &str, commit: &str) -> String {
     // CFBundleShortVersionString is "major.minor.patch" only; the full version (pre-release, build) goes in CFBundleVersion.
     let short = version.split(['-', '+']).next().unwrap_or(version);
@@ -355,6 +363,14 @@ fn info_plist(version: &str, commit: &str) -> String {
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleURLTypes</key><array>
+    <dict>
+      <key>CFBundleTypeRole</key><string>Shell</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleURLName</key><string>SSH and Telnet addresses</string>
+      <key>CFBundleURLSchemes</key><array><string>ssh</string><string>telnet</string></array>
+    </dict>
+  </array>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
   <key>NSAppleEventsUsageDescription</key><string>A program you started in a MyXterm tab wants to control another app.</string>
   <key>NSLocalNetworkUsageDescription</key><string>MyXterm connects to servers and devices in your network: for your sessions and the programs in your tabs, for the network scan and for the file server.</string>
@@ -375,6 +391,13 @@ mod tests {
         assert!(plist.contains("<key>CFBundleIconFile</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleIconName</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleShortVersionString</key><string>1.2.3</string>"));
+        // SESS-004: what the app reads of other programs' links (crates/links).
+        assert!(plist.contains("<string>ssh</string><string>telnet</string>"));
+        // They stay with the program that has them until the person says so.
+        let links = plist.split("CFBundleURLTypes").nth(1).unwrap();
+        let links = links.split("</array>\n  <key>").next().unwrap();
+        assert_eq!(links.matches("<dict>").count(), 1);
+        assert!(links.contains("<key>LSHandlerRank</key><string>Alternate</string>"));
     }
 
     /// Review MAS code R1, H2: a build variable can't bring the updater into the App Store edition.
@@ -410,6 +433,9 @@ mod tests {
         assert!(!p.contains("programs in your tabs"));
         assert!(p.contains("<key>NSDownloadsFolderUsageDescription</key>"));
         assert!(!p.contains("NSAppleEventsUsageDescription"));
+        assert!(!p.contains("CFBundleURL") && !p.contains("telnet"));
+        assert!(p.contains("NSSupportsAutomaticGraphicsSwitching"));
+        assert_eq!(p.matches("<array>").count(), p.matches("</array>").count());
         assert!(p.trim_end().ends_with("</dict>\n</plist>"));
         // The website edition's stays as it was.
         let site = info_plist("1.2.3", "abc1234");

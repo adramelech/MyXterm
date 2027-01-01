@@ -19,7 +19,8 @@ const MAX_SIDE: u32 = 2560;
 /// A tile smaller than this is repeated inside the picture first, so a one-pixel file can't ask for a million quads.
 const MIN_TILE: u32 = 256;
 
-/// Pictures held at once, the ones drawn last: a tab has at most 9 panes. About 15 MB each at most.
+/// Pictures held at once, the ones drawn last: about 15 MB each at most. With more different ones on the screen the
+/// others have the plain background.
 const MAX_HELD: usize = 9;
 /// A picture asked for within this time is on the screen and isn't given up for another one.
 const IN_USE: Duration = Duration::from_secs(2);

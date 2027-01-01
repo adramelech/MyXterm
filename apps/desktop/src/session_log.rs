@@ -51,7 +51,8 @@ pub fn on_event(e: &Event) -> (Option<LogState>, Option<Tell>) {
             };
             (Some(LogState::On(path.clone())), Some(tell))
         }
-        Event::Stopped { .. } => (None, None),
+        // A session log has no size cap (`Full` is a recording's, REC-001).
+        Event::Stopped { .. } | Event::Full { .. } => (None, None),
         Event::Note(m) => (None, Some(Tell::Info(m.clone()))),
     }
 }
@@ -233,6 +234,7 @@ mod tests {
             container: None,
             team: false,
             files: None,
+            apart: None,
         })
     }
 
@@ -344,6 +346,7 @@ mod tests {
             if_exists: Some(myxterm_sessions::LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
+            record: false,
         };
         let e = effective(&g, Some(&o), false);
         assert!(e.auto, "always starts even with the app switch off");

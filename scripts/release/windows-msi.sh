@@ -21,13 +21,18 @@ test -f "$bin/myxterm.exe" || { echo "::error::no myxterm.exe in $bin"; exit 1; 
 test -f "$bin/myxterm-admin-shell.exe" || { echo "::error::no myxterm-admin-shell.exe in $bin"; exit 1; }
 xserver=no
 if [ -f "$bin/myxterm-xserver.exe" ]; then xserver=yes; test -f "$bin/X-SERVER-NOTICES.txt" || { echo "::error::no X-SERVER-NOTICES.txt in $bin"; exit 1; }; fi
+unix=no
+if [ -f "$bin/myxterm-unix.exe" ]; then
+  unix=yes
+  for f in myxterm-awk.exe myxterm-less.exe UNIX-TOOLS-NOTICES.txt; do test -f "$bin/$f" || { echo "::error::no $f in $bin"; exit 1; }; done
+fi
 rdp=no
 if [ -f "$bin/myxterm-rdp-engine.exe" ]; then rdp=yes; fi
 vnc=no
 if [ -f "$bin/myxterm-vnc-engine.exe" ]; then vnc=yes; fi
-echo "MSI $ver from $bin (RDP helper: $rdp, VNC helper: $vnc, X server: $xserver)"
+echo "MSI $ver from $bin (RDP helper: $rdp, VNC helper: $vnc, X server: $xserver, Unix shell: $unix)"
 obj=$(mktemp -d "$(cygpath -u "${RUNNER_TEMP:-/tmp}")/wix.XXXXXX")
-"$wixbin/candle.exe" -nologo -wx -arch x64 -dVersion="$ver" -dRdpEngine="$rdp" -dVncEngine="$vnc" -dXServer="$xserver" -dBinDir="$(cygpath -w "$bin")" \
+"$wixbin/candle.exe" -nologo -wx -arch x64 -dVersion="$ver" -dRdpEngine="$rdp" -dVncEngine="$vnc" -dXServer="$xserver" -dUnixTools="$unix" -dBinDir="$(cygpath -w "$bin")" \
   -dRepoDir="$(cygpath -w "$repo")" -out "$(cygpath -w "$obj/myxterm.wixobj")" "$(cygpath -w "$repo/packaging/windows/myxterm.wxs")"
 "$wixbin/light.exe" -nologo -wx -ext WixUIExtension -ext WixUtilExtension -sice:ICE61 -spdb -out "$(cygpath -w "$out")" "$(cygpath -w "$obj/myxterm.wixobj")"
 rm -rf "$obj"

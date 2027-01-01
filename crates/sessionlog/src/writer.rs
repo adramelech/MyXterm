@@ -2,7 +2,9 @@
 //! batch, and turns every I/O error into one [`Event::Failed`](crate::Event::Failed).
 
 use crate::plain::PlainText;
-use crate::{Config, Event, Failure, FailureKind, Format, Queue, Shared, Timestamps};
+use crate::{
+    Config, ENCODE_PIECE, Encoder, Event, Failure, FailureKind, Format, Queue, Shared, Timestamps,
+};
 use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -276,17 +278,33 @@ pub(crate) struct Writer {
     out: Out,
     /// This pane already had a log file (reconnect): the header says "continued".
     continued: bool,
+    /// Another crate's format instead of `format`.
+    encoder: Option<Encoded>,
+}
+
+struct Encoded {
+    format: Box<dyn Encoder>,
+    /// The file never grows past this.
+    max: u64,
+    /// What the format just wrote (kept between chunks: nothing is allocated once it has grown).
+    out: Vec<u8>,
 }
 
 impl Writer {
     pub(crate) fn new(
         opener: Box<dyn Opener>,
         config: &Config,
+        encoder: Option<(Box<dyn Encoder>, u64)>,
         shared: Arc<Shared>,
         label: String,
     ) -> Writer {
         let append = config.if_exists == crate::IfExists::Append;
         Writer {
+            encoder: encoder.map(|(format, max)| Encoded {
+                format,
+                max,
+                out: Vec::new(),
+            }),
             continued: config.resume.is_some(),
             format: config.format,
             plain: PlainText::new(),
@@ -325,6 +343,7 @@ impl Writer {
             .out
             .open(0, false)
             .and_then(|()| self.out.header_line(mark))
+            .and_then(|()| self.encode(|e, out| e.begin(out)))
         {
             Ok(()) => {
                 if let Some(p) = &self.out.path {
@@ -370,10 +389,14 @@ impl Writer {
                 self.chunk(&q.data, SystemTime::now());
             }
             for i in 0..n {
-                let (off, at, cols) = q.marks[i];
+                let (off, at, size) = q.marks[i];
                 let end = q.marks.get(i + 1).map_or(q.data.len(), |m| m.0);
-                self.plain.set_columns(cols);
-                self.chunk(&q.data[off..end], at);
+                self.plain.set_columns(size.0);
+                if self.encoder.is_some() {
+                    self.encoded_chunk(&q.data[off..end], at, size);
+                } else {
+                    self.chunk(&q.data[off..end], at);
+                }
             }
             self.end_batch();
         }
@@ -381,6 +404,42 @@ impl Writer {
         // After a burst, give the memory back (the next burst grows it again).
         if q.data.capacity() > 4 * crate::QUEUE_START {
             q.data.shrink_to(crate::QUEUE_START);
+        }
+    }
+
+    /// Lets the format write, and puts what it wrote into the file. A file that would grow past its cap is finished:
+    /// whole and closed, then reported.
+    fn encode(&mut self, f: impl FnOnce(&mut dyn Encoder, &mut Vec<u8>)) -> io::Result<()> {
+        let Some(e) = self.encoder.as_mut() else {
+            return Ok(());
+        };
+        e.out.clear();
+        f(&mut *e.format, &mut e.out);
+        if self.out.in_file + e.out.len() as u64 <= e.max {
+            return self.out.put(&e.out);
+        }
+        let Some(mut file) = self.out.file.take() else {
+            return Ok(());
+        };
+        file.flush()?;
+        file.get_ref().check()?;
+        file.get_ref().sync()?;
+        self.shared().emit(Event::Full {
+            path: file.get_ref().path().to_path_buf(),
+            bytes: self.out.in_file,
+        });
+        self.shared().request_stop();
+        Ok(())
+    }
+
+    fn encoded_chunk(&mut self, bytes: &[u8], at: SystemTime, size: (u16, u16)) {
+        for piece in bytes.chunks(ENCODE_PIECE) {
+            if self.out.file.is_none() {
+                return self.shared().add_unlogged(piece.len() as u64);
+            }
+            if let Err(e) = self.encode(|f, out| f.chunk(piece, at, size, out)) {
+                self.failed(&e);
+            }
         }
     }
 
@@ -454,6 +513,11 @@ impl Writer {
     }
 
     fn close(mut self) {
+        if self.out.file.is_some()
+            && let Err(e) = self.encode(|f, out| f.finish(out))
+        {
+            self.out.error = Some(e);
+        }
         if self.out.file.is_some() && self.format == Format::Plain {
             let out = &mut self.out;
             self.plain

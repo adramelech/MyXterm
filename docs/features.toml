@@ -25,7 +25,7 @@ status = "partial"
 test_status = "none"
 mobaxterm = "both"
 source = "UI_SPEC §2; M04 T4.3"
-notes = "v0.1: native macOS window, menus, transparent title bar; single window. 2026-11-27 (DES-006): command bar row on all OSes; macOS menus generated from the shared command table; OS title bar kept on Windows/X11, drawn controls + resize edges only for client-side decorations (GNOME Wayland, not verified at runtime); window close button goes through the live-session guard | 2026-12-26: a terminal tab is dragged out into a window of its own, over another MyXterm window into that one, or onto New window in the strip (the only way on Wayland); tab_drag_out.rs, test a_tab_is_dragged_out_and_back; tried on Windows 11 with one screen (out, back, New window, Escape, a slip over the edge); macOS, Linux, Wayland and dropping between displays of different scale not tried"
+notes = "v0.1: native macOS window, menus, transparent title bar; single window. 2026-11-27 (DES-006): command bar row on all OSes; macOS menus generated from the shared command table; OS title bar kept on Windows/X11, drawn controls + resize edges only for client-side decorations (GNOME Wayland, not verified at runtime); window close button goes through the live-session guard | 2026-12-26: a terminal tab is dragged out into a window of its own, over another MyXterm window into that one, or onto New window in the strip (the only way on Wayland); tab_drag_out.rs, test a_tab_is_dragged_out_and_back; tried on Windows 11 with one screen (out, back, New window, Escape, a slip over the edge); macOS, Linux, Wayland and dropping between displays of different scale not tried | 2026-12-31: Slim title bar on Windows (setting own_title_bar, off by default, from the next start; never as administrator): the command bar, or a detached window's tab bar, is the title bar; the buttons are marked for the system (WindowControlArea), so snap layouts and WM_CLOSE are Windows' own; test the_slim_title_bar_has_the_window_controls_in_the_corner; not tried on a real Windows"
 acceptance = '''
 1. Launch smoke test: the release build opens a native top-level window and exits cleanly; on macOS the menus live in the system menu bar, on Windows/Linux in-window; menu presence is asserted through the OS accessibility API, not a screenshot. [all]
 2. High-DPI: at scale 1.0, 1.5 and 2.0 (macOS Retina, Windows 100/150/200 %, Linux Wayland fractional 1.25/1.5 and X11 Xft.dpi) a mouse click at the centre of grid cell (c, r) hit-tests to exactly (c, r) and no UI text renders below 11 logical px (REG-021). [all]
@@ -552,7 +552,7 @@ acceptance = '''
 Regression requirements: REG-025, REG-055
 '''
 wave = 3
-notes = "2026-11-28: rule engine crate crates/highlight (Generic, Network devices, Linux syslog sets; rules file `role  regex` with per-line errors; bounded rules/patterns/lines; spans into a reused Vec; 8 tests). In the terminal: app-wide Settings > Terminal > Highlight output (on by default), drawn as a decoration in paint_grid with the bright ANSI colours of the pane scheme, only over text the server left in the default colour, off in the alternate screen (acceptance 3 for the screen; copy/log untouched by construction). Not yet: rules-file loading in the app, per-session/folder toggle (acceptance 2), vendor sets Junos/FortiOS/PAN-OS/Check Point and golden fixtures (acceptance 1), frame-budget benchmark and allocation test (acceptance 4; paint_grid allocates per line today). Not visually verified (screen locked)."
+notes = "2026-11-28: rule engine crate crates/highlight (Generic, Network devices, Linux syslog sets; rules file `role  regex` with per-line errors; bounded rules/patterns/lines; spans into a reused Vec; 8 tests). In the terminal: app-wide Settings > Terminal > Highlight output (on by default), drawn as a decoration in paint_grid with the bright ANSI colours of the pane scheme, only over text the server left in the default colour, off in the alternate screen (acceptance 3 for the screen; copy/log untouched by construction). Not yet: rules-file loading in the app, per-session/folder toggle (acceptance 2), vendor sets Junos/FortiOS/PAN-OS/Check Point and golden fixtures (acceptance 1), frame-budget benchmark and allocation test (acceptance 4; paint_grid allocates per line today). Not visually verified (screen locked). 2026-12-31: set \"Network configuration\" for Cisco IOS and its like, Junos and Huawei VRP (Rich only; keywords where a command begins, also behind a device prompt), written from the vendors' syntax, not from a transcript of real devices. Vendor sets for FortiOS, PAN-OS and Check Point are open."
 
 [[feature]]
 id = "TERM-016"
@@ -716,7 +716,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "M06 T6.2"
-notes = "crates/ssh engine: SSH_AUTH_SOCK / explicit socket tested with a private ssh-agent on the fixtures; a hung agent is skipped after agent_timeout; signatures pause the auth timeout and are announced to the broker (touch/confirm state); identity_fingerprints picks the keys. Windows: SSH_AUTH_SOCK pipe, OpenSSH agent pipe, then Pageant, cfg-gated and only CI-compiled, not verified; pipe-owner check not done. 1Password/Secretive not verified."
+notes = "crates/ssh engine: SSH_AUTH_SOCK / explicit socket tested with a private ssh-agent on the fixtures; a hung agent is skipped after agent_timeout; signatures pause the auth timeout and are announced to the broker (touch/confirm state); identity_fingerprints picks the keys. Windows: SSH_AUTH_SOCK pipe, OpenSSH agent pipe, then Pageant, cfg-gated and only CI-compiled, not verified; pipe-owner check not done. 1Password/Secretive not verified. 2026-12-31 issue #521: IdentityAgent in ~/.ssh/config is read for the host (crates/sessions/src/ssh_config/agent.rs, apps/desktop/src/which_agent.rs): Host patterns and Match all, first match wins, tokens and variables; what can't be worked out falls back to the usual agent. Jump hosts use the target's agent. Not tried with a password manager's agent."
 acceptance = '''
 1. Authentication through ssh-agent (Unix socket) [macOS, Linux], Pageant and the Windows OpenSSH agent pipe [Windows], and 1Password / Secretive agent sockets [macOS; 1Password also Windows, Linux] — recorded as "not verified" where CI cannot install the agent.
 2. A disabled agent or Pageant bridge receives zero connections (socket monitor); disabling takes effect for new and reconnected sessions (REG-030). [all]
@@ -1083,7 +1083,7 @@ area = "files"
 tier = "P0"
 status = "partial"
 test_status = "partial"
-notes = "2026-12-25: right-click menu in the Files panel (not in the Commander yet; tried on Windows 11). | 2026-12-25: preview (F3, the eye button, palette): a tab bound to host and path with the identity strip; reads at most the first 2 MiB of text or a whole image up to 16 MiB into memory over the tab's own SFTP connection, no copy on this computer; text (UTF-8, UTF-16), JSON formatted without changing keys or digits, CSV/TSV as a table, PNG/JPEG/GIF/WebP/BMP; find, line selection, copy, read again. Not done: from the Commander, over SCP, syntax colours, animation, PDF. Tried on Windows 11 with text, JSON, CSV, PNG and a text of 1.1 MB. | v0.3 (2026-11-27, design review R1 fixes): F2 rename (never replaces: hardlink+remove or checked rename), delete confirmation with host, full path, item count and recursive scope, chmod confirmation old to new (symlinks refused), copy path; PROD plate, no Enter default and a second press for delete/chmod on PROD; cards keyboard-operable; recursive delete re-checks lstat/realpath before each read/remove and enforces the 10k cap while deleting. Not done: favorites/recent, back/forward, chown, context menu, owner/sticky checks before descending; not visually verified. 2026-11-28 (owner lab test, fix/files-parent-row): a `..` row first in every folder but the root (Enter/double-click = Up/Backspace; never marked, dragged, renamed, deleted or counted; type-to-find skips it; every sort keeps it first; also above the empty-folder message); SIZE/MODIFIED/PERMS cells now sit under their headers (rows are stretched to the list width: a uniform_list item is laid out as its own flex root and shrank to its content; header and rows share one frame of inset, padding, icon slot and gutter; fact cells clip). Tests: file_list unit tests for the `..` row model and the column budget; no visual check run"
+notes = "2026-12-25: right-click menu in the Files panel (not in the Commander yet; tried on Windows 11). | 2026-12-25: preview (F3, the eye button, palette): a tab bound to host and path with the identity strip; reads at most the first 2 MiB of text or a whole image up to 16 MiB into memory over the tab's own SFTP connection, no copy on this computer; text (UTF-8, UTF-16), JSON formatted without changing keys or digits, CSV/TSV as a table, PNG/JPEG/GIF/WebP/BMP; find, line selection, copy, read again. Not done: from the Commander, over SCP, syntax colours, animation, PDF. Tried on Windows 11 with text, JSON, CSV, PNG and a text of 1.1 MB. | v0.3 (2026-11-27, design review R1 fixes): F2 rename (never replaces: hardlink+remove or checked rename), delete confirmation with host, full path, item count and recursive scope, chmod confirmation old to new (symlinks refused), copy path; PROD plate, no Enter default and a second press for delete/chmod on PROD; cards keyboard-operable; recursive delete re-checks lstat/realpath before each read/remove and enforces the 10k cap while deleting. Not done: favorites/recent, back/forward, chown, context menu, owner/sticky checks before descending; not visually verified. 2026-11-28 (owner lab test, fix/files-parent-row): a `..` row first in every folder but the root (Enter/double-click = Up/Backspace; never marked, dragged, renamed, deleted or counted; type-to-find skips it; every sort keeps it first; also above the empty-folder message); SIZE/MODIFIED/PERMS cells now sit under their headers (rows are stretched to the list width: a uniform_list item is laid out as its own flex root and shrank to its content; header and rows share one frame of inset, padding, icon slot and gutter; fact cells clip). Tests: file_list unit tests for the `..` row model and the column budget; no visual check run. 2026-12-31 issue #517: Settings > Files > Double-click on a file: Download (as before) or Preview (settings.toml `files_click_shows`); also through a link; Enter always downloads. Zooming into a picture is still open"
 mobaxterm = "both"
 source = "M08 T8.3; mandate §14"
 acceptance = '''
@@ -1222,11 +1222,16 @@ id = "SFTP-108"
 name = "Files dock: drag files and folders out to Finder / Explorer / the desktop to download them"
 area = "files"
 tier = "P1"
-status = "in_progress"
+status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "GitHub issues #369, #326"
-notes = "2026-12-19: design docs/design/FILES_DRAG_OUT.md, Fable review docs/reviews/files/FABLE_FILES_DRAG_OUT_2026-12-19.md. Shared part: dock rows drag out a snapshot (folder, entries, connection binding); a release outside the window shows a notice whose Download to... downloads exactly that snapshot. macOS: file promises (crates/drag-out, NSFilePromiseProvider), written by the normal download into the drop folder. Windows virtual files (PR C) moved to 0.1.6. Not yet checked by hand."
+notes = "2026-12-31: out of the Files panel and out of a server's half of the Commander (drag_host.rs). macOS: file promises. Windows: virtual files (crates/drag-out/src/win.rs), folders listed first (crates/files/src/insides.rs), contents downloaded into a private folder after the drop and copied by Explorer. Linux X11: XDND with direct save (x11.rs, xds.rs): the file manager names the folder, MyXterm downloads into it. Linux Wayland: files already downloaded, up to 100 MiB. PROD: no hand-over on Windows and Wayland, where another program asks about existing files without naming the server. Everything else shows the notice with Download to... Not tried by hand with Explorer, a Linux file manager or a Wayland desktop, and not confirmed by hand with Finder. Design docs/design/FILES_DRAG_OUT.md, review docs/reviews/files/FABLE_FILES_DRAG_OUT_2026-12-19.md."
+acceptance = '''
+1. Files and folders dragged to Explorer, Finder or a Linux file manager arrive complete in the folder where they were dropped; a cancelled or failed one leaves no partial file there. [all]
+2. A drag the system or the program can't take saves nothing and offers Download to... for exactly the dragged entries. [all]
+3. Files of a PROD server never replace a local file without a question that names the server. [all]
+'''
 
 [[feature]]
 id = "XFER-001"
@@ -1343,7 +1348,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "M07 T7.1"
-notes = "v0.3: session editor (type row, Basic incl. environment, Advanced SSH / Network / Bookmark pages, ssh preview), right-click + menu-bar actions (connect, edit, duplicate, copy as ssh, delete with confirm), folder rename / open all / remove (keep sessions), favorites flag; custom environment: a Custom… chip with a name field (max 12 characters, uppercase neutral tag; prod/production/prd/live are PROD everywhere incl. Run-On; imported unknown tags open as custom; keyboard Tab stops, GPUI-tested); no bulk edit or inheritance yet; folder menu and the custom field not yet verified in the running app"
+notes = "v0.3: session editor (type row, Basic incl. environment, Advanced SSH / Network / Bookmark pages, ssh preview), right-click + menu-bar actions (connect, edit, duplicate, copy as ssh, delete with confirm), folder rename / open all / remove (keep sessions), favorites flag; custom environment: a Custom… chip with a name field (max 12 characters, uppercase neutral tag; prod/production/prd/live are PROD everywhere incl. Run-On; imported unknown tags open as custom; keyboard Tab stops, GPUI-tested); inheritance (acceptance 1): the model is in crates/sessions (folder_sign_in.rs, file version 7): a folder gives its sessions a saved login or 'SSH keys' and 'become root'; the session's own value wins, clearing goes back; a login or root from a folder is used only after the person agreed for this session and place, and the store deletes an agreement that no longer fits with every write; undo, Recently deleted, two windows, sync, teams and import tested; the app signs in with it (SSH with both engines, RDP): folder sheet, 'From folder' in the editor, one question in the pane or on the RDP card, one for 'Open all', a hint after a move, counts on the Credentials page, a default login for new sessions; bulk lists never tick what leads to a PROD session's host, a restore from a file forgets the agreements; GPUI tests and pictures on macOS; not yet tried by hand against a server, nor on Windows and Linux; no bulk edit yet; the custom field not yet verified in the running app"
 acceptance = '''
 1. Folder defaults apply to children that don't override; a session override never leaks to its folder or siblings; clearing restores the inherited value (REG-055). [all]
 2. Favorites, recent, tags and environments (prod/staging/lab/custom) can be filtered in the tree and the box; PROD sessions carry the PROD text tag in the tree (UI_SPEC §5). [all]
@@ -1383,7 +1388,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "UI_SPEC §15"
-notes = "v0.1: quick connect ⌘K: user@host[:port], ssh://, ssh -p/-l/-J/-i; launches system OpenSSH; parser tests. Planned (Royal TSX gap 2026-11-28): also telnet://, sftp://, rdp:// and vnc:// URIs; a password in a URI is stripped before history or a session file (FTP_COMMANDER_R1 m3)"
+notes = "v0.1: quick connect ⌘K: user@host[:port], ssh://, ssh -p/-l/-J/-i; launches system OpenSSH; parser tests. Links of other programs (feature/window-tabs): ssh:// and telnet:// open a card with the exact target and the saved sessions for it, nothing connects by itself, a link waits while MyXterm is locked or in use; opt-in registration per user (HKCU classes, xdg-mime, NSWorkspace), --link for other programs; user, host and port only (crates/links). A host written as a number is shown and compared as the address it means; a PROD session, one with a startup command and a PROD host open a tab that waits for Connect; on macOS the bundle claims the links with the rank Alternate. Not in the MSIX Store package (telnet is reserved there) and not in the App Store edition. NOT verified by hand on any system. Planned: sftp://, rdp:// and vnc:// links; a password in a URI is stripped before history or a session file (FTP_COMMANDER_R1 m3)"
 acceptance = '''
 1. Paste-to-connect parser fixtures (ssh with -p -l -i -J -L/-R/-D -A -X/-Y -4/-6 -o, user@host, trailing command; ssh:// sftp:// telnet:// rdp:// vnc://; telnet host port; mosh user@host) give the expected "Interpreted as" fields; a matching saved session is offered first. [all]
 2. Safety rules (UI_SPEC §15): nothing connects on paste and no DNS/network traffic while typing (socket test); only the first line is parsed; ProxyCommand/LocalCommand/Match exec refused; StrictHostKeyChecking=no-style options ignored and listed; trailing command and -A unticked; embedded passwords dropped and absent from DB/keychain. [all]
@@ -1488,7 +1493,7 @@ acceptance = '''
 Regression requirements: REG-024, REG-049
 '''
 wave = 2
-notes = "ARCH-001 (2026-11-27): narrowed. v1.0: workspace save/restore. P1: templates | 2026-12-02 (branch feature/workspaces, review WORKSPACES_R1): done = named workspaces in workspaces.toml (tabs, splits, layout, focused pane, renamed titles, active tab, local folders; session references only, versioned, read-only when newer or over a cap, fsync+rename), Workspaces page (open/rename/duplicate/delete, save as template), palette rows, Save workspace / Workspaces in Tools, cold tabs (nothing connects on restore or focus; PROD, startup commands, unsaved hosts and missing sessions never connect in bulk; deleted-session placeholder), restore last session (off by default, own file, deleted when turned off), connect queue (4 at a time, pause on a failed sign-in), templates (sessions only). Not yet: switching that parks live tabs (increment 2, R1 S1), windows and monitor placement (REG-049), tunnel groups, Files/sidebar state, export/import, layout presets, restore timing (acceptance 2), GPUI-level tests; UI not verified on screen. | 2026-12-03 (RC1 re-test S7.06, BUG-040): the cold card takes the workspace's Tab / Shift+Tab actions itself (FocusNextControl ran before its key handler and moved focus to New session), so on a PROD cold tab Tab reaches Connect and Enter connects; Enter alone still does nothing."
+notes = "ARCH-001 (2026-11-27): narrowed. v1.0: workspace save/restore. P1: templates | 2026-12-02 (branch feature/workspaces, review WORKSPACES_R1): done = named workspaces in workspaces.toml (tabs, splits, layout, focused pane, renamed titles, active tab, local folders; session references only, versioned, read-only when newer or over a cap, fsync+rename), Workspaces page (open/rename/duplicate/delete, save as template), palette rows, Save workspace / Workspaces in Tools, cold tabs (nothing connects on restore or focus; PROD, startup commands, unsaved hosts and missing sessions never connect in bulk; deleted-session placeholder), restore last session (off by default, own file, deleted when turned off), connect queue (4 at a time, pause on a failed sign-in), templates (sessions only). Not yet: switching that parks live tabs (increment 2, R1 S1), windows and monitor placement (REG-049), tunnel groups, Files/sidebar state, export/import, layout presets, restore timing (acceptance 2), GPUI-level tests; UI not verified on screen. | 2026-12-03 (RC1 re-test S7.06, BUG-040): the cold card takes the workspace's Tab / Shift+Tab actions itself (FocusNextControl ran before its key handler and moved focus to New session), so on a PROD cold tab Tab reaches Connect and Enter connects; Enter alone still does nothing. | 2026-12-31: windows beside the main one are saved with their place and come back, at the start and with a workspace (issue #342, apps/desktop/src/window_restore.rs); not verified by hand on several displays."
 
 [[feature]]
 id = "SAFE-001"
@@ -1531,20 +1536,34 @@ id = "EDIT-001"
 name = "Built-in remote editor (syntax, encodings, large files, safe save)"
 area = "editor"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M08 T8.4"
+notes = "2026-12-31: crates/editor (own text buffer, 21 old encodings by encoding_rs, simple colours, no GUI types), read and save from memory in crates/files (the checked replace of SFTP-006: temporary file, compare, rename, question when the server's file changed), apps/desktop/src/editor_view.rs. Nothing of a server's file goes to this computer's disk, so a crash loses unsaved text. After a lost connection it saves only through one with the same address, host key and way there, and looks at the file before it says what is in it. Access lists, attributes and labels are copied where a command can run, else asked about. Unsaved text is asked about on every way out; on Linux not at log-out. Above 5 MiB, 500,000 lines or 20,000 bytes in a line: read-only, in parts of 1 MiB. SFTP only; Files as root keeps the own editor. Not verified: a real server through the desktop app, Windows and Linux beyond CI, screen readers, input methods."
+acceptance = '''
+1. A text file of a server or of this computer opens in a tab; encoding and line ends stay as they were. [all]
+2. Saving goes through the checked replace and asks when the file changed meanwhile; PROD is confirmed by another button than the key that saves. [all]
+3. Unsaved text is never lost without a question, and nothing of a server's file is written to this computer's disk. [all]
+4. A file that is too big to edit opens read-only, in parts. [all]
+'''
 
 [[feature]]
 id = "EDIT-002"
 name = "Diff / compare view (configs, outputs, routing tables)"
 area = "editor"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M08 T8.4; M11 T11.3"
+notes = "2026-12-31: the comparison in crates/editor (compare.rs, no GUI types), the tab in apps/desktop/src/compare_view.rs; opened from the menu of Files and with Shift+F3 in Commander. Files only: comparing outputs and routing tables isn't there. Read-only, SFTP and local files, up to 5 MiB and 500,000 lines. Not verified: real servers through the desktop app, screen readers."
+acceptance = '''
+1. Two text files, on servers, on this computer or one of each, are shown side by side with their differences; each half names its host and file. [all]
+2. Nothing of a server's file is written to this computer's disk. [all]
+3. Files that differ only in line ends, encoding or byte order mark aren't called the same. [all]
+4. Two outputs of commands can be compared. [all]
+'''
 
 [[feature]]
 id = "AUTO-001"
@@ -1556,12 +1575,13 @@ test_status = "partial"
 mobaxterm = "both"
 source = "M09 T9.2"
 acceptance = '''
-1. A snippet reaches a terminal only through the paste path, never with an Enter of its own, and into the terminal it was chosen for even when another tab comes to the front.
+1. A snippet reaches a terminal only through the paste path, never with an Enter of its own nor with one from a line break at the end of its text, and into the terminal it was chosen for even when another tab comes to the front.
 2. Variables are asked for each time and the finished text is shown before it is used; values are not kept.
 3. Text that looks like a password is not saved without a warning.
 4. A snippets file that is damaged or from a newer version is never written over.
+5. The snippet bar (off at first, shown by the first tick) has a button for each snippet the user ticked. A button does what a double-click in the panel does, for the one terminal in front of its window only, also while that is in multi-input: a card in the pane says so while the line waits for its Enter and while a slow paste of it runs, and stopping that paste or answering its program stays in that pane. Buttons that don't fit are in a menu at the end; buttons and switch survive a restart.
 '''
-notes = "2026-12-25: crates/snippets (snippets.toml, variables) and the Snippets side of the panel under the session tree, its two sheets and the rows in the command box (apps/desktop/src/sidebar_snippets.rs, snippet_sheet.rs). Not done: macros (recorded keys), prompt detection, folders, snippets per session, several lines for Run on hosts. Tried on Windows 11, without Run on hosts; Linux not verified."
+notes = "2026-12-28: the snippet bar, apps/desktop/src/snippet_bar.rs. | 2026-12-25: crates/snippets (snippets.toml, variables) and the Snippets side of the panel under the session tree, its two sheets and the rows in the command box (apps/desktop/src/sidebar_snippets.rs, snippet_sheet.rs). Not done: macros (recorded keys), prompt detection, folders, snippets per session, several lines for Run on hosts. Tried on Windows 11, without Run on hosts; Linux not verified."
 
 [[feature]]
 id = "AUTO-002"
@@ -1612,7 +1632,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "none"
 source = "GitHub issue #342 item 3; docs/design/MULTI_HOST_SPLIT.md rev 2 (PR A1)"
-notes = "2026-12-19, PR A1 of #342 (feature/mi-members-342): multi-input state per tab is Broadcast {Off, Ready, On} and each pane has an explicit Member {In, Out(Prod|Admin|You|Joined|New|SigningIn|Ended|Locked)} (multi_input.rs, pure, never saved). Only three acts make a receiver: Start (unguarded panes that can take input at that instant), Include on one pane, the confirmed Include all PROD/ADMIN; a source-structure test checks the writers are called nowhere else. Background events only remove: a pane that becomes PROD/ADMIN (sync_safety), exits, shows a sign-in card or has its input locked (session log lock, ZMODEM owning the wire) goes out; a reconnect, a finished sign-in or a removed PROD tag brings nothing back; every pane added while on (split, duplicate) is Out(New). Liveness (TerminalView::can_take_input) is checked at the moment of use on the sending pane (before reporting a keystroke or paste) and on every receiver, so a locked source no longer mirrors its keys. Two-step include for PROD/ADMIN: per-tab arm (tab uid, target, panes/memberships/guards and focus at arm time), confirm ignored for 500 ms, for multi-clicks and held keys, cleared by any key press (keystroke observer, bound keys included), any other mouse press, a tab switch, the window losing focus and a 10 s one-shot timer (fixes BUG-200, the workspace-wide arm). A guard rise through a real session or label edit (sync_safety -> rebind_open -> refresh_all_members) is tested end to end. A mirrored paste waiting on a card is dropped when its pane leaves the group. The mirror finds receivers without allocating (SmallVec, stops at the source's tab; counting-allocator test tests/mi_mirror_alloc.rs); the event and each receiver's owned PTY write still allocate per keystroke. Minimal UI only: the strip counts receivers that can take input, shows Include this pane / Exclude this pane for the focused pane and Include all PROD/ADMIN, and says typing stays in the focused pane when that pane is not a receiving member; include/exclude are mouse-only until A2; plates say NOT RECEIVING / · PROD / · ADMIN (ADMIN hard-code fixed; plates still English). Ready is defined but not reachable until PR B. Automated tests only (macOS); not checked by hand; Windows/Linux only through CI. Next: A2 (identity-strip control, translated plates, strip wording, palette include/exclude), B (Open in split / with shared input), C (move panes), D (drag)."
+notes = "2026-12-19, PR A1 of #342 (feature/mi-members-342): multi-input state per tab is Broadcast {Off, Ready, On} and each pane has an explicit Member {In, Out(Prod|Admin|You|Joined|New|SigningIn|Ended|Locked)} (multi_input.rs, pure, never saved). Only three acts make a receiver: Start (unguarded panes that can take input at that instant), Include on one pane, the confirmed Include all PROD/ADMIN; a source-structure test checks the writers are called nowhere else. Background events only remove: a pane that becomes PROD/ADMIN (sync_safety), exits, shows a sign-in card or has its input locked (session log lock, ZMODEM owning the wire) goes out; a reconnect, a finished sign-in or a removed PROD tag brings nothing back; every pane added while on (split, duplicate) is Out(New). Liveness (TerminalView::can_take_input) is checked at the moment of use on the sending pane (before reporting a keystroke or paste) and on every receiver, so a locked source no longer mirrors its keys. Two-step include for PROD/ADMIN: per-tab arm (tab uid, target, panes/memberships/guards and focus at arm time), confirm ignored for 500 ms, for multi-clicks and held keys, cleared by any key press (keystroke observer, bound keys included), any other mouse press, a tab switch, the window losing focus and a 10 s one-shot timer (fixes BUG-200, the workspace-wide arm). A guard rise through a real session or label edit (sync_safety -> rebind_open -> refresh_all_members) is tested end to end. A mirrored paste waiting on a card is dropped when its pane leaves the group. The mirror finds receivers without allocating (SmallVec, stops at the source's tab; counting-allocator test tests/mi_mirror_alloc.rs); the event and each receiver's owned PTY write still allocate per keystroke. Minimal UI only: the strip counts receivers that can take input, shows Include this pane / Exclude this pane for the focused pane and Include all PROD/ADMIN, and says typing stays in the focused pane when that pane is not a receiving member; include/exclude are mouse-only until A2; plates say NOT RECEIVING / · PROD / · ADMIN (ADMIN hard-code fixed; plates still English). Ready is defined but not reachable until PR B. Automated tests only (macOS); not checked by hand; Windows/Linux only through CI. Next: A2 (identity-strip control, translated plates, strip wording, palette include/exclude), B (Open in split / with shared input), C (move panes), D (drag). | 2026-12-31 (#342): each pane of a split names its saved session on its strip after user@host, only while the session still leads to that host; cut before anything else"
 acceptance = '''
 1. While multi-input is on, a pane starts receiving only by Start, Include on that pane, or a confirmed Include all; no background event (PROD tag change, sign-in finished, reconnect, pane added) adds a receiver. [all]
 2. A pane that becomes PROD/ADMIN, ends, shows a sign-in card or has its input locked stops receiving at once and is not counted by the strip. [all]
@@ -1777,7 +1797,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "M10 T10.3"
-notes = "2026-12-25 issue #471: \"This account has no password\" (card and `desktop.blank_password`, written only when ticked) sends an empty password over NLA; an empty field alone never does. Not tried against a real Windows host. | ARCH-001 (2026-11-27): raised to P1 (migration blocker); v1.0 opens imported RDP sessions in the system client (SESS-111) | 2026-11-28 first slice, experimental, behind Settings > Remote desktop > \"Open RDP sessions in a tab (experimental)\" (default OFF) and a per-session \"Open in\" choice; status stays planned until its ADR (ADR-0009, RDP_EMBED_R1 Q6). Built: IronRDP 0.12/0.13 sub-crates (exact pins) in a helper process per tab (engines/rdp-engine, own lockfile: IronRDP's sspi/picky pin pre-release rsa/pkcs1 that can't share one with russh); MyXterm does the TLS upgrade with the FTPS verifier moved to crates/tlstrust (OS trust, per host:port pin, changed = hard stop even when CA-valid); NLA required unless the session allows TLS-only (then no password is sent); the password (typed, or a named credential read from the keychain off the UI thread) is read only after the helper reports a verified certificate, once per connection, and a rejected stored credential is marked and never retried by itself; Standard RDP Security never offered; tiles re-uploaded only where damaged, nothing while hidden (Suppress Output sent); Display Control resize, local fit-scaling otherwise; scancode/Unicode keyboard with a release chord, absolute mouse, wheel; no clipboard/drive/audio. 'Remember this password in the keychain' (off by default; typed password, saved session, NLA only): stored as a named credential only after a successful NLA sign-in, then assigned to the session (unit-tested: store-only-on-success, never in sessions.toml; not tried against a real server). Verified: unit tests (protocol, framebuffer/damage, key and mouse mapping, pin decisions, in-memory TLS handshakes for unknown / changed self-signed / changed CA-valid certificates); the real helper against fake loopback servers (NLA-only offer refused by a TLS-only server, Standard-Security-only refused, zero bytes after a refused certificate, pinned certificate reaches CredSSP) on macOS locally and in CI; the rdp-interop CI job against xrdp on ubuntu-24.04 (see the CI run for the result). NOT verified: NLA/CredSSP against a real Windows host (owner lab test pending), Display Control resize against Windows, the GPUI pane by hand on any OS, Windows and Linux rendering, frame cost (P-6), zero-allocation (P-7: not met, each damaged tile is a new image), helper in deb/rpm/AppImage/MSI packages (zip/tar.gz/.app only). Not built: shared-memory frames (pipe today), GPUI patches (BGRA surface, sub-rect upload, physical key codes), SSH tunnel for tab sessions (a tunnelled session opens in the system client instead), clipboard, multi-monitor, RD Gateway, server redirection, auto-reconnect | Implementation review fixes (2026-11-28): bytes received in clear before the TLS handshake end the connection; each password answer carries the helper's nonce and the app's attempt generation, so an early, stale or mismatched one is discarded or refused; the configuration kept for reactivations holds no password (IronRDP/sspi strings used during CredSSP are freed, not zeroized); release builds start the helper only from next to the app (no environment override), with an allow-listed environment and stderr to null; a parent-side check refuses helper events out of order or contradicting the session's security; first-use trust never replaces an existing pin; the helper exits when the app goes away at every connect stage (stdin EOF watcher with a backstop exit; Linux PR_SET_PDEATHSIG; Windows job object with kill-on-close; the per-stage exit test runs on all three CI OSes, a kill -9 of the app was not tested); helper text is escaped and capped in cards; over-long passwords are refused, not cut; a PROD first press expires after 10 s or on focus loss; an event-queue overflow ends the session. Still open (minors): UI-thread cost under a hostile server (per-frame tile budget, a lower default size cap and a global framebuffer budget, try_lock in render); rejected-credential marks are not persisted across restarts and any CredSSP error marks the credential; the pin file read-modify-write is not locked across processes (unique temp names now); residual by design: the certificate verdict comes from the helper after one unauthenticated PDU; no observe mode; no view-level (GPUI) tests of the pane | 2026-11-28 owner on-screen tests (debug builds, separate test profile): against a lab Windows Server 2022 over NLA the sign-in card, untrusted-certificate card, trust, desktop in the tab with the NLA badge, mouse, keys, Display Control resize, Ctrl+Alt+Del, Disconnect and the certificate pin all worked; fixed after it: text without a real physical key (synthetic typing, IME, dictation) is sent as the OS-committed text, a dropped key-down is recovered at its key-up, Remember is a real checkbox with its result shown in the pane, secret fields hint a non-Latin layout / Caps Lock, STATUS_LOGON_FAILURE gets a plain line. GAP for Linux servers: no graphics pipeline (MS-RDPEGFX). GNOME Remote Desktop (the default RDP server on current Ubuntu, grdctl) closes the connection after sign-in when the client does not advertise GFX (server log: 'Client did not advertise support for the Graphics Pipeline'); the tab now shows 'This server requires the RDP graphics pipeline (GFX)...' with Open in system client first (FailKind::GraphicsPipelineRequired, inferred from a Disconnect Provider Ultimatum during setup). Windows servers do not require GFX. Path: ironrdp-egfx 0.5 (already in the engine lock through ironrdp-session 0.13, which composites GFX into the same image) decodes Uncompressed, Planar, ClearCodec, RemoteFX, RFX Progressive and Alpha without H.264; AVC420/444 need OpenH264 (patent and distribution question: owner gate). Not built: register GraphicsPipelineClient + support_dyn_vc_gfx_protocol with AVC-disabled caps; no CI server for it yet (ubuntu-24.04 xrdp 0.9.24 has no GFX; xrdp 0.10 or GNOME Remote Desktop needs a container job) | 2026-11-29 RDP_TLS_GFX (ADR-0009): security negotiation per session, Require NLA (refuse servers without NLA) or Prefer (default: X.224 offers SSL+HYBRID+HYBRID_EX, the server picks); the selection is decided before the connector (exactly one requested protocol, else a typed refusal naming it, before TLS); Standard RDP Security never offered or accepted, no setting for it (IronRDP has no RC4 security, it would be cleartext); the old tls_without_nla key reads as Prefer. The helper asks for the password after the certificate on both paths (NeedPassword nonce+nla, protocol v5); on TLS without NLA the password goes into Client Info with INFO_AUTOLOGON, empty = the server sign-in screen; the app keeps a per host:port record (rdp_security.txt: nla / tls accepted): first TLS-only sign-in asks consent, TLS after NLA (or with a remembered credential) shows a downgrade card, a saved credential is released on TLS only for an accepted host; Remember stores only after NLA. Graphics pipeline (MS-RDPEGFX) advertised by default with IronRDP egfx 0.5 (ZGFX, all GFX PDUs, frame ack, cache, Uncompressed/Planar/ClearCodec/RemoteFX/RFX Progressive/Alpha); MyXterm adds AVC-disabled small-cache capability sets, a confirmed-set check, loud refusal of H.264 frames, fixed-key diagnostics, one DesktopSize per message, a reset rate limit, a per-session legacy-bitmap escape hatch and a one-time Reconnect with legacy graphics; H.264 not built (feature h264 is a compile_error stub, owner licensing gate; a test keeps openh264 out of the lockfile). Helper memory ceiling: counting global allocator, abort past 768 MiB, clean end past 512 MiB peak (proposed, not measured at 4K). Error cards name the phase (X.224/TLS/CredSSP/capabilities/GFX/session), what the server selected and the next step, raw text under Details; the app checks the failure phase against the connection step. Tests: negotiation matrix (pure + at the engine entry with confirm bytes), Sequence rules for both paths, GFX pipeline with hand-assembled MS-RDPEGFX 2.2.2 byte vectors (caps advertise bytes, confirm, reset, surfaces, solid fill, surface-to-surface, cache to/from surface, uncompressed wire-to-surface, frame ack), confirm mismatch, AVC detection, hostile sizes, 3000 mutated streams; fake-server tests for require+forged SSL (no TLS handshake, no password request), TLS path waits for the answer; rdp-interop CI now negotiates TLS with xrdp and checks the Client Info sign-in in xrdp logs. Live 2026-11-29 (engine probe, no password sent): lab xrdp 0.10.1 selected SSL, certificate pinned, xrdp sign-in screen drawn over GFX (xrdp log: egfx caps confirm, RFX Progressive codec); lab GNOME Remote Desktop 50.2 and two Windows Server 2022 hosts selected NLA under Prefer (stopped at the password request). NOT verified: GNOME desktop after NLA sign-in (needs the owner password), Windows rendering over GFX, frame cost and memory GFX vs legacy (benchmark pending), Windows/Linux app builds of this change | 2026-11-29 RDP_REDIRECT_R1: owner lab test of GNOME remote login: NLA succeeded, then the session failed with a decode error; cause: GNOME (FreeRDP server) sends the Enhanced Security Server Redirection PDU with Share Control pduType 0x001A (version bit set), which IronRDP 0.11 refuses. Built: decode of exactly that case on the failure path; handover policy (after NLA only, at most 2, GNOME-shaped flags only, no target address/FQDN/NetBIOS/address list/TSV URL/domain/smart card, caps on every field, exactly one DER target certificate); reconnect to the connected address with the routing token, X.224 RDSTLS|SSL, only RDSTLS accepted, TLS pinned to the target certificate, RDSTLS capabilities/auth request/auth response (IronRDP has no RDSTLS), then IronRDP from EnhancedSecurityUpgrade{RDSTLS} with Client Cluster Data (redirected session id), Client Info user name only; one-time password and GUID zeroized, never sent to the app; protocol v6 (Stage::Redirecting, Event::Redirected, FailPhase::Redirection, FailKind::RedirectRefused), the Sequence allows a handover only after NLA, at most twice, nothing else during it. Tests: redirection policy matrix, RDSTLS byte layouts per MS-RDPBCGR 2.2.17, the versioned-PDU shim on an encoded frame, 3000 mutated frames, fake-server handover (routing token and RDSTLS request on the wire, credentials as received, wrong certificate stops before RDSTLS, SSL selection refused, refused RDSTLS result). NOT verified: the GNOME handover end to end (owner test pending), a second handover (greeter to session) | 2026-12-02 landing (RDP_LAND_R1, R-final): status partial (ADR-0009 accepted; experimental, off by default). GFX vs legacy benchmark (B-3) measured in CI against xrdp 0.10.1 + xorgxrdp (workflow rdp-bench, run 46774880679, docs/performance/RDP_GFX_VS_LEGACY.md): GFX sends 36 % fewer bytes on scrolling text and ~9 % fewer on video, paints half as often, costs ~1.5x helper CPU (text 7.4 vs 4.8 %, video 19.6 vs 12.3 %), same key-to-echo latency (~6 ms loopback), zero bytes/draws/CPU idle and hidden in both modes, helper peak RSS 69.5 vs 16 MiB at 1080p and 255 vs 40 MiB at 4K (meets half the 512 MiB soft limit, barely); GFX stays default, legacy setting kept and its hint states the trade-off. CI gates: path per connection from xrdp's log, size, idle, echoes, video, repaint, peak RSS <= 256 MiB. Review fixes: the server's own sign-in screen no longer records the host as TLS-accepted (L-1); Disconnect on a connecting tab ends the attempt at once (L-2). NOT verified: GFX cost on Windows Server 2022 (ClearCodec/Planar) and GNOME (owner lab VMs are not used for automated runs), desktops above 4K (memory extrapolated: >~16 Mpx would hit the soft limit), ClearCodec text on Windows by eye | 2026-12-02 clipboard (RDP_CLIPBOARD_R1/R2, RDP_LAND_R1): CLIPRDR in the helper; text both ways (offered on focus, sent only on the remote's request while the tab has the keyboard; remote text reaches the local clipboard only right after input, else 'Copy remote text'; PROD: on paste only, multi-line needs a second press; 1 MB, never cut); files both ways (not PROD): remote copies staged in a private cache folder (marker, checked root, swept at start, at quit, on cancel/failure) and put on the OS clipboard (macOS all files via osascript, Windows PowerShell Set-Clipboard with PSModulePath pinned, Linux writer) up to 256 MB/200 files automatically after a copy gesture, else 'Copy to clipboard' (2 GB) or 'Save remote files'; local files offered to the remote; a server handover forgets clipboard state. Verified live against a Windows Server 2022 lab VM from macOS (docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md, LAB_2026-11-30.md): text both ways incl. non-ASCII, the remote-copy guard and Copy remote text, files Mac to Windows (SHA-256 equal), files Windows to Mac via Save remote files (quarantine, no overwrite); 2026-11-30 Mac to Windows paste with Ctrl+V and Cmd+V and typing. NOT verified: remote files straight to Finder/Explorer via the clipboard after the multi-file fix a0cfb84 (owner retest pending), Linux client clipboard (GNOME/KDE, X11/Wayland), Windows client, xrdp/GNOME server clipboard and clipboard across a handover, PROD paths live, folders, 1000-file and multi-GB copies | 2026-12-02 (discussion #89): the tab is the default RDP client. Settings > Remote desktop > \"RDP client\": Built-in (default) / System app replaces the experimental switch (old `rdp_in_tab` key ignored); a system client that does not exist (no `.rdp` handler on macOS, no mstsc/Remmina/FreeRDP) hands a direct session to the tab; the \"no app\" error only when the engine is missing or the session is tunnelled, with the reason. Tests: rdp_open_rule, a_missing_system_rdp_client_falls_back_to_the_tab, only_a_missing_client_is_a_no_client_error, rdp_client_defaults_to_built_in_and_round_trips. Not verified against a real server in this change. | 2026-12-13 issue #288: per-session keep-alive for the RDP tab, off by default. Edit session > Keep alive: Off / 1 / 4 / 9 / 14 / 29 min (sessions.toml `keep_alive_mins`, clamped to 1-29, 0 = off). After that long with nothing sent to the remote and no button held, the tab moves the remote pointer one pixel aside and back (pointer moves only, never a key or click); the user's own input resets the wait. The tab strip shows \"keep-alive · N min\" (warning colour on PROD) and the editor warns on PROD. System-app sessions are unaffected. Tests: rdp_keep_alive_round_trips_and_is_absent_by_default, keep_alive_waits_for_idle_and_never_interrupts_a_drag, the_keep_alive_nudge_moves_one_pixel_and_back, keep_alive_nudges_only_an_idle_desktop, rdp_keep_alive_is_picked_in_the_editor_and_saved. Not verified against a real server whose idle lock it prevents. | 2026-12-25 Windows key, issue #462: `crates/win-key`, a low-level keyboard hook on its own thread, sends the Windows key and its chords to the captured desktop, Win+L and Win+Space stay local, setting on by default; unit and GPUI tests; tried on Windows 11 with a Windows 10 host, with keys sent by a test tool, not with a real keyboard."
+notes = "2026-12-31 issue #462: `rdp_system_keys` (always, full-screen, never; `rdp_win_key` is still written for older versions). Windows: the hook of crates/win-key also keeps Alt+Tab, Alt+Esc, Ctrl+Esc, Ctrl+Shift+Esc and reports them with their modifiers. A key that waits for the app for 2 s switches the hook to pass everything. Linux: X11 keyboard grab, Wayland shortcuts-inhibit, over GPUI's own connection; by default in full screen only; Super+L and Ctrl+Alt+L lock this computer (loginctl), and an X11 grab ends after 30 s without input. macOS: nothing to take without Accessibility. A refused input batch is followed by a reset over the limit; a window that goes behind releases at once, not at its next frame. Linux and the new Windows keys only compiled, not tried. | 2026-12-31 issue #475: R on the ended card (Enter too unless PROD; crate::reconnect::KeyGuard keeps typed-ahead keys away), the tab menu and the palette's \"Reconnect this tab\" lead to the sign-in card, live or ended. | 2026-12-31 issue #544: `desktop.keyboard` of a session (absent: characters made here and 0x409 announced, as before; `remote`: physical set-1 scancodes, AltGr as right Alt, lock keys followed, this computer's layout announced; eight hex digits: that layout announced). The physical key comes from crates/kbd-probe (macOS key code, Windows message hook, Linux xkb table). Pipe protocol 18. Automatic tests only: not tried against a real Windows host, nor on Windows or Linux as the client. docs/user/RDP_KEYBOARD.md. | 2026-12-25 issue #471: \"This account has no password\" (card and `desktop.blank_password`, written only when ticked) sends an empty password over NLA; an empty field alone never does. Not tried against a real Windows host. | ARCH-001 (2026-11-27): raised to P1 (migration blocker); v1.0 opens imported RDP sessions in the system client (SESS-111) | 2026-11-28 first slice, experimental, behind Settings > Remote desktop > \"Open RDP sessions in a tab (experimental)\" (default OFF) and a per-session \"Open in\" choice; status stays planned until its ADR (ADR-0009, RDP_EMBED_R1 Q6). Built: IronRDP 0.12/0.13 sub-crates (exact pins) in a helper process per tab (engines/rdp-engine, own lockfile: IronRDP's sspi/picky pin pre-release rsa/pkcs1 that can't share one with russh); MyXterm does the TLS upgrade with the FTPS verifier moved to crates/tlstrust (OS trust, per host:port pin, changed = hard stop even when CA-valid); NLA required unless the session allows TLS-only (then no password is sent); the password (typed, or a named credential read from the keychain off the UI thread) is read only after the helper reports a verified certificate, once per connection, and a rejected stored credential is marked and never retried by itself; Standard RDP Security never offered; tiles re-uploaded only where damaged, nothing while hidden (Suppress Output sent); Display Control resize, local fit-scaling otherwise; scancode/Unicode keyboard with a release chord, absolute mouse, wheel; no clipboard/drive/audio. 'Remember this password in the keychain' (off by default; typed password, saved session, NLA only): stored as a named credential only after a successful NLA sign-in, then assigned to the session (unit-tested: store-only-on-success, never in sessions.toml; not tried against a real server). Verified: unit tests (protocol, framebuffer/damage, key and mouse mapping, pin decisions, in-memory TLS handshakes for unknown / changed self-signed / changed CA-valid certificates); the real helper against fake loopback servers (NLA-only offer refused by a TLS-only server, Standard-Security-only refused, zero bytes after a refused certificate, pinned certificate reaches CredSSP) on macOS locally and in CI; the rdp-interop CI job against xrdp on ubuntu-24.04 (see the CI run for the result). NOT verified: NLA/CredSSP against a real Windows host (owner lab test pending), Display Control resize against Windows, the GPUI pane by hand on any OS, Windows and Linux rendering, frame cost (P-6), zero-allocation (P-7: not met, each damaged tile is a new image), helper in deb/rpm/AppImage/MSI packages (zip/tar.gz/.app only). Not built: shared-memory frames (pipe today), GPUI patches (BGRA surface, sub-rect upload, physical key codes), SSH tunnel for tab sessions (a tunnelled session opens in the system client instead), clipboard, multi-monitor, RD Gateway, server redirection, auto-reconnect | Implementation review fixes (2026-11-28): bytes received in clear before the TLS handshake end the connection; each password answer carries the helper's nonce and the app's attempt generation, so an early, stale or mismatched one is discarded or refused; the configuration kept for reactivations holds no password (IronRDP/sspi strings used during CredSSP are freed, not zeroized); release builds start the helper only from next to the app (no environment override), with an allow-listed environment and stderr to null; a parent-side check refuses helper events out of order or contradicting the session's security; first-use trust never replaces an existing pin; the helper exits when the app goes away at every connect stage (stdin EOF watcher with a backstop exit; Linux PR_SET_PDEATHSIG; Windows job object with kill-on-close; the per-stage exit test runs on all three CI OSes, a kill -9 of the app was not tested); helper text is escaped and capped in cards; over-long passwords are refused, not cut; a PROD first press expires after 10 s or on focus loss; an event-queue overflow ends the session. Still open (minors): UI-thread cost under a hostile server (per-frame tile budget, a lower default size cap and a global framebuffer budget, try_lock in render); rejected-credential marks are not persisted across restarts and any CredSSP error marks the credential; the pin file read-modify-write is not locked across processes (unique temp names now); residual by design: the certificate verdict comes from the helper after one unauthenticated PDU; no observe mode; no view-level (GPUI) tests of the pane | 2026-11-28 owner on-screen tests (debug builds, separate test profile): against a lab Windows Server 2022 over NLA the sign-in card, untrusted-certificate card, trust, desktop in the tab with the NLA badge, mouse, keys, Display Control resize, Ctrl+Alt+Del, Disconnect and the certificate pin all worked; fixed after it: text without a real physical key (synthetic typing, IME, dictation) is sent as the OS-committed text, a dropped key-down is recovered at its key-up, Remember is a real checkbox with its result shown in the pane, secret fields hint a non-Latin layout / Caps Lock, STATUS_LOGON_FAILURE gets a plain line. GAP for Linux servers: no graphics pipeline (MS-RDPEGFX). GNOME Remote Desktop (the default RDP server on current Ubuntu, grdctl) closes the connection after sign-in when the client does not advertise GFX (server log: 'Client did not advertise support for the Graphics Pipeline'); the tab now shows 'This server requires the RDP graphics pipeline (GFX)...' with Open in system client first (FailKind::GraphicsPipelineRequired, inferred from a Disconnect Provider Ultimatum during setup). Windows servers do not require GFX. Path: ironrdp-egfx 0.5 (already in the engine lock through ironrdp-session 0.13, which composites GFX into the same image) decodes Uncompressed, Planar, ClearCodec, RemoteFX, RFX Progressive and Alpha without H.264; AVC420/444 need OpenH264 (patent and distribution question: owner gate). Not built: register GraphicsPipelineClient + support_dyn_vc_gfx_protocol with AVC-disabled caps; no CI server for it yet (ubuntu-24.04 xrdp 0.9.24 has no GFX; xrdp 0.10 or GNOME Remote Desktop needs a container job) | 2026-11-29 RDP_TLS_GFX (ADR-0009): security negotiation per session, Require NLA (refuse servers without NLA) or Prefer (default: X.224 offers SSL+HYBRID+HYBRID_EX, the server picks); the selection is decided before the connector (exactly one requested protocol, else a typed refusal naming it, before TLS); Standard RDP Security never offered or accepted, no setting for it (IronRDP has no RC4 security, it would be cleartext); the old tls_without_nla key reads as Prefer. The helper asks for the password after the certificate on both paths (NeedPassword nonce+nla, protocol v5); on TLS without NLA the password goes into Client Info with INFO_AUTOLOGON, empty = the server sign-in screen; the app keeps a per host:port record (rdp_security.txt: nla / tls accepted): first TLS-only sign-in asks consent, TLS after NLA (or with a remembered credential) shows a downgrade card, a saved credential is released on TLS only for an accepted host; Remember stores only after NLA. Graphics pipeline (MS-RDPEGFX) advertised by default with IronRDP egfx 0.5 (ZGFX, all GFX PDUs, frame ack, cache, Uncompressed/Planar/ClearCodec/RemoteFX/RFX Progressive/Alpha); MyXterm adds AVC-disabled small-cache capability sets, a confirmed-set check, loud refusal of H.264 frames, fixed-key diagnostics, one DesktopSize per message, a reset rate limit, a per-session legacy-bitmap escape hatch and a one-time Reconnect with legacy graphics; H.264 not built (feature h264 is a compile_error stub, owner licensing gate; a test keeps openh264 out of the lockfile). Helper memory ceiling: counting global allocator, abort past 768 MiB, clean end past 512 MiB peak (proposed, not measured at 4K). Error cards name the phase (X.224/TLS/CredSSP/capabilities/GFX/session), what the server selected and the next step, raw text under Details; the app checks the failure phase against the connection step. Tests: negotiation matrix (pure + at the engine entry with confirm bytes), Sequence rules for both paths, GFX pipeline with hand-assembled MS-RDPEGFX 2.2.2 byte vectors (caps advertise bytes, confirm, reset, surfaces, solid fill, surface-to-surface, cache to/from surface, uncompressed wire-to-surface, frame ack), confirm mismatch, AVC detection, hostile sizes, 3000 mutated streams; fake-server tests for require+forged SSL (no TLS handshake, no password request), TLS path waits for the answer; rdp-interop CI now negotiates TLS with xrdp and checks the Client Info sign-in in xrdp logs. Live 2026-11-29 (engine probe, no password sent): lab xrdp 0.10.1 selected SSL, certificate pinned, xrdp sign-in screen drawn over GFX (xrdp log: egfx caps confirm, RFX Progressive codec); lab GNOME Remote Desktop 50.2 and two Windows Server 2022 hosts selected NLA under Prefer (stopped at the password request). NOT verified: GNOME desktop after NLA sign-in (needs the owner password), Windows rendering over GFX, frame cost and memory GFX vs legacy (benchmark pending), Windows/Linux app builds of this change | 2026-11-29 RDP_REDIRECT_R1: owner lab test of GNOME remote login: NLA succeeded, then the session failed with a decode error; cause: GNOME (FreeRDP server) sends the Enhanced Security Server Redirection PDU with Share Control pduType 0x001A (version bit set), which IronRDP 0.11 refuses. Built: decode of exactly that case on the failure path; handover policy (after NLA only, at most 2, GNOME-shaped flags only, no target address/FQDN/NetBIOS/address list/TSV URL/domain/smart card, caps on every field, exactly one DER target certificate); reconnect to the connected address with the routing token, X.224 RDSTLS|SSL, only RDSTLS accepted, TLS pinned to the target certificate, RDSTLS capabilities/auth request/auth response (IronRDP has no RDSTLS), then IronRDP from EnhancedSecurityUpgrade{RDSTLS} with Client Cluster Data (redirected session id), Client Info user name only; one-time password and GUID zeroized, never sent to the app; protocol v6 (Stage::Redirecting, Event::Redirected, FailPhase::Redirection, FailKind::RedirectRefused), the Sequence allows a handover only after NLA, at most twice, nothing else during it. Tests: redirection policy matrix, RDSTLS byte layouts per MS-RDPBCGR 2.2.17, the versioned-PDU shim on an encoded frame, 3000 mutated frames, fake-server handover (routing token and RDSTLS request on the wire, credentials as received, wrong certificate stops before RDSTLS, SSL selection refused, refused RDSTLS result). NOT verified: the GNOME handover end to end (owner test pending), a second handover (greeter to session) | 2026-12-02 landing (RDP_LAND_R1, R-final): status partial (ADR-0009 accepted; experimental, off by default). GFX vs legacy benchmark (B-3) measured in CI against xrdp 0.10.1 + xorgxrdp (workflow rdp-bench, run 46774880679, docs/performance/RDP_GFX_VS_LEGACY.md): GFX sends 36 % fewer bytes on scrolling text and ~9 % fewer on video, paints half as often, costs ~1.5x helper CPU (text 7.4 vs 4.8 %, video 19.6 vs 12.3 %), same key-to-echo latency (~6 ms loopback), zero bytes/draws/CPU idle and hidden in both modes, helper peak RSS 69.5 vs 16 MiB at 1080p and 255 vs 40 MiB at 4K (meets half the 512 MiB soft limit, barely); GFX stays default, legacy setting kept and its hint states the trade-off. CI gates: path per connection from xrdp's log, size, idle, echoes, video, repaint, peak RSS <= 256 MiB. Review fixes: the server's own sign-in screen no longer records the host as TLS-accepted (L-1); Disconnect on a connecting tab ends the attempt at once (L-2). NOT verified: GFX cost on Windows Server 2022 (ClearCodec/Planar) and GNOME (owner lab VMs are not used for automated runs), desktops above 4K (memory extrapolated: >~16 Mpx would hit the soft limit), ClearCodec text on Windows by eye | 2026-12-02 clipboard (RDP_CLIPBOARD_R1/R2, RDP_LAND_R1): CLIPRDR in the helper; text both ways (offered on focus, sent only on the remote's request while the tab has the keyboard; remote text reaches the local clipboard only right after input, else 'Copy remote text'; PROD: on paste only, multi-line needs a second press; 1 MB, never cut); files both ways (not PROD): remote copies staged in a private cache folder (marker, checked root, swept at start, at quit, on cancel/failure) and put on the OS clipboard (macOS all files via osascript, Windows PowerShell Set-Clipboard with PSModulePath pinned, Linux writer) up to 256 MB/200 files automatically after a copy gesture, else 'Copy to clipboard' (2 GB) or 'Save remote files'; local files offered to the remote; a server handover forgets clipboard state. Verified live against a Windows Server 2022 lab VM from macOS (docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md, LAB_2026-11-30.md): text both ways incl. non-ASCII, the remote-copy guard and Copy remote text, files Mac to Windows (SHA-256 equal), files Windows to Mac via Save remote files (quarantine, no overwrite); 2026-11-30 Mac to Windows paste with Ctrl+V and Cmd+V and typing. NOT verified: remote files straight to Finder/Explorer via the clipboard after the multi-file fix a0cfb84 (owner retest pending), Linux client clipboard (GNOME/KDE, X11/Wayland), Windows client, xrdp/GNOME server clipboard and clipboard across a handover, PROD paths live, folders, 1000-file and multi-GB copies | 2026-12-02 (discussion #89): the tab is the default RDP client. Settings > Remote desktop > \"RDP client\": Built-in (default) / System app replaces the experimental switch (old `rdp_in_tab` key ignored); a system client that does not exist (no `.rdp` handler on macOS, no mstsc/Remmina/FreeRDP) hands a direct session to the tab; the \"no app\" error only when the engine is missing or the session is tunnelled, with the reason. Tests: rdp_open_rule, a_missing_system_rdp_client_falls_back_to_the_tab, only_a_missing_client_is_a_no_client_error, rdp_client_defaults_to_built_in_and_round_trips. Not verified against a real server in this change. | 2026-12-13 issue #288: per-session keep-alive for the RDP tab, off by default. Edit session > Keep alive: Off / 1 / 4 / 9 / 14 / 29 min (sessions.toml `keep_alive_mins`, clamped to 1-29, 0 = off). After that long with nothing sent to the remote and no button held, the tab moves the remote pointer one pixel aside and back (pointer moves only, never a key or click); the user's own input resets the wait. The tab strip shows \"keep-alive · N min\" (warning colour on PROD) and the editor warns on PROD. System-app sessions are unaffected. Tests: rdp_keep_alive_round_trips_and_is_absent_by_default, keep_alive_waits_for_idle_and_never_interrupts_a_drag, the_keep_alive_nudge_moves_one_pixel_and_back, keep_alive_nudges_only_an_idle_desktop, rdp_keep_alive_is_picked_in_the_editor_and_saved. Not verified against a real server whose idle lock it prevents. | 2026-12-25 Windows key, issue #462: `crates/win-key`, a low-level keyboard hook on its own thread, sends the Windows key and its chords to the captured desktop, Win+L and Win+Space stay local, setting on by default; unit and GPUI tests; tried on Windows 11 with a Windows 10 host, with keys sent by a test tool, not with a real keyboard."
 acceptance = '''
 1. Security: the password (typed or saved) is read only after the server certificate is verified (OS trust or the per-host pin); a changed pin is a hard stop; Standard RDP Security is never offered or accepted; TLS without NLA needs the user's per-host consent and a host that used NLA shows a downgrade card; tested with the real helper against fake servers in CI. [all]
 2. Interop: the rdp-interop CI job signs in to xrdp over TLS; NLA sign-in, desktop, input, resize and Disconnect work against Windows Server 2022, recorded in a lab log. [all; Windows by hand]
@@ -1795,7 +1815,7 @@ status = "in_progress"
 test_status = "partial"
 mobaxterm = "both"
 source = "M10 T10.3"
-notes = "ADR-0014 (2026-12): RFB parsed only in the myxterm-vnc-engine helper (crates/rfb, CI checks the app's graph), app-side Sequence re-checks every helper event; VeNCrypt X.509 with tlstrust pins (scope vnc), VNC auth, None. Step 5 (VNC-UI-R4): the tab behind Settings > Remote desktop > VNC client (Built-in default since 2026-12-12, System app otherwise and wherever the engine is missing) and the per-session Open in; policy.rs decides the allowed set (PROD direct, Require TLS, a tls record, a pin) and every card (exhaustive over FailKind); records.rs keeps vnc_security.txt (plain-ok / tls, fails closed); first-unencrypted card, PROD start card and view-only with two-press arm, trust/changed certificate cards, password card, card-outlives-the-server rule. Tests: unit (policy, records, sequence, session, input), engine against fake servers, GPUI pane tests (capture, view-only, PROD start, card Tab order, hide). Verified by hand on macOS against TigerVNC (None, VNC auth, VeNCrypt X.509, lockout); NOT verified: the pane by hand on Windows and Linux. Editor: Open in, Require TLS (locked for PROD direct, a tls record or a pin), Forget TLS record. Packaging: myxterm-vnc-engine beside the app in every bundle (not yet run in a release). Tunnel identity: PROD through a tunnel is TLS-only unless the target is a loopback literal; pins and records per via. Step 6 (VNC-TUNNEL-R1/R2): SSH tunnels in the tab. The app spawns ssh -W (system OpenSSH, BatchMode, StrictHostKeyChecking=yes, UserKnownHostsFile in the portable layout) and relays its stdio to the helper as Wire frames with a credit window both ways (pipe VERSION 2, Transport::Relay, no address in the request); the engine reads and writes through the relay, TLS included. Tunnel endings are decided by the app from first byte and ending (S1), 30 s first-byte timer (S2), whole-line stderr classifier (S3), jump chains refused on Windows and portable (S4), process group / job object kill (S5); cards for every end, ssh text only under Details; PROD from the VNC or the via session; via missing, not SSH or proxied spawns nothing. Tests: proto, Flow property test, supervisor, engine through the relay (split-invariance, TLS, key-up before the end), tunnels driver with fake ssh scripts (Unix), GPUI view tests with a fake ssh (Unix). NOT verified: a real sshd + VNC server, Windows (job object and its grandchild test compile and run only in CI), the ssh -G hostile-config check (not built). Not built: Remember password, CI interop (step 7). | 2026-12-17 (issue #362, commit 7bf699a9, tagged PROTO-004; SESS-111 could also fit, since the setting picks the system VNC viewer, and PROTO-004 was used here): Settings > Remote desktop > VNC viewer program, the absolute path of a viewer used before the ones MyXterm looks for. App-wide only, never read from a session file or import; absolute path to an existing regular file (Windows: .exe only; .bat/.cmd/.ps1/.lnk refused), re-checked at every launch, never replaced by another viewer; the viewer gets host::port only, no user arguments, never a password. Policy-lockable. Automated tests only; not verified by hand."
+notes = "2026-12-31 issue #422: Tight encoding (fill, basic filters, JPEG with zune-jpeg) only for sessions with `desktop.fast_picture`. Issue #288: `keep_alive_mins` for VNC tabs, the pointer one pixel aside and back, never with a button down or in view only. Issue #362: docs/user/VNC.md, macOS Screen Sharing. Automatic tests only, no real server. | ADR-0014 (2026-12): RFB parsed only in the myxterm-vnc-engine helper (crates/rfb, CI checks the app's graph), app-side Sequence re-checks every helper event; VeNCrypt X.509 with tlstrust pins (scope vnc), VNC auth, None. Step 5 (VNC-UI-R4): the tab behind Settings > Remote desktop > VNC client (Built-in default since 2026-12-12, System app otherwise and wherever the engine is missing) and the per-session Open in; policy.rs decides the allowed set (PROD direct, Require TLS, a tls record, a pin) and every card (exhaustive over FailKind); records.rs keeps vnc_security.txt (plain-ok / tls, fails closed); first-unencrypted card, PROD start card and view-only with two-press arm, trust/changed certificate cards, password card, card-outlives-the-server rule. Tests: unit (policy, records, sequence, session, input), engine against fake servers, GPUI pane tests (capture, view-only, PROD start, card Tab order, hide). Verified by hand on macOS against TigerVNC (None, VNC auth, VeNCrypt X.509, lockout); NOT verified: the pane by hand on Windows and Linux. Editor: Open in, Require TLS (locked for PROD direct, a tls record or a pin), Forget TLS record. Packaging: myxterm-vnc-engine beside the app in every bundle (not yet run in a release). Tunnel identity: PROD through a tunnel is TLS-only unless the target is a loopback literal; pins and records per via. Step 6 (VNC-TUNNEL-R1/R2): SSH tunnels in the tab. The app spawns ssh -W (system OpenSSH, BatchMode, StrictHostKeyChecking=yes, UserKnownHostsFile in the portable layout) and relays its stdio to the helper as Wire frames with a credit window both ways (pipe VERSION 2, Transport::Relay, no address in the request); the engine reads and writes through the relay, TLS included. Tunnel endings are decided by the app from first byte and ending (S1), 30 s first-byte timer (S2), whole-line stderr classifier (S3), jump chains refused on Windows and portable (S4), process group / job object kill (S5); cards for every end, ssh text only under Details; PROD from the VNC or the via session; via missing, not SSH or proxied spawns nothing. Tests: proto, Flow property test, supervisor, engine through the relay (split-invariance, TLS, key-up before the end), tunnels driver with fake ssh scripts (Unix), GPUI view tests with a fake ssh (Unix). NOT verified: a real sshd + VNC server, Windows (job object and its grandchild test compile and run only in CI), the ssh -G hostile-config check (not built). Not built: Remember password, CI interop (step 7). | 2026-12-17 (issue #362, commit 7bf699a9, tagged PROTO-004; SESS-111 could also fit, since the setting picks the system VNC viewer, and PROTO-004 was used here): Settings > Remote desktop > VNC viewer program, the absolute path of a viewer used before the ones MyXterm looks for. App-wide only, never read from a session file or import; absolute path to an existing regular file (Windows: .exe only; .bat/.cmd/.ps1/.lnk refused), re-checked at every launch, never replaced by another viewer; the viewer gets host::port only, no user arguments, never a password. Policy-lockable. Automated tests only; not verified by hand."
 
 [[feature]]
 id = "PROTO-005"
@@ -1889,12 +1909,15 @@ test_status = "partial"
 mobaxterm = "both"
 source = "M11 T11.4"
 acceptance = '''
-Built 2026-12-26 (crates/net-servers, apps/desktop/src/nettools_serve.rs): TFTP with RFC 2347, 2348, 2349 and 7440, and HTTP
+Built 2026-12-26 (crates/net-servers, apps/desktop/src/servers_page.rs, servers_stand.rs, nettools_serve.rs): TFTP with RFC 2347, 2348, 2349 and 7440, and HTTP
 GET/HEAD with ranges, for one folder on one address. Tried: tftp-hpa, BusyBox, curl and wget against Linux, also between two
 computers and with 5 % packet loss; the tftp of macOS and curl against macOS on its own address. By hand in 1.0.0-rc.11: macOS
 with whole downloads by TFTP on port 69 and HTTP over the network, checksums equal; Windows on loopback.
 Open: no real switch yet; Windows from another computer not tried (its firewall asks first); receiving files only by automatic
-tests; FTP and SSH servers not planned.
+tests.
+Since 2026-12-31 one frame for all built-in servers (Network tools > Servers): who may ask, the chosen address and card, places
+for connections, the end and one hour more, a question before the first start on a network address. Tests in the crate and in
+nettools_serve_tests.rs. SSH is SRV-101, syslog SRV-106, FTP SRV-103, iperf3 SRV-104.
 '''
 
 [[feature]]
@@ -1928,9 +1951,16 @@ id = "REC-001"
 name = "Session recording and replay"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "DES-001 R1 §7.5"
+acceptance = '''
+1. Start and stop per pane; REC on the strip and the tab as long as it runs; per session: Record every connection. [all; local shells: macOS, Linux]
+2. The file has output, times and sizes, never keys; private to the user; capped with a notice; a broken-off file plays. [all]
+3. Replay (speed, skip pauses, seek, copy) answers no query, opens no link, sets no clipboard; a foreign asciicast file is read in bounds. [all]
+4. A recording of MyXterm plays in asciinema, and one of asciinema in MyXterm (by hand). [all]
+'''
+notes = "2026-12-26: crates/recording (asciicast v2 written; v2 and v3 read as hostile input, bounded and streamed; player; the folder), crates/terminal replay.rs (a terminal without a session: no replies, nothing leaves it), the bounded queue, writer thread and private files of crates/sessionlog, apps/desktop/src/{pane_record,recordings_ws,recordings_view,replay_view}.rs, docs/user/RECORDINGS.md. Off by default; REC plate in the strip and on the tab; per session: Record every connection (never set by an import or by sync). 256 MB a file. No export to video. Not on Windows local shells. Not verified by hand on any system. 2026-12-31, after the code review: a large event is played in pieces, and a failure of the player is said in the tab."
 
 [[feature]]
 id = "API-001"
@@ -2072,11 +2102,11 @@ id = "APP-107"
 name = "System tray / menu-bar presence and global show/hide hotkey; start hidden"
 area = "app"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_3; https://mobaxterm.mobatek.net/documentation.html#5_4"
-notes = "MobaXterm Ctrl+M show/hide, -hideterm. Linux tray support varies by desktop (StatusNotifier); Wayland global hotkeys need portal support."
+notes = "2026-12-31: crates/tray (macOS NSStatusItem, Windows Shell_NotifyIcon on its own thread, Linux StatusNotifierItem through ksni), apps/desktop/src/tray_view.rs; off by default, hiding only while the system shows the icon. Windows hides the windows, macOS the program, Linux minimizes (Wayland can't hide). Not verified by hand on any system. Not done: a system-wide key for it (the drop-down terminal has one), start hidden (left out: no hidden program without the user knowing). MobaXterm Ctrl+M show/hide, -hideterm. Linux tray support varies by desktop (StatusNotifier); Wayland global hotkeys need portal support."
 
 [[feature]]
 id = "APP-108"
@@ -2698,7 +2728,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "https://blog.mobatek.net/post/ssh-tunnels-and-port-forwarding/"
-notes = "Done: RDP and VNC through a saved SSH session (SESS-111, ADR-0014) and, 2026-12-26, Telnet over the system's ssh -W with no local port (crates/tunnels stdio/carry.rs, telnet_via.rs): keys or agent only, host keys checked, never a direct connection instead. Not done: password or two-factor sign-in on that server, a proxy or (Windows, portable) a jump chain in the SSH session, serial over TCP, FTP, import of such sessions. MobaXterm 'Connect through SSH gateway' works for SSH, Telnet, RDP, VNC (docs §4.10, blog SSH tunnels; multi-hop 20.3)."
+notes = "Done: RDP and VNC through a saved SSH session (SESS-111, ADR-0014) and, 2026-12-26, Telnet over the system's ssh -W with no local port (crates/tunnels stdio/carry.rs, telnet_via.rs): keys or agent only, host keys checked, never a direct connection instead. RDP and VNC tabs sign in by themselves since PROTO-113. Not done for Telnet: password or two-factor sign-in on that server, a proxy or (Windows, portable) a jump chain in the SSH session. Not done: serial over TCP, FTP, import of such sessions. MobaXterm 'Connect through SSH gateway' works for SSH, Telnet, RDP, VNC (docs §4.10, blog SSH tunnels; multi-hop 20.3)."
 acceptance = "A Telnet session with a chosen SSH session connects only through it, says so in its strip, and says in words why it can't; by hand against real network equipment on every system."
 
 [[feature]]
@@ -2747,14 +2777,90 @@ notes = "MobaXterm 24.2 'web account' for RDP (AVD)."
 
 [[feature]]
 id = "SRV-101"
-name = "Embedded ephemeral SFTP server (key-only, loopback by default, LAN opt-in, auto-stop timer)"
+name = "SSH server that hands out one folder (SFTP and scp), and with a second switch a shell, off by default"
 area = "servers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_1"
 notes = "MobaXterm SSH/SFTP server in Services (docs §2.1, 6.1)."
+acceptance = '''
+1. Without the second switch files only: a shell, a command and a terminal are refused. Variables, the agent, X11 and every kind of tunnel always are. Tests: tests::only_files_and_nothing_else, tests::a_shell_if_there_is_one.
+2. A password made for each run or a typed one, or one chosen public key; three wrong ones end the connection, five in a minute stop the address for ten minutes. Tests: tests::who_may_sign_in, login::tests.
+3. Nothing outside the folder is reached and no link is followed. Tests: tests::what_sftp_refuses, share::tests.
+4. A client that hangs is ended from outside and its place is free. Tests: stuck, tests::a_client_that_never_reads_is_ended.
+5. Memory with the worst clients is bounded. Test: tests/memory.rs.
+6. OpenSSH's sftp and scp work both ways. Tests: tests::openssh.
+Built 2026-12-31 (crates/net-servers-ssh, apps/desktop/src/servers_ssh.rs). Listens on this computer's own address only; a network address comes later, for files first.
+Open: that, WinSCP and FileZilla by hand, Windows and Linux by hand.
+'''
+
+[[feature]]
+id = "SRV-106"
+name = "Syslog receiver to watch devices while working on them (UDP, TCP), off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. Off until a person presses Start; never answers a message; only clients that may come are heard. Tests: syslog::tests.
+2. RFC 3164, RFC 5424 and Cisco's own form are read; what isn't understood stays as text. Tests: syslog::parse.
+3. At most 50,000 messages or 32 MiB, 8 KiB for one, 1,000 a second of one sender and 5,000 of all; a loud sender pushes only its own messages out. Tests: syslog::store.
+4. A message is one line of plain text in the list, in a copy and in a file, and no formula in a CSV file. Tests: syslog::parse, syslog::keep.
+5. Closing the tab with messages that were not saved asks first. Test: close_sheet::tests::received_messages_that_nobody_saved_ask.
+Built 2026-12-31 (crates/net-servers/src/syslog, apps/desktop/src/servers_syslog.rs). Open: no real switch or firewall yet, no TLS.
+'''
+
+[[feature]]
+id = "SRV-103"
+name = "FTP server for old devices: one folder, active and passive, off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+mobaxterm = "both"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. Before the sign-in only the commands of a sign-in are heard; a web page's request is the end. Test: ftp::tests::before_the_sign_in_nothing_else_is_heard.
+2. The password belongs to the first computer that signs in with it. Test: login::tests::the_first_one_to_sign_in_owns_the_password.
+3. A data connection goes only to the client itself; a passive port is open for ten seconds and for this client. Tests: ftp::tests.
+4. Half an upload leaves nothing. Test: ftp::tests::half_an_upload_leaves_nothing_and_a_transfer_can_be_ended.
+Built 2026-12-31 (crates/net-servers/src/ftp.rs, apps/desktop/src/servers_ftp.rs). Open: tests/real_programs.rs (curl, lftp) has not run in CI yet; no real device yet.
+'''
+
+[[feature]]
+id = "SRV-105"
+name = "Telnet server with a shell on this computer, for old devices, off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+mobaxterm = "both"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. Off until a person presses Start, and on this computer only until the shell over SSH may be reached from elsewhere, too. Tests: servers_telnet::tests, tests::it_listens_on_this_computer_only.
+2. Never as administrator or root, and only a shell given by its full path. Test: tests::never_with_administrator_rights_and_only_by_a_full_path.
+3. Nothing before the sign-in; three wrong ones end the connection, five in a minute stop the address, twenty from all stop everybody for a minute. Tests: tests::wrong_ones_get_no_shell, tests::three_wrong_ones_are_the_end_and_five_block, login::tests::many_who_guess_together_wait_for_a_minute.
+4. Every program started in the shell ends with the connection and with MyXterm. Tests: tests::unix::everything_ends_with_the_connection, tests::unix::everything_ends_with_the_program.
+5. Every window shows SHELL OPEN as long as it runs.
+Built 2026-12-31 (crates/net-servers-shell, apps/desktop/src/servers_telnet.rs). Not in the App Store edition. Open: a network address, no real device yet, Windows and Linux by hand.
+'''
+
+[[feature]]
+id = "SRV-104"
+name = "iperf3 server: a speed test from another computer, off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. TCP and UDP, both directions, one test at a time, with a longest time. Tests: speed::tests.
+2. UDP is sent only to the client of the test and not above the highest rate. Tests: speed::tests.
+Built 2026-12-31 (crates/net-servers/src/speed, apps/desktop/src/servers_speed.rs). Open: tests/real_programs.rs (the original iperf3) has not run in CI yet; no real network yet.
+'''
 
 [[feature]]
 id = "TOOL-101"
@@ -2823,6 +2929,17 @@ source = "https://mobaxterm.mobatek.net/download-home-edition.html"
 notes = "MobaXterm MobaFind / MobaTextEditor folder search (25.3)."
 
 [[feature]]
+id = "EDIT-103"
+name = "Encrypted drafts of unsaved text in the editor, offered at the next start"
+area = "editor"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "EDIT-001, 2026-12-31"
+notes = "After the launch. Today unsaved text is in memory only, so a crash, a power cut or a log-out that nothing holds up loses it. Off by default; the key in the system's keychain, nothing in plain text on the disk, nothing without a keychain; drafts expire; none of PROD hosts unless the person switches that on. Security review before any code."
+
+[[feature]]
 id = "EDIT-102"
 name = "Folder/tree compare (local⇄remote or remote⇄remote, recursive, ignore rules, copy/delete actions)"
 area = "editor"
@@ -2882,11 +2999,11 @@ acceptance = '''
 1. A credential's source (1Password `op://` ref, Bitwarden item UUID, KeePassXC .kdbx + entry path) is stored in the keychain record with the host scope; `credentials.toml` holds only the provider name, and an index/record provider mismatch releases nothing (unit tests). [all]
 2. Release checks the scope first and only then runs the provider; a provider failure (not installed, locked, timeout, non-zero exit, empty or oversized output) is an error and never falls back to another secret; nothing is cached between releases (unit tests with a counting fake provider). [all]
 3. The vendor CLI runs with structured argv, a cleared environment plus an exact-name allowlist and a rebuilt PATH (no NODE_OPTIONS, LD_PRELOAD, DYLD_*, OP_CONNECT_*), on a per-provider worker thread, in its own process group killed on timeout/cancel while unreaped; stdout capped at 4 KiB, single-line only, never logged; stderr never in MyXterm's own messages, withheld whole if it contains a secret (fake-CLI tests, Unix). [macOS, Linux; Windows disabled]
-4. MyXterm never takes a provider master password: 1Password via app integration, Bitwarden only with an existing BW_SESSION (else Locked with a `bw unlock` hint), KeePassXC's database password from a one-time masked prompt to the child's stdin only, never argv or env (fake-CLI test asserts it). [all]
+4. MyXterm never takes a provider master password: 1Password via app integration, Bitwarden only with a session key, from BW_SESSION at the start or pasted on the card (never the master password), KeePassXC's database password from a one-time masked prompt to the child's stdin only, never argv or env (fake-CLI test asserts it). [all]
 5. Nothing runs before the user confirmed the executable (path, owner) once; the confirmation is kept in the OS keychain and a changed file blocks the run. Test then shows the program and version and "OK, a secret was received", never the value or its length. [all]
 6. Verified against the real op, bw and keepassxc-cli on macOS, Windows and Linux with throw-away vaults. [all; not done]
 '''
-notes = "v0.3 (2026-11-27), revised after VAULT-102-R1: crates/vault/src/external.rs. Executable trust: owner/permission checks on the file and its folders, pinned identity (path, canonical, owner, dev, inode, size, mtime), never re-searched, confirmed once by the user before first run (OS keychain item trust.<provider>), any change blocks. Release split: prepare_release (sync: rejected, record, scope, identity; PendingRelease::card_text for the consent card) / fetch (per-provider serial worker thread, cancellable future) / finish_release (generation re-check). Empty host scope refused for external credentials. Exact env allowlist, rebuilt PATH, cwd /. Structured errors; CLI text kept apart and withheld whole if it contains a secret; multi-line values rejected. BW_SESSION read once at start, blanked for every child. Disabled on Windows (no Job Object without unsafe). Not done: real-CLI verification (none installed on the dev Mac), Linux runtime, SecretInput field (F3), in-pane card and KeePassXC prompt at connect, presence gate, descriptor-inheritance test (F11), Bitwarden TOTP, release wiring into connect (shared with VAULT-101)."
+notes = "v0.3 (2026-11-27), revised after VAULT-102-R1: crates/vault/src/external.rs. Executable trust: owner/permission checks on the file and its folders, pinned identity (path, canonical, owner, dev, inode, size, mtime), never re-searched, confirmed once by the user before first run (OS keychain item trust.<provider>), any change blocks. Release split: prepare_release (sync: rejected, record, scope, identity; PendingRelease::card_text for the consent card) / fetch (per-provider serial worker thread, cancellable future) / finish_release (generation re-check). Empty host scope refused for external credentials. Exact env allowlist, rebuilt PATH, cwd /. Structured errors; CLI text kept apart and withheld whole if it contains a secret; multi-line values rejected. BW_SESSION read once at start, blanked for every child. v0.4 (2026-12-31): used at the sign-in of the built-in SSH engine (target and jump hosts), one fetch queue per process (queue.rs), typed states (at_sign_in.rs) and one card (auth_card/manager.rs). Windows: crates/pm-launch, switched off (ON_WINDOWS) until it has run on a real computer. After the code review: a pasted Bitwarden session key (memory only), no terminal and no descriptors for the program (crates/pm-launch, tested inside the app), messages of the real programs as fixtures (keepassxc-cli 2.7.10 with databases; bw and op only without an account). Not done: bw and op with an account, Windows runtime, system OpenSSH, RDP, tunnels and proxies, one KeePassXC question for many tabs, key files, Bitwarden TOTP."
 
 [[feature]]
 id = "SESS-110"
@@ -3134,12 +3251,19 @@ id = "TERM-120"
 name = "Tile view: show N tabs/sessions as an auto grid in one tab (2 and 4 pane presets, up to 16), entry point for broadcast"
 area = "terminal"
 tier = "P0"
-status = "planned"
+status = "partial"
 wave = 2
-test_status = "none"
+test_status = "partial"
 mobaxterm = "both"
 source = "MobaXterm docs §1.3 (2/4-terminal split, MultiExec view); Termius Split View up to 16 (termius.com/blog/broadcast-input); owner request 2026-11-27 'split view and multi input'"
-notes = "Builds on TERM-004 PaneTree; each tile keeps its own identity strip; no reconnect when leaving tile view."
+notes = "Tiles from the command box (feature/window-tabs): 2, 4 or all terminal tabs of a window become a grid in one tab, up to 16 panes (was 9), and tabs again with name, pin, group and split. Moves panes (pane_move), nothing disconnects; each tile keeps its identity strip and stays out of multi-input until included. Tests in GPUI test windows. Not yet: choosing the tabs from a list, tiles across windows; NOT looked at on a screen."
+acceptance = '''
+1. Two, four or all terminal tabs of a window become a grid in one tab, at most 16 panes; the active tab is always among them and the tabs that don't fit stay as they are. [all]
+2. No session reconnects or ends on the way in or back; the scrollback stays and the keyboard stays in the pane that had it. [all]
+3. Back to tabs: every tab has its place, name, pin, group and split again; a closed tile stays closed. [all]
+4. Each tile shows its own identity strip, and no tile gets another one's typing before it is included in multi-input; PROD and ADMIN tiles need the confirmed include. [all]
+5. Every terminal gets its size once per change, not once for each tab that joins. [all]
+'''
 
 [[feature]]
 id = "SESS-112"
@@ -3239,21 +3363,32 @@ id = "APP-110"
 name = "App lock: lock the window after inactivity or on demand, unlock via OS authentication; sessions keep running, content hidden"
 area = "app"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "WindTerm lock screen (github.com/kingToolbox/WindTerm)"
-notes = "Shares the unlock path with VAULT-003; never stores an app password of its own."
+acceptance = '''
+1. Locked by hand, after the chosen time without input and at sleep: every window shows the card only, no key reaches a session, titles and notifications name nothing, connections go on. [all]
+2. Only the system's yes opens it; without a way to ask it can't be turned on. [all]
+3. Touch ID or password, Windows Hello and the account's password, polkit from the .deb and .rpm (by hand). [macOS, Windows, Linux]
+'''
+notes = "2026-12-26: crates/app-lock (when it is locked, only a yes to the last question opens it), crates/os-unlock (macOS LAContext, Windows Hello or the account's password, polkit with packaging/linux/org.myxterm.unlock.policy), apps/desktop/src/app_lock.rs (every window shows one card and nothing of its content, keys, titles, notifications, idle time, sleep), docs/user/APP_LOCK.md. Off by default; setting and policy id app_lock (forced: 15 minutes at most). No password of its own. Not in it: unlocking with a vault's master password and locking the vault, because the app has no vault with one yet (VAULT-003); the lock of the computer's screen, which the platform layer doesn't tell. Not verified by hand on any system: Touch ID, Windows Hello, polkit. 2026-12-31: merged with files-only sessions, session details, several windows and snippets: the lock also covers the monitor windows of a remote desktop, ends a snippet's key sequence and refuses to copy selected text; in the macOS app menu. After the code review APP_LOCK_RECORDING_R1: a start after a lock begins locked (crates/app-lock/src/marker.rs), sleep locks whenever the lock is on, every way in from outside passes app_lock::way_in (source test), file dialogs opened before a lock are dropped (apps/desktop/src/system_dialog.rs), the pictures of minimized windows (crates/window-picture), polkit that says yes without asking is no way to unlock. Open point: the administrator window (Windows) is a program of its own and is not covered by the lock; the card says when one is open. To do in a later release: lock it, too, or close it. After round 2 of the review: only a refusal, never a closed question, offers Quit, and the way that worked on this computer is kept in the settings (app_lock_proven)."
 
 [[feature]]
 id = "AUTO-106"
 name = "Runbooks: Markdown notes per session/folder with runnable snippet blocks (send via paste guard or Run-on-N, never auto-run)"
 area = "automation"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Warp notebooks (warp.dev/all-features)"
+notes = "2026-12-31: a side of the panel under the session list shows the notes of the session in front and of its folders; a press puts a command into the terminal without Enter (paste guard, PROD rules), or into Run on hosts. Kept in runbooks.toml, part of the backups, not part of sync. Unit and window tests; not tried by hand yet."
+acceptance = '''
+1. A session and a folder can have a note in Markdown; the notes of the session in front and of its folders are shown beside its terminal. [all]
+2. A press on a command line puts it into the terminal without Enter; nothing of a note ever runs by itself. [all]
+3. The note goes with a folder that is renamed or moved. [all]
+'''
 
 [[feature]]
 id = "OTP-001"
@@ -3264,7 +3399,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "none"
 source = "NyaTerm comparison (N3, owner 2026-12-21)"
-notes = "2026-12-25: crates/vault/src/otp.rs (RFC 6238, own record format, own index one-time-codes.toml, own keychain accounts), crates/sshterm/src/broker.rs (Fill code, Send saved password), apps/desktop/src/session_editor/code.rs (set up, replace, remove), Credentials page (list, remove). Built-in SSH engine only. Not done: counter-based codes, QR codes, export, showing a code. Known limits: a host whose key changes (also with every renewal of a certified host key) needs the code set up again; two MyXterm processes don't know of each other's last used code. A host trusted only through a certificate authority can't have a code; machines cloned with one host key behind different jump hosts count as one. 2026-12-25: a test through the broker signed in twice to OpenSSH 9.9 with pam_google_authenticator. Tried on Windows 11 (set up, fill in, the next code, remove, nothing in a session log)."
+notes = "2026-12-25: crates/vault/src/otp.rs (RFC 6238, own record format, own index one-time-codes.toml, own keychain accounts), crates/sshterm/src/broker.rs (Fill code, Send saved password), apps/desktop/src/session_editor/code.rs (set up, replace, remove), Credentials page (list, remove). Built-in SSH engine only. QR codes and counter-based codes: OTP-002. Not done: export, showing a code. Known limits: a host whose key changes (also with every renewal of a certified host key) needs the code set up again; two MyXterm processes don't know of each other's last used code. A host trusted only through a certificate authority can't have a code; machines cloned with one host key behind different jump hosts count as one. 2026-12-25: a test through the broker signed in twice to OpenSSH 9.9 with pam_google_authenticator. Tried on Windows 11 (set up, fill in, the next code, remove, nothing in a session log)."
 acceptance = '''
 1. A code is bound to user, host, port and the host's known keys, all shown before it is stored; a host whose key isn't known can't be set up. [all]
 2. A code is sent only after a press on the sign-in card, only as the answer to a single keyboard-interactive question of that host, at most two per hop and connection, and never the same one twice. [all]
@@ -3602,10 +3737,12 @@ acceptance = '''
 2. The picture is read once. MyXterm keeps a copy of at most 64 x 64 pixels in the `icons` folder of its data folder; the original may be moved or deleted, and a portable copy takes its icons along. [all]
 3. An own icon is drawn in its own colours in the tree, the Hosts list and cards, the palette and the lists; a non-SSH session keeps its protocol visible (as in SESS-123). [all]
 4. The sessions file holds only `own-` and 16 hex digits made from the picture's content, never a path; an unknown number draws the default icon and is kept. [all]
-5. A file that isn't such a picture, is larger than 16 MB or 8192 pixels, or can't be read changes nothing, and the reason is shown. An SVG that refers to anything outside itself is refused. [all]
-6. A picture file can't end the program or keep it busy: it is read on a thread of its own with room for deeply nested drawings, and an SVG of more than 1 MB, or with a pattern or a filter, is refused with the reason. [all]
+5. A file that isn't such a picture, is larger than 16 MB or 8192 pixels, or can't be read changes nothing, and the reason is shown. An SVG that refers to anything outside itself is refused, and the reason says what it was: XML entities, a web address, another file or an embedded picture. Where a link (`<a>`) leads doesn't matter. It is looked at with the parser of the program that draws it. [all]
+6. A picture is read on a thread of its own with room for nested drawings; a decoder that gives up on it doesn't end the program. An SVG is refused with the reason if it has more than 1 MB, a pattern or a filter, or parts that refer to each other in a circle or far too often; one that is nested too deeply counts as damaged. That is for ordinary files: one that is made for it can still keep MyXterm busy or end it, and harms only whoever adds it. [all]
+7. Each own icon has a button in every icon list that removes it, or Delete while nothing is searched for. A question in place of the list says how many sessions and folders have the icon, an open form included, and that they show the usual one then. "Cancel" is chosen; Tab and the arrow keys go to "Remove". A key that is held down or a double click answers nothing. [all]
+8. Removing deletes MyXterm's copies with this icon's number in the `icons` folder and nothing else: no link, no folder, no other file. Sessions and folders keep the number, so the same picture added again is their icon again. If the copy can't be deleted the icon stays and the list says why, or the banner when the list is closed; one that is gone already is fine. [all]
 '''
-notes = "No new dependency: the image and SVG code that GPUI brings along. An icon can't be removed from the list yet; deleting its file in the `icons` folder does it. Tests: own_icons::tests, sidebar_tree an_own_picture_is_added_and_used, session_editor an_own_icon_is_added_in_the_form, sessions an_own_icon_is_stored_on_sessions_and_folders, icon an_own_icon_is_only_its_number."
+notes = "Nothing new in the program: the image and SVG code that GPUI brings along (roxmltree is named in Cargo.toml in the version of usvg). Tests: own_icons::tests, sidebar_tree an_own_picture_is_added_and_used / an_own_picture_is_removed_after_a_question, session_editor an_own_icon_is_added_in_the_form, sessions an_own_icon_is_stored_on_sessions_and_folders, icon an_own_icon_is_only_its_number."
 
 [[feature]]
 id = "SESS-128"
@@ -3647,7 +3784,7 @@ tier = "P1"
 status = "partial"
 test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Top RDP complaint across Remmina (28 upvotes/93 notes) and mRemoteNG (#192, #1427, #1546, #321) 2026-12-26: one desktop on several monitors built (docs/user/RDP_MONITORS.md): layout rules in crates/rdp/src/monitors.rs, monitor positions in crates/displays, one full-screen window per monitor in apps/desktop/src/rdp_view/monitors.rs, choice per session (this window, all, selected; never synced), sent through Display Control only. Against a real Windows Server 2022 20348 through its gateway, with the engine and without a window (engines/rdp-engine/tests/real_gateway.rs several_monitors): two and three monitors, negative positions, 150 %. Window tests with simulated monitors. 1.0.0-rc.6 on Windows 11 24H2 in an RDP session with two monitors of 1280x800 at 100 %, through the gateway to the same server: opening by button and by the session's choice, strips, click, typing, menu, drag across, closing one window, Back to one window, a monitor taken away, Disconnect. NOT VERIFIED: macOS, physical monitors, mixed scales, xrdp and other servers, the cost of redrawing all windows. Not built: Linux (X11 gives GPUI one display, Wayland places no windows), the system client."
+notes = "2026-12-31 issue #561: full screen on one monitor (`desktop.monitors = \"one\"`, the strip's button), a window of its own, on macOS a Space; a plain resize, so any server and Linux. The strip keeps its own place above the picture, 20 px high in full screen, and the name stands out for 3 s when the desktop takes the keyboard. Automated tests only, not tried by hand. User research 2026-11-30: Top RDP complaint across Remmina (28 upvotes/93 notes) and mRemoteNG (#192, #1427, #1546, #321) 2026-12-26: one desktop on several monitors built (docs/user/RDP_MONITORS.md): layout rules in crates/rdp/src/monitors.rs, monitor positions in crates/displays, one full-screen window per monitor in apps/desktop/src/rdp_view/monitors.rs, choice per session (this window, all, selected; never synced), sent through Display Control only. Against a real Windows Server 2022 20348 through its gateway, with the engine and without a window (engines/rdp-engine/tests/real_gateway.rs several_monitors): two and three monitors, negative positions, 150 %. Window tests with simulated monitors. 1.0.0-rc.6 on Windows 11 24H2 in an RDP session with two monitors of 1280x800 at 100 %, through the gateway to the same server: opening by button and by the session's choice, strips, click, typing, menu, drag across, closing one window, Back to one window, a monitor taken away, Disconnect. NOT VERIFIED: macOS, physical monitors, mixed scales, xrdp and other servers, the cost of redrawing all windows. Not built: Linux (X11 gives GPUI one display, Wayland places no windows), the system client."
 acceptance = '''
 1. Resize sends a display-control update without reconnect (server permitting) and falls back to smart-sizing. [all]
 2. Correct scale on 100/150/200 % monitors. [all]
@@ -3796,7 +3933,7 @@ tier = "P2"
 status = "planned"
 test_status = "none"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Weak evidence (mRemoteNG #1739 7, Remmina #1925 4); homelab/Proxmox users"
+notes = "User research 2026-11-30: Weak evidence (mRemoteNG #1739 7, Remmina #1925 4); homelab/Proxmox users. 2026-12-31: SPICE stays planned, not before the launch. It has to be a tab of its own, not an outside client, and its picture formats must first be described from a source whose licence allows it; until then VNC is the way to these machines."
 acceptance = '''
 1. Sessions launch the system client with structured argv, no secrets on the command line. [all]
 2. Missing client is detected with install guidance. [all]
@@ -3856,11 +3993,11 @@ id = "TOOL-105"
 name = "Unix tools on Windows: a local shell with grep, sed, awk, find, tar, ssh-keygen and more, without WSL"
 area = "toolbox"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "Owner 2026-12-28; user requests (Pikabu); MobaXterm local terminal"
-notes = "Amends the earlier decision not to ship a Unix userland. No Cygwin: native Windows builds under permissive licences first, GPL tools only as separate programs with licence and sources. Tools lie in a folder of their own and are added to PATH of that shell only, never of the system. To decide: which set, which shell, size, antivirus check before a release."
+notes = "ADR-0023, docs/design/UNIX_TOOLS_WINDOWS.md, docs/user/UNIX_SHELL.md, docs/release/UNIX_TOOLS.md. Beta. One program of our own, myxterm-unix.exe (brush, uutils), with GoAWK and less beside it, all under permissive licences. The commands are inside the shell; no PATH is changed. ssh, scp, ssh-keygen, tar and curl are those of Windows. The code was reviewed on 2026-12-31 and changed after it. Open: Windows 10 and Server 2022, an antivirus check of the release files, signing (docs/release/UNIX_TOOLS.md)."
 acceptance = '''
 1. 'Unix shell' is in the list of local shells on Windows and opens with nothing else installed. [Windows]
 2. grep, sed, awk, find, xargs, tar, diff, less, ssh, scp and ssh-keygen work in it, with pipes, UTF-8 and Windows paths. [Windows]
@@ -3869,15 +4006,29 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "TOOL-107"
+name = "Speed test to an iperf3 server"
+area = "toolbox"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. TCP and UDP, both directions, up to several streams; the result as text and as JSON. Tests: speed::tests, speed_rows::tests.
+2. A host marked PROD asks once more. Tests: nettools_speed.
+Built 2026-12-31 (crates/net-servers/src/speed/client.rs, apps/desktop/src/nettools_speed.rs). Open: tests/real_programs.rs (the original iperf3) has not run in CI yet; no real network yet.
+'''
+
+[[feature]]
 id = "PROTO-113"
 name = "RDP and VNC tabs through a saved SSH session (jump host), with no tunnel to start by hand"
 area = "protocols"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "GitHub issue #521"
-notes = "Today an RDP session with an SSH session in front opens in the system client. Built-in SSH engine only; the stream goes straight to the tab, no local port."
+notes = "Done 2026-12-31: ssh_inside.rs decides who carries the stream (the SSH session's engine), remote_view/sign_in.rs shows the sign-in cards in the desktop's tab, the RDP helper (pipe version 19) gets counted bytes and no address, as the VNC helper does; certificate pins, NLA record and folder agreements are kept for the pair. No listener. Refused: an SSH session that asks who signs in, a gateway at the same time, a server redirection. Automatic tests only; not verified against real servers on any system."
 acceptance = '''
 1. An RDP session that names an SSH session opens in a tab through it; the identity strip shows both. [all]
 2. The SSH sign-in, one-time codes included, is asked on a card in that tab; no local port is opened. [all]
@@ -3889,11 +4040,11 @@ id = "SFTP-111"
 name = "View (F3) and edit (F4) in Commander"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "Found in testing 2026-12-28"
-notes = "The Files panel has both; accounts that may only use SFTP open in Commander, so they have no editor today."
+notes = "The Files panel has both; accounts that may only use SFTP open in Commander, so they had no editor. 2026-12-31: F3 and F4 on both sides of the Commander, also without a terminal; F4 opens the built-in editor (EDIT-001) or the user's own one (Settings > Files). Local files and text of any size in the preview. Without SFTP (SCP, FTP, S3) a file of the server is not edited. Not verified against a real server through the app, nor by a person on Windows or Linux."
 acceptance = '''
 1. F3 shows and F4 edits the selected file on either side, with the limits and checks of the Files panel. [all]
 '''
@@ -3903,11 +4054,11 @@ id = "SFTP-112"
 name = "Two servers side by side: a different host in each half of Commander, files copied between them"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "docs/research 2026-12-25; WinSCP tracker #365"
-notes = "The bytes pass through this computer; nothing is written to its disk."
+notes = "2026-12-31: crates/files/src/relay.rs copies files and folders from one connection to another through memory (temporary name, SHA-256 of both servers where they have it, no-replace commit, conflict question, cancel, pause); the Commander shows another open server in its left half (commander_guest.rs, commander_servers.rs), both are named everywhere, PROD on the target takes two presses. Tests against a local sftp-server and with a fake connection. Not done: a saved host whose tab is not open (acceptance 1), moving, FTP, S3 and SCP. Not tried by hand."
 acceptance = '''
 1. Each half can hold this computer or any saved host; the identity of each half is always in sight. [all]
 2. Copying from host to host has progress, cancel and the same overwrite questions. [all]
@@ -3918,11 +4069,11 @@ id = "APP-126"
 name = "Tab groups, pinned tabs and a vertical list of tabs"
 area = "app"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "docs/research 2026-12-25; GitHub discussion #464"
-notes = "Kitty, iTerm2 and Warp have them. A pinned tab opens at start and stays in front."
+notes = "Kitty, iTerm2 and Warp have them. Order, folding and drops in crates/tab-groups (pure, tested); the bar and the list draw the same pills. Pinned tabs come back at start also with 'Restore last session' off. A folded group's label carries PROD, REC, multi-input, a waiting sign-in and new output. A whole group can't be moved to another window at once; its tabs move singly and leave it. Not tried by hand on any system yet."
 acceptance = '''
 1. Tabs can be pinned and put into named groups that fold; a workspace keeps both. [all]
 2. The tabs can stand as a list at the side. [all]
@@ -3947,11 +4098,11 @@ id = "TERM-148"
 name = "Copy a command together with its output"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "docs/research 2026-12-25 (OxideTerm)"
-notes = "Needs shell marks (OSC 133), like the copy of the last output today."
+notes = "Needs shell marks (OSC 133), like the copy of the last output. In the command box; the Edit menu is at its 12 rows. Without mark B the prompt is copied with the command."
 acceptance = '''
 1. One menu entry copies the command line and what it printed. [all]
 '''
@@ -4003,11 +4154,11 @@ id = "MON-002"
 name = "Monitoring board: many hosts on one page, with history"
 area = "monitoring"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Built on the collectors of MON-001. Loads start with the page and stop with it: nothing is polled in the background unasked."
+notes = "Built on the collectors of MON-001. Loads start with the page and stop with it: nothing is polled in the background unasked. 2026-12-31: chosen sessions (up to 100), over open tabs or connections of its own with what needs no question, after a press; PROD hosts one press each; every 10, 30 or 60 s per host, only while the page is seen; 3 h in memory; marks from a percentage. Unit and window tests with made-up hosts; its questions and figures were tried over SSH on Rocky 9, Debian and Alpine, the page itself by nobody yet."
 acceptance = '''
 1. Hosts of a folder stand side by side with processor, memory, disk and network, and the last hours as a line. [all]
 2. A host that stops answering is marked and never holds up the others. [all]
@@ -4018,11 +4169,11 @@ id = "MON-003"
 name = "Processes of a host: list, sort, end or renice one"
 area = "monitoring"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Structured arguments only; PROD asks with the host and the name of the process."
+notes = "Structured arguments only; PROD asks with the host and the name of the process. 2026-12-31: SIGTERM, SIGKILL and renice through one constant script that compares the start time first. Unit and window tests; the script runs against a real /proc in the Linux CI job, and was run on Rocky Linux 9, in a Debian and in an Alpine container (BusyBox) over SSH; the window wasn't tried by hand."
 acceptance = '''
 1. The processes of an SSH host are listed and sorted; ending one asks first and names host, process and number. [all]
 '''
@@ -4032,11 +4183,11 @@ id = "MON-004"
 name = "Graphics cards of a host: load, memory and temperature (NVIDIA)"
 area = "monitoring"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "nvidia-smi over the monitor channel of MON-001; shown only where the host has it."
+notes = "nvidia-smi over the monitor channel of MON-001; shown only where the host has it. 2026-12-31: asked every 10 s, on the board every 60 s, never where nvidia-smi is missing. Tested with recorded output only; no NVIDIA host was at hand."
 acceptance = '''
 1. A host with NVIDIA cards shows each card with load, memory and temperature; other hosts show nothing. [all]
 '''
@@ -4046,11 +4197,11 @@ id = "CONT-002"
 name = "Docker images, volumes, networks and Compose projects"
 area = "containers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Beside the containers of CONT-001. Everything that deletes asks first and names the host."
+notes = "Beside the containers of CONT-001. Everything that deletes asks first and names the host. 2026-12-31: list, details, remove (never forced), start, stop and restart of a project. The scripts are tested with a made-up engine and, by hand on 2026-12-31, with podman 5.8 on Rocky Linux 9; not tried against a real docker yet."
 acceptance = '''
 1. Images, volumes, networks and Compose projects of an SSH host are listed; a project can be started and stopped. [all]
 '''
@@ -4088,11 +4239,11 @@ id = "PROTO-114"
 name = "VNC: shared clipboard, real size and zoom"
 area = "protocols"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2; user requests (Habr)"
-notes = "Today only typing the clipboard as keys. The clipboard follows the choice of the session, off for PROD."
+notes = "2026-12-31: `desktop.clipboard` of a session (absent: shared unless PROD) and the app-wide `rdp_clipboard`. crates/rfb/src/clipboard.rs: Extended Clipboard (UTF-8, 1 MiB before and after inflating) and Latin-1 cut text; a text with other letters is not sent and the tab says so. Pipe protocol 3. The rules are the RDP tab's: text goes on the server's request while the tab has the keyboard, only the text the server was told about, to PROD only what was pasted (several lines: second press); text a password manager marked goes only by pasting; the desktop's text reaches the clipboard within 3 s of input, else `Copy remote text`. A server that can't ask gets the text by pasting or `Send clipboard`, and with the keyboard only where `desktop.clipboard_on_click` says so, never on PROD or an unencrypted line. Size: fit, 50, 100, 150, 200 % of device pixels per tab, not saved; a larger desktop follows the pointer. docs/user/VNC.md. Automatic tests on macOS only: no real server, Windows and Linux not verified."
 acceptance = '''
 1. Text copied on one side can be pasted on the other when the session allows it. [all]
 2. The picture can be shown at its real size, moved and zoomed. [all]
@@ -4117,11 +4268,11 @@ id = "OTP-002"
 name = "One-time codes: add by a QR code, and counter-based codes"
 area = "vault"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Extends OTP-001. The picture is read on this computer and not kept."
+notes = "Extends OTP-001. The picture is read on this computer and not kept. 2026-12-31: crates/qr-read (rqrr, size limits, one code only), counters in crates/vault/src/otp.rs (the new count is stored before the code is given out), two buttons in apps/desktop/src/session_editor/code.rs. A counter needs the otpauth link or its QR code. The decoded picture is wiped (not what the decoder and the QR reader keep inside); a button empties the clipboard after a picture from it. Known limit: two MyXterm processes could use the same count at the same moment. Not verified by hand: screenshots from the clipboard on each system, a server that counts."
 acceptance = '''
 1. A picture with a QR code sets up the code of a host. [all]
 2. Counter-based codes (HOTP, RFC 4226) work like the time-based ones. [all]
@@ -4132,13 +4283,28 @@ id = "TERM-151"
 name = "Open an address in the terminal text as a new session"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Only by a press with the modifier key, and always through the quick connection card: remote text never connects by itself."
+notes = "Only by a press with the modifier key, and always through a card that shows each exact target (crates/terminal/src/address.rs): remote text never connects by itself. SSH goes on through the connection box, for the user name."
 acceptance = '''
 1. An IP address or host:port in the text offers SSH, Telnet, web page and ping. [all]
+'''
+
+[[feature]]
+id = "TERM-152"
+name = "Primary selection: select copies, middle click pastes"
+area = "terminal"
+tier = "P2"
+status = "in_progress"
+test_status = "partial"
+mobaxterm = "both"
+source = "Users' wish 2026-12-31"
+notes = "Linux only, as in the other programs there; a setting, on at first. The paste goes through the paste guard like any other, and PROD refuses it. With Paste with the mouse on the middle button, that pastes the clipboard. Not verified by hand on X11 or Wayland."
+acceptance = '''
+1. Text selected with the mouse can be pasted with a middle click here and in other programs, and the clipboard stays as it is. [Linux]
+2. Several lines and hidden characters wait for a yes; PROD refuses. [Linux]
 '''
 
 [[feature]]
@@ -4149,7 +4315,7 @@ tier = "P2"
 status = "in_progress"
 test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "2026-12-25: list, log, start, stop and restart of an SSH host's docker and podman containers (palette). 2026-12-26: Kubernetes contexts, namespaces, pods with containers and state, logs, delete and restart of a pod behind a question; clusters can be marked PROD. The commands were tried against k3s 1.37; tried by hand with k3s through SSH from Windows and Linux. Not done: port forwarding, containers of this computer. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
+notes = "2026-12-25: list, log, start, stop and restart of an SSH host's docker and podman containers (palette). 2026-12-26: Kubernetes contexts, namespaces, pods with containers and state, logs, delete and restart of a pod behind a question; clusters can be marked PROD. 2026-12-31: the clusters used last come first. The commands were tried against k3s 1.37; tried by hand with k3s through SSH from Windows and Linux. Not done: port forwarding, containers of this computer. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
 
 [[feature]]
 id = "VIRT-001"
@@ -4466,7 +4632,7 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-21 (NyaTerm parity N7)"
-notes = "2026-12-25: crates/sessions/src/xshell.rs. Key names measured in a file written by Xshell 5.2; versions 6 and later (UTF-16) only by the vendor's description. An .xts export has to be unpacked first. Serial sessions are skipped: Xshell stores list positions that were not measured. 2026-12-28: RDP sessions, and local and SOCKS port forwards on loopback (measured in files of Xshell 8; the import card has a line for each new session that brings them, with every rule; sessions above 500 rules in one import come without theirs, and the card says how many). Remote forwards were not measured and are reported. SSH was tried with a real folder of Xshell 7 and 8 files (262), RDP and forwards with files that Xshell 8 wrote for made-up sessions."
+notes = "2026-12-25: crates/sessions/src/xshell.rs. Key names measured in a file written by Xshell 5.2; versions 6 and later (UTF-16) only by the vendor's description. An .xts export has to be unpacked first. Serial sessions are skipped: Xshell stores list positions that were not measured. 2026-12-28: RDP sessions, and local and SOCKS port forwards on loopback (measured in files of Xshell 8; the import card has a line for each new session that brings them, with every rule; sessions above 500 rules in one import come without theirs, and the card says how many). Remote forwards were not measured and are reported. SSH was tried with a real folder of Xshell 7 and 8 files (262), RDP and forwards with files that Xshell 8 wrote for made-up sessions. SSH keys, first part: crates/ssh/src/nsssh.rs reads the .pri files of Xshell's key folder (Ed25519 and RSA, format worked out from made-up keys beside Xshell's own OpenSSH exports) and writes OpenSSH key pairs, protected as the caller says; it looks for the folder only where it is the user's own, never in the root of a drive; no UI uses it yet."
 acceptance = '''
 1. One .xsh file, or the Sessions folder with its sub-folders, imports SSH, Telnet and RDP sessions: folder, name, host, port, user, compression, X11, local and SOCKS port forwards. [all]
 2. Saved passwords are counted, never read; keys of Xshell's key store, proxies or jump hosts and other port forwards are in the report. [all]
@@ -4518,6 +4684,7 @@ acceptance = '''
 4. A click on the arrow is the same act as the menu entry and the shortcut, which its tooltip shows. [all]
 5. The mouse on the handle never takes the keyboard. The arrow takes the mouse in 24 x 24 px, a closed panel's over a terminal or a remote desktop in 8 x 48 px beside the first and the last column, and stays in its place; while the mouse is on a terminal's scroll bar, a thumb under it can be taken. Pages and file lists end before it. [all]
 6. Each terminal gets one window change per drag; an idle handle draws nothing. [all]
+7. Settings > Files > Files panel position puts the Files panel on the left or the right of the tab, in every window and apart from the session list's side (settings.toml `files_left`, #448). [all]
 '''
 notes = "apps/desktop/src/side_handle.rs. Tests: side_handle_tests.rs, files_auto the_dock_keeps_the_users_width_and_leaves_the_terminal_room."
 
@@ -4666,7 +4833,7 @@ acceptance = '''
 4. A notification stays while its text is selected. With "Copy on select" the mouse is enough. [all]
 5. The texts of a page belong together: titles, values and explanations. What stands on one line is copied as one line. A link still opens by a click, but not at the end of a drag. [all]
 '''
-notes = "select_text.rs. Used by the close, tree and unsaved-edits questions, toasts, banners, the pane's notes and reconnect bar, sign-in, host-key, RDP, VNC and file cards; the pages About, Settings, SSH keys, Credentials, Tunnels, Network tools, Run on hosts, Updates with the restart sheet, Workspaces and a tab that isn't connected, the status bar and the identity strip. Not: rows that act on a click, buttons, plates. Tests: select_text::tests, workspace questions_and_notifications_can_be_copied, terminal_view ctrl_c_interrupts_in_prod_whatever_text_is_selected, about the_version_can_be_selected_and_copied, settings_page, keys_view, credentials_view, tunnels_view, nettools_view, run_on_view, update_view and workspaces_view: the texts of each page, terminal_view the_host_can_be_selected_and_copied."
+notes = "select_text.rs. Used by the close, tree and unsaved-edits questions, toasts, banners, the pane's notes and reconnect bar, sign-in, host-key, RDP, VNC and file cards; the pages About, Settings, SSH keys, Credentials, Tunnels, Network tools, Run on hosts, Updates with the restart sheet, Workspaces and a tab that isn't connected, the status bar, the identity strip and the panel of the host monitor (sidebar_monitor the_figures_can_be_selected_and_copied). Not: rows that act on a click, buttons, plates. Tests: select_text::tests, workspace questions_and_notifications_can_be_copied, terminal_view ctrl_c_interrupts_in_prod_whatever_text_is_selected, about the_version_can_be_selected_and_copied, settings_page, keys_view, credentials_view, tunnels_view, nettools_view, run_on_view, update_view and workspaces_view: the texts of each page, terminal_view the_host_can_be_selected_and_copied."
 
 [[feature]]
 id = "TERM-145"

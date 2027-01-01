@@ -190,6 +190,21 @@ pub(crate) struct Handle {
 }
 
 impl Handle {
+    /// The handle of a stream that ended before it began (a replay): what is written goes nowhere.
+    pub(crate) fn nowhere(size: Size) -> Handle {
+        let (tx, _) = std::sync::mpsc::sync_channel(1);
+        let shared = Arc::new(Shared {
+            closed: AtomicBool::new(true),
+            control: Mutex::new(None),
+            size: Mutex::new(size),
+            resize_pending: AtomicBool::new(false),
+            exit: Mutex::new(None),
+            dropped: AtomicU64::new(0),
+            leaving: AtomicBool::new(false),
+        });
+        Handle { tx, shared }
+    }
+
     pub(crate) fn write(&self, bytes: Cow<'static, [u8]>) {
         let n = bytes.len() as u64;
         if let Err(TrySendError::Full(_)) = self.tx.try_send(Out::Bytes(bytes)) {

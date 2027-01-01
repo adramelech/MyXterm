@@ -86,9 +86,13 @@ fn full() -> Entry {
             nla: RdpNla::Require,
             legacy_graphics: true,
             require_tls: true,
+            clipboard: Some(true),
+            clipboard_on_click: true,
+            fast_picture: true,
             keep_alive_mins: Some(4),
             blank_password: true,
             sharp_picture: Some(true),
+            keyboard: Some(RdpKeyboard::Remote),
             play_sound: true,
             monitors: Some(RdpMonitors::These(vec!["MARK".into()])),
             gateway: Some(RdpGateway {
@@ -132,6 +136,7 @@ fn full() -> Entry {
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
+            record: true,
         },
         terminal: terminal::TerminalOptions {
             bell: Some(terminal::BellMode::Flash),
@@ -159,6 +164,17 @@ fn full() -> Entry {
             ]
             .into(),
         },
+        own: Own {
+            sign_in: true,
+            root: true,
+        },
+        agreed: Some(Agreed {
+            v: 1,
+            credential: s("MARKagreed"),
+            root: Some(BecomeRoot::Sudo),
+            place: "MARK".into(),
+            prod: true,
+        }),
         origin: Origin::Saved,
     }
 }
@@ -191,7 +207,7 @@ const STAYS: &[(&str, &str)] = &[
         "how it looks and is found here",
         "agent_notes favorite order files_auto look.background look.cursor look.future look.icon look.tint terminal.bell \
          terminal.picture.file terminal.picture.fit terminal.picture.strength desktop.embed desktop.fullscreen \
-         desktop.monitors desktop.sharp_picture desktop.legacy_graphics",
+         desktop.monitors desktop.fast_picture desktop.sharp_picture desktop.legacy_graphics desktop.keyboard",
     ),
     (
         "how fast and how long",
@@ -201,6 +217,10 @@ const STAYS: &[(&str, &str)] = &[
     (
         "makes it stricter; the engine's config is asked before it connects",
         "ssh.ask_sign_in ssh.engine ssh.files_only desktop.nla desktop.require_tls",
+    ),
+    (
+        "keeps this person's folder from giving it a login or root (SESS-002)",
+        "own.sign_in own.root",
     ),
     (
         "a signature tells a host nothing it could use elsewhere (review M4)",
@@ -214,7 +234,8 @@ const STAYS: &[(&str, &str)] = &[
     ("about this computer", "mosh.client"),
     (
         "writes on this computer only",
-        "log.folder log.format log.if_exists log.mode log.template log.timestamps",
+        "log.folder log.format log.if_exists log.mode log.record log.template \
+         log.timestamps",
     ),
     (
         "of kinds that no team can share",

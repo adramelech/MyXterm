@@ -39,6 +39,7 @@ mod error;
 mod forward;
 pub mod keys;
 mod known_hosts;
+pub mod nsssh;
 mod paths;
 pub mod proxy;
 pub mod timeline;
@@ -68,8 +69,8 @@ pub use config::{
 pub use connection::{Connection, ExecFailure, MAX_COMMAND, SftpStream, connect, connect_recorded};
 pub use error::{Error, ErrorKind, Result};
 pub use forward::{
-    DynamicForward, ForwardHandle, LocalForward, REMOTE_CANCEL_TIMEOUT, RemoteForward,
-    RemoteForwardHandle,
+    Announce, Arrival, DynamicForward, ForwardHandle, LocalForward, May, REMOTE_CANCEL_TIMEOUT,
+    RemoteForward, RemoteForwardHandle, Visitors, ask_before_arrivals,
 };
 pub use known_hosts::{
     AddOutcome, BroughtOver, HostKey, HostKeyCheck, HostKeyPin, HostsView, KnownHostLine,

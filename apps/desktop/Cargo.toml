@@ -25,7 +25,6 @@ update-checker = ["myxterm-update/checker"]
 # program started but MyXterm's own helpers, no private AppKit methods. macOS only, built with --no-default-features (the
 # App Store brings the updates). Without the feature nothing in the binary changes.
 mac-app-store = [
-    "dep:gpui_macos",
     "gpui_macos/public-api-only",
     "gpui_macos/no-programs",
     "dep:myxterm-mac-sandbox",
@@ -49,6 +48,7 @@ myxterm-keymap = { path = "../../crates/keymap" }
 myxterm-quick-terminal = { path = "../../crates/quick-terminal" }
 # Issue #360: whether MyXterm itself runs elevated ("Administrator:" in the title); the token read is that crate's only unsafe.
 myxterm-elevation = { path = "../../crates/elevation" }
+myxterm-unix-shell = { path = "../../crates/unix-shell" }
 myxterm-zmodem = { path = "../../crates/zmodem" }
 # A pasted picture or file: what it is, where it goes, how its path is quoted (XFER-105).
 myxterm-paste-upload = { path = "../../crates/paste-upload" }
@@ -76,16 +76,22 @@ myxterm-tailnet = { path = "../../crates/tailnet" }
 # The virtual machines of a Proxmox server (VIRT-001).
 myxterm-virt = { path = "../../crates/virt" }
 myxterm-snippets = { path = "../../crates/snippets" }
+myxterm-runbooks = { path = "../../crates/runbooks" }
 # TERM-147: what a command suggestion may offer, and the hints that a line holds a secret (TERM-125).
 myxterm-suggest = { path = "../../crates/suggest" }
 myxterm-help = { path = "../../crates/help" }
 myxterm-preview = { path = "../../crates/preview" }
+# The text of the built-in editor (EDIT-001).
+myxterm-editor = { path = "../../crates/editor" }
 myxterm-vault = { path = "../../crates/vault" }
 myxterm-tunnels = { path = "../../crates/tunnels" }
 myxterm-serial = { path = "../../crates/serial" }
 myxterm-telnet = { path = "../../crates/telnet" }
 myxterm-nettools = { path = "../../crates/nettools" }
 myxterm-net-servers = { path = "../../crates/net-servers" }
+myxterm-net-servers-ssh = { path = "../../crates/net-servers-ssh" }
+myxterm-net-servers-shell = { path = "../../crates/net-servers-shell" }
+myxterm-secret-clip = { path = "../../crates/secret-clip" }
 myxterm-ssh = { path = "../../crates/ssh" }
 # MyXterm's own X server on Windows (SSH-018): starts the caged program; its unsafe stays in that crate.
 myxterm-x-launch = { path = "../../crates/x-launch" }
@@ -102,6 +108,16 @@ myxterm-runon = { path = "../../crates/runon" }
 myxterm-sync = { path = "../../crates/sync" }
 myxterm-team = { path = "../../crates/team" }
 myxterm-sessionlog = { path = "../../crates/sessionlog" }
+# Session recordings (REC-001): asciicast files, written and played.
+myxterm-recording = { path = "../../crates/recording" }
+# "Lock MyXterm" (APP-110): when it opens again, and the question to the operating system.
+myxterm-app-lock = { path = "../../crates/app-lock" }
+myxterm-qr-read = { path = "../../crates/qr-read" }
+myxterm-tray = { path = "../../crates/tray" }
+# While MyXterm is locked: no picture of a window in the taskbar or the Dock (APP-110). Its unsafe lives there.
+myxterm-window-picture = { path = "../../crates/window-picture" }
+myxterm-tab-groups = { path = "../../crates/tab-groups" }
+myxterm-os-unlock = { path = "../../crates/os-unlock" }
 # A file on the desktop that opens a session (SESS-103).
 myxterm-shortcut = { path = "../../crates/shortcut" }
 myxterm-highlight = { path = "../../crates/highlight" }
@@ -121,16 +137,21 @@ myxterm-tlstrust = { path = "../../crates/tlstrust" }
 myxterm-kbd-probe = { path = "../../crates/kbd-probe" }
 myxterm-win-key = { path = "../../crates/win-key" }
 myxterm-displays = { path = "../../crates/displays" }
+myxterm-secret-seen = { path = "../../crates/secret-seen" }
 # Interface size (issue #347): the GPUI platform decorator that scales the whole interface.
 myxterm-ui-scale = { path = "../../crates/ui-scale" }
 # UI translations (APP-111): tr!/trn! and the static tables. Only this crate may depend on it (review M1; deny.toml).
 myxterm-l10n = { path = "../../crates/l10n" }
+myxterm-links = { path = "../../crates/links" }
 # The OS's preferred UI languages (macOS CFLocaleCopyPreferredLanguages, Windows GetUserPreferredUILanguages, Linux
 # LC_ALL/LC_MESSAGES/LANG). Already in the graph on Linux (cosmic-text); MIT OR Apache-2.0, depends only on libc.
 sys-locale = "0.3"
 # To wrap BGRA tiles of a remote desktop as GPUI images, and to read the pictures the user adds as icons (SESS-127).
 # Already in the graph through GPUI, with these codecs.
 image = { version = "0.25", default-features = false, features = ["bmp", "ico", "jpeg", "png"] }
+# What such an SVG refers to (own_icons.rs), read by the parser of GPUI's SVG renderer: always usvg's version (a test
+# compares them in Cargo.lock).
+roxmltree = "0.21"
 myxterm-update = { path = "../../crates/update", default-features = false }
 # Web sessions in a tab (PROTO-008): the system web engine behind a safe API; its unsafe stays in that crate.
 myxterm-webview = { path = "../../crates/webview" }
@@ -159,6 +180,9 @@ jiff = { version = "1", default-features = false, features = ["std", "tz-system"
 # Pinned Zed revision (M02 gate 1). `runtime_shaders`: no Xcode Metal Toolchain needed (see benchmarks/results/2026-11-27-gpui-gate1).
 gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["font-kit", "runtime_shaders"] }
+# Dragging files of a server out of Files and the Commander, on every system (SFTP-108). The system's calls and their
+# unsafe live there; the window comes from GPUI through raw-window-handle.
+myxterm-drag-out = { path = "../../crates/drag-out" }
 
 # Windows: icon and version resource in myxterm.exe (build.rs). Already in the graph through GPUI's manifest;
 # does nothing on other targets.
@@ -171,16 +195,16 @@ embed-resource = "3"
 # Joining the console of whoever typed `myxterm --session …`, to answer there (discussion #464).
 myxterm-agent-pipe = { path = "../../crates/agent-pipe" }
 myxterm-title-bar = { path = "../../crates/title-bar" }
+# GPUI's Windows backend by name: the question before a sign-out (third_party/gpui_windows/MYXTERM_PATCH.md, 6).
+gpui_windows = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 raw-window-handle = "0.6"
 
-# macOS: dragging remote files out of the Files dock as file promises (SFTP-108). The AppKit calls and their unsafe
-# live in myxterm-drag-out; the window's NSView comes from GPUI through raw-window-handle.
 [target.'cfg(target_os = "macos")'.dependencies]
-myxterm-drag-out = { path = "../../crates/drag-out" }
-# Only with `mac-app-store`: files, clipboard and Trash through the system's own calls (no programs in the sandbox), and
-# GPUI's macOS backend by name, to turn on the switch of our copy (third_party/gpui_macos/MYXTERM_PATCH.md).
+# Only with `mac-app-store`: files, clipboard and Trash through the system's own calls (no programs in the sandbox).
 myxterm-mac-sandbox = { path = "../../crates/mac-sandbox", optional = true }
-gpui_macos = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", optional = true }
+# GPUI's macOS backend by name: the question before a log-out, and the switches that `mac-app-store` turns on in our copy
+# (third_party/gpui_macos/MYXTERM_PATCH.md).
+gpui_macos = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]
@@ -195,6 +219,8 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 # The loopback S3 server of the S3 session tests (PROTO-007).
 myxterm-s3-mock = { path = "../../crates/s3-mock" }
+# QR codes for the test that reads one (OTP-002).
+qrcode = { version = "0.14", default-features = false }
 myxterm-virt = { path = "../../crates/virt", features = ["test-support"] }
 tempfile = "3"
 proptest = { version = "1", default-features = false, features = ["std"] }
@@ -209,6 +235,10 @@ myxterm-webview = { path = "../../crates/webview", features = ["test-support"] }
 # Zero-allocation tests (tests/l10n_alloc.rs: translated text handed to GPUI).
 myxterm-alloc-count = { path = "../../crates/alloc-count" }
 
+# A descriptor that a program would inherit (src/password_manager_tests.rs). Already in the graph through myxterm-vault.
+[target.'cfg(unix)'.dev-dependencies]
+nix = { version = "0.31", default-features = false, features = ["fs"] }
+
 # The identity strip's width test shapes with CoreText itself (APP-111 review M6.4): GPUI's Mac platform can only be
 # made on the main thread, its text system can be made anywhere. Already in the graph through gpui_platform.
 [target.'cfg(target_os = "macos")'.dev-dependencies]
@@ -219,6 +249,8 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["wayland", "x11"] }
+# The desktop's portal: no log-out while a text isn't saved (EDIT-001). The version already in the graph through GPUI.
+zbus = { version = "5", default-features = false, features = ["async-io"] }
 
 # Linux packages, built by .github/workflows/release-build.yml from the already-built release binary
 # (`cargo deb --no-build`, `cargo generate-rpm`). The package version comes from the tag (`--deb-version`,
@@ -250,6 +282,8 @@ assets = [
     ["target/release/myxterm-vnc-engine", "usr/bin/", "755"],
     ["../../packaging/linux/org.myxterm.MyXterm.desktop", "usr/share/applications/", "644"],
     ["../../packaging/linux/org.myxterm.MyXterm.metainfo.xml", "usr/share/metainfo/", "644"],
+    # "Lock MyXterm" asks polkit for this action (APP-110, crates/os-unlock).
+    ["../../packaging/linux/org.myxterm.unlock.policy", "usr/share/polkit-1/actions/", "644"],
     # The app icon the desktop file names (docs/design/APP_ICON.md).
     ["../../packaging/icon/png/tile-16.png", "usr/share/icons/hicolor/16x16/apps/org.myxterm.MyXterm.png", "644"],
     ["../../packaging/icon/png/tile-32.png", "usr/share/icons/hicolor/32x32/apps/org.myxterm.MyXterm.png", "644"],
@@ -274,6 +308,7 @@ assets = [
     { source = "target/release/myxterm-vnc-engine", dest = "/usr/bin/myxterm-vnc-engine", mode = "755" },
     { source = "packaging/linux/org.myxterm.MyXterm.desktop", dest = "/usr/share/applications/org.myxterm.MyXterm.desktop", mode = "644" },
     { source = "packaging/linux/org.myxterm.MyXterm.metainfo.xml", dest = "/usr/share/metainfo/org.myxterm.MyXterm.metainfo.xml", mode = "644" },
+    { source = "packaging/linux/org.myxterm.unlock.policy", dest = "/usr/share/polkit-1/actions/org.myxterm.unlock.policy", mode = "644" },
     { source = "packaging/icon/png/tile-16.png", dest = "/usr/share/icons/hicolor/16x16/apps/org.myxterm.MyXterm.png", mode = "644" },
     { source = "packaging/icon/png/tile-32.png", dest = "/usr/share/icons/hicolor/32x32/apps/org.myxterm.MyXterm.png", mode = "644" },
     { source = "packaging/icon/png/tile-64.png", dest = "/usr/share/icons/hicolor/64x64/apps/org.myxterm.MyXterm.png", mode = "644" },

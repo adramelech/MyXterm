@@ -328,7 +328,7 @@ impl SplitHost for Workspace {
 }
 
 impl Workspace {
-    fn tab_by_uid(&self, uid: u64) -> Option<usize> {
+    pub(super) fn tab_by_uid(&self, uid: u64) -> Option<usize> {
         self.tabs
             .iter()
             .position(|t| matches!(t, Tab::Terminal(t) if t.uid == uid))

@@ -12,7 +12,6 @@ license.workspace = true
 mac-app-store = ["security-framework/OSX_10_15"]
 
 [dependencies]
-myxterm-spawn-lock = { path = "../spawn-lock" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.9"
 zeroize = "1.9"
@@ -27,6 +26,9 @@ percent-encoding = "2.3"
 myxterm-paths = { path = "../paths" }
 
 [target.'cfg(unix)'.dependencies]
+# The start of a password manager's program: no descriptor but its three, no terminal (VAULT-102).
+myxterm-pm-launch = { path = "../pm-launch" }
+myxterm-spawn-lock = { path = "../spawn-lock" }
 subtle = "2.6"
 nix = { version = "0.31", default-features = false, features = ["socket", "user", "poll", "fs", "signal", "term"] }
 
@@ -34,6 +36,8 @@ nix = { version = "0.31", default-features = false, features = ["socket", "user"
 security-framework = "3.7"
 
 [target.'cfg(windows)'.dependencies]
+# The check and the start of a password manager's program (VAULT-102).
+myxterm-pm-launch = { path = "../pm-launch" }
 windows-native-keyring-store = { version = "1.1", default-features = false }
 keyring-core = "1.1"
 

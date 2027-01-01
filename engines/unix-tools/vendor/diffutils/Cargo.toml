@@ -1,0 +1,48 @@
+# Modified by the MyXterm project; see MYXTERM_PATCH.md.
+[package]
+name = "diffutils"
+version = "0.6.0"
+edition = "2021"
+description = "A CLI app for generating diff files"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/uutils/diffutils"
+# test_common.rs and by-util/ are modules of tests/tests.rs
+autotests = false
+
+[lib]
+name = "diffutilslib"
+path = "src/lib.rs"
+
+[dependencies]
+diff = "0.1.13"
+itoa = "1.0.11"
+jiff = "1.0.2"
+regex = "1.10.4"
+same-file = "1.0.6"
+unicode-width = "0.2.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+
+# alias profile for 'dist'
+[profile.dist]
+inherits = "release"
+
+[features]
+# default = ["feat_bench_not_diff"]
+# Turn bench for diffutils cmp off
+feat_bench_not_cmp = []
+# Turn bench for diffutils diff off
+feat_bench_not_diff = []
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(codspeed)'] }
+
+[lints.clippy]
+# Rules adopted from the Google Rust style guide:
+# https://google.github.io/styleguide/rustguide.html
+undocumented_unsafe_blocks = "warn" # every unsafe block needs a `// SAFETY:` comment
+string_add = "warn"                 # build strings with format!/write!, not `+`
+redundant_clone = "warn"            # borrow instead of cloning

@@ -56,6 +56,9 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("notes", Col::Free),
     ("agent_notes", Col::Local),
     ("credential", Col::Local),
+    // What this computer's folder may give the session (SESS-002).
+    ("own", Col::Local),
+    ("agreed", Col::Local),
     ("team", Col::Local),
     ("ssh.compression", Col::Free),
     ("ssh.x11", Col::On),
@@ -98,9 +101,13 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("desktop.nla", Col::Off),
     ("desktop.legacy_graphics", Col::Free),
     ("desktop.require_tls", Col::Off),
+    ("desktop.clipboard", Col::On),
+    ("desktop.clipboard_on_click", Col::On),
+    ("desktop.fast_picture", Col::Free),
     ("desktop.keep_alive_mins", Col::Free),
     ("desktop.blank_password", Col::On),
     ("desktop.sharp_picture", Col::Free),
+    ("desktop.keyboard", Col::Free),
     ("desktop.play_sound", Col::On),
     // This computer's monitors.
     ("desktop.monitors", Col::Local),

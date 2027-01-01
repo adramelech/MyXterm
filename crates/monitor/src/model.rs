@@ -34,6 +34,8 @@ pub struct Limits {
     /// A container's own limits; the figures are the whole host's.
     pub memory: Option<u64>,
     pub cpu: Option<f32>,
+    /// `nvidia-smi` is there.
+    pub cards: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -146,10 +148,12 @@ impl Model {
             .split_ascii_whitespace()
             .map_while(|n| n.parse::<f32>().ok());
         let cpu = quota.next().zip(quota.next()).map(|(q, period)| q / period);
+        let cards = next().trim() == "cards";
         self.limits = Limits {
             cpus,
             memory,
             cpu: cpu.filter(|c| c.is_finite() && *c > 0.0),
+            cards,
         };
     }
 
@@ -236,16 +240,18 @@ mod tests {
             Limits {
                 cpus: Some(8),
                 memory: Some(2 << 30),
-                cpu: Some(1.5)
+                cpu: Some(1.5),
+                cards: false,
             }
         );
-        m.limits("2\nmax\nmax 100000\n");
+        m.limits("2\nmax\nmax 100000\ncards\n");
         assert_eq!(
             m.limits,
             Limits {
                 cpus: Some(2),
                 memory: None,
-                cpu: None
+                cpu: None,
+                cards: true,
             }
         );
         for odd in ["", "0\n-1\n1 0\n", "x\n\n\n"] {

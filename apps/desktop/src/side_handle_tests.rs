@@ -437,6 +437,59 @@ fn widths_child(cx: &mut TestAppContext) {
 }
 
 child!(
+    /// Issue #448: the Files panel on the left, with the session list on either side. Its handle, its arrow and the widths
+    /// are the ones it has on the right, mirrored, and no arrow lies on another one.
+    the_files_panel_can_be_on_the_left,
+    left_child
+);
+
+#[gpui::test]
+#[ignore = "child"]
+fn left_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let t = ssh_tab(&ws, "lab-a", cx);
+    let set = |list: bool, right: bool, dock: bool, cx: &mut VisualTestContext| {
+        ws.update(cx, |ws, cx| {
+            (ws.files_left, ws.files_width) = (true, None);
+            (ws.sidebar_open, ws.sidebar_right, ws.files_open) = (list, right, dock);
+            cx.notify();
+        });
+        // The arrows' places follow from the frame before.
+        settle(cx);
+    };
+    for (list, right) in [(true, true), (true, false), (false, true), (false, false)] {
+        let what = format!("list {list}, on the right {right}");
+        // Where the tab's area begins.
+        let from = if list && !right { 268.0 } else { 0.0 };
+        set(list, right, true, cx);
+        let dock = bounds("files-dock-0", cx);
+        assert_eq!(dock.left(), px(from), "{what}");
+        assert_eq!(bounds(FILES, cx).left(), dock.right(), "{what}");
+        let pane = t.view.read_with(cx, |v, _| v.test_bounds()).expect("drawn");
+        assert!(pane.left() >= dock.right() + px(8.0), "{what}: beside it");
+        // Dragged to the right it gets wider, by as much.
+        take(FILES, from + 504.0, cx, |_| {});
+        assert_eq!(bounds("files-dock-0", cx).size.width, px(500.0), "{what}");
+        assert!(!bounds(LIST_ARROW, cx).intersects(&bounds(FILES_ARROW, cx)));
+        // Its arrow hides it, and brings it back.
+        press_arrow(FILES_ARROW, cx);
+        settle(cx);
+        assert!(!shown("files-dock-0", cx), "{what}");
+        let (a, b) = (bounds(LIST_ARROW, cx), bounds(FILES_ARROW, cx));
+        assert_eq!(b.left(), px(if from > 0.0 { 268.0 } else { 0.0 }), "{what}");
+        assert!(!a.intersects(&b), "{what}: {a:?} {b:?}");
+        press_arrow(FILES_ARROW, cx);
+        assert!(shown("files-dock-0", cx), "{what}");
+        // Dragged to the edge it is gone.
+        take(FILES, from + 1.0, cx, |_| {});
+        assert!(!shown("files-dock-0", cx), "{what}");
+        press_arrow(LIST_ARROW, cx);
+        assert_eq!(state(&ws, cx).0, !list, "{what}: the list's own arrow");
+    }
+    assert_eq!(t.types(cx), "k", "the terminal kept the keyboard");
+}
+
+child!(
     /// Nothing is drawn while nobody touches the handles, open or closed.
     an_idle_handle_draws_nothing,
     idle_child

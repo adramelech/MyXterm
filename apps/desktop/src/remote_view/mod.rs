@@ -4,4 +4,5 @@
 
 pub mod capture;
 pub mod chrome;
+pub mod sign_in;
 pub mod tiles;

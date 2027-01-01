@@ -1,7 +1,7 @@
 # SSH stack evaluation (T2.4 spike)
 
 Date 2026-11-27 · host MacBook Pro M1 Pro, macOS 26.6.2 · fixtures `test-infrastructure/ssh` (Debian trixie, OpenSSH 10.0p2) on colima ·
-client libraries russh 0.65.4 + russh-sftp 4.0.0 (prototype `prototypes/ssh-spike`, throwaway) vs system OpenSSH_10.3p1 (LibreSSL).
+client libraries russh 0.65.4 + russh-sftp 4.0.0 (prototype `prototypes/ssh-spike`, throwaway, in the git history at commit 02c8a4741) vs system OpenSSH_10.3p1 (LibreSSL).
 Raw results: `benchmarks/results/2026-11-27-ssh-spike/` (two full runs). Two runs only, so the numbers are indicative, not budget-grade statistics.
 Network emulation: netem 50 ms delay on the fixture's egress (≈ 50 ms RTT), no loss yet.
 

@@ -26,6 +26,8 @@ pub(crate) struct HostKeyRule {
     prod: Option<HashSet<(String, u16)>>,
     /// The same for the certificates of PROD desktops, the gateways in front of them, and file servers.
     certificates: HashSet<(String, u16)>,
+    /// Every host of a PROD session, whatever it speaks and on whatever port.
+    names: HashSet<String>,
     always: bool,
 }
 
@@ -101,8 +103,17 @@ impl HostKeyRule {
         {
             certificate_hosts(e, &mut certificates);
         }
+        let names = (prod.iter().flatten().chain(&certificates))
+            .map(|(host, _)| host.clone())
+            .chain(
+                (sessions.iter().flat_map(|s| s.iter()))
+                    .filter(|e| e.is_prod() && !e.host.trim().is_empty())
+                    .map(|e| at(&e.host, 0).0),
+            )
+            .collect();
         HostKeyRule {
             prod,
+            names,
             certificates,
             always,
         }
@@ -117,6 +128,11 @@ impl HostKeyRule {
         self.prod
             .as_ref()
             .is_none_or(|p| p.contains(&at(host, port)))
+    }
+
+    /// A PROD session goes to `host` or through it, on any port.
+    pub fn is_prod_name(&self, host: &str) -> bool {
+        self.prod.is_none() || self.names.contains(&at(host, 0).0)
     }
 
     /// Whether the fingerprint is typed to replace the key of `host:port`.

@@ -944,11 +944,11 @@ fact = true
 src = "FIDO2 security keys and smart cards don't work at sign-in."
 tgt = "サインイン時に FIDO2 セキュリティキーやスマートカードは使用できません。"
 
-[segments.2c9e0dc4ec8f]
+[segments.dbd7ec4ed7fb]
 pages = ["index"]
 fact = true
-src = "There are no plugins, no text editor and no session recording."
-tgt = "プラグイン、テキストエディター、セッション記録機能はありません。"
+src = "There are no plugins. The text editor and session recording come with the next version."
+tgt = "プラグインはありません。テキストエディターとセッションの記録は次のバージョンで使えるようになります。"
 
 [segments.59d75f6ebcf3]
 pages = ["index"]
@@ -3008,23 +3008,23 @@ fact = true
 src = "Plugins"
 tgt = "プラグイン"
 
-[segments.84ecf561f3bc]
+[segments.381215efe763]
 pages = ["features"]
 fact = true
-src = "A text editor inside the program"
-tgt = "プログラム内のテキストエディター"
+src = "A text editor inside the program (from the next version on)"
+tgt = "プログラム内のテキストエディター（次のバージョンから）"
 
-[segments.cf7b36f146e4]
-pages = ["features", "docs/features"]
-fact = true
-src = "Session recording and replay"
-tgt = "セッションの記録と再生"
-
-[segments.68019cf0e171]
+[segments.9d9990098adc]
 pages = ["features"]
 fact = true
-src = "A lock for the program after some idle time"
-tgt = "一定時間操作しない場合のプログラムのロック"
+src = "Session recording and replay (from the next version on)"
+tgt = "セッションの記録と再生（次のバージョンから）"
+
+[segments.f306ebf90400]
+pages = ["features"]
+fact = true
+src = "A lock for the program after some idle time (from the next version on)"
+tgt = "一定時間操作しない場合のプログラムのロック（次のバージョンから）"
 
 [segments.11b08c76ee65]
 pages = ["features"]
@@ -5430,11 +5430,11 @@ fact = true
 src = "<strong>Recorded macros.</strong> MyXterm has snippets that you write yourself."
 tgt = "<strong>マクロの記録。</strong> MyXterm には自分で作成するスニペットがあります。"
 
-[segments.8633c9b31e2e]
+[segments.cb55b1f2b235]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "<strong>Plugins and a text editor.</strong> Neither exists in MyXterm."
-tgt = "<strong>プラグインとテキストエディター。</strong> どちらも MyXterm にはありません。"
+src = "<strong>Plugins and a text editor.</strong> There are no plugins. The text editor comes with the next version."
+tgt = "<strong>プラグインとテキストエディター。</strong>プラグインはありません。テキストエディターは次のバージョンで使えるようになります。"
 
 [segments.2793ff83f4d9]
 pages = ["mobaxterm-alternative"]
@@ -7904,23 +7904,29 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "報告されたバグの修正は新機能に優先します。その後、次の機能を予定しています。いずれも時期は未定です。"
 
-[segments.ec382f7fa9e8]
+[segments.900184789b90]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
-tgt = '''<strong>Windows で WSL なしに使える Unix ツールと Mosh</strong> <span class="st st-planned">計画中</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>：MyXterm に付属し、grep、sed、awk、ssh-keygen などが入ったローカルシェルと、ほかに何もインストールせずに使える Mosh セッション'''
+src = '''<strong>Unix tools on Windows, without WSL</strong> <span class="st st-in_progress">in progress</span> <span class="id">TOOL-105</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm'''
+tgt = '''<strong>Windows で WSL なしに使える Unix ツール</strong> <span class="st st-in_progress">開発中</span> <span class="id">TOOL-105</span>：grep、sed、awk、ssh-keygen などを備え、MyXterm に付属するローカルシェル'''
 
-[segments.862ab7e2971c]
+[segments.6b6ab813a59c]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Session recording and replay</strong> <span class="st st-planned">planned</span> <span class="id">REC-001</span>'''
-tgt = '''<strong>セッションの記録と再生</strong> <span class="st st-planned">計画中</span> <span class="id">REC-001</span>'''
+src = '''<strong>Mosh without installing anything</strong> <span class="st st-planned">planned</span> <span class="id">PROTO-112</span>: Mosh sessions with nothing else to install, on Windows too'''
+tgt = '''<strong>インストール不要の Mosh</strong> <span class="st st-planned">計画中</span> <span class="id">PROTO-112</span>：ほかに何もインストールせずに使える Mosh セッション。Windows でも使えます'''
 
-[segments.8cbd8f121cee]
+[segments.0eea563433ed]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>App lock</strong> <span class="st st-planned">planned</span> <span class="id">APP-110</span>: hide the window after some idle time and unlock it with the sign-in of your system, while the sessions go on'''
-tgt = '''<strong>アプリロック</strong> <span class="st st-planned">計画中</span> <span class="id">APP-110</span>: 一定時間操作がないとウィンドウを非表示にし、セッションを維持したままシステムのサインインでロック解除'''
+src = '''<strong>Session recording and replay</strong> <span class="st st-partial">partial</span> <span class="id">REC-001</span>'''
+tgt = '''<strong>セッションの記録と再生</strong> <span class="st st-partial">一部対応</span> <span class="id">REC-001</span>'''
+
+[segments.7bc876643cf2]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>App lock</strong> <span class="st st-partial">partial</span> <span class="id">APP-110</span>: hide the window after some idle time and unlock it with the sign-in of your system, while the sessions go on'''
+tgt = '''<strong>アプリロック</strong> <span class="st st-partial">一部対応</span> <span class="id">APP-110</span>: 一定時間操作がないとウィンドウを非表示にし、セッションを維持したままシステムのサインインでロック解除'''
 
 [segments.5234b68f8f7e]
 pages = ["roadmap"]
@@ -8042,11 +8048,11 @@ fact = true
 src = '''Kerberos in the built-in SSH engine <span class="st st-planned">planned</span> <span class="id">SSH-110</span>'''
 tgt = '''組み込み SSH エンジンの Kerberos 対応 <span class="st st-planned">計画中</span> <span class="id">SSH-110</span>'''
 
-[segments.98837d2ed0a9]
+[segments.5244961643ab]
 pages = ["roadmap"]
 fact = true
-src = '''One-time codes from a QR code, and counter-based codes <span class="st st-planned">planned</span> <span class="id">OTP-002</span>'''
-tgt = '''QR コードからのワンタイムコード登録と、カウンター方式のコード <span class="st st-planned">計画中</span> <span class="id">OTP-002</span>'''
+src = '''One-time codes from a QR code, and counter-based codes <span class="st st-in_progress">in progress</span> <span class="id">OTP-002</span>'''
+tgt = '''QR コードからのワンタイムコード登録と、カウンター方式のコード <span class="st st-in_progress">開発中</span> <span class="id">OTP-002</span>'''
 
 [segments.58fd0ed68921]
 pages = ["roadmap"]
@@ -8060,11 +8066,11 @@ fact = true
 src = "Remote desktop"
 tgt = "リモートデスクトップ"
 
-[segments.a5f25a553b0d]
+[segments.303e7817a0e0]
 pages = ["roadmap"]
 fact = true
-src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
-tgt = '''保存した SSH セッションを経由する RDP と VNC のタブ（トンネルを手動で開始する必要なし） <span class="st st-planned">計画中</span> <span class="id">PROTO-113</span>'''
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-partial">partial</span> <span class="id">PROTO-113</span>'''
+tgt = '''保存した SSH セッションを経由する RDP と VNC のタブ（トンネルを手動で開始する必要なし） <span class="st st-partial">一部対応</span> <span class="id">PROTO-113</span>'''
 
 [segments.ee8ab694e219]
 pages = ["roadmap"]
@@ -8072,11 +8078,11 @@ fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
 tgt = '''Apple Remote Desktop (画面共有) セッション <span class="st st-planned">計画中</span> <span class="id">PROTO-109</span>'''
 
-[segments.f0c5c0d90ff0]
+[segments.dc78881f6ebe]
 pages = ["roadmap"]
 fact = true
-src = '''VNC: shared clipboard, real size and zoom <span class="st st-planned">planned</span> <span class="id">PROTO-114</span>'''
-tgt = '''VNC：クリップボード共有、実寸表示、ズーム <span class="st st-planned">計画中</span> <span class="id">PROTO-114</span>'''
+src = '''VNC: shared clipboard, real size and zoom <span class="st st-partial">partial</span> <span class="id">PROTO-114</span>'''
+tgt = '''VNC：クリップボード共有、実寸表示、ズーム <span class="st st-partial">一部対応</span> <span class="id">PROTO-114</span>'''
 
 [segments.c4a48b5d5507]
 pages = ["roadmap"]
@@ -8090,23 +8096,23 @@ fact = true
 src = "Tabs and terminal"
 tgt = "タブとターミナル"
 
-[segments.b5addd989bd4]
+[segments.cf0e071b0a44]
 pages = ["roadmap"]
 fact = true
-src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
-tgt = '''タブのグループ、固定タブ、縦に並ぶタブ一覧 <span class="st st-planned">計画中</span> <span class="id">APP-126</span>'''
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-in_progress">in progress</span> <span class="id">APP-126</span>'''
+tgt = '''タブのグループ、固定タブ、縦に並ぶタブ一覧 <span class="st st-in_progress">開発中</span> <span class="id">APP-126</span>'''
 
-[segments.caa6ad9fd345]
+[segments.d9362096f073]
 pages = ["roadmap"]
 fact = true
-src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
-tgt = '''セッションが正常に終了したらタブを自動で閉じる（既定ではオフ） <span class="st st-planned">計画中</span> <span class="id">SESS-138</span>'''
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-implemented">implemented</span> <span class="id">SESS-138</span>'''
+tgt = '''セッションが正常に終了したらタブを自動で閉じる（既定ではオフ） <span class="st st-implemented">実装済み</span> <span class="id">SESS-138</span>'''
 
-[segments.10bde0a048d5]
+[segments.698f839fc997]
 pages = ["roadmap"]
 fact = true
-src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
-tgt = '''コマンドを出力と一緒にコピー <span class="st st-planned">計画中</span> <span class="id">TERM-148</span>'''
+src = '''Copy a command together with its output <span class="st st-in_progress">in progress</span> <span class="id">TERM-148</span>'''
+tgt = '''コマンドを出力と一緒にコピー <span class="st st-in_progress">開発中</span> <span class="id">TERM-148</span>'''
 
 [segments.5ffb72ab3211]
 pages = ["roadmap"]
@@ -8126,23 +8132,23 @@ fact = true
 src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
 tgt = '''ブラウザーでのサインインをサーバー上のコマンドに戻す <span class="st st-planned">計画中</span> <span class="id">SSH-113</span>'''
 
-[segments.7643449e1e79]
+[segments.95f842942734]
 pages = ["roadmap"]
 fact = true
-src = '''Open an address in the terminal text as a new session <span class="st st-planned">planned</span> <span class="id">TERM-151</span>'''
-tgt = '''ターミナル内のアドレスを新しいセッションとして開く <span class="st st-planned">計画中</span> <span class="id">TERM-151</span>'''
+src = '''Open an address in the terminal text as a new session <span class="st st-in_progress">in progress</span> <span class="id">TERM-151</span>'''
+tgt = '''ターミナル内のアドレスを新しいセッションとして開く <span class="st st-in_progress">開発中</span> <span class="id">TERM-151</span>'''
 
-[segments.bfd2673def85]
+[segments.b23a74df320d]
 pages = ["roadmap"]
 fact = true
-src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-planned">planned</span> <span class="id">APP-107</span>'''
-tgt = '''システムトレイまたはメニューバーのアイコンと、ウィンドウの表示・非表示を切り替えるショートカット <span class="st st-planned">計画中</span> <span class="id">APP-107</span>'''
+src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-in_progress">in progress</span> <span class="id">APP-107</span>'''
+tgt = '''システムトレイまたはメニューバーのアイコンと、ウィンドウの表示・非表示を切り替えるショートカット <span class="st st-in_progress">開発中</span> <span class="id">APP-107</span>'''
 
-[segments.7c86980d0237]
+[segments.8ee214fda779]
 pages = ["roadmap"]
 fact = true
-src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-planned">planned</span> <span class="id">AUTO-106</span>'''
-tgt = '''セッションとフォルダーのメモ（メモ内のコマンドを実行可能） <span class="st st-planned">計画中</span> <span class="id">AUTO-106</span>'''
+src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-implemented">implemented</span> <span class="id">AUTO-106</span>'''
+tgt = '''セッションとフォルダーのメモ（メモ内のコマンドを実行可能） <span class="st st-implemented">実装済み</span> <span class="id">AUTO-106</span>'''
 
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
@@ -8150,17 +8156,17 @@ fact = true
 src = "More protocols and file transfer"
 tgt = "追加のプロトコルとファイル転送"
 
-[segments.c626586e72c6]
+[segments.1dcbf8772010]
 pages = ["roadmap"]
 fact = true
-src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
-tgt = '''Commander で F3 で表示、F4 で編集 <span class="st st-planned">計画中</span> <span class="id">SFTP-111</span>'''
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-partial">partial</span> <span class="id">SFTP-111</span>'''
+tgt = '''Commander で F3 で表示、F4 で編集 <span class="st st-partial">一部対応</span> <span class="id">SFTP-111</span>'''
 
-[segments.f625ee29cc58]
+[segments.f95e71771028]
 pages = ["roadmap"]
 fact = true
-src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
-tgt = '''Commander で 2 台のサーバーを並べて表示 <span class="st st-planned">計画中</span> <span class="id">SFTP-112</span>'''
+src = '''Two servers side by side in Commander <span class="st st-partial">partial</span> <span class="id">SFTP-112</span>'''
+tgt = '''Commander で 2 台のサーバーを並べて表示 <span class="st st-partial">一部対応</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
@@ -8210,11 +8216,11 @@ fact = true
 src = '''Hyper-V and VMware <span class="st st-in_progress">in progress</span> <span class="id">VIRT-001</span>'''
 tgt = '''Hyper-V と VMware <span class="st st-in_progress">開発中</span> <span class="id">VIRT-001</span>'''
 
-[segments.eda39fea24f2]
+[segments.fff0d17ae99d]
 pages = ["roadmap"]
 fact = true
-src = '''Docker images, volumes, networks and Compose projects <span class="st st-planned">planned</span> <span class="id">CONT-002</span>'''
-tgt = '''Docker のイメージ、ボリューム、ネットワークと Compose プロジェクト <span class="st st-planned">計画中</span> <span class="id">CONT-002</span>'''
+src = '''Docker images, volumes, networks and Compose projects <span class="st st-implemented">implemented</span> <span class="id">CONT-002</span>'''
+tgt = '''Docker のイメージ、ボリューム、ネットワークと Compose プロジェクト <span class="st st-implemented">実装済み</span> <span class="id">CONT-002</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
@@ -8240,29 +8246,29 @@ fact = true
 src = '''More network tools: MTR, TLS inspection, a subnet calculator and DNS records (ping, traceroute, DNS lookup, port check and Wake-on-LAN exist today) <span class="st st-partial">partial</span> <span class="id">TOOL-001</span>'''
 tgt = '''追加のネットワークツール: MTR、TLS インスペクション、サブネット計算、DNS レコード (ping、traceroute、DNS 検索、ポートチェック、Wake-on-LAN は対応済み) <span class="st st-partial">一部対応</span> <span class="id">TOOL-001</span>'''
 
-[segments.8a7108761f39]
+[segments.d835f67c5484]
 pages = ["roadmap"]
 fact = true
-src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
-tgt = '''組み込みエディターと差分ビュー <span class="st st-planned">計画中</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+src = '''A built-in editor and diff view <span class="st st-partial">partial</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+tgt = '''組み込みエディターと差分ビュー <span class="st st-partial">一部対応</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 
-[segments.173d1c103e66]
+[segments.c0958437fdb8]
 pages = ["roadmap"]
 fact = true
-src = '''Monitoring board: many hosts on one page, with history <span class="st st-planned">planned</span> <span class="id">MON-002</span>'''
-tgt = '''監視ボード：多数のホストを履歴付きで1ページに表示 <span class="st st-planned">計画中</span> <span class="id">MON-002</span>'''
+src = '''Monitoring board: many hosts on one page, with history <span class="st st-implemented">implemented</span> <span class="id">MON-002</span>'''
+tgt = '''監視ボード：多数のホストを履歴付きで1ページに表示 <span class="st st-implemented">実装済み</span> <span class="id">MON-002</span>'''
 
-[segments.f5a67e7068e5]
+[segments.69302ecf7316]
 pages = ["roadmap"]
 fact = true
-src = '''Processes of a host: list, sort, end or renice one <span class="st st-planned">planned</span> <span class="id">MON-003</span>'''
-tgt = '''ホストのプロセス：一覧、並べ替え、終了、優先度の変更 <span class="st st-planned">計画中</span> <span class="id">MON-003</span>'''
+src = '''Processes of a host: list, sort, end or renice one <span class="st st-implemented">implemented</span> <span class="id">MON-003</span>'''
+tgt = '''ホストのプロセス：一覧、並べ替え、終了、優先度の変更 <span class="st st-implemented">実装済み</span> <span class="id">MON-003</span>'''
 
-[segments.10d0657bcf98]
+[segments.0213f1867c41]
 pages = ["roadmap"]
 fact = true
-src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-planned">planned</span> <span class="id">MON-004</span>'''
-tgt = '''ホストのグラフィックカード：負荷、メモリ、温度（NVIDIA） <span class="st st-planned">計画中</span> <span class="id">MON-004</span>'''
+src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-implemented">implemented</span> <span class="id">MON-004</span>'''
+tgt = '''ホストのグラフィックカード：負荷、メモリ、温度（NVIDIA） <span class="st st-implemented">実装済み</span> <span class="id">MON-004</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]
@@ -20873,6 +20879,12 @@ pages = ["docs/features"]
 fact = true
 src = "REC-001"
 tgt = "REC-001"
+
+[segments.cf7b36f146e4]
+pages = ["docs/features"]
+fact = true
+src = "Session recording and replay"
+tgt = "セッションの記録と再生"
 
 [segments.42fa2561e57a]
 pages = ["docs/features"]

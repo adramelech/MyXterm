@@ -217,6 +217,7 @@ fn card_kind(c: &Card) -> String {
             PromptKind::KeyPassphrase { .. } => "passphrase".into(),
         },
         Ask::ConfirmRelease { .. } => "confirm".into(),
+        Ask::Manager(m) => format!("manager {:?}", m.at.phase()),
         _ => "other".into(),
     }
 }

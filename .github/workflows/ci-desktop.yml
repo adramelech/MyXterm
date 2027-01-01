@@ -124,6 +124,9 @@ jobs:
           done
       - name: Tests
         run: cargo nextest run --workspace --locked --no-fail-fast
+      - name: Memory of the SSH server with the worst clients
+        # Ran above, too; here with its numbers.
+        run: cargo nextest run -p myxterm-net-servers-ssh --locked --test memory --success-output immediate
       - name: Credential Manager round trip (Windows)
         # The opt-in vault tests against the real Windows Credential Manager (`.dev` service, cleaned up). macOS runs
         # the same tests on a developer machine (a runner's login keychain may be locked).
@@ -131,6 +134,12 @@ jobs:
         env:
           MYXTERM_TEST_KEYCHAIN: "1"
         run: cargo nextest run -p myxterm-vault --locked --no-fail-fast -E 'test(real_)'
+      - name: A drag to Explorer with the mouse (Windows)
+        # SFTP-108: moves the runner's mouse, so it runs alone. The other tests of the crate ran above.
+        if: runner.os == 'Windows'
+        env:
+          MYXTERM_DRAG_DESKTOP: "1"
+        run: cargo nextest run -p myxterm-drag-out --locked -E 'test(a_drag_with_the_mouse)'
       - name: Vendored gpui_windows tests (Windows)
         # third_party/gpui_windows is a path dependency outside the workspace, so nextest above skips it. Only the
         # MyXterm patch's tests (issues #277, #287, #463); upstream's own tests are Zed's to run.

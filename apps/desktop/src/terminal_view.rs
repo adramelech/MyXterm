@@ -6,10 +6,10 @@ use crate::keys::{self, Mods};
 use crate::reconnect::{Ask, Link, Phase, Press, Request};
 use crate::theme::{self, c, color, lit, size};
 use crate::{
-    ClearScrollback, Copy, CopyLastOutput, CopyMode, CopyWithTimes, DismissPaneNotes, Find,
-    FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft, ScrollRight, SendBreak,
-    SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes,
-    ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
+    ClearScrollback, Copy, CopyCommandAndOutput, CopyLastOutput, CopyMode, CopyWithTimes,
+    DismissPaneNotes, Find, FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft,
+    ScrollRight, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand,
+    ToggleLineTimes, ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -58,8 +58,13 @@ mod find_bar;
 mod focus_report;
 #[path = "mosh_late.rs"]
 mod mosh_late;
+#[path = "pane_record.rs"]
+mod pane_record;
+pub(crate) use pane_record::RecordTo;
 #[path = "paste_upload.rs"]
 mod paste_upload;
+#[path = "replay_view.rs"]
+pub(crate) mod replay_view;
 #[path = "slow_paste.rs"]
 mod slow_paste;
 #[path = "suggest_view.rs"]
@@ -511,6 +516,8 @@ pub fn saved_password_bytes(secret: &[u8]) -> Vec<u8> {
 
 pub enum TerminalEvent {
     TitleChanged,
+    /// "Open Credentials" on a sign-in card: the program of a password manager has to be looked at there.
+    OpenCredentials,
     Exited,
     CloseRequested,
     /// User input in a pane that is a multi-input member: the workspace forwards it to the other members.
@@ -580,6 +587,11 @@ pub enum TerminalEvent {
     /// TERM-107: Cmd/Ctrl-click on a host address in the output. The text comes from the remote side: it may be put into
     /// the connection box, never connected to.
     ConnectTo(String),
+    /// The user chose Telnet, the web page or ping for an address on its card (TERM-151).
+    OpenAddress(
+        myxterm_terminal::address::Address,
+        myxterm_terminal::address::How,
+    ),
     /// TERM-125: the user ran this command line here (echo-checked; see `cmd_history`). The workspace records it.
     /// `here`: the host it belongs to, when that is sure (TERM-147).
     Command {
@@ -721,6 +733,9 @@ pub struct TerminalView {
     compose_draft: Vec<String>,
     /// A short note in the identity strip: the last Send BREAK on a serial tab, prompt navigation, copy output.
     break_note: Option<StripNote>,
+    /// The line at the prompt began with a paste for this pane only (AUTO-001). Also kept outside a multi-input group: it
+    /// may join one before the line is run.
+    alone_line: bool,
     /// A changed host key was replaced from this pane's card at this time (HH:MM), and whether the connection made
     /// after it is up: the strip says so for that connection (HOST_KEY_REPLACE_R1 S1).
     key_replaced: Option<(String, bool)>,
@@ -808,6 +823,9 @@ pub struct TerminalView {
     /// Dropped / reconnecting state behind the reconnect bar (SSH-012).
     /// The bound session's environment (prod / staging / lab / custom), drawn on the identity strip (UI_SPEC §5).
     environment: Option<String>,
+    /// The saved session's name, for the strip of a pane that shares its tab with others (issue #342): the tab's title
+    /// names only the first.
+    split_name: Option<String>,
     link: Link,
     /// key_down already gave this keystroke to the reconnect bar (so the committed-text path skips it).
     bar_key_taken: bool,
@@ -825,6 +843,11 @@ pub struct TerminalView {
     built_in: bool,
     /// The pane's session log (TERM-014).
     log: Option<PaneLog>,
+    /// REC-001: a recording that runs, and what starts one with each connection.
+    recording: Option<pane_record::PaneRecording>,
+    record_each: Option<RecordTo>,
+    /// A recording asked for while a question stands where the session will be.
+    record_later: Option<RecordTo>,
     /// A split divider is being dragged: the grid keeps its size until the drag settles, so the PTY or SSH channel
     /// gets one window change instead of one per mouse move (APP_REVIEW_R1 #4).
     resize_held: bool,
@@ -1394,6 +1417,8 @@ struct PendingPaste {
     edit: Option<PasteEdit>,
     /// Written here, not pasted (AUTO-102, compose.rs).
     compose: bool,
+    /// For this pane only: multi-input doesn't get it (AUTO-001, [`TerminalView::insert_here`]).
+    alone: bool,
 }
 
 /// The paste card's lines while the user edits them (issue #302): one field per line, the trailing break kept.
@@ -1605,6 +1630,7 @@ impl TerminalView {
             pending_paste: None,
             compose_draft: Vec::new(),
             break_note: None,
+            alone_line: false,
             key_replaced: None,
             saved: false,
             openssh_changed: false,
@@ -1645,6 +1671,7 @@ impl TerminalView {
             cwd: None,
             link: Link::default(),
             environment: None,
+            split_name: None,
             bar_key_taken: false,
             held_key: Default::default(),
             bar_focus: [cx.focus_handle(), cx.focus_handle(), cx.focus_handle()],
@@ -1653,6 +1680,9 @@ impl TerminalView {
             past_attempts: Default::default(),
             built_in: false,
             log: None,
+            recording: None,
+            record_each: None,
+            record_later: None,
             resize_held: false,
             saved_password: None,
             _saved_task: None,
@@ -1795,10 +1825,19 @@ impl TerminalView {
                 cx.notify();
             }
             AuthEvent::EditSession => cx.emit(TerminalEvent::EditSession),
+            AuthEvent::OpenCredentials => cx.emit(TerminalEvent::OpenCredentials),
             AuthEvent::Details => cx.emit(TerminalEvent::ConnectionDetails),
             AuthEvent::KeyReplaced => this.connect_after_replace(cx),
         }));
         self.auth = Some(auth);
+    }
+
+    /// See [`Self::split_name`]. Called by every draw of the tab.
+    pub fn set_split_name(&mut self, name: Option<String>, cx: &mut Context<Self>) {
+        if self.split_name != name {
+            self.split_name = name;
+            cx.notify();
+        }
     }
 
     pub fn set_saved(&mut self, saved: bool, cx: &mut Context<Self>) {
@@ -2073,6 +2112,7 @@ impl TerminalView {
                         Ok(secret) if !v.exited => {
                             v.session.scroll_to_bottom();
                             v.line_buf.poison();
+                            v.alone_line = false;
                             v.session.write(saved_password_bytes(secret.expose()));
                             (
                                 myxterm_l10n::tr!(
@@ -2671,6 +2711,7 @@ impl TerminalView {
         self.suggest_reset();
         self.cwd = None;
         self.break_note = None;
+        self.alone_line = false;
         self.key_replaced = self.key_replaced.take().filter(|(_, up)| !up);
         self.openssh_changed = false;
         self.pending_paste = None;
@@ -2705,6 +2746,7 @@ impl TerminalView {
         if let Some((launch, prelude, fine, hold)) = wait {
             self.wait_for_config(launch, prelude, fine, hold, cx);
         }
+        self.recording_goes_on(cx);
         // A try with nobody there doesn't mark the tab each time (S13); coming back does (`auto_came_up`).
         if !automatic && first {
             cx.emit(TerminalEvent::TitleChanged);
@@ -3373,6 +3415,12 @@ impl TerminalView {
         self.break_note.as_ref().map(|n| n.text.to_string())
     }
 
+    /// Tests: whether the line at the prompt is for this pane of its group only.
+    #[cfg(test)]
+    pub(crate) fn alone_line_for_test(&self) -> bool {
+        self.alone_line
+    }
+
     /// Tests: what typing and pasting wrote to the session.
     #[cfg(test)]
     pub(crate) fn written_for_test(&self) -> &[u8] {
@@ -3402,6 +3450,7 @@ impl TerminalView {
             return;
         }
         self.session.scroll_to_bottom();
+        self.alone_line &= !slow_paste::ends_line(bytes);
         if bytes.contains(&b'\r') {
             self.suggest_line_sent(bytes, None, false);
         }
@@ -3436,6 +3485,7 @@ impl TerminalView {
                 editable: None,
                 edit: None,
                 compose: false,
+                alone: false,
             });
             cx.emit(TerminalEvent::Attention);
             cx.notify();
@@ -3447,7 +3497,7 @@ impl TerminalView {
         self.session.scroll_to_bottom();
         self.suggest_pasted(text);
         self.line_buf.poison();
-        self.paste_now(text, cx);
+        self.paste_now(text, false, cx);
         cx.notify();
     }
 
@@ -3526,8 +3576,9 @@ impl TerminalView {
         }
         // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
         self.settle_type_ahead(cx);
-        // A pane whose own input is dropped (locked, ended) sends nothing to the others either (Fable M3).
-        if self.member && self.can_take_input(cx) {
+        // A pane whose own input is dropped (locked, ended) sends nothing to the others either (Fable M3). The others don't
+        // run a paste that is for this pane only, so they get no answer to it.
+        if self.member && !self.pastes_alone() && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Input(bytes.clone()));
         }
         self.typed_at = Some(std::time::Instant::now());
@@ -3538,6 +3589,8 @@ impl TerminalView {
         let was_empty = submitted && self.line_buf.sure_text() == Some("");
         let session = &self.session;
         let finished = self.line_buf.feed(&bytes, || session.cursor_point());
+        // Run, cancelled or all of it deleted.
+        self.alone_line &= !slow_paste::ends_line(&bytes) && self.line_buf.sure_text() != Some("");
         let here = if submitted {
             let line = finished.as_ref().map(|f| f.text.as_str());
             self.suggest_line_sent(&bytes, line, was_empty)
@@ -3572,7 +3625,8 @@ impl TerminalView {
         }
     }
 
-    fn pasted(&mut self, text: &str, mouse: bool, cx: &mut Context<Self>) {
+    /// `alone`: the other panes of a multi-input group don't get it.
+    fn pasted(&mut self, text: &str, mouse: bool, alone: bool, cx: &mut Context<Self>) {
         if self.input_blocked(cx) {
             // A paste isn't kept (how it is framed depends on the remote shell's mode); keys typed around it would
             // then arrive without it, so they go too (BUG-083).
@@ -3588,7 +3642,7 @@ impl TerminalView {
         #[cfg(test)]
         self.written.extend_from_slice(text.as_bytes());
         self.inputs += 1;
-        if self.member && self.can_take_input(cx) {
+        if self.member && !alone && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Pasted {
                 text: text.to_string(),
                 mouse,
@@ -3597,7 +3651,8 @@ impl TerminalView {
         self.suggest_pasted(text);
         let session = &self.session;
         self.line_buf.paste(text, || session.cursor_point());
-        self.paste_now(text, cx);
+        // One that began before multi-input was switched on is for this pane, too.
+        self.paste_now(text, alone || !self.member, cx);
     }
 
     /// The frames painted since the last call: (grid size of the screen drawn, session grid size then).
@@ -3839,10 +3894,11 @@ impl TerminalView {
         if self.metrics_hold.is_some() {
             return None;
         }
-        if self.tmux.is_some()
-            && let Some(l) = &self.log
-        {
-            l.logger.set_columns(self.session.size().cols);
+        if self.tmux.is_some() {
+            if let Some(l) = &self.log {
+                l.logger.set_columns(self.session.size().cols);
+            }
+            self.recording_resized();
         }
         if new == self.session.size() || self.resize_held {
             return None;
@@ -3852,6 +3908,7 @@ impl TerminalView {
         if let Some(l) = &self.log {
             l.logger.set_columns(self.session.size().cols);
         }
+        self.recording_resized();
         // Too small to apply (the session keeps its size): the screen read in `render` is still the right one.
         if self.session.size() != new {
             return None;
@@ -4060,6 +4117,7 @@ impl TerminalView {
                 "enter" if crate::held_key::held(ev, cx) => {}
                 "enter" => {
                     let (text, mirrored, mouse) = (p.text.clone(), p.mirrored, p.mouse);
+                    let alone = p.alone;
                     self.pending_paste = None;
                     if mirrored {
                         // Already sent to the other panes by the one it came from: this pane only.
@@ -4068,10 +4126,10 @@ impl TerminalView {
                             self.session.scroll_to_bottom();
                             self.suggest_pasted(&text);
                             self.line_buf.poison();
-                            self.paste_now(&text, cx);
+                            self.paste_now(&text, false, cx);
                         }
                     } else {
-                        self.pasted(&text, mouse, cx);
+                        self.pasted(&text, mouse, alone, cx);
                     }
                 }
                 "e" if can_edit => self.start_paste_edit(window, cx),
@@ -4302,9 +4360,18 @@ impl TerminalView {
                 cx.notify();
                 return;
             }
-            // A host address goes into the connection box (TERM-107); nothing connects until Enter there.
-            if let Some(host) = line.as_ref().and_then(|(text, col)| host_at(text, *col)) {
-                cx.emit(TerminalEvent::ConnectTo(host));
+            // A host address (TERM-107, TERM-151): its card offers the ways to open it. The text is untrusted, so the
+            // card shows the exact target of each, and nothing opens until one is chosen.
+            if let Some(host) = line.as_ref().and_then(|(text, col)| host_at(text, *col))
+                && let Some(address) = myxterm_terminal::address::Address::parse(&host)
+            {
+                self.link_card = Some(LinkCard {
+                    text: host.clone(),
+                    uri: host,
+                    action: LinkAction::Address(address),
+                });
+                self.link_armed_at = Some(std::time::Instant::now());
+                cx.notify();
                 return;
             }
         }
@@ -4746,6 +4813,80 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// A way chosen on the card of an address.
+    fn open_address(&mut self, how: myxterm_terminal::address::How, cx: &mut Context<Self>) {
+        use myxterm_terminal::address::How;
+        // What is typed on, or the second click of a double one, must not choose.
+        let armed = (self.link_armed_at)
+            .is_none_or(|t| t.elapsed() >= std::time::Duration::from_millis(400));
+        if !armed {
+            return;
+        }
+        let Some(LinkCard {
+            action: LinkAction::Address(a),
+            uri,
+            ..
+        }) = self.link_card.take()
+        else {
+            return;
+        };
+        cx.emit(match how {
+            // Into the connection box: the user name is missing, and Enter there connects.
+            How::Ssh => TerminalEvent::ConnectTo(uri),
+            how => TerminalEvent::OpenAddress(a, how),
+        });
+        cx.notify();
+    }
+
+    /// The choices on the card of an address: key, name and exact target.
+    fn address_choices(
+        &self,
+        a: &myxterm_terminal::address::Address,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        use myxterm_terminal::address::How;
+        let rows = How::ALL.into_iter().map(|how| {
+            let name = match how {
+                How::Ssh => "SSH",       // l10n: not-ui protocol name
+                How::Telnet => "Telnet", // l10n: not-ui protocol name
+                How::Web => myxterm_l10n::tr!(ctx = "a way to open an address", "Web page"),
+                How::Ping => myxterm_l10n::tr!(ctx = "network tool", "Ping"),
+            };
+            let cap = match how {
+                How::Ssh => "↵",
+                How::Telnet => "T",
+                How::Web => "W",
+                How::Ping => "P",
+            };
+            div()
+                .id(("address-choice", how as usize))
+                .debug_selector(move || format!("address-choice-{}", how.key()))
+                .role(gpui::Role::Button)
+                .aria_label(name)
+                .w_full()
+                .min_h(px(28.0))
+                .px_2()
+                .flex()
+                .items_center()
+                .gap_2()
+                .rounded(px(size::R_SM))
+                .cursor_pointer()
+                .hover(|s| s.bg(c(color::HOVER)))
+                .on_click(cx.listener(move |v, _, _, cx| v.open_address(how, cx)))
+                .child(crate::workspace::keycap(cap))
+                .child(div().w(px(80.0)).flex_none().child(name))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .font_family(theme::MONO_FONT)
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(a.target(how)),
+                )
+        });
+        div().flex().flex_col().children(rows)
+    }
+
     /// Keys while a link card or link focus is up: nothing reaches the shell.
     fn link_key(&mut self, k: &gpui::Keystroke, cx: &mut Context<Self>) {
         let plain = !k.modifiers.control && !k.modifiers.alt && !k.modifiers.platform;
@@ -4754,6 +4895,14 @@ impl TerminalView {
             .link_armed_at
             .is_none_or(|t| t.elapsed() >= std::time::Duration::from_millis(400));
         if key == "enter" && !armed {
+            return;
+        }
+        if let Some(LinkAction::Address(_)) = self.link_card.as_ref().map(|c| &c.action)
+            && let Some(how) = myxterm_terminal::address::How::of_key(key)
+        {
+            if plain {
+                self.open_address(how, cx);
+            }
             return;
         }
         if let Some(card) = &self.link_card {
@@ -5146,6 +5295,27 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// TERM-148: a command as typed, and what it printed.
+    fn copy_command_and_output(
+        &mut self,
+        _: &CopyCommandAndOutput,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let note = match self.session.command_with_output() {
+            Some(b) => {
+                cx.write_to_clipboard(ClipboardItem::new_string(b.text));
+                myxterm_l10n::trn!(
+                    n = b.output_lines,
+                    one = "Copied the command and {n} line of output",
+                    other = "Copied the command and {n} lines of output"
+                )
+            }
+            None => myxterm_l10n::tr!("No command found (needs shell integration, OSC 133)").into(),
+        };
+        self.say(&note, cx);
+    }
+
     fn copy_last_output(
         &mut self,
         _: &CopyLastOutput,
@@ -5184,10 +5354,16 @@ impl TerminalView {
         }
         // "Copy on select" (TERM-124): the selection just finished with the mouse goes to the clipboard. A plain
         // click selects nothing and leaves the clipboard alone.
-        if copy_on_release(self.selecting, copy_on_select())
+        let (clipboard, primary) = (copy_on_select(), primary_selection());
+        if copy_on_release(self.selecting, clipboard || primary)
             && let Some(text) = self.session.selection_text()
         {
-            cx.write_to_clipboard(ClipboardItem::new_string(text));
+            if primary {
+                write_primary(&text, cx);
+            }
+            if clipboard {
+                cx.write_to_clipboard(ClipboardItem::new_string(text));
+            }
         }
         self.selecting = false;
         self.sel_pointer = None;
@@ -5253,6 +5429,13 @@ impl TerminalView {
         let selection = (right && setting.right_copies())
             .then(|| self.session.selection_text())
             .flatten();
+        // TERM-152 (Linux): the middle button pastes the primary selection, unless the setting gives it the clipboard.
+        let primary = !right && middle_is_primary(setting, primary_selection());
+        let setting = if primary {
+            crate::app_settings::MousePaste::MiddleClick
+        } else {
+            setting
+        };
         match click_paste(setting, right, refused, selection.is_some()) {
             ClickPaste::Ignore if right => {
                 window.focus(&self.focus, cx);
@@ -5302,9 +5485,18 @@ impl TerminalView {
                         false,
                     ));
                 }
-                let item = cx.read_from_clipboard();
+                let item = if primary {
+                    read_primary(cx)
+                } else {
+                    cx.read_from_clipboard()
+                };
+                if primary && item.is_none() {
+                    // Nothing is selected anywhere: a click that does nothing, as elsewhere.
+                    cx.notify();
+                    return;
+                }
                 let text = self.pasted_content(item, true, cx);
-                self.paste_from(text, true, cx);
+                self.paste_from(text, true, false, cx);
             }
         }
     }
@@ -5848,6 +6040,25 @@ impl TerminalView {
         text: &str,
         cx: &mut Context<Self>,
     ) -> Result<(), &'static str> {
+        self.insert(text, false, cx)
+    }
+
+    /// AUTO-001: [`Self::insert_command`] for this pane only, also while multi-input is on: one click must not type into
+    /// several hosts.
+    pub(crate) fn insert_here(
+        &mut self,
+        text: &str,
+        cx: &mut Context<Self>,
+    ) -> Result<(), &'static str> {
+        self.insert(text, true, cx)
+    }
+
+    fn insert(
+        &mut self,
+        text: &str,
+        alone: bool,
+        cx: &mut Context<Self>,
+    ) -> Result<(), &'static str> {
         if self.exited {
             return Err(myxterm_l10n::tr!(
                 "That terminal has ended: nothing was inserted."
@@ -5868,8 +6079,23 @@ impl TerminalView {
                 "That terminal can't take input right now: nothing was inserted."
             ));
         }
+        if self.slow.is_some() {
+            return Err(myxterm_l10n::tr!(
+                "A paste is still running in that terminal: nothing was inserted."
+            ));
+        }
+        if self.pending_paste.as_ref().is_some_and(|p| p.compose) {
+            return Err(myxterm_l10n::tr!(
+                "The \u{201c}Compose text\u{201d} box is open in that terminal: nothing was inserted."
+            ));
+        }
+        if self.pending_paste.is_some() || self.upload_asks() {
+            return Err(myxterm_l10n::tr!(
+                "A paste waits for your answer in that terminal: nothing was inserted."
+            ));
+        }
         self.held_key.arm();
-        self.paste_text(Some(text.to_string()), cx);
+        self.paste_from(Some(text.to_string()), false, alone, cx);
         Ok(())
     }
 
@@ -5966,7 +6192,7 @@ impl TerminalView {
             return;
         }
         if !text.is_empty() {
-            self.pasted(&text, p.mouse, cx);
+            self.pasted(&text, p.mouse, p.alone, cx);
         }
         cx.notify();
     }
@@ -6072,12 +6298,18 @@ impl TerminalView {
     }
 
     fn paste_text(&mut self, text: Option<String>, cx: &mut Context<Self>) {
-        self.paste_from(text, false, cx);
+        self.paste_from(text, false, false, cx);
     }
 
     /// `mouse`: a mouse button asked for it. In a PROD or ADMIN pane of a multi-input group such a paste always waits
     /// on the card: it goes to the other panes too (issue #467, review M2).
-    fn paste_from(&mut self, text: Option<String>, mouse: bool, cx: &mut Context<Self>) {
+    fn paste_from(
+        &mut self,
+        text: Option<String>,
+        mouse: bool,
+        alone: bool,
+        cx: &mut Context<Self>,
+    ) {
         let Some(text) = text else {
             return;
         };
@@ -6124,10 +6356,11 @@ impl TerminalView {
                 mouse,
                 edit: None,
                 compose: false,
+                alone,
             });
         } else {
             self.session.scroll_to_bottom();
-            self.pasted(&text, mouse, cx);
+            self.pasted(&text, mouse, alone, cx);
         }
         cx.notify();
     }
@@ -6172,7 +6405,7 @@ impl TerminalView {
             .filter(|d| d.is_dir())
             .or_else(crate::platform::home_dir)
             .unwrap_or_else(std::env::temp_dir);
-        let rx = cx.prompt_for_new_path(&dir, Some(&name));
+        let rx = crate::system_dialog::save_path(&dir, Some(&name), cx);
         cx.spawn(async move |this, cx| {
             let path = match rx.await {
                 Ok(Ok(Some(p))) => p,
@@ -6479,6 +6712,7 @@ impl TerminalView {
                 admin,
                 container: container.map(|p| p.plate()),
                 locked: watch.as_deref(),
+                recording: self.recording(),
                 text: &text,
                 user: Some(user_text.as_str()).filter(|u| !u.is_empty()),
                 via: Some(via_text.as_str()).filter(|v| !v.is_empty()),
@@ -6638,6 +6872,23 @@ impl TerminalView {
                         )
                     })
                     .when_some(watch, |d, words| d.child(self.watch_plate(words, cx)))
+                    .when(self.recording(), |d| {
+                        d.child(
+                            div()
+                                .id("strip-recording")
+                                .debug_selector(|| "strip-recording".into())
+                                .flex_none()
+                                .tooltip(crate::files_panel::tip(
+                                    myxterm_l10n::tr!("What this tab receives goes into a recording. A password that a program shows on the screen is in it too; what you type isn't, unless it is shown."),
+                                    &[],
+                                ))
+                                .child(crate::workspace::plate(
+                                    crate::strip_fit::words::recording().into(),
+                                    color::WARN,
+                                    true,
+                                )),
+                        )
+                    })
                     .when_some(mi, |d, (word, why)| {
                         d.child(self.mi_control(word, why.filter(|_| fit.mi_why), cx))
                     })
@@ -6677,6 +6928,23 @@ impl TerminalView {
                     .when(fit.text.via() && !via_text.is_empty(), |d| {
                         d.child(strip_text("strip-via", via_text.clone(), None, focused).ml(px(-8.0)))
                     })
+                    // Issue #342: whose pane this is, beside where it really goes. Only in room that nothing else
+                    // needs: who and where are whole, and this is cut before a note's text.
+                    .when_some(
+                        (self.split_name.as_ref()).filter(|_| fit.text == crate::strip_fit::TextForm::Whole),
+                        |d, name| {
+                            d.child(
+                                strip_text(
+                                    "strip-name",
+                                    format!("  \u{b7}  {name}"),
+                                    Some(STRIP_NAME_SHRINK),
+                                    focused,
+                                )
+                                .ml(px(-8.0))
+                                .tooltip(crate::files_panel::tip(name.clone(), &[])),
+                            )
+                        },
+                    )
                     // TAB_LOOK_R1 M1: the confidence word is a part of its own that never gives way.
                     .when(!trust_text.is_empty() && fit.trust, |d| {
                         d.child(strip_text("strip-trust", trust_text.clone(), None, focused).ml(px(-8.0)))
@@ -7298,6 +7566,16 @@ impl TerminalView {
                         myxterm_l10n::tr!(safety, "Enter: show   ·   C: copy address   ·   Esc: cancel")
                             .into(),
                     ),
+                    LinkAction::Address(_) => (
+                        myxterm_l10n::tr!(safety, "Open this address?").into(),
+                        myxterm_l10n::tr!(
+                            safety,
+                            "It was found in the terminal's text. Nothing connects until you choose, and then from this computer, not from the host in this pane."
+                        )
+                        .into(),
+                        None,
+                        myxterm_l10n::tr!(safety, "C: copy address   ·   Esc: close").into(),
+                    ),
                     LinkAction::Refuse(why) => (
                         myxterm_l10n::tr!(safety, "This link isn't opened").into(),
                         format!("{}{}.", why[..1].to_uppercase(), &why[1..]),
@@ -7315,7 +7593,7 @@ impl TerminalView {
                 p.check.breaks > 0,
                 p.prod,
                 p.admin,
-                match (p.mirrored, self.member) {
+                match (p.mirrored, self.member && !p.alone) {
                     (true, _) => crate::admin::PasteGroup::From,
                     (false, true) => crate::admin::PasteGroup::To,
                     (false, false) => crate::admin::PasteGroup::No,
@@ -7361,6 +7639,10 @@ impl TerminalView {
                 Some(e) => self.paste_edit_element(e, cx),
                 None => crate::paste_guard::preview_element(&p.preview),
             });
+        let preview = match self.link_card.as_ref().map(|c| &c.action) {
+            Some(LinkAction::Address(a)) => Some(self.address_choices(a, cx).into_any_element()),
+            _ => preview.map(IntoElement::into_any_element),
+        };
         let editing = self
             .pending_paste
             .as_ref()
@@ -7722,7 +8004,10 @@ impl Render for TerminalView {
                     })
                     .on_drop(cx.listener(|v, paths: &gpui::ExternalPaths, window, cx| {
                         window.focus(&v.focus, cx);
-                        v.paste_files(paths.paths().to_vec(), true, cx);
+                        let paths = crate::drag_out::from_elsewhere(paths.paths().to_vec());
+                        if !paths.is_empty() {
+                            v.paste_files(paths, true, cx);
+                        }
                     }))
                     .on_action(cx.listener(Self::copy))
                     .on_action(cx.listener(Self::paste))
@@ -7737,6 +8022,7 @@ impl Render for TerminalView {
                         cx.listener(|this, _: &NextPrompt, _, cx| this.jump_prompt(false, cx)),
                     )
                     .on_action(cx.listener(Self::copy_last_output))
+                    .on_action(cx.listener(Self::copy_command_and_output))
                     .on_action(cx.listener(Self::toggle_line_times))
                     .on_action(cx.listener(Self::toggle_watch))
                     .on_action(cx.listener(Self::toggle_copy_mode))
@@ -7943,6 +8229,7 @@ impl Render for TerminalView {
                     .when(self.x_offer, |d| d.child(self.x_offer_card(cx)))
                     .when_some(self.slow_card(cx), |d, card| d.child(card))
                     .when_some(self.mosh_card(cx), |d, card| d.child(card))
+                    .children(self.alone_card(cx))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
                     .when_some(self.find.clone(), |d, bar| {
                         d.child(
@@ -8617,6 +8904,40 @@ pub(crate) fn copy_on_select() -> bool {
     COPY_ON_SELECT.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// TERM-152: only where the desktop has a primary selection.
+static PRIMARY_SELECTION: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub(crate) fn set_primary_selection(on: bool) {
+    PRIMARY_SELECTION.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn primary_selection() -> bool {
+    cfg!(target_os = "linux") && PRIMARY_SELECTION.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Whether a middle click pastes the primary selection: not when the user gave that button the clipboard.
+fn middle_is_primary(setting: crate::app_settings::MousePaste, on: bool) -> bool {
+    on && !setting.pastes_on(false)
+}
+
+#[cfg(target_os = "linux")]
+fn write_primary(text: &str, cx: &App) {
+    cx.write_to_primary(ClipboardItem::new_string(text.to_owned()));
+}
+
+#[cfg(not(target_os = "linux"))]
+fn write_primary(_: &str, _: &App) {}
+
+#[cfg(target_os = "linux")]
+fn read_primary(cx: &App) -> Option<ClipboardItem> {
+    cx.read_from_primary()
+}
+
+#[cfg(not(target_os = "linux"))]
+fn read_primary(_: &App) -> Option<ClipboardItem> {
+    None
+}
+
 pub(crate) fn set_mouse_paste(choice: crate::app_settings::MousePaste) {
     let i = crate::app_settings::MousePaste::ALL
         .iter()
@@ -8773,10 +9094,15 @@ impl TerminalView {
     }
 }
 
-/// The built-in rules: network devices, which include the generic words and addresses, plus syslog.
-pub(crate) fn built_in_sets() -> [myxterm_highlight::RuleSet; 2] {
+/// The built-in rules: network devices, which include the generic words and addresses, plus their configurations and
+/// syslog.
+pub(crate) fn built_in_sets() -> [myxterm_highlight::RuleSet; 3] {
     use myxterm_highlight::RuleSet;
-    [RuleSet::network(), RuleSet::syslog()]
+    [
+        RuleSet::network(),
+        RuleSet::configuration(),
+        RuleSet::syslog(),
+    ]
 }
 
 /// The user's own rules, and the highlighters made with them (Standard, Rich), each when it is first drawn.
@@ -9316,6 +9642,8 @@ const NOTE_LINE: f32 = size::IDENTITY_STRIP / NOTE_LINES as f32;
 /// How much faster than a note's text the strip's engine detail shrinks (flex-shrink weight): it is gone before the
 /// note loses a character (BUG-084).
 const STRIP_DETAIL_SHRINK: f32 = 1000.0;
+/// The session's name in a split: after the engine detail, long before a note.
+const STRIP_NAME_SHRINK: f32 = 100.0;
 /// Once the host text is cut (B45): the shell or host shrinks well before an ADMIN shell's account (weight 1) and
 /// after the engine detail.
 const STRIP_HOST_SHRINK: f32 = 30.0;
@@ -11544,6 +11872,45 @@ mod type_ahead_tests {
         });
     }
 
+    /// Issue #342: the name stands beside who and where, never instead of it, and gives way first.
+    #[gpui::test]
+    fn a_split_panes_strip_names_its_session(cx: &mut TestAppContext) {
+        let (term, _wire, _tx, cx) = pane(cx);
+        let at = |what: &'static str, cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            cx.debug_bounds(what)
+        };
+        cx.simulate_resize(gpui::size(px(900.0), px(400.0)));
+        let host = at("strip-text", cx).expect("the host");
+        assert!(at("strip-name", cx).is_none());
+        term.update(cx, |t, cx| {
+            t.set_split_name(Some("core-switch-7".into()), cx)
+        });
+        let name = at("strip-name", cx).expect("the name");
+        assert_eq!(
+            at("strip-text", cx),
+            Some(host),
+            "the host stays where it was"
+        );
+        assert!(
+            name.left() >= host.right() - px(8.0),
+            "{name:?} after {host:?}"
+        );
+        // A long name is cut inside the strip and moves nothing.
+        term.update(cx, |t, cx| t.set_split_name(Some("x".repeat(300)), cx));
+        let long = at("strip-name", cx).expect("the name");
+        assert!(long.right() <= px(900.0), "{long:?}");
+        assert_eq!(at("strip-text", cx), Some(host));
+        // In no width does the name cost the host anything.
+        for w in [400.0, 240.0, 160.0, 120.0, 90.0] {
+            cx.simulate_resize(gpui::size(px(w), px(400.0)));
+            term.update(cx, |t, cx| t.set_split_name(None, cx));
+            let alone = at("strip-text", cx);
+            term.update(cx, |t, cx| t.set_split_name(Some("x".repeat(300)), cx));
+            assert_eq!(at("strip-text", cx), alone, "{w}");
+        }
+    }
+
     /// TAB_LOOK_R1 M1: "connecting", then nothing for a host whose key was known, "new host key" for one accepted at
     /// this connect, and after the end the plate alone, without engine words. "verified" is said on hover and by "Show
     /// who and where".
@@ -11652,7 +12019,7 @@ mod type_ahead_tests {
         term.update(cx, |t, cx| t.set_sudo_asked(asked.clone(), cx));
         for _ in 0..2 {
             type_line(&term, cx, "hunter2", true);
-            term.update(cx, |t, cx| t.pasted("hunter2", false, cx));
+            term.update(cx, |t, cx| t.pasted("hunter2", false, false, cx));
             // Something else about it changed; it still asks.
             term.update(cx, |t, cx| t.set_sudo_asked(asked.clone(), cx));
         }
@@ -13138,6 +13505,49 @@ mod mouse_report_tests {
         assert_eq!(pointer_style(false, true, true), CursorStyle::Arrow);
         assert_eq!(pointer_style(true, true, true), CursorStyle::PointingHand);
         assert_eq!(pointer_style(true, false, false), CursorStyle::PointingHand);
+    }
+
+    /// TERM-152: a middle click pastes the primary selection only where nobody gave that button the clipboard.
+    #[test]
+    fn the_middle_click_belongs_to_the_clipboard_or_the_selection() {
+        use crate::app_settings::MousePaste::*;
+        for s in [Off, RightClick, RightCopyPaste] {
+            assert!(middle_is_primary(s, true) && !middle_is_primary(s, false));
+        }
+        assert!(!middle_is_primary(MiddleClick, true) && !middle_is_primary(Both, true));
+    }
+
+    /// What was selected comes back through the paste guard; the clipboard is neither read nor changed.
+    #[cfg(target_os = "linux")]
+    #[gpui::test]
+    fn a_selection_is_pasted_with_the_middle_button(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, b"uptime now\r\n");
+        cx.update(|_, cx| cx.write_to_clipboard(ClipboardItem::new_string("clip".into())));
+        let (from, to) = (at(&term, cx, 0.0, 0.0), at(&term, cx, 6.0, 0.0));
+        let none = Modifiers::none();
+        cx.simulate_mouse_move(from, None, none);
+        cx.simulate_mouse_down(from, MouseButton::Left, none);
+        cx.simulate_mouse_move(to, MouseButton::Left, none);
+        cx.simulate_mouse_up(to, MouseButton::Left, none);
+        let selected = term
+            .read_with(cx, |t, _| t.session.selection_text())
+            .expect("selected");
+        cx.simulate_mouse_down(to, MouseButton::Middle, none);
+        cx.simulate_mouse_up(to, MouseButton::Middle, none);
+        settle(cx);
+        assert_eq!(sent(&wire), selected);
+        let clip = cx.update(|_, cx| cx.read_from_clipboard().and_then(|i| i.text()));
+        assert_eq!(clip.as_deref(), Some("clip"));
+        // Several lines wait for Enter as any paste does.
+        cx.update(|_, cx| cx.write_to_primary(ClipboardItem::new_string("a\nb\n".into())));
+        cx.simulate_mouse_down(to, MouseButton::Middle, none);
+        cx.simulate_mouse_up(to, MouseButton::Middle, none);
+        settle(cx);
+        assert_eq!(sent(&wire), "");
+        assert!(
+            term.read_with(cx, |t, _| t.pending_paste_for_test())
+                .is_some()
+        );
     }
 
     /// Right and middle buttons go to the program while it has the mouse (mc's menus, tmux), whatever the
@@ -14944,12 +15354,13 @@ mod ctrl_clip_tests {
         right_click(&term, cx, 8.0, 0.0);
         assert_eq!(take(&wire), "hello", "no selection: pasted");
         assert_eq!(clipboard(cx).as_deref(), Some("hello"));
-        // The middle button has no job with this choice.
+        // The middle button has no job with this choice, but Linux' own: what was selected last (TERM-152).
         let p = at(&term, cx, 2.0, 0.0);
         cx.simulate_mouse_down(p, MouseButton::Middle, Modifiers::none());
         cx.simulate_mouse_up(p, MouseButton::Middle, Modifiers::none());
         settle(cx);
-        assert_eq!(take(&wire), "");
+        let selected_last = if primary_selection() { "hello" } else { "" };
+        assert_eq!(take(&wire), selected_last);
         assert_eq!(note(&term, cx), None);
     }
 

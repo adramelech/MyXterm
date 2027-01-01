@@ -1,5 +1,5 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index 83e2d2d..9c3c4e1 100644
+index 83e2d2d..97c2fac 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -1,12 +1,14 @@
@@ -83,7 +83,15 @@ index 83e2d2d..9c3c4e1 100644
      "Data_Xml_Dom",
      "UI_Notifications",
      "UI_ViewManagement",
-@@ -65,16 +84,20 @@ windows = { workspace = true, features = [
+@@ -57,6 +76,7 @@ windows = { workspace = true, features = [
+     "Win32_System_Diagnostics_Debug",
+     "Win32_System_Memory",
+     "Win32_System_Performance",
++    "Win32_System_Shutdown",
+     "Win32_System_StationsAndDesktops",
+     "Win32_System_SystemInformation",
+     "Win32_System_SystemServices",
+@@ -65,16 +85,20 @@ windows = { workspace = true, features = [
      "Win32_UI_Input_Ime",
      "Win32_UI_Input_Pointer",
  ] }
@@ -437,23 +445,74 @@ index d7511dc..f7d7c0d 100644
 +    }
 +}
 diff --git a/src/gpui_windows.rs b/src/gpui_windows.rs
-index e7a45a0..2acf675 100644
+index e7a45a0..10cbdc6 100644
 --- a/src/gpui_windows.rs
 +++ b/src/gpui_windows.rs
 @@ -1,3 +1,4 @@
-+// Modified by the MyXterm project: adds `myxterm_caption` (BUG-136), see MYXTERM_PATCH.md.
++// Modified by the MyXterm project: adds `myxterm_caption` (BUG-136) and `myxterm_before_end` (EDIT-001), see MYXTERM_PATCH.md.
  #![cfg(target_os = "windows")]
  
  mod clipboard;
-@@ -12,6 +13,8 @@ mod dispatcher;
+@@ -12,6 +13,9 @@ mod dispatcher;
  mod display;
  mod events;
  mod keyboard;
 +// Modified by the MyXterm project: title-bar presses and activation diagnostics (BUG-136), see MYXTERM_PATCH.md.
++mod myxterm_before_end;
 +mod myxterm_caption;
  mod platform;
  mod system_notifications;
  mod system_settings;
+@@ -38,6 +42,7 @@ pub(crate) use vsync::*;
+ pub(crate) use window::*;
+ pub(crate) use wrapper::*;
+ 
++pub use myxterm_before_end::myxterm_before_end;
+ pub use platform::WindowsPlatform;
+ 
+ pub(crate) use windows::Win32::Foundation::HWND;
+diff --git b/src/myxterm_before_end.rs b/src/myxterm_before_end.rs
+new file mode 100644
+index 0000000..494eeb4
+--- /dev/null
++++ b/src/myxterm_before_end.rs
+@@ -0,0 +1,36 @@
++// Added by the MyXterm project (EDIT-001), see MYXTERM_PATCH.md.
++//! The app may ask before Windows ends it: sign out, restart, shut down.
++
++use std::sync::OnceLock;
++use windows::{
++    Win32::{
++        Foundation::HWND,
++        System::Shutdown::{ShutdownBlockReasonCreate, ShutdownBlockReasonDestroy},
++    },
++    core::HSTRING,
++};
++
++static WAITS: OnceLock<fn() -> Option<String>> = OnceLock::new();
++
++/// `waits` is asked, on the main thread, when Windows wants to end the session. With `Some` the session goes on, and the
++/// text is the reason that Windows shows beside the app's name. It may be called while the app is borrowed.
++pub fn myxterm_before_end(waits: fn() -> Option<String>) {
++    let _ = WAITS.set(waits);
++}
++
++/// The answer to `WM_QUERYENDSESSION`, sent to the app's own hidden window `handle`.
++pub(crate) fn answer(handle: HWND) -> isize {
++    let Some(reason) = WAITS.get().and_then(|w| w()) else {
++        ended_asking(handle);
++        return 1;
++    };
++    // SAFETY: `handle` is the window this message was sent to, on the thread that made it.
++    let _ = unsafe { ShutdownBlockReasonCreate(handle, &HSTRING::from(reason)) };
++    0
++}
++
++/// The session goes on after all, or nothing waits any more.
++pub(crate) fn ended_asking(handle: HWND) {
++    // SAFETY: as in `answer`. Without a reason of ours it does nothing.
++    let _ = unsafe { ShutdownBlockReasonDestroy(handle) };
++}
 diff --git b/src/myxterm_caption.rs b/src/myxterm_caption.rs
 new file mode 100644
 index 0000000..b350381
@@ -938,11 +997,11 @@ index 0000000..b350381
 +    }
 +}
 diff --git a/src/platform.rs b/src/platform.rs
-index 8145ae9..648155e 100644
+index 8145ae9..085cab5 100644
 --- a/src/platform.rs
 +++ b/src/platform.rs
 @@ -1,3 +1,4 @@
-+// Modified by the MyXterm project: DirectComposition off by default on Windows 10 before 2004 (issue #287), see MYXTERM_PATCH.md.
++// Modified by the MyXterm project: DirectComposition off by default on Windows 10 before 2004 (issue #287), a question before the session ends, see MYXTERM_PATCH.md.
  use std::{
      cell::{Cell, RefCell},
      ffi::{OsStr, OsString},
@@ -961,6 +1020,19 @@ index 8145ae9..648155e 100644
          let background_executor = BackgroundExecutor::new(dispatcher.clone());
          let foreground_executor = ForegroundExecutor::new(dispatcher);
  
+@@ -1234,7 +1239,11 @@ impl WindowsPlatformInner {
+             | WM_GPUI_GPU_DEVICE_LOST => self.handle_gpui_events(msg, wparam, lparam),
+             WM_POWERBROADCAST => self.handle_power_broadcast(wparam, lparam),
+             WM_DISPLAYCHANGE => self.handle_display_change(handle),
+-            WM_QUERYENDSESSION => Some(1),
++            WM_QUERYENDSESSION => Some(crate::myxterm_before_end::answer(handle)),
++            WM_ENDSESSION if wparam.0 == 0 => {
++                crate::myxterm_before_end::ended_asking(handle);
++                None
++            }
+             WM_ENDSESSION if wparam.0 != 0 => self.handle_end_session(),
+             _ => None,
+         };
 diff --git a/src/window.rs b/src/window.rs
 index 3418138..1ed56b4 100644
 --- a/src/window.rs

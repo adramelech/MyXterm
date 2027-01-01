@@ -1,0 +1,146 @@
+# TOOL-105 (ADR-0023): the Unix shell for Windows, engines/unix-tools, and the two programs beside it, awk and less
+# (packaging/windows/unix-tools). Only Windows gets them, and most of the tests need a real Windows console (Ctrl+C) or a
+# drive letter. release-build.yml calls this file too: what is tested here is what a release packs.
+name: unix-tools
+
+on:
+  push:
+    branches: [main, "ci/**"]
+    paths: ["engines/unix-tools/**", "crates/unix-shell/**", "packaging/windows/unix-tools/**", "scripts/vendor/unix-tools.*", "rust-toolchain.toml", ".github/workflows/unix-tools.yml"]
+  pull_request:
+    paths: ["engines/unix-tools/**", "crates/unix-shell/**", "packaging/windows/unix-tools/**", "scripts/vendor/unix-tools.*", "rust-toolchain.toml", ".github/workflows/unix-tools.yml"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      for_release:
+        description: "What a release packs, as packaging/windows/unix-tools/in-release says, with the tests, without a cache; format and clippy ran on the push"
+        type: boolean
+        default: false
+    outputs:
+      sha256:
+        description: "The SHA-256 of myxterm-unix.exe in the artifact unix-tools-windows; the app is built with it. Empty: this release goes out without"
+        value: ${{ jobs.windows.outputs.sha256 }}
+
+permissions:
+  contents: read
+
+concurrency:
+  # A release that calls this is never ended by another run.
+  group: unix-tools-${{ inputs.for_release && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  # The same pinned image as the X server's (release-build.yml).
+  FOR_RELEASE: ${{ inputs.for_release || false }}
+  BUILD_IMAGE: fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # GoAWK and less from their pinned sources, in a container that sees one folder and no secret.
+  helpers:
+    name: awk and less
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          mkdir -p out
+          # "no" there and nothing is built or packed: a program that can't be built must not hold up a release.
+          if [[ "$FOR_RELEASE" == true && "$(cat packaging/windows/unix-tools/in-release)" != yes ]]; then echo "left out" | tee out/LEFT-OUT.txt; exit 0; fi
+          docker run --rm -v "$PWD/packaging/windows/unix-tools:/s:ro" -v "$PWD/out:/out" "$BUILD_IMAGE" bash /s/build.sh /out
+          ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unix-tools-helpers
+          path: out
+          retention-days: 7
+          if-no-files-found: error
+
+  windows:
+    name: unix-tools (windows)
+    needs: helpers
+    runs-on: windows-latest
+    timeout-minutes: 75
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+    env:
+      # As the app: static C runtime and Control Flow Guard (.cargo/config.toml); an env RUSTFLAGS replaces that file's.
+      RUSTFLAGS: -D warnings -C target-feature=+crt-static -C control-flow-guard=yes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unix-tools-helpers
+          path: ${{ runner.temp }}/helpers
+      - name: In this release?
+        run: if [ -f "$(cygpath -u "$RUNNER_TEMP")/helpers/LEFT-OUT.txt" ]; then echo MAKE=no; else echo MAKE=yes; fi | tee -a "$GITHUB_ENV"
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      # A program that is shipped is built from nothing but the sources.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: ${{ !inputs.for_release }}
+        with:
+          workspaces: engines/unix-tools
+      - name: Format, clippy
+        if: ${{ !inputs.for_release }}
+        working-directory: engines/unix-tools
+        run: |
+          cargo fmt -p myxterm-unix --check
+          cargo clippy --all-targets --locked -- -D warnings
+      - name: Tests (real console, real drive letter)
+        if: env.MAKE == 'yes'
+        working-directory: engines/unix-tools
+        env:
+          MYXTERM_UNIX_HELPERS: ${{ runner.temp }}\helpers
+        run: cargo test --locked --no-fail-fast
+      # The sums of awk and less go into myxterm-unix.exe, which starts no other files; its own sum goes into the app. Every
+      # sum is taken here from the very files that are packed. With a certificate for Windows two jobs of their own come in
+      # between, as sign-windows (no secret beside a build): one signs awk and less after `helpers` and writes SHA256SUMS
+      # anew, one signs myxterm-unix.exe after this job, and `sha256` is then its output (docs/release/UNIX_TOOLS.md).
+      - name: Build (release profile)
+        id: build
+        if: env.MAKE == 'yes'
+        working-directory: engines/unix-tools
+        run: |
+          dir="$(cygpath -u "$RUNNER_TEMP")/helpers"
+          (cd "$dir" && sha256sum --check --strict SHA256SUMS)
+          MYXTERM_AWK_SHA256=$(sha256sum "$dir/myxterm-awk.exe" | cut -d' ' -f1)
+          MYXTERM_LESS_SHA256=$(sha256sum "$dir/myxterm-less.exe" | cut -d' ' -f1)
+          export MYXTERM_AWK_SHA256 MYXTERM_LESS_SHA256
+          cargo build --release --locked
+          mkdir -p out && cp target/release/myxterm-unix.exe "$dir"/myxterm-{awk,less}.exe "$dir/UNIX-TOOLS-NOTICES.txt" out/
+          ls -l out | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "sha256=$(sha256sum out/myxterm-unix.exe | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: The finished files work together, and a changed one doesn't start
+        if: env.MAKE == 'yes'
+        working-directory: engines/unix-tools/out
+        run: |
+          test "$(./myxterm-unix.exe -c 'seq 3 | sort -rn | xargs | awk "{ print \$1 }" | less')" = 3
+          mkdir ../changed && cp ./* ../changed/ && cd ../changed && printf x >> myxterm-awk.exe
+          if ./myxterm-unix.exe -c 'awk "BEGIN { print 1 }"'; then echo "::error::a changed awk was started"; exit 1; fi
+          # The runner has the VC++ redistributable, so the start above can't catch a dynamic C runtime.
+          if grep -a -i -q 'vcruntime140\.dll' ../out/myxterm-unix.exe; then echo "::error::myxterm-unix.exe needs VCRUNTIME140.dll"; exit 1; fi
+      # crates/unix-shell/tests/in_terminal.rs. This package's build doesn't know the sum: `changed` above is what checks it.
+      - name: In MyXterm's own terminal
+        if: env.MAKE == 'yes'
+        env:
+          MYXTERM_UNIX_PROGRAMS: ${{ github.workspace }}\engines\unix-tools\out
+          MYXTERM_UNIX_REQUIRED: "yes"
+        run: cargo test --locked -p myxterm-unix-shell
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.MAKE == 'yes'
+        with:
+          name: unix-tools-windows
+          path: engines/unix-tools/out
+          retention-days: 7
+          if-no-files-found: error

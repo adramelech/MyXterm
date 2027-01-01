@@ -29,6 +29,8 @@ pub(super) enum Side {
     Snippets,
     /// The highlighted session (SESS-128, `session_details`).
     Details,
+    /// The notes of the session in front and of its folders (AUTO-106, `runbook_panel`).
+    Runbook,
 }
 
 impl Side {
@@ -38,6 +40,7 @@ impl Side {
             "monitor" => Side::Monitor,
             "snippets" => Side::Snippets,
             "details" => Side::Details,
+            "runbook" => Side::Runbook,
             _ => Side::Commands,
         }
     }
@@ -49,6 +52,7 @@ impl Side {
             Side::Monitor => "monitor",
             Side::Snippets => "snippets",
             Side::Details => "details",
+            Side::Runbook => "runbook",
         }
     }
 
@@ -58,6 +62,7 @@ impl Side {
             Side::Monitor => tr!(ctx = "panel title", "Monitor"),
             Side::Snippets => tr!(ctx = "panel title", "Snippets"),
             Side::Details => tr!(ctx = "panel title", "Details"),
+            Side::Runbook => tr!(ctx = "panel title", "Runbook"),
         }
     }
 }
@@ -66,7 +71,7 @@ impl Side {
 fn height_in(vh: f32, set: Option<f32>, side: Side) -> f32 {
     let default = match side {
         Side::Commands | Side::Snippets | Side::Details => DEFAULT_H,
-        Side::Monitor => MONITOR_H,
+        Side::Monitor | Side::Runbook => MONITOR_H,
     };
     set.unwrap_or(default)
         .clamp(MIN_H, (vh * MAX_SHARE).max(MIN_H))
@@ -200,6 +205,9 @@ impl Workspace {
                 // An error is shown by the panel.
                 let _ = self.snippets();
             }
+            if side == Side::Runbook {
+                let _ = self.runbooks();
+            }
         }
         self.save_settings();
         cx.notify();
@@ -318,6 +326,7 @@ impl Workspace {
             }
             Side::Snippets => self.snippets_body(cx),
             Side::Details => (String::new(), false, vec![self.details_body(cx)]),
+            Side::Runbook => self.runbook_body(window, cx),
         };
         let edge = div()
             .id("side-history-edge")
@@ -568,6 +577,7 @@ impl Workspace {
             .child(item(Side::Commands, "side-commands", cx))
             .child(item(Side::Monitor, "side-monitor", cx))
             .child(item(Side::Snippets, "side-snippets", cx))
+            .child(item(Side::Runbook, "side-runbook", cx))
             .child(item(Side::Details, "side-details", cx))
     }
 
@@ -711,6 +721,7 @@ mod tests {
                 (Side::Commands, "side-commands"),
                 (Side::Monitor, "side-monitor"),
                 (Side::Snippets, "side-snippets"),
+                (Side::Runbook, "side-runbook"),
                 (Side::Details, "side-details"),
             ] {
                 let b = at(name, cx);

@@ -4,8 +4,10 @@ slug: myxterm-in-the-microsoft-store
 publish: 2026-12-22
 kind: announcement
 summary: MyXterm の無料版が Microsoft Store に登場しました。現在は 0.1.2、0.1.5 は認定審査中で、更新として提供されます。
-source: 5d08a84a1297
+source: 569b0ef6ef58
 ---
+
+**2027 年 1 月 1 日追記：** Store のバージョンは 1.0.0 になりました。
 
 MyXterm が Microsoft Store に登場しました。[Microsoft Store から MyXterm を入手](https://apps.microsoft.com/detail/9P17PJMVCL8P) できます。他の入手方法と同様に無料で、発行元は Pavel Stegnii です。Windows のツールを Store からインストールしたい場合は本日から利用できます。Store 版には Windows 11 が必要です。Windows 10 では .zip または .msi を使用してください。
 

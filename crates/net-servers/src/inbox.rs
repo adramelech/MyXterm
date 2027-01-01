@@ -1,7 +1,7 @@
 //! What the servers told and the page hasn't read yet. It never holds more than [`KEPT`] transfers, however fast somebody
 //! asks: a newer word about a transfer takes the place of the older one, and the oldest go first.
 
-use crate::{Event, Transfer};
+use crate::{Event, GuestNews, Transfer};
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
@@ -13,8 +13,11 @@ const KEPT: usize = SHOWN + 2 * crate::MAX_TRANSFERS;
 #[derive(Default)]
 struct News {
     transfers: VecDeque<Transfer>,
+    guests: VecDeque<GuestNews>,
     quiet: u64,
     listening: Option<Event>,
+    soon: bool,
+    fresh: bool,
     ended: Option<Event>,
 }
 
@@ -37,7 +40,17 @@ impl Inbox {
                     n.transfers.push_back(t);
                 }
             },
+            Event::Guest(g) => {
+                // Who left has nothing more to say about coming.
+                n.guests.retain(|o| o.id != g.id);
+                if n.guests.len() == KEPT {
+                    n.guests.pop_front();
+                }
+                n.guests.push_back(g);
+            }
             Event::Quiet(more) => n.quiet += more,
+            Event::EndsSoon => n.soon = true,
+            Event::Fresh => n.fresh = true,
             Event::Listening(_) => n.listening = Some(e),
             Event::Ended(_) => n.ended = Some(e),
         }
@@ -49,7 +62,10 @@ impl Inbox {
         let quiet = (n.quiet > 0).then_some(Event::Quiet(n.quiet));
         (n.listening.into_iter())
             .chain(n.transfers.into_iter().map(Event::Transfer))
+            .chain(n.guests.into_iter().map(Event::Guest))
             .chain(quiet)
+            .chain(n.fresh.then_some(Event::Fresh))
+            .chain(n.soon.then_some(Event::EndsSoon))
             .chain(n.ended)
             .collect()
     }
@@ -58,14 +74,14 @@ impl Inbox {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{End, Proto, State};
+    use crate::{End, Kind, State};
 
     #[test]
     fn it_stays_small_and_loses_no_end() {
         let t = |id: u64, done: u64| {
             Event::Transfer(Transfer {
                 id,
-                proto: Proto::Http,
+                kind: Kind::Http,
                 client: [192, 0, 2, 1].into(),
                 name: "f".into(),
                 upload: false,

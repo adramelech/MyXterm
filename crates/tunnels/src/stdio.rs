@@ -17,16 +17,15 @@
 //! - [`relay`]: the tab's whole tunnel lifetime: relay threads, the first-byte timer and how the tunnel ended.
 
 pub mod carry;
-#[cfg(unix)]
 pub mod inside;
 pub mod relay;
 
 use crate::{SshVia, ValidationError, err, host_port, valid_host};
 use myxterm_spawn_lock::SpawnAlone as _;
 use std::collections::VecDeque;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStderr, ChildStdin, ChildStdout, Command, ExitStatus, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -181,11 +180,12 @@ pub fn stdio_program_in(candidates: &[PathBuf]) -> Option<PathBuf> {
 /// Grace between TERM and KILL.
 pub const TERM_GRACE: Duration = Duration::from_secs(2);
 
-/// A spawned `ssh -W`: its three pipes and the guard that ends it.
+/// A spawned `ssh -W`, or its stand-in inside this process ([`inside`]): its three pipes and the guard that ends it.
+/// Reads and writes block; only threads of their own do them.
 pub struct StdioChild {
-    pub stdin: ChildStdin,
-    pub stdout: ChildStdout,
-    pub stderr: ChildStderr,
+    pub stdin: Box<dyn Write + Send>,
+    pub stdout: Box<dyn Read + Send>,
+    pub stderr: Box<dyn Read + Send>,
     pub guard: TunnelGuard,
 }
 
@@ -240,13 +240,12 @@ pub fn spawn_stdio(program: &Path, args: &[String]) -> std::io::Result<StdioChil
         return Err(std::io::Error::other("ssh's pipes are missing"));
     };
     Ok(StdioChild {
-        stdin,
-        stdout,
-        stderr,
+        stdin: Box::new(stdin),
+        stdout: Box::new(stdout),
+        stderr: Box::new(stderr),
         guard: TunnelGuard {
             child: Mutex::new(Some(child)),
             status: Mutex::new(None),
-            #[cfg(unix)]
             inside: None,
             #[cfg(windows)]
             job: Mutex::new(Some(job)),
@@ -261,7 +260,6 @@ pub struct TunnelGuard {
     /// How ssh exited by itself (never the status after our own signal).
     status: Mutex<Option<ExitStatus>>,
     /// No process: the stream is carried inside this one.
-    #[cfg(unix)]
     inside: Option<inside::Held>,
     #[cfg(windows)]
     job: Mutex<Option<win32job::Job>>,
@@ -274,7 +272,6 @@ impl TunnelGuard {
 
     /// Waits up to `limit` for ssh to exit by itself; its status if it did.
     pub fn wait_exit(&self, limit: Duration) -> Option<ExitStatus> {
-        #[cfg(unix)]
         if let Some(i) = &self.inside {
             return i.wait(limit);
         }
@@ -304,7 +301,6 @@ impl TunnelGuard {
 
     /// TERM to the group, up to `grace` for it to go, then KILL, and the child reaped. The status is not read.
     pub fn terminate(&self, grace: Duration) {
-        #[cfg(unix)]
         if let Some(i) = &self.inside {
             return i.terminate(grace);
         }

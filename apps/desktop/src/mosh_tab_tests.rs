@@ -136,4 +136,13 @@ fn only_the_built_in_client_is_a_stream() {
         run: MoshRun::System(Command::default()),
     };
     assert!(!system.is_built_in_mosh() && !system.is_stream());
+    // The recorder looks at bytes, too (REC-001).
+    let start = include_str!("pane_record.rs")
+        .split("fn start_recording")
+        .nth(1);
+    let start = start
+        .expect("the start")
+        .split("myxterm_recording::record(")
+        .next();
+    assert!(start.expect("its checks").contains("is_built_in_mosh()"));
 }

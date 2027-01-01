@@ -667,6 +667,10 @@ pub enum TunnelEnd {
     ViaProxied,
     /// The session asks who signs in on every connect (issue #465); a tunnel has nobody to ask.
     ViaAsks,
+    /// A session of the team that nobody has opened here yet.
+    ViaTeamNew,
+    /// The team has moved the session to another place, and nobody has decided yet.
+    ViaTeamMoved,
     ViaJump(JumpRefused),
     /// Anything else; `n` is ssh's exit status.
     Other(Option<i32>),
@@ -802,6 +806,12 @@ pub fn tunnel_card(end: TunnelEnd, n: &TunnelNames) -> Card {
         )),
         TunnelEnd::ViaAsks => cant(format!(
             "\u{201c}{via}\u{201d} asks who signs in on every connect, so a tunnel can't use it. Edit the session."
+        )),
+        TunnelEnd::ViaTeamNew => cant(format!(
+            "\u{201c}{via}\u{201d} is new from your team: open that SSH session once by hand first."
+        )),
+        TunnelEnd::ViaTeamMoved => cant(format!(
+            "Your team has moved \u{201c}{via}\u{201d} to another place: open that SSH session by hand to decide."
         )),
         TunnelEnd::ViaJump(w) => cant(format!(
             "\u{201c}{via}\u{201d} connects through a jump host, and the VNC tab {} can't use jump hosts yet. \
@@ -1457,6 +1467,16 @@ mod tests {
             ),
             (
                 TunnelEnd::ViaAsks,
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::ViaTeamNew,
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::ViaTeamMoved,
                 "Tunnel can't be used",
                 vec![EditSession, Close],
             ),

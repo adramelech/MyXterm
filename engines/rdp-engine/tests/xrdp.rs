@@ -47,6 +47,7 @@ fn env() -> Option<Env> {
 
 fn request(e: &Env, policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectRequest {
     ConnectRequest {
+        relayed: false,
         address_host: e.host.clone(),
         address_port: e.port,
         server_name: e.host.clone(),
@@ -61,6 +62,7 @@ fn request(e: &Env, policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectRequest 
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
         folders: Vec::new(),
         sound: myxterm_rdp::proto::SoundMode::Off,
+        keyboard_layout: myxterm_rdp::layout::US,
         gateway: None,
     }
 }

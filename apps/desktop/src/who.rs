@@ -250,7 +250,7 @@ mod tests {
             ("apps/desktop/src/remote_desktop.rs", "asks_each_time(via)"),
             ("apps/desktop/src/telnet_via.rs", "asks_each_time(v)"),
             ("apps/desktop/src/ssh_tab.rs", "asks_each_time(e)"),
-            ("apps/desktop/src/vnc_view.rs", "v.ssh.ask_sign_in"),
+            ("apps/desktop/src/ssh_inside.rs", "v.ssh.ask_sign_in"),
             ("crates/tunnels/src/lib.rs", "e.ssh.ask_sign_in"),
             // Defines it; and tests only.
             ("apps/desktop/src/connect.rs", "fn asks_each_time"),
@@ -280,6 +280,299 @@ mod tests {
             let (_, refusal) = refusal.unwrap_or_else(|| panic!("{file} is new here"));
             assert!(text.contains(refusal), "{file} lost `{refusal}`");
         }
+    }
+
+    /// SESS-002: what connects takes the login and the remote command from [`crate::place::signs`], where a folder's
+    /// value counts only once the person agreed. A session's own field, read directly, would leave the folder out or, in
+    /// an unattended path, ask nobody.
+    ///
+    /// So every read of a field with one of these names is counted, whatever the value before it is called: a function that
+    /// reads one more than the list says fails here until somebody has looked at it and written down why it may.
+    ///
+    /// What this doesn't see: other crates than this one and `crates/tunnels/src/lib.rs`, the files that only show sessions
+    /// (`shows`), and a field taken out by a pattern (`let Entry { credential, .. } = e`). Each of these would lose a
+    /// folder's login. None sends one: only `signs` hands it out as a session's.
+    #[test]
+    fn what_connects_asks_for_the_resolved_sign_in() {
+        // Show, edit or carry sessions; they connect nothing with what they read.
+        let shows = [
+            "session_editor",
+            "session_details.rs",
+            "folder_login.rs",
+            "folder_sheet.rs",
+            "moba_passwords.rs",
+            // Their own types: AI agents take nothing from a folder, virtualization and FTP have no folder's login.
+            "agents_",
+            "agent_tab_view.rs",
+            "virt_view.rs",
+            "ftp_",
+            // A web session: the user name for the clipboard.
+            "web_open.rs",
+        ];
+        const LOGIN: &str = "credential";
+        const COMMAND: &str = "remote_command";
+        const ASKS: &str = "ask_sign_in";
+        let known = [
+            // Hands out or checks what `signs` says.
+            ("auto_reconnect.rs", "facts", LOGIN, 3),
+            ("auto_reconnect.rs", "facts", COMMAND, 1),
+            ("place.rs", "still_gateway", LOGIN, 1),
+            ("place.rs", "still_on", LOGIN, 2),
+            ("place.rs", "still_proxy", LOGIN, 1),
+            ("link_card.rs", "waits", COMMAND, 1),
+            ("mosh_tab.rs", "identity", LOGIN, 1),
+            ("run_on.rs", "of", LOGIN, 1),
+            ("sidebar_monitor.rs", "signs_in_as", LOGIN, 1),
+            ("run_on.rs", "resolve_all", LOGIN, 1),
+            ("run_on.rs", "resolve_inner", LOGIN, 1),
+            ("ssh_inside.rs", "how_on", LOGIN, 1),
+            ("ssh_inside.rs", "same_route_by", LOGIN, 1),
+            ("vault_io.rs", "uncached_of", LOGIN, 4),
+            // The plan of a sign-in: from `signs_on`, or a hop's own; the proxy's login; what a tunnel leaves out.
+            ("ssh_tab.rs", "plan_for_hop", LOGIN, 1),
+            ("ssh_tab.rs", "plan_on", LOGIN, 1),
+            ("ssh_tab.rs", "remembers", ASKS, 1),
+            ("ssh_tab.rs", "sign_in", ASKS, 1),
+            ("ssh_tab.rs", "sign_in_parts", LOGIN, 2),
+            ("ssh_tab.rs", "system_sign_in_with", ASKS, 1),
+            ("ssh_tab.rs", "tunnel_plan", LOGIN, 3),
+            ("ssh_tab.rs", "tunnel_ssh_target", LOGIN, 1),
+            ("ssh_tab.rs", "tunnel_ssh_target", COMMAND, 1),
+            ("ssh_tab.rs", "unavailable_note", LOGIN, 1),
+            ("ssh_tab.rs", "without_saved_sign_in", LOGIN, 1),
+            // "Ask on connect" is a session's own switch; a folder can't set or clear it.
+            ("session_log.rs", "names_for", ASKS, 1),
+            ("ssh_inside.rs", "how_on", ASKS, 1),
+            ("tunnels", "session", ASKS, 1),
+            ("who.rs", "keep_name", ASKS, 1),
+            ("who_view.rs", "asked", ASKS, 1),
+            ("who_view.rs", "note_signed_in", ASKS, 1),
+            // An address or a connection that is made already, checks of the text, a proxy's login.
+            ("connect.rs", "asks_each_time", ASKS, 1),
+            ("connect.rs", "builtin_proxy", LOGIN, 1),
+            ("connect.rs", "checked", LOGIN, 2),
+            ("connect.rs", "checked", COMMAND, 1),
+            ("connect.rs", "command", COMMAND, 1),
+            ("connect.rs", "for_files", COMMAND, 1),
+            ("connect.rs", "remote_command", COMMAND, 1),
+            ("connect.rs", "stay_in", COMMAND, 3),
+            ("containers_view.rs", "container_target", COMMAND, 1),
+            ("tmux_tabs.rs", "is_ours", COMMAND, 1),
+            ("tmux_tabs.rs", "tmux_opening", COMMAND, 1),
+            ("tmux_tabs.rs", "tmux_reconnect", COMMAND, 1),
+            ("tmux_view.rs", "open_tmux", COMMAND, 1),
+            ("tmux_view.rs", "tab_note", COMMAND, 1),
+            // What `signs` gave; counts; a login just remembered; Telnet's own password; what the window shows.
+            ("workspace.rs", "assign_credential", LOGIN, 1),
+            ("workspace.rs", "credential_usage_of", LOGIN, 3),
+            ("workspace.rs", "edit", LOGIN, 2),
+            ("workspace.rs", "mosh_pane", LOGIN, 1),
+            ("workspace.rs", "new_rdp_view", LOGIN, 1),
+            ("workspace.rs", "open_entry_ready", ASKS, 1),
+            ("workspace.rs", "open_terminal_here", COMMAND, 2),
+            ("workspace.rs", "saved_password_of", LOGIN, 1),
+            ("workspace.rs", "session_password", LOGIN, 1),
+            ("workspace.rs", "sort_dropped", COMMAND, 2),
+            ("workspace.rs", "ssh_view", LOGIN, 1),
+            ("workspace.rs", "ssh_view", COMMAND, 2),
+            ("workspace.rs", "target_of", COMMAND, 2),
+            ("workspace.rs", "user_of_login", LOGIN, 1),
+            ("workspaces_view.rs", "cold_card", COMMAND, 1),
+            ("workspaces_view.rs", "pane_facts", ASKS, 1),
+            ("workspaces_view.rs", "pane_facts", COMMAND, 1),
+            // The card's own fields, filled from `ssh_tab::credential_label`, and the gateway's login.
+            ("rdp_view.rs", "card_stops", LOGIN, 2),
+            ("rdp_view.rs", "login", LOGIN, 1),
+            ("rdp_view.rs", "new", LOGIN, 3),
+            ("rdp_view.rs", "offer_update", LOGIN, 1),
+            ("rdp_view.rs", "settle_edit", LOGIN, 6),
+            ("rdp_view.rs", "settle_remember", LOGIN, 3),
+            ("rdp_view/ssh.rs", "settle_place", LOGIN, 1),
+            ("rdp_view/from_folder.rs", "set", LOGIN, 1),
+            ("rdp_view/from_folder.rs", "unread", LOGIN, 1),
+            ("rdp_view/gateway.rs", "assign_gateway_credential", LOGIN, 1),
+            ("rdp_view/gateway.rs", "follow", LOGIN, 1),
+            ("rdp_view/gateway.rs", "gateway_open", LOGIN, 1),
+            ("rdp_view/gateway.rs", "gateway_refused", LOGIN, 2),
+            ("rdp_view/gateway.rs", "login", LOGIN, 1),
+            ("rdp_view/gateway.rs", "named", LOGIN, 1),
+            ("rdp_view/gateway.rs", "set", LOGIN, 4),
+            // The words for a field.
+            ("sync_page.rs", "field_name", ASKS, 1),
+        ];
+        let mut found: std::collections::BTreeMap<(String, String, &str), usize> =
+            Default::default();
+        for (file, text) in sources() {
+            if shows.iter().any(|s| file.starts_with(s)) {
+                continue;
+            }
+            for (function, line) in by_function(&text) {
+                for field in [LOGIN, COMMAND, ASKS] {
+                    let n = fields_named(&line, field);
+                    if n > 0 {
+                        *found
+                            .entry((file.clone(), function.clone(), field))
+                            .or_default() += n;
+                    }
+                }
+            }
+        }
+        for (file, function, field, n) in known {
+            let of = found.remove(&(file.to_owned(), function.to_owned(), field));
+            let of = of.unwrap_or_default();
+            assert_eq!(of, n, "{file}, fn {function}: reads of `{field}`");
+        }
+        assert!(found.is_empty(), "read a session's own: {found:#?}");
+    }
+
+    /// SESS-002: a login that still waits for the person's yes is only in the words about it. Whoever connects sees what
+    /// [`crate::place::signs`] hands out as the session's own, never the folder's value beside it.
+    #[test]
+    fn a_folders_own_value_is_read_only_to_show_it() {
+        let known = [
+            // The question, the lists and the notes.
+            ("folder_login.rs", "Source::Folder"),
+            ("folder_login.rs", ".unused_login("),
+            // The folder's sheet and the editor's line.
+            ("folder_sheet.rs", "folder_says("),
+            ("session_editor/from_folder.rs", "folder_says("),
+            // Why a host is left out of a run.
+            ("run_on.rs", ".unused_login("),
+            // Whether the command is the folder's; the command itself is the one that `signs` hands out.
+            ("workspace.rs", "Source::Folder"),
+        ];
+        let mut found = Vec::new();
+        for (file, text) in sources() {
+            for word in ["Source::Folder", ".unused_login(", "folder_says("] {
+                if (text.lines()).any(|l| !l.trim_start().starts_with("//") && l.contains(word)) {
+                    found.push((file.clone(), word));
+                }
+            }
+        }
+        found.sort();
+        let mut known: Vec<_> = known.map(|(f, w)| (f.to_owned(), w)).into();
+        known.sort();
+        assert_eq!(found, known);
+        let target_of = include_str!("workspace.rs");
+        assert!(
+            target_of.contains("matches!(signs.root, myxterm_sessions::Source::Folder { .. })")
+        );
+    }
+
+    /// Rule 4 of SESS-002: a yes is given with a button that a person presses, in one of these places. A new one fails here.
+    #[test]
+    fn only_these_agree_to_a_folders_login() {
+        let known = [
+            // The question on a tab's card, and "Use it and open" of a list.
+            ("folder_login.rs", "answer_folder", "folder_agree("),
+            ("folder_login.rs", "open_with_login", "folder_agree("),
+            // What writes it.
+            ("folder_login.rs", "folder_agree", "Op::Agree"),
+            ("folder_login.rs", "folder_agree", "folder_agree("),
+            // "Use for N sessions" of the sheet.
+            ("folder_sheet.rs", "save", "Op::Agree"),
+            // Save in the session editor, for what the form showed; and the card of a remote desktop.
+            ("workspace.rs", "edit", "folder_agree("),
+            ("workspace.rs", "new_rdp_view", "folder_agree("),
+        ];
+        let mut found = Vec::new();
+        for (file, text) in sources() {
+            for (function, line) in by_function(&text) {
+                for word in ["Op::Agree", "folder_agree("] {
+                    if line.contains(word) {
+                        found.push((file.clone(), function.clone(), word));
+                    }
+                }
+            }
+        }
+        found.sort();
+        let mut known: Vec<_> = known
+            .map(|(f, function, w)| (f.to_owned(), function.to_owned(), w))
+            .into();
+        known.sort();
+        assert_eq!(found, known);
+    }
+
+    /// The app's own files, by their path below `src`, and the tunnels' rules; all without their tests.
+    fn sources() -> Vec<(String, String)> {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let src = root.join("src");
+        let mut files = vec![(
+            "tunnels".to_owned(),
+            root.join("../../crates/tunnels/src/lib.rs"),
+        )];
+        let mut dirs = vec![src.clone()];
+        while let Some(d) = dirs.pop() {
+            for f in std::fs::read_dir(d).expect("dir") {
+                let p = f.expect("entry").path();
+                let name = p.strip_prefix(&src).expect("below").to_string_lossy();
+                let name = name.replace('\\', "/");
+                if p.is_dir() {
+                    dirs.push(p);
+                } else if name.ends_with(".rs") && !name.ends_with("tests.rs") {
+                    files.push((name, p));
+                }
+            }
+        }
+        (files.into_iter())
+            .map(|(name, p)| {
+                let text = std::fs::read_to_string(&p).expect("read");
+                (name, without_tests(&text))
+            })
+            .collect()
+    }
+
+    /// Each line of code with the name of the function it is in.
+    fn by_function(text: &str) -> Vec<(String, String)> {
+        let mut function = String::new();
+        let mut out = Vec::new();
+        for l in text.lines().map(str::trim) {
+            if l.starts_with("//") {
+                continue;
+            }
+            let start = l.strip_prefix("fn ").or_else(|| {
+                let (before, name) = l.split_once(" fn ")?;
+                let words = ["pub", "const", "async", "unsafe"];
+                (before.split(' '))
+                    .all(|w| words.iter().any(|k| w.starts_with(k)))
+                    .then_some(name)
+            });
+            if let Some(name) = start {
+                let end = name.find(|c: char| !c.is_alphanumeric() && c != '_');
+                function = name[..end.unwrap_or(name.len())].to_owned();
+            }
+            out.push((function.clone(), l.to_owned()));
+        }
+        out
+    }
+
+    /// How often `line` names field `field` of something. Not a method of that name.
+    fn fields_named(line: &str, field: &str) -> usize {
+        let word = |c: char| c.is_alphanumeric() || c == '_';
+        (line.match_indices(&format!(".{field}")))
+            .filter(|(at, m)| !line[at + m.len()..].starts_with(|c| word(c) || c == '('))
+            .count()
+    }
+
+    #[test]
+    fn a_read_is_found_whatever_stands_before_the_field() {
+        let all = |text: &str| -> Vec<(String, usize)> {
+            (by_function(text).into_iter())
+                .map(|(f, l)| {
+                    (
+                        f,
+                        fields_named(&l, "credential") + fields_named(&l, "remote_command"),
+                    )
+                })
+                .filter(|(_, n)| *n > 0)
+                .collect()
+        };
+        let text = "fn a(s: &Entry) {\n    s.credential.clone();\n}\n// e.credential\n\
+                    pub(crate) async fn b() {\n    let ssh = &e.ssh;\n    ssh.remote_command\n        \
+                    .credential;\n    place::signs(e).credential.or(e.credential)\n    \
+                    g.credentials; g.credential_label; g.credential();\n}\n";
+        let found = [("a", 1), ("b", 1), ("b", 1), ("b", 2)];
+        assert_eq!(all(text), found.map(|(f, n)| (f.to_owned(), n)));
     }
 
     /// The source without its test modules, wherever they stand. rustfmt closes each with a brace at the start of a line.
@@ -320,6 +613,8 @@ mod tests {
             ("tmux_view.rs", "self.open_ssh_with(target, session, shared"),
             ("tmux_tabs.rs", "g.target.clone()"),
             ("monitor.rs", "link.open_exec("),
+            // A tab's connection, or a sign-in of its own through the plan of "Run on hosts", which leaves such sessions out.
+            ("board_view.rs", "run_on::resolve_all("),
             ("nettools_capture.rs", "link.open_exec_with_errors("),
             // Kubernetes: this computer's kubectl, or a pane's connection. No session of a team is one of a cluster.
             ("kube_view.rs", "ws.open_container(&view"),
@@ -330,6 +625,7 @@ mod tests {
             ("who_view.rs", "fn open_quick("),
             ("tailnet_view.rs", "ws.open_entry(&e"),
             ("virt_view.rs", "ws.open_entry(&e"),
+            ("link_card.rs", "self.open_entry(&e"),
         ];
         // l10n: not-ui function names
         let calls = [

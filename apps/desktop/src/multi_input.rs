@@ -19,7 +19,7 @@ use smallvec::SmallVec;
 use std::time::{Duration, Instant};
 
 /// Panes per tab (the workspace's `MAX_PANES`): the inline size of every list here, so none of them allocates.
-pub(crate) const MAX: usize = 9;
+pub(crate) const MAX: usize = myxterm_sessions::workspaces::MAX_PANES;
 
 /// A confirm sooner than this after arming is ignored (a double activation is not two decisions).
 pub(crate) const ARM_MIN: Duration = Duration::from_millis(500);

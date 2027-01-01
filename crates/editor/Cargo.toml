@@ -1,0 +1,14 @@
+[package]
+name = "myxterm-editor"
+version = "0.1.0"
+publish = false
+description = "The text of the built-in editor (EDIT-001): lines with their own ends, encodings that go back byte for byte, undo, find and replace. No files, no UI."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+encoding_rs = "0.8"
+regex = "1"
+unicode-segmentation = "1"
+unicode-width = "0.2"

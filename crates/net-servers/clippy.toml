@@ -1,0 +1,5 @@
+# A built-in server never runs anything (docs/architecture/THREAT_MODEL.md, rule of the built-in servers).
+disallowed-types = [
+    { path = "std::process::Command", reason = "a built-in server never starts a program" },
+    { path = "tokio::process::Command", allow-invalid = true, reason = "a built-in server never starts a program" },
+]

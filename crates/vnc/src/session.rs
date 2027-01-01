@@ -13,7 +13,7 @@ use std::collections::VecDeque;
 
 use myxterm_remote_display::supervisor::{Frame, TrySend};
 
-use crate::proto::{Command, Event, Secret};
+use crate::proto::{ClipText, Command, Event, Secret};
 use crate::sequence::{Sequence, Violation};
 
 /// Key-downs are refused while this many frames wait.
@@ -153,6 +153,30 @@ impl<P: Pipe> Session<P> {
         if self.sequence.connected() {
             self.queue(Command::Refresh.encode());
         }
+    }
+
+    /// Keep-alive: the helper moves the pointer aside and back. A hidden tab's too, where nothing else is sent.
+    pub fn nudge(&mut self) {
+        if self.sequence.connected() {
+            self.queue(Command::Nudge.encode());
+        }
+    }
+
+    /// There is text here. Its content goes with [`Self::clipboard_text`].
+    pub fn clipboard_available(&mut self) {
+        if self.clipboard_on() {
+            self.queue(Command::ClipboardAvailable.encode());
+        }
+    }
+
+    pub fn clipboard_text(&mut self, text: Option<ClipText>) {
+        if self.clipboard_on() {
+            self.queue(Command::ClipboardText(text).encode());
+        }
+    }
+
+    fn clipboard_on(&self) -> bool {
+        self.sequence.connected() && self.sequence.request().clipboard
     }
 
     /// A key press or release (an X11 keysym). Dropped while input is not allowed; a key-down is refused when the
