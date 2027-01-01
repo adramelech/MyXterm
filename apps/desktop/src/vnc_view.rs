@@ -4610,6 +4610,9 @@ mod tests {
     use myxterm_vnc::proto::{Command, FailPhase, Offered, allowed, connected_frame, failed_frame};
     use std::cell::RefCell;
 
+    /// What a session without a reason to narrow allows: everything but a Mac's account (`policy::MAC_ACCOUNT_OFFERED`).
+    const WITHOUT_TLS_TOO: u32 = allowed::ALL & !allowed::MAC_ACCOUNT;
+
     #[test]
     fn the_strip_folds_by_width_and_by_what_it_carries() {
         assert_eq!(strip_level(1280.0, 0.0), StripLevel::Full);
@@ -5926,7 +5929,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         assert_eq!(lab.dialled(), 1);
-        assert_eq!(lab.request(0).allowed, allowed::ALL & !allowed::MAC_ACCOUNT);
+        assert_eq!(lab.request(0).allowed, WITHOUT_TLS_TOO);
     }
 
     /// A Mac's account goes out only after the tick, and the tick is for this address. Cancel is the first button.
@@ -6076,7 +6079,7 @@ mod tests {
         let lab = Lab::new("edited");
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
-        assert_eq!(lab.request(0).allowed, allowed::ALL);
+        assert_eq!(lab.request(0).allowed, WITHOUT_TLS_TOO);
         let mut e = entry(false);
         e.name = "vnc lab 2".into();
         e.host = "192.0.2.21".into();
@@ -6975,7 +6978,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         assert_eq!(lab.request(0).pin, None);
-        assert_eq!(lab.request(0).allowed, allowed::ALL);
+        assert_eq!(lab.request(0).allowed, WITHOUT_TLS_TOO);
         assert_eq!(cx.update(|_, cx| vnc.read(cx).path), policy::Path::Direct);
         assert_eq!(cx.update(|_, cx| vnc.read(cx).via.clone()), None);
     }
