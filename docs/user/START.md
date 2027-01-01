@@ -41,7 +41,8 @@ list of changes:
   on it opens the **Updates** tab.
 - **Skip this version** hides the mark, too. A security update can only be muted for 7 days.
 
-The window never covers a tab with a PROD session; it waits until you go to another tab. In a terminal your keys still go to
+The window never covers a tab with a PROD session; it waits until you go to another tab. While you type in a terminal, it waits
+until 10 seconds have passed without a key. Once it is there, your keys still go to
 the terminal: **Go to the update window** in the command palette moves the keyboard to the window, where Tab and Enter press
 its buttons.
 

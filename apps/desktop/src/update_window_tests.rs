@@ -295,9 +295,21 @@ fn keys_child(cx: &mut TestAppContext) {
     };
     cx.simulate_input("ls");
     ws.update(cx, |ws, cx| offer(ws, "9.1.0", cx));
+    assert!(!shown(cx), "in the middle of a line");
+    // Each key starts the pause again, and it comes by itself at its end.
+    wait(6000, cx);
+    cx.simulate_input(" ");
+    wait(6000, cx);
+    assert!(!shown(cx), "6 seconds after the last key");
+    ws.read_with(cx, |ws, _| {
+        assert_eq!(ws.upd.state.window, None, "not seen")
+    });
+    wait(4000, cx);
+    assert!(shown(cx), "10 seconds after the last key");
+    // Once it is there it stays, and the keys are still the terminal's.
+    cx.simulate_input("-l");
     assert!(shown(cx));
     wait(600, cx);
-    cx.simulate_input(" -l");
     cx.simulate_keystrokes("enter escape");
     assert_eq!(written(cx), "ls -l\r\u{1b}");
     assert!(shown(cx), "Esc was the terminal's");
@@ -318,6 +330,8 @@ fn keys_child(cx: &mut TestAppContext) {
     cx.simulate_input("x");
     assert_eq!(written(cx), "ls -l\r\u{1b}x");
     ws.update(cx, |ws, cx| offer(ws, "9.2.0", cx));
+    assert!(!shown(cx), "the next one waits, too");
+    wait(10_000, cx);
     assert!(shown(cx));
     wait(600, cx);
     // On the Hosts page the filter has the keyboard; an Esc that it doesn't need is Later.

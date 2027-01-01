@@ -4,7 +4,8 @@
 //!
 //! - **Whether** it comes is decided in the update crate ([`myxterm_update::state::State::window_due`]). Here is only
 //!   what has the screen: it waits for a sheet, a menu, a question in a pane (sign-in, host key, paste), for tabs with a
-//!   PROD pane, and for tabs that ask for themselves or draw over MyXterm (remote desktops, web pages, agents, forms).
+//!   PROD pane, for tabs that ask for themselves or draw over MyXterm (remote desktops, web pages, agents, forms), and for
+//!   a pause of whoever types in the terminal in front ([`QUIET`]). Once it is there, typing doesn't send it away.
 //! - **Typing stays where it is**: it takes the keyboard only when nothing has it, or when the user says so in the command
 //!   box ([`Workspace::update_window_answer`]), and what lies behind stays usable. A
 //!   click or key that was meant for the place where it came up presses nothing ([`CameUp`]).
@@ -23,6 +24,9 @@ const WINDOW: &str = "updates-window";
 
 /// How long after the first frame: the tabs of the last time are back then, and the keyboard is where it belongs.
 const READY_AFTER: Duration = Duration::from_secs(1);
+
+/// Without a key in the terminal for this long, nobody is in the middle of a line (review 1.0.2 S4).
+const QUIET: Duration = Duration::from_secs(10);
 
 pub(crate) struct UpdateWindow {
     version: String,
@@ -67,6 +71,30 @@ impl Workspace {
         }
     }
 
+    /// How long the terminal in front still has to be without a key.
+    fn update_window_typing(&self, cx: &App) -> Option<Duration> {
+        let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(MAIN_STRIP)) else {
+            return None;
+        };
+        let quiet = (t.panes.iter().filter_map(|p| p.view.read(cx).quiet_for(cx))).min()?;
+        QUIET.checked_sub(quiet).filter(|rest| !rest.is_zero())
+    }
+
+    /// Draws again in `rest`, when the pause may be long enough. One timer at most, and only while the window waits.
+    fn update_window_look_in(&mut self, rest: Duration, cx: &mut Context<Self>) {
+        if std::mem::replace(&mut self.upd_win_look, true) {
+            return;
+        }
+        cx.spawn(async move |ws, cx| {
+            cx.background_executor().timer(rest).await;
+            let _ = ws.update(cx, |ws, cx| {
+                ws.upd_win_look = false;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     /// The window for this frame of the main window, if it is to be seen. `busy`: a sheet, a menu or a list is drawn.
     pub(super) fn update_window(
         &mut self,
@@ -98,10 +126,17 @@ impl Workspace {
         {
             self.upd_win = None;
         }
+        if self.upd_win.is_none() && !self.upd.window_due(&offer, busy || !fits) {
+            return None;
+        }
+        if fits
+            && self.upd_win.as_ref().is_none_or(|w| !w.drawn)
+            && let Some(rest) = self.update_window_typing(cx)
+        {
+            self.update_window_look_in(rest, cx);
+            return None;
+        }
         if self.upd_win.is_none() {
-            if !self.upd.window_due(&offer, busy || !fits) {
-                return None;
-            }
             self.upd_win = Some(UpdateWindow {
                 version: offer.version.to_string(),
                 // First of its own buttons in the order of Tab.

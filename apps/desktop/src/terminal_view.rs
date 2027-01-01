@@ -610,6 +610,8 @@ pub struct TerminalView {
     typed_at: Option<std::time::Instant>,
     /// When the user left the session: Ctrl+D, `exit` or `logout`. Any key or paste after that takes it back.
     left_at: Option<std::time::Instant>,
+    /// The last key, whether it was sent or not, by the clock of the timers.
+    key_at: Option<std::time::Instant>,
     /// The note on the strip says why the pane is still there ([`Self::stays_open`]).
     stays: bool,
     palette: Palette,
@@ -1534,6 +1536,7 @@ impl TerminalView {
             focus: cx.focus_handle(),
             typed_at: None,
             left_at: None,
+            key_at: None,
             stays: false,
             palette: crate::theme::terminal_palette(),
             palette_key: None,
@@ -3448,8 +3451,15 @@ impl TerminalView {
         self.cut = Some(std::time::Instant::now());
     }
 
+    /// How long ago somebody typed here last.
+    pub(crate) fn quiet_for(&self, cx: &App) -> Option<std::time::Duration> {
+        let now = cx.background_executor().now();
+        self.key_at.map(|at| now.saturating_duration_since(at))
+    }
+
     /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
     fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
+        self.key_at = Some(cx.background_executor().now());
         self.bar_guard.typed(std::time::Instant::now());
         if self.tmux_holds() || crate::held_key::rests(cx) {
             return;
@@ -9134,6 +9144,7 @@ impl EntityInputHandler for TerminalView {
         cx: &mut Context<Self>,
     ) {
         // Composing is typing, too.
+        self.key_at = Some(cx.background_executor().now());
         if crate::held_key::rests(cx) {
             return;
         }

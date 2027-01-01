@@ -1340,6 +1340,8 @@ pub struct Workspace {
     /// The window about a new version, and whether it may come already (a moment after the first frame).
     upd_win: Option<update_window::UpdateWindow>,
     upd_win_ready: bool,
+    /// A look at whether the typing has ended is on its way.
+    upd_win_look: bool,
     /// The sheet just opened from the Updates page: give it the keyboard on the next frame.
     upd_sheet_focus: bool,
     /// The main window's size, position and state, written when it changes and restored at the next start (#212).
@@ -2000,6 +2002,7 @@ impl Workspace {
             upd_sheet: None,
             upd_win: None,
             upd_win_ready: false,
+            upd_win_look: false,
             upd_sheet_focus: false,
             geometry: crate::window_geometry::Tracker::new(),
             shut_down: false,
