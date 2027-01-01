@@ -1031,6 +1031,9 @@ cp "$d/label-$n" "$d/label-$m"
         let Some(r) = Rig::new("linked") else { return };
         let (bin, open) = (r.dir.join("bin"), r.dir.join("open"));
         std::fs::create_dir_all(open.join("in")).expect("folders");
+        // Whatever the umask is.
+        std::fs::set_permissions(open.join("in"), std::fs::Permissions::from_mode(0o755))
+            .expect("chmod");
         std::fs::rename(bin.join("sudo"), open.join("in/sudo")).expect("move");
         std::os::unix::fs::symlink(open.join("in/sudo"), bin.join("sudo")).expect("link");
         std::os::unix::fs::symlink(open.join("in/sudo"), bin.join("other")).expect("link");
