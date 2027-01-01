@@ -3,7 +3,7 @@
 //! known_hosts file and a private ControlMaster; it writes one file under /tmp on the remote and removes it again.
 //! The target comes only from the environment, so no lab address is ever committed.
 
-use myxterm_files::{ConflictPolicy, Event, Files, Remote, is_temp_name};
+use myxterm_files::{Event, Files, Remote};
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::mpsc;
@@ -147,6 +147,7 @@ fn round_trip_on_a_real_host() {
     assert!(rm.success());
 }
 
+#[cfg(unix)]
 impl Master {
     /// What a command of ours prints on the server; `script` is a text of this file, `$1` is `arg`.
     fn run(&self, script: &str, arg: &str) -> String {
@@ -165,12 +166,15 @@ impl Master {
 /// SFTP-005 on a real Linux server: nobody else can read an upload before it is complete, and then it has the mode it
 /// should have. `MYXTERM_LAB_SFTP=host` and `MYXTERM_LAB_SFTP_DIRS=<plain folder>,<folder that refuses chmod>`, such as a FAT
 /// file system mounted with `uid=…,umask=077`; both folders are ours and empty.
+#[cfg(unix)]
 #[test]
 fn modes_on_a_real_server() {
+    use myxterm_files::{ConflictPolicy, is_temp_name};
     use std::os::unix::fs::PermissionsExt;
     let Ok(dirs) = std::env::var("MYXTERM_LAB_SFTP_DIRS") else {
         return;
     };
+    const SIZE: usize = 96 << 20;
     let (plain, refusing) = dirs.split_once(',').expect("two folders");
     let master = master("modes").expect("MYXTERM_LAB_SFTP");
     let (tx, rx) = mpsc::channel();
@@ -188,7 +192,7 @@ fn modes_on_a_real_server() {
     files.set_conflict_policy(ConflictPolicy::Overwrite);
 
     let up = master.dir.join("plan.bin");
-    std::fs::write(&up, vec![7u8; 96 << 20]).expect("write");
+    std::fs::write(&up, vec![7u8; SIZE]).expect("write");
     std::fs::set_permissions(&up, std::fs::Permissions::from_mode(0o644)).expect("chmod");
     let upload = |to: &str| {
         files.upload(up.clone(), to);
@@ -198,12 +202,16 @@ fn modes_on_a_real_server() {
                 kept_private,
                 ..
             } => {
-                assert_eq!(bytes, 96 << 20);
+                assert_eq!(bytes, SIZE as u64);
                 kept_private
             }
             e => panic!("{e:?}"),
         }
     };
+    for dir in [plain, refusing] {
+        // Of a run that failed.
+        master.run("rm -f \"$1/plan.bin\"", dir);
+    }
     let mode = |dir: &str| master.run("stat -c %a \"$1/plan.bin\"", dir);
 
     // A new file, watched from the server's side while it arrives.
@@ -211,7 +219,7 @@ fn modes_on_a_real_server() {
         let seen = std::thread::scope(|s| {
             let watch = s.spawn(|| {
                 master.run(
-                    "cd \"$1\"; n=0; while [ $n -lt 3000 ]; do stat -c '%a %n' .*.part plan.bin 2>/dev/null; \
+                    "cd \"$1\"; n=0; while [ $n -lt 3000 ]; do stat -c '%a %s %n' .*.part plan.bin 2>/dev/null; \
                      [ -e plan.bin ] && break; n=$((n+1)); sleep 0.01; done",
                     plain,
                 )
@@ -220,18 +228,31 @@ fn modes_on_a_real_server() {
             assert!(!upload(plain));
             watch.join().expect("watched")
         });
-        let parts: Vec<&str> = seen
+        // (mode, whether every byte is there) of the temporary file, look by look.
+        let parts: Vec<(&str, bool)> = seen
             .lines()
-            .filter(|l| l.split_once(' ').is_some_and(|(_, n)| is_temp_name(n)))
+            .filter_map(|l| {
+                let mut w = l.splitn(3, ' ');
+                let (mode, size, name) = (w.next()?, w.next()?, w.next()?);
+                is_temp_name(name).then_some((mode, size == SIZE.to_string()))
+            })
             .collect();
-        // The last looks may fall between the seal and the rename: then it has its final mode.
-        let open = parts.iter().filter(|l| !l.starts_with("600 ")).count();
+        let sealed = parts.iter().filter(|p| p.0 != "600").count();
         eprintln!(
-            "{} looks at the temporary file, {open} after the seal",
+            "{} looks at the temporary file, {sealed} after the seal",
             parts.len()
         );
-        assert!(parts.len() > 5, "the watcher saw the upload: {seen}");
-        assert!(parts[0].starts_with("600 ") && open <= 2, "{seen}");
+        assert!(
+            parts.len() - sealed > 3,
+            "the watcher saw the upload: {seen}"
+        );
+        // It gets its own mode once it is complete, and is then written to the disk and renamed.
+        assert!(
+            parts
+                .iter()
+                .all(|&(mode, whole)| mode == "600" || (mode == "644" && whole)),
+            "{seen}"
+        );
         assert_eq!(mode(plain), "644\n", "a new file");
     };
     watched();
@@ -244,6 +265,7 @@ fn modes_on_a_real_server() {
     // A folder that refuses every mode: the file arrives with the one it can have.
     assert!(!upload(refusing));
     eprintln!("refusing folder: mode {}", mode(refusing).trim());
+    assert_ne!(mode(refusing), "600\n", "not shut to others for good");
     // And what was learned there says nothing about the other folder.
     master.run("rm \"$1/plan.bin\"", plain);
     watched();

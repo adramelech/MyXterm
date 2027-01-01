@@ -187,6 +187,7 @@ impl OwnXvfb {
             std::thread::sleep(Duration::from_millis(100));
         }
         let _ = child.kill();
+        let _ = child.wait();
         panic!("Xvfb :{n} didn't start");
     }
 

@@ -309,7 +309,7 @@ fn keys_child(cx: &mut TestAppContext) {
     };
     assert_eq!(can(cx), None);
     ws.update_in(cx, |ws, window, cx| ws.open_palette(window, cx));
-    cx.simulate_input("window about a new version");
+    cx.simulate_input("update window");
     cx.simulate_keystrokes("enter");
     assert!(shown(cx));
     cx.simulate_keystrokes("escape");
