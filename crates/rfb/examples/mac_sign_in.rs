@@ -1,21 +1,74 @@
 //! Signs in to a Mac's Screen Sharing with this crate's own handshake and prints the whole exchange, for the trial on a
-//! throw-away Mac (`.github/workflows/mac-sign-in.yml`). What it prints gives the password away: throw-away accounts only.
+//! throw-away Mac (`.github/workflows/mac-sign-in.yml`). What it prints gives the password away: throw-away accounts only,
+//! and this computer only unless `MAC_SIGN_IN_ANY=1`.
 //!
 //! `MAC_USER=… MAC_PASSWORD=… mac_sign_in 127.0.0.1:5900`: 0 the Mac let us in, 2 it refused, 1 anything else.
+//!
+//! What the Mac does after the sign-in: `MAC_AFTER=wait` sends nothing for 15 seconds, `MAC_AFTER=ask` asks for the whole
+//! screen at once. Both say when the Mac hung up and what came.
 
 use myxterm_rfb::handshake::Error;
-use myxterm_rfb::{AllowedSet, Choice, Handshake, Outbound, Policy, Secret, Step, appledh};
-use std::io::{Read, Write};
-use std::net::TcpStream;
+use myxterm_rfb::{
+    AllowedSet, Choice, Handshake, Outbound, PixelFormat, Policy, Secret, Step, appledh, messages,
+};
+use std::io::{ErrorKind, Read, Write};
+use std::net::{SocketAddr, TcpStream};
 use std::process::ExitCode;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 fn hex(b: &[u8]) -> String {
     b.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// Reads for 15 seconds after the sign-in, having asked for the screen or not.
+fn after(mac: &mut TcpStream, ask: bool, (w, h): (u16, u16)) {
+    let start = Instant::now();
+    if ask {
+        let mut b = messages::set_pixel_format(&PixelFormat::BGRX32).to_vec();
+        let list = messages::encodings(false, false);
+        let (enc, n) = messages::set_encodings(&list).expect("a short list");
+        b.extend_from_slice(&enc[..n]);
+        b.extend_from_slice(&messages::update_request(false, 0, 0, w, h));
+        println!("asked for the screen: {:?}", mac.write_all(&b));
+    }
+    mac.set_read_timeout(Some(Duration::from_millis(500)))
+        .expect("a time limit");
+    let (mut total, mut first) = (0usize, Vec::new());
+    let mut buf = vec![0u8; 65536];
+    while start.elapsed() < Duration::from_secs(15) {
+        match mac.read(&mut buf) {
+            Ok(0) => {
+                println!("the Mac hung up after {} ms", start.elapsed().as_millis());
+                break;
+            }
+            Ok(n) => {
+                if total == 0 {
+                    println!("first bytes after {} ms", start.elapsed().as_millis());
+                    first = buf[..n.min(24)].to_vec();
+                }
+                total += n;
+            }
+            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {}
+            Err(e) => {
+                println!("{e} after {} ms", start.elapsed().as_millis());
+                break;
+            }
+        }
+    }
+    println!(
+        "after the sign-in: {total} bytes, they begin {}",
+        hex(&first)
+    );
+}
+
 fn main() -> ExitCode {
+    println!("this output gives the password away: throw-away accounts only");
     let at = std::env::args().nth(1).expect("host:port");
+    let here = at.parse::<SocketAddr>().is_ok_and(|a| a.ip().is_loopback());
+    if !here && std::env::var_os("MAC_SIGN_IN_ANY").is_none() {
+        println!("only this computer (127.0.0.1:5900) without MAC_SIGN_IN_ANY=1");
+        return ExitCode::from(1);
+    }
     let user = std::env::var("MAC_USER").expect("MAC_USER");
     let password = std::env::var("MAC_PASSWORD").expect("MAC_PASSWORD");
     let mut entropy = [0u8; appledh::ENTROPY];
@@ -93,6 +146,9 @@ fn main() -> ExitCode {
     match end {
         Ok(init) => {
             println!("LET IN: {init:?}");
+            if let Ok(how) = std::env::var("MAC_AFTER") {
+                after(&mut mac, how == "ask", (init.width, init.height));
+            }
             ExitCode::SUCCESS
         }
         Err(e) => {

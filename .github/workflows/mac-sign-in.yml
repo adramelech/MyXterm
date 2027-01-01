@@ -24,8 +24,8 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install
       - name: Build
         run: |
-          cargo build --locked -p myxterm-rfb --example mac_sign_in
-          cargo build --locked -p myxterm-vnc --example vnc_snapshot
-          cargo build --locked -p myxterm-vnc-engine
+          cargo build --locked --profile fast -p myxterm-rfb --example mac_sign_in
+          cargo build --locked --profile fast -p myxterm-vnc --example vnc_snapshot
+          cargo build --locked --profile fast -p myxterm-vnc-engine
       - name: Sign in
-        run: scripts/ci/mac-sign-in-trial.sh target/debug
+        run: scripts/ci/mac-sign-in-trial.sh target/fast

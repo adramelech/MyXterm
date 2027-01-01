@@ -90,7 +90,7 @@ Say ((State-Now $web) -eq 'Saved') 'saved by somebody else'
 Try-Act 'off' 'web'
 $now = State-Now $web
 Say ($code -ne 0 -and $said -match 'OtherState' -and $now -eq 'Saved') "its memory is kept: $now"
-Remove-VMSavedState -VMName 'web'
+Get-VM -Id $web.Id | Remove-VMSavedState
 
 '--- names'
 New-Test ("B" + [char]0xfc + "cher " + [char]0x4e2d) | Out-Null

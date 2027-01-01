@@ -27,13 +27,34 @@ try() { # what, user, password, expected exit code
 
 # The whole engine, against the account made here. A picture is reported, not demanded: on
 # 2026-12-31 none came. The Mac ended the second connection half a second after the sign-in, before the engine had sent its
-# first message; why isn't known (perhaps no permission to record the screen).
+# first message. Three causes are possible, and after() and permit() tell them apart: our silence after the
+# sign-in, no permission to record the screen, and an account that isn't the one at the screen.
 engine() {
   echo "--- the engine"
   local out="$RUNNER_TEMP/engine.txt"
   VNC_SNAPSHOT_USER=mxadmin MYXTERM_VNC_TEST_PASSWORD=$word \
     "$bin/examples/vnc_snapshot" "$bin/myxterm-vnc-engine" 127.0.0.1 5900 "$RUNNER_TEMP" 10 | tee "$out"
   if grep -q "update 1:" "$out"; then pictures=$((pictures + 1)); else echo "NO PICTURE came"; fi
+}
+
+# What the Mac does after the sign-in: when we say nothing, and when we ask for the screen at once.
+after() { # user
+  for how in wait ask; do
+    echo "--- after the sign-in of $1: $how"
+    MAC_AFTER=$how MAC_USER=$1 MAC_PASSWORD=$word "$bin/examples/mac_sign_in" "$at" | grep -v "^sent \|^received \|^entropy "
+  done
+}
+
+# Lets the Mac's own screen sharing record the screen and send input, as a person would in System Settings. Needs a runner
+# without System Integrity Protection; not tried yet.
+permit() {
+  local db="/Library/Application Support/com.apple.TCC/TCC.db" s
+  csrutil status
+  for s in kTCCServiceScreenCapture kTCCServicePostEvent; do
+    sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version,
+      indirect_object_identifier, flags) VALUES ('$s', 'com.apple.screensharing.agent', 0, 2, 4, 1, 'UNUSED', 0);"
+  done
+  sudo sqlite3 "$db" "SELECT service, auth_value FROM access WHERE client = 'com.apple.screensharing.agent';"
 }
 
 open_port() { for _ in $(seq 20); do nc -z 127.0.0.1 5900 && return 0; sleep 1; done; return 1; }
@@ -68,11 +89,23 @@ if open_port; then
   try "an administrator, Remote Management" mxadmin "$word" 0
   try "an ordinary account, Remote Management" mxplain "$word" 0
   engine
+  after mxadmin
+  echo "=== with permission to record the screen"
+  permit
+  after mxadmin
+  engine
+  me=$(stat -f %Su /dev/console)
+  echo "=== the account at the screen: $me"
+  sudo sysadminctl -resetPasswordFor "$me" -newPassword "$word" 2>&1 | tail -1
+  sudo "$kick" -configure -access -on -users "$me" -privs -all 2>&1 | tail -1
+  after "$me"
 else
   echo "nothing listens on 5900"
 fi
 
 echo "=== what the Mac wrote"
-sudo log show --last 5m --style compact --predicate 'process == "screensharingd"' 2>/dev/null | tail -80
-echo "$good let in, $bad wrong, $pictures of 2 with a picture"
+sudo log show --last 10m --style compact --predicate \
+  'process == "screensharingd" OR process == "ScreensharingAgent" OR (process == "tccd" AND eventMessage CONTAINS "screensharing")' \
+  2>/dev/null | tail -200
+echo "$good let in, $bad wrong, $pictures of 3 with a picture"
 [ "$good" -gt 0 ] && [ "$bad" -eq 0 ]

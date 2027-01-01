@@ -1,12 +1,19 @@
 # What MyXterm sends to a Hyper-V host (VIRT-001, crates/virt/src/hyperv.rs), tried on a real one: a Windows runner has
-# Hyper-V. The machines are made here, without a disk, and gone with the runner. By hand only: run it when that code
-# or the script changes. On a branch before main: push it as try/hyperv.
+# Hyper-V. The machines are made here, without a disk, and gone with the runner. Runs by hand and for
+# a pull request that changes that code or the script; it has no secrets and a token that only reads. On a branch before
+# main: push it as try/hyperv.
 name: hyperv
 
 on:
   workflow_dispatch:
   push:
     branches: ["try/hyperv"]
+  pull_request:
+    paths:
+      - crates/virt/src/hyperv.rs
+      - crates/virt/examples/hyperv.rs
+      - scripts/ci/hyperv-trial.ps1
+      - .github/workflows/hyperv.yml
 
 permissions:
   contents: read
