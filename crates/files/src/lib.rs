@@ -8114,6 +8114,14 @@ mod tests {
             }
         }
 
+        /// Which transfers ask, `n` of them. Two files are looked at at once (`PARALLEL_FILES`), and the one whose look at
+        /// the server ends first asks first: each question names its file, and nobody is promised an order.
+        fn conflicts(&self, n: usize) -> Vec<u64> {
+            let mut ids: Vec<u64> = (0..n).map(|_| self.conflict().0).collect();
+            ids.sort_unstable();
+            ids
+        }
+
         fn skipped(&self) -> u64 {
             match self.next() {
                 Event::TransferSkipped { id, .. } => id,
@@ -8264,8 +8272,7 @@ mod tests {
             .collect();
         let ids = h.files.upload_batch(srcs.clone(), h.remote());
         // Every conflict of the batch is asked (the queue doesn't stop at the first one) …
-        let asked: Vec<u64> = (0..3).map(|_| h.conflict().0).collect();
-        assert_eq!(asked, ids);
+        assert_eq!(h.conflicts(3), ids);
         // … and one answer with "apply to all" settles all of them.
         h.files.resolve(ids[0], ConflictChoice::Skip, true);
         let mut skipped: Vec<u64> = (0..3).map(|_| h.skipped()).collect();
@@ -8273,8 +8280,7 @@ mod tests {
         assert_eq!(skipped, ids);
         // A new batch asks again.
         let ids = h.files.upload_batch(srcs, h.remote());
-        let asked: Vec<u64> = (0..3).map(|_| h.conflict().0).collect();
-        assert_eq!(asked, ids);
+        assert_eq!(h.conflicts(3), ids);
         h.files.resolve(ids[0], ConflictChoice::Overwrite, false);
         h.done();
         h.files.cancel(ids[2]);
@@ -8311,8 +8317,7 @@ mod tests {
                 )
             })
             .collect();
-        let asked: Vec<u64> = (0..3).map(|_| h.conflict().0).collect();
-        assert_eq!(asked, ids);
+        assert_eq!(h.conflicts(3), ids);
         h.files.resolve(ids[0], ConflictChoice::Skip, true);
         let mut skipped: Vec<u64> = (0..3).map(|_| h.skipped()).collect();
         skipped.sort_unstable();

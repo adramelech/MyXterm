@@ -592,13 +592,31 @@ cp "$d/label-$n" "$d/label-$m"
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).expect("chmod");
     }
 
-    /// Folders under the build folder: `/tmp` is open to everybody, which is exactly what is refused.
+    /// The first of `places` that only its owner and root can change, with every folder above it: what the program asks of
+    /// a folder before it does anything in it as root.
+    fn closed_place(places: impl IntoIterator<Item = PathBuf>) -> Option<PathBuf> {
+        let closed = |place: &Path| {
+            let uid = place.metadata()?.uid();
+            for d in place.canonicalize()?.ancestors() {
+                let m = d.metadata()?;
+                if m.mode() & 0o022 != 0 || (m.uid() != 0 && m.uid() != uid) {
+                    return Ok(false);
+                }
+            }
+            std::io::Result::Ok(true)
+        };
+        (places.into_iter()).find(|p| closed(p).unwrap_or(false))
+    }
+
+    /// The build folder. Where the umask is 002 (Debian, Fedora), cargo makes it writable for the group, and the program
+    /// rightly does nothing there: then the home folder. `/tmp` is open to everybody.
     fn folder(tag: &str) -> PathBuf {
-        let dir = std::env::current_exe()
-            .expect("exe")
-            .parent()
-            .expect("dir")
-            .join(format!("mx-root-{tag}-{}", std::process::id()));
+        let exe = std::env::current_exe().expect("exe");
+        let build = exe.parent().expect("dir").to_path_buf();
+        let home = std::env::home_dir();
+        let dir = closed_place([Some(build), home].into_iter().flatten())
+            .expect("the build folder or the home folder, with all above it, writable for its owner only")
+            .join(format!(".mx-root-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for sub in ["bin", "etc", "local"] {
             std::fs::create_dir_all(dir.join(sub)).expect("mkdir");
@@ -613,6 +631,30 @@ cp "$d/label-$n" "$d/label-$m"
         script(&dir.join("bin/stat"), STAT, 0o755);
         script(&dir.join("bin/chcon"), CHCON, 0o755);
         dir
+    }
+
+    #[test]
+    fn a_build_folder_the_group_can_change_is_not_used() {
+        let dir = folder("place");
+        let (build, deps) = (dir.join("build"), dir.join("build/deps"));
+        std::fs::create_dir_all(&deps).expect("mkdir");
+        let mode = |d: &Path, mode| {
+            std::fs::set_permissions(d, std::fs::Permissions::from_mode(mode)).expect("chmod");
+        };
+        let home = dir.join("local");
+        let found = || closed_place([deps.clone(), home.clone()]);
+        for (above, itself, want) in [
+            (0o755, 0o755, &deps),
+            (0o775, 0o755, &home),
+            (0o755, 0o775, &home),
+        ] {
+            mode(&build, above);
+            mode(&deps, itself);
+            assert_eq!(found().as_ref(), Some(want), "{above:o} {itself:o}");
+        }
+        mode(&dir, 0o775);
+        assert_eq!(found(), None);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     impl Rig {
