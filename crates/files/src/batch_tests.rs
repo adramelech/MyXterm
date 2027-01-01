@@ -386,6 +386,14 @@ fn a_folder_of_small_files_arrives_in_one_stream() {
         let meta = |root: PathBuf| std::fs::metadata(root.join(rel)).expect("meta");
         let (a, b) = (meta(r.remote()), meta(r.local()));
         assert_eq!(mtime_secs(&a), mtime_secs(&b), "{rel}");
+        #[cfg(unix)]
+        {
+            // Not simply equal: a download never gets the write permission of others, whatever the umask made here.
+            let mode = |m| std::os::unix::fs::PermissionsExt::mode(&m) & 0o777;
+            let want = crate::local_mode(Some(mode(a.permissions())));
+            assert_eq!(mode(b.permissions()), want, "{rel}");
+        }
+        #[cfg(not(unix))]
         assert_eq!(a.permissions(), b.permissions(), "{rel}");
     }
     // The bytes are safe before the names, and the names before the result (M8).
