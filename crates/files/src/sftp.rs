@@ -52,9 +52,9 @@ pub(crate) struct SftpFs<'a> {
     root: Option<crate::root::AsRoot>,
     /// How a new file is closed to everybody else; learned from the first one.
     closes: std::cell::Cell<Closes>,
-    /// Folders in which the server changes no modes, as in one mounted from another system: what is private at the end is
-    /// created that way there. Says nothing about other folders (review 1.0.2 S2).
-    fixed_modes: std::cell::RefCell<std::collections::HashSet<String>>,
+    /// Whether the server changes modes in a folder: in one mounted from another system it may not, and what is private at
+    /// the end is created that way there. One folder says nothing about another (review 1.0.2 S2).
+    takes_modes: std::cell::RefCell<std::collections::HashMap<String, bool>>,
     /// Commands may run beside it.
     commands: bool,
 }
@@ -74,7 +74,7 @@ impl<'a> SftpFs<'a> {
             helpers: tokio::sync::Semaphore::new(HELPERS as usize),
             root: None,
             closes: std::cell::Cell::new(Closes::Unknown),
-            fixed_modes: Default::default(),
+            takes_modes: Default::default(),
             commands: true,
         }
     }
@@ -123,8 +123,8 @@ enum Closes {
     Afterwards,
 }
 
-/// Folders remembered in [`SftpFs::fixed_modes`]. Forgotten ones are only asked about again.
-const FIXED_MODES: usize = 1000;
+/// Folders remembered in [`SftpFs::takes_modes`]. Forgotten ones are only asked about again.
+const FOLDERS: usize = 1000;
 
 fn only_mode(mode: u32) -> Metadata {
     let mut attrs = Metadata::empty();
@@ -445,21 +445,26 @@ impl RemoteFs for SftpFs<'_> {
 
     async fn create_temp(&self, path: &str, mode: Option<u32>) -> Result<File, FsError> {
         let dir = crate::parent_remote(path);
-        if mode.is_none() || self.fixed_modes.borrow().contains(&dir) {
+        let known = self.takes_modes.borrow().get(&dir).copied();
+        if mode.is_none() || known == Some(false) {
             return self.create_new(path, mode).await;
         }
         let mut handle = self.create_new(path, Some(PRIVATE)).await?;
-        if self.closes.get() == Closes::AtOnce || self.close_to_others(&handle).await? {
+        if known == Some(true) && self.closes.get() == Closes::AtOnce {
+            return Ok(handle);
+        }
+        let takes = self.close_to_others(&handle).await?;
+        {
+            let mut known = self.takes_modes.borrow_mut();
+            if known.len() >= FOLDERS {
+                known.clear();
+            }
+            known.insert(dir, takes);
+        }
+        if takes {
             return Ok(handle);
         }
         // It could never get its own mode: as private as it will be, from the start.
-        {
-            let mut known = self.fixed_modes.borrow_mut();
-            if known.len() >= FIXED_MODES {
-                known.clear();
-            }
-            known.insert(dir);
-        }
         self.abort(&mut handle).await;
         // By name, as SFTP has no way to remove an open file: the name is ours, random and made a moment ago. Only a
         // server that ignores the exclusive create could have another file there.
@@ -493,8 +498,8 @@ impl RemoteFs for SftpFs<'_> {
             o.gid = Some(gid);
             let _ = self.asked(handle.set_metadata(o)).await;
         }
-        let fixed = (self.fixed_modes.borrow()).contains(&crate::parent_remote(path));
-        let mode = seal.mode.filter(|_| !fixed);
+        let takes = self.takes_modes.borrow().get(&crate::parent_remote(path)) != Some(&false);
+        let mode = seal.mode.filter(|_| takes);
         let sealed = self.set_times_and_mode(handle, seal.mtime, mode).await?;
         // fsync@openssh.com where offered (russh-sftp skips it when not); a real fsync error fails the transfer.
         let synced = self.asked(handle.sync_all()).await;
@@ -789,21 +794,29 @@ mod tests {
             true => Mood::Refuses,
             false => Mood::Does,
         };
-        with_moody_server("mounted", "", mood, async |fs, dir| {
-            let (mounted, home) = (dir.join("mounted"), dir.join("home"));
-            for d in [&mounted, &home] {
-                std::fs::create_dir(d).expect("mkdir");
-            }
-            for name in ["first", "second"] {
-                // As the server makes it, umask 022, from the start: no later change would work.
-                let (meanwhile, end, sealed) = uploaded(fs, &mounted.join(name), 0o664).await;
-                assert_eq!((meanwhile, end), (0o644, 0o644), "{name}");
-                assert_eq!(sealed, Sealed::default(), "nothing to say about");
-                let (meanwhile, end, sealed) = uploaded(fs, &home.join(name), 0o664).await;
-                assert_eq!((meanwhile, end), (0o600, 0o664), "{name}");
-                assert!(sealed.times && !sealed.kept_private);
-            }
-        });
+        // Whichever comes first.
+        for order in [[true, false, false, true], [false, true, true, false]] {
+            with_moody_server("mounted", "", mood, async |fs, dir| {
+                let (mounted, home) = (dir.join("mounted"), dir.join("home"));
+                for d in [&mounted, &home] {
+                    std::fs::create_dir(d).expect("mkdir");
+                }
+                for (i, in_mounted) in order.into_iter().enumerate() {
+                    let name = i.to_string();
+                    if in_mounted {
+                        // As the server makes it, umask 022, from the start: no later change would work.
+                        let (meanwhile, end, sealed) =
+                            uploaded(fs, &mounted.join(name), 0o664).await;
+                        assert_eq!((meanwhile, end), (0o644, 0o644), "{order:?} {i}");
+                        assert_eq!(sealed, Sealed::default(), "nothing to say about");
+                    } else {
+                        let (meanwhile, end, sealed) = uploaded(fs, &home.join(name), 0o664).await;
+                        assert_eq!((meanwhile, end), (0o600, 0o664), "{order:?} {i}");
+                        assert!(sealed.times && !sealed.kept_private);
+                    }
+                }
+            });
+        }
     }
 
     /// Review 1.0.2 S3.
@@ -882,7 +895,8 @@ mod tests {
                 let name = path.to_str().expect("name");
                 let mut f = fs.create_temp(name, Some(mode)).await.expect("create");
                 assert_eq!(mode_of(&path), mode);
-                assert!(fs.fixed_modes.borrow().contains(dir.to_str().expect("dir")));
+                let dir = dir.to_str().expect("dir");
+                assert_eq!(fs.takes_modes.borrow().get(dir), Some(&false));
                 f.write_all(b"text").await.expect("write");
                 let seal = Seal {
                     mode: Some(mode),
