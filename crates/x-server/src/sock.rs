@@ -6,7 +6,7 @@
 //! with [`take`] and never with `read`.
 
 use rustix::io::Errno;
-use rustix::net::{RecvAncillaryBuffer, RecvFlags, ReturnFlags, recvmsg};
+use rustix::net::{RecvAncillaryBuffer, RecvFlags, RecvMsg, ReturnFlags, recvmsg};
 use std::io::{self, IoSliceMut};
 use std::mem::MaybeUninit;
 use std::os::fd::AsFd;
@@ -19,17 +19,33 @@ use tokio::net::UnixStream;
 /// More than one message can carry (macOS takes 254 descriptors in one, Linux 253).
 const SPACE: usize = 8192;
 
+/// A program that another thread starts in the moment before they are closed doesn't get them either.
+#[cfg(not(target_vendor = "apple"))]
+const FLAGS: RecvFlags = RecvFlags::CMSG_CLOEXEC;
+/// macOS has no such flag.
+#[cfg(target_vendor = "apple")]
+const FLAGS: RecvFlags = RecvFlags::empty();
+
+/// One message and the descriptors that come along with it.
+fn receive(
+    from: impl AsFd,
+    buf: &mut [u8],
+    rights: &mut RecvAncillaryBuffer<'_>,
+) -> io::Result<RecvMsg> {
+    loop {
+        let mut to = [IoSliceMut::new(buf)];
+        match recvmsg(&from, &mut to, rights, FLAGS) {
+            Err(Errno::INTR) => {}
+            r => return Ok(r?),
+        }
+    }
+}
+
 /// `read`, but descriptors that come along are closed at once.
 pub fn take(from: impl AsFd, buf: &mut [u8]) -> io::Result<usize> {
     let mut space = [MaybeUninit::uninit(); SPACE];
     let mut rights = RecvAncillaryBuffer::new(&mut space);
-    let got = loop {
-        let mut to = [IoSliceMut::new(buf)];
-        match recvmsg(&from, &mut to, &mut rights, RecvFlags::empty()) {
-            Err(Errno::INTR) => {}
-            r => break r?,
-        }
-    };
+    let got = receive(from, buf, &mut rights)?;
     rights.drain().for_each(drop);
     match got.flags.contains(ReturnFlags::CTRUNC) {
         true => Err(io::ErrorKind::InvalidData.into()),
@@ -127,6 +143,29 @@ mod tests {
         all_closed(&mut far);
         drop(theirs);
         assert_eq!(take(&ours, &mut [0; 9]).unwrap(), 0);
+    }
+
+    /// Between the read and the close another thread may start a program, which must not inherit them.
+    #[cfg(not(target_vendor = "apple"))]
+    #[test]
+    fn what_comes_along_is_not_for_programs_started_meanwhile() {
+        use rustix::io::{FdFlags, fcntl_getfd};
+        use rustix::net::RecvAncillaryMessage;
+        let (theirs, ours) = Socket::pair().unwrap();
+        send(&theirs, &ours, 3);
+        let mut space = [MaybeUninit::uninit(); SPACE];
+        let mut rights = RecvAncillaryBuffer::new(&mut space);
+        receive(&ours, &mut [0; 9], &mut rights).unwrap();
+        let mut came = 0;
+        for m in rights.drain() {
+            if let RecvAncillaryMessage::ScmRights(fds) = m {
+                for fd in fds {
+                    assert!(fcntl_getfd(&fd).unwrap().contains(FdFlags::CLOEXEC));
+                    came += 1;
+                }
+            }
+        }
+        assert_eq!(came, 3);
     }
 
     #[tokio::test]
