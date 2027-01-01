@@ -222,6 +222,15 @@ jobs:
           path: THIRD_PARTY_LICENSES.md
           retention-days: 7
           if-no-files-found: error
+      # The list of parts (SBOM) for tools that look for known vulnerabilities; job draft-release attaches it.
+      - name: List of parts (CycloneDX)
+        run: python3 scripts/release/sbom.py "myxterm-v${MYXTERM_VERSION}.cdx.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: "*.cdx.json"
+          retention-days: 7
+          if-no-files-found: error
 
   # MyXterm's X server for Windows (SSH-018): X.Org's sources, each checked against its pinned SHA-256, with our patches
   # (packaging/windows/x-server). They are compiled in a container that sees two folders and no secret. The app that is
@@ -1777,11 +1786,17 @@ jobs:
           path: dist
           merge-multiple: true
           skip-decompress: true
-      # Job checksums attests every file in SHA256SUMS; the Store package is not one of them but is attached to the
-      # release too, so it gets its own provenance (RC1/RC2: `gh attestation verify` on it answered 404).
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: dist
+      # Job checksums attests every file in SHA256SUMS; the Store package and the list of parts are not among them but
+      # are attached to the release too, so they get their own provenance (RC1/RC2: `gh attestation verify` answered 404).
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/*-store.msix
+          subject-path: |
+            dist/*-store.msix
+            dist/*.cdx.json
       # The release body starts with what is new: CHANGELOG.md's section for this version (else its Unreleased
       # section), read from the tagged commit. Only these two files are checked out, into src/, without credentials.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
