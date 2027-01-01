@@ -6,9 +6,10 @@ version, licence and checksum, and the sources of the parts that are not crates.
 
 The crates come from `cargo metadata` (the same lock files as the build, no dev dependencies), for all systems at once.
 """
-import json, os, re, subprocess, sys, tomllib
+import hashlib, json, os, re, subprocess, sys, tomllib
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
 # (manifest, packages that ship, features of the release build)
@@ -19,6 +20,34 @@ PROGRAMS = [
 ]
 SOURCES = ["packaging/windows/x-server/sources.txt", "packaging/windows/unix-tools/sources.txt"]
 COMPILERS = {"go"}  # builds a part, isn't in it
+# Crates in this repository that are a release from crates.io with a change of ours or of upstream's. An advisory for the
+# release is one for them, so they keep its package URL.
+PATCHED = {"russh", "ironrdp-connector", "ironrdp-dvc"}
+RUSSH = re.search(r"^RUSSH_CRATE_SHA256=(\w{64})$", (ROOT / "scripts/vendor/russh.env").read_text(encoding="utf-8"), re.M)[1]
+
+
+def local(package, c):
+    """A crate out of this repository. Nobody finds it on crates.io, whatever its name."""
+    folder = Path(package["manifest_path"]).parent
+    where = folder.relative_to(ROOT).as_posix()
+    c["properties"] = [{"name": "myxterm:path", "value": where}]
+    patch = folder / "myxterm.patch"
+    if patch.exists():
+        digest = hashlib.sha256(patch.read_bytes()).hexdigest()
+        c["pedigree"] = {
+            "patches": [{"type": "unofficial", "diff": {"url": f"{where}/{patch.name}"}}],
+            "notes": f"Changed by the MyXterm project: {where}/{patch.name}, SHA-256 {digest}",
+        }
+    elif c["name"] in PATCHED:
+        c["pedigree"] = {"notes": f"Not the published crate: see {where}"}
+    if c["name"] in PATCHED:
+        release = {k: c[k] for k in ("type", "name", "version", "purl")}
+        if c["name"] == "russh":
+            release["hashes"] = [{"alg": "SHA-256", "content": RUSSH}]
+        c["pedigree"]["ancestors"] = [release]
+    else:
+        del c["purl"]
+        c["bom-ref"] = f"myxterm:{where}"
 
 
 def crates(manifest, ship, features):
@@ -50,6 +79,13 @@ def crates(manifest, ship, features):
             c["hashes"] = [{"alg": "SHA-256", "content": sums[p["name"], p["version"]]}]
         if p.get("repository"):
             c["externalReferences"] = [{"type": "vcs", "url": p["repository"]}]
+        source = p["source"] or ""
+        if not source:
+            local(p, c)
+        elif source.startswith("git+"):
+            # A commit, not the release of that number.
+            url, commit = source.split("#")
+            c["purl"] += f"?vcs_url={quote(url.split('?')[0] + '@' + commit, safe='')}"
         yield c
 
 
@@ -73,13 +109,19 @@ def sources(file):
 
 
 def main(out):
-    parts = {}
+    parts, n = {}, set()
     for manifest, ship, features in PROGRAMS:
         if (ROOT / manifest).exists():
-            parts |= {c["bom-ref"]: c for c in crates(manifest, ship, features)}
+            found = list(crates(manifest, ship, features))
+            n |= {c["bom-ref"] for c in found}
+            parts |= {c["bom-ref"]: c for c in found}
     for file in SOURCES:
         if (ROOT / file).exists():
             parts |= {c["bom-ref"]: c for c in sources(file)}
+    for c in parts.values():
+        # Who reads the list takes such a part for the published crate.
+        if c.get("purl", "").startswith("pkg:cargo/") and not ("hashes" in c or "vcs_url=" in c["purl"] or "pedigree" in c):
+            sys.exit(f"sbom: {c['name']} {c['version']} looks like a crate from crates.io and isn't one")
     version = os.environ.get("MYXTERM_VERSION") or "0.0.0-dev"
     app = {
         "type": "application", "bom-ref": "myxterm", "name": "MyXterm", "version": version,
@@ -97,9 +139,8 @@ def main(out):
         "components": [parts[k] for k in sorted(parts)],
     }
     Path(out).write_text(json.dumps(bom, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    n = sum(k.startswith("pkg:cargo/") for k in parts)
-    print(f"{out}: {n} crates, {len(parts) - n} other sources")
-    if n < 300:
+    print(f"{out}: {len(n)} crates, {len(parts) - len(n)} other sources")
+    if len(n) < 300:
         sys.exit("sbom: too few crates, something is missing")
 
 
