@@ -53,16 +53,29 @@ This is the simulated line and the fake server of the tests, with a clock of its
 when nothing was confirmed for a second: at 10 % loss 3 of 9 were cut off. Now a paste waits, and ends only after 6.5 s without a
 confirmation. Real servers, with the original client beside ours: job `mosh-interop`.
 
-Not measured: the app itself with Mosh tabs, drawing in the window, a real network, a battery. Linux: `mosh-cost` in
-GitHub Actions; its numbers aren't in this file.
+Not measured: the app itself with Mosh tabs, drawing in the window, a real network, a battery. Linux and Windows:
+shared machines of GitHub only, below.
 
-## Windows, on a shared machine of GitHub (windows-2025, `mosh-cost`, commit f51046298, one run)
+## Windows, on a shared machine of GitHub (windows-2025, `mosh-cost`, two runs)
 
 | | |
 |---|---|
 | Idle, 1 / 10 / 100 tabs, 30 s | 0.000 / 0.053 / **0.720 %** of a core; 0.33 / 3.40 / 33.79 turns a second |
-| 100 tabs without a host | 0.544 % in the first minute, 0.051 % from the fourth |
-| Memory of a tab of 200 x 50 | 3.7 MiB (10 tabs), 3.1 MiB (100 tabs) |
+| The same, second run, 100 tabs | **0.723 %** |
+| 100 tabs without a host | 0.544 % in the first minute, 0.051 % from the fourth; second run 0.363 % and 0.078 % |
+| Memory of a tab of 200 x 50 | 3.7 MiB (10 tabs), 3.1 MiB (100 tabs); second run 3.2 and 3.1 MiB |
 | A whole new screen, p50 / p99 | 80 x 24: 29 / 54 µs; 200 x 50: 119 / 161 µs; 500 x 200: 1.13 / 1.35 ms |
 
 100 idle tabs are over the 0.5 % of the budget there. Not measured on a real PC: that is a hand test.
+
+## Linux, on a shared machine of GitHub (ubuntu-24.04, `mosh-cost`, commit 7a7d40cf4, one run)
+
+| | |
+|---|---|
+| Idle, 1 / 10 / 100 tabs, 30 s | 0.005 / 0.035 / 0.299 % of a core |
+| 100 tabs without a host | 0.261 % in the first minute, 0.044 % from the fourth |
+| Memory of a tab of 200 x 50 | 756 KiB (10 tabs), 960 KiB (100 tabs) |
+| A whole new screen, p50 / p99 | 80 x 24: 23 / 35 µs; 200 x 50: 89 / 124 µs; 500 x 200: 0.91 / 1.10 ms |
+
+The paste table is the same on all three systems: 9 of 9 whole in every row. All numbers in this file are from before the second
+code review's changes; those should add no packet and no timer to an idle tab, but it wasn't measured again.
