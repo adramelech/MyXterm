@@ -77,7 +77,8 @@ Off at first. **Settings > Files > Keep drafts of unsaved text** has **Never**, 
 - A password inside an ordinary configuration file isn't recognised. Its draft is encrypted like the others.
 - A draft is only offered for the same path on the same server: same account and address, same jump hosts, same host keys on the way. The
   card says where it was typed. Settings lists all that are left, with **Copy** and **Delete**, also for servers you can't reach any
-  more. **Copy** asks first for a text of a production server, of one without an environment, or with a secret in it.
+  more. **Copy** asks first for a text of a production server, of one without an environment, or with a secret in it; such a text leaves
+  the clipboard after a minute.
 - **"… can't be read on this computer"** in Settings: the key isn't in the keychain any more, or a draft is damaged. No new drafts are
   kept while the key is missing; **Delete** ends that.
 

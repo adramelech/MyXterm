@@ -373,7 +373,8 @@ fn is_delicate(d: &Draft) -> bool {
         || myxterm_drafts::text_is_secret(&d.text)
 }
 
-/// Its text to the clipboard; one of a production server or with a secret after a second press.
+/// Its text to the clipboard; one of a production server or with a secret after a second press, and
+/// then as a password is copied: out of the clipboard's history, and gone after a minute.
 pub(crate) fn copy(id: &Id, cx: &mut App) {
     let Some(store) = reader(cx) else { return };
     let id = id.clone();
@@ -382,18 +383,22 @@ pub(crate) fn copy(id: &Id, cx: &mut App) {
         let id = id.clone();
         async move {
             let d = store.get(&id)?;
-            let asks = !sure && is_delicate(&d);
-            Ok::<_, myxterm_drafts::Error>((d, asks))
+            let delicate = is_delicate(&d);
+            Ok::<_, myxterm_drafts::Error>((d, delicate))
         }
     });
     cx.spawn(async move |cx| {
         let draft = work.await;
         cx.update(|cx| {
             let (note, copying) = match draft {
-                Ok((_, true)) => (
+                Ok((_, true)) if !sure => (
                     tr!(safety, "This text looks like a secret, or its server is or may be a production one. The clipboard shows it to other programs, and maybe to other computers. Press Copy again to copy it.").into(),
                     Some(id),
                 ),
+                Ok((d, true)) => {
+                    let done = crate::secret_copy::copy(&d.text, cx);
+                    (crate::secret_copy::words(done).into(), None)
+                }
                 Ok((d, false)) => {
                     cx.write_to_clipboard(gpui::ClipboardItem::new_string(d.text.to_string()));
                     let note = tr!(
