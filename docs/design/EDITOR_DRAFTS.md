@@ -1,6 +1,7 @@
 # Drafts of unsaved text in the editor (EDIT-103)
 
-Status: written, off by default. First security review done, its findings are worked in below; **not merged before the second look**. Code: `crates/drafts` (cipher, files, rules),
+Status: written, off by default. Security review done, its findings are worked in below;
+its second look on 2 January 2027 agreed to the merge. Code: `crates/drafts` (cipher, files, rules),
 `crates/editor` (`Buffer::draft`, `with_draft`), `apps/desktop/src/drafts.rs`, `editor_drafts.rs`.
 
 ## What for
@@ -21,7 +22,7 @@ data, so everything here is about keeping as little of it as possible, for as sh
   with XChaCha20-Poly1305 and a new random nonce each time. The size says the length to 4 KiB, the date says when.
 - The setting may roam or come from a backup; the folder doesn't, and it is only made by a choice in Settings. A start with drafts
   on and no folder keeps none and says so.
-- The key is random, one per computer account, in the system's keychain and nowhere else. No new one is made while drafts of a lost one
+- The key is random, one for each folder (so for each profile), in the system's keychain and nowhere else. No new one is made while drafts of a lost one
   are there: Settings says how many can't be read, with Delete. Without a keychain there are no drafts, and Settings says why. There is no fallback. In portable mode there are none: the key would stay behind on somebody's computer.
 - Backups, sync, teams and exports don't include the folder. Backups of the whole computer do; without the keychain they are useless.
 - **Not protected against**: a program that runs as the same person while they are signed in can ask the keychain too, as for saved
@@ -71,13 +72,13 @@ like the others.
   environment. A draft that fits no server any more is still in Settings, with Copy.
 - Copy asks first when the text looks like a secret, or its server is PROD or has no environment.
 - "Put the text in" changes the text in the tab only, as one step that can be undone, in the draft's encoding. The card says when the
-  file changed since. Saving goes through the usual check, conflict question and PROD confirmation.
+  file changed since, also for a draft of a text that was put in over a changed file and never saved. Saving goes through the usual check, conflict question and PROD confirmation.
 - The old draft stays until the text is saved, or the tab is closed with it.
 - Two MyXterms on one profile don't see each other's: each run holds a lock.
 
 ## Left for later
 
-- One key per account: two profiles share it, and it outlives a deleted draft until drafts are switched off. A key per run would end both.
+- The key outlives a deleted draft until drafts are switched off. A key per run would end that.
 - The time and the bytes written while typing in a text of 1 to 5 MiB aren't measured.
 - A list read once at the start: a draft deleted in another MyXterm is still offered here, and putting it in fails with a message.
 - With an app lock, the list, the card and Copy belong behind it.

@@ -4,7 +4,7 @@
 //! - **Nothing in plain text.** A draft is encrypted in memory and only then written; so is its temporary file. The cipher is
 //!   XChaCha20-Poly1305 with a new random nonce each time, as in the vault file. The file's name says nothing, and its size
 //!   only says how long the text is, to 4 KiB.
-//! - **The key** is random and in the system's keychain, nowhere else. Without a keychain there are no drafts. Switching
+//! - **The key** is random, one for each folder of drafts, and in the system's keychain, nowhere else. Without a keychain there are no drafts. Switching
 //!   drafts off deletes the files and then the key. No new key is made while drafts of an older one are there.
 //! - **Which server** a text belongs to is in the encrypted part: the address, the way there, and every host key on it. It is
 //!   only offered for a file on the same one ([`Whose::same`]).
@@ -86,6 +86,8 @@ pub struct About {
     pub encoding: String,
     /// The SHA-256 of the file the text was made from, in hex.
     pub base: String,
+    /// The text was typed over an older file than `base`: it came from a draft, and the file had changed since that one.
+    pub older: bool,
     /// When it was written, in seconds since 1970.
     pub at: u64,
 }

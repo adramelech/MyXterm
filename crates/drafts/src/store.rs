@@ -130,13 +130,13 @@ fn names(dir: &Path) -> io::Result<Vec<String>> {
 
 /// The key for `dir`. A new one only while there are no drafts: over those of a lost one it would hide that they are lost.
 pub fn key_for(dir: &Path, keychain: &dyn SecretStore) -> Result<Key, Error> {
-    if let Some(key) = Key::get(keychain)? {
+    if let Some(key) = Key::get(keychain, dir)? {
         return Ok(key);
     }
     if names(dir)?.iter().any(|n| n.ends_with(DRAFT)) {
         return Err(Error::NoKey);
     }
-    Key::get_or_make(keychain)
+    Key::get_or_make(keychain, dir)
 }
 
 /// Which drafts other runs than `own` have in `dir`. Deletes nothing.
@@ -393,6 +393,7 @@ mod tests {
             environment: None,
             encoding: "UTF-8".into(),
             base: String::new(),
+            older: false,
             at,
         }
     }
@@ -405,7 +406,7 @@ mod tests {
         }
 
         fn store(&self) -> Store {
-            let key = Key::get_or_make(&self.1).expect("key");
+            let key = Key::get_or_make(&self.1, &self.dir()).expect("key");
             Store::open(&self.dir(), key).expect("opens")
         }
 
@@ -480,7 +481,7 @@ mod tests {
         std::fs::write(p.dir().join("note.txt"), b"mine").expect("write");
         let other = Store::open(
             &p.dir(),
-            Key::get_or_make(&MemoryStore::new()).expect("key"),
+            Key::get_or_make(&MemoryStore::new(), &p.dir()).expect("key"),
         );
         let other = other.expect("opens");
         let real = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH);
@@ -514,9 +515,9 @@ mod tests {
         a.put(&a.id(), &about("/a", NOW), "x").expect("put");
         drop(a);
         assert!(key_for(&p.dir(), &p.1).is_ok());
-        Key::forget(&p.1).expect("gone");
+        Key::forget(&p.1, &p.dir()).expect("gone");
         assert!(matches!(key_for(&p.dir(), &p.1), Err(Error::NoKey)));
-        assert!(Key::get(&p.1).expect("asked").is_none());
+        assert!(Key::get(&p.1, &p.dir()).expect("asked").is_none());
         let o = others(&p.dir(), None).expect("others");
         remove(&p.dir(), &o.ended).expect("removed");
         assert!(key_for(&p.dir(), &p.1).is_ok());
@@ -552,14 +553,14 @@ mod tests {
         let real = p.0.path().join("elsewhere");
         std::fs::create_dir(&real).expect("dir");
         std::os::unix::fs::symlink(&real, p.dir()).expect("link");
-        let key = Key::get_or_make(&p.1).expect("key");
+        let key = Key::get_or_make(&p.1, &p.dir()).expect("key");
         assert!(Store::open(&p.dir(), key).is_err());
     }
 
     fn other_key(p: &Place) -> Store {
         Store::open(
             &p.dir(),
-            Key::get_or_make(&MemoryStore::new()).expect("key"),
+            Key::get_or_make(&MemoryStore::new(), &p.dir()).expect("key"),
         )
         .expect("opens")
     }

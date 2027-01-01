@@ -931,7 +931,7 @@ mod drafts_kept {
         base: &str,
     ) {
         use myxterm_drafts::{About, Key, Store, Whose};
-        let key_of = Key::get_or_make(&*chain()).expect("key");
+        let key_of = Key::get_or_make(&*chain(), &dir.path().join("drafts")).expect("key");
         let s = Store::open(&dir.path().join("drafts"), key_of).expect("opens");
         let about = About {
             whose: Whose::Server {
@@ -944,6 +944,7 @@ mod drafts_kept {
             environment: Some("Test".into()),
             encoding: "UTF-8".into(),
             base: base.into(),
+            older: false,
             at: drafts::now() - 60,
         };
         s.put(&s.id(), &about, "lost and found\n").expect("put");
@@ -997,6 +998,52 @@ mod drafts_kept {
         assert_eq!(files(&dir), 2);
     }
 
+    /// The colleague's version is on the server: only the card says that the text doesn't have it.
+    #[gpui::test]
+    fn a_draft_put_in_over_a_changed_file_still_says_so_after_the_next_crash(
+        cx: &mut TestAppContext,
+    ) {
+        let changed = |o: &Open| {
+            let lines = o.v.read_with(o.cx, |v, _| v.draft_lines()).expect("a card");
+            lines.iter().any(|l| l.contains("has changed since"))
+        };
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "of an older file");
+        for round in 1..=2 {
+            let mut o = open_at(cx, None, PATH, b"theirs\n");
+            assert!(changed(&o), "round {round}");
+            o.click("editor-draft-in");
+            o.cx.simulate_input("more ");
+            o.wait(3);
+            assert_eq!(files(&dir), round + 1);
+            // The next crash: the folder as it is now.
+            let kept = tempfile::tempdir().expect("dir");
+            let all = std::fs::read_dir(dir.path().join("drafts")).expect("dir");
+            for e in all {
+                let e = e.expect("entry");
+                std::fs::copy(e.path(), kept.path().join(e.file_name())).expect("copy");
+            }
+            o.cx.update(|w, _| w.remove_window());
+            drop(o);
+            cx.update(|_| {});
+            cx.run_until_parked();
+            cx.update(|cx| cx.remove_global::<drafts::Drafts>());
+            std::fs::create_dir_all(dir.path().join("drafts")).expect("dir");
+            for e in std::fs::read_dir(kept.path()).expect("dir") {
+                let e = e.expect("entry");
+                std::fs::copy(e.path(), dir.path().join("drafts").join(e.file_name()))
+                    .expect("copy");
+            }
+            again(cx, Keep::Always, &dir);
+        }
+        // Saved: the file has the text now, and what is typed then is typed over it.
+        let mut o = open_at(cx, None, PATH, b"theirs\n");
+        o.click("editor-draft-in");
+        o.save();
+        o.saved();
+        assert!(o.v.read_with(o.cx, |v, _| !v.drafting.older));
+    }
+
     #[gpui::test]
     fn a_put_in_text_that_becomes_a_secret_loses_its_draft(cx: &mut TestAppContext) {
         let dir = tempfile::tempdir().expect("dir");
@@ -1012,8 +1059,8 @@ mod drafts_kept {
         assert!(o.sees("editor-draft"), "and it says so");
     }
 
-    fn has_key() -> bool {
-        let key = myxterm_drafts::Key::get(&*chain());
+    fn has_key(dir: &tempfile::TempDir) -> bool {
+        let key = myxterm_drafts::Key::get(&*chain(), &dir.path().join("drafts"));
         key.expect("keychain").is_some()
     }
 
@@ -1024,7 +1071,7 @@ mod drafts_kept {
         crashed(cx, &dir, "key-1", "");
         again(cx, Keep::Never, &dir);
         assert_eq!((files(&dir), cx.update(|cx| drafts::told(cx))), (1, 1));
-        assert!(has_key());
+        assert!(has_key(&dir));
         let mut o = open_at(cx, None, PATH, b"a\n");
         o.click("editor-draft-in");
         assert_eq!(o.text(), "lost and found\n");
@@ -1033,7 +1080,7 @@ mod drafts_kept {
         o.save();
         o.saved();
         assert!(!dir.path().join("drafts").exists(), "the last one is gone");
-        assert!(!has_key());
+        assert!(!has_key(&dir));
     }
 
     #[gpui::test]
@@ -1042,7 +1089,7 @@ mod drafts_kept {
         crashed(cx, &dir, "key-1", "");
         cx.update(drafts::delete_all);
         cx.run_until_parked();
-        assert!(!dir.path().join("drafts").exists() && !has_key());
+        assert!(!dir.path().join("drafts").exists() && !has_key(&dir));
         assert_eq!(cx.update(|cx| drafts::keep(cx)), Keep::Never);
     }
 
@@ -1054,7 +1101,7 @@ mod drafts_kept {
         let place = Some(at.clone());
         cx.update(|cx| drafts::start_in(Keep::Always, place, chain, cx));
         cx.run_until_parked();
-        assert!(!at.exists() && !has_key());
+        assert!(!at.exists() && !has_key(&dir));
         assert!(cx.update(|cx| drafts::note(cx).is_some()));
         assert!(cx.update(|cx| drafts::choose(Keep::Always, cx)));
         cx.run_until_parked();
@@ -1065,15 +1112,15 @@ mod drafts_kept {
     fn drafts_whose_key_is_lost_are_told(cx: &mut TestAppContext) {
         let dir = tempfile::tempdir().expect("dir");
         crashed(cx, &dir, "key-1", "");
-        myxterm_drafts::Key::forget(&*chain()).expect("gone");
+        myxterm_drafts::Key::forget(&*chain(), &dir.path().join("drafts")).expect("gone");
         again(cx, Keep::Always, &dir);
         assert_eq!(cx.update(|cx| drafts::unread(cx)), 1);
-        assert!(!has_key(), "no new one over them");
+        assert!(!has_key(&dir), "no new one over them");
         assert!(cx.update(|cx| drafts::store(cx).is_none()));
         cx.update(drafts::delete_unread);
         cx.run_until_parked();
         assert_eq!(files(&dir), 0);
-        assert!(has_key() && cx.update(|cx| drafts::store(cx).is_some()));
+        assert!(has_key(&dir) && cx.update(|cx| drafts::store(cx).is_some()));
     }
 
     #[gpui::test]

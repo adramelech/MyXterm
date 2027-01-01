@@ -7,6 +7,8 @@ use crate::{About, Draft, Error, MAX_TEXT};
 use chacha20poly1305::aead::{Aead, KeyInit, Payload};
 use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 use myxterm_vault::{Secret, SecretStore};
+use sha2::{Digest, Sha256};
+use std::path::Path;
 use zeroize::Zeroizing;
 
 const MAGIC: &[u8; 8] = b"MYXDRAFT";
@@ -18,8 +20,16 @@ const PAD: usize = 4096;
 const MAX_ABOUT: usize = 64 << 10;
 /// The longest file.
 pub(crate) const MAX_FILE: usize = HEAD + 8 + MAX_ABOUT + MAX_TEXT + PAD + 16;
-/// The key's name in the keychain.
+/// The key's name in the keychain is this and a hash of the folder.
 const ID: &str = "editor-drafts";
+
+/// One key for each folder: two profiles of one account never forget each other's. By the path as it is given: what it leads to
+/// can't be asked before the folder is made.
+fn id_of(dir: &Path) -> String {
+    let hash = Sha256::digest(dir.as_os_str().as_encoded_bytes());
+    let hex: String = hash[..16].iter().map(|b| format!("{b:02x}")).collect();
+    format!("{ID}-{hex}")
+}
 
 /// Wiped when dropped.
 pub struct Key(Box<Zeroizing<[u8; 32]>>);
@@ -31,9 +41,9 @@ impl std::fmt::Debug for Key {
 }
 
 impl Key {
-    /// The key of this computer, if there is one.
-    pub fn get(keychain: &dyn SecretStore) -> Result<Option<Key>, Error> {
-        let Some(s) = keychain.get(ID).map_err(Error::Keychain)? else {
+    /// The key of the drafts in `dir`, if there is one.
+    pub fn get(keychain: &dyn SecretStore, dir: &Path) -> Result<Option<Key>, Error> {
+        let Some(s) = keychain.get(&id_of(dir)).map_err(Error::Keychain)? else {
             return Ok(None);
         };
         if s.len() != 32 {
@@ -44,22 +54,25 @@ impl Key {
         Ok(Some(Key(key)))
     }
 
-    /// The key of this computer; a new one if there is none. It is read back: what the keychain didn't keep would make every
+    /// The key of the drafts in `dir`; a new one if there is none. It is read back: what the keychain didn't keep would make every
     /// draft unreadable.
-    pub fn get_or_make(keychain: &dyn SecretStore) -> Result<Key, Error> {
-        if let Some(k) = Key::get(keychain)? {
+    pub fn get_or_make(keychain: &dyn SecretStore, dir: &Path) -> Result<Key, Error> {
+        if let Some(k) = Key::get(keychain, dir)? {
             return Ok(k);
         }
         let mut new = Zeroizing::new([0; 32]);
         getrandom::fill(&mut new[..]).map_err(|_| Error::Random)?;
-        (keychain.set(ID, &Secret::from_slice(&new[..]))).map_err(Error::Keychain)?;
+        (keychain.set(&id_of(dir), &Secret::from_slice(&new[..]))).map_err(Error::Keychain)?;
         // Another MyXterm may have made one at the same time: what the keychain has now counts.
-        Key::get(keychain)?.ok_or(Error::BadKey)
+        Key::get(keychain, dir)?.ok_or(Error::BadKey)
     }
 
     /// Nobody can read the drafts any more, wherever a copy of them is.
-    pub fn forget(keychain: &dyn SecretStore) -> Result<(), Error> {
-        keychain.delete(ID).map(drop).map_err(Error::Keychain)
+    pub fn forget(keychain: &dyn SecretStore, dir: &Path) -> Result<(), Error> {
+        keychain
+            .delete(&id_of(dir))
+            .map(drop)
+            .map_err(Error::Keychain)
     }
 
     fn cipher(&self) -> XChaCha20Poly1305 {
@@ -139,6 +152,10 @@ mod tests {
     use crate::Whose;
     use myxterm_vault::MemoryStore;
 
+    fn here() -> &'static Path {
+        Path::new("drafts")
+    }
+
     fn about() -> About {
         About {
             whose: Whose::Server {
@@ -151,13 +168,14 @@ mod tests {
             environment: None,
             encoding: "UTF-8".into(),
             base: "00".into(),
+            older: false,
             at: 1_700_000_000,
         }
     }
 
     #[test]
     fn it_comes_back_whole_and_shows_nothing() {
-        let key = Key::get_or_make(&MemoryStore::new()).expect("key");
+        let key = Key::get_or_make(&MemoryStore::new(), here()).expect("key");
         for text in [
             "",
             "a",
@@ -180,10 +198,10 @@ mod tests {
 
     #[test]
     fn anything_else_is_refused() {
-        let key = Key::get_or_make(&MemoryStore::new()).expect("key");
+        let key = Key::get_or_make(&MemoryStore::new(), here()).expect("key");
         let s = seal(&key, "n", &about(), "text").expect("sealed");
         assert!(open(&key, "other", &s).is_err(), "the name of another one");
-        let other = Key::get_or_make(&MemoryStore::new()).expect("key");
+        let other = Key::get_or_make(&MemoryStore::new(), here()).expect("key");
         assert!(open(&other, "n", &s).is_err(), "another key");
         for i in (0..s.len()).step_by(7).chain([s.len() - 1]) {
             let mut bad = s.clone();
@@ -198,22 +216,37 @@ mod tests {
     #[test]
     fn the_key_is_made_once_and_forgotten() {
         let k = MemoryStore::new();
-        assert!(Key::get(&k).expect("asked").is_none());
-        let a = Key::get_or_make(&k).expect("made");
+        assert!(Key::get(&k, here()).expect("asked").is_none());
+        let a = Key::get_or_make(&k, here()).expect("made");
         let s = seal(&a, "n", &about(), "text").expect("sealed");
-        let b = Key::get_or_make(&k).expect("the same");
+        let b = Key::get_or_make(&k, here()).expect("the same");
         assert!(open(&b, "n", &s).is_ok());
-        Key::forget(&k).expect("gone");
-        Key::forget(&k).expect("gone already");
-        assert!(Key::get(&k).expect("asked").is_none());
-        k.set(ID, &Secret::from_slice(b"short")).expect("set");
-        assert!(matches!(Key::get_or_make(&k), Err(Error::BadKey)));
+        Key::forget(&k, here()).expect("gone");
+        Key::forget(&k, here()).expect("gone already");
+        assert!(Key::get(&k, here()).expect("asked").is_none());
+        k.set(&id_of(here()), &Secret::from_slice(b"short"))
+            .expect("set");
+        assert!(matches!(Key::get_or_make(&k, here()), Err(Error::BadKey)));
         assert_eq!(
-            k.get(ID).expect("get").map(|s| s.len()),
+            k.get(&id_of(here())).expect("get").map(|s| s.len()),
             Some(5),
             "not replaced"
         );
         let none = myxterm_vault::Unsupported;
-        assert!(matches!(Key::get_or_make(&none), Err(Error::Keychain(_))));
+        assert!(matches!(
+            Key::get_or_make(&none, here()),
+            Err(Error::Keychain(_))
+        ));
+    }
+
+    #[test]
+    fn two_folders_have_two_keys() {
+        let k = MemoryStore::new();
+        let (a, b) = (Path::new("/a/drafts"), Path::new("/b/drafts"));
+        let s = seal(&Key::get_or_make(&k, a).expect("a"), "n", &about(), "x").expect("sealed");
+        assert!(open(&Key::get_or_make(&k, b).expect("b"), "n", &s).is_err());
+        Key::forget(&k, b).expect("gone");
+        let a = Key::get(&k, a).expect("asked").expect("still there");
+        assert!(open(&a, "n", &s).is_ok());
     }
 }

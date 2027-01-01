@@ -42,6 +42,8 @@ pub(super) struct Drafting {
     answered: bool,
     /// The one whose text was put in: gone when that is saved or thrown away.
     old: Option<Id>,
+    /// The text was put in over a file that had changed since it was typed: the next draft says so too, until it is saved.
+    pub(super) older: bool,
     /// Only said once.
     failed: bool,
 }
@@ -170,6 +172,7 @@ impl EditorView {
             environment,
             encoding: encoding.into(),
             base: self.base_hash().to_owned(),
+            older: self.drafting.older,
             at: drafts::now(),
         };
         let own = (self.drafting.own).get_or_insert_with(|| (store.clone(), store.id()));
@@ -219,6 +222,7 @@ impl EditorView {
 
     /// The text that was put in is saved, or was thrown away.
     pub(super) fn draft_old_gone(&mut self, cx: &mut App) {
+        self.drafting.older = false;
         if let Some(id) = self.drafting.old.take() {
             drafts::delete(&id, cx);
         }
@@ -278,6 +282,10 @@ impl EditorView {
     // What another run left.
 
     fn draft_offer(&mut self, cx: &mut Context<Self>) {
+        // Asked with every change of every tab, and there is hardly ever one.
+        if drafts::left(cx).is_empty() && self.drafting.offer.is_none() {
+            return;
+        }
         let offer = match self.whose() {
             Some(whose) if !self.drafting.answered && !self.read_only() => {
                 drafts::left_of(&whose, &self.path, cx)
@@ -326,6 +334,8 @@ impl EditorView {
                 match new {
                     Ok(new) => {
                         v.show(new);
+                        v.drafting.older =
+                            left.about.older || left.about.base != v.base_hash();
                         (v.guessed, v.wrong) = (false, None);
                         v.drafting.offer = None;
                         v.drafting.answered = true;
@@ -383,7 +393,7 @@ impl EditorView {
                     .into(),
             );
         }
-        if about.base != self.base_hash() {
+        if about.older || about.base != self.base_hash() {
             lines.push(
                 tr!(
                     safety,

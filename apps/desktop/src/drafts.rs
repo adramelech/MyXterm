@@ -127,7 +127,7 @@ fn clear(dir: &Path, keychain: Keychain, own: Option<&Store>) -> Settled {
     };
     // The files first: without the key nobody could tell whose they are.
     if myxterm_drafts::clear(dir, own).map_err(|e| failed(e.to_string()))? {
-        Key::forget(&*keychain()).map_err(|e| failed(e.to_string()))?;
+        Key::forget(&*keychain(), dir).map_err(|e| failed(e.to_string()))?;
     }
     Ok((None, Found::default()))
 }
@@ -150,7 +150,7 @@ fn off(dir: &Path, keychain: Keychain, store: Option<&Store>, wipe: bool) -> Set
         return clear(dir, keychain, store);
     }
     // Never a new key only to read.
-    let (store, found) = match Key::get(&*keychain()) {
+    let (store, found) = match Key::get(&*keychain(), dir) {
         Ok(Some(_)) => open(dir, keychain)?,
         Ok(None) => (None, Found::default()),
         // Locked, perhaps: they may be readable the next time.

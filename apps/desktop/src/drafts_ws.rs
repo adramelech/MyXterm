@@ -280,7 +280,7 @@ mod tests {
         let dir = myxterm_paths::drafts_dir().expect("a profile");
         assert!(!dir.exists(), "off, nothing is made");
         {
-            let key = Key::get_or_make(&*crate::sync_disk::secrets()).expect("key");
+            let key = Key::get_or_make(&*crate::sync_disk::secrets(), &dir).expect("key");
             let s = Store::open(&dir, key).expect("opens");
             let about = About {
                 whose: Whose::Server {
@@ -293,6 +293,7 @@ mod tests {
                 environment: None,
                 encoding: "UTF-8".into(),
                 base: String::new(),
+                older: false,
                 at: drafts::now(),
             };
             s.put(&s.id(), &about, "the lost text").expect("put");
@@ -336,7 +337,7 @@ mod tests {
         cx.run_until_parked();
         assert!(!dir.exists());
         assert!(
-            Key::get(&*crate::sync_disk::secrets())
+            Key::get(&*crate::sync_disk::secrets(), &dir)
                 .expect("keychain")
                 .is_none()
         );

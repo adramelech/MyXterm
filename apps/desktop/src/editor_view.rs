@@ -826,6 +826,7 @@ impl EditorView {
         self.guessed = m.buffer.encoding() == Encoding::western();
         self.wrong = m.buffer.wrong_byte();
         self._behind = None;
+        self.drafting.older = false;
         self.widest = m.widest;
         self.colours = m.colours;
         self.state = State::Open(Box::new(m.buffer));
