@@ -6,7 +6,9 @@
 //!   no warning and no field out of sight.
 //! - A key with a passphrase keeps it. One without gets none either, which the sheet says, or a new one that is typed
 //!   here. Nothing in `~/.ssh` is overwritten; a key that is there already is used as it is.
-//! - What is copied is what the list shows ([`nsssh::Ready`]), or nothing.
+//! - Each key is copied as the list shows it ([`nsssh::Ready`]), or not at all.
+//! - "Stop" takes effect between two keys, each of which can take a second to open. What is copied by then stays and its
+//!   sessions get it, as after a full run; the other keys stay on the list.
 //! - The key folder is found beside the sessions, where it is the user's own ([`nsssh::find_dir`]), or chosen here. All
 //!   file work runs in the background: the folder may be on a network drive.
 //! - Passphrases leave their [`SecureInput`] once, as zeroizing strings for the background job. No key and no
@@ -23,6 +25,7 @@ use myxterm_ssh::keys::{MIN_PASSPHRASE_CHARS, NotRemoved, display_safe};
 use myxterm_ssh::nsssh::{self, Found, NotFound, Problem, Protect, Stop};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use zeroize::Zeroizing;
 
 /// Key names in one line before "and N more".
@@ -178,8 +181,54 @@ fn several_text() -> &'static str {
     tr!("The sessions come from several data folders of Xshell, each with SSH keys of its own.")
 }
 
+impl Workspace {
+    /// Whether keys are being copied now: quitting would leave those that are there without their sessions.
+    pub(super) fn copies_xshell_keys(&self, cx: &App) -> bool {
+        let sheet = self.sheet.as_ref().map(|s| s.view.clone());
+        let sheet = sheet.and_then(|v| v.downcast::<KeySheet>().ok());
+        sheet.is_some_and(|s| s.read(cx).busy == Some(Busy::Copying))
+    }
+}
+
+fn another_card() -> &'static str {
+    tr!(
+        "MyXterm didn't ask about the SSH keys, because another card is open. Close it and import the same file or folder again."
+    )
+}
+
 /// Key name, file name in `~/.ssh`, and a second name of the file that stayed.
 type OneDone = (String, String, Result<Option<NotRemoved>, Problem>);
+
+/// What was typed, for the time of one run.
+struct Secrets {
+    /// Opens the keys that have one.
+    typed: Option<Zeroizing<String>>,
+    /// For the copies of those that have none.
+    new: Option<Zeroizing<String>>,
+}
+
+/// Copies one key, or finds that its file is still there. Blocking.
+fn copy_one(name: String, found: Found, dest: &Path, with: &Secrets) -> Option<OneDone> {
+    let (it, result) = match found {
+        Found::Ready(it) => {
+            let protect = match &with.new {
+                Some(new) if !it.encrypted => Protect::With(new),
+                _ => Protect::AsOriginal,
+            };
+            let safe = it.encrypted || with.new.is_some();
+            let result = match nsssh::import(&it, dest, with.typed.as_ref(), protect) {
+                // Something else stored it meanwhile, without a passphrase: the new list says so.
+                Ok(done) if safe && !done.encrypted => Err(Problem::NameTaken),
+                other => other.map(|done| done.second_copy),
+            };
+            (it, result)
+        }
+        Found::InPlace(it) if nsssh::still_there(&it, dest) => (it, Ok(None)),
+        Found::InPlace(it) => (it, Err(Problem::AnotherKey)),
+        Found::Missing | Found::Unusable(_) => return None,
+    };
+    Some((name, it.file, result))
+}
 
 /// What became of the keys.
 struct Done {
@@ -356,6 +405,10 @@ struct KeySheet {
     passphrases: usize,
     problems: Vec<String>,
     busy: Option<Busy>,
+    /// While keys are copied: the key at work, from 1, and how many there are.
+    at: (usize, usize),
+    /// "Stop" was pressed in the run that is on, or was the last one.
+    stop: bool,
     /// Opens the keys that have one.
     passphrase: Entity<SecureInput>,
     /// For the copies of those that have none, twice.
@@ -368,10 +421,14 @@ struct KeySheet {
     /// The last key that reached the card and no field or button of it: typed for a terminal, perhaps.
     last_key: Option<std::time::Instant>,
     focus: FocusHandle,
-    /// The buttons: folder, skip, use.
+    /// The buttons: folder, skip (or stop), use.
     buttons: [FocusHandle; 3],
     scroll: ScrollHandle,
     _task: Option<Task<()>>,
+    /// Gives the keyboard to the field after a pause.
+    _hand: Option<Task<()>>,
+    /// What is done with the keys ([`Workspace::xshell_keys_ready`]) and when the card closes: gone with the card.
+    _done: Option<gpui::Subscription>,
 }
 
 impl gpui::EventEmitter<Closed> for KeySheet {}
@@ -412,6 +469,8 @@ impl KeySheet {
             passphrases: offer.passphrases,
             problems: Vec::new(),
             busy: None,
+            at: (0, 0),
+            stop: false,
             passphrase: field(tr!("passphrase (optional)"), cx),
             new: [
                 field(tr!("new passphrase (optional)"), cx),
@@ -425,33 +484,40 @@ impl KeySheet {
             buttons: std::array::from_fn(|_| cx.focus_handle().tab_stop(true)),
             scroll: ScrollHandle::new(),
             _task: None,
+            _hand: None,
+            _done: None,
         };
         // The button says what it does, which the fields decide.
         for field in [&sheet.passphrase].into_iter().chain(&sheet.new) {
             cx.observe(field, |_, _, cx| cx.notify()).detach();
         }
-        let from = offer.from.clone();
-        sheet.look(move || nsssh::find_dir(&from), window, cx);
-        // The card can come up in the middle of a word for a terminal: the field gets the keyboard after a pause.
-        cx.spawn_in(window, async move |sheet, cx| {
-            loop {
-                (cx.background_executor()
-                    .timer(crate::auth_card::TYPE_AHEAD_GRACE))
-                .await;
-                let waits = sheet.update_in(cx, |s, window, cx| {
-                    let waits = s.busy.is_some() || !s.quiet(cx);
-                    if !waits && s.focus.is_focused(window) {
-                        s.take_keyboard(window, cx);
-                    }
-                    waits
-                });
-                if !waits.unwrap_or(false) {
-                    break;
-                }
-            }
+        // Also when the lock or a question in front of the card gives it back.
+        cx.on_focus(&sheet.focus, window, |s, window, cx| {
+            s.hand_over(window, cx);
         })
         .detach();
+        let from = offer.from.clone();
+        sheet.look(move || nsssh::find_dir(&from), window, cx);
         sheet
+    }
+
+    /// The card has the keyboard and its fields are there: the field gets it. The card can have come up in the middle of a
+    /// word for a terminal, so that waits for a pause.
+    fn hand_over(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self._hand = None;
+        // What comes of the work that is on hands over again.
+        if self.busy.is_some() || !self.focus.is_focused(window) {
+            return;
+        }
+        if self.quiet(cx) {
+            return self.take_keyboard(window, cx);
+        }
+        self._hand = Some(cx.spawn_in(window, async move |sheet, cx| {
+            (cx.background_executor()
+                .timer(crate::auth_card::TYPE_AHEAD_GRACE))
+            .await;
+            let _ = sheet.update_in(cx, |s, window, cx| s.hand_over(window, cx));
+        }));
     }
 
     /// Looks the keys up in the folder that `find` gives.
@@ -513,11 +579,9 @@ impl KeySheet {
                 });
                 (self.dir, self.others, self.truncated) = (Ok(dir), others, all.truncated);
                 self.asks = false;
-                if self.focus.is_focused(window) && self.quiet(cx) {
-                    self.take_keyboard(window, cx);
-                }
             }
         }
+        self.hand_over(window, cx);
         cx.notify();
     }
 
@@ -672,59 +736,80 @@ impl KeySheet {
             return cx.notify();
         }
         self.asks = false;
-        let mut keys: Vec<(String, Found)> = (self.rows.iter().filter(|r| self.takes(r, cx)))
+        let keys: Vec<(String, Found)> = (self.rows.iter().filter(|r| self.takes(r, cx)))
             .map(|r| (r.name.clone(), r.found.clone()))
             .collect();
         let typed = self.passphrase.update(cx, |t, cx| t.take_zeroizing(cx));
         let typed: Option<Zeroizing<String>> = Some(typed).filter(|p| !p.is_empty());
-        self.busy = Some(Busy::Copying);
+        (self.busy, self.at, self.stop) = (Some(Busy::Copying), (0, keys.len()), false);
         self.problems.clear();
+        // The fields and the button are gone while it works.
+        window.focus(&self.focus, cx);
         let dest = self.dest.clone();
         let dir = self.dir.clone().unwrap_or_default();
         let said = self.others;
-        let work = cx.background_spawn(async move {
+        let judged = cx.background_spawn(async move {
             // Judged once more: what the card says about the folder is still true, or nothing is copied.
-            if !said && open_to_others(&dir, keys.iter().map(|(_, f)| f)) {
-                return None;
-            }
-            let mut done = Vec::new();
-            for (name, found) in keys.drain(..) {
-                let (it, result) = match found {
-                    Found::Ready(it) => {
-                        let protect = match &new {
-                            Some(new) if !it.encrypted => Protect::With(new),
-                            _ => Protect::AsOriginal,
-                        };
-                        let safe = it.encrypted || new.is_some();
-                        let result = match nsssh::import(&it, &dest, typed.as_ref(), protect) {
-                            // Something else stored it meanwhile, without a passphrase: the new list says so.
-                            Ok(done) if safe && !done.encrypted => Err(Problem::NameTaken),
-                            other => other.map(|done| done.second_copy),
-                        };
-                        (it, result)
-                    }
-                    Found::InPlace(it) if nsssh::still_there(&it, &dest) => (it, Ok(None)),
-                    Found::InPlace(it) => (it, Err(Problem::AnotherKey)),
-                    Found::Missing | Found::Unusable(_) => continue,
-                };
-                // A full disk is full for the next one, too.
-                let stop = matches!(result, Err(Problem::NotSaved(_)));
-                done.push((name, it.file, result));
-                if stop {
-                    break;
-                }
-            }
-            Some(done)
+            let worse = !said && open_to_others(&dir, keys.iter().map(|(_, f)| f));
+            (!worse).then_some(keys)
         });
+        let with = Arc::new(Secrets { typed, new });
         self._task = Some(cx.spawn_in(window, async move |sheet, cx| {
-            let done = work.await;
+            let done = match judged.await {
+                None => None,
+                Some(keys) => {
+                    let mut done = Vec::new();
+                    for (name, found) in keys {
+                        let goes_on = sheet.update(cx, |s, cx| s.next_key(cx));
+                        if !goes_on.unwrap_or(false) {
+                            break;
+                        }
+                        let (dest, with) = (dest.clone(), with.clone());
+                        let one =
+                            cx.background_spawn(async move { copy_one(name, found, &dest, &with) });
+                        let Some(one) = one.await else { continue };
+                        // A full disk is full for the next one, too.
+                        let full = matches!(one.2, Err(Problem::NotSaved(_)));
+                        done.push(one);
+                        if full {
+                            break;
+                        }
+                    }
+                    Some(done)
+                }
+            };
+            // The passphrases are wiped before anything else is done.
+            drop(with);
             let _ = sheet.update_in(cx, |s, window, cx| s.copied(done, window, cx));
         }));
         cx.notify();
     }
 
+    /// Whether the next key is copied: not after "Stop".
+    fn next_key(&mut self, cx: &mut Context<Self>) -> bool {
+        if !self.stop {
+            self.at.0 += 1;
+            cx.notify();
+        }
+        !self.stop
+    }
+
+    /// The key at work is still finished, the next one isn't begun.
+    fn stop(&mut self, cx: &mut Context<Self>) {
+        self.stop = true;
+        cx.notify();
+    }
+
     fn copied(&mut self, done: Option<Vec<OneDone>>, window: &mut Window, cx: &mut Context<Self>) {
         self.busy = None;
+        self.since = cx.background_executor().now();
+        // With the last key it came too late.
+        self.stop &= self.at.0 < self.at.1;
+        // Somebody may have typed on, and "Stop" is "Skip keys" now: the card has the keyboard, and the field gets it after
+        // a pause. It isn't taken from the lock or a question in front of the card.
+        if self.focus.contains_focused(window, cx) {
+            window.focus(&self.focus, cx);
+        }
         let Some(done) = done else {
             self.problems = vec![
                 tr!(
@@ -755,32 +840,48 @@ impl KeySheet {
             }
         }
         self.rows.retain(|r| !files.contains_key(&r.name));
+        let stopped = self.stop.then(|| {
+            let there: Vec<&str> = files.values().map(String::as_str).collect();
+            match there.is_empty() {
+                true => tr!("Stopped before a key was copied.").to_owned(),
+                false => tr!(
+                    "Stopped. In ~/.ssh now: {names}. The keys that are still on the list were not copied.",
+                    names = listed(&there)
+                ),
+            }
+        });
         cx.emit(Done { files, second });
-        if failed.is_empty() {
+        if failed.is_empty() && stopped.is_none() {
             return cx.emit(Closed);
         }
         let line = |(why, names): (String, Vec<String>)| {
             let names: Vec<&str> = names.iter().map(String::as_str).collect();
             tr!("{names}: {why}.", names = listed(&names), why = why)
         };
-        self.problems = failed.into_iter().map(line).collect();
+        self.problems = (stopped.into_iter())
+            .chain(failed.into_iter().map(line))
+            .collect();
         // The rest can be tried again, with another passphrase or, if the files have changed, with a new list.
-        self.since = cx.background_executor().now();
-        self.take_keyboard(window, cx);
         if let (true, Ok(dir)) = (look_again, self.dir.clone()) {
             self.look(move || Ok(dir), window, cx);
         }
+        self.hand_over(window, cx);
         cx.notify();
     }
 
-    /// Skip / Esc. While keys are copied the sheet stays: closing it wouldn't stop that.
+    /// Skip / Esc. While keys are copied it is "Stop": the card stays and says what is copied and what isn't.
     fn close(&mut self, cx: &mut Context<Self>) {
-        if self.busy != Some(Busy::Copying) {
-            for field in [&self.passphrase].into_iter().chain(&self.new) {
-                field.update(cx, |t, cx| t.clear(cx));
-            }
-            cx.emit(Closed);
+        if self.busy == Some(Busy::Copying) {
+            return self.stop(cx);
         }
+        // Meant for a run that has just ended: what came of it is still to be read.
+        if self.at.1 > 0 && self.unread(cx) {
+            return;
+        }
+        for field in [&self.passphrase].into_iter().chain(&self.new) {
+            field.update(cx, |t, cx| t.clear(cx));
+        }
+        cx.emit(Closed);
     }
 
     /// Tab: the fields, then the buttons, of those that are there.
@@ -797,7 +898,7 @@ impl KeySheet {
         let [folder, skip, go] = &self.buttons;
         let idle = self.busy.is_none();
         stops.extend(idle.then(|| folder.clone()));
-        stops.extend((self.busy != Some(Busy::Copying)).then(|| skip.clone()));
+        stops.push(skip.clone());
         let any = self.rows.iter().any(|r| self.takes(r, cx));
         stops.extend((idle && any).then(|| go.clone()));
         let n = stops.len();
@@ -817,7 +918,21 @@ impl KeySheet {
             Some(Busy::Looking) => {
                 return vec![(tr!("Looking for the keys\u{2026}").into(), false)];
             }
-            Some(Busy::Copying) => return vec![(tr!("Copying the keys\u{2026}").into(), false)],
+            Some(Busy::Copying) => {
+                let (n, all) = self.at;
+                let text = match (n, self.stop) {
+                    (0, _) => tr!("Copying the keys\u{2026}").to_owned(),
+                    (_, false) => {
+                        tr!(
+                            "Copying the keys: key {n} of {all}\u{2026}",
+                            n = n,
+                            all = all
+                        )
+                    }
+                    (_, true) => tr!("Stopping after key {n} of {all}\u{2026}", n = n, all = all),
+                };
+                return vec![(text, false)];
+            }
             Some(Busy::Choosing) | None => {}
         }
         let dir = match &self.dir {
@@ -1068,13 +1183,25 @@ impl Render for KeySheet {
                     )
                 })
                 .child(div().flex_1())
-                .when(self.busy != Some(Busy::Copying), |d| {
-                    d.child(
-                        Workspace::button("xshell-keys-skip", "", tr!(button, "Skip keys"), false)
+                .child(match self.busy {
+                    Some(Busy::Copying) => {
+                        let label = tr!(button, ctx = "keys from Xshell", "Stop");
+                        Workspace::button("xshell-keys-stop", "", label, false)
                             .track_focus(skip)
-                            .debug_selector(|| "xshell-keys-skip".into())
-                            .on_click(cx.listener(|s, _, _, cx| s.close(cx))),
-                    )
+                            .debug_selector(|| "xshell-keys-stop".into())
+                            .when(self.stop, |d| d.opacity(0.5))
+                            .on_click(cx.listener(|s, ev: &gpui::ClickEvent, window, cx| {
+                                window.focus(&s.focus, cx);
+                                // It is where the button was that began: the second half of a double click isn't for it.
+                                if ev.click_count() < 2 {
+                                    s.stop(cx);
+                                }
+                            }))
+                    }
+                    _ => Workspace::button("xshell-keys-skip", "", tr!(button, "Skip keys"), false)
+                        .track_focus(skip)
+                        .debug_selector(|| "xshell-keys-skip".into())
+                        .on_click(cx.listener(|s, _, _, cx| s.close(cx))),
                 })
                 .when(idle && n > 0, |d| {
                     d.child(
@@ -1131,15 +1258,30 @@ impl Workspace {
             return Some(tr!("No session takes an SSH key from Xshell: they already have a key or another login, lead elsewhere by now, or are PROD.").into());
         }
         if self.sheet.is_some() {
-            return Some(tr!("MyXterm didn't ask about the SSH keys, because another card is open. Close it and import the same file or folder again.").into());
+            return Some(another_card().into());
         }
         self.in_main(cx, move |ws, window, cx| {
+            // One can have come up since: then no card is made that nobody sees, and no folder is read for it.
+            if ws.sheet.is_some() {
+                let said = ws.info.take();
+                let said = said.map(|s| crate::lang::sentences(&s, another_card()));
+                ws.info = Some(said.unwrap_or_else(|| another_card().into()));
+                return cx.notify();
+            }
             let sheet = cx.new(|cx| KeySheet::new(wanted, &offer, dest, window, cx));
             let mut linked = 0;
             let sub = cx.subscribe(&sheet, move |ws, _, done: &Done, cx| {
                 ws.xshell_keys_ready(&offer, done, &mut linked, cx);
             });
-            ws._subs.push(sub);
+            // The card closes by itself after the last key. If MyXterm asks about quitting then, the keyboard stays there.
+            let stays = ws.hub_subscribe(&sheet, cx, |ws, _, _: &Closed, _, _| {
+                if let (true, Some(s)) = (ws.pending_close.is_some(), &mut ws.sheet) {
+                    s.back = Some(ws.close_focus.clone());
+                }
+            });
+            sheet.update(cx, |s, _| {
+                s._done = Some(gpui::Subscription::join(sub, stays));
+            });
             let focus = sheet.read(cx).focus.clone();
             ws.open_sheet(sheet, &focus, window, cx);
         });
@@ -1502,6 +1644,7 @@ mod tests {
             window.activate_window();
         });
         let home = myxterm_paths::home_dir().expect("the throw-away home");
+        assert!(home.starts_with(std::env::temp_dir()), "{home:?}");
         let (keys, ssh) = (home.join("UserKeys"), home.join(".ssh"));
         std::fs::create_dir_all(&keys).expect("keys");
         std::fs::create_dir_all(&ssh).expect("ssh");
@@ -1661,6 +1804,7 @@ mod tests {
         let (ws, cx) = hosts_ui_tests::open(cx, 0);
         cx.executor().allow_parking();
         let home = myxterm_paths::home_dir().expect("the throw-away home");
+        assert!(home.starts_with(std::env::temp_dir()), "{home:?}");
         let (keys, ssh) = (home.join("UserKeys"), home.join(".ssh"));
         std::fs::create_dir_all(&keys).expect("keys");
         std::fs::create_dir_all(&ssh).expect("ssh");
@@ -1708,6 +1852,23 @@ mod tests {
             store
                 .update_many(all.to_vec())
                 .expect("without a key again");
+        });
+        // Another card comes up before this one: none is made behind it, and that is said.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.info = Some("2 sessions added.".into());
+            assert!(ws.offer_xshell_keys(Some(used.clone()), cx).is_none());
+            ws.open_notices(window, cx);
+        });
+        cx.run_until_parked();
+        ws.update(cx, |ws, _| {
+            let said = (ws.toasts.pop()).map(|t| t.text).or(ws.info.take());
+            let said = said.unwrap_or_default();
+            assert!(
+                said.starts_with("2 sessions added. MyXterm didn't ask"),
+                "{said}"
+            );
+            let open = ws.sheet.take().expect("the other one");
+            assert!(open.view.downcast::<KeySheet>().is_err());
         });
 
         let sheet = ws.update_in(cx, |ws, window, cx| {
@@ -1972,7 +2133,8 @@ mod tests {
         };
         let says = sheet.read_with(cx, |s, _| earlier(s));
         assert!(says.ends_with(": 2."), "{says}");
-        for chosen in [None, Some(data.clone())] {
+        let gone = home.join("no such folder");
+        for chosen in [None, Some(gone), Some(data.clone())] {
             sheet.update_in(cx, |s, window, cx| {
                 window.blur(cx);
                 s.folder_chosen(chosen, window, cx)
@@ -2042,6 +2204,212 @@ mod tests {
         let copy = std::fs::read_to_string(ssh.join("safe")).expect("the copy");
         assert!(copy.starts_with("-----BEGIN OPENSSH"));
         // Neither in the home folder nor where demo mode keeps its files.
+        super::super::import_view::never_on_disk(&[PHRASE], vec![home]);
+    }
+
+    #[test]
+    fn a_stop_takes_effect_between_two_keys() {
+        hosts_ui_tests::in_profile_with(
+            "workspace::xshell_keys::tests::stop_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    /// Esc after the first of three keys: that one is there, whole, and its session has it, as after a full run. Nothing of
+    /// the others is. The card says both, has the keyboard in the field, and the rest can be copied or skipped.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_stop_takes_effect_between_two_keys"]
+    fn stop_child(cx: &mut TestAppContext) {
+        let (ws, cx) = hosts_ui_tests::open(cx, 0);
+        cx.executor().allow_parking();
+        cx.update(|window, cx| {
+            crate::bindings(cx);
+            window.activate_window();
+        });
+        let home = myxterm_paths::home_dir().expect("the throw-away home");
+        assert!(home.starts_with(std::env::temp_dir()), "{home:?}");
+        let data = home.join("NetSarang Computer/8");
+        let (sessions, keys) = (data.join("Xshell/Sessions"), data.join("SECSH/UserKeys"));
+        std::fs::create_dir_all(&sessions).expect("sessions");
+        std::fs::create_dir_all(&keys).expect("keys");
+        for (i, name) in ["id_k1", "k2", "k3"].into_iter().enumerate() {
+            let text = format!(
+                "[CONNECTION]\nProtocol=SSH\nHost=192.0.2.{i}\nPort=22\n[CONNECTION:AUTHENTICATION]\nUserName=ops\n\
+                 UserKey={name}\nAuthMethodList=00,11,20,30\n"
+            );
+            std::fs::write(sessions.join(format!("{name}.xsh")), text).expect("a session");
+            std::fs::write(keys.join(format!("{name}.pri")), key_file(LOCKED)).expect("a key");
+        }
+        let p = super::super::import_view::parse_for_test(ImportSource::Xshell, &sessions);
+        ws.update(cx, |ws, cx| ws.finish_import(p, cx));
+        until(cx, "the keys are found", |cx| {
+            cx.debug_bounds("xshell-keys-locked").is_some()
+        });
+        let later = |cx: &mut VisualTestContext| {
+            let grace = crate::auth_card::TYPE_AHEAD_GRACE;
+            cx.executor().advance_clock(grace * 2);
+            cx.run_until_parked();
+        };
+        later(cx);
+        let sheet = ws.read_with(cx, |ws, _| {
+            let view = ws.sheet.as_ref().expect("the card").view.clone();
+            view.downcast::<KeySheet>().expect("the keys")
+        });
+        cx.simulate_input(PHRASE);
+        sheet.update_in(cx, |s, window, cx| s.go(false, window, cx));
+        let ssh = home.join(".ssh");
+        for _ in 0..1000 {
+            if ssh.join("xshell-id_k1").exists() {
+                break;
+            }
+            cx.executor().tick();
+        }
+        let says = |cx: &mut VisualTestContext| {
+            sheet.read_with(cx, |s, _| {
+                let lines = s.lines().into_iter().map(|(text, _)| text);
+                lines.chain(s.problems.clone()).collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(says(cx), ["Copying the keys: key 1 of 3\u{2026}"]);
+        // Quitting asks now.
+        assert!(ws.update(cx, |ws, cx| ws.quit_loses(cx).asks));
+        // Twice: the second one isn't for what the card says then.
+        for _ in 0..2 {
+            let escape = gpui::Keystroke::parse("escape").expect("a key");
+            cx.update(|window, cx| window.dispatch_keystroke(escape, cx));
+        }
+        assert_eq!(says(cx), ["Stopping after key 1 of 3\u{2026}"]);
+        until(cx, "stopped", |cx| {
+            sheet.read_with(cx, |s, _| s.busy.is_none())
+        });
+        let files = || {
+            let all = std::fs::read_dir(&ssh).expect("~/.ssh");
+            let name = |e: std::io::Result<std::fs::DirEntry>| {
+                let name = e.expect("a file").file_name();
+                name.to_string_lossy().into_owned()
+            };
+            all.map(name).collect::<std::collections::BTreeSet<_>>()
+        };
+        assert_eq!(
+            files(),
+            ["xshell-id_k1", "xshell-id_k1.pub"]
+                .map(String::from)
+                .into()
+        );
+        let scan = myxterm_ssh::keys::scan_key_dir(&ssh).expect("the copy");
+        assert_eq!(scan.entries[0].encrypted, Some(true));
+        let with_key = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                let store = ws.store.as_ref().expect("store");
+                let all = store.entries().iter();
+                let mut all: Vec<_> = all.filter_map(|e| e.identity_file.clone()).collect();
+                all.sort();
+                all
+            })
+        };
+        assert_eq!(with_key(cx), ["~/.ssh/xshell-id_k1"]);
+        assert!(!ws.update(cx, |ws, cx| ws.quit_loses(cx).asks));
+        let stopped = "Stopped. In ~/.ssh now: xshell-id_k1. The keys that are still on the list were not copied.";
+        assert_eq!(says(cx).last().map(String::as_str), Some(stopped));
+        cx.simulate_keystrokes("escape");
+        // What is typed for a terminal meanwhile is no passphrase, and its Enter starts nothing. After a pause the card
+        // asks for the passphrase again.
+        let typing = |cx: &mut VisualTestContext| {
+            sheet.update_in(cx, |s, window, cx| {
+                s.passphrase.focus_handle(cx).is_focused(window)
+            })
+        };
+        let left = |cx: &mut VisualTestContext| {
+            sheet.read_with(cx, |s, cx| {
+                assert!(s.busy.is_none() && s.passphrase.read(cx).is_empty());
+                s.rows.iter().map(|r| r.name.clone()).collect::<Vec<_>>()
+            })
+        };
+        cx.simulate_input("ls");
+        cx.simulate_keystrokes("enter");
+        assert!(!typing(cx));
+        assert_eq!(left(cx), ["k2", "k3"]);
+        later(cx);
+        assert!(typing(cx));
+        // The lock, or another card, gives the keyboard back to the card: the field has it again.
+        sheet.update_in(cx, |s, window, cx| window.focus(&s.focus, cx));
+        cx.run_until_parked();
+        assert!(typing(cx));
+        // "Stop" with the mouse: the keyboard isn't on the button that is there then.
+        cx.simulate_input(PHRASE);
+        sheet.update_in(cx, |s, window, cx| s.go(false, window, cx));
+        for _ in 0..1000 {
+            if ssh.join("k2").exists() {
+                break;
+            }
+            cx.executor().tick();
+        }
+        let at = cx.debug_bounds("xshell-keys-stop").expect("Stop");
+        // Not `simulate_click`: that lets the whole run end before the button is up.
+        cx.update(|window, cx| {
+            let down = gpui::MouseDownEvent {
+                position: at.center(),
+                click_count: 1,
+                ..Default::default()
+            };
+            let up = gpui::MouseUpEvent {
+                position: at.center(),
+                click_count: 1,
+                ..Default::default()
+            };
+            window.dispatch_event(gpui::PlatformInput::MouseDown(down), cx);
+            window.dispatch_event(gpui::PlatformInput::MouseUp(up), cx);
+        });
+        assert!(sheet.read_with(cx, |s, _| s.stop));
+        later(cx);
+        until(cx, "stopped again", |cx| {
+            sheet.read_with(cx, |s, _| s.busy.is_none())
+        });
+        later(cx);
+        assert_eq!(left(cx), ["k3"]);
+        assert!(typing(cx));
+        // Esc for the last key comes too late to stop it, and doesn't close what the card says about it.
+        cx.simulate_input("wrong one");
+        sheet.update_in(cx, |s, window, cx| s.go(false, window, cx));
+        until(cx, "the last one", |cx| {
+            sheet.read_with(cx, |s, _| s.busy.is_none())
+        });
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.sheet.is_some()), "unread");
+        assert_eq!(
+            says(cx).last().map(String::as_str),
+            Some("k3: the passphrase doesn't open it.")
+        );
+        later(cx);
+        assert!(typing(cx));
+        cx.simulate_input(PHRASE);
+        // The card closes by itself while MyXterm asks about quitting: the keyboard stays with that question.
+        sheet.update_in(cx, |s, window, cx| s.go(false, window, cx));
+        let quits = ws.update_in(cx, |ws, window, cx| ws.request_quit(window, cx));
+        assert!(!quits && ws.read_with(cx, |ws, _| ws.sheet.is_some()));
+        until(cx, "the rest", |cx| {
+            ws.read_with(cx, |ws, _| ws.sheet.is_none())
+        });
+        let asked = ws.update_in(cx, |ws, window, _| {
+            ws.pending_close.is_some() && ws.close_focus.is_focused(window)
+        });
+        assert!(asked, "the question has the keyboard");
+        later(cx);
+        cx.simulate_keystrokes("enter");
+        ws.read_with(cx, |ws, _| {
+            assert!(ws.pending_close.is_none() && matches!(ws.tabs[..], [Tab::Home]));
+        });
+        assert_eq!(
+            with_key(cx),
+            ["~/.ssh/k2", "~/.ssh/k3", "~/.ssh/xshell-id_k1"]
+        );
+        assert_eq!(files().len(), 6);
+        // The card and the list of sessions it had are gone.
+        let card = sheet.downgrade();
+        drop(sheet);
+        cx.run_until_parked();
+        assert!(card.upgrade().is_none());
         super::super::import_view::never_on_disk(&[PHRASE], vec![home]);
     }
 }

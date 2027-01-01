@@ -24178,6 +24178,11 @@ kind = "plain"
 src = 'Until you allow it, agents get no answer but "review needed". Every command still needs your approval on its card.'
 files = ["apps/desktop/src/agents_ws.rs"]
 
+[msg.a4dd0e0c6a9cb024]
+kind = "plain"
+src = "Copying the keys: key {n} of {all}…"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.a4dd47164e5f119e]
 kind = "plain"
 src_one = "Approved {n} time in this grant since MyXterm started"
@@ -27306,6 +27311,11 @@ kind = "safety"
 src = "The server's certificate is signed with {algorithm}, which is not accepted any more."
 files = ["apps/desktop/src/auth_card/authority.rs"]
 
+[msg.b9bdf129183efaca]
+kind = "plain"
+src = "Stopping after key {n} of {all}…"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.b9c26649dec1ce90]
 kind = "plain"
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
@@ -27880,6 +27890,11 @@ files = ["apps/desktop/src/file_list.rs"]
 kind = "plain"
 src = "TLS required"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.bd526b3a6273782e]
+kind = "plain"
+src = "Stopped before a key was copied."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.bd5f11ef1e7b6919]
 kind = "plain"
@@ -34580,6 +34595,12 @@ src_one = "Stopped. Saved {n} file to {dir}."
 src_other = "Stopped. Saved {n} files to {dir}."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.e8fb9f7af7f148cf]
+kind = "button"
+ctx = "keys from Xshell"
+src = "Stop"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.e8fff75c7af9345d]
 kind = "plain"
 ctx = "update severity"
@@ -37572,6 +37593,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "Sort by {column}"
 files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/list_sheet.rs"]
+
+[msg.fc8aa486cc32a58a]
+kind = "plain"
+src = "Stopped. In ~/.ssh now: {names}. The keys that are still on the list were not copied."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.fc8f3fe21f17c3c1]
 kind = "plain"

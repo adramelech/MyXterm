@@ -310,7 +310,7 @@ pub(super) struct OpenSheet {
     pub view: gpui::AnyView,
     /// What in it takes the keyboard now.
     pub focus: Box<dyn Fn(&App) -> FocusHandle>,
-    back: Option<FocusHandle>,
+    pub back: Option<FocusHandle>,
 }
 
 /// The dimmed window with a card in it; the caller adds the keys and what is below the title. What doesn't fit into a

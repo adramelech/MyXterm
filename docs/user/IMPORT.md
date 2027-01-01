@@ -42,6 +42,8 @@ size, fingerprint, and whether the key has a passphrase. They are copied to `~/.
 - A key with a passphrase needs it once and keeps it. A key without one has none in `~/.ssh` either, and anyone who gets the
   file can sign in with it, unless you type a new passphrase for the copies (at least 5 characters). The card asks before it
   stores a key without one. Passphrases are not stored. Xshell's master password does not protect its key files.
+- Opening a key with a passphrase can take a second. **Stop** (or Esc) ends the copying after the key at work: what is copied by then
+  stays and its sessions use it, each copy exactly as the list showed it. The other keys are not touched and stay on the list.
 - A copy gets another name if its own is taken, has letters like ü or a space (`Work key` becomes `Work-key`), or starts with
   `id`, which SSH tools use for every server (`id_rsa` becomes `xshell-id_rsa`).
 - MyXterm finds the key folder beside the sessions, but only where it is yours: not in the root of a drive, nor in or above a
@@ -52,6 +54,8 @@ size, fingerprint, and whether the key has a passphrase. They are copied to `~/.
   own keys under the same names. If the sessions are saved already, delete them first, or they are there twice.
 - Only sessions without a sign-in of their own or of their folder get a key, also those that an earlier import saved. PROD
   sessions are left as they are. Importing the same file or folder again brings the card back.
+- [Sync](SYNC.md) carries neither the keys nor which key file a session uses: on another computer, choose a key file in the
+  session.
 - A passphrase that Xshell saved with the session isn't read, nor is a sign-in by an authentication profile of Xshell. The card
   and the summary say so.
 - Ed25519 and RSA keys work. RSA keys below 2048 bits are copied with a warning. The format was worked out from made-up keys

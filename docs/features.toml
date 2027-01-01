@@ -4637,7 +4637,7 @@ acceptance = '''
 3. An .xts file is refused with the way out (unpack it and choose the folder). [all]
 4. Hostile or damaged files never crash the import (REG-025); importing again adds nothing twice. [all]
 5. An imported port forward listens on loopback only, and the summary names it before anything is saved: every new session with every rule. Sessions above 500 rules in one import come without theirs, and it says how many. [all]
-6. Keys of Xshell's key store are listed (name, name of the copy, type, size, fingerprint, passphrase or not) and copied to ~/.ssh only when the user presses the button: the key and the name that were shown, protected as the original is or, for a key without a passphrase, with a new one (it asks before it stores one without), never over a file. Only a session that is still the one in the file, has no key and isn't PROD points at the copy. [all]
+6. Keys of Xshell's key store are listed (name, name of the copy, type, size, fingerprint, passphrase or not) and copied to ~/.ssh only when the user presses the button: the key and the name that were shown, protected as the original is or, for a key without a passphrase, with a new one (it asks before it stores one without), never over a file. It says which key it is at, and can be stopped between two keys: what is copied stays and its sessions use it, the others are left as they were. Only a session that is still the one in the file, has no key and isn't PROD points at the copy. [all]
 '''
 
 [[feature]]

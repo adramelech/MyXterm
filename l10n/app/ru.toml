@@ -24667,6 +24667,11 @@ src = 'Until you allow it, agents get no answer but "review needed". Every comma
 tgt = "Пока вы не разрешите, агенты получают только «нужна проверка». Каждая команда по-прежнему требует вашего одобрения на карточке."
 draft = "machine"
 
+[msg.a4dd0e0c6a9cb024]
+src = "Copying the keys: key {n} of {all}…"
+tgt = "Копирование ключей: {n} из {all}…"
+draft = "machine"
+
 [msg.a4dd47164e5f119e]
 src_one = "Approved {n} time in this grant since MyXterm started"
 src_other = "Approved {n} times in this grant since MyXterm started"
@@ -27867,6 +27872,11 @@ src = "The server's certificate is signed with {algorithm}, which is not accepte
 tgt = "Сертификат сервера подписан алгоритмом {algorithm}, который больше не принимается."
 draft = "machine"
 
+[msg.b9bdf129183efaca]
+src = "Stopping after key {n} of {all}…"
+tgt = "Остановка после ключа {n} из {all}…"
+draft = "machine"
+
 [msg.b9c26649dec1ce90]
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
 tgt = "В заметках для агентов есть секрет или закрытый ключ. Удалите его из сессии и повторите попытку."
@@ -28456,6 +28466,11 @@ draft = "machine"
 [msg.bd487655c0fa227f]
 src = "TLS required"
 tgt = "TLS обязателен"
+draft = "machine"
+
+[msg.bd526b3a6273782e]
+src = "Stopped before a key was copied."
+tgt = "Остановлено до копирования первого ключа."
 draft = "machine"
 
 [msg.bd5f11ef1e7b6919]
@@ -35300,6 +35315,12 @@ tgt_few = "Остановлено. Сохранено {n} файла в {dir}."
 tgt_many = "Остановлено. Сохранено {n} файлов в {dir}."
 draft = "machine"
 
+[msg.e8fb9f7af7f148cf]
+ctx = "keys from Xshell"
+src = "Stop"
+tgt = "Остановить"
+draft = "machine"
+
 [msg.e8fff75c7af9345d]
 ctx = "update severity"
 src = "none"
@@ -38357,6 +38378,11 @@ draft = "machine"
 [msg.fc864138b62e52b4]
 src = "Sort by {column}"
 tgt = "Сортировать: {column}"
+draft = "machine"
+
+[msg.fc8aa486cc32a58a]
+src = "Stopped. In ~/.ssh now: {names}. The keys that are still on the list were not copied."
+tgt = "Остановлено. Теперь в ~/.ssh: {names}. Ключи, которые остались в списке, не скопированы."
 draft = "machine"
 
 [msg.fc8f3fe21f17c3c1]

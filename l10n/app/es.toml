@@ -24684,6 +24684,11 @@ src = 'Until you allow it, agents get no answer but "review needed". Every comma
 tgt = "Hasta que lo permitas, los agentes solo reciben «revisión necesaria». Cada comando sigue necesitando tu aprobación en su tarjeta."
 draft = "machine"
 
+[msg.a4dd0e0c6a9cb024]
+src = "Copying the keys: key {n} of {all}…"
+tgt = "Copiando las claves: {n} de {all}…"
+draft = "machine"
+
 [msg.a4dd47164e5f119e]
 src_one = "Approved {n} time in this grant since MyXterm started"
 src_other = "Approved {n} times in this grant since MyXterm started"
@@ -27884,6 +27889,11 @@ src = "The server's certificate is signed with {algorithm}, which is not accepte
 tgt = "El certificado del servidor está firmado con {algorithm}, que ya no se acepta."
 draft = "machine"
 
+[msg.b9bdf129183efaca]
+src = "Stopping after key {n} of {all}…"
+tgt = "Se detiene tras la clave {n} de {all}…"
+draft = "machine"
+
 [msg.b9c26649dec1ce90]
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
 tgt = "Las notas para agentes contienen un secreto o una clave privada. Elimínalo de la sesión e inténtalo de nuevo."
@@ -28473,6 +28483,11 @@ draft = "machine"
 [msg.bd487655c0fa227f]
 src = "TLS required"
 tgt = "TLS obligatorio"
+draft = "machine"
+
+[msg.bd526b3a6273782e]
+src = "Stopped before a key was copied."
+tgt = "Detenido antes de copiar ninguna clave."
 draft = "machine"
 
 [msg.bd5f11ef1e7b6919]
@@ -35317,6 +35332,12 @@ tgt_many = "Detenido. Se guardaron {n} archivos en {dir}."
 tgt_other = "Detenido. Se guardaron {n} archivos en {dir}."
 draft = "machine"
 
+[msg.e8fb9f7af7f148cf]
+ctx = "keys from Xshell"
+src = "Stop"
+tgt = "Detener"
+draft = "machine"
+
 [msg.e8fff75c7af9345d]
 ctx = "update severity"
 src = "none"
@@ -38374,6 +38395,11 @@ draft = "machine"
 [msg.fc864138b62e52b4]
 src = "Sort by {column}"
 tgt = "Ordenar por {column}"
+draft = "machine"
+
+[msg.fc8aa486cc32a58a]
+src = "Stopped. In ~/.ssh now: {names}. The keys that are still on the list were not copied."
+tgt = "Detenido. Ahora en ~/.ssh: {names}. Las claves que siguen en la lista no se copiaron."
 draft = "machine"
 
 [msg.fc8f3fe21f17c3c1]

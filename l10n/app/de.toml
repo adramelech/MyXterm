@@ -24448,6 +24448,11 @@ src = 'Until you allow it, agents get no answer but "review needed". Every comma
 tgt = "Bis Sie es erlauben, erhalten Agenten nur die Antwort „Prüfung nötig“. Jeder Befehl braucht weiterhin Ihre Genehmigung auf seiner Karte."
 draft = "machine"
 
+[msg.a4dd0e0c6a9cb024]
+src = "Copying the keys: key {n} of {all}…"
+tgt = "Schlüssel werden kopiert: {n} von {all}…"
+draft = "machine"
+
 [msg.a4dd47164e5f119e]
 src_one = "Approved {n} time in this grant since MyXterm started"
 src_other = "Approved {n} times in this grant since MyXterm started"
@@ -27612,6 +27617,11 @@ src = "The server's certificate is signed with {algorithm}, which is not accepte
 tgt = "Das Zertifikat des Servers ist mit {algorithm} signiert; das wird nicht mehr akzeptiert."
 draft = "machine"
 
+[msg.b9bdf129183efaca]
+src = "Stopping after key {n} of {all}…"
+tgt = "Hält nach Schlüssel {n} von {all} an…"
+draft = "machine"
+
 [msg.b9c26649dec1ce90]
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
 tgt = "Die Notizen für Agenten enthalten ein Geheimnis oder einen privaten Schlüssel. Entfernen Sie es aus der Sitzung und versuchen Sie es erneut."
@@ -28193,6 +28203,11 @@ draft = "machine"
 [msg.bd487655c0fa227f]
 src = "TLS required"
 tgt = "TLS erforderlich"
+draft = "machine"
+
+[msg.bd526b3a6273782e]
+src = "Stopped before a key was copied."
+tgt = "Angehalten, bevor ein Schlüssel kopiert wurde."
 draft = "machine"
 
 [msg.bd5f11ef1e7b6919]
@@ -34967,6 +34982,12 @@ tgt_one = "Angehalten. {n} Datei in {dir} gespeichert."
 tgt_other = "Angehalten. {n} Dateien in {dir} gespeichert."
 draft = "machine"
 
+[msg.e8fb9f7af7f148cf]
+ctx = "keys from Xshell"
+src = "Stop"
+tgt = "Stopp"
+draft = "machine"
+
 [msg.e8fff75c7af9345d]
 ctx = "update severity"
 src = "none"
@@ -37993,6 +38014,11 @@ draft = "machine"
 [msg.fc864138b62e52b4]
 src = "Sort by {column}"
 tgt = "Nach {column} sortieren"
+draft = "machine"
+
+[msg.fc8aa486cc32a58a]
+src = "Stopped. In ~/.ssh now: {names}. The keys that are still on the list were not copied."
+tgt = "Angehalten. Jetzt in ~/.ssh: {names}. Die Schlüssel, die noch in der Liste stehen, wurden nicht kopiert."
 draft = "machine"
 
 [msg.fc8f3fe21f17c3c1]
