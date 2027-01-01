@@ -613,6 +613,9 @@ pub enum Launch {
 }
 
 pub struct TerminalView {
+    /// Takes the session's notices. Before `session`, so it goes first: the closing session's last notice comes from its own
+    /// thread and would wake a task that nobody needs any more.
+    _io: Task<()>,
     session: Session,
     /// TERM-113: this terminal shows a pane of a tmux session.
     tmux: Option<tmux_pane::Seat>,
@@ -798,7 +801,6 @@ pub struct TerminalView {
         myxterm_sessionlog::Names,
         bool,
     )>,
-    _io: Task<()>,
     /// Last OSC 7 report (TERM-011).
     cwd: Option<myxterm_terminal::WorkingDir>,
     /// Dropped / reconnecting state behind the reconnect bar (SSH-012).
@@ -1492,7 +1494,7 @@ impl TerminalView {
                 view
             }));
         }
-        let session = Session::spawn_seeded(&cmd, initial, &prelude, notify)?;
+        let session = start_program(&cmd, initial, &prelude, notify, cx)?;
         Ok(cx.new(|cx| {
             let mut view = TerminalView::from_parts(session, inbox, identity, cx);
             view.history = history;
@@ -2612,12 +2614,12 @@ impl TerminalView {
                     let keep = self.history.take();
                     self.history = crate::workspace::give_history(&mut cmd, keep, cx);
                 }
-                (Session::spawn_seeded(&cmd, size, &prelude, notify)?, None)
+                (start_program(&cmd, size, &prelude, notify, cx)?, None)
             }
             #[cfg(unix)]
             Launch::SystemSsh { cmd, plan } => {
                 system = Some(plan);
-                (Session::spawn_seeded(&cmd, size, &prelude, notify)?, None)
+                (start_program(&cmd, size, &prelude, notify, cx)?, None)
             }
             Launch::Stream(spec) => (
                 Session::spawn_stream_seeded(spec, size, &prelude, notify)?,
@@ -9875,6 +9877,27 @@ fn notice_inbox() -> (
     (inbox, move |n| post.post(n))
 }
 
+/// Starts `cmd` on a PTY.
+///
+/// A test gets the real program only after `allow_parking()`: the PTY's reader thread wakes the view's task as soon as the
+/// program says something, and GPUI's scheduler fails a test without it for activity on another thread, so whether such a
+/// test passed hung on how fast the shell started. Without it the pane is the same over a stream that stays silent.
+fn start_program(
+    cmd: &Command,
+    size: Size,
+    prelude: &[u8],
+    notify: impl Fn(Notice) + Send + Sync + 'static,
+    cx: &App,
+) -> std::io::Result<Session> {
+    #[cfg(test)]
+    if !crate::edition::STORE && !scrollbar_tests::real_threads(cx) {
+        let (silent, _, _) = scrollbar_tests::test_stream();
+        return Session::spawn_stream_seeded(silent, size, prelude, notify);
+    }
+    let _ = cx;
+    Session::spawn_seeded(cmd, size, prelude, notify)
+}
+
 /// The pane title after the program set `reported` (empty or blank = back to the default): `None` when that is the
 /// title the pane already has.
 fn next_title(current: &str, reported: String, default: impl FnOnce() -> String) -> Option<String> {
@@ -12672,6 +12695,33 @@ mod scrollbar_tests {
     ) -> (Entity<TerminalView>, Wire, &'a mut VisualTestContext) {
         let (term, wire, _feed, cx) = pane_fed(cx, output);
         (term, wire, cx)
+    }
+
+    /// A test gets a program's process only when it allowed other threads (see `start_program`).
+    #[cfg(all(unix, not(feature = "mac-app-store")))]
+    #[gpui::test]
+    fn a_real_program_needs_allow_parking(cx: &mut TestAppContext) {
+        let open = |cx: &mut TestAppContext| {
+            let cmd = myxterm_terminal::Command {
+                program: Some("/bin/cat".into()),
+                ..Default::default()
+            };
+            let shell = Identity::Local {
+                shell: "cat".into(),
+            };
+            let pane = cx.update(|cx| TerminalView::open(cmd, shell, cx));
+            pane.expect("a pane")
+                .read_with(cx, |t, _| t.local_shell_pid())
+        };
+        assert_eq!(open(cx), None);
+        cx.executor().allow_parking();
+        assert!(open(cx).is_some());
+    }
+
+    /// Whether the test said that threads outside GPUI's scheduler work in it (`allow_parking`).
+    pub(super) fn real_threads(cx: &gpui::App) -> bool {
+        let executor = cx.background_executor();
+        (executor.dispatcher().as_test()).is_none_or(|t| t.scheduler().parking_allowed())
     }
 
     /// A test stream: what the pane sends lands in the wire; what is written to the returned pipe end arrives as
