@@ -327,6 +327,15 @@ mod tests {
         click("draft-copy-0", cx);
         let text = cx.read_from_clipboard().and_then(|c| c.text());
         assert_eq!(text.as_deref(), Some("the lost text"));
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(61));
+        cx.run_until_parked();
+        let text = cx.read_from_clipboard().and_then(|c| c.text());
+        assert_ne!(
+            text.as_deref(),
+            Some("the lost text"),
+            "a password stays a minute"
+        );
         click("draft-delete-0", cx);
         assert!(cx.debug_bounds("draft-0").is_some(), "the first press asks");
         click("draft-delete-0", cx);
