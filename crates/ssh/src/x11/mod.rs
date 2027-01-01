@@ -133,6 +133,9 @@ pub const PRE_AUTH_CAP: usize = 64 * 1024;
 pub const AUTHED_CAP: usize = 2 * crate::channel::WINDOW as usize;
 const NOT_LIMITED: &str = "X11: the X server of this computer no longer limits remote programs, probably because it was started again, or it runs without access control. New X windows are refused; reconnect the tab to forward again.";
 const CANNOT_LIMIT: &str = "X11: the X server of this computer can't limit remote programs (it has no SECURITY extension), so new X windows are refused. Only if you trust the server: choose Trusted in the session's X11 settings and reconnect.";
+const NOT_ASKED: &str = "X11: the X server of this computer let a remote program in, but not the check whether it limits that program. It may have too many X programs open. The new X window was refused; close some X windows and try again.";
+/// The first byte of an X server's answer to a program that it doesn't let in ("Failed"). It hangs up after that.
+const TURNED_AWAY: u8 = 0;
 const SETUP_TIMEOUT: Duration = Duration::from_secs(10);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -658,13 +661,19 @@ impl X11Grant {
                 Ok(Err(e)) => return self.local_failed(&e.to_string()),
                 Err(_) => return self.local_failed("no answer within 5 s"),
             }
-            let asked = async { probe::rights(connect_local(target).await?, real).await };
-            match tokio::time::timeout(CONNECT_TIMEOUT, asked).await {
-                Ok(Ok(probe::Rights::Limited | probe::Rights::None)) => {}
-                Ok(Ok(probe::Rights::Full)) => return self.not_limited(NOT_LIMITED),
-                Ok(Ok(probe::Rights::CannotLimit)) => return self.not_limited(CANNOT_LIMIT),
-                Ok(Err(e)) => return self.local_failed(&e.to_string()),
-                Err(_) => return self.local_failed("no answer within 5 s"),
+            // A program that the server turned away has no rights at all, and gets the server's own words.
+            if head[0] != TURNED_AWAY {
+                let asked = async { probe::rights(connect_local(target).await?, real).await };
+                match tokio::time::timeout(CONNECT_TIMEOUT, asked).await {
+                    Ok(Ok(probe::Rights::Limited)) => {}
+                    Ok(Ok(probe::Rights::Full)) => return self.not_limited(NOT_LIMITED),
+                    Ok(Ok(probe::Rights::CannotLimit)) => return self.not_limited(CANNOT_LIMIT),
+                    // The program is in and the question isn't, as at a server with no room for one more: nobody knows
+                    // what the program may do.
+                    Ok(Ok(probe::Rights::None)) => return self.not_limited(NOT_ASKED),
+                    Ok(Err(e)) => return self.local_failed(&e.to_string()),
+                    Err(_) => return self.local_failed("no answer within 5 s"),
+                }
             }
             if chan.write_all(&head).await.is_err() {
                 return;

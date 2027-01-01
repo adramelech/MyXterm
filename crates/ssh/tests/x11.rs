@@ -525,6 +525,35 @@ fn forgetful_x(dir: &Path) -> XDisplay {
     XDisplay::parse(sock.to_str().unwrap(), Os::current()).unwrap()
 }
 
+/// An X server that lets this many connections in and turns every further one away, as one does that has no room for more.
+/// Counts them.
+fn full_x(dir: &Path, room: usize) -> (XDisplay, Arc<std::sync::atomic::AtomicUsize>) {
+    let sock = dir.join("d:0");
+    let listener = tokio::net::UnixListener::bind(&sock).unwrap();
+    let came: Arc<std::sync::atomic::AtomicUsize> = Arc::default();
+    let count = came.clone();
+    tokio::spawn(async move {
+        while let Ok((mut c, _)) = listener.accept().await {
+            let nr = count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            tokio::spawn(async move {
+                c.read_exact(&mut [0u8; 48]).await?;
+                if nr >= room {
+                    return c.write_all(TURNED_AWAY).await;
+                }
+                c.write_all(&[1, 0, 11, 0, 0, 0, 0, 0]).await?;
+                loop {
+                    answer_as(&mut c, As::Full).await?;
+                }
+            });
+        }
+    });
+    let display = XDisplay::parse(sock.to_str().unwrap(), Os::current()).unwrap();
+    (display, came)
+}
+
+/// "Failed", 11.0, and the reason in 8 bytes.
+const TURNED_AWAY: &[u8] = b"\0\x08\x0b\0\0\0\x02\0No room.";
+
 /// Untrusted forwarding to this X server, and what the tab is told.
 fn untrusted(dir: &Path, display: XDisplay) -> (X11Forwarding, Arc<Mutex<Vec<String>>>) {
     use std::os::unix::fs::PermissionsExt as _;
@@ -614,6 +643,62 @@ async fn untrusted_programs_never_get_full_rights_from_a_restarted_x_server() {
         notes[0].contains("no longer limits remote programs"),
         "{notes:?}"
     );
+    echo_works(&mut shell).await;
+}
+
+/// The program is in, the question about its rights isn't. That says nothing about the program, so it isn't let through
+/// (review 1.0.2 M1).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_program_is_cut_off_when_the_x_server_turns_the_question_away() {
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let conn = connected(&s, dir.path()).await;
+    let (x, came) = full_x(dir.path(), 1);
+    let (f, notes) = untrusted(dir.path(), x);
+    let (mut shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &f)
+        .await
+        .unwrap();
+    assert!(outcome.is_active(), "{outcome:?}");
+    let mut st = open_x11(&s).await.unwrap().into_stream();
+    st.write_all(&client_packet(b'l', NAME, &fake_cookie(&s)))
+        .await
+        .unwrap();
+    let mut got = Vec::new();
+    let end = tokio::time::timeout(Duration::from_secs(10), st.read_to_end(&mut got));
+    let _ = end.await.expect("cut off");
+    assert!(got.is_empty(), "not even the setup got through: {got:?}");
+    assert_eq!(came.load(std::sync::atomic::Ordering::SeqCst), 2);
+    let notes = notes.lock().unwrap().clone();
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    assert!(notes[0].contains("too many X programs"), "{notes:?}");
+    echo_works(&mut shell).await;
+}
+
+/// A cookie that the server doesn't take, or no longer: the program hears that from the server itself, and nobody is asked
+/// anything more.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_program_hears_the_x_servers_own_refusal() {
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let conn = connected(&s, dir.path()).await;
+    let (x, came) = full_x(dir.path(), 0);
+    let (f, notes) = untrusted(dir.path(), x);
+    let (mut shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &f)
+        .await
+        .unwrap();
+    assert!(outcome.is_active(), "{outcome:?}");
+    let mut st = open_x11(&s).await.unwrap().into_stream();
+    st.write_all(&client_packet(b'l', NAME, &fake_cookie(&s)))
+        .await
+        .unwrap();
+    let mut got = Vec::new();
+    let end = tokio::time::timeout(Duration::from_secs(10), st.read_to_end(&mut got));
+    end.await.expect("the server hung up").unwrap();
+    assert_eq!(got, TURNED_AWAY);
+    assert_eq!(came.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert!(notes.lock().unwrap().is_empty());
     echo_works(&mut shell).await;
 }
 
