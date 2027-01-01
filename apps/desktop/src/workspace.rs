@@ -195,6 +195,8 @@ mod tree_shift;
 mod type_text;
 #[path = "update_view.rs"]
 mod update_view;
+#[path = "update_window.rs"]
+mod update_window;
 #[path = "virt_view.rs"]
 pub(crate) mod virt_view;
 #[path = "web_open.rs"]
@@ -1169,10 +1171,8 @@ pub struct Workspace {
     toast_seq: u64,
     /// The toast under the pointer (its timer waits).
     toast_hover: Option<u64>,
-    /// The window is active (the update toast's time counts only then).
+    /// The window is active.
     win_active: bool,
-    /// The update toast's one-shot timer (none while it is paused).
-    update_toast_timer: Option<gpui::Task<()>>,
     /// Saved sessions deleted while open in a tab: the tab keeps their identity (environment, PROD guards).
     detached: Vec<Entry>,
     /// What the open panes' PROD state was last derived from ([`Self::sync_safety`]).
@@ -1337,6 +1337,9 @@ pub struct Workspace {
     /// The first-frame timers are armed.
     upd_started: bool,
     upd_sheet: Option<update_view::UpdateSheet>,
+    /// The window about a new version, and whether it may come already (a moment after the first frame).
+    upd_win: Option<update_window::UpdateWindow>,
+    upd_win_ready: bool,
     /// The sheet just opened from the Updates page: give it the keyboard on the next frame.
     upd_sheet_focus: bool,
     /// The main window's size, position and state, written when it changes and restored at the next start (#212).
@@ -1840,7 +1843,6 @@ impl Workspace {
             toast_seq: 0,
             toast_hover: None,
             win_active: window.is_window_active(),
-            update_toast_timer: None,
             detached: Vec::new(),
             safety_seen: None,
             usage_seen: None,
@@ -1995,6 +1997,8 @@ impl Workspace {
             upd_job: None,
             upd_started: false,
             upd_sheet: None,
+            upd_win: None,
+            upd_win_ready: false,
             upd_sheet_focus: false,
             geometry: crate::window_geometry::Tracker::new(),
             shut_down: false,
@@ -2014,7 +2018,7 @@ impl Workspace {
             cx.refresh_windows();
         });
         ws._subs.push(sub);
-        // The update toast's time counts only while the window is active (minimised or in the background: paused).
+        // What is shown counts as seen only while the window is active (not minimised or in the background).
         // A two-step multi-input include is cleared by any key press in this window, bound to an action or not:
         // keystroke observers run after the key was handled, whatever handled it (Fable A1 review M1).
         let me = window.window_handle();
@@ -6704,6 +6708,8 @@ impl Workspace {
             return;
         }
         match k.key.as_str() {
+            // Nothing to clear: it is for the window about a new version.
+            "escape" if self.filter.is_empty() && self.update_window_on_top() => return,
             "escape" => {
                 if self.filter.is_empty() {
                     self.activate(self.active_in(window), window, cx);
@@ -9282,6 +9288,12 @@ impl Render for Workspace {
         overlays.extend(self.agents_review_box(window, cx));
         #[cfg(feature = "agents")]
         overlays.extend(self.agents_grant_box(window, cx));
+        // Under every sheet, menu and list; it comes up only when there is none.
+        let about_update = self.update_window(peek.is_some() || !overlays.is_empty(), window, cx);
+        let esc_is_later = about_update.is_some();
+        if let Some(w) = about_update {
+            overlays.insert(0, w);
+        }
         #[cfg(feature = "agents")]
         self.agents_observe(peek.is_some() || !overlays.is_empty(), window, cx);
         let root = div()
@@ -9300,7 +9312,10 @@ impl Render for Workspace {
             .font_features(theme::no_ligatures())
             .track_focus(&self.focus)
             .capture_key_up(|_, _, cx| crate::select_text::key_up(cx))
-            .key_context(self.key_context(MAIN_STRIP));
+            .key_context(self.key_context(MAIN_STRIP))
+            .when(esc_is_later, |d| {
+                d.on_key_down(cx.listener(Self::update_window_key))
+            });
         crate::select_text::root(Some(&self.focus), window, cx);
         Self::bind_actions(root, cx)
             .children(bar)
@@ -18450,7 +18465,7 @@ mod update_disclosure_ui_tests {
     }
 
     /// Idle = no frames without damage: the launch or daily check, started or not due, changes only the Updates
-    /// page. With that page closed it draws no frame (it used to draw one at a pid-seeded 10-60 s after launch,
+    /// page. With that page closed it draws no frame (it used to draw one some time after launch,
     /// which made the two-window idle test fail at random); with the page open it redraws it. Checks are off here,
     /// so nothing reaches the network.
     #[gpui::test]

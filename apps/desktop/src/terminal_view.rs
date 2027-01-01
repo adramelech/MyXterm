@@ -2844,6 +2844,16 @@ impl TerminalView {
             || self.zmodem_attention()
     }
 
+    /// Something in the pane waits for an answer or holds what is typed (sign-in, host key, paste, link, upload): nothing
+    /// that comes by itself may lie over it.
+    pub(crate) fn has_question(&self, cx: &App) -> bool {
+        self.needs_attention(cx)
+            || self.input_blocked(cx)
+            || self.pending_paste.is_some()
+            || self.link_card.is_some()
+            || self.upload_asks()
+    }
+
     /// Until a built-in-engine shell is open, typed input is dropped, never queued for the remote shell (a password
     /// typed into the terminal instead of the card must not reach the shell later).
     fn input_blocked(&self, cx: &App) -> bool {

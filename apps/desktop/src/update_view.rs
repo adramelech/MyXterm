@@ -1,10 +1,10 @@
-//! Update UI (DES-002 §5, owner decisions 1–3): the "update checks are on" toast, the status-bar indicator, the
-//! "is available" toast, the Updates tab (status, offer with its actions first, then signed plain-text notes and the
+//! Update UI (DES-002 §5, owner decisions 1–3): the "update checks are on" toast, the status-bar indicator, the Updates
+//! tab (status, offer with its actions first, then signed plain-text notes and the
 //! verification line, Update now / Skip / Remind me later, settings, what is sent, keys, revert) and the restart
 //! sheet. Nothing here is modal by itself, nothing takes focus; the sheet appears only after the user asked to
-//! restart.
+//! restart. The window about a new version is update_window.rs.
 //!
-//! Timers: one one-shot after the first frame (10–60 s) for the launch check, one for "started" (10 s), and one for
+//! Timers: one one-shot after the first frame (3 s) for the launch check, one for "started" (10 s), and one for
 //! the next due check (re-armed after each check). Network work runs on a worker thread; its result comes back
 //! through a channel the UI awaits (no polling; idle stays at 0 %).
 // The Flatpak build (no `update-checker`) keeps the page and the state but has no network or install path.
@@ -107,7 +107,7 @@ fn severity_word(s: myxterm_update::metadata::Severity) -> &'static str {
 
 /// The Updates page's line about how this copy is updated. The two methods that name no text of the update crate are
 /// worded here; the others carry the crate's own English sentence, shown as received.
-fn method_line(m: &Method) -> String {
+pub(crate) fn method_line(m: &Method) -> String {
     match m {
         Method::SelfReplace => tr!("This copy updates itself when you quit.").into(),
         Method::MsiAfterQuit => tr!(
@@ -138,7 +138,7 @@ fn size_text(bytes: u64) -> String {
 }
 
 impl Workspace {
-    /// Once, after the first frame: the "started" marker (10 s) and the launch check (10–60 s).
+    /// Once, after the first frame: the "started" marker (10 s) and the launch check (3 s).
     pub(super) fn updates_after_first_frame(&mut self, cx: &mut Context<Self>) {
         if self.upd_started {
             return;
@@ -160,11 +160,11 @@ impl Workspace {
             })
             .detach();
         }
+        self.update_window_when_ready(cx);
         if cfg!(test) {
             return; // a test that moves its clock on would send a real question to GitHub, on a real thread
         }
-        let seed = std::process::id() as u64 ^ myxterm_update::now_secs() as u64;
-        let delay = myxterm_update::schedule::launch_delay(seed);
+        let delay = myxterm_update::schedule::LAUNCH_DELAY;
         self.upd_timer = Some(cx.spawn(async move |ws, cx| {
             cx.background_executor().timer(delay).await;
             let _ = ws.update(cx, |ws, cx| ws.updates_run(Trigger::Launch, cx));
@@ -213,22 +213,7 @@ impl Workspace {
                     if auto && ws.upd.indicator().is_some() && ws.upd.method().downloads() {
                         ws.updates_download(false, cx);
                     }
-                    // Owner report: a found update showed only as a small status-bar segment. A toast says so until
-                    // the user was told (non-modal, takes no focus, opens nothing unless clicked). Not over the
-                    // Updates tab, which shows the same offer (Fable F6); after "Check now" there, in an active
-                    // window, the user has seen it.
-                    let on_updates =
-                        matches!(ws.tabs.get(ws.active_of(MAIN_STRIP)), Some(Tab::Updates));
-                    if !on_updates {
-                        if let Some(t) = ws.upd.take_toast() {
-                            ws.push_update_toast(t, cx);
-                        }
-                    } else if trigger == Trigger::Manual
-                        && ws.win_active
-                        && let Some(t) = ws.upd.take_toast()
-                    {
-                        ws.upd.toast_told(&t.version);
-                    }
+                    // The next frame shows the window about it, if it is due (update_window.rs).
                     cx.notify();
                 });
             }));
@@ -1180,6 +1165,28 @@ impl Workspace {
             .collect()
     }
 
+    /// When it was released, the version in use, and the size of the download.
+    #[cfg(feature = "update-checker")]
+    pub(super) fn released_line(f: &myxterm_update::check::Found) -> String {
+        let date = myxterm_update::metadata::rfc3339(f.verified.release.date)
+            .get(..10)
+            .unwrap_or_default()
+            .to_string();
+        match f.target() {
+            Some(t) => tr!(
+                "Released {date} · you have {have} · download {size}",
+                date = date,
+                have = about::version(),
+                size = size_text(t.size)
+            ),
+            None => tr!(
+                "Released {date} · you have {have}",
+                date = date,
+                have = about::version()
+            ),
+        }
+    }
+
     /// Version, release date, size, and the verification line. `i`: which row of the card, as in
     /// [`Self::updates_offer_actions`].
     #[cfg(feature = "update-checker")]
@@ -1197,25 +1204,7 @@ impl Workspace {
                     .text_color(c(color::TEXT))
                     .child(list_text(OFFER, i, format!("{} {}", about::NAME, r.version))),
             )
-            .child(div().text_color(c(color::TEXT_SECONDARY)).child(list_text(OFFER, i, {
-                let date = myxterm_update::metadata::rfc3339(r.date)
-                    .get(..10)
-                    .unwrap_or_default()
-                    .to_string();
-                match f.target() {
-                    Some(t) => tr!(
-                        "Released {date} · you have {have} · download {size}",
-                        date = date,
-                        have = about::version(),
-                        size = size_text(t.size)
-                    ),
-                    None => tr!(
-                        "Released {date} · you have {have}",
-                        date = date,
-                        have = about::version()
-                    ),
-                }
-            })))
+            .child(div().text_color(c(color::TEXT_SECONDARY)).child(list_text(OFFER, i, Self::released_line(f))))
             .child(
                 div()
                     .text_size(px(size::UI_SECONDARY))
@@ -1234,6 +1223,90 @@ impl Workspace {
                     ))),
             )
             .into_any_element()
+    }
+
+    /// The button for an update that is ready.
+    pub(super) fn restart_label() -> &'static str {
+        tr!("Restart now…")
+    }
+
+    /// What "Skip this version" does: a security release is only muted.
+    pub(super) fn skip_label(security: bool) -> &'static str {
+        if security {
+            tr!("Mute for 7 days")
+        } else {
+            tr!("Skip this version")
+        }
+    }
+
+    /// Where MyXterm doesn't install the update itself: the command to copy, or why not, and the file in the browser.
+    #[cfg(feature = "update-checker")]
+    pub(super) fn updates_advice(
+        &self,
+        region: &'static str,
+        i: usize,
+        f: &myxterm_update::check::Found,
+        method: &Method,
+        cx: &mut Context<Self>,
+    ) -> Vec<gpui::AnyElement> {
+        let u = &self.upd;
+        let mut out = Vec::new();
+        match method {
+            Method::SelfReplace | Method::MsiAfterQuit => {}
+            Method::NotifyOnly { .. } => {
+                if let Some(cmd) = myxterm_update::target::notify_command(&u.kind, f.target()) {
+                    let copy = cmd.clone();
+                    out.push(
+                        div()
+                            .px_2()
+                            .py_1()
+                            .rounded(px(size::R_SM))
+                            .bg(c(color::APP))
+                            .font_family(theme::MONO_FONT)
+                            .child(list_text(region, i, cmd))
+                            .into_any_element(),
+                    );
+                    out.push(
+                        Self::button_kind(
+                            "upd-copy-cmd",
+                            "copy",
+                            tr!("Copy command"),
+                            ButtonKind::Primary,
+                        )
+                        .on_click(cx.listener(move |_, _, _, cx| {
+                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.clone()))
+                        }))
+                        .into_any_element(),
+                    );
+                }
+            }
+            Method::Managed(why) | Method::Blocked(why) => out.push(
+                div()
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(list_text(region, i, *why))
+                    .into_any_element(),
+            ),
+        }
+        if crate::updates::offers_browser(&u.kind, &f.method(&u.kind), u.elevated)
+            && let Ok((url, _)) = f.download_url(&u.policy)
+        {
+            let s = url.to_string();
+            out.push(
+                Self::button_kind(
+                    "upd-open-download",
+                    "",
+                    tr!("Download in the browser"),
+                    ButtonKind::Secondary,
+                )
+                .tooltip(crate::files_panel::tip(
+                    crate::offline::own_link_tip(&s),
+                    &[],
+                ))
+                .on_click(cx.listener(move |_, _, _, cx| crate::offline::open_own(&s, cx)))
+                .into_any_element(),
+            );
+        }
+        out
     }
 
     /// The card's actions by install type (unchanged rules: only a copy that installs itself downloads; a package
@@ -1268,11 +1341,7 @@ impl Workspace {
                 )
                 .into_any_element();
         }
-        let skip_label = if u.offer().is_some_and(|o| o.security_relevant()) {
-            tr!("Mute for 7 days")
-        } else {
-            tr!("Skip this version")
-        };
+        let skip_label = Self::skip_label(u.offer().is_some_and(|o| o.security_relevant()));
         match &method {
             Method::SelfReplace | Method::MsiAfterQuit => {
                 let ready = matches!(u.phase, Phase::Ready { .. });
@@ -1293,69 +1362,16 @@ impl Workspace {
                             Self::button_kind(
                                 "upd-restart",
                                 "",
-                                tr!("Restart now…"),
+                                Self::restart_label(),
                                 ButtonKind::Secondary,
                             )
                             .on_click(cx.listener(|ws, _, _, cx| ws.updates_download(true, cx))),
                         )
                     });
             }
-            Method::NotifyOnly { .. } => {
-                if let Some(cmd) = myxterm_update::target::notify_command(&u.kind, f.target()) {
-                    let copy = cmd.clone();
-                    actions = actions
-                        .child(
-                            div()
-                                .px_2()
-                                .py_1()
-                                .rounded(px(size::R_SM))
-                                .bg(c(color::APP))
-                                .font_family(theme::MONO_FONT)
-                                .child(list_text(OFFER, i, cmd)),
-                        )
-                        .child(
-                            Self::button_kind(
-                                "upd-copy-cmd",
-                                "copy",
-                                tr!("Copy command"),
-                                ButtonKind::Primary,
-                            )
-                            .on_click(cx.listener(
-                                move |_, _, _, cx| {
-                                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(
-                                        copy.clone(),
-                                    ))
-                                },
-                            )),
-                        );
-                }
-            }
-            Method::Managed(why) | Method::Blocked(why) => {
-                actions = actions.child(
-                    div()
-                        .text_color(c(color::TEXT_SECONDARY))
-                        .child(list_text(OFFER, i, *why)),
-                );
-            }
+            _ => {}
         }
-        if crate::updates::offers_browser(&u.kind, &f.method(&u.kind), u.elevated)
-            && let Ok((url, _)) = f.download_url(&u.policy)
-        {
-            let s = url.to_string();
-            actions = actions.child(
-                Self::button_kind(
-                    "upd-open-download",
-                    "",
-                    tr!("Download in the browser"),
-                    ButtonKind::Secondary,
-                )
-                .tooltip(crate::files_panel::tip(
-                    crate::offline::own_link_tip(&s),
-                    &[],
-                ))
-                .on_click(cx.listener(move |_, _, _, cx| crate::offline::open_own(&s, cx))),
-            );
-        }
+        actions = actions.children(self.updates_advice(OFFER, i, f, &method, cx));
         actions
             .child(
                 Self::button_kind("upd-skip", "", skip_label, ButtonKind::Ghost).on_click(
@@ -1722,44 +1738,13 @@ mod tests {
     #[gpui::test]
     #[ignore = "runs in a throw-away profile, started by texts_of_the_page_can_be_selected_and_copied"]
     fn selected_child(cx: &mut gpui::TestAppContext) {
-        use myxterm_update::{check, metadata, url::HttpsUrl, verify, version};
         let (ws, cx) = open(cx, 0);
         cx.simulate_resize(gpui::size(px(1200.0), px(2400.0)));
         let url = "https://example.org/notes";
-        let release = metadata::Release {
-            channel: metadata::Channel::Stable,
-            version: version::parse("9.8.7").expect("version"),
-            date: 0,
-            expires: 0,
-            notes: "First note\n\nSecond note".into(),
-            notes_url: Some(HttpsUrl::parse(url).expect("url")),
-            severity: metadata::Severity::None,
-            advisories: Vec::new(),
-            min_safe_version: None,
-            x_server_stop: None,
-            targets: Default::default(),
-            provenance: None,
-        };
-        let signer = verify::Signer {
-            fingerprint: "f".into(),
-            short: "f".into(),
-            seq: 1,
-        };
-        let found = check::Found {
-            verified: verify::Verified {
-                release,
-                signer,
-                new_key_state: None,
-                trusted_comment: String::new(),
-            },
-            metadata: Vec::new(),
-            signature: String::new(),
-            source: "example.org".into(),
-            target_id: None,
-            failed_here: false,
-        };
+        let none = myxterm_update::metadata::Severity::None;
+        let found = update_window::tests::found("9.8.7", none, "First note\n\nSecond note", url);
         ws.update_in(cx, |ws, window, cx| {
-            ws.upd.found = Some(std::boxed::Box::new(found));
+            ws.upd.found = Some(found);
             ws.open_updates(window, cx);
         });
         for text in ["MyXterm 9.8.7", "First note", "Second note", url] {

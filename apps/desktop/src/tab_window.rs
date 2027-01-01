@@ -2814,8 +2814,8 @@ pub(super) mod ui_tests {
     fn renders_child(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let (ws, cx) = open(cx, 0);
-        // The launch update check runs once, at a pid-seeded 10-60 s, and goes to the network; its result (an update
-        // toast for this 0.1.0 test build) draws whenever the network answers. Not what this test measures: its start
+        // The launch update check runs once, 3 s after the first frame, and goes to the network; its result (the window about a
+        // new version for this 0.1.0 test build) draws whenever the network answers. Not what this test measures: its start
         // draws nothing (an_automatic_update_check_draws_only_the_updates_page), and no test reaches the network.
         ws.update(cx, |ws, _| ws.upd_timer = None);
         quiet_tab(&ws, cx);

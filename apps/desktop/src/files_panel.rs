@@ -1729,6 +1729,11 @@ impl FilesPanel {
             .is_some_and(myxterm_sessions::is_prod_env)
     }
 
+    /// A card waits for an answer here.
+    pub(crate) fn has_question(&self, cx: &App) -> bool {
+        self.top_card(cx).is_some()
+    }
+
     /// The card that owns the keyboard: a pending delete or chmod first, then the oldest conflict.
     fn top_card(&self, cx: &App) -> Option<CardId> {
         if let Some(d) = &self.confirm_delete {

@@ -3,24 +3,19 @@
 //! At most three; each has one one-shot timer (nothing polls, idle stays at 0 %). A toast may carry one action
 //! ("Undo", SESSION_TREE_R1 §1.6): it stays 8 s, waits while the pointer is on it, and never takes keyboard focus.
 //!
-//! The "update available" toast (owner report; Fable review M1/F1/F2) is different: its action is "Details" only, it
-//! is never pushed out by other toasts, and its 15 s count only while the window is active and the pointer is not on
-//! it. Only then, or a click on Details or its close button, does the user count as told; otherwise a later check
-//! shows it again (at most three times per version). A security release stays until closed.
+//! A new version is not a toast's business: it has a window of its own (update_window.rs).
 //!
 //! The "update checks are on" disclosure (owner decision 2026-12-12) is a toast too, so it never covers a pane's
 //! identity strip or resizes a terminal: Turn off, OK and Details, no timer, never pushed out, gone only when the user
 //! answers it (its close button counts as OK) or decides about checks elsewhere.
 
 use super::*;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// How long a toast stays.
 const TOAST_TTL: Duration = Duration::from_secs(4);
 /// How long a toast with an action stays (R1 §1.6).
 const ACTION_TTL: Duration = Duration::from_secs(8);
-/// How long the "update available" toast stays on screen in an active window before it counts as seen.
-pub(crate) const UPDATE_TTL: Duration = Duration::from_secs(15);
 /// While the pointer rests on a toast or its text is selected, its timer re-checks after this long.
 const HOVER_RECHECK: Duration = Duration::from_secs(2);
 pub(super) const TOAST_MAX: usize = 3;
@@ -39,8 +34,6 @@ pub(crate) struct Toast {
     pub done: bool,
     /// What the toast offers: none, one, or the disclosure's three.
     pub actions: Vec<ToastAction>,
-    /// Set for the "update available" toast.
-    pub update: Option<UpdateToastClock>,
     /// The "update checks are on" disclosure.
     pub disclosure: bool,
     /// The offer of a translation, or what became of it (settings_restart.rs).
@@ -135,48 +128,8 @@ impl ToastAction {
     }
 }
 
-/// The update toast's state: which version it announces, whether it stays until closed, and how long it has been on
-/// screen in an active window without the pointer on it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct UpdateToastClock {
-    pub version: String,
-    pub sticky: bool,
-    pub exposure: Exposure,
-}
-
-/// Time on screen that counts (window active, not hovered): accumulated across pauses.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) struct Exposure {
-    shown: Duration,
-    since: Option<Instant>,
-}
-
-impl Exposure {
-    /// Counting from `now` (if not already); returns how much of [`UPDATE_TTL`] is left.
-    pub(crate) fn run(&mut self, now: Instant) -> Duration {
-        if self.since.is_none() {
-            self.since = Some(now);
-        }
-        UPDATE_TTL.saturating_sub(self.total(now))
-    }
-
-    /// Stops counting (window inactive or minimised, or the pointer on the toast).
-    pub(crate) fn pause(&mut self, now: Instant) {
-        if let Some(s) = self.since.take() {
-            self.shown += now.saturating_duration_since(s);
-        }
-    }
-
-    pub(crate) fn total(&self, now: Instant) -> Duration {
-        self.shown
-            + self
-                .since
-                .map_or(Duration::ZERO, |s| now.saturating_duration_since(s))
-    }
-}
-
-/// Which toast goes when there are more than [`TOAST_MAX`]: the oldest one that is not kept (the update toast and the
-/// disclosure; Fable M1: three quick "Saved…" confirmations must not push the update announcement out).
+/// Which toast goes when there are more than [`TOAST_MAX`]: the oldest one that is not kept (the
+/// disclosure, the language offer, a lasting one; Fable M1: three quick "Saved…" confirmations must not push it out).
 fn evict_index(kept: &[bool]) -> Option<usize> {
     kept.iter().position(|k| !k)
 }
@@ -231,7 +184,6 @@ impl Workspace {
             text,
             done: true,
             actions: action.into_iter().collect(),
-            update: None,
             disclosure: false,
             language: None,
             lasting: false,
@@ -275,45 +227,12 @@ impl Workspace {
             text,
             done: false,
             actions: action.into_iter().collect(),
-            update: None,
             disclosure: false,
             language: None,
             lasting: true,
             unseen: false,
         });
         self.trim_toasts();
-        cx.notify();
-    }
-
-    /// The "update available" toast (one at a time: a newer one replaces it). Its timer runs only while the window
-    /// is active and the pointer is not on it; a security release has none.
-    #[cfg_attr(not(feature = "update-checker"), allow(dead_code))]
-    pub(crate) fn push_update_toast(
-        &mut self,
-        t: crate::updates::UpdateToast,
-        cx: &mut Context<Self>,
-    ) {
-        self.keep_note(&t.text, Severity::Info, cx);
-        self.toasts.retain(|t| t.update.is_none());
-        self.toast_seq += 1;
-        let id = self.toast_seq;
-        self.toasts.push(Toast {
-            id,
-            text: t.text,
-            done: false,
-            actions: vec![ToastAction::UpdateDetails],
-            update: Some(UpdateToastClock {
-                version: t.version,
-                sticky: t.sticky,
-                exposure: Exposure::default(),
-            }),
-            disclosure: false,
-            language: None,
-            lasting: false,
-            unseen: false,
-        });
-        self.trim_toasts();
-        self.update_toast_clock(cx);
         cx.notify();
     }
 
@@ -330,7 +249,6 @@ impl Workspace {
                 ToastAction::UpdatesOk,
                 ToastAction::UpdateDetails,
             ],
-            update: None,
             disclosure: true,
             language: None,
             lasting: false,
@@ -349,7 +267,6 @@ impl Workspace {
             text: myxterm_l10n::with_lang(t.lang(), || settings_restart::language_text(t)),
             done: !matches!(t, LangToast::Offer(_)),
             actions: settings_restart::language_actions(t),
-            update: None,
             disclosure: false,
             language: Some(t),
             lasting: false,
@@ -364,7 +281,7 @@ impl Workspace {
             let kept: Vec<bool> = self
                 .toasts
                 .iter()
-                .map(|t| t.update.is_some() || t.disclosure || t.lasting || t.language.is_some())
+                .map(|t| t.disclosure || t.lasting || t.language.is_some())
                 .collect();
             match evict_index(&kept) {
                 Some(i) => {
@@ -373,52 +290,6 @@ impl Workspace {
                 None => break,
             }
         }
-    }
-
-    /// Starts or pauses the update toast's clock after anything that changes whether it counts (pushed, window
-    /// activated or deactivated, pointer on or off it), and removes it as seen once its full time has counted. One
-    /// one-shot timer at a time; nothing runs while it is paused.
-    pub(crate) fn update_toast_clock(&mut self, cx: &mut Context<Self>) {
-        // A stack held back over an agent card (MCP-001) is not on screen: its time doesn't count either.
-        #[cfg(feature = "agents")]
-        let active = self.win_active && !self.agents.toasts_held;
-        #[cfg(not(feature = "agents"))]
-        let active = self.win_active;
-        let hover = self.toast_hover;
-        let read = |id: u64| crate::select_text::in_use(&toast_region(id), cx);
-        let now = Instant::now();
-        let Some(t) = self.toasts.iter_mut().find(|t| t.update.is_some()) else {
-            self.update_toast_timer = None;
-            return;
-        };
-        let id = t.id;
-        let Some(u) = t.update.as_mut() else { return };
-        if u.sticky || !active || hover == Some(id) || read(id) {
-            u.exposure.pause(now);
-            // Nothing tells when its text isn't selected any more: look again.
-            let again = active && !u.sticky && hover != Some(id);
-            self.update_toast_timer = again.then(|| {
-                cx.spawn(async move |ws, cx| {
-                    cx.background_executor().timer(HOVER_RECHECK).await;
-                    let _ = ws.update(cx, |ws, cx| ws.update_toast_clock(cx));
-                })
-            });
-            return;
-        }
-        let left = u.exposure.run(now);
-        if left.is_zero() {
-            // Seen for its full time in an active window: the user was told.
-            let version = u.version.clone();
-            self.toasts.retain(|t| t.id != id);
-            self.update_toast_timer = None;
-            self.upd.toast_told(&version);
-            cx.notify();
-            return;
-        }
-        self.update_toast_timer = Some(cx.spawn(async move |ws, cx| {
-            cx.background_executor().timer(left).await;
-            let _ = ws.update(cx, |ws, cx| ws.update_toast_clock(cx));
-        }));
     }
 
     /// The window became active or inactive (minimised included).
@@ -431,8 +302,11 @@ impl Workspace {
             for id in ids {
                 Self::expire_toast(id, ACTION_TTL, cx);
             }
+            // The window about a new version counts as seen only now.
+            if self.upd_win.is_some() {
+                cx.notify();
+            }
         }
-        self.update_toast_clock(cx);
     }
 
     /// One one-shot timer per toast; a hovered toast re-arms it instead of disappearing under the pointer.
@@ -465,14 +339,9 @@ impl Workspace {
         .detach();
     }
 
-    /// Closes a toast by the user's hand (its action or its close button): for the update toast, the user was told;
-    /// the disclosure was seen (OK).
-    fn close_toast(&mut self, id: u64, cx: &mut Context<Self>) {
+    /// Closes a toast by the user's hand (its action or its close button): the disclosure was seen (OK).
+    fn close_toast(&mut self, id: u64) {
         if let Some(t) = self.toasts.iter().find(|t| t.id == id) {
-            if let Some(u) = &t.update {
-                let version = u.version.clone();
-                self.upd.toast_told(&version);
-            }
             if t.disclosure {
                 self.upd.acknowledge();
             }
@@ -486,7 +355,6 @@ impl Workspace {
         if self.toast_hover == Some(id) {
             self.toast_hover = None;
         }
-        self.update_toast_clock(cx);
     }
 
     pub(crate) fn run_toast_action(
@@ -496,7 +364,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.close_toast(id, cx);
+        self.close_toast(id);
         match action {
             ToastAction::Undo(seq) => self.tree_undo(Some(seq), cx),
             // Only on this click: the toast itself never opens a tab or moves focus.
@@ -569,7 +437,6 @@ impl Workspace {
             .items_end();
         for t in &self.toasts {
             let id = t.id;
-            let update = t.update.as_ref();
             let lang = t.language.map(LangToast::lang);
             // An action is a plain click target, not a tab stop: a toast never takes focus (the close button is the
             // keyboard way out; on the disclosure it counts as OK).
@@ -607,16 +474,14 @@ impl Workspace {
                 .cursor_pointer()
                 .hover(|s| s.bg(c(color::HOVER)))
                 .on_click(cx.listener(move |ws, _, _, cx| {
-                    ws.close_toast(id, cx);
+                    ws.close_toast(id);
                     cx.notify();
                 }))
                 .child(icon("close", 12.0, color::TEXT_TERTIARY));
-            let glyph = match update {
-                Some(u) if u.sticky => icon("lock", 14.0, color::WARN),
-                Some(_) => icon("arrow-down", 14.0, color::ACCENT),
-                None if t.lasting => icon("warning", 14.0, color::WARN),
-                None if t.done => icon("status-ok", 14.0, color::OK),
-                None => icon("info", 14.0, color::ACCENT),
+            let glyph = match (t.lasting, t.done) {
+                (true, _) => icon("warning", 14.0, color::WARN),
+                (_, true) => icon("status-ok", 14.0, color::OK),
+                _ => icon("info", 14.0, color::ACCENT),
             };
             let text = crate::select_text::select_text(toast_region(id), 0, t.text.clone());
             let text = div()
@@ -666,20 +531,15 @@ impl Workspace {
                     .rounded(px(size::R_LG))
                     .bg(c(color::RAISED))
                     .border_1()
-                    .border_color(c(if update.is_some_and(|u| u.sticky) {
-                        color::WARN
-                    } else {
-                        color::BORDER
-                    }))
+                    .border_color(c(color::BORDER))
                     .shadow(theme::elevation(2))
                     .occlude()
-                    .on_hover(cx.listener(move |ws, hovered: &bool, _, cx| {
+                    .on_hover(cx.listener(move |ws, hovered: &bool, _, _| {
                         if *hovered {
                             ws.toast_hover = Some(id);
                         } else if ws.toast_hover == Some(id) {
                             ws.toast_hover = None;
                         }
-                        ws.update_toast_clock(cx);
                     }))
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::TEXT))
@@ -723,45 +583,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_update_toast_counts_only_active_unhovered_time() {
-        let t0 = Instant::now();
-        let mut e = Exposure::default();
-        assert_eq!(e.run(t0), UPDATE_TTL, "a fresh toast has its full time");
-        // 5 s on screen, then the window goes inactive for an hour: the hour doesn't count.
-        e.pause(t0 + Duration::from_secs(5));
-        assert_eq!(
-            e.total(t0 + Duration::from_secs(3600)),
-            Duration::from_secs(5)
-        );
-        // Active again: 10 s left, counted from the activation.
-        let back = t0 + Duration::from_secs(3600);
-        assert_eq!(e.run(back), Duration::from_secs(10));
-        // Running twice (re-armed by another event) doesn't restart or double-count.
-        assert_eq!(e.run(back + Duration::from_secs(4)), Duration::from_secs(6));
-        // Pointer on it for a minute: paused.
-        e.pause(back + Duration::from_secs(4));
-        e.pause(back + Duration::from_secs(64));
-        assert_eq!(
-            e.total(back + Duration::from_secs(64)),
-            Duration::from_secs(9)
-        );
-        let again = back + Duration::from_secs(64);
-        assert_eq!(e.run(again), Duration::from_secs(6));
-        assert_eq!(
-            e.run(again + Duration::from_secs(6)),
-            Duration::ZERO,
-            "seen in full"
-        );
-    }
-
-    #[test]
-    fn other_toasts_never_push_the_update_toast_out() {
-        // [update, saved, saved, saved]: the oldest confirmation goes, not the older update toast.
+    fn other_toasts_never_push_the_disclosure_out() {
+        // [disclosure, saved, saved, saved]: the oldest confirmation goes, not the older disclosure.
         assert_eq!(evict_index(&[true, false, false, false]), Some(1));
         assert_eq!(evict_index(&[false, true, false, false]), Some(0));
         assert_eq!(evict_index(&[true]), None);
         assert_eq!(ToastAction::UpdateDetails.label(), "Details");
-        // [disclosure, update, saved, saved]: both kept, the oldest confirmation goes.
+        // [disclosure, language, saved, saved]: both kept, the oldest confirmation goes.
         assert_eq!(evict_index(&[true, true, false, false]), Some(2));
         assert_eq!(ToastAction::UpdatesOff.label(), "Turn off");
         assert_eq!(ToastAction::UpdatesOk.label(), "OK");

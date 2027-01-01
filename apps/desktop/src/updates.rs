@@ -518,21 +518,7 @@ pub fn offer_rows(
     rows
 }
 
-/// The "is available" toast after a check found an update ([`State::toast_due`]: until the user was told, at most
-/// three times per version and severity). It offers "Details" only (Fable review F2: it appears unprompted over a
-/// terminal, so a click aimed at the terminal must never commit to an install; the card has the install button at its
-/// top, next to the signature line and the notes).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UpdateToast {
-    pub text: String,
-    /// The offered version (marks it "told" when the user acts on the toast).
-    pub version: String,
-    /// A security release or a fix for an unsafe installed version: stays until closed or Details (UI_SPEC §21, RF-7:
-    /// nothing implying a security decision is withdrawn by itself).
-    pub sticky: bool,
-}
-
-/// Why an elevated MyXterm does not install updates (M2): the Updates page's line, the toast and the card.
+/// Why an elevated MyXterm does not install updates (M2): the Updates page's line, the window and the card.
 pub fn elevated_text() -> &'static str {
     tr!(
         safety,
@@ -570,18 +556,9 @@ pub fn install_label() -> &'static str {
     tr!("Download and install when I quit")
 }
 
-/// What the toast says for `offer`. "Downloading, installs when you quit" only when it is true: this copy installs
-/// updates itself, the version didn't fail here, "Download it, install when I quit" is on, and a download is actually
-/// running (`downloading`; the automatic download has silent exits: policy, kind, no staging folder).
-pub fn update_toast(
-    offer: &Offer,
-    method: &Method,
-    auto_download: bool,
-    failed_here: bool,
-    downloading: bool,
-) -> UpdateToast {
-    let sticky = offer.security_relevant();
-    let what = if sticky {
+/// The title of the window about a new version, for `offer`.
+pub fn window_title(offer: &Offer) -> String {
+    if offer.security_relevant() {
         tr!(
             safety,
             "Security update: {name} {version} is available",
@@ -594,17 +571,6 @@ pub fn update_toast(
             name = about::NAME,
             version = offer.version
         )
-    };
-    let installs = method.downloads() && !failed_here;
-    let text = if installs && auto_download && downloading {
-        tr!("{what}: downloading, installs when you quit.", what = what)
-    } else {
-        tr!("{what}.", what = what)
-    };
-    UpdateToast {
-        text,
-        version: offer.version.to_string(),
-        sticky,
     }
 }
 
@@ -1084,36 +1050,14 @@ impl Updater {
         self.save();
     }
 
-    /// UI thread, right after [`Updater::finish`]: the "is available" toast, if this check found a version the user
-    /// hasn't been told about yet (and hasn't skipped or snoozed). Counts one showing (persisted); "told" comes later,
-    /// from [`Updater::toast_told`].
-    #[cfg(feature = "update-checker")]
-    pub fn take_toast(&mut self) -> Option<UpdateToast> {
-        let offer = self.offer()?;
-        let method = method_when(self.found.as_ref()?.method(&self.kind), self.elevated);
-        if !self.state.toast_due(&offer, now_secs()) {
-            return None;
-        }
-        self.state.toast_shown(&offer);
-        self.save();
-        let failed_here = self
-            .state
-            .decisions
-            .failed
-            .contains(&offer.version.to_string());
-        let downloading = matches!(self.phase, Phase::Downloading { .. } | Phase::Verifying);
-        Some(update_toast(
-            &offer,
-            &method,
-            self.state.auto_download,
-            failed_here,
-            downloading,
-        ))
+    /// Whether the window about `offer` is to come up now ([`State::window_due`]). `busy`: something else has the screen.
+    pub fn window_due(&self, offer: &Offer, busy: bool) -> bool {
+        self.state.window_due(offer, self.env(), busy, now_secs())
     }
 
-    /// The user was told about `version`: Details, the toast's close button, or its full time in an active window.
-    pub fn toast_told(&mut self, version: &str) {
-        self.state.toast_told(version);
+    /// The window about `offer` was on screen in the active main window: it doesn't come back.
+    pub fn window_seen(&mut self, offer: &Offer) {
+        self.state.window_seen(offer);
         self.save();
     }
 
@@ -2469,60 +2413,19 @@ mod tests {
     }
 
     #[test]
-    fn the_update_toast_says_downloading_only_while_a_download_runs() {
+    fn the_window_says_when_it_is_a_security_update() {
         use myxterm_update::metadata::Severity;
-        let o = offer("0.1.2", Severity::None);
-        let t = update_toast(&o, &Method::SelfReplace, false, false, false);
-        assert_eq!(t.text, format!("{} 0.1.2 is available.", about::NAME));
-        assert_eq!(t.version, "0.1.2");
-        assert!(!t.sticky, "an ordinary release goes away by itself");
-        // Auto-download on and a download running: say so.
-        for m in [Method::SelfReplace, Method::MsiAfterQuit] {
-            let t = update_toast(&o, &m, true, false, true);
-            assert!(
-                t.text.contains("downloading, installs when you quit"),
-                "{m:?}"
-            );
-        }
-        // Fable M2: auto-download on but nothing started (policy, kind, no staging folder): no such claim.
-        let t = update_toast(&o, &Method::SelfReplace, true, false, false);
-        assert!(!t.text.contains("downloading"), "{}", t.text);
-        // Failed here: the automatic download never starts for it.
-        assert!(
-            !update_toast(&o, &Method::SelfReplace, true, true, true)
-                .text
-                .contains("downloading")
+        let title = |v, s| window_title(&offer(v, s));
+        assert_eq!(
+            title("1.1.0", Severity::None),
+            format!("{} 1.1.0 is available", about::NAME)
         );
-        // Package managers, the Store, Flatpak, blocked copies never download.
-        for m in [
-            Method::NotifyOnly {
-                how: "sudo apt install ./x.deb".into(),
-            },
-            Method::Managed(target::STORE_UPDATES),
-            Method::Managed("Updates are delivered by Flatpak."),
-            Method::Blocked("Move MyXterm to Applications"),
-        ] {
-            assert!(
-                !update_toast(&o, &m, true, false, true)
-                    .text
-                    .contains("downloading"),
-                "{m:?}"
-            );
-        }
-        // Security releases say so and stay until closed (Fable F1).
-        let sec = update_toast(
-            &offer("0.1.3", Severity::Critical),
-            &Method::SelfReplace,
-            false,
-            false,
-            false,
-        );
-        assert!(sec.text.starts_with("Security update:") && sec.sticky);
+        assert!(title("1.1.1", Severity::Critical).starts_with("Security update:"));
         let below_safe = Offer {
             installed_unsafe: true,
-            ..offer("0.1.4", Severity::Low)
+            ..offer("1.1.2", Severity::Low)
         };
-        assert!(update_toast(&below_safe, &Method::SelfReplace, false, false, false).sticky);
+        assert!(window_title(&below_safe).starts_with("Security update:"));
     }
 
     #[test]
@@ -3458,7 +3361,7 @@ mod tests {
     /// `Updater::new`) and the call the GUI's launch and daily timers make (`start_check`). Start-up connects to
     /// nothing; an explicit Off, offline mode (APP-011), a policy that turns checks off, and a preset install (deb, rpm, Flatpak, Store, Scoop)
     /// never connect. The harness fails the job if any connect() happens before the LAUNCH-MARKER folder is created
-    /// (standing for the launch timer, 10–60 s after the first frame), or none after it (the default-on launch check
+    /// (standing for the launch timer, 3 s after the first frame), or none after it (the default-on launch check
     /// as the positive control).
     #[cfg(feature = "update-checker")]
     #[test]
@@ -3473,10 +3376,6 @@ mod tests {
         assert!(!u.preset, "the test binary is not a packaged install");
         assert_eq!(u.consent(), Consent::On, "on by default");
         assert!(u.strip, "a fresh profile is told that checks are on");
-        // The launch check waits for the first frame plus 10–60 s.
-        for seed in 0..100 {
-            assert!(schedule::launch_delay(seed) >= std::time::Duration::from_secs(10));
-        }
         let none = |u: &mut Updater, why: &str| {
             for _ in 0..3 {
                 for trigger in [Trigger::Launch, Trigger::Timer] {
