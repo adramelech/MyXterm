@@ -1,5 +1,5 @@
-//! The Windows console: Ctrl+C and UTF-8. Unsafe code of our own is here, in `files.rs` (one call) and in `start.rs` (one
-//! call), nowhere else in `src/`.
+//! The Windows console: Ctrl+C and UTF-8. Unsafe code of our own is here, in `files.rs` and in `start.rs` (one call), nowhere
+//! else in `src/`.
 
 #[cfg(windows)]
 mod imp {

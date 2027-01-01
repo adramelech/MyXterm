@@ -19,7 +19,7 @@ use brush_interactive::{
 };
 
 use crate::script::Starter;
-use crate::{applets, console, guards, start};
+use crate::{applets, console, files, guards, start};
 
 const VERSION: &str = concat!(
     "MyXterm Unix shell ",
@@ -169,6 +169,7 @@ pub fn run(name: OsString, args: Vec<OsString>) -> i32 {
         }
     };
     let _ = brush_core::outputs::REFUSES.set(guards::cat_reads_its_output);
+    let _ = brush_core::history::CREATE.set(files::only_for_the_owner);
     console::keep_shell_alive_on_ctrl_c();
     let status = runtime.block_on(run_request(&name.to_string_lossy(), request));
     // A background command may still be waiting for something; the shell doesn't wait for it.
@@ -311,6 +312,10 @@ fn set_variables(shell: &mut Shell<Extensions>, interactive: bool) -> Result<(),
                 )
             });
         if let Some(path) = history {
+            // Also an old one, which may have the rights of a folder that everybody can read.
+            if let Err(err) = files::only_for_the_owner(Path::new(&path)) {
+                eprintln!("sh: the history file {path} can't be kept for you alone: {err}");
+            }
             shell.set_env_global("HISTFILE", ShellVariable::new(path))?;
         }
         // A line that begins with a space isn't kept: the way to type a password into a command.

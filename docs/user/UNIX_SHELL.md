@@ -67,7 +67,9 @@ A program with a window of its own, such as `notepad`, doesn't notice Ctrl+C. Th
 ## The history
 
 Your commands are kept in `unix-shell-history` in MyXterm's data folder
-([where that is](DATA_LOCATIONS.md)). A line that begins with a space isn't kept: use that when a password is in it.
+([where that is](DATA_LOCATIONS.md)), each when you enter it. Only you, the system and administrators can open the file, in a
+portable copy, too. If you carry that copy to another computer on an NTFS disk, the history may not open there.
+A line that begins with a space isn't kept: use that when a password is in it.
 Delete the file to forget everything.
 
 In the edition from the Microsoft Store, Windows keeps what programs in MyXterm's tabs write under `%AppData%` in a copy that belongs to

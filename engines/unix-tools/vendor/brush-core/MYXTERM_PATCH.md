@@ -28,9 +28,11 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
 5. **The files of `>` are emptied when the whole command line is known** (`src/outputs.rs`, `src/interp.rs`), as in bash, and not
    while it is still being read. The program that holds the shell is asked before that (`REFUSES`): `cat a b > b` is refused
    while the text of `b` is still there.
-6. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
+6. **The history** (`src/shell/history.rs`, `src/history.rs`) is written when a line is entered and not only at `exit`: most
+   people close the tab. `CREATE` lets the program that holds the shell make a new file, with rights for its owner only.
+7. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
 
 ## How to leave it
 
 Upstream issue for 1: none that we could take over; <https://github.com/reubeno/brush/pull/1485> solves a part of it in
-another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 to 5 can go upstream as they are.
+another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 to 6 can go upstream as they are.

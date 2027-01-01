@@ -190,6 +190,41 @@ index 0000000..2d944d9
 +        }
 +    }
 +}
+diff --git a/src/history.rs b/src/history.rs
+index 967d313..1ccd359 100644
+--- a/src/history.rs
++++ b/src/history.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ //! Facilities for tracking and persisting the shell's command history.
+ 
+ use std::{
+@@ -8,6 +9,11 @@ use std::{
+ 
+ use crate::error;
+ 
++/// Creates an empty history file that only its owner may read. Set by the program that embeds the shell; without it, a new file
++/// gets the rights of its folder.
++pub static CREATE: std::sync::OnceLock<fn(&Path) -> std::io::Result<()>> =
++    std::sync::OnceLock::new();
++
+ /// Represents a unique identifier for a history item.
+ type ItemId = i64;
+ 
+@@ -204,6 +210,13 @@ impl History {
+         unsaved_items_only: bool,
+         write_timestamps: bool,
+     ) -> Result<(), error::Error> {
++        // MyXterm: a new file is for its owner only, as in bash.
++        if let Some(create) = CREATE.get()
++            && !history_file_path.as_ref().exists()
++        {
++            create(history_file_path.as_ref())?;
++        }
++
+         // Open the file
+         let mut file_options = std::fs::File::options();
+ 
 diff --git a/src/interp.rs b/src/interp.rs
 index 58e6397..8e6e9b6 100644
 --- a/src/interp.rs
@@ -981,6 +1016,29 @@ index 4589c3b..02f3440 100644
      match path.to_str()? {
          "/dev/stdin" => return Some(openfiles::OpenFiles::STDIN_FD),
          "/dev/stdout" => return Some(openfiles::OpenFiles::STDOUT_FD),
+diff --git a/src/shell/history.rs b/src/shell/history.rs
+index 721f5de..d52f8db 100644
+--- a/src/shell/history.rs
++++ b/src/shell/history.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ //! History management for shells.
+ 
+ use std::{collections::BTreeSet, path::PathBuf};
+@@ -121,6 +122,13 @@ impl<SE: crate::extensions::ShellExtensions> crate::Shell<SE> {
+             dirty: true,
+         })?;
+ 
++        // MyXterm: now and not only at `exit`, because most people just close the tab.
++        if self.options.interactive
++            && let Err(e) = self.save_history()
++        {
++            tracing::debug!("couldn't save history: {e}");
++        }
++
+         Ok(())
+     }
+ }
 diff --git a/src/shell.rs b/src/shell.rs
 index 80f7514..13baa7d 100644
 --- a/src/shell.rs
