@@ -418,6 +418,20 @@ jobs:
           # binary (checked below); the MSI does not yet, so "RDP in a tab" falls back to "engine not installed" there.
           # The VNC helper (PROTO-004) is a member of this workspace: the command above builds it with the app.
           cargo build --release --manifest-path engines/rdp-engine/Cargo.toml --target-dir target --locked
+      # The app's last step (fat LTO in one codegen unit, one rustc) outgrew the 16 GB of the ARM runner: from 1 Jan 2027 on
+      # every shipping build there ended with "signal: 9, SIGKILL" in that rustc, about 15 minutes in, while the same
+      # sources without LTO (rehearsals) passed. Fewer jobs don't help against one process, so it gets swap.
+      - name: Swap for the shipping build (ARM)
+        if: runner.os == 'Linux' && matrix.arch == 'aarch64'
+        run: |
+          free -m; swapon --show; df -h /
+          room=$(df --output=avail -BG / | tail -n1 | tr -dc 0-9)
+          size=$(( room / 3 < 12 ? room / 3 : 12 ))   # the build itself needs disk as well
+          sudo fallocate -l "${size}G" /swap-build
+          sudo chmod 600 /swap-build
+          sudo mkswap /swap-build
+          sudo swapon /swap-build
+          free -m
       # Linux binaries are compiled inside AlmaLinux 9 (glibc 2.34), so they run on RHEL / Rocky / Alma 9, Debian 12,
       # Ubuntu 22.04 and newer. Built on the runner's Ubuntu 24.04 they needed glibc 2.39, and the .rpm didn't install on
       # Rocky 9 (docs/testing/LINUX_LAB_2026-11-29.md). The runner's Rust toolchain is mounted, so the container
@@ -432,6 +446,8 @@ jobs:
             -e MYXTERM_VERSION -e MYXTERM_COMMIT -e CARGO_TERM_COLOR -e RUSTFLAGS \
             -e CARGO_PROFILE_RELEASE_LTO -e CARGO_PROFILE_RELEASE_CODEGEN_UNITS \
             "$LINUX_BUILD_IMAGE" bash -euo pipefail -c '
+              # How near the build came to the end of the memory (bytes; cgroup v2), also when it failed.
+              trap "tail -n +1 /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory.swap.peak /sys/fs/cgroup/memory.events || true" EXIT
               dnf -y -q install dnf-plugins-core
               dnf config-manager --set-enabled crb
               # tsflags= (empty) installs documentation too: the base image sets nodocs, and libxcb ships its COPYING
