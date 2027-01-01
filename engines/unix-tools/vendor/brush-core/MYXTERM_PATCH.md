@@ -18,6 +18,7 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
    second (`src/processes.rs`, `src/sys/tokio_process.rs`). If it still runs after 0.2 s, the key is sent once more
    (`SEND_AGAIN`, set by the program that holds the shell); one that wasn't attached to the console is ended 0.2 s later.
    A program with a window of its own, and one whose file can't be read, is never ended by force.
+   `line_entered` and `stops` are for a key that comes right after Enter, before the line has begun (`src/shell/execution.rs`).
    `ExecutionSpawnResult::wait_in_foreground` gives the same wait to a builtin that starts a program.
 2. **Scripts with CRLF line ends** (`src/crlf.rs`, `src/shell/execution.rs`), on Windows only: `\r\n` is read as `\n`.
 3. **Redirects to names that Windows changes** (`src/sys/windows/fs.rs`): `> "file."` would empty `file`; it is an error now,

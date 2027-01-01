@@ -470,10 +470,10 @@ index 58e6397..8e6e9b6 100644
      params.open_files.set_fd(OpenFiles::STDOUT_FD, stdout_file);
 diff --git b/src/interrupt.rs b/src/interrupt.rs
 new file mode 100644
-index 0000000..d694492
+index 0000000..25fd76f
 --- /dev/null
 +++ b/src/interrupt.rs
-@@ -0,0 +1,237 @@
+@@ -0,0 +1,263 @@
 +// Modified by the MyXterm project; see MYXTERM_PATCH.md. (This file is new.)
 +//! Ctrl+C on Windows: ends the command line that is running, never the shell.
 +//!
@@ -498,6 +498,8 @@ index 0000000..d694492
 +//!   force after that.
 +//! * A program with a window of its own (`notepad`) is never attached, whenever the key comes. It isn't
 +//!   ended by force, because it may hold text that nobody has saved: the shell waits for it.
++//! * The key may come right after Enter, before the line has begun. The program that embeds the shell tells when the line was
++//!   typed ([`line_entered`]).
 +//!
 +//! "Ends" means: each pipeline that starts or finishes afterwards reports status 130 and leaves the
 +//! function or script around it. Background lists never look.
@@ -549,6 +551,24 @@ index 0000000..d694492
 +    }
 +}
 +
++/// What [`STOPS`] was before the user entered the line that runs next; `u64::MAX` when there is none.
++static BEFORE_LINE: AtomicU64 = AtomicU64::new(u64::MAX);
++
++/// How often a command line was to end so far, for [`line_entered`].
++pub fn stops() -> u64 {
++    STOPS.load(Ordering::SeqCst)
++}
++
++/// The user has entered a line: it also ends with a Ctrl+C that came before the shell began to run it. A line of one loop
++/// would otherwise go on although the key was pressed after Enter.
++///
++/// # Arguments
++///
++/// * `before` - What [`stops`] was while the line was being typed.
++pub fn line_entered(before: u64) {
++    BEFORE_LINE.store(before, Ordering::SeqCst);
++}
++
 +/// Whether, and since when, a command line looks for Ctrl+C.
 +#[derive(Clone, Copy, Debug)]
 +pub(crate) struct Interruptible(Option<u64>);
@@ -561,6 +581,12 @@ index 0000000..d694492
 +}
 +
 +impl Interruptible {
++    /// The line that the user has just entered, once ([`line_entered`]).
++    pub(crate) fn entered_line() -> Option<Self> {
++        let before = BEFORE_LINE.swap(u64::MAX, Ordering::SeqCst);
++        (before != u64::MAX).then_some(Self(Some(before)))
++    }
++
 +    /// A list in the background, which Ctrl+C is not meant for.
 +    pub(crate) const NEVER: Self = Self(None);
 +
@@ -967,7 +993,7 @@ index e3af51f..a72c377 100644
          let result = match self {
              Self::StartedProcess(child) => ExecutionWaitResult::Stopped(child),
 diff --git a/src/shell/execution.rs b/src/shell/execution.rs
-index 3fe0154..20bb716 100644
+index 3fe0154..93430fe 100644
 --- a/src/shell/execution.rs
 +++ b/src/shell/execution.rs
 @@ -1,3 +1,4 @@
@@ -988,6 +1014,21 @@ index 3fe0154..20bb716 100644
  
          self.run_in_script_frame(call_type, &source_info, args, parse_result, params)
              .await
+@@ -195,6 +200,14 @@ impl<SE: crate::extensions::ShellExtensions> crate::Shell<SE> {
+         params: &ExecutionParameters,
+     ) -> Result<ExecutionResult, error::Error> {
+         let parse_result = self.parse_string(command);
++        // MyXterm: a line from the prompt also ends with a Ctrl+C that came just before this.
++        if let Some(interruptible) = crate::interrupt::Interruptible::entered_line() {
++            let mut params = params.clone();
++            params.interruptible = interruptible;
++            return self
++                .run_parsed_result(parse_result, source_info, &params)
++                .await;
++        }
+         self.run_parsed_result(parse_result, source_info, params)
+             .await
+     }
 diff --git a/src/shell/fs.rs b/src/shell/fs.rs
 index 4589c3b..02f3440 100644
 --- a/src/shell/fs.rs

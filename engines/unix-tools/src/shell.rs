@@ -350,7 +350,7 @@ async fn drive(
     let options = UIOptions::builder().disable_highlighting(true).build();
     if std::io::stdin().is_terminal() {
         let _utf8 = console::Utf8Output::new();
-        let mut input = ReedlineInputBackend::new(&options, shell)?;
+        let mut input = crate::input::Prompt::new(ReedlineInputBackend::new(&options, shell)?);
         InteractiveShell::new(shell, &mut input, &(&options).into())?
             .run_interactively()
             .await
