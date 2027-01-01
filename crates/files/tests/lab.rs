@@ -3,7 +3,7 @@
 //! known_hosts file and a private ControlMaster; it writes one file under /tmp on the remote and removes it again.
 //! The target comes only from the environment, so no lab address is ever committed.
 
-use myxterm_files::{Event, Files, Remote};
+use myxterm_files::{ConflictPolicy, Event, Files, Remote, is_temp_name};
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::mpsc;
@@ -39,12 +39,10 @@ fn next(rx: &mpsc::Receiver<Event>, secs: u64) -> Event {
     }
 }
 
-#[test]
-fn round_trip_on_a_real_host() {
-    let Ok(dest) = std::env::var("MYXTERM_LAB_SFTP") else {
-        return;
-    };
-    let dir = std::env::temp_dir().join(format!("mx-lab-{}", std::process::id()));
+/// Connects to `MYXTERM_LAB_SFTP`, for the test `tag`; `None` without it.
+fn master(tag: &str) -> Option<Master> {
+    let dest = std::env::var("MYXTERM_LAB_SFTP").ok()?;
+    let dir = std::env::temp_dir().join(format!("mx-lab-{tag}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("tmp");
     let options = vec![
         "-o".to_string(),
@@ -75,9 +73,15 @@ fn round_trip_on_a_real_host() {
         .expect("ssh")
         .success();
     assert!(ok, "master connection (key auth) failed");
-    let master = Master { options, dest, dir };
     eprintln!("master up in {:?}", t0.elapsed());
+    Some(Master { options, dest, dir })
+}
 
+#[test]
+fn round_trip_on_a_real_host() {
+    let Some(master) = master("round") else {
+        return;
+    };
     let (tx, rx) = mpsc::channel();
     let t1 = Instant::now();
     let files = Files::start(
@@ -141,4 +145,114 @@ fn round_trip_on_a_real_host() {
         .status()
         .expect("ssh rm");
     assert!(rm.success());
+}
+
+impl Master {
+    /// What a command of ours prints on the server; `script` is a text of this file, `$1` is `arg`.
+    fn run(&self, script: &str, arg: &str) -> String {
+        let quoted = |s: &str| format!("'{}'", s.replace('\'', "'\\''"));
+        let out = Command::new("/usr/bin/ssh")
+            .args(&self.options)
+            .args(["-o", "BatchMode=yes", "--", &self.dest])
+            .arg(format!("sh -c {} sh {}", quoted(script), quoted(arg)))
+            .output()
+            .expect("ssh");
+        assert!(out.status.success(), "{out:?}");
+        String::from_utf8(out.stdout).expect("text")
+    }
+}
+
+/// SFTP-005 on a real Linux server: nobody else can read an upload before it is complete, and then it has the mode it
+/// should have. `MYXTERM_LAB_SFTP=host` and `MYXTERM_LAB_SFTP_DIRS=<plain folder>,<folder that refuses chmod>`, such as a FAT
+/// file system mounted with `uid=…,umask=077`; both folders are ours and empty.
+#[test]
+fn modes_on_a_real_server() {
+    use std::os::unix::fs::PermissionsExt;
+    let Ok(dirs) = std::env::var("MYXTERM_LAB_SFTP_DIRS") else {
+        return;
+    };
+    let (plain, refusing) = dirs.split_once(',').expect("two folders");
+    let master = master("modes").expect("MYXTERM_LAB_SFTP");
+    let (tx, rx) = mpsc::channel();
+    let files = Files::start(
+        Remote {
+            options: master.options.clone(),
+            destination: master.dest.clone(),
+            label: "lab".into(),
+        },
+        move |e| {
+            let _ = tx.send(e);
+        },
+    );
+    assert!(matches!(next(&rx, 15), Event::Ready { .. }));
+    files.set_conflict_policy(ConflictPolicy::Overwrite);
+
+    let up = master.dir.join("plan.bin");
+    std::fs::write(&up, vec![7u8; 96 << 20]).expect("write");
+    std::fs::set_permissions(&up, std::fs::Permissions::from_mode(0o644)).expect("chmod");
+    let upload = |to: &str| {
+        files.upload(up.clone(), to);
+        match next(&rx, 120) {
+            Event::TransferDone {
+                bytes,
+                kept_private,
+                ..
+            } => {
+                assert_eq!(bytes, 96 << 20);
+                kept_private
+            }
+            e => panic!("{e:?}"),
+        }
+    };
+    let mode = |dir: &str| master.run("stat -c %a \"$1/plan.bin\"", dir);
+
+    // A new file, watched from the server's side while it arrives.
+    let watched = || {
+        let seen = std::thread::scope(|s| {
+            let watch = s.spawn(|| {
+                master.run(
+                    "cd \"$1\"; n=0; while [ $n -lt 3000 ]; do stat -c '%a %n' .*.part plan.bin 2>/dev/null; \
+                     [ -e plan.bin ] && break; n=$((n+1)); sleep 0.01; done",
+                    plain,
+                )
+            });
+            std::thread::sleep(Duration::from_millis(500));
+            assert!(!upload(plain));
+            watch.join().expect("watched")
+        });
+        let parts: Vec<&str> = seen
+            .lines()
+            .filter(|l| l.split_once(' ').is_some_and(|(_, n)| is_temp_name(n)))
+            .collect();
+        // The last looks may fall between the seal and the rename: then it has its final mode.
+        let open = parts.iter().filter(|l| !l.starts_with("600 ")).count();
+        eprintln!(
+            "{} looks at the temporary file, {open} after the seal",
+            parts.len()
+        );
+        assert!(parts.len() > 5, "the watcher saw the upload: {seen}");
+        assert!(parts[0].starts_with("600 ") && open <= 2, "{seen}");
+        assert_eq!(mode(plain), "644\n", "a new file");
+    };
+    watched();
+
+    // One that is there keeps the mode it has.
+    master.run("chmod 640 \"$1/plan.bin\"", plain);
+    assert!(!upload(plain));
+    assert_eq!(mode(plain), "640\n", "an overwritten file");
+
+    // A folder that refuses every mode: the file arrives with the one it can have.
+    assert!(!upload(refusing));
+    eprintln!("refusing folder: mode {}", mode(refusing).trim());
+    // And what was learned there says nothing about the other folder.
+    master.run("rm \"$1/plan.bin\"", plain);
+    watched();
+    for dir in [plain, refusing] {
+        assert_eq!(
+            master.run("ls -A \"$1\"", dir),
+            "plan.bin\n",
+            "nothing left over"
+        );
+        master.run("rm \"$1/plan.bin\"", dir);
+    }
 }

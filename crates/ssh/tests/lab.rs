@@ -231,3 +231,115 @@ async fn lab_rekeys_in_the_middle_of_everything() {
         conn.disconnect().await;
     }
 }
+
+/// Real servers, old and new, and one behind another: `MYXTERM_LAB_SERVERS=user@host:port[/old][/via=user@host:port],…`
+/// with `MYXTERM_LAB_SERVERS_KEY=<unencrypted key file>`. `old`: it has only algorithms behind the legacy switches, so it
+/// is refused without them and named with them. `nosftp` skips the file. Each one: sign-in, a command, 8 MiB through a
+/// command and back, and 8 MiB up and down over SFTP, every byte compared.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn lab_servers_old_and_new() {
+    use myxterm_ssh::LegacyAlgorithms;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let (Ok(specs), Ok(key)) = (
+        std::env::var("MYXTERM_LAB_SERVERS"),
+        std::env::var("MYXTERM_LAB_SERVERS_KEY"),
+    ) else {
+        eprintln!("SKIP: set MYXTERM_LAB_SERVERS and MYXTERM_LAB_SERVERS_KEY");
+        return;
+    };
+    let hop = |at: &str| {
+        let (user, hostport) = at.split_once('@').expect("user@host:port");
+        let (host, port) = hostport.rsplit_once(':').expect("user@host:port");
+        HopConfig::new(host, port.parse().expect("port"), user)
+            .with_identity_file(&key)
+            .with_methods(AuthMethods {
+                agent: false,
+                key_files: true,
+                password: false,
+                keyboard_interactive: false,
+            })
+    };
+    let data: Vec<u8> = (0..8usize << 20)
+        .map(|i| (i % 251) as u8 ^ (i >> 13) as u8)
+        .collect();
+    for (n, spec) in specs.split(',').enumerate() {
+        let mut words = spec.split('/');
+        let at = words.next().expect("user@host:port");
+        let words: Vec<&str> = words.collect();
+        let (old, via) = (
+            words.contains(&"old"),
+            words.iter().find_map(|w| w.strip_prefix("via=")),
+        );
+        let config = |legacy, known: &std::path::Path| {
+            let mut target = hop(at);
+            target.legacy = legacy;
+            let mut c = ConnectConfig::new(target, vec![known.to_path_buf()]);
+            if let Some(via) = via {
+                c = c.with_jump(hop(via));
+            }
+            c.agent = AgentSource::Disabled;
+            c.timeout = Duration::from_secs(20);
+            c
+        };
+        let d = tempfile::tempdir().unwrap();
+        let known = d.path().join("known_hosts");
+        let answers = || ScriptBroker::new(vec![accept_host(), accept_host()]);
+        let mut legacy = LegacyAlgorithms::default();
+        if old {
+            let e = connect(config(legacy, &known), answers())
+                .await
+                .expect_err("refused without the switches");
+            eprintln!("{n}: without the switches: {e}");
+            legacy = LegacyAlgorithms {
+                rsa_sha1_user_sig: true,
+                sha1_kex: true,
+                group1_kex: true,
+                ssh_rsa_host_key: true,
+                cbc_ciphers: true,
+                hmac_sha1: true,
+            };
+        }
+        let conn = connect(config(legacy, &known), answers())
+            .await
+            .unwrap_or_else(|e| panic!("{n} {spec}: {e}"));
+        let last = conn.hops().last().expect("a hop");
+        eprintln!(
+            "{n}: {} hops, {:?}, legacy {:?}",
+            conn.hops().len(),
+            last.negotiated,
+            last.legacy_used
+        );
+        assert_eq!(!last.legacy_used.is_empty(), old, "{spec}");
+
+        let out = conn.exec_output(&["echo", "hello"], 1024).await;
+        assert_eq!(out.expect("exec").stdout, b"hello\n");
+
+        let ch = conn.open_exec_stream("cat").await.expect("cat");
+        let (mut from, mut to) = tokio::io::split(ch);
+        let mut back = Vec::new();
+        let (sent, got) = tokio::join!(
+            async {
+                to.write_all(&data).await?;
+                to.shutdown().await
+            },
+            from.read_to_end(&mut back)
+        );
+        sent.expect("sent");
+        got.expect("received");
+        assert!(back == data, "{spec}: the bytes came back different");
+
+        if !words.contains(&"nosftp") {
+            let name = format!("mxqa-servers-{n}.bin");
+            let sftp = conn.open_sftp().await.expect("sftp");
+            let mut f = sftp.create(&name).await.expect("create");
+            f.write_all(&data).await.expect("upload");
+            f.shutdown().await.expect("close");
+            let mut back = Vec::new();
+            let mut f = sftp.open(&name).await.expect("open");
+            f.read_to_end(&mut back).await.expect("download");
+            assert!(back == data, "{spec}: the file came back different");
+            sftp.remove_file(&name).await.expect("removed");
+        }
+        conn.disconnect().await;
+    }
+}
