@@ -196,13 +196,17 @@ fn cred_tab_order(s: &CredShape) -> Vec<CredStop> {
             CredStop::Name,
             CredStop::Kind(Kind::Password),
             CredStop::Kind(Kind::KeyPassphrase),
-            CredStop::Source(None),
-            CredStop::Source(Some(ProviderKind::OnePassword)),
-            CredStop::Source(Some(ProviderKind::Bitwarden)),
-            CredStop::Source(Some(ProviderKind::KeePassXc)),
-            CredStop::LoginName,
-            CredStop::Hosts,
+            CredStop::Kind(Kind::WebPassword),
         ]);
+        if s.kind != Kind::WebPassword {
+            v.extend([
+                CredStop::Source(None),
+                CredStop::Source(Some(ProviderKind::OnePassword)),
+                CredStop::Source(Some(ProviderKind::Bitwarden)),
+                CredStop::Source(Some(ProviderKind::KeePassXc)),
+            ]);
+        }
+        v.extend([CredStop::LoginName, CredStop::Hosts]);
     }
     match s.source.filter(|_| s.adding) {
         None => v.extend([CredStop::Secret, CredStop::Again]),
@@ -225,8 +229,10 @@ fn cred_tab_order(s: &CredShape) -> Vec<CredStop> {
         }
     }
     if s.adding {
-        v.push(CredStop::Presence);
-        if s.source.is_none() && s.kind == Kind::Password {
+        if s.kind != Kind::WebPassword {
+            v.push(CredStop::Presence);
+        }
+        if s.source.is_none() && matches!(s.kind, Kind::Password | Kind::WebPassword) {
             v.push(CredStop::Unencrypted);
         }
     }
@@ -1874,6 +1880,10 @@ impl CredentialsView {
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if let Some(f) = this.form.as_mut() {
                         f.kind = k;
+                        if k == Kind::WebPassword {
+                            f.source = None;
+                            f.unencrypted = false;
+                        }
                     }
                     cx.notify();
                 }))
@@ -1979,42 +1989,50 @@ impl CredentialsView {
                             tr!(ctx = "credential kind", "Key passphrase"),
                             cx,
                         ))
-                        .into_any_element(),
-                ))
-                .child(row(
-                    tr!("Secret comes from"),
-                    div()
-                        .flex()
-                        .flex_wrap()
-                        .gap_2()
-                        .child(source_chip(
-                            None,
-                            "Stored in system keychain", // l10n: not-ui element id
-                            tr!("Stored in system keychain"),
+                        .child(kind_chip(
+                            Kind::WebPassword,
+                            "Web form password",
+                            tr!(ctx = "credential kind", "Web form password"),
                             cx,
                         ))
-                        .when(!crate::edition::STORE, |d| {
-                            d.child(source_chip(
-                                Some(ProviderKind::OnePassword),
-                                "1Password",
-                                "1Password", // l10n: not-ui product name
-                                cx,
-                            ))
-                            .child(source_chip(
-                                Some(ProviderKind::Bitwarden),
-                                "Bitwarden", // l10n: not-ui element id
-                                "Bitwarden", // l10n: not-ui product name
-                                cx,
-                            ))
-                            .child(source_chip(
-                                Some(ProviderKind::KeePassXc),
-                                "KeePassXC",
-                                "KeePassXC", // l10n: not-ui product name
-                                cx,
-                            ))
-                        })
                         .into_any_element(),
                 ))
+                .when(form.kind != Kind::WebPassword, |d| {
+                    d.child(row(
+                        tr!("Secret comes from"),
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(source_chip(
+                                None,
+                                "Stored in system keychain", // l10n: not-ui element id
+                                tr!("Stored in system keychain"),
+                                cx,
+                            ))
+                            .when(!crate::edition::STORE, |d| {
+                                d.child(source_chip(
+                                    Some(ProviderKind::OnePassword),
+                                    "1Password",
+                                    "1Password", // l10n: not-ui product name
+                                    cx,
+                                ))
+                                .child(source_chip(
+                                    Some(ProviderKind::Bitwarden),
+                                    "Bitwarden", // l10n: not-ui element id
+                                    "Bitwarden", // l10n: not-ui product name
+                                    cx,
+                                ))
+                                .child(source_chip(
+                                    Some(ProviderKind::KeePassXc),
+                                    "KeePassXC",
+                                    "KeePassXC", // l10n: not-ui product name
+                                    cx,
+                                ))
+                            })
+                            .into_any_element(),
+                    ))
+                })
                 .when_some(form.source, |d, k| {
                     d.child(row(
                         "",
@@ -2028,11 +2046,30 @@ impl CredentialsView {
                 .child(row(
                     tr!(ctx = "credential form", "Login name"),
                     form.username.clone().into_any_element(),
-                ))
-                .child(row(
+                ));
+            if form.kind == Kind::WebPassword {
+                d = d
+                        .child(row(
+                            tr!(ctx = "web credential", "Website origin"),
+                            form.hosts.clone().into_any_element(),
+                        ))
+                        .child(row(
+                            "",
+                            div()
+                                .text_size(px(size::CAPTION))
+                                .text_color(c(color::TEXT_TERTIARY))
+                                .child(tr!(
+                                    ctx = "web credential",
+                                    "Enter one exact origin, such as https://device.example:8443. Paths and wildcards aren't allowed."
+                                ))
+                                .into_any_element(),
+                        ));
+            } else {
+                d = d.child(row(
                     tr!(ctx = "credential form", "Allowed hosts"),
                     form.hosts.clone().into_any_element(),
                 ));
+            }
         }
         match form.source.filter(|_| adding) {
             None => {
@@ -2073,7 +2110,7 @@ impl CredentialsView {
                 d = d.child(row("", self.test_view(form, k, cx)));
             }
         }
-        if adding {
+        if adding && form.kind != Kind::WebPassword {
             let on = form.presence;
             d = d.child(row(
                 "",
@@ -2110,7 +2147,7 @@ impl CredentialsView {
                     ))
                     .into_any_element(),
             ));
-            if form.source.is_none() && form.kind == Kind::Password {
+            if form.source.is_none() && matches!(form.kind, Kind::Password | Kind::WebPassword) {
                 d = d.child(row(
                     "",
                     Self::unencrypted_checkbox(
@@ -2268,10 +2305,10 @@ impl CredentialsView {
 /// The grey line under a credential's name: its kind, where its secret comes from, how many sessions use it and
 /// whether a server rejected it. The parts are joined here with the " · " separator.
 fn credential_line(kind: Kind, provider: Option<&str>, used: usize, rejected: bool) -> String {
-    let mut line = String::from(if kind == Kind::Password {
-        tr!(ctx = "credential kind", "login password")
-    } else {
-        tr!(ctx = "credential kind", "key passphrase")
+    let mut line = String::from(match kind {
+        Kind::Password => tr!(ctx = "credential kind", "login password"),
+        Kind::KeyPassphrase => tr!(ctx = "credential kind", "key passphrase"),
+        Kind::WebPassword => tr!(ctx = "credential kind", "web form password"),
     });
     if let Some(p) = provider {
         line.push_str(&tr!(" from {manager}", manager = p));

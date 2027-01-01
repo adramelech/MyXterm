@@ -21,6 +21,9 @@ myxterm-sessions = { path = "../sessions" }
 gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 # The bounded queue of page events to the tab (runtime-agnostic; already in the graph through futures).
 futures-channel = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zeroize = "1"
 [target.'cfg(target_os = "linux")'.dependencies]
 libloading = "0.8"
 

@@ -20,8 +20,8 @@ use crate::theme::{self, c, color, size};
 use crate::vnc_console::{ConsoleLink, End, Screen};
 use crate::workspace::{ButtonKind, Workspace, keeps_prod};
 use gpui::{
-    App, Bounds, ClickEvent, Context, ElementInputHandler, EntityInputHandler, EventEmitter,
-    FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
+    App, Bounds, ClickEvent, ClipboardItem, Context, ElementInputHandler, EntityInputHandler,
+    EventEmitter, FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
     ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
     RenderImage, Role, ScrollDelta, ScrollEvent, Subscription, Task, Toggled, UTF16Selection,
     Window, canvas, div, prelude::*, px, size as gsize,
@@ -490,7 +490,6 @@ pub struct VncView {
     /// An input-method composition in progress.
     marked: Option<String>,
     notice: Option<(String, bool)>,
-    cut_text_noted: bool,
     bell: Option<Instant>,
     wake: futures::channel::mpsc::UnboundedSender<()>,
     drain: futures::channel::mpsc::UnboundedSender<()>,
@@ -731,7 +730,6 @@ impl VncView {
             device: Rc::new(Cell::new(0.0)),
             marked: None,
             notice: None,
-            cut_text_noted: false,
             bell: None,
             wake: tx,
             drain: drain_tx,
@@ -1853,16 +1851,11 @@ impl VncView {
                     .detach();
                 }
             }
-            Event::CutTextDropped { .. } => {
-                if !self.cut_text_noted {
-                    self.cut_text_noted = true;
-                    self.notice = Some((
-                        tr!("The remote copied text; the VNC tab doesn't take the remote clipboard yet.")
-                            .into(),
-                        false,
-                    ));
-                }
+            Event::Clipboard(text) => {
+                let text = String::from_utf8_lossy(text.expose()).replace('\0', "");
+                cx.write_to_clipboard(ClipboardItem::new_string(text));
             }
+            Event::CutTextDropped { .. } => {}
             // Input waits for the picture: `refreshing()` and `input_on()` read the sequence.
             Event::Refreshed { .. } => {}
             Event::Closed { .. } => self.end(
@@ -2404,6 +2397,19 @@ impl VncView {
         }
         if self.capture_key_repeats(k) {
             return true;
+        }
+        let key_mods = mods(&k.modifiers);
+        let paste = (k.key == "v" && key_mods.control && !key_mods.alt && !key_mods.platform)
+            || (k.key == "insert"
+                && key_mods.shift
+                && !key_mods.control
+                && !key_mods.alt
+                && !key_mods.platform);
+        if paste
+            && let Some(text) = cx.read_from_clipboard().and_then(|item| item.text())
+            && let Some(session) = self.session.as_mut()
+        {
+            session.clipboard(text.as_bytes());
         }
         self.keyboard.note_down(&k.key);
         if is_release_chord(k) {

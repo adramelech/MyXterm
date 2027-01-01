@@ -67,9 +67,8 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(10);
 /// TCP keepalive: probes after this idle time, then every [`KEEPALIVE_INTERVAL`] (kernel timers: idle costs 0 %).
 const KEEPALIVE_TIME: Duration = Duration::from_secs(15);
 const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(5);
-/// The largest command frame (a Connect with two names of at most 4 KiB each; credentials are at most 2 KiB; a
-/// wire frame at most 16 KiB).
-const MAX_COMMAND: usize = 20 << 10;
+/// Largest connect or clipboard command frame.
+const MAX_COMMAND: usize = proto::MAX_CLIPBOARD + 16;
 const _: () = assert!(MAX_COMMAND > proto::MAX_WIRE as usize);
 /// Commands waiting for the loop.
 const COMMAND_QUEUE: usize = 512;
@@ -882,8 +881,6 @@ struct Sess {
     damage: Damage,
     resizes: Resizes,
     bell: bool,
-    cut: (u32, u64),
-    cut_new: bool,
 }
 
 fn input_ok(pace: &Pace) -> bool {
@@ -975,6 +972,13 @@ impl Sess {
             Command::Refresh => {
                 if let Some(a) = pace.refresh(now) {
                     self.ask(a);
+                }
+            }
+            Command::Clipboard(text) => {
+                if input_ok(pace)
+                    && let Some(frame) = messages::client_cut_text(text.expose())
+                {
+                    self.push(&frame);
                 }
             }
             Command::Disconnect => {
@@ -1083,11 +1087,12 @@ impl Sess {
                 }
                 update::Event::Bell => self.bell = true,
                 update::Event::CutText { len } => {
-                    self.cut = (
-                        self.cut.0.saturating_add(1),
-                        self.cut.1.saturating_add(u64::from(len)),
-                    );
-                    self.cut_new = true;
+                    let text = self.decoder.cut_text();
+                    if text.len() == len as usize {
+                        let text = proto::ClipboardText::new(text.to_vec())
+                            .expect("the RFB decoder enforces the clipboard limit");
+                        out.event(&Event::Clipboard(text));
+                    }
                 }
             }
         }
@@ -1097,12 +1102,6 @@ impl Sess {
     fn notices(&mut self, out: &mut Out) {
         if std::mem::take(&mut self.bell) {
             out.small(tag::BELL, &[]);
-        }
-        if std::mem::take(&mut self.cut_new) {
-            let mut p = [0u8; 12];
-            p[..4].copy_from_slice(&self.cut.0.to_le_bytes());
-            p[4..].copy_from_slice(&self.cut.1.to_le_bytes());
-            out.small(tag::CUT_TEXT_DROPPED, &p);
         }
     }
 }
@@ -1155,8 +1154,6 @@ async fn session(
         damage: Damage::new(),
         resizes: Resizes::default(),
         bell: false,
-        cut: (0, 0),
-        cut_new: false,
     };
     s.push(&messages::set_pixel_format(&PixelFormat::BGRX32));
     if let Some((enc, n)) = messages::set_encodings(&ENCODINGS) {

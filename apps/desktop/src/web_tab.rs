@@ -36,7 +36,9 @@ use myxterm_webview::{
     Denied, DialogAnswer, DialogKind, Event, LoadError, Origin, PageState, Stop, WebView,
 };
 use std::collections::VecDeque;
+use std::rc::Rc;
 use std::time::Instant;
+use zeroize::Zeroizing;
 
 /// Cards waiting at once; more are answered "cancel" at once (CLAUDE.md §4: bounded).
 const MAX_CARDS: usize = 8;
@@ -125,6 +127,12 @@ pub(crate) enum Card {
         rememberable: bool,
         remember: bool,
     },
+    SaveWebForm {
+        origin: String,
+        username: String,
+        password: WebFormPassword,
+        allow_http: bool,
+    },
     Error {
         text: String,
     },
@@ -140,6 +148,16 @@ pub(crate) enum Note {
         url: String,
     },
     Text(String),
+}
+
+/// Shared across card renders so the zeroizing password isn't copied on every frame. Debug never prints its value.
+#[derive(Clone)]
+pub(crate) struct WebFormPassword(Rc<Zeroizing<String>>);
+
+impl std::fmt::Debug for WebFormPassword {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("<redacted>")
+    }
 }
 
 /// A place the keyboard can be on a card, in Tab order.
@@ -184,6 +202,13 @@ fn card_stops(card: &Card, mute: bool) -> Vec<CardStop> {
                 vec![User, Password, Cancel, Ok]
             }
         }
+        Card::SaveWebForm { origin, .. } => {
+            if origin.starts_with("http://") {
+                vec![Remember, Cancel, Ok]
+            } else {
+                vec![Cancel, Ok]
+            }
+        }
     }
 }
 
@@ -202,6 +227,7 @@ pub(crate) enum StripStop {
     Reload,
     CopyAddress,
     CopyUser,
+    FillLogin,
     /// A note's button: (note, 0 = Open in this tab, 1 = Copy link, 2 = Dismiss).
     Note(usize, usize),
 }
@@ -246,6 +272,7 @@ struct Handles {
     reload: FocusHandle,
     copy_address: FocusHandle,
     copy_user: FocusHandle,
+    fill_login: FocusHandle,
     notes: Vec<[FocusHandle; 3]>,
 }
 
@@ -263,6 +290,7 @@ impl Handles {
             reload: h(),
             copy_address: h(),
             copy_user: h(),
+            fill_login: h(),
             notes: (0..MAX_NOTES).map(|_| [h(), h(), h()]).collect(),
         }
     }
@@ -754,6 +782,17 @@ impl WebTab {
                     self.load_saved_auth(id, host, port, lookup_user, cx);
                 }
             }
+            Event::FormSubmitted(form) => {
+                let password = WebFormPassword(Rc::new(Zeroizing::new(
+                    form.password().to_string(),
+                )));
+                self.push_card(Card::SaveWebForm {
+                    origin: form.origin,
+                    username: form.username,
+                    password,
+                    allow_http: false,
+                });
+            }
             Event::SignInRefused { host, proxy } => self.note(Note::Text(if proxy {
                 tr!("A proxy asked for a sign-in: refused. Web tabs don't sign in to proxies.").into()
             } else {
@@ -811,6 +850,50 @@ impl WebTab {
                 }
                 tab.auth_pass
                     .update(cx, |input, cx| input.set_from_secret(&password, cx));
+            });
+        })
+        .detach();
+    }
+
+    /// Reads one unambiguous exact-origin web credential from the OS vault, then fills only after this explicit
+    /// toolbar action. The current origin is checked again when the background read completes.
+    fn fill_saved_login(&mut self, cx: &mut Context<Self>) {
+        let Some(origin) = self.committed().map(|o| o.label()) else {
+            return;
+        };
+        let generation = self.generation;
+        let lookup_origin = origin.clone();
+        let rx = crate::vault_io::spawn(move || read_saved_web_form(&lookup_origin));
+        cx.spawn(async move |this, cx| {
+            let saved = rx.await.ok().flatten();
+            let _ = this.update(cx, |tab, cx| {
+                if tab.generation != generation
+                    || tab.committed().is_none_or(|now| now.label() != origin)
+                {
+                    return;
+                }
+                let Some((username, password)) = saved else {
+                    tab.note(Note::Text(
+                        tr!("No unique saved web login matches this exact website origin.").into(),
+                    ));
+                    cx.notify();
+                    return;
+                };
+                let Ok(password) = std::str::from_utf8(password.expose()) else {
+                    tab.note(Note::Text(
+                        tr!("The saved web password isn't valid text; no field was changed.")
+                            .into(),
+                    ));
+                    cx.notify();
+                    return;
+                };
+                if let Some(web) = tab.web() {
+                    web.fill_login(username.as_deref(), password);
+                    tab.note(Note::Text(
+                        tr!("Filled the visible sign-in form. MyXterm didn't submit it.").into(),
+                    ));
+                }
+                cx.notify();
             });
         })
         .detach();
@@ -1012,6 +1095,42 @@ impl WebTab {
                     .detach();
                 }
             }
+            Card::SaveWebForm {
+                origin,
+                username,
+                password,
+                allow_http,
+            } => {
+                if ok && origin.starts_with("http://") && !allow_http {
+                    self.cards.push_front(Card::SaveWebForm {
+                        origin,
+                        username,
+                        password,
+                        allow_http,
+                    });
+                    self.note(Note::Text(
+                        tr!("Not saved: this site uses plain HTTP. Tick the separate unencrypted-storage option and press Save again.").into(),
+                    ));
+                } else if ok {
+                    let password = myxterm_vault::Secret::from_slice(password.0.as_bytes());
+                    let rx = crate::vault_io::spawn(move || {
+                        save_web_form_password(&origin, &username, password, allow_http)
+                    });
+                    cx.spawn(async move |this, cx| {
+                        let result = rx
+                            .await
+                            .unwrap_or_else(|_| Err(crate::vault_io::lost().to_string()));
+                        let _ = this.update(cx, |tab, cx| {
+                            match result {
+                                Ok(label) => tab.note(Note::Text(tr!("Saved the web login “{label}” in the system credential store.", label = label).into())),
+                                Err(error) => tab.note(Note::Text(tr!("Couldn't save the web login: {error}", error = error).into())),
+                            }
+                            cx.notify();
+                        });
+                    })
+                    .detach();
+                }
+            }
             Card::Error { .. } | Card::Crashed => {
                 if ok {
                     self.retry(window, cx);
@@ -1127,6 +1246,7 @@ impl WebTab {
             StripStop::Reload => self.handles.reload.clone(),
             StripStop::CopyAddress => self.handles.copy_address.clone(),
             StripStop::CopyUser => self.handles.copy_user.clone(),
+            StripStop::FillLogin => self.handles.fill_login.clone(),
             StripStop::Note(i, b) => self.handles.notes[i.min(MAX_NOTES - 1)][b.min(2)].clone(),
         }
     }
@@ -1144,6 +1264,9 @@ impl WebTab {
             v.extend([StripStop::Back, StripStop::Forward, StripStop::Reload]);
         }
         v.extend([StripStop::CopyAddress, StripStop::CopyUser]);
+        if self.is_live() && self.committed().is_some() {
+            v.push(StripStop::FillLogin);
+        }
         for (i, n) in self.notes.iter().enumerate() {
             if matches!(n, Note::Popup { .. }) {
                 v.extend([StripStop::Note(i, 0), StripStop::Note(i, 1)]);
@@ -1261,6 +1384,9 @@ impl WebTab {
         {
             *remember = !*remember;
             cx.notify();
+        } else if let Some(Card::SaveWebForm { allow_http, .. }) = self.cards.front_mut() {
+            *allow_http = !*allow_http;
+            cx.notify();
         }
     }
 }
@@ -1343,6 +1469,61 @@ fn read_saved_web_auth(
     let id = found?;
     let release = store.release_for_host(&id, &endpoint).ok()?;
     Some((release.username?, release.secret))
+}
+
+/// Reads a single saved HTML-form login for this exact HTTP(S) origin. Credentials that need per-use confirmation,
+/// come from an external provider, or are ambiguous are left for the user to enter manually.
+fn read_saved_web_form(origin: &str) -> Option<(Option<String>, myxterm_vault::Secret)> {
+    let store = crate::ssh_tab::opened_store().ok()?;
+    let mut found = None;
+    for row in store
+        .list()
+        .iter()
+        .filter(|row| row.kind == myxterm_vault::Kind::WebPassword && !row.asks_first())
+    {
+        if row.provider.is_some() {
+            continue;
+        }
+        let details = match store.details(&row.id) {
+            Ok(details) => details,
+            Err(_) => continue,
+        };
+        if details.source.is_some() || details.hosts.as_slice() != [origin] {
+            continue;
+        }
+        if found.is_some() {
+            return None;
+        }
+        found = Some(row.id.clone());
+    }
+    let release = store.release_for_web_origin(&found?, origin).ok()?;
+    Some((release.username, release.secret))
+}
+
+/// Adds a password the person explicitly chose to save. Only the exact page origin is stored; HTTP additionally
+/// requires the separate checkbox on the save card.
+fn save_web_form_password(
+    origin: &str,
+    username: &str,
+    password: myxterm_vault::Secret,
+    allow_http: bool,
+) -> Result<String, String> {
+    let parsed = Origin::of(origin).ok_or_else(|| "the web page origin is invalid".to_string())?;
+    let default_port = if parsed.https { 443 } else { 80 };
+    let label = myxterm_vault::credentials::default_label(
+        (!username.is_empty()).then_some(username),
+        &parsed.host,
+        (parsed.port != default_port).then_some(parsed.port),
+    );
+    let _one_at_a_time = crate::vault_io::write_lock();
+    let mut store = crate::credentials_view::open_store()?;
+    let id = store
+        .remember_web(&label, Some(username), origin, &password, allow_http)
+        .map_err(|error| error.to_string())?;
+    if let Ok(details) = store.details(&id) {
+        crate::vault_io::remember_details(&details);
+    }
+    Ok(label)
 }
 
 /// Writes one explicitly selected password after the web server accepted the sign-in. Its exact host and port are the
@@ -1533,6 +1714,17 @@ impl WebTab {
                 .when(off, |b| b.opacity(0.4))
                 .on_click(cx.listener(|t, _, _, cx| t.copy_user(cx))),
             )
+            .when(live && committed.is_some(), |d| {
+                d.child(
+                    self.strip_btn(
+                        "web-fill-saved-login",
+                        tr!(ctx = "web", "Fill saved login"),
+                        StripStop::FillLogin,
+                    )
+                    .flex_none()
+                    .on_click(cx.listener(|t, _, _, cx| t.fill_saved_login(cx))),
+                )
+            })
             .into_any_element()
     }
 
@@ -1817,6 +2009,78 @@ impl WebTab {
                             row()
                                 .child(btn("web-card-cancel", tr!(ctx = "web", "Cancel").into(), ButtonKind::Secondary, false, f_cancel, cx))
                                 .child(btn("web-card-ok", tr!("Sign in").into(), ButtonKind::Secondary, true, f_ok, cx)),
+                        ),
+                )
+            }
+            Card::SaveWebForm {
+                origin,
+                username,
+                allow_http,
+                ..
+            } => {
+                let insecure = origin.starts_with("http://");
+                let label = if username.is_empty() {
+                    tr!("Save the password for {origin} only?", origin = origin.clone())
+                } else {
+                    tr!("Save this login for {origin}?", origin = origin.clone())
+                };
+                frame(
+                    label,
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_3()
+                        .child(text(if username.is_empty() {
+                            tr!("No user name was detected in the submitted form.").into()
+                        } else {
+                            tr!("Login name: {username}", username = clean_text(username, 120))
+                        }))
+                        .child(div().font_family(theme::MONO_FONT).child(origin.clone()))
+                        .when(insecure, |d| {
+                            d.child(chrome::note(
+                                tr!(safety, "HTTP · the password travelled without encryption."),
+                                color::WARN,
+                            ))
+                        })
+                        .when(!insecure, |d| {
+                            d.child(chrome::note(
+                                tr!(safety, "HTTPS · server certificate validation is disabled in this web tab."),
+                                color::WARN,
+                            ))
+                        })
+                        .when(insecure, |d| {
+                            let on = *allow_http;
+                            d.child(
+                                crate::workspace::focusable_flat(div().id("web-form-allow-http"))
+                                    .track_focus(&h(CardStop::Remember))
+                                    .role(gpui::Role::CheckBox)
+                                    .aria_label(tr!(safety, "Allow storing this password for unencrypted HTTP").to_string())
+                                    .aria_toggled(if on { gpui::Toggled::True } else { gpui::Toggled::False })
+                                    .flex()
+                                    .items_center()
+                                    .gap_2()
+                                    .min_h(px(24.0))
+                                    .px_1()
+                                    .rounded(px(size::R_SM))
+                                    .cursor_pointer()
+                                    .on_click(cx.listener(|tab, event: &gpui::ClickEvent, _, cx| {
+                                        if let gpui::ClickEvent::Keyboard(key) = event
+                                            && key.button == gpui::KeyboardButton::Enter
+                                        {
+                                            return;
+                                        }
+                                        tab.toggle_auth_remember(cx);
+                                    }))
+                                    .child(crate::auth_card::check_mark(on))
+                                    .child(div().min_w_0().text_size(px(size::UI_SECONDARY)).child(
+                                        tr!(safety, "Allow storing this password without encryption for this exact origin"),
+                                    )),
+                            )
+                        })
+                        .child(
+                            row()
+                                .child(btn("web-form-dont-save", tr!(ctx = "web", "Don't save").into(), ButtonKind::Secondary, false, f_cancel, cx))
+                                .child(btn("web-form-save", tr!(ctx = "web", "Save login").into(), ButtonKind::Secondary, true, f_ok, cx)),
                         ),
                 )
             }

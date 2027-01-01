@@ -42,6 +42,8 @@ pub enum Kind {
     Password,
     /// The passphrase of a private key file.
     KeyPassphrase,
+    /// A password for a web form. Only the webview's exact-origin release API may release it.
+    WebPassword,
 }
 
 /// The full view of a credential: index fields plus the scope read from the keychain record. No secret.
@@ -118,7 +120,11 @@ impl Credential {
             return Err(Error::Invalid(format!("at most {MAX_HOSTS} host patterns")));
         }
         for p in &self.hosts {
-            if !valid_pattern(p) {
+            if !(if self.kind == Kind::WebPassword {
+                canonical_web_origin(p).as_deref() == Some(p.as_str())
+            } else {
+                valid_pattern(p)
+            }) {
                 return Err(Error::Invalid(format!(
                     "host pattern `{}` must be 1-255 characters of letters, digits, . - _ : [ ] % and *",
                     p.escape_debug()
@@ -132,6 +138,16 @@ impl Credential {
                     "a credential from a password manager needs at least one allowed host (\"any host\" is not offered for it)".into(),
                 ));
             }
+        }
+        if self.kind == Kind::WebPassword
+            && (self.hosts.len() != 1
+                || self.source.is_some()
+                || self.require_presence
+                || (self.hosts[0].starts_with("http://") && !self.allow_unencrypted))
+        {
+            return Err(Error::Invalid(
+                "a web password needs one exact HTTP(S) origin, no external source or per-use confirmation, and explicit permission for plain HTTP".into(),
+            ));
         }
         if self.allow_unencrypted && !self.hosts.iter().any(|h| !h.contains('*')) {
             return Err(Error::Invalid(
@@ -378,6 +394,22 @@ fn valid_pattern(p: &str) -> bool {
         })
 }
 
+/// An origin has no path, query, fragment, user info, wildcard or opaque scheme. `Url` applies the same
+/// lower-casing, IDNA and default-port rules on every supported platform.
+fn canonical_web_origin(origin: &str) -> Option<String> {
+    let url = url::Url::parse(origin).ok()?;
+    if !matches!(url.scheme(), "http" | "https")
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.path() != "/"
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return None;
+    }
+    Some(url.origin().ascii_serialization())
+}
+
 fn scope_allows(hosts: &[String], host: &str) -> bool {
     hosts.is_empty() || hosts.iter().any(|p| host_matches(p, host))
 }
@@ -470,6 +502,7 @@ impl Record {
         out.push(match self.kind {
             Kind::Password => 0,
             Kind::KeyPassphrase => 1,
+            Kind::WebPassword => 2,
         });
         match &self.username {
             Some(u) => {
@@ -541,6 +574,7 @@ impl Record {
         let kind = match r.u8().ok_or_else(|| bad("short"))? {
             0 => Kind::Password,
             1 => Kind::KeyPassphrase,
+            2 => Kind::WebPassword,
             _ => return Err(bad("kind")),
         };
         let text = |r: &mut Reader<'_>| -> Result<String> {
@@ -916,6 +950,70 @@ impl<S: SecretStore> CredentialStore<S> {
                     .map_or("a password manager", ProviderKind::name)
             ))),
         }
+    }
+
+    /// A web form password can only be released by an explicit, exact-origin action from a web tab.
+    pub fn release_for_web_origin(&self, id: &str, origin: &str) -> Result<Release> {
+        let origin = canonical_web_origin(origin)
+            .filter(|canonical| canonical == origin)
+            .ok_or_else(|| Error::Invalid("the web page origin isn't canonical HTTP(S)".into()))?;
+        let (entry, rec) = self.record(id)?;
+        if rec.kind != Kind::WebPassword || rec.hosts.as_slice() != [origin.as_str()] {
+            return Err(Error::HostNotAllowed {
+                id: id.to_string(),
+                host: origin,
+            });
+        }
+        if self.rejected.contains(id) {
+            return Err(Error::Rejected(id.to_string()));
+        }
+        if entry.asks_first() {
+            return Err(Error::Invalid(
+                "this web password requires per-use confirmation, which web-form fill does not provide".into(),
+            ));
+        }
+        if rec.source.is_some() {
+            return Err(Error::Invalid(
+                "web form passwords from external providers cannot be released yet".into(),
+            ));
+        }
+        if origin.starts_with("http://") && !rec.allow_unencrypted {
+            return Err(Error::Unencrypted {
+                id: id.to_string(),
+                prod: false,
+            });
+        }
+        Ok(Release {
+            username: rec.username,
+            secret: rec.secret,
+        })
+    }
+
+    /// Stores a web password for one exact origin. Plain HTTP is only accepted after a separate user confirmation.
+    pub fn remember_web(
+        &mut self,
+        label: &str,
+        username: Option<&str>,
+        origin: &str,
+        secret: &Secret,
+        allow_http: bool,
+    ) -> Result<String> {
+        let canonical = canonical_web_origin(origin)
+            .filter(|canonical| canonical == origin)
+            .ok_or_else(|| Error::Invalid("the web page origin isn't canonical HTTP(S)".into()))?;
+        if canonical.starts_with("http://") && !allow_http {
+            return Err(Error::Invalid(
+                "plain HTTP storage wasn't explicitly allowed".into(),
+            ));
+        }
+        let mut credential = Credential::new(label, Kind::WebPassword);
+        credential.username = username
+            .map(str::trim)
+            .filter(|username| !username.is_empty())
+            .map(str::to_string);
+        credential.hosts = vec![canonical];
+        credential.allow_unencrypted = allow_http;
+        self.add(credential, secret)
     }
 
     /// [`CredentialStore::release_for_host`] for an explicit [`Destination`] (new code always uses this): also refuses an unencrypted channel

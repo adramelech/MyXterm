@@ -16,7 +16,7 @@ use myxterm_tlstrust::CertInfo;
 use zeroize::Zeroizing;
 
 /// Pipe version both sides must agree on.
-pub const VERSION: u16 = 2;
+pub const VERSION: u16 = 3;
 /// "VNC1": tells a VNC hello from an RDP one (RDP's hello has no magic).
 pub const MAGIC: u32 = 0x564E_4331;
 /// Largest desktop side the helper accepts (the app's framebuffer cap).
@@ -27,6 +27,8 @@ pub const MAX_PIXELS: u32 = 8192 * 4320;
 pub const DEFAULT_MAX_PIXELS: u32 = 3840 * 2160;
 /// Longest user name or password, in bytes (the RFB core's cap): longer is refused, never cut.
 pub const MAX_CREDENTIAL: usize = 1024;
+/// Largest RFB clipboard message accepted in either direction.
+pub const MAX_CLIPBOARD: usize = 1 << 20;
 /// Server text shown in MyXterm's cards: at most this many characters after escaping (then "…").
 pub const SERVER_TEXT_CAP: usize = 300;
 /// Most server or client bytes in one wire frame.
@@ -76,6 +78,7 @@ pub mod tag {
     pub const RELEASE_ALL: u8 = 0x12;
     pub const VISIBLE: u8 = 0x20;
     pub const REFRESH: u8 = 0x21;
+    pub const CLIPBOARD: u8 = 0x22;
     pub const DISCONNECT: u8 = 0x30;
     pub const WIRE: u8 = 0x40;
     pub const WIRE_ACK: u8 = 0x41;
@@ -100,7 +103,34 @@ pub mod tag {
     pub const FAILED: u8 = 0x91;
     pub const WIRE_EVENT: u8 = 0xA0;
     pub const WIRE_ACK_EVENT: u8 = 0xA1;
+    pub const CLIPBOARD_EVENT: u8 = 0xA2;
 }
+
+/// Clipboard bytes cross the helper pipe in a bounded, zeroizing container. Debug output never includes their text.
+pub struct ClipboardText(Zeroizing<Vec<u8>>);
+
+impl ClipboardText {
+    pub fn new(bytes: Vec<u8>) -> Option<Self> {
+        (bytes.len() <= MAX_CLIPBOARD).then(|| Self(Zeroizing::new(bytes)))
+    }
+
+    pub fn expose(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for ClipboardText {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "<clipboard text: {} bytes>", self.0.len())
+    }
+}
+
+impl PartialEq for ClipboardText {
+    fn eq(&self, other: &Self) -> bool {
+        self.0 == other.0
+    }
+}
+impl Eq for ClipboardText {}
 
 /// RFB security type numbers the app reasons about.
 pub mod security {
@@ -252,6 +282,8 @@ pub enum Command {
     },
     /// A full screen update, asked for by the user.
     Refresh,
+    /// Text from the local clipboard, sent only after an explicit paste action.
+    Clipboard(ClipboardText),
     Disconnect,
     /// [`Transport::Relay`]: 1..=[`MAX_WIRE`] server bytes.
     Wire(Vec<u8>),
@@ -567,11 +599,13 @@ pub enum Event {
     },
     FrameEnd,
     Bell,
-    /// Clipboard text from the server is not used in this version: counted, dropped (cumulative, saturating).
+    /// Legacy notice from helpers that only count remote clipboard writes.
     CutTextDropped {
         count: u32,
         bytes: u64,
     },
+    /// Text copied on the remote desktop. The payload is bounded and its Debug form is redacted.
+    Clipboard(ClipboardText),
     /// The first server byte after the full update for this epoch's `Visible` was asked for.
     Refreshed {
         epoch: u32,
@@ -835,6 +869,11 @@ impl Command {
                 w.finish()
             }
             Command::Refresh => Writer::new(REFRESH).finish(),
+            Command::Clipboard(text) => {
+                let mut w = Writer::new(CLIPBOARD);
+                w.bytes(text.expose());
+                w.finish()
+            }
             Command::Disconnect => Writer::new(DISCONNECT).finish(),
             Command::Wire(b) => {
                 let mut w = Writer::new(WIRE);
@@ -922,6 +961,15 @@ impl Command {
                 epoch: r.u32()?,
             },
             tag::REFRESH => Command::Refresh,
+            tag::CLIPBOARD => {
+                if p.len() > MAX_CLIPBOARD {
+                    return Err(DecodeError("clipboard text too long"));
+                }
+                Command::Clipboard(
+                    ClipboardText::new(r.take(p.len())?.to_vec())
+                        .ok_or(DecodeError("clipboard text too long"))?,
+                )
+            }
             tag::DISCONNECT => Command::Disconnect,
             tag::WIRE => Command::Wire(r.take(wire_bytes(p)?.len())?.to_vec()),
             tag::WIRE_ACK => Command::WireAck { bytes: r.u32()? },
@@ -1045,6 +1093,11 @@ impl Event {
                 w.u32(*count).u64(*bytes);
                 w.finish()
             }
+            Event::Clipboard(text) => {
+                let mut w = Writer::new(CLIPBOARD_EVENT);
+                w.bytes(text.expose());
+                w.finish()
+            }
             Event::Refreshed { epoch } => {
                 let mut w = Writer::new(REFRESHED);
                 w.u32(*epoch);
@@ -1133,6 +1186,15 @@ impl Event {
                 count: r.u32()?,
                 bytes: r.u64()?,
             },
+            tag::CLIPBOARD_EVENT => {
+                if p.len() > MAX_CLIPBOARD {
+                    return Err(DecodeError("clipboard text too long"));
+                }
+                Event::Clipboard(
+                    ClipboardText::new(r.take(p.len())?.to_vec())
+                        .ok_or(DecodeError("clipboard text too long"))?,
+                )
+            }
             tag::REFRESHED => Event::Refreshed { epoch: r.u32()? },
             tag::CLOSED => Event::Closed {
                 reason: match r.u8()? {

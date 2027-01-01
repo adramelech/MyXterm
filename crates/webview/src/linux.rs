@@ -2,7 +2,7 @@
 #![allow(unsafe_code)]
 
 use crate::policy::{self, Nav, NavState, Origin, Target};
-use crate::{Config, DialogAnswer, DialogKind, Event, LoadError, PageState};
+use crate::{Config, DialogAnswer, DialogKind, Event, FormCredentials, LoadError, PageState};
 use futures_channel::mpsc;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -11,10 +11,12 @@ use std::path::PathBuf;
 use std::ptr;
 use std::rc::Rc;
 use std::sync::OnceLock;
+use zeroize::{Zeroize, Zeroizing};
 
 type GtkWidget = c_void;
 type WebKitWebView = c_void;
 type WebKitWebContext = c_void;
+type WebKitCredential = c_void;
 type GObject = c_void;
 #[repr(C)]
 struct GError {
@@ -23,6 +25,7 @@ struct GError {
     message: *const c_char,
 }
 type Signal = Option<unsafe extern "C" fn()>;
+type AsyncReady = Option<unsafe extern "C" fn(*mut GObject, *mut GObject, *mut c_void)>;
 type DestroyNotify = Option<unsafe extern "C" fn(*mut c_void, *mut c_void)>;
 
 #[link(name = "gtk-3")]
@@ -64,6 +67,15 @@ webkit_api!(webkit_web_view_go_back(view: *mut WebKitWebView) -> ());
 webkit_api!(webkit_web_view_go_forward(view: *mut WebKitWebView) -> ());
 webkit_api!(webkit_web_view_reload(view: *mut WebKitWebView) -> ());
 webkit_api!(webkit_web_view_stop_loading(view: *mut WebKitWebView) -> ());
+webkit_api!(
+    webkit_web_view_run_javascript(
+        view: *mut WebKitWebView,
+        script: *const c_char,
+        cancellable: *mut GObject,
+        callback: AsyncReady,
+        data: *mut c_void,
+    ) -> ()
+);
 webkit_api!(webkit_web_view_get_uri(view: *mut WebKitWebView) -> *const c_char);
 webkit_api!(webkit_web_view_get_title(view: *mut WebKitWebView) -> *const c_char);
 webkit_api!(webkit_web_view_is_loading(view: *mut WebKitWebView) -> c_int);
@@ -111,7 +123,7 @@ webkit_api!(
 webkit_api!(
     webkit_authentication_request_authenticate(
         request: *mut GObject,
-        credential: *mut GObject,
+        credential: *mut WebKitCredential,
     ) -> ()
 );
 webkit_api!(webkit_authentication_request_cancel(request: *mut GObject) -> ());
@@ -120,8 +132,10 @@ webkit_api!(
         username: *const c_char,
         password: *const c_char,
         persistence: c_int,
-    ) -> *mut GObject
+    ) -> *mut WebKitCredential
 );
+// WebKitCredential is a boxed WebKit value, not a GObject; pair `new` with its own `free` function.
+webkit_api!(webkit_credential_free(credential: *mut WebKitCredential) -> ());
 webkit_api!(webkit_file_chooser_request_get_select_multiple(request: *mut GObject) -> c_int);
 webkit_api!(
     webkit_file_chooser_request_select_files(
@@ -144,6 +158,7 @@ const WEBKIT_SYMBOLS: &[&[u8]] = &[
     b"webkit_web_view_go_forward\0",
     b"webkit_web_view_reload\0",
     b"webkit_web_view_stop_loading\0",
+    b"webkit_web_view_run_javascript\0",
     b"webkit_web_view_get_uri\0",
     b"webkit_web_view_get_title\0",
     b"webkit_web_view_is_loading\0",
@@ -177,6 +192,7 @@ const WEBKIT_SYMBOLS: &[&[u8]] = &[
     b"webkit_authentication_request_authenticate\0",
     b"webkit_authentication_request_cancel\0",
     b"webkit_credential_new\0",
+    b"webkit_credential_free\0",
     b"webkit_file_chooser_request_get_select_multiple\0",
     b"webkit_file_chooser_request_select_files\0",
     b"webkit_file_chooser_request_cancel\0",
@@ -344,7 +360,28 @@ unsafe extern "C" fn load_changed(view: *mut WebKitWebView, load_event: c_int, d
         state.crashed = false;
         page.nav.borrow_mut().commit(Origin::of(&uri));
     }
+    if load_event == 3 {
+        unsafe { inject_form_monitor(view) };
+    }
     let _ = emit(page, Event::Changed);
+}
+
+unsafe fn run_script(view: *mut WebKitWebView, source: &str) {
+    if let Ok(source) = CString::new(source) {
+        unsafe {
+            webkit_web_view_run_javascript(
+                view,
+                source.as_ptr(),
+                ptr::null_mut(),
+                None,
+                ptr::null_mut(),
+            )
+        };
+    }
+}
+
+unsafe fn inject_form_monitor(view: *mut WebKitWebView) {
+    unsafe { run_script(view, crate::FORM_MONITOR_SCRIPT) };
 }
 
 unsafe extern "C" fn load_failed(
@@ -382,6 +419,17 @@ unsafe extern "C" fn script_dialog(
     data: *mut c_void,
 ) -> c_int {
     let page = unsafe { shared(data) };
+    let mut message = unsafe { text(webkit_script_dialog_get_message(dialog)) };
+    if message.starts_with("MYXTERM_FORM_V1:") {
+        let url = unsafe { text(webkit_web_view_get_uri(view)) };
+        if let Some(form) = FormCredentials::parse_bridge(&mut message, &url) {
+            let _ = emit(page, Event::FormSubmitted(form));
+        } else {
+            message.zeroize();
+        }
+        unsafe { webkit_script_dialog_close(dialog) };
+        return 1;
+    }
     if page.mute_dialogs.get() {
         unsafe { webkit_script_dialog_close(dialog) };
         return 1;
@@ -404,10 +452,7 @@ unsafe extern "C" fn script_dialog(
     let event = Event::Dialog {
         id,
         kind: kind.clone(),
-        text: policy::clean_text(
-            &unsafe { text(webkit_script_dialog_get_message(dialog)) },
-            1024,
-        ),
+        text: policy::clean_text(&message, 1024),
         origin: unsafe { text(webkit_web_view_get_uri(view)) },
     };
     if !emit(page, event) {
@@ -717,6 +762,37 @@ impl Page {
         unsafe { webkit_web_view_stop_loading(self.shared.view.get()) };
     }
 
+    pub(crate) fn fill_login(&self, username: Option<&str>, password: &str) {
+        let Ok(user) = serde_json::to_string(username.unwrap_or_default()).map(Zeroizing::new)
+        else {
+            return;
+        };
+        let Ok(pass) = serde_json::to_string(password).map(Zeroizing::new) else {
+            return;
+        };
+        let mut script = zeroize::Zeroizing::new(format!(
+            "(()=>{{const u={user},p={pass};const vis=e=>{{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'}};const ps=[...document.querySelectorAll('input[type=password]:not(:disabled)')].filter(vis);if(!ps.length)return;const q=ps[0],f=q.form;if(f&&new URL(f.action||location.href,location.href).origin!==location.origin)return;const x=f&&f.querySelector('input[autocomplete=username],input[type=email],input[type=text]:not(:disabled)');if(x&&vis(x)&&u){{x.value=u;x.dispatchEvent(new Event('input',{{bubbles:true}}));x.dispatchEvent(new Event('change',{{bubbles:true}}))}}q.value=p;q.dispatchEvent(new Event('input',{{bubbles:true}}));q.dispatchEvent(new Event('change',{{bubbles:true}}))}})()",
+            user = user.as_str(),
+            pass = pass.as_str(),
+        ));
+        let Ok(source) = CString::new(script.as_bytes()) else {
+            script.zeroize();
+            return;
+        };
+        let mut source = source.into_bytes_with_nul();
+        unsafe {
+            webkit_web_view_run_javascript(
+                self.shared.view.get(),
+                source.as_ptr().cast(),
+                ptr::null_mut(),
+                None,
+                ptr::null_mut(),
+            )
+        };
+        source.zeroize();
+        script.zeroize();
+    }
+
     pub(crate) fn state(&self) -> PageState {
         let view = self.shared.view.get();
         if view.is_null() {
@@ -776,7 +852,7 @@ impl Page {
                     let credential = webkit_credential_new(username.as_ptr(), password.as_ptr(), 0);
                     if !credential.is_null() {
                         webkit_authentication_request_authenticate(request, credential);
-                        g_object_unref(credential);
+                        webkit_credential_free(credential);
                     } else {
                         webkit_authentication_request_cancel(request);
                     }

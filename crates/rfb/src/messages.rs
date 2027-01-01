@@ -30,6 +30,8 @@ pub const ENCODINGS: [i32; 7] = [
 
 /// The most encodings [`set_encodings`] writes.
 pub const MAX_ENCODINGS: usize = 16;
+/// Largest clipboard text accepted by either side (RFC 6143 ServerCutText/ClientCutText).
+pub const MAX_CUT_TEXT: usize = 1 << 20;
 
 /// SetPixelFormat (type 0): 3 padding bytes, then the 16-byte format.
 pub fn set_pixel_format(pf: &PixelFormat) -> [u8; 20] {
@@ -87,6 +89,19 @@ pub fn pointer_event(buttons: u8, x: u16, y: u16) -> [u8; 6] {
     b[2..4].copy_from_slice(&x.to_be_bytes());
     b[4..6].copy_from_slice(&y.to_be_bytes());
     b
+}
+
+/// ClientCutText (type 6). Text is sent only after an explicit paste action in the app.
+pub fn client_cut_text(text: &[u8]) -> Option<Vec<u8>> {
+    if text.len() > MAX_CUT_TEXT {
+        return None;
+    }
+    let len = u32::try_from(text.len()).ok()?;
+    let mut out = Vec::with_capacity(8 + text.len());
+    out.extend_from_slice(&[6, 0, 0, 0]);
+    out.extend_from_slice(&len.to_be_bytes());
+    out.extend_from_slice(text);
+    Some(out)
 }
 
 #[cfg(test)]

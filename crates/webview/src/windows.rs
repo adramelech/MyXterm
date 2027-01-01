@@ -3,7 +3,9 @@
 #![allow(unsafe_code)]
 
 use crate::policy::{self, Nav, NavState, Origin, Target};
-use crate::{Config, Denied, DialogAnswer, DialogKind, Event, LoadError, PageState};
+use crate::{
+    Config, Denied, DialogAnswer, DialogKind, Event, FormCredentials, LoadError, PageState,
+};
 use futures_channel::mpsc;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
@@ -25,6 +27,7 @@ use windows::{
     },
     core::{HRESULT, Interface, PCWSTR, PWSTR, Ref, implement},
 };
+use zeroize::{Zeroize, Zeroizing};
 
 struct AuthPending {
     host: String,
@@ -157,6 +160,33 @@ impl Page {
             let _ = unsafe { core.Stop() };
         }
         self.shared.borrow_mut().state.loading = false;
+    }
+
+    pub(crate) fn fill_login(&self, username: Option<&str>, password: &str) {
+        let Ok(user) = serde_json::to_string(username.unwrap_or_default()).map(Zeroizing::new)
+        else {
+            return;
+        };
+        let Ok(pass) = serde_json::to_string(password).map(Zeroizing::new) else {
+            return;
+        };
+        let source = Zeroizing::new(format!(
+            "(()=>{{const u={user},p={pass};const vis=e=>{{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'}};const ps=[...document.querySelectorAll('input[type=password]:not(:disabled)')].filter(vis);if(!ps.length)return;const q=ps[0],f=q.form;if(f&&new URL(f.action||location.href,location.href).origin!==location.origin)return;const x=f&&f.querySelector('input[autocomplete=username],input[type=email],input[type=text]:not(:disabled)');if(x&&vis(x)&&u){{x.value=u;x.dispatchEvent(new Event('input',{{bubbles:true}}));x.dispatchEvent(new Event('change',{{bubbles:true}}))}}q.value=p;q.dispatchEvent(new Event('input',{{bubbles:true}}));q.dispatchEvent(new Event('change',{{bubbles:true}}))}})()",
+            user = user.as_str(),
+            pass = pass.as_str(),
+        ));
+        let Ok(mut script) = wide(&source) else {
+            return;
+        };
+        if let Some(core) = self.shared.borrow().core.as_ref() {
+            let _ = unsafe {
+                core.ExecuteScript(
+                    PCWSTR(script.as_ptr()),
+                    None::<&ICoreWebView2ExecuteScriptCompletedHandler>,
+                )
+            };
+        }
+        script.zeroize();
     }
     pub(crate) fn state(&self) -> PageState {
         self.shared.borrow().state.clone()
@@ -363,6 +393,13 @@ fn configure(
         settings
             .SetAreHostObjectsAllowed(false)
             .map_err(|e| e.to_string())?;
+        let mut monitor = wide(crate::FORM_MONITOR_SCRIPT)?;
+        core.AddScriptToExecuteOnDocumentCreated(
+            PCWSTR(monitor.as_ptr()),
+            None::<&ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>,
+        )
+        .map_err(|e| format!("Installing the web-form password prompt: {e}"))?;
+        monitor.zeroize();
         let controller: ICoreWebView2Controller = composition.cast().map_err(|e| e.to_string())?;
         controller
             .SetBounds(RECT {
@@ -495,6 +532,21 @@ impl ICoreWebView2ScriptDialogOpeningEventHandler_Impl for ScriptDialogOpening_I
         let Some(shared) = self.shared.upgrade() else {
             return Ok(());
         };
+        let mut message = unsafe { read_string(|out| args.Message(out)) }.unwrap_or_default();
+        if message.starts_with("MYXTERM_FORM_V1:") {
+            let url = unsafe { read_string(|out| args.Uri(out)) }.unwrap_or_default();
+            let deferral = unsafe { args.GetDeferral()? };
+            if let Some(form) = FormCredentials::parse_bridge(&mut message, &url) {
+                let _ = shared
+                    .borrow_mut()
+                    .events
+                    .try_send(Event::FormSubmitted(form));
+            } else {
+                message.zeroize();
+            }
+            unsafe { deferral.Complete()? };
+            return Ok(());
+        }
         let mut kind = COREWEBVIEW2_SCRIPT_DIALOG_KIND(0);
         unsafe { args.Kind(&mut kind)? };
         let dialog_kind = match kind {

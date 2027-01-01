@@ -4963,6 +4963,7 @@ dependencies = [
  "subtle",
  "tempfile",
  "toml 0.9.12+spec-1.1.0",
+ "url",
  "windows-native-keyring-store",
  "zeroize",
 ]
@@ -5051,9 +5052,12 @@ dependencies = [
  "myxterm-sessions",
  "objc2 0.6.5",
  "raw-window-handle",
+ "serde",
+ "serde_json",
  "webview2-com-sys",
  "windows 0.62.2",
  "windows-core 0.62.2",
+ "zeroize",
 ]
 
 [[package]]

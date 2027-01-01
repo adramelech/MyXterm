@@ -6,6 +6,22 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [1.0.2-rc.3] - 2027-01-01
+
+### Added
+
+- VNC clipboard integration: remote text is copied to the local clipboard, and local text is sent only when explicitly pasted.
+- Web forms can save and fill logins and passwords through the system credential vault, scoped to the exact origin; filling a form does not submit it.
+
+### Fixed
+
+- Linux web sign-in no longer passes a WebKit credential object to GLib's GObject unref function, which could close MyXterm after HTTP authentication.
+
+### Security and testing notes
+
+- Embedded web tabs do not validate server TLS certificates in this test build. HTTP credential storage also requires explicit opt-in.
+- Native Windows WebView2 interaction has not yet been verified; Windows requires the WebView2 Evergreen Runtime.
+
 ## [1.0.2-rc.2] - 2027-01-01
 
 ### Added

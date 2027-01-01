@@ -77,7 +77,7 @@ impl Protocol for Vnc {
             },
             Event::FrameEnd => Control::FrameEnd,
             Event::Bell => Control::Latest { slot: slot::BELL },
-            Event::CutTextDropped { .. } => Control::Latest {
+            Event::CutTextDropped { .. } | Event::Clipboard(_) => Control::Latest {
                 slot: slot::CUT_TEXT,
             },
             _ => Control::Other,

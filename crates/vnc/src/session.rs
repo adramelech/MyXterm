@@ -155,6 +155,19 @@ impl<P: Pipe> Session<P> {
         }
     }
 
+    /// Advertises the local clipboard after an explicit user paste action. The engine sends it only to a connected,
+    /// visible desktop whose input is currently allowed.
+    pub fn clipboard(&mut self, text: &[u8]) -> bool {
+        if !self.sequence.input_allowed() || text.len() > crate::proto::MAX_CLIPBOARD {
+            return false;
+        }
+        let Some(text) = crate::proto::ClipboardText::new(text.to_vec()) else {
+            return false;
+        };
+        self.queue(Command::Clipboard(text).encode());
+        true
+    }
+
     /// A key press or release (an X11 keysym). Dropped while input is not allowed; a key-down is refused when the
     /// backlog is full, a key-up never.
     pub fn key(&mut self, keysym: u32, down: bool) -> bool {

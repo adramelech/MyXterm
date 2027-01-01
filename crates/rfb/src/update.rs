@@ -15,7 +15,7 @@ use crate::messages::encoding;
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZError, MZFlush, MZStatus};
 
-/// The largest ServerCutText accepted (read and discarded: the clipboard is not built yet).
+/// The largest clipboard text accepted and relayed to the local clipboard.
 pub const MAX_CUT_TEXT: u32 = 1 << 20;
 /// Pixels one FramebufferUpdate may write (backgrounds, sub-rectangles, copies), as a multiple of the desktop's area.
 pub const WORK_FACTOR: u64 = 16;
@@ -269,7 +269,7 @@ enum State {
     },
     CutHeader,
     ColourMapHeader,
-    /// Bytes read and dropped (clipboard text, colour-map entries); `cut` is the clipboard length to report.
+    /// Bytes read (clipboard text or colour-map entries); `cut` is the clipboard length to report.
     Skip {
         rest: u32,
         cut: Option<u32>,
@@ -316,6 +316,9 @@ pub struct Decoder {
     zbuf: Box<[u8; ZBUF]>,
     zstart: usize,
     zend: usize,
+    /// Fixed storage keeps the network decoder allocation-free; the caller reads it after `Event::CutText`.
+    cut_buf: Box<[u8; MAX_CUT_TEXT as usize]>,
+    cut_len: usize,
     /// One decoded ZRLE tile (BGRA), blitted only when complete.
     tile: Box<[u8; TILE as usize * TILE as usize * 4]>,
     pending: Option<Event>,
@@ -361,6 +364,8 @@ impl Decoder {
             zbuf: Box::new([0; ZBUF]),
             zstart: 0,
             zend: 0,
+            cut_buf: Box::new([0; MAX_CUT_TEXT as usize]),
+            cut_len: 0,
             tile: Box::new([0; TILE as usize * TILE as usize * 4]),
             pending: None,
         })
@@ -374,6 +379,11 @@ impl Decoder {
     /// The desktop size the next canvas must have.
     pub fn size(&self) -> (u16, u16) {
         (self.width, self.height)
+    }
+
+    /// The latest server clipboard text, valid after [`Event::CutText`] until the next cut-text message.
+    pub fn cut_text(&self) -> &[u8] {
+        &self.cut_buf[..self.cut_len]
     }
 
     /// Takes server bytes, draws into `canvas` and stops at the first event. Call again with the rest (and with an
@@ -499,6 +509,16 @@ impl Decoder {
             State::Skip { rest, cut } => {
                 let avail = data.len().saturating_sub(*c);
                 let take = u32::try_from(avail).unwrap_or(u32::MAX).min(rest);
+                if let Some(total) = cut {
+                    let offset = usize::try_from(total.saturating_sub(rest))
+                        .map_err(|_| DecodeError::Internal)?;
+                    let count = usize::try_from(take).map_err(|_| DecodeError::Internal)?;
+                    let to = c.checked_add(count).ok_or(DecodeError::Internal)?;
+                    self.cut_buf
+                        .get_mut(offset..offset.saturating_add(count))
+                        .ok_or(DecodeError::Internal)?
+                        .copy_from_slice(data.get(*c..to).ok_or(DecodeError::Internal)?);
+                }
                 *c = c
                     .checked_add(usize::try_from(take).map_err(|_| DecodeError::Internal)?)
                     .ok_or(DecodeError::Internal)?;
@@ -506,7 +526,11 @@ impl Decoder {
                 if rest == 0 {
                     self.expect(State::MsgType, 1);
                     return Ok(match cut {
-                        Some(len) => Progress::Event(Event::CutText { len }),
+                        Some(len) => {
+                            self.cut_len =
+                                usize::try_from(len).map_err(|_| DecodeError::Internal)?;
+                            Progress::Event(Event::CutText { len })
+                        }
                         None => Progress::More,
                     });
                 }
@@ -564,9 +588,11 @@ impl Decoder {
                     return Err(DecodeError::CutTextTooLong(len));
                 }
                 if len == 0 {
+                    self.cut_len = 0;
                     self.expect(State::MsgType, 1);
                     return Ok(Progress::Event(Event::CutText { len }));
                 }
+                self.cut_len = 0;
                 self.state = State::Skip {
                     rest: len,
                     cut: Some(len),

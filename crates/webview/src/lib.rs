@@ -13,8 +13,8 @@
 //!   the engine never shows a window of its own (W7). Camera, microphone and the like are denied;
 //! - downloads are cancelled and reported (W11);
 //! - browser data is isolated per page; Windows uses a temporary disk-backed WebView2 profile directory removed on
-//!   close (best effort; a crash can leave it behind); no script message handler, no injected script (W9); the
-//!   inspector, back/forward swipes and pinch zoom are off (W2, W13).
+//!   close (best effort; a crash can leave it behind); a narrowly scoped password-form monitor runs on Linux X11 and
+//!   Windows, without a general script-message handler; the inspector, back/forward swipes and pinch zoom are off.
 //!
 //! Text from the page (titles, dialog messages, file names) is remote and untrusted: pass it through
 //! [`policy::clean_text`] before showing it.
@@ -38,6 +38,77 @@ mod windows;
 
 use futures_channel::mpsc;
 pub use policy::{LiveSet, MAX_LIVE, NavState, Origin, Stop};
+use zeroize::{Zeroize, Zeroizing};
+
+const FORM_BRIDGE_PREFIX: &str = "MYXTERM_FORM_V1:";
+const FORM_BRIDGE_MAX: usize = 4096;
+
+/// Credentials reported by the top-frame monitor for a same-origin login form. The password is zeroized on drop and redacted from
+/// Debug, even when the event is logged while debugging a web tab.
+#[derive(Clone, PartialEq, Eq)]
+pub struct FormCredentials {
+    pub origin: String,
+    pub username: String,
+    password: Zeroizing<String>,
+}
+
+impl FormCredentials {
+    pub fn password(&self) -> &str {
+        self.password.as_str()
+    }
+
+    fn parse_bridge(message: &mut String, page_url: &str) -> Option<Self> {
+        #[derive(serde::Deserialize)]
+        struct Payload {
+            origin: String,
+            username: String,
+            password: String,
+        }
+        let result = (|| {
+            if message.len() > FORM_BRIDGE_MAX {
+                return None;
+            }
+            let payload = message.strip_prefix(FORM_BRIDGE_PREFIX)?;
+            let Payload {
+                origin,
+                username,
+                password,
+            } = serde_json::from_str(payload).ok()?;
+            let password = Zeroizing::new(password);
+            let page_origin = Origin::of(page_url)?;
+            if origin != page_origin.label()
+                || username.len() > 256
+                || password.is_empty()
+                || password.len() > 1024
+                || username.chars().any(char::is_control)
+                || password.chars().any(char::is_control)
+            {
+                return None;
+            }
+            Some(Self {
+                origin: page_origin.label(),
+                username,
+                password,
+            })
+        })();
+        message.zeroize();
+        result
+    }
+}
+
+impl std::fmt::Debug for FormCredentials {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FormCredentials")
+            .field("origin", &self.origin)
+            .field("username", &self.username)
+            .field("password", &"<redacted>")
+            .finish()
+    }
+}
+
+/// Injected only into the top-level document. It reports a real user-submitted form only when its action stays on
+/// the current origin and it contains one enabled password field. It never prevents or submits the form.
+pub const FORM_MONITOR_SCRIPT: &str = r#"(()=>{if(window!==window.top||window.__myxtermFormMonitorV1)return;window.__myxtermFormMonitorV1=true;document.addEventListener('submit',e=>{if(!e.isTrusted)return;const f=e.target;if(!(f instanceof HTMLFormElement))return;try{const a=new URL(f.action||location.href,location.href);if(a.origin!==location.origin)return;const ps=[...f.querySelectorAll('input[type=password]:not(:disabled)')];if(ps.length!==1||!ps[0].value)return;const u=f.querySelector('input[autocomplete=username],input[type=email],input[type=text]:not(:disabled)');alert('MYXTERM_FORM_V1:'+JSON.stringify({origin:location.origin,username:u?u.value:'',password:ps[0].value}));}catch(_){}},true)})()"#;
 
 /// Whether this build has an engine for web pages (Linux requires an X11 session).
 pub const SUPPORTED: bool = cfg!(any(
@@ -157,6 +228,8 @@ pub enum Event {
         id: u64,
         multiple: bool,
     },
+    /// A submitted same-origin login form, offered for explicit saving by the tab.
+    FormSubmitted(FormCredentials),
     /// A download was refused (W11: not in this step); `name` is the server's suggested file name.
     Download {
         name: String,
@@ -377,6 +450,23 @@ impl WebView {
             Inner::Windows(p) => p.stop(),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().stops += 1,
+            #[allow(unreachable_patterns)]
+            _ => {}
+        }
+    }
+
+    /// Fills a visible login form in the top-level page after the user explicitly asks. It never submits the form.
+    pub fn fill_login(&self, username: Option<&str>, password: &str) {
+        match &self.inner {
+            #[cfg(target_os = "linux")]
+            Inner::Linux(p) => p.fill_login(username, password),
+            #[cfg(target_os = "windows")]
+            Inner::Windows(p) => p.fill_login(username, password),
+            // Form password support is currently enabled on Linux X11 and Windows WebView2.
+            #[cfg(target_os = "macos")]
+            Inner::Mac(_) => {}
+            #[cfg(feature = "test-support")]
+            Inner::Fake(_) => {}
             #[allow(unreachable_patterns)]
             _ => {}
         }

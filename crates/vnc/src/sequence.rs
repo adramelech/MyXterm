@@ -262,7 +262,10 @@ impl Sequence {
                 self.size = (*width, *height);
                 Ok(())
             }
-            (Connected, Event::FrameEnd | Event::Bell | Event::CutTextDropped { .. }) => Ok(()),
+            (
+                Connected,
+                Event::FrameEnd | Event::Bell | Event::CutTextDropped { .. } | Event::Clipboard(_),
+            ) => Ok(()),
             (Connected, Event::Refreshed { epoch }) => {
                 if *epoch > self.epoch || (*epoch == self.epoch && self.refreshed) {
                     return Err(Violation("refreshed for an epoch never sent, or twice"));
