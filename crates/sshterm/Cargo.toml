@@ -32,7 +32,7 @@ zeroize = "1.7"
 
 # Whose processes and folders are this user's (BUG-340).
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "1", default-features = false, features = ["process", "std"] }
+rustix = { version = "1", default-features = false, features = ["net", "process", "std"] }
 
 [dev-dependencies]
 # The integration tests use the fault hooks (feature `test-hooks`).

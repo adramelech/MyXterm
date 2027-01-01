@@ -4,8 +4,11 @@
 //! ControlMaster at the pane's control socket. With `ControlPersist` that master is a daemon: OpenSSH forks it twice, its
 //! parent is process 1, and nothing in the process table leads back to the pane's `ssh`. Such a master is the pane's own
 //! only if all of this holds, else nobody knows whose sign-in it is:
-//! - only this pane was signing in at that name, from its start until now ([`Turn::Sole`]). This is the only guard
-//!   against a master that comes up after the answer, so a turn that was taken later proves nothing ([`Doubt::Late`]);
+//! - only this pane was signing in at that name, from its start until now ([`Turn::Sole`]). This is the guard against a
+//!   master that comes up after the answer, so a turn that was taken later proves nothing ([`Doubt::Late`]). It has one
+//!   gap: a pane that started while a master was up has no turn, and if that master ends before the pane rides it, the
+//!   pane signs in without one until its first question. Another pane that starts in that moment takes itself for alone.
+//!   So whether a master is up is asked of its socket, not of the file, which a killed one leaves behind;
 //! - it wasn't there yet right before that, and process and socket are younger than that ([`Process`], [`Socket`]);
 //! - both belong to the user this program runs as. The socket is in the app's own directory, still that user's and 0700
 //!   at that moment, and ssh itself names the process.
@@ -38,6 +41,21 @@ fn up() -> std::sync::MutexGuard<'static, HashMap<String, Option<PathBuf>>> {
 
 fn exists(socket: &Path) -> bool {
     std::fs::symlink_metadata(socket).is_ok()
+}
+
+/// Whether somebody listens at `socket`. What can't be found out counts as yes, as for ssh, which then says what is wrong.
+/// Waits for nothing.
+fn answers(socket: &Path) -> bool {
+    use rustix::net::{AddressFamily, SocketAddrUnix, SocketType, connect, socket as new};
+    if !exists(socket) {
+        return false;
+    }
+    let ask = || {
+        let s = new(AddressFamily::UNIX, SocketType::STREAM, None)?;
+        rustix::io::ioctl_fionbio(&s, true)?;
+        connect(&s, &SocketAddrUnix::new(socket)?)
+    };
+    ask() != Err(rustix::io::Errno::CONNREFUSED)
 }
 
 /// The control socket of a pane: everything that makes its name, not the path (`%C` is ssh's to fill in).
@@ -118,7 +136,7 @@ impl Place {
 
     fn is_up(&self) -> bool {
         match up().get(&self.name) {
-            Some(Some(socket)) => exists(socket),
+            Some(Some(socket)) => answers(socket),
             Some(None) => true,
             None => false,
         }
@@ -296,12 +314,20 @@ mod tests {
         assert!(matches!(first, Turn::Sole(_)), "{first:?}");
         assert!(matches!(place.turn(), Turn::Busy), "it is signing in");
         // Signed in: everybody rides, also while the first one still holds the lock.
-        std::fs::write(&socket, b"").expect("socket");
+        let master = std::os::unix::net::UnixListener::bind(&socket).expect("socket");
         place.socket_is(Some(&socket));
         assert!(matches!(place.turn(), Turn::Shared));
         drop(first);
         assert!(matches!(place.turn(), Turn::Shared));
-        // The master is gone: the next pane signs in itself.
+        // The master was killed and left its socket: nobody rides that, so the next pane signs in itself, and alone
+        // (review 1.0.2 S5).
+        drop(master);
+        assert!(exists(&socket));
+        let next = place.turn();
+        assert!(matches!(next, Turn::Sole(_)), "{next:?}");
+        assert!(matches!(place.turn(), Turn::Busy));
+        drop(next);
+        // It is gone altogether.
         std::fs::remove_file(&socket).expect("gone");
         assert!(matches!(place.turn(), Turn::Sole(_)));
     }
