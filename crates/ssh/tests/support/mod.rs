@@ -102,22 +102,14 @@ pub struct ServerOpts {
     /// Host keys and certificates to change to while a client is connected: `exec next host key` takes the next one,
     /// and the key exchange after it presents it. One connection at a time.
     pub next_host_keys: Vec<(PrivateKey, Vec<Certificate>)>,
+    /// How it changes to them. Not done here: it takes `unsafe`, and the app's own tests, which use this file, forbid that.
+    pub change_host_key: Option<HostKeyChange>,
     /// What an account made for files gets for a shell; exec requests go the same way.
     pub no_shell: Option<NoShell>,
 }
 
-/// Gives a running server another host key. russh has no way to do that, and a client has to be told apart from one that
-/// never looks.
-fn change_host_key(config: &Arc<server::Config>, key: PrivateKey, certificates: Vec<Certificate>) {
-    let config = Arc::as_ptr(config).cast_mut();
-    // SAFETY: called from the handler of the server's only connection, in its session task, which holds no reference
-    // into the config across a handler call (it passes `&mut Session`, the owner of its `Arc`). Nothing else reads the
-    // config meanwhile: the accept loop only clones the `Arc`, and does so for a new connection.
-    unsafe {
-        (*config).keys = vec![key];
-        (*config).certificates = certificates;
-    }
-}
+/// Gives a running server another host key.
+pub type HostKeyChange = fn(&Arc<server::Config>, PrivateKey, Vec<Certificate>);
 
 /// How a server turns a shell away.
 #[derive(Clone)]
@@ -763,7 +755,8 @@ impl server::Handler for Handler {
         }
         if cmd == "next host key" {
             let (key, certificates) = self.opts.next_host_keys.remove(0);
-            change_host_key(&self.config, key, certificates);
+            let change = self.opts.change_host_key.expect("a way to change it");
+            change(&self.config, key, certificates);
         }
         if cmd == "hang" {
             // Never answers: no output, no exit status, no close.

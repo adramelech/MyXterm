@@ -10,6 +10,7 @@ use myxterm_ssh::{
 use russh::MethodKind;
 use russh::keys::ssh_key::certificate::{Builder, CertType};
 use russh::keys::ssh_key::{Certificate, PrivateKey};
+use russh::server;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,6 +18,19 @@ use support::*;
 
 const HOST: &str = "127.0.0.1";
 const HOST_CA: u8 = 50;
+
+/// Gives a running server another host key. russh has no way to do that, and a client has to be told apart from one that
+/// never looks.
+fn change_host_key(config: &Arc<server::Config>, key: PrivateKey, certificates: Vec<Certificate>) {
+    let config = Arc::as_ptr(config).cast_mut();
+    // SAFETY: called from the handler of the server's only connection, in its session task, which holds no reference
+    // into the config across a handler call (it passes `&mut Session`, the owner of its `Arc`). Nothing else reads the
+    // config meanwhile: the accept loop only clones the `Arc`, and does so for a new connection.
+    unsafe {
+        (*config).keys = vec![key];
+        (*config).certificates = certificates;
+    }
+}
 
 fn server(certs: Vec<Certificate>, next: Vec<(PrivateKey, Vec<Certificate>)>) -> TestServer {
     TestServer::start(
@@ -26,6 +40,7 @@ fn server(certs: Vec<Certificate>, next: Vec<(PrivateKey, Vec<Certificate>)>) ->
             password: Some("pw1".into()),
             host_certificates: certs,
             next_host_keys: next,
+            change_host_key: Some(change_host_key),
             ..Default::default()
         },
     )
