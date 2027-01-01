@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-ja</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ja/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news"/>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0 が Microsoft Store で公開されました</title>
+    <id>tag:myxterm.org,2027-01-01:ja/news/myxterm-1-0-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-1-0-in-the-microsoft-store"/>
+    <published>2027-01-01T00:00:00Z</published>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Microsoft が MyXterm 1.0.0 を承認しました。Windows 11 向けの安定版です。無料で、Microsoft の署名付き、SmartScreen の警告は出ません。</summary>
+    <content type="html">&lt;p&gt;Microsoft が &lt;strong&gt;MyXterm 1.0.0&lt;/strong&gt; を承認し、2027 年 1 月 1 日から Microsoft Store で入手できるようになりました：&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;Microsoft Store で MyXterm を入手&lt;/a&gt;。これは安定版で、ほかの入手方法と同じく無料です。このバージョンには Microsoft の署名が付くため、インストール時に SmartScreen の警告は出ません。Windows 11 が必要です。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm：左にセッションツリー、中央に SSH ターミナル、右にファイルパネル（SFTP）。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;すでに-store-版をお使いの場合&quot;&gt;すでに Store 版をお使いの場合&lt;/h2&gt;
+&lt;p&gt;これまで Store にあったのは 0.1.5 でした。新しいバージョンは自動で届くので、操作は不要です。すぐに使いたい場合は、Store アプリで更新を確認してください。セッション、設定、保存したパスワードはそのまま残ります。&lt;/p&gt;
+&lt;h2 id=&quot;0-1-5-からの新機能&quot;&gt;0.1.5 からの新機能&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;リモートデスクトップ&lt;/strong&gt;：&lt;a href=&quot;https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux&quot;&gt;リモートデスクトップゲートウェイ&lt;/a&gt;経由の接続と&lt;a href=&quot;https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows&quot;&gt;複数モニター&lt;/a&gt;に対応。許可すれば音声と共有フォルダーも使えます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP、FTPS、S3 ストレージ&lt;/strong&gt;：2 画面の Commander で、SFTP と並べて使えます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ホストモニター&lt;/strong&gt;：作業しながら Linux サーバーの負荷、メモリ、ディスク、ネットワークを確認できます。サーバーには何もインストールしません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;管理者シェル&lt;/strong&gt;：コマンドプロンプトと PowerShell を専用ウィンドウで開けます。Store 版でも使えるようになりました。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows 用 X サーバー&lt;/strong&gt;：実験的な機能で、セッションごとに有効にするまではオフです。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;そのほかの内容は画像付きの &lt;a href=&quot;https://myxterm.org/ja/news/myxterm-1-0-0&quot;&gt;1.0 のニュース&lt;/a&gt;、すべての変更点は&lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v1.0.0&quot;&gt;リリースノート&lt;/a&gt;をご覧ください。&lt;/p&gt;
+&lt;h2 id=&quot;store-とダウンロード-どちらを選ぶか&quot;&gt;Store とダウンロード、どちらを選ぶか&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store&lt;/strong&gt;：Windows 11 用。Microsoft の署名付きで、更新は Store が行います。ポータブルモードと、エクスプローラーのフォルダーメニューの項目はありません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;.zip、.msi、Scoop、Chocolatey&lt;/strong&gt;：Windows 10 と 11 用。これらのファイルにはまだコード署名がないため、初回起動の前に SmartScreen が警告します。手順は &lt;a href=&quot;https://myxterm.org/ja/download-windows&quot;&gt;Windows 用ダウンロードページ&lt;/a&gt;にあります。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ダウンロード版はすでに 1.0.1 です。このバージョンは主にポータブル版 .zip の更新機能を直したもので、Store 版はその機能を使いません。Microsoft は公開前にすべてのバージョンを確認するため、Store 版は数日遅れることがあります。&lt;/p&gt;
+&lt;h2 id=&quot;ご意見をお寄せください&quot;&gt;ご意見をお寄せください&lt;/h2&gt;
+&lt;p&gt;Store 版で想定と違う動きがありましたか。&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; に書き込むか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue を作成&lt;/a&gt;してください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>次の MyXterm: Windows Server 2012 R2 への RDP と、ファイル専用の SSH セッション</title>
     <id>tag:myxterm.org,2026-12-30:ja/news/rdp-old-windows-files-only-ssh</id>
@@ -294,7 +323,8 @@
     <published>2026-12-22T00:00:00Z</published>
     <updated>2026-12-22T00:00:00Z</updated>
     <summary>MyXterm の無料版が Microsoft Store に登場しました。現在は 0.1.2、0.1.5 は認定審査中で、更新として提供されます。</summary>
-    <content type="html">&lt;p&gt;MyXterm が Microsoft Store に登場しました。&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;Microsoft Store から MyXterm を入手&lt;/a&gt; できます。他の入手方法と同様に無料で、発行元は Pavel Stegnii です。Windows のツールを Store からインストールしたい場合は本日から利用できます。Store 版には Windows 11 が必要です。Windows 10 では .zip または .msi を使用してください。&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;strong&gt;2027 年 1 月 1 日追記：&lt;/strong&gt; Store のバージョンは 1.0.0 になりました。&lt;/p&gt;
+&lt;p&gt;MyXterm が Microsoft Store に登場しました。&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;Microsoft Store から MyXterm を入手&lt;/a&gt; できます。他の入手方法と同様に無料で、発行元は Pavel Stegnii です。Windows のツールを Store からインストールしたい場合は本日から利用できます。Store 版には Windows 11 が必要です。Windows 10 では .zip または .msi を使用してください。&lt;/p&gt;
 &lt;h2 id=&quot;現在入手できるバージョン&quot;&gt;現在入手できるバージョン&lt;/h2&gt;
 &lt;p&gt;Store には現在 &lt;strong&gt;0.1.2&lt;/strong&gt; があります。制限付き機能を宣言しているため 12 月 12 日から認定審査待ちだった初回提出のパッケージです。最新バージョンではありません。&lt;/p&gt;
 &lt;p&gt;12 月 22 日に &lt;strong&gt;0.1.5&lt;/strong&gt; を提出し、現在は認定審査中です。Microsoft が承認すると Store が自動でアプリを更新するので、何もする必要はありません。通常は数日かかりますが、日付は確約できません。今すぐ 0.1.5 が必要な場合は以下の別パッケージを使用してください。&lt;/p&gt;

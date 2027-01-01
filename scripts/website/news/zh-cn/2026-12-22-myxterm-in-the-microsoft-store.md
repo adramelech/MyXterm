@@ -4,8 +4,10 @@ slug: myxterm-in-the-microsoft-store
 publish: 2026-12-22
 kind: announcement
 summary: MyXterm 现已在 Microsoft Store 上架，免费。目前提供 0.1.2；0.1.5 正在认证中，之后会以更新的形式推送。
-source: 5d08a84a1297
+source: 569b0ef6ef58
 ---
+
+**2027 年 1 月 1 日更新：** Store 现在提供 1.0.0 版本。
 
 MyXterm 现已在 Microsoft Store 上架：[从 Microsoft Store 获取 MyXterm](https://apps.microsoft.com/detail/9P17PJMVCL8P)。和其他任何获取方式一样，它是免费的，发布者是 Pavel Stegnii。如果你习惯在 Windows 上从应用商店安装工具，从今天起就可以这样安装 MyXterm。Store 版本需要 Windows 11；在 Windows 10 上请使用 .zip 或 .msi。
 
