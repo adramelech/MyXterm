@@ -16,7 +16,7 @@ import sys
 
 ID = "adramelech.MyXterm"
 REPO = "https://github.com/adramelech/MyXterm"
-SCHEMA = "1.6.0"
+SCHEMA = "1.28.0"
 
 
 def check_plain_scalars(name: str, text: str) -> None:
@@ -77,6 +77,7 @@ PackageLocale: en-US
 Publisher: Pavel Stegnii
 PublisherUrl: https://github.com/adramelech
 PublisherSupportUrl: {REPO}/issues
+PrivacyUrl: https://myxterm.org/privacy
 Author: Pavel Stegnii
 PackageName: MyXterm
 PackageUrl: https://myxterm.org
