@@ -26,9 +26,11 @@
 //!   to fit, aspect kept.
 
 mod folders;
+mod from_folder;
 mod gateway;
 mod keys;
 mod monitors;
+pub(crate) use monitors::monitor_titles;
 mod ssh;
 #[cfg(test)]
 pub(crate) use monitors::two_monitors_for_test;
@@ -130,6 +132,13 @@ fn desktop_for(w: f32, h: f32, u: f32, device: f32, sharp: RdpSharp) -> (u16, u1
     }
     let (w, h) = pane_pixels(w, h, device);
     (w, h, (os * 100.0).round().clamp(100.0, 500.0) as u16)
+}
+
+/// Settings > Remote desktop > "Remember RDP passwords" (issue #539), for sign-in cards from now on.
+static REMEMBER: AtomicBool = AtomicBool::new(false);
+
+pub fn set_remember(on: bool) {
+    REMEMBER.store(on, Ordering::Relaxed);
 }
 
 /// Settings > Remote desktop > "Sharp RDP picture on scaled displays" (issue #354), for sessions connected from now on:
@@ -409,6 +418,9 @@ fn nla_needs_user() -> &'static str {
 /// The sign-in card's Tab stops, in screen order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CardStop {
+    /// "Use it" and "Never for this session" of the folder's login (SESS-002).
+    FolderUse,
+    FolderNever,
     /// The Remote Desktop Gateway's fields, as the computer's below.
     GatewayUser,
     GatewayCredential,
@@ -429,6 +441,8 @@ pub(crate) enum CardStop {
 /// What the sign-in card shows, as far as Tab is concerned.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CardShape {
+    /// The question about the folder's login shows.
+    pub folder: bool,
     /// A gateway with its own user name and password.
     pub gateway: Option<GatewayShape>,
     /// The session has a saved credential (its checkbox shows).
@@ -446,6 +460,9 @@ pub(crate) struct CardShape {
 /// Every control of the card, top to bottom then left to right (BUG-053, BUG-082).
 pub(crate) fn card_stops(s: CardShape) -> Vec<CardStop> {
     let mut v = Vec::new();
+    if s.folder {
+        v.extend([CardStop::FolderUse, CardStop::FolderNever]);
+    }
     if let Some(g) = s.gateway {
         v.push(CardStop::GatewayUser);
         if g.credential {
@@ -708,6 +725,11 @@ pub enum RdpEvent {
         /// The password is the one of this gateway (`host:port`), not the computer's.
         gateway: Option<String>,
     },
+    /// The question about the folder's login was answered (SESS-002): used here, or never for this session.
+    FolderLogin {
+        offer: Box<myxterm_sessions::Offer>,
+        use_it: bool,
+    },
 }
 
 /// What "Remember this password" does with the typed password it holds, for one update from the helper.
@@ -824,6 +846,7 @@ pub(crate) fn checkbox<V: 'static>(
     cx: &mut Context<V>,
 ) -> gpui::AnyElement {
     crate::workspace::focusable_flat(div().id(id))
+        .debug_selector(move || id.into())
         .track_focus(focus)
         .role(Role::CheckBox)
         .aria_label(text.clone())
@@ -1130,6 +1153,10 @@ pub struct RdpView {
     drawing: std::cell::Cell<Option<bool>>,
     /// The session as it was edited since this attempt began ([`RdpView::set_entry`]).
     edited: Option<Box<Entry>>,
+    /// What signed it in when it was looked at last, with what its folder gives (SESS-002).
+    signs: myxterm_sessions::Resolved,
+    /// The question about it on the card.
+    folder: from_folder::FromFolder,
     /// It was imported, and no server has accepted it yet (read when the tab opens).
     credential_unproven: bool,
     /// It was never used on the way this session takes (a gateway): offered, not ticked.
@@ -1141,6 +1168,9 @@ pub struct RdpView {
     saved: bool,
     /// "Remember this password in the keychain" (off by default; typed passwords on NLA sessions only).
     remember: bool,
+    /// The person ticked or unticked it: the setting no longer does.
+    remember_answered: bool,
+    remember_task: Option<Task<()>>,
     /// "Update the saved password": shown instead of Remember while the saved credential is marked refused (the
     /// password was changed on the server). Ticked by default, except on PROD.
     update_saved: bool,
@@ -1482,8 +1512,8 @@ impl RdpView {
         });
         let weak = cx.weak_entity();
         let intercept = cx.intercept_keystrokes(move |ev, window, cx| {
-            // Ctrl+C that copied a selected text, or a key for its menu.
-            if window.default_prevented() {
+            // Behind the lock no key is for the computer; a Ctrl+C that copied a selected text, or a key for its menu.
+            if crate::workspace::app_lock::locked() || window.default_prevented() {
                 return;
             }
             let took = weak
@@ -1501,7 +1531,9 @@ impl RdpView {
             this.focus_card_field(window, cx)
         });
         let gateway = Gateway::new(entry, cx);
-        RdpView {
+        let signs = crate::place::signs(entry);
+        let mut view = RdpView {
+            folder: from_folder::FromFolder::new(entry, &signs, cx),
             gateway,
             ssh: ssh::Ssh::default(),
             endpoint: Endpoint::of(entry),
@@ -1528,6 +1560,8 @@ impl RdpView {
             blank: login.blank,
             saved,
             remember: false,
+            remember_answered: false,
+            remember_task: None,
             update_saved: login.update_saved,
             credential_users: login.users,
             pending_remember: None,
@@ -1539,6 +1573,7 @@ impl RdpView {
             still: still_of(entry, &login.credential),
             drawing: std::cell::Cell::new(None),
             credential: login.credential,
+            signs,
             edited: None,
             phase: Phase::Card,
             card_error: None,
@@ -1643,7 +1678,10 @@ impl RdpView {
                     async {}
                 }),
             ],
-        }
+        };
+        view.preset_remember(cx);
+        view.read_folder_login(cx);
+        view
     }
 
     pub fn title(&self) -> String {
@@ -1678,8 +1716,11 @@ impl RdpView {
         if self.prod != prod {
             self.disarm();
         }
-        self.prod = prod;
+        let was = std::mem::replace(&mut self.prod, prod);
         self.entry.environment = environment;
+        if was != prod {
+            self.preset_remember(cx);
+        }
         cx.notify();
     }
 
@@ -1698,7 +1739,9 @@ impl RdpView {
         }
         // The host, port and login of another protocol are not this tab's.
         if entry.kind == self.entry.kind {
-            self.edited = (self.entry != *entry).then(|| Box::new(entry.clone()));
+            // What its folder gives is part of how it signs in (SESS-002).
+            let changed = self.entry != *entry || self.signs != crate::place::signs(entry);
+            self.edited = changed.then(|| Box::new(entry.clone()));
         } else {
             self.edited = None;
         }
@@ -1757,7 +1800,7 @@ impl RdpView {
             self.use_credential = login.use_credential;
             self.update_saved = login.update_saved;
             self.blank = login.blank;
-            self.remember = false;
+            self.remember_answered = false;
         }
         self.credential_unproven = login.unproven;
         self.credential_new_place = login.new_place;
@@ -1765,8 +1808,12 @@ impl RdpView {
         self.credential_users = login.users;
         self.still = still_of(&entry, &login.credential);
         self.credential = login.credential;
+        self.signs = crate::place::signs(&entry);
+        self.folder.set(&entry, &self.signs, cx);
         self.entry = *entry;
         self.settle_place();
+        self.read_folder_login(cx);
+        self.preset_remember(cx);
         cx.notify();
     }
 
@@ -1992,6 +2039,13 @@ impl RdpView {
         if self.owns_keys(window) {
             self.release_keyboard(cx);
         }
+    }
+
+    /// MyXterm was locked (APP-110): this computer has its keys back at once, not only when a window draws the card. On
+    /// X11 a held grab would keep the system's own question from getting the password.
+    pub(crate) fn let_go_for_lock(&mut self, cx: &mut Context<Self>) {
+        self.win_rests = None;
+        self.release_keyboard(cx);
     }
 
     fn release_keyboard(&mut self, cx: &mut Context<Self>) {
@@ -2585,12 +2639,15 @@ impl RdpView {
     }
 
     fn send_files_dialog(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: Some(tr!(ctx = "file dialog", "Copy to remote").into()),
-        });
+        let rx = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: true,
+                prompt: Some(tr!(ctx = "file dialog", "Copy to remote").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;
@@ -2869,7 +2926,7 @@ impl RdpView {
             self.send(&out);
         }
         self.win_full = self.full_screen(window);
-        if !system_keys().takes(self.win_full) {
+        if crate::workspace::app_lock::locked() || !system_keys().takes(self.win_full) {
             return;
         }
         self.win_grab_no += 1;
@@ -3288,6 +3345,7 @@ impl RdpView {
     /// What the sign-in card shows, as far as Tab is concerned.
     fn card_shape(&self) -> CardShape {
         CardShape {
+            folder: self.folder.asks(),
             gateway: self.gateway_shape(),
             credential: self.login().is_some(),
             // With the saved credential ticked the password's place is the hint, not a field.
@@ -3300,6 +3358,8 @@ impl RdpView {
 
     fn card_handle(&self, stop: CardStop, cx: &App) -> FocusHandle {
         match stop {
+            CardStop::FolderUse => self.folder.use_it.clone(),
+            CardStop::FolderNever => self.folder.never.clone(),
             CardStop::GatewayUser => self.gateway.user.read(cx).focus_handle(cx),
             CardStop::GatewayCredential => self.gateway.credential_focus.clone(),
             CardStop::GatewayPassword => self.gateway.password.read(cx).focus_handle(cx),
@@ -3364,6 +3424,12 @@ impl RdpView {
         std::mem::take(&mut self.sent_for_test)
     }
 
+    /// Whether the box is on the card, and ticked.
+    #[cfg(test)]
+    pub(crate) fn remember_for_test(&self) -> (bool, bool) {
+        (self.can_remember(), self.remember)
+    }
+
     #[cfg(test)]
     pub(crate) fn connected_for_test(&mut self, w: u16, h: u16) {
         self.phase = Phase::Connected;
@@ -3376,6 +3442,19 @@ impl RdpView {
     }
 
     #[cfg(test)]
+    pub(crate) fn has_keyboard_for_test(
+        &mut self,
+        take: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if take {
+            self.capture(window, cx);
+        }
+        self.captured
+    }
+
+    #[cfg(test)]
     pub(crate) fn add_tile_for_test(&mut self, fb: &myxterm_rdp::Framebuffer, rect: Rect) {
         let image = tile_image(fb, rect).expect("tile");
         self.tiles.push(Tile { rect, image });
@@ -3384,6 +3463,31 @@ impl RdpView {
     #[cfg(test)]
     pub(crate) fn card_focus_for_test(&self, window: &Window, cx: &App) -> Option<CardStop> {
         self.focused_card_stop(window, cx)
+    }
+
+    /// The box as the setting has it (issue #539), unless the person has answered it: never ticked for PROD, and only
+    /// where the password can be stored, which is found out on another thread.
+    fn preset_remember(&mut self, cx: &mut Context<Self>) {
+        if self.remember_answered {
+            return;
+        }
+        self.remember = false;
+        self.remember_task = None;
+        if !REMEMBER.load(Ordering::Relaxed) || !self.saved || self.prod {
+            return;
+        }
+        let can = cx
+            .background_executor()
+            .spawn(async { crate::credentials_view::can_store() });
+        self.remember_task = Some(cx.spawn(async move |this, cx| {
+            let can = can.await;
+            let _ = this.update(cx, |v, cx| {
+                if can && !v.remember_answered && !v.prod && matches!(v.phase, Phase::Card) {
+                    v.remember = true;
+                    cx.notify();
+                }
+            });
+        }));
     }
 
     /// "Remember this password" is stored only after an NLA success; on the TLS path it is dropped with a notice.
@@ -4705,7 +4809,10 @@ impl RdpView {
             .track_focus(&self.focus)
             .key_context("RemoteDesktop")
             .on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, _, cx| {
-                this.offer_paths(paths.paths().to_vec(), cx);
+                let paths = crate::drag_out::from_elsewhere(paths.paths().to_vec());
+                if !paths.is_empty() {
+                    this.offer_paths(paths, cx);
+                }
             }))
             .capture_key_down(cx.listener(Self::card_key_capture))
             .on_key_down(cx.listener(Self::key_down))
@@ -5064,6 +5171,7 @@ impl RdpView {
     fn sign_in_card(&self, cx: &mut Context<Self>) -> gpui::Div {
         let mut body = div().flex().flex_col().gap_2();
         {
+            body = body.children(self.folder_question(cx));
             body = body.children(self.gateway_fields(cx));
             body = body.child(self.user.clone());
             let refused = self.refused_credential().cloned();
@@ -5199,7 +5307,10 @@ impl RdpView {
                         "Remember this password in the {store} (after a successful sign-in)",
                         store = crate::credentials_view::store_name()
                     ),
-                    |this, _| this.remember = !this.remember,
+                    |this, _| {
+                        this.remember = !this.remember;
+                        this.remember_answered = true;
+                    },
                     cx,
                 ));
             }
@@ -6335,6 +6446,7 @@ mod tests {
             v
         };
         let plain = CardShape {
+            folder: false,
             gateway: None,
             credential: false,
             password: true,
@@ -6359,6 +6471,7 @@ mod tests {
         assert_eq!(card_tab(&stops, None, false), Some(User));
         assert_eq!(card_tab(&stops, None, true), Some(SystemClient));
         let saved = card_stops(CardShape {
+            folder: false,
             gateway: None,
             credential: true,
             password: false,
@@ -6368,6 +6481,7 @@ mod tests {
         });
         assert_eq!(saved, [User, UseCredential, Connect, SystemClient]);
         let typed = card_stops(CardShape {
+            folder: false,
             gateway: None,
             credential: true,
             password: true,
@@ -6388,6 +6502,7 @@ mod tests {
             ]
         );
         let tunnelled = card_stops(CardShape {
+            folder: false,
             gateway: None,
             credential: false,
             password: true,

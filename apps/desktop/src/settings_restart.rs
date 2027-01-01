@@ -22,6 +22,16 @@ pub(super) fn saved_note() -> &'static str {
     tr!("Saved. Applies the next time MyXterm starts.")
 }
 
+/// What a restart is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum RestartFor {
+    Setting,
+    /// To the version that waits.
+    Update,
+    /// Back to the version before.
+    Revert,
+}
+
 impl Workspace {
     /// The language the next start will have, when it is not the running one. A demo stores nothing.
     pub(super) fn pending_language(&self) -> Option<Lang> {
@@ -33,7 +43,16 @@ impl Workspace {
 
     /// Whether setting `id` waits for the next start.
     pub(super) fn waits_for_restart(&self, id: &str) -> bool {
-        id == "ui_language" && self.pending_language().is_some()
+        match id {
+            "ui_language" => self.pending_language().is_some(),
+            // As an administrator the system's bar stays at the next start, too: nothing waits.
+            "own_title_bar" => {
+                !self.demo
+                    && !myxterm_elevation::app_elevated()
+                    && self.own_title_bar != crate::platform::own_title_bar()
+            }
+            _ => false,
+        }
     }
 
     /// Under the row of a setting that waits: saved and when, in the running language and in the chosen one, and
@@ -47,8 +66,10 @@ impl Workspace {
         if !self.waits_for_restart(id) {
             return None;
         }
-        let next = self.pending_language()?;
-        let own = myxterm_l10n::with_lang(next, saved_note);
+        let next = (id == "ui_language")
+            .then(|| self.pending_language())
+            .flatten();
+        let own = next.map_or_else(saved_note, |l| myxterm_l10n::with_lang(l, saved_note));
         let line = |which: &'static str, t: &'static str| {
             div()
                 .debug_selector(move || format!("setting-saved-{which}-{id}"))
@@ -133,7 +154,7 @@ impl Workspace {
         if !crate::updates::restart_asks(live, self.editor.is_some(), &work)
             && self.restart_version_note().is_none()
         {
-            self.settings_restart_now(cx);
+            self.restart_now(RestartFor::Setting, window, cx);
             return;
         }
         self.menu = None;
@@ -150,6 +171,26 @@ impl Workspace {
             });
         }
         cx.notify();
+    }
+
+    /// Every restart that was agreed to goes through here: text of an editor tab that isn't saved is asked about first.
+    pub(super) fn restart_now(
+        &mut self,
+        what: RestartFor,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.texts_guard(&edit_guard::GuardThen::Restart(what), window, cx) {
+            return;
+        }
+        match what {
+            RestartFor::Setting => self.settings_restart_now(cx),
+            RestartFor::Update | RestartFor::Revert => {
+                self.upd.restart_after = true;
+                self.upd.revert_on_quit |= what == RestartFor::Revert;
+                quit_app(cx);
+            }
+        }
     }
 
     /// The end of this run; [`Self::shutdown`] starts the next one.

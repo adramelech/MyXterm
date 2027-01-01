@@ -43,19 +43,23 @@ mod assets;
 mod auth_card;
 mod auto_reconnect;
 mod backends;
+mod before_end;
 mod cert_replace;
 mod cli;
 mod close_sheet;
 mod cmd_history;
 mod cold;
 mod commander;
+mod compare_view;
 mod conn_details;
 mod connect;
 mod credentials_view;
 mod downloads;
+mod drag_host;
 mod drag_out;
 mod edit_copy;
 mod edition;
+mod editor_view;
 mod env_tint;
 mod file_conn;
 mod file_list;
@@ -85,6 +89,7 @@ mod multi_input_tests;
 mod nettools_capture;
 mod nettools_scan;
 mod nettools_serve;
+mod nettools_speed;
 mod nettools_view;
 mod offline;
 mod one_time_codes;
@@ -103,14 +108,24 @@ mod rdp_files;
 mod rdp_shares;
 mod rdp_view;
 mod reconnect;
+mod recordings_view;
 mod remote_desktop;
 mod remote_view;
 mod reveal;
 mod run_on;
 mod run_on_view;
+mod secret_copy;
 mod secure_input;
 mod select_text;
 mod self_check;
+mod servers_ftp;
+mod servers_page;
+mod servers_parts;
+mod servers_speed;
+mod servers_ssh;
+mod servers_stand;
+mod servers_syslog;
+mod servers_telnet;
 mod session_editor;
 mod session_forwards;
 mod session_icons;
@@ -120,12 +135,14 @@ mod setting_help;
 mod shell_idle;
 mod shells;
 mod snippet_sheet;
+mod speed_rows;
 mod splits;
 mod ssh_inside;
 mod ssh_tab;
 mod strip_fit;
 mod strip_trust;
 mod sync_disk;
+mod system_dialog;
 mod tab_fit;
 mod tab_look;
 mod tab_menu;
@@ -147,13 +164,14 @@ mod vnc_console;
 mod vnc_view;
 mod web_session;
 mod web_tab;
+mod which_agent;
 mod who;
 mod window_geometry;
 mod workspace;
 
 use gpui::{
-    App, Bounds, Menu, MenuItem, SystemMenuType, TitlebarOptions, WindowBounds, WindowOptions,
-    actions, point, prelude::*, px, size,
+    App, Menu, MenuItem, SystemMenuType, TitlebarOptions, WindowBounds, WindowOptions, actions,
+    prelude::*, px, size,
 };
 use myxterm_l10n::tr;
 use workspace::Workspace;
@@ -175,6 +193,8 @@ actions!(
         OpenHelp,
         OpenMyData,
         ShowNotices,
+        /// "Lock MyXterm" (APP-110).
+        LockApp,
         TypeClipboard,
         OwnHighlighting,
         ShowShortcuts,
@@ -206,8 +226,10 @@ actions!(
         ToggleHistoryPanel,
         ToggleMonitorPanel,
         ToggleSnippetsPanel,
+        ToggleRunbookPanel,
         ToggleSessionDetails,
         EditInLocalEditor,
+        EditInTab,
         FilesAsRoot,
         PreviewFile,
         PauseTransfers,
@@ -221,6 +243,7 @@ actions!(
         ExternalTools,
         DesktopShortcut,
         FolderMenu,
+        LinkPrograms,
         ImportOther,
         ExportCsv,
         RecentlyDeleted,
@@ -237,6 +260,8 @@ actions!(
         MoveTabToNewWindow,
         MoveTabToMainWindow,
         ToggleDropTerminal,
+        /// Off the screen until a press on MyXterm's icon (APP-107).
+        HideToIcon,
         NextPane,
         PrevPane,
         CycleLayout,
@@ -258,6 +283,16 @@ actions!(
         TabActions,
         RenameTab,
         ToggleTitleLock,
+        TogglePinTab,
+        TilesTwo,
+        TilesFour,
+        TilesAll,
+        TilesApart,
+        NewTabGroup,
+        AddTabToGroup,
+        FoldTabGroup,
+        TabGroupActions,
+        ToggleTabsSide,
         MoveTabLeft,
         MoveTabRight,
         OpenTunnels,
@@ -268,6 +303,7 @@ actions!(
         OpenNetTools,
         OpenSshKeys,
         RunOnHosts,
+        BoardOfHosts,
         OpenCommander,
         OpenFilesOnly,
         DuplicateTab,
@@ -280,6 +316,8 @@ actions!(
         SerialLines,
         HostContainers,
         HostMachines,
+        HostProcesses,
+        HostStock,
         KubePods,
         TailnetDevices,
         VirtualMachines,
@@ -295,10 +333,13 @@ actions!(
         ThemeHighContrast,
         ToggleCommandBar,
         ToggleCommandBarLabels,
+        ToggleSnippetBar,
         ShowCommandBar,
         ReconnectDropped,
         ReconnectAllDropped,
         ToggleLogging,
+        ToggleRecording,
+        OpenRecordings,
         SaveOutput,
         SaveOutputHtml,
         SaveScreen,
@@ -316,6 +357,7 @@ actions!(
         PrevPrompt,
         NextPrompt,
         CopyLastOutput,
+        CopyCommandAndOutput,
         ToggleLineTimes,
         ToggleWatchOnly,
         CopyMode,
@@ -409,6 +451,11 @@ pub(crate) fn app_menu(store: bool) -> Vec<MenuItem> {
         )),
         Some(MenuItem::separator()),
         Some(MenuItem::action(
+            tr!(ctx = "app menu", "Lock MyXterm"),
+            LockApp,
+        )),
+        Some(MenuItem::separator()),
+        Some(MenuItem::action(
             tr!(ctx = "app menu", "Hide MyXterm"),
             HideApp,
         )),
@@ -449,8 +496,8 @@ fn menu_items(name: &str, on: &[&str]) -> Vec<MenuItem> {
         disabled: false,
     };
     let mut rows = palette::menu_rows(name);
-    // These two are in the app menu on macOS.
-    rows.retain(|c| !["a-about", "a-check-updates"].contains(&c.id));
+    // These are in the app menu on macOS.
+    rows.retain(|c| !["a-about", "a-check-updates", "a-lock"].contains(&c.id));
     let lines = palette::group_lines(&rows);
     (rows.iter().zip(lines))
         .flat_map(|(c, line)| {
@@ -484,23 +531,7 @@ fn initial_window(cx: &App) -> (WindowBounds, Option<gpui::DisplayId>) {
     use window_geometry as wg;
     let requested = parse_window_size(std::env::var("MYXTERM_WINDOW").ok().as_deref());
     let displays = cx.displays();
-    let primary_id = cx.primary_display().map(|d| d.id());
-    let screens: Vec<wg::Screen> = displays
-        .iter()
-        .map(|d| {
-            let v = d.visible_bounds();
-            wg::Screen {
-                id: d.uuid().ok().map(|u| u.to_string()),
-                visible: wg::Rect {
-                    x: v.origin.x.as_f32(),
-                    y: v.origin.y.as_f32(),
-                    w: v.size.width.as_f32(),
-                    h: v.size.height.as_f32(),
-                },
-            }
-        })
-        .collect();
-    let primary = displays.iter().position(|d| Some(d.id()) == primary_id);
+    let (screens, primary) = wg::screens(cx);
     let saved = if requested.is_some() {
         None
     } else {
@@ -520,18 +551,9 @@ fn initial_window(cx: &App) -> (WindowBounds, Option<gpui::DisplayId>) {
         &screens,
         wg::Chrome::platform(),
     );
-    let b = Bounds::new(
-        point(px(p.bounds.x), px(p.bounds.y)),
-        size(px(p.bounds.w), px(p.bounds.h)),
-    );
     // X11: maximized / full screen is asked for once the window is mapped (see `window_geometry::open_mode`).
-    let (mode, later) = wg::open_mode(p.mode, cx.compositor_name() == "X11");
+    let (bounds, later) = wg::to_open(&p, cx);
     wg::defer(later);
-    let bounds = match mode {
-        wg::Mode::Normal => WindowBounds::Windowed(b),
-        wg::Mode::Maximized => WindowBounds::Maximized(b),
-        wg::Mode::Fullscreen => WindowBounds::Fullscreen(b),
-    };
     (bounds, p.screen.map(|i| displays[i].id()))
 }
 
@@ -749,98 +771,105 @@ fn main() {
     // The UI language (APP-111): once, before the first frame, in the GUI path only. Tests and every helper and CLI path
     // above stay English (review M11).
     lang::install_at_start();
+    // Built-in servers: a far host whose tunnel ends at one of them is no program on this computer.
+    myxterm_ssh::ask_before_arrivals(servers_stand::tunnel_comes);
     let factor = interface_size::startup_factor(app_settings::saved_ui_scale());
     let platform = myxterm_ui_scale::ScaledPlatform::new(
         gpui_platform::current_platform(false),
         factor.clone(),
     );
-    gpui::Application::with_platform(std::rc::Rc::new(platform))
-        .with_assets(assets::Assets)
-        .run(move |cx: &mut App| {
-            cx.set_global(factor);
-            // Bundled mono font before the first frame measures any text. A failure only means the per-OS fallback.
-            if let Err(e) = cx.text_system().add_fonts(assets::fonts()) {
-                eprintln!("myxterm: couldn't load the bundled font, using the system mono: {e}"); // l10n: not-ui log text
-            }
-            // Issue #391: font files from the `fonts` folder of the data folder (one stat when it doesn't exist),
-            // each on its own so one bad file costs only itself.
-            if let Some(dir) = assets::user_fonts_dir() {
-                let (files, skipped) = assets::read_user_fonts(&dir);
-                let mut loaded = 0;
-                for (name, bytes) in files {
-                    match cx
-                        .text_system()
-                        .add_fonts(vec![std::borrow::Cow::Owned(bytes)])
-                    {
-                        Ok(()) => loaded += 1,
-                        Err(e) => eprintln!("myxterm: font {name} not loaded: {e}"), // l10n: not-ui log text
-                    }
+    let app =
+        gpui::Application::with_platform(std::rc::Rc::new(platform)).with_assets(assets::Assets);
+    workspace::link_card::listen(&app);
+    app.run(move |cx: &mut App| {
+        cx.set_global(factor);
+        // Bundled mono font before the first frame measures any text. A failure only means the per-OS fallback.
+        if let Err(e) = cx.text_system().add_fonts(assets::fonts()) {
+            eprintln!("myxterm: couldn't load the bundled font, using the system mono: {e}"); // l10n: not-ui log text
+        }
+        // Issue #391: font files from the `fonts` folder of the data folder (one stat when it doesn't exist),
+        // each on its own so one bad file costs only itself.
+        if let Some(dir) = assets::user_fonts_dir() {
+            let (files, skipped) = assets::read_user_fonts(&dir);
+            let mut loaded = 0;
+            for (name, bytes) in files {
+                match cx
+                    .text_system()
+                    .add_fonts(vec![std::borrow::Cow::Owned(bytes)])
+                {
+                    Ok(()) => loaded += 1,
+                    Err(e) => eprintln!("myxterm: font {name} not loaded: {e}"), // l10n: not-ui log text
                 }
-                for s in skipped {
-                    eprintln!("myxterm: font left out: {s}"); // l10n: not-ui log text
-                }
-                assets::USER_FONTS_LOADED.store(loaded, std::sync::atomic::Ordering::Relaxed);
             }
-            // Said by the first window: a file that can't be used isn't quietly ignored.
-            keybinds::set_notice(keybinds::load());
-            keybinds::bind(cx);
-            reveal::watch_keys(cx);
-            held_key::watch_keys(cx);
-            menus(cx);
-            // The app menu's, on macOS only; without a window in front, too.
-            cx.on_action(|_: &HideApp, cx| cx.hide());
-            cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
-            cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
-            // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
-            cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
-            // One main window: closing it (after the live-session guard) quits, on every OS.
-            cx.on_window_closed(|cx, _| {
-                if cx.windows().is_empty() {
-                    cx.quit();
-                }
-            })
-            .detach();
-            if app_settings::saved_alert_notify() {
-                workspace::pane_alerts::name_the_app(cx);
+            for s in skipped {
+                eprintln!("myxterm: font left out: {s}"); // l10n: not-ui log text
             }
-            let (bounds, display_id) = initial_window(cx);
-            let options = WindowOptions {
-                window_bounds: Some(bounds),
-                display_id,
-                titlebar: Some(TitlebarOptions {
-                    // Issue #360 M6: "Administrator: MyXterm" when MyXterm itself runs elevated.
-                    title: Some(
-                        admin::window_title("MyXterm", myxterm_elevation::app_elevated()).into(),
-                    ),
-                    // macOS: content under a transparent title bar, traffic lights in the command bar row. Windows
-                    // and Linux keep the OS title bar (DES-006 B1: a hidden one has no caption buttons and no
-                    // drag region unless the app draws them).
-                    appears_transparent: platform::IS_MAC,
-                    traffic_light_position: Some(interface_size::traffic_lights(
-                        myxterm_ui_scale::current(cx),
-                    )),
-                }),
-                // Linux: ask for server-side decorations; compositors without them (GNOME Wayland) fall back to
-                // client-side, and the top row then draws the window controls itself.
-                window_decorations: (!platform::IS_MAC).then_some(gpui::WindowDecorations::Server),
-                // Layout px: the platform wrapper multiplies the minimum by the interface size.
-                window_min_size: Some(size(
-                    px(window_geometry::MIN_SIZE.0),
-                    px(window_geometry::MIN_SIZE.1),
+            assets::USER_FONTS_LOADED.store(loaded, std::sync::atomic::Ordering::Relaxed);
+        }
+        // Said by the first window: a file that can't be used isn't quietly ignored.
+        keybinds::set_notice(keybinds::load());
+        keybinds::bind(cx);
+        reveal::watch_keys(cx);
+        held_key::watch_keys(cx);
+        menus(cx);
+        // The app menu's, on macOS only; without a window in front, too.
+        cx.on_action(|_: &HideApp, cx| cx.hide());
+        cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
+        cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
+        // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
+        cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
+        // Nor may the lock depend on which window is in front: a desktop on several monitors has windows of its own.
+        cx.on_action(|_: &LockApp, cx| workspace::app_lock::lock_app(cx));
+        before_end::listen(cx);
+        // One main window: closing it (after the live-session guard) quits, on every OS.
+        cx.on_window_closed(|cx, _| {
+            if cx.windows().is_empty() {
+                before_end::goes();
+                cx.quit();
+            }
+        })
+        .detach();
+        if app_settings::saved_alert_notify() {
+            workspace::pane_alerts::name_the_app(cx);
+        }
+        let (bounds, display_id) = initial_window(cx);
+        let options = WindowOptions {
+            window_bounds: Some(bounds),
+            display_id,
+            titlebar: Some(TitlebarOptions {
+                // Issue #360 M6: "Administrator: MyXterm" when MyXterm itself runs elevated.
+                title: Some(
+                    admin::window_title("MyXterm", myxterm_elevation::app_elevated()).into(),
+                ),
+                // macOS: content under a transparent title bar, traffic lights in the command bar row. Windows
+                // and Linux keep the OS title bar (DES-006 B1: a hidden one has no caption buttons and no
+                // drag region unless the app draws them), Windows unless "Slim title bar" is on.
+                appears_transparent: platform::IS_MAC || platform::own_title_bar(),
+                traffic_light_position: Some(interface_size::traffic_lights(
+                    myxterm_ui_scale::current(cx),
                 )),
-                // Linux: Wayland app_id and X11 WM_CLASS. Must equal the installed desktop file's name
-                // (packaging/linux/org.myxterm.MyXterm.desktop) so docks and task switchers group the window under it.
-                app_id: Some(about::APP_ID.into()),
-                ..Default::default()
-            };
-            cx.open_window(options, |window, cx| {
-                cx.new(|cx| Workspace::new(window, cx))
-            })
-            .expect("open the main window");
-            // In the background: the window doesn't wait for the pictures.
-            own_icons::load(cx).detach();
-            cx.activate(true);
-        });
+            }),
+            // Linux: ask for server-side decorations; compositors without them (GNOME Wayland) fall back to
+            // client-side, and the top row then draws the window controls itself.
+            window_decorations: (!platform::IS_MAC).then_some(gpui::WindowDecorations::Server),
+            // Layout px: the platform wrapper multiplies the minimum by the interface size.
+            window_min_size: Some(size(
+                px(window_geometry::MIN_SIZE.0),
+                px(window_geometry::MIN_SIZE.1),
+            )),
+            // Linux: Wayland app_id and X11 WM_CLASS. Must equal the installed desktop file's name
+            // (packaging/linux/org.myxterm.MyXterm.desktop) so docks and task switchers group the window under it.
+            app_id: Some(about::APP_ID.into()),
+            ..Default::default()
+        };
+        cx.open_window(options, |window, cx| {
+            cx.new(|cx| Workspace::new(window, cx))
+        })
+        .expect("open the main window");
+        // In the background: the window doesn't wait for the pictures.
+        own_icons::load(cx).detach();
+        cx.activate(true);
+    });
 }
 
 #[cfg(test)]
@@ -1104,7 +1133,13 @@ mod tests {
                     _ => None,
                 })
                 .collect();
-            for want in ["::HideApp", "::HideOthers", "::ShowAll", "::Quit"] {
+            for want in [
+                "::LockApp",
+                "::HideApp",
+                "::HideOthers",
+                "::ShowAll",
+                "::Quit",
+            ] {
                 assert!(
                     names.iter().any(|n| n.ends_with(want)),
                     "{want} in {names:?}"

@@ -29,6 +29,8 @@ jobs:
         run: cargo deny --locked check
       - name: Same for the RDP engine helper (own workspace and lockfile)
         run: cargo deny --manifest-path engines/rdp-engine/Cargo.toml --config engines/rdp-engine/deny.toml --locked check
+      - name: Same for the Unix shell helper (own workspace and lockfile)
+        run: cargo deny --manifest-path engines/unix-tools/Cargo.toml --config engines/unix-tools/deny.toml --locked check
       # PROTO-107: on Linux the helper loads libasound at run time (crates/alsa-out), so it starts without it.
       - name: The RDP engine doesn't link ALSA on Linux
         run: |
@@ -69,6 +71,15 @@ jobs:
       # upstream repository but not in the published crate.
       - name: russh's own tests against the vendored copy (its own lockfile)
         run: cargo test --manifest-path third_party/russh/Cargo.toml --locked --target-dir target/russh --lib --tests
+
+  # engines/unix-tools/vendor/* = each upstream source at its pin + myxterm.patch, file for file (ADR-0023).
+  vendored-unix-tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The vendored copies are upstream plus myxterm.patch
+        run: scripts/vendor/unix-tools.sh check
 
   # third_party/gpui_windows = Zed's crates/gpui_windows at the pinned gpui revision + myxterm.patch, file for file
   # (issue #277). Its tests run on the Windows runner in ci-desktop.yml (the crate is empty elsewhere). The same for

@@ -51,6 +51,7 @@ const MENU_GROUPS: &[&[&str]] = &[
         "a-ssh-config",
         "a-files",
         "a-history-panel",
+        "a-snippet-bar",
         "a-bar-pin",
     ],
     &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
@@ -82,6 +83,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     // Help
     &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
     &["a-notices", "a-updates", "a-check-updates"],
+    &["a-lock"],
     &["a-edition", "a-about"],
 ];
 
@@ -191,6 +193,18 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "broadcast type in all terminals multi-exec"
         ),
+        "a-processes" => tr!(
+            ctx = "palette search words",
+            "top htop ps kill renice task manager"
+        ),
+        "a-stock" => tr!(
+            ctx = "palette search words",
+            "docker podman compose volume network prune"
+        ),
+        "a-board" => tr!(
+            ctx = "palette search words",
+            "monitor many servers dashboard load cpu memory disk"
+        ),
         "a-run-on" => tr!(
             ctx = "palette search words",
             "broadcast batch script many servers"
@@ -203,7 +217,13 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "dark terminal light terminal colour scheme color theme palette background"
         ),
-        "a-snippets-panel" => tr!(ctx = "palette search words", "macro saved command"),
+        "a-snippets-panel" | "a-snippet-bar" => {
+            tr!(ctx = "palette search words", "macro saved command")
+        }
+        "a-runbook" => tr!(
+            ctx = "palette search words",
+            "runbooks notes markdown documentation how to playbook"
+        ),
         "a-history-panel" => tr!(
             ctx = "palette search words",
             "macro snippets history cpu memory"
@@ -224,6 +244,14 @@ fn search_words(id: &str) -> Option<&'static str> {
         "a-log" => tr!(
             ctx = "palette search words",
             "record session output to a file"
+        ),
+        "a-record" | "a-recordings" => tr!(
+            ctx = "palette search words",
+            "capture play replay asciinema asciicast video of the terminal"
+        ),
+        "a-lock" => tr!(
+            ctx = "palette search words",
+            "lock screen, hide, cover the windows, away, password, privacy"
         ),
         "a-tab-dup" => tr!(
             ctx = "palette search words",
@@ -451,6 +479,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             FolderMenu
         ),
         p!(
+            "a-link-programs",
+            SESSION,
+            "link",
+            tr!("Open ssh:// links here…"),
+            LinkPrograms
+        ),
+        p!(
             "a-add-many",
             SESSION,
             "plus",
@@ -573,6 +608,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "copy",
             tr!("Copy last command output"),
             CopyLastOutput
+        ),
+        // TERM-148: palette only (the menus are at their 12-row cap).
+        p!(
+            "a-copy-command",
+            EDIT,
+            "copy",
+            tr!("Copy command and its output"),
+            CopyCommandAndOutput
         ),
         // TERM-123: palette only (the menus are at their 12-row cap).
         p!(
@@ -827,6 +870,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Open Files automatically"),
             ToggleFilesAuto
         ),
+        c!(
+            "a-snippet-bar",
+            VIEW,
+            "list",
+            tr!(ctx = "snippets", "Snippet bar"),
+            ToggleSnippetBar
+        ),
         // SFTP-006: palette only (F4 and the Edit button in the Files panel; the View menu has no room).
         p!(
             "a-files-edit",
@@ -834,6 +884,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "file",
             tr!("Edit in local editor"),
             EditInLocalEditor
+        ),
+        // EDIT-001: also in the menu of the Files list.
+        p!(
+            "a-files-edit-tab",
+            VIEW,
+            "pencil",
+            tr!("Edit selected file in a tab"),
+            EditInTab
         ),
         // SFTP-101: it only shows the card, or ends the mode.
         p!(
@@ -931,6 +989,50 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Show drop-down terminal"),
             ToggleDropTerminal
         ),
+        // Palette only: the icon's own menu has it, too.
+        p!(
+            "a-tray-hide",
+            VIEW,
+            "minus",
+            crate::workspace::tray_view::hide_label(),
+            HideToIcon
+        ),
+        p!(
+            "a-tabs-side",
+            VIEW,
+            "sidebar",
+            tr!("Tabs as a list at the side"),
+            ToggleTabsSide
+        ),
+        // TERM-120, palette only: the View menu is at its cap.
+        p!(
+            "a-tiles-2",
+            VIEW,
+            "columns",
+            tr!("Tiles: two tabs side by side"),
+            TilesTwo
+        ),
+        p!(
+            "a-tiles-4",
+            VIEW,
+            "columns",
+            tr!("Tiles: four tabs as a grid"),
+            TilesFour
+        ),
+        p!(
+            "a-tiles-all",
+            VIEW,
+            "columns",
+            tr!("Tiles: all tabs as a grid"),
+            TilesAll
+        ),
+        p!(
+            "a-tiles-apart",
+            VIEW,
+            "columns",
+            tr!("Tiles: back to tabs"),
+            TilesApart
+        ),
         c!(
             "a-split-r",
             PANE,
@@ -961,7 +1063,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Split with an open tab\u{2026}"),
             SplitWithTab
         ),
-        // Issue #342: the tab menu has them too (Move or split tab ›).
+        // Issue #342: the tab menu has them too (Pin, group or move tab ›).
         p!(
             "a-tab-new-window",
             PANE,
@@ -1048,6 +1150,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Start or stop logging"),
             ToggleLogging
         ),
+        // REC-001: per pane; the strip and the tab show REC while it runs. (The Pane and Tools menus are full.)
+        p!(
+            "a-record",
+            PANE,
+            "record",
+            tr!("Start or stop recording"),
+            ToggleRecording
+        ),
         c!(
             "a-next-tab",
             PANE,
@@ -1086,6 +1196,42 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "file",
             tr!("Lock tab title"),
             ToggleTitleLock
+        ),
+        // APP-126: palette only, and in the tab menu (Pin, group or move tab ›).
+        p!(
+            "a-tab-pin",
+            PANE,
+            "pin",
+            tr!("Pin or unpin tab"),
+            TogglePinTab
+        ),
+        p!(
+            "a-group-new",
+            PANE,
+            "folder-plus",
+            tr!("New tab group from this tab…"),
+            NewTabGroup
+        ),
+        p!(
+            "a-group-add",
+            PANE,
+            "folder",
+            tr!("Add tab to a group…"),
+            AddTabToGroup
+        ),
+        p!(
+            "a-group-fold",
+            PANE,
+            "chevron-down",
+            tr!("Fold or unfold tab group"),
+            FoldTabGroup
+        ),
+        p!(
+            "a-group-actions",
+            PANE,
+            "list",
+            tr!("Tab group actions…"),
+            TabGroupActions
         ),
         // Palette only (the Pane menu is full at 12 rows): also in the tab menu and on their shortcuts.
         p!(
@@ -1142,6 +1288,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Network tools"),
             OpenNetTools
         ),
+        p!(
+            "a-recordings",
+            TOOLS,
+            "play",
+            tr!("Recordings"),
+            OpenRecordings
+        ),
         c!(
             "a-containers",
             TOOLS,
@@ -1150,6 +1303,20 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             HostContainers
         ),
         // Palette only: the Tools menu is full.
+        p!(
+            "a-processes",
+            TOOLS,
+            "pulse",
+            tr!("Processes of this host\u{2026}"),
+            HostProcesses
+        ),
+        p!(
+            "a-stock",
+            TOOLS,
+            "dev-container",
+            tr!("Images, volumes, projects\u{2026}"),
+            HostStock
+        ),
         p!(
             "a-kube",
             TOOLS,
@@ -1223,6 +1390,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Snippets"),
             ToggleSnippetsPanel
         ),
+        p!(
+            "a-runbook",
+            TOOLS,
+            "list",
+            tr!("Runbook of this session"),
+            ToggleRunbookPanel
+        ),
         // AUTO-002: opens the tab with the sidebar selection; nothing runs from here.
         c!(
             "a-run-on",
@@ -1230,6 +1404,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "server",
             tr!("Run command on hosts…"),
             RunOnHosts
+        ),
+        // MON-002: palette only (Tools is at its 12-row cap); the folder menu has it too.
+        p!(
+            "a-board",
+            TOOLS,
+            "pulse",
+            tr!("Board of hosts"),
+            BoardOfHosts
         ),
         c!(
             "a-multi",
@@ -1351,6 +1533,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Change shortcuts…"),
             ChangeShortcuts
         ),
+        c!("a-lock", HELP, "lock", tr!("Lock MyXterm"), LockApp),
         c!("a-about", HELP, "info", tr!("About MyXterm"), OpenAbout),
     ];
     // MCP-001 design 7.8 / step-3 review M10: in the palette, whatever is on screen.

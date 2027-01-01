@@ -483,6 +483,7 @@ impl Workspace {
             || self.tmux_pick.as_ref().is_some_and(|p| p.win == win)
             || self.teams.ask.as_ref().is_some_and(|p| p.win == win)
             || self.paste_pick.as_ref().is_some_and(|p| p.win == win)
+            || self.server_pick.as_ref().is_some_and(|p| p.win == win)
             || self.containers.as_ref().is_some_and(|p| p.win == win)
             || self.hyperv.as_ref().is_some_and(|p| p.win == win)
             || self.conn_details.as_ref().is_some_and(|p| p.win == win)

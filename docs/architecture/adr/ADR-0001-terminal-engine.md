@@ -32,7 +32,7 @@ cold tier = logical lines as UTF-8 + run-length style runs in 64 KiB LZ4/zstd-1 
 We own roughly 8–15k lines of VT grid code and its correctness: oracle diffing, fuzzing (REG-014) and vttest/esctest coverage are mandatory, not optional.
 Targets for our grid: ≥ 400 MB/s ASCII parse+grid, ≤ 25 MB per 100k lines, zero allocations per byte in steady state.
 
-## Prototype evidence (prototypes/grid-proto, 2026-11-27, same corpora and machine)
+## Prototype evidence (prototypes/grid-proto, in the git history at commit 02c8a4741; 2026-11-27, same corpora and machine)
 | | `alacritty_terminal` | our grid v1 (naive) | our grid v2 (ASCII width fast path, allocation-free cold encoding, row recycling) | target |
 |---|---|---|---|---|
 | ascii MB/s | 167 | 122 | **254** | 400 (fail < 280) |

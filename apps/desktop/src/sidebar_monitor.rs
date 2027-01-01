@@ -9,14 +9,14 @@
 use super::sidebar_history::Side;
 use super::status_monitor::{MonitorBar, Offer};
 use super::*;
-use crate::monitor::{Look, Monitor, Phase, Shot, Stopped};
+use crate::monitor::{Hangs, Look, Monitor, Phase, Shot, Stopped};
 use gpui::{ScrollHandle, canvas, fill, size as gpui_size};
 use myxterm_files::Channels;
 use myxterm_l10n::{tr, trn};
+use myxterm_monitor::cards::Card;
 use myxterm_monitor::{Point, Processes};
 use myxterm_sshterm::EngineLink;
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
 
 /// The id of "Monitor PROD hosts" in Settings.
 pub(super) const SETTING: &str = "monitor_prod";
@@ -26,6 +26,35 @@ const REMEMBERED: usize = 500;
 const KEPT: usize = 8;
 
 /// The connection a pane sits on.
+/// An open tab's connection for the board of hosts.
+pub(super) struct Lent {
+    pub link: Arc<dyn Channels>,
+    /// Its mark for a `df` that hangs.
+    pub hangs: Arc<Hangs>,
+    /// "ops@web-1 via bastion": whose connection it is.
+    pub host: String,
+}
+
+/// The account that a session signs in as, as a connection for it would find it out. `None`: its saved login wasn't
+/// read yet.
+fn signs_in_as(e: &Entry) -> Option<String> {
+    let of_login = |id: &String| crate::vault_io::cached(id).map(|c| c.username);
+    let user = match (&e.user, crate::place::signs(e).credential) {
+        (Some(u), _) => Some(u.trim().to_owned()),
+        (None, Some(id)) => of_login(&id)?,
+        (None, None) => None,
+    };
+    user.or_else(crate::connect::local_user)
+}
+
+/// Whether a tab's target is reached as the session's is now: the same jump hosts, proxy and engine.
+fn same_way(tab: &SshTarget, now: &SshTarget) -> bool {
+    use crate::place::Via;
+    tab.jump == now.jump
+        && Via::of(&tab.options) == Via::of(&now.options)
+        && tab.options.engine() == now.options.engine()
+}
+
 #[derive(Clone)]
 enum Seat {
     Engine(EngineLink),
@@ -71,7 +100,7 @@ pub(super) struct MonitorPanel {
     /// Its part of the status bar.
     pub bar: Entity<MonitorBar>,
     /// Live connections, and whether a `df` hangs on their host: Stop and Start don't make it forgotten.
-    df_hangs: Vec<(Seat, Arc<AtomicBool>)>,
+    hangs: Vec<(Seat, Arc<Hangs>)>,
     /// Connections without a saved session for which Stop was pressed.
     stopped: Vec<Seat>,
     processes: bool,
@@ -97,7 +126,7 @@ impl MonitorPanel {
             bar: cx.new(|_| MonitorBar::new(hub)),
             watched: Vec::new(),
             front: None,
-            df_hangs: Vec::new(),
+            hangs: Vec::new(),
             stopped: Vec::new(),
             processes: false,
             scroll: ScrollHandle::new(),
@@ -220,10 +249,7 @@ impl Workspace {
         let entry = entry
             // A tab that was opened before its session got another address isn't that session's host.
             .filter(|e| e.host.eq_ignore_ascii_case(&target.host));
-        let key = entry.map(|e| {
-            let port = target.port.unwrap_or(22);
-            format!("{} {}:{port}", e.id, e.host.to_ascii_lowercase())
-        });
+        let key = entry.map(|e| host_key(e, target.port));
         Front::Host(Host {
             link,
             pane: pane.view.entity_id(),
@@ -285,12 +311,94 @@ impl Workspace {
         prod_allowed(self.monitor_prod, locked)
     }
 
+    /// The signed-in connection of an open tab of this session, for the board of hosts. None that leads somewhere else
+    /// than the session does now, goes another way there, or is another account's.
+    pub(super) fn monitor_link(&mut self, session: &Entry, cx: &App) -> Option<Lent> {
+        let now = crate::connect::checked(session).ok()?;
+        let account = signs_in_as(session)?;
+        let panes = self.tabs.iter().filter_map(|t| match t {
+            Tab::Terminal(t) => Some(t.panes.iter()),
+            _ => None,
+        });
+        let (seat, host) = panes.flatten().find_map(|p| {
+            if p.session.as_deref() != Some(session.id.as_str()) {
+                return None;
+            }
+            let v = p.view.read(cx);
+            let Identity::Ssh(target) = v.identity() else {
+                return None;
+            };
+            if !same_way(target, &now) {
+                return None;
+            }
+            let seat = self.monitor_seat(p)?;
+            // Of the connection itself, not of what the tab was opened with.
+            let (user, host, port) = match &seat {
+                Seat::Engine(link) => link.signed_in_as()?,
+                #[cfg(test)]
+                Seat::Fake(..) => (
+                    target.user.clone()?,
+                    target.host.clone(),
+                    target.port.unwrap_or(22),
+                ),
+            };
+            let same = user == account
+                && host.eq_ignore_ascii_case(&now.host)
+                && port == now.port.unwrap_or(22);
+            let link = seat.channels();
+            let up = same && !v.link().is_down() && !v.exited() && link.is_ready();
+            if !up || !crate::monitor::may_ask(link.server_software().as_deref()) {
+                return None;
+            }
+            let there = SshTarget {
+                user: Some(user),
+                ..target.clone()
+            };
+            Some((seat, processes_view::host_words(&there)))
+        })?;
+        let hangs = self.hangs(&seat);
+        Some(Lent {
+            link: seat.channels(),
+            hangs,
+            host,
+        })
+    }
+
+    /// Why the board of hosts doesn't ask this session's host.
+    pub(super) fn board_quiet(&self, e: &Entry) -> Option<&'static str> {
+        if e.kind != Kind::Ssh {
+            return Some(tr!(
+                "Only hosts that a tab reaches over SSH can be watched."
+            ));
+        }
+        if e.ssh.no_monitor {
+            return Some(tr!(
+                "Turned off for this session (Edit session > Advanced SSH)."
+            ));
+        }
+        if self.session_is_prod(Some(&e.id)) && !self.monitor_prod_allowed() {
+            return Some(Quiet::Prod.why());
+        }
+        (self.monitor_not.contains(&session_key(e))).then(|| Quiet::NotLinux.why())
+    }
+
+    /// The board found out that this isn't a Linux host, or (`false`) somebody wants it to be asked again.
+    pub(super) fn board_not_linux(&mut self, e: &Entry, not: bool) {
+        let key = session_key(e);
+        if not {
+            self.remember_not_linux(&key);
+        } else if self.monitor_not.contains(&key) {
+            self.monitor_not.retain(|k| *k != key);
+            self.save_settings();
+        }
+    }
+
     /// Called by each draw of the main window: starts the monitor of the host in front, ends what is no longer
     /// allowed, tells the figures on screen that somebody sees them, and the status bar what it may show.
     pub(super) fn sync_monitor(&mut self, window: &Window, cx: &mut Context<Self>) {
         let live = |s: &Seat| s.channels().is_ready();
         self.monitor.watched.retain(|w| live(&w.link));
-        self.monitor.df_hangs.retain(|(s, _)| live(s));
+        self.monitor.hangs.retain(|(s, _)| live(s));
         self.monitor.stopped.retain(live);
         let front = self.monitor_front(cx);
         let host = match &front {
@@ -415,8 +523,8 @@ impl Workspace {
     }
 
     /// Whether a `df` hangs on the host of this connection, shared by all monitors it ever has.
-    fn df_hangs(&mut self, link: &Seat) -> Arc<AtomicBool> {
-        let all = &mut self.monitor.df_hangs;
+    fn hangs(&mut self, link: &Seat) -> Arc<Hangs> {
+        let all = &mut self.monitor.hangs;
         let known = all.iter().find(|(s, _)| s.same_connection(link));
         let flag = known.map(|(_, f)| f.clone()).unwrap_or_default();
         // For this tab too: it may outlive the one that was first.
@@ -427,8 +535,8 @@ impl Workspace {
     }
 
     fn watch_host(&mut self, host: Host, cx: &mut Context<Self>) {
-        let df_hangs = self.df_hangs(&host.link);
-        let monitor = cx.new(|_| Monitor::new(host.link.channels(), df_hangs));
+        let hangs = self.hangs(&host.link);
+        let monitor = cx.new(|_| Monitor::new(host.link.channels(), hangs));
         let key = host.key.clone();
         let sub = cx.observe(&monitor, move |ws: &mut Workspace, m, cx| {
             ws.monitor_news(&m, key.as_deref(), cx)
@@ -521,6 +629,7 @@ impl Workspace {
 
     /// The name and PROD mark for the panel's head, and what is under it.
     pub(super) fn monitor_body(&self, cx: &mut Context<Self>) -> (String, bool, gpui::AnyElement) {
+        TEXTS.set(0);
         let host = match &self.monitor.front {
             Some(Front::Host(h)) => h.clone(),
             Some(Front::None(label, prod, why)) => {
@@ -576,6 +685,7 @@ impl Workspace {
                             .when(old, |d| d.opacity(0.5))
                             .children(figures(shot))
                             .children(disks(shot, hang))
+                            .children(graphics(shot))
                             .into_any_element(),
                     );
                     body.push(self.processes_head(cx));
@@ -584,6 +694,23 @@ impl Workspace {
                             div()
                                 .when(old, |d| d.opacity(0.5))
                                 .child(processes(shot))
+                                .into_any_element(),
+                        );
+                        body.push(
+                            div()
+                                .flex()
+                                .child(
+                                    Self::button_kind(
+                                        "monitor-all-processes",
+                                        "",
+                                        tr!(ctx = "host monitor", "All processes\u{2026}"),
+                                        ButtonKind::Ghost,
+                                    )
+                                    .debug_selector(|| "monitor-all-processes".into())
+                                    .on_click(cx.listener(
+                                        |ws, _, window, cx| ws.open_processes(window, cx),
+                                    )),
+                                )
                                 .into_any_element(),
                         );
                     }
@@ -762,7 +889,17 @@ impl Workspace {
     }
 }
 
-fn why_stopped(s: &Stopped) -> String {
+/// What is remembered of a host that isn't a Linux host.
+fn host_key(e: &Entry, port: Option<u16>) -> String {
+    let port = port.unwrap_or(22);
+    format!("{} {}:{port}", e.id, e.host.to_ascii_lowercase())
+}
+
+fn session_key(e: &Entry) -> String {
+    host_key(e, e.port)
+}
+
+pub(super) fn why_stopped(s: &Stopped) -> String {
     match s {
         Stopped::NotAShell(_) => {
             tr!("This host doesn't answer like a Linux shell, so it isn't watched.").to_owned()
@@ -777,10 +914,21 @@ fn why_stopped(s: &Stopped) -> String {
     }
 }
 
+thread_local! {
+    /// How many texts of the panel this draw has made.
+    static TEXTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// The next text of the panel, to select and copy (APP-130). They are made in the order in which they stand.
+fn panel_text(text: impl Into<gpui::SharedString>) -> crate::select_text::SelectText {
+    let at = TEXTS.replace(TEXTS.get() + 1);
+    crate::select_text::select_text("side-monitor", at, text) // l10n: not-ui id
+}
+
 fn say(text: impl Into<gpui::SharedString>) -> gpui::AnyElement {
     div()
         .text_color(c(color::TEXT_TERTIARY))
-        .child(text.into())
+        .child(panel_text(text))
         .into_any_element()
 }
 
@@ -812,7 +960,7 @@ fn line(what: impl Into<gpui::SharedString>, value: String) -> gpui::Div {
                 // Paths differ at their end.
                 .text_ellipsis_middle()
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(what),
+                .child(panel_text(what)),
         )
         .child(
             div()
@@ -820,7 +968,7 @@ fn line(what: impl Into<gpui::SharedString>, value: String) -> gpui::Div {
                 .flex_none()
                 .whitespace_nowrap()
                 .text_color(c(color::TEXT))
-                .child(value),
+                .child(panel_text(value)),
         )
 }
 
@@ -1029,7 +1177,7 @@ fn disks(s: &Shot, hang: bool) -> Vec<gpui::AnyElement> {
                     .text_right()
                     .text_color(c(color::TEXT))
                     .when(m.percent >= 90, |d| d.font_weight(FontWeight::BOLD))
-                    .child(percent(share)),
+                    .child(panel_text(percent(share))),
             )
             .into_any_element(),
         );
@@ -1043,6 +1191,40 @@ fn disks(s: &Shot, hang: bool) -> Vec<gpui::AnyElement> {
     }
     if d.local_only && !d.list.is_empty() {
         out.push(say(tr!("Network shares are left out.")));
+    }
+    out
+}
+
+/// "97%, 10 GB / 24 GB, 71 \u{b0}C": what the card tells of it.
+pub(super) fn card_figures(card: &Card) -> String {
+    let mut v = Vec::new();
+    v.extend(card.busy.map(|b| percent(b.into())));
+    v.extend((card.used.zip(card.total)).map(|(u, t)| format!("{} / {}", bytes(u), bytes(t))));
+    v.extend(card.celsius.map(|n| tr!("{n} \u{b0}C", n = n)));
+    v.join(", ")
+}
+
+/// The graphics cards, on a host that has the command for them.
+fn graphics(s: &Shot) -> Vec<gpui::AnyElement> {
+    let mut out = Vec::new();
+    if s.no_cards {
+        out.push(say(tr!(
+            "Graphics cards aren't read: the host's nvidia-smi told of none."
+        )));
+    }
+    for (i, card) in s.cards.iter().enumerate() {
+        let name = tr!("Graphics card {n}", n = card.index);
+        let whole = format!("{name}: {}, {}", card.name, card_figures(card)); // l10n: not-ui put together from translated parts
+        out.push(
+            line(name, card_figures(card))
+                .id(("monitor-card", i))
+                .debug_selector(move || format!("monitor-card-{i}"))
+                .role(gpui::Role::ListItem)
+                .aria_label(whole.clone())
+                .tooltip(crate::files_panel::tip(whole, &[]))
+                .into_any_element(),
+        );
+        out.extend(card.busy.map(|b| bar(b.into()).into_any_element()));
     }
     out
 }
@@ -1087,7 +1269,7 @@ fn processes(s: &Shot) -> gpui::AnyElement {
                         .w(px(56.0))
                         .text_right()
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(m)
+                        .child(panel_text(m))
                 }))
         }))
         .into_any_element()

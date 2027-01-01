@@ -698,8 +698,8 @@ impl VncView {
         });
         let weak = cx.weak_entity();
         let intercept = cx.intercept_keystrokes(move |ev, window, cx| {
-            // Ctrl+C that copied a selected text, or a key for its menu.
-            if window.default_prevented() {
+            // Behind the lock no key is for the computer; a Ctrl+C that copied a selected text, or a key for its menu.
+            if crate::workspace::app_lock::locked() || window.default_prevented() {
                 return;
             }
             let took = weak
@@ -6525,6 +6525,10 @@ mod tests {
     /// Review VNC-TUNNEL-R2 S2: nothing through the tunnel in time ends the attempt with its own card.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn nothing_through_the_tunnel_in_time_is_no_answer(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-silent");
         let (vnc, cx) = tunnel_view(

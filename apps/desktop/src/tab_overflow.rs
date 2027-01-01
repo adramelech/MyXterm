@@ -14,6 +14,8 @@ pub(crate) const TAB_MIN: f32 = 96.0;
 pub(crate) struct TabSize {
     pub min: f32,
     pub max: f32,
+    /// A tab with a long name gets this much while the bar has room (`tab_fit::share`).
+    pub longest: f32,
     /// The PROD label is a coloured dot (the tab's band and the identity strip stay as they are).
     pub dot: bool,
 }
@@ -23,16 +25,19 @@ pub(crate) const fn tab_size(w: TabWidth) -> TabSize {
         TabWidth::Compact => TabSize {
             min: 80.0,
             max: 140.0,
+            longest: 140.0,
             dot: true,
         },
         TabWidth::Normal => TabSize {
             min: TAB_MIN,
             max: 180.0,
+            longest: 420.0,
             dot: false,
         },
         TabWidth::Wide => TabSize {
             min: 120.0,
             max: 300.0,
+            longest: 420.0,
             dot: false,
         },
     }

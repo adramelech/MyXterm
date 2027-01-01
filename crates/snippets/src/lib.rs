@@ -63,9 +63,39 @@ pub fn clean(name: &str, text: &str) -> Result<(String, String), Refused> {
     Ok((name.to_owned(), text.to_owned()))
 }
 
+/// `text` without the line breaks at its end, and without lines of blanks only there: each of them would press Enter in a
+/// terminal. A file that was written by hand can have them. Empty if there is nothing else.
+pub fn without_end(text: &str) -> &str {
+    let end = text.trim_end().len();
+    let breaks = |c: char| matches!(c, '\n'..='\r' | '\u{85}' | '\u{2028}' | '\u{2029}');
+    // Blanks after the last word stay: "cd ".
+    let blanks = text[end..].find(breaks).unwrap_or(text.len() - end);
+    if end == 0 { "" } else { &text[..end + blanks] }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn no_break_is_left_at_the_end() {
+        for (text, want) in [
+            ("reboot\n", "reboot"),
+            ("reboot\r", "reboot"),
+            ("reboot\r\n", "reboot"),
+            ("reboot\n\r\n\r\r\n", "reboot"),
+            ("reboot \n  \n\t", "reboot "),
+            ("a\u{2028}\u{85}", "a"),
+            ("a\r\nb\r\n", "a\r\nb"),
+            ("cd ", "cd "),
+            (" id", " id"),
+            ("\r\n\n", ""),
+            (" \n ", ""),
+            ("", ""),
+        ] {
+            assert_eq!(without_end(text), want, "{text:?}");
+        }
+    }
 
     #[test]
     fn what_is_kept_is_trimmed_and_capped() {

@@ -110,6 +110,22 @@
         <File Id="XServerNoticesFile" Source="$(var.BinDir)\X-SERVER-NOTICES.txt" KeyPath="yes" />
       </Component>
       <?endif ?>
+      <!-- MyXterm's Unix shell (TOOL-105), awk and less beside it, and the notices of the last two. They can only
+           be signed before the app is built, because it knows their sums: docs/release/UNIX_TOOLS.md. -->
+      <?if $(var.UnixTools) = "yes" ?>
+      <Component Id="UnixShellExe" Guid="*" Win64="yes">
+        <File Id="UnixShellExeFile" Source="$(var.BinDir)\myxterm-unix.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="UnixAwkExe" Guid="*" Win64="yes">
+        <File Id="UnixAwkExeFile" Source="$(var.BinDir)\myxterm-awk.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="UnixLessExe" Guid="*" Win64="yes">
+        <File Id="UnixLessExeFile" Source="$(var.BinDir)\myxterm-less.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="UnixToolsNotices" Guid="*" Win64="yes">
+        <File Id="UnixToolsNoticesFile" Source="$(var.BinDir)\UNIX-TOOLS-NOTICES.txt" KeyPath="yes" />
+      </Component>
+      <?endif ?>
       <Component Id="License" Guid="*" Win64="yes">
         <File Id="LicenseFile" Source="$(var.RepoDir)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
       </Component>

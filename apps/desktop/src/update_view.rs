@@ -10,6 +10,7 @@
 // The Flatpak build (no `update-checker`) keeps the page and the state but has no network or install path.
 #![cfg_attr(not(feature = "update-checker"), allow(dead_code, unused_imports))]
 
+use super::settings_restart::RestartFor;
 use super::*;
 use crate::select_text::{SelectText, list_text, page_text, select_text};
 use crate::updates::{Indicator, OfferRow, Phase, Prepared, SheetAction, SheetButton};
@@ -211,7 +212,7 @@ impl Workspace {
                     ws.upd.finish(outcome);
                     ws.updates_arm_timer(cx);
                     if auto && ws.upd.indicator().is_some() && ws.upd.method().downloads() {
-                        ws.updates_download(false, cx);
+                        ws.updates_download(None, cx);
                     }
                     // Owner report: a found update showed only as a small status-bar segment. A toast says so until
                     // the user was told (non-modal, takes no focus, opens nothing unless clicked). Not over the
@@ -243,13 +244,17 @@ impl Workspace {
     }
 
     /// Downloads, verifies and stages the offer (a user action, or the opt-in "download it" setting).
-    pub(super) fn updates_download(&mut self, restart: bool, cx: &mut Context<Self>) {
+    pub(super) fn updates_download(
+        &mut self,
+        restart: Option<&mut Window>,
+        cx: &mut Context<Self>,
+    ) {
         #[cfg(feature = "update-checker")]
         {
             use futures::StreamExt;
             if matches!(self.upd.phase, Phase::Ready { .. }) {
-                if restart {
-                    self.updates_restart_request(cx);
+                if let Some(window) = restart {
+                    self.updates_restart_request(window, cx);
                 }
                 return;
             }
@@ -383,12 +388,11 @@ impl Workspace {
 
     /// "Restart now": with live sessions, running tunnels, transfers or file operations, or an open session editor,
     /// the sheet (Enter there installs at quit, never restarts); with nothing running, straight to quit-and-install.
-    fn updates_restart_request(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn updates_restart_request(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let live: usize = (0..self.tabs.len()).map(|i| self.live_panes(i, cx).0).sum();
         let work = self.quit_work(cx);
         if !crate::updates::restart_asks(live, self.editor.is_some(), &work) {
-            self.upd.restart_after = true;
-            quit_app(cx);
+            self.restart_now(RestartFor::Update, window, cx);
             return;
         }
         self.upd_sheet = Some(UpdateSheet {
@@ -399,7 +403,12 @@ impl Workspace {
         cx.notify();
     }
 
-    fn sheet_act(&mut self, a: SheetAction, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn sheet_act(
+        &mut self,
+        a: SheetAction,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let mode = self.upd_sheet.as_ref().map(|s| s.mode);
         match a {
             SheetAction::Focus(f) => {
@@ -424,15 +433,15 @@ impl Workspace {
             }
             SheetAction::RestartNow if mode == Some(SheetMode::Settings) => {
                 self.upd_sheet = None;
-                self.settings_restart_now(cx);
+                self.restart_now(RestartFor::Setting, window, cx);
             }
             SheetAction::RestartNow => {
-                self.upd.restart_after = true;
-                if mode == Some(SheetMode::Revert) {
-                    self.upd.revert_on_quit = true;
-                }
+                let what = match mode {
+                    Some(SheetMode::Revert) => RestartFor::Revert,
+                    _ => RestartFor::Update,
+                };
                 self.upd_sheet = None;
-                quit_app(cx);
+                self.restart_now(what, window, cx);
             }
             SheetAction::Nothing => return,
         }
@@ -1285,7 +1294,7 @@ impl Workspace {
                                 crate::updates::install_label(),
                                 ButtonKind::Primary,
                             )
-                            .on_click(cx.listener(|ws, _, _, cx| ws.updates_download(false, cx))),
+                            .on_click(cx.listener(|ws, _, _, cx| ws.updates_download(None, cx))),
                         )
                     })
                     .when(ready, |d| {
@@ -1296,7 +1305,7 @@ impl Workspace {
                                 tr!("Restart now…"),
                                 ButtonKind::Secondary,
                             )
-                            .on_click(cx.listener(|ws, _, _, cx| ws.updates_download(true, cx))),
+                            .on_click(cx.listener(|ws, _, w, cx| ws.updates_download(Some(w), cx))),
                         )
                     });
             }

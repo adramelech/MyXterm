@@ -4,6 +4,7 @@
 //! Nothing here stores a secret: credentials come from the vault (VAULT-001), never from this form.
 
 mod code;
+mod from_folder;
 mod gateway;
 mod keyboard;
 mod monitors;
@@ -362,6 +363,8 @@ enum Check {
     LegacyRsaSig,
     NoAutoReconnect,
     AskSignIn,
+    /// "Record every connection" (REC-001).
+    Record,
     /// "Show the host's load" (MON-001).
     Monitor,
     /// RDP: "This account has no password" (issue #471).
@@ -391,6 +394,7 @@ impl Check {
             Check::RequireTls => "o-require-tls",
             Check::Compress => "o-compress",
             Check::X11 => "o-x11",
+            Check::Record => "o-record",
             Check::Agent => "o-agent",
             Check::X11Trusted => "o-x11-trusted",
             Check::X11Own => "o-x11-own",
@@ -423,8 +427,11 @@ enum Button {
     PwCancel,
     CodeSet,
     CodeRemove,
+    CodePicture,
+    CodeClipboard,
     CodeSave,
     CodeCancel,
+    CodeEmpty,
     TlsForget,
     EngineHint,
     PickKey,
@@ -442,6 +449,8 @@ enum Button {
     Folders,
     /// "Sign in with" and the proxy's password: the list of saved logins.
     SignIn,
+    /// "Use the folder's" (SESS-002).
+    UseFolders,
     ProxyCred,
     PickLogFolder,
     /// Terminal page: the session's own background image.
@@ -509,6 +518,8 @@ struct Shape {
     via_search: bool,
     /// The chosen credential is in the index: Change / Forget password show.
     pw_listed: bool,
+    /// "Use the folder's" shows under the login (SESS-002).
+    use_folders: bool,
     /// The Change password fields are open.
     pw_fields: bool,
     /// Windows: the "stored passwords need the built-in engine" link shows.
@@ -732,6 +743,9 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
     }
     if signs_in(s.kind, s.anonymous) {
         o.push(B::SignIn.into());
+        if s.use_folders {
+            o.push(B::UseFolders.into());
+        }
         if s.kind == Kind::Ssh {
             o.extend([Stop::from(F::Key), B::PickKey.into()]);
             o.extend([C::AskSignIn, C::Monitor].map(Stop::Check));
@@ -756,7 +770,7 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
         if s.engine_hint {
             o.push(B::EngineHint.into());
         }
-        let (set_up, remove, fields) = s.code;
+        let (set_up, remove, fields, empty) = s.code;
         if set_up {
             o.push(B::CodeSet.into());
         }
@@ -766,9 +780,14 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
         if fields {
             o.extend([
                 Stop::from(F::CodeKey),
+                B::CodePicture.into(),
+                B::CodeClipboard.into(),
                 B::CodeSave.into(),
                 B::CodeCancel.into(),
             ]);
+        }
+        if empty {
+            o.push(B::CodeEmpty.into());
         }
     }
     o.extend([Stop::from(F::Name), G::Env.into()]);
@@ -1174,6 +1193,23 @@ fn check_custom_env(name: &str) -> Result<(), String> {
     Ok(())
 }
 
+struct TypedAddress {
+    user: Option<String>,
+    host: String,
+    port: Option<u16>,
+}
+
+/// What a host field holds when it is more than a host: `user@host`, `host:port`, both, or an `ssh://` address.
+fn typed_address(text: &str) -> Option<TypedAddress> {
+    let text = text.trim();
+    let rest = text.strip_prefix("ssh://").unwrap_or(text);
+    let rest = rest.strip_suffix('/').unwrap_or(rest);
+    let (user, host, port) = connect::parse_destination(rest).ok()?;
+    // Two of them: a gateway's login, which only the user can take apart.
+    let clear = user.as_ref().is_none_or(|u| !u.contains('@')) && port != Some(0);
+    (clear && host != text).then_some(TypedAddress { user, host, port })
+}
+
 /// The fields only S3 sessions have (PROTO-007); the server is the host field, the access key ID the user field.
 struct S3Form {
     service: S3Service,
@@ -1252,6 +1288,8 @@ pub struct SessionEditor {
     icon: Option<String>,
     /// The icon picker, while open.
     icon_picker: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
+    icon_uses: crate::own_icons::Uses,
+    icon_failed: crate::own_icons::Failed,
     /// The list of folders while it is open.
     folder_list: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
     /// The mouse button went down on a list's button while the list was open: that closes it, and the click doesn't open
@@ -1371,6 +1409,8 @@ pub struct SessionEditor {
     /// Ids that name the passphrase of a key: no login, never sent to a host.
     key_passphrases: Vec<String>,
     credential: Option<String>,
+    /// What the session's folder has for signing in (SESS-002).
+    from_folder: from_folder::FromFolder,
     /// "Change password" fields for the chosen credential, while open.
     pw_change: Option<PasswordChange>,
     /// "Forget password" pressed once: the next press deletes it.
@@ -1387,6 +1427,8 @@ pub struct SessionEditor {
     confirm: Option<Vec<String>>,
     /// Logging page (TERM-014): `None` = the app setting.
     log_mode: LogMode,
+    /// REC-001: "Record every connection".
+    record: bool,
     log_folder: Entity<TextInput>,
     log_template: Entity<TextInput>,
     log_if_exists: Option<LogIfExists>,
@@ -1617,6 +1659,17 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         "credential",
         old.credential.as_deref(),
         new.credential.as_deref(),
+    );
+    let own = |on: bool| Some(if on { "not used" } else { "used" }); // l10n: not-ui change list: an English diff
+    diff(
+        "the folder's sign-in", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        own(old.own.sign_in),
+        own(new.own.sign_in),
+    );
+    diff(
+        "the folder's \"become root\"", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        own(old.own.root),
+        own(new.own.root),
     );
     let proxy = |e: &Entry| match (&e.ssh.proxy, e.ssh.proxy_command.is_empty()) {
         (Some(p), _) => Some(format!(
@@ -1931,7 +1984,10 @@ impl SessionEditor {
             } else {
                 "/opt/tools/bin/fish"
             },
-            opt(&e.shell),
+            opt(&e
+                .shell
+                .clone()
+                .filter(|s| s != myxterm_unix_shell::SAVED_AS)),
             true,
             1024,
             cx,
@@ -2078,6 +2134,12 @@ impl SessionEditor {
                 }
             }),
         );
+        // `user@host:port` typed or pasted there goes into the fields it belongs to once the field is left.
+        subs.push(
+            cx.on_blur(&host.focus_handle(cx), window, |this: &mut Self, _, cx| {
+                this.split_host(cx);
+            }),
+        );
         let focus = cx.focus_handle();
         let first = match base.kind {
             Kind::Local => &workdir,
@@ -2136,6 +2198,8 @@ impl SessionEditor {
             paste_wait: e.terminal.paste_wait,
             icon: icon_id,
             icon_picker: None,
+            icon_uses: std::rc::Rc::new(|_, _| (0, 0)),
+            icon_failed: std::rc::Rc::new(|_, _| ()),
             folder_list: None,
             press_closes: false,
             login_list: None,
@@ -2220,6 +2284,11 @@ impl SessionEditor {
             env_text,
             folders: folders.into_iter().map(|f| f.join("/")).collect(),
             credential: base.credential.clone(),
+            from_folder: from_folder::FromFolder {
+                own_sign_in: base.own.sign_in,
+                own_root: base.own.root,
+                ..Default::default()
+            },
             pw_change: None,
             pw_forget_armed: false,
             pw_busy: None,
@@ -2260,6 +2329,7 @@ impl SessionEditor {
             error: None,
             confirm: None,
             log_mode: base_log.mode,
+            record: base_log.record,
             log_folder,
             log_template,
             log_if_exists: base_log.if_exists,
@@ -2393,6 +2463,22 @@ impl SessionEditor {
         self.vnc_tab_possible = possible;
     }
 
+    /// Who has an own icon: asked before one is removed from the list. `failed` says why that didn't work when the list is
+    /// closed.
+    pub(crate) fn set_icon_uses(
+        &mut self,
+        uses: crate::own_icons::Uses,
+        failed: crate::own_icons::Failed,
+    ) {
+        (self.icon_uses, self.icon_failed) = (uses, failed);
+    }
+
+    /// Whether the form has `icon`, saved or not, and for which session (no id: a new one).
+    pub(crate) fn has_icon(&self, icon: myxterm_sessions::icon::OwnIcon) -> Option<&str> {
+        let has = self.icon.as_deref() == Some(&icon.id());
+        has.then_some(&self.base.id)
+    }
+
     /// Whether update checks run by themselves (gate R2, SHOULD 3).
     pub(crate) fn set_update_checks(&mut self, on: bool) {
         self.update_checks = on;
@@ -2443,6 +2529,11 @@ impl SessionEditor {
         })
     }
 
+    /// A local shell on Windows: its output can't be read off for a log or a recording.
+    fn no_tap(&self) -> bool {
+        self.kind == Kind::Local && cfg!(windows)
+    }
+
     fn build_log(&self, cx: &App) -> Result<LogOptions, String> {
         let folder = none_if_empty(self.text(&self.log_folder, cx).trim().to_string());
         if let Some(f) = &folder
@@ -2461,6 +2552,7 @@ impl SessionEditor {
             if_exists: self.log_if_exists,
             format: self.log_format,
             timestamps: self.log_stamps,
+            record: self.record && !self.no_tap(),
         };
         if o.folder_is_absolute() {
             let f = o.folder.as_deref().unwrap_or("");
@@ -2572,6 +2664,7 @@ impl SessionEditor {
         // A saved shell the list doesn't have was typed (or is from another computer): its path is in the field.
         if let Some(s) = &self.shell
             && !self.shell_other
+            && s != myxterm_unix_shell::SAVED_AS
             && !found.iter().any(|p| p.wsl_distro.is_none() && p.path == *s)
         {
             self.shell_other = true;
@@ -2673,13 +2766,10 @@ impl SessionEditor {
         if self.agent_notes_shown() {
             e.agent_notes = none_if_empty(self.text(&self.agent_notes, cx));
         }
-        e.folder = self
-            .text(&self.folder, cx)
-            .split('/')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_string)
-            .collect();
+        e.folder = self.folder_path(cx);
+        // Only these two types take something from a folder.
+        e.own.sign_in = self.from_folder.own_sign_in && matches!(self.kind, Kind::Ssh | Kind::Rdp);
+        e.own.root = self.from_folder.own_root && self.kind == Kind::Ssh;
         e.log = if has_terminal_page(self.kind) {
             self.build_log(cx)?
         } else {
@@ -2713,6 +2803,7 @@ impl SessionEditor {
                     return Err(tr!("invalid WSL distribution name `{name}`", name = d));
                 }
                 if let Some(s) = &e.shell
+                    && (self.shell_other || s != myxterm_unix_shell::SAVED_AS)
                     && !std::path::Path::new(s).is_absolute()
                 {
                     return Err(tr!("shell `{path}` isn't an absolute path", path = s));
@@ -3216,7 +3307,54 @@ impl SessionEditor {
         out
     }
 
+    /// `ops@web-1:2222` in the host field: the user name and the port move to their own fields. Not if one of these says
+    /// something else already: then Save says what is wrong with the host. Whether anything moved.
+    fn split_host(&mut self, cx: &mut Context<Self>) -> bool {
+        // In VNC the number behind the colon can be a display, not a port.
+        let (port, default) = match self.kind {
+            Kind::Ssh | Kind::Mosh => (&self.port, 22),
+            Kind::Telnet => (&self.telnet_port, myxterm_sessions::TELNET_PORT),
+            Kind::Rdp => (&self.rdp_port, myxterm_sessions::RDP_PORT),
+            Kind::Local | Kind::Serial | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
+                return false;
+            }
+        };
+        let Some(typed) = typed_address(&self.text(&self.host, cx)) else {
+            return false;
+        };
+        let (old_user, old_port) = (self.text(&self.user, cx), self.text(port, cx));
+        let user_fits = typed.user.as_ref().is_none_or(|u| {
+            self.kind != Kind::Telnet && (old_user.trim().is_empty() || old_user.trim() == u)
+        });
+        let port_fits = typed.port.is_none_or(|p| {
+            let old = old_port.trim();
+            old.is_empty() || old == p.to_string() || old == default.to_string()
+        });
+        if !user_fits || !port_fits {
+            return false;
+        }
+        let parts = [
+            (&self.host, Some(typed.host)),
+            (&self.user, typed.user),
+            (port, typed.port.map(|p| p.to_string())),
+        ];
+        for (field, text) in parts {
+            if let Some(text) = text {
+                field.update(cx, |f, cx| f.set_text(&text, cx));
+            }
+        }
+        true
+    }
+
     fn save(&mut self, connect: bool, cx: &mut Context<Self>) {
+        if self.split_host(cx) {
+            // Once the fields have told of their change: that takes away an error or a question that is shown.
+            let this = cx.entity().downgrade();
+            cx.defer(move |cx| {
+                this.update(cx, |this, cx| this.save(connect, cx)).ok();
+            });
+            return;
+        }
         match self.build(cx) {
             Ok(entry) => {
                 let risky = self.risky_changes(&entry);
@@ -3281,6 +3419,7 @@ impl SessionEditor {
                 .as_deref()
                 .is_some_and(|id| self.tunnel_hosts.iter().any(|h| h.id == *id)),
             pw_listed,
+            use_folders: self.may_use_folders(cx),
             pw_fields: pw_shown && self.pw_change.is_some(),
             engine_hint: cfg!(windows)
                 && self.kind == Kind::Ssh
@@ -4095,6 +4234,7 @@ impl SessionEditor {
         }
         self.kind = kind;
         self.error = None;
+        self.start_login(cx);
         // Switching type while on the Logging page stays there when the new type logs too.
         let keep = self.page == Page::Logging && has_terminal_page(kind);
         match kind {
@@ -4222,13 +4362,26 @@ impl SessionEditor {
         let current = self.remote_cmd.read(cx).text();
         let current = current.trim();
         let mut items = Vec::new();
+        let folder = self.root_chip(cx);
+        let from_folder = folder.as_ref().is_some_and(|(_, on)| *on);
+        let folder_has = folder.is_some();
+        if let Some((label, on)) = folder {
+            items.push((
+                Self::chip("become-folder".into(), label, on, cx),
+                on,
+                pick(move |this, _, cx| {
+                    this.from_folder.own_root = false;
+                    this.remote_cmd.update(cx, |t, cx| t.set_text("", cx));
+                }),
+            ));
+        }
         for (key, label, cmd) in [
             ("become-none", tr!(ctx = "no remote command", "No"), ""),
             ("become-su", "su -", BECOME_SU),
             ("become-sudo", "sudo -i", BECOME_SUDO),
         ] {
             let on = if cmd.is_empty() {
-                current != BECOME_SU && current != BECOME_SUDO
+                current != BECOME_SU && current != BECOME_SUDO && !from_folder
             } else {
                 current == cmd
             };
@@ -4236,6 +4389,7 @@ impl SessionEditor {
                 Self::chip(key.into(), label.to_string(), on, cx),
                 on,
                 pick(move |this, _, cx| {
+                    this.from_folder.own_root = cmd.is_empty() && folder_has;
                     let now = this.remote_cmd.read(cx).text();
                     // "No" clears only a command it set; a custom one stays.
                     if !cmd.is_empty() || matches!(now.trim(), BECOME_SU | BECOME_SUDO) {
@@ -4902,13 +5056,19 @@ impl SessionEditor {
         }
         let items = crate::session_icons::session_items(self.kind);
         let current = self.icon.clone().unwrap_or_default();
-        let picker = crate::own_icons::picker(items, current, cx);
+        let uses = self.icon_uses.clone();
+        let picker = crate::own_icons::picker(items, current, uses, cx);
         let sub = cx.subscribe_in(
             &picker,
             window,
-            |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
+            |this, picker, ev: &crate::list_picker::PickerEvent, window, cx| {
                 use crate::list_picker::PickerEvent;
                 match ev {
+                    // A form that has it keeps its number, as the saved sessions do.
+                    PickerEvent::Remove(id) => {
+                        let failed = this.icon_failed.clone();
+                        return crate::own_icons::remove_from(picker, id, failed, cx);
+                    }
                     PickerEvent::Picked(id) if id == crate::own_icons::ADD_ID => {
                         this.add_own_icon(cx);
                     }
@@ -5466,15 +5626,22 @@ impl SessionEditor {
         }
     }
 
-    /// The button that shows the chosen login and opens the list of all saved ones.
-    fn login_button(&self, which: Button, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let label = match self.chosen_login(which) {
-            None => self.no_login(which).to_string(),
+    fn login_label(&self, which: Button, cx: &App) -> String {
+        let folder = (which == Button::SignIn && !self.own_sign_in(cx))
+            .then(|| self.folder_label(cx))
+            .flatten();
+        match self.chosen_login(which) {
+            None => folder.unwrap_or_else(|| self.no_login(which).to_string()),
             Some(id) => {
                 let known = self.credentials.iter().find(|(i, _)| i == id);
                 known.map_or_else(|| tr!("(not a saved login)").to_string(), |l| l.1.clone())
             }
-        };
+        }
+    }
+
+    /// The button that shows the chosen login and opens the list of all saved ones.
+    fn login_button(&self, which: Button, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let label = self.login_label(which, cx);
         let open = self.login_list.as_ref().filter(|(w, _)| *w == which);
         let (id, toggle): (_, fn(&mut Self, &mut Window, &mut Context<Self>)) = match which {
             Button::ProxyCred => ("se-proxy-login", |this, window, cx| {
@@ -5511,9 +5678,19 @@ impl SessionEditor {
         };
         let mut logins: Vec<_> = self.credentials.iter().collect();
         logins.sort_by_key(|(_, label)| label.to_lowercase());
-        let mut items = vec![row("", self.no_login(which), None)];
+        let folder = (which == Button::SignIn)
+            .then(|| self.folder_label(cx))
+            .flatten();
+        let from_folder = folder.is_some() && !self.own_sign_in(cx);
+        let mut items: Vec<_> = (folder.iter())
+            .map(|l| row(from_folder::ROW, l, Some("folder".into())))
+            .collect();
+        items.push(row("", self.no_login(which), None));
         items.extend(logins.iter().map(|(id, l)| row(id, l, Some("key".into()))));
-        let now = self.chosen_login(which).cloned().unwrap_or_default();
+        let now = match self.chosen_login(which) {
+            None if from_folder => from_folder::ROW.to_owned(),
+            login => login.cloned().unwrap_or_default(),
+        };
         let name = tr!(ctx = "list name", "Login");
         let list =
             cx.new(|cx| crate::list_picker::ListPicker::new(name, items, now.into(), true, cx));
@@ -5523,6 +5700,9 @@ impl SessionEditor {
             move |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
                 this.close_logins(window, cx);
                 if let crate::list_picker::PickerEvent::Picked(id) = ev {
+                    if id == from_folder::ROW {
+                        return this.use_folders(window, cx);
+                    }
                     let id = (!id.is_empty()).then(|| id.to_string());
                     this.pick_login(which, id, window, cx);
                 }
@@ -5564,6 +5744,9 @@ impl SessionEditor {
             }
             // A saved password and "no password" exclude each other.
             self.blank_password &= id.is_none();
+            // "SSH keys / agent" is an answer only where the folder has another one.
+            self.from_folder.own_sign_in = id.is_none() && self.folder_with(cx).is_some();
+            self.from_folder.touched = true;
             self.credential = id;
             self.read_key_name(cx);
         }
@@ -5589,6 +5772,7 @@ impl SessionEditor {
                     .when(ssh && self.ask_sign_in, |d| d.opacity(0.5))
                     .child(row),
             )
+            .children(self.folder_line(cx))
             .when(ssh, |d| {
                 d.child(self.key_row(cx)).child(self.checkbox(
                     Check::AskSignIn,
@@ -6158,6 +6342,14 @@ impl SessionEditor {
         cx.notify();
     }
 
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn show_logging_for_picture(&mut self, cx: &mut Context<Self>) {
+        self.page = Page::Logging;
+        self.record = true;
+        self.body_scroll.handle.scroll_to_bottom();
+        cx.notify();
+    }
+
     fn choose_picture(&mut self, cx: &mut Context<Self>) {
         let rx = crate::grants::pick(
             gpui::PathPromptOptions {
@@ -6305,7 +6497,7 @@ impl SessionEditor {
             }
             Err(e) => (tr!("→ can't log: {e}", e = e), true),
         };
-        let local_note = (self.kind == Kind::Local && cfg!(windows)).then_some(tr!(
+        let local_note = self.no_tap().then_some(tr!(
             "Local shells can't be logged on Windows yet: their output isn't tapped."
         ));
         div()
@@ -6397,6 +6589,21 @@ impl SessionEditor {
             .child(Self::hint_line(
                 tr!("Only received output is logged, never what you type, so passwords never reach a log. Writes are flushed continuously. Applies to the next connection."),
             ))
+            .when(!self.no_tap(), |d| {
+                d.child(
+                    div().pt_2().child(self.checkbox(
+                        Check::Record,
+                        self.record,
+                        tr!("Record every connection"),
+                        None,
+                        |t| t.record = !t.record,
+                        cx,
+                    )),
+                )
+                .child(Self::hint_line(tr!(
+                    "Each connection becomes a recording that can be played: what the programs show, never your keys. A password that a program shows on the screen is in it. The tab says REC all the time. Applies to the next connection; the command box has Recordings."
+                )))
+            })
             .into_any_element()
     }
 
@@ -7456,6 +7663,12 @@ impl SessionEditor {
         let missing_distro = self.wsl_distro.as_deref().filter(|d| {
             self.shells.is_some() && detected(&|p| p.wsl_distro.as_deref() == Some(*d)).is_none()
         });
+        let unix = self.shell.as_deref() == Some(myxterm_unix_shell::SAVED_AS)
+            && !self.shell_other
+            && self.wsl_distro.is_none();
+        let no_unix = unix
+            && self.shells.is_some()
+            && detected(&|p| p.path == myxterm_unix_shell::SAVED_AS).is_none();
         let label: SharedString = if self.shell_other {
             tr!(ctx = "shell list", "Another shell").into()
         } else if let Some(d) = missing_distro {
@@ -7469,12 +7682,16 @@ impl SessionEditor {
         } else {
             Self::default_shell_label().into()
         };
-        let gone = missing_distro.is_some() || (self.shell_other && self.shell_gone);
+        let gone = missing_distro.is_some() || no_unix || (self.shell_other && self.shell_gone);
         let hint = if gone {
             tr!("The saved shell isn't on this machine; the default shell opens instead.")
         } else if self.shell_other {
             tr!(
                 "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
+            )
+        } else if unix {
+            tr!(
+                "Beta. bash's language with ls, grep, sed, awk, find and more than 80 other commands, part of MyXterm. It works with your Windows files; nothing is installed."
             )
         } else if cfg!(windows) {
             tr!(
@@ -7535,6 +7752,9 @@ impl SessionEditor {
             v.push(match &p.wsl_distro {
                 Some(d) => item(format!("wsl:{d}"), p.name.clone(), None),
                 // Twins have their path for a name already.
+                None if p.path == myxterm_unix_shell::SAVED_AS => {
+                    item(p.path.clone(), p.name.clone(), None)
+                }
                 None => item(
                     p.path.clone(),
                     p.name.clone(),
@@ -7602,7 +7822,8 @@ impl SessionEditor {
         self.shell_other = id == "other";
         if self.shell_other {
             // The path of the shell chosen before is a good start.
-            if let Some(s) = self.shell.clone() {
+            let own = myxterm_unix_shell::SAVED_AS;
+            if let Some(s) = self.shell.clone().filter(|s| s != own) {
                 self.shell_path.update(cx, |i, cx| i.set_text(&s, cx));
             }
             self.wsl_distro = None;
@@ -7646,6 +7867,10 @@ impl SessionEditor {
     pub(crate) fn save_new_for_test(&mut self, host: &str, cx: &mut Context<Self>) {
         self.host.update(cx, |t, cx| t.set_text(host, cx));
         self.save(false, cx);
+    }
+
+    pub(crate) fn choose_icon_for_test(&mut self, icon: myxterm_sessions::icon::OwnIcon) {
+        self.icon = Some(icon.id());
     }
 
     pub(crate) fn folder_for_test(&self, cx: &App) -> String {
@@ -8405,9 +8630,10 @@ mod tests {
             ports_listed: false,
             via_search: true,
             pw_listed: false,
+            use_folders: false,
             pw_fields: false,
             engine_hint: false,
-            code: (false, false, false),
+            code: (false, false, false, false),
             x11: false,
             agent: false,
             own_x: OwnXShape::NotOffered,
@@ -8891,7 +9117,7 @@ mod tests {
                             pw_listed: bit(2),
                             pw_fields: bit(3),
                             engine_hint: bit(4),
-                            code: (bit(3), bit(4), bit(5)),
+                            code: (bit(3), bit(4), bit(5), bit(6)),
                             x11: bit(5),
                             agent: bit(6),
                             own_x: [
@@ -8907,6 +9133,8 @@ mod tests {
                             raw_log: bit(9),
                             copy_cmd: bit(10),
                             env_custom: bit(11),
+                            // Only SSH and RDP read it, on the first page: neither has the bit's own control there.
+                            use_folders: bit(9),
                             // Only Local reads it; via_search is not on that form.
                             shell_other: bit(1),
                             // Only VNC reads these; the bits of controls VNC doesn't have are reused.
@@ -9103,8 +9331,11 @@ mod tests {
                 B::PwCancel,
                 B::CodeSet,
                 B::CodeRemove,
+                B::CodePicture,
+                B::CodeClipboard,
                 B::CodeSave,
                 B::CodeCancel,
+                B::CodeEmpty,
                 B::TlsForget,
                 B::EngineHint,
                 B::PickKey,
@@ -9116,6 +9347,7 @@ mod tests {
                 B::RdpLayout,
                 B::Folders,
                 B::SignIn,
+                B::UseFolders,
                 B::ProxyCred,
                 B::PickLogFolder,
                 B::PickPicture,
@@ -9740,6 +9972,90 @@ mod shell_ui_tests {
         cx.run_until_parked();
     }
 
+    #[test]
+    fn an_address_in_the_host_field_is_taken_apart() {
+        let of = |t: &str| typed_address(t).map(|a| (a.user, a.host, a.port));
+        let some = |u: Option<&str>, h: &str, p| Some((u.map(str::to_owned), h.to_owned(), p));
+        assert_eq!(of("web-1.example"), None);
+        assert_eq!(of("2001:db8::1"), None);
+        assert_eq!(
+            of(" ops@web-1:2222 "),
+            some(Some("ops"), "web-1", Some(2222))
+        );
+        assert_eq!(of("web-1:22"), some(None, "web-1", Some(22)));
+        assert_eq!(of("ssh://ops@web-1/"), some(Some("ops"), "web-1", None));
+        assert_eq!(
+            of("ops@[2001:db8::1]:22"),
+            some(Some("ops"), "2001:db8::1", Some(22))
+        );
+        assert_eq!(of("[2001:db8::1]"), some(None, "2001:db8::1", None));
+        for t in [
+            "",
+            "@web-1",
+            "web-1:",
+            "web-1:0",
+            "web-1:70000",
+            "a@b@web-1",
+            "-x@web-1",
+            "ops@",
+            "web-1:22:33@",
+        ] {
+            assert_eq!(of(t), None, "{t}");
+        }
+    }
+
+    #[gpui::test]
+    fn a_pasted_address_fills_host_user_and_port(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, None, false);
+        // Leaving a field is only said in the active window.
+        cx.update(|window, _| window.activate_window());
+        ed.update(cx, |e, cx| e.set_kind(Kind::Ssh, cx));
+        cx.run_until_parked();
+        let fields = |cx: &mut VisualTestContext| {
+            ed.read_with(cx, |e, cx| {
+                [&e.host, &e.user, &e.port].map(|f| f.read(cx).text())
+            })
+        };
+        focus(&ed, Field::Host.into(), cx);
+        cx.simulate_input("ops@web-1.example:2222");
+        assert_eq!(
+            fields(cx)[0],
+            "ops@web-1.example:2222",
+            "not while it is typed"
+        );
+        focus(&ed, Field::Name.into(), cx);
+        assert_eq!(fields(cx), ["web-1.example", "ops", "2222"]);
+
+        // Another name or port that is there already is never replaced, and Save says that the host can't be used.
+        let host = ed.read_with(cx, |e, _| e.host.clone());
+        host.update(cx, |f, cx| f.set_text("root@web-1.example", cx));
+        focus(&ed, Field::Host.into(), cx);
+        focus(&ed, Field::Name.into(), cx);
+        assert_eq!(fields(cx), ["root@web-1.example", "ops", "2222"]);
+        ed.update(cx, |e, cx| e.save(false, cx));
+        cx.run_until_parked();
+        assert!(ed.read_with(cx, |e, _| e.error.is_some()));
+
+        // Enter in the host field: taken apart first, then saved.
+        host.update(cx, |f, cx| f.set_text("ops@db-1.example", cx));
+        cx.run_until_parked();
+        let saved = std::rc::Rc::new(std::cell::RefCell::new(None));
+        let seen = saved.clone();
+        let _sub = cx.update(|_, cx| {
+            cx.subscribe(&ed, move |_, ev: &EditorEvent, _| {
+                if let EditorEvent::Save { entry, .. } = ev {
+                    *seen.borrow_mut() = Some((entry.host.clone(), entry.user.clone(), entry.port));
+                }
+            })
+        });
+        ed.update(cx, |e, cx| e.save(false, cx));
+        cx.run_until_parked();
+        assert_eq!(
+            saved.borrow_mut().take(),
+            Some(("db-1.example".into(), Some("ops".into()), Some(2222)))
+        );
+    }
+
     #[gpui::test]
     fn a_shell_is_found_by_typing_or_its_path_is_typed(cx: &mut TestAppContext) {
         let (ed, cx) = open(cx, None, false);
@@ -9790,6 +10106,20 @@ mod shell_ui_tests {
         let (ed, cx) = open(cx, Some("/opt/s/tcsh"), false);
         assert!(!ed.read_with(cx, |e, _| e.shell_other), "a listed one");
         assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh".into())));
+    }
+
+    /// TOOL-105: MyXterm's own shell is a word, not a path. On a computer without it the choice stays as it is, and
+    /// "Another shell" doesn't start from it.
+    #[gpui::test]
+    fn the_unix_shell_is_kept_where_there_is_none(cx: &mut TestAppContext) {
+        let own = myxterm_unix_shell::SAVED_AS;
+        let (ed, cx) = open(cx, Some(own), true);
+        assert!(!ed.read_with(cx, |e, _| e.shell_other || e.shell_gone));
+        assert_eq!(saved(&ed, cx), Ok(Some(own.into())));
+        ed.update(cx, |e, cx| e.pick_shell("other", cx));
+        assert!(saved(&ed, cx).is_err(), "no path yet");
+        ed.update(cx, |e, cx| e.pick_shell(own, cx));
+        assert_eq!(saved(&ed, cx), Ok(Some(own.into())));
     }
 }
 
@@ -10130,6 +10460,7 @@ mod env_custom_ui_tests {
     fn own_icon_child(cx: &mut TestAppContext) {
         use crate::own_icons::tests::file;
         let (ed, cx) = open(cx, None);
+        cx.update(|_, cx| crate::text_input::bind_keys(cx));
         ed.update(cx, |e, cx| {
             e.page = Page::Bookmark;
             cx.notify();
@@ -10158,6 +10489,28 @@ mod env_custom_ui_tests {
         let (same, error) = add(std::env::current_exe().expect("a file"));
         assert_eq!(same, Some(own));
         assert!(error.is_some());
+        // Removed in the form's own list: the list stays open, and the form keeps the number, as saved sessions do.
+        ed.update(cx, |e, _| {
+            let uses = std::rc::Rc::new(move |i, _: &_| (usize::from(i == own), 0));
+            e.set_icon_uses(uses, std::rc::Rc::new(|_, _| ()))
+        });
+        focus(&ed, Stop::Button(Button::Icon), cx);
+        cx.simulate_keystrokes("down delete");
+        cx.run_until_parked();
+        let asked = ed.read_with(cx, |e, cx| {
+            let (list, _) = e.icon_picker.as_ref().expect("open");
+            list.read(cx).asked().map(str::to_string)
+        });
+        assert!(asked.expect("asked").contains("In use: 1 session."));
+        cx.simulate_keystrokes("tab enter");
+        cx.run_until_parked();
+        assert!(!crate::own_icons::known(own));
+        assert!(ed.read_with(cx, |e, _| e.icon_picker.is_some()));
+        let look = cx
+            .update(|_, cx| ed.read(cx).build(cx))
+            .expect("valid")
+            .look;
+        assert_eq!(look.own_icon(), Some(own));
     }
 
     /// An icon id this build doesn't draw (a newer MyXterm's) is kept when the session is saved unchanged.

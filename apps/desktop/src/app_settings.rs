@@ -416,18 +416,42 @@ pub struct Settings {
     /// What the panel shows: "monitor" (MON-001), "snippets" (AUTO-001), anything else the commands.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub side_panel: String,
+    /// The row of buttons above the status bar, and the ids of the snippets that have one (AUTO-001).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub snippet_bar: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub snippet_buttons: Vec<String>,
     /// Saved sessions whose host didn't answer as a Linux host does: "session-id host:port". Not asked again by itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub monitor_not: Vec<String>,
     /// Hosts of PROD sessions are monitored as any other; off = never.
     #[serde(default = "yes")]
     pub monitor_prod: bool,
+    /// The saved sessions on the board of hosts (MON-002), by id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub board_hosts: Vec<String>,
+    /// From how many percent on the board marks a figure; 0: never.
+    #[serde(default = "ninety")]
+    pub board_cpu: u8,
+    #[serde(default = "ninety")]
+    pub board_memory: u8,
+    #[serde(default = "ninety")]
+    pub board_disk: u8,
+    /// Seconds between two questions to a host of the board; 0: the usual ten.
+    #[serde(default, skip_serializing_if = "is_zero_u16")]
+    pub board_every: u16,
     /// The status bar shows the figures of the host in front, unless its session says no (MON-001).
     #[serde(default = "yes")]
     pub monitor_bar: bool,
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
     pub sidebar_right: bool,
+    /// The Files panel is on the left of the tab instead of the right, in every window (issue #448).
+    #[serde(default)]
+    pub files_left: bool,
+    /// Windows: the command bar is the title bar too, from the next start.
+    #[serde(default)]
+    pub own_title_bar: bool,
     /// Keyword highlighting of terminal output (TERM-015): errors, warnings, state changes, quiet timestamps.
     #[serde(default = "yes")]
     pub highlight_output: bool,
@@ -453,6 +477,9 @@ pub struct Settings {
     /// The Kubernetes contexts marked as production (CONT-001); one whose name says so needs no mark.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prod_clusters: Vec<String>,
+    /// The Kubernetes contexts whose pods were shown last, newest first (at most [`RECENT_MAX`]); names only.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recent_clusters: Vec<String>,
     /// Groups of the Sessions tree whose rows are folded away ([`crate::session_tree::Group::fold_id`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub folded_groups: Vec<String>,
@@ -475,6 +502,10 @@ pub struct Settings {
     /// when the button is released. Off by default.
     #[serde(default)]
     pub copy_on_select: bool,
+    /// "Middle click pastes the selection" (TERM-152, Linux): what is selected in a terminal becomes the desktop's
+    /// primary selection, and a middle click pastes that. On by default, as in every terminal there.
+    #[serde(default = "yes")]
+    pub primary_selection: bool,
     /// "Text pointer over the terminal" (issue #391): the I-beam pointer over terminal text, as MobaXterm and Linux
     /// terminals show it. On by default; off keeps the arrow.
     #[serde(default = "yes")]
@@ -535,6 +566,9 @@ pub struct Settings {
     /// "Sharp RDP picture on scaled displays" (issue #354).
     #[serde(default)]
     pub rdp_sharp: RdpSharp,
+    /// "Remember RDP passwords" (issue #539): the sign-in card's box starts ticked, never for PROD. Off by default.
+    #[serde(default)]
+    pub rdp_remember: bool,
     /// Workspaces (WS-001): reopen the tabs of the last run as cold tabs (nothing connects). Off by default; turning it
     /// off deletes `last-session.toml`.
     #[serde(default)]
@@ -569,6 +603,12 @@ pub struct Settings {
     /// "Long means", in seconds: one of `pane_alerts::LONG_CHOICES`.
     #[serde(default = "alert_after")]
     pub alert_after: u16,
+    /// "Lock after a time without input" (APP-110), in minutes: one of `myxterm_app_lock::CHOICES`; 0: never.
+    #[serde(default)]
+    pub app_lock_minutes: u16,
+    /// The way the person unlocked MyXterm the last time, and on which computer (`app_lock::kept`); empty: never.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub app_lock_proven: String,
     /// "Also send a system notification", while MyXterm isn't in front. Off by default.
     #[serde(default)]
     pub alert_notify: bool,
@@ -586,6 +626,10 @@ pub struct Settings {
     /// Quick Connect asks for a user name when the address has none (issue #465); off = the local name, as before.
     #[serde(default = "yes")]
     pub ask_quick_user: bool,
+    /// "Login for new sessions" (SESS-002): the id of the saved login the editor starts a new SSH or RDP session with.
+    /// Nothing else reads it. One that was deleted counts as none.
+    #[serde(default)]
+    pub new_session_login: Option<String>,
     /// "Always type the fingerprint" (UI_SPEC §5): replacing or removing a recorded host key asks for the end of the
     /// fingerprint on every host, not only on PROD ones. Off by default.
     #[serde(default)]
@@ -614,6 +658,10 @@ pub struct Settings {
     /// import.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub files_edit_rules: Vec<String>,
+    /// Settings → Files → Edit files in (SFTP-111): the user's own editor (true) or a tab. `None`: as before the choice
+    /// existed, so whoever set an editor keeps it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files_own_editor: Option<bool>,
     /// Settings → Files → Download folder (issue #337): where Files downloads go when a tab has no folder of its own;
     /// empty = the system's Downloads. Only here, never in a session file or an import.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -621,6 +669,9 @@ pub struct Settings {
     /// Settings → Files → Ask where to save each download (issue #337). Off by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub download_ask: bool,
+    /// Settings → Files → Double-click on a file (issue #517): show it in a tab instead of downloading it.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub files_click_shows: bool,
     /// Settings → Files → Keep the server's file date (issue #434). On by default.
     #[serde(default = "yes")]
     pub download_keep_dates: bool,
@@ -656,6 +707,15 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// MyXterm's icon in the menu bar, the notification area or the panel (APP-107). Off by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tray_icon: bool,
+    /// "Tabs as a list at the side" (APP-126) instead of a bar over the window. Off by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tabs_side: bool,
+    /// The width the user gave that list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tabs_width: Option<u16>,
     /// "Session list" (APP-117): roomy by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub session_list: SessionList,
@@ -918,7 +978,7 @@ fn is_home_recent(n: &usize) -> bool {
     *n == home_recent()
 }
 
-/// `id` becomes the newest recent session (deduplicated, capped).
+/// `id` becomes the newest recent session or cluster (deduplicated, capped).
 pub fn push_recent(list: &mut Vec<String>, id: &str) {
     list.retain(|x| x != id);
     list.insert(0, id.to_string());
@@ -927,6 +987,26 @@ pub fn push_recent(list: &mut Vec<String>, id: &str) {
 
 fn yes() -> bool {
     true
+}
+
+fn is_zero_u16(n: &u16) -> bool {
+    *n == 0
+}
+
+fn ninety() -> u8 {
+    myxterm_monitor::board::Thresholds::default().cpu
+}
+
+impl Settings {
+    /// From where on the board marks a figure; what can't be chosen there is the usual limit.
+    pub fn board_limits(&self) -> myxterm_monitor::board::Thresholds {
+        myxterm_monitor::board::Thresholds {
+            cpu: self.board_cpu,
+            memory: self.board_memory,
+            disk: self.board_disk,
+        }
+        .checked()
+    }
 }
 
 impl Default for Settings {
@@ -952,8 +1032,17 @@ impl Default for Settings {
             side_panel: String::new(),
             monitor_not: Vec::new(),
             monitor_prod: true,
+            board_hosts: Vec::new(),
+            board_cpu: 90,
+            board_memory: 90,
+            board_disk: 90,
+            board_every: 0,
             monitor_bar: true,
+            snippet_bar: false,
+            snippet_buttons: Vec::new(),
             sidebar_right: false,
+            files_left: false,
+            own_title_bar: false,
             highlight_output: true,
             highlight_rich: false,
             highlight_rules: Vec::new(),
@@ -964,12 +1053,14 @@ impl Default for Settings {
             collapsed_folders: None,
             saved_searches: Vec::new(),
             prod_clusters: Vec::new(),
+            recent_clusters: Vec::new(),
             folded_groups: Vec::new(),
             lock_arrangement: false,
             show_ssh_config: true,
             rdp_client: RdpClient::Builtin,
             vnc_client: VncClient::Builtin,
             copy_on_select: false,
+            primary_selection: true,
             text_pointer: true,
             long_lines: false,
             mouse_paste: MousePaste::Off,
@@ -987,6 +1078,7 @@ impl Default for Settings {
             rdp_win_key: true,
             rdp_system_keys: None,
             rdp_sharp: RdpSharp::Auto,
+            rdp_remember: false,
             restore_last_session: false,
             option_as_meta: default_option_as_meta(),
             connect_restored: false,
@@ -998,11 +1090,14 @@ impl Default for Settings {
             bell: Default::default(),
             alert_mark: true,
             alert_after: alert_after(),
+            app_lock_minutes: 0,
+            app_lock_proven: String::new(),
             alert_notify: false,
             open_many_cold: false,
             prod_socks_proxy: true,
             auto_reconnect: false,
             ask_quick_user: true,
+            new_session_login: None,
             always_type_fingerprint: false,
             offline: false,
             terminal_font: None,
@@ -1010,8 +1105,10 @@ impl Default for Settings {
             terminal_scheme: TerminalScheme::Auto,
             files_edit_with: String::new(),
             files_edit_rules: Vec::new(),
+            files_own_editor: None,
             download_folder: String::new(),
             download_ask: false,
+            files_click_shows: false,
             download_keep_dates: true,
             files_one_stream: true,
             terminal_colors: Vec::new(),
@@ -1023,6 +1120,9 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            tray_icon: false,
+            tabs_side: false,
+            tabs_width: None,
             session_list: SessionList::Roomy,
             tab_title: Default::default(),
             elevated_note_shown: false,
@@ -1174,6 +1274,12 @@ impl Settings {
         } else {
             RdpSystemKeys::Never
         })
+    }
+
+    /// F4 opens the user's own editor.
+    pub fn opens_own_editor(&self) -> bool {
+        let was = !self.files_edit_with.is_empty() || !self.files_edit_rules.is_empty();
+        self.files_own_editor.unwrap_or(was)
     }
 }
 
@@ -1393,6 +1499,14 @@ pub fn saved_alert_notify() -> bool {
         .and_then(|p| std::fs::read_to_string(p).ok())
         .and_then(|t| t.parse::<toml::Table>().ok())
         .is_some_and(|t| lenient(&t).0.alert_notify)
+}
+
+/// "Slim title bar" as saved on disk: read before the first window. Off on any problem.
+pub fn saved_own_title_bar() -> bool {
+    path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|t| t.parse::<toml::Table>().ok())
+        .is_some_and(|t| lenient(&t).0.own_title_bar)
 }
 
 /// Writes `settings.toml` (see the module notes). A read-only portable folder saves nothing (the startup banner says so).
@@ -1874,6 +1988,21 @@ mod tests {
         assert!(text.contains("files_auto_open = false"), "{text}");
         let back: Settings = toml::from_str(&text).expect("de");
         assert_eq!(back, off);
+    }
+
+    #[test]
+    fn whoever_set_an_editor_keeps_it_for_f4() {
+        let old: Settings = toml::from_str("").expect("parse");
+        assert!(!old.opens_own_editor());
+        let set: Settings = toml::from_str("files_edit_with = \"code\"").expect("parse");
+        assert!(set.opens_own_editor());
+        let tab = Settings {
+            files_own_editor: Some(false),
+            ..set
+        };
+        let text = toml::to_string(&tab).expect("write");
+        let back: Settings = toml::from_str(&text).expect("read");
+        assert!(!back.opens_own_editor());
     }
 
     #[test]

@@ -55,6 +55,7 @@ impl TerminalView {
             editable: Some((lines, false)),
             edit: None,
             compose: true,
+            alone: false,
         });
         self.start_paste_edit(window, cx);
         let last = (self.pending_paste.as_ref())

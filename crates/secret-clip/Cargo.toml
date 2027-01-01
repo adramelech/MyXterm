@@ -1,0 +1,20 @@
+[package]
+name = "myxterm-secret-clip"
+version = "0.1.0"
+publish = false
+description = "MyXterm: a password on the clipboard, kept out of the clipboard's history and off other devices (macOS, Windows); its only unsafe is the clipboard calls in src/win.rs and one name of AppKit's in src/mac.rs"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Both already in the graph; other systems have no code here (the app uses the ordinary clipboard there).
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSPasteboard"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+] }

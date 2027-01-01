@@ -86,6 +86,13 @@ selections without connecting** makes them all wait for Connect.
 folders, no active tab and no unsaved hosts (it says how many were left out). **New workspace** from a template adds its
 tabs, cold; save them under a new name with Save workspace.
 
+## Windows
+
+Tabs that you moved to windows of their own come back in such windows, at the next start with **Restore last session on
+start** and when you open a workspace that you saved with them. Each window opens where it was and as large as it was; if its
+display isn't connected, on one that is. The main window keeps the keyboard, and the tabs are cold there, too. Tabs that are not
+terminals are always in the main window, and a template has no windows.
+
 ## Restore last session
 
 **Settings → Workspaces → Restore last session on start** (off by default) reopens the tabs you had, cold. While it is

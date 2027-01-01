@@ -131,6 +131,7 @@ fn full() -> Entry {
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
+            record: true,
         },
         terminal: terminal::TerminalOptions {
             bell: Some(terminal::BellMode::Flash),
@@ -158,6 +159,17 @@ fn full() -> Entry {
             ]
             .into(),
         },
+        own: Own {
+            sign_in: true,
+            root: true,
+        },
+        agreed: Some(Agreed {
+            v: 1,
+            credential: s("MARKagreed"),
+            root: Some(BecomeRoot::Sudo),
+            place: "MARK".into(),
+            prod: true,
+        }),
         origin: Origin::Saved,
     }
 }
@@ -202,6 +214,10 @@ const STAYS: &[(&str, &str)] = &[
         "ssh.ask_sign_in ssh.engine ssh.files_only desktop.nla desktop.require_tls",
     ),
     (
+        "keeps this person's folder from giving it a login or root (SESS-002)",
+        "own.sign_in own.root",
+    ),
+    (
         "a signature tells a host nothing it could use elsewhere (review M4)",
         "identity_file ssh.certificate_file",
     ),
@@ -212,7 +228,8 @@ const STAYS: &[(&str, &str)] = &[
     ),
     (
         "writes on this computer only",
-        "log.folder log.format log.if_exists log.mode log.template log.timestamps",
+        "log.folder log.format log.if_exists log.mode log.record log.template \
+         log.timestamps",
     ),
     (
         "of kinds that no team can share",

@@ -1,5 +1,5 @@
 //! A copy of a session's received bytes for observers outside the terminal (session logging, TERM-014; the words the
-//! user watches for, AUTO-101), and the
+//! user watches for, AUTO-101; a recording, REC-001), and the
 //! input lock that goes with it.
 //!
 //! The UI installs or removes the observer through a mailbox ([`Tee`]); the I/O thread owns the active observer
@@ -23,6 +23,8 @@ pub(crate) enum For {
     Log = 0,
     /// "Tell me when it appears" (AUTO-101).
     Watch = 1,
+    /// The recording (REC-001).
+    Record = 2,
 }
 
 /// A mailbox for the next observer.
@@ -35,7 +37,7 @@ struct Mailbox {
 /// The UI side: a mailbox for each observer.
 #[derive(Default)]
 pub(crate) struct Tee {
-    boxes: [Mailbox; 2],
+    boxes: [Mailbox; 3],
 }
 
 impl Tee {
@@ -49,12 +51,12 @@ impl Tee {
 /// The I/O thread's side.
 pub(crate) struct TeeReader {
     tee: Arc<Tee>,
-    sinks: [Option<OutputSink>; 2],
+    sinks: [Option<OutputSink>; 3],
 }
 
 impl TeeReader {
     pub(crate) fn new(tee: Arc<Tee>) -> TeeReader {
-        let sinks = [None, None];
+        let sinks = [None, None, None];
         TeeReader { tee, sinks }
     }
 

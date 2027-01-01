@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::SystemTime;
 
 /// At most this many files tracked per connection (S8; bounded like the other queues).
@@ -37,6 +38,16 @@ const FILES: &str = "f";
 // ---------- The "Edit with" setting ----------
 
 static EDIT_WITH: Mutex<String> = Mutex::new(String::new());
+static OWN_EDITOR: AtomicBool = AtomicBool::new(false);
+
+/// Settings › Files › Edit files in: F4 opens the user's own editor, not a tab (SFTP-111).
+pub(crate) fn set_own_editor(on: bool) {
+    OWN_EDITOR.store(on, Ordering::Relaxed);
+}
+
+pub(crate) fn own_editor() -> bool {
+    OWN_EDITOR.load(Ordering::Relaxed)
+}
 
 /// Settings › Files › Edit with: a command (empty = the system's text editor).
 pub(crate) fn set_edit_with(command: &str) {
@@ -616,11 +627,22 @@ pub(crate) fn sweep_root_files(root: &Path) {
 
 static LEFTOVERS: Mutex<Vec<Leftover>> = Mutex::new(Vec::new());
 
+/// Where saves of files on this computer note what they would leave behind ([`myxterm_files::sweep_local`]).
+pub(crate) fn saving_notes() -> Option<PathBuf> {
+    match cfg!(test) {
+        true => None,
+        false => myxterm_paths::edit_dir().map(|d| d.join("saving")),
+    }
+}
+
 /// Runs the start-up sweep (off the UI thread) and remembers what it kept for the Files area's one notice.
 pub(crate) fn sweep_at_start() {
     if let Some(root) = myxterm_paths::edit_dir() {
         let kept = sweep(&root);
         *LEFTOVERS.lock().unwrap_or_else(|e| e.into_inner()) = kept;
+    }
+    if let Some(notes) = saving_notes() {
+        myxterm_files::sweep_local(&notes);
     }
     if let Some(root) = myxterm_paths::admin_edit_dir() {
         sweep_root_files(&root);

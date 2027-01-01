@@ -1,4 +1,4 @@
-// Modified by the MyXterm project: DirectComposition off by default on Windows 10 before 2004 (issue #287), see MYXTERM_PATCH.md.
+// Modified by the MyXterm project: DirectComposition off by default on Windows 10 before 2004 (issue #287), a question before the session ends, see MYXTERM_PATCH.md.
 use std::{
     cell::{Cell, RefCell},
     ffi::{OsStr, OsString},
@@ -1239,7 +1239,11 @@ impl WindowsPlatformInner {
             | WM_GPUI_GPU_DEVICE_LOST => self.handle_gpui_events(msg, wparam, lparam),
             WM_POWERBROADCAST => self.handle_power_broadcast(wparam, lparam),
             WM_DISPLAYCHANGE => self.handle_display_change(handle),
-            WM_QUERYENDSESSION => Some(1),
+            WM_QUERYENDSESSION => Some(crate::myxterm_before_end::answer(handle)),
+            WM_ENDSESSION if wparam.0 == 0 => {
+                crate::myxterm_before_end::ended_asking(handle);
+                None
+            }
             WM_ENDSESSION if wparam.0 != 0 => self.handle_end_session(),
             _ => None,
         };

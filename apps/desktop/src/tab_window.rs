@@ -40,7 +40,9 @@ impl TabWindow {
                 let active = window.is_window_active();
                 this.hub.update(cx, |ws, cx| {
                     ws.drop_active(win, active);
+                    ws.tray_active(win, active);
                     if active {
+                        crate::secret_copy::in_front(cx);
                         ws.sync_alerts(true, cx);
                         ws.check_all_edits(cx);
                     } else {
@@ -55,6 +57,18 @@ impl TabWindow {
                 this.hub.update(cx, |ws, cx| ws.disarm(cx));
             }
         }));
+        subs.push(cx.observe_window_bounds(window, move |this, window, cx| {
+            this.hub
+                .update(cx, |ws, cx| ws.strip_moved(win, window, cx));
+        }));
+        subs.push(
+            cx.observe_window_visibility(window, move |this, seen, window, cx| {
+                if seen.is_visible() {
+                    this.hub
+                        .update(cx, |ws, cx| ws.strip_moved(win, window, cx));
+                }
+            }),
+        );
         let appearance = window.observe_window_appearance(|window, _| {
             crate::platform::match_title_bar(window, crate::theme::theme().is_dark());
             window.refresh();
@@ -80,7 +94,7 @@ impl Render for TabWindow {
     }
 }
 
-/// Why a tab can't go to another window: only terminal tabs move in this version.
+/// Why a tab can't go to another window: only terminal tabs move in this version, also those not connected yet.
 pub(crate) fn terminal_only() -> &'static str {
     tr!(
         ctx = "tab menu",
@@ -158,17 +172,19 @@ impl Workspace {
     /// Why tab `i` can't move to another window now, if it can't.
     pub(super) fn window_move_blocked(&self, i: usize) -> Option<&'static str> {
         match self.tabs.get(i) {
-            Some(Tab::Terminal(_)) => self.move_blocked(),
+            Some(Tab::Terminal(_) | Tab::Cold(_)) => self.move_blocked(),
             _ => Some(terminal_only()),
         }
     }
 
     /// Why "Move tab to new window" can't act on tab `i`, if it can't.
     pub(super) fn new_window_blocked(&self, i: usize) -> Option<&'static str> {
-        self.window_move_blocked(i).or_else(|| {
-            let s = self.strip_of(i);
-            (s != MAIN_STRIP && self.strip_range(s).len() == 1).then(already_alone)
-        })
+        self.window_move_blocked(i)
+            .or_else(|| (!self.stays_beside(i)).then(terminal_only))
+            .or_else(|| {
+                let s = self.strip_of(i);
+                (s != MAIN_STRIP && self.strip_range(s).len() == 1).then(already_alone)
+            })
     }
 
     /// The detached window drawing `win` is open: its handle and root focus (from `TabWindow::new`).
@@ -204,6 +220,9 @@ impl Workspace {
                 .as_ref()
                 .map(|p| (p.win, p.picker.entity_id())),
             self.paste_pick
+                .as_ref()
+                .map(|p| (p.win, p.picker.entity_id())),
+            self.server_pick
                 .as_ref()
                 .map(|p| (p.win, p.picker.entity_id())),
             self.conn_details
@@ -264,7 +283,7 @@ impl Workspace {
     }
 
     /// Takes tab `i` out of its strip; the strip's active tab stays the one it was (or its neighbour).
-    fn take_tab(&mut self, i: usize) -> Tab {
+    pub(super) fn take_tab(&mut self, i: usize) -> Tab {
         let s = self.strip_of(i);
         let at = i - self.strip_start(s);
         let pos = self.active_pos(s);
@@ -327,6 +346,7 @@ impl Workspace {
         let from = (self.strips[s].win, i - self.strip_start(s));
         let key = self.tabs[i].key();
         self.leave_tab(i, cx);
+        self.leave_group_behind(i);
         let tab = self.take_tab(i);
         let win = WinId(self.next_win);
         self.next_win += 1;
@@ -388,7 +408,9 @@ impl Workspace {
         }
         let back = self.strip_ix(from.0).unwrap_or(MAIN_STRIP);
         let at = self.strip_start(back) + from.1;
-        let at = self.insert_tab(back, at, tab);
+        self.put_tab(back, at, tab);
+        self.settle(back);
+        let at = self.tab_index(key).unwrap_or(at);
         self.set_active(back, at);
         self.banner = Some(tr!(
             "Couldn't open a new window ({error}). The tab stayed where it was.",
@@ -416,6 +438,7 @@ impl Workspace {
         let i = self.active_of(s);
         self.activate(i, window, cx);
         window.activate_window();
+        self.strip_moved(win, window, cx);
         cx.notify();
     }
 
@@ -438,17 +461,35 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.tab_to_window(i, win, false, window, cx)
+    }
+
+    /// `whole`: all tabs of its window go there, so their groups stay as they are.
+    fn tab_to_window(
+        &mut self,
+        i: usize,
+        win: WinId,
+        whole: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let s = self.strip_of(i);
         if self.strips[s].win == win || self.strip_ix(win).is_none() {
             return;
         }
-        if let Some(why) = self.window_move_blocked(i) {
+        let blocked = self
+            .window_move_blocked(i)
+            .or_else(|| (win != WinId::MAIN && !self.stays_beside(i)).then(terminal_only));
+        if let Some(why) = blocked {
             self.info = Some(why.to_owned());
             cx.notify();
             return;
         }
         let key = self.tabs[i].key();
         self.leave_tab(i, cx);
+        if !whole {
+            self.leave_group_behind(i);
+        }
         let tab = self.take_tab(i);
         let to = self.strip_ix(win).unwrap_or(MAIN_STRIP);
         let at = self.push_tab(to, tab);
@@ -485,7 +526,7 @@ impl Workspace {
         let keys = self.keys_of(&self.strip_range(s).collect::<Vec<_>>());
         for k in keys {
             if let Some(i) = self.tab_index(k) {
-                self.move_tab_to_main(i, window, cx);
+                self.tab_to_window(i, WinId::MAIN, true, window, cx);
             }
         }
     }
@@ -499,6 +540,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
+        if self.way_in(app_lock::WayIn::Quit, cx) != app_lock::Pass::Go {
+            return false;
+        }
         let Some(s) = self.strip_ix(win) else {
             return true;
         };
@@ -668,6 +712,9 @@ impl Workspace {
 
     /// The OS title of detached strip `s`.
     fn detached_title(&self, s: usize, cx: &App) -> String {
+        if self.is_locked() {
+            return "MyXterm".into(); // l10n: not-ui the app's name
+        }
         let Some(tab) = self.tabs.get(self.active_of(s)) else {
             return String::new();
         };
@@ -699,6 +746,7 @@ impl Workspace {
         self.sync_menu_checks(s, window, cx);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(s)) {
             Some(Tab::Terminal(t)) => Some(self.panes_view(t, cx)),
+            Some(Tab::Cold(t)) => Some(self.cold_card(t, window, cx)),
             Some(t) => t.view().map(|v| v.into_any_element()),
             None => None,
         };
@@ -718,10 +766,12 @@ impl Workspace {
         crate::select_text::root(self.strips[s].focus.as_ref(), window, cx);
         let edges = self.csd_resize_edges(win, window);
         Self::bind_actions(root, cx)
-            .child(self.tab_bar(s, window, cx))
-            .child(self.with_dock(s, content, window, cx))
+            .children(self.tab_bar(s, window, cx))
+            .child(self.with_tab_list(s, self.with_dock(s, content, window, cx), window, cx))
+            .children(self.snippet_bar_row(s, window, cx))
             .child(self.status_bar(window, cx))
             .children(edges)
+            .child(self.input_watch())
             .when_some(self.history_sheet_in(win), |d, h| d.child(h))
             .children(self.sheet_in(win))
             .when_some(self.snippet_sheet_in(win), |d, h| d.child(h))
@@ -732,6 +782,7 @@ impl Workspace {
             })
             .children(self.tmux_picker_box(win, window))
             .children(self.paste_picker_box(win, window))
+            .children(self.server_picker_box(win, window))
             .children(self.containers_box(win, window))
             .children(self.hyperv_box(win, window))
             .children(self.team_question_box(win, window))
@@ -742,6 +793,30 @@ impl Workspace {
             .children(self.toast_stack(None, cx))
             .children(crate::select_text::menu_box(window, cx))
             .into_any_element()
+    }
+}
+
+/// How a window beside the main one is opened.
+pub(super) fn detached_options(
+    title: String,
+    bounds: WindowBounds,
+    display: Option<gpui::DisplayId>,
+) -> WindowOptions {
+    WindowOptions {
+        window_bounds: Some(bounds),
+        display_id: display,
+        titlebar: Some(gpui::TitlebarOptions {
+            title: Some(title.into()),
+            appears_transparent: crate::platform::own_title_bar(),
+            traffic_light_position: None,
+        }),
+        window_decorations: (!crate::platform::IS_MAC).then_some(gpui::WindowDecorations::Server),
+        window_min_size: Some(gpui::size(
+            px(crate::window_geometry::MIN_SIZE.0),
+            px(crate::window_geometry::MIN_SIZE.1),
+        )),
+        app_id: Some(crate::about::APP_ID.into()),
+        ..Default::default()
     }
 }
 
@@ -764,22 +839,7 @@ fn open_detached(
         return;
     }
     let title = hub.read(cx).detached_title_of(win, cx);
-    let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(bounds)),
-        display_id: display,
-        titlebar: Some(gpui::TitlebarOptions {
-            title: Some(title.into()),
-            appears_transparent: false,
-            traffic_light_position: None,
-        }),
-        window_decorations: (!crate::platform::IS_MAC).then_some(gpui::WindowDecorations::Server),
-        window_min_size: Some(gpui::size(
-            px(crate::window_geometry::MIN_SIZE.0),
-            px(crate::window_geometry::MIN_SIZE.1),
-        )),
-        app_id: Some(crate::about::APP_ID.into()),
-        ..Default::default()
-    };
+    let options = detached_options(title, WindowBounds::Windowed(bounds), display);
     let h = hub.clone();
     let opened = cx.open_window(options, move |window, cx| {
         cx.new(|cx| TabWindow::new(h, win, window, cx))
@@ -802,6 +862,10 @@ impl Workspace {
     /// main window holds the sidebar and the hub's main-window work). Alone, the window's close ends the app as it
     /// always did.
     pub(super) fn main_window_closes(&mut self, cx: &mut Context<Self>) {
+        // SRV-001: no port stays open without the window that says so.
+        if let Some(page) = self.nettools_page() {
+            page.read(cx).stop_servers(cx);
+        }
         if self.strips.len() > 1 {
             self.shutdown(cx);
             App::defer(cx, quit_app);
@@ -1006,7 +1070,7 @@ impl Workspace {
     }
 
     /// The OS title for detached strip `win` (empty while it has no tab).
-    fn detached_title_of(&self, win: WinId, cx: &App) -> String {
+    pub(super) fn detached_title_of(&self, win: WinId, cx: &App) -> String {
         self.strip_ix(win)
             .map(|s| self.detached_title(s, cx))
             .unwrap_or_default()
@@ -2307,6 +2371,99 @@ pub(super) mod ui_tests {
         ws.files_auto = auto;
         ws.files_open = false;
         ws.files_hidden = true;
+    }
+
+    #[test]
+    fn an_editor_tab_asks_about_its_unsaved_text() {
+        in_profile("workspace::tab_window::ui_tests::editor_tab_child");
+    }
+
+    /// EDIT-001: a file is open in one tab only; a clean one closes without a word; one with typing in it asks, and only
+    /// about itself. Quitting asks about texts first and then about the copies of local editors.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_editor_tab_asks_about_its_unsaved_text"]
+    fn editor_tab_child(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 0);
+        let (ti, v) = quiet_tab(&ws, cx);
+        attach_dirty(&ws, &v, cx);
+        let fc = ws.read_with(cx, |ws, cx| ws.all_file_conns(cx).remove(0));
+        const PATH: &str = "/srv/app/b.conf";
+        let edit = |cx: &mut VisualTestContext| {
+            let before = fc.read_with(cx, |c, _| c.test_tabs.borrow().len());
+            let place = crate::editor_view::Place::Remote(fc.clone());
+            let at = in_main_window(&ws, cx, |ws, window, cx| {
+                ws.activate(ti, window, cx);
+                ws.open_text(place, PATH, false, window, cx);
+                ws.active_in(window)
+            });
+            cx.run_until_parked();
+            let asked = fc.read_with(cx, |c, _| c.test_tabs.borrow()[before..].to_vec());
+            if let Some((id, _)) = asked.last() {
+                let read = crate::editor_view::read_for_test(PATH, b"b=1\n");
+                fc.update(cx, |c, cx| c.tab_said(*id, read, cx));
+                cx.run_until_parked();
+            }
+            assert!(ws.read_with(cx, |ws, _| matches!(ws.tabs[at], Tab::Editor(_))));
+            at
+        };
+        let close = |at: usize, cx: &mut VisualTestContext| {
+            in_main_window(&ws, cx, |ws, window, cx| {
+                ws.request_close(vec![at], window, cx)
+            });
+            cx.run_until_parked();
+        };
+        let asked = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                (ws.edits_guard.as_ref()).map(|g| g.lines_for_test().to_vec())
+            })
+        };
+        let tabs = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.tabs.len());
+        let press = |keys: &str, cx: &mut VisualTestContext| {
+            cx.simulate_keystrokes(keys);
+            cx.run_until_parked();
+        };
+
+        let at = edit(cx);
+        assert_eq!(at, ti + 1, "beside its terminal");
+        let n = tabs(cx);
+        assert_eq!((edit(cx), tabs(cx)), (at, n), "the same tab");
+        close(at, cx);
+        assert_eq!((asked(cx), tabs(cx)), (None, n - 1), "nothing typed");
+
+        let at = edit(cx);
+        cx.simulate_input("x");
+        close(at, cx);
+        let lines = asked(cx).expect("it asks");
+        assert!(lines.len() == 1 && lines[0].contains(PATH), "{lines:?}");
+        press("enter", cx);
+        assert_eq!((asked(cx), tabs(cx)), (None, n), "Enter is Cancel");
+        cx.simulate_input("y");
+        cx.run_until_parked();
+
+        let quit = |cx: &mut VisualTestContext| {
+            in_main_window(&ws, cx, |ws, window, cx| ws.request_quit(window, cx));
+            cx.run_until_parked();
+        };
+        quit(cx);
+        let lines = asked(cx).expect("it asks");
+        assert!(lines.len() == 1 && lines[0].contains(PATH), "{lines:?}");
+        press("right enter", cx);
+        let lines = asked(cx).expect("about the copies too");
+        assert!(lines.len() == 1 && !lines[0].contains(PATH), "{lines:?}");
+        press("escape", cx);
+        assert_eq!((asked(cx), tabs(cx)), (None, n));
+
+        // What was agreed to for that quit doesn't count any more.
+        close(at, cx);
+        assert!(asked(cx).expect("it asks again")[0].contains(PATH));
+        press("right enter", cx);
+        assert_eq!((asked(cx), tabs(cx)), (None, n - 1));
+        assert_eq!(
+            fc.update(cx, |c, _| c.edits.dirty_now()),
+            1,
+            "the copy stays"
+        );
     }
 
     #[test]

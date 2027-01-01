@@ -92,6 +92,11 @@ impl Store {
         &self.list
     }
 
+    /// Another one after each change.
+    pub fn version(&self) -> Fingerprint {
+        self.disk
+    }
+
     pub fn get(&self, id: &str) -> Option<&Snippet> {
         self.list.iter().find(|s| s.id == id)
     }

@@ -105,6 +105,44 @@ pub fn ensure_dir(log_root: &Path) -> io::Result<PathBuf> {
     Ok(dir)
 }
 
+/// One line for a sign-in that no run did: `run-on-hosts/<by>-<year>-<month>.jsonl`. `by` names the feature. Of what it
+/// signed in with only the kind and the label are in it. Blocking.
+pub fn signed_in(log_root: &Path, by: &str, t: &Target, result: &str) -> io::Result<()> {
+    #[derive(Serialize)]
+    struct Rec<'a> {
+        record: &'static str,
+        time: &'a str,
+        by: &'a str,
+        result: &'a str,
+        #[serde(flatten)]
+        target: TargetRec<'a>,
+    }
+    let time = now();
+    let month = time.get(..7).unwrap_or("log");
+    let path = ensure_dir(log_root)?.join(format!("{by}-{month}.jsonl"));
+    if std::fs::symlink_metadata(&path).is_ok_and(|m| !m.is_file()) {
+        return Err(io::Error::other("the audit file is not a plain file"));
+    }
+    let mut line = serde_json::to_vec(&Rec {
+        record: "sign_in",
+        time: &time,
+        by,
+        result,
+        target: TargetRec::of(t, true),
+    })
+    .map_err(io::Error::other)?;
+    line.push(b'\n');
+    let mut o = OpenOptions::new();
+    o.append(true).create(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        o.mode(0o600);
+    }
+    // In one piece: another window may write too.
+    o.open(&path)?.write_all(&line)
+}
+
 enum Job {
     Host(Box<Target>, Box<HostResult>),
     Stage(usize, Stage, std::sync::mpsc::Sender<io::Result<()>>),
@@ -458,6 +496,37 @@ mod tests {
             "systemctl restart x --password=hunter2",
             vec![c("a", "lab"), c("p", "prod")],
         )
+    }
+
+    #[test]
+    fn a_sign_in_is_one_line_without_a_secret() {
+        let d = tempfile::tempdir().unwrap();
+        let mut t = plan();
+        let at = (t.targets.iter()).position(|t| t.endpoint.host == "a.example");
+        let mut t = t.targets.swap_remove(at.unwrap());
+        t.auth = AuthPlan::StoredPassword {
+            credential: "c-1".into(),
+            label: "ops login".into(),
+        };
+        for result in ["signed in", "refused"] {
+            signed_in(d.path(), "board", &t, result).unwrap();
+        }
+        let dir = d.path().join(AUDIT_DIR);
+        let files: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().collect();
+        assert_eq!(files.len(), 1);
+        let l = lines(&files[0].path());
+        assert_eq!((l.len(), &l[1]["result"]), (2, &"refused".into()));
+        assert_eq!(l[0]["auth"], "saved password \"ops login\"");
+        assert_eq!(
+            (&l[0]["host"], &l[0]["user"]),
+            (&"a.example".into(), &"ops".into())
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = files[0].metadata().unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
     }
 
     fn origin() -> Origin {

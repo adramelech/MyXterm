@@ -6,21 +6,24 @@
 //! connection as it was then ([`Binding`]). Everything later acts on that snapshot, never on the current selection,
 //! folder or a reconnected engine.
 //!
-//! Where the OS can take the drag ([`DragOutBackend::hands_off`], macOS file promises), the gesture is handed to it
-//! once, when the pointer first leaves the window. The OS then asks for each dropped item with the folder it was
-//! dropped in, and the engine's normal download writes it there (temporary file, verify, no-replace commit, the
-//! conflict card): a [`DragOutSession`] tracks those writes and answers each OS callback exactly once. Everywhere
-//! else (Windows, Linux in 0.1.5, or a macOS drag that could not start), releasing outside the window shows a notice
-//! whose "Download to…" downloads exactly the snapshot (M1).
+//! Where the OS can take the drag ([`DragOutBackend::hands_off`]), the gesture is handed to it once, when the pointer
+//! first leaves the window. The OS then asks for each dropped item and the engine's normal download writes it
+//! (temporary file, verify, no-replace commit): on macOS straight into the folder it was dropped in, with the conflict
+//! card, and so on Linux with X11; on Windows into a private folder ([`StagedDrag`]) that Explorer copies from, because
+//! Explorer never says where the drop went. A [`DragOutSession`] tracks those writes and answers each OS callback exactly
+//! once. Wayland takes files that exist only: a small selection is downloaded into such a folder while it is dragged
+//! ([`Staging`]). Where nobody takes the drag, releasing it outside the window shows a notice whose "Download to…"
+//! downloads exactly the snapshot (M1).
 //!
-//! This module is plain Rust (the app forbids `unsafe`); the macOS calls live in `myxterm-drag-out`.
+//! The views' side of a gesture is in `drag_host.rs`. This module is plain Rust (the app forbids `unsafe`); the calls
+//! of the OS live in `myxterm-drag-out`.
 
 use crate::assets::icon;
 use crate::file_conn::{Conn, FileConn};
 use crate::theme::{self, c, color, size};
 use futures::Stream;
 use gpui::{App, Context, Entity, WeakEntity, Window, div, prelude::*, px};
-use myxterm_files::{FileEntry, join_remote, local_name};
+use myxterm_files::{FileEntry, Inside, join_remote, local_name};
 use myxterm_l10n::{tr, trn};
 use std::any::Any;
 use std::cell::Cell;
@@ -64,6 +67,11 @@ impl Binding {
             epoch: c.epoch(),
             label: c.label.clone(),
         })
+    }
+
+    /// The connection, whatever became of it.
+    pub(crate) fn connection(&self) -> Option<Entity<FileConn>> {
+        self.fc.upgrade()
     }
 
     /// The same connection, still ready, on the same engine instance; else why not (for the user).
@@ -161,6 +169,11 @@ pub(crate) struct OsItem {
     /// The remote name; the OS gets `local_name` of it, computed when it asks (M2).
     pub remote_name: String,
     pub is_dir: bool,
+    pub size: u64,
+    /// Seconds since 1970.
+    pub modified: Option<u64>,
+    /// What is inside a folder, where the OS wants all names at once ([`DragOutBackend::needs_insides`]).
+    pub inside: Vec<Inside>,
 }
 
 /// How a request of the OS ended.
@@ -180,11 +193,8 @@ pub(crate) type Done = Box<dyn FnOnce(Answer)>;
 
 /// What the OS tells a drag session.
 #[cfg_attr(
-    not(target_os = "macos"),
-    allow(
-        dead_code,
-        reason = "only the macOS backend and tests build these; elsewhere the notice is used"
-    )
+    not(any(unix, windows)),
+    allow(dead_code, reason = "only the backends and tests build these")
 )]
 pub(crate) enum OsEvent {
     /// The OS wants item `index` written into folder `dir` (a promise was dropped there).
@@ -210,20 +220,32 @@ pub(crate) struct OsDrag {
 pub(crate) trait DragOutBackend {
     /// Whether the OS can take a drag out (else a release outside shows the notice).
     fn hands_off(&self) -> bool;
+    /// Whether the contents of dragged folders must be known before the hand-off.
+    fn needs_insides(&self) -> bool {
+        false
+    }
+    /// Why entries of a PROD server aren't handed to this OS.
+    fn refuses_prod(&self, _: &Window) -> Option<String> {
+        None
+    }
+    /// Whether the OS takes only files that exist already ([`Staging`]).
+    fn wants_files(&self, _: &Window) -> bool {
+        false
+    }
     /// Called while the event that started the gesture is being dispatched: keeps what `begin` needs (macOS: the
     /// validated mouse event, M3). `None`: the OS drag can't start for this gesture.
     fn arm(&self, window: &Window) -> Option<Box<dyn Any>>;
-    /// Hands the gesture to the OS. Never panics or aborts; an error leaves the in-app drag running.
+    /// Hands the gesture to the OS. Never panics or aborts; an error leaves the in-app drag running. The error is what
+    /// to tell the user, if there is something better than "couldn't be handed to the system".
     fn begin(
         &self,
         window: &Window,
         armed: Box<dyn Any>,
         items: &[OsItem],
-    ) -> Result<OsDrag, String>;
+    ) -> Result<OsDrag, Option<String>>;
 }
 
-/// No OS drag (Windows and Linux in 0.1.5; macOS with `MACOS_FILE_PROMISES` off): a release outside the window
-/// shows the notice.
+/// No OS drag (macOS with `MACOS_FILE_PROMISES` off): a release outside the window shows the notice.
 pub(crate) struct NoOsDrag;
 
 impl DragOutBackend for NoOsDrag {
@@ -233,20 +255,37 @@ impl DragOutBackend for NoOsDrag {
     fn arm(&self, _: &Window) -> Option<Box<dyn Any>> {
         None
     }
-    fn begin(&self, _: &Window, _: Box<dyn Any>, _: &[OsItem]) -> Result<OsDrag, String> {
-        Err("no OS drag on this platform".into())
+    fn begin(&self, _: &Window, _: Box<dyn Any>, _: &[OsItem]) -> Result<OsDrag, Option<String>> {
+        Err(None)
     }
 }
 
-/// macOS: file promises (`myxterm-drag-out`). The event is kept by `arm` in the `on_drag` constructor and used by
-/// `begin` (review M3); the session's AppKit objects stay in [`OsDrag::keep`] until every promise is answered (M5).
-#[cfg(target_os = "macos")]
-pub(crate) struct MacOsDrag;
+/// The system's own drag (`myxterm-drag-out`): file promises on macOS, virtual files on Windows, direct save on X11. The event is kept by
+/// `arm` in the `on_drag` constructor and used by `begin` (review M3); the objects of the OS stay in [`OsDrag::keep`]
+/// until every request is answered (M5).
+#[cfg(any(unix, windows))]
+pub(crate) struct SystemDrag;
 
-#[cfg(target_os = "macos")]
-impl DragOutBackend for MacOsDrag {
+#[cfg(any(unix, windows))]
+impl DragOutBackend for SystemDrag {
     fn hands_off(&self) -> bool {
         myxterm_drag_out::supported()
+    }
+    fn needs_insides(&self) -> bool {
+        myxterm_drag_out::needs_insides()
+    }
+    fn refuses_prod(&self, window: &Window) -> Option<String> {
+        // On macOS and X11 the app's own card asks about an existing file, and names the server.
+        (cfg!(windows) || myxterm_drag_out::wants_files(window)).then(|| {
+            tr!(
+                ctx = "drag out notice",
+                "Files of a PROD server aren't handed to other programs: their question about an existing file can't name the server. Nothing was saved."
+            )
+            .into()
+        })
+    }
+    fn wants_files(&self, window: &Window) -> bool {
+        myxterm_drag_out::wants_files(window)
     }
     fn arm(&self, window: &Window) -> Option<Box<dyn Any>> {
         myxterm_drag_out::arm(window).map(|a| Box::new(a) as Box<dyn Any>)
@@ -256,20 +295,37 @@ impl DragOutBackend for MacOsDrag {
         window: &Window,
         armed: Box<dyn Any>,
         items: &[OsItem],
-    ) -> Result<OsDrag, String> {
+    ) -> Result<OsDrag, Option<String>> {
         use futures::StreamExt;
         use myxterm_drag_out::{Message, Outcome};
         let armed = armed
             .downcast::<myxterm_drag_out::Armed>()
-            .map_err(|_| "not a macOS drag".to_string())?;
-        let items: Vec<myxterm_drag_out::Item> = items
-            .iter()
-            .map(|i| myxterm_drag_out::Item {
-                remote_name: i.remote_name.clone(),
-                is_dir: i.is_dir,
-            })
-            .collect();
-        let session = myxterm_drag_out::begin(window, *armed, &items, local_name)?;
+            .map_err(|_| None)?;
+        let items: Vec<myxterm_drag_out::Item> = items.iter().map(os_item).collect();
+        #[cfg(target_os = "macos")]
+        let (session, staged) = (
+            myxterm_drag_out::begin(window, *armed, &items, local_name).map_err(|_| None)?,
+            (),
+        );
+        #[cfg(all(unix, not(target_os = "macos")))]
+        let (session, staged) = {
+            let _ = window;
+            (
+                myxterm_drag_out::begin(*armed, &items, local_name).map_err(|_| None)?,
+                (),
+            )
+        };
+        #[cfg(windows)]
+        let (session, staged) = {
+            let _ = window;
+            myxterm_drag_out::listing::entries(&items, local_name).map_err(not_listed)?;
+            let staged = StagedDrag::new().map_err(|e| Some(no_folder(&e)))?;
+            let folder = staged.0.clone();
+            (
+                myxterm_drag_out::begin(*armed, &items, local_name, folder).map_err(|_| None)?,
+                staged,
+            )
+        };
         let events = session.messages.map(|m| match m {
             Message::Write { index, dir, reply } => OsEvent::Write {
                 index,
@@ -286,20 +342,126 @@ impl DragOutBackend for MacOsDrag {
         });
         Ok(OsDrag {
             events: Box::pin(events),
-            keep: Box::new(session.keep),
+            // The OS objects go first: they still read from the folder.
+            keep: Box::new((session.keep, staged)),
         })
     }
 }
 
+#[cfg(any(unix, windows))]
+fn os_item(i: &OsItem) -> myxterm_drag_out::Item {
+    myxterm_drag_out::Item {
+        remote_name: i.remote_name.clone(),
+        is_dir: i.is_dir,
+        size: i.size,
+        modified: i.modified,
+        inside: (i.inside.iter())
+            .map(|e| myxterm_drag_out::Inside {
+                path: e.path.clone(),
+                is_dir: e.is_dir,
+                size: e.size,
+                modified: e.mtime.map(u64::from),
+            })
+            .collect(),
+    }
+}
+
+/// Why Explorer can't be given this list.
+#[cfg(windows)]
+fn not_listed(why: myxterm_drag_out::listing::Refused) -> Option<String> {
+    use myxterm_drag_out::listing::Refused;
+    match why {
+        Refused::TooMany => Some(too_many()),
+        Refused::TooLong => Some(
+            tr!(
+                ctx = "drag out notice",
+                "A path in it is too long for Explorer, so nothing was saved."
+            )
+            .into(),
+        ),
+        Refused::SameName => Some(
+            tr!(
+                ctx = "drag out notice",
+                "Two of the names are the same name on Windows, so nothing was saved."
+            )
+            .into(),
+        ),
+        Refused::BadName => Some(
+            tr!(
+                ctx = "drag out notice",
+                "It has a name that Windows can't use, so nothing was saved."
+            )
+            .into(),
+        ),
+        Refused::Nothing => None,
+    }
+}
+
+pub(crate) fn no_folder(why: &std::io::Error) -> String {
+    tr!(
+        ctx = "drag out notice",
+        "The folder for the files of a drag can't be made, so nothing was saved: {why}",
+        why = why
+    )
+}
+
+/// More files than fit into one drag.
+pub(crate) fn too_many() -> String {
+    tr!(
+        ctx = "drag out notice",
+        "More than {max} files and folders are too many for one drag, so nothing was saved.",
+        max = myxterm_files::MAX_INSIDES
+    )
+}
+
+/// The private folder that the files of one drag wait in until another program has copied them. Removed when this goes.
+pub(crate) struct StagedDrag(pub PathBuf);
+
+/// The folder of all of them, in the cache folder.
+const STAGED_DRAGS: &str = "drag-out";
+/// What an earlier run left is removed at the next start once it is this old: another copy of MyXterm may be running.
+const STAGED_DRAG_KEPT: std::time::Duration = std::time::Duration::from_secs(24 * 3600);
+
+impl StagedDrag {
+    pub(crate) fn new() -> std::io::Result<StagedDrag> {
+        crate::rdp_files::staging_dir_in(STAGED_DRAGS).map(StagedDrag)
+    }
+}
+
+impl Drop for StagedDrag {
+    fn drop(&mut self) {
+        // It can be gigabytes.
+        let dir = std::mem::take(&mut self.0);
+        std::thread::spawn(move || crate::rdp_files::remove_staged_in(STAGED_DRAGS, &dir));
+    }
+}
+
+/// Whether `p` is a file of a drag out of MyXterm: dropped on a window of MyXterm it isn't taken, or a file of one server
+/// would go to another by accident.
+pub(crate) fn is_staged(p: &Path) -> bool {
+    crate::rdp_files::staging_root_of(STAGED_DRAGS).is_some_and(|r| p.starts_with(r))
+}
+
+/// The paths of `paths` that don't come from a drag of MyXterm's own.
+pub(crate) fn from_elsewhere(mut paths: Vec<PathBuf>) -> Vec<PathBuf> {
+    paths.retain(|p| !is_staged(p));
+    paths
+}
+
+/// Removes what drags of earlier runs left behind. Run once per start.
+pub(crate) fn sweep_staged_drags() {
+    crate::rdp_files::sweep_staging_in(STAGED_DRAGS, STAGED_DRAG_KEPT);
+}
+
 /// macOS hands drags to Finder as file promises. The release decision (review S1): set this to `false` to ship
-/// the shared part only; macOS then shows the "Download to…" notice like Windows and Linux.
+/// the shared part only; macOS then shows the "Download to…" notice.
 const MACOS_FILE_PROMISES: bool = true;
 
 /// This platform's backend.
 pub(crate) fn platform_backend() -> Rc<dyn DragOutBackend> {
-    if cfg!(target_os = "macos") && MACOS_FILE_PROMISES {
-        #[cfg(target_os = "macos")]
-        return Rc::new(MacOsDrag);
+    if !cfg!(target_os = "macos") || MACOS_FILE_PROMISES {
+        #[cfg(any(unix, windows))]
+        return Rc::new(SystemDrag);
     }
     Rc::new(NoOsDrag)
 }
@@ -323,13 +485,13 @@ pub(crate) fn fallback_text(os_failed: bool) -> String {
     } else if cfg!(windows) {
         tr!(
             ctx = "drag out notice",
-            "Dragging files out of MyXterm isn't supported on Windows yet."
+            "MyXterm runs as administrator, and Windows lets no other program take files from it. Nothing was saved."
         )
         .into()
     } else {
         tr!(
             ctx = "drag out notice",
-            "Dragging files out of MyXterm isn't supported on Linux yet."
+            "The program under the pointer doesn't take files from MyXterm, so nothing was saved."
         )
         .into()
     }
@@ -456,14 +618,54 @@ pub(crate) struct Gesture {
     pub refused: Option<String>,
     /// The backend's armed state, taken by the one `begin`.
     pub armed: Option<Box<dyn Any>>,
+    /// What is inside the dragged folders.
+    pub insides: Insides,
+    /// The files for a system that takes only files that exist.
+    pub staging: Staging,
     /// The OS hand-off was tried (once per gesture, whatever the pointer does afterwards).
     pub tried_os: bool,
     /// The OS took the drag; the in-app drag was stopped.
     pub handed_off: bool,
-    /// The OS could take drags but this one didn't start: the notice says so.
-    pub os_failed: bool,
+    /// Why the OS, which can take drags, didn't get this one: the notice says so.
+    pub os_why: Option<String>,
+    /// Hears what the connection says about this drag.
+    pub heard: Option<gpui::Subscription>,
     /// The pointer is near a window edge (the chip shows [`edge_hint`]).
     pub near_edge: Rc<Cell<bool>>,
+}
+
+/// Files for a system that takes only files that exist (Wayland): downloaded while they are dragged, and handed over only
+/// when every one is there and checked.
+pub(crate) enum Staging {
+    /// This system asks for them itself.
+    No,
+    /// To be downloaded once their size is known and they are about to leave the window.
+    Planned,
+    /// The transfers still running, and the files they make.
+    Running {
+        waits: Vec<u64>,
+        files: Vec<(PathBuf, bool)>,
+        folder: StagedDrag,
+    },
+    /// Handed over, or refused (then [`Gesture::os_why`] says why).
+    Over,
+}
+
+/// More than this isn't downloaded for a drag: it takes too long while the user holds a button.
+pub(crate) const MAX_STAGED: u64 = 100 << 20;
+/// How long another program has to copy the files after they were handed to it.
+pub(crate) const STAGED_FOR: std::time::Duration = std::time::Duration::from_secs(600);
+
+/// What is known about the insides of the dragged folders, for a system that wants all names at once.
+pub(crate) enum Insides {
+    /// To be asked for once the pointer is about to leave the window: these folders.
+    Wanted(Vec<String>),
+    /// Asked for under this number.
+    Asked(u64),
+    /// One list for each dragged folder, in their order; empty when nobody needs them.
+    Known(std::sync::Arc<Vec<Vec<Inside>>>),
+    /// Why there is no list.
+    Failed(String),
 }
 
 /// Whether `p` (window coordinates) is outside a window of `size`.
@@ -503,6 +705,8 @@ pub(crate) struct DragOutSession {
     activity: u64,
     /// The activity a grace timer is already running for.
     grace_timer: Option<u64>,
+    /// Hears what the drag's own connection says, also when the view shows another one by now.
+    pub heard: Option<gpui::Subscription>,
     /// The OS objects; dropped after the answers (field order: `pending` is answered in `Drop` first).
     keep: Option<Box<dyn Any>>,
 }
@@ -519,6 +723,7 @@ impl DragOutSession {
             grace_over: false,
             activity: 0,
             grace_timer: None,
+            heard: None,
             keep: Some(keep),
         }
     }
@@ -685,6 +890,35 @@ mod tests {
             mtime: Some(1_700_000_000),
             permissions: Some(if is_dir { 0o40755 } else { 0o100644 }),
         }
+    }
+
+    /// The folder of a drag is its own and goes with it; what an earlier run left goes only once it is old.
+    #[test]
+    fn a_staged_drag_is_private_and_removed() {
+        let (a, b) = (StagedDrag::new().expect("a"), StagedDrag::new().expect("b"));
+        assert_ne!(a.0, b.0);
+        assert!(is_staged(&a.0.join("x")));
+        std::fs::write(b.0.join("x"), "x").expect("write");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(&a.0).expect("meta").permissions().mode();
+            assert_eq!(mode & 0o777, 0o700);
+        }
+        sweep_staged_drags();
+        assert!(
+            a.0.is_dir() && b.0.is_dir(),
+            "another copy of the app may use them"
+        );
+        let gone = b.0.clone();
+        drop(b);
+        for _ in 0..200 {
+            if !gone.exists() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(!gone.exists());
     }
 
     #[test]

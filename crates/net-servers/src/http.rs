@@ -4,16 +4,17 @@
 //! address), so a request must name the server by address or by a name nobody else can own ([`own_name`]). Files go out
 //! as downloads and the listing may run nothing, so a file can't act as a page of this address.
 
-use crate::share::{Item, Open, split};
-use crate::tftp::disk;
-use crate::{Hub, MAX_TIME, Proto, Refusal, State, clients};
-use std::collections::HashMap;
+use crate::bind::{Limits, TcpDoor};
+use crate::disk;
+use crate::guest::{Guest, Stream};
+use crate::share::{Item, Open, Share, split};
+use crate::{Hub, Kind, MAX_TIME, Refusal, State};
 use std::fmt::Write as _;
-use std::net::{IpAddr, SocketAddr};
+use std::io;
+use std::net::IpAddr;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream};
 use tokio::task::JoinSet;
 use tokio::time::timeout;
 
@@ -25,9 +26,15 @@ const HEAD: Duration = Duration::from_secs(10);
 const PIECE: Duration = Duration::from_secs(30);
 const CHUNK: usize = 256 << 10;
 /// Open connections, those without a request included.
-const MAX_OPEN: usize = 64;
-/// Of these with one client. Browsers open six.
-const MAX_OPEN_EACH: usize = 8;
+const LIMITS: Limits = Limits {
+    all: 64,
+    // Browsers open six.
+    each: 8,
+    sign_in: None,
+    // Each step has its own: see [`HEAD`], [`PIECE`] and `MAX_TIME`.
+    silent: None,
+    total: None,
+};
 
 #[derive(Debug, PartialEq, Eq)]
 struct Asked {
@@ -206,14 +213,14 @@ fn head_of(status: &str, more: &str) -> String {
     )
 }
 
-async fn put(s: &mut TcpStream, data: &[u8]) -> Result<(), Refusal> {
+async fn put(s: &mut Stream, data: &[u8]) -> Result<(), Refusal> {
     match timeout(PIECE, s.write_all(data)).await {
         Ok(Ok(())) => Ok(()),
         _ => Err(Refusal::NoAnswer),
     }
 }
 
-async fn say(s: &mut TcpStream, status: Status, extra: &str, head: bool) {
+async fn say(s: &mut Stream, status: Status, extra: &str, head: bool) {
     let body = format!("{status}\n");
     let more = format!(
         "Content-Type: text/plain\r\nContent-Length: {}\r\n{extra}",
@@ -228,7 +235,7 @@ async fn say(s: &mut TcpStream, status: Status, extra: &str, head: bool) {
 
 /// Ends the connection so that the client reads our answer: what it still sends is read for a moment, because closing
 /// with unread bytes makes the system take the answer back.
-async fn close(mut s: TcpStream) {
+async fn close(s: &mut Stream) {
     let _ = s.shutdown().await;
     let mut rest = [0; 1024];
     let mut left = 64;
@@ -240,7 +247,7 @@ async fn close(mut s: TcpStream) {
     let _ = timeout(Duration::from_secs(1), drain).await;
 }
 
-async fn read_head(s: &mut TcpStream) -> Option<Vec<u8>> {
+async fn read_head(s: &mut Stream) -> Option<Vec<u8>> {
     let mut head = Vec::new();
     let mut piece = [0; 1024];
     loop {
@@ -253,7 +260,7 @@ async fn read_head(s: &mut TcpStream) -> Option<Vec<u8>> {
     }
 }
 
-async fn answer(s: &mut TcpStream, client: IpAddr, hub: &Arc<Hub>) {
+async fn answer(s: &mut Stream, client: IpAddr, hub: &Arc<Hub>, share: &Arc<Share>) {
     let head = match timeout(HEAD, read_head(s)).await {
         Ok(Some(h)) => h,
         Ok(None) => return,
@@ -265,7 +272,7 @@ async fn answer(s: &mut TcpStream, client: IpAddr, hub: &Arc<Hub>) {
     let asked = match parse(&head) {
         Ok(a) => a,
         Err(status) => {
-            hub.refused(Proto::Http, client, "", false, Refusal::Protocol);
+            hub.refused(Kind::Http, client, "", false, Refusal::Protocol);
             return say(s, status, "Allow: GET, HEAD\r\n", false).await;
         }
     };
@@ -275,7 +282,7 @@ async fn answer(s: &mut TcpStream, client: IpAddr, hub: &Arc<Hub>) {
         .and_then(|p| split(&p))
     {
         Ok(names) => {
-            let share = Arc::clone(&hub.share);
+            let share = Arc::clone(share);
             disk(move || share.look(&names).map(|o| (names, o)))
                 .await
                 .and_then(|r| r)
@@ -290,22 +297,22 @@ async fn answer(s: &mut TcpStream, client: IpAddr, hub: &Arc<Hub>) {
                 Refusal::BadName | Refusal::Denied => FORBIDDEN,
                 _ => "500 Internal Server Error",
             };
-            hub.refused(Proto::Http, client, &asked.path, false, why);
+            hub.refused(Kind::Http, client, &asked.path, false, why);
             return say(s, status, "", head).await;
         }
     };
     if file.meta.directory {
-        return listing(s, &asked, names, file, hub).await;
+        return listing(s, &asked, names, file, share).await;
     }
-    download(s, client, &asked, names, file, hub).await;
+    download(s, client, &asked, names, file, hub, share).await;
 }
 
 async fn listing(
-    s: &mut TcpStream,
+    s: &mut Stream,
     asked: &Asked,
     names: Vec<String>,
     folder: Open,
-    hub: &Arc<Hub>,
+    share: &Arc<Share>,
 ) {
     if !asked.path.ends_with('/') {
         // Links in the page are relative to the folder.
@@ -317,7 +324,7 @@ async fn listing(
         let to = format!("Location: /{to}/\r\n");
         return say(s, "301 Moved Permanently", &to, asked.head).await;
     }
-    let share = Arc::clone(&hub.share);
+    let share = Arc::clone(share);
     let page = disk(move || {
         share
             .list(&folder)
@@ -340,12 +347,13 @@ async fn listing(
 }
 
 async fn download(
-    s: &mut TcpStream,
+    s: &mut Stream,
     client: IpAddr,
     asked: &Asked,
     names: Vec<String>,
     file: Open,
     hub: &Arc<Hub>,
+    share: &Arc<Share>,
 ) {
     let size = file.meta.size;
     let tag = format!("\"{size:x}-{:x}\"", file.meta.written);
@@ -384,10 +392,10 @@ async fn download(
     }
     let name = names.join("/");
     let Some(_seat) = hub.seat(client) else {
-        hub.refused(Proto::Http, client, &name, false, Refusal::Busy);
+        hub.refused(Kind::Http, client, &name, false, Refusal::Busy);
         return say(s, BUSY, "Retry-After: 10\r\n", false).await;
     };
-    let mut follow = hub.follow(Proto::Http, client, &name, false);
+    let mut follow = hub.follow(Kind::Http, client, &name, false);
     follow.t.total = Some(to - from);
     follow.begin();
     let run = async {
@@ -396,7 +404,7 @@ async fn download(
         let mut at = from;
         while at < to {
             let (f, mut buf) = file.take().ok_or(Refusal::Disk)?;
-            let share = Arc::clone(&hub.share);
+            let share = Arc::clone(share);
             let want = CHUNK.min(usize::try_from(to - at).unwrap_or(CHUNK));
             let (f, buf, n) = disk(move || {
                 let n = share.read(&f, at, &mut buf[..want]);
@@ -424,53 +432,29 @@ async fn download(
 }
 
 /// Answers until something breaks for good; what broke is returned. Dropping the future ends every connection.
-pub(crate) async fn serve(l: TcpListener, hub: Arc<Hub>) -> String {
+pub(crate) async fn serve(door: TcpDoor, hub: Arc<Hub>, share: Arc<Share>) -> io::Error {
     let mut open = JoinSet::new();
-    // Each connection holds a copy of its client's mark.
-    let mut each: HashMap<IpAddr, Arc<()>> = HashMap::new();
-    let mut broken = 0;
     loop {
         while open.try_join_next().is_some() {}
-        if open.len() >= MAX_OPEN {
-            // Later ones wait in the system's own queue.
-            open.join_next().await;
-            continue;
-        }
-        let (mut s, peer): (TcpStream, SocketAddr) = match l.accept().await {
-            Ok(r) => {
-                broken = 0;
-                r
-            }
-            Err(e) => {
-                broken += 1;
-                if broken > 100 {
-                    return format!("HTTP: {e}");
-                }
-                tokio::time::sleep(Duration::from_millis(100)).await;
-                continue;
-            }
+        let guest = match door.accept(&hub, &LIMITS).await {
+            Ok(g) => g,
+            Err(e) => return e,
         };
-        let client = peer.ip();
-        // macOS, a port below 1024: the socket is open on all addresses.
-        let here = s.local_addr().is_ok_and(|a| a.ip() == hub.ip);
-        if !here || clients::nobody(client) || !hub.clients.allow(client) {
-            if here {
-                hub.refused(Proto::Http, client, "", false, Refusal::Outside);
-            }
-            continue;
-        }
-        each.retain(|_, m| Arc::strong_count(m) > 1);
-        let mark = Arc::clone(each.entry(client).or_default());
-        if Arc::strong_count(&mark) > MAX_OPEN_EACH + 1 {
-            continue;
-        }
-        let hub = Arc::clone(&hub);
-        open.spawn(async move {
-            let _mark = mark;
-            answer(&mut s, client, &hub).await;
-            close(s).await;
-        });
+        open.spawn(one(guest, Arc::clone(&hub), Arc::clone(&share)));
     }
+}
+
+async fn one(guest: Guest, hub: Arc<Hub>, share: Arc<Share>) {
+    let Guest {
+        ip,
+        mut stream,
+        leash,
+    } = guest;
+    let work = async move {
+        answer(&mut stream, ip, &hub, &share).await;
+        close(&mut stream).await;
+    };
+    leash.hold(work).await;
 }
 
 #[cfg(test)]
@@ -533,6 +517,7 @@ mod tests {
             name: "<script>&\"'.txt".into(),
             folder: false,
             size: 7,
+            changed: 0,
         };
         let p = page(&["a<b".into()], &[item], true);
         assert!(!p.contains("<script>") && !p.contains("a<b"), "{p}");

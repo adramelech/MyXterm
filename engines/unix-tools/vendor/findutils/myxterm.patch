@@ -1,0 +1,270 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index a095041..071a54a 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,3 +1,4 @@
++# Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ [package]
+ name = "findutils"
+ version = "0.11.0"
+@@ -40,54 +41,6 @@ signal-hook = "0.4"
+ [target.'cfg(target_os = "wasi")'.dependencies]
+ rustix = { version = "1.1.4", default-features = false, features = ["std"] }
+ 
+-[dev-dependencies]
+-criterion = { version = "6.1.0", package = "codspeed-criterion-compat" }
+-assert_cmd = "2"
+-ctor = "1.0"
+-# TODO(MSRV>=1.99): the dependency should no longer be necessary as its functionality is
+-# available in the std
+-filetime = "=0.2.29"
+-nix = { version = "0.32", features = ["fs", "signal"] }
+-rstest = "0.29.0"
+-tempfile = "3"
+-uutests = "0.13.0"
+-
+-[[bench]]
+-name = "find_bench"
+-harness = false
+-
+-[[bench]]
+-name = "xargs_bench"
+-harness = false
+-
+-[[bench]]
+-name = "updatedb_bench"
+-harness = false
+-
+-[[bench]]
+-name = "locate_bench"
+-harness = false
+-
+-[[bin]]
+-name = "find"
+-path = "src/find/main.rs"
+-
+-[[bin]]
+-name = "locate"
+-path = "src/locate/main.rs"
+-
+-[[bin]]
+-name = "updatedb"
+-path = "src/updatedb/main.rs"
+-
+-[[bin]]
+-name = "xargs"
+-path = "src/xargs/main.rs"
+-
+-[[bin]]
+-name = "testing-commandline"
+-path = "src/testing/commandline/main.rs"
+-
+ [profile.release]
+ lto = "fat"
+ codegen-units = 1
+diff --git a/src/find/matchers/delete.rs b/src/find/matchers/delete.rs
+index 60446ad..7c7d225 100644
+--- a/src/find/matchers/delete.rs
++++ b/src/find/matchers/delete.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ /*
+  * This file is part of the uutils findutils package.
+  *
+@@ -31,6 +32,19 @@ impl Matcher for DeleteMatcher {
+             return true;
+         }
+ 
++        // Windows drops a dot or a space at the end of a name: `x.`, made by WSL,
++        // would delete `x`.
++        if cfg!(windows)
++            && path.file_name().is_some_and(|name| {
++                let name = name.as_encoded_bytes();
++                name != b".." && (name.ends_with(b".") || name.ends_with(b" "))
++            })
++        {
++            matcher_io.set_exit_code(1);
++            writeln!(&mut stderr(), "Refusing to delete '{path_str}': Windows would take another file").unwrap();
++            return false;
++        }
++
+         match file_info.remove() {
+             Ok(()) => true,
+             // With -ignore_readdir_race, a file that vanished since its
+diff --git a/src/find/matchers/entry.rs b/src/find/matchers/entry.rs
+index 6d0ded6..af30459 100644
+--- a/src/find/matchers/entry.rs
++++ b/src/find/matchers/entry.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ //! Paths encountered during a walk.
+ 
+ use std::borrow::Cow;
+@@ -312,6 +313,29 @@ fn respell<'a>(root: &Path, path: &'a Path) -> Cow<'a, Path> {
+     }
+ }
+ 
++/// `path` with `/` between its parts on Windows, as a POSIX shell prints it and
++/// as `xargs` reads it back: there, `\` quotes the next character. Verbatim
++/// (`\\?\`) and device (`\\.\`) paths know no other separator than `\`.
++#[cfg(windows)]
++fn forward_slashes(path: Cow<'_, Path>) -> Cow<'_, Path> {
++    use std::os::windows::ffi::{OsStrExt, OsStringExt};
++    let bytes = path.as_os_str().as_encoded_bytes();
++    if !bytes.contains(&b'\\') || bytes.starts_with(br"\\?\") || bytes.starts_with(br"\\.\") {
++        return path;
++    }
++    let wide: Vec<u16> = path
++        .as_os_str()
++        .encode_wide()
++        .map(|c| if c == u16::from(b'\\') { b'/'.into() } else { c })
++        .collect();
++    PathBuf::from(std::ffi::OsString::from_wide(&wide)).into()
++}
++
++#[cfg(not(windows))]
++fn forward_slashes(path: Cow<'_, Path>) -> Cow<'_, Path> {
++    path
++}
++
+ /// What identifies a directory, whatever its path.
+ pub(crate) fn dir_id(path: &Path) -> Option<FileInformation> {
+     let dir = open_dir(path).ok()?;
+@@ -342,7 +366,11 @@ impl WalkEntry {
+         match result {
+             Ok(entry) => {
+                 let entry = entry.dir_entry();
+-                let mut ret = Self::new(respell(root, entry.path()), entry.depth(), follow);
++                let mut ret = Self::new(
++                    forward_slashes(respell(root, entry.path())),
++                    entry.depth(),
++                    follow,
++                );
+                 // DirEntry::file_type() is wrong for root symlinks when follow_root_links is set
+                 if entry.depth() != 0 || follow == Follow::Never {
+                     ret.types = Some((entry.file_type().into(), entry.path_is_symlink()));
+@@ -351,7 +379,9 @@ impl WalkEntry {
+             }
+             Err(e) => {
+                 let mut e = WalkError::from(e);
+-                e.path = e.path.map(|path| respell(root, &path).into_owned());
++                e.path = e
++                    .path
++                    .map(|path| forward_slashes(respell(root, &path)).into_owned());
+                 // Detect broken symlinks and replace them with explicit entries
+                 if let (true, Some(path), Some(depth)) = (e.is_not_found(), e.path(), e.depth()) {
+                     let link = Self::new(path, depth, Follow::Never);
+@@ -474,6 +504,14 @@ impl WalkEntry {
+     /// Remove this entry, which has to be empty if it is a directory.
+     pub(super) fn remove(&self) -> io::Result<()> {
+         let is_dir = self.file_type().is_dir() && !self.path_is_symlink();
++        // A junction or a link to a folder: Windows deletes the link itself as a folder.
++        #[cfg(windows)]
++        let is_dir = {
++            use std::os::windows::fs::FileTypeExt as _;
++            is_dir
++                || fs::symlink_metadata(self.path())
++                    .is_ok_and(|it| it.file_type().is_symlink_dir())
++        };
+         match (split_long_path(self.path())?, is_dir) {
+             (Some((dir, name)), true) => dir.remove_dir(name),
+             (Some((dir, name)), false) => dir.remove_file(name),
+diff --git a/src/find/matchers/exec.rs b/src/find/matchers/exec.rs
+index 7b4343c..910140d 100644
+--- a/src/find/matchers/exec.rs
++++ b/src/find/matchers/exec.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ // Copyright 2017 Google Inc.
+ //
+ // Use of this source code is governed by a MIT-style
+@@ -150,7 +151,9 @@ impl Matcher for SingleExecMatcher {
+             }
+         }
+ 
+-        let mut command = Command::new(&resolved_executable);
++        let (program, first) = crate::start_by_name(&resolved_executable);
++        let mut command = Command::new(program);
++        command.args(first);
+ 
+         for arg in &self.args {
+             match *arg {
+@@ -200,8 +203,9 @@ impl MultiExecMatcher {
+     }
+ 
+     fn new_command(&self, dir: Option<&Path>, first: &OsStr) -> std::io::Result<argmax::Command> {
+-        let mut command = argmax::Command::new(&self.executable);
+-        command.try_args(&self.args)?.try_arg(first)?;
++        let (program, own) = crate::start_by_name(OsStr::new(&self.executable));
++        let mut command = argmax::Command::new(program);
++        command.try_args(&own)?.try_args(&self.args)?.try_arg(first)?;
+         if let Some(dir) = dir {
+             command.current_dir(dir);
+         }
+diff --git a/src/lib.rs b/src/lib.rs
+index fa7d000..d28bef6 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ // Copyright 2017 Google Inc.
+ //
+ // Use of this source code is governed by a MIT-style
+@@ -9,8 +10,24 @@ pub mod locate;
+ pub mod updatedb;
+ pub mod xargs;
+ 
+-use std::ffi::OsStr;
++use std::ffi::{OsStr, OsString};
+ use std::path::PathBuf;
++use std::sync::OnceLock;
++
++/// What to start for a command name, and its first argument.
++pub type OwnCommand = fn(&OsStr) -> Option<(OsString, OsString)>;
++
++/// Set by a program that carries commands of its own, such as `grep`, in one
++/// file: `-exec grep` and `xargs grep` find no `grep.exe` on Windows.
++pub static OWN_COMMANDS: OnceLock<OwnCommand> = OnceLock::new();
++
++/// The program to start for `name`, and what goes before the arguments.
++pub(crate) fn start_by_name(name: &OsStr) -> (OsString, Option<OsString>) {
++    match OWN_COMMANDS.get().and_then(|own| own(name)) {
++        Some((program, first)) => (program, Some(first)),
++        None => (name.to_owned(), None),
++    }
++}
+ 
+ /// Split a `PATH`-style list of paths.
+ ///
+diff --git a/src/xargs/mod.rs b/src/xargs/mod.rs
+index a7ec13f..8342982 100644
+--- a/src/xargs/mod.rs
++++ b/src/xargs/mod.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ // Copyright 2021 Collabora, Ltd.
+ //
+ // Use of this source code is governed by a MIT-style
+@@ -508,13 +509,19 @@ impl CommandBuilderOptions {
+         if chars > system_arg_max() {
+             return Err(XargsError::ArgumentTooLarge);
+         }
+-        let mut command = ExecCommand::new(program);
++        // Without a command xargs writes the line itself (below).
++        let (start, first) = match &self.action {
++            ExecAction::Command(_) => crate::start_by_name(program),
++            ExecAction::Echo => (program.to_owned(), None),
++        };
++        let mut command = ExecCommand::new(start);
+         #[cfg(unix)]
+         command
+-            .try_args(args)
++            .try_args(&first)
++            .and_then(|command| command.try_args(args))
+             .map_err(|_| XargsError::ArgumentTooLarge)?;
+         #[cfg(not(unix))]
+-        command.args(args);
++        command.args(first).args(args);
+         Ok(command)
+     }
+ }

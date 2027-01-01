@@ -627,6 +627,70 @@ pub fn last_output<T>(t: &Term<T>) -> Option<String> {
     (!text.is_empty()).then_some(text)
 }
 
+/// A command as typed and what it printed (TERM-148).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommandBlock {
+    /// The command line, a line break, and its output if there is any.
+    pub text: String,
+    /// The lines of output in it.
+    pub output_lines: usize,
+}
+
+/// The command that the grid line `at` belongs to, with its output; without `at` the last one that ran. Without the
+/// shell's mark B the end of the prompt isn't known, and the prompt is copied too.
+pub fn command_block<T>(t: &Term<T>, at: Option<i32>) -> Option<CommandBlock> {
+    let cur = t.grid().cursor.point.line.0;
+    let top = topmost(t);
+    let ran = |l: i32| {
+        let m = mark_at(t, l);
+        m.output_next || m.output_here
+    };
+    let from = match at {
+        Some(l) => l.clamp(top, bottommost(t)),
+        None => (top..=cur).rev().find(|l| ran(*l))?,
+    };
+    let prompt = (top..=from).rev().find(|l| mark_at(t, *l).prompt)?;
+    let end = (prompt + 1..=cur)
+        .find(|l| mark_at(t, *l).prompt)
+        .map_or(cur, |p| p - 1);
+    // The row the command line ends on; without one the command never ran.
+    let line_end = (prompt..=end).find(|l| ran(*l))?;
+    let mut start = Point::new(Line(prompt), Column(0));
+    'cells: for l in prompt..=line_end {
+        for c in 0..t.columns() {
+            if let Some(blanks) = ends_prompt(&t.grid()[Line(l)][Column(c)]) {
+                let cell = c + 1 + usize::from(blanks);
+                let rows = i32::try_from(cell / t.columns()).unwrap_or(0);
+                start = Point::new(Line(l + rows), Column(cell % t.columns()));
+                break 'cells;
+            }
+        }
+    }
+    if start.line.0 > line_end {
+        return None;
+    }
+    let lines = |a: Point, b: i32| {
+        let text = strip(t.bounds_to_string(a, Point::new(Line(b), t.last_column())));
+        text.trim_end_matches(['\n', '\r', ' ']).to_string()
+    };
+    let command = lines(start, line_end);
+    let output = if end > line_end {
+        lines(Point::new(Line(line_end + 1), Column(0)), end)
+    } else {
+        String::new()
+    };
+    if command.is_empty() {
+        return None;
+    }
+    let output_lines = output.lines().count();
+    let text = if output_lines == 0 {
+        command
+    } else {
+        format!("{command}\n{output}")
+    };
+    Some(CommandBlock { text, output_lines })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -715,6 +715,14 @@ pub trait Broker: Send + Sync + 'static {
     fn notice(&self, hop: &HopLabel, notice: Notice) {
         let _ = (hop, notice);
     }
+
+    /// The hop's key is verified and nothing of a sign-in has been sent: whether to sign in to it now. `server` is the
+    /// name its software gave ("SSH-2.0-OpenSSH_9.6"). It may wait; no time limit of the attempt runs meanwhile. False
+    /// ends the attempt as cancelled. Default: yes.
+    fn admit(&self, hop: &HopLabel, server: &str) -> impl Future<Output = bool> + Send {
+        let _ = (hop, server);
+        async { true }
+    }
 }
 
 /// Object-safe form so connections are not generic over the broker type.
@@ -723,6 +731,11 @@ pub(crate) trait DynBroker: Send + Sync {
     fn allow_retry_dyn(&self, hop: &HopLabel, kind: PromptKindTag, failed_attempts: u32) -> bool;
     fn outcome_dyn(&self, hop: &HopLabel, kind: PromptKindTag, outcome: AuthOutcome);
     fn notice_dyn(&self, hop: &HopLabel, notice: Notice);
+    fn admit_dyn<'a>(
+        &'a self,
+        hop: &'a HopLabel,
+        server: &'a str,
+    ) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>>;
 }
 
 impl<B: Broker> DynBroker for B {
@@ -737,6 +750,13 @@ impl<B: Broker> DynBroker for B {
     }
     fn notice_dyn(&self, hop: &HopLabel, notice: Notice) {
         self.notice(hop, notice)
+    }
+    fn admit_dyn<'a>(
+        &'a self,
+        hop: &'a HopLabel,
+        server: &'a str,
+    ) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
+        Box::pin(self.admit(hop, server))
     }
 }
 

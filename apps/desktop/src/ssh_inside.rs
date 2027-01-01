@@ -105,12 +105,18 @@ fn how_on(
     }
     let then_own = chosen.is_none();
     match system_carrier(v, portable, windows) {
-        // The system's ssh can't use a saved password or passphrase.
-        Ok(_) if then_own && v.credential.is_some() => Ok(How::Own),
+        // The system's ssh can't use a saved password or passphrase. A folder's login that was agreed to for the system's ssh
+        // is none for MyXterm's own engine (SESS-002).
+        Ok(_) if then_own && own_signs(v).credential.is_some() => Ok(How::Own),
         Ok(carrier) => Ok(How::System { carrier, then_own }),
         Err(_) if then_own => Ok(How::Own),
         Err(e) => Err(e),
     }
+}
+
+/// What signs `v` in on MyXterm's own engine.
+fn own_signs(v: &Entry) -> myxterm_sessions::Resolved {
+    crate::place::signs_on(v, Engine::Builtin)
 }
 
 /// Nobody chose MyXterm's own engine for `v`: a terminal tab of it would use the system's ssh here, whose
@@ -155,8 +161,11 @@ fn same_route_by(
         said.push(crate::connect::parse_destination(spec)?);
     }
     let named = v.user.is_some()
-        || (v.credential.as_deref().and_then(crate::vault_io::cached))
-            .is_some_and(|c| c.username.is_some());
+        || (own_signs(v)
+            .credential
+            .as_deref()
+            .and_then(crate::vault_io::cached))
+        .is_some_and(|c| c.username.is_some());
     said.push((
         named.then(|| own.hop.user.clone()),
         v.host.trim().to_owned(),

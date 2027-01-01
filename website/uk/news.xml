@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-uk</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/uk/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news"/>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0 тепер у Microsoft Store</title>
+    <id>tag:myxterm.org,2027-01-01:uk/news/myxterm-1-0-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/myxterm-1-0-in-the-microsoft-store"/>
+    <published>2027-01-01T00:00:00Z</published>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Microsoft схвалила MyXterm 1.0.0: стабільна версія для Windows 11, безкоштовно, з підписом Microsoft і без попередження SmartScreen.</summary>
+    <content type="html">&lt;p&gt;Microsoft схвалила &lt;strong&gt;MyXterm 1.0.0&lt;/strong&gt;, і з 1 січня 2027 року ця версія є в Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;встановити MyXterm із Microsoft Store&lt;/a&gt;. Це стабільний випуск, безкоштовний, як і за будь-якого іншого способу встановлення. Версію зі Store підписує Microsoft, тому SmartScreen під час встановлення не попереджає. Потрібна Windows 11.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm: ліворуч дерево сеансів, посередині термінал SSH, праворуч панель файлів (SFTP).&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;якщо-myxterm-зі-store-у-вас-уже-є&quot;&gt;Якщо MyXterm зі Store у вас уже є&lt;/h2&gt;
+&lt;p&gt;Досі у Store була 0.1.5. Нова версія прийде сама, робити нічого не потрібно. Якщо не хочеться чекати, перевірте оновлення в застосунку Store. Сеанси, налаштування та збережені паролі залишаться на місці.&lt;/p&gt;
+&lt;h2 id=&quot;що-нового-порівняно-з-0-1-5&quot;&gt;Що нового порівняно з 0.1.5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Віддалений робочий стіл&lt;/strong&gt; через &lt;a href=&quot;https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux&quot;&gt;шлюз Remote Desktop Gateway&lt;/a&gt; і на &lt;a href=&quot;https://myxterm.org/uk/articles/rdp-multiple-monitors-mac-windows&quot;&gt;кількох моніторах&lt;/a&gt;, зі звуком і спільними теками, якщо ви їх дозволите.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS і сховища S3&lt;/strong&gt; у двопанельному Commander, поруч із SFTP.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Монітор хоста&lt;/strong&gt;: навантаження, пам&#x27;ять, диск і мережа сервера Linux під час роботи. На сервер нічого не встановлюється.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Консолі адміністратора&lt;/strong&gt;: командний рядок і PowerShell в окремому вікні, тепер і у версії зі Store.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;X-сервер для Windows&lt;/strong&gt;, експериментальний; вимкнений, доки ви не ввімкнете його для сеансу.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Решта з картинками є в &lt;a href=&quot;https://myxterm.org/uk/news/myxterm-1-0-0&quot;&gt;новині про 1.0&lt;/a&gt;, а повний список змін — у &lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v1.0.0&quot;&gt;примітках до випуску&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;store-чи-звичайне-завантаження&quot;&gt;Store чи звичайне завантаження?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store&lt;/strong&gt;: Windows 11, підпис Microsoft, оновлює сам Store. Немає портативного режиму та пункту в меню Провідника для тек.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;.zip, .msi, Scoop і Chocolatey&lt;/strong&gt;: Windows 10 і 11. Ці файли поки не підписані, тому перед першим запуском SmartScreen попереджає. Кроки описані на &lt;a href=&quot;https://myxterm.org/uk/download-windows&quot;&gt;сторінці завантаження для Windows&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Звичайні завантаження вже на версії 1.0.1. Вона здебільшого лагодить оновлення портативного .zip, яким версія зі Store не користується. Microsoft перевіряє кожну версію до публікації, тому Store може відставати на кілька днів.&lt;/p&gt;
+&lt;h2 id=&quot;напишіть-нам&quot;&gt;Напишіть нам&lt;/h2&gt;
+&lt;p&gt;Щось у версії зі Store працює не так, як ви очікували? Почніть &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;обговорення на GitHub&lt;/a&gt; або &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;створіть задачу (issue)&lt;/a&gt;. Зазвичай ми виправляємо за години або дні.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Незабаром у MyXterm: RDP до Windows Server 2012 R2 і SSH-сеанси лише для файлів</title>
     <id>tag:myxterm.org,2026-12-30:uk/news/rdp-old-windows-files-only-ssh</id>
@@ -294,7 +323,8 @@
     <published>2026-12-22T00:00:00Z</published>
     <updated>2026-12-22T00:00:00Z</updated>
     <summary>MyXterm з’явився в Microsoft Store, безкоштовно. Зараз там 0.1.2; 0.1.5 проходить сертифікацію і прийде оновленням.</summary>
-    <content type="html">&lt;p&gt;MyXterm тепер є в Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;завантажити MyXterm з Microsoft Store&lt;/a&gt;. Він безкоштовний, як і за будь-якого іншого способу встановлення, видавець — Pavel Stegnii. Якщо ви звикли ставити програми на Windows зі Store, від сьогодні так можна встановити й MyXterm. Версії зі Store потрібна Windows 11; у Windows 10 використовуйте .zip або .msi.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;strong&gt;Доповнення, 1 січня 2027 року:&lt;/strong&gt; у Store тепер версія 1.0.0.&lt;/p&gt;
+&lt;p&gt;MyXterm тепер є в Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;завантажити MyXterm з Microsoft Store&lt;/a&gt;. Він безкоштовний, як і за будь-якого іншого способу встановлення, видавець — Pavel Stegnii. Якщо ви звикли ставити програми на Windows зі Store, від сьогодні так можна встановити й MyXterm. Версії зі Store потрібна Windows 11; у Windows 10 використовуйте .zip або .msi.&lt;/p&gt;
 &lt;h2 id=&quot;яка-версія-там-зараз&quot;&gt;Яка версія там зараз&lt;/h2&gt;
 &lt;p&gt;Зараз у Store лежить &lt;strong&gt;0.1.2&lt;/strong&gt;. Це пакет із нашої першої заявки: він чекав на сертифікацію з 12 грудня, бо оголошує обмежені можливості (restricted capabilities). Це не найновіша версія.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;0.1.5&lt;/strong&gt; ми подали 22 грудня, зараз вона проходить сертифікацію. Коли Microsoft її схвалить, Store сам оновить застосунок, і вам нічого не треба робити. Зазвичай це займає кілька днів, але дати ми обіцяти не можемо. Якщо 0.1.5 потрібна вже зараз, візьміть один з інших пакетів нижче.&lt;/p&gt;

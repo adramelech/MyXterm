@@ -5,7 +5,7 @@ use crate::long_lines::{self, LongLines};
 use crate::{Listener, Size, feed};
 use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::sync::FairMutex;
-use alacritty_terminal::term::{Config, Term};
+use alacritty_terminal::term::Term;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
@@ -118,10 +118,7 @@ impl Grid {
             t.selection = None;
         }
         // The only thing the sessions' own settings differ in from the engine's.
-        t.set_options(Config {
-            scrolling_history: lines,
-            ..Config::default()
-        });
+        t.set_options(crate::engine_config(lines));
         self.output.store(true, Ordering::Relaxed);
     }
 

@@ -355,6 +355,80 @@ pub fn at_least(
     p
 }
 
+/// Where several windows open that were saved together (issue #342), as [`place`] and [`at_least`] put one: those that
+/// would cover one of the others exactly, such as all that were on a display that is gone, go down and to the right.
+/// `taken`: where the main window is.
+pub fn place_all(
+    saved: &[Option<Saved>],
+    taken: Option<(f32, f32)>,
+    screens: &[Screen],
+    primary: Option<usize>,
+    chrome: Chrome,
+    min: (f32, f32),
+) -> Vec<Placement> {
+    const STEP: f32 = 32.0;
+    let mut at: Vec<(f32, f32)> = taken.into_iter().collect();
+    (saved.iter())
+        .map(|s| {
+            let p = place(s.as_ref(), None, screens, primary, chrome);
+            let mut p = at_least(p, min, screens, chrome);
+            let area = (p.screen.and_then(|i| screens.get(i))).map(|s| inner(s.visible, chrome));
+            for _ in 0..saved.len() {
+                let b = p.bounds;
+                if !(at.iter()).any(|(x, y)| (x - b.x).abs() < 2.0 && (y - b.y).abs() < 2.0) {
+                    break;
+                }
+                let moved = Rect {
+                    x: b.x + STEP,
+                    y: b.y + STEP,
+                    ..b
+                };
+                p.bounds = area.map_or(moved, |a| fit(moved, a));
+            }
+            at.push((p.bounds.x, p.bounds.y));
+            p
+        })
+        .collect()
+}
+
+/// The displays connected now, and which is the primary one.
+pub fn screens(cx: &gpui::App) -> (Vec<Screen>, Option<usize>) {
+    let displays = cx.displays();
+    let primary = cx.primary_display().map(|d| d.id());
+    let screens = (displays.iter())
+        .map(|d| {
+            let v = d.visible_bounds();
+            Screen {
+                id: d.uuid().ok().map(|u| u.to_string()),
+                visible: Rect {
+                    x: v.origin.x.as_f32(),
+                    y: v.origin.y.as_f32(),
+                    w: v.size.width.as_f32(),
+                    h: v.size.height.as_f32(),
+                },
+            }
+        })
+        .collect();
+    let primary = displays.iter().position(|d| Some(d.id()) == primary);
+    (screens, primary)
+}
+
+/// What a window is opened with for `p`, and the state to ask for once it is on screen ([`open_mode`]).
+pub fn to_open(p: &Placement, cx: &gpui::App) -> (gpui::WindowBounds, Option<Mode>) {
+    use gpui::{point, px, size};
+    let b = gpui::Bounds::new(
+        point(px(p.bounds.x), px(p.bounds.y)),
+        size(px(p.bounds.w), px(p.bounds.h)),
+    );
+    let (mode, later) = open_mode(p.mode, cx.compositor_name() == "X11");
+    let bounds = match mode {
+        Mode::Normal => gpui::WindowBounds::Windowed(b),
+        Mode::Maximized => gpui::WindowBounds::Maximized(b),
+        Mode::Fullscreen => gpui::WindowBounds::Fullscreen(b),
+    };
+    (bounds, later)
+}
+
 /// What the platform reports for the window now.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Reported {
@@ -561,6 +635,24 @@ impl Tracker {
         }
     }
 
+    /// For a window beside the main one, whose place goes into the last session (issue #342): never writes a file.
+    /// `deferred`: what [`open_mode`] left for later.
+    pub fn beside(saved: Option<Saved>, deferred: Option<Mode>) -> Tracker {
+        Tracker {
+            path: None,
+            current: saved,
+            written: None,
+            task: None,
+            deferred,
+            normals: Vec::new(),
+        }
+    }
+
+    /// Where the window was last seen.
+    pub fn now(&self) -> Option<&Saved> {
+        self.current.as_ref()
+    }
+
     /// The record for `now`, reported at `at`. On X11 (maximized or full screen) and macOS (zoomed) the window keeps
     /// the newest normal bounds it rested at that aren't its maximized frame ([`restore_bounds`]); when there are
     /// none, the default size centred in the frame. Elsewhere the platform's report is the record.
@@ -622,36 +714,9 @@ impl Tracker {
         cx: &mut gpui::Context<T>,
         this: fn(&mut T) -> &mut Tracker,
     ) {
-        // Minimized, or covered by other windows (macOS reports both as not visible): not recorded now. The window
-        // calls this again when it becomes visible, so a change made meanwhile is not lost.
-        if self.path.is_none() || !window.visibility().is_visible() {
+        if self.path.is_none() || !self.look(window, cx) {
             return;
         }
-        let rect = |b: gpui::Bounds<gpui::Pixels>| Rect {
-            x: b.origin.x.as_f32(),
-            y: b.origin.y.as_f32(),
-            w: b.size.width.as_f32(),
-            h: b.size.height.as_f32(),
-        };
-        let now = match window.window_bounds() {
-            // BUG-127: GPUI's macOS `window_bounds` reports a zoomed window as windowed at its zoomed frame (it never
-            // says Maximized there), while `is_maximized` sees the zoom. Recorded as what it is, maximized.
-            gpui::WindowBounds::Windowed(b) if window.is_maximized() => {
-                Reported::Maximized(rect(b))
-            }
-            gpui::WindowBounds::Windowed(b) => Reported::Windowed(rect(b)),
-            gpui::WindowBounds::Maximized(b) => Reported::Maximized(rect(b)),
-            gpui::WindowBounds::Fullscreen(b) => Reported::Fullscreen(rect(b)),
-        };
-        let display = window
-            .display(cx)
-            .and_then(|d| d.uuid().ok())
-            .map(|u| u.to_string());
-        let platform = Platform::current(cx.compositor_name());
-        let Some(next) = self.next(now, display, platform, std::time::Instant::now()) else {
-            return;
-        };
-        self.current = Some(next);
         if self.current == self.written {
             self.task = None;
             return;
@@ -676,6 +741,41 @@ impl Tracker {
                 Err(e) => eprintln!("myxterm: couldn't remember the window size: {e}"),
             }
         }));
+    }
+
+    /// Takes down where the window is now; false if there is nothing to take down.
+    pub fn look(&mut self, window: &gpui::Window, cx: &gpui::App) -> bool {
+        // Minimized, or covered by other windows (macOS reports both as not visible): not recorded now. The window
+        // calls this again when it becomes visible, so a change made meanwhile is not lost.
+        if !window.visibility().is_visible() {
+            return false;
+        }
+        let rect = |b: gpui::Bounds<gpui::Pixels>| Rect {
+            x: b.origin.x.as_f32(),
+            y: b.origin.y.as_f32(),
+            w: b.size.width.as_f32(),
+            h: b.size.height.as_f32(),
+        };
+        let now = match window.window_bounds() {
+            // BUG-127: GPUI's macOS `window_bounds` reports a zoomed window as windowed at its zoomed frame (it never
+            // says Maximized there), while `is_maximized` sees the zoom. Recorded as what it is, maximized.
+            gpui::WindowBounds::Windowed(b) if window.is_maximized() => {
+                Reported::Maximized(rect(b))
+            }
+            gpui::WindowBounds::Windowed(b) => Reported::Windowed(rect(b)),
+            gpui::WindowBounds::Maximized(b) => Reported::Maximized(rect(b)),
+            gpui::WindowBounds::Fullscreen(b) => Reported::Fullscreen(rect(b)),
+        };
+        let display = window
+            .display(cx)
+            .and_then(|d| d.uuid().ok())
+            .map(|u| u.to_string());
+        let platform = Platform::current(cx.compositor_name());
+        let Some(next) = self.next(now, display, platform, std::time::Instant::now()) else {
+            return false;
+        };
+        self.current = Some(next);
+        true
     }
 
     /// The path and record to write, if the file is behind.
@@ -721,6 +821,56 @@ mod tests {
             mode,
             display: display.map(str::to_string),
         }
+    }
+
+    /// Issue #342: windows saved together come back where they were; those whose display is gone don't cover each other.
+    #[test]
+    fn several_windows_come_back_beside_each_other() {
+        let screens = [
+            screen("a", 0.0, 0.0, 1920.0, 1080.0),
+            screen("b", -1280.0, 0.0, 1280.0, 1024.0),
+        ];
+        let on = |x, y, d| Some(saved(x, y, 800.0, 600.0, Mode::Normal, Some(d)));
+        let all = [
+            on(-1200.0, 50.0, "b"),
+            on(100.0, 100.0, "a"),
+            on(5000.0, 100.0, "gone"),
+            on(5000.0, 100.0, "gone"),
+            None,
+        ];
+        let min = MIN_SIZE;
+        let p = place_all(&all, None, &screens, Some(0), Chrome::NONE, min);
+        assert_eq!(
+            (p[0].bounds.x, p[0].bounds.y, p[0].screen),
+            (-1200.0, 50.0, Some(1))
+        );
+        assert_eq!((p[1].bounds.x, p[1].bounds.y), (100.0, 100.0));
+        assert_eq!((p[2].bounds.x, p[2].bounds.y), (560.0, 240.0));
+        assert_eq!((p[3].bounds.x, p[3].bounds.y), (592.0, 272.0));
+        for q in &p {
+            let v = screens[q.screen.expect("a display")].visible;
+            assert!(q.bounds.x >= v.x && q.bounds.right() <= v.right(), "{q:?}");
+            assert!(
+                q.bounds.y >= v.y && q.bounds.bottom() <= v.bottom(),
+                "{q:?}"
+            );
+        }
+        // Not on the main window either, and never past the display's edge, however many there are.
+        let many = vec![on(5000.0, 0.0, "gone"); 30];
+        let p = place_all(
+            &many,
+            Some((560.0, 240.0)),
+            &screens,
+            Some(0),
+            Chrome::NONE,
+            min,
+        );
+        assert_eq!(p[0].bounds.x, 592.0);
+        assert!(p.iter().all(|q| q.bounds.bottom() <= 1080.0));
+        assert_eq!(
+            place_all(&many, None, &[], None, Chrome::NONE, min).len(),
+            30
+        );
     }
 
     #[test]

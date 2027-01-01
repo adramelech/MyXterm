@@ -47,7 +47,7 @@ impl HeldKey {
 
 /// Without a key-up in between, the same key coming again within this time is still down: X11 marks no repeat, and its
 /// first one comes after 660 ms by default. A key-up that went to another window costs one press at most.
-const SAME_PRESS: Duration = Duration::from_millis(1200);
+pub(crate) const SAME_PRESS: Duration = Duration::from_millis(1200);
 
 /// The key that went down last (keyboards repeat only that one).
 struct Down {

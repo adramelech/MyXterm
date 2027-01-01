@@ -15,14 +15,23 @@
 //!   snapshot of the local copy (R1 M10), and reports the new baseline from its own temporary file before the rename
 //!   (R1 M3). A failure never touches the local copy (R1 M11).
 //!
+//! A file edited in MyXterm itself (EDIT-001) takes the same way without the copy on this computer's disk: it is read into
+//! memory ([`crate::Files::read_edit`]) and written from there ([`crate::Files::save_edit`]), see [`serve`].
+//!
 //! Only SFTP can do this: FTP and SCP have no checked replace, so both requests are refused there.
 //!
+//! Such a file isn't replaced silently where that costs something: what SFTP can't carry over (ACL, extended attributes,
+//! SELinux label) is copied by a constant command on the server where there is one, and what stays lost is asked about; so
+//! is a server that replaces a file in two steps only, and a folder that takes no new file. The other way is offered there:
+//! writing into the file itself ([`EditAnswer::InPlace`]).
+//!
 //! The check and the rename are separate SFTP requests: a write by someone else in that instant is not detected (SFTP
-//! has no compare-and-swap). Hard links, ACLs, extended attributes and SELinux labels of the replaced file are not
-//! carried over to the new one (a replace is a new inode).
+//! has no compare-and-swap). When a local copy is uploaded, hard links, ACLs, extended attributes and SELinux labels of the
+//! replaced file are not carried over to the new one (a replace is a new inode).
 
 use super::*;
 use crate::root::{AsRoot, Lost, only_roots_folders};
+use std::collections::VecDeque;
 
 /// Largest file [`crate::Files::download_edit`] copies: larger ones are refused ("download it instead"), by the size
 /// the server reports when the file is opened and by the bytes that actually arrive.
@@ -41,6 +50,21 @@ pub struct EditBaseline {
     pub uid: Option<u32>,
     pub gid: Option<u32>,
     pub permissions: Option<u32>,
+}
+
+impl EditBaseline {
+    /// The same file as `m` says it is now, with this content.
+    fn now(&self, m: &Meta, sha256: String) -> EditBaseline {
+        EditBaseline {
+            path: self.path.clone(),
+            size: m.size.unwrap_or(self.size),
+            mtime: m.mtime,
+            sha256,
+            uid: m.uid,
+            gid: m.gid,
+            permissions: m.permissions,
+        }
+    }
 }
 
 /// Why an edit upload stopped to ask ([`crate::Event::EditQuestion`]). Nothing has been replaced yet.
@@ -65,9 +89,52 @@ pub enum EditQuestionKind {
         from: (Option<u32>, Option<u32>),
         to: (Option<u32>, Option<u32>),
     },
-    /// Files as root only: the new file wouldn't have everything the old one has, or nobody can tell
+    /// Files as root and files edited in memory: the new file wouldn't have everything the old one has, or nobody can tell
     /// ([`Lost::Unknown`]).
     AttributesLost { lost: Vec<Lost> },
+    /// Files edited in memory: this server replaces a file in two steps only. If the connection ends between them there is
+    /// no file at this path, and the old one goes by another name.
+    TwoSteps,
+    /// Files edited in memory: no file can be made in this folder, but this one can be written.
+    /// [`EditAnswer::Proceed`] isn't accepted.
+    OnlyInPlace,
+}
+
+impl EditQuestionKind {
+    /// [`EditAnswer::InPlace`] is an answer to it, for files edited in memory.
+    pub fn takes_in_place(&self) -> bool {
+        matches!(
+            self,
+            EditQuestionKind::OwnerChange { .. }
+                | EditQuestionKind::AttributesLost { .. }
+                | EditQuestionKind::TwoSteps
+                | EditQuestionKind::OnlyInPlace
+        )
+    }
+}
+
+/// What a save from memory does to the file itself ([`crate::Event::EditBegins`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EditStep {
+    /// The new file takes its place in one step.
+    Replace,
+    /// The old file goes to this path first.
+    Aside(String),
+    /// The text is written into the file: until that has ended it is part old, part new.
+    InPlace,
+}
+
+/// What [`crate::Files::look_edit`] found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EditFound {
+    /// What was sent, as it is there now.
+    Ours(Box<EditBaseline>),
+    /// The file as it was before.
+    Old,
+    /// Something else.
+    Other,
+    /// Nothing. `aside`: the old file is at this path.
+    Missing { aside: Option<String> },
 }
 
 /// An answer to [`crate::Event::EditQuestion`] ([`crate::Files::answer_edit`]).
@@ -77,6 +144,9 @@ pub enum EditAnswer {
     Proceed,
     /// Stop: nothing is written on the server and the local copy stays as it is.
     Keep,
+    /// Files edited in memory: write into the file that is there instead of replacing it. It keeps everything it has; if that
+    /// is interrupted, it is part old and part new. Only for what [`EditQuestionKind::takes_in_place`] says.
+    InPlace,
 }
 
 /// A version of the remote file: size, time and SHA-256 (`None` when no hash could be had).
@@ -97,6 +167,8 @@ pub(crate) enum EditShown {
     Retargeted,
     Owner(Owner, Owner),
     Lost(Vec<Lost>),
+    TwoSteps,
+    OnlyInPlace,
 }
 
 /// What the user allowed so far for one edit upload. Each covers exactly the state the question showed.
@@ -110,12 +182,48 @@ pub(crate) struct EditApprovals {
     owner: Option<(Owner, Owner)>,
     /// Accept that the new file hasn't got these.
     lost: Option<Vec<Lost>>,
+    /// It is edited in memory: asked about more than a copy that a program on this computer changed.
+    memory: bool,
+    /// Accept a replacement in two steps.
+    two_steps: bool,
+    /// Write into the file that is there.
+    in_place: bool,
 }
 
 impl EditApprovals {
-    /// Adds the user's "proceed" to the question `shown`. `false` for a question that can only be answered "keep".
-    pub(crate) fn approve(&mut self, shown: &EditShown) -> bool {
+    /// What holds for the next save of the same file, too.
+    fn lasting(&self) -> EditApprovals {
+        EditApprovals {
+            replace: None,
+            recreate: false,
+            ..self.clone()
+        }
+    }
+
+    pub(crate) fn from_memory() -> EditApprovals {
+        EditApprovals {
+            memory: true,
+            ..EditApprovals::default()
+        }
+    }
+
+    /// Adds the user's `answer` to the question `shown`. `false` if it is none to this question.
+    pub(crate) fn approve(&mut self, shown: &EditShown, answer: EditAnswer) -> bool {
+        if answer == EditAnswer::InPlace {
+            let fits = self.memory
+                && matches!(
+                    shown,
+                    EditShown::Owner(..)
+                        | EditShown::Lost(_)
+                        | EditShown::TwoSteps
+                        | EditShown::OnlyInPlace
+                );
+            self.in_place |= fits;
+            return fits;
+        }
         match shown {
+            EditShown::TwoSteps => self.two_steps = true,
+            EditShown::OnlyInPlace => return false,
             EditShown::Changed(sig) => self.replace = Some(sig.clone()),
             EditShown::Missing => self.recreate = true,
             EditShown::Owner(from, to) => self.owner = Some((*from, *to)),
@@ -161,6 +269,96 @@ enum Verdict {
     },
 }
 
+/// The file an edit starts from.
+struct Opened<R> {
+    /// Its canonical path: links are resolved, never followed silently, so the baseline (and every later save) names the
+    /// real file.
+    path: String,
+    /// As it was once it was open (a growing log, `/proc`), not as a listing had it (R1 S5).
+    meta: Meta,
+    /// `None`: larger than [`MAX_EDIT_BYTES`].
+    src: Option<R>,
+}
+
+impl<R> Opened<R> {
+    fn size(&self) -> u64 {
+        self.meta.size.unwrap_or(0)
+    }
+
+    fn baseline(&self, sha256: String) -> EditBaseline {
+        EditBaseline {
+            path: self.path.clone(),
+            size: self.size(),
+            mtime: self.meta.mtime,
+            sha256,
+            uid: self.meta.uid,
+            gid: self.meta.gid,
+            permissions: self.meta.permissions,
+        }
+    }
+}
+
+async fn open_editable<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    remote: &str,
+) -> Result<Opened<F::Reader>, Stop> {
+    let fs = ctx.fs;
+    edit_capable(fs.caps())?;
+    let path = (fs.canonicalize(remote).await).map_err(|e| format!("{remote}: {e}"))?;
+    if let Some(root) = fs.as_root() {
+        only_roots_folders(fs, &path, root.uid).await?;
+    }
+    let named = |e: FsError| format!("{path}: {e}");
+    let meta = fs.lstat(&path).await.map_err(named)?;
+    refuse_unless_file(&path, &meta)?;
+    let small = |m: &Meta| m.size.unwrap_or(0) <= MAX_EDIT_BYTES;
+    if !small(&meta) {
+        let src = None;
+        return Ok(Opened { path, meta, src });
+    }
+    let src = fs.open_read(&path).await.map_err(named)?;
+    let meta = fs.lstat(&path).await.map_err(named)?;
+    refuse_unless_file(&path, &meta)?;
+    let src = small(&meta).then_some(src);
+    Ok(Opened { path, meta, src })
+}
+
+/// Reads all of `from` into `dst` and checks it: its size, that it didn't change meanwhile, and the server's own hash
+/// where it can compute one. The SHA-256 of what arrived.
+async fn fetch_editable<F: RemoteFs, W: tokio::io::AsyncWrite + Unpin>(
+    ctx: &Ctx<'_, F>,
+    from: &Opened<F::Reader>,
+    src: &mut F::Reader,
+    dst: &mut W,
+    id: u64,
+    name: &str,
+) -> Result<(String, Verified), Stop> {
+    use sha2::Digest;
+    let (fs, path, total) = (ctx.fs, from.path.as_str(), from.size());
+    let mut hasher = sha2::Sha256::new();
+    // Never more than one byte past the limit is read, whatever the server reported.
+    let done = {
+        let mut capped = (&mut *src).take(MAX_EDIT_BYTES + 1);
+        let hasher = Some(&mut hasher);
+        pump(ctx, &mut capped, dst, id, name, total, hasher, false).await?
+    };
+    if done > MAX_EDIT_BYTES {
+        return Err(too_large(path, done).into());
+    }
+    fs.finish_read(src).await.map_err(|e| e.to_string())?;
+    dst.flush().await.map_err(|e| e.to_string())?;
+    if done != total {
+        return Err(format!("size mismatch: got {done} bytes, server reports {total}").into());
+    }
+    let after = fs.lstat(path).await.map_err(|e| e.to_string())?;
+    if !after.is_regular() || after.size.unwrap_or(0) != total || after.mtime != from.meta.mtime {
+        return Err("the file changed on the server during the download; try again".into());
+    }
+    let ours = hex(&hasher.finalize());
+    let verified = check(ctx, &ours, path, total, id).await?;
+    Ok((ours, verified))
+}
+
 /// Copies one regular remote file (≤ [`MAX_EDIT_BYTES`]) to exactly `local_file` (exclusive create, 0600) and reports
 /// its [`EditBaseline`] in [`Done::edit`].
 pub(crate) async fn download_edit<F: RemoteFs>(
@@ -170,32 +368,11 @@ pub(crate) async fn download_edit<F: RemoteFs>(
     id: u64,
     name: &str,
 ) -> Result<Done, Stop> {
-    let fs = ctx.fs;
-    edit_capable(fs.caps())?;
-    // Links are resolved, never followed silently: the baseline (and every later save) names the real file.
-    let canon = fs
-        .canonicalize(remote)
-        .await
-        .map_err(|e| format!("{remote}: {e}"))?;
-    if let Some(root) = fs.as_root() {
-        only_roots_folders(fs, &canon, root.uid).await?;
-    }
-    let meta = fs
-        .lstat(&canon)
-        .await
-        .map_err(|e| format!("{canon}: {e}"))?;
-    refuse_unless_editable(&canon, &meta)?;
-    let mut src = fs
-        .open_read(&canon)
-        .await
-        .map_err(|e| format!("{canon}: {e}"))?;
-    // The size at open time (a growing log, `/proc`), not the listing's (R1 S5).
-    let meta = fs
-        .lstat(&canon)
-        .await
-        .map_err(|e| format!("{canon}: {e}"))?;
-    refuse_unless_editable(&canon, &meta)?;
-    let total = meta.size.unwrap_or(0);
+    let mut from = open_editable(ctx, remote).await?;
+    let total = from.size();
+    let Some(mut src) = from.src.take() else {
+        return Err(too_large(&from.path, total).into());
+    };
     let mut o = tokio::fs::OpenOptions::new();
     o.read(true).write(true).create_new(true);
     // Private from the first byte, whatever the remote mode (an executable script must not land executable, R1 B1).
@@ -212,49 +389,9 @@ pub(crate) async fn download_edit<F: RemoteFs>(
         .map_err(|e| e.to_string());
     let result: Result<(String, Verified), Stop> = async {
         let _ = ident.clone()?;
-        use sha2::Digest;
-        let mut hasher = sha2::Sha256::new();
-        // Never more than one byte past the limit is read, whatever the server reported.
-        let done = {
-            let mut capped = (&mut src).take(MAX_EDIT_BYTES + 1);
-            pump(
-                ctx,
-                &mut capped,
-                &mut dst,
-                id,
-                name,
-                total,
-                Some(&mut hasher),
-                false,
-            )
-            .await?
-        };
-        if done > MAX_EDIT_BYTES {
-            return Err(too_large(&canon, done).into());
-        }
-        fs.finish_read(&mut src).await.map_err(|e| e.to_string())?;
-        dst.flush().await.map_err(|e| e.to_string())?;
-        if done != total {
-            return Err(format!("size mismatch: got {done} bytes, server reports {total}").into());
-        }
-        let file = dst
-            .try_clone()
-            .await
-            .map_err(|e| e.to_string())?
-            .into_std()
-            .await;
-        tokio::task::spawn_blocking(move || file.sync_all())
-            .await
-            .map_err(|e| e.to_string())?
-            .map_err(|e| e.to_string())?;
-        let after = fs.lstat(&canon).await.map_err(|e| e.to_string())?;
-        if !after.is_regular() || after.size.unwrap_or(0) != total || after.mtime != meta.mtime {
-            return Err("the file changed on the server during the download; try again".into());
-        }
-        let ours = hex(&hasher.finalize());
-        // The server's own hash of the file, where it can compute one.
-        let verified = check(ctx, &ours, &canon, total, id).await?;
-        Ok((ours, verified))
+        let read = fetch_editable(ctx, &from, &mut src, &mut dst, id, name).await?;
+        dst.sync_all().await.map_err(|e| e.to_string())?;
+        Ok(read)
     }
     .await;
     drop(dst);
@@ -277,29 +414,17 @@ pub(crate) async fn download_edit<F: RemoteFs>(
         bytes: total,
         verified,
         commit: Commit::Local,
-        source: Seen::new(total, meta.mtime),
-        edit: Some(EditBaseline {
-            path: canon,
-            size: total,
-            mtime: meta.mtime,
-            sha256,
-            uid: meta.uid,
-            gid: meta.gid,
-            permissions: meta.permissions,
-        }),
+        source: Seen::new(total, from.meta.mtime),
+        edit: Some(from.baseline(sha256)),
     })
 }
 
-fn refuse_unless_editable(path: &str, meta: &Meta) -> Result<(), Stop> {
+fn refuse_unless_file(path: &str, meta: &Meta) -> Result<(), Stop> {
     if meta.is_dir() {
         return Err(format!("{path} is a folder; only files can be edited").into());
     }
     if !meta.is_regular() {
         return Err(format!("{path} isn't a regular file; it can't be edited").into());
-    }
-    let size = meta.size.unwrap_or(0);
-    if size > MAX_EDIT_BYTES {
-        return Err(too_large(path, size).into());
     }
     Ok(())
 }
@@ -398,14 +523,24 @@ async fn as_the_old_one<F: RemoteFs>(
         )
         .into());
     }
-    if lost.is_empty() {
-        return Ok(m);
+    if !lost.is_empty() && approvals.lost.as_ref() == Some(&lost) && !root.keeps() {
+        root.accepted(target);
     }
-    if approvals.lost.as_ref() == Some(&lost) {
-        if !root.keeps() {
-            root.accepted(target);
-        }
-        return Ok(m);
+    may_lose(ctx, lost, target, approvals, id, name)?;
+    Ok(m)
+}
+
+/// Asks before the file at `target` loses what wasn't agreed to.
+fn may_lose<F>(
+    ctx: &Ctx<'_, F>,
+    lost: Vec<Lost>,
+    target: &str,
+    approvals: &EditApprovals,
+    id: u64,
+    name: &str,
+) -> Result<(), Stop> {
+    if lost.is_empty() || approvals.lost.as_ref() == Some(&lost) {
+        return Ok(());
     }
     let what: Vec<&str> = (lost.iter())
         .map(|l| match l {
@@ -661,14 +796,172 @@ pub(crate) async fn upload_edit<F: RemoteFs>(
         verdict(ctx, baseline, id).await?,
     )?;
     let snapshot = Snapshot::take(local).await?;
-    let result = upload_snapshot(ctx, &snapshot, baseline, approvals, landing, id, name).await;
+    let result = async {
+        let mut src = (tokio::fs::File::open(&snapshot.path).await).map_err(|e| e.to_string())?;
+        let what = (snapshot.len, snapshot.mtime);
+        put(ctx, &mut src, what, baseline, approvals, landing, id, name).await
+    }
+    .await;
     snapshot.remove().await;
     result
 }
 
-async fn upload_snapshot<F: RemoteFs>(
+/// Writes `contents` onto `baseline.path`, with the questions and checks of [`upload_edit`]. The time of the new file is
+/// the server's.
+async fn save_contents<F: RemoteFs>(
     ctx: &Ctx<'_, F>,
-    snapshot: &Snapshot,
+    contents: &Contents,
+    baseline: &EditBaseline,
+    approvals: &EditApprovals,
+    id: u64,
+    name: &str,
+) -> Result<Done, Stop> {
+    let fs = ctx.fs;
+    edit_capable(fs.caps())?;
+    if let Some(root) = fs.as_root() {
+        only_roots_folders(fs, &baseline.path, root.uid).await?;
+    }
+    let found = verdict(ctx, baseline, id).await?;
+    let landing = admit(ctx, id, name, baseline, approvals, found)?;
+    if let (true, Some(old)) = (approvals.in_place && fs.as_root().is_none(), &landing) {
+        return write_into(ctx, contents, baseline, old, id, name).await;
+    }
+    let mut src = contents.bytes();
+    let what = (src.len() as u64, None);
+    put(ctx, &mut src, what, baseline, approvals, landing, id, name).await
+}
+
+/// Writes `contents` into the file at `baseline.path`, which is `old`: the same file afterwards, with everything it has. While
+/// that runs it is part old, part new.
+async fn write_into<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    contents: &Contents,
+    baseline: &EditBaseline,
+    old: &Meta,
+    id: u64,
+    name: &str,
+) -> Result<Done, Stop> {
+    use sha2::Digest;
+    let fs = ctx.fs;
+    let target = &baseline.path;
+    let total = contents.bytes().len() as u64;
+    let (mut dst, now) = (fs.open_existing(target).await)
+        .map_err(|e| format!("couldn't open {target} for writing: {e}; nothing was written"))?;
+    let seen = |m: &Meta| (m.size, m.mtime, m.uid, m.gid);
+    if seen(&now) != seen(old) {
+        fs.abort(&mut dst).await;
+        return Err(format!("{target} changed just now; nothing was written, save again").into());
+    }
+    let sha256 = hex(&sha2::Sha256::digest(contents.bytes()));
+    (ctx.notify)(Event::EditBegins {
+        id,
+        step: EditStep::InPlace,
+    });
+    let written: Result<Verified, Stop> = async {
+        let mut src = contents.bytes();
+        pump(ctx, &mut src, &mut dst, id, name, total, None, true).await?;
+        drain(ctx, &mut dst, id).await?;
+        if now.size.is_none_or(|was| was > total) {
+            fs.cut(&mut dst, total).await.map_err(|e| e.to_string())?;
+        }
+        let nothing = Seal {
+            mtime: None,
+            mode: None,
+            owner: None,
+        };
+        (fs.seal(&mut dst, target, nothing).await).map_err(|e| e.to_string())?;
+        check(ctx, &sha256, target, total, id).await
+    }
+    .await;
+    let verified = match written {
+        Ok(v) => v,
+        Err(e) => {
+            fs.abort(&mut dst).await;
+            let why = match e {
+                Stop::Cancelled => "it was stopped".into(),
+                e => e.into_message(),
+            };
+            return Err(format!("{why}; {target} may be part old and part new now").into());
+        }
+    };
+    let m = fs.lstat(target).await.map_err(|e| e.to_string())?;
+    Ok(Done {
+        continued: None,
+        changed: false,
+        at: target.clone(),
+        bytes: total,
+        verified,
+        commit: Commit::Direct,
+        source: Seen::new(total, None),
+        edit: Some(baseline.now(&m, sha256)),
+    })
+}
+
+/// See [`crate::Files::look_edit`].
+async fn look<F: RemoteFs>(ctx: &Ctx<'_, F>, l: &Look) -> Result<EditFound, Stop> {
+    use sha2::Digest;
+    let fs = ctx.fs;
+    let size = l.sent.bytes().len() as u64;
+    let sha256 = hex(&sha2::Sha256::digest(l.sent.bytes()));
+    Ok(match verdict(ctx, &l.baseline, l.id).await? {
+        Verdict::Same(_) => EditFound::Old,
+        Verdict::Changed(sig, m) if sig.size == size && sig.sha256.as_ref() == Some(&sha256) => {
+            if let Some(aside) = &l.aside
+                && is_old(ctx, &l.baseline, aside, l.id).await?
+            {
+                let _ = fs.remove(aside).await;
+            }
+            EditFound::Ours(Box::new(l.baseline.now(&m, sha256)))
+        }
+        Verdict::Changed(..) | Verdict::Retargeted { .. } => EditFound::Other,
+        Verdict::Missing => {
+            let mut there = None;
+            if let Some(aside) = &l.aside
+                && is_old(ctx, &l.baseline, aside, l.id).await?
+            {
+                there = Some(aside.clone());
+            }
+            EditFound::Missing { aside: there }
+        }
+    })
+}
+
+/// The file at `path` is the one of `baseline` by another name.
+async fn is_old<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    baseline: &EditBaseline,
+    path: &str,
+    id: u64,
+) -> Result<bool, Stop> {
+    match ctx.fs.lstat(path).await {
+        Ok(m) if m.is_regular() && m.size == Some(baseline.size) => {
+            let theirs = remote_sha256(ctx, path, baseline.size, id).await?;
+            Ok(theirs.as_ref() == Some(&baseline.sha256))
+        }
+        _ => Ok(false),
+    }
+}
+
+/// See [`crate::Files::put_back`].
+async fn put_back<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    baseline: &EditBaseline,
+    aside: &str,
+    id: u64,
+) -> Result<EditFound, Stop> {
+    if !is_old(ctx, baseline, aside, id).await? {
+        return Err(format!("the old file isn't at {aside} any more; nothing was changed").into());
+    }
+    commit_remote(ctx, aside, &baseline.path, false, &|_| TwoSteps::No).await?;
+    Ok(EditFound::Old)
+}
+
+/// Uploads the `total` bytes of `src` onto `baseline.path`; `mtime`: the time the new file gets.
+#[allow(clippy::too_many_arguments)]
+async fn put<F: RemoteFs, R: tokio::io::AsyncRead + Unpin>(
+    ctx: &Ctx<'_, F>,
+    src: &mut R,
+    (total, mtime): (u64, Option<u32>),
     baseline: &EditBaseline,
     approvals: &EditApprovals,
     landing: Landing,
@@ -679,7 +972,6 @@ async fn upload_snapshot<F: RemoteFs>(
     let fs = ctx.fs;
     let target = &baseline.path;
     let dir = parent_remote(target);
-    let total = snapshot.len;
     // The replaced file's mode (else the baseline's), and its owner where the server lets us keep it (R1 M4).
     let mode = landing
         .as_ref()
@@ -691,13 +983,23 @@ async fn upload_snapshot<F: RemoteFs>(
         (Some(m), Some(_)) => m.uid.zip(m.gid),
         _ => baseline.uid.zip(baseline.gid),
     };
-    let mut src = tokio::fs::File::open(&snapshot.path)
-        .await
-        .map_err(|e| e.to_string())?;
-    let (part, mut dst) = create_remote_part(fs, &dir, &basename(target)).await?;
+    let (part, mut dst) = match create_remote_part(fs, &dir, &basename(target)).await {
+        Ok(new) => new,
+        Err(why) => {
+            if !(approvals.memory && landing.is_some() && fs.as_root().is_none()) {
+                return Err(why.into());
+            }
+            let Ok((mut file, _)) = fs.open_existing(target).await else {
+                return Err(why.into());
+            };
+            fs.abort(&mut file).await;
+            let (kind, shown) = (EditQuestionKind::OnlyInPlace, EditShown::OnlyInPlace);
+            return Err(ask(ctx, id, name, target, kind, shown, why));
+        }
+    };
     let result: Result<(Verified, Commit, EditBaseline), Stop> = async {
         let mut hasher = sha2::Sha256::new();
-        let done = pump(ctx, &mut src, &mut dst, id, name, total, Some(&mut hasher), true).await?;
+        let done = pump(ctx, src, &mut dst, id, name, total, Some(&mut hasher), true).await?;
         drain(ctx, &mut dst, id).await?;
         if done != total {
             return Err("the local copy changed during the upload; nothing was replaced".into());
@@ -707,7 +1009,7 @@ async fn upload_snapshot<F: RemoteFs>(
             return Err(format!("size mismatch on the server: {written} of {total} bytes").into());
         }
         let seal = Seal {
-            mtime: snapshot.mtime,
+            mtime,
             mode,
             owner,
         };
@@ -721,7 +1023,7 @@ async fn upload_snapshot<F: RemoteFs>(
             return Err("the temporary file changed on the server; nothing was replaced".into());
         }
         if times_set
-            && let (Some(got), Some(want)) = (m.mtime, snapshot.mtime)
+            && let (Some(got), Some(want)) = (m.mtime, mtime)
             && got.abs_diff(want) > 2
         {
             return Err(
@@ -738,6 +1040,14 @@ async fn upload_snapshot<F: RemoteFs>(
                 return Err("the temporary file changed on the server; nothing was replaced".into());
             }
             check(ctx, &sha256, &part, total, id).await?;
+        }
+        if approvals.memory && fs.as_root().is_none() && landing.is_some() {
+            let lost = (fs.keep(target, &part).await).unwrap_or_else(|| vec![Lost::Unknown]);
+            m = fs.lstat(&part).await.map_err(|e| e.to_string())?;
+            if !m.is_regular() || m.size != Some(total) {
+                return Err("the temporary file changed on the server; nothing was replaced".into());
+            }
+            may_lose(ctx, lost, target, approvals, id, name)?;
         }
         // R1 M4: the new file is ours; if the old owner couldn't be kept, the user decides.
         let from = (baseline.uid, baseline.gid);
@@ -762,14 +1072,16 @@ async fn upload_snapshot<F: RemoteFs>(
                 detail,
             ));
         }
-        let next = EditBaseline {
-            path: target.clone(),
-            size: m.size.unwrap_or(total),
-            mtime: m.mtime,
-            sha256,
-            uid: m.uid,
-            gid: m.gid,
-            permissions: m.permissions,
+        let next = baseline.now(&m, sha256);
+        let begin = |step: EditStep| {
+            if !approvals.memory {
+                return TwoSteps::Look;
+            }
+            if matches!(step, EditStep::Aside(_)) && !approvals.two_steps {
+                return TwoSteps::No;
+            }
+            (ctx.notify)(Event::EditBegins { id, step });
+            TwoSteps::Watched
         };
         // Right before the rename: still what was approved? (The full check again, hash included.)
         for attempt in 0.. {
@@ -780,7 +1092,11 @@ async fn upload_snapshot<F: RemoteFs>(
                 )
                 .into());
             }
-            match commit_remote(ctx, &part, target, landing.is_some()).await {
+            match commit_remote(ctx, &part, target, landing.is_some(), &begin).await {
+                Err(e) if e.two_steps => {
+                    let (kind, shown) = (EditQuestionKind::TwoSteps, EditShown::TwoSteps);
+                    return Err(ask(ctx, id, name, target, kind, shown, e.message));
+                }
                 // Appeared in the instant before a no-clobber commit: check again (it asks).
                 Err(e) if e.appeared && attempt < 3 => continue,
                 Err(e) => return Err(e.into()),
@@ -798,7 +1114,7 @@ async fn upload_snapshot<F: RemoteFs>(
             bytes: total,
             verified,
             commit,
-            source: Seen::new(total, snapshot.mtime),
+            source: Seen::new(total, mtime),
             edit: Some(next),
         }),
         Err(e) => {
@@ -825,6 +1141,277 @@ async fn upload_snapshot<F: RemoteFs>(
             Err(e)
         }
     }
+}
+
+// ---- Files edited in this program (EDIT-001): never a copy on this computer's disk. ----
+
+/// The bytes of a file. They exist in memory only and never reach a log.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Contents(Arc<Vec<u8>>);
+
+impl Contents {
+    pub fn new(bytes: Vec<u8>) -> Contents {
+        Contents(Arc::new(bytes))
+    }
+
+    pub fn bytes(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for Contents {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Contents({} bytes)", self.0.len())
+    }
+}
+
+/// What [`crate::Files::read_edit`] found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EditRead {
+    /// All of the file, and what to compare it with when it is saved.
+    Whole {
+        contents: Contents,
+        baseline: Box<EditBaseline>,
+        verified: Verified,
+    },
+    /// More than [`MAX_EDIT_BYTES`]: nothing was read.
+    TooLarge {
+        /// The real file's path (links resolved).
+        path: String,
+        size: u64,
+    },
+}
+
+/// Requests for files edited in memory.
+#[derive(Debug)]
+pub(crate) enum Ask {
+    Read {
+        id: u64,
+        remote: String,
+    },
+    Save(Save),
+    Look(Look),
+    PutBack {
+        id: u64,
+        baseline: Box<EditBaseline>,
+        aside: String,
+    },
+    Answer {
+        id: u64,
+        answer: EditAnswer,
+    },
+    Cancel(u64),
+}
+
+#[derive(Debug)]
+pub(crate) struct Look {
+    pub id: u64,
+    pub baseline: Box<EditBaseline>,
+    pub sent: Contents,
+    pub aside: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct Save {
+    pub id: u64,
+    pub contents: Contents,
+    pub baseline: Box<EditBaseline>,
+    pub approvals: EditApprovals,
+}
+
+impl Ask {
+    /// The transfer it starts, and its name.
+    pub(crate) fn starts(&self) -> Option<(u64, String)> {
+        match self {
+            Ask::Read { id, remote } => Some((*id, basename(remote))),
+            Ask::Save(s) => Some((s.id, basename(&s.baseline.path))),
+            Ask::Look(l) => Some((l.id, basename(&l.baseline.path))),
+            Ask::PutBack { id, baseline, .. } => Some((*id, basename(&baseline.path))),
+            Ask::Answer { .. } | Ask::Cancel(_) => None,
+        }
+    }
+}
+
+/// Files waiting to be read or saved this way, per connection.
+pub(crate) const MAX_ASKS: usize = 64;
+
+/// Reads and saves files that are edited in memory, one after the other, beside the queue of transfers: a file someone
+/// waits for doesn't stand behind a long download, and pausing the queue doesn't hold it.
+pub(crate) async fn serve<F: RemoteFs>(ctx: &Ctx<'_, F>, mut asks: mpsc::Receiver<Ask>) {
+    let control = ctx.control;
+    let mut waiting: VecDeque<Ask> = VecDeque::new();
+    let mut parked: HashMap<u64, (Save, EditShown)> = HashMap::new();
+    // What was agreed to for a file and holds for its next save as well: one answer for each file and connection.
+    let mut agreed: HashMap<String, EditApprovals> = HashMap::new();
+    let end = |id: u64, e: Event| {
+        control.finish(id);
+        (ctx.notify)(e);
+    };
+    let skipped = |s: &Save| Event::TransferSkipped {
+        id: s.id,
+        name: basename(&s.baseline.path),
+        reason: "kept your copy; nothing was written on the server".into(),
+    };
+    let cancelled = |id: u64, name: String| Event::TransferCancelled { id, name };
+    // What doesn't start anything is done at once.
+    let sort = |ask: Ask,
+                waiting: &mut VecDeque<Ask>,
+                parked: &mut HashMap<u64, (Save, EditShown)>,
+                agreed: &mut HashMap<String, EditApprovals>,
+                early: &mut Option<(u64, EditAnswer)>| match ask {
+        Ask::Answer { id, answer } => {
+            let Some((mut s, shown)) = parked.remove(&id) else {
+                // Only to a question that this run has asked: never a second press on the one before.
+                if control.has_asked(id) {
+                    early.get_or_insert((id, answer));
+                }
+                return;
+            };
+            if answer == EditAnswer::Keep {
+                end(id, skipped(&s));
+            } else if s.approvals.approve(&shown, answer) {
+                let lasts = s.approvals.lasting();
+                if lasts != EditApprovals::from_memory() {
+                    agreed.insert(s.baseline.path.clone(), lasts);
+                }
+                waiting.push_front(Ask::Save(s));
+            } else {
+                parked.insert(id, (s, shown));
+            }
+        }
+        // One that waits or runs sees it by itself.
+        Ask::Cancel(id) => {
+            if let Some((s, _)) = parked.remove(&id) {
+                end(id, cancelled(id, basename(&s.baseline.path)));
+            }
+        }
+        Ask::Save(mut s) => {
+            if let Some(a) = agreed.get(&s.baseline.path) {
+                s.approvals = a.clone();
+            }
+            waiting.push_back(Ask::Save(s));
+        }
+        ask => waiting.push_back(ask),
+    };
+    // The answer to a question whose save still tidies up behind it: a server may take a while for that.
+    let mut early: Option<(u64, EditAnswer)> = None;
+    let mut open = true;
+    loop {
+        let Some(ask) = waiting.pop_front() else {
+            if !open {
+                break;
+            }
+            match asks.recv().await {
+                Some(ask) => sort(ask, &mut waiting, &mut parked, &mut agreed, &mut early),
+                None => open = false,
+            }
+            continue;
+        };
+        let Some((id, name)) = ask.starts() else {
+            continue;
+        };
+        if control.stopped(id) {
+            end(id, cancelled(id, name));
+            continue;
+        }
+        // Closed: the connection ended, or nobody listens any more.
+        if !open {
+            let message = "the SSH connection ended".into();
+            end(id, Event::TransferFailed { id, name, message });
+            continue;
+        }
+        control.set_asked(id, false);
+        early = None;
+        let run = async {
+            match &ask {
+                Ask::Read { remote, .. } => {
+                    let read = read_contents(ctx, remote, id, &name).await?;
+                    Ok(Event::EditRead { id, read })
+                }
+                Ask::Save(s) => {
+                    let done =
+                        save_contents(ctx, &s.contents, &s.baseline, &s.approvals, id, &name)
+                            .await?;
+                    let baseline = done.edit.ok_or("the save ended without a result")?;
+                    Ok(Event::EditUploaded {
+                        id,
+                        name: name.clone(),
+                        baseline,
+                        verified: done.verified,
+                        commit: done.commit,
+                    })
+                }
+                Ask::Look(l) => {
+                    let found = look(ctx, l).await?;
+                    Ok(Event::EditLooked { id, found })
+                }
+                Ask::PutBack {
+                    baseline, aside, ..
+                } => {
+                    let found = put_back(ctx, baseline, aside, id).await?;
+                    Ok(Event::EditLooked { id, found })
+                }
+                Ask::Answer { .. } | Ask::Cancel(_) => Err(Stop::Cancelled),
+            }
+        };
+        let result = {
+            let mut run = std::pin::pin!(run);
+            loop {
+                tokio::select! {
+                    r = &mut run => break r,
+                    next = asks.recv(), if open => match next {
+                        Some(next) => sort(next, &mut waiting, &mut parked, &mut agreed, &mut early),
+                        None => open = false,
+                    },
+                }
+            }
+        };
+        match (result, ask) {
+            (Ok(e), _) => end(id, e),
+            // Stopped while it asked.
+            (Err(Stop::Ask(_)), _) if control.stopped(id) => end(id, cancelled(id, name)),
+            (Err(Stop::Ask(shown)), Ask::Save(s)) => {
+                parked.insert(id, (s, *shown));
+                if let Some((id, answer)) = early.take() {
+                    let ask = Ask::Answer { id, answer };
+                    sort(ask, &mut waiting, &mut parked, &mut agreed, &mut early);
+                }
+            }
+            (Err(Stop::Cancelled), _) => end(id, cancelled(id, name)),
+            (Err(stop), _) => {
+                let message = stop.into_message();
+                end(id, Event::TransferFailed { id, name, message });
+            }
+        }
+    }
+    for (id, (s, _)) in parked {
+        let name = basename(&s.baseline.path);
+        let message = "the SSH connection ended".into();
+        end(id, Event::TransferFailed { id, name, message });
+    }
+}
+
+async fn read_contents<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    remote: &str,
+    id: u64,
+    name: &str,
+) -> Result<EditRead, Stop> {
+    let mut from = open_editable(ctx, remote).await?;
+    let size = from.size();
+    let Some(mut src) = from.src.take() else {
+        return Ok(EditRead::TooLarge {
+            path: from.path,
+            size,
+        });
+    };
+    let mut dst = std::io::Cursor::new(Vec::with_capacity(size as usize));
+    let (sha256, verified) = fetch_editable(ctx, &from, &mut src, &mut dst, id, name).await?;
+    Ok(EditRead::Whole {
+        contents: Contents::new(dst.into_inner()),
+        baseline: Box::new(from.baseline(sha256)),
+        verified,
+    })
 }
 
 #[cfg(test)]
@@ -886,17 +1473,17 @@ mod tests {
             sha256: Some("ab".into()),
         };
         let mut a = EditApprovals::default();
-        assert!(a.approve(&EditShown::Changed(sig.clone())));
+        assert!(a.approve(&EditShown::Changed(sig.clone()), EditAnswer::Proceed));
         assert_eq!(a.replace.as_ref(), Some(&sig));
         assert!(!a.recreate && a.owner.is_none());
-        assert!(a.approve(&EditShown::Missing));
+        assert!(a.approve(&EditShown::Missing, EditAnswer::Proceed));
         assert!(a.recreate);
         let (from, to) = ((Some(0), Some(0)), (Some(1), Some(1)));
-        assert!(a.approve(&EditShown::Owner(from, to)));
+        assert!(a.approve(&EditShown::Owner(from, to), EditAnswer::Proceed));
         assert_eq!(a.owner, Some((from, to)));
         let before = a.clone();
         assert!(
-            !a.approve(&EditShown::Retargeted),
+            !a.approve(&EditShown::Retargeted, EditAnswer::Proceed),
             "a changed path is only ever answered with keep"
         );
         assert_eq!(a, before);

@@ -25,7 +25,26 @@ Limits: an address longer than 2083 characters, with spaces or non-ASCII charact
 treated as a link (the text still shows). A session keeps at most 4096 link addresses (1 MB); the oldest are forgotten
 first and their text stops being a link.
 
+`ssh:` and `telnet:` links come back to MyXterm if it is [the program for them](OPEN_LINKS.md): then you see its own card.
+
 Plain web addresses without OSC 8 still open with ⌘/Ctrl-click as before.
+
+## Host addresses
+
+⌘-click (Ctrl-click on Windows and Linux) an IP address, `address:port` or `name.domain:port` in the text. A card shows what
+each choice would open; nothing connects until you choose one:
+
+| Key | Opens |
+|---|---|
+| Enter | **SSH**: the address goes into the connection box, where you can add a user name; Enter there connects |
+| T | **Telnet** in a new tab, on the port in the text or 23 |
+| W | **Web page** in a new tab. `https://`, but `http://` on ports 80, 3000, 5000, 8000, 8008, 8080 and 8888 |
+| P | **Ping** in Network tools, with the address filled in; Enter starts it |
+| C / Esc | copies the address / closes the card |
+
+The connection starts from your computer, not from the host in that terminal: an address that only that host can reach needs a
+session with a jump host. Addresses that mean another machine here than there (`127.0.0.1`, `0.0.0.0`, multicast,
+`fe80::…`) get no card.
 
 ## Prompt marks
 
@@ -35,6 +54,9 @@ If your shell marks its prompts (OSC 133), MyXterm can:
   palette;
 - show a small red square in the left margin next to the prompt of a command that failed (exit code not 0);
 - copy the output of the last command: **Copy last command output** in the palette;
+- copy a command together with what it printed: **Copy command and its output** in the palette. It takes the last command that
+  ran; after you went back with **Previous prompt**, the one at the top of the pane. The prompt is left out if the shell marks
+  its end (`133;B`, as in the lines below);
 - offer commands you ran before while you type: [Command suggestions](COMMAND_SUGGESTIONS.md), off by default;
 - tell you when a long command ended in a tab in the background: [Alerts](ALERTS.md).
 

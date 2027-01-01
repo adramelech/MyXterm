@@ -26,6 +26,12 @@ const FORBIDDEN: &[&str] = &[
 /// (file, pattern, why it is not a MyXterm data location).
 const ALLOWED: &[(&str, &str, &str)] = &[
     (
+        "apps/desktop/src/link_programs.rs",
+        "XDG_DATA_HOME",
+        "SESS-004: where the desktop looks for the entries of programs that open links; written only when the user presses \
+         \"Use MyXterm\", no data of MyXterm",
+    ),
+    (
         "crates/mac-sandbox/src/grants.rs",
         "var_os(\"HOME\")",
         "App Store edition: refuses the home folder as a folder to open to the app (MAS-001); compares paths, writes nothing",
@@ -49,6 +55,21 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "crates/vault/src/external.rs",
         "\"XDG_",
         "names of variables passed through to password-manager CLIs; MyXterm writes nothing there",
+    ),
+    (
+        "crates/vault/src/external.rs",
+        "\"USERPROFILE\",",
+        "the same on Windows: a name in the list of what the CLI may get, never read as a folder here",
+    ),
+    (
+        "crates/vault/src/external.rs",
+        "\"APPDATA\",",
+        "the same on Windows: a name in the list of what the CLI may get, never read as a folder here",
+    ),
+    (
+        "crates/vault/src/external.rs",
+        "\"LOCALAPPDATA\",",
+        "the same on Windows: a name in the list of what the CLI may get, never read as a folder here",
     ),
     (
         "crates/sessions/src/putty.rs",
@@ -107,6 +128,12 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "same environment block for the elevated shell (ADR-0015); never MyXterm data",
     ),
     (
+        "engines/unix-tools/src/shell.rs",
+        "var_os(\"HOME\")",
+        "the Unix shell on Windows (TOOL-105), a program of its own: its `~` and its start files are the user's, as in \
+         every shell; its history file comes from MyXterm",
+    ),
+    (
         "crates/update/src/policy.rs",
         "Library/Application Support",
         "the machine-wide, root-owned update policy an administrator sets (UPD-001); read-only, and it must not \
@@ -159,9 +186,11 @@ fn profile_directories_are_resolved_only_by_myxterm_paths() {
     }
     assert!(files.len() > 50, "scanned only {} files", files.len());
     let own = root.join("crates/paths");
+    // The Unix shell's copies of other projects' code: `HOME` and `~` of a shell, no data of MyXterm (TOOL-105).
+    let copies = root.join("engines/unix-tools/vendor");
     let mut bad = Vec::new();
     for f in &files {
-        if f.starts_with(&own) {
+        if f.starts_with(&own) || f.starts_with(&copies) {
             continue;
         }
         let rel = f

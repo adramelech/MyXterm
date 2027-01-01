@@ -115,6 +115,12 @@ pub(crate) struct Facts {
     pub panes: usize,
     /// Issue #342: the other terminal tabs this one can join ("Join into"), in strip order; `Err` greys a full one.
     pub join_targets: Vec<(String, Result<(), &'static str>)>,
+    /// APP-126: the tab is pinned.
+    pub pinned: bool,
+    /// The name of the group the tab is in.
+    pub group: Option<String>,
+    /// The other groups of its window it can join, in strip order.
+    pub groups: Vec<String>,
     /// Issue #342: a close sheet, rename or split drag is open: the moves are greyed with this reason.
     pub moves: Result<(), &'static str>,
     /// Issue #342 step 2b: "Move tab to new window"; `Err` greys it with the reason (only terminal tabs move, a sheet
@@ -131,6 +137,10 @@ pub(crate) enum Section {
     Main,
     Close,
     Move,
+    /// APP-126: a new group, the groups to join, leaving.
+    Group,
+    /// The colours of a group (in the menu of its label).
+    Colour,
     Copy,
     /// Issue #335: the session's forwards (and Open Files, when the menu would pass 12 rows), from this place in the
     /// list on: 0 is the first page, each "More ›" adds [`MAX_FORWARD_ROWS`] (Fable B3).
@@ -168,6 +178,27 @@ pub(crate) enum Action {
     CloseMore,
     /// Opens the "Move tab" section (left / right) in place of the menu's rows.
     MoveMore,
+    /// APP-126: pins the tab, or lets it go.
+    TogglePin,
+    /// Opens the "Group" section.
+    GroupMore,
+    /// A new group with this tab in it; its name is typed right away.
+    NewGroup,
+    /// The tab joins the group at this place in `Facts::groups`.
+    JoinGroup(u8),
+    LeaveGroup,
+    /// The menu of a group's label.
+    FoldGroup,
+    RenameGroup,
+    /// Opens the "Colour" section.
+    ColourMore,
+    /// The colour at this place of `Colour::ALL`.
+    ColourGroup(u8),
+    GroupLeft,
+    GroupRight,
+    /// The group goes, its tabs stay.
+    Ungroup,
+    CloseGroup,
     /// Opens the "Copy" section (host address / SSH command) when the menu would pass 12 rows.
     CopyMore,
     /// Issue #335: opens the "Forwards" section.
@@ -216,6 +247,21 @@ pub(crate) enum Action {
 }
 
 impl Action {
+    /// Whether the row opens a section in the menu's place (→ does it too).
+    pub fn opens_section(self) -> bool {
+        matches!(
+            self,
+            Action::CloseMore
+                | Action::MoveMore
+                | Action::GroupMore
+                | Action::ColourMore
+                | Action::CopyMore
+                | Action::ForwardsMore
+                | Action::ForwardsPage(_)
+                | Action::ForwardOpen(_)
+        )
+    }
+
     /// Whether the action is about what the user must see next, so a background tab is activated first (R1 Q4).
     /// Copy and the closes complete without the tab.
     pub fn activates(self) -> bool {
@@ -264,37 +310,6 @@ fn row(action: Action, label: impl Into<String>, k: &'static str, group: u8) -> 
 /// The shortcut of a command for a menu row, if it has one.
 fn key_of(id: &str) -> Option<&'static str> {
     Some(crate::keybinds::label(id)).filter(|k| !k.is_empty())
-}
-
-/// Where the tab at `from` goes when moved one place (`left`: towards the start): `None` at an end, for Hosts, and
-/// never past Hosts (it stays where it is pinned).
-pub(crate) fn step_target(
-    n: usize,
-    from: usize,
-    left: bool,
-    is_home: impl Fn(usize) -> bool,
-) -> Option<usize> {
-    if from >= n || is_home(from) {
-        return None;
-    }
-    let to = if left { from.checked_sub(1)? } else { from + 1 };
-    (to < n && !is_home(to)).then_some(to)
-}
-
-/// A tab dragged from `from` and dropped on the tab at `onto` takes `onto`'s place (the others shift by one).
-/// `None`: nothing moves (same place, Hosts, out of range). Dropped on the strip's empty end: `onto == n`, the last
-/// place.
-pub(crate) fn drop_target(
-    n: usize,
-    from: usize,
-    onto: usize,
-    is_home: impl Fn(usize) -> bool,
-) -> Option<usize> {
-    if from >= n || is_home(from) {
-        return None;
-    }
-    let to = onto.min(n - 1);
-    (to != from && !is_home(to)).then_some(to)
 }
 
 /// Moves the item at `from` to `to` (both in range), shifting the ones between. Returns where the item that was at
@@ -411,7 +426,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
     {
         out.push(row(
             Action::MoveMore,
-            tr!(ctx = "tab menu", "Move or split tab \u{203a}"),
+            tr!(ctx = "tab menu", "Pin, group or move tab \u{203a}"),
             "m",
             2,
         ));
@@ -787,21 +802,192 @@ pub(crate) fn section_rows(f: &Facts, s: Section) -> Vec<Row> {
         Section::Main => rows(f),
         Section::Close => close_rows(f),
         Section::Move => move_rows(f),
+        Section::Group => group_rows(f),
+        Section::Colour => Vec::new(), // of a group's label only
         Section::Copy => copy_rows(f),
         Section::Forwards(from) => forward_rows(f, from),
         Section::Forward(k) => forward_detail_rows(f, k),
     }
 }
 
-/// The "Move tab" section: one place left / right (hidden at an end), Back. Shortcuts as everywhere (active tab).
+/// "Pin tab" or "Unpin tab".
+pub(crate) fn pin_label(pinned: bool) -> &'static str {
+    if pinned {
+        tr!(ctx = "tab menu", "Unpin tab")
+    } else {
+        tr!(ctx = "tab menu", "Pin tab")
+    }
+}
+
+/// The "Group" section (APP-126): a new group, the groups of this window, leaving the tab's own.
+pub(crate) fn group_rows(f: &Facts) -> Vec<Row> {
+    let mut out = vec![
+        row(Action::Back, tr!(ctx = "tab menu", "\u{2039} Back"), "b", 0),
+        Row {
+            shortcut: key_of("a-group-new").filter(|_| f.active),
+            ..row(
+                Action::NewGroup,
+                tr!(ctx = "tab menu", "New group…"),
+                "n",
+                1,
+            )
+        },
+    ];
+    if let Some(name) = &f.group {
+        out.push(row(
+            Action::LeaveGroup,
+            tr!(
+                ctx = "tab menu",
+                "Take out of \u{201c}{group}\u{201d}",
+                group = name
+            ),
+            "t",
+            1,
+        ));
+    }
+    let room = MAX_ROWS.saturating_sub(out.len());
+    for (i, (name, k)) in f.groups.iter().zip(JOIN_KEYS).take(room).enumerate() {
+        out.push(row(
+            Action::JoinGroup(u8::try_from(i).unwrap_or(u8::MAX)),
+            tr!(
+                ctx = "tab menu",
+                "Add to \u{201c}{group}\u{201d}",
+                group = name
+            ),
+            k,
+            2,
+        ));
+    }
+    out
+}
+
+/// What the menu of a group's label needs to know.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct GroupFacts {
+    pub folded: bool,
+    /// How many tabs it has in this window.
+    pub tabs: usize,
+    pub colour: myxterm_tab_groups::Colour,
+    pub can_left: bool,
+    pub can_right: bool,
+}
+
+/// The name of a group's colour.
+pub(crate) fn colour_name(c: myxterm_tab_groups::Colour) -> &'static str {
+    use myxterm_tab_groups::Colour;
+    match c {
+        Colour::Blue => tr!(ctx = "tab group colour", "Blue"),
+        Colour::Violet => tr!(ctx = "tab group colour", "Violet"),
+        Colour::Green => tr!(ctx = "tab group colour", "Green"),
+        Colour::Orange => tr!(ctx = "tab group colour", "Orange"),
+        Colour::Grey => tr!(ctx = "tab group colour", "Grey"),
+    }
+}
+
+/// "Fold group" or "Unfold group".
+pub(crate) fn fold_label(folded: bool) -> &'static str {
+    if folded {
+        tr!(ctx = "tab menu", "Unfold group")
+    } else {
+        tr!(ctx = "tab menu", "Fold group")
+    }
+}
+
+/// The menu of a group's label (APP-126).
+pub(crate) fn label_rows(f: &GroupFacts, s: Section) -> Vec<Row> {
+    if s == Section::Colour {
+        let mut out = vec![row(
+            Action::Back,
+            tr!(ctx = "tab menu", "\u{2039} Back"),
+            "b",
+            0,
+        )];
+        for ((i, c), k) in myxterm_tab_groups::Colour::ALL
+            .into_iter()
+            .enumerate()
+            .zip(JOIN_KEYS)
+        {
+            // The one it has is marked in words' place, not by the colour alone.
+            let mark = if c == f.colour { "\u{2713} " } else { "" };
+            out.push(row(
+                Action::ColourGroup(u8::try_from(i).unwrap_or(u8::MAX)),
+                format!("{mark}{}", colour_name(c)), // l10n: not-ui a check mark before a name
+                k,
+                1,
+            ));
+        }
+        return out;
+    }
+    let mut out = vec![
+        Row {
+            shortcut: key_of("a-group-fold"),
+            ..row(Action::FoldGroup, fold_label(f.folded), "f", 1)
+        },
+        row(
+            Action::RenameGroup,
+            tr!(ctx = "tab menu", "Rename group…"),
+            "n",
+            1,
+        ),
+        row(
+            Action::ColourMore,
+            tr!(ctx = "tab menu", "Colour \u{203a}"),
+            "o",
+            1,
+        ),
+    ];
+    if f.can_left {
+        out.push(row(
+            Action::GroupLeft,
+            tr!(ctx = "tab menu", "Move group left"),
+            "l",
+            2,
+        ));
+    }
+    if f.can_right {
+        out.push(row(
+            Action::GroupRight,
+            tr!(ctx = "tab menu", "Move group right"),
+            "r",
+            2,
+        ));
+    }
+    out.push(row(
+        Action::Ungroup,
+        tr!(ctx = "tab menu", "Ungroup (the tabs stay)"),
+        "u",
+        3,
+    ));
+    out.push(row(
+        Action::CloseGroup,
+        tr!(
+            ctx = "tab menu",
+            "Close the group's tabs ({count})",
+            count = f.tabs
+        ),
+        "c",
+        4,
+    ));
+    out
+}
+
+/// The "Pin, group or move" section: pin, group, one place left / right (hidden at an end), Back. Shortcuts as everywhere
+/// (active tab).
 pub(crate) fn move_rows(f: &Facts) -> Vec<Row> {
     let shortcut = |id: &str| key_of(id).filter(|_| f.active);
-    let mut out = vec![row(
-        Action::Back,
-        tr!(ctx = "tab menu", "\u{2039} Back"),
-        "b",
-        0,
-    )];
+    let mut out = vec![
+        row(Action::Back, tr!(ctx = "tab menu", "\u{2039} Back"), "b", 0),
+        Row {
+            shortcut: shortcut("a-tab-pin"),
+            ..row(Action::TogglePin, pin_label(f.pinned), "n", 1)
+        },
+        row(
+            Action::GroupMore,
+            tr!(ctx = "tab menu", "Group \u{203a}"),
+            "g",
+            1,
+        ),
+    ];
     if f.can_left {
         out.push(Row {
             shortcut: shortcut("a-tab-left"),
@@ -1310,6 +1496,9 @@ mod tests {
             others: 3,
             left: 1,
             right: 2,
+            pinned: false,
+            group: None,
+            groups: Vec::new(),
             can_left: false,
             can_right: false,
             forwards: Vec::new(),
@@ -1819,7 +2008,7 @@ mod tests {
         assert_eq!(actions(&rdp)[0], Reconnect);
         assert!(!actions(&rdp).contains(&Disconnect));
         for k in [TabKind::Commander, TabKind::Tool] {
-            // Move or split tab ›: the window moves, greyed with the reason (issue #342: only terminal tabs move).
+            // Pin, group or move tab ›: the window moves, greyed with the reason (issue #342: only terminal tabs move).
             assert_eq!(actions(&facts(k)), [MoveMore, Close, CloseMore], "{k:?}");
         }
     }
@@ -1992,37 +2181,6 @@ mod tests {
     }
 
     #[test]
-    fn moving_a_tab_one_place_never_passes_hosts_or_an_end() {
-        // [Hosts, a, b, c]
-        let home = |j: usize| j == 0;
-        assert_eq!(step_target(4, 2, true, home), Some(1));
-        assert_eq!(step_target(4, 2, false, home), Some(3));
-        assert_eq!(step_target(4, 1, true, home), None, "Hosts stays first");
-        assert_eq!(step_target(4, 3, false, home), None, "already last");
-        assert_eq!(step_target(4, 0, false, home), None, "Hosts never moves");
-        assert_eq!(step_target(4, 9, true, home), None);
-        // Without a Hosts tab the first tab can't go further left.
-        assert_eq!(step_target(3, 0, true, |_| false), None);
-        assert_eq!(step_target(3, 1, true, |_| false), Some(0));
-    }
-
-    #[test]
-    fn a_drop_takes_the_target_place_and_hosts_takes_no_drop() {
-        let home = |j: usize| j == 0;
-        assert_eq!(drop_target(5, 1, 3, home), Some(3));
-        assert_eq!(drop_target(5, 4, 2, home), Some(2));
-        assert_eq!(drop_target(5, 2, 2, home), None, "same place");
-        assert_eq!(drop_target(5, 2, 0, home), None, "onto Hosts");
-        assert_eq!(drop_target(5, 0, 3, home), None, "Hosts isn't dragged");
-        assert_eq!(
-            drop_target(5, 2, 5, home),
-            Some(4),
-            "the strip's empty end: last"
-        );
-        assert_eq!(drop_target(5, 4, 5, home), None, "already last");
-    }
-
-    #[test]
     fn moving_keeps_the_active_tab_active_and_keys_with_their_tabs() {
         // Keys stand for tabs; `keep` is the active index.
         let start = vec![0u64, 10, 20, 30, 40];
@@ -2045,6 +2203,43 @@ mod tests {
         assert_eq!(resolve(&[20], &v), [1]);
     }
 
+    /// APP-126: pin and group in the tab's menu, and the menu of a group's label; each within the cap, every key once.
+    #[test]
+    fn the_group_menus() {
+        let mut f = facts(TabKind::Remote);
+        assert_eq!(move_rows(&f)[1].label, "Pin tab");
+        f.pinned = true;
+        assert_eq!(move_rows(&f)[1].label, "Unpin tab");
+        f.group = Some("Core".into());
+        f.groups = (0..20).map(|i| format!("g{i}")).collect();
+        let rows = group_rows(&f);
+        assert!(rows.len() <= MAX_ROWS);
+        assert_eq!(
+            rows[..4].iter().map(|r| r.action).collect::<Vec<_>>(),
+            [Back, NewGroup, LeaveGroup, JoinGroup(0)]
+        );
+        assert!(rows[2].label.contains("Core") && rows[3].label.contains("g0"));
+        let g = GroupFacts {
+            folded: true,
+            tabs: 3,
+            colour: myxterm_tab_groups::Colour::Green,
+            can_left: true,
+            can_right: true,
+        };
+        let main = label_rows(&g, Section::Main);
+        assert_eq!(main[0].label, "Unfold group");
+        assert!(main.last().is_some_and(|r| r.label.contains('3')));
+        let colours = label_rows(&g, Section::Colour);
+        assert_eq!(colours.len(), 1 + myxterm_tab_groups::Colour::ALL.len());
+        assert_eq!(colours[3].label, "\u{2713} Green");
+        for rows in [rows, main, colours] {
+            let mut keys: Vec<&str> = rows.iter().map(|r| r.key).collect();
+            keys.sort_unstable();
+            keys.dedup();
+            assert_eq!(keys.len(), rows.len());
+        }
+    }
+
     #[test]
     fn the_move_section_and_its_shortcuts() {
         let mut f = facts(TabKind::Remote);
@@ -2052,21 +2247,21 @@ mod tests {
         assert!(actions(&f).contains(&MoveMore));
         assert_eq!(
             move_rows(&f).iter().map(|r| r.action).collect::<Vec<_>>(),
-            [Back, ToNewWindow]
+            [Back, TogglePin, GroupMore, ToNewWindow]
         );
         f.can_left = true;
         f.can_right = true;
         let r = move_rows(&f);
         assert_eq!(
             r.iter().map(|r| r.action).collect::<Vec<_>>(),
-            [Back, MoveLeft, MoveRight, ToNewWindow]
+            [Back, TogglePin, GroupMore, MoveLeft, MoveRight, ToNewWindow]
         );
-        assert_eq!(r[1].shortcut, key_of("a-tab-left"));
-        assert_eq!(r[3].shortcut, key_of("a-tab-new-window"));
+        assert_eq!(r[3].shortcut, key_of("a-tab-left"));
+        assert_eq!(r[5].shortcut, key_of("a-tab-new-window"));
         f.active = false;
         assert!(move_rows(&f).iter().all(|r| r.shortcut.is_none()));
         f.can_right = false;
-        assert_eq!(move_rows(&f).len(), 3);
+        assert_eq!(move_rows(&f).len(), 5);
         // In a detached window: back to the main window too. A tab that can't move has both greyed, with the reason.
         f.main_window = Some(Ok(()));
         assert!(move_rows(&f).iter().any(|r| r.action == ToMainWindow));

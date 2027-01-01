@@ -1,0 +1,76 @@
+# Edit a file in a tab
+
+For a quick change to a configuration file or a script on a server, without another program.
+
+1. Select the file in **Files** of an SSH tab, or on either side of the Commander.
+2. Press **F4**. (Or right-click the file in Files and choose **Edit in a tab**.)
+3. Change the text.
+4. Press ⌘S (macOS) or Ctrl+S (Windows, Linux), or the **Save** button.
+
+The strip above the text always names the host and the file.
+
+**F3** shows the file without changing it: text in the same view, read-only; pictures, tables and JSON in a view of their own.
+
+## Your own editor instead
+
+Settings > Files > **F4 opens files in** has **A tab** and **My editor**. With **My editor**, F4 opens a private copy in the program under
+**Edit with**, and MyXterm offers to upload it when you save it. In the Commander the offer is in Files of the SSH tab that the
+Commander belongs to. A Commander without an SSH tab (**Files only**) always uses MyXterm's editor, **Files as root** always yours.
+A file of this computer opens in your editor directly, without a copy.
+
+## What happens when you save
+
+- MyXterm writes a new file beside the old one, checks it, and puts it in place in one step.
+- The new file gets the old one's rights, and its access list (ACL), extended attributes and SELinux label where the server lets
+  MyXterm copy them. What can't be kept is named before anything is written, also when the file has other names (hard links), which
+  would keep the old text.
+- Where that matters, where the folder takes no new file, and where the server can't replace a file in one step, there is also
+  **Write into the same file**. It keeps everything the file has. If it is interrupted, the file is part old, part new.
+- If somebody changed, removed or replaced the file since you opened it, MyXterm asks before it writes. Esc keeps your text and
+  writes nothing. What is written after your answer is the text as it was when you saved.
+- On a PROD host, and when the file would become empty, saving only asks: the **Save** button in that question saves (Tab, then
+  Enter, on the keyboard). The save key a second time doesn't.
+- If saving fails, the tab says why and your text stays. When the connection has ended, reconnect the SSH tab and save again. MyXterm
+  uses the new connection by itself only if it has the same address, the same host key and the same way there (jump host, proxy).
+  Otherwise it asks and names both.
+- If the connection ended in the middle of a save, MyXterm says what may be on the server and looks at the file as soon as it is
+  connected again. If the old file was left under another name, it offers to put it back.
+
+A dot before the file's name in the tab, and **not saved** above the text, mean that your changes aren't in the file yet.
+
+## Where your text is
+
+- The text of a file on a server is only in the memory of MyXterm. No copy of it is written to this computer's disk.
+- So **a crash or a power cut loses what you didn't save**. Closing the tab, the window or MyXterm with unsaved changes asks
+  first, and so does restarting it, also for an update. Logging out of macOS or Windows waits for that answer, on Linux it doesn't.
+- The file keeps its encoding and its line ends, also when they are mixed. Every byte you don't touch stays as it was.
+- If a file is in an old encoding, choose the right one with the button that names the encoding (**UTF-8**, **windows-1252** …). If you
+  type a character that the encoding doesn't have, MyXterm says so and offers UTF-8. If the encoding was only a guess, choose it first.
+- A UTF-8 file with a few wrong bytes opens read-only and says where the first one is. You can edit it as it is, and those bytes stay,
+  or read it in another encoding.
+
+## Big files
+
+Files over 5 MiB or 500,000 lines, and files with a line over 20,000 bytes, are shown read-only, a part at a time. The arrows above the
+text lead to the start, the part before, the next part and the end. Find goes on through the parts; Esc stops it.
+
+## Keys
+
+| | macOS | Windows, Linux |
+|---|---|---|
+| Show the selected file, edit it (in the file lists) | F3, F4 | F3, F4 |
+| Save | ⌘S | Ctrl+S |
+| Undo, redo | ⌘Z, ⇧⌘Z | Ctrl+Z, Ctrl+Y |
+| Find and replace | ⌘F | Ctrl+F |
+| Next, previous match | ⌘G, ⇧⌘G | F3, Shift+F3 |
+| Move the selected lines right, left | Tab, ⇧Tab | Tab, Shift+Tab |
+| To the buttons of a question | F6 | F6 |
+
+In the search field, Enter goes to the next match and Shift+Enter to the previous one; in **Replace with**, Enter replaces the marked
+match and goes to the next. **Replace all** is one step for Undo.
+
+## Limits
+
+- Files on servers need SFTP. Over SCP, FTP and S3 a file can't be replaced safely, and files opened as root go to your own editor.
+- Colours are simple: comments, texts, numbers and common words of the usual languages and configuration files.
+- Long lines aren't wrapped.

@@ -29,12 +29,13 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// The files of the profile a backup holds.
-pub const FILES: [&str; 7] = [
+pub const FILES: [&str; 8] = [
     "sessions.toml",
     "tunnels.toml",
     "settings.toml",
     "workspaces.toml",
     "snippets.toml",
+    "runbooks.toml",
     "keys.toml",
     "environments.toml",
 ];
@@ -217,6 +218,15 @@ impl Snapshot {
             return Err(Error::Invalid("it is too large".into()));
         }
         Snapshot::parse(&bytes)
+    }
+
+    /// The same backup with another text for file `name`, if it holds that file.
+    pub fn with_text(mut self, name: &str, text: String) -> Snapshot {
+        if let Some(f) = self.files.iter_mut().find(|f| f.name == name) {
+            f.sha256 = hex(text.as_bytes());
+            f.text = text;
+        }
+        self
     }
 
     /// The backup file.
