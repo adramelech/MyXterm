@@ -152,4 +152,5 @@ codegen-units = 16
 # Our patched copies; scripts/vendor/unix-tools.sh checks each against its upstream (vendor/*/MYXTERM_PATCH.md).
 [patch.crates-io]
 brush-core = { path = "vendor/brush-core" }
+crossterm = { path = "vendor/crossterm" }
 sed = { path = "vendor/sed" }
