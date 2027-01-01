@@ -226,6 +226,8 @@ pub enum Event {
         continued: Option<Continued>,
         /// The source grew while it was read: what arrived is its first part.
         changed: bool,
+        /// An upload that only its owner can read on the server, although others should: the server refused the mode.
+        kept_private: bool,
     },
     /// Nothing moved for too long, or the server didn't answer: transfer `id` (a folder: one of its files) starts
     /// again from zero in `wait`, at most `of` times.
@@ -351,6 +353,8 @@ pub enum Event {
         baseline: EditBaseline,
         verified: Verified,
         commit: Commit,
+        /// See [`Event::TransferDone`].
+        kept_private: bool,
     },
     /// An edit upload stopped before replacing anything and waits for [`Files::answer_edit`] (or [`Files::cancel`]).
     /// Never answered by a conflict policy or an "apply to all" answer. `path` is the server path the save is for;
@@ -641,6 +645,8 @@ pub struct FolderSummary {
     pub changed: u64,
     /// The first of them, at most [`MAX_CHANGED_FILES`].
     pub changed_files: Vec<ChangedFile>,
+    /// Uploads that only their owner can read on the server, although others should (see [`Event::TransferDone`]).
+    pub kept_private: u64,
     /// A move: sources removed (files and folders) and items left in place.
     pub moved: Option<(u64, u64)>,
 }
@@ -4104,6 +4110,8 @@ struct Done {
     continued: Option<Continued>,
     /// See [`Event::TransferDone`].
     changed: bool,
+    /// See [`Event::TransferDone`].
+    kept_private: bool,
 }
 
 /// Suffix of the temporary file a transfer writes before it is moved into place.
@@ -4632,7 +4640,8 @@ async fn create_local_part(dir: &Path, name: &str) -> Result<(PathBuf, tokio::fs
 }
 
 /// Remote counterpart: a fresh random name opened `CREATE | EXCLUDE` (no TRUNCATE: on a server that ignored EXCLUDE a
-/// planted file must not be emptied), then checked to be a regular, empty file. Nothing existing is ever deleted.
+/// planted file must not be emptied), then checked to be a regular, empty file. Nothing existing is ever deleted
+/// (one rest: [`RemoteFs::create_temp`] of SFTP removes the file it just made by its name).
 /// `mode`: see [`RemoteFs::create_temp`].
 async fn create_remote_part<F: RemoteFs>(
     fs: &F,
@@ -5533,6 +5542,7 @@ async fn fetch<F: RemoteFs>(
             _ => Some(Continued::From(from)),
         },
         changed,
+        kept_private: false,
     })
 }
 
@@ -5752,7 +5762,7 @@ async fn send<F: RemoteFs>(
         return upload_in_place(ctx, &mut src, source, target, approved, id, name).await;
     }
     let (part, mut dst) = create_remote_part(fs, &dir, &basename(&target), mode).await?;
-    let result: Result<(Verified, Commit, bool), Stop> = async {
+    let result: Result<(Verified, Commit, bool, bool), Stop> = async {
         let mut hasher = ctx
             .control
             .checksum
@@ -5785,7 +5795,7 @@ async fn send<F: RemoteFs>(
             mode,
             owner,
         };
-        let times_set = fs
+        let sealed = fs
             .seal(&mut dst, &part, seal)
             .await
             .map_err(|e| e.to_string())?;
@@ -5795,7 +5805,7 @@ async fn send<F: RemoteFs>(
             return Err("the temporary file changed on the server; nothing was replaced".into());
         }
         // Minor 11: servers with coarse timestamps round; 2 s is tolerated.
-        if times_set
+        if sealed.times
             && let (Some(got), Some(want)) = (m.mtime, local_mtime)
             && got.abs_diff(want) > 2
         {
@@ -5853,14 +5863,14 @@ async fn send<F: RemoteFs>(
             match commit_remote(ctx, &part, &target, replace).await {
                 Err(e) if e.appeared && attempt < 3 => continue,
                 Err(e) => return Err(e.into()),
-                Ok(commit) => return Ok((verified, commit, changed)),
+                Ok(commit) => return Ok((verified, commit, changed, sealed.kept_private)),
             }
         }
         unreachable!("the loop returns")
     }
     .await;
     match result {
-        Ok((verified, commit, changed)) => Ok(Done {
+        Ok((verified, commit, changed, kept_private)) => Ok(Done {
             at: target,
             bytes: total,
             verified,
@@ -5869,6 +5879,7 @@ async fn send<F: RemoteFs>(
             edit: None,
             continued: None,
             changed,
+            kept_private,
         }),
         Err(e) => {
             fs.abort(&mut dst).await;
@@ -6024,6 +6035,7 @@ async fn upload_staged<F: RemoteFs>(
                     edit: None,
                     continued: None,
                     changed,
+                    kept_private: false,
                 });
             }
             Err(e) => e,
@@ -6317,6 +6329,7 @@ async fn upload_in_place<F: RemoteFs>(
             edit: None,
             continued: None,
             changed,
+            kept_private: false,
         }),
         Err(e) => {
             fs.abort(&mut dst).await;

@@ -118,6 +118,7 @@ impl Open<'_> {
             source: SourceAfter::Kept,
             continued: None,
             changed: false,
+            kept_private: false,
         });
     }
 

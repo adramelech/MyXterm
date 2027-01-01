@@ -24,7 +24,8 @@
 
 use crate::SftpIo;
 use crate::remote::{
-    Caps, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs, Seal,
+    Caps, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs,
+    Seal, Sealed,
 };
 use std::future::Future;
 use std::pin::Pin;
@@ -773,7 +774,7 @@ impl RemoteFs for ScpFs<'_> {
         handle: &mut ScpWriter,
         _path: &str,
         _seal: Seal,
-    ) -> Result<bool, FsError> {
+    ) -> Result<Sealed, FsError> {
         // End of input: the device's scp exits. Wait (bounded) for it to close its side.
         let _ = tokio::time::timeout(Duration::from_secs(10), handle.io.shutdown()).await;
         let mut sink = [0u8; 512];
@@ -788,7 +789,7 @@ impl RemoteFs for ScpFs<'_> {
         };
         let _ = tokio::time::timeout(Duration::from_secs(10), drain).await;
         // Times and modes can't be set after the fact over SCP.
-        Ok(false)
+        Ok(Sealed::default())
     }
 
     async fn abort(&self, handle: &mut ScpWriter) {
@@ -1224,7 +1225,8 @@ mod tests {
             w.write_all(b"12345").await.unwrap();
             assert!(w.write_all(b"6").await.is_err(), "past the announced size");
             assert_eq!(fs.finish(&mut w).await.unwrap(), 5);
-            assert!(!fs.seal(&mut w, "/up/x", Seal::default()).await.unwrap());
+            let sealed = fs.seal(&mut w, "/up/x", Seal::default()).await;
+            assert_eq!(sealed.unwrap(), Sealed::default());
         });
         assert_eq!(&*got.lock().unwrap(), b"C0600 5 it's here.bin\n12345\0");
         assert_eq!(

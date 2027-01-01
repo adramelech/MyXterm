@@ -290,6 +290,14 @@ fn changed_note(s: &FolderSummary) -> Option<String> {
     })
 }
 
+/// An upload that others should be able to read and can't, before what was verified.
+fn private_note(note: String) -> String {
+    tr!(
+        "only its owner can read it: the server refused to set its permissions · {note}",
+        note = note
+    )
+}
+
 /// Whether an interrupted download went on, before what was verified.
 fn continued_note(note: String, c: Option<Continued>) -> String {
     match c {
@@ -477,6 +485,7 @@ impl TransferModel {
                 source,
                 continued,
                 changed,
+                kept_private,
                 name,
                 ..
             } => {
@@ -489,6 +498,9 @@ impl TransferModel {
                     check = format!("{check} \u{b7} {lost}");
                 }
                 let mut note = continued_note(done_note(check, source), *continued);
+                if *kept_private {
+                    note = private_note(note);
+                }
                 if *changed {
                     note = tr!(
                         "it grew while it was copied, the copy has its first part · {note}",
@@ -512,6 +524,14 @@ impl TransferModel {
             } => {
                 let mut line = summary.describe();
                 if let Some(note) = changed_note(summary) {
+                    line = format!("{line} \u{b7} {note}");
+                }
+                if summary.kept_private > 0 {
+                    let note = trn!(
+                        n = summary.kept_private,
+                        one = "{n} file can be read only by its owner: the server refused to set its permissions",
+                        other = "{n} files can be read only by their owner: the server refused to set their permissions"
+                    );
                     line = format!("{line} \u{b7} {note}");
                 }
                 if let Some(lost) = self.lost_note(*id) {
@@ -2044,15 +2064,18 @@ impl FileConn {
                 id,
                 baseline,
                 verified,
+                kept_private,
                 ..
             } => {
                 let t = self.edits.by_transfer(*id)?;
                 t.transfer = None;
-                t.uploaded(baseline.clone(), check_label(verified));
-                let ended = self.transfers.finish(
-                    *id,
-                    Outcome::Done(baseline.path.clone(), check_label(verified)),
-                );
+                let mut note = check_label(verified);
+                if *kept_private {
+                    note = private_note(note);
+                }
+                t.uploaded(baseline.clone(), note.clone());
+                let ended =
+                    (self.transfers).finish(*id, Outcome::Done(baseline.path.clone(), note));
                 // A save made during the upload is noticed now.
                 self.check_edits(cx);
                 Some(ended)
@@ -2638,6 +2661,7 @@ mod tests {
             source,
             continued: None,
             changed: false,
+            kept_private: false,
         };
         m.on_event(&done(1, SourceAfter::Removed));
         m.on_event(&done(2, SourceAfter::KeptBecause("it changed".into())));
@@ -2778,11 +2802,58 @@ mod tests {
             source: SourceAfter::Kept,
             continued: None,
             changed: true,
+            kept_private: false,
         };
         let mut m = run(&one, true);
         assert!(line(&m).starts_with("it grew while it was copied"));
         assert_eq!(mark(&m), "warning");
         assert_eq!(m.take_again(1, 9).len(), 1);
+    }
+
+    /// Review 1.0.2 S3: an upload that stayed private arrived, and its row says what others can't do with it.
+    #[test]
+    fn an_upload_that_stayed_private_says_so() {
+        let line = |e: &Event| {
+            let mut m = TransferModel::default();
+            m.started(vec![(1, "x".into(), 1)], true, Mode::Copy, "/srv".into());
+            m.on_event(e);
+            match &m.history[0].outcome {
+                Outcome::Done(_, line) | Outcome::Folder(_, line, true) => line.clone(),
+                o => panic!("{o:?}"),
+            }
+        };
+        let one = |kept_private| Event::TransferDone {
+            id: 1,
+            name: "index.html".into(),
+            local_or_remote: "/srv/index.html".into(),
+            bytes: 1,
+            verified: Verified::Sha256("ab".into()),
+            commit: Commit::PosixRename,
+            source: SourceAfter::Kept,
+            continued: None,
+            changed: false,
+            kept_private,
+        };
+        assert_eq!(line(&one(false)), "SHA-256 verified");
+        assert_eq!(
+            line(&one(true)),
+            "only its owner can read it: the server refused to set its permissions \u{b7} SHA-256 verified"
+        );
+        let folder = Event::FolderDone {
+            id: 1,
+            name: "site".into(),
+            upload: true,
+            at: "/srv/site".into(),
+            summary: FolderSummary {
+                files: 3,
+                folders: 1,
+                kept_private: 2,
+                ..Default::default()
+            },
+        };
+        assert!(line(&folder).ends_with(
+            "2 files can be read only by their owner: the server refused to set their permissions"
+        ));
     }
 
     /// PROTO-007: an upload whose last answer never came is a state of its own, and is never sent again from here.

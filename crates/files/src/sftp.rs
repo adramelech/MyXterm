@@ -8,7 +8,7 @@
 
 use crate::remote::{
     Caps, DirEntry, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit,
-    NotShown, RemoteFs, Seal,
+    NotShown, RemoteFs, Seal, Sealed,
 };
 use crate::{
     CommandOutput, Helper, SFTP_REQUEST_TIMEOUT, SFTP_TRANSFER_REQUEST_TIMEOUT, STALL_TIMEOUT,
@@ -52,6 +52,9 @@ pub(crate) struct SftpFs<'a> {
     root: Option<crate::root::AsRoot>,
     /// How a new file is closed to everybody else; learned from the first one.
     closes: std::cell::Cell<Closes>,
+    /// Folders in which the server changes no modes, as in one mounted from another system: what is private at the end is
+    /// created that way there. Says nothing about other folders (review 1.0.2 S2).
+    fixed_modes: std::cell::RefCell<std::collections::HashSet<String>>,
     /// Commands may run beside it.
     commands: bool,
 }
@@ -71,6 +74,7 @@ impl<'a> SftpFs<'a> {
             helpers: tokio::sync::Semaphore::new(HELPERS as usize),
             root: None,
             closes: std::cell::Cell::new(Closes::Unknown),
+            fixed_modes: Default::default(),
             commands: true,
         }
     }
@@ -117,9 +121,10 @@ enum Closes {
     AtOnce,
     /// It has to be set on the open file, before anything is written.
     Afterwards,
-    /// The server refuses to change modes: what is private at the end is created that way.
-    Never,
 }
+
+/// Folders remembered in [`SftpFs::fixed_modes`]. Forgotten ones are only asked about again.
+const FIXED_MODES: usize = 1000;
 
 fn only_mode(mode: u32) -> Metadata {
     let mut attrs = Metadata::empty();
@@ -145,16 +150,63 @@ impl SftpFs<'_> {
         } else {
             false
         };
-        match self.asked(handle.set_metadata(only_mode(PRIVATE))).await {
-            Ok(()) if self.closes.get() == Closes::Unknown => self.closes.set(match at_once {
+        match self.set(handle, only_mode(PRIVATE)).await {
+            Ok(true) if self.closes.get() == Closes::Unknown => self.closes.set(match at_once {
                 true => Closes::AtOnce,
                 false => Closes::Afterwards,
             }),
-            Ok(()) => {}
-            Err(e) if e.kind == ErrorKind::TimedOut => return Err(e),
-            Err(_) => return Ok(false),
+            Ok(true) => {}
+            refused_or_late => return refused_or_late,
         }
         Ok(true)
+    }
+
+    /// `false`: the server refuses.
+    async fn set(&self, handle: &File, attrs: Metadata) -> Result<bool, FsError> {
+        match self.asked(handle.set_metadata(attrs)).await {
+            Ok(()) => Ok(true),
+            Err(e) if e.kind == ErrorKind::TimedOut => Err(e),
+            Err(_) => Ok(false),
+        }
+    }
+
+    /// Both in one request. Where that doesn't give the file its mode, each in one of its own: a file that stays private
+    /// takes the place of one that others read (review 1.0.2 S3).
+    async fn set_times_and_mode(
+        &self,
+        handle: &File,
+        mtime: Option<u32>,
+        mode: Option<u32>,
+    ) -> Result<Sealed, FsError> {
+        let mut times = Metadata::empty();
+        (times.mtime, times.atime) = (mtime, mtime);
+        let Some(mode) = mode else {
+            return Ok(Sealed {
+                times: mtime.is_some() && self.set(handle, times).await?,
+                kept_private: false,
+            });
+        };
+        let mut both = only_mode(mode);
+        (both.mtime, both.atime) = (mtime, mtime);
+        // Asked in one go: no wait for a second answer.
+        let (set, now) = tokio::join!(self.set(handle, both), self.asked(handle.metadata()));
+        let set = set?;
+        let now = now.ok().and_then(|m| m.permissions);
+        let other = now.is_some_and(|p| p & 0o7777 != mode & 0o7777);
+        if set && !other {
+            return Ok(Sealed {
+                times: mtime.is_some(),
+                kept_private: false,
+            });
+        }
+        let times = mtime.is_some() && (set || self.set(handle, times).await?);
+        let refused = !self.set(handle, only_mode(mode)).await?;
+        // Others should get rights and have none.
+        let none = now.is_none_or(|p| p & 0o077 == 0);
+        Ok(Sealed {
+            times,
+            kept_private: refused && none && mode & 0o077 != 0,
+        })
     }
 }
 
@@ -392,7 +444,8 @@ impl RemoteFs for SftpFs<'_> {
     }
 
     async fn create_temp(&self, path: &str, mode: Option<u32>) -> Result<File, FsError> {
-        if mode.is_none() || self.closes.get() == Closes::Never {
+        let dir = crate::parent_remote(path);
+        if mode.is_none() || self.fixed_modes.borrow().contains(&dir) {
             return self.create_new(path, mode).await;
         }
         let mut handle = self.create_new(path, Some(PRIVATE)).await?;
@@ -400,8 +453,16 @@ impl RemoteFs for SftpFs<'_> {
             return Ok(handle);
         }
         // It could never get its own mode: as private as it will be, from the start.
-        self.closes.set(Closes::Never);
+        {
+            let mut known = self.fixed_modes.borrow_mut();
+            if known.len() >= FIXED_MODES {
+                known.clear();
+            }
+            known.insert(dir);
+        }
         self.abort(&mut handle).await;
+        // By name, as SFTP has no way to remove an open file: the name is ours, random and made a moment ago. Only a
+        // server that ignores the exclusive create could have another file there.
         self.remove(path).await?;
         self.create_new(path, mode).await
     }
@@ -423,7 +484,7 @@ impl RemoteFs for SftpFs<'_> {
         Ok(self.asked(handle.metadata()).await?.size.unwrap_or(0))
     }
 
-    async fn seal(&self, handle: &mut File, _path: &str, seal: Seal) -> Result<bool, FsError> {
+    async fn seal(&self, handle: &mut File, path: &str, seal: Seal) -> Result<Sealed, FsError> {
         // Owner (if allowed), then mode and times, on the handle (M3). Owner changes need privileges; that one may
         // fail. The owner first: the server clears set-uid and set-gid bits when it changes (SUDO_FILES_R1 M1).
         if let Some((uid, gid)) = seal.owner {
@@ -432,19 +493,15 @@ impl RemoteFs for SftpFs<'_> {
             o.gid = Some(gid);
             let _ = self.asked(handle.set_metadata(o)).await;
         }
-        let mut attrs = Metadata::empty();
-        attrs.mtime = seal.mtime;
-        attrs.atime = seal.mtime;
-        attrs.permissions = seal.mode.filter(|_| self.closes.get() != Closes::Never);
-        let set = (attrs.mtime.is_some() || attrs.permissions.is_some())
-            && self.asked(handle.set_metadata(attrs)).await.is_ok();
-        let times_set = set && seal.mtime.is_some();
+        let fixed = (self.fixed_modes.borrow()).contains(&crate::parent_remote(path));
+        let mode = seal.mode.filter(|_| !fixed);
+        let sealed = self.set_times_and_mode(handle, seal.mtime, mode).await?;
         // fsync@openssh.com where offered (russh-sftp skips it when not); a real fsync error fails the transfer.
         let synced = self.asked(handle.sync_all()).await;
         synced
             .map_err(|e| FsError::new(e.kind, format!("the server couldn't sync the file: {e}")))?;
         self.asked(handle.shutdown()).await?;
-        Ok(times_set)
+        Ok(sealed)
     }
 
     async fn abort(&self, handle: &mut File) {
@@ -562,6 +619,31 @@ mod tests {
     /// The machine's own `sftp-server` in a folder of its own: no SSH, no network.
     #[cfg(unix)]
     fn with_server(tag: &str, more: &str, work: impl AsyncFnOnce(&SftpFs<'_>, &std::path::Path)) {
+        with_moody_server(tag, more, |_, _, _| Mood::Does, work);
+    }
+
+    /// What a server makes of a request to change the attributes of an open file.
+    #[cfg(unix)]
+    #[derive(Clone, Copy, PartialEq)]
+    enum Mood {
+        Does,
+        Refuses,
+        /// Says that it did.
+        Pretends,
+    }
+    #[cfg(unix)]
+    const TIMES: u32 = 8;
+    #[cfg(unix)]
+    const MODE: u32 = 4;
+
+    /// Its `mood` goes by the file's path, by which attributes are to change ([`TIMES`], [`MODE`]), and by the mode.
+    #[cfg(unix)]
+    fn with_moody_server(
+        tag: &str,
+        more: &str,
+        mood: fn(&str, u32, u32) -> Mood,
+        work: impl AsyncFnOnce(&SftpFs<'_>, &std::path::Path),
+    ) {
         let Some(server) = [
             "/usr/libexec/sftp-server",
             "/usr/lib/openssh/sftp-server",
@@ -591,12 +673,166 @@ mod tests {
                 child.stdout.take().expect("stdout"),
                 child.stdin.take().expect("stdin"),
             );
-            let sftp = SftpSession::new(io).await.expect("sftp");
+            let (near, far) = tokio::io::duplex(1 << 20);
+            tokio::spawn(between(far, io, mood));
+            let sftp = SftpSession::new(near).await.expect("sftp");
             let transport = Transport::Local(server.into());
             let fs = SftpFs::new(&sftp, &transport, Arc::default());
             work(&fs, &dir).await;
         });
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Passes packets on, and answers the ones itself that the server isn't to see.
+    #[cfg(unix)]
+    async fn between(
+        client: tokio::io::DuplexStream,
+        server: impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Send + 'static,
+        mood: fn(&str, u32, u32) -> Mood,
+    ) {
+        use std::collections::HashMap;
+        use tokio::io::AsyncReadExt;
+        const OPEN: u8 = 3;
+        const FSETSTAT: u8 = 10;
+        const STATUS: u8 = 101;
+        const HANDLE: u8 = 102;
+        async fn packet(r: &mut (impl AsyncReadExt + Unpin)) -> std::io::Result<Vec<u8>> {
+            let mut p = vec![0; r.read_u32().await? as usize];
+            r.read_exact(&mut p).await?;
+            Ok(p)
+        }
+        async fn pass(w: &mut (impl AsyncWriteExt + Unpin), p: &[u8]) -> std::io::Result<()> {
+            w.write_all(&[&(p.len() as u32).to_be_bytes(), p].concat())
+                .await
+        }
+        let number =
+            |p: &[u8], at: usize| u32::from_be_bytes(p[at..at + 4].try_into().expect("four bytes"));
+        // The string after the request's number.
+        let text = |p: &[u8]| p[9..9 + number(p, 5) as usize].to_vec();
+        let (mut from_client, to_client) = tokio::io::split(client);
+        let (mut from_server, mut to_server) = tokio::io::split(server);
+        let to_client = tokio::sync::Mutex::new(to_client);
+        let asked = Mutex::new(HashMap::<u32, Vec<u8>>::new());
+        let open = Mutex::new(HashMap::<Vec<u8>, String>::new());
+        let there = async {
+            loop {
+                let p = packet(&mut from_client).await?;
+                if p[0] == OPEN {
+                    asked.lock().unwrap().insert(number(&p, 1), text(&p));
+                }
+                if p[0] == FSETSTAT {
+                    let handle = text(&p);
+                    let path = open.lock().unwrap()[&handle].clone();
+                    let at = 9 + handle.len();
+                    let what = number(&p, at);
+                    let mode = if what & MODE != 0 {
+                        number(&p, at + 4)
+                    } else {
+                        0
+                    };
+                    let mood = mood(&path, what, mode & 0o7777);
+                    if mood != Mood::Does {
+                        // 3: permission denied. No message, no language.
+                        let code = if mood == Mood::Refuses { 3u32 } else { 0 };
+                        let mut answer = vec![STATUS];
+                        answer.extend_from_slice(&p[1..5]);
+                        answer.extend_from_slice(&code.to_be_bytes());
+                        answer.extend_from_slice(&[0; 8]);
+                        pass(&mut *to_client.lock().await, &answer).await?;
+                        continue;
+                    }
+                }
+                pass(&mut to_server, &p).await?;
+            }
+            #[allow(unreachable_code)]
+            std::io::Result::Ok(())
+        };
+        let back = async {
+            loop {
+                let p = packet(&mut from_server).await?;
+                if p[0] == HANDLE
+                    && let Some(path) = asked.lock().unwrap().remove(&number(&p, 1))
+                {
+                    let path = String::from_utf8(path).expect("a name");
+                    open.lock().unwrap().insert(text(&p), path);
+                }
+                pass(&mut *to_client.lock().await, &p).await?;
+            }
+            #[allow(unreachable_code)]
+            std::io::Result::Ok(())
+        };
+        let _ = tokio::join!(there, back);
+    }
+
+    /// Creates `path`, writes it and seals it. Its mode while it was written, and at the end.
+    #[cfg(unix)]
+    async fn uploaded(fs: &SftpFs<'_>, path: &std::path::Path, mode: u32) -> (u32, u32, Sealed) {
+        let name = path.to_str().expect("name");
+        let mut f = fs.create_temp(name, Some(mode)).await.expect("create");
+        let meanwhile = mode_of(path);
+        f.write_all(b"text").await.expect("write");
+        let seal = Seal {
+            mode: Some(mode),
+            mtime: Some(1_500_000_000),
+            ..Seal::default()
+        };
+        let sealed = fs.seal(&mut f, name, seal).await.expect("seal");
+        assert_eq!(std::fs::read(path).expect("read"), b"text");
+        (meanwhile, mode_of(path), sealed)
+    }
+
+    /// Review 1.0.2 S2: a mounted folder that takes no modes, and then the ordinary one beside it.
+    #[cfg(unix)]
+    #[test]
+    fn one_folder_that_changes_no_modes_says_nothing_about_others() {
+        let mood = |path: &str, _, _| match path.contains("/mounted/") {
+            true => Mood::Refuses,
+            false => Mood::Does,
+        };
+        with_moody_server("mounted", "", mood, async |fs, dir| {
+            let (mounted, home) = (dir.join("mounted"), dir.join("home"));
+            for d in [&mounted, &home] {
+                std::fs::create_dir(d).expect("mkdir");
+            }
+            for name in ["first", "second"] {
+                // As the server makes it, umask 022, from the start: no later change would work.
+                let (meanwhile, end, sealed) = uploaded(fs, &mounted.join(name), 0o664).await;
+                assert_eq!((meanwhile, end), (0o644, 0o644), "{name}");
+                assert_eq!(sealed, Sealed::default(), "nothing to say about");
+                let (meanwhile, end, sealed) = uploaded(fs, &home.join(name), 0o664).await;
+                assert_eq!((meanwhile, end), (0o600, 0o664), "{name}");
+                assert!(sealed.times && !sealed.kept_private);
+            }
+        });
+    }
+
+    /// Review 1.0.2 S3.
+    #[cfg(unix)]
+    #[test]
+    fn a_mode_that_does_not_take_is_set_again_alone_or_told() {
+        let mood = |path: &str, what: u32, mode: u32| match path.rsplit('/').next() {
+            Some("together") if what == TIMES | MODE => Mood::Refuses,
+            Some("pretends") if what == TIMES | MODE => Mood::Pretends,
+            Some("no-times") if what & TIMES != 0 => Mood::Refuses,
+            Some("never" | "own") if what & MODE != 0 && mode != PRIVATE => Mood::Refuses,
+            _ => Mood::Does,
+        };
+        with_moody_server("alone", "", mood, async |fs, dir| {
+            let (_, end, sealed) = uploaded(fs, &dir.join("together"), 0o644).await;
+            assert_eq!((end, sealed.times), (0o644, true));
+            assert!(!sealed.kept_private);
+            let (_, end, sealed) = uploaded(fs, &dir.join("pretends"), 0o755).await;
+            assert_eq!((end, sealed.kept_private), (0o755, false));
+            let (_, end, sealed) = uploaded(fs, &dir.join("no-times"), 0o640).await;
+            assert_eq!((end, sealed.times), (0o640, false));
+            assert!(!sealed.kept_private);
+            let (_, end, sealed) = uploaded(fs, &dir.join("never"), 0o644).await;
+            assert_eq!((end, sealed.times), (0o600, true));
+            assert!(sealed.kept_private, "others should read it and can't");
+            // Nobody else should.
+            let (_, end, sealed) = uploaded(fs, &dir.join("own"), 0o700).await;
+            assert_eq!((end, sealed.kept_private), (0o600, false));
+        });
     }
 
     #[cfg(unix)]
@@ -645,7 +881,8 @@ mod tests {
                 let path = dir.join(name);
                 let name = path.to_str().expect("name");
                 let mut f = fs.create_temp(name, Some(mode)).await.expect("create");
-                assert_eq!((mode_of(&path), fs.closes.get()), (mode, Closes::Never));
+                assert_eq!(mode_of(&path), mode);
+                assert!(fs.fixed_modes.borrow().contains(dir.to_str().expect("dir")));
                 f.write_all(b"text").await.expect("write");
                 let seal = Seal {
                     mode: Some(mode),

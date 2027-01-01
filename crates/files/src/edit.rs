@@ -273,6 +273,7 @@ pub(crate) async fn download_edit<F: RemoteFs>(
     Ok(Done {
         continued: None,
         changed: false,
+        kept_private: false,
         at: local_file.display().to_string(),
         bytes: total,
         verified,
@@ -695,7 +696,7 @@ async fn upload_snapshot<F: RemoteFs>(
         .await
         .map_err(|e| e.to_string())?;
     let (part, mut dst) = create_remote_part(fs, &dir, &basename(target), mode).await?;
-    let result: Result<(Verified, Commit, EditBaseline), Stop> = async {
+    let result: Result<(Verified, Commit, EditBaseline, bool), Stop> = async {
         let mut hasher = sha2::Sha256::new();
         let done = pump(ctx, &mut src, &mut dst, id, name, total, Some(&mut hasher), true).await?;
         drain(ctx, &mut dst, id).await?;
@@ -711,7 +712,7 @@ async fn upload_snapshot<F: RemoteFs>(
             mode,
             owner,
         };
-        let times_set = fs
+        let sealed = fs
             .seal(&mut dst, &part, seal)
             .await
             .map_err(|e| e.to_string())?;
@@ -720,7 +721,7 @@ async fn upload_snapshot<F: RemoteFs>(
         if !m.is_regular() || m.size.unwrap_or(0) != total {
             return Err("the temporary file changed on the server; nothing was replaced".into());
         }
-        if times_set
+        if sealed.times
             && let (Some(got), Some(want)) = (m.mtime, snapshot.mtime)
             && got.abs_diff(want) > 2
         {
@@ -784,16 +785,17 @@ async fn upload_snapshot<F: RemoteFs>(
                 // Appeared in the instant before a no-clobber commit: check again (it asks).
                 Err(e) if e.appeared && attempt < 3 => continue,
                 Err(e) => return Err(e.into()),
-                Ok(commit) => return Ok((verified, commit, next)),
+                Ok(commit) => return Ok((verified, commit, next, sealed.kept_private)),
             }
         }
         unreachable!("the loop returns")
     }
     .await;
     match result {
-        Ok((verified, commit, next)) => Ok(Done {
+        Ok((verified, commit, next, kept_private)) => Ok(Done {
             continued: None,
             changed: false,
+            kept_private,
             at: target.clone(),
             bytes: total,
             verified,

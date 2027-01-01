@@ -254,6 +254,15 @@ pub(crate) struct Seal {
     pub owner: Option<(u32, u32)>,
 }
 
+/// What the server made of a [`Seal`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct Sealed {
+    /// The times are set.
+    pub times: bool,
+    /// The file was made for its owner only and stays so: the server refused the mode it should get.
+    pub kept_private: bool,
+}
+
 /// What a staged upload may do when it is committed.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Onto<'a> {
@@ -370,13 +379,13 @@ pub(crate) trait RemoteFs {
     /// After the last byte was written and flushed: the size the server reports for what this handle wrote.
     async fn finish(&self, handle: &mut Self::Handle) -> Result<u64, FsError>;
     /// Applies times, mode and owner (owner may fail silently: it needs privileges), makes the data durable and
-    /// closes the handle. `Ok(true)` when the modification time was set.
+    /// closes the handle.
     async fn seal(
         &self,
         handle: &mut Self::Handle,
         path: &str,
         seal: Seal,
-    ) -> Result<bool, FsError>;
+    ) -> Result<Sealed, FsError>;
     /// Stops writing (error or cancel). Never removes anything: cleanup is the caller's.
     async fn abort(&self, handle: &mut Self::Handle);
 

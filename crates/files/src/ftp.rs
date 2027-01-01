@@ -25,7 +25,7 @@ use crate::FtpStop;
 use crate::ftp_signin::{self, FtpVault};
 use crate::remote::{
     Caps, DirEntry, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit,
-    NotShown, RemoteFs, Seal,
+    NotShown, RemoteFs, Seal, Sealed,
 };
 use myxterm_ftp::{Config, Credentials, EntryKind, Error, Modified, Session};
 use std::future::Future;
@@ -605,15 +605,23 @@ impl RemoteFs for FtpFs {
             .ok_or_else(|| FsError::other(format!("{}: the server reports no size", handle.path)))
     }
 
-    async fn seal(&self, handle: &mut FtpWriter, path: &str, seal: Seal) -> Result<bool, FsError> {
+    async fn seal(
+        &self,
+        handle: &mut FtpWriter,
+        path: &str,
+        seal: Seal,
+    ) -> Result<Sealed, FsError> {
         handle.end().await.map_err(FsError::other)?;
         // Mode and owner: no SITE CHMOD/CHOWN in the client (time not preserved is reported by the caller).
         let Some(mtime) = seal.mtime.filter(|_| self.caps.set_mtime) else {
-            return Ok(false);
+            return Ok(Sealed::default());
         };
         let mut c = self.conn.lock().await;
         let s = c.get().await?;
-        Ok(s.mfmt(path.as_bytes(), i64::from(mtime)).await.is_ok())
+        Ok(Sealed {
+            times: s.mfmt(path.as_bytes(), i64::from(mtime)).await.is_ok(),
+            kept_private: false,
+        })
     }
 
     async fn abort(&self, handle: &mut FtpWriter) {

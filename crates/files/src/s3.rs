@@ -18,7 +18,7 @@
 
 use crate::remote::{
     Caps, DirEntry, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit,
-    NotShown, Onto, RemoteFs, Seal, StageEnd, StageError, Staged,
+    NotShown, Onto, RemoteFs, Seal, Sealed, StageEnd, StageError, Staged,
 };
 use crate::s3_signin::S3Stop;
 use crate::{Event, UnfinishedUpload, UploadState, content_type};
@@ -742,7 +742,7 @@ impl RemoteFs for S3Fs<'_> {
         _handle: &mut S3Writer,
         _path: &str,
         _seal: Seal,
-    ) -> Result<bool, FsError> {
+    ) -> Result<Sealed, FsError> {
         no_temporary_files()
     }
 

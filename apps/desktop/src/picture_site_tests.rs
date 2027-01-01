@@ -1057,6 +1057,7 @@ fn queue(s: &mut Stage) -> Entity<FileConn> {
                     source: Default::default(),
                     continued: None,
                     changed: false,
+                    kept_private: false,
                 },
                 cx,
             );

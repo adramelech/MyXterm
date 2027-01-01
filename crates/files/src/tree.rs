@@ -1202,6 +1202,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     verified,
                     commit,
                     edit: Some(baseline),
+                    kept_private,
                     ..
                 }) => Event::EditUploaded {
                     id,
@@ -1209,6 +1210,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     baseline,
                     verified,
                     commit,
+                    kept_private,
                 },
                 Ok(done) => {
                     let source = if t.mode() == Mode::Move {
@@ -1226,6 +1228,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                         source,
                         continued: done.continued,
                         changed: done.changed,
+                        kept_private: done.kept_private,
                     }
                 }
                 Err(Stop::Cancelled) => Event::TransferCancelled { id, name },
@@ -1276,6 +1279,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     }
                     _ => {}
                 }
+                tree.summary.kept_private += u64::from(done.kept_private);
                 if done.changed {
                     tree.changed(&t, done.bytes);
                 } else if done.bytes > batch::MAX_FILE && tree.mode == Mode::Copy {

@@ -735,6 +735,7 @@ impl<F: RemoteFs> Run<'_, F> {
             edit: None,
             continued: None,
             changed: false,
+            kept_private: false,
         }
     }
 
