@@ -5462,6 +5462,11 @@ src = "is a hidden file"
 tgt = "это скрытый файл"
 draft = "machine"
 
+[msg.2ac1fa921959a695]
+src = "only its owner can read it: the server refused to set its permissions · {note}"
+tgt = "прочитать его может только владелец: сервер отказался установить права · {note}"
+draft = "machine"
+
 [msg.2add2fa490013b74]
 ctx = "session details"
 src = "Sessions"
@@ -9392,6 +9397,11 @@ draft = "machine"
 [msg.494c080cc5a86f36]
 src = "{state}; waited {time} for an answer here"
 tgt = "{state}; ожидание ответа здесь: {time}"
+draft = "machine"
+
+[msg.494db512c975178f]
+src = "No new version is announced right now"
+tgt = "Сейчас нет сообщения о новой версии"
 draft = "machine"
 
 [msg.4951b64bd2248f3d]
@@ -25394,6 +25404,14 @@ src = "Environment variables"
 tgt = "Переменные окружения"
 draft = "machine"
 
+[msg.c714b8c781706658]
+src_one = "{n} file can be read only by its owner: the server refused to set its permissions"
+src_other = "{n} files can be read only by their owner: the server refused to set their permissions"
+tgt_one = "{n} файл может прочитать только владелец: сервер отказался установить права"
+tgt_few = "{n} файла может прочитать только владелец: сервер отказался установить права"
+tgt_many = "{n} файлов может прочитать только владелец: сервер отказался установить права"
+draft = "machine"
+
 [msg.c72b5d4cfd1fae89]
 src = "Import from a CSV table…"
 tgt = "Импорт из таблицы CSV…"
@@ -31044,6 +31062,11 @@ draft = "machine"
 [msg.f0fb2200c992d388]
 src = "Compose text opens on a terminal tab."
 tgt = "«Набрать текст» открывается на вкладке терминала."
+draft = "machine"
+
+[msg.f1043e7e0d125a84]
+src = "Go to the update window"
+tgt = "К окну обновления"
 draft = "machine"
 
 [msg.f109338cfee0a649]

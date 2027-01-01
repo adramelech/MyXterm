@@ -5480,6 +5480,11 @@ src = "is a hidden file"
 tgt = "est un fichier masqué"
 draft = "machine"
 
+[msg.2ac1fa921959a695]
+src = "only its owner can read it: the server refused to set its permissions · {note}"
+tgt = "seul son propriétaire peut le lire : le serveur a refusé de définir ses permissions · {note}"
+draft = "machine"
+
 [msg.2add2fa490013b74]
 ctx = "session details"
 src = "Sessions"
@@ -9410,6 +9415,11 @@ draft = "machine"
 [msg.494c080cc5a86f36]
 src = "{state}; waited {time} for an answer here"
 tgt = "{state} ; {time} d’attente d’une réponse ici"
+draft = "machine"
+
+[msg.494db512c975178f]
+src = "No new version is announced right now"
+tgt = "Aucune nouvelle version n’est annoncée pour l’instant"
 draft = "machine"
 
 [msg.4951b64bd2248f3d]
@@ -25412,6 +25422,14 @@ src = "Environment variables"
 tgt = "Variables d’environnement"
 draft = "machine"
 
+[msg.c714b8c781706658]
+src_one = "{n} file can be read only by its owner: the server refused to set its permissions"
+src_other = "{n} files can be read only by their owner: the server refused to set their permissions"
+tgt_one = "{n} fichier n’est lisible que par son propriétaire : le serveur a refusé de définir ses permissions"
+tgt_many = "{n} fichiers ne sont lisibles que par leur propriétaire : le serveur a refusé de définir leurs permissions"
+tgt_other = "{n} fichiers ne sont lisibles que par leur propriétaire : le serveur a refusé de définir leurs permissions"
+draft = "machine"
+
 [msg.c72b5d4cfd1fae89]
 src = "Import from a CSV table…"
 tgt = "Importer un tableau CSV…"
@@ -31062,6 +31080,11 @@ draft = "machine"
 [msg.f0fb2200c992d388]
 src = "Compose text opens on a terminal tab."
 tgt = "« Rédiger un texte » s’ouvre dans un onglet de terminal."
+draft = "machine"
+
+[msg.f1043e7e0d125a84]
+src = "Go to the update window"
+tgt = "Aller à la fenêtre de mise à jour"
 draft = "machine"
 
 [msg.f109338cfee0a649]

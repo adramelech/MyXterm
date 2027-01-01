@@ -5355,6 +5355,11 @@ kind = "plain"
 src = "is a hidden file"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.2ac1fa921959a695]
+kind = "plain"
+src = "only its owner can read it: the server refused to set its permissions · {note}"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.2add2fa490013b74]
 kind = "plain"
 ctx = "session details"
@@ -9207,6 +9212,11 @@ files = ["apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "{state}; waited {time} for an answer here"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.494db512c975178f]
+kind = "plain"
+src = "No new version is announced right now"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.4951b64bd2248f3d]
 kind = "button"
@@ -24909,6 +24919,12 @@ kind = "plain"
 src = "Environment variables"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.c714b8c781706658]
+kind = "plain"
+src_one = "{n} file can be read only by its owner: the server refused to set its permissions"
+src_other = "{n} files can be read only by their owner: the server refused to set their permissions"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.c72b5d4cfd1fae89]
 kind = "plain"
 src = "Import from a CSV table…"
@@ -30454,6 +30470,11 @@ files = ["apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 src = "Compose text opens on a terminal tab."
 files = ["apps/desktop/src/paste_history.rs"]
+
+[msg.f1043e7e0d125a84]
+kind = "plain"
+src = "Go to the update window"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.f109338cfee0a649]
 kind = "plain"

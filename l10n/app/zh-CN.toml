@@ -5362,6 +5362,11 @@ src = "is a hidden file"
 tgt = "是隐藏文件"
 draft = "machine"
 
+[msg.2ac1fa921959a695]
+src = "only its owner can read it: the server refused to set its permissions · {note}"
+tgt = "只有所有者可以读取：服务器拒绝设置权限 · {note}"
+draft = "machine"
+
 [msg.2add2fa490013b74]
 ctx = "session details"
 src = "Sessions"
@@ -9212,6 +9217,11 @@ draft = "machine"
 [msg.494c080cc5a86f36]
 src = "{state}; waited {time} for an answer here"
 tgt = "{state}；在此等待回答 {time}"
+draft = "machine"
+
+[msg.494db512c975178f]
+src = "No new version is announced right now"
+tgt = "当前没有新版本通知"
 draft = "machine"
 
 [msg.4951b64bd2248f3d]
@@ -24906,6 +24916,12 @@ src = "Environment variables"
 tgt = "环境变量"
 draft = "machine"
 
+[msg.c714b8c781706658]
+src_one = "{n} file can be read only by its owner: the server refused to set its permissions"
+src_other = "{n} files can be read only by their owner: the server refused to set their permissions"
+tgt_other = "{n} 个文件只有所有者可以读取：服务器拒绝设置权限"
+draft = "machine"
+
 [msg.c72b5d4cfd1fae89]
 src = "Import from a CSV table…"
 tgt = "从 CSV 表格导入…"
@@ -30448,6 +30464,11 @@ draft = "machine"
 [msg.f0fb2200c992d388]
 src = "Compose text opens on a terminal tab."
 tgt = "“撰写文本”在终端标签页中打开。"
+draft = "machine"
+
+[msg.f1043e7e0d125a84]
+src = "Go to the update window"
+tgt = "转到更新窗口"
 draft = "machine"
 
 [msg.f109338cfee0a649]
