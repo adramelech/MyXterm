@@ -460,6 +460,8 @@ pub struct VncView {
     plain_ok: bool,
     /// The tick on a Mac's card, for the question that is shown and no other (review MAC_SIGN_IN_HYPERV_R1, A-M1).
     mac_ok: bool,
+    /// [`policy::MAC_ACCOUNT_OFFERED`]; the tests of that way set it.
+    mac_account: bool,
     /// This attempt came from "Connect without TLS…": no record is written and the card has no tick (review
     /// VNC-VIEW-R1 M3). Cleared by a new attempt.
     no_record: bool,
@@ -748,6 +750,7 @@ impl VncView {
             record: None,
             plain_ok: false,
             mac_ok: false,
+            mac_account: policy::MAC_ACCOUNT_OFFERED,
             no_record: false,
             verified: None,
             larger_once: false,
@@ -1692,6 +1695,7 @@ impl VncView {
             self.entry.desktop.require_tls,
             record,
             pin.is_some(),
+            self.mac_account,
         );
         // A console has a password of its own and nothing else: a server that offers less is not the one that was asked.
         let allowed = match self.screen {
@@ -3447,6 +3451,9 @@ impl VncView {
             .child(chrome::note(
                 match self.prod {
                     true => tr!("On PROD this is asked each time."),
+                    false if self.via.is_some() => tr!(
+                        "MyXterm keeps this for the SSH session and this address, not for the computer: if the SSH session leads to another one, you aren't asked again."
+                    ),
                     false => tr!(
                         "MyXterm keeps this for the address, not for the computer: if another one gets the address, you aren't asked again."
                     ),
@@ -5826,6 +5833,7 @@ mod tests {
     fn a_tick_of_another_card_is_none_on_a_macs(cx: &mut TestAppContext) {
         let lab = Lab::new("mac-tick");
         let (vnc, cx) = view(cx, &lab, entry(false));
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.mac_account = true));
         show(&vnc, cx, true);
         // The Continue button, by the keyboard: a restart needs the window.
         let press = |cx: &mut VisualTestContext| {
@@ -5878,6 +5886,7 @@ mod tests {
         for prod in [false, true] {
             let lab = Lab::new(if prod { "mac-ssh-prod" } else { "mac-ssh" });
             let (vnc, cx) = view(cx, &lab, entry(false));
+            cx.update(|_, cx| vnc.update(cx, |v, _| v.mac_account = true));
             show(&vnc, cx, true);
             cx.update(|_, cx| {
                 vnc.update(cx, |v, _| {
@@ -5909,12 +5918,24 @@ mod tests {
         }
     }
 
+    /// Review REMOTE_DESKTOPS_2_R2, R2-M1: until a real Mac has shown a picture, no attempt allows a Mac's account, with a
+    /// user name in the session or without.
+    #[gpui::test]
+    fn no_attempt_allows_a_mac_account_yet(cx: &mut TestAppContext) {
+        let lab = Lab::new("mac-off");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.dialled(), 1);
+        assert_eq!(lab.request(0).allowed, allowed::ALL & !allowed::MAC_ACCOUNT);
+    }
+
     /// A Mac's account goes out only after the tick, and the tick is for this address. Cancel is the first button.
     #[gpui::test]
     fn a_mac_gets_no_password_before_the_tick(cx: &mut TestAppContext) {
         let lab = Lab::new("mac");
         let agreed = |lab: &Lab| mac_agreed(&lab.records(), None, "192.0.2.20", VNC_PORT);
         let (vnc, cx) = view(cx, &lab, entry(false));
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.mac_account = true));
         show(&vnc, cx, true);
         let h = lab.helper(0);
         feed(&h, &vnc, cx, [offer(security::APPLE_DH, &[30, 2])]);
@@ -5968,6 +5989,7 @@ mod tests {
         let lab = Lab::new("mac-plain");
         lab.record(Word::PlainOk);
         let (vnc, cx) = view(cx, &lab, entry(false));
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.mac_account = true));
         show(&vnc, cx, true);
         feed(&lab.helper(0), &vnc, cx, [offer(security::APPLE_DH, &[30])]);
         assert!(matches!(phase(&vnc, cx), Phase::Unencrypted));

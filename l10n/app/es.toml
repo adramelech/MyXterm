@@ -25115,6 +25115,11 @@ src = "Confirm & connect"
 tgt = "Confirmar y conectar"
 draft = "machine"
 
+[msg.c109d0f84e6d9a7b]
+src = "MyXterm keeps this for the SSH session and this address, not for the computer: if the SSH session leads to another one, you aren't asked again."
+tgt = "MyXterm lo recuerda para la sesión SSH y esta dirección, no para el equipo: si la sesión SSH lleva a otro, no se vuelve a preguntar."
+draft = "machine"
+
 [msg.c10cc803bb13284f]
 src = "the saved session now points to {now} (this tab was {was}); open it from Hosts to connect there"
 tgt = "la sesión guardada ahora apunta a {now} (esta pestaña era {was}); ábrala desde Hosts para conectarse allí"

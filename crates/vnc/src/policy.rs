@@ -79,15 +79,22 @@ impl Narrowed {
     }
 }
 
+/// Whether a Mac may be given the name and password of an account (security type 30, PROTO-109). **Off**: a real Mac accepted
+/// the sign-in, but none has shown a picture yet, and nobody should give that password away for nothing (review
+/// REMOTE_DESKTOPS_2_R2, R2-M1). True only once hand test A1 has shown a real Mac's screen; `docs/user/VNC.md`, `CHANGELOG.md`
+/// and PROTO-109 in `docs/features.toml` change with it.
+pub const MAC_ACCOUNT_OFFERED: bool = false;
+
 /// The [`allowed`] bits for one attempt and the reasons they are narrowed. The only place the request's set is
 /// computed: PROD (unless the path is a loopback literal through a tunnel), Require TLS, a `tls` record and a pin
-/// each make it TLS-only.
+/// each make it TLS-only. `mac_account`: [`MAC_ACCOUNT_OFFERED`]; only the tests of that way say true.
 pub fn allowed_for(
     prod: bool,
     path: Path,
     require_tls: bool,
     record: Option<Word>,
     pinned: bool,
+    mac_account: bool,
 ) -> (u32, Narrowed) {
     let n = Narrowed {
         prod: prod_needs_tls(prod, path),
@@ -95,7 +102,11 @@ pub fn allowed_for(
         tls_seen: record == Some(Word::Tls),
         pinned,
     };
-    let bits = if n.any() { allowed::TLS } else { allowed::ALL };
+    let bits = match (n.any(), mac_account) {
+        (true, _) => allowed::TLS,
+        (false, true) => allowed::ALL,
+        (false, false) => allowed::ALL & !allowed::MAC_ACCOUNT,
+    };
     (bits, n)
 }
 
@@ -256,8 +267,18 @@ pub const PROD_WAY_OUT: &str = "To use this server: turn on TLS (VeNCrypt with a
                                 another way to open it in Edit session.";
 
 /// The same for a Mac, whose Screen Sharing has no TLS.
-pub const PROD_WAY_OUT_MAC: &str = "To use this Mac: turn on Remote Login on it, save an SSH session to it, and let this \
-                                    session go through that one with the host 127.0.0.1.";
+pub const PROD_WAY_OUT_MAC: &str = if MAC_ACCOUNT_OFFERED {
+    "To use this Mac: turn on Remote Login on it, save an SSH session to it, and let this session go through that one with the \
+     host 127.0.0.1."
+} else {
+    "To use this Mac: turn on Remote Login on it, save an SSH session to it, and let this session go through that one with the \
+     host 127.0.0.1. Set a VNC password on the Mac as well."
+};
+
+/// For a Mac that offers only its own sign-ins. The Mac's own words for its setting.
+const MAC_NEEDS_VNC_PASSWORD: &str = "On the Mac, turn on \u{201c}VNC viewers may control screen with password\u{201d} \
+                                      (System Settings > General > Sharing > Screen Sharing), or use its own Screen \
+                                      Sharing app.";
 
 /// The policy refusal for a choice-less server, worded by the strongest reason.
 fn policy_card(ctx: &Context, what: String) -> Card {
@@ -424,14 +445,16 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                     format!("The server offers no TLS (RFB 3.{minor}, offers: {offered})."),
                 )
             } else {
-                ended(
-                    "Security not supported",
-                    format!(
-                        "The server offers only security MyXterm does not support yet (RFB 3.{minor}, offers: \
-                         {offered})."
-                    ),
-                    &[Close, SystemClient],
-                )
+                let mut body = format!(
+                    "The server offers only security MyXterm does not support yet (RFB 3.{minor}, offers: {offered})."
+                );
+                if kind == FailKind::NoAllowedType
+                    && offered_bits(numbers).contains(security::APPLE_DH)
+                {
+                    body.push(' ');
+                    body.push_str(MAC_NEEDS_VNC_PASSWORD);
+                }
+                ended("Security not supported", body, &[Close, SystemClient])
             }
         }
         FailKind::VeNCryptNoX509 | FailKind::VeNCryptNotStarted => {
@@ -901,13 +924,13 @@ mod tests {
     fn the_allowed_set_names_every_reason() {
         let d = Path::Direct;
         assert_eq!(
-            allowed_for(false, d, false, None, false),
+            allowed_for(false, d, false, None, false, true),
             (allowed::ALL, Narrowed::default())
         );
-        let (bits, n) = allowed_for(true, d, false, None, false);
+        let (bits, n) = allowed_for(true, d, false, None, false, true);
         assert_eq!(bits, allowed::TLS);
         assert!(n.prod && !n.had_tls());
-        let (bits, n) = allowed_for(true, Path::TunnelLoopback, false, None, false);
+        let (bits, n) = allowed_for(true, Path::TunnelLoopback, false, None, false, true);
         assert_eq!(
             bits,
             allowed::ALL,
@@ -915,19 +938,22 @@ mod tests {
         );
         assert!(!n.any());
         for path in [Path::TunnelSameHost, Path::TunnelOnward] {
-            let (bits, n) = allowed_for(true, path, false, None, false);
+            let (bits, n) = allowed_for(true, path, false, None, false, true);
             assert_eq!(bits, allowed::TLS, "PROD past the SSH server: {path:?}");
             assert!(n.prod);
         }
-        assert_eq!(allowed_for(false, d, true, None, false).0, allowed::TLS);
-        let (bits, n) = allowed_for(false, d, false, Some(Word::Tls), false);
+        assert_eq!(
+            allowed_for(false, d, true, None, false, true).0,
+            allowed::TLS
+        );
+        let (bits, n) = allowed_for(false, d, false, Some(Word::Tls), false, true);
         assert_eq!(bits, allowed::TLS);
         assert!(n.tls_seen && n.had_tls());
         assert_eq!(
-            allowed_for(false, d, false, Some(Word::PlainOk), false).0,
+            allowed_for(false, d, false, Some(Word::PlainOk), false, true).0,
             allowed::ALL
         );
-        let (bits, n) = allowed_for(false, d, false, None, true);
+        let (bits, n) = allowed_for(false, d, false, None, true, true);
         assert_eq!(bits, allowed::TLS);
         assert!(n.pinned && n.had_tls());
     }
@@ -941,7 +967,8 @@ mod tests {
                 for require_tls in [false, true] {
                     for record in [None, Some(Word::PlainOk), Some(Word::Tls)] {
                         for pinned in [false, true] {
-                            let (bits, n) = allowed_for(prod, path, require_tls, record, pinned);
+                            let (bits, n) =
+                                allowed_for(prod, path, require_tls, record, pinned, true);
                             let prod_reason = prod && path != Path::TunnelLoopback;
                             let want = Narrowed {
                                 prod: prod_reason,
@@ -1430,7 +1457,7 @@ mod tests {
         assert!(mac_account_asks(true, false) && mac_account_asks(true, true));
         for path in PATHS {
             let own = path == Path::TunnelLoopback;
-            let bits = |prod, tls, word| allowed_for(prod, path, tls, word, false).0;
+            let bits = |prod, tls, word| allowed_for(prod, path, tls, word, false, true).0;
             assert_eq!(bits(true, false, None) & allowed::MAC_ACCOUNT != 0, own);
             assert_ne!(bits(false, false, None) & allowed::MAC_ACCOUNT, 0);
             assert_eq!(bits(false, true, None) & allowed::MAC_ACCOUNT, 0);
@@ -1439,6 +1466,32 @@ mod tests {
                 0
             );
         }
+    }
+
+    /// Review REMOTE_DESKTOPS_2_R2, R2-M1: as long as no real Mac has shown a picture, no attempt may give it an account.
+    #[test]
+    fn a_mac_account_is_not_offered_yet() {
+        const { assert!(!MAC_ACCOUNT_OFFERED) };
+        for path in PATHS {
+            for prod in [false, true] {
+                for record in [None, Some(Word::PlainOk), Some(Word::MacAccount)] {
+                    let (on, n) = allowed_for(prod, path, false, record, false, true);
+                    let (off, same) =
+                        allowed_for(prod, path, false, record, false, MAC_ACCOUNT_OFFERED);
+                    assert_eq!(off & allowed::MAC_ACCOUNT, 0, "{prod} {path:?} {record:?}");
+                    assert_eq!(off, on & !allowed::MAC_ACCOUNT, "nothing else changes");
+                    assert_eq!(n, same);
+                }
+            }
+        }
+        // The card of a Mac that offers nothing else names the way that is there.
+        let c = card_for(
+            FailKind::NoAllowedType,
+            &no_allowed(8, &[30, 33, 36, 35]),
+            &ctx(false, Narrowed::default()),
+        );
+        assert!(c.body.contains("VNC viewers may control"), "{}", c.body);
+        assert!(PROD_WAY_OUT_MAC.contains("VNC password"));
     }
 
     #[test]

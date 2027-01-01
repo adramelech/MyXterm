@@ -24625,6 +24625,11 @@ src = "Confirm & connect"
 tgt = "确认并连接"
 draft = "machine"
 
+[msg.c109d0f84e6d9a7b]
+src = "MyXterm keeps this for the SSH session and this address, not for the computer: if the SSH session leads to another one, you aren't asked again."
+tgt = "MyXterm 是针对此 SSH 会话和此地址记住这一选择，而不是针对计算机：如果该 SSH 会话连到另一台计算机，不会再次询问。"
+draft = "machine"
+
 [msg.c10cc803bb13284f]
 src = "the saved session now points to {now} (this tab was {was}); open it from Hosts to connect there"
 tgt = "已保存的会话现在指向 {now}（此标签页原为 {was}）；请从“主机”打开它以连接到新地址"

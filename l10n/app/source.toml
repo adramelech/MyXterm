@@ -24628,6 +24628,11 @@ kind = "button"
 src = "Confirm & connect"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.c109d0f84e6d9a7b]
+kind = "plain"
+src = "MyXterm keeps this for the SSH session and this address, not for the computer: if the SSH session leads to another one, you aren't asked again."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.c10cc803bb13284f]
 kind = "plain"
 src = "the saved session now points to {now} (this tab was {was}); open it from Hosts to connect there"

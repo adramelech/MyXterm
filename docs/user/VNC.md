@@ -51,39 +51,16 @@ desktop doesn't lock. No keys are sent, and nothing in **View only**. The strip 
 
 ## The screen of a Mac (Screen Sharing)
 
-There are two ways to sign in.
-
-### With an account of the Mac
-
-**Only partly tried:** a Mac with macOS 15.8 let accounts in and refused a wrong password, but that
-was a virtual Mac in a test, and no picture came. Nobody has worked on a Mac this way yet. If it fails, use a VNC password (below)
-or the Mac's own Screen Sharing.
-
-If the VNC session has a user name, or if the Mac offers nothing else, MyXterm asks for the name and password of an account of
-the Mac. On the Mac: System Settings >
-General > Sharing > **Screen Sharing**, and the account under "Allow access for".
-
-**The Mac receives your password itself, and nothing in this method of Apple's proves that it is your Mac.** Whoever answers at
-that address gets the password, which is mostly also the one for `sudo` and the keychain, and the picture and everything you
-type cross the network without encryption. So:
-
-- **Go through SSH.** Turn on **Remote Login** on the Mac, save an SSH session to it, and choose it in the VNC session under
-  **Connect** ("Tunnel through a saved SSH session…"), with `127.0.0.1` as the host. Then nobody on the network can read the
-  password or the screen. SSH proves the computer, not the program: if other people have accounts on it, one of them could
-  listen on that port in place of Screen Sharing.
-- Either way MyXterm shows a card that names what can go wrong, and goes on only when you tick it. The tick is kept for that
-  address and port, not for the computer: if another one gets the address, you aren't asked again. "Forget TLS record…" takes
-  it back. A session marked PROD signs in this way through SSH only, and is asked each time.
-
-MyXterm doesn't store this password and doesn't repeat a refused sign-in: macOS slows down and locks accounts.
-
-### With a VNC password
+MyXterm signs in with a VNC password. It doesn't sign in with the name and password of an account of the Mac; for that, use the
+Mac's own Screen Sharing app.
 
 1. System Settings > General > Sharing > Screen Sharing (or Remote Management) > the **i** button.
 2. Turn on **VNC viewers may control screen with password** and set a password. VNC looks at its first 8 characters only.
 3. In MyXterm: a VNC session with the Mac's address, port 5900, and no user name.
 
-This way the password is protected weakly and the picture is not encrypted. Outside your own network, go through SSH as above.
+The password is protected weakly and the picture is not encrypted. Outside your own network, go through SSH: turn on **Remote
+Login** on the Mac, save an SSH session to it, and choose it in the VNC session under **Connect** ("Tunnel through a saved SSH
+session…"), with `127.0.0.1` as the host. A PROD session goes through SSH only.
 
 ## Virtual machines with a SPICE screen
 
@@ -97,6 +74,6 @@ start it. It gets the address and nothing else, never a password.
 
 ## Tried so far
 
-Clipboard, sizes, JPEG, keep-alive and the sign-in with a Mac account: automatic tests on macOS against a test server only. Nobody has tried them with a
+Clipboard, sizes, JPEG and keep-alive: automatic tests on macOS against a test server only. Nobody has tried them with a
 real TurboVNC, TigerVNC, x11vnc or macOS yet, nor on Windows and Linux. If something doesn't work, please open an issue with
 the name and version of the server.

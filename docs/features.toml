@@ -3810,7 +3810,7 @@ tier = "P2"
 status = "in_progress"
 test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "2026-12-31: not proven until a real Mac was tried by hand. The sign-in was accepted by macOS 15.8.3 on a runner of GitHub (an administrator and an ordinary account, Screen Sharing and Remote Management; a wrong password refused; the recorded exchange is a test), but no picture came: the Mac ended the connection half a second after it, before our first message, why isn't known. The VNC tab can sign in with a Mac account (security type 30, Diffie-Hellman and AES), through an SSH session or after a tick; PROD only through SSH; the password is not stored. Fixed numbers from an independent calculation too. Not done: the encrypted types of newer macOS, which Apple does not document."
+notes = "2027-01-02: switched off (`MAC_ACCOUNT_OFFERED` in crates/vnc/src/policy.rs, review REMOTE_DESKTOPS_2_R2) until a real Mac has shown its screen; nothing of it can be reached in the app. Built and tested: the sign-in with a Mac account (security type 30), its card, PROD only through SSH. macOS 15.8.3 on a runner of GitHub accepted it and refused a wrong password (the recorded exchange is a test), but no picture came: the Mac ended the connection half a second later, before our first message. Found in our engine: it filled 33 MB of memory before that message; that is gone, whether it was the cause isn't known. Next: scripts/ci/mac-sign-in-trial.sh tells silence, missing screen recording permission and another account at the screen apart; then hand test A1. Not done: the encrypted types of newer macOS, which Apple does not document."
 
 [[feature]]
 id = "PROTO-110"
