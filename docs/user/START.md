@@ -41,6 +41,10 @@ list of changes:
   on it opens the **Updates** tab.
 - **Skip this version** hides the mark, too. A security update can only be muted for 7 days.
 
+The window never covers a tab with a PROD session; it waits until you go to another tab. In a terminal your keys still go to
+the terminal: **Go to the update window** in the command palette moves the keyboard to the window, where Tab and Enter press
+its buttons.
+
 What you type goes on to your terminal while the window is open. It waits while MyXterm asks you something else. **Updates** in
 the search box opens the tab where you can look yourself, change how often MyXterm looks, or turn it off.
 

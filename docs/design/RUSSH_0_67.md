@@ -111,4 +111,5 @@ forces one after another can still slow the other tabs down (not measured).
 
 ## Limits of this check
 
-Windows and Linux builds and tests run in CI only. Servers other than the test fixture were not tried with this version.
+Real servers were tried on 2 January 2027, among them OpenSSH 10.0 and 7.4, Dropbear 2025.89 and 2016.74 and a jump host, with new
+keys every megabyte: `docs/testing/RELEASE_1_0_2_HAND_TESTS.md`, with what is still open. The Windows build was tested in CI only.

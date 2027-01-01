@@ -7160,7 +7160,7 @@ notes = "The limit for reaching a server (15 s) also covered the whole sign-in. 
 [[bug]]
 id = "BUG-312"
 title = "X11 forwarding, untrusted: a remote program gets full rights after the desktop's X server was started again"
-source = "Found while the X server for macOS was tested: a private XWayland on Rocky Linux 9 gave full rights to a program with an unknown cookie (2026-12-27). With a real restart the old limited cookie gave full rights as well, also through the system's ssh -X (2026-12-28). MyXterm itself was not run by hand in that sequence."
+source = "Found while the X server for macOS was tested: a private XWayland on Rocky Linux 9 gave full rights to a program with an unknown cookie (2026-12-27). With a real restart the old limited cookie gave full rights as well, also through the system's ssh -X (2026-12-28). MyXterm's engine was run against a real sshd and an Xvfb that was ended and started again (2027-01-02, tests x11_e2e); the whole program on a Wayland desktop was not."
 report_date = "2026-12-27"
 affected_version = "0.1.0 to 1.0.1"
 verification = "confirmed"
