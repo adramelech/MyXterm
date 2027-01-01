@@ -29,7 +29,7 @@ pub(crate) fn privacy() -> &'static str {
 }
 
 /// Commands that need another program, or that the App Store does itself.
-const NOT_IN_STORE: [&str; 10] = [
+const NOT_IN_STORE: [&str; 11] = [
     "a-local",
     "a-external-tools",
     "a-desktop-shortcut",
@@ -38,6 +38,7 @@ const NOT_IN_STORE: [&str; 10] = [
     "a-xquartz",
     "a-updates",
     "a-check-updates",
+    "a-answer-update",
     "a-tailnet",
     // Its setting isn't there either.
     "a-ssh-config",

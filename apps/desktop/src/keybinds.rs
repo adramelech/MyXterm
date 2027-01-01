@@ -307,6 +307,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         // Help menu.
         def!("updates", "a-updates", [], [], OpenUpdates),
         def!("check-for-updates", "a-check-updates", [], [], CheckForUpdates),
+        def!("answer-update-window", "a-answer-update", [], [], AnswerUpdateWindow),
         def!("keyboard-shortcuts", "a-shortcuts", [], [], ShowShortcuts),
         def!("change-shortcuts", "a-change-keys", [], [], ChangeShortcuts),
         def!("help", "a-help", [], [], OpenHelp),

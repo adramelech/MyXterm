@@ -3,9 +3,10 @@
 //! them, with Update, Later (also Esc) and Skip this version.
 //!
 //! - **Whether** it comes is decided in the update crate ([`myxterm_update::state::State::window_due`]). Here is only
-//!   what has the screen: it waits for a sheet, a menu, a question in a pane (sign-in, host key, paste, PROD), and for
-//!   tabs that ask for themselves or draw over MyXterm (remote desktops, web pages, agents, forms).
-//! - **Typing stays where it is**: it takes the keyboard only when nothing has it, and what lies behind stays usable. A
+//!   what has the screen: it waits for a sheet, a menu, a question in a pane (sign-in, host key, paste), for tabs with a
+//!   PROD pane, and for tabs that ask for themselves or draw over MyXterm (remote desktops, web pages, agents, forms).
+//! - **Typing stays where it is**: it takes the keyboard only when nothing has it, or when the user says so in the command
+//!   box ([`Workspace::update_window_answer`]), and what lies behind stays usable. A
 //!   click or key that was meant for the place where it came up presses nothing ([`CameUp`]).
 //! - **Seen** is what was drawn in the active window. The Updates tab shows the same offer, so that counts, too.
 // The Flatpak and App Store builds (no `update-checker`) never have an offer to show.
@@ -49,13 +50,15 @@ impl Workspace {
         .detach();
     }
 
-    /// The tab in front leaves it the middle of the window: no question, form, remote desktop or web page there.
+    /// The tab in front leaves it the middle of the window: no question, form, remote desktop or web page there, and
+    /// nothing in production, where somebody may have to read every line (review 1.0.2 S4).
     fn update_window_fits(&self, cx: &App) -> bool {
         match self.tabs.get(self.active_of(MAIN_STRIP)) {
             None
             | Some(Tab::Home | Tab::Settings | Tab::About(_) | Tab::Help(_) | Tab::Cold(_)) => true,
             Some(Tab::Terminal(t)) => !t.panes.iter().any(|p| {
-                p.view.read(cx).has_question(cx)
+                self.pane_is_prod(p, cx)
+                    || p.view.read(cx).has_question(cx)
                     || p.files
                         .as_ref()
                         .is_some_and(|f| f.read(cx).has_question(cx))
@@ -148,6 +151,20 @@ impl Workspace {
             self.refocus_active(window, cx);
         }
         cx.notify();
+    }
+
+    /// It is on screen, maybe under a menu or the command box.
+    pub(super) fn update_window_there(&self) -> bool {
+        self.upd_win.as_ref().is_some_and(|w| w.drawn)
+    }
+
+    /// The command box's way to it for somebody whose keyboard is in a terminal: from here Tab and Enter press its
+    /// buttons, and Esc is Later.
+    pub(super) fn update_window_answer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(w) = self.upd_win.as_ref().filter(|w| w.drawn) {
+            window.focus(&w.focus, cx);
+            cx.notify();
+        }
     }
 
     /// It is there and nothing lies over it.

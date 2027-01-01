@@ -171,10 +171,10 @@ fn waits_child(cx: &mut TestAppContext) {
         ws.open_palette(window, cx);
     });
     assert!(!shown(cx), "over the command box");
-    // A paste into PROD asks.
+    // A paste of several lines asks.
     let key = ws.update_in(cx, |ws, window, cx| {
         ws.palette = None;
-        let key = live_tab(ws, "db1", Some("prod"), cx);
+        let key = live_tab(ws, "db1", None, cx);
         let i = ws.tab_index(key).expect("open");
         ws.activate(i, window, cx);
         key
@@ -197,7 +197,7 @@ fn waits_child(cx: &mut TestAppContext) {
         view.read_with(cx, |v, cx| v.has_question(cx)),
         "the paste card"
     );
-    assert!(!shown(cx), "over a PROD question");
+    assert!(!shown(cx), "over a question");
     ws.read_with(cx, |ws, _| {
         assert_eq!(ws.upd.state.window, None, "not seen")
     });
@@ -210,6 +210,63 @@ fn waits_child(cx: &mut TestAppContext) {
     assert!(!shown(cx));
     cx.simulate_keystrokes("escape");
     assert!(shown(cx), "and it comes back");
+}
+
+/// Review 1.0.2 S4: not for a moment, in no pane of the tab.
+#[test]
+fn the_window_never_covers_production() {
+    in_profile(&format!("{CHILD}prod_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_window_never_covers_production"]
+fn prod_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 2);
+    cx.update(|window, _| window.activate_window());
+    wait(1000, cx);
+    let [prod, lab] = [Some("prod"), None].map(|env| {
+        ws.update_in(cx, |ws, window, cx| {
+            let key = live_tab(ws, env.unwrap_or("lab"), env, cx);
+            let i = ws.tab_index(key).expect("open");
+            ws.activate(i, window, cx);
+            key
+        })
+    });
+    let go = |key, cx: &mut VisualTestContext| {
+        ws.update_in(cx, |ws, window, cx| {
+            let i = ws.tab_index(key).expect("open");
+            ws.activate(i, window, cx);
+        })
+    };
+    go(prod, cx);
+    ws.update(cx, |ws, cx| offer(ws, "9.1.0", cx));
+    assert!(!shown(cx), "over a PROD pane");
+    wait(5000, cx);
+    assert!(!shown(cx), "nor later");
+    ws.read_with(cx, |ws, cx| {
+        assert_eq!(ws.upd.state.window, None, "not seen");
+        assert!(
+            ws.command_blocked(MAIN_STRIP, "a-answer-update", cx)
+                .is_some()
+        );
+    });
+    go(lab, cx);
+    assert!(shown(cx), "it has waited");
+    go(prod, cx);
+    assert!(!shown(cx), "it makes way");
+    go(lab, cx);
+    assert!(shown(cx), "and is not lost");
+    // One PROD pane beside another is enough.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.join_tab_into(prod, lab, window, cx);
+        let i = ws.tab_index(lab).expect("open");
+        let Tab::Terminal(t) = &ws.tabs[i] else {
+            panic!("a terminal")
+        };
+        assert_eq!(t.panes.len(), 2, "joined");
+    });
+    go(lab, cx);
+    assert!(!shown(cx), "a split with a PROD pane");
 }
 
 #[test]
@@ -244,6 +301,25 @@ fn keys_child(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter escape");
     assert_eq!(written(cx), "ls -l\r\u{1b}");
     assert!(shown(cx), "Esc was the terminal's");
+    // From the command box its buttons have the keyboard, and Later gives it back.
+    let can = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, cx| {
+            ws.command_blocked(MAIN_STRIP, "a-answer-update", cx)
+        })
+    };
+    assert_eq!(can(cx), None);
+    ws.update_in(cx, |ws, window, cx| ws.open_palette(window, cx));
+    cx.simulate_input("window about a new version");
+    cx.simulate_keystrokes("enter");
+    assert!(shown(cx));
+    cx.simulate_keystrokes("escape");
+    assert!(!shown(cx), "Later");
+    assert!(can(cx).is_some());
+    cx.simulate_input("x");
+    assert_eq!(written(cx), "ls -l\r\u{1b}x");
+    ws.update(cx, |ws, cx| offer(ws, "9.2.0", cx));
+    assert!(shown(cx));
+    wait(600, cx);
     // On the Hosts page the filter has the keyboard; an Esc that it doesn't need is Later.
     ws.update_in(cx, |ws, window, cx| ws.activate(0, window, cx));
     assert!(shown(cx));

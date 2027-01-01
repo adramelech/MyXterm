@@ -8871,6 +8871,10 @@ impl Workspace {
                 ws.open_updates(window, cx);
                 ws.updates_run(myxterm_update::schedule::Trigger::Manual, cx)
             }))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &AnswerUpdateWindow, window, cx| ws.update_window_answer(window, cx),
+            ))
             .on_action(Self::unasked(cx, |ws, _: &OpenCommander, window, cx| {
                 ws.open_commander(window, cx)
             }))
@@ -11941,6 +11945,9 @@ impl Workspace {
             "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
+            "a-answer-update" if s != MAIN_STRIP || !self.update_window_there() => {
+                Some(tr!("No new version is announced right now"))
+            }
             "a-drop-terminal" => (!self.drop_on()).then(drop_terminal::off_text),
             "a-tab-main-window" if s == MAIN_STRIP => Some(tab_window::in_main_already()),
             "a-tab-main-window" => self.window_move_blocked(self.active_of(s)),

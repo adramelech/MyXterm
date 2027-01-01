@@ -1311,6 +1311,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Check for updates"),
             CheckForUpdates
         ),
+        p!(
+            "a-answer-update",
+            HELP,
+            "arrow-down",
+            tr!("Go to the update window"),
+            AnswerUpdateWindow
+        ),
         c!("a-help", HELP, "file", tr!("Help pages"), OpenHelp),
         c!(
             "a-notices",

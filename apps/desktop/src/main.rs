@@ -312,6 +312,7 @@ actions!(
         TreePaste,
         OpenUpdates,
         CheckForUpdates,
+        AnswerUpdateWindow,
         PrevPrompt,
         NextPrompt,
         CopyLastOutput,
