@@ -35,6 +35,8 @@ pub mod replaced;
 pub mod seen_keys;
 pub mod shell;
 #[cfg(unix)]
+pub mod sole;
+#[cfg(unix)]
 pub mod system;
 pub mod target;
 pub mod tunnel;

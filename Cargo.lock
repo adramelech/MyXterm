@@ -4794,6 +4794,7 @@ dependencies = [
  "myxterm-vault",
  "myxterm-x-server",
  "russh",
+ "rustix",
  "tempfile",
  "tokio",
  "zeroize",

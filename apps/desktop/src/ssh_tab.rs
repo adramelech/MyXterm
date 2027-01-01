@@ -523,6 +523,7 @@ fn is_prod(entry: Option<&Entry>) -> bool {
 pub struct SystemPlan {
     sign_in: myxterm_sshterm::system::SystemSignIn,
     probe: myxterm_sshterm::system::OpenSsh,
+    at: myxterm_sshterm::system::At,
     plan: SignIn,
     pub prod: bool,
 }
@@ -538,7 +539,7 @@ impl SystemPlan {
         tokio::sync::mpsc::Receiver<myxterm_sshterm::Request>,
     ) {
         let vault: Arc<dyn Vault> = Arc::new(AppVault);
-        self.sign_in.start(pid, self.probe, self.plan, Some(vault))
+        (self.sign_in).start(pid, self.probe, self.plan, self.at, Some(vault))
     }
 }
 
@@ -577,10 +578,11 @@ fn askpass_helper() -> Option<std::path::PathBuf> {
 /// Prepares "saved password" and "Remember this password" for a system-OpenSSH pane: adds the askpass variables to
 /// `cmd` and returns the plan, or why it can't (no private control directory, no executable path, a target ssh
 /// can't share): then ssh asks in the terminal as before, and the pane says so ([`unavailable_note`]). Reads the
-/// credential index only (no secret); no process is started here.
+/// credential index only (no secret); no process is started here. `target` may get a control socket of its own
+/// ([`SshTarget::sign_in_at`]), and `cmd` with it.
 #[cfg(unix)]
 pub fn system_sign_in(
-    target: &SshTarget,
+    target: &mut SshTarget,
     entry: Option<&Entry>,
     prod: bool,
     cmd: &mut myxterm_terminal::Command,
@@ -588,14 +590,32 @@ pub fn system_sign_in(
     let dir = connect::control_dir().ok_or(tr!(
         "MyXterm has no private folder for ssh's control socket"
     ))?;
+    system_sign_in_with(&dir, askpass_helper(), target, entry, prod, cmd)
+}
+
+#[cfg(unix)]
+fn system_sign_in_with(
+    dir: &std::path::Path,
+    helper: Option<std::path::PathBuf>,
+    target: &mut SshTarget,
+    entry: Option<&Entry>,
+    prod: bool,
+    cmd: &mut myxterm_terminal::Command,
+) -> Result<SystemPlan, String> {
+    let ready = helper
+        .ok_or(tr!("MyXterm's own program file changed or is no longer where it started (an update or an unmounted AppImage); restart MyXterm").to_string())
+        .and_then(|helper| {
+            let sign_in = myxterm_sshterm::system::SystemSignIn::bind(dir)
+                .map_err(|e| tr!("the sign-in helper couldn't start: {e}", e = e))?;
+            Ok((helper, sign_in))
+        });
+    // Nobody would hold this tab's turn at the common socket, so it doesn't sign in there.
+    let (helper, sign_in) = ready.inspect_err(|_| target.own_socket(cmd))?;
+    cmd.env.extend(sign_in.env(&helper));
+    let at = target.sign_in_at(dir, cmd);
     let remote = target.files_remote().ok_or(tr!(
         "this target's ssh options can't be shared with MyXterm's sign-in helper"
     ))?;
-    let helper = askpass_helper()
-        .ok_or(tr!("MyXterm's own program file changed or is no longer where it started (an update or an unmounted AppImage); restart MyXterm"))?;
-    let sign_in = myxterm_sshterm::system::SystemSignIn::bind(&dir)
-        .map_err(|e| tr!("the sign-in helper couldn't start: {e}", e = e))?;
-    cmd.env.extend(sign_in.env(&helper));
     let mut plan = SignIn {
         target: entry.and_then(plan_for),
         prod,
@@ -621,6 +641,7 @@ pub fn system_sign_in(
             options: remote.options,
             destination: remote.destination,
         },
+        at,
         plan,
         prod,
     })
@@ -928,6 +949,7 @@ fn tunnel_ssh_target(
                 container: None,
                 team: false,
                 files: None,
+                apart: None,
             })
         }
         (myxterm_tunnels::Via::Session(_), None) => {
@@ -1329,13 +1351,23 @@ mod tests {
         if connect::control_dir().is_none() {
             return; // no private control directory on this machine: ssh asks in the terminal, nothing to check
         }
-        let t = SshTarget {
+        // Turns are taken in a folder of the test's own, not in the one of a MyXterm that runs here. A short path, for the
+        // sockets in it.
+        let dir = tempfile::Builder::new()
+            .prefix("mxcm")
+            .permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700))
+            .tempdir_in("/tmp")
+            .unwrap();
+        let system_sign_in = |t: &mut SshTarget, e: Option<&Entry>, prod: bool, cmd: &mut _| {
+            system_sign_in_with(dir.path(), askpass_helper(), t, e, prod, cmd)
+        };
+        let mut t = SshTarget {
             user: Some("ops".into()),
             host: "db1.lab".into(),
             ..SshTarget::default()
         };
         let mut cmd = t.command();
-        let plan = system_sign_in(&t, None, true, &mut cmd).expect("plan");
+        let plan = system_sign_in(&mut t, None, true, &mut cmd).expect("plan");
         let env: std::collections::HashMap<_, _> = cmd.env.iter().cloned().collect();
         assert_eq!(env["SSH_ASKPASS_REQUIRE"], "force");
         assert_eq!(
@@ -1362,9 +1394,66 @@ mod tests {
 
         let entry = ssh("sess-9", "db1.lab", Some("ops"), None);
         let mut cmd = t.command();
-        let plan = system_sign_in(&t, Some(&entry), false, &mut cmd).expect("plan");
+        let plan = system_sign_in(&mut t, Some(&entry), false, &mut cmd).expect("plan");
         assert_eq!(plan.plan.remember.len(), 1);
         assert_eq!(plan.plan.remember[0].session, "sess-9");
+
+        // BUG-340: a second tab to the same host while the first one is still signing in has a socket of its own, for
+        // its ssh, its files, its sign-in helper and "Disconnect" alike.
+        let path = |args: &[String]| {
+            let p = args.iter().find(|a| a.starts_with("ControlPath="));
+            p.expect("a socket").clone()
+        };
+        if t.is_builtin() {
+            // The Mac App Store edition never starts the system's ssh: no common socket, so no turn at one.
+            assert!(plan.at.place.is_none() && plan.at.sole.is_none() && t.apart.is_none());
+            return;
+        }
+        assert!(plan.at.sole.is_some() && t.apart.is_none());
+        let mut second = t.clone();
+        let mut cmd2 = second.command();
+        let plan2 = system_sign_in(&mut second, Some(&entry), false, &mut cmd2).expect("plan");
+        assert!(plan2.at.sole.is_some() && second.apart.is_some());
+        assert_ne!(path(&cmd2.args), path(&cmd.args));
+        assert_eq!(path(&cmd2.args), path(&plan2.probe.options));
+        assert_eq!(path(&cmd2.args), path(&second.command().args));
+        assert_eq!(
+            path(&cmd2.args),
+            path(&second.control_exit_args().expect("exit"))
+        );
+        assert_ne!(second.control_key(), t.control_key());
+        // The first one is done or gone: the next tab has the usual socket again.
+        drop((plan, plan2));
+        let mut third = t.clone();
+        let mut cmd3 = third.command();
+        system_sign_in(&mut third, Some(&entry), false, &mut cmd3).expect("plan");
+        assert!(third.apart.is_none() && path(&cmd3.args) == path(&cmd.args));
+
+        // No helper, so nobody holds a turn for this tab: it signs in at a socket of its own, not at the common one.
+        let mut fourth = t.clone();
+        let mut cmd4 = fourth.command();
+        let none = system_sign_in_with(
+            dir.path(),
+            None,
+            &mut fourth,
+            Some(&entry),
+            false,
+            &mut cmd4,
+        );
+        assert!(none.is_err() && fourth.apart.is_some());
+        assert_ne!(path(&cmd4.args), path(&cmd.args));
+        assert_eq!(path(&cmd4.args), path(&fourth.shared_options()));
+
+        // The master outlives the tab, unless it runs the tab's forwards.
+        let mut fifth = t.clone();
+        let mut cmd5 = fifth.command();
+        let plan5 = system_sign_in(&mut fifth, Some(&entry), false, &mut cmd5).expect("plan");
+        assert!(plan5.at.persists && plan5.at.doubt.is_none());
+        drop(plan5);
+        let old = cmd5.args.iter_mut().find(|a| *a == "ControlPersist=15");
+        *old.expect("a lasting master") = "ControlPersist=no".into();
+        let plan5 = system_sign_in(&mut fifth, Some(&entry), false, &mut cmd5).expect("plan");
+        assert!(!plan5.at.persists);
     }
 
     #[test]

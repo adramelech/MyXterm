@@ -570,10 +570,10 @@ pub fn launch(
         #[cfg(unix)]
         Relaunch::Pty {
             mut cmd,
-            identity: Identity::Ssh(target),
+            identity: Identity::Ssh(mut target),
         } if !target.is_builtin() => {
             // System OpenSSH: the new ssh gets its own askpass socket and the pane's password card (VAULT-101).
-            let launch = match crate::ssh_tab::system_sign_in(&target, entry, prod, &mut cmd) {
+            let launch = match crate::ssh_tab::system_sign_in(&mut target, entry, prod, &mut cmd) {
                 Ok(plan) => Launch::SystemSsh {
                     cmd,
                     plan: Box::new(plan),
