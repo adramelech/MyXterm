@@ -485,3 +485,47 @@ fn gear_child(cx: &mut TestAppContext) {
         }
     }
 }
+
+#[test]
+fn the_slim_title_bar_has_the_window_controls_in_the_corner() {
+    in_profile(&format!("{CHILD}slim_child"));
+}
+
+/// "Slim title bar" (Windows): the drawn controls end in the window's corner with the bar pinned, unpinned and peeking; a
+/// mouse click on them is the system's and does nothing here, and without the setting nothing is drawn.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_slim_title_bar_has_the_window_controls_in_the_corner"]
+fn slim_child(cx: &mut TestAppContext) {
+    const NAMES: [&str; 3] = ["wc-min", "wc-max", "wc-close"];
+    let (ws, cx) = open(cx, 0);
+    for on in [true, false] {
+        crate::platform::TEST_OWN_TITLE_BAR.with(|t| t.set(Some(on)));
+        for (pinned, peek) in [(true, false), (false, false), (false, true)] {
+            for w in [1280.0, 640.0] {
+                ws.update(cx, |ws, cx| {
+                    (ws.bar_pinned, ws.bar_peek) = (pinned, peek);
+                    cx.notify();
+                });
+                cx.simulate_resize(gpui::size(px(w), px(600.0)));
+                cx.run_until_parked();
+                let at = NAMES.map(|n| cx.debug_bounds(n));
+                let state = format!("{on} {pinned} {peek} {w}: {at:?}");
+                if !on {
+                    assert_eq!(at, [None; 3], "{state}");
+                    continue;
+                }
+                let [Some(min), Some(max), Some(close)] = at else {
+                    panic!("{state}");
+                };
+                assert_eq!((close.top(), close.right()), (px(0.0), px(w)), "{state}");
+                assert!(
+                    min.right() <= max.left() && max.right() <= close.left(),
+                    "{state}"
+                );
+                cx.simulate_click(close.center(), Modifiers::none());
+                cx.run_until_parked();
+                assert_eq!(QUITS.load(Ordering::SeqCst), 0, "{state}");
+            }
+        }
+    }
+}

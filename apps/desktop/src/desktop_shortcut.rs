@@ -7,7 +7,7 @@ use myxterm_shortcut::{Os, Refused, Shortcut};
 use std::path::{Path, PathBuf};
 
 /// The command that starts this MyXterm again, tomorrow too: not a path that changes with the next update or mount.
-fn program() -> Result<PathBuf, &'static str> {
+pub(super) fn program() -> Result<PathBuf, &'static str> {
     if cfg!(windows) && myxterm_package_identity::is_packaged() {
         // The Store version: Windows keeps this name for it.
         return std::env::var_os("LOCALAPPDATA")
@@ -109,7 +109,7 @@ impl Workspace {
             myxterm_sessionlog::sanitize_piece(entry.name.trim(), myxterm_sessionlog::Os::CURRENT),
             Os::CURRENT.extension()
         );
-        let asked = cx.prompt_for_new_path(&dir, Some(&name));
+        let asked = crate::system_dialog::save_path(&dir, Some(&name), cx);
         cx.spawn(async move |ws, cx| {
             let Ok(Ok(Some(at))) = asked.await else {
                 return;

@@ -4,18 +4,19 @@
 //! clock, so without questions it does nothing, and it ends with its input. Questions are asked only while the figures
 //! are on screen: [`Look::seen`] says so for each answer, and an answer nobody drew is the last one until somebody looks
 //! again. The channel goes after a minute without that. Nothing here decides whether a host may be asked: that is
-//! `sidebar_monitor`, and [`Monitor::new`] sends nothing. Disks and processes that can't be read are left out; the rest
-//! goes on.
+//! `sidebar_monitor`, and [`Monitor::new`] sends nothing. Disks, cards and processes that can't be read are left
+//! out; the rest goes on.
 
 use futures::StreamExt;
 use gpui::{BackgroundExecutor, Context, Task};
 use myxterm_files::Channels;
+use myxterm_monitor::cards::{Card, cards};
 use myxterm_monitor::proc::{self, Mount};
 use myxterm_monitor::{
     Ask, Brief, COMMAND, Client, Figures, Limits, Model, Point, Processes, Stop,
 };
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 /// Between two samples. On a slow link longer: at most a tenth of the time goes into answers.
@@ -23,6 +24,9 @@ const EVERY: Duration = Duration::from_secs(2);
 const SLOWEST: Duration = Duration::from_secs(60);
 const DISKS_EVERY: Duration = Duration::from_secs(30);
 const PROCESSES_EVERY: Duration = Duration::from_secs(5);
+/// `nvidia-smi` wakes the cards and can take a second. At the slower pace of many hosts it is asked less often still.
+const CARDS_EVERY: Duration = Duration::from_secs(10);
+const CARDS_SLOWLY: Duration = Duration::from_secs(60);
 /// The host has this long for one answer.
 const ANSWER: Duration = Duration::from_secs(10);
 /// The channel is closed when nobody has looked for this long.
@@ -80,6 +84,10 @@ pub(crate) struct Shot {
     pub disks: Option<Disks>,
     /// The question about mounts or disks failed; it isn't asked again until Retry.
     pub no_disks: bool,
+    /// Its graphics cards, by the only command that is asked, which many hosts don't have.
+    pub cards: Vec<Card>,
+    /// The command is there but told of no card.
+    pub no_cards: bool,
     pub processes: Option<Processes>,
     /// The same for processes, until the list is closed and opened again.
     pub no_processes: bool,
@@ -98,15 +106,32 @@ struct Shared {
     seen: AtomicBool,
     /// Somebody looks at the process list.
     processes: AtomicBool,
+    /// Seconds between two samples; 0: the usual pace.
+    every: AtomicU64,
     wake: tokio::sync::Notify,
 }
 
 impl Shared {
+    fn every(&self) -> Duration {
+        match self.every.load(Ordering::Acquire) {
+            0 => EVERY,
+            n => Duration::from_secs(n),
+        }
+    }
+
     async fn seen(&self) {
         while !self.seen.load(Ordering::Acquire) {
             self.wake.notified().await;
         }
     }
+}
+
+/// Commands that never came back. They may still be there on the host, so there is no second one on this connection,
+/// whichever monitor asks: the caller keeps this with the connection.
+#[derive(Default)]
+pub(crate) struct Hangs {
+    df: AtomicBool,
+    cards: AtomicBool,
 }
 
 /// Says to a monitor whether its figures are on screen. Apart from [`Monitor`], because a draw that reads that entity
@@ -127,6 +152,11 @@ impl Look {
         self.0.seen.store(false, Ordering::Release);
     }
 
+    /// The time between two samples from the next one on.
+    pub(crate) fn every(&self, every: Duration) {
+        self.0.every.store(every.as_secs(), Ordering::Release);
+    }
+
     pub(crate) fn want_processes(&self, on: bool) {
         self.0.processes.store(on, Ordering::Release);
     }
@@ -136,9 +166,7 @@ impl Look {
 pub(crate) struct Monitor {
     link: Arc<dyn Channels>,
     pub(crate) look: Look,
-    /// A `df` never came back. It may still be there on the host, so there is no second one on this connection,
-    /// whichever monitor asks: the caller keeps this with the connection.
-    df_hangs: Arc<AtomicBool>,
+    hangs: Arc<Hangs>,
     pub(crate) phase: Phase,
     pub(crate) shot: Option<Arc<Shot>>,
     /// `shot` came since the monitor last began to run.
@@ -147,10 +175,10 @@ pub(crate) struct Monitor {
 }
 
 impl Monitor {
-    pub(crate) fn new(link: Arc<dyn Channels>, df_hangs: Arc<AtomicBool>) -> Monitor {
+    pub(crate) fn new(link: Arc<dyn Channels>, hangs: Arc<Hangs>) -> Monitor {
         Monitor {
             link,
-            df_hangs,
+            hangs,
             look: Look::default(),
             phase: Phase::Off,
             shot: None,
@@ -166,17 +194,17 @@ impl Monitor {
         self.phase = Phase::Starting;
         (self.shot, self.fresh) = (None, false);
         self.look.0.seen.store(true, Ordering::Release);
-        let (exec, link, shared, df_hangs) = (
+        let (exec, link, shared, hangs) = (
             cx.background_executor().clone(),
             self.link.clone(),
             self.look.0.clone(),
-            self.df_hangs.clone(),
+            self.hangs.clone(),
         );
         let asking = cx.background_executor().spawn(async move {
             let say = |u| {
                 let _ = tx.unbounded_send(u);
             };
-            let why = watch(&exec, &*link, &shared, &df_hangs, &say).await;
+            let why = watch(&exec, &*link, &shared, &hangs, &say).await;
             say(Update::Phase(Phase::Stopped(why)));
         });
         let drawing = cx.spawn(async move |this, cx| {
@@ -205,7 +233,7 @@ impl Monitor {
     }
 
     pub(crate) fn df_hangs(&self) -> bool {
-        self.df_hangs.load(Ordering::Acquire)
+        self.hangs.df.load(Ordering::Acquire)
     }
 }
 
@@ -231,7 +259,7 @@ enum End {
     Away,
     /// No answer; worth one more try.
     NoAnswer,
-    /// Disks or processes couldn't be read and are left out from now on. What comes on this channel is out of step.
+    /// Disks, cards or processes couldn't be read and are left out from now on. What comes on this channel is out of step.
     Without,
     Stopped(Stopped),
 }
@@ -240,13 +268,13 @@ async fn watch(
     exec: &BackgroundExecutor,
     link: &dyn Channels,
     shared: &Shared,
-    df_hangs: &AtomicBool,
+    hangs: &Hangs,
     say: &(impl Fn(Update) + Send + Sync),
 ) -> Stopped {
     let mut w = Watch {
         exec,
         shared,
-        df_hangs,
+        hangs,
         say,
         model: Model::default(),
         shot: Shot::default(),
@@ -279,7 +307,7 @@ async fn watch(
 struct Watch<'a, S> {
     exec: &'a BackgroundExecutor,
     shared: &'a Shared,
-    df_hangs: &'a AtomicBool,
+    hangs: &'a Hangs,
     say: &'a S,
     model: Model,
     shot: Shot,
@@ -332,6 +360,7 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
         self.shot.page = hello.page;
         self.phase(Phase::Running);
         let (mut round_at, mut processes_at) = (self.exec.now(), self.exec.now());
+        let mut cards_at = self.exec.now();
         let mut back = false;
         loop {
             let from = self.exec.now();
@@ -359,7 +388,7 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
             }
             if round {
                 round_at = self.exec.now() + DISKS_EVERY;
-                self.shot.no_disks |= self.df_hangs.load(Ordering::Acquire);
+                self.shot.no_disks |= self.hangs.df.load(Ordering::Acquire);
                 if !self.shot.no_disks {
                     self.shot.disks = self.disks(&mut c).await;
                     if self.shot.disks.is_none() {
@@ -367,6 +396,30 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
                         self.show();
                         return End::Without;
                     }
+                }
+            }
+            if !self.model.limits.cards {
+                (self.shot.cards, self.shot.no_cards) = (Vec::new(), false);
+            } else if !self.shot.no_cards && self.exec.now() >= cards_at {
+                if self.hangs.cards.swap(true, Ordering::AcqRel) {
+                    self.shot.no_cards = true;
+                } else {
+                    let answer = self.ask(&mut c, Ask::Cards).await;
+                    // It ends by itself after a while, unless the driver holds it.
+                    if !matches!(answer, Err(Stop::Closed)) {
+                        self.hangs.cards.store(false, Ordering::Release);
+                    }
+                    self.shot.cards = cards(answer.as_deref().unwrap_or_default());
+                    self.shot.no_cards = self.shot.cards.is_empty();
+                    if answer.is_err() {
+                        self.show();
+                        return End::Without;
+                    }
+                    let every = match self.shared.every() > EVERY {
+                        true => CARDS_SLOWLY,
+                        false => CARDS_EVERY,
+                    };
+                    cards_at = self.exec.now() + every;
                 }
             }
             if !self.shared.processes.load(Ordering::Acquire) {
@@ -385,7 +438,12 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
             }
             self.show();
             let took = self.exec.now().duration_since(from);
-            (self.exec).timer((took * 10).clamp(EVERY, SLOWEST)).await;
+            // The load of the CPUs needs two samples: the second one doesn't wait for a slower pace.
+            let every = match self.shot.figures.cpu {
+                None => EVERY,
+                Some(_) => self.shared.every(),
+            };
+            (self.exec).timer((took * 10).clamp(every, SLOWEST)).await;
             if self.shared.seen.load(Ordering::Acquire) {
                 continue;
             }
@@ -412,7 +470,7 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
         let kinds = proc::mounted(&self.ask(c, Ask::Mounts).await.ok()?);
         let local_only = kinds.iter().any(proc::may_hang);
         // Until something is back from it.
-        self.df_hangs.store(true, Ordering::Release);
+        self.hangs.df.store(true, Ordering::Release);
         let what = if local_only {
             Ask::LocalDisks
         } else {
@@ -420,7 +478,7 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
         };
         let answer = self.ask(c, what).await;
         if !matches!(answer, Err(Stop::Closed)) {
-            self.df_hangs.store(false, Ordering::Release);
+            self.hangs.df.store(false, Ordering::Release);
         }
         Some(Disks {
             list: proc::mounts(&answer.ok()?, &kinds),

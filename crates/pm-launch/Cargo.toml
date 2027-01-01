@@ -1,0 +1,33 @@
+[package]
+name = "myxterm-pm-launch"
+version = "0.1.0"
+publish = false
+description = "MyXterm: starts a password manager's command-line program with three handles and no other, without a terminal; on Windows it also checks the file and runs it in a job that ends it and its helpers; its only unsafe is these OS calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zeroize = "1.9"
+
+# The session and the descriptors of the child (src/unix.rs).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The reviewed unsafe surface is src/win.rs. The windows-sys version already in the graph.
+[target.'cfg(windows)'.dependencies]
+myxterm-elevation = { path = "../elevation" }
+myxterm-spawn-lock = { path = "../spawn-lock" }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+[target.'cfg(windows)'.dev-dependencies]
+tempfile = "3"

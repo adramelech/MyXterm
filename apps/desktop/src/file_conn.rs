@@ -1027,6 +1027,9 @@ pub(crate) struct FileConn {
     pub test_uploads: Option<Vec<TestUpload>>,
     #[cfg(test)]
     pub test_previews: std::cell::RefCell<Vec<(String, u64)>>,
+    /// Tests: listings are taken, though nobody answers them.
+    #[cfg(test)]
+    pub test_lists: bool,
     /// What editor tabs asked for while there was no engine, by its number (UI tests).
     #[cfg(test)]
     pub test_tabs: std::cell::RefCell<Vec<(u64, TestTab)>>,
@@ -1175,6 +1178,8 @@ impl FileConn {
             #[cfg(test)]
             test_previews: Default::default(),
             #[cfg(test)]
+            test_lists: false,
+            #[cfg(test)]
             test_tabs: Default::default(),
             #[cfg(test)]
             test_keys: None,
@@ -1228,6 +1233,8 @@ impl FileConn {
             test_uploads: Some(Vec::new()),
             #[cfg(test)]
             test_previews: Default::default(),
+            #[cfg(test)]
+            test_lists: false,
             #[cfg(test)]
             test_tabs: Default::default(),
             #[cfg(test)]
@@ -1695,6 +1702,8 @@ impl FileConn {
                 f.list(path, generation);
                 true
             }
+            #[cfg(test)]
+            None if self.test_lists => true,
             None => false,
         }
     }

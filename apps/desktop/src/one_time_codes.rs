@@ -5,7 +5,7 @@
 
 use myxterm_l10n::tr;
 use myxterm_vault::SecretStore;
-use myxterm_vault::otp::{FILE_NAME, MAX_KEYS, OtpRow, OtpStore, Totp};
+use myxterm_vault::otp::{FILE_NAME, Generator, MAX_KEYS, OtpRow, OtpStore};
 
 pub(crate) type Store = OtpStore<Box<dyn SecretStore>>;
 
@@ -66,10 +66,10 @@ pub(crate) fn bind_blocking(
     if !allowed() {
         return Err(off_text().into());
     }
-    let totp = Totp::parse(typed).map_err(|e| e.to_string())?;
+    let codes = Generator::parse(typed).map_err(|e| e.to_string())?;
     let _one_at_a_time = crate::vault_io::write_lock();
     open_store()?
-        .bind(totp, &user, &host, port, keys)
+        .bind(codes, &user, &host, port, keys)
         .map(|_| ())
         .map_err(|e| e.to_string())
 }

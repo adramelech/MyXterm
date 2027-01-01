@@ -10,7 +10,7 @@ use myxterm_l10n::{tr, trn};
 use myxterm_sessions::workspaces::SplitLayout;
 
 /// The most panes a tab holds (the workspace's own cap).
-pub(crate) const MAX: usize = 9;
+pub(crate) const MAX: usize = myxterm_sessions::workspaces::MAX_PANES;
 
 /// What a selected id is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -332,16 +332,15 @@ mod tests {
 
     /// Fewer than two terminal sessions open as "Open selected" does; more than a tab holds open nothing.
     #[test]
-    fn one_terminal_opens_separately_and_ten_are_refused() {
+    fn one_terminal_opens_separately_and_too_many_are_refused() {
         assert_eq!(
             plan(&ids(&["a", "r1"]), what),
             Plan::Separate(ids(&["a", "r1"]))
         );
-        let ten: Vec<String> = (0..10).map(|i| format!("t{i}")).collect();
-        assert_eq!(plan(&ten, what), Plan::TooMany(10));
-        assert!(too_many(10).contains("10"));
-        let nine: Vec<String> = (0..9).map(|i| format!("t{i}")).collect();
-        assert!(matches!(plan(&nine, what), Plan::Split { .. }));
+        let more: Vec<String> = (0..17).map(|i| format!("t{i}")).collect();
+        assert_eq!(plan(&more, what), Plan::TooMany(17));
+        assert!(too_many(17).contains("17"));
+        assert!(matches!(plan(&more[1..], what), Plan::Split { .. }));
         assert_eq!(layout(2), SplitLayout::Columns);
         assert_eq!(layout(3), SplitLayout::Grid);
     }

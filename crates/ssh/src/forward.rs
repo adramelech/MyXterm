@@ -14,7 +14,7 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, TcpSocket, TcpStream};
 use tokio::runtime::Handle as Runtime;
 use tokio::sync::watch;
 use tokio::task::{JoinHandle, JoinSet};
@@ -336,19 +336,126 @@ impl RemoteForward {
     }
 }
 
+/// Who comes through a remote forward: for a destination that must know its guests (they all reach it from this
+/// machine's own address). Called on the connection's runtime, so both must return at once.
+pub trait Visitors: Send + Sync {
+    /// The server has a new connection, which came to it from `from`: the address as the server reports it, `None` if
+    /// it is not one. `false` refuses it, and nothing is connected on this machine.
+    fn admit(&self, from: Option<SocketAddr>) -> bool;
+    /// The connection reaches its destination from `through`, an address of this machine. Told before the first byte.
+    fn joined(&self, from: Option<SocketAddr>, through: SocketAddr);
+}
+
+/// The originator of a `forwarded-tcpip` channel (RFC 4254 7.2) as an address. The server says it: a name, a scope or
+/// anything else is `None`, and an IPv4 address in IPv6 form is the IPv4 address.
+pub(crate) fn originator(address: &str, port: u32) -> Option<SocketAddr> {
+    let ip: std::net::IpAddr = address.parse().ok()?;
+    Some(SocketAddr::new(
+        ip.to_canonical(),
+        u16::try_from(port).ok()?,
+    ))
+}
+
+/// Who comes through a remote forward, and where it leads.
+#[derive(Debug, Clone, Copy)]
+pub struct Arrival<'a> {
+    /// The SSH server that listens for it.
+    pub host: &'a str,
+    pub port: u16,
+    /// Where that server says it came from, if it is an address.
+    pub by: Option<SocketAddr>,
+    /// The address on this side.
+    pub to: SocketAddr,
+}
+
+/// What may become of an [`Arrival`].
+pub enum May {
+    No,
+    Yes,
+    /// Yes, to a server on this machine that wants to know who comes: it is told the connection's address on this side
+    /// before the connection is made. What it gives back is kept as long as the connection.
+    Announced(Announce),
+}
+
+pub type Announce = Box<dyn FnOnce(SocketAddr) -> Box<dyn Send> + Send>;
+
+static ASK: std::sync::OnceLock<fn(Arrival<'_>) -> May> = std::sync::OnceLock::new();
+
+/// Every connection of every remote forward asks `may` first: a far host would else be "this computer" to servers of
+/// this program. The first call counts.
+pub fn ask_before_arrivals(may: fn(Arrival<'_>) -> May) {
+    let _ = ASK.set(may);
+}
+
+/// Connects to the first address of `to` that answers. Exactly the address that was asked about is connected to.
+async fn arrive(
+    (host, port): (&str, u16),
+    by: Option<SocketAddr>,
+    to: (String, u16),
+) -> std::io::Result<(TcpStream, Option<Box<dyn Send>>)> {
+    let mut last = std::io::ErrorKind::NotFound.into();
+    let no = || Err(std::io::ErrorKind::PermissionDenied.into());
+    for to in tokio::net::lookup_host(to).await? {
+        let ask = || {
+            ASK.get()
+                .map_or(May::Yes, |may| may(Arrival { host, port, by, to }))
+        };
+        let made = match ask() {
+            May::No => return no(),
+            May::Yes => match TcpStream::connect(to).await {
+                // A server of ours may have begun to listen since the question. Not a byte went over yet.
+                Ok(_) if !matches!(ask(), May::Yes) => return no(),
+                r => r.map(|s| (s, None)),
+            },
+            May::Announced(tell) => announced(to, tell).await,
+        };
+        match made {
+            Ok(s) => return Ok(s),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
+}
+
+/// Connects to a server on this machine from an address that it was told before.
+async fn announced(
+    to: SocketAddr,
+    tell: Announce,
+) -> std::io::Result<(TcpStream, Option<Box<dyn Send>>)> {
+    use std::net::{IpAddr, Ipv6Addr};
+    let (s, here): (_, IpAddr) = match to.ip().to_canonical() {
+        IpAddr::V4(a) if a.is_unspecified() => (TcpSocket::new_v4()?, Ipv4Addr::LOCALHOST.into()),
+        IpAddr::V6(a) if a.is_unspecified() => (TcpSocket::new_v6()?, Ipv6Addr::LOCALHOST.into()),
+        // The server's own address, so this machine has it.
+        a if a.is_ipv4() => (TcpSocket::new_v4()?, a),
+        a => (TcpSocket::new_v6()?, a),
+    };
+    s.bind((here, 0).into())?;
+    let kept = tell(s.local_addr()?);
+    let s = s.connect((here, to.port()).into()).await?;
+    Ok((s, Some(kept)))
+}
+
 /// What the inbound gate admits for one remote forward.
 pub(crate) struct RemoteGrant {
     pub port: u32,
     to_host: String,
     to_port: u16,
+    /// The SSH server it comes from.
+    server: (String, u16),
     max: usize,
     limits: crate::channel::Limits,
     open_timeout: Duration,
     rt: Runtime,
+    visitors: Option<Arc<dyn Visitors>>,
     tasks: std::sync::Mutex<JoinSet<()>>,
 }
 
 impl RemoteGrant {
+    pub(crate) fn admits(&self, from: Option<SocketAddr>) -> bool {
+        self.visitors.as_ref().is_none_or(|v| v.admit(from))
+    }
+
     /// Live connections (finished ones reaped).
     pub(crate) fn live(&self) -> usize {
         match self.tasks.lock() {
@@ -365,21 +472,31 @@ impl RemoteGrant {
     }
 
     /// Serves one accepted `forwarded-tcpip` channel: connects to the local destination and pumps both ways.
-    pub(crate) fn spawn(self: &Arc<Self>, ch: russh::Channel<russh::client::Msg>) {
+    pub(crate) fn spawn(
+        self: &Arc<Self>,
+        ch: russh::Channel<russh::client::Msg>,
+        from: Option<SocketAddr>,
+    ) {
         let mut chan = ChannelStream::new(ch, self.limits, &self.rt);
         let to = (self.to_host.clone(), self.to_port);
-        let timeout = self.open_timeout;
+        let (server, timeout) = (self.server.clone(), self.open_timeout);
+        let visitors = self.visitors.clone();
         let Ok(mut t) = self.tasks.lock() else {
             return;
         };
         t.spawn_on(
             async move {
-                let Ok(Ok(mut sock)) =
-                    tokio::time::timeout(timeout, tokio::net::TcpStream::connect(to)).await
-                else {
+                let come = arrive((&server.0, server.1), from, to);
+                let Ok(Ok((mut sock, _kept))) = tokio::time::timeout(timeout, come).await else {
                     return; // dropping the channel closes it
                 };
                 let _ = sock.set_nodelay(true);
+                if let Some(v) = visitors {
+                    let Ok(through) = sock.local_addr() else {
+                        return;
+                    };
+                    v.joined(from, through);
+                }
                 let _ = tokio::io::copy_bidirectional(&mut sock, &mut chan).await;
             },
             &self.rt,
@@ -459,6 +576,9 @@ pub(crate) struct RemoteCtx {
     pub handle: Arc<SshHandle>,
     pub gate: Arc<crate::x11::InboundGate>,
     pub spec: RemoteForward,
+    pub visitors: Option<Arc<dyn Visitors>>,
+    /// The target server.
+    pub server: (String, u16),
     pub open_timeout: Duration,
     pub limits: crate::channel::Limits,
     pub rt: Runtime,
@@ -469,6 +589,8 @@ pub(crate) async fn start_remote(ctx: RemoteCtx) -> Result<RemoteForwardHandle> 
         handle,
         gate,
         spec,
+        visitors,
+        server,
         open_timeout,
         limits,
         rt,
@@ -498,10 +620,12 @@ pub(crate) async fn start_remote(ctx: RemoteCtx) -> Result<RemoteForwardHandle> 
         port,
         to_host: spec.to_host.clone(),
         to_port: spec.to_port,
+        server,
         max: spec.max_connections.max(1),
         limits,
         open_timeout,
         rt: rt.clone(),
+        visitors,
         tasks: std::sync::Mutex::new(JoinSet::new()),
     });
     gate.add_remote(grant.clone());
@@ -519,6 +643,24 @@ pub(crate) async fn start_remote(ctx: RemoteCtx) -> Result<RemoteForwardHandle> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_originator_is_an_address_or_nothing() {
+        let at = |a: &str, p| originator(a, p).map(|s| s.to_string());
+        assert_eq!(at("127.0.0.1", 5), Some("127.0.0.1:5".into()));
+        assert_eq!(at("::ffff:127.0.0.1", 5), Some("127.0.0.1:5".into()));
+        assert_eq!(at("::1", 65535), Some("[::1]:65535".into()));
+        for (a, p) in [
+            ("localhost", 5),
+            ("", 5),
+            ("UNKNOWN", 5),
+            ("127.0.0.1 ", 5),
+            ("fe80::1%en0", 5),
+            ("127.0.0.1", 65536),
+        ] {
+            assert_eq!(at(a, p), None, "{a} {p}");
+        }
+    }
 
     async fn ask(bytes: &[u8]) -> (std::io::Result<(String, u16)>, Vec<u8>) {
         let (mut client, mut server) = tokio::io::duplex(1024);

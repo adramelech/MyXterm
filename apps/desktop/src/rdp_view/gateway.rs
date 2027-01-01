@@ -303,14 +303,23 @@ impl RdpView {
 
     /// The computer's name in the NLA record and the agreements about folders.
     pub(super) fn record_host(&self) -> String {
-        record_host(&self.host, self.gw())
+        match self.ssh.key() {
+            Some(way) => format!("{way}>{}", self.host),
+            None => record_host(&self.host, self.gw()),
+        }
     }
 
     /// Where a certificate is kept: scope, host, port.
     pub(super) fn pin_place(&self, whose: Whose) -> (String, String, u16) {
         match (whose, self.gw()) {
             (Whose::Gateway, Some(g)) => (GATEWAY_PINS.into(), g.host.trim().into(), g.port()),
-            (_, g) => (computer_scope(g), self.host.clone(), self.port),
+            (_, g) => {
+                let scope = match self.ssh.key() {
+                    Some(way) => format!("{}@{way}", myxterm_rdp::PIN_SCOPE),
+                    None => computer_scope(g),
+                };
+                (scope, self.host.clone(), self.port)
+            }
         }
     }
 

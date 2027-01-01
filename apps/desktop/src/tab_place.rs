@@ -103,7 +103,10 @@ impl Workspace {
     /// Whether tab `t`, one without terminal panes, is where session `e` leads.
     pub(super) fn tab_leads_to(&self, t: &Tab, e: &Entry, cx: &App) -> bool {
         match t {
-            Tab::Rdp(v) => v.read(cx).leads_there(Some(e)),
+            Tab::Rdp(v) => {
+                let v = v.read(cx);
+                v.leads_there(Some(e)) && v.goes_through(self.vnc_via(e))
+            }
             Tab::Vnc(v) => v.read(cx).leads_there(e, self.vnc_via(e)),
             Tab::Web(v) => v.read(cx).leads_there(e),
             Tab::Commander(v) => match self.ssh_files.get(&v.entity_id()) {

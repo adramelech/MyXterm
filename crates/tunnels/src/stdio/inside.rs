@@ -1,10 +1,10 @@
-//! A tunnel's stream made inside this process instead of by `ssh -W`. The user of the stream gets a [`StdioChild`] as from [`super::spawn_stdio`], with three pipes and a guard, so
-//! the relay, the Telnet client and their cards stay one piece of code for both ways. The other ends of the pipes and the
-//! end's report ([`Inside`]) go to whatever carries the bytes (the built-in SSH engine, `myxterm_sshterm::inside`).
+//! A tunnel's stream made inside this process instead of by `ssh -W`. The user of the stream gets a [`StdioChild`] as
+//! from [`super::spawn_stdio`], with three pipes and a guard, so the relay, the Telnet client and their cards stay one
+//! piece of code for both ways. Whatever carries the bytes (the built-in SSH engine, `myxterm_sshterm::inside`) brings the
+//! pipes and reports the end ([`Done`]).
 
 use super::{SshFailure, StdioChild, TunnelGuard, Unreachable, lock};
-use std::io::{PipeReader, PipeWriter};
-use std::os::fd::OwnedFd;
+use std::io::{Read, Write};
 use std::process::ExitStatus;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -17,15 +17,14 @@ struct End {
     came: Condvar,
 }
 
-/// The carrier's side.
-pub struct Inside {
+/// The app's ends of the three pipes, as [`StdioChild`] has them.
+pub struct Pipes {
     /// What the app sends to the server.
-    pub input: PipeReader,
+    pub stdin: Box<dyn Write + Send>,
     /// What the server sends.
-    pub output: PipeWriter,
+    pub stdout: Box<dyn Read + Send>,
     /// The words about a failure ([`words`]).
-    pub errors: PipeWriter,
-    pub done: Done,
+    pub stderr: Box<dyn Read + Send>,
 }
 
 /// Tells the guard that the carrier ended; dropping it without a status counts as a failure.
@@ -60,12 +59,11 @@ pub(super) struct Held {
 
 impl Held {
     pub(super) fn wait(&self, limit: Duration) -> Option<ExitStatus> {
-        use std::os::unix::process::ExitStatusExt;
         let deadline = Instant::now() + limit;
         let mut s = lock(&self.end.status);
         loop {
             if let Some(code) = *s {
-                return Some(ExitStatus::from_raw(code << 8));
+                return Some(exit_status(code));
             }
             let left = deadline.checked_duration_since(Instant::now())?;
             s = (self.end.came.wait_timeout(s, left))
@@ -82,16 +80,26 @@ impl Held {
     }
 }
 
-/// The two sides of a stream. `stop` asks the carrier to end at once; it must not block.
-pub fn pair(stop: impl FnOnce() + Send + 'static) -> std::io::Result<(StdioChild, Inside)> {
-    let (input, stdin) = std::io::pipe()?;
-    let (stdout, output) = std::io::pipe()?;
-    let (stderr, errors) = std::io::pipe()?;
+#[cfg(unix)]
+fn exit_status(code: i32) -> ExitStatus {
+    use std::os::unix::process::ExitStatusExt;
+    ExitStatus::from_raw(code << 8)
+}
+
+#[cfg(windows)]
+fn exit_status(code: i32) -> ExitStatus {
+    use std::os::windows::process::ExitStatusExt;
+    ExitStatus::from_raw(code.unsigned_abs())
+}
+
+/// The stream over `pipes`. `stop` asks the carrier to end at once; it must not block. The carrier closes its ends of
+/// the pipes, then says how it ended.
+pub fn pair(pipes: Pipes, stop: impl FnOnce() + Send + 'static) -> (StdioChild, Done) {
     let end = Arc::new(End::default());
     let child = StdioChild {
-        stdin: OwnedFd::from(stdin).into(),
-        stdout: OwnedFd::from(stdout).into(),
-        stderr: OwnedFd::from(stderr).into(),
+        stdin: pipes.stdin,
+        stdout: pipes.stdout,
+        stderr: pipes.stderr,
         guard: TunnelGuard {
             child: Mutex::new(None),
             status: Mutex::new(None),
@@ -99,15 +107,11 @@ pub fn pair(stop: impl FnOnce() + Send + 'static) -> std::io::Result<(StdioChild
                 stop: Mutex::new(Some(Box::new(stop))),
                 end: end.clone(),
             }),
+            #[cfg(windows)]
+            job: Mutex::new(None),
         },
     };
-    let inside = Inside {
-        input,
-        output,
-        errors,
-        done: Done(end),
-    };
-    Ok((child, inside))
+    (child, Done(end))
 }
 
 /// The lines [`super::ssh_failure`] reads as `why`, for the SSH server `host`. [`SshFailure::Other`] has no fixed line: the
@@ -169,16 +173,22 @@ mod tests {
     #[test]
     fn the_guard_waits_for_the_carrier_and_stops_it() {
         let (tx, rx) = std::sync::mpsc::channel();
-        let (mut child, mut inside) = pair(move || {
+        let (mut input, stdin) = std::io::pipe().expect("pipe");
+        let (stdout, mut output) = std::io::pipe().expect("pipe");
+        let pipes = Pipes {
+            stdin: Box::new(stdin),
+            stdout: Box::new(stdout),
+            stderr: Box::new(std::io::empty()),
+        };
+        let (mut child, done) = pair(pipes, move || {
             let _ = tx.send(());
-        })
-        .expect("pipes");
+        });
         child.stdin.write_all(b"up").expect("write");
         let mut b = [0; 2];
-        inside.input.read_exact(&mut b).expect("read");
+        input.read_exact(&mut b).expect("read");
         assert_eq!(&b, b"up");
-        inside.output.write_all(b"down").expect("write");
-        drop(inside.output);
+        output.write_all(b"down").expect("write");
+        drop(output);
         let mut s = String::new();
         child.stdout.read_to_string(&mut s).expect("read");
         assert_eq!(s, "down");
@@ -187,7 +197,7 @@ mod tests {
         assert!(rx.try_recv().is_err(), "nobody asked it to stop yet");
         let t = std::thread::spawn(move || {
             rx.recv().expect("asked to stop");
-            inside.done.with(0);
+            done.with(0);
         });
         child.guard.terminate(Duration::from_secs(10));
         t.join().expect("thread");
@@ -196,8 +206,13 @@ mod tests {
             Some(0)
         );
         // A carrier that dies without a word is a failure, not a wait for ever.
-        let (child, inside) = pair(|| {}).expect("pipes");
-        drop(inside);
+        let none = Pipes {
+            stdin: Box::new(std::io::sink()),
+            stdout: Box::new(std::io::empty()),
+            stderr: Box::new(std::io::empty()),
+        };
+        let (child, done) = pair(none, || {});
+        drop(done);
         let end = child.guard.wait_exit(Duration::from_secs(5));
         assert_eq!(end.and_then(|s| s.code()), Some(255));
     }

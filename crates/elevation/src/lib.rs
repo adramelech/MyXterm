@@ -132,6 +132,18 @@ pub fn this_account() -> std::io::Result<String> {
     imp::this_account()
 }
 
+/// The user MyXterm's own process runs as, as a string SID (`S-1-5-21-…`), to compare with [`folder::Security::owner`]. Off Windows:
+/// an `Unsupported` error.
+pub fn this_user_sid() -> std::io::Result<String> {
+    imp::this_user_sid()
+}
+
+/// Whether the user is an administrator, also while this process runs without those rights (UAC). `false` when that can't
+/// be read, and off Windows.
+pub fn this_user_is_administrator() -> bool {
+    imp::administrator().unwrap_or(false)
+}
+
 /// `DOMAIN\\name`, or the name alone when there is no domain; control characters are dropped (the text is shown in
 /// the identity strip).
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -159,6 +171,7 @@ mod imp {
     const TOKEN_QUERY: u32 = 0x0008;
     /// `TOKEN_INFORMATION_CLASS` values (winnt.h).
     const TOKEN_USER: i32 = 1;
+    const TOKEN_ELEVATION_TYPE: i32 = 18;
     const TOKEN_ELEVATION: i32 = 20;
     const TOKEN_INTEGRITY_LEVEL: i32 = 25;
     /// A `TOKEN_MANDATORY_LABEL` with its SID is far below this; anything bigger is refused, never allocated.
@@ -300,7 +313,8 @@ mod imp {
         read(unsafe { GetCurrentProcess() })
     }
 
-    pub fn account(process: isize) -> std::io::Result<String> {
+    /// The `TOKEN_USER` of a process's token, in a buffer that also holds the SID it points to, which is valid.
+    fn token_user(process: isize) -> std::io::Result<Vec<u64>> {
         if process == 0 {
             return Err(Error::new(ErrorKind::InvalidInput, "no process handle"));
         }
@@ -342,6 +356,52 @@ mod imp {
         if sid.is_null() || unsafe { IsValidSid(sid) } == 0 {
             return Err(Error::new(ErrorKind::InvalidData, "invalid user SID"));
         }
+        Ok(buf)
+    }
+
+    /// With UAC an administrator has two tokens, a full one and a limited one (`TokenElevationTypeFull` = 2, `…Limited` = 3).
+    /// So has a member of a few other groups with special rights, such as Backup Operators: they can make any folder
+    /// theirs anyway. One token (`…Default` = 1) is a standard user's, or an administrator's without UAC: that one is
+    /// elevated.
+    pub fn administrator() -> std::io::Result<bool> {
+        let mut raw: Handle = 0;
+        // SAFETY: as in `read`; the pseudo-handle of this process needs no closing.
+        if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &raw mut raw) } == 0 {
+            return Err(Error::last_os_error());
+        }
+        let token = TokenHandle(raw);
+        let (mut kind, mut returned) = (0u32, 0u32);
+        // SAFETY: TOKEN_ELEVATION_TYPE is one DWORD; `kind` is a live, aligned u32 and the length says exactly that.
+        let ok = unsafe {
+            GetTokenInformation(
+                token.0,
+                TOKEN_ELEVATION_TYPE,
+                (&raw mut kind).cast::<c_void>(),
+                std::mem::size_of::<u32>() as u32,
+                &raw mut returned,
+            )
+        };
+        if ok == 0 {
+            return Err(Error::last_os_error());
+        }
+        Ok(matches!(kind, 2 | 3) || current()?.elevated())
+    }
+
+    /// The SID pointer in what [`token_user`] returned; it is good as long as that buffer is.
+    fn user_sid(token_user: &[u64]) -> *mut c_void {
+        // SAFETY: the buffer is aligned for a pointer and holds a whole TOKEN_USER, whose first field is this one.
+        unsafe { token_user.as_ptr().cast::<*mut c_void>().read() }
+    }
+
+    pub fn this_user_sid() -> std::io::Result<String> {
+        // SAFETY: GetCurrentProcess takes nothing and returns a pseudo-handle that needs no closing.
+        let user = token_user(unsafe { GetCurrentProcess() })?;
+        super::folder::imp::sid_text(user_sid(&user))
+    }
+
+    pub fn account(process: isize) -> std::io::Result<String> {
+        let user = token_user(process)?;
+        let sid = user_sid(&user);
         let mut name = [0u16; MAX_NAME as usize];
         let mut domain = [0u16; MAX_NAME as usize];
         let (mut name_len, mut domain_len, mut usage) = (MAX_NAME, MAX_NAME, 0i32);
@@ -414,6 +474,14 @@ mod imp {
     pub fn this_account() -> std::io::Result<String> {
         account(0)
     }
+
+    pub fn this_user_sid() -> std::io::Result<String> {
+        account(0)
+    }
+
+    pub fn administrator() -> std::io::Result<bool> {
+        Ok(false)
+    }
 }
 
 #[cfg(test)]
@@ -431,6 +499,33 @@ mod tests {
     #[test]
     fn no_account_is_read_off_windows() {
         assert!(process_account(1234).is_err());
+        assert!(this_user_sid().is_err() && folder::security("/".as_ref()).is_err());
+    }
+
+    /// Windows CI: a file of this process belongs to its user, or to the administrators when it runs elevated; Windows'
+    /// own folder doesn't belong to the user.
+    #[cfg(windows)]
+    #[test]
+    fn the_owner_of_an_own_file_is_the_user() {
+        let me = this_user_sid().expect("the token user");
+        assert!(me.starts_with("S-1-5-"), "{me}");
+        let file = std::env::temp_dir().join(format!("myxterm-owner-{}", std::process::id()));
+        std::fs::write(&file, "x").expect("a file");
+        let owner = folder::security(&file).map(|s| s.owner);
+        let _ = std::fs::remove_file(&file);
+        let owner = owner.expect("its owner");
+        let admin = this_user_is_administrator();
+        assert!(
+            admin || !app_elevated(),
+            "an elevated user is an administrator"
+        );
+        assert_eq!(
+            folder::whose(&owner, &me, admin),
+            folder::Whose::Own,
+            "{owner}, not {me}"
+        );
+        let system = shells::system_dir().expect("System32");
+        assert_ne!(folder::security(&system).expect("the owner").owner, me);
     }
 
     /// Windows CI: a spawned child's account is read from its own handle, names a user, and the token handle is

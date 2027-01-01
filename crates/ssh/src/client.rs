@@ -433,20 +433,22 @@ impl client::Handler for ClientHandler {
         channel: russh::Channel<client::Msg>,
         _connected_address: &str,
         connected_port: u32,
-        _originator_address: &str,
-        _originator_port: u32,
+        originator_address: &str,
+        originator_port: u32,
         reply: client::ChannelOpenHandle,
         _session: &mut client::Session,
     ) -> std::result::Result<(), Self::Error> {
         // Issue #335: only for a remote forward this connection asked for (target hop only; jump hops have no gate).
+        let from = crate::forward::originator(originator_address, originator_port);
         match self
             .inbound
             .as_ref()
             .and_then(|g| g.admit_forwarded(connected_port))
+            .filter(|g| g.admits(from))
         {
             Some(grant) => {
                 reply.accept().await;
-                grant.spawn(channel);
+                grant.spawn(channel, from);
             }
             None => refuse(reply).await,
         }
@@ -1335,6 +1337,19 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             message: "host key was not verified".into(),
         })?;
 
+    let server = shared.lock().ok().and_then(|s| {
+        let n = s.negotiated.as_ref()?;
+        Some(n.server_id.clone())
+    });
+    if !broker
+        .admit_dyn(&label, server.as_deref().unwrap_or_default())
+        .await
+    {
+        let bye = handle.disconnect(russh::Disconnect::ByApplication, "", "en");
+        let _ = tokio::time::timeout(Duration::from_secs(2), bye).await;
+        return Err(Error::Cancelled { hop: label.into() });
+    }
+
     phase(ConnectPhase::Authenticating);
     let mut asker = Asker {
         label: label.clone(),
@@ -2165,6 +2180,10 @@ async fn open_agent(cfg: &ConnectConfig, hop: &HopConfig, st: &mut AuthState) ->
     let Ok(Some((mut agent, which))) =
         tokio::time::timeout(cfg.agent_timeout, agent_client(&cfg.agent)).await
     else {
+        // One the user named: said, or nobody would know why its keys aren't offered (issue #521).
+        if let AgentSource::Path(p) = &cfg.agent {
+            (st.tried).push(format!("agent ({}, not answering)", p.display()));
+        }
         return None;
     };
     let ids = match tokio::time::timeout(cfg.agent_timeout, agent.request_identities()).await {

@@ -1,0 +1,155 @@
+[package]
+name = "myxterm-unix"
+version = "0.1.0"
+publish = false
+description = "MyXterm's Unix shell for Windows: brush, the uutils commands, find, grep, sed and diff in one program"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+
+# Its own workspace and lockfile (ADR-0023): none of these crates belongs in the app.
+[workspace]
+exclude = ["vendor"]
+
+[[bin]]
+name = "myxterm-unix"
+path = "src/main.rs"
+
+[dependencies]
+# The shell. Pinned exactly: 0.x crates break on every minor. brush-core is our copy (vendor/, Ctrl+C on Windows).
+brush-core = "=0.6.0"
+brush-builtins = "=0.3.0"
+brush-interactive = { version = "=0.5.0", default-features = false, features = ["reedline", "minimal"] }
+tokio = { version = "1.52", features = ["rt", "rt-multi-thread", "sync"] }
+# The times that stat prints, and the check of the two programs beside this one.
+jiff = "1.1"
+sha2 = "0.11"
+clap = { version = "4.6", default-features = false, features = ["std"] }
+
+# The commands. grep, find, xargs and diff are our copies at a fixed upstream commit (vendor/).
+uu_grep = { path = "vendor/uu_grep" }
+findutils = { path = "vendor/findutils" }
+diffutils = { path = "vendor/diffutils" }
+sed = { version = "=0.3.0", default-features = false, features = ["sed"] }
+# Two versions: sed 0.3.0 still uses 0.12, and each keeps the name of the running command for itself.
+uucore = "=0.13.0"
+uucore-of-sed = { package = "uucore", version = "=0.12.0" }
+uu_arch = "=0.13.0"
+uu_b2sum = "=0.13.0"
+uu_base32 = "=0.13.0"
+uu_base64 = "=0.13.0"
+uu_basename = "=0.13.0"
+uu_basenc = "=0.13.0"
+uu_cat = "=0.13.0"
+uu_cksum = "=0.13.0"
+uu_comm = "=0.13.0"
+uu_cp = "=0.13.0"
+uu_csplit = "=0.13.0"
+uu_cut = "=0.13.0"
+uu_date = "=0.13.0"
+uu_dd = "=0.13.0"
+uu_df = "=0.13.0"
+uu_dir = "=0.13.0"
+uu_dircolors = "=0.13.0"
+uu_dirname = "=0.13.0"
+uu_du = "=0.13.0"
+uu_echo = "=0.13.0"
+uu_env = "=0.13.0"
+uu_expand = "=0.13.0"
+uu_expr = "=0.13.0"
+uu_factor = "=0.13.0"
+uu_false = "=0.13.0"
+uu_fmt = "=0.13.0"
+uu_fold = "=0.13.0"
+uu_head = "=0.13.0"
+uu_hostid = "=0.13.0"
+uu_hostname = "=0.13.0"
+uu_join = "=0.13.0"
+uu_link = "=0.13.0"
+uu_ln = "=0.13.0"
+uu_ls = "=0.13.0"
+uu_md5sum = "=0.13.0"
+uu_mkdir = "=0.13.0"
+uu_mktemp = "=0.13.0"
+uu_mv = "=0.13.0"
+uu_nl = "=0.13.0"
+uu_nproc = "=0.13.0"
+uu_numfmt = "=0.13.0"
+uu_od = "=0.13.0"
+uu_paste = "=0.13.0"
+uu_pr = "=0.13.0"
+uu_printenv = "=0.13.0"
+uu_printf = "=0.13.0"
+uu_pwd = "=0.13.0"
+uu_readlink = "=0.13.0"
+uu_realpath = "=0.13.0"
+uu_rm = "=0.13.0"
+uu_rmdir = "=0.13.0"
+uu_seq = "=0.13.0"
+uu_sha1sum = "=0.13.0"
+uu_sha224sum = "=0.13.0"
+uu_sha256sum = "=0.13.0"
+uu_sha384sum = "=0.13.0"
+uu_sha512sum = "=0.13.0"
+uu_shred = "=0.13.0"
+uu_shuf = "=0.13.0"
+uu_sleep = "=0.13.0"
+uu_sort = "=0.13.0"
+uu_split = "=0.13.0"
+uu_sum = "=0.13.0"
+uu_sync = "=0.13.0"
+uu_tac = "=0.13.0"
+uu_tail = "=0.13.0"
+uu_tee = "=0.13.0"
+uu_test = "=0.13.0"
+uu_timeout = "=0.13.0"
+uu_touch = "=0.13.0"
+uu_tr = "=0.13.0"
+uu_true = "=0.13.0"
+uu_truncate = "=0.13.0"
+uu_tsort = "=0.13.0"
+uu_tty = "=0.13.0"
+uu_uname = "=0.13.0"
+uu_unexpand = "=0.13.0"
+uu_uniq = "=0.13.0"
+uu_unlink = "=0.13.0"
+uu_uptime = "=0.13.0"
+uu_vdir = "=0.13.0"
+uu_wc = "=0.13.0"
+uu_whoami = "=0.13.0"
+uu_yes = "=0.13.0"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_JobObjects"] }
+# The same as brush's: whether the window has an administrator's rights.
+check_elevation = "0.3"
+
+[dev-dependencies]
+tempfile = "3"
+# A real console for the tests: ConPTY on Windows.
+portable-pty = "0.9"
+
+[build-dependencies]
+embed-manifest = "=1.5.1"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = "line-tables-only"
+strip = "symbols"
+panic = "unwind"
+
+# Same everyday profile as the app's workspace.
+[profile.fast]
+inherits = "release"
+lto = "off"
+codegen-units = 16
+
+# Our patched copies; scripts/vendor/unix-tools.sh checks each against its upstream (vendor/*/MYXTERM_PATCH.md).
+[patch.crates-io]
+brush-core = { path = "vendor/brush-core" }
+sed = { path = "vendor/sed" }

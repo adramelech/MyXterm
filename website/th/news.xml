@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-th</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/th/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/th/news"/>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0 อยู่ใน Microsoft Store แล้ว</title>
+    <id>tag:myxterm.org,2027-01-01:th/news/myxterm-1-0-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/th/news/myxterm-1-0-in-the-microsoft-store"/>
+    <published>2027-01-01T00:00:00Z</published>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Microsoft อนุมัติ MyXterm 1.0.0 แล้ว: รุ่นเสถียรสำหรับ Windows 11 ใช้ฟรี ลงนามโดย Microsoft และไม่มีคำเตือนจาก SmartScreen</summary>
+    <content type="html">&lt;p&gt;Microsoft อนุมัติ &lt;strong&gt;MyXterm 1.0.0&lt;/strong&gt; แล้ว และมีให้ใช้ใน Microsoft Store ตั้งแต่วันที่ 1 มกราคม 2027: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;รับ MyXterm จาก Microsoft Store&lt;/a&gt; นี่คือรุ่นเสถียร ใช้ฟรีเหมือนช่องทางอื่นทุกช่องทาง รุ่นนี้ลงนามโดย Microsoft ดังนั้น SmartScreen จะไม่เตือนตอนติดตั้ง ต้องใช้ Windows 11&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm: รายการเซสชันทางซ้าย เทอร์มินัล SSH ตรงกลาง และแผงไฟล์ (SFTP) ทางขวา&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;ถ-าค-ณต-ดต-ง-myxterm-จาก-store-อย-แล-ว&quot;&gt;ถ้าคุณติดตั้ง MyXterm จาก Store อยู่แล้ว&lt;/h2&gt;
+&lt;p&gt;ก่อนหน้านี้ Store มีรุ่น 0.1.5 รุ่นใหม่จะมาถึงเองโดยที่คุณไม่ต้องทำอะไร หากไม่อยากรอ ให้ตรวจหาการอัปเดตในแอป Store เซสชัน การตั้งค่า และรหัสผ่านที่บันทึกไว้จะยังอยู่ที่เดิม&lt;/p&gt;
+&lt;h2 id=&quot;ม-อะไรใหม-เม-อเท-ยบก-บ-0-1-5&quot;&gt;มีอะไรใหม่เมื่อเทียบกับ 0.1.5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;เดสก์ท็อประยะไกล&lt;/strong&gt; ผ่าน &lt;a href=&quot;https://myxterm.org/th/articles/rd-gateway-client-mac-windows-linux&quot;&gt;Remote Desktop Gateway&lt;/a&gt; และบน&lt;a href=&quot;https://myxterm.org/th/articles/rdp-multiple-monitors-mac-windows&quot;&gt;หลายจอภาพ&lt;/a&gt; พร้อมเสียงและโฟลเดอร์ที่ใช้ร่วมกันหากคุณอนุญาต&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS และที่เก็บข้อมูล S3&lt;/strong&gt; ใน Commander แบบสองแผง ใช้คู่กับ SFTP&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ตัวเฝ้าดูโฮสต์&lt;/strong&gt;: ดูโหลด หน่วยความจำ ดิสก์ และเครือข่ายของเซิร์ฟเวอร์ Linux ระหว่างทำงาน โดยไม่ต้องติดตั้งอะไรบนเซิร์ฟเวอร์&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;เชลล์ของผู้ดูแลระบบ&lt;/strong&gt;: Command Prompt และ PowerShell ในหน้าต่างของตัวเอง ตอนนี้ใช้ได้ในรุ่นจาก Store ด้วย&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;X server สำหรับ Windows&lt;/strong&gt; ยังเป็นฟีเจอร์ทดลอง และปิดอยู่จนกว่าคุณจะเปิดใช้กับเซสชัน&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ดูส่วนที่เหลือพร้อมภาพได้ใน&lt;a href=&quot;https://myxterm.org/th/news/myxterm-1-0-0&quot;&gt;ข่าวเกี่ยวกับ 1.0&lt;/a&gt; และดูการเปลี่ยนแปลงทั้งหมดใน&lt;a href=&quot;https://myxterm.org/th/docs/changelog#v1.0.0&quot;&gt;บันทึกประจำรุ่น&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;store-หร-อดาวน-โหลดเอง&quot;&gt;Store หรือดาวน์โหลดเอง&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store&lt;/strong&gt;: สำหรับ Windows 11 ลงนามโดย Microsoft และอัปเดตผ่าน Store ไม่มีโหมดพกพาและไม่มีรายการสำหรับโฟลเดอร์ในเมนูของ Explorer&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;.zip, .msi, Scoop และ Chocolatey&lt;/strong&gt;: สำหรับ Windows 10 และ 11 ไฟล์เหล่านี้ยังไม่ได้ลงนามโค้ด SmartScreen จึงเตือนก่อนเปิดครั้งแรก ดูขั้นตอนได้ที่&lt;a href=&quot;https://myxterm.org/th/download-windows&quot;&gt;หน้าดาวน์โหลดสำหรับ Windows&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ไฟล์ดาวน์โหลดเป็นรุ่น 1.0.1 แล้ว รุ่นนี้แก้การอัปเดตของ .zip แบบพกพาเป็นหลัก ซึ่งรุ่นจาก Store ไม่ได้ใช้ Microsoft ตรวจทุกรุ่นก่อนเผยแพร่ Store จึงอาจช้ากว่าไม่กี่วัน&lt;/p&gt;
+&lt;h2 id=&quot;บอกเรา&quot;&gt;บอกเรา&lt;/h2&gt;
+&lt;p&gt;มีอะไรในรุ่นจาก Store ที่ทำงานไม่ตรงกับที่คุณคาดไว้ไหม เริ่ม&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;การสนทนาบน GitHub&lt;/a&gt; หรือ&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;เปิด issue&lt;/a&gt; ได้เลย โดยปกติเราแก้ไขภายในไม่กี่ชั่วโมงถึงไม่กี่วัน&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>เร็ว ๆ นี้ใน MyXterm: RDP ไปยัง Windows Server 2012 R2 และเซสชัน SSH เฉพาะไฟล์</title>
     <id>tag:myxterm.org,2026-12-30:th/news/rdp-old-windows-files-only-ssh</id>
@@ -294,7 +323,8 @@
     <published>2026-12-22T00:00:00Z</published>
     <updated>2026-12-22T00:00:00Z</updated>
     <summary>MyXterm มีใน Microsoft Store แล้วและฟรี วันนี้มีเวอร์ชัน 0.1.2 ส่วน 0.1.5 อยู่ระหว่างการรับรองและจะตามมาเป็นอัปเดต</summary>
-    <content type="html">&lt;p&gt;MyXterm มีใน Microsoft Store แล้ว: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;ดาวน์โหลด MyXterm จาก Microsoft Store&lt;/a&gt; ฟรีเช่นเดียวกับช่องทางอื่นทั้งหมด และเผยแพร่โดย Pavel Stegnii ถ้าคุณชอบติดตั้งเครื่องมือจาก Store บน Windows ก็ทำได้ตั้งแต่วันนี้ เวอร์ชัน Store ต้องใช้ Windows 11 สำหรับ Windows 10 ให้ใช้ .zip หรือ .msi&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;strong&gt;อัปเดต 1 มกราคม 2027:&lt;/strong&gt; ตอนนี้ Store มีรุ่น 1.0.0 แล้ว&lt;/p&gt;
+&lt;p&gt;MyXterm มีใน Microsoft Store แล้ว: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;ดาวน์โหลด MyXterm จาก Microsoft Store&lt;/a&gt; ฟรีเช่นเดียวกับช่องทางอื่นทั้งหมด และเผยแพร่โดย Pavel Stegnii ถ้าคุณชอบติดตั้งเครื่องมือจาก Store บน Windows ก็ทำได้ตั้งแต่วันนี้ เวอร์ชัน Store ต้องใช้ Windows 11 สำหรับ Windows 10 ให้ใช้ .zip หรือ .msi&lt;/p&gt;
 &lt;h2 id=&quot;ว-นน-ได-เวอร-ช-นไหน&quot;&gt;วันนี้ได้เวอร์ชันไหน&lt;/h2&gt;
 &lt;p&gt;ขณะนี้ Store มี &lt;strong&gt;0.1.2&lt;/strong&gt; ซึ่งเป็นแพ็กเกจจากการส่งครั้งแรกของเรา รอการรับรองตั้งแต่ 12 ธันวาคม เนื่องจากมีการประกาศความสามารถแบบจำกัด ไม่ใช่เวอร์ชันล่าสุด&lt;/p&gt;
 &lt;p&gt;เราส่ง &lt;strong&gt;0.1.5&lt;/strong&gt; เมื่อ 22 ธันวาคม และขณะนี้อยู่ระหว่างการรับรอง เมื่อ Microsoft อนุมัติ Store จะอัปเดตแอปเองโดยที่คุณไม่ต้องทำอะไร ปกติใช้เวลาไม่กี่วัน แต่เราไม่สามารถระบุวันที่แน่นอนได้ ถ้าต้องการ 0.1.5 ทันที ให้ใช้หนึ่งในแพ็กเกจอื่นด้านล่าง&lt;/p&gt;

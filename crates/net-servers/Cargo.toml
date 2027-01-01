@@ -2,7 +2,7 @@
 name = "myxterm-net-servers"
 version = "0.1.0"
 publish = false
-description = "MyXterm: a TFTP server and a read-only HTTP file server for one folder and one network address, started by hand (SRV-001). No UI here"
+description = "MyXterm: small servers for the network at hand, started by hand on one address: files by TFTP and HTTP (SRV-001). No UI here"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -15,7 +15,14 @@ myxterm-rdp = { path = "../rdp" }
 tokio = { version = "1", features = ["rt", "net", "time", "io-util", "sync", "macros"] }
 # The request head's parser; in the graph through hyper.
 httparse = "1.10"
-socket2 = { version = "0.6", features = ["all"] }
+# 0.6.7: exclusive ports on Windows.
+socket2 = { version = "0.6.7", features = ["all"] }
+# The passwords of servers with a sign-in: made, compared and forgotten.
+getrandom = "0.3"
+subtle = "2.6"
+# The talk of the speed test.
+serde_json = "1"
+zeroize = "1.8"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # A port below 1024 without administrator rights: see `bind.rs`.
@@ -23,6 +30,9 @@ nix = { version = "0.31", default-features = false, features = ["net", "socket",
 
 [dev-dependencies]
 tempfile = "3"
+tokio = { version = "1", features = ["test-util"] }
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
+# Reads the mark of a received file.
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
 nix = { version = "0.31", default-features = false, features = ["net"] }

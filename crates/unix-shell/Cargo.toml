@@ -1,0 +1,17 @@
+[package]
+name = "myxterm-unix-shell"
+version = "0.1.0"
+publish = false
+description = "MyXterm: finds and checks its own Unix shell for Windows (engines/unix-tools) before it is started in a tab"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+sha2 = "0.11"
+
+[dev-dependencies]
+tempfile = "3"
+
+[target.'cfg(windows)'.dev-dependencies]
+myxterm-terminal = { path = "../terminal" }

@@ -73,6 +73,8 @@ impl LangToast {
 pub(crate) enum ToastAction {
     /// Undo the tree operation with this sequence number (only while it is still the latest one).
     Undo(u64),
+    /// The sessions that this tree operation brought into a folder with a sign-in: their list (SESS-002).
+    UseFolders(u64),
     /// Open (or switch to) the Updates tab.
     UpdateDetails,
     /// The disclosure's "Turn off": update checks off.
@@ -81,6 +83,8 @@ pub(crate) enum ToastAction {
     UpdatesOk,
     /// Go to the tab with this key (discussion #464: tabs added from the command line).
     ShowTab(u64),
+    /// The card of a link that waits (SESS-004).
+    ShowLink,
     /// The language offer: save this language.
     SwitchLanguage(myxterm_l10n::Lang),
     LanguageNotNow,
@@ -111,10 +115,11 @@ impl ToastAction {
             ToastAction::RestartNow => tr!(ctx = "toast action", "Restart now"),
             ToastAction::Quit => tr!(ctx = "toast action", "Quit MyXterm"),
             ToastAction::Undo(_) => tr!(ctx = "toast action", "Undo"),
+            ToastAction::UseFolders(_) => tr!(ctx = "toast action", "Use the login\u{2026}"),
             ToastAction::UpdateDetails => tr!(ctx = "toast action", "Details"),
             ToastAction::UpdatesOff => tr!(ctx = "toast action", "Turn off"),
             ToastAction::UpdatesOk => tr!(ctx = "toast action", "OK"),
-            ToastAction::ShowTab(_) => tr!(ctx = "toast action", "Show"),
+            ToastAction::ShowTab(_) | ToastAction::ShowLink => tr!(ctx = "toast action", "Show"),
         })
     }
 
@@ -131,6 +136,8 @@ impl ToastAction {
             ToastAction::LanguageLater => 7,
             ToastAction::RestartNow => 8,
             ToastAction::Quit => 9,
+            ToastAction::UseFolders(_) => 10,
+            ToastAction::ShowLink => 11,
         }
     }
 }
@@ -453,7 +460,10 @@ impl Workspace {
                 // Tabs from the command line: whoever typed it is at another window, and comes here next.
                 if !ws.win_active
                     && let Some(t) = ws.toasts.iter_mut().find(|t| t.id == id)
-                    && matches!(t.actions[..], [ToastAction::ShowTab(_)])
+                    && matches!(
+                        t.actions[..],
+                        [ToastAction::ShowTab(_) | ToastAction::ShowLink]
+                    )
                 {
                     t.unseen = true;
                     return;
@@ -499,6 +509,12 @@ impl Workspace {
         self.close_toast(id, cx);
         match action {
             ToastAction::Undo(seq) => self.tree_undo(Some(seq), cx),
+            ToastAction::UseFolders(seq) => {
+                if self.tree.moved_in.0 == seq {
+                    let ids = std::mem::take(&mut self.tree.moved_in.1);
+                    self.open_these_sheet(ids, window, cx);
+                }
+            }
             // Only on this click: the toast itself never opens a tab or moves focus.
             ToastAction::UpdateDetails => self.open_updates(window, cx),
             ToastAction::UpdatesOff => self.updates_turn_off(cx),
@@ -510,6 +526,7 @@ impl Workspace {
                     self.leave(cx);
                 }
             }
+            ToastAction::ShowLink => self.in_main(cx, |ws, window, cx| ws.show_link(window, cx)),
             ToastAction::ShowTab(key) => {
                 if let Some(i) = self.tab_index(key) {
                     self.activate(i, window, cx);
@@ -562,7 +579,9 @@ impl Workspace {
             .debug_selector(|| "toasts".into())
             .right(px(16.0 + room))
             .when_some(top, |d, t| d.top(t))
-            .when(top.is_none(), |d| d.bottom(px(size::STATUS_BAR + 12.0)))
+            .when(top.is_none(), |d| {
+                d.bottom(px(size::STATUS_BAR + 12.0 + self.snippet_bar.height()))
+            })
             .flex()
             .flex_col()
             .gap_2()

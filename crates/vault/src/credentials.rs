@@ -223,6 +223,71 @@ pub struct Destination<'a> {
     pub user: Option<&'a str>,
 }
 
+/// A [`Destination`] kept for the whole of a release: every rule runs again, on all of it, after the fetch.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Place {
+    host: String,
+    encrypted: bool,
+    prod: bool,
+    exact_scope: bool,
+    confirmed: bool,
+    user: Option<String>,
+    /// A person asked for it again after a server refused it: the mark doesn't stop this one release.
+    again: bool,
+}
+
+impl Place {
+    fn of(to: &Destination<'_>) -> Place {
+        // Without `..`: a new rule can't be forgotten here.
+        let Destination {
+            host,
+            encrypted,
+            prod,
+            exact_scope,
+            confirmed,
+            user,
+        } = *to;
+        Place {
+            host: host.to_string(),
+            encrypted,
+            prod,
+            exact_scope,
+            confirmed,
+            user: user.map(str::to_string),
+            again: false,
+        }
+    }
+
+    fn destination(&self) -> Destination<'_> {
+        Destination {
+            host: &self.host,
+            encrypted: self.encrypted,
+            prod: self.prod,
+            exact_scope: self.exact_scope,
+            confirmed: self.confirmed,
+            user: self.user.as_deref(),
+        }
+    }
+}
+
+/// How a login's host list allowed a host.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ScopeResult {
+    /// It is listed without a wildcard.
+    exact: bool,
+    /// Some entry other than "any host" matches it.
+    named: bool,
+}
+
+impl ScopeResult {
+    fn of(hosts: &[String], host: &str) -> ScopeResult {
+        ScopeResult {
+            exact: hosts.iter().any(|p| exact_pattern(p, host)),
+            named: (hosts.iter()).any(|p| !wildcard_only(p) && host_matches(p, host)),
+        }
+    }
+}
+
 impl<'a> Destination<'a> {
     /// An encrypted, authenticated channel to a non-PROD session (the legacy `release_for_host` destination).
     pub(crate) fn legacy(host: &'a str) -> Destination<'a> {
@@ -317,19 +382,23 @@ pub fn default_label(username: Option<&str>, host: &str, port: Option<u16>) -> S
 pub struct PendingRelease {
     pub id: String,
     pub label: String,
-    /// The host the secret is for (inside the credential's scope).
-    pub host: String,
     pub username: Option<String>,
     pub kind: Kind,
     /// Where the secret will be fetched from; `None` = stored in the keychain record.
     pub source: Option<ExternalRef>,
     /// The confirmed executable that will be run for an external source.
     pub executable: Option<ExecIdentity>,
+    to: Place,
+    scope: ScopeResult,
     stored: Option<Secret>,
-    generation: u64,
 }
 
 impl PendingRelease {
+    /// The host the secret is for (inside the credential's scope).
+    pub fn host(&self) -> &str {
+        &self.to.host
+    }
+
     pub fn provider(&self) -> Option<ProviderKind> {
         self.source.as_ref().map(ExternalRef::kind)
     }
@@ -337,8 +406,8 @@ impl PendingRelease {
     /// What the card says before a fetch: "Fetch op://Network/core-sw/password from 1Password for netops@sw1".
     pub fn card_text(&self) -> String {
         let target = match &self.username {
-            Some(u) => format!("{u}@{}", self.host),
-            None => self.host.clone(),
+            Some(u) => format!("{u}@{}", self.to.host),
+            None => self.to.host.clone(),
         };
         match &self.source {
             Some(src) => format!(
@@ -677,9 +746,7 @@ pub struct CredentialStore<S: SecretStore> {
     providers: Arc<Providers>,
     queue: OnceLock<Arc<FetchQueue>>,
     /// Which providers' confirmed executables were read from the keychain already.
-    trust_loaded: Mutex<[bool; 3]>,
-    /// Bumped by every change; a release whose credential changed during the fetch is re-checked.
-    generation: u64,
+    trust_loaded: Mutex<[bool; ProviderKind::ALL.len()]>,
     /// The index file as last read or written here, and the rows it held: a save merges with another MyXterm's
     /// changes since then instead of overwriting them (F-SEC-1).
     disk: myxterm_paths::store::Fingerprint,
@@ -725,8 +792,7 @@ impl<S: SecretStore> CredentialStore<S> {
             rejected: HashSet::new(),
             providers: Arc::new(Providers::system()),
             queue: OnceLock::new(),
-            trust_loaded: Mutex::new([false; 3]),
-            generation: 0,
+            trust_loaded: Mutex::default(),
             disk: myxterm_paths::store::Fingerprint::of(bytes.as_deref()),
             base: index.clone(),
             on_disk: None,
@@ -737,7 +803,16 @@ impl<S: SecretStore> CredentialStore<S> {
     pub fn with_providers(mut self, providers: Arc<Providers>) -> CredentialStore<S> {
         self.providers = providers;
         self.queue = OnceLock::new();
-        self.trust_loaded = Mutex::new([false; 3]);
+        self.trust_loaded = Mutex::default();
+        self
+    }
+
+    /// Uses the process's one queue and its providers. The app does this for every store it opens; a store without it
+    /// has a queue of its own, which bounds only what this very value fetches.
+    pub fn with_queue(mut self, queue: Arc<FetchQueue>) -> CredentialStore<S> {
+        self.providers = queue.providers().clone();
+        self.queue = OnceLock::from(queue);
+        self.trust_loaded = Mutex::default();
         self
     }
 
@@ -753,7 +828,7 @@ impl<S: SecretStore> CredentialStore<S> {
             .clone()
     }
 
-    fn trust_lock(&self) -> std::sync::MutexGuard<'_, [bool; 3]> {
+    fn trust_lock(&self) -> std::sync::MutexGuard<'_, [bool; ProviderKind::ALL.len()]> {
         self.trust_loaded.lock().unwrap_or_else(|p| p.into_inner())
     }
 
@@ -819,6 +894,13 @@ impl<S: SecretStore> CredentialStore<S> {
         &self.path
     }
 
+    /// The index as its file is now, not as this value read it.
+    fn index_now(&self) -> Result<Vec<IndexEntry>> {
+        let bytes = myxterm_paths::store::read_for_load(&self.path)
+            .map_err(|e| Error::Io(self.path.clone(), e))?;
+        bytes.map_or_else(|| Ok(Vec::new()), |b| parse_index(&self.path, &b))
+    }
+
     /// The index, for lists and pickers. Never touches the keychain.
     pub fn list(&self) -> &[IndexEntry] {
         &self.index
@@ -838,6 +920,12 @@ impl<S: SecretStore> CredentialStore<S> {
             .get(id)
             .cloned()
             .ok_or_else(|| Error::NotFound(id.to_string()))?;
+        self.record_of(entry)
+    }
+
+    /// The keychain record that belongs to `entry`.
+    fn record_of(&self, entry: IndexEntry) -> Result<(IndexEntry, Record)> {
+        let id = entry.id.as_str();
         let blob = self
             .secrets
             .get(id)?
@@ -1004,8 +1092,23 @@ impl<S: SecretStore> CredentialStore<S> {
 
     /// [`CredentialStore::prepare_release`] for an explicit [`Destination`] (channel encryption, PROD).
     pub fn prepare_release_to(&self, id: &str, to: &Destination<'_>) -> Result<PendingRelease> {
-        let host = to.host;
-        let (entry, rec) = self.record(id)?;
+        self.checked(self.record(id)?, to, false)
+    }
+
+    /// The same after a person pressed "Get it again" for a login that a server refused: that mark doesn't stop this one release,
+    /// and stays for every other until a server accepts the password.
+    pub fn prepare_release_again(&self, id: &str, to: &Destination<'_>) -> Result<PendingRelease> {
+        self.checked(self.record(id)?, to, true)
+    }
+
+    /// Every rule of a release, on one reading of the login.
+    fn checked(
+        &self,
+        (entry, rec): (IndexEntry, Record),
+        to: &Destination<'_>,
+        again: bool,
+    ) -> Result<PendingRelease> {
+        let (id, host) = (entry.id.as_str(), to.host);
         if rec.kind == Kind::KeyPassphrase {
             return Err(Error::KeyPassphrase(id.to_string()));
         }
@@ -1018,7 +1121,7 @@ impl<S: SecretStore> CredentialStore<S> {
                 of: of.to_string(),
             });
         }
-        if self.rejected.contains(id) {
+        if !again && self.rejected.contains(id) {
             return Err(Error::Rejected(id.to_string()));
         }
         if rec.kind != Kind::Password {
@@ -1036,13 +1139,9 @@ impl<S: SecretStore> CredentialStore<S> {
                 host: host.to_string(),
             });
         }
-        let exact = rec.hosts.iter().any(|p| exact_pattern(p, host));
-        if to.prod
-            && !rec
-                .hosts
-                .iter()
-                .any(|p| !wildcard_only(p) && host_matches(p, host))
-        {
+        let scope = ScopeResult::of(&rec.hosts, host);
+        let exact = scope.exact;
+        if to.prod && !scope.named {
             return Err(Error::AnyHostToProd(id.to_string()));
         }
         if !to.encrypted && (to.prod || !rec.allow_unencrypted || !exact) {
@@ -1071,23 +1170,41 @@ impl<S: SecretStore> CredentialStore<S> {
             None => None,
         };
         Ok(PendingRelease {
-            id: id.to_string(),
+            to: Place {
+                again,
+                ..Place::of(to)
+            },
+            scope,
+            id: entry.id,
             label: entry.label,
-            host: host.to_string(),
             username: rec.username,
             kind: rec.kind,
             stored: rec.source.is_none().then_some(rec.secret),
             source: rec.source,
             executable,
-            generation: self.generation,
         })
+    }
+
+    /// Whether the manager could answer `pending` now, as far as that is known without running anything.
+    pub fn ready(&self, pending: &PendingRelease) -> Result<()> {
+        match pending.provider() {
+            Some(kind) => self.providers.get(kind).ready(),
+            None => Ok(()),
+        }
     }
 
     /// Step 2: the secret. A stored one is ready at once; an external one is queued on its provider's worker thread
     /// (never the caller's thread). Await the handle, or `wait` on a non-UI thread; dropping it cancels.
     pub fn fetch(&self, pending: &PendingRelease, opts: FetchOptions) -> FetchHandle {
         match (&pending.source, &pending.stored) {
-            (Some(src), _) => self.fetch_queue().fetch(src.clone(), opts),
+            (Some(src), _) => match &pending.executable {
+                Some(program) => (self.fetch_queue()).fetch(src.clone(), program.clone(), opts),
+                // `checked` never leaves it out.
+                None => FetchHandle::done(
+                    src.kind(),
+                    Err(external::provider_err(src.kind(), Problem::Internal)),
+                ),
+            },
             (None, Some(s)) => FetchHandle::done(
                 ProviderKind::OnePassword,
                 Ok(Secret::from_slice(s.expose())),
@@ -1099,14 +1216,36 @@ impl<S: SecretStore> CredentialStore<S> {
         }
     }
 
-    /// Step 3: checks the fetched value like a stored secret and, if the store changed during the fetch, that the
-    /// credential still has the same scope, source and user name. Only then is the secret handed out.
+    /// Step 3, right before the secret is used: a fetch can take a minute, and the login may have been changed since, here,
+    /// in another window or by another MyXterm. So the index is read from its file again and the record from the
+    /// keychain, whatever this value knew, and every rule of step 1 runs again on the same whole destination. The secret
+    /// is handed out only if the source, the user name, the way the host list allows the host and the program are the
+    /// same as before.
+    ///
+    /// The marks of refused logins are this value's: the app calls this on a store it opened just now, which has them all.
     pub fn finish_release(&self, pending: PendingRelease, secret: Secret) -> Result<Release> {
-        if pending.generation != self.generation {
-            let again = self.prepare_release(&pending.id, &pending.host)?;
-            if again.source != pending.source || again.username != pending.username {
-                return Err(Error::Inconsistent(pending.id));
-            }
+        let gone = |id: &str| Error::ChangedMeanwhile(id.to_string());
+        let entry = self
+            .index_now()?
+            .into_iter()
+            .find(|e| e.id == pending.id)
+            .ok_or_else(|| gone(&pending.id))?;
+        let now = self.record_of(entry).map_err(|e| match e {
+            Error::MissingSecret(id) | Error::Inconsistent(id) => gone(&id),
+            other => other,
+        })?;
+        let again = self.checked(now, &pending.to.destination(), pending.to.again)?;
+        let same_program = match (&pending.executable, &again.executable) {
+            (None, None) => true,
+            (Some(a), Some(b)) => a.same_file(b),
+            _ => false,
+        };
+        if again.source != pending.source
+            || again.username != pending.username
+            || again.scope != pending.scope
+            || !same_program
+        {
+            return Err(gone(&pending.id));
         }
         if let Some(src) = &pending.source {
             check_credential_secret(&secret).map_err(|_| Error::Provider {
@@ -1128,7 +1267,6 @@ impl<S: SecretStore> CredentialStore<S> {
     /// Marks the stored secret as rejected by a server (askpass `Event::Rejected`): no automatic release until
     /// [`CredentialStore::rotate`] or [`CredentialStore::confirm`]. In memory only.
     pub fn mark_rejected(&mut self, id: &str) {
-        self.generation += 1;
         if self.get(id).is_some() {
             self.rejected.insert(id.to_string());
         }
@@ -1140,7 +1278,6 @@ impl<S: SecretStore> CredentialStore<S> {
 
     /// The user confirmed a rejected credential again (a deliberate act in the UI).
     pub fn confirm(&mut self, id: &str) {
-        self.generation += 1;
         self.rejected.remove(id);
     }
 
@@ -1202,7 +1339,6 @@ impl<S: SecretStore> CredentialStore<S> {
     }
 
     fn insert(&mut self, mut credential: Credential, secret: Secret) -> Result<String> {
-        self.generation += 1;
         if self.index.len() >= MAX_CREDENTIALS {
             return Err(Error::Invalid(format!(
                 "at most {MAX_CREDENTIALS} credentials"
@@ -1236,7 +1372,6 @@ impl<S: SecretStore> CredentialStore<S> {
     /// Replaces the secret of credential `id`, keeping its scope (every session referencing it uses the new one on
     /// next connect). Clears a rejected mark.
     pub fn rotate(&mut self, id: &str, secret: &Secret) -> Result<()> {
-        self.generation += 1;
         check_credential_secret(secret)?;
         let (_, mut rec) = self.record(id)?;
         if let Some(src) = &rec.source {
@@ -1259,7 +1394,6 @@ impl<S: SecretStore> CredentialStore<S> {
         let Some(pos) = (self.index.iter()).position(|c| c.id == id && c.imported.is_some()) else {
             return Ok(false);
         };
-        self.generation += 1;
         let old = self.index[pos].imported.take();
         if let Err(e) = self.save() {
             self.index[pos].imported = old;
@@ -1326,7 +1460,6 @@ impl<S: SecretStore> CredentialStore<S> {
             rows.push(row);
             items.push(ImportItem { id: c.id, blob });
         }
-        self.generation += 1;
         let before = self.index.clone();
         self.index.extend(rows);
         if let Err(e) = self.save() {
@@ -1356,13 +1489,10 @@ impl<S: SecretStore> CredentialStore<S> {
         }
         let before = self.index.clone();
         (self.index).retain(|c| c.imported.as_deref() != Some(batch) || kept.contains(&c.id));
-        if self.index.len() != before.len() {
-            self.generation += 1;
-            if self.save().is_err() {
-                // They release nothing, and they stay visible.
-                self.index = before;
-                self.adopt_disk();
-            }
+        if self.index.len() != before.len() && self.save().is_err() {
+            // They release nothing, and they stay visible.
+            self.index = before;
+            self.adopt_disk();
         }
         (kept, failed)
     }
@@ -1372,7 +1502,6 @@ impl<S: SecretStore> CredentialStore<S> {
     /// no secret is lost. The rows of items the keychain keeps come back. Returns the removed ids and the error that
     /// ended it.
     pub fn remove_import(&mut self, batch: &str) -> (Vec<String>, Option<Error>) {
-        self.generation += 1;
         let before = self.index.clone();
         let (rows, rest): (Vec<IndexEntry>, Vec<IndexEntry>) =
             (before.iter().cloned()).partition(|c| c.imported.as_deref() == Some(batch));
@@ -1415,7 +1544,6 @@ impl<S: SecretStore> CredentialStore<S> {
 
     /// Renames (index only; the keychain is not touched).
     pub fn rename(&mut self, id: &str, label: &str) -> Result<()> {
-        self.generation += 1;
         let pos = self
             .index
             .iter()
@@ -1437,7 +1565,6 @@ impl<S: SecretStore> CredentialStore<S> {
     /// to the index, user name and hosts (and kind) to the keychain record. If saving the index fails, the previous
     /// keychain record is restored (best effort).
     pub fn update(&mut self, id: &str, mut credential: Credential) -> Result<()> {
-        self.generation += 1;
         let pos = self
             .index
             .iter()
@@ -1484,7 +1611,6 @@ impl<S: SecretStore> CredentialStore<S> {
     /// Deletes the credential and its keychain item. The item goes first: if the keychain refuses, nothing changes.
     /// Returns `false` for an unknown id.
     pub fn delete(&mut self, id: &str) -> Result<bool> {
-        self.generation += 1;
         let Some(pos) = self.index.iter().position(|c| c.id == id) else {
             return Ok(false);
         };
@@ -2333,6 +2459,8 @@ mod tests {
             size: 3,
             mtime_secs: 4,
             mtime_nanos: 5,
+            file_id: None,
+            owner_sid: None,
         }
     }
 
@@ -2368,6 +2496,9 @@ mod tests {
                 identity: self.verify()?,
                 version: "fake".into(),
             })
+        }
+        fn joinable(&self, _: &ExternalRef) -> bool {
+            true
         }
         fn fetch(&self, r: &ExternalRef, _ctx: &FetchContext<'_>) -> Result<Secret> {
             assert_eq!(r.kind(), self.kind);
@@ -2430,8 +2561,8 @@ mod tests {
     /// prepare → fetch (worker thread) → finish.
     fn release<S: SecretStore>(s: &CredentialStore<S>, id: &str, host: &str) -> Result<Release> {
         let p = s.prepare_release(id, host)?;
-        let secret = s.fetch(&p, FetchOptions::default()).wait_result()?;
-        s.finish_release(p, secret)
+        let got = s.fetch(&p, FetchOptions::default()).wait_result()?;
+        s.finish_release(p, got.secret)
     }
 
     /// Windows can't yet stop a password-manager CLI and its helpers, so external sources are refused there, before
@@ -2620,7 +2751,8 @@ mod tests {
                 FetchOptions::default(),
             )
             .wait_result()
-            .expect("fetch"),
+            .expect("fetch")
+            .secret,
         );
         let r = r.expect("release");
         assert_eq!(r.secret.expose(), CANARY.as_bytes());
@@ -2717,7 +2849,8 @@ mod tests {
         let secret = s
             .fetch(&pending, FetchOptions::default())
             .wait_result()
-            .expect("fetch");
+            .expect("fetch")
+            .secret;
         let mut moved = op_credential();
         moved.source = Some(ExternalRef::OnePassword {
             item_ref: "op://Network/other/password".into(),
@@ -2725,14 +2858,15 @@ mod tests {
         s.update(&id, moved).expect("update");
         assert!(matches!(
             s.finish_release(pending, secret),
-            Err(Error::Inconsistent(_))
+            Err(Error::ChangedMeanwhile(_))
         ));
         // An unrelated change is fine.
         let pending = s.prepare_release(&id, "sw1.core.example").expect("prepare");
         let secret = s
             .fetch(&pending, FetchOptions::default())
             .wait_result()
-            .expect("fetch");
+            .expect("fetch")
+            .secret;
         s.add(sample(), &Secret::from_slice(b"pw"))
             .expect("unrelated");
         s.finish_release(pending, secret).expect("still fine");
@@ -2741,9 +2875,184 @@ mod tests {
         let secret = s
             .fetch(&pending, FetchOptions::default())
             .wait_result()
-            .expect("fetch");
+            .expect("fetch")
+            .secret;
         s.delete(&id).expect("delete");
         assert!(s.finish_release(pending, secret).is_err());
+    }
+
+    /// B-M1: the app opens a new store value for each use, so what changed during a fetch is only in the files. Every rule
+    /// runs again on the whole destination: PROD, exact scope, the user and the person's consent as well.
+    #[cfg(not(windows))]
+    #[test]
+    fn the_last_look_reads_everything_again_whatever_this_store_knew() {
+        let p = tmp("ext-fresh");
+        let secrets = MemoryStore::new();
+        let f = fake_providers(|| Ok(Secret::from_slice(CANARY.as_bytes())));
+        let mut s = confirmed_store(&p, &secrets, &f);
+        let mut named = op_credential();
+        named.hosts = vec!["sw1.core.example".into()];
+        let id = s.add_external(named.clone()).expect("add");
+        // `s` is the store the release began with; the changes come from another one, as from another window.
+        let other = || {
+            CredentialStore::load(&p, &secrets)
+                .expect("load")
+                .with_providers(f.providers.clone())
+        };
+        let to = Destination {
+            user: Some("netops"),
+            prod: true,
+            exact_scope: true,
+            confirmed: true,
+            ..Destination::legacy("sw1.core.example")
+        };
+        let begin = |s: &CredentialStore<&MemoryStore>| {
+            let pending = s.prepare_release_to(&id, &to).expect("prepare");
+            assert_eq!(pending.to.destination(), to, "the whole destination");
+            let got = s.fetch(&pending, FetchOptions::default()).wait_result();
+            (pending, got.expect("fetch").secret)
+        };
+        let change = |c: &Credential| other().update(&id, c.clone()).expect("update");
+
+        let (pending, secret) = begin(&s);
+        s.finish_release(pending, secret).expect("nothing changed");
+
+        // Still allowed for the host, but another way: neither PROD nor the exact host would have agreed to it.
+        type Change = fn(&mut Credential);
+        let changes: [(&str, Change); 5] = [
+            ("wildcard", |c| c.hosts = vec!["*.core.example".into()]),
+            ("any host", |c| c.hosts = vec!["*".into()]),
+            ("another host", |c| {
+                c.hosts = vec!["sw2.core.example".into()]
+            }),
+            ("another user", |c| c.username = Some("root".into())),
+            ("another item", |c| {
+                c.source = Some(ExternalRef::OnePassword {
+                    item_ref: "op://Network/core-sw2/password".into(),
+                });
+            }),
+        ];
+        for (what, f) in changes {
+            let (pending, secret) = begin(&s);
+            let mut c = named.clone();
+            f(&mut c);
+            change(&c);
+            let e = s.finish_release(pending, secret).expect_err(what);
+            assert!(!format!("{e:?} {e}").contains(CANARY));
+            change(&named);
+        }
+        // Without PROD and the exact host a wildcard is allowed, but it isn't what was looked at first.
+        let pending = s.prepare_release(&id, "sw1.core.example").expect("prepare");
+        let mut c = named.clone();
+        c.hosts = vec!["*.core.example".into()];
+        change(&c);
+        assert!(matches!(
+            s.finish_release(pending, Secret::from_slice(b"x")),
+            Err(Error::ChangedMeanwhile(_))
+        ));
+        // Something that has nothing to do with this host is no reason to stop.
+        c = named.clone();
+        change(&c);
+        let (pending, secret) = begin(&s);
+        c.hosts.push("sw9.core.example".into());
+        c.label = "Renamed".into();
+        change(&c);
+        s.finish_release(pending, secret).expect("the same for us");
+
+        // The program was replaced, or its confirmation taken back in another window.
+        let (pending, secret) = begin(&s);
+        f.changed.store(true, Ordering::SeqCst);
+        assert!(matches!(
+            other().finish_release(pending, secret),
+            Err(Error::Untrusted(_))
+        ));
+        f.changed.store(false, Ordering::SeqCst);
+        let (pending, secret) = begin(&s);
+        other()
+            .forget_provider(ProviderKind::OnePassword)
+            .expect("forget");
+        assert!(matches!(
+            other().finish_release(pending, secret),
+            Err(Error::Untrusted(_))
+        ));
+        other()
+            .confirm_provider(&fake_identity(ProviderKind::OnePassword))
+            .expect("confirm");
+
+        // Refused by a server for another tab meanwhile: the app's fresh store carries the mark.
+        let (pending, secret) = begin(&s);
+        let mut fresh = other();
+        fresh.mark_rejected(&id);
+        assert!(matches!(
+            fresh.finish_release(pending, secret),
+            Err(Error::Rejected(_))
+        ));
+
+        // Deleted.
+        let (pending, secret) = begin(&s);
+        other().delete(&id).expect("delete");
+        assert!(matches!(
+            s.finish_release(pending, secret),
+            Err(Error::ChangedMeanwhile(_))
+        ));
+    }
+
+    /// B-M2 with fifty stores, as "Open all" makes them: one run, and each waiter's own destination decides for itself.
+    #[cfg(not(windows))]
+    #[test]
+    fn stores_with_the_same_queue_share_a_run_and_nothing_else() {
+        let p = tmp("ext-queue");
+        let secrets = MemoryStore::new();
+        // The program answers when the test says so.
+        static GO: AtomicBool = AtomicBool::new(false);
+        let f = fake_providers(|| {
+            while !GO.load(Ordering::SeqCst) {
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            Ok(Secret::from_slice(CANARY.as_bytes()))
+        });
+        let queue = Arc::new(FetchQueue::new(f.providers.clone()));
+        let open = || {
+            CredentialStore::load(&p, &secrets)
+                .expect("load")
+                .with_queue(queue.clone())
+        };
+        let id = {
+            let mut s = open();
+            s.confirm_provider(&fake_identity(ProviderKind::OnePassword))
+                .expect("confirm");
+            s.add_external(op_credential()).expect("add")
+        };
+        // Out of scope: refused before anything is asked for, beside the others.
+        assert!(matches!(
+            open().prepare_release(&id, "db.example"),
+            Err(Error::HostNotAllowed { .. })
+        ));
+        let waiting: Vec<_> = (0..50)
+            .map(|n| {
+                let s = open();
+                let to = s
+                    .prepare_release(&id, &format!("sw{n}.core.example"))
+                    .expect("prepare");
+                let h = s.fetch(&to, FetchOptions::default());
+                (to, h)
+            })
+            .collect();
+        assert_eq!(queue.load(), (1, 50));
+        GO.store(true, Ordering::SeqCst);
+        // While they wait, the login loses all but one of the hosts.
+        let mut c = op_credential();
+        c.hosts = vec!["*7.core.example".into()];
+        open().update(&id, c).expect("update");
+        for (n, (to, h)) in waiting.into_iter().enumerate() {
+            let got = h.wait_result().expect("fetched");
+            let done = open().finish_release(to, got.secret);
+            assert_eq!(done.is_ok(), n % 10 == 7, "sw{n}: {done:?}");
+        }
+        assert_eq!(f.calls.load(Ordering::SeqCst), 1);
+        assert_eq!(queue.load(), (0, 0));
+        release(&open(), &id, "sw7.core.example").expect("a later tab");
+        assert_eq!(f.calls.load(Ordering::SeqCst), 2, "fetches again");
     }
 
     // Password-manager sources are refused on Windows (see `windows_refuses_password_manager_sources`).

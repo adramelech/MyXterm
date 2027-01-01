@@ -107,7 +107,9 @@ impl Workspace {
         }
         let reopened = matches!(
             self.menu.as_ref().map(|m| &m.target),
-            Some(MenuTarget::Tab(_) | MenuTarget::Strip | MenuTarget::Plus(_))
+            Some(
+                MenuTarget::Tab(_) | MenuTarget::Strip | MenuTarget::Plus(_) | MenuTarget::Group(_)
+            )
         );
         if !reopened {
             self.menu_return = window.focused(cx).filter(|h| *h != self.menu_focus);
@@ -369,7 +371,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn give_focus_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn give_focus_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match self.menu_return.take() {
             Some(h) => window.focus(&h, cx),
             None => self.refocus_active(window, cx),
@@ -396,6 +398,9 @@ impl Workspace {
                 .tab_facts(*k, cx)
                 .map(|f| tab_menu::section_rows(&f, section))
                 .unwrap_or_default(),
+            MenuTarget::Group(id) => (self.group_facts(*id))
+                .map(|f| tab_menu::label_rows(&f, section))
+                .unwrap_or_default(),
             _ => Vec::new(),
         }
     }
@@ -419,7 +424,17 @@ impl Workspace {
         let s = self.strip_of(i);
         let base = self.strip_start(s);
         let n = self.strip_range(s).len();
-        let is_home = |j: usize| matches!(self.tabs.get(base + j), Some(Tab::Home));
+        // Pinned tabs stay, too: "Close other tabs" is not about them (APP-126).
+        let keys = self.strip_keys(s);
+        let stays = |j: usize| {
+            matches!(self.tabs.get(base + j), Some(Tab::Home)) || self.groups.is_pinned(keys[j])
+        };
+        let steps = |left| {
+            (self.groups)
+                .step(&keys, self.strip_fixed(s), i - base, left)
+                .is_some()
+        };
+        let own = self.groups.group_of(key).map(|g| g.id);
         let saved = self
             .tab_session(tab)
             .and_then(|id| self.entry_by_id(&id).cloned())
@@ -448,11 +463,16 @@ impl Workspace {
                 Tab::Vnc(v) => v.read(cx).can_type(),
                 _ => false,
             },
-            others: tab_menu::others(n, i - base, is_home).len(),
-            left: tab_menu::left_of(n, i - base, is_home).len(),
-            can_left: tab_menu::step_target(n, i - base, true, is_home).is_some(),
-            can_right: tab_menu::step_target(n, i - base, false, is_home).is_some(),
-            right: tab_menu::right_of(n, i - base, is_home).len(),
+            others: tab_menu::others(n, i - base, stays).len(),
+            left: tab_menu::left_of(n, i - base, stays).len(),
+            can_left: steps(true),
+            can_right: steps(false),
+            right: tab_menu::right_of(n, i - base, stays).len(),
+            pinned: self.groups.is_pinned(key),
+            group: self.groups.group_of(key).map(|g| g.name.clone()),
+            groups: (self.joinable_groups(s, own).into_iter())
+                .filter_map(|id| Some(self.groups.group(id)?.name.clone()))
+                .collect(),
             forwards: Vec::new(),
             forwards_waiting: false,
             proxy: None,
@@ -526,6 +546,7 @@ impl Workspace {
                 f.kind = TabKind::Rdp;
                 f.address = true;
                 f.live_remote = v.read(cx).is_live();
+                f.dropped = v.read(cx).has_ended();
                 f.muted = v.read(cx).muted();
                 f.sharing = v.read(cx).sharing();
             }
@@ -574,16 +595,7 @@ impl Workspace {
         // Issue #335 (Fable M9, B1): an armed PROD proxy row lasts until the next act in the menu.
         let armed = self.menu.as_mut().and_then(|m| m.armed.take());
         // The close section opens in place: the menu stays, the keyboard cursor goes to its first row.
-        if matches!(
-            action,
-            Action::CloseMore
-                | Action::MoveMore
-                | Action::CopyMore
-                | Action::ForwardsMore
-                | Action::ForwardsPage(_)
-                | Action::ForwardOpen(_)
-                | Action::Back
-        ) {
+        if action.opens_section() || action == Action::Back {
             let facts = key.and_then(|k| self.tab_facts(k, cx));
             let page_of = |k| {
                 facts
@@ -597,6 +609,14 @@ impl Workspace {
                 match (action, self.menu_section) {
                     (Action::CloseMore, _) => (tab_menu::Section::Close, None),
                     (Action::MoveMore, _) => (tab_menu::Section::Move, None),
+                    (Action::GroupMore, _) => (tab_menu::Section::Group, None),
+                    (Action::ColourMore, _) => (tab_menu::Section::Colour, None),
+                    (Action::Back, tab_menu::Section::Group) => {
+                        (tab_menu::Section::Move, Some(Action::GroupMore))
+                    }
+                    (Action::Back, tab_menu::Section::Colour) => {
+                        (tab_menu::Section::Main, Some(Action::ColourMore))
+                    }
                     (Action::CopyMore, _) => (tab_menu::Section::Copy, None),
                     (Action::ForwardsMore, _) => (tab_menu::Section::Forwards(0), None),
                     (Action::ForwardsPage(from), _) => (tab_menu::Section::Forwards(from), None),
@@ -671,8 +691,13 @@ impl Workspace {
             }
         }
         // The "+" menu's sessions, as captured when it opened (R1 M1: ids, not places in a list that may move).
+        let mut label = None;
         let plus_ids = match self.menu.take().map(|m| m.target) {
             Some(MenuTarget::Plus(ids)) => ids,
+            Some(MenuTarget::Group(id)) => {
+                label = Some(id);
+                Vec::new()
+            }
             _ => Vec::new(),
         };
         self.menu_cursor = None;
@@ -684,6 +709,11 @@ impl Workspace {
             },
             None => None,
         };
+        if let Some(id) = label {
+            self.run_group_action(id, action, window, cx);
+            cx.notify();
+            return;
+        }
         if action.activates()
             && let Some(i) = i
         {
@@ -838,6 +868,29 @@ impl Workspace {
                     let dst = *dst;
                     self.join_tab_into(src, dst, window, cx);
                 }
+            }
+            (Action::TogglePin, Some(i)) => {
+                self.give_focus_back(window, cx);
+                self.toggle_pin(i, cx);
+            }
+            (Action::NewGroup, Some(i)) => {
+                // The keyboard goes to the new group's name.
+                self.menu_return = None;
+                self.new_group(i, window, cx);
+            }
+            (Action::JoinGroup(n), Some(i)) => {
+                self.give_focus_back(window, cx);
+                let key = self.tabs[i].key();
+                let own = self.groups.group_of(key).map(|g| g.id);
+                // Resolved now, by the same list the menu showed.
+                let there = self.joinable_groups(self.strip_of(i), own);
+                if let Some(id) = there.get(usize::from(n)) {
+                    self.join_group(i, *id, cx);
+                }
+            }
+            (Action::LeaveGroup, Some(i)) => {
+                self.give_focus_back(window, cx);
+                self.leave_group(i, cx);
             }
             (Action::MoveLeft | Action::MoveRight, Some(i)) => {
                 self.give_focus_back(window, cx);
@@ -1014,15 +1067,7 @@ impl Workspace {
             "escape" => self.dismiss_tab_menu(window, cx),
             "right" => {
                 if let Some(r) = self.menu_cursor.and_then(|c| rows.get(c))
-                    && matches!(
-                        r.action,
-                        Action::CloseMore
-                            | Action::MoveMore
-                            | Action::CopyMore
-                            | Action::ForwardsMore
-                            | Action::ForwardsPage(_)
-                            | Action::ForwardOpen(_)
-                    )
+                    && r.action.opens_section()
                 {
                     let a = r.action;
                     self.run_menu_action(key, a, window, cx);
@@ -1379,7 +1424,7 @@ impl Workspace {
         }
     }
 
-    /// `f(n, i, is_home)` (`tab_menu::others` and the like) over the strip holding tab `i`, in that strip's own
+    /// `f(n, i, stays)` (`tab_menu::others` and the like) over the strip holding tab `i`, in that strip's own
     /// positions; the result as indices into `tabs`.
     fn in_strip_of(
         &self,
@@ -1390,42 +1435,42 @@ impl Workspace {
         if !r.contains(&i) {
             return Vec::new();
         }
-        let is_home = |j: usize| matches!(self.tabs.get(r.start + j), Some(Tab::Home));
-        f(r.len(), i - r.start, &is_home)
+        // Hosts and the pinned tabs stay.
+        let stays = |j: usize| {
+            (self.tabs.get(r.start + j))
+                .is_some_and(|t| matches!(t, Tab::Home) || self.groups.is_pinned(t.key()))
+        };
+        f(r.len(), i - r.start, &stays)
             .into_iter()
             .map(|j| r.start + j)
             .collect()
     }
 
-    /// Moves the tab at `from` to `to` (owner request 2026-12-01). Only the order changes: sessions, connections,
-    /// focus and the active tab stay as they are, and menus and close sheets target tabs by key, so they still mean the
-    /// same tab afterwards.
-    pub(super) fn move_tab(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
-        let n = self.tabs.len();
-        // Inside one window's strip only.
-        if from >= n || to >= n || from == to || self.strip_of(from) != self.strip_of(to) {
-            return;
-        }
-        self.move_in_strip(from, to);
+    /// Gives strip `s` a new order (owner request 2026-12-01). Only the order changes: sessions, connections, focus and the
+    /// active tab stay as they are, and menus and close sheets target tabs by key, so they still mean the same tab
+    /// afterwards.
+    pub(super) fn order_tabs(&mut self, s: usize, order: &[usize], cx: &mut Context<Self>) {
+        self.reorder(s, order);
         self.tabs_changed(cx);
         cx.notify();
     }
 
-    /// Move tab left / right by one place (keyboard, tab menu, palette); never past the pinned Hosts tab.
+    /// Move tab left / right by one place (keyboard, tab menu, palette): never past the pinned tabs, inside its group, and
+    /// over another group as a whole.
     pub(super) fn move_tab_step(&mut self, i: usize, left: bool, cx: &mut Context<Self>) {
-        let r = self.strip_range(self.strip_of(i));
+        let s = self.strip_of(i);
+        let r = self.strip_range(s);
         if !r.contains(&i) {
             return;
         }
-        let to = tab_menu::step_target(r.len(), i - r.start, left, |j| {
-            matches!(self.tabs.get(r.start + j), Some(Tab::Home))
-        });
-        if let Some(to) = to {
-            self.move_tab(i, r.start + to, cx);
+        let order = (self.groups).step(&self.strip_keys(s), self.strip_fixed(s), i - r.start, left);
+        if let Some(order) = order {
+            self.order_tabs(s, &order, cx);
         }
     }
 
-    /// A dragged tab dropped on the tab at `onto` (or `onto == len`: the strip's empty end).
+    /// A dragged tab dropped on the tab at `onto` (or `onto == len`: the strip's empty end). On a tab of a group it joins
+    /// that group.
     pub(super) fn drop_tab(&mut self, d: &DraggedTab, onto: usize, cx: &mut Context<Self>) {
         let Some(from) = self.tab_index(d.key) else {
             return;
@@ -1435,12 +1480,15 @@ impl Workspace {
         if onto < r.start || onto > r.end {
             return;
         }
-        let to = tab_menu::drop_target(r.len(), from - r.start, onto - r.start, |j| {
-            matches!(self.tabs.get(r.start + j), Some(Tab::Home))
-        });
-        if let Some(to) = to {
-            self.move_tab(from, r.start + to, cx);
-        }
+        self.drop_tab_on(
+            from,
+            if onto == r.end {
+                myxterm_tab_groups::Onto::End
+            } else {
+                myxterm_tab_groups::Onto::Tab(onto - r.start)
+            },
+            cx,
+        );
     }
 
     /// F2 on a tab, or "Rename tab…": an inline field in the pill. Terminal and RDP tabs only (a Commander's title is

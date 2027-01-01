@@ -1,0 +1,18 @@
+[package]
+name = "myxterm-runbooks"
+version = "0.1.0"
+publish = false
+description = "MyXterm runbooks (AUTO-106): Markdown notes of a session or folder with command lines, and the file they are kept in"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-paths = { path = "../paths" }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+# Ids.
+getrandom = "0.3"
+
+[dev-dependencies]
+tempfile = "3"

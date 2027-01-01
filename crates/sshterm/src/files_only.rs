@@ -27,6 +27,7 @@ use tokio::sync::watch;
 pub fn stream_spec_files(target: &Target, broker: Arc<UiBroker>, link: EngineLink) -> StreamSpec {
     let config = target.connect_config();
     let label = target.label();
+    let target_label = target.hop_label();
     StreamSpec {
         connecting: Some(format!("Connecting to {label} (built-in SSH)…")),
         connect: Box::new(move || {
@@ -37,7 +38,7 @@ pub fn stream_spec_files(target: &Target, broker: Arc<UiBroker>, link: EngineLin
             let (b, r) = (broker.clone(), rec.clone());
             let conn = rt.block_on(async move {
                 tokio::select! {
-                    c = myxterm_ssh::connect_recorded(config, b.clone(), r) => c.map_err(|e| {
+                    c = crate::shell::connect_asked(config, &target_label, b.clone(), r) => c.map_err(|e| {
                         b.failed(&e);
                         io::Error::other(e.to_string())
                     }),

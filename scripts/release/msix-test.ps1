@@ -113,6 +113,7 @@ try {
   [xml]$manifest = $reader.ReadToEnd()
   $reader.Dispose()
   # msix.ps1 has already seen to it that it is there exactly when the release has one.
+  $withUnix = [bool]($zip.Entries | Where-Object { $_.FullName -eq 'myxterm-unix.exe' })
   $withX = [bool]($zip.Entries | Where-Object { $_.FullName -eq 'myxterm-xserver.exe' })
 } finally { $zip.Dispose() }
 $name = $manifest.Package.Identity.Name
@@ -223,6 +224,8 @@ try {
   $code = $LASTEXITCODE
   Write-Output $check
   if ($code -ne 0) { Fail "--self-check failed (exit $code)" }
+  $unixSays = if ($withUnix) { 'ok   Unix shell' } else { 'Unix shell: none' }
+  if ($check -notmatch ('(?m)^' + [regex]::Escape($unixSays))) { Fail "the packaged app doesn't say '$unixSays'" }
   $offer = if ($WithoutAdminShell) { 'Administrator shells are not available in the Microsoft Store version' } else { 'offered' }
   if ($check -notmatch ('(?m)^administrator shell: ' + $offer)) { Fail 'the packaged app says something else about the administrator shell than expected' }
 

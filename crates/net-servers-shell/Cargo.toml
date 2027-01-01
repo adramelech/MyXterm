@@ -1,0 +1,35 @@
+[package]
+name = "myxterm-net-servers-shell"
+version = "0.1.0"
+publish = false
+description = "MyXterm: a shell on this computer for guests, by Telnet (SRV-105); started by a person, with a sign-in. The only server crate that starts a program"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-net-servers = { path = "../net-servers" }
+myxterm-spawn-lock = { path = "../spawn-lock" }
+tokio = { version = "1", features = ["rt", "net", "time", "io-util", "sync", "macros"] }
+zeroize = "1.8"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", default-features = false, features = ["fs", "process", "pty", "std", "stdio", "termios"] }
+# The list of processes on macOS (`members.rs`), and `fcntl` between fork and exec.
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+# Never a shell with administrator rights.
+myxterm-elevation = { path = "../elevation" }
+getrandom = "0.3"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Console",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["test-util"] }

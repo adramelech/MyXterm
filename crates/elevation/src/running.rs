@@ -12,6 +12,19 @@ pub fn is_running(exe: &Path) -> bool {
     imp::any_process_of(exe) || imp::write_refused(exe)
 }
 
+/// Whether a process that is, or may be, `exe` runs: one of that name whose path this account can't see counts. For a
+/// warning, where missing one is worse than one too many (APP-110).
+#[must_use]
+pub fn may_be_running(exe: &Path) -> bool {
+    #[cfg(windows)]
+    return imp::any_process(exe, true);
+    #[cfg(not(windows))]
+    {
+        let _ = exe;
+        false
+    }
+}
+
 /// Only the Windows update helper waits for programs.
 #[cfg(not(windows))]
 #[must_use]
@@ -74,6 +87,11 @@ mod imp {
     }
 
     pub fn any_process_of(exe: &Path) -> bool {
+        any_process(exe, false)
+    }
+
+    /// `unseen`: whether one of that name counts whose path isn't told.
+    pub fn any_process(exe: &Path, unseen: bool) -> bool {
         let Some(wanted) = exe.file_name().map(|n| n.to_string_lossy().to_lowercase()) else {
             return false;
         };
@@ -101,7 +119,8 @@ mod imp {
         while more {
             let len = entry.name.iter().position(|c| *c == 0).unwrap_or(260);
             let name = String::from_utf16_lossy(&entry.name[..len]).to_lowercase();
-            if name == wanted && image_of(entry.pid).is_some_and(|p| resolved(&p) == wanted_path) {
+            if name == wanted && image_of(entry.pid).map_or(unseen, |p| resolved(&p) == wanted_path)
+            {
                 return true;
             }
             // SAFETY: as for the first call.
@@ -174,6 +193,7 @@ mod tests {
         assert!(imp::write_refused(&exe), "the file refuses writing");
         assert!(is_running(&a.join("ENGINE.EXE")), "any letter case");
         assert!(!is_running(&twin), "the same name in another folder");
+        assert!(may_be_running(&exe) && !may_be_running(&twin));
         child.kill().expect("kill");
         child.wait().expect("wait");
         let until = std::time::Instant::now() + std::time::Duration::from_secs(10);

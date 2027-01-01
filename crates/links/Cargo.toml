@@ -1,0 +1,17 @@
+[package]
+name = "myxterm-links"
+version = "0.1.0"
+publish = false
+description = "MyXterm: ssh:// and telnet:// links of other programs (SESS-004): what is read of one, and how the system is told that MyXterm opens them; no UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-shortcut = { path = "../shortcut" }
+
+# In the graph already, through GPUI's backend.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSError", "NSString", "NSURL"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSWorkspace", "block2"] }

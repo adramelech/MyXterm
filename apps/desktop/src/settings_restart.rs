@@ -43,7 +43,16 @@ impl Workspace {
 
     /// Whether setting `id` waits for the next start.
     pub(super) fn waits_for_restart(&self, id: &str) -> bool {
-        id == "ui_language" && self.pending_language().is_some()
+        match id {
+            "ui_language" => self.pending_language().is_some(),
+            // As an administrator the system's bar stays at the next start, too: nothing waits.
+            "own_title_bar" => {
+                !self.demo
+                    && !myxterm_elevation::app_elevated()
+                    && self.own_title_bar != crate::platform::own_title_bar()
+            }
+            _ => false,
+        }
     }
 
     /// Under the row of a setting that waits: saved and when, in the running language and in the chosen one, and
@@ -57,8 +66,10 @@ impl Workspace {
         if !self.waits_for_restart(id) {
             return None;
         }
-        let next = self.pending_language()?;
-        let own = myxterm_l10n::with_lang(next, saved_note);
+        let next = (id == "ui_language")
+            .then(|| self.pending_language())
+            .flatten();
+        let own = next.map_or_else(saved_note, |l| myxterm_l10n::with_lang(l, saved_note));
         let line = |which: &'static str, t: &'static str| {
             div()
                 .debug_selector(move || format!("setting-saved-{which}-{id}"))

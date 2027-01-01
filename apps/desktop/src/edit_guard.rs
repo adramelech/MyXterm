@@ -264,6 +264,7 @@ impl Workspace {
         for i in tabs.iter().filter(|_| pane.is_none()) {
             if let Some(Tab::NetTools(v)) = self.tabs.get(*i) {
                 work.transfers += v.read(cx).handing_out(cx);
+                work.messages += v.read(cx).unsaved(cx);
             }
         }
         // The terminal panes on connection `c` that close, or that stay.
@@ -411,6 +412,11 @@ impl Workspace {
         });
         self.guard_opens(window, cx);
         true
+    }
+
+    pub(super) fn unsaved_texts(&self, cx: &App) -> usize {
+        let unsaved = |t: &&Tab| matches!(t, Tab::Editor(v) if v.read(cx).unsaved());
+        self.tabs.iter().filter(unsaved).count()
     }
 
     fn guard_opens(&mut self, window: &mut Window, cx: &mut Context<Self>) {

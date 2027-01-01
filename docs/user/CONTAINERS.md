@@ -45,7 +45,21 @@ The tab needs MyXterm's own SSH engine and a host with OpenSSH or Dropbear. A sw
 
 Pods of a Kubernetes cluster have a list of their own: [Kubernetes pods](KUBERNETES.md).
 
-Not in this version: the containers of your own computer, deleting containers, images and volumes.
+## Images, volumes, networks and Compose projects
+
+**Images and volumes…** under the list of containers, or "Images, volumes, projects…" in the command palette.
+
+- **Details** shows what docker or podman says about the one you chose. It may contain secrets, such as passwords in a container's
+  settings: it is shown, never saved.
+- **Remove…** says what is lost and asks first; on a PROD host you type the name. Nothing is removed by force: what a container
+  uses stays, and the list says so. If the image, volume or network was replaced by another of the same name, nothing is done.
+- A Compose project can be started, stopped and restarted. Removing one takes its containers and networks away; its volumes stay.
+  The question lists them. If the project has others by the time you answer, nothing is done.
+- Two projects of one name in different folders stand in two rows. Compose can't tell them apart when it removes one, so MyXterm
+  doesn't offer that. Nor does it remove one while a compose file or `.env` lies in the root folder `/` of the host.
+  With docker that needs the compose plugin on the host.
+
+Not in this version: the containers of your own computer, deleting single containers.
 
 The commands were tried against podman 5.8 on Linux. In the app, the list, a shell, logs, Stop and Start were
 tried on Windows 11. Restart and docker have not been tried.

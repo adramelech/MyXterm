@@ -7,6 +7,7 @@ fn ask(names: &[&str]) -> Request {
     Request {
         open: names.iter().map(|n| Item::Session(n.to_string())).collect(),
         drop_terminal: false,
+        links: Vec::new(),
     }
 }
 
@@ -36,6 +37,7 @@ fn a_request_reaches_the_running_one_until_it_quits() {
             Item::Workspace("Night shift".into()),
         ],
         drop_terminal: false,
+        links: Vec::new(),
     };
     assert_eq!(send(d.path(), &r), Outcome::Sent);
     assert_eq!(rx.recv_timeout(SOON).unwrap(), r);
@@ -129,9 +131,21 @@ fn the_drop_down_terminal_is_a_request_of_its_own() {
     let r = Request {
         open: Vec::new(),
         drop_terminal: true,
+        links: Vec::new(),
     };
     assert_eq!(send(d.path(), &r), Outcome::Sent);
     assert_eq!(rx.recv_timeout(SOON).unwrap(), r);
+    // SESS-004: a link, or the news that one couldn't be read.
+    let link = |l: &str| Request {
+        open: Vec::new(),
+        drop_terminal: false,
+        links: vec![l.into()],
+    };
+    for l in ["ssh://ops@web.example:22", ""] {
+        assert_eq!(send(d.path(), &link(l)), Outcome::Sent);
+        assert_eq!(rx.recv_timeout(SOON).unwrap(), link(l));
+    }
+    assert!(!link("ssh://a\nb").is_valid());
     let old = serde_json::to_string(&ask(&["a"])).unwrap();
     assert_eq!(old, r#"{"open":[{"session":"a"}]}"#);
     assert_eq!(serde_json::from_str::<Request>(&old).unwrap(), ask(&["a"]));

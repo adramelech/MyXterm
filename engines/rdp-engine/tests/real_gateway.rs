@@ -69,6 +69,7 @@ impl Case {
         let (gw_domain, gw_user) = split(&self.user);
         let (domain, username) = split(&var("COMPUTER_USER").unwrap_or_else(|| self.user.clone()));
         ConnectRequest {
+            relayed: false,
             address_host,
             address_port,
             server_name,
@@ -83,6 +84,7 @@ impl Case {
             clipboard: ClipboardMode::Text,
             folders: Vec::new(),
             sound: SoundMode::Off,
+            keyboard_layout: myxterm_rdp::layout::US,
             gateway: Some(GatewayRequest {
                 host: need("NAME"),
                 port: 443,

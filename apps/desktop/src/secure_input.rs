@@ -499,6 +499,19 @@ impl SecureInput {
         self.take_with(cx, |s| Zeroizing::new(String::from(s)))
     }
 
+    /// Puts `text`, which the app read for the user (a setup link from a picture), in place of what was typed. `false`:
+    /// it doesn't fit, and the field is empty.
+    pub(crate) fn fill(&mut self, text: &str, cx: &mut Context<Self>) -> bool {
+        self.buf.clear();
+        self.dropped = false;
+        let whole = self.buf.insert(text);
+        if !whole {
+            self.buf.clear();
+        }
+        cx.notify();
+        whole
+    }
+
     #[cfg(test)]
     pub(crate) fn set_for_test(&mut self, text: &str, cx: &mut Context<Self>) {
         self.buf.clear();

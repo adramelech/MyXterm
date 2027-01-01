@@ -1,6 +1,6 @@
 # M02 gate 1: GPUI build probe (macOS arm64 only so far)
 
-Zed rev `46375fbf64574f01dc08fd2d2998aa7bbb7f0377` (main, 2026-11-27), probe `prototypes/gpui-gate1` (one window, 40 lines of monospace text).
+Zed rev `46375fbf64574f01dc08fd2d2998aa7bbb7f0377` (main, 2026-11-27), probe `prototypes/gpui-gate1` (in the git history, commit 02c8a4741) (one window, 40 lines of monospace text).
 
 | Check | Result |
 |---|---|

@@ -95,7 +95,7 @@ Status: **Accepted for P0**, partial; revised after design review VAULT-102-R1 (
 - **Commands:**
   - `op read --no-newline <ref>`
   - `bw get password <id> --nointeraction`
-  - `keepassxc-cli show -s -a password <db> <entry>`
+  - `keepassxc-cli show -s -a password <db> </entry>` (the entry's whole path from the root, see the update of 2026-12-31)
 
   Each value is one argv element, and there is no shell anywhere.
 - **Master passwords.** MyXterm never handles a provider's master password:
@@ -152,3 +152,21 @@ It can return any value, stall, or print text. The scope still decides *where* a
   - the presence gate for external credentials
   - a descriptor-inheritance test inside the app
   - Windows enablement (Job Object helper crate, known-folder lookup)
+
+### Update (2026-12-31): used at the sign-in of the built-in SSH engine
+
+- **Finish always reads everything again.** `finish_release` works on a store opened after the fetch, with the rejected marks of that moment. It runs every rule of `prepare_release` again and compares the source, the user name and the result of the scope with those of the start. This replaces the generation check of step 3 above.
+- **One queue per process** (`crates/vault/src/queue.rs`), shared by every store. Equal requests join one run: the same provider, the whole reference, the same program identity, no typed unlock password, and a provider that allows it. Each waiter still has its own prepare and finish. At most 32 runs wait per provider, and at most 1,000 waiters in all.
+- **A short copy in memory.** Tabs that got the same password from one run don't all send it at once: one goes first, the others wait for the server's answer to it. While that server takes its time, one more may try after every 10 seconds, never all of them. If the first one's connection ends without an answer, nobody goes on without a press: old gear hangs up on a wrong password without a word. A tab holds its copy for at most 60 seconds, as a `Secret`; it is wiped with the last waiter. This is the only exception to "never cached".
+- **The password of a KeePassXC database** is asked before the connection is made, because servers close a sign-in that waits too long. It is held as a `Secret` from then until the program has it, or until the attempt ends. It is used once.
+- **The session key of Bitwarden** is a standing secret, one per run of MyXterm, given only to a confirmed `bw`. It comes from `BW_SESSION` at the start, or a person pastes it into a masked field of the sign-in card. It is kept as a `Secret` in memory, never stored and never logged. It is dropped when `bw status` says that it unlocks nothing, with "Forget the session key" on the Credentials page, and at quit. What can't be such a key (it isn't 64 or more base64 characters) is refused in the card, so a master password typed there by mistake reaches no program.
+- **Consent.** The person's own Connect is the consent. The card waits for a press on PROD, for a login that asks before each use, after a restart, after a reconnect, for a duplicated tab and for what the command line opened. Unattended attempts never ask a manager.
+- **No fallback.** Each failure has its own state (`crates/vault/src/at_sign_in.rs`) and its own words on the card. Only a person's press leads on, also to typing the password. "Try again" looks again and agrees to nothing: where a person has to agree, the question that names the server still comes. "Get it again" sends a refused password once more, for this sign-in only; the mark stays for all others until a server accepts it.
+- **Where.** The target and jump hosts by their own saved session, in terminals, files-only tabs and splits. Not yet: tunnels, proxies, the system's OpenSSH, RDP, Run on hosts.
+- **Windows.** `crates/pm-launch` holds the `unsafe` calls: started suspended in a Job Object, three inherited handles, no window, the file held open without write sharing, ACL checks of the file and its folders, no `.cmd` and no shims. It is switched off (`ON_WINDOWS` in `external.rs`) until it has run on a real computer. This replaces "Windows: disabled" above as the reason.
+- **What the program is started with.** On macOS and Linux `crates/pm-launch` starts it in a session of its own, without a terminal to ask in, and marks every descriptor but its three to close at the start. A test in the desktop app looks at them with a shell and an SSH connection open.
+- **What the programs say.** Their messages were recorded on 2026-12-31 (`crates/vault/tests/fixtures/managers.toml`): KeePassXC 2.7.10 with real databases, Bitwarden's `bw` 2026.11.2 locked and signed out, 1Password's `op` 2.44.0 without an account and without its app. States that need an account are taken from the programs' own texts and are not seen in a run. The words only choose the sentence of the card.
+  - `keepassxc-cli` gets settings of our own for one run (`KPXC_CONFIG`), so that it answers in English. A lone title would match an entry of that name anywhere, the recycle bin included, so the path is always given from the root. Two entries of the same name in the same group can't be told apart: it takes the first.
+  - It says the same for a wrong password and for a missing key file. `-q` isn't used: with it a wrong password prints nothing at all.
+  - `op` reads only English letters, digits, spaces and `- _ .` in the names of a reference. Others are refused when a login is saved; the item's ID works.
+- **Still not verified:** an unlocked `bw` and `op` with real accounts, and all three on Windows. A wording MyXterm doesn't know ends as "ended with an error"; nothing is sent in any of these cases.

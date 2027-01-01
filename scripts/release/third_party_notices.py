@@ -6,7 +6,7 @@
 
 `generate` runs cargo-about (pinned by the release workflow; config about.toml, template packaging/notices/crates.hbs)
 for the app (package myxterm-desktop), for the VNC helper (package myxterm-vnc-engine, same workspace and lockfile but
-not a dependency of the app, so cargo-about does not see it from the app) and for engines/rdp-engine, adds the components that are not Rust crates
+not a dependency of the app, so cargo-about does not see it from the app) and for engines/rdp-engine and engines/unix-tools, adds the components that are not Rust crates
 (packaging/notices/components.md) with their licence texts, and checks the result (check-notices.sh). Any failure
 is a non-zero exit: the release build stops, it never ships a partial file.
 
@@ -14,20 +14,24 @@ Run by job `notices` in .github/workflows/release-build.yml. Locally (needs `car
   python3 scripts/release/third_party_notices.py generate --libxkbcommon-license <LICENSE of libxkbcommon> --out /tmp/notices.md
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER_MARK = "PLACEHOLDER: the full file is generated"
 
-# (heading, manifest): the three shipped programs. cargo-about reads one package's graph per run. The app and the VNC
-# helper share the main workspace and its Cargo.lock; the RDP helper is its own Cargo workspace with its own Cargo.lock.
+# (heading, manifest): the four shipped programs. cargo-about reads one package's graph per run. The app and the VNC
+# helper share the main workspace and its Cargo.lock; the RDP helper and the Unix shell are
+# Cargo workspaces of their own, each with its Cargo.lock.
 GRAPHS = [
     ("Crates in myxterm (the application)", "apps/desktop/Cargo.toml"),
     ("Crates in myxterm-vnc-engine (the VNC helper beside it)", "engines/vnc-engine/Cargo.toml"),
     ("Crates in myxterm-rdp-engine (the RDP helper beside it)", "engines/rdp-engine/Cargo.toml"),
+    ("Crates in myxterm-unix (the Unix shell beside it, Windows only)", "engines/unix-tools/Cargo.toml"),
 ]
 
 
@@ -51,10 +55,36 @@ def policy() -> None:
     print(f"licence policy: about.toml and deny.toml agree ({len(a)} licences, {len(about['targets'])} targets)")
 
 
+def config(manifest: str, tmp: str) -> Path:
+    """about.toml, or for a program that only some systems get, about.toml with the targets of its own deny.toml."""
+    import tomllib
+
+    own = (ROOT / manifest).with_name("deny.toml")
+    if manifest != "engines/unix-tools/Cargo.toml":
+        return ROOT / "about.toml"
+    deny = tomllib.loads(own.read_text(encoding="utf-8"))
+    text = (ROOT / "about.toml").read_text(encoding="utf-8")
+    if set(deny["licenses"]["allow"]) != set(tomllib.loads(text)["accepted"]):
+        die(f"about.toml and {own.relative_to(ROOT)} accept different licences")
+    start = text.index("\ntargets = [") + 1
+    end = text.index("]", start) + 1
+    text = text[:start] + "targets = " + json.dumps(deny["graph"]["targets"]) + text[end:]
+    if tomllib.loads(text)["targets"] != deny["graph"]["targets"]:
+        die("the targets of about.toml could not be replaced")
+    out = Path(tmp) / "about.toml"
+    out.write_text(text, encoding="utf-8")
+    return out
+
+
 def cargo_about(manifest: str) -> str:
+    with tempfile.TemporaryDirectory() as tmp:
+        return run_about(manifest, config(manifest, tmp))
+
+
+def run_about(manifest: str, config: Path) -> str:
     cmd = [
         "cargo", "about", "generate", "--locked", "--fail",
-        "--config", str(ROOT / "about.toml"),
+        "--config", str(config),
         "--manifest-path", str(ROOT / manifest),
         str(ROOT / "packaging/notices/crates.hbs"),
     ]
@@ -89,10 +119,10 @@ def generate(out: Path, xkb_license: Path) -> None:
         "",
         f"MyXterm{' ' + build if build else ''} is free software under the Apache License 2.0 (`LICENSE`, `NOTICE`). Its programs",
         "contain the third-party code and data listed here. This file is generated when the packages are built",
-        f"(`scripts/release/third_party_notices.py`, {tool}, from the two `Cargo.lock` files of that commit) and ships in",
+        f"(`scripts/release/third_party_notices.py`, {tool}, from the `Cargo.lock` files of that commit) and ships in",
         "every package. It covers all platforms at once, so it also names crates that only one platform's build uses.",
         "",
-        "Contents: components that are not Rust crates · crates in `myxterm` · crates in `myxterm-vnc-engine` · crates in `myxterm-rdp-engine` · licence",
+        "Contents: components that are not Rust crates · crates in `myxterm` · crates in `myxterm-vnc-engine` · crates in `myxterm-rdp-engine` · crates in `myxterm-unix` · licence",
         "texts of the font and the bundled libraries.",
         "",
         (ROOT / "packaging/notices/components.md").read_text(encoding="utf-8").strip(),
@@ -124,6 +154,8 @@ def generate(out: Path, xkb_license: Path) -> None:
         fenced(ROOT / "packaging/licenses/libxcb-COPYING"),
         "",
     ]
+    for heading, name in [("GoAWK (MIT)", "GoAWK"), ("The Go standard library and runtime (BSD-3-Clause)", "Go"), ("less (Less License)", "less")]:
+        parts += [f"### {heading}", "", fenced(ROOT / f"packaging/windows/unix-tools/licenses/{name}.txt"), ""]
     text = "\n".join(parts)
     if PLACEHOLDER_MARK in text:
         die("the output contains the placeholder marker")

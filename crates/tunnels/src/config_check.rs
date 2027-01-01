@@ -99,6 +99,55 @@ pub fn answer<A: AsRef<OsStr>>(
     }
 }
 
+/// Where ssh goes for a destination, with this person's config.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Route {
+    pub user: String,
+    pub host: String,
+    pub port: u16,
+    /// `ProxyJump` of the config.
+    pub jump: Option<String>,
+    /// `ProxyCommand` of the config.
+    pub command: Option<String>,
+}
+
+/// Asks ssh where it goes for `host`, told only what the session itself says. `None`: it didn't answer until `until`. Runs a
+/// process: never on the interface's thread.
+pub fn route(
+    program: impl AsRef<OsStr>,
+    user: Option<&str>,
+    host: &str,
+    port: Option<u16>,
+    until: Instant,
+) -> Option<Route> {
+    let mut args = vec!["-G".to_owned()];
+    if let Some(p) = port {
+        args.extend(["-p".to_owned(), p.to_string()]);
+    }
+    if let Some(u) = user {
+        args.extend(["-l".to_owned(), u.to_owned()]);
+    }
+    args.extend(["--".to_owned(), host.to_owned()]);
+    parse_route(&answer(program, args, &[], until)?)
+}
+
+fn parse_route(got: &str) -> Option<Route> {
+    let value = |key: &str| {
+        got.lines().find_map(|l| {
+            let (k, v) = l.trim_end().split_once(' ')?;
+            k.eq_ignore_ascii_case(key).then(|| v.trim().to_owned())
+        })
+    };
+    let some = |v: String| (!v.is_empty() && !v.eq_ignore_ascii_case("none")).then_some(v);
+    Some(Route {
+        user: value("user")?,
+        host: value("hostname")?,
+        port: value("port")?.parse().ok()?,
+        jump: value("proxyjump").and_then(some),
+        command: value("proxycommand").and_then(some),
+    })
+}
+
 /// Asks ssh about the final arguments `args` of a connection to a host that a team has chosen. `Ok`: nothing comes out
 /// that the person has not asked for. Runs processes: never on the interface's thread.
 pub fn check(
@@ -222,6 +271,23 @@ mod tests {
             added("forwardagent yes\nforwardx11 yes\n", OWN, &ticked),
             None
         );
+    }
+
+    #[test]
+    fn a_route_is_read_from_what_ssh_says() {
+        let said = "user ops\nhostname 10.8.0.5\nport 2222\nproxyusefdpass no\nproxyjump bastion\n";
+        let r = parse_route(said).expect("a route");
+        assert_eq!(
+            (r.user.as_str(), r.host.as_str(), r.port),
+            ("ops", "10.8.0.5", 2222)
+        );
+        assert_eq!((r.jump.as_deref(), r.command), (Some("bastion"), None));
+        let none = "user me\r\nhostname gate\r\nport 22\r\nproxycommand none\r\n";
+        let r = parse_route(none).expect("a route");
+        assert_eq!((r.host.as_str(), r.jump, r.command), ("gate", None, None));
+        for half in ["", "user me\nport 22\n", "user me\nhostname gate\nport x\n"] {
+            assert_eq!(parse_route(half), None);
+        }
     }
 
     #[test]

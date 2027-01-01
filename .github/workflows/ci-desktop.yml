@@ -124,6 +124,9 @@ jobs:
           done
       - name: Tests
         run: cargo nextest run --workspace --locked --no-fail-fast
+      - name: Memory of the SSH server with the worst clients
+        # Ran above, too; here with its numbers.
+        run: cargo nextest run -p myxterm-net-servers-ssh --locked --test memory --success-output immediate
       - name: Credential Manager round trip (Windows)
         # The opt-in vault tests against the real Windows Credential Manager (`.dev` service, cleaned up). macOS runs
         # the same tests on a developer machine (a runner's login keychain may be locked).

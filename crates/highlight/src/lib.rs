@@ -5,8 +5,8 @@
 //! span is a byte range of that line's text and a [`Role`]; the app maps roles to theme colours, so no rule ever
 //! picks a raw colour (and none can use an environment colour).
 //!
-//! Rules come from built-in sets ([`RuleSet::generic`], [`RuleSet::network`], [`RuleSet::syslog`]) and from a rules
-//! text file ([`RuleSet::parse`]): one rule per line, `role  regex`, `#` comments. A bad line is reported with its
+//! Rules come from built-in sets ([`RuleSet::generic`], [`RuleSet::network`], [`RuleSet::configuration`],
+//! [`RuleSet::syslog`]) and from a rules text file ([`RuleSet::parse`]): one rule per line, `role  regex`, `#` comments. A bad line is reported with its
 //! line number and skipped; it never fails the whole file (REG-025).
 //!
 //! Matching is bounded: at most [`MAX_RULES`] rules, patterns up to [`MAX_PATTERN`] bytes, a compiled-size limit per
@@ -29,7 +29,7 @@ pub enum Role {
     Address,
     /// Interface names (Gi0/1, eth0, ae1.100 …).
     Interface,
-    /// URLs.
+    /// URLs, and the keywords of a device's configuration.
     Url,
     /// Quiet context: timestamps, numbers with units.
     Muted,
@@ -121,6 +121,8 @@ pub struct Rule {
     re: Regex,
     /// Drawn only in [`Profile::Rich`]. Always true for [`Role::rich_only`] roles.
     rich_only: bool,
+    /// Matched once, where a command begins ([`command_start`]).
+    command: bool,
 }
 
 impl Rule {
@@ -143,6 +145,7 @@ impl Rule {
             role,
             re,
             rich_only: role.rich_only(),
+            command: false,
         })
     }
 
@@ -211,6 +214,58 @@ const URL: &str = r#"\bhttps?://[^\s<>"'`]+"#;
 const INTERFACE: &str = r"(?i)\b(?:(?:gigabit|tengigabit|fortygigabit|hundredgig|twentyfivegig)?ethernet|gi|te|fa|fo|hu|twe|et|eth|xe|ge|ae|po|port-channel|vl|vlan|lo|loopback|tu|tunnel|se|serial|mgmt|bond|ens|enp|eno|wlan|irb|reth)[0-9]+(?:[/:][0-9]+)*(?:\.[0-9]+)?\b";
 const ISO_TIME: &str = r"\b[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:?[0-9]{2})?\b";
 const SYSLOG_TIME: &str = r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) +[0-9]{1,2} [0-9]{2}:[0-9]{2}:[0-9]{2}\b";
+
+/// Words that begin a line of a configuration, Cisco IOS and what looks like it (IOS XE, NX-OS, Arista EOS).
+const CISCO: [&str; 4] = [
+    r"^(?:hostname|interface|router (?:ospfv?3?|bgp|eigrp|rip|isis)|vlan|network|neighbor|area|redistribute|passive-interface|router-id|default-information|encapsulation|channel-group|description|(?:exit-)?address-family|vrf (?:definition|forwarding|context|member)|remote-as|auto-summary|maximum-paths|summary-address|aggregate-address)\b",
+    r"^(?:ip(?:v6)?) (?:address|route|access-list|access-group|traffic-filter|ospf|nat|helper-address|prefix-list|vrf|routing|unicast-routing|domain[- ]name|name-server|ssh|dhcp|pim|igmp|mtu|flow|http|default-gateway|enable)\b",
+    r"^(?:switchport(?: (?:mode|access vlan|trunk(?: (?:allowed|native) vlan| encapsulation)?|port-security|voice vlan|nonegotiate))?|spanning-tree|storm-control|access-list|route-map|class-map|policy-map|service-policy|standby|vrrp|duplex|speed|mtu|bandwidth)\b",
+    r"^(?:crypto|snmp-server|logging|ntp server|aaa|username|enable (?:secret|password)|line (?:vty|con|console|aux)|banner|feature|service|boot system|transport (?:input|output)|exec-timeout|login local|radius-server|tacacs-server)\b",
+];
+/// Huawei VRP.
+const HUAWEI: [&str; 2] = [
+    r"^(?:sysname|ospf|bgp|isis|peer|vlan batch|port (?:link-type|default vlan|trunk(?: allow-pass vlan| pvid vlan)?|hybrid(?: (?:pvid|tagged|untagged) vlan)?|link-mode)|eth-trunk|ip (?:route-static|vpn-instance|pool|binding vpn-instance)|acl(?: number| name| ipv6)?|rule|stp|import-route|preference)\b",
+    r"^(?:traffic-(?:filter|policy|classifier|behavior)|user-interface(?: (?:vty|con))?|local-user|authentication-mode|user privilege|snmp-agent|info-center|ntp-service|stelnet|ssh user|dhcp (?:enable|select)|gateway-list|dns-list|lldp enable|undo portswitch|portswitch)\b",
+];
+/// Juniper Junos: `set` lines, and the same words before a brace.
+const JUNOS: [&str; 3] = [
+    r"^(?:set|edit|deactivate|activate|show configuration) (?:system|interfaces|protocols|routing-options|routing-instances|policy-options|firewall|security|vlans|chassis|snmp|groups|applications|class-of-service|access|forwarding-options|services)\b",
+    r"^(?:system|interfaces|protocols|routing-options|routing-instances|policy-options|firewall|security|vlans|chassis|snmp|class-of-service|forwarding-options|unit [0-9]+|family [a-z0-9-]+|area [0-9.]+|(?:group|neighbor|policy-statement|term|filter|vlan-id|zones?) ?\S*) \{",
+    r"\b(?:family (?:inet6?|mpls|iso|ethernet-switching|bridge|ccc)|policy-statement|prefix-list|peer-as|local-as|autonomous-system|router-id|next-hop|vlan-id|host-name|native-vlan-id|then (?:accept|reject|discard|next term))\b",
+];
+/// Interface names that [`INTERFACE`] doesn't know: Junos (`ge-0/0/1.0`) and Huawei (`XGigabitEthernet0/0/1`, `Vlanif10`).
+const INTERFACE_MORE: &str = r"(?i)\b(?:(?:ge|xe|et|fe|so|gr|st|lt)-[0-9]+/[0-9]+/[0-9]+(?::[0-9]+)?|(?:xgigabitethernet|gigabitethernet|meth|eth-trunk|vlanif|vbdif|nve|(?:10|25|40|100)ge|hundredgige|tengige|bundle-ether|port-channel|loopback|vlan|tunnel) ?[0-9]+(?:/[0-9]+)*)(?:\.[0-9]+)?\b";
+
+/// Where the command of a line begins: after its indent and, if there is one, a device's prompt (`R1(config-if)#`,
+/// `user@mx1#`, `<HUAWEI>`, `[~HUAWEI-ospf-1]`).
+fn command_start(line: &str) -> usize {
+    /// A prompt is no longer than this.
+    const PROMPT: usize = 100;
+    let b = line.as_bytes();
+    let skip = |mut i: usize| {
+        while b.get(i) == Some(&b' ') {
+            i += 1;
+        }
+        i
+    };
+    let start = skip(0);
+    let close = match b.get(start) {
+        Some(b'<') => b'>',
+        Some(b'[') => b']',
+        _ => b'#',
+    };
+    for (i, c) in b.iter().enumerate().skip(start).take(PROMPT) {
+        match c {
+            c if *c == close || (close == b'#' && *c == b'>') => {
+                // A `#` in front is a comment, and it isn't in the middle of a word.
+                return if i > start { skip(i + 1) } else { start };
+            }
+            b' ' | b'"' | b'=' => break,
+            _ => {}
+        }
+    }
+    start
+}
 
 impl RuleSet {
     fn built_in(name: &str, rules: &[(Role, &str, Tier)]) -> RuleSet {
@@ -293,6 +348,38 @@ impl RuleSet {
                 (Role::Address, IPV6, R),
             ],
         )
+    }
+
+    /// Lines of a configuration, as they are typed or shown: Cisco IOS and its like, Juniper Junos, Huawei VRP. Only in
+    /// [`Profile::Rich`], and only where a command begins, so that prose with the same words stays plain. Values
+    /// (addresses, interface names) keep the colours of [`RuleSet::network`], which goes before this set.
+    pub fn configuration() -> RuleSet {
+        let mut rules = Vec::new();
+        let mut add = |role, pattern: &str, command| {
+            let mut r = Rule::new(role, pattern).expect("built-in rule compiles");
+            (r.rich_only, r.command) = (true, command);
+            rules.push(r);
+        };
+        // The separator of IOS, and its comments.
+        add(Role::Muted, r"^!(?: .*)?$", true);
+        add(Role::Success, r"^(?:no|undo) shutdown\b", true);
+        add(Role::Error, r"^(?:shutdown|disable;)\s*$", true);
+        // What is taken away: the word that does it, and what it does it to.
+        let gone = r"^(?:no|undo|default|delete|deactivate) (?:ip|ipv6|interface|interfaces|router|vlans?|network|neighbor|peer|area|switchport|port|spanning-tree|stp|access-list|acl|rule|route-map|service|snmp-server|snmp-agent|logging|aaa|protocols|policy-options|firewall|security|system|routing-options|ospf|bgp|isis|channel-group|eth-trunk|description|vrf|crypto|portswitch)\b(?: (?:address|route-static|route|access-group|vlan|unit)\b)?";
+        add(Role::Warning, gone, true);
+        // Huawei first: "ip route-static" is more than "ip route".
+        for p in HUAWEI.iter().chain(&CISCO).chain(&JUNOS[..2]) {
+            add(Role::Url, p, true);
+        }
+        add(Role::Url, JUNOS[2], false);
+        // Access lists; "permit" and "deny" are words of these only.
+        add(Role::Success, r"\bpermit\b", false);
+        add(Role::Error, r"\bdeny\b", false);
+        add(Role::Interface, INTERFACE_MORE, false);
+        RuleSet {
+            name: "Network configuration".into(),
+            rules,
+        }
     }
 
     /// Linux syslog / journal: the generic set plus quiet timestamps and sign-in outcomes.
@@ -419,12 +506,19 @@ impl Highlighter {
         if line.is_empty() {
             return;
         }
+        // Not looked for unless a rule asks.
+        let mut command = None;
         for rule in &self.rules {
-            for m in rule.re.find_iter(line) {
+            let from = match rule.command {
+                true => *command.get_or_insert_with(|| command_start(line)),
+                false => 0,
+            };
+            // A rule for the beginning of a command has at most one match, so its loop ends after it.
+            for m in rule.re.find_iter(&line[from..]) {
                 if m.is_empty() {
                     continue;
                 }
-                let (start, end) = (m.start(), m.end());
+                let (start, end) = (from + m.start(), from + m.end());
                 // Earlier rules own their bytes: skip anything that overlaps an existing span.
                 if out.iter().any(|s| start < s.end && s.start < end) {
                     continue;

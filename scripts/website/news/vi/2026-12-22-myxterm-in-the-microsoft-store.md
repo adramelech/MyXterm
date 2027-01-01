@@ -4,8 +4,10 @@ slug: myxterm-in-the-microsoft-store
 publish: 2026-12-22
 kind: announcement
 summary: MyXterm nay có trên Microsoft Store, miễn phí. Hiện có 0.1.2; 0.1.5 đang chứng nhận và sẽ đến dưới dạng cập nhật.
-source: 5d08a84a1297
+source: 569b0ef6ef58
 ---
+
+**Cập nhật ngày 1 tháng 1 năm 2027:** Store hiện có phiên bản 1.0.0.
 
 MyXterm nay có trên Microsoft Store: [tải MyXterm từ Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P). Miễn phí như mọi cách tải khác, do Pavel Stegnii phát hành. Nếu thích cài công cụ từ Store trên Windows, từ hôm nay bạn có thể làm vậy. Bản Store cần Windows 11; trên Windows 10 dùng .zip hoặc .msi.
 

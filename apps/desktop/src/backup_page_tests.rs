@@ -100,7 +100,7 @@ fn the_contents_are_said_in_words() {
 #[test]
 fn the_card_says_what_goes_what_stays_and_when() {
     let s = snap("[[session]]\nname = \"a\"\n", &[]);
-    let c = restore_card(&s, false, 0);
+    let c = restore_card(&s, false, false, 0);
     assert_eq!(c.at, sidebar_tree::Stop::Cancel, "Cancel has the keyboard");
     assert_eq!(c.title, format!("Restore the backup of {}?", when(T0)));
     let text = c.lines.join("\n");
@@ -114,11 +114,62 @@ fn the_card_says_what_goes_what_stays_and_when() {
     }
     assert!(!text.contains("trust") && !text.contains("PROD"));
 
-    let c = restore_card(&s, true, 2);
+    let c = restore_card(&s, true, true, 2);
     let text = c.lines.join("\n");
     assert!(text.contains("Restore only a file you trust"), "{text}");
+    assert!(text.contains("login of their folder isn't taken"), "{text}");
     assert!(text.contains("2 sessions that are PROD now lose"), "{text}");
     assert_eq!(c.prod, 2, "drawn as a PROD question");
+}
+
+/// SESS-002: that a folder's login may go to a host is said on this computer. A file brings no such yes with it, whatever
+/// it says about where it is from; the rest of it stays.
+#[test]
+fn a_file_brings_no_agreement_about_a_folders_login() {
+    let dir = tempfile::tempdir().expect("dir");
+    let path = dir.path().join("sessions.toml");
+    let mut store = myxterm_sessions::Store::load(&path).expect("store");
+    let mut e = myxterm_sessions::entry("db", "192.0.2.1", None, None);
+    (e.folder, e.notes) = (vec!["Lab".into()], Some("rack 4".into()));
+    let id = store.add(e).expect("add");
+    let sign_in = Some(myxterm_sessions::FolderSignIn {
+        with: Some(myxterm_sessions::SignInWith::Login("c-1".into())),
+        root: None,
+    });
+    let set = myxterm_sessions::Op::SetFolderSignIn {
+        path: vec!["Lab".into()],
+        sign_in,
+    };
+    store.apply(set).expect("set");
+    let offers = vec![store.offer(&id).expect("waits")];
+    let agree = myxterm_sessions::Op::Agree {
+        offers,
+        prod: false,
+    };
+    store.apply(agree).expect("agree");
+    assert!(store.get(&id).expect("entry").agreed.is_some());
+    let text = std::fs::read_to_string(&path).expect("file");
+    let read = |s: &Snapshot| {
+        let text = s.text("sessions.toml").expect("sessions");
+        let mut all = myxterm_sessions::sessions_in(text).expect("readable");
+        assert!(myxterm_sessions::has_folder_sign_in(text));
+        all.remove(0)
+    };
+    let (s, asks_again) = from_elsewhere(snap(&text, &[]));
+    let e = read(&s);
+    assert!(asks_again && e.agreed.is_none());
+    assert_eq!((e.id.as_str(), e.notes.as_deref()), (&*id, Some("rack 4")));
+    // It is still a backup that can be written and read.
+    let again = Snapshot::parse(&s.to_bytes().expect("bytes")).expect("whole");
+    assert!(read(&again).agreed.is_none());
+    // This computer's own history keeps it: it isn't changed on its way.
+    assert!(read(&snap(&text, &[])).agreed.is_some());
+    // Nothing to take away, and nothing that can be read: as it was.
+    let plain = "[[session]]\nname = \"a\"\n";
+    let (s, asks_again) = from_elsewhere(snap(plain, &[]));
+    assert_eq!((s.text("sessions.toml"), asks_again), (Some(plain), false));
+    assert_eq!(myxterm_sessions::without_agreements("session = 3"), None);
+    assert_eq!(myxterm_sessions::without_agreements("not a file"), None);
 }
 
 #[test]

@@ -273,6 +273,86 @@ fn processes_are_asked_for_only_while_they_are_open(cx: &mut TestAppContext) {
     });
 }
 
+#[gpui::test]
+fn graphics_cards_are_asked_for_only_where_there_are_some(cx: &mut TestAppContext) {
+    let shot = |m: &Entity<Monitor>, cx: &mut TestAppContext| {
+        m.read_with(cx, |m, _| m.shot.clone().expect("shot"))
+    };
+    let (m, host) = started(cx);
+    watched(&m, 40, cx);
+    assert!(!host.asked().contains('g'));
+    assert!(shot(&m, cx).cards.is_empty() && !shot(&m, cx).no_cards);
+
+    let host = Host::new(cx);
+    let table = "0, RTX 3090, 97, 10240, 24576, 71\n";
+    *host.says.lock().expect("says") = Some(Box::new(move |q| match q {
+        "c" => Some("2\n\n\ncards\n".into()),
+        "g" => Some(table.into()),
+        _ => None,
+    }));
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
+    m.update(cx, |m, cx| m.start(cx));
+    watched(&m, 29, cx);
+    let asked = host.asked();
+    assert_eq!(asked.matches('g').count(), 3, "{asked}");
+    assert_eq!(shot(&m, cx).cards[0].celsius, Some(71));
+
+    // The driver holds the command: asked once, the rest goes on, and Retry on this connection starts no second one.
+    *host.silent.lock().expect("silent") = "g".into();
+    watched(&m, 60, cx);
+    let asked = host.asked();
+    assert_eq!(asked.matches('g').count(), 1, "{asked}");
+    assert!(asked.ends_with('s') && phase(&m, cx) == Phase::Running);
+    assert!(shot(&m, cx).cards.is_empty() && shot(&m, cx).no_cards);
+    m.update(cx, |m, cx| m.start(cx));
+    watched(&m, 20, cx);
+    assert!(!host.asked().contains('g'));
+}
+
+/// The board of hosts asks less often, but its first figures are whole soon.
+#[gpui::test]
+fn a_slower_pace_has_its_second_answer_soon(cx: &mut TestAppContext) {
+    let host = Host::new(cx);
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
+    m.update(cx, |m, cx| {
+        m.look.every(Duration::from_secs(10));
+        m.start(cx)
+    });
+    watched(&m, 3, cx);
+    assert_eq!(host.asked(), "(csmds");
+    m.read_with(cx, |m, _| {
+        assert!(m.answer().expect("an answer").cpu.is_some())
+    });
+    watched(&m, 24, cx);
+    assert_eq!(host.asked(), "ss");
+    // Slower still from the next question on.
+    m.update(cx, |m, _| m.look.every(Duration::from_secs(60)));
+    watched(&m, 12, cx);
+    host.asked();
+    watched(&m, 180, cx);
+    let asked = host.asked().matches('s').count();
+    assert!((2..=3).contains(&asked), "{asked}");
+}
+
+/// `nvidia-smi` wakes the cards: at the pace of many hosts it runs once a minute.
+#[gpui::test]
+fn a_slower_pace_asks_the_cards_once_a_minute(cx: &mut TestAppContext) {
+    let host = Host::new(cx);
+    *host.says.lock().expect("says") = Some(Box::new(|q| match q {
+        "c" => Some("2\n\n\ncards\n".into()),
+        "g" => Some("0, RTX 3090, 97, 10240, 24576, 71\n".into()),
+        _ => None,
+    }));
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
+    m.update(cx, |m, cx| {
+        m.look.every(Duration::from_secs(10));
+        m.start(cx)
+    });
+    watched(&m, 300, cx);
+    let asked = host.asked().matches('g').count();
+    assert!((1..=6).contains(&asked), "{asked}");
+}
+
 /// Fable's review M4: `df` may hang for ever, and what hangs stays on the host.
 #[gpui::test]
 fn a_hanging_df_is_never_asked_twice(cx: &mut TestAppContext) {

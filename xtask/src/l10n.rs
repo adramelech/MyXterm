@@ -206,7 +206,12 @@ fn walk(ts: TokenStream, in_test: bool, not_ui: bool, lines: &[&str], out: &mut 
                         // A macro's own body is a pattern, not text.
                     } else {
                         let quiet = not_ui || NOT_UI_MACROS.contains(&name.as_str());
-                        walk(g.stream(), in_test, quiet, lines, out);
+                        // `#[cfg(test)] thread_local! { … }` is an item of its own: what follows is no test.
+                        let test_item = pending_test && g.delimiter() == Delimiter::Brace;
+                        walk(g.stream(), in_test || test_item, quiet, lines, out);
+                        if test_item {
+                            pending_test = false;
+                        }
                     }
                     i += 3;
                     continue;
@@ -1105,6 +1110,20 @@ mod tests {
         );
         assert_eq!(string_value("42"), None);
         assert_eq!(string_value("'c'"), None);
+    }
+
+    #[test]
+    fn what_follows_a_test_only_macro_item_is_read() {
+        let s = scan(
+            r#"
+            #[cfg(test)]
+            thread_local! { static A: &str = tr!("In a test"); }
+            impl B { fn b() { tr!("Read") } }
+            "#,
+        )
+        .expect("scan");
+        let got: Vec<Src> = s.msgs.iter().map(|m| m.src.clone()).collect();
+        assert_eq!(got, [Src::One("Read".into())]);
     }
 
     #[test]

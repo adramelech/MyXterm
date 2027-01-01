@@ -24,6 +24,21 @@ use std::time::{Duration, Instant};
 use tokio::runtime::Handle;
 use tokio::sync::watch;
 
+/// Connects, after what a password manager needs from the person was asked ([`UiBroker::before_connecting`]).
+pub(crate) async fn connect_asked(
+    config: myxterm_ssh::ConnectConfig,
+    target: &HopLabel,
+    broker: Arc<UiBroker>,
+    rec: Recorder,
+) -> Result<myxterm_ssh::Connection, myxterm_ssh::Error> {
+    if !broker.before_connecting(target).await {
+        return Err(myxterm_ssh::Error::Cancelled {
+            hop: Box::new(target.clone()),
+        });
+    }
+    myxterm_ssh::connect_recorded(config, broker, rec).await
+}
+
 /// Builds the stream for one SSH tab. `initial` is the PTY size requested with the shell; the session sends the real
 /// grid size right after connecting.
 pub fn stream_spec(target: &Target, broker: Arc<UiBroker>, initial: (u16, u16)) -> StreamSpec {
@@ -45,14 +60,7 @@ pub fn stream_spec_linked(
     let unattended = target.unattended;
     let command = target.command.clone();
     let forwards = target.forwards.clone();
-    let hop_count = target.jumps.len() + 1;
-    let target_label = HopLabel {
-        index: hop_count - 1,
-        count: hop_count,
-        host: target.hop.host.clone(),
-        port: target.hop.port,
-        user: target.hop.user.clone(),
-    };
+    let target_label = target.hop_label();
     StreamSpec {
         connecting: Some(format!("Connecting to {label} (built-in SSH)…")),
         connect: Box::new(move || {
@@ -77,7 +85,7 @@ pub fn stream_spec_linked(
             let timeline = rec.clone();
             let opened = rt.block_on(async move {
                 let conn = tokio::select! {
-                    r = myxterm_ssh::connect_recorded(config, b.clone(), rec.clone()) => r,
+                    r = connect_asked(config, &target_label, b.clone(), rec.clone()) => r,
                     () = b.pane_closed() => return Err(io::Error::new(ErrorKind::Interrupted, "cancelled: the tab was closed")),
                 };
                 let conn = match conn {

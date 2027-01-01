@@ -263,6 +263,20 @@ impl Sequence {
                 Ok(())
             }
             (Connected, Event::FrameEnd | Event::Bell | Event::CutTextDropped { .. }) => Ok(()),
+            (
+                Connected,
+                Event::ClipboardReady { .. }
+                | Event::NeedText
+                | Event::RemoteText(_)
+                | Event::RemoteTextTooLong
+                | Event::TextNotSent,
+            ) => {
+                if self.request.clipboard {
+                    Ok(())
+                } else {
+                    Err(Violation("clipboard text although it is off"))
+                }
+            }
             (Connected, Event::Refreshed { epoch }) => {
                 if *epoch > self.epoch || (*epoch == self.epoch && self.refreshed) {
                     return Err(Violation("refreshed for an epoch never sent, or twice"));
@@ -965,6 +979,38 @@ mod tests {
             })
             .is_err()
         );
+    }
+
+    /// PROTO-114: no clipboard event before the desktop is up, nor on a connection that doesn't share it.
+    #[test]
+    fn clipboard_events_need_the_sessions_leave() {
+        let text = || {
+            let t = crate::proto::ClipText::new("x".into()).unwrap();
+            [
+                Event::ClipboardReady { asks: true },
+                Event::NeedText,
+                Event::RemoteText(t),
+                Event::RemoteTextTooLong,
+                Event::TextNotSent,
+            ]
+        };
+        for clipboard in [false, true] {
+            for e in text() {
+                let mut s = start(Request {
+                    clipboard,
+                    ..request()
+                });
+                assert!(s.accept(&e).is_err(), "before the connection");
+                let mut s = start(Request {
+                    clipboard,
+                    ..request()
+                });
+                ok(&mut s, &[security(8, &[1], 1)]);
+                s.go().unwrap();
+                ok(&mut s, &[connected(800, 600, Auth::None)]);
+                assert_eq!(s.accept(&e).is_ok(), clipboard, "{e:?}");
+            }
+        }
     }
 
     #[test]

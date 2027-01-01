@@ -4,9 +4,9 @@ use super::{Fs, Kind, Make, Want, room, room_to_write, steps};
 use crate::names;
 use myxterm_dir_handle as dir;
 use myxterm_rdp::folders::{Entry, Meta, Status};
-use std::cell::Cell;
 use std::fs::File;
 use std::os::windows::fs::FileExt as _;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 pub struct Folder {
     root: File,
@@ -15,7 +15,7 @@ pub struct Folder {
 pub struct Node {
     file: File,
     /// It has contents at least up to here, as far as is known.
-    filled: Cell<u64>,
+    filled: AtomicU64,
 }
 
 /// A write that leaves out more than this makes the file sparse. Otherwise Windows writes the zeros in between first:
@@ -25,13 +25,13 @@ const FAR: u64 = 64 << 20;
 
 impl Node {
     fn leave_a_hole(&self, offset: u64) {
-        let far = |n: &Node| offset > n.filled.get().saturating_add(FAR);
+        let far = |n: &Node| offset > n.filled.load(Relaxed).saturating_add(FAR);
         if !far(self) {
             return;
         }
         // Where Windows can't say it (FAT, some network folders) nothing is done.
         if let Ok(n) = dir::contents(&self.file) {
-            self.filled.set(n);
+            self.filled.store(n, Relaxed);
             if far(self) {
                 let _ = dir::sparse(&self.file);
             }
@@ -146,7 +146,7 @@ impl Fs for Folder {
         if !new && i.directory && want.empty {
             return Err(Status::OBJECT_NAME_COLLISION);
         }
-        let filled = Cell::new(0);
+        let filled = AtomicU64::new(0);
         Ok((Node { file, filled }, new))
     }
 
@@ -187,7 +187,7 @@ impl Fs for Folder {
                 Err(e) => return Err(io(e)),
             }
         }
-        node.filled.set(node.filled.get().max(end));
+        node.filled.fetch_max(end, Relaxed);
         Ok(())
     }
 
@@ -196,7 +196,7 @@ impl Fs for Folder {
         room(now, size, self.free()?)?;
         let size = i64::try_from(size).map_err(|_| Status::INVALID_PARAMETER)?;
         dir::set_end(&node.file, size).map_err(nt)?;
-        node.filled.set(node.filled.get().min(size as u64));
+        node.filled.fetch_min(size as u64, Relaxed);
         Ok(())
     }
 

@@ -36,6 +36,7 @@ fn what(id: &str) -> &'static str {
         "trust" => tr!("Certificates and desktops you agreed to"),
         "agreements" => tr!("Your answers to security questions"),
         "agents" => tr!("AI agents you allowed, and what they may do"),
+        "app-lock" => tr!("Whether MyXterm is locked"),
         "sync" => tr!("What sync knows of your other computers; no passphrase and no key"),
         "teams" => tr!("What MyXterm knows of your teams: people and hosts, and no key"),
         "backups" => tr!("Automatic backups of these files, without passwords"),
@@ -45,6 +46,7 @@ fn what(id: &str) -> &'static str {
         "agent-log" => tr!("What AI agents did"),
         "run-on-log" => tr!("Commands run on many hosts"),
         "crash-reports" => tr!("Reports of crashes; they are never sent"),
+        "recordings" => tr!("Session recordings you made or imported"),
         "rdp-clipboard" => tr!("Files copied in a remote desktop, until MyXterm quits"),
         "temporary" => tr!("Temporary files of connections"),
         other => {

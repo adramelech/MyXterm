@@ -5,4 +5,10 @@ updates:
     schedule:
       interval: "weekly"
     labels: ["dependencies"]
+  # The pinned base image of the SSH test server.
+  - package-ecosystem: "docker"
+    directory: "/test-infrastructure/ssh"
+    schedule:
+      interval: "monthly"
+    labels: ["dependencies"]
   # Cargo and npm ecosystems are added in T4.1 when manifests exist.

@@ -254,6 +254,7 @@ impl Workspace {
             self.save_settings();
         }
         let handle = view.focus_handle(cx);
+        self.groups.rekey(uid, key.as_u64());
         self.forget_tab(uid);
         self.tabs[i] = Tab::Commander(view);
         // The tab keeps its place in the most-recently-used order under its new key.
@@ -296,6 +297,7 @@ impl Workspace {
                 }
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(pane, req, cx),
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(pane, window, cx),
+                TerminalEvent::OpenCredentials => ws.open_credentials(window, cx),
                 TerminalEvent::EditSession => {
                     if let Some(id) = ws.session_of_pane(pane).flatten() {
                         ws.open_editor(Some(id), Vec::new(), window, cx);
@@ -328,6 +330,7 @@ impl Workspace {
                 | TerminalEvent::Pane(_)
                 | TerminalEvent::MultiInputPress(_)
                 | TerminalEvent::ConnectTo(_)
+                | TerminalEvent::OpenAddress(..)
                 | TerminalEvent::Command { .. } => {}
             },
         );
@@ -437,6 +440,21 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let i = self.put_waiting(pane, quick, files_once, window, cx);
+        self.connect_cold(i, Why::Asked, window, cx);
+        self.tabs_changed(cx);
+        cx.notify();
+    }
+
+    /// The tab of [`Self::open_waiting`] in front, and nothing connects before its own Connect.
+    pub(super) fn put_waiting(
+        &mut self,
+        pane: SavedPane,
+        quick: Option<who_view::Quick>,
+        files_once: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> usize {
         let saved = SavedTab {
             panes: vec![pane],
             ..SavedTab::default()
@@ -451,12 +469,12 @@ impl Workspace {
         }
         let i = self.push_tab(MAIN_STRIP, Tab::Cold(t));
         self.activate(i, window, cx);
-        self.connect_cold(i, Why::Asked, window, cx);
         self.tabs_changed(cx);
         cx.notify();
+        i
     }
 }
 
 #[cfg(test)]
 #[path = "ssh_files_tests.rs"]
-mod tests;
+pub(crate) mod tests;

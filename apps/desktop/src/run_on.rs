@@ -32,12 +32,8 @@ pub struct AuthEnv {
 
 impl AuthEnv {
     pub fn detect() -> AuthEnv {
-        #[cfg(unix)]
-        let agent = std::env::var_os("SSH_AUTH_SOCK").is_some_and(|s| !s.is_empty());
-        #[cfg(windows)]
-        let agent = std::path::Path::new(r"\\.\pipe\openssh-ssh-agent").exists();
         AuthEnv {
-            agent,
+            agent: crate::which_agent::is_there(&crate::which_agent::usual()),
             default_keys: myxterm_ssh::default_identity_files()
                 .into_iter()
                 .filter(|p| p.is_file())
@@ -90,12 +86,13 @@ fn cred_info_in(store: &crate::credentials_view::Store, id: &str) -> Option<Cred
 /// target). `local_user` stands in for a missing user name, like OpenSSH.
 pub fn resolve(
     e: &Entry,
+    signs: &myxterm_sessions::Resolved,
     env: &AuthEnv,
     cred: Option<&CredInfo>,
     local_user: Option<&str>,
     known_hosts: &mut Option<Vec<PathBuf>>,
 ) -> Candidate {
-    let resolved = resolve_inner(e, env, cred, local_user, known_hosts);
+    let resolved = resolve_inner(e, signs, env, cred, local_user, known_hosts);
     Candidate {
         session_id: e.id.clone(),
         name: e.name.clone(),
@@ -107,6 +104,7 @@ pub fn resolve(
 
 fn resolve_inner(
     e: &Entry,
+    signs: &myxterm_sessions::Resolved,
     env: &AuthEnv,
     cred: Option<&CredInfo>,
     local_user: Option<&str>,
@@ -127,6 +125,13 @@ fn resolve_inner(
     }
     connect::asks_each_time(e).map_err(Exclusion::NeedsSignIn)?;
     connect::team_settled(e).map_err(Exclusion::Invalid)?;
+    // SESS-002: with nobody there a folder's login is used only where the person has agreed to it.
+    if let Some((folder, _, _)) = signs.unused_login() {
+        return Err(Exclusion::NeedsSignIn(tr!(
+            "the login of its folder \"{folder}\" hasn't been used for it yet: open it once by hand",
+            folder = folder.join(" / ")
+        )));
+    }
     let mut target = connect::from_entry(e).map_err(Exclusion::Invalid)?;
     if target.user.is_none() {
         target.user = cred.and_then(|c| c.username.clone());
@@ -149,7 +154,7 @@ fn resolve_inner(
             auth,
         });
     }
-    let auth = if let Some(id) = &e.credential {
+    let auth = if let Some(id) = &signs.credential {
         match cred {
             None => {
                 return Err(Exclusion::NeedsSignIn(
@@ -228,14 +233,14 @@ pub fn resolve_all(
     let mut store = None;
     let by_id: std::collections::HashMap<&str, &Entry> =
         sessions.iter().map(|e| (e.id.as_str(), e)).collect();
-    for id in ids {
-        if let Some(e) = by_id.get(id.as_str()) {
-            let cred = e.credential.as_deref().and_then(|c| {
-                let s = store.get_or_insert_with(|| crate::credentials_view::open_store().ok());
-                s.as_ref().and_then(|s| cred_info_in(s, c))
-            });
-            out.push(resolve(e, env, cred.as_ref(), local.as_deref(), &mut known));
-        }
+    let chosen = ids.iter().filter_map(|id| by_id.get(id.as_str()).copied());
+    for (e, signs) in crate::place::signs_all(chosen) {
+        let cred = signs.credential.as_deref().and_then(|c| {
+            let s = store.get_or_insert_with(|| crate::credentials_view::open_store().ok());
+            s.as_ref().and_then(|s| cred_info_in(s, c))
+        });
+        let (cred, local) = (cred.as_ref(), local.as_deref());
+        out.push(resolve(e, &signs, env, cred, local, &mut known));
     }
     (out, known)
 }
@@ -251,13 +256,14 @@ impl RunSecrets {
     /// For the sessions the run was planned from.
     pub fn of(ids: &[String], sessions: &[Entry]) -> RunSecrets {
         let ids: std::collections::HashSet<&str> = ids.iter().map(String::as_str).collect();
-        let named = |e: &Entry| {
-            let login = e.credential.clone()?;
+        let named = |(e, signs): (&Entry, myxterm_sessions::Resolved)| {
+            let login = signs.credential?;
             let still = crate::place::still(e, &login);
             Some((login, e.host.trim().to_string(), still))
         };
         let mine = sessions.iter().filter(|e| ids.contains(e.id.as_str()));
-        RunSecrets(mine.filter_map(named).collect())
+        let mine = crate::place::signs_all(mine);
+        RunSecrets(mine.into_iter().filter_map(named).collect())
     }
 
     fn still_named(&self, login: &str, host: &str) -> bool {
@@ -357,7 +363,8 @@ mod tests {
     }
 
     fn run(e: &Entry, env: &AuthEnv, cred: Option<&CredInfo>) -> Result<Resolved, Exclusion> {
-        resolve(e, env, cred, Some("me"), &mut None).resolved
+        let signs = myxterm_sessions::Resolved::own(e);
+        resolve(e, &signs, env, cred, Some("me"), &mut None).resolved
     }
 
     #[test]
