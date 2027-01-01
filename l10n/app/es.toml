@@ -6296,6 +6296,11 @@ src = "Still open: its files were being copied or edited"
 tgt = "Sigue abierta: se estaban copiando o editando archivos suyos"
 draft = "machine"
 
+[msg.3104415aacf83758]
+src = "Close tab"
+tgt = "Cerrar pestaña"
+draft = "machine"
+
 [msg.311f1e7ddc0661d6]
 src_one = "{n} session was published."
 src_other = "{n} sessions were published."
@@ -7631,6 +7636,11 @@ draft = "machine"
 ctx = "commander"
 src = "This computer"
 tgt = "Este equipo"
+draft = "machine"
+
+[msg.3c4372ca89ae8ac1]
+src = "The connection is back. Input you typed {time} ago ({n} bytes) didn't arrive. It is sent only if you say so."
+tgt = "La conexión ha vuelto. Lo que escribió hace {time} ({n} bytes) no llegó. Solo se envía si usted lo indica."
 draft = "machine"
 
 [msg.3c5a9a206c7b4c6a]
@@ -30743,6 +30753,11 @@ draft = "machine"
 [msg.ecbea9cb7c376bd9]
 src = "Save or close the session editor first, then restart."
 tgt = "Guarde o cierre primero el editor de sesiones y luego reinicie."
+draft = "machine"
+
+[msg.ecc4d4ac54779db7]
+src = "Send now"
+tgt = "Enviar ahora"
 draft = "machine"
 
 [msg.eccefc783c1c15bc]

@@ -146,9 +146,14 @@ fn the_ways_are_all_listed() {
                     "send_break(",
                     "raw_writer(",
                     "may_switch_lines(",
+                    "send_late(",
                 ] {
                     let broken = before.ends_with("session") && t.starts_with(&format!(".{call}"));
-                    if broken || t.contains(&format!("session.{call}")) {
+                    // `live`: the built-in Mosh client's own side of the session.
+                    if broken
+                        || t.contains(&format!("session.{call}"))
+                        || t.contains(&format!("live.{call}"))
+                    {
                         found.push(format!("{name} {in_fn} {call}"));
                     }
                 }
@@ -160,6 +165,8 @@ fn the_ways_are_all_listed() {
     found.dedup();
     let known = [
         "focus_report.rs tell_focus write(",
+        // Input the pane took before a long gap; needs a yes, and a lock refuses that (`late_input_asks_the_lock`).
+        "mosh_late.rs send_mosh_late send_late(",
         "slow_paste.rs paste_now paste(",
         "slow_paste.rs slow_step offer(",
         "slow_paste.rs stop_slow write(",
@@ -195,6 +202,20 @@ fn the_ways_are_all_listed() {
     ] {
         assert_eq!(code.matches(door).count(), times, "{door}");
     }
+}
+
+/// The yes to late input of a Mosh pane is a way to the program, too: it asks the lock first and spoils the line for the
+/// history. And a lock ends a paste that still goes out, and lets nothing late go out by itself.
+#[test]
+fn late_input_asks_the_lock() {
+    let src = include_str!("mosh_late.rs");
+    let yes = src.split("fn send_mosh_late").nth(1).expect("the yes");
+    let at = |what: &str| yes.find(what).unwrap_or_else(|| panic!("{what}"));
+    assert!(at("self.locked_out(cx) || self.session.input_dropped()") < at("line_buf.poison()"));
+    assert!(at("line_buf.poison()") < at("live.send_late()"));
+    assert!(src.contains("ask_before_late(self.link.prod() || self.watch_only())"));
+    let lock = include_str!("watch_only.rs");
+    assert!(lock.contains("self.stop_mosh_paste(cx);") && lock.contains("self.mosh_late_rule();"));
 }
 
 /// A slow paste that runs ends at the lock, with the mark that closes it: otherwise the program would take everything

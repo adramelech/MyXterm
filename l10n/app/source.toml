@@ -6155,6 +6155,11 @@ kind = "plain"
 src = "Still open: its files were being copied or edited"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.3104415aacf83758]
+kind = "button"
+src = "Close tab"
+files = ["apps/desktop/src/mosh_late.rs"]
+
 [msg.311f1e7ddc0661d6]
 kind = "plain"
 src_one = "{n} session was published."
@@ -7470,6 +7475,11 @@ kind = "plain"
 ctx = "commander"
 src = "This computer"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.3c4372ca89ae8ac1]
+kind = "safety"
+src = "The connection is back. Input you typed {time} ago ({n} bytes) didn't arrive. It is sent only if you say so."
+files = ["apps/desktop/src/mosh_tab.rs"]
 
 [msg.3c5a9a206c7b4c6a]
 kind = "plain"
@@ -30139,6 +30149,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Save or close the session editor first, then restart."
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.ecc4d4ac54779db7]
+kind = "button"
+src = "Send now"
+files = ["apps/desktop/src/mosh_late.rs"]
 
 [msg.eccefc783c1c15bc]
 kind = "plain"

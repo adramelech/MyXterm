@@ -166,6 +166,7 @@ pub(crate) fn prepare(
     let live = Live::new(move || {
         let _ = tell.send(());
     });
+    live.ask_before_late(prod);
     let spec = myxterm_moshterm::stream_spec(&t, run.options.clone(), broker, size, live.clone());
     let start = Start {
         spec,
@@ -192,6 +193,8 @@ pub(crate) struct Seat {
     tick: Option<Task<()>>,
     /// A paste was cut off, and nothing was typed since.
     cut: Option<Cut>,
+    /// The pane asks about late input; the tab has its mark.
+    pub asks: bool,
 }
 
 impl Seat {
@@ -212,6 +215,7 @@ impl Seat {
             _news: task,
             tick: None,
             cut: None,
+            asks: false,
         }
     }
 
@@ -350,6 +354,16 @@ pub(crate) fn not_taken(n: u64) -> String {
     )
 }
 
+/// The host is back and didn't get what was typed before the gap (code review 2, R1).
+pub(crate) fn late_question(l: Late) -> String {
+    tr!(
+        safety,
+        "The connection is back. Input you typed {time} ago ({n} bytes) didn't arrive. It is sent only if you say so.",
+        time = time(l.ago),
+        n = l.bytes
+    )
+}
+
 /// Closing a tab whose host doesn't answer leaves its shell there.
 pub(crate) fn left_behind(host: &str) -> String {
     tr!(
@@ -416,6 +430,14 @@ impl TerminalView {
         m.cut = cut.or(m.cut);
         let back = matches!(m.live.state(), State::Live { .. });
         let lost = if back { m.live.take_dropped() } else { 0 };
+        let asks = m.live.waits_for_yes().is_some();
+        if std::mem::replace(&mut m.asks, asks) != asks {
+            cx.emit(crate::terminal_view::TerminalEvent::Attention);
+        }
+        if late.is_some() || cut.is_some() || lost > 0 {
+            // What the host has isn't what was typed.
+            self.forget_line();
+        }
         if let Some(l) = late {
             self.add_note(NoteLevel::Warn, delivered_late(l), cx);
         }
@@ -472,11 +494,7 @@ impl TerminalView {
             return false;
         }
         if matches!(bytes, b"\x1b" | b"\x03") {
-            let n = m.live.stop_sending();
-            if n > 0 {
-                self.end_bracketed_paste();
-            }
-            self.add_note(myxterm_sshterm::NoteLevel::Warn, stopped(n), cx);
+            self.stop_mosh_paste(cx);
         }
         cx.notify();
         true
@@ -507,6 +525,10 @@ impl TerminalView {
     pub(crate) fn mosh_left_behind(&self) -> Option<String> {
         let m = self.mosh.as_ref().filter(|_| !self.exited())?;
         m.waits()?;
+        if m.live.waits_for_yes().is_some() {
+            // It answers, only that input waits.
+            return None;
+        }
         Some(left_behind(&self.mosh_host()))
     }
 }

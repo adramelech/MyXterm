@@ -56,6 +56,8 @@ pub(crate) use watch_only::TAG as LOCKED_TAG;
 mod find_bar;
 #[path = "focus_report.rs"]
 mod focus_report;
+#[path = "mosh_late.rs"]
+mod mosh_late;
 #[path = "paste_upload.rs"]
 mod paste_upload;
 #[path = "slow_paste.rs"]
@@ -1849,6 +1851,7 @@ impl TerminalView {
         environment: Option<String>,
     ) {
         self.link.bind(session, prod);
+        self.mosh_late_rule();
         self.environment = environment;
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
@@ -1897,6 +1900,7 @@ impl TerminalView {
             return;
         }
         self.link.set_prod(prod);
+        self.mosh_late_rule();
         self.environment = environment;
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
@@ -2860,7 +2864,7 @@ impl TerminalView {
         crate::cold::PaneState {
             exited: self.exited,
             by_user: self.link.is_by_user(),
-            attention: self.zmodem_attention(),
+            attention: self.zmodem_attention() || self.mosh_asks(),
             auth: self.auth.as_ref().map(|a| a.read(cx).sign_in_facts()),
             unreported_ssh: matches!(self.identity, Identity::Ssh(_) | Identity::Mosh { .. }),
             age: self.opened.elapsed(),
@@ -2872,6 +2876,7 @@ impl TerminalView {
             .as_ref()
             .is_some_and(|a| a.read(cx).needs_attention())
             || self.zmodem_attention()
+            || self.mosh_asks()
     }
 
     /// Until a built-in-engine shell is open, typed input is dropped, never queued for the remote shell (a password
@@ -3380,13 +3385,6 @@ impl TerminalView {
         self.session
             .input_lock()
             .store(on, std::sync::atomic::Ordering::Release);
-    }
-
-    /// The rest of a paste won't come: the program on the host must still learn that it is over.
-    pub(crate) fn end_bracketed_paste(&self) {
-        if self.session.bracketed_paste() {
-            self.session.write(&b"\x1b[201~"[..]);
-        }
     }
 
     /// Input mirrored from another pane (multi-input). Never re-broadcast. Dropped when this pane can't take input
@@ -7944,6 +7942,7 @@ impl Render for TerminalView {
                     .when_some(self.auth.clone(), |d, a| d.child(a))
                     .when(self.x_offer, |d| d.child(self.x_offer_card(cx)))
                     .when_some(self.slow_card(cx), |d, card| d.child(card))
+                    .when_some(self.mosh_card(cx), |d, card| d.child(card))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
                     .when_some(self.find.clone(), |d, bar| {
                         d.child(

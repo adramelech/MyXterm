@@ -114,6 +114,18 @@ fn a_paste_that_was_cut_off_says_how_much_went_out() {
     assert_eq!(away.parts().1, "Keys aren't taken.");
 }
 
+#[test]
+fn late_input_is_a_question() {
+    let late = Late {
+        bytes: 7,
+        ago: Duration::from_secs(310),
+    };
+    assert_eq!(
+        late_question(late),
+        "The connection is back. Input you typed 5 min ago (7 bytes) didn't arrive. It is sent only if you say so."
+    );
+}
+
 /// PROTO-112: the byte-based features are refused, not run with gaps (`start_logging` asks the identity).
 #[test]
 fn only_the_built_in_client_is_a_stream() {

@@ -391,8 +391,6 @@ mod tests {
         let mut e = myxterm_sessions::entry("n", "192.0.2.1", None, None);
         e.kind = Kind::Local;
         let local = refusal(true, &e).unwrap();
-        e.kind = Kind::Mosh;
-        let mosh = refusal(true, &e).unwrap();
         for text in [
             about(),
             proxy_command(),
@@ -405,7 +403,8 @@ mod tests {
             moving(),
             &see_more(String::new()),
             &local,
-            &mosh,
+            crate::mosh_tab::not_direct(),
+            crate::mosh_tab::no_log(),
         ] {
             let t = text.to_lowercase();
             for w in [
