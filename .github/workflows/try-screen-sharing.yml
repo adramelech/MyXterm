@@ -27,6 +27,9 @@ jobs:
           tool: cargo-nextest
       - name: The helper, its crates and the update that takes it away
         run: cargo nextest run -p myxterm-screen -p myxterm-window-guard -p myxterm-screen-share -p myxterm-screen-engine -p myxterm-update -p myxterm-spawn-lock --locked --no-fail-fast
+      - name: The person at the computer comes before a guest (real windows, the runner's mouse)
+        if: always()
+        run: cargo nextest run -p myxterm-screen --locked --no-fail-fast --run-ignored only --test-threads 1 -E 'test(moves_the_mouse)'
   build:
     runs-on: windows-latest
     timeout-minutes: 90
