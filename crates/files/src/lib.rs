@@ -9787,7 +9787,9 @@ mod tests {
         /// Refuse every command (an SFTP-only account: no checksum helper).
         no_exec: AtomicBool,
         /// Refuse a command while another runs (a server that allows few channels), and how many run or were refused.
+        /// The first one runs until a second one was refused, so that two certainly meet.
         one_exec: AtomicBool,
+        met: tokio::sync::Notify,
         running_execs: Arc<AtomicU64>,
         refused: AtomicU64,
         /// Issue #348: the "server" accepts the subsystem but answers with its CLI; the test holds the device's end.
@@ -9855,6 +9857,7 @@ mod tests {
                 software: None,
                 no_exec: AtomicBool::new(false),
                 one_exec: AtomicBool::new(false),
+                met: tokio::sync::Notify::new(),
                 running_execs: Arc::default(),
                 refused: AtomicU64::new(0),
                 cli: Mutex::new(None),
@@ -9942,10 +9945,16 @@ mod tests {
             let one = One(self.running_execs.clone());
             if beside > 0 && self.one_exec.load(Ordering::Relaxed) {
                 self.refused.fetch_add(1, Ordering::Relaxed);
+                self.met.notify_one();
                 return Box::pin(std::future::ready(Err("too many channels".to_string())));
             }
             Box::pin(async move {
                 let _one = one;
+                if self.one_exec.load(Ordering::Relaxed)
+                    && self.refused.load(Ordering::Relaxed) == 0
+                {
+                    self.met.notified().await;
+                }
                 let (prog, args) = match argv[0].as_str() {
                     "sh" => ("/bin/sh", &argv[1..]),
                     _ => ("/bin/sh", &argv[..0]),
