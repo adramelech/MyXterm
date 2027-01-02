@@ -1,0 +1,45 @@
+# Never to be merged. Runs what SSH-113 (a sign-in in the browser back to the server) does on Windows, which nobody has at hand.
+name: try-browser-sign-in
+on:
+  push:
+    branches: ["try/browser-sign-in"]
+permissions:
+  contents: read
+concurrency:
+  group: try-browser-sign-in
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: never
+  RUSTFLAGS: "-D warnings -C target-feature=+crt-static -C control-flow-guard=yes"
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-nextest
+      - name: The port and the streams
+        run: cargo nextest run -p myxterm-sign-in-back -p myxterm-sshterm -p myxterm-terminal -p myxterm-ssh -p myxterm-tunnels --locked --no-fail-fast
+      - name: The app's tests for it
+        if: ${{ !cancelled() }}
+        run: cargo nextest run -p myxterm-desktop --locked --no-fail-fast -- sign_in_back screen_links app_lock keybinds palette link address
+      - name: Clippy of the app
+        if: ${{ !cancelled() }}
+        run: cargo clippy -p myxterm-desktop -p myxterm-sign-in-back -p myxterm-sshterm -p myxterm-terminal -p myxterm-ssh -p myxterm-tunnels --all-targets --locked -- -D warnings
+      # API-102 writes a known_hosts file this way from cmd. Does Windows' own OpenSSH read it?
+      - name: A known_hosts line written by cmd
+        if: ${{ !cancelled() }}
+        shell: cmd
+        run: |
+          set K=%SystemRoot%\System32\OpenSSH\ssh-keygen.exe
+          (echo * ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl)>"%RUNNER_TEMP%\pin"
+          certutil -encodehex "%RUNNER_TEMP%\pin" "%RUNNER_TEMP%\hex" >nul
+          type "%RUNNER_TEMP%\hex"
+          "%K%" -l -F any.example -f "%RUNNER_TEMP%\pin" || exit /b 1
+          "%K%" -l -F "[any.example]:2222" -f "%RUNNER_TEMP%\pin" || exit /b 1
