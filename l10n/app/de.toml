@@ -18544,6 +18544,11 @@ src = "Go to open tab…"
 tgt = "Zu offenem Tab wechseln…"
 draft = "machine"
 
+[msg.797718246ee9d1cc]
+src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only. Not tried with a real export yet."
+tgt = "Devolutions Remote Desktop Manager: Datei > Export als .json, ohne Hauptschlüssel. Nur RDP-Einträge. Noch nicht mit einem echten Export erprobt."
+draft = "machine"
+
 [msg.797bb7ceae4441d1]
 ctx = "command bar button"
 src = "New session"
@@ -33138,6 +33143,12 @@ draft = "machine"
 ctx = "containers of a host"
 src = "Compose projects"
 tgt = "Compose-Projekte"
+draft = "machine"
+
+[msg.d8d43d0542b0298a]
+ctx = "import result"
+src = "{summary} Not understood: {list}. This import was never tried on a real export. Please report this list at {url}: it has no names of entries and no passwords in it."
+tgt = "{summary} Nicht verstanden: {list}. Dieser Import wurde noch nie an einem echten Export erprobt. Bitte melde diese Liste unter {url}: Sie enthält keine Namen von Einträgen und keine Passwörter."
 draft = "machine"
 
 [msg.d8ddd5030789d1ef]

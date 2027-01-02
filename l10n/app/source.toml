@@ -18330,6 +18330,11 @@ kind = "plain"
 src = "Go to open tab…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.797718246ee9d1cc]
+kind = "plain"
+src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only. Not tried with a real export yet."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.797bb7ceae4441d1]
 kind = "plain"
 ctx = "command bar button"
@@ -32761,6 +32766,12 @@ kind = "plain"
 ctx = "containers of a host"
 src = "Compose projects"
 files = ["apps/desktop/src/stock_view.rs"]
+
+[msg.d8d43d0542b0298a]
+kind = "plain"
+ctx = "import result"
+src = "{summary} Not understood: {list}. This import was never tried on a real export. Please report this list at {url}: it has no names of entries and no passwords in it."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.d8ddd5030789d1ef]
 kind = "plain"

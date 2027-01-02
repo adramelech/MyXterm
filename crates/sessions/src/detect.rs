@@ -6,7 +6,7 @@ use crate::putty::{
     Import, ImportError, MAX_FILE_BYTES, MAX_SESSION_FILE_BYTES, decode_text, read_bounded,
 };
 use crate::{
-    csv, electerm, kitty, mremoteng, putty, rdcman, rdp_file, remmina, securecrt, superputty,
+    csv, electerm, kitty, mremoteng, putty, rdcman, rdm, rdp_file, remmina, securecrt, superputty,
 };
 use crate::{tabby, windterm, xshell};
 use std::path::Path;
@@ -27,6 +27,7 @@ pub enum Program {
     Electerm,
     Rdp,
     RdcMan,
+    Rdm,
     Csv,
 }
 
@@ -83,6 +84,8 @@ pub fn of_text(text: &str) -> Option<Program> {
     if start.starts_with('[') || start.starts_with('{') {
         return Some(if head.contains("\"session.") {
             Program::WindTerm
+        } else if text.contains(rdm::MARK) {
+            Program::Rdm
         } else {
             Program::Electerm
         });
@@ -137,6 +140,7 @@ fn file(path: &Path) -> Result<Read, ImportError> {
         Program::Electerm => electerm::parse(&bytes),
         Program::Rdp => rdp_file::parse_session(&name, &bytes),
         Program::RdcMan => rdcman::parse(&bytes),
+        Program::Rdm => rdm::parse(&bytes),
         Program::Csv => csv::parse(&bytes),
     };
     Ok(Read::Sessions(program, import?))
@@ -227,6 +231,10 @@ mod tests {
             ("[Bookmarks]\nSubRep=", Program::MobaXterm),
             ("[{\"session.protocol\":\"SSH\"}]", Program::WindTerm),
             ("{\"bookmarks\":[]}", Program::Electerm),
+            (
+                "{\"Connections\":[{\"ConnectionType\":\"RDPConfigured\"}]}",
+                Program::Rdm,
+            ),
             ("full address:s:h", Program::Rdp),
             ("HostName\\h\\", Program::Kitty),
             ("version: 7\nprofiles:\n  - type: ssh", Program::Tabby),

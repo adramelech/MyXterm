@@ -18362,6 +18362,11 @@ src = "Go to open tab…"
 tgt = "转到已打开的标签页…"
 draft = "machine"
 
+[msg.797718246ee9d1cc]
+src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only. Not tried with a real export yet."
+tgt = "Devolutions Remote Desktop Manager：文件 > 导出为 .json，不使用主密钥。仅限 RDP 条目。尚未用真实的导出文件试过。"
+draft = "machine"
+
 [msg.797bb7ceae4441d1]
 ctx = "command bar button"
 src = "New session"
@@ -32818,6 +32823,12 @@ draft = "machine"
 ctx = "containers of a host"
 src = "Compose projects"
 tgt = "Compose 项目"
+draft = "machine"
+
+[msg.d8d43d0542b0298a]
+ctx = "import result"
+src = "{summary} Not understood: {list}. This import was never tried on a real export. Please report this list at {url}: it has no names of entries and no passwords in it."
+tgt = "{summary} 未能识别：{list}。此导入从未用真实的导出文件试过。请将此列表报告到 {url}：其中不含条目名称和密码。"
 draft = "machine"
 
 [msg.d8ddd5030789d1ef]

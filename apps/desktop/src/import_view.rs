@@ -115,6 +115,9 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
             tr!("electerm: the file made by exporting the bookmarks."),
             tr!("Remote Desktop: one .rdp file, or a folder of them."),
             tr!("Remote Desktop Connection Manager: its .rdg file."),
+            tr!(
+                "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only. Not tried with a real export yet."
+            ),
             tr!("KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."),
             tr!("Termius and other lists: save them as a CSV table."),
         ],
@@ -126,7 +129,8 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
         | ImportSource::Tabby
         | ImportSource::Electerm
         | ImportSource::Rdp
-        | ImportSource::RdcMan => &[],
+        | ImportSource::RdcMan
+        | ImportSource::Rdm => &[],
         ImportSource::Csv => &[
             tr!(
                 "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
@@ -589,6 +593,7 @@ fn parse_import(source: ImportSource, path: &std::path::Path) -> Result<PendingI
                     Program::Electerm => ImportSource::Electerm,
                     Program::Rdp => ImportSource::Rdp,
                     Program::RdcMan => ImportSource::RdcMan,
+                    Program::Rdm => ImportSource::Rdm,
                     Program::Csv => ImportSource::Csv,
                 };
                 Ok(import)
@@ -895,6 +900,10 @@ impl Workspace {
             offer,
             legacy: _,
         } = p;
+        // SESS-107: nobody has tried it on a real export, so what it didn't understand is asked for.
+        let report = matches!(source, ImportSource::Rdm)
+            .then(|| myxterm_sessions::rdm::not_understood(&skipped, &unsupported))
+            .flatten();
         let (skipped, unsupported) = (skipped.len(), unsupported.len());
         let (message, warning) = match self.store.as_mut().map(|s| s.import(entries)) {
             Some(Ok((added, dup))) => {
@@ -956,7 +965,16 @@ impl Workspace {
         if warning {
             self.banner = Some(message);
         } else {
-            self.info = Some(message);
+            self.info = Some(match report {
+                Some(list) => tr!(
+                    ctx = "import result",
+                    "{summary} Not understood: {list}. This import was never tried on a real export. Please report this list at {url}: it has no names of entries and no passwords in it.",
+                    summary = message,
+                    list = list,
+                    url = crate::about::ISSUES
+                ),
+                None => message,
+            });
         }
         cx.notify();
     }
