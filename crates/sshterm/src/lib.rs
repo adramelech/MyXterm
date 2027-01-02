@@ -36,9 +36,9 @@ pub mod replaced;
 pub mod root_step;
 pub mod seen_keys;
 pub mod shell;
-pub mod ssh_says;
 #[cfg(unix)]
 pub mod sole;
+pub mod ssh_says;
 #[cfg(unix)]
 pub mod system;
 pub mod target;

@@ -398,9 +398,11 @@ mod tests {
                 ..twin(1)
             };
             let row = |_: &str| Some(row(&c));
-            choose(&e, None, vec![t], here, &row, |_| Some(c.clone()), &|_| false)
-                .expect("offered")
-                .prod
+            choose(&e, None, vec![t], here, &row, |_| Some(c.clone()), &|_| {
+                false
+            })
+            .expect("offered")
+            .prod
         };
         assert_eq!(
             [prod(false, false), prod(true, false), prod(false, true)],

@@ -927,7 +927,9 @@ fn files_without_it_stay_as_they_were_and_files_with_it_are_version_7() {
 #[test]
 fn files_of_every_older_version_are_read_and_written_back() {
     let host = |kind: &str, more: &str| {
-        format!("[[session]]\nid = \"a\"\nname = \"one\"\nkind = \"{kind}\"\nhost = \"10.0.0.5\"\n{more}")
+        format!(
+            "[[session]]\nid = \"a\"\nname = \"one\"\nkind = \"{kind}\"\nhost = \"10.0.0.5\"\n{more}"
+        )
     };
     let folder = "[[folder]]\npath = [\"Empty\"]\n";
     let sign_in = "[[folder]]\npath = [\"Empty\"]\n\n[folder.sign_in]\nwith = \"login\"\ncredential = \"c-a\"\n";
@@ -935,12 +937,18 @@ fn files_of_every_older_version_are_read_and_written_back() {
     let files = [
         (1, host("ssh", "")),
         (2, format!("{folder}{}", host("ssh", ""))),
-        (3, host("web", "[session.web]\nurl = \"https://10.0.0.5/\"\n")),
+        (
+            3,
+            host("web", "[session.web]\nurl = \"https://10.0.0.5/\"\n"),
+        ),
         (4, host("ftp", "")),
         (5, host("s3", "[session.s3]\nregion = \"garage\"\n")),
         (
             6,
-            host("ssh", "[session.team]\nteam = \"t\"\nid = \"9f2a61c07be4d583\"\nask = \"new\"\n"),
+            host(
+                "ssh",
+                "[session.team]\nteam = \"t\"\nid = \"9f2a61c07be4d583\"\nask = \"new\"\n",
+            ),
         ),
         (7, format!("{sign_in}{}", host("ssh", ""))),
         (8, host("rdp", one)),
