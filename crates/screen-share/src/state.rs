@@ -63,6 +63,7 @@ pub struct Sharing {
     port: Option<u16>,
     /// A page with a secret is in view; the second: the helper covered the picture.
     secret: Option<bool>,
+    lock_unknown: bool,
     over: bool,
 }
 
@@ -76,6 +77,7 @@ impl Default for Sharing {
             away: None,
             port: None,
             secret: None,
+            lock_unknown: false,
             over: false,
         }
     }
@@ -96,6 +98,11 @@ impl Sharing {
 
     pub fn away(&self) -> Option<Away> {
         self.away
+    }
+
+    /// The system can't be asked whether the screen is locked: the page says so.
+    pub fn lock_unknown(&self) -> bool {
+        self.lock_unknown
     }
 
     pub fn in_control(&self) -> Option<u64> {
@@ -216,6 +223,7 @@ impl Sharing {
         match e {
             Event::Hello(_) | Event::In(_) => {}
             Event::Listening(port) => self.port = Some(port),
+            Event::LockUnknown => self.lock_unknown = true,
             Event::Knock { guest, ip, program } => {
                 let known = |g: &Guest| g.id == guest;
                 let full = self.present.len() + self.knocking.len() >= GUESTS;

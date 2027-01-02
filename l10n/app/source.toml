@@ -2787,6 +2787,11 @@ kind = "plain"
 src = "Reconnect with legacy graphics"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.137a7e8c552ab5ab]
+kind = "plain"
+src = "A file dialog was open while a guest had control. What was chosen there was not used."
+files = ["apps/desktop/src/share_lock.rs"]
+
 [msg.138810b75e24b347]
 kind = "plain"
 src = "The token may not do that."
@@ -10972,6 +10977,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Agent's description and expectation (unverified)"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.4a3af2ff79f9da90]
+kind = "safety"
+src = "A guest with control can take a picture of your screen with your desktop's tools. MyXterm's windows are in it."
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.4a3b5ba6b1c8298e]
 kind = "plain"
@@ -25538,6 +25548,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "was: {old}"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.ada123753e06087b]
+kind = "safety"
+src = "MyXterm can't ask this system whether the screen is locked. End the sharing before you lock the screen or go away."
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.ada171302a10da33]
 kind = "plain"

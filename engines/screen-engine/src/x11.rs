@@ -45,10 +45,23 @@ impl System for X11 {
         linux::program_at(at)
     }
 
+    fn knows_lock(&self) -> bool {
+        self.seat.knows_lock()
+    }
+
     fn release(&self, held: &Held) {
-        let Some(m) = x11::monitors().into_iter().find(|m| m.first) else {
-            return;
-        };
+        // Keys need no monitor.
+        let m = (x11::monitors().into_iter())
+            .find(|m| m.first)
+            .unwrap_or(Monitor {
+                id: 0,
+                device: String::new(),
+                x: 0,
+                y: 0,
+                width: 1,
+                height: 1,
+                first: true,
+            });
         drop(Rules::holding(XDesk::new(self.seat.clone()), m, held));
     }
 }

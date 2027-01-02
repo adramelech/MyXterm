@@ -2868,6 +2868,11 @@ src = "Reconnect with legacy graphics"
 tgt = "Reconnecter avec les graphiques hérités"
 draft = "machine"
 
+[msg.137a7e8c552ab5ab]
+src = "A file dialog was open while a guest had control. What was chosen there was not used."
+tgt = "Une boîte de dialogue de fichiers était ouverte pendant qu’un invité avait le contrôle. Ce qui y a été choisi n’a pas été utilisé."
+draft = "machine"
+
 [msg.138810b75e24b347]
 src = "The token may not do that."
 tgt = "Le jeton n’a pas ce droit."
@@ -11225,6 +11230,11 @@ draft = "machine"
 [msg.4a3830c84bdefa79]
 src = "Agent's description and expectation (unverified)"
 tgt = "Description et attente de l’agent (non vérifiées)"
+draft = "machine"
+
+[msg.4a3af2ff79f9da90]
+src = "A guest with control can take a picture of your screen with your desktop's tools. MyXterm's windows are in it."
+tgt = "Un invité qui a le contrôle peut faire une capture de votre écran avec les outils de votre bureau. Les fenêtres de MyXterm y figurent."
 draft = "machine"
 
 [msg.4a3b5ba6b1c8298e]
@@ -26079,6 +26089,11 @@ draft = "machine"
 [msg.ada0f6c1c3eac71d]
 src = "was: {old}"
 tgt = "avant : {old}"
+draft = "machine"
+
+[msg.ada123753e06087b]
+src = "MyXterm can't ask this system whether the screen is locked. End the sharing before you lock the screen or go away."
+tgt = "MyXterm ne peut pas demander à ce système si l’écran est verrouillé. Arrêtez le partage avant de verrouiller l’écran ou de vous absenter."
 draft = "machine"
 
 [msg.ada171302a10da33]

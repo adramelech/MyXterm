@@ -153,6 +153,8 @@ pub enum Event {
     Soon,
     /// The answer to every `Secret(true)`: from here on no guest gets anything of the screen. Only now the app shows it.
     Covered,
+    /// The system doesn't tell when it is locked. Said before [`Event::Listening`].
+    LockUnknown,
     Ended(End),
 }
 
@@ -385,6 +387,7 @@ impl Event {
             Event::Used => w(9).finish(),
             Event::Soon => w(11).finish(),
             Event::Covered => w(12).finish(),
+            Event::LockUnknown => w(13).finish(),
             Event::Ended(end) => {
                 let mut w = w(10);
                 w.u8(match end {
@@ -441,6 +444,7 @@ impl Event {
             }),
             11 => Event::Soon,
             12 => Event::Covered,
+            13 => Event::LockUnknown,
             _ => return Err(DecodeError("unknown event")),
         };
         r.end()?;

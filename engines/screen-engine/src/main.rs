@@ -43,6 +43,10 @@ fn system() -> Option<(Sys, myxterm_screen::win::Watch)> {
 fn system() -> Option<(Sys, ())> {
     use myxterm_screen::x11;
 
+    // Before the first thread.
+    if !myxterm_screen::linux::no_more_rights() {
+        return None;
+    }
     if !myxterm_screen::linux::end_after_parent(AFTER_APP) {
         return None;
     }

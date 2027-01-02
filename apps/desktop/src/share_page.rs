@@ -110,6 +110,12 @@ impl Share {
                     "You are asked about each guest. A guest only looks until you give control."
                 )))
                 .child(caption(tr!(safety, "Who controls this computer can do everything you can do here. That includes saved passwords and every server you can reach.")))
+                .when(cfg!(target_os = "linux"), |d| {
+                    d.child(
+                        caption(tr!(safety, "A guest with control can take a picture of your screen with your desktop's tools. MyXterm's windows are in it."))
+                            .debug_selector(|| "share-screenshot".into()),
+                    )
+                })
                 .into_any_element(),
         ))
     }
@@ -132,6 +138,13 @@ impl Share {
                 .text_color(c(color::WARN))
                 .child(head),
         );
+        if self.sharing().lock_unknown() {
+            body = body.child(
+                div().debug_selector(|| "share-lock-unknown".into()).child(warning(
+                    tr!(safety, "MyXterm can't ask this system whether the screen is locked. End the sharing before you lock the screen or go away.").into(),
+                )),
+            );
+        }
         if let Some(at) = address {
             let text = at.clone();
             body = body

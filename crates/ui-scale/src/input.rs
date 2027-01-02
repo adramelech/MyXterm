@@ -6,6 +6,7 @@ use gpui::{
     App, Bounds, ClipboardItem, FileDropEvent, FocusHandle, InputHandler, Pixels, PlatformInput,
     Point, ScrollDelta, TextInputConfiguration, UTF16Selection, Window,
 };
+use std::cell::Cell;
 use std::ops::Range;
 
 /// A platform event in layout px: every position divided by `u`, pixel scroll deltas too (so touchpad scrolling moves
@@ -90,9 +91,24 @@ pub fn input_to_layout(input: PlatformInput, u: f32) -> PlatformInput {
     }
 }
 
+fn open() -> bool {
+    false
+}
+
+thread_local! {
+    static CLOSED: Cell<fn() -> bool> = const { Cell::new(open) };
+}
+
+/// From here on no field of this thread's windows takes text from the system while `closed` says so. An input method
+/// writes its text into the field that has the keyboard without any keystroke, so whoever stops keystrokes must stop
+/// this, too. It is asked at each text, not when the field is drawn.
+pub fn no_text_while(closed: fn() -> bool) {
+    CLOSED.set(closed);
+}
+
 /// An app text-input handler whose geometry is in OS px, as the platform expects it: bounds it reports are
 /// multiplied by `U`, the point the platform asks about is divided. `U` is read at each call ([`current`]), so a live
-/// change is seen at once. Everything else is forwarded.
+/// change is seen at once. Text is dropped while [`no_text_while`] says so. Everything else is forwarded.
 pub struct ScaledInputHandler<H>(pub H);
 
 /// `Window::handle_input` with the handler wrapped in [`ScaledInputHandler`]. The app calls this, never the raw
@@ -141,6 +157,9 @@ impl<H: InputHandler> InputHandler for ScaledInputHandler<H> {
         window: &mut Window,
         cx: &mut App,
     ) {
+        if CLOSED.get()() {
+            return;
+        }
         self.0
             .replace_text_in_range(replacement_range, text, window, cx);
     }
@@ -153,6 +172,9 @@ impl<H: InputHandler> InputHandler for ScaledInputHandler<H> {
         window: &mut Window,
         cx: &mut App,
     ) {
+        if CLOSED.get()() {
+            return;
+        }
         self.0.replace_and_mark_text_in_range(
             range_utf16,
             new_text,
@@ -167,6 +189,9 @@ impl<H: InputHandler> InputHandler for ScaledInputHandler<H> {
     }
 
     fn paste(&mut self, item: ClipboardItem, window: &mut Window, cx: &mut App) {
+        if CLOSED.get()() {
+            return;
+        }
         self.0.paste(item, window, cx);
     }
 

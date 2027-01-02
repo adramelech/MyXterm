@@ -160,6 +160,7 @@ fn screen_here() -> bool {
     cfg!(windows)
         || (cfg!(target_os = "linux")
             && env("WAYLAND_DISPLAY").is_empty()
+            && env("XDG_SESSION_TYPE") != "wayland"
             && env("DISPLAY").starts_with(':'))
 }
 
@@ -1115,7 +1116,7 @@ fn notice(cx: &App) {
     notify(tr!(safety, "A guest sees this screen now."), cx);
 }
 
-fn notify(text: &'static str, cx: &App) {
+pub(crate) fn notify(text: &'static str, cx: &App) {
     crate::workspace::pane_alerts::name_the_app(cx);
     cx.show_system_notification(gpui::SystemNotification {
         tag: "share-guest".into(),

@@ -40,6 +40,7 @@ struct Fakes {
     released: Mutex<Vec<Down>>,
     /// Whose program was asked for.
     asked: Mutex<Vec<SocketAddr>>,
+    lock_unknown: AtomicBool,
 }
 
 impl System for Fakes {
@@ -56,6 +57,9 @@ impl System for Fakes {
         Box::new(Rules::new(self.desk.clone(), m.clone()))
     }
     fn ours(&self, _: Ours) {}
+    fn knows_lock(&self) -> bool {
+        !self.lock_unknown.load(Ordering::SeqCst)
+    }
     fn program(&self, at: SocketAddr, then: SystemTime) -> Option<String> {
         assert!(then.elapsed().unwrap() < Duration::from_secs(20));
         self.asked.lock().unwrap().push(at);
@@ -121,6 +125,7 @@ impl Helper {
             sources: AtomicU32::new(0),
             released: Mutex::default(),
             asked: Mutex::default(),
+            lock_unknown: AtomicBool::new(false),
         });
         let (to, words) = sync_channel(WORDS);
         let (say, events) = sync_channel(EVENTS);
@@ -896,4 +901,19 @@ fn only_the_app_beside_it_starts_it() {
         .unwrap();
     assert_eq!(out.status.code(), Some(2));
     assert!(out.stdout.is_empty());
+}
+
+#[test]
+fn a_lock_that_nobody_tells_of_is_said() {
+    let h = Helper::silent((64, 64));
+    h.fakes.lock_unknown.store(true, Ordering::SeqCst);
+    let plan = Plan {
+        way: Way::ThisComputer,
+        port: 0,
+        monitor: None,
+        stop_after: USUAL,
+    };
+    h.say(Command::Start(plan, password()));
+    assert_eq!(h.hears(), Event::LockUnknown);
+    assert!(matches!(h.hears(), Event::Listening(_)));
 }

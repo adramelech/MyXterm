@@ -63,11 +63,15 @@ screen that you didn't think of.
 
 - A guest sees the monitor you chose, and never another one. If you unplug it, sharing ends.
 - Not in the picture: MyXterm's own windows, Windows' own questions (administrator rights), the lock screen.
+- On Linux, **a guest with control can take a picture of your screen with your desktop's tools. MyXterm's windows are in
+  it.**
 - On Linux, MyXterm's windows are grey areas in the picture, also where another window lies over them. The whole picture turns grey for a
-  moment when one of them opens or closes.
+  moment when one of them opens or closes. If your desktop runs without a compositor, the place where a MyXterm window was
+  stays grey until the program there has drawn it again.
 - A guest with control can do everything you can do on this computer. That includes saved passwords in other programs and
   every server you can reach.
 - While a guest has control, MyXterm takes no input, starts nothing, and refuses AI agents.
+- A file dialog that was open while a guest had control counts as closed: what was chosen there is not used.
 - After a guest had control, treat the computer as one that somebody else has used.
 
 - If you lock MyXterm (**Lock now**), a guest goes on looking, but control ends at once. Nobody can be let in or get
@@ -79,14 +83,17 @@ screen that you didn't think of.
 - The monitor that is shared is always the first one (the primary one of your desktop's settings).
 - Not in a sandbox (Flatpak, Snap), and not over `ssh -X`: there MyXterm can't tell which windows are its own, so it
   shares nothing.
-- **Any program in your X11 session can read the keyboard and draw over the bar.** That is how X11 works, and a guest with
-  control can start programs. Windows protects you better here.
+- **Any program in your X11 session can read the keyboard, draw over the bar and press its buttons.** That is how X11
+  works, and a guest with control can start programs. Windows protects you better here.
 - While your desktop shows small copies of all windows (Alt+Tab, the overview of GNOME and KDE), the guest sees grey.
-- **Small pictures of windows over a taskbar or dock can show MyXterm's content to a guest.** Your desktop draws them
-  itself, and MyXterm can't know when. Don't open them while somebody looks. A guest with control can open them, too.
+- **Your desktop can draw MyXterm's windows somewhere else: small pictures over a taskbar or dock, zoom, effects.** MyXterm
+  doesn't know of that, and a guest sees it. Don't open such pictures and don't use the desktop's zoom or magnifier while
+  somebody looks. A guest with control can do so, too.
 - **Lock screens** are known by what the desktop says (GNOME, KDE Plasma, Cinnamon, Xfce and others that tell systemd),
   and by a window over the whole monitor that keeps the keyboard for itself (`i3lock`, `xscreensaver`). Try yours once
-  before you rely on it.
+  before you rely on it. If MyXterm can't ask the system at all, the page says so while you share: then end the sharing
+  before you lock the screen or go away.
+- It needs Linux 5.3 or later.
 - Questions for administrator rights are ordinary windows on Linux. **A guest sees them and can answer them.**
 
 ## Earlier sharing
@@ -105,12 +112,14 @@ the guest.
   why. If you see it and no other MyXterm is open, one of them hangs: end `myxterm.exe` in Task Manager, or sign out and
   in again. An older version that doesn't know
   this rule turns the picture grey and ends control until you close it. On Linux no message comes from the system: the MyXterm
-  that shares the screen tells you, and a start in a terminal prints one line.
+  that shares the screen tells you, and a start in a terminal prints one line. If MyXterm doesn't start there and you share
+  nothing, a MyXterm that hangs, or another program, holds the name for it: end that one, or sign out and in again.
 - A copy of MyXterm whose program file you renamed is another program for MyXterm. Close it yourself.
 - Tabs with windows of programs on servers (X11) must be closed first.
 
 ## If something is wrong
 
 - **The guest sees grey.** A page with a password is open, the computer is locked, Windows asks something, or the bar at
-  the top can't be seen.
+  the top can't be seen. On Linux also while a program keeps the whole keyboard for itself, such as a virtual machine, a
+  remote desktop or a question for a password.
 - **A key seems stuck** after the end: press Shift, Ctrl, Alt and the Windows key once.

@@ -2832,6 +2832,11 @@ src = "Reconnect with legacy graphics"
 tgt = "Mit veralteter Grafik neu verbinden"
 draft = "machine"
 
+[msg.137a7e8c552ab5ab]
+src = "A file dialog was open while a guest had control. What was chosen there was not used."
+tgt = "Ein Dateidialog war offen, während ein Gast die Steuerung hatte. Was dort ausgewählt wurde, wurde nicht verwendet."
+draft = "machine"
+
 [msg.138810b75e24b347]
 src = "The token may not do that."
 tgt = "Das Token darf das nicht."
@@ -11111,6 +11116,11 @@ draft = "machine"
 [msg.4a3830c84bdefa79]
 src = "Agent's description and expectation (unverified)"
 tgt = "Beschreibung und Erwartung des Agenten (ungeprüft)"
+draft = "machine"
+
+[msg.4a3af2ff79f9da90]
+src = "A guest with control can take a picture of your screen with your desktop's tools. MyXterm's windows are in it."
+tgt = "Ein Gast mit Steuerung kann mit den Werkzeugen Ihres Desktops ein Bild Ihres Bildschirms aufnehmen. Die Fenster von MyXterm sind darauf zu sehen."
 draft = "machine"
 
 [msg.4a3b5ba6b1c8298e]
@@ -25825,6 +25835,11 @@ draft = "machine"
 [msg.ada0f6c1c3eac71d]
 src = "was: {old}"
 tgt = "vorher: {old}"
+draft = "machine"
+
+[msg.ada123753e06087b]
+src = "MyXterm can't ask this system whether the screen is locked. End the sharing before you lock the screen or go away."
+tgt = "MyXterm kann bei diesem System nicht abfragen, ob der Bildschirm gesperrt ist. Beenden Sie die Freigabe, bevor Sie den Bildschirm sperren oder weggehen."
 draft = "machine"
 
 [msg.ada171302a10da33]

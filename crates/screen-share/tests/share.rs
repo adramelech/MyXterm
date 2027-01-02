@@ -302,6 +302,7 @@ fn events() -> Vec<Event> {
         Event::Used,
         Event::Soon,
         Event::Covered,
+        Event::LockUnknown,
     ];
     let away = [
         Away::Question,

@@ -1,9 +1,11 @@
 //! The system's dialogs for a file or a folder. They are windows of the system: MyXterm's lock (APP-110) can't cover one that
 //! is open, and whoever passes by could choose a memory stick in it. So an answer counts only if MyXterm didn't lock
-//! between the question and the answer; otherwise it is as if the dialog had been closed, and that is said later.
+//! between the question and the answer, and no guest had control of this computer (SRV-102);
+//! otherwise it is as if the dialog had been closed, and that is said later.
 //!
 //! Every such question goes through here (a test looks for others).
 
+use crate::share_lock;
 use crate::workspace::app_lock;
 use futures::channel::oneshot::{Receiver, channel};
 use gpui::{App, PathPromptOptions, Result};
@@ -23,7 +25,7 @@ pub(crate) fn save_path(folder: &Path, name: Option<&str>, cx: &App) -> Answer<P
 }
 
 fn guarded<T: 'static>(asked: Answer<T>, cx: &App) -> Answer<T> {
-    let since = app_lock::since();
+    let (since, guests) = (app_lock::since(), share_lock::since());
     let (tell, told) = channel();
     cx.spawn(async move |cx| {
         // The dialog is gone without an answer: so is `tell`.
@@ -31,6 +33,10 @@ fn guarded<T: 'static>(asked: Answer<T>, cx: &App) -> Answer<T> {
         let used = match answer {
             Ok(Some(_)) if !since.unlocked() => {
                 cx.update(app_lock::say_dropped);
+                Ok(None)
+            }
+            Ok(Some(_)) if !guests.nobody() => {
+                cx.update(share_lock::say_dropped);
                 Ok(None)
             }
             answer => answer,
@@ -98,6 +104,23 @@ pub(crate) mod tests {
         let a = ask(cx);
         choose(cx);
         assert!(got(a).is_some(), "the next one counts");
+    }
+
+    /// Code review of 2 January 2027, S3: an open "Upload" would send the file that a guest chose.
+    #[gpui::test]
+    fn an_answer_from_a_guest_is_none(cx: &mut TestAppContext) {
+        for over in [false, true] {
+            let mut a = cx.update(|cx| save_path(Path::new("/"), Some("output.txt"), cx));
+            cx.update(|cx| share_lock::set(true, cx));
+            if over {
+                cx.update(|cx| share_lock::set(false, cx));
+            }
+            cx.simulate_new_path_selection(|_| Some("/home/output.txt".into()));
+            cx.run_until_parked();
+            let got = a.try_recv().expect("not cancelled").expect("answered");
+            assert_eq!(got.expect("no error"), None, "{over}");
+            cx.update(|cx| share_lock::set(false, cx));
+        }
     }
 
     /// A question of the system that doesn't go through here could be answered behind the lock.

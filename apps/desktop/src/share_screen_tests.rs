@@ -718,3 +718,52 @@ fn behind_the_app_lock_nobody_comes_in(cx: &mut TestAppContext) {
     assert_eq!(fake.took().len(), 1);
     set_locked_for_test(false);
 }
+
+/// Code review of 2 January 2027, M3: an input method (ibus, fcitx) writes into the field that has the keyboard, and
+/// no keystroke comes before it. What GPUI calls for it is called here.
+#[gpui::test]
+fn text_of_an_input_method_reaches_no_field(cx: &mut TestAppContext) {
+    use crate::text_input::TextInput;
+    use gpui::{ElementInputHandler, Focusable as _, InputHandler as _};
+    let (fake, share) = with_control(cx);
+    let (field, w) = cx.add_window_view(|_, cx| TextInput::new("", "", cx));
+    let own = field.read_with(w, |f, cx| f.focus_handle(cx));
+    w.update(|window, cx| window.focus(&own, cx));
+    let writes = |w: &mut VisualTestContext| {
+        w.update(|window, cx| {
+            let at = Bounds::default();
+            let field = ElementInputHandler::new(at, field.clone());
+            let mut h = myxterm_ui_scale::ScaledInputHandler(field);
+            h.replace_text_in_range(None, "reboot", window, cx);
+            h.replace_and_mark_text_in_range(None, "x", None, window, cx);
+        });
+        w.run_until_parked();
+        field.read_with(w, |f, _| f.text())
+    };
+    assert!(share_lock::on());
+    assert_eq!(writes(w), "");
+    share.update(w, |s, cx| s.take_back(cx));
+    w.run_until_parked();
+    assert_eq!(writes(w), "", "what was sent before may still come");
+    fake.event(Event::Closed, w);
+    std::thread::sleep(myxterm_screen_share::state::REST + Duration::from_millis(20));
+    w.executor().advance_clock(SOON * 2);
+    w.run_until_parked();
+    assert!(!share_lock::on());
+    // The field never lost the keyboard, so the person goes on where he was.
+    assert!(w.update(|window, _| own.is_focused(window)));
+    assert_eq!(writes(w), "rebootx");
+}
+
+/// The same code review, S1: when nobody tells of the lock, the page says so for as long as the screen is shared.
+#[gpui::test]
+fn a_lock_that_is_not_told_is_said(cx: &mut TestAppContext) {
+    let (fake, share) = started(cx);
+    let (_, w) = cx.add_window_view(|_, _| Root(share.clone()));
+    w.simulate_resize(gpui::size(px(700.0), px(900.0)));
+    w.run_until_parked();
+    assert!(w.debug_bounds("share-lock-unknown").is_none());
+    fake.event(Event::LockUnknown, w);
+    w.run_until_parked();
+    assert!(w.debug_bounds("share-lock-unknown").is_some());
+}

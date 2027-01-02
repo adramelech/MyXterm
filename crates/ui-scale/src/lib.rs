@@ -38,7 +38,7 @@ mod decorator_tests;
 #[cfg(test)]
 mod fake;
 
-pub use input::{ScaledInputHandler, handle_input, input_to_layout};
+pub use input::{ScaledInputHandler, handle_input, input_to_layout, no_text_while};
 pub use platform::ScaledPlatform;
 pub use window::ScaledWindow;
 

@@ -2796,6 +2796,11 @@ src = "Reconnect with legacy graphics"
 tgt = "使用旧版图形重新连接"
 draft = "machine"
 
+[msg.137a7e8c552ab5ab]
+src = "A file dialog was open while a guest had control. What was chosen there was not used."
+tgt = "访客拥有控制权时，有一个文件对话框处于打开状态。在其中选择的内容未被使用。"
+draft = "machine"
+
 [msg.138810b75e24b347]
 src = "The token may not do that."
 tgt = "该令牌无权执行该操作。"
@@ -10997,6 +11002,11 @@ draft = "machine"
 [msg.4a3830c84bdefa79]
 src = "Agent's description and expectation (unverified)"
 tgt = "代理的描述和预期（未经核实）"
+draft = "machine"
+
+[msg.4a3af2ff79f9da90]
+src = "A guest with control can take a picture of your screen with your desktop's tools. MyXterm's windows are in it."
+tgt = "拥有控制权的访客可以用您桌面的工具截取屏幕图片，MyXterm 的窗口也会在图片中。"
 draft = "machine"
 
 [msg.4a3b5ba6b1c8298e]
@@ -25571,6 +25581,11 @@ draft = "machine"
 [msg.ada0f6c1c3eac71d]
 src = "was: {old}"
 tgt = "原为：{old}"
+draft = "machine"
+
+[msg.ada123753e06087b]
+src = "MyXterm can't ask this system whether the screen is locked. End the sharing before you lock the screen or go away."
+tgt = "MyXterm 无法向此系统查询屏幕是否已锁定。请在锁定屏幕或离开之前结束共享。"
 draft = "machine"
 
 [msg.ada171302a10da33]

@@ -199,6 +199,9 @@ fn start(
     if let Some(o) = ours {
         system.ours(o);
     }
+    if !system.knows_lock() {
+        say(events, Event::LockUnknown)?;
+    }
     let monitor = choose(&system.monitors(), &plan).ok_or(End::NoScreen)?;
     let shown = Shown::new(monitor.width, monitor.height).ok_or(End::NoScreen)?;
     let shown = Arc::new(Mutex::new(shown));

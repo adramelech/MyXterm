@@ -2,8 +2,9 @@
 //!
 //! - **While a guest has control MyXterm takes no input and starts nothing.** [`on`] is the one place that says so. The
 //!   system switches our windows off (`myxterm-window-guard`); besides, no key gets past [`watch_keys`] and no click or
-//!   drop past [`frame`], and every way in that needs no window of ours asks here: the global key, a click on a system
-//!   notification, another start of MyXterm, a call of an AI agent. A reconnect that is due waits.
+//!   drop past [`frame`], and no text of an input method into a field (it comes without a keystroke). Every way in that
+//!   needs no window of ours asks here: the global key, a click on a system notification, another start of MyXterm, a
+//!   call of an AI agent. A reconnect that is due waits.
 //! - **A secret in view covers the whole shared picture.** A page that draws one calls [`secret`]; [`frame`] sees at the
 //!   end of each frame whether some window has one.
 //!
@@ -24,6 +25,8 @@ type Back = Rc<dyn Fn(&mut App)>;
 thread_local! {
     /// Shared with other threads: see [`flag`].
     static ON: Arc<AtomicBool> = Arc::default();
+    /// How often a guest got control in this run.
+    static TIMES: Cell<u64> = const { Cell::new(0) };
     static BARS: RefCell<Vec<AnyWindowHandle>> = const { RefCell::new(Vec::new()) };
     /// `None`: nothing is shared.
     static TOLD: RefCell<Option<Told>> = const { RefCell::new(None) };
@@ -42,6 +45,29 @@ pub(crate) fn on() -> bool {
     ON.with(|o| o.load(Ordering::SeqCst))
 }
 
+/// For a question that is asked outside our windows (`system_dialog`), where a guest can answer it: whether no guest has
+/// control, or had it since.
+#[derive(Clone, Copy)]
+pub(crate) struct Since(u64);
+
+pub(crate) fn since() -> Since {
+    Since(TIMES.get())
+}
+
+impl Since {
+    pub(crate) fn nobody(self) -> bool {
+        !on() && self.0 == TIMES.get()
+    }
+}
+
+/// The answer to such a question was thrown away.
+pub(crate) fn say_dropped(cx: &mut App) {
+    let text = tr!(
+        "A file dialog was open while a guest had control. What was chosen there was not used."
+    );
+    crate::share_screen::notify(text, cx);
+}
+
 /// The same for whoever doesn't live on this thread: the endpoint for AI agents refuses every call while it is `true`
 /// (code review C3).
 #[cfg_attr(not(feature = "agents"), allow(dead_code))]
@@ -56,6 +82,7 @@ pub(crate) fn sharing() -> bool {
 
 pub(super) fn set(on: bool, cx: &mut App) {
     if ON.with(|o| o.swap(on, Ordering::SeqCst)) != on {
+        TIMES.set(TIMES.get() + u64::from(on));
         redraw(cx);
     }
 }
@@ -91,8 +118,10 @@ fn redraw(cx: &mut App) {
     cx.refresh_windows();
 }
 
-/// Before every other listener for keys. Once, at start.
+/// Before every other listener for keys. Once, at start. The fields keep the keyboard, so nothing has to be given back
+/// when control ends.
 pub(crate) fn watch_keys(cx: &mut App) {
+    myxterm_ui_scale::no_text_while(on);
     cx.intercept_keystrokes(|_, window, cx| {
         if on() && !BARS.with_borrow(|b| b.contains(&window.window_handle())) {
             cx.stop_propagation();
