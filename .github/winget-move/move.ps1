@@ -12,9 +12,9 @@ $agree = $common + '--accept-package-agreements'
 $sum = $env:GITHUB_STEP_SUMMARY; if (-not $sum) { $sum = 'summary.md' }
 
 function Say([string] $t) { Write-Output $t; $t >> $sum }
-function Winget([string[]] $a) {
+function Run([string[]] $a) {
   Say "`n**winget $($a -join ' ')**`n"; '```' >> $sum
-  $out = & winget @a 2>&1 | ForEach-Object { "$_" -replace '[\u2580-\u259F]+.*$', '' } | Where-Object { $_.Trim() -and $_.Trim() -notmatch '^[-\\|/]+$' }
+  $out = & winget.exe @a 2>&1 | ForEach-Object { "$_" -replace '[\u2580-\u259F]+.*$', '' } | Where-Object { $_.Trim() -and $_.Trim() -notmatch '^[-\\|/]+$' }
   $code = $LASTEXITCODE
   $out | ForEach-Object { Write-Output $_; $_ >> $sum }
   ('exit code 0x{0:X8}' -f $code) | Tee-Object -FilePath $sum -Append
@@ -43,15 +43,15 @@ function State([string] $when) {
 }
 
 Say "# $Scenario, new package: $New"
-Say "winget $(winget --version)"
-Winget (@('settings', '--enable', 'LocalManifestFiles'))
+Say "winget $(winget.exe --version)"
+Run (@('settings', '--enable', 'LocalManifestFiles'))
 
 # The portable zip of 1.0.1, as people got it: from the public source while it is still that one.
-Winget (@('install', '--id', 'adramelech.MyXterm', '--exact', '--version', '1.0.1', '--source', 'winget') + $agree)
+Run (@('install', '--id', 'adramelech.MyXterm', '--exact', '--version', '1.0.1', '--source', 'winget') + $agree)
 $exe = Get-ChildItem "$wg\Packages" -Recurse -Filter myxterm.exe -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $exe) {
   Say 'The public source no longer has the zip: installing it from the manifest.'
-  Winget (@('install', '--manifest', "$here\zip101") + $agree)
+  Run (@('install', '--manifest', "$here\zip101") + $agree)
   $exe = Get-ChildItem "$wg\Packages" -Recurse -Filter myxterm.exe | Select-Object -First 1
 }
 if (-not $exe) { Say 'NOT INSTALLED'; exit 1 }
@@ -65,32 +65,32 @@ State 'the zip of 1.0.1, with a marker file in data\config'
 $m = '--manifest', "$here\$New"
 switch ($Scenario) {
   'upgrade' {
-    Winget (@('upgrade') + $m + $agree); State 'after winget upgrade'
+    Run (@('upgrade') + $m + $agree); State 'after winget upgrade'
   }
   'upgrade-uninstall-previous' {
-    Winget (@('upgrade', '--uninstall-previous') + $m + $agree); State 'after winget upgrade --uninstall-previous'
+    Run (@('upgrade', '--uninstall-previous') + $m + $agree); State 'after winget upgrade --uninstall-previous'
   }
   'install-over' {
-    Winget (@('install') + $m + $agree); State 'after winget install'
-    Winget (@('list', 'myxterm') + $common)
-    Winget (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common); State 'after winget uninstall'
+    Run (@('install') + $m + $agree); State 'after winget install'
+    Run (@('list', 'myxterm') + $common)
+    Run (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common); State 'after winget uninstall'
   }
   'uninstall-install' {
-    Winget (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common); State 'after winget uninstall'
-    Winget (@('install') + $m + $agree); State 'after winget install'
+    Run (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common); State 'after winget uninstall'
+    Run (@('install') + $m + $agree); State 'after winget install'
   }
   'uninstall-preserve' {
-    Winget (@('uninstall', '--id', 'adramelech.MyXterm', '--exact', '--preserve') + $common); State 'after winget uninstall --preserve'
+    Run (@('uninstall', '--id', 'adramelech.MyXterm', '--exact', '--preserve') + $common); State 'after winget uninstall --preserve'
   }
   'copy-first' {
     # What the help could say: copy data\config to the folder of the installed edition, then change over.
     New-Item -ItemType Directory -Force "$env:APPDATA\MyXterm" | Out-Null
     Copy-Item "$data\config\*" "$env:APPDATA\MyXterm" -Recurse -Force
-    Winget (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common)
-    Winget (@('install') + $m + $agree); State 'after copying, uninstall and install'
+    Run (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common)
+    Run (@('install') + $m + $agree); State 'after copying, uninstall and install'
     Say "`nWhere the installed program looks:`n"; '```' >> $sum
     & $msiExe --paths 2>&1 | ForEach-Object { Write-Output "$_"; "$_" >> $sum }; '```' >> $sum
-    Winget (@('list', 'myxterm') + $common)
+    Run (@('list', 'myxterm') + $common)
   }
 }
 exit 0
