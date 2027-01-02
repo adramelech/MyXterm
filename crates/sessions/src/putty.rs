@@ -53,6 +53,10 @@ pub struct Import {
     pub skipped: Vec<Skipped>,
     /// Settings seen on imported sessions but not applied (or applied with a caveat), with session counts.
     pub unsupported_fields: Vec<String>,
+    /// (entry id, key name): sessions whose SSH key is in the other program's key store (Xshell).
+    pub stored_keys: Vec<(String, String)>,
+    /// How many of them have the key's passphrase saved in the source. It was never read or decoded.
+    pub key_passphrases: usize,
     /// Sessions that had a saved (encrypted) password in the source. The passwords were never read or decoded.
     pub saved_passwords: usize,
 }
@@ -828,6 +832,11 @@ impl Builder {
 
     pub(crate) fn unsupported(&mut self, what: &'static str) {
         *self.unsupported.entry(what).or_default() += 1;
+    }
+
+    pub(crate) fn stored_key(&mut self, id: &str, name: &str, passphrase: bool) {
+        self.out.stored_keys.push((id.into(), name.into()));
+        self.out.key_passphrases += usize::from(passphrase);
     }
 
     pub(crate) fn saved_password(&mut self) {

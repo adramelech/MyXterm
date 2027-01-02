@@ -705,7 +705,8 @@ impl<SE: extensions::ShellExtensions> ExecuteInPipeline<SE> for ast::Command {
                 // Set up any additional redirects.
                 if let Some(redirects) = redirects {
                     for redirect in &redirects.0 {
-                        setup_redirect(&mut pipeline_context.shell, &mut params, redirect).await?;
+                        setup_redirect(&mut pipeline_context.shell, &mut params, redirect, None)
+                            .await?;
                     }
                 }
 
@@ -1228,6 +1229,8 @@ impl<SE: extensions::ShellExtensions> ExecuteInPipeline<SE> for ast::SimpleComma
         let mut assignments = vec![];
         let mut args: Vec<CommandArg> = vec![];
         let mut command_takes_assignments = false;
+        // MyXterm: emptied only when the whole command line is known.
+        let mut outputs = crate::outputs::Outputs::default();
 
         // Capture the status change count before expansion, so we can detect
         // if expansion (e.g., command substitution) set an exit status.
@@ -1236,7 +1239,13 @@ impl<SE: extensions::ShellExtensions> ExecuteInPipeline<SE> for ast::SimpleComma
         for item in prefix_iter.chain(cmd_name_items.iter()).chain(suffix_iter) {
             match item {
                 CommandPrefixOrSuffixItem::IoRedirect(redirect) => {
-                    if let Err(e) = setup_redirect(&mut context.shell, &mut params, redirect).await
+                    if let Err(e) = setup_redirect(
+                        &mut context.shell,
+                        &mut params,
+                        redirect,
+                        Some(&mut outputs),
+                    )
+                    .await
                     {
                         writeln!(params.stderr(&context.shell), "error: {e}")?;
                         return Ok(ExecutionResult::general_error().into());
@@ -1340,6 +1349,19 @@ impl<SE: extensions::ShellExtensions> ExecuteInPipeline<SE> for ast::SimpleComma
                     args.append(&mut next_args);
                 }
             }
+        }
+
+        if let Some(message) = outputs.refusal(&context.shell, &params, &args) {
+            if outputs.take_errors(&context.shell, &params) {
+                writeln!(context.shell.stderr(), "{message}")?;
+            } else {
+                writeln!(params.stderr(&context.shell), "{message}")?;
+            }
+            return Ok(ExecutionResult::general_error().into());
+        }
+        if let Err(e) = outputs.empty() {
+            writeln!(params.stderr(&context.shell), "error: {e}")?;
+            return Ok(ExecutionResult::general_error().into());
         }
 
         // If we have a command, then execute it.
@@ -1782,6 +1804,7 @@ pub(crate) async fn setup_redirect(
     shell: &mut Shell<impl extensions::ShellExtensions>,
     params: &'_ mut ExecutionParameters,
     redirect: &ast::IoRedirect,
+    mut outputs: Option<&mut crate::outputs::Outputs>,
 ) -> Result<(), error::Error> {
     match redirect {
         ast::IoRedirect::OutputAndError(f, append) => {
@@ -1792,13 +1815,20 @@ pub(crate) async fn setup_redirect(
             }
 
             let expanded_file_path = expanded_fields.remove(0);
-            setup_redirect_output_and_error_to(shell, params, &expanded_file_path, *append)?;
+            setup_redirect_output_and_error_to(
+                shell,
+                params,
+                &expanded_file_path,
+                *append,
+                outputs,
+            )?;
         }
 
         ast::IoRedirect::File(specified_fd_num, kind, target) => {
             match target {
                 ast::IoFileRedirectTarget::Filename(f) => {
                     let mut options = std::fs::File::options();
+                    let mut empties = false;
 
                     let mut expanded_fields =
                         expansion::full_expand_and_split_word(shell, params, f).await?;
@@ -1831,7 +1861,8 @@ pub(crate) async fn setup_redirect(
                             } else {
                                 options.create(true);
                                 options.write(true);
-                                options.truncate(true);
+                                options.truncate(outputs.is_none());
+                                empties = true;
                             }
                         }
                         ast::IoFileRedirectKind::Append => {
@@ -1846,7 +1877,8 @@ pub(crate) async fn setup_redirect(
                         ast::IoFileRedirectKind::Clobber => {
                             options.create(true);
                             options.write(true);
-                            options.truncate(true);
+                            options.truncate(outputs.is_none());
+                            empties = true;
                         }
                         ast::IoFileRedirectKind::DuplicateInput => {
                             options.read(true);
@@ -1868,6 +1900,11 @@ pub(crate) async fn setup_redirect(
                             )
                         })?;
 
+                    if let Some(outputs) = outputs.as_mut()
+                        && (empties || matches!(kind, ast::IoFileRedirectKind::Append))
+                    {
+                        outputs.add(&expanded_file_path, &opened_file, empties);
+                    }
                     params.open_files.set_fd(fd_num, opened_file);
                 }
 
@@ -1934,6 +1971,7 @@ pub(crate) async fn setup_redirect(
                         // given by `expanded`.
                         setup_redirect_output_and_error_to(
                             shell, params, &expanded, false, /* append? */
+                            outputs,
                         )?;
                     } else {
                         return Err(error::ErrorKind::InvalidRedirection.into());
@@ -2018,6 +2056,7 @@ fn setup_redirect_output_and_error_to(
     params: &mut ExecutionParameters,
     file_path: &str,
     append: bool,
+    outputs: Option<&mut crate::outputs::Outputs>,
 ) -> Result<(), error::Error> {
     let abs_file_path: PathBuf = shell.absolute_path(Path::new(file_path));
 
@@ -2025,7 +2064,7 @@ fn setup_redirect_output_and_error_to(
     file_options
         .create(true)
         .write(true)
-        .truncate(!append)
+        .truncate(!append && outputs.is_none())
         .append(append);
 
     let stdout_file = shell
@@ -2037,6 +2076,9 @@ fn setup_redirect_output_and_error_to(
             )
         })?;
 
+    if let Some(outputs) = outputs {
+        outputs.add(&abs_file_path, &stdout_file, !append);
+    }
     let stderr_file = stdout_file.clone();
 
     params.open_files.set_fd(OpenFiles::STDOUT_FD, stdout_file);

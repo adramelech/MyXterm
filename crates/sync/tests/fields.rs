@@ -116,6 +116,11 @@ fn full() -> Entry {
                 changes: true,
             }],
         },
+        mosh: MoshOptions {
+            client: Some(MoshClient::BuiltIn),
+            server: s("MARK"),
+            ports: s("MARK"),
+        },
         web: web::WebOptions {
             url: "https://192.0.2.1/".into(),
         },

@@ -310,7 +310,7 @@ pub(super) struct OpenSheet {
     pub view: gpui::AnyView,
     /// What in it takes the keyboard now.
     pub focus: Box<dyn Fn(&App) -> FocusHandle>,
-    back: Option<FocusHandle>,
+    pub back: Option<FocusHandle>,
 }
 
 /// The dimmed window with a card in it; the caller adds the keys and what is below the title. What doesn't fit into a
@@ -324,6 +324,7 @@ pub(super) fn sheet_frame(
     let body = div().id("sheet-body").w_full().min_h_0();
     Sheet {
         footer: None,
+        scroll: None,
         body: body.overflow_y_scroll().flex().flex_col().gap_3(),
         card: div()
             .id(id)
@@ -360,9 +361,17 @@ pub(super) struct Sheet {
     card: gpui::Stateful<gpui::Div>,
     body: gpui::Stateful<gpui::Div>,
     footer: Option<gpui::AnyElement>,
+    scroll: Option<gpui::ScrollHandle>,
 }
 
 impl Sheet {
+    /// For a card whose key handler moves the keyboard with Tab and scrolls with `handle`.
+    pub fn own_keys(mut self, handle: &gpui::ScrollHandle) -> Sheet {
+        self.card = self.card.key_context(crate::keybinds::CARD_KEYS);
+        self.scroll = Some(handle.clone());
+        self
+    }
+
     pub fn on_key_down(
         mut self,
         f: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
@@ -388,6 +397,13 @@ impl Sheet {
     }
 
     pub fn finish(self) -> gpui::Div {
+        // The bar runs in the card's padding.
+        let outer = div().min_h_0().mr(px(-ROOM)).flex().flex_col();
+        let body = self.body.pr(px(ROOM));
+        let body = match self.scroll {
+            Some(h) => crate::page_scroll::tracked("sheet-bar", outer, &h, body.track_scroll(&h)),
+            None => crate::page_scroll::block("sheet-bar", outer, body),
+        };
         div()
             .absolute()
             .inset_0()
@@ -396,16 +412,7 @@ impl Sheet {
             .justify_center()
             .bg(crate::theme::scrim())
             .occlude()
-            .child(
-                self.card
-                    .child(crate::page_scroll::block(
-                        "sheet-bar",
-                        // The bar runs in the card's padding.
-                        div().min_h_0().mr(px(-ROOM)).flex().flex_col(),
-                        self.body.pr(px(ROOM)),
-                    ))
-                    .children(self.footer),
-            )
+            .child(self.card.child(body).children(self.footer))
     }
 }
 
@@ -485,6 +492,7 @@ impl Workspace {
             || self.paste_pick.as_ref().is_some_and(|p| p.win == win)
             || self.server_pick.as_ref().is_some_and(|p| p.win == win)
             || self.containers.as_ref().is_some_and(|p| p.win == win)
+            || self.hyperv.as_ref().is_some_and(|p| p.win == win)
             || self.conn_details.as_ref().is_some_and(|p| p.win == win)
             || self.term_ui.float.as_ref().is_some_and(|f| f.0 == win)
             || (win == WinId::MAIN

@@ -32,7 +32,7 @@ findutils = { path = "vendor/findutils" }
 diffutils = { path = "vendor/diffutils" }
 sed = { version = "=0.3.0", default-features = false, features = ["sed"] }
 # Two versions: sed 0.3.0 still uses 0.12, and each keeps the name of the running command for itself.
-uucore = "=0.13.0"
+uucore = { version = "=0.13.0", features = ["fs"] }
 uucore-of-sed = { package = "uucore", version = "=0.12.0" }
 uu_arch = "=0.13.0"
 uu_b2sum = "=0.13.0"
@@ -120,7 +120,7 @@ uu_whoami = "=0.13.0"
 uu_yes = "=0.13.0"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_JobObjects"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_JobObjects", "Win32_System_Threading"] }
 # The same as brush's: whether the window has an administrator's rights.
 check_elevation = "0.3"
 
@@ -152,4 +152,5 @@ codegen-units = 16
 # Our patched copies; scripts/vendor/unix-tools.sh checks each against its upstream (vendor/*/MYXTERM_PATCH.md).
 [patch.crates-io]
 brush-core = { path = "vendor/brush-core" }
+crossterm = { path = "vendor/crossterm" }
 sed = { path = "vendor/sed" }

@@ -559,3 +559,70 @@ mod losses {
         assert_eq!(place.read("f"), "f\n", "{done:?}");
     }
 }
+
+#[test]
+fn cat_into_a_file_it_reads() {
+    let place = Place::new();
+    for line in [
+        "cat a b > b",
+        "cat > b a b",
+        "cat a b >> b",
+        "cat a b >| b",
+        "cat a b &> b",
+        "cat a b >& b",
+        "cat -n -- a ./b > b",
+        "cat a \"$PWD/b\" > b",
+        "cat < b > b",
+        "cat a - < b > b",
+    ] {
+        place.file("a", "a\n");
+        place.file("b", "b\n");
+        let done = place.sh(line);
+        assert_eq!(done.status, 1, "{line}: {done:?}");
+        assert_eq!(place.read("b"), "b\n", "{line}");
+        assert!(
+            done.err.contains("input file is output file"),
+            "{line}: {done:?}"
+        );
+    }
+    // Nothing to lose, or another file.
+    for (line, file, want) in [
+        ("cat a > b", "b", "a\n"),
+        ("cat a >> b", "b", "b\na\n"),
+        ("cat a b > c; cat c", "c", "a\nb\n"),
+        ("> c; cat c > c", "c", ""),
+        ("cat() { echo mine; }; cat b > b", "b", "mine\n"),
+        ("echo b > b", "b", "b\n"),
+    ] {
+        place.file("a", "a\n");
+        place.file("b", "b\n");
+        assert_eq!(place.sh(line).status, 0, "{line}");
+        assert_eq!(place.read(file), want, "{line}");
+    }
+}
+
+#[test]
+fn output_files_are_emptied() {
+    let place = Place::new();
+    for (line, want) in [
+        ("> f", ""),
+        ("true > f", ""),
+        ("x=1 > f", ""),
+        ("echo new > f", "new\n"),
+        ("echo new >| f", "new\n"),
+        ("echo new &> f", "new\n"),
+        ("echo new > f 2>&1", "new\n"),
+        ("echo new > f 2> f", "new\n"),
+        ("echo one > f > g", ""),
+        // bash reads the line first and empties the file then.
+        ("echo $(cat f) > f", "old text\n"),
+        ("{ echo one; echo two > /dev/stdout; } > f", "one\ntwo\n"),
+        ("(echo new) > f", "new\n"),
+        ("echo new | sort > f", "new\n"),
+        ("exec > f; echo new", "new\n"),
+    ] {
+        place.file("f", "old text\n");
+        assert_eq!(place.sh(line).status, 0, "{line}");
+        assert_eq!(place.read("f"), want, "{line}");
+    }
+}

@@ -28,6 +28,11 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 # TCP keepalive intervals (tokio exposes only the on/off switch).
 socket2 = "0.6"
 zeroize = "1.7"
+# Keys and padding of a Mac sign-in: the system's random numbers, nothing weaker.
+getrandom = "0.3"
 
 [dev-dependencies]
+# A Mac's side of the sign-in, for the test server.
+aes = "0.9"
+md-5 = "0.11"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }

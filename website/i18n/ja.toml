@@ -7910,11 +7910,11 @@ fact = true
 src = '''<strong>Unix tools on Windows, without WSL</strong> <span class="st st-in_progress">in progress</span> <span class="id">TOOL-105</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm'''
 tgt = '''<strong>Windows で WSL なしに使える Unix ツール</strong> <span class="st st-in_progress">開発中</span> <span class="id">TOOL-105</span>：grep、sed、awk、ssh-keygen などを備え、MyXterm に付属するローカルシェル'''
 
-[segments.6b6ab813a59c]
+[segments.b9d6cd90fc11]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Mosh without installing anything</strong> <span class="st st-planned">planned</span> <span class="id">PROTO-112</span>: Mosh sessions with nothing else to install, on Windows too'''
-tgt = '''<strong>インストール不要の Mosh</strong> <span class="st st-planned">計画中</span> <span class="id">PROTO-112</span>：ほかに何もインストールせずに使える Mosh セッション。Windows でも使えます'''
+src = '''<strong>Mosh without installing anything</strong> <span class="st st-partial">partial</span> <span class="id">PROTO-112</span>: Mosh sessions with nothing else to install, on Windows too'''
+tgt = '''<strong>インストール不要の Mosh</strong> <span class="st st-partial">一部対応</span> <span class="id">PROTO-112</span>：ほかに何もインストールせずに使える Mosh セッション。Windows でも使えます'''
 
 [segments.0eea563433ed]
 pages = ["roadmap"]
@@ -8072,11 +8072,11 @@ fact = true
 src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-partial">partial</span> <span class="id">PROTO-113</span>'''
 tgt = '''保存した SSH セッションを経由する RDP と VNC のタブ（トンネルを手動で開始する必要なし） <span class="st st-partial">一部対応</span> <span class="id">PROTO-113</span>'''
 
-[segments.ee8ab694e219]
+[segments.34b0a11c7741]
 pages = ["roadmap"]
 fact = true
-src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
-tgt = '''Apple Remote Desktop (画面共有) セッション <span class="st st-planned">計画中</span> <span class="id">PROTO-109</span>'''
+src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-in_progress">in progress</span> <span class="id">PROTO-109</span>'''
+tgt = '''Apple Remote Desktop (画面共有) セッション <span class="st st-in_progress">開発中</span> <span class="id">PROTO-109</span>'''
 
 [segments.dc78881f6ebe]
 pages = ["roadmap"]

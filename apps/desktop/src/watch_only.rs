@@ -49,6 +49,7 @@ impl TerminalView {
     /// The new session of a pane that is locked is locked before anything can be sent to it.
     pub(super) fn lock_session(&self) {
         self.session.set_watch_only(self.watch.on);
+        self.mosh_late_rule();
     }
 
     pub(super) fn toggle_watch(
@@ -75,6 +76,7 @@ impl TerminalView {
         if !self.watch.on {
             // What was on its way ends here instead of coming out at the unlock.
             self.stop_slow(cx);
+            self.stop_mosh_paste(cx);
             self.keep_compose_draft(cx);
             self.pending_paste = None;
             self.drop_type_ahead(cx);

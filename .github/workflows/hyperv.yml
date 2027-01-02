@@ -1,0 +1,46 @@
+# What MyXterm sends to a Hyper-V host (VIRT-001, crates/virt/src/hyperv.rs), tried on a real one: a Windows runner has
+# Hyper-V. The machines are made here, without a disk, and gone with the runner. Runs by hand and for
+# a pull request that changes that code or the script; it has no secrets and a token that only reads. On a branch before
+# main: push it as try/hyperv.
+name: hyperv
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["try/hyperv"]
+  pull_request:
+    paths:
+      - crates/virt/src/hyperv.rs
+      - crates/virt/examples/hyperv.rs
+      - scripts/ci/hyperv-trial.ps1
+      - .github/workflows/hyperv.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyperv-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hyperv:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: What this runner has
+        run: |
+          Get-WindowsFeature *Hyper-V* | Format-Table Name, InstallState
+          Get-Service vmms, vmcompute -ErrorAction SilentlyContinue | Format-Table Name, Status
+          (Get-Command Get-VM -ErrorAction SilentlyContinue).Source
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain; if ($LASTEXITCODE) { rustup toolchain install }
+      - name: Build
+        run: cargo build --locked -p myxterm-virt --example hyperv
+      - name: List, start, shut down, turn off
+        run: scripts/ci/hyperv-trial.ps1

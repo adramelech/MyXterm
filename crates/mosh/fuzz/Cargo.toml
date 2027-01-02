@@ -1,0 +1,63 @@
+# cargo-fuzz targets for the Mosh-compatible client (PROTO-112): what a hostile host can send once it has the key.
+# Its own workspace (the `[workspace]` table below), so normal builds, tests and `cargo deny` never see libfuzzer-sys.
+# Seeds (committed): `seeds/`. Working corpora go to `corpus/<target>` (git-ignored).
+#
+# Short run of every target on the stable toolchain, no sanitizer (from the repository root):
+#   scripts/ci/fuzz-smoke.sh crates/mosh/fuzz 30
+[package]
+name = "myxterm-mosh-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+myxterm-mosh = { path = "..", features = ["fake-server"] }
+
+[[bin]]
+name = "pieces"
+path = "fuzz_targets/pieces.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "inflate"
+path = "fuzz_targets/inflate.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "message"
+path = "fuzz_targets/message.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "screen"
+path = "fuzz_targets/screen.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "session"
+path = "fuzz_targets/session.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "start"
+path = "fuzz_targets/start.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

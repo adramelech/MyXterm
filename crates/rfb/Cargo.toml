@@ -12,6 +12,11 @@ license.workspace = true
 # lockfile; `zeroize` wipes the key schedule on drop.
 des = { version = "0.9", features = ["zeroize"] }
 zeroize = "1.7"
+# Apple's sign-in with a Mac account (security type 30) demands Diffie-Hellman, MD5 and AES-ECB; see src/appledh.rs. All of
+# RustCrypto, MIT OR Apache-2.0; the `zeroize` features wipe the key schedule, the hash and the numbers.
+crypto-bigint = { version = "0.7.11", default-features = false, features = ["alloc", "zeroize"] }
+aes = { version = "0.9.4", features = ["zeroize"] }
+md-5 = { version = "0.11", default-features = false, features = ["zeroize"] }
 # ZRLE is zlib: the inflater directly (no flate2 wrapper), one stream per connection, state allocated once.
 miniz_oxide = "0.9"
 # The JPEG pictures of the Tight encoding; already in the lockfile (MIT OR Apache-2.0 OR Zlib).
@@ -21,3 +26,5 @@ zune-jpeg = { version = "0.5", default-features = false, features = ["std", "neo
 myxterm-alloc-count = { path = "../alloc-count" }
 # Test-side zlib compressor for ZRLE streams (already in the lockfile; the decoder itself uses miniz_oxide).
 flate2 = "1"
+# Fixed numbers for the tests of the Mac sign-in.
+sha2 = "0.11"

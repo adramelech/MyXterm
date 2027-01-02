@@ -7934,11 +7934,11 @@ fact = true
 src = '''<strong>Unix tools on Windows, without WSL</strong> <span class="st st-in_progress">in progress</span> <span class="id">TOOL-105</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm'''
 tgt = '''<strong>Unix-Werkzeuge unter Windows, ohne WSL</strong> <span class="st st-in_progress">in Arbeit</span> <span class="id">TOOL-105</span>: eine lokale Shell mit grep, sed, awk, ssh-keygen und mehr, die mit MyXterm kommt'''
 
-[segments.6b6ab813a59c]
+[segments.b9d6cd90fc11]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Mosh without installing anything</strong> <span class="st st-planned">planned</span> <span class="id">PROTO-112</span>: Mosh sessions with nothing else to install, on Windows too'''
-tgt = '''<strong>Mosh ohne zusätzliche Installation</strong> <span class="st st-planned">geplant</span> <span class="id">PROTO-112</span>: Mosh-Sitzungen, für die sonst nichts installiert werden muss, auch unter Windows'''
+src = '''<strong>Mosh without installing anything</strong> <span class="st st-partial">partial</span> <span class="id">PROTO-112</span>: Mosh sessions with nothing else to install, on Windows too'''
+tgt = '''<strong>Mosh ohne zusätzliche Installation</strong> <span class="st st-partial">teilweise</span> <span class="id">PROTO-112</span>: Mosh-Sitzungen, für die sonst nichts installiert werden muss, auch unter Windows'''
 
 [segments.0eea563433ed]
 pages = ["roadmap"]
@@ -8096,11 +8096,11 @@ fact = true
 src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-partial">partial</span> <span class="id">PROTO-113</span>'''
 tgt = '''RDP- und VNC-Tabs über eine gespeicherte SSH-Sitzung, ohne einen Tunnel von Hand zu starten <span class="st st-partial">teilweise</span> <span class="id">PROTO-113</span>'''
 
-[segments.ee8ab694e219]
+[segments.34b0a11c7741]
 pages = ["roadmap"]
 fact = true
-src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
-tgt = '''Sitzungen mit Apple Remote Desktop (Bildschirmfreigabe) <span class="st st-planned">geplant</span> <span class="id">PROTO-109</span>'''
+src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-in_progress">in progress</span> <span class="id">PROTO-109</span>'''
+tgt = '''Sitzungen mit Apple Remote Desktop (Bildschirmfreigabe) <span class="st st-in_progress">in Arbeit</span> <span class="id">PROTO-109</span>'''
 
 [segments.dc78881f6ebe]
 pages = ["roadmap"]

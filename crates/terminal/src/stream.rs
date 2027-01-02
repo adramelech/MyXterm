@@ -97,6 +97,9 @@ pub trait StreamControl: Send + Sync {
     fn transfers(&self) -> bool {
         true
     }
+    /// The view has room for this many cells now, after the far end took the size over ([`crate::Grid::resize`]): the
+    /// grid stays as it is until the far end changes it. Comes from the view's thread, so it must not block.
+    fn wanted(&self, _size: Size) {}
     /// Unblocks a pending read so the reader thread can end. Must not block.
     fn close(&self) {}
 }
@@ -254,6 +257,13 @@ impl Handle {
         self.shared.resize_pending.store(true, Ordering::Release);
         // If the queue is full the writer applies the pending size after its next message anyway.
         let _ = self.tx.try_send(Out::Resize);
+    }
+
+    pub(crate) fn wanted(&self, size: Size) {
+        let control = self.shared.control().clone();
+        if let Some(c) = control {
+            c.wanted(size);
+        }
     }
 
     pub(crate) fn port(&self) -> Port {

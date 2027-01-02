@@ -200,6 +200,15 @@ impl Ssh {
     }
 }
 
+/// The session goes there directly, but the computer of that name is known behind an SSH server only.
+pub(super) fn known_behind_ssh_only(entry: &Entry) -> bool {
+    let d = &entry.desktop;
+    let port = entry.port.unwrap_or(RDP_PORT);
+    d.tunnel_via.is_none()
+        && d.gateway.is_none()
+        && host_security().is_some_and(|h| h.only_through_ssh(entry.host.trim(), port))
+}
+
 impl RdpView {
     /// The saved SSH session this one goes through as it is now (`None`: it is gone), and those of its jump hosts. A
     /// running connection keeps its own; call it before [`Self::set_entry`].

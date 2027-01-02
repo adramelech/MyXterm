@@ -1211,7 +1211,7 @@ impl UiBroker {
     }
 
     /// The attempt that starts now is written into `rec`.
-    pub(crate) fn timeline(&self, rec: &myxterm_ssh::timeline::Recorder) {
+    pub fn timeline(&self, rec: &myxterm_ssh::timeline::Recorder) {
         self.send(Request::Timeline(rec.clone()));
     }
 

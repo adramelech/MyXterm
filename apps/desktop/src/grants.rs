@@ -167,6 +167,7 @@ mod tests {
             ("recordings_view.rs", 1), // a recording: MyXterm keeps a copy
             ("servers_parts.rs", 1),   // the folder of a file server, asked for at every start
             ("web_tab.rs", 1),         // an upload in a web page
+            ("xshell_keys.rs", 1),     // the keys in it are copied
             ("zmodem_card.rs", 1),     // files to send
         ];
         let mut found = Vec::new();

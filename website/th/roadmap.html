@@ -94,9 +94,9 @@
         <dl class="facts">
           <dt>ฟีเจอร์ที่ติดตาม</dt><dd><data class="fcount" value="total">310</data></dd>
           <dt>พัฒนาแล้ว</dt><dd><data class="fcount" value="implemented">57</data></dd>
-          <dt>บางส่วน</dt><dd><data class="fcount" value="partial">157</data> (ทำงานได้ แต่ยังไม่ครบตามข้อกำหนด)</dd>
-          <dt>กำลังดำเนินการ</dt><dd><data class="fcount" value="in_progress">19</data></dd>
-          <dt>อยู่ในแผน</dt><dd><data class="fcount" value="planned">77</data></dd>
+          <dt>บางส่วน</dt><dd><data class="fcount" value="partial">158</data> (ทำงานได้ แต่ยังไม่ครบตามข้อกำหนด)</dd>
+          <dt>กำลังดำเนินการ</dt><dd><data class="fcount" value="in_progress">20</data></dd>
+          <dt>อยู่ในแผน</dt><dd><data class="fcount" value="planned">75</data></dd>
           <dt>ยืนยันแล้ว</dt><dd><data class="fcount" value="verified">0</data> (ติดตั้งใช้งานแล้ว และการทดสอบผ่านทุกระบบที่ฟีเจอร์นั้นรองรับ)</dd>
         </dl>
         <p><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></p>
@@ -107,7 +107,7 @@
         <p>บั๊กที่ผู้คนรายงานมาก่อนฟังก์ชันใหม่ หลังจากนั้นเราวางแผนสิ่งต่อไปนี้ โดยไม่มีรายการใดกำหนดวันที่</p>
         <ol>
           <li><strong>เครื่องมือ Unix บน Windows โดยไม่ต้องใช้ WSL</strong> <span class="st st-in_progress">กำลังดำเนินการ</span> <span class="id">TOOL-105</span>: เชลล์ภายในเครื่องที่มาพร้อม MyXterm มี grep, sed, awk, ssh-keygen และอื่น ๆ</li>
-          <li><strong>Mosh โดยไม่ต้องติดตั้งอะไร</strong> <span class="st st-planned">มีแผน</span> <span class="id">PROTO-112</span>: เซสชัน Mosh ที่ไม่ต้องติดตั้งอะไรเพิ่ม ใช้บน Windows ได้ด้วย</li>
+          <li><strong>Mosh โดยไม่ต้องติดตั้งอะไร</strong> <span class="st st-partial">บางส่วน</span> <span class="id">PROTO-112</span>: เซสชัน Mosh ที่ไม่ต้องติดตั้งอะไรเพิ่ม ใช้บน Windows ได้ด้วย</li>
           <li><strong>บันทึกและเล่นเซสชันซ้ำ</strong> <span class="st st-partial">บางส่วน</span> <span class="id">REC-001</span></li>
           <li><strong>ล็อกแอป</strong> <span class="st st-partial">บางส่วน</span> <span class="id">APP-110</span>: ซ่อนหน้าต่างเมื่อไม่ได้ใช้งานระยะหนึ่ง และปลดล็อกด้วยการลงชื่อเข้าใช้ของระบบ ขณะที่เซสชันทำงานต่อ</li>
           <li><strong>X server สำหรับ Windows ที่ไม่มีหน้าต่างของตัวเอง</strong> <span class="st st-partial">บางส่วน</span> <span class="id">SSH-018</span>: X server ปัจจุบันเป็นแบบทดลองและโปรแกรมบนเซิร์ฟเวอร์สามารถเห็นหน้าจอทั้งหมดของคุณ จึงควรใช้กับเซิร์ฟเวอร์ที่เชื่อถือ รุ่นถัดไปมุ่งแก้ปัญหานี้</li>
@@ -145,7 +145,7 @@
         <h3>เดสก์ท็อประยะไกล</h3>
         <ul>
           <li>แท็บ RDP และ VNC ผ่านเซสชัน SSH ที่บันทึกไว้ โดยไม่ต้องเริ่มทันเนลเอง <span class="st st-partial">บางส่วน</span> <span class="id">PROTO-113</span></li>
-          <li>เซสชัน Apple Remote Desktop (การแชร์หน้าจอ) <span class="st st-planned">มีแผน</span> <span class="id">PROTO-109</span></li>
+          <li>เซสชัน Apple Remote Desktop (การแชร์หน้าจอ) <span class="st st-in_progress">กำลังดำเนินการ</span> <span class="id">PROTO-109</span></li>
           <li>VNC: คลิปบอร์ดร่วมกัน ขนาดจริง และการซูม <span class="st st-partial">บางส่วน</span> <span class="id">PROTO-114</span></li>
           <li>เพิ่มเติมสำหรับ RDP: ไมโครโฟนและเครื่องพิมพ์ของคุณ (เสียงและโฟลเดอร์ที่แชร์มีใน 1.0.0) <span class="st st-partial">บางส่วน</span> <span class="id">PROTO-107</span></li>
         </ul>
@@ -417,7 +417,7 @@
       <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
       <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
-      <p class="updated footer-updated" data-content="1e64f238a88e">อัปเดตล่าสุด <time datetime="2027-01-01">01/01/2027</time></p>
+      <p class="updated footer-updated" data-content="7e68ed8c4f13">อัปเดตล่าสุด <time datetime="2027-01-02">02/01/2027</time></p>
     </div>
   </footer>
 </body>

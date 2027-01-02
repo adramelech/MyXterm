@@ -1,3 +1,4 @@
+// Modified by the MyXterm project; see MYXTERM_PATCH.md.
 //! Command execution
 
 use std::{
@@ -799,7 +800,7 @@ pub(crate) async fn invoke_shell_function(
     // Apply any redirects specified at function definition-time.
     if let Some(redirects) = redirects {
         for redirect in &redirects.0 {
-            interp::setup_redirect(context.shell, &mut context.params, redirect).await?;
+            interp::setup_redirect(context.shell, &mut context.params, redirect, None).await?;
         }
     }
 
@@ -898,7 +899,7 @@ async fn run_substitution_command(
     // If we failed to parse, then we'll fall below and handle it there.
     if let Ok(program) = &parse_result {
         if let Some(redir) = try_unwrap_bare_input_redir_program(program) {
-            interp::setup_redirect(&mut shell, &mut params, redir).await?;
+            interp::setup_redirect(&mut shell, &mut params, redir, None).await?;
             std::io::copy(&mut params.stdin(&shell), &mut params.stdout(&shell))?;
             return Ok(ExecutionResult::new(0));
         }

@@ -67,8 +67,8 @@ pub enum Problem {
     SeveralFiles,
     #[error("every name for its copy is taken")]
     NoFreeName,
-    /// The file no longer holds the key that was shown.
-    #[error("the key file has another key now than the one that was shown")]
+    /// The file no longer holds the key that was shown, or its passphrase was set or taken off.
+    #[error("the key file has changed since it was shown")]
     AnotherKey,
     /// The name that was shown for the copy is in use by now.
     #[error("the name of the copy is taken by now")]
@@ -496,6 +496,12 @@ fn own(dir: &Path) -> Result<(), Stop> {
     }
 }
 
+/// Whether others may be able to change `path`, a folder that the user chose or a key file in it: they can, or nobody can
+/// tell. Blocking.
+pub fn others_may_change(path: &Path) -> bool {
+    own(path).is_err()
+}
+
 #[cfg(not(any(unix, windows)))]
 fn own(_dir: &Path) -> Result<(), Stop> {
     Err(Stop::Unknown)
@@ -530,15 +536,15 @@ fn copy_name(name: &str) -> String {
     .unwrap_or_else(|| "xshell-key".into())
 }
 
-/// A readable key file, and what [`import`] will make of it.
+/// A readable key file, and its copy: the one that [`import`] will make, or that is there already.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ready {
     pub path: PathBuf,
     /// Type, size and fingerprint.
     pub key: KeyInfo,
-    /// The original needs its passphrase.
+    /// The original needs its passphrase; for a key that is there already, its file in `~/.ssh` does.
     pub encrypted: bool,
-    /// The name its copy gets in `~/.ssh`.
+    /// The copy's name in `~/.ssh`.
     pub file: String,
 }
 
@@ -546,11 +552,8 @@ pub struct Ready {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Found {
     Ready(Box<Ready>),
-    /// `~/.ssh` has this very key already, in `file`, with a passphrase (`encrypted`) or without one.
-    InPlace {
-        file: String,
-        encrypted: bool,
-    },
+    /// `~/.ssh` has this very key already.
+    InPlace(Box<Ready>),
     Missing,
     /// There is a file, but no key can be taken from it.
     Unusable(Problem),
@@ -582,18 +585,21 @@ pub fn look_up(dir: &Path, dest: &Path, names: &[String]) -> io::Result<LookUp> 
         }
     }
     let mut promised = HashSet::new();
+    let it = |path: &Path, k: &StoredKey, file, encrypted| {
+        Box::new(Ready {
+            path: path.to_path_buf(),
+            key: k.info(),
+            encrypted,
+            file,
+        })
+    };
     let mut read = |path: &Path| match read_key(path) {
         Err(why) => Found::Unusable(why),
         Ok(k) => match place(dest, xshell_name(path).unwrap_or_default(), &k, &promised) {
-            Some((file, Some(encrypted))) => Found::InPlace { file, encrypted },
+            Some((file, Some(encrypted))) => Found::InPlace(it(path, &k, file, encrypted)),
             Some((file, None)) => {
                 promised.insert(file.to_ascii_lowercase());
-                Found::Ready(Box::new(Ready {
-                    path: path.to_path_buf(),
-                    key: k.info(),
-                    encrypted: k.is_encrypted(),
-                    file,
-                }))
+                Found::Ready(it(path, &k, file, k.is_encrypted()))
             }
             None => Found::Unusable(Problem::NoFreeName),
         },
@@ -680,6 +686,11 @@ fn place(
     None
 }
 
+/// Whether the key that [`look_up`] found in `dest` is still there, protected as it was. Blocking.
+pub fn still_there(it: &Ready, dest: &Path) -> bool {
+    same_key(dest, &it.file, &it.key) == Some(it.encrypted)
+}
+
 /// How a copy is protected.
 #[derive(Clone, Copy)]
 pub enum Protect<'a> {
@@ -713,7 +724,7 @@ pub fn import(
     protect: Protect,
 ) -> Result<Imported, Problem> {
     let stored = read_key(&shown.path)?;
-    if !stored.info().same_key(&shown.key) {
+    if !stored.info().same_key(&shown.key) || stored.is_encrypted() != shown.encrypted {
         return Err(Problem::AnotherKey);
     }
     let there = || {
@@ -1617,10 +1628,11 @@ mod tests {
         (d, from, dest)
     }
 
-    fn in_place_as(file: &str, encrypted: bool) -> Found {
-        Found::InPlace {
-            file: file.into(),
-            encrypted,
+    /// The file name and protection of a key that is in `~/.ssh` already.
+    fn in_place(from: &Path, dest: &Path, name: &str) -> (String, bool) {
+        match found(from, dest, name) {
+            Found::InPlace(it) if still_there(&it, dest) => (it.file, it.encrypted),
+            other => panic!("{name}: {other:?}"),
         }
     }
 
@@ -1639,7 +1651,7 @@ mod tests {
     ) -> Result<String, Problem> {
         match found(path.parent().unwrap(), dest, xshell_name(path).unwrap()) {
             Found::Ready(it) => import(&it, dest, pass, Protect::AsOriginal).map(|_| it.file),
-            Found::InPlace { file, .. } => Ok(file),
+            Found::InPlace(it) => Ok(it.file),
             other => panic!("{other:?}"),
         }
     }
@@ -1676,7 +1688,7 @@ mod tests {
         let pass = Zeroizing::new(PASS.to_string());
         assert_eq!(copied(&path("lab"), &dest, None), Ok("Lab".into()));
         // It is there now: never written again.
-        assert_eq!(found(&from, &dest, "lab"), in_place_as("Lab", false));
+        assert_eq!(in_place(&from, &dest, "lab"), ("Lab".into(), false));
         let again = copied(&from.join("Lab.pri"), &dest, None);
         assert_eq!(again, Ok("Lab".into()));
         // An encrypted key: not without its passphrase, and never saved without one.
@@ -1690,7 +1702,7 @@ mod tests {
             assert!(!dest.join("safe").exists());
         }
         assert_eq!(copied(&safe, &dest, Some(&pass)), Ok("safe".into()));
-        assert_eq!(found(&from, &dest, "safe"), in_place_as("safe", true));
+        assert_eq!(in_place(&from, &dest, "safe"), ("safe".into(), true));
         let bytes = read_small_file(&dest.join("safe"), MAX_KEY_FILE_BYTES).unwrap();
         let key = PrivateKey::from_openssh(&*bytes).unwrap();
         assert!(key.decrypt(PASS.as_bytes()).is_ok());
@@ -1700,8 +1712,8 @@ mod tests {
         );
         assert!(!dest.join("id_rsa").exists() && !dest.join("id_rsa.pub").exists());
         assert_eq!(
-            found(&from, &dest, "id_rsa"),
-            in_place_as("xshell-id_rsa", false)
+            in_place(&from, &dest, "id_rsa"),
+            ("xshell-id_rsa".into(), false)
         );
         std::fs::remove_dir_all(&d).unwrap();
     }
@@ -1714,8 +1726,8 @@ mod tests {
         save_key(&dest, "id_ed25519", ed25519("me"), Some(&pass)).unwrap();
         let path = from.join("id_ed25519.pri");
         std::fs::write(&path, pri(&ed25519("me"), None)).unwrap();
-        let own = in_place_as("id_ed25519", true);
-        assert_eq!(found(&from, &dest, "id_ed25519"), own);
+        let own = ("id_ed25519".to_string(), true);
+        assert_eq!(in_place(&from, &dest, "id_ed25519"), own);
         let done = copied(&path, &dest, None);
         assert_eq!(done, Ok("id_ed25519".into()));
         assert!(!dest.join("xshell-id_ed25519").exists());
@@ -1760,7 +1772,7 @@ mod tests {
             assert_eq!(ready(&from, &dest, name).file, next);
             let path = from.join(format!("{name}.pri"));
             assert_eq!(copied(&path, &dest, None), Ok(next.clone()));
-            assert_eq!(found(&from, &dest, name), in_place_as(&next, false));
+            assert_eq!(in_place(&from, &dest, name), (next.clone(), false));
         }
         let after = all();
         assert!(
@@ -1869,6 +1881,15 @@ mod tests {
         std::fs::write(&path, pri(&other, None)).unwrap();
         let take = || import(&shown, &dest, None, Protect::AsOriginal);
         assert_eq!(take(), Err(Problem::AnotherKey));
+        // The same key, but its passphrase was taken off or set meanwhile: the copy would be another than the shown one.
+        for (then, now) in [(Some(PASS), None), (None, Some(PASS))] {
+            std::fs::write(&path, pri(&ed25519("ops"), then)).unwrap();
+            let shown = ready(&from, &dest, "lab");
+            std::fs::write(&path, pri(&ed25519("ops"), now)).unwrap();
+            let pass = Zeroizing::new(PASS.to_string());
+            let done = import(&shown, &dest, Some(&pass), Protect::AsOriginal);
+            assert_eq!(done, Err(Problem::AnotherKey), "{now:?}");
+        }
         assert!(!dest.exists(), "nothing was written");
         // The key is the right one again, but its name is in use by now: never another name.
         std::fs::write(&path, pri(&ed25519("another comment"), None)).unwrap();

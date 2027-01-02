@@ -180,6 +180,10 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "pve hypervisor vm lxc start stop"
         ),
+        "a-hyperv" => tr!(
+            ctx = "palette search words",
+            "hypervisor vm windows start stop"
+        ),
         "a-tailnet" => tr!(ctx = "palette search words", "tailnet vpn network machines"),
         "a-keys" => tr!(
             ctx = "palette search words",
@@ -1334,6 +1338,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "server",
             tr!("Proxmox virtual machines\u{2026}"),
             VirtualMachines
+        ),
+        p!(
+            "a-hyperv",
+            TOOLS,
+            "server",
+            tr!("Hyper-V virtual machines\u{2026}"),
+            HostMachines
         ),
         p!(
             "a-tailnet",

@@ -24,6 +24,13 @@ encryption, and not what a password manager on macOS or Windows marked as secret
 letters. For Russian, Chinese or emoji, MyXterm then says that nothing was sent; use
 **Type clipboard as keys…** in the command box.
 
+On **Linux** MyXterm can't tell that a text came from a password manager. A server that asks for your text can then have
+a copied password as soon as you click into its desktop, before you paste. Switch the clipboard off for desktops you don't
+trust. This holds for RDP tabs, too.
+
+If the connection isn't encrypted, others on the network can read what you paste. The tab says so with the first paste and
+each time you choose **Send clipboard**.
+
 Settings > Remote desktop > **Clipboard in RDP and VNC tabs** turns it off for all sessions.
 
 ## Size of the picture
@@ -45,18 +52,16 @@ desktop doesn't lock. No keys are sent, and nothing in **View only**. The strip 
 
 ## The screen of a Mac (Screen Sharing)
 
-macOS signs in with a method of Apple's that MyXterm and most other viewers don't have. On the Mac:
+MyXterm signs in with a VNC password. It doesn't sign in with the name and password of an account of the Mac; for that, use the
+Mac's own Screen Sharing app.
 
 1. System Settings > General > Sharing > Screen Sharing (or Remote Management) > the **i** button.
 2. Turn on **VNC viewers may control screen with password** and set a password. VNC looks at its first 8 characters only.
-3. In MyXterm: a VNC session with the Mac's address, port 5900.
+3. In MyXterm: a VNC session with the Mac's address, port 5900, and no user name.
 
-This way the password is protected weakly and the picture is not encrypted. Outside your own network, go through SSH: turn on
-**Remote Login** on the Mac, save an SSH session to it, and choose it in the VNC session under **Connect** ("Tunnel through a
-saved SSH session…"), with `localhost` as the host.
-
-To sign in with your Mac account instead, use a viewer that has Apple's method. On a Mac that is Screen Sharing itself: Edit
-session > **Open in** > the system app.
+The password is protected weakly and the picture is not encrypted. Outside your own network, go through SSH: turn on **Remote
+Login** on the Mac, save an SSH session to it, and choose it in the VNC session under **Connect** ("Tunnel through a saved SSH
+session…"), with `127.0.0.1` as the host. A PROD session goes through SSH only.
 
 ## Virtual machines with a SPICE screen
 

@@ -114,6 +114,11 @@ fn full() -> Entry {
                 changes: true,
             }],
         },
+        mosh: MoshOptions {
+            client: Some(MoshClient::BuiltIn),
+            server: s("MARK"),
+            ports: s("MARK"),
+        },
         web: web::WebOptions {
             url: "https://192.0.2.1/".into(),
         },
@@ -238,6 +243,7 @@ const STAYS: &[(&str, &str)] = &[
         "ssh.proxy.host ssh.proxy.kind ssh.proxy.port ssh.proxy.username desktop.gateway.host desktop.gateway.port \
          desktop.gateway.user desktop.tunnel_via",
     ),
+    ("about this computer", "mosh.client"),
     (
         "writes on this computer only",
         "log.folder log.format log.if_exists log.mode log.record log.template \

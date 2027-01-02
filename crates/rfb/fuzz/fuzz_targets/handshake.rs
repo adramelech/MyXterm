@@ -1,5 +1,5 @@
 //! The RFB handshake on arbitrary server bytes in arbitrary reads, with an engine that answers every wait at once.
-//! Byte 0 picks the policy (low 5 bits) and whether a password is given; byte 1 the read size; the rest is the server.
+//! Byte 0 picks the policy (low 6 bits), whether a password is given and whether an account goes first; byte 1 the read size; the rest is the server.
 //! Must never panic; a read never takes more than it was given; an error poisons the machine for good and leaves the
 //! outbound buffer as it was; the choice, the desktop size and the name always respect the policy and the caps.
 
@@ -9,12 +9,13 @@ use libfuzzer_sys::fuzz_target;
 use myxterm_rfb::handshake::{MAX_TEXT, OUT_CAP};
 use myxterm_rfb::{AllowedSet, Choice, Handshake, Outbound, Outer, Policy, Secret, Step, Version};
 
-const CHOICES: [Choice; 5] = [
+const CHOICES: [Choice; 6] = [
     Choice::None,
     Choice::VncAuth,
     Choice::X509None,
     Choice::X509Vnc,
     Choice::X509Plain,
+    Choice::MacAccount,
 ];
 
 fuzz_target!(|data: &[u8]| {
@@ -31,8 +32,9 @@ fuzz_target!(|data: &[u8]| {
         max_width: 4096,
         max_height: 4096,
         max_pixels: 4096 * 4096,
+        account_first: mode & 0x80 != 0,
     };
-    let answer = mode & 0x20 != 0;
+    let answer = mode & 0x40 != 0;
     let read = usize::from(size % 31) + 1;
 
     let mut hs = Handshake::new(policy);
@@ -85,12 +87,16 @@ fuzz_target!(|data: &[u8]| {
                     Outer::None => Some(Choice::None),
                     Outer::VncAuth => Some(Choice::VncAuth),
                     Outer::VeNCrypt => None,
+                    Outer::MacAccount => {
+                        assert_eq!(version, Version::V3_8, "a Mac account only with 3.8");
+                        Some(Choice::MacAccount)
+                    }
                 };
                 match choice {
                     Some(c) => assert!(allowed.contains(c), "{c:?} outside {allowed:?}"),
                     None => {
                         assert_eq!(version, Version::V3_8, "VeNCrypt only with 3.8");
-                        assert!(CHOICES[2..].iter().any(|c| allowed.contains(*c)));
+                        assert!(CHOICES[2..5].iter().any(|c| allowed.contains(*c)));
                     }
                 }
                 assert!(offered.contains(chosen.number()));
@@ -113,6 +119,11 @@ fuzz_target!(|data: &[u8]| {
                     myxterm_rfb::PasswordKind::UserPassword => Secret::UserPassword {
                         user: b"u",
                         password: b"p",
+                    },
+                    myxterm_rfb::PasswordKind::MacAccount => Secret::MacAccount {
+                        user: b"u",
+                        password: b"p",
+                        entropy: &[0x5a; myxterm_rfb::appledh::ENTROPY],
                     },
                 };
                 hs.password(&secret, &mut out)

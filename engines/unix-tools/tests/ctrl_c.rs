@@ -87,6 +87,62 @@ fn a_program_that_starts() {
     }
 }
 
+/// Pressed right after Enter, before the shell has begun the line: a loop would run on and the key would be gone.
+#[test]
+fn right_after_enter() {
+    let place = Place::new();
+    let mut console = place.console();
+    for wait in [
+        0, 0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 50, 100,
+    ] {
+        for line in [
+            "while :; do sleep 1; done",
+            "while :; do :; done",
+            "sleep 20",
+        ] {
+            console.enter(line);
+            std::thread::sleep(Duration::from_millis(wait));
+            console.press("\x03");
+            // The line that was typed ends with the prompt's next line.
+            let prompts = |console: &Console| console.text().matches(PROMPT).count();
+            let start = std::time::Instant::now();
+            while prompts(&console) == 0 && start.elapsed() < Duration::from_secs(5) {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            assert!(
+                prompts(&console) > 0,
+                "{line}, {wait} ms: no prompt after Ctrl+C:\n{}",
+                console.text()
+            );
+            assert_eq!(console.status(), 130, "{line}, {wait} ms");
+        }
+    }
+}
+
+/// As in bash: Ctrl+C at the prompt is for the line that is being typed, and a command in the background goes on.
+#[test]
+fn the_background_at_the_prompt() {
+    let place = Place::new();
+    let mut console = place.console();
+    console.enter("ping.exe -t 127.0.0.1 > pings &");
+    console.wait_for(PROMPT);
+    std::thread::sleep(Duration::from_millis(1500));
+    console.clear();
+    console.press("\x03");
+    console.wait_for(PROMPT);
+    std::thread::sleep(Duration::from_millis(1500));
+    console.enter("jobs; echo li''st");
+    console.wait_for("list");
+    assert!(console.text().contains("Running"), "{}", console.text());
+    // With a command in front of it, the key goes to every program of the tab, as the help page says.
+    begin(&mut console, "sleep 20");
+    std::thread::sleep(Duration::from_millis(1500));
+    interrupt(&mut console, "sleep 20");
+    console.enter("jobs; echo li''st");
+    console.wait_for("list");
+    assert!(!console.text().contains("Running"), "{}", console.text());
+}
+
 /// It may hold text that nobody has saved: Ctrl+C never ends it by force, however early the key comes.
 #[test]
 fn a_program_with_a_window() {

@@ -18,6 +18,7 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
    second (`src/processes.rs`, `src/sys/tokio_process.rs`). If it still runs after 0.2 s, the key is sent once more
    (`SEND_AGAIN`, set by the program that holds the shell); one that wasn't attached to the console is ended 0.2 s later.
    A program with a window of its own, and one whose file can't be read, is never ended by force.
+   `line_entered` and `stops` are for a key that comes right after Enter, before the line has begun (`src/shell/execution.rs`).
    `ExecutionSpawnResult::wait_in_foreground` gives the same wait to a builtin that starts a program.
 2. **Scripts with CRLF line ends** (`src/crlf.rs`, `src/shell/execution.rs`), on Windows only: `\r\n` is read as `\n`.
 3. **Redirects to names that Windows changes** (`src/sys/windows/fs.rs`): `> "file."` would empty `file`; it is an error now,
@@ -25,9 +26,14 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
    `> /dev/stderr` and the like go to the open file they name (`src/shell/fs.rs`), not to a folder `C:\dev`.
 4. **Only full paths in PATH are searched** (`src/sys/windows/fs.rs`): `.`, `bin` or nothing between two `;` would make a name start
    a file of the current folder. And `./name` is the file of that name, although `name.bat` lies beside it.
-5. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
+5. **The files of `>` are emptied when the whole command line is known** (`src/outputs.rs`, `src/interp.rs`), as in bash, and not
+   while it is still being read. The program that holds the shell is asked before that (`REFUSES`): `cat a b > b` is refused
+   while the text of `b` is still there.
+6. **The history** (`src/shell/history.rs`, `src/history.rs`) is written when a line is entered and not only at `exit`: most
+   people close the tab. `CREATE` lets the program that holds the shell make a new file, with rights for its owner only.
+7. `Cargo.toml` without the tests, benches and examples, and `src/lib.rs` without a page of documentation, which are not here.
 
 ## How to leave it
 
 Upstream issue for 1: none that we could take over; <https://github.com/reubeno/brush/pull/1485> solves a part of it in
-another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 to 4 can go upstream as they are.
+another way. Once upstream stops loops on Windows, drop `interrupt.rs` and call theirs; 2 to 6 can go upstream as they are.

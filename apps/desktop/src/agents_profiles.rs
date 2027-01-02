@@ -23,6 +23,13 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::RwLock;
 
+/// The keys an agent's connection is held to come from the SSH connections of a person; a Mosh sign-in records none.
+pub(crate) fn no_mosh() -> &'static str {
+    tr!(
+        "Agents can't use Mosh sessions: MyXterm doesn't record their host keys for agents yet. Use an SSH session to the same host."
+    )
+}
+
 /// The pin an agent connection to saved session `e` would use now, or why there is none (not SSH, not the built-in
 /// engine, a setting the resolver refuses). Host keys are empty: a live profile never carries one (keys come from
 /// the human's verified connections, step-3 review M4).
@@ -31,6 +38,9 @@ pub(crate) fn live_profile(
     labels: LabelState<'_>,
     default_user: Option<&str>,
 ) -> Result<LiveProfile, String> {
+    if e.kind == Kind::Mosh {
+        return Err(no_mosh().into());
+    }
     if e.kind != Kind::Ssh {
         return Err(tr!("This is not an SSH session.").into());
     }
@@ -420,6 +430,10 @@ mod tests {
         let unreadable =
             live_profile(&ssh_entry(Some("whatever")), LabelState::Unreadable, None).unwrap();
         assert_eq!(unreadable.class, EnvClass::Prod);
+        let mut mosh = ssh_entry(Some("lab"));
+        mosh.kind = Kind::Mosh;
+        let why = live_profile(&mosh, LabelState::Loaded(&labels), None).unwrap_err();
+        assert_eq!(why, no_mosh());
         let mut telnet = ssh_entry(Some("lab"));
         telnet.kind = Kind::Telnet;
         assert!(live_profile(&telnet, LabelState::Loaded(&labels), None).is_err());

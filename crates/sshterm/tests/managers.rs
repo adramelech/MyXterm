@@ -22,7 +22,7 @@ use myxterm_vault::{
 use russh::MethodKind;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use support::{ServerOpts, TestServer};
 
@@ -684,13 +684,22 @@ fn the_database_password_is_asked_before_the_connection_and_once_more_when_wrong
 #[test]
 fn a_refused_password_is_never_sent_again_without_a_press() {
     let srv = server(CANARY);
+    // The press is for this sign-in: for every other tab the login stays refused until a server accepts it
+    // (PASSWORD_MANAGERS_CODE_R1, S4). Looked at while the manager runs again: its card may never be drawn, a quick
+    // answer comes first.
+    let vault = Arc::new(OnceLock::<(Arc<Store>, String)>::new());
+    let (refused_meanwhile, theirs) = (Arc::new(AtomicBool::new(false)), vault.clone());
+    let noted = refused_meanwhile.clone();
     // Changed in the manager between the two presses.
-    let lab = Lab::new(ONE, &["127.0.0.1"], |n, _| {
-        Ok(VaultSecret::from_slice(match n {
-            1 => b"old",
-            _ => CANARY.as_bytes(),
-        }))
+    let lab = Lab::new(ONE, &["127.0.0.1"], move |n, _| {
+        if n == 1 {
+            return Ok(VaultSecret::from_slice(b"old"));
+        }
+        let (store, id) = theirs.get().expect("set before the sign-in");
+        noted.store(store.lock().unwrap().is_rejected(id), Ordering::SeqCst);
+        Ok(VaultSecret::from_slice(CANARY.as_bytes()))
     });
+    assert!(vault.set((lab.store.clone(), lab.id.clone())).is_ok());
     let t = lab.target(&srv);
     let (broker, rx) = UiBroker::with_sign_in(
         &t,
@@ -698,20 +707,10 @@ fn a_refused_password_is_never_sent_again_without_a_press() {
         Some(lab.store.clone()),
     );
     let (store, id) = (lab.store.clone(), lab.id.clone());
-    let (mut asked, looked) = (false, Arc::new(AtomicBool::new(false)));
-    let checked = looked.clone();
     let seen = pane(rx, None, move |m| match m.at.phase() {
         Phase::Stopped(Stop::Refused) => {
             assert!(store.lock().unwrap().is_rejected(&id));
-            asked = true;
             press(Choice::GetAgain)
-        }
-        // The press is for this sign-in: for every other tab the login stays refused until a server accepts it
-        // (PASSWORD_MANAGERS_CODE_R1, S4).
-        Phase::Working if asked => {
-            assert!(store.lock().unwrap().is_rejected(&id));
-            checked.store(true, Ordering::SeqCst);
-            None
         }
         _ => None,
     });
@@ -722,7 +721,7 @@ fn a_refused_password_is_never_sent_again_without_a_press() {
         (2, 1),
         "one press, one more"
     );
-    assert!(looked.load(Ordering::SeqCst));
+    assert!(refused_meanwhile.load(Ordering::SeqCst));
     assert!(!lab.store.lock().unwrap().is_rejected(&lab.id));
 
     // Refused, then typed: the note names the manager, and no second copy is offered.

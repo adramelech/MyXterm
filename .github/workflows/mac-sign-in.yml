@@ -1,0 +1,31 @@
+# The sign-in with a Mac account (PROTO-109, crates/rfb/src/appledh.rs) against a real Mac: a runner of GitHub makes two
+# throw-away accounts, switches its own Screen Sharing on and lets our handshake and our engine sign in over loopback. The
+# log shows the whole exchange and the password; accounts and computer are gone after it. By hand only.
+name: mac-sign-in
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-sign-in-${{ github.ref }}
+
+jobs:
+  mac-sign-in:
+    runs-on: macos-15-intel # the ARM ones may not come for an hour; the protocol is the same
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: |
+          cargo build --locked --profile fast -p myxterm-rfb --example mac_sign_in
+          cargo build --locked --profile fast -p myxterm-vnc --example vnc_snapshot
+          cargo build --locked --profile fast -p myxterm-vnc-engine
+      - name: Sign in
+        run: scripts/ci/mac-sign-in-trial.sh target/fast

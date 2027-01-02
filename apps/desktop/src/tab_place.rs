@@ -86,7 +86,7 @@ impl Workspace {
                         .is_ok_and(|now| now.same_destination(p))
             }
             Identity::Mosh { label, .. } => {
-                e.kind == Kind::Mosh && connect::mosh_label(e).is_ok_and(|now| now == *label)
+                e.kind == Kind::Mosh && crate::mosh_tab::label(e).is_ok_and(|now| now == *label)
             }
             Identity::Local { .. } => e.kind == Kind::Local,
             // Opened from a list of pods, never by a saved session.

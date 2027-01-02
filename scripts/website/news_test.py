@@ -122,6 +122,22 @@ class NewsBuild(unittest.TestCase):
         self.assertEqual([d for d in days if d.weekday() != 0], [])
         self.assertEqual(len(days), len(set(days)), "two weekly posts on one day")
 
+    def test_no_post_is_lost(self):
+        # Counted from the files, so a new post needs no number here. Every post is there once in English and once in each
+        # language, so one that went missing anywhere still stands in the other folders; a published one has its page too.
+        folders = [HERE / "news", *sorted(d for d in (HERE / "news").iterdir() if d.is_dir())]
+        self.assertEqual({d.name for d in folders[1:]}, {l.folder for l in news.news_languages()})
+        names = {d: {f.name for f in d.glob("*.md")} for d in folders}
+        every = set().union(*names.values())
+        for d in folders:
+            self.assertEqual(sorted(every - names[d]), [], f"missing in {d.relative_to(ROOT)}")
+        posts = news.load_posts()
+        self.assertEqual(sorted(p.path.name for p in posts), sorted(every))
+        for p in posts:
+            self.assertEqual(p.path.name, f"{p.date.isoformat()}-{p.slug}.md")
+        pages = {f.stem for f in (ROOT / "website" / "news").glob("*.html")}
+        self.assertEqual(sorted(pages - {p.slug for p in posts}), [], "published, but the post is gone")
+
     def test_posts_on_2026_12_08(self):
         self.build("2026-12-08")
         pages = sorted(p.name for p in (self.site / "news").glob("*"))
@@ -239,7 +255,6 @@ class NewsBuild(unittest.TestCase):
     def test_unpublished_posts_appear_nowhere(self):
         self.build("2026-12-08")
         later = [p for p in news.load_posts() if p.date > datetime.date(2026, 12, 8)]
-        self.assertEqual(len(later), 21)
         # A release's own post: the pages that present the release link to it and go live with it.
         later = [p for p in later if not re.match(r"myxterm-\d", p.slug)]
         self.assertGreater(len(later), 10)

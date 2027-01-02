@@ -73,6 +73,7 @@ mod tests {
             pin: None,
             fast: false,
             clipboard: false,
+            account_first: false,
         }))
     }
 

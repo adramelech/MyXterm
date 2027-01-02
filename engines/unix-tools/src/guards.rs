@@ -4,9 +4,13 @@
 //! * Windows drops a dot or a space at the end of a name, so `mv x "file."` replaces `file`, and `rm "file "` deletes it.
 //! * `mv file nul` and `mv file /dev/null` delete `file`: Windows writes it into the device.
 //! * `rm -rf Q:` empties the drive; uutils refuses only `Q:/`.
+//! * `cat a b > b` loses `b`, on Linux too: the shell empties it before `cat` can refuse. Ours asks [`cat_reads_its_output`].
 
 use std::ffi::{OsStr, OsString};
 use std::path::Path;
+
+use brush_core::outputs::Redirected;
+use uucore::fs::FileInformation;
 
 /// Whether `command` may run with `args` (`args[0]` is the name); otherwise the message to print.
 pub fn check(command: &str, app: clap::Command, args: &[OsString]) -> Result<(), String> {
@@ -117,6 +121,42 @@ pub fn check(command: &str, app: clap::Command, args: &[OsString]) -> Result<(),
         _ => {}
     }
     Ok(())
+}
+
+/// The message when `cat` would read the file that its output goes to. Of our commands only `cat` refuses that itself. Nothing is
+/// lost when that file is empty or new.
+pub fn cat_reads_its_output(it: &Redirected<'_>) -> Option<String> {
+    if it.command != "cat" {
+        return None;
+    }
+    let output = FileInformation::from_file(it.output)
+        .ok()
+        .filter(|output| output.file_size() > 0)?;
+    // None of cat's options has a value.
+    let end = it.args.iter().position(|arg| arg == "--");
+    let mut names: Vec<&str> = it
+        .args
+        .iter()
+        .enumerate()
+        .filter(|&(at, arg)| match end {
+            Some(end) if at >= end => at > end,
+            _ => arg == "-" || !arg.starts_with('-'),
+        })
+        .map(|(_, arg)| arg.as_str())
+        .collect();
+    if names.is_empty() {
+        names.push("-");
+    }
+    let same = |name: &&str| match (*name, it.input) {
+        ("-", None) => false,
+        ("-", Some(input)) => FileInformation::from_file(input).is_ok_and(|is| is == output),
+        (name, _) => {
+            FileInformation::from_path(it.folder.join(name), true).is_ok_and(|is| is == output)
+        }
+    };
+    names.into_iter().find(same).map(|name| {
+        format!("cat: {name}: input file is output file (nothing was changed; write to another file and rename it)")
+    })
 }
 
 /// Whether Windows takes the last part of `path` for a device, in any folder: `nul`, `C:/x/con`, `aux.txt`, `com1:`.

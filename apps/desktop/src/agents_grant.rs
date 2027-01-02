@@ -52,6 +52,8 @@ pub(crate) struct GrantDraft {
     clients: Vec<String>,
     client: Option<String>,
     candidates: Vec<Candidate>,
+    /// There are Mosh sessions, which aren't in the list.
+    has_mosh: bool,
     /// Indices into `candidates` that match the filter.
     shown: Vec<usize>,
     filter: Entity<TextInput>,
@@ -410,6 +412,8 @@ impl Workspace {
             })
             .unwrap_or_default();
         candidates.sort_by_key(|a| a.name.to_lowercase());
+        let has_mosh =
+            (self.store.as_ref()).is_some_and(|s| s.entries().iter().any(|e| e.kind == Kind::Mosh));
         let filter = cx.new(|cx| TextInput::new(tr!("Filter sessions"), "", cx).max_len(80));
         let sub = cx.subscribe(&filter, |ws, _, _: &InputEvent, cx| {
             if let Some(d) = ws.agents.page.draft.as_mut() {
@@ -422,6 +426,7 @@ impl Workspace {
             client: (clients.len() == 1).then(|| clients[0].clone()),
             clients,
             candidates,
+            has_mosh,
             shown,
             filter,
             _filter_sub: sub,
@@ -805,6 +810,9 @@ impl Workspace {
                 .rounded(px(size::R_SM))
                 .child(d.filter.clone()),
         );
+        if d.has_mosh {
+            body = body.child(small(crate::agents_profiles::no_mosh()));
+        }
         if d.candidates.is_empty() {
             body = body.child(warn(tr!("No saved session uses the built-in SSH engine.")));
         } else if d.shown.is_empty() {
