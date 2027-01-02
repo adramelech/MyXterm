@@ -993,13 +993,13 @@ impl AuthPane {
     fn pressed(&mut self, ev: &gpui::MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         self.stop_mouse_down();
         self.pressed = true;
+        crate::remote_view::chrome::left_only(ev, window);
         let takes = match ev.button {
             MouseButton::Left => true,
-            // Only where something is typed. Elsewhere it is for copying a fingerprint or an error: the Enter that
+            // Only where something is typed. Elsewhere the right one is for copying a fingerprint or an error: the Enter that
             // follows is meant for another pane, and would trust the key or connect again here.
-            MouseButton::Right => (self.active.as_ref())
+            _ => (self.active.as_ref())
                 .is_some_and(|a| !a.fields.is_empty() && !decides_trust(&a.card.ask)),
-            _ => false,
         };
         if takes {
             // Once everything has seen the press: a menu or list of another pane that it closes gives the keyboard back
@@ -2266,6 +2266,7 @@ impl AuthPane {
                         .gap(px(2.0))
                         .child(
                             crate::workspace::focusable_flat(div().id("auth-remember"))
+                                .debug_selector(|| "auth-remember".into())
                                 .track_focus(&self.remember_focus)
                                 .role(Role::CheckBox)
                                 .aria_label(text.clone())
@@ -3481,6 +3482,86 @@ mod ui_tests {
         cx.simulate_keystrokes("tab");
         assert!(!button_focused(&pane, 2, cx));
         unanswered(&pane, &mut reply, cx);
+    }
+
+    /// The right and the middle button press no button and no checkbox, and give none the keyboard: it stays where it was,
+    /// or goes to the field where something is typed.
+    #[gpui::test]
+    fn only_the_left_button_gives_a_button_the_keyboard(cx: &mut TestAppContext) {
+        let code = myxterm_sshterm::CodeOffer {
+            target: "ops@gate.example".into(),
+            available_at: None,
+            saved: Some("lab".into()),
+        };
+        let remember = RememberOffer::Offered {
+            label: "lab".into(),
+            store: "keychain".into(),
+        };
+        let none = || RememberOffer::None;
+        let send = Ask::ConfirmRelease {
+            hop: hop(),
+            credential: "lab ops".into(),
+            unproven: true,
+        };
+        let round = kbd_round("", "", &[("Verification code: ", false)]);
+        let cards = [
+            (
+                Card::for_test(host_key(), None, none()).0,
+                false,
+                ["hk-save", "hk-once", "hk-cancel"].as_slice(),
+            ),
+            (
+                Card::for_test(send, None, none()).0,
+                false,
+                &["cr-send", "cr-type"],
+            ),
+            (
+                Card::for_test(password(), None, remember).0,
+                true,
+                &["pw-ok", "pw-cancel", "auth-remember"],
+            ),
+            (
+                Card::for_test(round, None, none()).0.with_code(code),
+                true,
+                &["code-fill", "code-saved"],
+            ),
+        ];
+        let mut wrong = Vec::new();
+        for (card, field, buttons) in cards {
+            let (pane, _old, cx) = open(cx, false, password());
+            pane.update(cx, |p, cx| {
+                p.active = None;
+                p.show(card, cx);
+                cx.notify();
+            });
+            wait(cx, 2_000);
+            for id in buttons {
+                for button in [MouseButton::Right, MouseButton::Middle] {
+                    cx.update(|window, cx| {
+                        let before = pane.read(cx).terminal_focus.clone();
+                        window.focus(&before, cx);
+                    });
+                    cx.run_until_parked();
+                    let at = cx.debug_bounds(id).expect(id).center();
+                    cx.simulate_mouse_down(at, button, Modifiers::none());
+                    cx.simulate_mouse_up(at, button, Modifiers::none());
+                    cx.run_until_parked();
+                    let ok = cx.update(|window, cx| {
+                        let p = pane.read(cx);
+                        let want = match field {
+                            true => p.active.as_ref().expect("card").fields[0].focus(cx),
+                            false => p.terminal_focus.clone(),
+                        };
+                        want.is_focused(window)
+                    });
+                    let on = pane.read_with(cx, |p, _| p.active.as_ref().map(|a| a.remember));
+                    if !ok || on != Some(false) {
+                        wrong.push((id, button));
+                    }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
     }
 
     /// "Send stored password?" has no default either: Enter on the card sends nothing; a click sends.

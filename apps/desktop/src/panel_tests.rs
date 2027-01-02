@@ -517,13 +517,15 @@ fn card_child(cx: &mut TestAppContext) {
     let card = bounds("auth-card", cx).expect("the card");
     let edge = gpui::point(card.right() - px(30.0), card.top() + px(24.0));
     // The right button is for copying the error: the Enter after it is for the other pane, and reconnects nothing here.
-    cx.simulate_mouse_down(edge, MouseButton::Right, Modifiers::none());
-    cx.simulate_mouse_up(edge, MouseButton::Right, Modifiers::none());
-    later(cx);
-    a.written.lock().expect("typed").clear();
-    cx.simulate_keystrokes("enter");
-    settle(cx);
-    assert_eq!(*a.written.lock().expect("typed"), b"\r");
+    let details = bounds("failure-details", cx).expect("Details").center();
+    for at in [edge, details] {
+        for button in [MouseButton::Right, MouseButton::Middle] {
+            cx.simulate_mouse_down(at, button, Modifiers::none());
+            cx.simulate_mouse_up(at, button, Modifiers::none());
+            later(cx);
+            assert_eq!(enters(&a, cx), "\r", "{button:?} at {at:?}");
+        }
+    }
     cx.simulate_click(edge, Modifiers::none());
     cx.run_until_parked();
     assert_eq!(a.types(cx), "");
@@ -610,6 +612,82 @@ fn trust_child(cx: &mut TestAppContext) {
     later(cx);
     cx.simulate_keystrokes("enter");
     assert!(matches!(reply.try_recv(), Ok(Reply::TrustAndSave)));
+}
+
+/// What reaches the terminal when Enter is pressed and let go: a button that has the keyboard is pressed by that.
+fn enters(t: &Term, cx: &mut VisualTestContext) -> String {
+    t.written.lock().expect("typed").clear();
+    cx.simulate_keystrokes("enter");
+    cx.simulate_event(gpui::KeyUpEvent {
+        keystroke: gpui::Keystroke::parse("enter").expect("a key"),
+    });
+    settle(cx);
+    String::from_utf8_lossy(&t.written.lock().expect("typed")).into_owned()
+}
+
+#[test]
+fn only_the_left_button_presses_a_button_of_a_sign_in_card() {
+    in_profile(&format!("{CHILD}buttons_child"));
+}
+
+/// The right or middle button on "Trust and save" or "Send stored password", and then an Enter for the command line of
+/// the other pane: nothing is trusted or sent.
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn buttons_child(cx: &mut TestAppContext) {
+    use myxterm_sshterm::{Ask, Card, RememberOffer, Request};
+    let (ws, cx) = start(cx);
+    cx.simulate_resize(gpui::size(px(1900.0), px(900.0)));
+    cx.update(|window, _| window.activate_window());
+    let a = ssh_tab(&ws, "lab-a", cx);
+    let (_view, tx) = card_pane(&ws, &a, cx);
+    let key = myxterm_ssh::HostKey::from_openssh(KEY).expect("test key");
+    let trust = question(myxterm_ssh::PromptKind::HostKey {
+        algorithm: key.algorithm(),
+        fingerprint: key.fingerprint(),
+        authority: None,
+    });
+    let Ask::Ssh(p) = &trust else { unreachable!() };
+    let send = Ask::ConfirmRelease {
+        hop: p.hop.clone(),
+        credential: "lab ops".into(),
+        unproven: false,
+    };
+    let later = |cx: &mut VisualTestContext| {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(2));
+        cx.run_until_parked();
+    };
+    for (ask, buttons) in [
+        (trust, ["hk-save", "hk-once", "hk-cancel"].as_slice()),
+        (send, &["cr-send", "cr-type"]),
+    ] {
+        let (card, mut reply) = Card::for_test(ask, None, RememberOffer::None);
+        assert!(tx.try_send(Request::Card(card)).is_ok());
+        settle(cx);
+        later(cx);
+        for id in buttons {
+            for button in [MouseButton::Right, MouseButton::Middle] {
+                let at = bounds(id, cx).expect(id).center();
+                cx.simulate_mouse_down(at, button, Modifiers::none());
+                cx.simulate_mouse_up(at, button, Modifiers::none());
+                later(cx);
+                let got = enters(&a, cx);
+                assert!(reply.try_recv().is_err(), "{button:?} on {id}");
+                assert_eq!(got, "\r", "{button:?} on {id}");
+            }
+        }
+        // The left one does what it says; the keyboard goes back to the first pane for the next card.
+        let last = bounds(buttons[buttons.len() - 1], cx).expect("a button");
+        cx.simulate_click(last.center(), Modifiers::none());
+        assert!(reply.try_recv().is_ok());
+        in_main_window(&ws, cx, |ws, window, cx| {
+            if let Some(Tab::Terminal(t)) = ws.tabs.get_mut(tab_of(ws, &a)) {
+                t.focused = 0;
+            }
+            window.focus(&a.view.focus_handle(cx), cx);
+        });
+    }
 }
 
 #[test]
