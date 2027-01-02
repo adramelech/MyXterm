@@ -134,6 +134,27 @@ mod tests {
         l.local_addr().expect("its address").port()
     }
 
+    /// A program whose queue is full answers no connection, and still has its port.
+    #[cfg(unix)]
+    #[test]
+    fn a_program_that_is_slow_to_answer_still_has_its_port() {
+        let s = Socket::new(Domain::IPV4, Type::STREAM, None).expect("socket");
+        s.bind(&SocketAddr::from((Ipv4Addr::LOCALHOST, 0)).into())
+            .expect("bind");
+        s.listen(1).expect("listen");
+        let at = TcpListener::from(s);
+        let addr = at.local_addr().expect("its address");
+        let wait = std::time::Duration::from_millis(200);
+        let mut held = Vec::new();
+        while let Ok(c) = std::net::TcpStream::connect_timeout(&addr, wait) {
+            held.push(c);
+            assert!(held.len() < 1000, "the queue never fills");
+        }
+        assert!(!nobody_listens(addr));
+        assert!(matches!(listen(Host::V4, addr.port()), Err(Taken::InUse)));
+        drop((held, at));
+    }
+
     fn has_v6() -> bool {
         TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).is_ok()
     }

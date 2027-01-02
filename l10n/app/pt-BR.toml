@@ -2055,6 +2055,11 @@ src = 'The SSH tunnel for "{name}" is still connecting…'
 tgt = "O túnel SSH de “{name}” ainda está conectando…"
 draft = "machine"
 
+[msg.0d5d4b8753f1256b]
+src = "The connection to this host has ended."
+tgt = "A conexão com este host terminou."
+draft = "machine"
+
 [msg.0d65444659c94dbc]
 src = "This connection is not encrypted"
 tgt = "Esta conexão não é criptografada"
@@ -4605,6 +4610,12 @@ src = "Forget these texts"
 tgt = "Esquecer estes textos"
 draft = "machine"
 
+[msg.1f2a93d6d1bf9566]
+ctx = "sign-in in the browser"
+src = "OK"
+tgt = "OK"
+draft = "machine"
+
 [msg.1f349efc7acd9de2]
 src = "Everything in the folder “{folder}” is with the team. Put sessions into it to share them; nothing goes out before you press Publish."
 tgt = "Tudo na pasta “{folder}” já está com a equipe. Coloque sessões nela para compartilhá-las; nada sai antes de você pressionar Publicar."
@@ -4742,6 +4753,11 @@ src_other = "in {n} folders: {names}."
 tgt_one = "em {n} pasta: {names}."
 tgt_many = "em {n} pastas: {names}."
 tgt_other = "em {n} pastas: {names}."
+draft = "machine"
+
+[msg.1ffd1b58aa287f55]
+src = "This computer doesn't give port {port} away."
+tgt = "Este computador não permite usar a porta {port}."
 draft = "machine"
 
 [msg.2000695bec554687]
@@ -7165,6 +7181,11 @@ draft = "machine"
 [msg.2f5b6f0390279a5c]
 src = "Unlock with Touch ID, Apple Watch or your account's password."
 tgt = "Desbloqueio com Touch ID, Apple Watch ou a senha da sua conta."
+draft = "machine"
+
+[msg.2f70be41ec1250a0]
+src = "{host} allows no forwarded connections, so the sign-in can't be brought there."
+tgt = "{host} não permite conexões encaminhadas, então o login não pode ser levado até lá."
 draft = "machine"
 
 [msg.2f986dee29ad4b5d]
@@ -13133,6 +13154,11 @@ src = "CSV table"
 tgt = "tabela CSV"
 draft = "machine"
 
+[msg.57395a9a7593730a]
+src = "No port is open for a sign-in"
+tgt = "Nenhuma porta está aberta para um login"
+draft = "machine"
+
 [msg.573dd13c61b8cf84]
 src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
 tgt = "Cada aba local guarda seus próprios comandos para a tecla de seta para cima, e um espaço de trabalho ou a última sessão restaurada os traz de volta. Só em novas abas. O bash funciona de imediato, a menos que seu .bashrc defina HISTFILE; zsh e tcsh precisam de algumas linhas no arquivo de inicialização, copiadas aqui. Outros shells mantêm um único histórico. Os comandos ficam em texto simples na pasta de dados e podem conter senhas que você digitou. Shells iniciados na aba com su, sudo -E, tmux ou screen podem gravar no mesmo arquivo."
@@ -13204,6 +13230,11 @@ draft = "machine"
 ctx = "hosts page group"
 src = "Recent"
 tgt = "Recentes"
+draft = "machine"
+
+[msg.57b92f549dde031a]
+src = "Port {port} is closed again: the connection has ended."
+tgt = "A porta {port} está fechada de novo: a conexão terminou."
 draft = "machine"
 
 [msg.57bf47f7d667857d]
@@ -14088,6 +14119,11 @@ src = "{session}, then {command}"
 tgt = "{session}, depois {command}"
 draft = "machine"
 
+[msg.5d2c3d722cef3727]
+src = "Open it through {host}"
+tgt = "Abrir através de {host}"
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "As senhas salvas ficam em {store}, ou no seu arquivo de senhas criptografado, se você escolheu um; nunca em um arquivo legível. As chaves SSH privadas ficam onde você as guarda."
@@ -14425,6 +14461,11 @@ draft = "machine"
 ctx = "session field"
 src = "X11 forwarding"
 tgt = "Encaminhamento de X11"
+draft = "machine"
+
+[msg.5ffd921ceeb82293]
+src = "The browser's answer went to {host}. Port {port} is closed again."
+tgt = "A resposta do navegador foi para {host}. A porta {port} está fechada de novo."
 draft = "machine"
 
 [msg.5ffdc25979f37247]
@@ -15230,6 +15271,11 @@ src = "an edited session (not saved)"
 tgt = "uma sessão editada (não salva)"
 draft = "machine"
 
+[msg.65635b0d2fa1eb0a]
+src = "Port {port} of this computer leads to {host} until {time}"
+tgt = "A porta {port} deste computador leva a {host} até {time}"
+draft = "machine"
+
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J requer um jump host"
@@ -15654,6 +15700,11 @@ draft = "machine"
 [msg.682fc4a150771b81]
 src = "serial port: {e}"
 tgt = "porta serial: {e}"
+draft = "machine"
+
+[msg.68413d6d135c493a]
+src = "Enter: only open   ·   C: copy address   ·   Esc: cancel"
+tgt = "Enter: só abrir   ·   C: copiar endereço   ·   Esc: cancelar"
 draft = "machine"
 
 [msg.68470a8ea58a559f]
@@ -16438,6 +16489,11 @@ draft = "machine"
 [msg.6de3d61aac3e8c97]
 src = "{host}:{port} has a certificate this computer doesn't trust"
 tgt = "{host}:{port} tem um certificado em que este computador não confia"
+draft = "machine"
+
+[msg.6de5a7ed5ea54f22]
+src = "This link sends the sign-in to port {port} of the computer that runs the command. If you bring it to {host}, the command there holds the sign-in. Sign-in page: {page}"
+tgt = "Este link envia o login à porta {port} do computador que executa o comando. Se você o levar a {host}, o comando de lá terá esse login. Página de login: {page}"
 draft = "machine"
 
 [msg.6e0fe331888f2eab]
@@ -21163,6 +21219,11 @@ tgt_many = "{n} linhas deixadas de fora: {list}."
 tgt_other = "{n} linhas deixadas de fora: {list}."
 draft = "machine"
 
+[msg.8ddeb7827120874b]
+src = "Nothing answers on port {port} of {host}. If the command runs on a computer you went on to from there, MyXterm can't reach it."
+tgt = "Nada responde na porta {port} de {host}. Se o comando é executado em um computador ao qual você foi a partir dali, o MyXterm não consegue alcançá-lo."
+draft = "machine"
+
 [msg.8ddebc6a80818885]
 src = "This login has no host list, so only what you allow here keeps its password from a host. You can give it one on the Credentials page."
 tgt = "Esta credencial não tem lista de hosts: só o que você permitir aqui decide a quais hosts a senha vai. Você pode dar uma lista a ela na página Credenciais."
@@ -23127,6 +23188,11 @@ draft = "machine"
 [msg.9a94a920909a9aae]
 src = "This recording is too large to play here."
 tgt = "Esta gravação é grande demais para ser reproduzida aqui."
+draft = "machine"
+
+[msg.9a95c53d3d560d4d]
+src = "Another program on this computer uses port {port}. Close it, then open the link again."
+tgt = "Outro programa deste computador usa a porta {port}. Feche-o e abra o link de novo."
 draft = "machine"
 
 [msg.9a969814609405ab]
@@ -25633,6 +25699,11 @@ src = "Results appear here. Nothing runs until you press Run."
 tgt = "Os resultados aparecem aqui. Nada é executado até você pressionar Executar."
 draft = "machine"
 
+[msg.ab2ed1ac926e4efe]
+src = "Open it and bring the sign-in to {host}"
+tgt = "Abrir e levar o login a {host}"
+draft = "machine"
+
 [msg.ab3256c06e2659c9]
 ctx = "short month"
 src = "Dec"
@@ -26072,6 +26143,11 @@ draft = "machine"
 ctx = "agent log"
 src = "Ended without your decision"
 tgt = "Encerrado sem sua decisão"
+draft = "machine"
+
+[msg.ae18871954fcce12]
+src = "Close the sign-in port"
+tgt = "Fechar a porta de login"
 draft = "machine"
 
 [msg.ae1beb747ea78a69]
@@ -29464,6 +29540,11 @@ tgt_many = "Mais {n} envios aguardam uma resposta."
 tgt_other = "Mais {n} envios aguardam uma resposta."
 draft = "machine"
 
+[msg.c423f1f64bee07e1]
+src = "Open this address through {host}?"
+tgt = "Abrir este endereço através de {host}?"
+draft = "machine"
+
 [msg.c432105af8bd0a17]
 src = "Nothing is written yet."
 tgt = "Nada foi gravado ainda."
@@ -29712,6 +29793,11 @@ draft = "machine"
 [msg.c5a905cb77305760]
 src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}: entre a página e este cartão · Esc: cancelar"
+draft = "machine"
+
+[msg.c5c241ffa76e4a79]
+src = "This address is on {host} itself (port {port}), not on this computer."
+tgt = "Este endereço fica no próprio {host} (porta {port}), não neste computador."
 draft = "machine"
 
 [msg.c5c646f53fb6b009]
@@ -30070,6 +30156,11 @@ draft = "machine"
 [msg.c8139c11250b71c6]
 src = "The console asks for another sign-in than the server announced."
 tgt = "O console pede um login diferente do anunciado pelo servidor."
+draft = "machine"
+
+[msg.c81abb163fe55dcc]
+src = "Bring this sign-in to {host}?"
+tgt = "Levar este login a {host}?"
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -32081,6 +32172,11 @@ draft = "machine"
 [msg.d470a0d01214401d]
 src = "Credential “{label}” of session “{session}”."
 tgt = "Credencial “{label}” da sessão “{session}”."
+draft = "machine"
+
+[msg.d471838bc0f1abcd]
+src = "Only open the port: I open the link in another browser"
+tgt = "Só abrir a porta: eu abro o link em outro navegador"
 draft = "machine"
 
 [msg.d47834d4f7a0598d]
@@ -36891,6 +36987,11 @@ src = "type the characters shown"
 tgt = "digite os caracteres exibidos"
 draft = "machine"
 
+[msg.f355257b3af1fafd]
+src = "Port {port} is closed again: five minutes are over. To go on, open the link again."
+tgt = "A porta {port} está fechada de novo: os cinco minutos acabaram. Para continuar, abra o link outra vez."
+draft = "machine"
+
 [msg.f36c6c9523e1f924]
 ctx = "about row"
 src = "Updates"
@@ -37344,6 +37445,12 @@ draft = "machine"
 [msg.f6153b12858accf7]
 src = "invalid port `{v}`"
 tgt = "porta inválida `{v}`"
+draft = "machine"
+
+[msg.f615c7c16de55f54]
+ctx = "sign-in in the browser"
+src = "Stop"
+tgt = "Parar"
 draft = "machine"
 
 [msg.f618e8e94d831b35]

@@ -4302,6 +4302,7 @@ dependencies = [
  "myxterm-sessionlog",
  "myxterm-sessions",
  "myxterm-shortcut",
+ "myxterm-sign-in-back",
  "myxterm-snippets",
  "myxterm-spawn-lock",
  "myxterm-ssh",

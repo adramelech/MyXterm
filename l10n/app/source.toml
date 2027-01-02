@@ -1996,6 +1996,11 @@ kind = "plain"
 src = 'The SSH tunnel for "{name}" is still connecting…'
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.0d5d4b8753f1256b]
+kind = "plain"
+src = "The connection to this host has ended."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
+
 [msg.0d65444659c94dbc]
 kind = "safety"
 src = "This connection is not encrypted"
@@ -4502,6 +4507,12 @@ kind = "plain"
 src = "Forget these texts"
 files = ["apps/desktop/src/paste_history.rs"]
 
+[msg.1f2a93d6d1bf9566]
+kind = "button"
+ctx = "sign-in in the browser"
+src = "OK"
+files = ["apps/desktop/src/sign_in_back.rs"]
+
 [msg.1f349efc7acd9de2]
 kind = "plain"
 src = "Everything in the folder “{folder}” is with the team. Put sessions into it to share them; nothing goes out before you press Publish."
@@ -4636,6 +4647,11 @@ kind = "plain"
 src_one = "in {n} folder: {names}."
 src_other = "in {n} folders: {names}."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.1ffd1b58aa287f55]
+kind = "plain"
+src = "This computer doesn't give port {port} away."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
 
 [msg.2000695bec554687]
 kind = "plain"
@@ -7007,6 +7023,11 @@ files = ["apps/desktop/src/processes_view.rs"]
 kind = "plain"
 src = "Unlock with Touch ID, Apple Watch or your account's password."
 files = ["apps/desktop/src/app_lock.rs"]
+
+[msg.2f70be41ec1250a0]
+kind = "plain"
+src = "{host} allows no forwarded connections, so the sign-in can't be brought there."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
 
 [msg.2f986dee29ad4b5d]
 kind = "safety"
@@ -12871,6 +12892,11 @@ kind = "plain"
 src = "CSV table"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.57395a9a7593730a]
+kind = "plain"
+src = "No port is open for a sign-in"
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
+
 [msg.573dd13c61b8cf84]
 kind = "plain"
 src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
@@ -12943,6 +12969,11 @@ kind = "plain"
 ctx = "hosts page group"
 src = "Recent"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.57b92f549dde031a]
+kind = "plain"
+src = "Port {port} is closed again: the connection has ended."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
 
 [msg.57bf47f7d667857d]
 kind = "safety"
@@ -13806,6 +13837,11 @@ kind = "plain"
 src = "{session}, then {command}"
 files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/folder_sheet.rs"]
 
+[msg.5d2c3d722cef3727]
+kind = "safety"
+src = "Open it through {host}"
+files = ["apps/desktop/src/sign_in_back.rs"]
+
 [msg.5d2dc117b0181f2c]
 kind = "plain"
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
@@ -14141,6 +14177,11 @@ kind = "plain"
 ctx = "session field"
 src = "X11 forwarding"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.5ffd921ceeb82293]
+kind = "plain"
+src = "The browser's answer went to {host}. Port {port} is closed again."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
 
 [msg.5ffdc25979f37247]
 kind = "plain"
@@ -14928,6 +14969,11 @@ kind = "safety"
 src = "an edited session (not saved)"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.65635b0d2fa1eb0a]
+kind = "safety"
+src = "Port {port} of this computer leads to {host} until {time}"
+files = ["apps/desktop/src/sign_in_back.rs"]
+
 [msg.6564fd6b6d1bd626]
 kind = "plain"
 src = "-J needs a jump host"
@@ -15345,6 +15391,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "serial port: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.68413d6d135c493a]
+kind = "safety"
+src = "Enter: only open   ·   C: copy address   ·   Esc: cancel"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.68470a8ea58a559f]
 kind = "plain"
@@ -16110,6 +16161,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "safety"
 src = "{host}:{port} has a certificate this computer doesn't trust"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.6de5a7ed5ea54f22]
+kind = "safety"
+src = "This link sends the sign-in to port {port} of the computer that runs the command. If you bring it to {host}, the command there holds the sign-in. Sign-in page: {page}"
+files = ["apps/desktop/src/sign_in_back.rs"]
 
 [msg.6e0fe331888f2eab]
 kind = "plain"
@@ -20755,6 +20811,11 @@ src_one = "{n} line left out: {list}."
 src_other = "{n} lines left out: {list}."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.8ddeb7827120874b]
+kind = "plain"
+src = "Nothing answers on port {port} of {host}. If the command runs on a computer you went on to from there, MyXterm can't reach it."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
+
 [msg.8ddebc6a80818885]
 kind = "plain"
 src = "This login has no host list, so only what you allow here keeps its password from a host. You can give it one on the Credentials page."
@@ -22690,6 +22751,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "This recording is too large to play here."
 files = ["apps/desktop/src/recordings_view.rs"]
+
+[msg.9a95c53d3d560d4d]
+kind = "plain"
+src = "Another program on this computer uses port {port}. Close it, then open the link again."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
 
 [msg.9a969814609405ab]
 kind = "plain"
@@ -25143,6 +25209,11 @@ kind = "plain"
 src = "Results appear here. Nothing runs until you press Run."
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.ab2ed1ac926e4efe]
+kind = "safety"
+src = "Open it and bring the sign-in to {host}"
+files = ["apps/desktop/src/sign_in_back.rs"]
+
 [msg.ab3256c06e2659c9]
 kind = "plain"
 ctx = "short month"
@@ -25569,6 +25640,11 @@ kind = "plain"
 ctx = "agent log"
 src = "Ended without your decision"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.ae18871954fcce12]
+kind = "plain"
+src = "Close the sign-in port"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.ae1beb747ea78a69]
 kind = "safety"
@@ -28895,6 +28971,11 @@ src_one = "{n} more upload waits for an answer."
 src_other = "{n} more uploads wait for an answer."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
+[msg.c423f1f64bee07e1]
+kind = "safety"
+src = "Open this address through {host}?"
+files = ["apps/desktop/src/sign_in_back.rs"]
+
 [msg.c432105af8bd0a17]
 kind = "safety"
 src = "Nothing is written yet."
@@ -29134,6 +29215,11 @@ files = ["apps/desktop/src/nettools_scan.rs"]
 kind = "plain"
 src = "{keys}: between the page and this card · Esc: cancel"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.c5c241ffa76e4a79]
+kind = "safety"
+src = "This address is on {host} itself (port {port}), not on this computer."
+files = ["apps/desktop/src/sign_in_back.rs"]
 
 [msg.c5c646f53fb6b009]
 kind = "plain"
@@ -29488,6 +29574,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "The console asks for another sign-in than the server announced."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.c81abb163fe55dcc]
+kind = "safety"
+src = "Bring this sign-in to {host}?"
+files = ["apps/desktop/src/sign_in_back.rs"]
 
 [msg.c825b2703c35be36]
 kind = "plain"
@@ -31465,6 +31556,11 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "Credential “{label}” of session “{session}”."
 files = ["apps/desktop/src/password_change.rs"]
+
+[msg.d471838bc0f1abcd]
+kind = "safety"
+src = "Only open the port: I open the link in another browser"
+files = ["apps/desktop/src/sign_in_back.rs"]
 
 [msg.d47834d4f7a0598d]
 kind = "plain"
@@ -36182,6 +36278,11 @@ kind = "plain"
 src = "type the characters shown"
 files = ["apps/desktop/src/auth_card/authority.rs", "apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/cert_replace.rs", "apps/desktop/src/keys_view.rs"]
 
+[msg.f355257b3af1fafd]
+kind = "plain"
+src = "Port {port} is closed again: five minutes are over. To go on, open the link again."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
+
 [msg.f36c6c9523e1f924]
 kind = "plain"
 ctx = "about row"
@@ -36624,6 +36725,12 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "plain"
 src = "invalid port `{v}`"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.f615c7c16de55f54]
+kind = "button"
+ctx = "sign-in in the browser"
+src = "Stop"
+files = ["apps/desktop/src/sign_in_back.rs"]
 
 [msg.f618e8e94d831b35]
 kind = "plain"

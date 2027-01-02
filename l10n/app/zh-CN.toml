@@ -2005,6 +2005,11 @@ src = 'The SSH tunnel for "{name}" is still connecting…'
 tgt = "“{name}”的 SSH 隧道仍在连接…"
 draft = "machine"
 
+[msg.0d5d4b8753f1256b]
+src = "The connection to this host has ended."
+tgt = "与此主机的连接已结束。"
+draft = "machine"
+
 [msg.0d65444659c94dbc]
 src = "This connection is not encrypted"
 tgt = "此连接未加密"
@@ -4511,6 +4516,12 @@ src = "Forget these texts"
 tgt = "清除这些文本"
 draft = "machine"
 
+[msg.1f2a93d6d1bf9566]
+ctx = "sign-in in the browser"
+src = "OK"
+tgt = "确定"
+draft = "machine"
+
 [msg.1f349efc7acd9de2]
 src = "Everything in the folder “{folder}” is with the team. Put sessions into it to share them; nothing goes out before you press Publish."
 tgt = "文件夹“{folder}”中的所有内容都已在团队中。将会话放入其中即可共享；在您点击“发布”之前，不会发出任何内容。"
@@ -4644,6 +4655,11 @@ draft = "machine"
 src_one = "in {n} folder: {names}."
 src_other = "in {n} folders: {names}."
 tgt_other = "在 {n} 个文件夹中：{names}。"
+draft = "machine"
+
+[msg.1ffd1b58aa287f55]
+src = "This computer doesn't give port {port} away."
+tgt = "此电脑不允许使用端口 {port}。"
 draft = "machine"
 
 [msg.2000695bec554687]
@@ -7013,6 +7029,11 @@ draft = "machine"
 [msg.2f5b6f0390279a5c]
 src = "Unlock with Touch ID, Apple Watch or your account's password."
 tgt = "使用 Touch ID、Apple Watch 或账户密码解锁。"
+draft = "machine"
+
+[msg.2f70be41ec1250a0]
+src = "{host} allows no forwarded connections, so the sign-in can't be brought there."
+tgt = "{host} 不允许转发连接，因此无法把登录带到那里。"
 draft = "machine"
 
 [msg.2f986dee29ad4b5d]
@@ -12877,6 +12898,11 @@ src = "CSV table"
 tgt = "CSV 表格"
 draft = "machine"
 
+[msg.57395a9a7593730a]
+src = "No port is open for a sign-in"
+tgt = "没有为登录打开的端口"
+draft = "machine"
+
 [msg.573dd13c61b8cf84]
 src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
 tgt = "每个本地标签页为上箭头键保留自己的命令，工作区或恢复的上次会话会将其带回。仅对新标签页生效。bash 可直接使用，除非您的 .bashrc 设置了 HISTFILE；zsh 和 tcsh 需要在启动文件中加入几行配置，可在此复制。其他 shell 仍使用同一份历史。命令以明文保存在数据文件夹中，可能包含您输入过的密码。在标签页中通过 su、sudo -E、tmux 或 screen 启动的 shell 可能写入同一文件。"
@@ -12948,6 +12974,11 @@ draft = "machine"
 ctx = "hosts page group"
 src = "Recent"
 tgt = "最近"
+draft = "machine"
+
+[msg.57b92f549dde031a]
+src = "Port {port} is closed again: the connection has ended."
+tgt = "端口 {port} 已重新关闭：连接已结束。"
 draft = "machine"
 
 [msg.57bf47f7d667857d]
@@ -13812,6 +13843,11 @@ src = "{session}, then {command}"
 tgt = "{session}，然后 {command}"
 draft = "machine"
 
+[msg.5d2c3d722cef3727]
+src = "Open it through {host}"
+tgt = "通过 {host} 打开"
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "已保存的密码在 {store} 中，或在您选择的加密密码文件中；绝不会放在可读文件里。SSH 私钥留在您存放的位置。"
@@ -14145,6 +14181,11 @@ draft = "machine"
 ctx = "session field"
 src = "X11 forwarding"
 tgt = "X11 转发"
+draft = "machine"
+
+[msg.5ffd921ceeb82293]
+src = "The browser's answer went to {host}. Port {port} is closed again."
+tgt = "浏览器的应答已送达 {host}。端口 {port} 已重新关闭。"
 draft = "machine"
 
 [msg.5ffdc25979f37247]
@@ -14932,6 +14973,11 @@ src = "an edited session (not saved)"
 tgt = "一个已编辑的会话（未保存）"
 draft = "machine"
 
+[msg.65635b0d2fa1eb0a]
+src = "Port {port} of this computer leads to {host} until {time}"
+tgt = "此电脑的端口 {port} 通向 {host}，直到 {time}"
+draft = "machine"
+
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J 需要一个跳板机"
@@ -15348,6 +15394,11 @@ draft = "machine"
 [msg.682fc4a150771b81]
 src = "serial port: {e}"
 tgt = "串口：{e}"
+draft = "machine"
+
+[msg.68413d6d135c493a]
+src = "Enter: only open   ·   C: copy address   ·   Esc: cancel"
+tgt = "Enter：仅打开   ·   C：复制地址   ·   Esc：取消"
 draft = "machine"
 
 [msg.68470a8ea58a559f]
@@ -16112,6 +16163,11 @@ draft = "machine"
 [msg.6de3d61aac3e8c97]
 src = "{host}:{port} has a certificate this computer doesn't trust"
 tgt = "{host}:{port} 的证书不受此计算机信任"
+draft = "machine"
+
+[msg.6de5a7ed5ea54f22]
+src = "This link sends the sign-in to port {port} of the computer that runs the command. If you bring it to {host}, the command there holds the sign-in. Sign-in page: {page}"
+tgt = "此链接会把登录发送到运行该命令的电脑的端口 {port}。如果您把它带到 {host}，那里的命令将拥有此登录。登录页面：{page}"
 draft = "machine"
 
 [msg.6e0fe331888f2eab]
@@ -20753,6 +20809,11 @@ src_other = "{n} lines left out: {list}."
 tgt_other = "已跳过 {n} 行：{list}。"
 draft = "machine"
 
+[msg.8ddeb7827120874b]
+src = "Nothing answers on port {port} of {host}. If the command runs on a computer you went on to from there, MyXterm can't reach it."
+tgt = "{host} 的端口 {port} 没有应答。如果命令运行在您从那里继续登录的另一台电脑上，MyXterm 无法连接到它。"
+draft = "machine"
+
 [msg.8ddebc6a80818885]
 src = "This login has no host list, so only what you allow here keeps its password from a host. You can give it one on the Credentials page."
 tgt = "此凭据没有主机列表，因此只有您在此处允许的内容决定其密码会发送到哪些主机。您可以在“凭据”页面为其设置列表。"
@@ -22687,6 +22748,11 @@ draft = "machine"
 [msg.9a94a920909a9aae]
 src = "This recording is too large to play here."
 tgt = "此录像过大，无法在此播放。"
+draft = "machine"
+
+[msg.9a95c53d3d560d4d]
+src = "Another program on this computer uses port {port}. Close it, then open the link again."
+tgt = "此电脑上的另一个程序正在使用端口 {port}。请关闭该程序，然后重新打开链接。"
 draft = "machine"
 
 [msg.9a969814609405ab]
@@ -25141,6 +25207,11 @@ src = "Results appear here. Nothing runs until you press Run."
 tgt = "结果将显示在这里。按下“运行”之前不会执行任何操作。"
 draft = "machine"
 
+[msg.ab2ed1ac926e4efe]
+src = "Open it and bring the sign-in to {host}"
+tgt = "打开，并把登录带到 {host}"
+draft = "machine"
+
 [msg.ab3256c06e2659c9]
 ctx = "short month"
 src = "Dec"
@@ -25566,6 +25637,11 @@ draft = "machine"
 ctx = "agent log"
 src = "Ended without your decision"
 tgt = "未经你决定即已结束"
+draft = "machine"
+
+[msg.ae18871954fcce12]
+src = "Close the sign-in port"
+tgt = "关闭登录端口"
 draft = "machine"
 
 [msg.ae1beb747ea78a69]
@@ -28892,6 +28968,11 @@ src_other = "{n} more uploads wait for an answer."
 tgt_other = "另有 {n} 个上传正在等待回答。"
 draft = "machine"
 
+[msg.c423f1f64bee07e1]
+src = "Open this address through {host}?"
+tgt = "通过 {host} 打开此地址？"
+draft = "machine"
+
 [msg.c432105af8bd0a17]
 src = "Nothing is written yet."
 tgt = "尚未写入任何内容。"
@@ -29130,6 +29211,11 @@ draft = "machine"
 [msg.c5a905cb77305760]
 src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}：在页面与此卡片之间切换 · Esc：取消"
+draft = "machine"
+
+[msg.c5c241ffa76e4a79]
+src = "This address is on {host} itself (port {port}), not on this computer."
+tgt = "此地址位于 {host} 本身（端口 {port}），而不在此电脑上。"
 draft = "machine"
 
 [msg.c5c646f53fb6b009]
@@ -29484,6 +29570,11 @@ draft = "machine"
 [msg.c8139c11250b71c6]
 src = "The console asks for another sign-in than the server announced."
 tgt = "控制台要求的登录方式与服务器所声明的不同。"
+draft = "machine"
+
+[msg.c81abb163fe55dcc]
+src = "Bring this sign-in to {host}?"
+tgt = "把此登录带到 {host}？"
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -31461,6 +31552,11 @@ draft = "machine"
 [msg.d470a0d01214401d]
 src = "Credential “{label}” of session “{session}”."
 tgt = "会话“{session}”的凭据“{label}”。"
+draft = "machine"
+
+[msg.d471838bc0f1abcd]
+src = "Only open the port: I open the link in another browser"
+tgt = "仅打开端口：我在另一个浏览器中打开链接"
 draft = "machine"
 
 [msg.d47834d4f7a0598d]
@@ -36177,6 +36273,11 @@ src = "type the characters shown"
 tgt = "请键入所示字符"
 draft = "machine"
 
+[msg.f355257b3af1fafd]
+src = "Port {port} is closed again: five minutes are over. To go on, open the link again."
+tgt = "端口 {port} 已重新关闭：五分钟已到。如需继续，请重新打开链接。"
+draft = "machine"
+
 [msg.f36c6c9523e1f924]
 ctx = "about row"
 src = "Updates"
@@ -36618,6 +36719,12 @@ draft = "machine"
 [msg.f6153b12858accf7]
 src = "invalid port `{v}`"
 tgt = "端口 `{v}` 无效"
+draft = "machine"
+
+[msg.f615c7c16de55f54]
+ctx = "sign-in in the browser"
+src = "Stop"
+tgt = "停止"
 draft = "machine"
 
 [msg.f618e8e94d831b35]

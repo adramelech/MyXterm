@@ -63,6 +63,8 @@ pub(crate) use pane_record::RecordTo;
 mod paste_upload;
 #[path = "replay_view.rs"]
 pub(crate) mod replay_view;
+#[path = "sign_in_back.rs"]
+pub(crate) mod sign_in_back;
 #[path = "slow_paste.rs"]
 mod slow_paste;
 #[path = "suggest_view.rs"]
@@ -577,6 +579,12 @@ pub enum TerminalEvent {
         myxterm_terminal::address::Address,
         myxterm_terminal::address::How,
     ),
+    /// The card of a link is up whose answer goes to a port of the server (SSH-113).
+    LinkWaits,
+    /// Pressed on that card.
+    BringBack(sign_in_back::Bring),
+    /// Stop on the plate of the open port.
+    BackStop,
     /// TERM-125: the user ran this command line here (echo-checked; see `cmd_history`). The workspace records it.
     /// `here`: the host it belongs to, when that is sure (TERM-147).
     Command {
@@ -731,6 +739,8 @@ pub struct TerminalView {
     hover_link: Option<LinkHit>,
     /// A link waiting for the user's decision (confirm / copy first / refused), shown as a card.
     link_card: Option<LinkCard>,
+    /// A port of this computer leads to this pane's host (SSH-113).
+    back_plate: Option<sign_in_back::Plate>,
     /// Keyboard access to the links on screen: the list and the focused one (TERM-008 acceptance 1).
     link_focus: Option<(Vec<LinkHit>, usize)>,
     /// The cell the pointer is on, so the hovered link is re-read when output changes it (R2 N2).
@@ -1426,6 +1436,8 @@ struct LinkCard {
     /// The text it was drawn under.
     text: String,
     action: LinkAction,
+    /// A command on the server waits for what the link brings (SSH-113).
+    back: Option<sign_in_back::Offer>,
 }
 
 /// A session that ends this soon after Ctrl+D or `exit` was ended by the user.
@@ -1618,6 +1630,7 @@ impl TerminalView {
             openssh_changed: false,
             hover_link: None,
             link_card: None,
+            back_plate: None,
             link_focus: None,
             hover_cell: None,
             link_armed_at: None,
@@ -3493,6 +3506,7 @@ impl TerminalView {
     /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
     fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
         self.bar_guard.typed(std::time::Instant::now());
+        self.back_read();
         if self.tmux_holds() || crate::held_key::rests(cx) {
             return;
         }
@@ -4308,22 +4322,18 @@ impl TerminalView {
             }
             // The whole line where long lines aren't wrapped (TERM-146): an address the pane's edge cuts is never
             // opened cut.
-            let line = self.session.long_line_at(col, row).or_else(|| {
-                let mut snap = self.session.snapshot(&self.palette);
-                let line = snap.lines.get_mut(usize::from(row))?;
-                Some((std::mem::take(&mut line.text), usize::from(col)))
-            });
+            // Nor is one that the terminal wrapped.
+            let (line, cut) = match self.session.long_line_at(col, row) {
+                Some(line) => (Some(line), false),
+                None => {
+                    let w = self.session.wrapped_line_at(col, row);
+                    let cut = w.as_ref().is_some_and(|w| w.cut);
+                    (w.map(|w| (w.text, w.col)), cut)
+                }
+            };
             if let Some(url) = line.as_ref().and_then(|(text, col)| url_at(text, *col)) {
-                // The usual link card first (S3.08): Enter opens, C copies, Esc cancels. Never opened by the click.
-                let local = matches!(self.identity, Identity::Local { .. });
-                let host = gethostname::gethostname().to_string_lossy().into_owned();
-                self.link_card = Some(LinkCard {
-                    action: myxterm_terminal::links::decide_plain(&url, local, &host),
-                    text: url.clone(),
-                    uri: url,
-                });
-                self.link_armed_at = Some(std::time::Instant::now());
-                cx.notify();
+                let ends = line.as_ref().is_some_and(|(text, _)| text.ends_with(&url));
+                self.plain_link(url, cut && ends, cx);
                 return;
             }
             // A host address (TERM-107, TERM-151): its card offers the ways to open it. The text is untrusted, so the
@@ -4335,6 +4345,7 @@ impl TerminalView {
                     text: host.clone(),
                     uri: host,
                     action: LinkAction::Address(address),
+                    back: None,
                 });
                 self.link_armed_at = Some(std::time::Instant::now());
                 cx.notify();
@@ -4761,19 +4772,57 @@ impl TerminalView {
         true
     }
 
+    /// An address in the text was clicked: the usual link card first (S3.08). Enter opens, C copies, Esc cancels; never
+    /// opened by the click. `cut`: it may go on where nobody can see it.
+    fn plain_link(&mut self, url: String, cut: bool, cx: &mut Context<Self>) {
+        let local = matches!(self.identity, Identity::Local { .. });
+        let host = gethostname::gethostname().to_string_lossy().into_owned();
+        let action = myxterm_terminal::links::decide_plain(&url, local, &host);
+        // The port may be missing its last digits (SSH-113, review M1).
+        let back = self.offer(&url, &action).filter(|_| !cut);
+        self.link_card = Some(LinkCard {
+            action,
+            text: url.clone(),
+            uri: url,
+            back,
+        });
+        self.link_armed_at = Some(std::time::Instant::now());
+        self.offer_shown(cx);
+        cx.notify();
+    }
+
     /// A deliberate activation (⌘/Ctrl-click, or Enter on a focused link). Remote output alone never gets here.
     fn activate_link(&mut self, hit: LinkHit, cx: &mut Context<Self>) {
         let local = matches!(self.identity, Identity::Local { .. });
         let host = gethostname::gethostname().to_string_lossy().into_owned();
-        match myxterm_terminal::links::decide(&hit.uri, &hit.text, local, &host) {
-            LinkAction::Open => cx.open_url(&hit.uri),
+        let action = myxterm_terminal::links::decide(&hit.uri, &hit.text, local, &host);
+        let back = self.offer(&hit.uri, &action);
+        self.marked_link(hit.uri, hit.text, action, back, cx);
+    }
+
+    /// What a click on a link does that the program marked: it opens, or a card asks first.
+    fn marked_link(
+        &mut self,
+        uri: String,
+        text: String,
+        action: LinkAction,
+        back: Option<sign_in_back::Offer>,
+        cx: &mut Context<Self>,
+    ) {
+        match action {
+            LinkAction::Open if back.is_none() => cx.open_url(&uri),
             action => {
                 self.link_card = Some(LinkCard {
-                    uri: hit.uri,
-                    text: hit.text,
-                    action,
+                    uri,
+                    text,
+                    action: match action {
+                        LinkAction::Open => LinkAction::Confirm(Why::PlainText),
+                        action => action,
+                    },
+                    back,
                 });
                 self.link_armed_at = Some(std::time::Instant::now());
+                self.offer_shown(cx);
             }
         }
         cx.notify();
@@ -4869,6 +4918,10 @@ impl TerminalView {
             if plain {
                 self.open_address(how, cx);
             }
+            return;
+        }
+        if matches!(key, "b" | "n") && plain && self.offered().is_some() {
+            self.bring_back(key == "b", cx);
             return;
         }
         if let Some(card) = &self.link_card {
@@ -7450,6 +7503,19 @@ impl TerminalView {
                 .to_ascii_lowercase();
             // Link cards are safety text: a reviewed translation or English, with the key names inside each message.
             match &card.action {
+                    LinkAction::Confirm(_) if let Some(wait) = self.offered() => {
+                        let (title, body) = self.offer_words(wait);
+                        (
+                            title,
+                            body,
+                            Some(card.uri.clone()),
+                            myxterm_l10n::tr!(
+                                safety,
+                                "Enter: only open   ·   C: copy address   ·   Esc: cancel"
+                            )
+                            .into(),
+                        )
+                    }
                     LinkAction::Confirm(why) => (
                         match why {
                             Why::Scheme => {
@@ -7597,6 +7663,9 @@ impl TerminalView {
             });
         let preview = match self.link_card.as_ref().map(|c| &c.action) {
             Some(LinkAction::Address(a)) => Some(self.address_choices(a, cx).into_any_element()),
+            Some(LinkAction::Confirm(_)) if let Some(wait) = self.offered() => {
+                Some(self.offer_rows(wait, cx).into_any_element())
+            }
             _ => preview.map(IntoElement::into_any_element),
         };
         let editing = self
@@ -8175,6 +8244,7 @@ impl Render for TerminalView {
                         .size_full(),
                     )
                     .children(self.bell_edge())
+                    .when_some(self.back_overlay(cx), |d, o| d.child(o))
                     .when_some(self.overlay(cx), |d, o| d.child(o))
                     .when_some(self.zmodem_overlay(cx), |d, o| d.child(o))
                     .when_some(self.upload_overlay(cx), |d, o| d.child(o))

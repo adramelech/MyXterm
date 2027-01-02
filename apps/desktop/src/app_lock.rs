@@ -576,11 +576,17 @@ impl Workspace {
         // Both: a system may tell only one of them in time.
         let ws = cx.weak_entity();
         let slept = cx.on_system_sleep(move |cx| {
-            let _ = ws.update(cx, |ws, cx| ws.lock_auto(Why::Sleep, cx));
+            let _ = ws.update(cx, |ws, cx| {
+                ws.back_end(cx);
+                ws.lock_auto(Why::Sleep, cx)
+            });
         });
         let ws = cx.weak_entity();
         let woke = cx.on_system_wake(move |cx| {
-            let _ = ws.update(cx, |ws, cx| ws.lock_auto(Why::Sleep, cx));
+            let _ = ws.update(cx, |ws, cx| {
+                ws.back_end(cx);
+                ws.lock_auto(Why::Sleep, cx)
+            });
         });
         self._subs.extend([keys, slept, woke]);
         let on = match (self.lock.minutes, self.lock_minutes()) {
@@ -791,6 +797,7 @@ impl Workspace {
         // A row of Settings that waits for a key would take the next one, from behind the card.
         self.keys_stop(cx);
         self.drop_listen_stop(cx);
+        self.back_end(cx);
         for t in &self.tabs {
             if let Tab::Rdp(v) = t {
                 let v = v.downgrade();

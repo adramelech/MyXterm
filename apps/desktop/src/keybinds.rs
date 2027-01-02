@@ -199,6 +199,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("tailnet", "a-tailnet", [], [], TailnetDevices),
         def!("virt", "a-virt", [], [], VirtualMachines),
         def!("connection-details", "a-conn-details", [], [], ConnectionDetails),
+        def!("sign-in-back-stop", "a-back-stop", [], [], SignInBackStop),
         def!("terminal-colours", "a-term-scheme", [], [], TerminalColours),
         // View menu. Issue #337: the platforms' own full-screen keys. F11 is the one F-key an app takes off macOS
         // (Windows Terminal, GNOME Terminal, MobaXterm, browsers): full-screen programs in a terminal don't use it.

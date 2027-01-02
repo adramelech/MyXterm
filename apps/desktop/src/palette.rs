@@ -1375,6 +1375,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!(ctx = "command and its list", "Connection details"),
             ConnectionDetails
         ),
+        p!(
+            "a-back-stop",
+            TOOLS,
+            "link",
+            tr!("Close the sign-in port"),
+            SignInBackStop
+        ),
         // MON-001: palette only (Tools is at its 12-row cap); View > Commands and host monitor shows the same panel.
         p!(
             "a-monitor-panel",

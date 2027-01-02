@@ -331,6 +331,9 @@ impl Workspace {
                 | TerminalEvent::MultiInputPress(_)
                 | TerminalEvent::ConnectTo(_)
                 | TerminalEvent::OpenAddress(..)
+                | TerminalEvent::LinkWaits
+                | TerminalEvent::BringBack(_)
+                | TerminalEvent::BackStop
                 | TerminalEvent::Command { .. } => {}
             },
         );

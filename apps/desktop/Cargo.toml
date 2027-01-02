@@ -100,6 +100,8 @@ myxterm-mcp = { path = "../../crates/mcp", optional = true }
 myxterm-agent-policy = { path = "../../crates/agent-policy", optional = true }
 myxterm-agent-service = { path = "../../crates/agent-service", optional = true }
 myxterm-sshterm = { path = "../../crates/sshterm" }
+# A sign-in in the browser back to a command on the server (SSH-113).
+myxterm-sign-in-back = { path = "../../crates/sign-in-back" }
 # Run on N hosts (AUTO-002): plan, flow, runner, audit.
 myxterm-runon = { path = "../../crates/runon" }
 # Sync of sessions through a folder (SYNC-001): merge, waiting list, files.

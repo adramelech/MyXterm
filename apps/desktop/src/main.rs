@@ -322,6 +322,8 @@ actions!(
         TailnetDevices,
         VirtualMachines,
         ConnectionDetails,
+        // SSH-113: closes the port that a sign-in in the browser comes back by.
+        SignInBackStop,
         TerminalColours,
         FocusNextControl,
         FocusPrevControl,

@@ -129,6 +129,8 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+#[path = "sign_in_back_ws.rs"]
+mod sign_in_back_ws;
 #[path = "tray_view.rs"]
 pub(crate) mod tray_view;
 use crate::help_view::HelpAt;
@@ -1481,6 +1483,7 @@ pub struct Workspace {
     /// The main window: hub callbacks run there, never in whichever window drew the hub last (issue #342, M1).
     main: gpui::AnyWindowHandle,
     _subs: Vec<Subscription>,
+    sign_in_back: sign_in_back_ws::SignInBack,
 }
 
 /// The local shell command for a new local tab, starting in `dir` (home when `None`).
@@ -2180,6 +2183,7 @@ impl Workspace {
             shut_down: false,
             main: Self::main_window(window),
             _subs: Vec::new(),
+            sign_in_back: Default::default(),
         };
         // Issue #212: the window comes back where it was (written once it has been still for a moment, and at quit).
         let sub = cx.observe_window_bounds(window, |ws, window, cx| {
@@ -3902,6 +3906,7 @@ impl Workspace {
                     ws.note_signed_in(view, cx);
                     ws.note_last_of(view, cx);
                     if matches!(ev, TerminalEvent::Exited) {
+                        ws.back_end_of(view.entity_id(), cx);
                         ws.auto_exited(view, cx);
                     }
                     ws.refresh_members_of(view, cx);
@@ -3998,6 +4003,9 @@ impl Workspace {
                     ws.follow_pane_focus(view, window, cx);
                     ws.open_address(a, *how, window, cx);
                 }
+                TerminalEvent::LinkWaits => ws.link_waits(view, cx),
+                TerminalEvent::BringBack(what) => ws.bring_back(view, what, cx),
+                TerminalEvent::BackStop => ws.back_end_of(view.entity_id(), cx),
                 TerminalEvent::Command { text, here } => {
                     let (source, label, prod) = ws.history_source(view, cx);
                     crate::cmd_history::record(text, source, label, prod, here.clone(), cx);
@@ -9554,6 +9562,7 @@ impl Workspace {
                 cx,
                 |ws, _: &ConnectionDetails, window, cx| ws.open_conn_details(window, cx),
             ))
+            .on_action(cx.listener(|ws, _: &SignInBackStop, _, cx| ws.back_stop(cx)))
             .on_action(Self::unasked(cx, |ws, _: &HostContainers, window, cx| {
                 ws.open_containers(window, cx)
             }))

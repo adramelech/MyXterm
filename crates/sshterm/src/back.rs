@@ -79,6 +79,13 @@ mod system {
         pub port: u16,
     }
 
+    impl ThroughMaster {
+        /// Whether the tab's connection is there for others. Starts `ssh -O check`, which asks nobody.
+        pub fn there(&self) -> bool {
+            self.ssh.master().is_some()
+        }
+    }
+
     impl Open for ThroughMaster {
         fn open(&self) -> Coming<Result<Box<dyn Stream>, Refused>> {
             let (ssh, to) = (self.ssh.clone(), place(&self.host, self.port));
