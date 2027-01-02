@@ -2877,7 +2877,9 @@ tile), crates/keysym, crates/screen (Windows: Desktop Duplication, GDI, SendInpu
 engines/screen-engine (the helper: the door on 127.0.0.1, guests, control, release of keys), crates/screen-share (pipe, who is in, who has
 control), crates/window-guard (MyXterm's own windows out of the picture and switched off), apps/desktop/src/share_*.rs (page, bar, order of
 the steps). Tests in the crates, also against MyXterm's own VNC client; fuzz targets in crates/rfb-server/fuzz.
-The page is there only on Windows and only with the helper's file beside the program; no package has that file yet.
+Linux with X11 (written 2027-01-02, never run on a desktop): crates/screen/src/x11.rs (DAMAGE, GetImage, XTEST, X-Resource, logind),
+crates/window-guard/src/x11.rs. Not for Wayland.
+The page is there only on these two and only with the helper's file beside the program; no package has that file yet.
 The question at the door names the program on this computer that the connection comes from (a hint, no proof).
 1. A guest sees nothing before a press on **Only look**; every password is for one guest. Tests: tests/helper.rs, share_screen_tests.rs.
 2. Control is a second press; before the helper hears of it every monitor has a bar and MyXterm takes no input. Tests: share_screen_tests.rs.
@@ -2889,7 +2891,8 @@ The question at the door names the program on this computer that the connection 
    another_monitor_with_the_same_number.
 6. AI agents are refused while a guest has control. Test: every_call_is_refused_while_a_guest_controls_this_computer.
 7. The helper ends by itself when MyXterm is killed, and lets go of the keys. Tests: tests/parent_killed.rs (Windows).
-Open: a run of the whole on Windows, X11, through a server, real VNC programs, the hand tests of the security review, a virus scan of the helper.
+8. Locking MyXterm (APP-110) takes control back. Tests: the_app_lock_takes_control_back, behind_the_app_lock_nobody_comes_in.
+Open: a run of the whole on Windows, the Xvfb tests in CI and a run on real X11 desktops, through a server, real VNC programs, the hand tests of the security review, a virus scan of the helper.
 '''
 
 [[feature]]

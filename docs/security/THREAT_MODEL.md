@@ -349,7 +349,7 @@ the same as above; the sandbox adds a wall around it, and the folders the user p
 
 ### 5.12 AT1, AT2, AT7: this computer's screen shared over VNC (SRV-102)
 
-The only place where MyXterm lets somebody else act on the user's computer. Windows only. **No package holds the helper
+The only place where MyXterm lets somebody else act on the user's computer. Windows, and Linux with an X server. **No package holds the helper
 yet**, and without its file the page isn't offered. The door is on 127.0.0.1 and nowhere else; whoever comes from far away
 comes through a tunnel that the user started outside of MyXterm. What is protected: the screen, the keyboard and mouse,
 and everything they reach (saved passwords, open production sessions). The guest is the attacker, or whoever took a real
@@ -365,6 +365,7 @@ guest's place.
 | V-6 | S | The name of the program at the door misleads. | Plain letters only, 32 at most, in quotation marks and called a hint. No name when two programs have the same end, or when the process is younger than the connection (its number was given out again). | **tested** (`who.rs`, `a_program_has_a_plain_name`). A guest from far away can't choose it, a program on this computer can: it may simply be called `ssh.exe`. For a program with higher rights Windows doesn't tell the age, and the name is shown. Accepted: it is no part of the decision who gets in. |
 | V-7 | D, T | The app or the helper dies while the guest holds keys down. | The helper lets go and ends when the app's pipe ends, 4 s after the app's process in any case. If the helper dies, a second one lets go before the app's windows take input again. | **tested** (`parent_killed.rs`, `a_helper_that_only_lets_go`), **lab** for the killed app. If the second one fails, a sentence asks the user to press the keys once. |
 | V-8 | E, D | Bytes of a guest attack the helper. | No unsafe code but the calls of the system; every size bounded; a memory limit and no right to start programs; it runs with the user's own rights. | **tested**; fuzz targets in `crates/rfb-server/fuzz`. The helper isn't sandboxed further: it must see the screen and press keys. |
+| V-9 | I, E | X11 has no means against programs of the same session: no window can be kept out of a picture, no input is marked as made up, a lock screen is an ordinary window. | The helper asks the server which windows belong to MyXterm's processes, paints their whole frames grey, and throws a picture away when a window moved meanwhile. With a compositor, which draws later, a window's old place stays grey for 0.6 s, and the whole picture when one comes or goes. Input is asked about before each event. Locked: logind, or a window over the whole monitor while the keyboard is held. Where the server can't tell whose windows they are (sandbox, forwarded display), or on Wayland, nothing starts. | Tests on Xvfb in CI are written, **not run yet**. Residual: a guest with control can start a program that reads keys or draws over the bar, and can answer a question for administrator rights; between the look and the event another window can come up. A locker that neither tells logind nor holds the keyboard isn't known. Small copies of windows that a desktop draws itself (Alt+Tab, overview) are not covered: **open**, before any package offers this on Linux. |
 
 ## 6. Top residual risks
 

@@ -1,6 +1,6 @@
 # Share this computer's screen
 
-**Windows only. No released version has it yet.**
+**Windows, and Linux with X11. No released version has it yet.** Not on macOS, and not on Linux with Wayland.
 
 Somebody you know sees one of your monitors in a VNC program, and may use your mouse and keyboard if you allow it.
 **Network tools > Servers > This screen**.
@@ -26,7 +26,7 @@ proves nothing: any program can have any name. Spaces and unusual letters in it 
 | `ssh.exe`, `sshd.exe`, `sshd-session.exe` | A tunnel. The guest is somewhere else. |
 | `svchost.exe`, `wslrelay.exe` | A part of Windows that passes connections on (port forwarding, WSL). **The guest is somewhere else, it isn't Windows itself.** |
 | A VNC program | Somebody on this computer. |
-| No name | Windows didn't tell. |
+| No name | The system didn't tell. On Linux that is usual for programs of other users, such as an SSH server. |
 
 If you don't know the name, or didn't expect a tunnel, press **No**.
 
@@ -63,10 +63,28 @@ screen that you didn't think of.
 
 - A guest sees the monitor you chose, and never another one. If you unplug it, sharing ends.
 - Not in the picture: MyXterm's own windows, Windows' own questions (administrator rights), the lock screen.
+- On Linux, MyXterm's windows are grey areas in the picture, also where another window lies over them. The whole picture turns grey for a
+  moment when one of them opens or closes.
 - A guest with control can do everything you can do on this computer. That includes saved passwords in other programs and
   every server you can reach.
 - While a guest has control, MyXterm takes no input, starts nothing, and refuses AI agents.
 - After a guest had control, treat the computer as one that somebody else has used.
+
+- If you lock MyXterm (**Lock now**), a guest goes on looking, but control ends at once. Nobody can be let in or get
+  control until you unlock it.
+
+## Linux with X11
+
+- It works only in an X11 session ("Xorg" on the sign-in page). In a Wayland session the page isn't there.
+- The monitor that is shared is always the first one (the primary one of your desktop's settings).
+- Not in a sandbox (Flatpak, Snap), and not over `ssh -X`: there MyXterm can't tell which windows are its own, so it
+  shares nothing.
+- **Any program in your X11 session can read the keyboard and draw over the bar.** That is how X11 works, and a guest with
+  control can start programs. Windows protects you better here.
+- **Lock screens** are known by what the desktop says (GNOME, KDE Plasma, Cinnamon, Xfce and others that tell systemd),
+  and by a window over the whole monitor that keeps the keyboard for itself (`i3lock`, `xscreensaver`). Try yours once
+  before you rely on it.
+- Questions for administrator rights are ordinary windows on Linux. **A guest sees them and can answer them.**
 
 ## Earlier sharing
 
@@ -83,7 +101,8 @@ the guest.
 - MyXterm can't be started a second time meanwhile, whatever its version or folder. Windows then shows a message that says
   why. If you see it and no other MyXterm is open, one of them hangs: end `myxterm.exe` in Task Manager, or sign out and
   in again. An older version that doesn't know
-  this rule turns the picture grey and ends control until you close it.
+  this rule turns the picture grey and ends control until you close it. On Linux no message comes from the system: the MyXterm
+  that shares the screen tells you, and a start in a terminal prints one line.
 - A copy of MyXterm whose program file you renamed is another program for MyXterm. Close it yourself.
 - Tabs with windows of programs on servers (X11) must be closed first.
 
