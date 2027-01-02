@@ -1552,7 +1552,7 @@ fn with_off(
 #[cfg(test)]
 fn forward_within(tx: &mpsc::Sender<Command>, c: Command, stall: Duration) -> bool {
     let retry = myxterm_helper::TIMING.retry;
-    let wait = &mut std::thread::sleep;
+    let wait = &mut myxterm_helper::sleep;
     myxterm_helper::offer_within(&mut offer_to(tx.clone()), c, stall, retry, wait).is_ok()
 }
 

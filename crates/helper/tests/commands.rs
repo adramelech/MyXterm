@@ -4,7 +4,7 @@ use std::io::Cursor;
 use std::time::{Duration, Instant};
 
 use myxterm_helper::{
-    End, Offer, Timing, disconnecting, offer_within, read_frame, serve, superseded,
+    End, Offer, Timing, disconnecting, offer_within, read_frame, serve, sleep, superseded,
 };
 use myxterm_remote_display::pipe::DecodeError;
 use zeroize::Zeroizing;
@@ -114,10 +114,54 @@ fn a_closed_queue_ends_reading() {
     assert_eq!(end, End::Gone);
 }
 
+/// How a queue that never has room is given up when each wait for `retry` takes `took`: the tries, and what was asked for.
+fn never_room(stall: Duration, retry: Duration, took: Duration) -> (usize, Vec<Duration>) {
+    let (mut tries, mut waits) = (0, Vec::new());
+    let mut full = |c: Toy| {
+        tries += 1;
+        Offer::Full(c)
+    };
+    let mut wait = |d| {
+        waits.push(d);
+        took
+    };
+    assert_eq!(
+        offer_within(&mut full, Toy::Key(1), stall, retry, &mut wait),
+        Err(End::Stalled)
+    );
+    (tries, waits)
+}
+
+const STALL: Duration = Duration::from_millis(60);
+const RETRY: Duration = Duration::from_millis(1);
+
+/// The computer slept, or was busy with something else: the session gets its tries all the same.
+#[test]
+fn a_wait_counts_for_ten_times_what_was_asked_at_most() {
+    let (tries, waits) = never_room(STALL, RETRY, Duration::from_secs(3600));
+    assert_eq!((tries, waits), (7, vec![RETRY; 6]));
+}
+
+/// macOS stretches the short waits of a process in the background: the session isn't kept three times as long for it.
+#[test]
+fn a_wait_counts_for_what_it_took() {
+    let (tries, waits) = never_room(STALL, RETRY, 3 * RETRY);
+    assert_eq!((tries, waits), (21, vec![RETRY; 20]));
+    // And never for less than what was asked: it would not end.
+    let (tries, _) = never_room(STALL, RETRY, Duration::ZERO);
+    assert_eq!(tries, 61);
+}
+
+#[test]
+fn the_wait_of_the_engines_says_what_it_took() {
+    let t = Instant::now();
+    let said = sleep(Duration::from_millis(20));
+    assert!(said >= Duration::from_millis(20) && said <= t.elapsed());
+}
+
 #[test]
 fn a_full_queue_is_retried_then_given_up() {
-    // Room at the third try: delivered, after two waits. However long they really took: here each takes as long as a
-    // queue may be full, as on a computer that slept or was busy with something else.
+    // Room at the third try: delivered, after two waits, each of which took longer than a queue may be full.
     let (mut tries, mut waits) = (0, Vec::new());
     let mut offer = |c: Toy| {
         tries += 1;
@@ -129,25 +173,16 @@ fn a_full_queue_is_retried_then_given_up() {
     };
     let mut late = |d| {
         waits.push(d);
-        std::thread::sleep(FAST.stall);
+        2 * STALL
     };
     assert_eq!(
-        offer_within(&mut offer, Toy::Key(1), FAST.stall, FAST.retry, &mut late),
+        offer_within(&mut offer, Toy::Key(1), STALL, RETRY, &mut late),
         Ok(())
     );
-    assert_eq!((tries, waits), (3, vec![FAST.retry; 2]));
-    // Never room: given up after the stall time, not before, not later: 10 waits of 5 ms, a try after each.
-    let (mut tries, mut waits) = (0, Vec::new());
-    let mut full = |c: Toy| {
-        tries += 1;
-        Offer::Full(c)
-    };
-    let mut wait = |d| waits.push(d);
-    assert_eq!(
-        offer_within(&mut full, Toy::Key(1), FAST.stall, FAST.retry, &mut wait),
-        Err(End::Stalled)
-    );
-    assert_eq!((tries, waits), (11, vec![FAST.retry; 10]));
+    assert_eq!((tries, waits), (3, vec![RETRY; 2]));
+    // Never room: given up after the stall time, not before, not later, and a try after each wait.
+    let (tries, waits) = never_room(STALL, RETRY, RETRY);
+    assert_eq!((tries, waits), (61, vec![RETRY; 60]));
     // The loop reports it, and really waits.
     let t = Instant::now();
     let end = serve(

@@ -35,7 +35,7 @@ pub mod wire;
 use std::cell::Cell;
 use std::io::{self, Read, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use myxterm_remote_display::pipe::{self, DecodeError};
 use zeroize::{Zeroize, Zeroizing};
@@ -212,13 +212,15 @@ pub enum End {
 /// Offers `c` until it is taken, the session is gone, or it was full for `stall` (retrying every `retry`).
 ///
 /// Counts its own waits, not the clock: when the computer slept, or was so busy that nobody ran, the clock goes on but
-/// the session had no time to make room. `wait` is `std::thread::sleep`.
+/// the session had no time to make room. Each wait counts for what it really took, as macOS stretches the short ones of a
+/// process in the background to several times what was asked; but for ten times `retry` at most, and then the session is
+/// asked again. `wait` waits and says how long it took: [`sleep`].
 pub fn offer_within<C>(
     offer: &mut impl FnMut(C) -> Offer<C>,
     mut c: C,
     stall: Duration,
     retry: Duration,
-    wait: &mut impl FnMut(Duration),
+    wait: &mut impl FnMut(Duration) -> Duration,
 ) -> Result<(), End> {
     // Zero would never add up to `stall`.
     let retry = retry.max(Duration::from_millis(1));
@@ -232,11 +234,18 @@ pub fn offer_within<C>(
                     return Err(End::Stalled);
                 }
                 c = back;
-                wait(retry);
-                waited = waited.saturating_add(retry);
+                let took = wait(retry).clamp(retry, retry.saturating_mul(10));
+                waited = waited.saturating_add(took);
             }
         }
     }
+}
+
+/// Sleeps for at least `d`, and says how long it was.
+pub fn sleep(d: Duration) -> Duration {
+    let start = Instant::now();
+    std::thread::sleep(d);
+    start.elapsed()
 }
 
 /// Reads one frame of at most `max_frame` payload bytes and decodes it. `Ok(None)` at end of stream. The scratch
@@ -281,13 +290,7 @@ pub fn serve<C>(
         if is_disconnect(&c) {
             note_disconnect();
         }
-        if let Err(end) = offer_within(
-            offer,
-            c,
-            timing.stall,
-            timing.retry,
-            &mut std::thread::sleep,
-        ) {
+        if let Err(end) = offer_within(offer, c, timing.stall, timing.retry, &mut sleep) {
             return end;
         }
     }
