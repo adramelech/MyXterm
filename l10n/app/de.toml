@@ -8910,6 +8910,11 @@ src = "Cancel restore"
 tgt = "Wiederherst. abbrechen"
 draft = "machine"
 
+[msg.3cc10d8e87b007ac]
+src = "Ctrl+Alt+Backspace takes control back, too."
+tgt = "Strg+Alt+Rücktaste nimmt die Steuerung ebenfalls zurück."
+draft = "machine"
+
 [msg.3cc272a77145159d]
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 tgt = "Terminaltyp: nur Buchstaben, Ziffern und . _ + -, bis zu 64 Zeichen, beginnend mit Buchstabe oder Ziffer"

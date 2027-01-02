@@ -74,12 +74,12 @@ use windows::Win32::UI::HiDpi::{
     DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetKeyState, GetKeyboardLayout, HKL, INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT,
+    GetKeyState, GetKeyboardLayout, HKL, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT,
     KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC, MOUSE_EVENT_FLAGS,
     MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_HWHEEL, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP,
     MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_MOVE, MOUSEEVENTF_RIGHTDOWN,
-    MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_VIRTUALDESK, MOUSEEVENTF_WHEEL, MOUSEINPUT, MapVirtualKeyExW,
-    SendInput, ToUnicodeEx, VIRTUAL_KEY, VK_CAPITAL, VkKeyScanExW,
+    MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_VIRTUALDESK, MOUSEEVENTF_WHEEL, MapVirtualKeyExW, SendInput,
+    ToUnicodeEx, VIRTUAL_KEY, VK_CAPITAL, VkKeyScanExW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CURSOR_SHOWING, CURSORINFO, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW,
@@ -95,7 +95,9 @@ use windows::core::{Interface, PCWSTR, PWSTR, w};
 
 use crate::input::{Button, Desk, Meets};
 use crate::keys::{Layout, Stroke};
+use crate::person::Person;
 use crate::shape::Shape;
+use crate::win_person::{BUTTONS, GUEST, Watched, mouse, probes};
 use crate::{Away, MAX_MOVES, Monitor, Picture, Source, who};
 
 /// How long keys rest after another window came to the front.
@@ -1346,18 +1348,44 @@ impl Ours {
         let ours = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         ours.0.contains(&process) || ours.1.contains(&(window.0 as isize))
     }
+
+    /// Whether the window at a place is one of ours. Waits for no window.
+    pub(crate) fn at(&self, p: POINT) -> bool {
+        // SAFETY: a place.
+        whose(unsafe { WindowFromPoint(p) }, self).is_some_and(|(_, ours)| ours)
+    }
+}
+
+/// The process of a window, and whether it, or one it belongs to, is ours. `None`: there is no such window.
+fn whose(window: HWND, ours: &Ours) -> Option<(u32, bool)> {
+    let mut process = 0;
+    // SAFETY: window numbers may be stale: then the calls give nothing, and `process` stays 0.
+    let family = unsafe {
+        GetWindowThreadProcessId(window, Some(&raw mut process));
+        [
+            window,
+            GetAncestor(window, GA_ROOT),
+            GetAncestor(window, GA_ROOTOWNER),
+        ]
+    };
+    let one = |w: HWND| {
+        let mut p = 0;
+        // SAFETY: as above.
+        unsafe { GetWindowThreadProcessId(w, Some(&raw mut p)) };
+        ours.has(p, w)
+    };
+    (process != 0).then(|| (process, family.into_iter().any(one)))
 }
 
 /// [`Desk`] through `SendInput`.
 pub struct WinDesk {
     ours: Ours,
     /// Tests: every other process counts as ours.
-    only: Option<u32>,
+    pub(crate) only: Option<u32>,
     own_level: u32,
+    /// Who lets the person go first. `None`: a hand that only lets go, or a test.
+    pub(crate) watch: Option<Watched>,
 }
-
-/// Marks our events, for programs that want to tell them apart.
-const TAG: usize = 0x6d78_7363;
 
 /// How high a process stands: the last number of its integrity level. `None` when it may not be asked.
 fn level(process: HANDLE) -> Option<u32> {
@@ -1393,7 +1421,18 @@ impl WinDesk {
             ours,
             only: None,
             own_level,
+            watch: None,
         }
+    }
+
+    /// For a guest. `wake` is called, on another thread, when the person does something the caller should ask about.
+    /// `None`: the system doesn't let us look out for the person, so no guest gets control.
+    pub fn for_guest(ours: Ours, wake: impl Fn() + Send + Sync + 'static) -> Option<WinDesk> {
+        let watch = Watched::start(ours.clone(), Arc::new(wake))?;
+        Some(WinDesk {
+            watch: Some(watch),
+            ..WinDesk::new(ours)
+        })
     }
 
     /// For tests on a computer that others use: no event reaches a window of another process than `process`.
@@ -1409,26 +1448,10 @@ impl WinDesk {
             // Between two windows.
             return Meets::Resting;
         }
-        let mut process = 0;
-        // SAFETY: window numbers may be stale: then the calls give nothing, and `process` stays 0.
-        let family = unsafe {
-            GetWindowThreadProcessId(window, Some(&raw mut process));
-            [
-                window,
-                GetAncestor(window, GA_ROOT),
-                GetAncestor(window, GA_ROOTOWNER),
-            ]
-        };
-        if process == 0 {
+        let Some((process, ours)) = whose(window, &self.ours) else {
             return Meets::Resting;
-        }
-        let ours = |w: HWND| {
-            let mut p = 0;
-            // SAFETY: as above.
-            unsafe { GetWindowThreadProcessId(w, Some(&raw mut p)) };
-            self.ours.has(p, w)
         };
-        if self.only.is_some_and(|only| only != process) || family.into_iter().any(ours) {
+        if self.only.is_some_and(|only| only != process) || ours {
             return Meets::Ours;
         }
         // SAFETY: asks for the least; the handle is closed at once.
@@ -1453,20 +1476,22 @@ impl WinDesk {
         n as usize == inputs.len()
     }
 
+    /// The same for a press: whoever looks out for the person must have seen it.
+    fn press(&mut self, inputs: &[INPUT]) -> bool {
+        let Some(w) = &self.watch else {
+            return self.send(inputs);
+        };
+        let seen = w.seen();
+        let all: Vec<INPUT> = inputs.iter().copied().chain(probes()).collect();
+        let ok = self.send(&all);
+        if let Some(w) = &mut self.watch {
+            w.must_be(seen + all.len() as u64);
+        }
+        ok
+    }
+
     fn mouse(&self, dx: i32, dy: i32, data: i32, flags: MOUSE_EVENT_FLAGS) -> bool {
-        self.send(&[INPUT {
-            r#type: INPUT_MOUSE,
-            Anonymous: INPUT_0 {
-                mi: MOUSEINPUT {
-                    dx,
-                    dy,
-                    mouseData: data.cast_unsigned(),
-                    dwFlags: flags,
-                    time: 0,
-                    dwExtraInfo: TAG,
-                },
-            },
-        }])
+        self.send(&[mouse(flags, dx, dy, data, GUEST)])
     }
 }
 
@@ -1561,7 +1586,7 @@ impl Desk for WinDesk {
                         wScan: u16::try_from(scan).unwrap_or(0),
                         dwFlags: flags,
                         time: 0,
-                        dwExtraInfo: TAG,
+                        dwExtraInfo: GUEST,
                     },
                 },
             });
@@ -1586,7 +1611,10 @@ impl Desk for WinDesk {
                 }
             }
         }
-        self.send(&inputs)
+        match strokes.iter().any(|s| matches!(s, Stroke::Key(_, true))) {
+            true => self.press(&inputs),
+            false => self.send(&inputs),
+        }
     }
 
     fn move_to(&mut self, x: i32, y: i32) -> bool {
@@ -1616,11 +1644,31 @@ impl Desk for WinDesk {
             (Button::Middle, _, true) => MOUSEEVENTF_MIDDLEDOWN,
             (Button::Middle, _, false) => MOUSEEVENTF_MIDDLEUP,
         };
-        self.mouse(0, 0, 0, flags)
+        // The bit of what the system is told, see `GUEST`.
+        let bit = BUTTONS.iter().find(|b| b.1 == flags || b.2 == flags);
+        let extra = GUEST | usize::from(bit.map_or(0, |b| b.0));
+        let input = [mouse(flags, 0, 0, 0, extra)];
+        match down {
+            true => self.press(&input),
+            false => self.send(&input),
+        }
     }
 
     fn wheel(&mut self, right: i8, down: i8) -> bool {
         (down == 0 || self.mouse(0, 0, -120 * i32::from(down), MOUSEEVENTF_WHEEL))
             && (right == 0 || self.mouse(0, 0, 120 * i32::from(right), MOUSEEVENTF_HWHEEL))
+    }
+
+    fn watched(&mut self) -> bool {
+        self.watch.as_mut().is_none_or(Watched::looks)
+    }
+
+    fn probe(&mut self) -> bool {
+        self.press(&[]);
+        self.watched()
+    }
+
+    fn person(&mut self) -> Person {
+        self.watch.as_ref().map(Watched::person).unwrap_or_default()
     }
 }

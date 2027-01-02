@@ -332,3 +332,44 @@ fn everything_is_let_go_at_the_end() {
     drop(Rules::new(desk.clone(), monitor()));
     assert!(desk.did().is_empty());
 }
+
+/// The keys go first: Escape with the guest's Ctrl and Shift would open the Task Manager.
+#[test]
+fn escape_comes_without_the_guests_keys() {
+    let (desk, mut h) = hand();
+    h.pointer(900, 700, 1);
+    h.key(n::SHIFT_L, true);
+    h.key(n::CONTROL_L, true);
+    desk.desktop().windows = vec![((-1000, 100, 0, 900), Meets::Ours)];
+    desk.did();
+    h.release_all();
+    assert_eq!(
+        desk.did()[..3],
+        [key(0xa2, false), key(0xa0, false), key(0x1b, true)]
+    );
+}
+
+/// The system took the watch for the person away: a press ends at once, and no other one begins.
+#[test]
+fn nothing_stays_down_that_nobody_saw() {
+    for seen in [0, 1] {
+        let (desk, mut h) = hand();
+        desk.desktop().seen = Some(seen);
+        assert_eq!(h.key(n::SHIFT_L, true), Hit::Unwatched);
+        assert!(h.held().is_empty());
+        assert_eq!(desk.did().len(), seen as usize * 2, "down and up");
+
+        desk.desktop().seen = Some(seen);
+        assert_eq!(h.pointer(900, 700, 1), Hit::Unwatched);
+        assert!(h.held().is_empty());
+        let pressed = desk.did().contains(&Did::Button(Button::Left, true));
+        assert_eq!(pressed, seen == 1);
+        // Seen again, the button the guest holds since then is no new press.
+        desk.desktop().seen = None;
+        h.pointer(901, 700, 1);
+        assert!(h.held().is_empty());
+        h.pointer(901, 700, 0);
+        h.pointer(901, 700, 1);
+        assert_eq!(h.held().buttons, 1);
+    }
+}

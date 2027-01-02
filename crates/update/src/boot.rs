@@ -397,8 +397,10 @@ fn settle(l: &Layout, id: &str) {
             let _ = swap::move_path(&backup, kept);
         }
     }
-    for (install, kept) in &rec.gone {
-        if std::fs::symlink_metadata(kept).is_err() {
+    // A journal that stayed is read again at a later start. So only the update of this record takes a program away, not the
+    // way back from it, and only while its old copies are kept: after that the file may be a newer package's.
+    for (install, kept) in rec.gone.iter().filter(|_| rec.to == id) {
+        if kept.parent().is_some_and(Path::is_dir) && std::fs::symlink_metadata(kept).is_err() {
             let _ = swap::move_path(install, kept);
         }
     }
@@ -1202,10 +1204,24 @@ mod tests {
         // As if it had been killed before the tidying.
         let kept = l.previous("1.2.4").join("myxterm-screen-engine");
         std::fs::rename(&kept, &helper).expect("back");
-        let phase = Phase::Committed;
-        swap::write_journal(&l.journal(), &Plan { phase, ..plan }).expect("journal");
+        let journal = |id: &str| {
+            let (id, phase) = (id.to_string(), Phase::Committed);
+            let plan = plan.clone();
+            swap::write_journal(&l.journal(), &Plan { id, phase, ..plan }).expect("journal");
+        };
+        // The way back was killed after its commit: what it brought back stays.
+        journal("back-1.2.4");
+        start(&l, "1.2.4");
+        assert!(helper.exists() && !kept.exists());
+        journal("1.3.0");
         start(&l, "1.3.0");
         assert!(!helper.exists() && kept.exists());
+        // The old copies are cleaned up, a newer package brought the helper again, and the journal is still there.
+        std::fs::remove_dir_all(l.previous("1.2.4")).expect("clean");
+        std::fs::write(&helper, "newer").expect("w");
+        journal("1.3.0");
+        start(&l, "1.3.0");
+        assert!(helper.exists());
     }
 
     /// A portable folder (Windows, Linux .tar.gz) is many files side by side, and they share one work folder. BUG-288:

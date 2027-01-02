@@ -8806,6 +8806,11 @@ kind = "button"
 src = "Cancel restore"
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.3cc10d8e87b007ac]
+kind = "safety"
+src = "Ctrl+Alt+Backspace takes control back, too."
+files = ["apps/desktop/src/share_bar.rs"]
+
 [msg.3cc272a77145159d]
 kind = "plain"
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"

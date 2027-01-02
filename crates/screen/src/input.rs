@@ -9,8 +9,11 @@
 //!   system is there. Letting go is always allowed, or a key would stay down.
 //! - **A button is never let go over a window of ours**: that would drop there what the guest drags. First Escape, which
 //!   ends a drag, then the pointer goes elsewhere, then the button.
+//! - **Nothing stays down that the watch for the person didn't see** ([`Desk::watched`]): the person's own press could not
+//!   end it.
 
 use crate::keys::{ESCAPE, Keys, Layout, Stroke, Vk};
+use crate::person::Person;
 use crate::{Hand, Hit, Monitor};
 
 /// What an event would meet.
@@ -44,6 +47,18 @@ pub trait Desk: Layout {
     fn button(&mut self, button: Button, down: bool) -> bool;
     /// One notch: right and down are positive.
     fn wheel(&mut self, right: i8, down: i8) -> bool;
+    /// Whether the person at the computer would be seen now, and the last press was. `true` where nobody looks yet.
+    fn watched(&mut self) -> bool {
+        true
+    }
+    /// The same, after a look whether it is really so.
+    fn probe(&mut self) -> bool {
+        self.watched()
+    }
+    /// See [`Hand::person`].
+    fn person(&mut self) -> Person {
+        Person::default()
+    }
 }
 
 /// What is held down, in a form another process can take over.
@@ -93,6 +108,14 @@ impl<D: Desk> Rules<D> {
         rules.keys = Keys::taken_over(&held.keys);
         rules.down = held.buttons & 7;
         rules
+    }
+
+    fn unwatched(&mut self) -> Hit {
+        // What the guest has down isn't pressed again by its next word.
+        let said = self.said;
+        self.release_all();
+        self.said = said;
+        Hit::Unwatched
     }
 
     fn send(&mut self) -> bool {
@@ -164,10 +187,17 @@ impl<D: Desk> Hand for Rules<D> {
         if meets != Meets::Free {
             return refused(meets);
         }
+        if !self.desk.watched() {
+            return self.unwatched();
+        }
         if !self.keys.press(sym, &self.desk, &mut self.out) {
             return Hit::NoSuchKey;
         }
-        done(self.send())
+        let ok = self.send();
+        if !self.desk.watched() {
+            return self.unwatched();
+        }
+        done(ok)
     }
 
     fn pointer(&mut self, x: u16, y: u16, buttons: u8) -> Hit {
@@ -194,12 +224,18 @@ impl<D: Desk> Hand for Rules<D> {
         if meets != Meets::Free {
             return refused(meets);
         }
+        if !self.desk.watched() {
+            return self.unwatched();
+        }
         for (bit, button) in BUTTONS {
             if new & bit != 0 {
                 if !self.desk.button(button, true) {
                     return Hit::Failed;
                 }
                 self.down |= bit;
+                if !self.desk.watched() {
+                    return self.unwatched();
+                }
             }
         }
         for (bit, right, down) in WHEEL {
@@ -211,10 +247,15 @@ impl<D: Desk> Hand for Rules<D> {
     }
 
     fn release_all(&mut self) {
-        self.let_go(self.down);
-        self.said = 0;
+        // The button before the keys: a file dragged with Ctrl is copied, not moved. Over a window of ours the drag is
+        // ended by Escape, and with the guest's Ctrl and Shift that would open the Task Manager: there the keys go first.
+        if self.down != 0 && self.desk.under_pointer() != Meets::Ours {
+            self.let_go(self.down);
+        }
         self.keys.release_all(&mut self.out);
         self.send();
+        self.let_go(self.down);
+        self.said = 0;
     }
 
     fn held(&self) -> Held {
@@ -222,6 +263,24 @@ impl<D: Desk> Hand for Rules<D> {
             keys: self.keys.down().collect(),
             buttons: self.down,
         }
+    }
+
+    fn person(&mut self) -> Person {
+        self.desk.person()
+    }
+
+    fn watched(&mut self) -> bool {
+        // Windows calls no hook for a window of somebody mightier, and the guest has nothing to hold there.
+        if self.desk.front() != Meets::Away && self.desk.probe() {
+            return true;
+        }
+        self.unwatched();
+        false
+    }
+
+    fn forget(&mut self) {
+        self.keys = Keys::default();
+        (self.down, self.said) = (0, 0);
     }
 }
 

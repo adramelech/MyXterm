@@ -8986,6 +8986,11 @@ src = "Cancel restore"
 tgt = "Отменить восстановление"
 draft = "machine"
 
+[msg.3cc10d8e87b007ac]
+src = "Ctrl+Alt+Backspace takes control back, too."
+tgt = "Ctrl+Alt+Backspace тоже возвращает управление вам."
+draft = "machine"
+
 [msg.3cc272a77145159d]
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 tgt = "тип терминала: только буквы, цифры и . _ + -, до 64 символов, начинается с буквы или цифры"

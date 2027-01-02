@@ -140,6 +140,10 @@ jobs:
         env:
           MYXTERM_DRAG_DESKTOP: "1"
         run: cargo nextest run -p myxterm-drag-out --locked -E 'test(a_drag_with_the_mouse)'
+      - name: The person at the computer comes before a guest (Windows)
+        # SRV-102: real windows, real hooks, and the runner's mouse, so one after the other and alone.
+        if: runner.os == 'Windows'
+        run: cargo nextest run -p myxterm-screen --locked --no-fail-fast --run-ignored only --test-threads 1 -E 'test(moves_the_mouse)'
       - name: Vendored gpui_windows tests (Windows)
         # third_party/gpui_windows is a path dependency outside the workspace, so nextest above skips it. Only the
         # MyXterm patch's tests (issues #277, #287, #463); upstream's own tests are Zed's to run.
