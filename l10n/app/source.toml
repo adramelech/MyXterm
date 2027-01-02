@@ -16246,6 +16246,11 @@ kind = "plain"
 src = "Start XQuartz"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.6f195b778dc3bf94]
+kind = "plain"
+src = "(deleted login)"
+files = ["apps/desktop/src/folder_login.rs"]
+
 [msg.6f28779f7763f2fe]
 kind = "plain"
 ctx = "sync: this computer adds"
