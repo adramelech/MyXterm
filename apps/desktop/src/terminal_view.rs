@@ -8,7 +8,8 @@ use crate::theme::{self, c, color, lit, size};
 use crate::{
     ClearScrollback, Copy, CopyCommandAndOutput, CopyLastOutput, CopyMode, CopyWithTimes,
     DismissPaneNotes, Find, FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft,
-    ScrollRight, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand,
+    ScrollRight, SendBreak, SendRootPassword, SendSavedPassword, ShowPaneIdentity, StartXQuartz,
+    SuggestCommand,
     ToggleLineTimes, ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};

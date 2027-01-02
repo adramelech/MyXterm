@@ -5903,6 +5903,11 @@ src = "Pause or resume transfers"
 tgt = "暂停或继续传输"
 draft = "machine"
 
+[msg.280fc9521b89df0c]
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+tgt = "勾选“记住此密码”后，此会话今后都用它登录；不会重复保存。"
+draft = "machine"
+
 [msg.281ef7c9702c4714]
 src = "Log automatically"
 tgt = "自动记录日志"
@@ -7111,6 +7116,11 @@ src = "Discard changes to {name}"
 tgt = "放弃对 {name} 的更改"
 draft = "machine"
 
+[msg.306bbb244a26b0f7]
+src = "Always sign in to this session with it (after a successful sign-in)"
+tgt = "以后始终用它登录此会话（成功登录后生效）"
+draft = "machine"
+
 [msg.306c780d5e8b7783]
 ctx = "move picker"
 src = "Top level"
@@ -7211,6 +7221,11 @@ draft = "machine"
 src_one = "{n} file in the folder isn't signed or was changed outside MyXterm. It isn't used."
 src_other = "{n} files in the folder aren't signed or were changed outside MyXterm. They aren't used."
 tgt_other = "文件夹中有 {n} 个文件未签名或在 MyXterm 之外被更改，因此未使用。"
+draft = "machine"
+
+[msg.313e60474a4e725a]
+src = "If the server accepts “{label}”, it becomes this session's own login."
+tgt = "如果服务器接受“{label}”，它将成为此会话自己的登录信息。"
 draft = "machine"
 
 [msg.313ecd64454edcca]
@@ -15195,6 +15210,11 @@ src = "Not saved: {e}."
 tgt = "未保存：{e}。"
 draft = "machine"
 
+[msg.6751280079bbb7a7]
+src = "This computer is PROD: Connect asks once more."
+tgt = "这台计算机是 PROD：“连接”会再确认一次。"
+draft = "machine"
+
 [msg.6756680e54832208]
 src_one = "Saved {n} file to {dir}."
 src_other = "Saved {n} files to {dir}."
@@ -16443,6 +16463,11 @@ draft = "machine"
 ctx = "containers of a host"
 src = "Volumes"
 tgt = "卷"
+draft = "machine"
+
+[msg.7070f36d6bcdbc23]
+src = "Use “{label}”"
+tgt = "使用“{label}”"
 draft = "machine"
 
 [msg.707682d089bdf3c4]
@@ -20403,6 +20428,11 @@ draft = "machine"
 [msg.8b544e6f8df596b8]
 src = "The system font of this computer."
 tgt = "此计算机的系统字体。"
+draft = "machine"
+
+[msg.8b55eb7bf99a420e]
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+tgt = "已为此地址和此账户保存“{label}”（会话“{session}”）。只有您选择后才会使用。"
 draft = "machine"
 
 [msg.8b5e53da943794ce]

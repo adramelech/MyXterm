@@ -44,8 +44,8 @@ pub mod tunnel;
 
 pub use broker::{
     Ask, Card, CodeOffer, Connected, CredentialPlan, Failure, HardStop, HopSummary, JumpCredential,
-    Note, NoteAction, NoteLevel, ProxyCredential, Refusal, RememberOffer, RememberSlot, Reply,
-    Request, SignIn, Step, UiBroker, Vault,
+    LoginOffer, Note, NoteAction, NoteLevel, OfferedLogin, ProxyCredential, Refusal, RememberOffer,
+    RememberSlot, Reply, Request, SignIn, Step, UiBroker, Vault,
 };
 pub use files::{EngineLink, NoRoot, SharedConnection};
 pub use files_only::stream_spec_files;

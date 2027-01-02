@@ -5891,6 +5891,11 @@ kind = "plain"
 src = "Pause or resume transfers"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.280fc9521b89df0c]
+kind = "plain"
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.281ef7c9702c4714]
 kind = "plain"
 src = "Log automatically"
@@ -7099,6 +7104,11 @@ kind = "button"
 src = "Discard changes to {name}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.306bbb244a26b0f7]
+kind = "plain"
+src = "Always sign in to this session with it (after a successful sign-in)"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.306c780d5e8b7783]
 kind = "plain"
 ctx = "move picker"
@@ -7200,6 +7210,11 @@ kind = "plain"
 src_one = "{n} file in the folder isn't signed or was changed outside MyXterm. It isn't used."
 src_other = "{n} files in the folder aren't signed or were changed outside MyXterm. They aren't used."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.313e60474a4e725a]
+kind = "safety"
+src = "If the server accepts “{label}”, it becomes this session's own login."
+files = ["apps/desktop/src/same_login.rs"]
 
 [msg.313ecd64454edcca]
 kind = "safety"
@@ -15166,6 +15181,11 @@ kind = "plain"
 src = "Not saved: {e}."
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/runbook_panel.rs", "apps/desktop/src/sidebar_snippets.rs"]
 
+[msg.6751280079bbb7a7]
+kind = "safety"
+src = "This computer is PROD: Connect asks once more."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.6756680e54832208]
 kind = "plain"
 src_one = "Saved {n} file to {dir}."
@@ -16416,6 +16436,11 @@ kind = "plain"
 ctx = "containers of a host"
 src = "Volumes"
 files = ["apps/desktop/src/stock_view.rs"]
+
+[msg.7070f36d6bcdbc23]
+kind = "safety"
+src = "Use “{label}”"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.707682d089bdf3c4]
 kind = "plain"
@@ -20381,6 +20406,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "The system font of this computer."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.8b55eb7bf99a420e]
+kind = "safety"
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+files = ["apps/desktop/src/same_login.rs"]
 
 [msg.8b5e53da943794ce]
 kind = "plain"

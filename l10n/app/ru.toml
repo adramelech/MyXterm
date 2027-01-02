@@ -6012,6 +6012,11 @@ src = "Pause or resume transfers"
 tgt = "Приостановить или продолжить передачи"
 draft = "machine"
 
+[msg.280fc9521b89df0c]
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+tgt = "Если отмечено «Запомнить этот пароль», этот сеанс и дальше будет входить с ним; второй раз ничего не сохраняется."
+draft = "machine"
+
 [msg.281ef7c9702c4714]
 src = "Log automatically"
 tgt = "Журналировать автоматически"
@@ -7246,6 +7251,11 @@ src = "Discard changes to {name}"
 tgt = "Отменить изменения в {name}"
 draft = "machine"
 
+[msg.306bbb244a26b0f7]
+src = "Always sign in to this session with it (after a successful sign-in)"
+tgt = "Всегда входить в этот сеанс с ним (после успешного входа)"
+draft = "machine"
+
 [msg.306c780d5e8b7783]
 ctx = "move picker"
 src = "Top level"
@@ -7352,6 +7362,11 @@ src_other = "{n} files in the folder aren't signed or were changed outside MyXte
 tgt_one = "{n} файл в папке не подписан или изменён вне MyXterm. Он не используется."
 tgt_few = "{n} файла в папке не подписаны или изменены вне MyXterm. Они не используются."
 tgt_many = "{n} файлов в папке не подписаны или изменены вне MyXterm. Они не используются."
+draft = "machine"
+
+[msg.313e60474a4e725a]
+src = "If the server accepts “{label}”, it becomes this session's own login."
+tgt = "Если сервер примет «{label}», он станет собственным логином этого сеанса."
 draft = "machine"
 
 [msg.313ecd64454edcca]
@@ -15482,6 +15497,11 @@ src = "Not saved: {e}."
 tgt = "Не сохранено: {e}."
 draft = "machine"
 
+[msg.6751280079bbb7a7]
+src = "This computer is PROD: Connect asks once more."
+tgt = "Этот компьютер — PROD: «Подключиться» спросит ещё раз."
+draft = "machine"
+
 [msg.6756680e54832208]
 src_one = "Saved {n} file to {dir}."
 src_other = "Saved {n} files to {dir}."
@@ -16766,6 +16786,11 @@ draft = "machine"
 ctx = "containers of a host"
 src = "Volumes"
 tgt = "Тома"
+draft = "machine"
+
+[msg.7070f36d6bcdbc23]
+src = "Use “{label}”"
+tgt = "Использовать «{label}»"
 draft = "machine"
 
 [msg.707682d089bdf3c4]
@@ -20790,6 +20815,11 @@ draft = "machine"
 [msg.8b544e6f8df596b8]
 src = "The system font of this computer."
 tgt = "Системный шрифт этого компьютера."
+draft = "machine"
+
+[msg.8b55eb7bf99a420e]
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+tgt = "«{label}» сохранён для этого адреса и этой учётной записи (сеанс «{session}»). Он используется, только если вы его выберете."
 draft = "machine"
 
 [msg.8b5e53da943794ce]

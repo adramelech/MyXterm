@@ -341,6 +341,8 @@ enum Keep {
     New(Held),
     /// "Update the saved password": the new secret of the session's own credential.
     Update(HeldUpdate, crate::broker::Still),
+    /// [`SignIn::offered`] was sent with the box ticked: it becomes the session's own login, nothing is stored.
+    Assign,
 }
 
 /// Where the pane's `ssh` signs in, and whether it is alone there.
@@ -372,6 +374,10 @@ pub struct Core {
     /// "Update the saved password" for it instead.
     server_refused: bool,
     rejected_label: Option<String>,
+    /// The person pressed the button of [`SignIn::offered`]: it is `plan.target` from then on.
+    pressed: bool,
+    /// With "Remember this password" ticked: the login becomes the session's.
+    pressed_always: bool,
     /// A typed password with "Remember" (or "Update") ticked, until the outcome is known.
     held: Option<Keep>,
     /// When the last answer was sent (pending outcome).
@@ -404,6 +410,8 @@ impl Core {
             refused: false,
             server_refused: false,
             rejected_label: None,
+            pressed: false,
+            pressed_always: false,
             held: None,
             answered_at: None,
             confirmed: false,
@@ -542,7 +550,8 @@ impl Core {
     /// Before the first automatic release: known_hosts must still hold the same keys as when ssh started (a key added
     /// in between means ssh asked and the user accepted it in the terminal, R2 B1).
     pub fn recheck(&mut self, probe: &dyn Probe) {
-        if self.attempts > 0 || self.plan.target.is_none() || self.host_key_asked {
+        let nothing = self.plan.target.is_none() && self.plan.offered.is_none();
+        if self.attempts > 0 || nothing || self.host_key_asked {
             return;
         }
         match (probe.resolve(), &self.resolved) {
@@ -649,27 +658,25 @@ impl Core {
                 _ => format!("The server didn't accept that. Attempt {}.", self.attempts),
             });
         }
-        let offer = self.remember_offer(&hop);
-        // Plain words right after the saved password was refused (the password was changed on the server).
-        if matches!(offer, RememberOffer::Update { .. })
-            && (self.attempts == 1 || (self.attempts == 2 && self.rejected_label.is_some()))
-        {
-            note = Some(myxterm_vault::remember::refused_text(&hop.user));
-        }
-        let (reply, rx) = oneshot::channel();
-        drop(rx);
-        let card = Card {
-            ask: Ask::SystemPassword { hop: hop.clone() },
-            note,
-            remember: offer.clone(),
-            code: None,
-            reply,
-        };
-        let (secret, remember) = match ask(card) {
-            Reply::AnswerAndRemember(Answer::Secret(s)) => (s, true),
-            Reply::Answer(Answer::Secret(s)) => (s, false),
-            // Cancel: the helper asks in the terminal instead.
-            _ => return None,
+        let (secret, remember, offer) = loop {
+            let offer = self.remember_offer(&hop);
+            let (reply, _) = oneshot::channel();
+            let card = self.password_card(&hop, note.take(), &offer, reply);
+            match ask(card) {
+                Reply::AnswerAndRemember(Answer::Secret(s)) => break (s, true, offer),
+                Reply::Answer(Answer::Secret(s)) => break (s, false, offer),
+                Reply::UseOffered { always } => match self.use_offered(&hop, always, ask)? {
+                    Ok(secret) => {
+                        self.held = always.then_some(Keep::Assign);
+                        self.answered_at = Some(Instant::now());
+                        return Some(secret);
+                    }
+                    // It couldn't go out: the same card without it, and why.
+                    Err(why) => note = why,
+                },
+                // Cancel: the helper asks in the terminal instead.
+                _ => return None,
+            }
         };
         if let Err(e) = askpass::servable(&myxterm_vault::Secret::from_slice(
             secret.expose().as_bytes(),
@@ -704,6 +711,72 @@ impl Core {
         }
         self.answered_at = Some(Instant::now());
         Some(secret)
+    }
+
+    fn password_card(
+        &self,
+        hop: &HopLabel,
+        note: Option<String>,
+        offer: &RememberOffer,
+        reply: oneshot::Sender<Reply>,
+    ) -> Card {
+        // Plain words right after the saved password was refused (the password was changed on the server).
+        let refused = matches!(offer, RememberOffer::Update { .. })
+            && (self.attempts == 1 || (self.attempts == 2 && self.rejected_label.is_some()));
+        Card {
+            ask: Ask::SystemPassword { hop: hop.clone() },
+            note: if refused {
+                Some(myxterm_vault::remember::refused_text(&hop.user))
+            } else {
+                note
+            },
+            remember: offer.clone(),
+            code: None,
+            login: self.offered_for(hop).map(crate::broker::LoginOffer::of),
+            reply,
+        }
+    }
+
+    /// Another session's login ([`SignIn::offered`]), only where a press could send it: on the first prompt, for exactly
+    /// its own user, with a host key that was known before ssh started.
+    fn offered_for(&self, hop: &HopLabel) -> Option<&crate::broker::OfferedLogin> {
+        let r = self.resolved.as_ref()?;
+        let held = |host: &str| crate::replaced::holds_secrets(host, r.port);
+        self.plan.offered.as_ref().filter(|o| {
+            self.plan.target.is_none()
+                && self.attempts == 1
+                && !self.host_key_asked
+                && r.host_key_known
+                && r.strict
+                && !held(&r.host)
+                && !held(&r.prompt_host)
+                && o.plan.username.as_ref() == Some(&hop.user)
+                && o.plan.external.is_none()
+        })
+    }
+
+    /// The button of the offered login was pressed: its password, or why not. The press is the question that is asked
+    /// before a stored password goes out; on PROD one more follows.
+    fn use_offered(
+        &mut self,
+        hop: &HopLabel,
+        always: bool,
+        ask: &mut dyn FnMut(Card) -> Reply,
+    ) -> Option<Result<Secret, Option<String>>> {
+        let mut plan = self.offered_for(hop)?.plan.clone();
+        let o = self.plan.offered.take()?;
+        plan.require_presence = o.prod || self.plan.prod;
+        self.plan.target = Some(plan);
+        (self.pressed, self.pressed_always) = (true, always);
+        let sent = self.try_release(hop, ask);
+        if sent.is_err() {
+            // The session is without a login again, and its box is offered as before.
+            self.plan.target = None;
+            self.pressed = false;
+            self.refused = false;
+            self.server_refused = false;
+        }
+        Some(sent)
     }
 
     /// The stored password for the target's first prompt, or why not (a note for the card; `None` = nothing to say).
@@ -763,12 +836,14 @@ impl Core {
                     hop: hop.clone(),
                     credential: label.clone(),
                     unproven: plan.unproven,
+                    becomes_own: self.pressed && self.pressed_always,
                 },
                 note: unfinished.then(|| {
                     "The last sign-in with it didn't finish (ssh ended before signing in), so it may be wrong.".to_string()
                 }),
                 remember: RememberOffer::None,
                 code: None,
+                login: None,
                 reply,
             };
             if !matches!(ask(card), Reply::Confirm(true)) {
@@ -782,9 +857,9 @@ impl Core {
                 host: &hop.host,
                 encrypted: true,
                 prod: self.plan.prod,
-                exact_scope: false,
+                exact_scope: self.pressed,
                 // Only reached after a Yes on the card when it was shown.
-                confirmed: asked,
+                confirmed: asked || self.pressed,
                 in_band: false,
             },
         );
@@ -853,7 +928,7 @@ impl Core {
                 credential: plan.id.clone(),
                 label: plan.label.clone(),
                 store: vault.store_name(),
-                ticked: myxterm_vault::remember::update_ticked(self.plan.prod),
+                ticked: !self.pressed && myxterm_vault::remember::update_ticked(self.plan.prod),
             });
         }
         if self.plan.remember.is_empty() {
@@ -910,7 +985,7 @@ impl Core {
             incomplete().remove(&id);
             // The pane's own sign-in thread: it may write a file.
             if let (Some(vault), Some(plan)) = (&self.vault, &self.plan.target)
-                && plan.require_presence
+                && (plan.require_presence || self.pressed)
             {
                 vault.accepted(&id);
             }
@@ -921,6 +996,22 @@ impl Core {
         };
         let held = match keep {
             Keep::New(held) => held,
+            Keep::Assign => {
+                // The app writes the sessions file, and only if that session still leads there.
+                if let (Some(plan), Some(slot), Some(hop)) =
+                    (&self.plan.target, self.plan.remember.first(), self.hop())
+                    && plan.still.holds()
+                {
+                    let _ = self.tx.blocking_send(Request::Remembered {
+                        hop,
+                        session: slot.session.clone(),
+                        made_for: slot.made_for.clone(),
+                        credential: plan.id.clone(),
+                        label: plan.label.clone(),
+                    });
+                }
+                return;
+            }
             Keep::Update(held, still) if !still.holds() => {
                 self.note(
                     NoteLevel::Warn,
@@ -1321,6 +1412,9 @@ mod tests {
             move |card| {
                 let kind = match &card.ask {
                     Ask::SystemPassword { hop } => format!("password {}@{}", hop.user, hop.host),
+                    Ask::ConfirmRelease {
+                        becomes_own: true, ..
+                    } => "confirm, its own".into(),
                     Ask::ConfirmRelease { .. } => "confirm".into(),
                     _ => "other".into(),
                 };
@@ -1341,6 +1435,146 @@ mod tests {
 
     fn typed_remember(s: &str) -> Reply {
         Reply::AnswerAndRemember(Answer::Secret(Secret::new(s)))
+    }
+
+    /// Another session's login (issue #539): `(card, note, offer)` per card, and what `ssh` got.
+    fn offered(id: &str, change: impl FnOnce(&mut SignIn)) -> SignIn {
+        let mut s = SignIn {
+            offered: Some(crate::broker::OfferedLogin {
+                plan: CredentialPlan {
+                    username: Some("ops".into()),
+                    ..plan(id)
+                },
+                from: "db 1".into(),
+                prod: false,
+            }),
+            remember: vec![slot()],
+            ..SignIn::default()
+        };
+        change(&mut s);
+        s
+    }
+
+    #[test]
+    fn another_sessions_login_goes_to_ssh_only_after_its_button() {
+        for (always, want) in [
+            (false, vec![]),
+            (true, vec!["remembered db1-ops -> sess-1"]),
+        ] {
+            let (store, id) = store(&["db1.lab"]);
+            let (mut c, mut rx) = core(offered(&id, |_| {}), Some(store.clone()), resolved(true));
+            let mut pane = Pane::new(vec![Reply::UseOffered { always }]);
+            let s = c.on_prompt(PROMPT, true, &mut pane.ask()).expect("sent");
+            assert_eq!(s.expose(), CANARY);
+            assert_eq!(pane.seen.len(), 1, "one card, no second question");
+            assert!(drain(&mut rx).is_empty(), "nothing before ssh is signed in");
+            c.signed_in();
+            assert_eq!(drain(&mut rx), want);
+            assert_eq!(
+                store.lock().unwrap().list().len(),
+                1,
+                "nothing stored twice"
+            );
+        }
+        // Typed: what was typed goes out.
+        let (store, id) = store(&["db1.lab"]);
+        let (mut c, _rx) = core(offered(&id, |_| {}), Some(store), resolved(true));
+        let mut pane = Pane::new(vec![typed("mine")]);
+        let s = c.on_prompt(PROMPT, true, &mut pane.ask()).expect("typed");
+        assert_eq!(s.expose(), "mine");
+    }
+
+    #[test]
+    fn on_prod_another_sessions_login_needs_one_more_yes() {
+        type Change = fn(&mut SignIn);
+        let here: Change = |s| s.prod = true;
+        let there: Change = |s| s.offered.as_mut().unwrap().prod = true;
+        for change in [here, there] {
+            for (yes, always) in [(false, false), (true, false), (true, true), (false, true)] {
+                let (store, id) = store(&["db1.lab"]);
+                let (mut c, _rx) = core(offered(&id, change), Some(store), resolved(true));
+                let mut pane = Pane::new(vec![
+                    Reply::UseOffered { always },
+                    Reply::Confirm(yes),
+                    typed("mine"),
+                ]);
+                let s = c.on_prompt(PROMPT, true, &mut pane.ask()).expect("sent");
+                assert_eq!(s.expose(), if yes { CANARY } else { "mine" });
+                let asked = if always {
+                    "confirm, its own"
+                } else {
+                    "confirm"
+                };
+                assert_eq!(pane.seen[1].0, asked, "names what the yes does");
+                assert_eq!(pane.seen.len(), if yes { 2 } else { 3 });
+            }
+        }
+    }
+
+    #[test]
+    fn another_sessions_login_is_not_named_where_ssh_could_not_get_it() {
+        let named = |change: fn(&mut SignIn), r: Resolved, asked: bool| {
+            let (store, id) = store(&["db1.lab"]);
+            let (mut c, _rx) = core(offered(&id, change), Some(store), r);
+            c.host_key_asked = asked;
+            let mut named = false;
+            c.on_prompt(PROMPT, true, &mut |card| {
+                named = card.login.is_some();
+                Reply::Answer(Answer::Cancel)
+            });
+            named
+        };
+        assert!(named(|_| {}, resolved(true), false));
+        assert!(!named(|_| {}, resolved(false), false), "a new host key");
+        assert!(!named(|_| {}, resolved(true), true), "a key accepted now");
+        let other: fn(&mut SignIn) =
+            |s| s.offered.as_mut().unwrap().plan.username = Some("root".into());
+        assert!(!named(other, resolved(true), false));
+        // The key was added while ssh ran: looked at again before the first prompt, for an offer too.
+        let (store, id) = store(&["db1.lab"]);
+        let (mut c, _rx) = core(offered(&id, |_| {}), Some(store), resolved(true));
+        struct Changed;
+        impl Probe for Changed {
+            fn resolve(&self) -> Result<Resolved, String> {
+                Ok(Resolved {
+                    known_keys: 2,
+                    ..resolved(true)
+                })
+            }
+            fn signed_in(&self, _: u32) -> bool {
+                false
+            }
+        }
+        c.recheck(&Changed);
+        assert!(c.host_key_asked);
+    }
+
+    /// The session changed while the card was up, or the server refuses the login: the person types.
+    #[test]
+    fn a_stale_or_refused_login_of_another_session_leaves_the_card_for_typing() {
+        let (store, id) = store(&["db1.lab"]);
+        let stale = |s: &mut SignIn| {
+            s.offered.as_mut().unwrap().plan.still = crate::broker::Still::new(|| false);
+        };
+        let (mut c, _rx) = core(offered(&id, stale), Some(store.clone()), resolved(true));
+        let mut pane = Pane::new(vec![Reply::UseOffered { always: true }, typed("mine")]);
+        let s = c.on_prompt(PROMPT, true, &mut pane.ask()).expect("typed");
+        assert_eq!(s.expose(), "mine");
+        assert_eq!(pane.seen[1].1, Some(crate::broker::stale_text("db1-ops")));
+        assert!(matches!(pane.seen[1].2, RememberOffer::Offered { .. }));
+
+        let (mut c, mut rx) = core(offered(&id, |_| {}), Some(store.clone()), resolved(true));
+        let mut pane = Pane::new(vec![Reply::UseOffered { always: true }, typed("mine")]);
+        c.on_prompt(PROMPT, true, &mut pane.ask()).expect("sent");
+        c.on_prompt(PROMPT, true, &mut pane.ask()).expect("typed");
+        assert!(store.lock().unwrap().is_rejected(&id));
+        // It is another session's: replacing its password takes the person's own tick.
+        assert!(matches!(
+            &pane.seen[1].2,
+            RememberOffer::Update { credential, ticked: false, .. } if *credential == id
+        ));
+        c.signed_in();
+        assert!(!drain(&mut rx).iter().any(|t| t.starts_with("remembered")));
     }
 
     #[test]

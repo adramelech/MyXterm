@@ -115,6 +115,7 @@ mod reveal;
 mod run_on;
 mod run_on_view;
 mod secret_copy;
+mod same_login;
 mod secure_input;
 mod select_text;
 mod self_check;

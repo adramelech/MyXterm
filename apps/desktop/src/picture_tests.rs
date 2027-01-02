@@ -62,6 +62,12 @@ const PICTURES: &[(&str, Prepare)] = &[
     }),
     ("link-card", |ws, w, cx| ws.link_for_picture(w, cx)),
     ("link-programs", |ws, w, cx| ws.open_link_programs(w, cx)),
+    ("same-login-ssh", |ws, w, cx| {
+        ws.same_login_for_picture(Kind::Ssh, w, cx)
+    }),
+    ("same-login-rdp", |ws, w, cx| {
+        ws.same_login_for_picture(Kind::Rdp, w, cx)
+    }),
     ("ports", |ws, w, cx| {
         ws.open_nettools(w, cx);
         let page = ws.tabs.iter().find_map(|t| match t {
@@ -540,7 +546,7 @@ fn rdp_tab(
 fn draw() {
     super::hosts_ui_tests::in_profile_with(
         "workspace::picture_tests::draw_child",
-        &[("MYXTERM_DEMO", "1")],
+        &[("MYXTERM_DEMO", "1"), ("MYXTERM_TEST_PINS", "1")],
     );
 }
 
