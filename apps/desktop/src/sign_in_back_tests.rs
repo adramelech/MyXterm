@@ -336,10 +336,14 @@ fn text_child(cx: &mut TestAppContext) {
 
     // tmux drew the row full and went on in a row of its own: the port may lack its last digits.
     let head = "https://oidc.example/a?pad=";
-    let tail = "&redirect_uri=http://127.0.0.1:84";
+    let tail = "&redirect_uri=http://127.0.0.1:5040";
     let row = format!("{head}{}{tail}", "x".repeat(cols - head.len() - tail.len()));
     assert_eq!(row.len(), cols);
-    says(format!("{row}\r\n00/cb\r\n"), cx);
+    assert!(
+        myxterm_sign_in_back::waits_on(&row).is_some(),
+        "only the cut speaks against it"
+    );
+    says(format!("{row}\r\n0/cb\r\n"), cx);
     assert_eq!(click(0, cx), (false, Some(row.clone())));
     cx.simulate_keystrokes("escape");
     cx.dispatch_action(crate::FocusLinks);
