@@ -942,7 +942,13 @@ fn files_of_every_older_version_are_read_and_written_back() {
             host("web", "[session.web]\nurl = \"https://10.0.0.5/\"\n"),
         ),
         (4, host("ftp", "")),
-        (5, host("s3", "[session.s3]\nservice = \"custom\"\nregion = \"garage\"\n")),
+        (
+            5,
+            host(
+                "s3",
+                "[session.s3]\nservice = \"custom\"\nregion = \"garage\"\n",
+            ),
+        ),
         (
             6,
             host(
