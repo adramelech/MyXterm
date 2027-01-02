@@ -7,6 +7,9 @@ pub enum Refused {
     Copy,
     /// `BEGIN`, `COMMIT` and the like: each statement has a transaction of its own.
     Transaction,
+    /// `PREPARE`: `PREPARE TRANSACTION` would leave one on the server that holds its locks until somebody finds it, and a
+    /// prepared statement outlives our `ROLLBACK`, behind a pooler for others too.
+    Prepare,
     /// Nothing but spaces and comments.
     Nothing,
     /// `EXPLAIN` in front of a statement that already begins with it.
@@ -72,6 +75,7 @@ pub fn check(sql: &str) -> Result<(), Refused> {
         Some(
             "begin" | "start" | "commit" | "end" | "rollback" | "abort" | "savepoint" | "release",
         ) => Err(Refused::Transaction),
+        Some("prepare") => Err(Refused::Prepare),
         Some(_) => Ok(()),
     }
 }
@@ -117,6 +121,10 @@ mod tests {
         }
         assert_eq!(check("Commit"), Err(Refused::Transaction));
         assert_eq!(check("END;"), Err(Refused::Transaction));
+        for s in ["PREPARE TRANSACTION 'x'", "/**/;prepare p AS SELECT 1"] {
+            assert_eq!(check(s), Err(Refused::Prepare), "{s:?}");
+        }
+        assert_eq!(explain("prepare p as select 1"), Err(Refused::Prepare));
         assert_eq!(check("select '\0'"), Err(Refused::Unfit));
         assert_eq!(check(&"x".repeat(MAX + 1)), Err(Refused::Unfit));
         assert_eq!(first_word("é").as_deref(), Some("é"));

@@ -186,7 +186,7 @@ fn rows_child(cx: &mut TestAppContext) {
     assert_eq!(way.opened(), 1);
     assert!(cx.debug_bounds("db-strip").is_some());
     let title = v.read_with(cx, |v, _| v.title());
-    assert_eq!(title, "orders @ localhost");
+    assert_eq!(title, "ops@web-1.example.test \u{203a} orders @ localhost");
     // The password isn't kept.
     v.read_with(cx, |v, _| assert!(v.password.is_none()));
 
@@ -249,6 +249,9 @@ fn rows_child(cx: &mut TestAppContext) {
     type_in(&t, "commit", cx);
     press("db-run", cx);
     assert!(said(&v, cx).contains("BEGIN"), "{}", said(&v, cx));
+    type_in(&t, "PREPARE TRANSACTION 'x'", cx);
+    press("db-run", cx);
+    assert!(said(&v, cx).contains("PREPARE"), "{}", said(&v, cx));
     assert_eq!(way.asked().len(), 1);
 }
 
@@ -272,6 +275,10 @@ fn prod_child(cx: &mut TestAppContext) {
     ws.read_with(cx, |ws, cx| {
         let i = ws.tabs.len() - 1;
         assert_eq!(ws.tab_env(&ws.tabs[i], cx).as_deref(), Some("prod"));
+        assert_eq!(
+            ws.tab_title(&ws.tabs[i], cx),
+            "PROD \u{b7} ops@web-1.example.test \u{203a} orders @ localhost"
+        );
     });
     v.read_with(cx, |v, _| {
         assert_eq!(v.welcome.as_ref().expect("in").powers, ["superuser"]);

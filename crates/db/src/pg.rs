@@ -1,8 +1,9 @@
 //! One connection to a PostgreSQL server that only reads.
 //!
 //! Every statement has a transaction of its own: `BEGIN … READ ONLY`, the limits with `SET LOCAL`, a query that asks the
-//! server who and where it is, then the statement, then always `ROLLBACK`. So nothing that a statement sets stays, and
-//! nothing leaks to others through a pooler, which gives one server connection to many clients. The query comes first
+//! server who and where it is, then the statement, then always `ROLLBACK`. So no setting stays, not even for others
+//! behind a pooler, which gives one server connection to many clients. What outlives a `ROLLBACK` is dealt with by name:
+//! advisory locks are given back in the same message, and `PREPARE` isn't sent ([`crate::first`]). The query comes first
 //! for a second reason: after it the server refuses to make the transaction a writing one.
 
 use crate::fail::{Fail, Method, ServerError};
@@ -10,7 +11,7 @@ use crate::first;
 use crate::rows::{Column, Keep, Row, columns, values};
 use crate::text::head;
 use crate::tls::{Binding, Tls, binding, start};
-use crate::wire::{Aside, Cut, Frame, Step, Stream, Wire};
+use crate::wire::{Aside, Cut, Frame, Heard, Step, Stream, Wire};
 use bytes::{Bytes, BytesMut};
 use postgres_protocol::IsNull;
 use postgres_protocol::authentication::sasl::{
@@ -137,6 +138,8 @@ pub struct Client {
     wire: Wire,
     /// The server's word about the transaction: `I`, `T` or `E`.
     txn: u8,
+    /// Our transaction runs: only our own `ROLLBACK` may end it.
+    begun: bool,
     dead: bool,
     aside: Aside,
     notices: Vec<Notice>,
@@ -157,6 +160,7 @@ pub struct Client {
 }
 
 const PORTAL: &str = "myxterm";
+const END: &str = "ROLLBACK; SELECT pg_catalog.pg_advisory_unlock_all()";
 const NOTICES: usize = 100;
 const TOLD: usize = 2 * 1024;
 
@@ -198,6 +202,7 @@ impl Client {
         let mut c = Client {
             wire: Wire::new(stream),
             txn: b'I',
+            begun: false,
             dead: false,
             aside: Aside::default(),
             notices: Vec::new(),
@@ -473,18 +478,27 @@ impl Client {
         if self.txn != b'T' {
             return Err(Fail::NotReadOnly);
         }
+        self.begun = true;
         self.watch = true;
         Ok(now)
     }
 
-    /// Ends the transaction; whatever was set in it is gone.
+    /// Ends the transaction; whatever was set in it is gone, and so are the advisory locks, which would outlive it. In one
+    /// message, so that a pooler lends the server connection to nobody in between.
     async fn rollback(&mut self) -> Result<(), Fail> {
         self.watch = false;
         self.open = None;
-        self.simple("ROLLBACK").await?;
-        (self.txn == b'I')
-            .then_some(())
-            .ok_or(Fail::Protocol("a transaction that doesn't end"))
+        self.begun = false;
+        // A wish to stop that comes late can meet this instead of the statement. It never comes three times.
+        for _ in 0..3 {
+            match self.simple(END).await {
+                Ok(_) if self.txn == b'I' => return Ok(()),
+                Ok(_) => break,
+                Err(e) if e.is_harmless() => {}
+                Err(e) => return Err(e),
+            }
+        }
+        Err(Fail::Protocol("a transaction that doesn't end"))
     }
 
     /// Reads what this account may do beyond reading, and the server's own number where it may be read.
@@ -522,6 +536,10 @@ impl Client {
             self.dead = true;
         }
         r
+    }
+
+    pub fn heard(&self) -> Heard {
+        self.wire.heard.clone()
     }
 
     pub fn is_dead(&self) -> bool {
@@ -603,6 +621,10 @@ impl Client {
 
     /// Ends the transaction unless the result stays open.
     async fn after(&mut self, r: Result<Page, Fail>) -> Result<Page, Fail> {
+        let good = r.as_ref().map_or_else(Fail::is_harmless, |_| true);
+        if good && self.begun && self.txn == b'I' {
+            return Err(Fail::Escaped);
+        }
         match r {
             Ok(p) if p.end == End::More => Ok(p),
             Err(e) if !e.is_harmless() => Err(e),

@@ -3,7 +3,9 @@
 
 use crate::fail::Fail;
 use bytes::{Buf, Bytes, BytesMut};
+use std::sync::{Arc, Mutex, PoisonError};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+use tokio::time::Instant;
 
 /// Any stream: a channel of an SSH connection, TLS over it, or a test's.
 pub trait Stream: AsyncRead + AsyncWrite + Send + Unpin {}
@@ -86,9 +88,23 @@ impl Aside {
     }
 }
 
+/// When the other side last sent something. A slow answer isn't silence.
+#[derive(Clone)]
+pub struct Heard(Arc<Mutex<Instant>>);
+
+impl Heard {
+    pub fn at(&self) -> Instant {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+    fn now(&self) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Instant::now();
+    }
+}
+
 pub struct Wire {
     s: Box<dyn Stream>,
     buf: BytesMut,
+    pub heard: Heard,
 }
 
 impl Wire {
@@ -96,6 +112,7 @@ impl Wire {
         Wire {
             s,
             buf: BytesMut::new(),
+            heard: Heard(Arc::new(Mutex::new(Instant::now()))),
         }
     }
 
@@ -128,6 +145,7 @@ impl Wire {
             if self.s.read_buf(&mut self.buf).await? == 0 {
                 return Err(Fail::Lost(std::io::ErrorKind::UnexpectedEof));
             }
+            self.heard.now();
         }
     }
 

@@ -569,17 +569,92 @@ fn another_server_under_the_saved_name_is_told_apart() {
         assert!(events.recv().await.is_none());
         assert!(!s.run(1, "select 1".into(), false));
         assert!(!sent(&play).contains("select 1"));
-        // An account that may not read the number: nothing to compare.
+        // One whose number can't be read any more isn't taken for the same.
         let play = Play {
             system: None,
             ..Play::default()
         };
-        let expected = Some("7".to_string());
-        started(Setup {
-            expected,
+        let (_s, mut events, task) = session(Setup {
+            expected: Some("7".to_string()),
             ..setup(&play)
-        })
+        });
+        tokio::spawn(task);
+        assert!(matches!(events.recv().await, Some(Event::OtherServer(_))));
+        // Never known: nothing to compare.
+        started(setup(&play)).await;
+    });
+}
+
+#[test]
+fn a_statement_that_ends_the_transaction_is_never_called_undone() {
+    block(async {
+        let play = Play {
+            rows: Rows::Ends,
+            ..Play::default()
+        };
+        let (s, mut events) = started(setup(&play)).await;
+        s.run(1, "select 1".into(), false);
+        assert!(matches!(
+            events.recv().await,
+            Some(Event::Ended {
+                why: Some(Fail::Escaped),
+                running: None
+            })
+        ));
+        // Locks of the session are given back with each transaction, in the same message.
+        let ends = |s: &str| {
+            s.matches("ROLLBACK; SELECT pg_catalog.pg_advisory_unlock_all()")
+                .count()
+        };
+        let seen = sent(&play);
+        assert!(ends(&seen) > 0 && ends(&seen) == seen.matches("ROLLBACK").count());
+    });
+}
+
+#[test]
+fn a_slow_answer_is_waited_for_and_silence_isnt() {
+    block(async {
+        let slow = |n| Play {
+            rows: Rows::Slow(n),
+            ..Play::default()
+        };
+        // Longer than a statement may be silent, with a row now and then.
+        let (s, mut events) = started(setup(&slow(5))).await;
+        let begin = tokio::time::Instant::now();
+        s.run(1, "select 1".into(), false);
+        assert!(
+            matches!(events.recv().await, Some(Event::Page { run: 1, page }) if page.rows.len() == 5)
+        );
+        assert!(begin.elapsed().as_secs() >= 100);
+        // But not for ever.
+        let (s, mut events) = started(setup(&slow(100))).await;
+        let begin = tokio::time::Instant::now();
+        s.run(1, "select 1".into(), false);
+        assert!(matches!(
+            events.recv().await,
+            Some(Event::Ended {
+                why: Some(Fail::Timeout),
+                running: Some(1)
+            })
+        ));
+        let took = begin.elapsed().as_secs();
+        assert!((600..602).contains(&took), "{took}");
+        let (s, mut events) = started(setup(&Play {
+            rows: Rows::Hang,
+            ..Play::default()
+        }))
         .await;
+        let begin = tokio::time::Instant::now();
+        s.run(1, "select 1".into(), false);
+        assert!(matches!(
+            events.recv().await,
+            Some(Event::Ended {
+                why: Some(Fail::Timeout),
+                ..
+            })
+        ));
+        let took = begin.elapsed().as_secs();
+        assert!((40..42).contains(&took), "{took}");
     });
 }
 

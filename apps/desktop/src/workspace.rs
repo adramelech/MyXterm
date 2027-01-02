@@ -7279,6 +7279,7 @@ impl Workspace {
                 });
                 crate::rdp_view::tab_title(&me.title(), me.endpoint(), others)
             }
+            Tab::Db(v) => v.read(cx).title_in(self.tab_env(tab, cx).as_deref()),
             _ => tab.tool_title(cx),
         }
     }

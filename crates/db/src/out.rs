@@ -16,6 +16,27 @@ fn is_formula(s: &str) -> bool {
     rest.starts_with(['=', '+', '-', '@', '\t', '\r', '＝', '＋', '－', '＠'])
 }
 
+/// What a column of numbers holds. The server chooses the column's type and could call any text a number, so the cell
+/// itself is looked at: sign, sign of a currency, digits with `.` and `,`, exponent. Letters of a currency ("kr") aren't
+/// among them; such an amount below zero gets the mark like a text.
+fn reads_as_number(s: &str) -> bool {
+    let s = s.strip_prefix(['+', '-']).unwrap_or(s);
+    if s == "Infinity" {
+        return true;
+    }
+    let money = ['$', '€', '£', '¥', '₹', '₽', '₴', '₪', '₩', '₺'];
+    let s = s.strip_prefix(money).unwrap_or(s);
+    let s = s.strip_suffix(money).unwrap_or(s).trim_end();
+    let (s, power) = s
+        .split_once(['e', 'E'])
+        .map_or((s, None), |(s, p)| (s, Some(p)));
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    s.starts_with(|c: char| c.is_ascii_digit())
+        && s.chars()
+            .all(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '\u{a0}' | '\u{202f}'))
+        && power.is_none_or(|p| digits(p.strip_prefix(['+', '-']).unwrap_or(p)))
+}
+
 fn field(w: &mut impl Write, s: &str, sep: char, guard: bool) -> io::Result<()> {
     let mark = if guard && is_formula(s) { "'" } else { "" };
     // The empty text gets quotes, so it isn't taken for NULL.
@@ -48,7 +69,12 @@ fn table<'a>(
                 write!(w, "{sep}")?;
             }
             if let Some(Cell { text, .. }) = cell {
-                field(w, text, sep, guard && !c.is_number())?;
+                field(
+                    w,
+                    text,
+                    sep,
+                    guard && !(c.is_number() && reads_as_number(text)),
+                )?;
             }
         }
         w.write_all(line.as_bytes())?;
@@ -117,6 +143,38 @@ mod tests {
         let mut v = Vec::new();
         csv(&mut v, &columns(), &rows[..1], How::Stored).unwrap();
         assert_eq!(v, b"n,=t\r\n-5,=1+1\r\n");
+    }
+
+    /// The type of a column is the server's word.
+    #[test]
+    fn a_column_of_numbers_gets_the_mark_too_where_there_is_none() {
+        let numbers = [
+            "-5",
+            "+1e3",
+            "-1.5E-07",
+            "-Infinity",
+            "-$1,234.50",
+            "-1.234,50 €",
+            "NaN",
+            "12",
+        ];
+        let others = [
+            "=1+1", "-5+cmd", "-2+3", "-", "-e5", "+1e", "-5e3=1", "@SUM(1)", "\t=1", "-kr 5",
+            "－5",
+        ];
+        for s in numbers {
+            let rows: Vec<Row> = vec![vec![cell(s), None].into()];
+            assert!(!tsv(&columns(), &rows, How::Safe).contains("\n'"), "{s}");
+        }
+        for s in others {
+            let rows: Vec<Row> = vec![vec![cell(s), None].into()];
+            let t = tsv(&columns(), &rows, How::Safe);
+            assert!(t.contains("\n'") || t.contains("\n\"'"), "{s}: {t}");
+            let mut v = Vec::new();
+            csv(&mut v, &columns(), &rows, How::Safe).unwrap();
+            let t = String::from_utf8(v).unwrap();
+            assert!(t.contains("\n'") || t.contains("\n\"'"), "{s}: {t}");
+        }
     }
 
     #[test]

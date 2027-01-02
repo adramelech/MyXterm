@@ -4894,6 +4894,11 @@ src_other = "{n} snippets"
 tgt_other = "{n} 个命令片段"
 draft = "machine"
 
+[msg.264d2b8cf6814738]
+src = "The statement ended its transaction by itself, so nobody can say that it is undone. Look on the server what it left. The connection was closed."
+tgt = "该语句自行结束了事务，因此无法确定它已撤销。请在服务器上查看它留下了什么。连接已关闭。"
+draft = "machine"
+
 [msg.264f68d71fc31faf]
 src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
 tgt = "全屏显示，从下次连接起生效。仅限 MyXterm 标签页；远程计算机须为 Windows 8.1、Server 2012 R2 或更高版本。"
@@ -25238,6 +25243,11 @@ src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}：在页面与此卡片之间切换 · Esc：取消"
 draft = "machine"
 
+[msg.c5ba17c2ef6fdb21]
+src = "PREPARE isn't run here: what it leaves on the server would stay there after this tab is closed."
+tgt = "此处不运行 PREPARE：它在服务器上留下的内容在关闭此标签页后仍会保留。"
+draft = "machine"
+
 [msg.c5c646f53fb6b009]
 ctx = "highlight colour"
 src = "Yellow"
@@ -31882,6 +31892,11 @@ src = "{n} missing"
 tgt = "缺失 {n} 个"
 draft = "machine"
 
+[msg.f752f01da6020982]
+src = "The database server at this address isn't the one from before, or no longer says which one it is. Nothing was run. Connect again if that is right."
+tgt = "此地址上的数据库服务器不是之前的那台，或不再表明自己是哪一台。未运行任何内容。如果确认无误，请重新连接。"
+draft = "machine"
+
 [msg.f759637aa96148d6]
 src = "Logging"
 tgt = "日志"
@@ -32185,11 +32200,6 @@ draft = "machine"
 [msg.f95e0fa30b6148da]
 src = "“{name}” on {host} was started."
 tgt = "{host} 上的“{name}”已启动。"
-draft = "machine"
-
-[msg.f9602dc8acd5fbef]
-src = "Another database server answers at this address than before. Nothing was run. Connect again if that is right."
-tgt = "此地址现在由另一台数据库服务器应答。未运行任何内容。如果这是正常的，请重新连接。"
 draft = "machine"
 
 [msg.f973d72af3bc81ba]

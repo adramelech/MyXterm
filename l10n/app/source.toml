@@ -4887,6 +4887,11 @@ src_one = "{n} snippet"
 src_other = "{n} snippets"
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.264d2b8cf6814738]
+kind = "safety"
+src = "The statement ended its transaction by itself, so nobody can say that it is undone. Look on the server what it left. The connection was closed."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.264f68d71fc31faf]
 kind = "plain"
 src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
@@ -25241,6 +25246,11 @@ kind = "plain"
 src = "{keys}: between the page and this card · Esc: cancel"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.c5ba17c2ef6fdb21]
+kind = "safety"
+src = "PREPARE isn't run here: what it leaves on the server would stay there after this tab is closed."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.c5c646f53fb6b009]
 kind = "plain"
 ctx = "highlight colour"
@@ -31887,6 +31897,11 @@ ctx = "workspace row fact"
 src = "{n} missing"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.f752f01da6020982]
+kind = "safety"
+src = "The database server at this address isn't the one from before, or no longer says which one it is. Nothing was run. Connect again if that is right."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.f759637aa96148d6]
 kind = "plain"
 src = "Logging"
@@ -32191,11 +32206,6 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "“{name}” on {host} was started."
 files = ["apps/desktop/src/containers_view.rs"]
-
-[msg.f9602dc8acd5fbef]
-kind = "safety"
-src = "Another database server answers at this address than before. Nothing was run. Connect again if that is right."
-files = ["apps/desktop/src/db_view.rs"]
 
 [msg.f973d72af3bc81ba]
 kind = "plain"

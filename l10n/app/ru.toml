@@ -4986,6 +4986,11 @@ tgt_few = "{n} сниппета"
 tgt_many = "{n} сниппетов"
 draft = "machine"
 
+[msg.264d2b8cf6814738]
+src = "The statement ended its transaction by itself, so nobody can say that it is undone. Look on the server what it left. The connection was closed."
+tgt = "Команда сама завершила свою транзакцию, поэтому нельзя утверждать, что она отменена. Проверьте на сервере, что она оставила. Соединение закрыто."
+draft = "machine"
+
 [msg.264f68d71fc31faf]
 src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
 tgt = "Во весь экран, со следующего подключения. Только во вкладке MyXterm; на компьютере нужна Windows 8.1, Server 2012 R2 или новее."
@@ -25730,6 +25735,11 @@ src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}: между страницей и этой карточкой · Esc: отмена"
 draft = "machine"
 
+[msg.c5ba17c2ef6fdb21]
+src = "PREPARE isn't run here: what it leaves on the server would stay there after this tab is closed."
+tgt = "PREPARE здесь не выполняется: то, что он оставляет на сервере, осталось бы там и после закрытия этой вкладки."
+draft = "machine"
+
 [msg.c5c646f53fb6b009]
 ctx = "highlight colour"
 src = "Yellow"
@@ -32512,6 +32522,11 @@ src = "{n} missing"
 tgt = "не найдено: {n}"
 draft = "machine"
 
+[msg.f752f01da6020982]
+src = "The database server at this address isn't the one from before, or no longer says which one it is. Nothing was run. Connect again if that is right."
+tgt = "Сервер баз данных по этому адресу не тот, что раньше, или больше не сообщает, какой он. Ничего не выполнено. Подключитесь снова, если так и должно быть."
+draft = "machine"
+
 [msg.f759637aa96148d6]
 src = "Logging"
 tgt = "Журналирование"
@@ -32825,11 +32840,6 @@ draft = "machine"
 [msg.f95e0fa30b6148da]
 src = "“{name}” on {host} was started."
 tgt = "«{name}» на {host} запущен."
-draft = "machine"
-
-[msg.f9602dc8acd5fbef]
-src = "Another database server answers at this address than before. Nothing was run. Connect again if that is right."
-tgt = "По этому адресу отвечает другой сервер базы данных, чем раньше. Ничего не выполнено. Если всё верно, подключитесь снова."
 draft = "machine"
 
 [msg.f973d72af3bc81ba]

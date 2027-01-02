@@ -49,6 +49,10 @@ pub enum Rows {
     Nothing,
     /// Large cells, each this many KB.
     Large(usize),
+    /// So many rows, one every twenty seconds.
+    Slow(usize),
+    /// The transaction is over after the statement, and nobody asked for that.
+    Ends,
 }
 
 pub type Seen = Vec<(u8, Vec<u8>)>;
@@ -334,7 +338,11 @@ impl Fake {
                         None => self.rows(n, &mut sent).await?,
                     }
                 }
-                b'S' => self.say(&[msg(b'Z', b"T")]).await?,
+                b'S' => {
+                    let over = self.play.rows == Rows::Ends && self.ours(&sql).is_none();
+                    let state = if over { b"I" } else { b"T" };
+                    self.say(&[msg(b'Z', state)]).await?
+                }
                 b'X' => return Some(()),
                 _ => {}
             }
@@ -417,6 +425,18 @@ impl Fake {
             Rows::SignInAgain => self.say(&[auth(3, &[])]).await,
             Rows::Early => self.say(&[one(0), msg(b's', &[])]).await,
             Rows::Nothing => self.say(&[done("SET")]).await,
+            Rows::Ends => self.say(&[done("PREPARE TRANSACTION")]).await,
+            Rows::Slow(all) => {
+                for _ in 0..n.min(all) {
+                    tokio::time::sleep(std::time::Duration::from_secs(20)).await;
+                    self.say(&[one(0)]).await?;
+                }
+                self.say(&[match all < n {
+                    true => done("SELECT"),
+                    false => msg(b's', &[]),
+                }])
+                .await
+            }
             Rows::Large(kb) => {
                 let big = "x".repeat(kb * 1024);
                 for _ in 0..n {

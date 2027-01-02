@@ -5004,6 +5004,11 @@ tgt_many = "{n} snippets"
 tgt_other = "{n} snippets"
 draft = "machine"
 
+[msg.264d2b8cf6814738]
+src = "The statement ended its transaction by itself, so nobody can say that it is undone. Look on the server what it left. The connection was closed."
+tgt = "L’instruction a terminé elle-même sa transaction : personne ne peut dire qu’elle est annulée. Vérifiez sur le serveur ce qu’elle a laissé. La connexion a été fermée."
+draft = "machine"
+
 [msg.264f68d71fc31faf]
 src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
 tgt = "En plein écran, dès la prochaine connexion. Uniquement dans l’onglet MyXterm ; l’ordinateur doit avoir Windows 8.1, Server 2012 R2 ou une version ultérieure."
@@ -25748,6 +25753,11 @@ src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys} : entre la page et cette carte · Échap : annuler"
 draft = "machine"
 
+[msg.c5ba17c2ef6fdb21]
+src = "PREPARE isn't run here: what it leaves on the server would stay there after this tab is closed."
+tgt = "PREPARE n’est pas exécuté ici : ce qu’il laisse sur le serveur y resterait après la fermeture de cet onglet."
+draft = "machine"
+
 [msg.c5c646f53fb6b009]
 ctx = "highlight colour"
 src = "Yellow"
@@ -32530,6 +32540,11 @@ src = "{n} missing"
 tgt = "{n} manquant(s)"
 draft = "machine"
 
+[msg.f752f01da6020982]
+src = "The database server at this address isn't the one from before, or no longer says which one it is. Nothing was run. Connect again if that is right."
+tgt = "Le serveur de base de données à cette adresse n’est pas celui d’avant, ou ne dit plus lequel il est. Rien n’a été exécuté. Reconnectez-vous si c’est bien voulu."
+draft = "machine"
+
 [msg.f759637aa96148d6]
 src = "Logging"
 tgt = "Journalisation"
@@ -32843,11 +32858,6 @@ draft = "machine"
 [msg.f95e0fa30b6148da]
 src = "“{name}” on {host} was started."
 tgt = "« {name} » sur {host} a été démarré."
-draft = "machine"
-
-[msg.f9602dc8acd5fbef]
-src = "Another database server answers at this address than before. Nothing was run. Connect again if that is right."
-tgt = "Un autre serveur de base de données qu'avant répond à cette adresse. Rien n'a été exécuté. Reconnectez-vous si c'est normal."
 draft = "machine"
 
 [msg.f973d72af3bc81ba]

@@ -49,7 +49,8 @@ jobs:
           start() {
             local v=$1 image=$2 n="pg$1"
             docker run -d --name "$n" -p "127.0.0.1:54$v:5432" -e POSTGRES_PASSWORD=app-password \
-              -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 -e POSTGRES_HOST_AUTH_METHOD=scram-sha-256 "$image" >/dev/null
+              -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 -e POSTGRES_HOST_AUTH_METHOD=scram-sha-256 "$image" \
+              -c max_prepared_transactions=2 >/dev/null
             # The first start prepares the folder on a socket only; the network answers when it is done.
             for _ in $(seq 60); do docker exec "$n" pg_isready -q -h 127.0.0.1 -U postgres && break; sleep 1; done
             docker cp server.crt "$n:/server.crt"; docker cp server.key "$n:/server.key"
@@ -86,7 +87,11 @@ jobs:
           for _ in $(seq 20); do ask 'SELECT 1' >/dev/null 2>&1 && break; sleep 1; done
           names="statement_timeout idle_in_transaction_session_timeout transaction_timeout lock_timeout search_path
             default_transaction_read_only transaction_read_only DateStyle extra_float_digits"
+          locks() { ask "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory'"; }
           state() { ask 'SELECT pg_backend_pid()'; for s in $names; do echo "$s = $(ask "SHOW $s")"; done; }
+          # That a lock is seen here at all: one that stays behind on purpose, and goes again.
+          ask 'SELECT pg_advisory_lock(8)' >/dev/null; [ "$(locks)" = 1 ]
+          ask 'SELECT pg_advisory_unlock_all()' >/dev/null; [ "$(locks)" = 0 ]
           state > "$db/before"
           MYX_DB_POOL=127.0.0.1:6432 cargo test -p myxterm-db --locked --test real -- --ignored --nocapture pooler
           # The next client gets the same server connection (its number is the first line), as it was.
@@ -94,6 +99,7 @@ jobs:
           cat "$db/after"
           [ "$(wc -l < "$db/after")" = 10 ]
           diff "$db/before" "$db/after" || { echo '::error::the server connection is not as it was'; exit 1; }
+          [ "$(locks)" = 0 ] || { echo '::error::a lock stayed on the server connection'; exit 1; }
       - name: Logs of the servers
         if: failure()
         run: for v in 10 14 17 18; do echo "== $v"; docker logs --tail 60 "pg$v" 2>&1 || true; done

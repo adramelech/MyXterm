@@ -4949,6 +4949,11 @@ tgt_one = "{n} Snippet"
 tgt_other = "{n} Snippets"
 draft = "machine"
 
+[msg.264d2b8cf6814738]
+src = "The statement ended its transaction by itself, so nobody can say that it is undone. Look on the server what it left. The connection was closed."
+tgt = "Die Anweisung hat ihre Transaktion selbst beendet, also kann niemand sagen, dass sie rückgängig gemacht ist. Sieh auf dem Server nach, was sie hinterlassen hat. Die Verbindung wurde geschlossen."
+draft = "machine"
+
 [msg.264f68d71fc31faf]
 src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
 tgt = "Im Vollbild, ab der nächsten Verbindung. Nur im MyXterm-Tab; der Computer braucht Windows 8.1, Server 2012 R2 oder neuer."
@@ -25493,6 +25498,11 @@ src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}: zwischen Seite und dieser Karte · Esc: abbrechen"
 draft = "machine"
 
+[msg.c5ba17c2ef6fdb21]
+src = "PREPARE isn't run here: what it leaves on the server would stay there after this tab is closed."
+tgt = "PREPARE wird hier nicht ausgeführt: Was es auf dem Server hinterlässt, bliebe dort auch nach dem Schließen dieses Tabs."
+draft = "machine"
+
 [msg.c5c646f53fb6b009]
 ctx = "highlight colour"
 src = "Yellow"
@@ -32206,6 +32216,11 @@ src = "{n} missing"
 tgt = "{n} fehlen"
 draft = "machine"
 
+[msg.f752f01da6020982]
+src = "The database server at this address isn't the one from before, or no longer says which one it is. Nothing was run. Connect again if that is right."
+tgt = "Der Datenbankserver unter dieser Adresse ist nicht der von vorhin oder sagt nicht mehr, welcher er ist. Es wurde nichts ausgeführt. Verbinde dich erneut, wenn das stimmt."
+draft = "machine"
+
 [msg.f759637aa96148d6]
 src = "Logging"
 tgt = "Protokollierung"
@@ -32514,11 +32529,6 @@ draft = "machine"
 [msg.f95e0fa30b6148da]
 src = "“{name}” on {host} was started."
 tgt = "„{name}“ auf {host} wurde gestartet."
-draft = "machine"
-
-[msg.f9602dc8acd5fbef]
-src = "Another database server answers at this address than before. Nothing was run. Connect again if that is right."
-tgt = "Unter dieser Adresse antwortet ein anderer Datenbankserver als vorher. Es wurde nichts ausgeführt. Verbinden Sie sich neu, wenn das richtig ist."
 draft = "machine"
 
 [msg.f973d72af3bc81ba]

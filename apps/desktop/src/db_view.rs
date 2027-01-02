@@ -331,10 +331,25 @@ impl DbView {
 
     // ---------------------------------------------------------------- what the workspace asks
 
+    /// The SSH host first, which is what tells two of them apart: "localhost" is another machine behind each.
     pub fn title(&self) -> String {
         match (&self.welcome, &self.goal) {
-            (Some(w), Some(g)) => format!("{} @ {}", shown(&w.identity.database), g.host), // l10n: not-ui names
+            // l10n: not-ui names
+            (Some(w), Some(g)) => format!(
+                "{} \u{203a} {} @ {}",
+                self.via,
+                shown(&w.identity.database),
+                g.host
+            ),
             _ => tr!(ctx = "tab title", "Database").into(),
+        }
+    }
+
+    /// With PROD in front, whatever its session is called. `env`: the tab's environment now.
+    pub(super) fn title_in(&self, env: Option<&str>) -> String {
+        match env.filter(|e| myxterm_sessions::is_prod_env(e)) {
+            Some(e) => format!("{} \u{b7} {}", env_label(e), self.title()), // l10n: not-ui names
+            None => self.title(),
         }
     }
 
@@ -557,7 +572,7 @@ impl DbView {
             Event::OtherServer(_) => {
                 self.before = None;
                 self.back_to_form(
-                    Some(tr!(safety, "Another database server answers at this address than before. Nothing was run. Connect again if that is right.").into()),
+                    Some(tr!(safety, "The database server at this address isn't the one from before, or no longer says which one it is. Nothing was run. Connect again if that is right.").into()),
                     cx,
                 );
             }
@@ -1210,6 +1225,7 @@ impl DbView {
             Fail::Timeout => tr!("The database didn't answer in time.").into(),
             Fail::NotReadOnly => tr!(safety, "The database didn't confirm that it only reads. The connection was closed; the statement wasn't sent.").into(),
             Fail::Changed => tr!(safety, "Another database server or account answered than at the sign-in. The connection was closed; the statement wasn't sent.").into(),
+            Fail::Escaped => tr!(safety, "The statement ended its transaction by itself, so nobody can say that it is undone. Look on the server what it left. The connection was closed.").into(),
             Fail::TooOld(v) => tr!("This is PostgreSQL {version}. MyXterm needs version 10 or newer.", version = v),
             Fail::Refused(r) => refused(*r),
             Fail::NotNow => tr!("This result is closed: run the statement again.").into(),
@@ -1245,6 +1261,7 @@ impl DbView {
 fn refused(r: Refused) -> String {
     match r {
         Refused::Copy => tr!("COPY isn't run here: it is about files on the server. Use Save as CSV for the rows you see."),
+        Refused::Prepare => tr!(safety, "PREPARE isn't run here: what it leaves on the server would stay there after this tab is closed."),
         Refused::Transaction => tr!("Each statement runs in a transaction of its own, which only reads and is always undone: BEGIN, COMMIT and the like aren't needed."),
         Refused::Nothing => tr!("Type a statement."),
         Refused::Explain => tr!("The statement begins with EXPLAIN already: run it."),

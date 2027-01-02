@@ -87,6 +87,8 @@ pub enum Fail {
     NotReadOnly,
     /// Another server, database or account answers than at the sign-in.
     Changed,
+    /// The statement ended the transaction itself, so nobody can say that it is undone.
+    Escaped,
     /// Older than PostgreSQL 10: its major version.
     TooOld(u32),
     /// Not sent: this kind of statement isn't run here.

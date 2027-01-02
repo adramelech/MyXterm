@@ -188,6 +188,15 @@ fn read_only_holds() {
             ] {
                 assert_eq!(code(&mut c, sql).await, "ok", "{sql}");
             }
+            // What outlives a transaction: a prepared one isn't sent, locks are given back. Every account may do both.
+            assert_eq!(one(&mut c, "SHOW max_prepared_transactions").await, "2");
+            let prepare = "PREPARE TRANSACTION 'x'";
+            assert_eq!(code(&mut c, prepare).await, "Refused(Prepare)");
+            let count = "SELECT count(*) FROM pg_prepared_xacts";
+            assert_eq!(one(&mut c, count).await, "0");
+            let held = "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory'";
+            assert_eq!(code(&mut c, "SELECT pg_advisory_lock(42)").await, "ok");
+            assert_eq!(one(&mut c, held).await, "0", "{user}");
             assert_eq!(one(&mut c, "SHOW statement_timeout").await, "30s");
             assert!(one(&mut c, "SHOW search_path").await.contains("public"));
             assert_eq!(code(&mut c, "INSERT INTO own VALUES (1)").await, "25006");
@@ -202,14 +211,12 @@ fn read_only_holds() {
         let mut c = open(at, "postgres").await;
         for sql in [
             "DO $$ BEGIN EXECUTE 'COPY (SELECT 1) TO PROGRAM ''cat >/dev/null'''; END $$",
-            "SELECT pg_advisory_lock(1)",
             "SELECT lo_export(1, '/tmp/x')",
             "SELECT pg_read_file('/etc/hostname')",
             "SELECT pg_reload_conf()",
         ] {
             println!("as administrator {}: {sql}", code(&mut c, sql).await);
         }
-        assert_eq!(code(&mut c, "SELECT pg_advisory_unlock_all()").await, "ok");
     });
 }
 
@@ -495,9 +502,10 @@ fn nothing_leaks_through_a_pooler() {
             "SET statement_timeout = 1234",
             "SET search_path = trap",
             "SELECT 1",
+            "SELECT pg_advisory_lock(7)",
         ] {
             assert_eq!(code(&mut a, sql).await, "ok");
         }
-        // Then `psql` in the workflow gets the same server connection and must find the usual settings.
+        // Then `psql` in the workflow gets the same server connection and must find the usual settings and no lock.
     });
 }

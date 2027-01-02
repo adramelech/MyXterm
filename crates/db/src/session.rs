@@ -6,7 +6,7 @@ use crate::first;
 use crate::pg::{CancelKey, Client, End, Identity, Limits, Login, Page, SignIn, cancel};
 use crate::tls::Tls;
 use crate::tree::{self, Branch, Leaves};
-use crate::wire::Stream;
+use crate::wire::{Heard, Stream};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -122,6 +122,9 @@ const STOPPING: Duration = Duration::from_secs(10);
 /// again.
 const AGAIN: Duration = Duration::from_secs(2);
 
+/// However slowly an answer comes, this is the end of it. From 17 on the server itself ends the transaction before.
+const LONGEST: Duration = Duration::from_secs(600);
+
 /// The session and the task that drives it; spawn the task where the SSH connection lives.
 pub fn session(
     setup: Setup,
@@ -183,7 +186,8 @@ async fn drive(
         certificate: c.certificate.clone(),
         powers: c.powers.clone(),
     });
-    let other = matches!((&expected, &hello.identity.system), (Some(a), Some(b)) if a != b);
+    // Neither does one pass whose number can't be read any more.
+    let other = expected.is_some() && expected != hello.identity.system;
     if other {
         c.close().await;
         let _ = events.send(Event::OtherServer(hello)).await;
@@ -200,6 +204,7 @@ async fn drive(
     if events.send(Event::SignedIn(hello)).await.is_err() {
         return c.close().await;
     }
+    let heard = c.heard();
     // The result that is open on the server, and until when.
     let mut held: Option<(u64, Instant)> = None;
     let why = loop {
@@ -238,7 +243,10 @@ async fn drive(
                     break None;
                 }
                 let work = tree::read(&mut c, &branch, &limits);
-                let leaves = match watched(work, &limits, &stopper, &mut stop, &events, None).await
+                let leaves = match watched(
+                    work, &limits, &heard, &stopper, &mut stop, &events, None,
+                )
+                .await
                 {
                     Ok(l) => l,
                     Err(gone) => break gone.map(|e| (e, None)),
@@ -257,7 +265,17 @@ async fn drive(
                 };
                 let until = None;
                 let work = async { c.run(&sql.map_err(Fail::Refused)?, &limits).await };
-                match watched(work, &limits, &stopper, &mut stop, &events, Some(run)).await {
+                match watched(
+                    work,
+                    &limits,
+                    &heard,
+                    &stopper,
+                    &mut stop,
+                    &events,
+                    Some(run),
+                )
+                .await
+                {
                     Ok(r) => told(run, r, &mut held, until, limits.hold),
                     Err(gone) => break gone.map(|e| (e, Some(run))),
                 }
@@ -271,7 +289,17 @@ async fn drive(
                         None => Err(Fail::NotNow),
                     }
                 };
-                match watched(work, &limits, &stopper, &mut stop, &events, Some(run)).await {
+                match watched(
+                    work,
+                    &limits,
+                    &heard,
+                    &stopper,
+                    &mut stop,
+                    &events,
+                    Some(run),
+                )
+                .await
+                {
                     Ok(r) => told(run, r, &mut held, until, limits.hold),
                     Err(gone) => break gone.map(|e| (e, Some(run))),
                 }
@@ -279,6 +307,11 @@ async fn drive(
         };
         if c.is_dead() {
             break Some(match event {
+                // It ran to its end, and more than that.
+                Event::Failed {
+                    why: why @ Fail::Escaped,
+                    ..
+                } => (why, None),
                 Event::Failed { run, why } => (why, Some(run)),
                 Event::Tree {
                     leaves: Err(why), ..
@@ -325,11 +358,13 @@ struct Stopper {
     key: CancelKey,
 }
 
-/// Lets `work` run, passes a wish to stop on to the server, and gives up on a server that doesn't answer. `Err`: the
-/// connection is of no use any more; `None` when the tab is gone.
+/// Lets `work` run, passes a wish to stop on to the server, and gives up on a server that says nothing for longer than a
+/// statement may take. A page that comes slowly isn't silence. `Err`: the connection is of no use any more; `None` when
+/// the tab is gone.
 async fn watched<T>(
     work: impl Future<Output = Result<T, Fail>>,
     limits: &Limits,
+    heard: &Heard,
     stopper: &Option<Stopper>,
     stop: &mut watch::Receiver<u64>,
     events: &mpsc::Sender<Event>,
@@ -340,7 +375,9 @@ async fn watched<T>(
         return Ok(Err(Fail::Stopped));
     }
     tokio::pin!(work);
-    let mut last = Instant::now() + limits.statement + STOPPING;
+    let quiet = limits.statement + STOPPING;
+    let end = Instant::now() + LONGEST;
+    let mut last = Instant::now() + quiet;
     // When the server is asked (again).
     let mut ask: Option<Instant> = None;
     let mut told = false;
@@ -361,7 +398,14 @@ async fn watched<T>(
                 }
                 return Err(None);
             }
-            _ = sleep_until(last) => return Err(Some(Fail::Timeout)),
+            _ = sleep_until(last) => {
+                let again = (heard.at() + quiet).min(end);
+                // Who was asked to stop gets no more time.
+                if ask.is_some() || again <= Instant::now() {
+                    return Err(Some(Fail::Timeout));
+                }
+                last = again;
+            }
             r = stop.changed(), if ask.is_none() => match r {
                 Ok(()) if shall_stop(stop) => {
                     ask = Some(Instant::now());
