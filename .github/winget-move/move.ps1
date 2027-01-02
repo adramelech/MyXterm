@@ -18,10 +18,17 @@ function Run([string[]] $a) {
   $log = Join-Path $env:RUNNER_TEMP 'run.txt'
   $p = Start-Process winget.exe -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput $log
   $null = $p.Handle
-  if (-not $p.WaitForExit(240000)) {
-    Say 'NOT FINISHED after 4 minutes. Programs that run:'
+  if (-not $p.WaitForExit(90000)) {
+    Say 'NOT FINISHED after 90 seconds. Programs that run:'
     Get-CimInstance Win32_Process | Where-Object Name -in 'msiexec.exe', 'winget.exe', 'consent.exe', 'myxterm.exe' | ForEach-Object { Say "  $($_.Name): $($_.CommandLine)" }
     Get-Process | Where-Object MainWindowTitle | ForEach-Object { Say "  window: $($_.ProcessName): $($_.MainWindowTitle)" }
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $ids = (Get-Process winget -ErrorAction SilentlyContinue).Id
+    foreach ($w in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition)) {
+      if ($w.Current.ProcessId -notin $ids) { continue }
+      Say "  dialog: $($w.Current.Name) [$($w.Current.ClassName)]"
+      foreach ($e in $w.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) { Say "    $($e.Current.ControlType.ProgrammaticName): $($e.Current.Name)" }
+    }
     Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir", $env:TEMP -Filter *.log -ErrorAction SilentlyContinue |
       Sort-Object LastWriteTime | Select-Object -Last 2 | ForEach-Object { Say $_.Name; Get-Content $_.FullName -Tail 25 | ForEach-Object { Write-Output $_ } }
     Get-Process msiexec, winget -ErrorAction SilentlyContinue | Stop-Process -Force

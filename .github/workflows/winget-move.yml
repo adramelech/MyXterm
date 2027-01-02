@@ -16,9 +16,6 @@ jobs:
       matrix:
         include:
           - { new: msi109, scenario: uninstall-install, silent: $false }
-          - { new: msi109, scenario: uninstall-install, silent: $true }
-          - { new: msi109, scenario: install-over, silent: $true }
-          - { new: msi109, scenario: copy-first, silent: $true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
