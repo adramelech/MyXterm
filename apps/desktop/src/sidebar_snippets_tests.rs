@@ -2836,6 +2836,23 @@ fn saved_twice_child(cx: &mut TestAppContext) {
     system_jump.host = "db".into();
     system_jump.jump = Some("other,gate".into());
     let (system, system_jump) = (Identity::Ssh(system), Identity::Ssh(system_jump));
+    // rsh has another port than rlogin, and both are the same machine.
+    let rlogin = |host: &str, sessions: &[myxterm_sessions::Entry]| {
+        let mut e = myxterm_sessions::entry("old one", host, Some("ops"), None);
+        (e.kind, e.port) = (Kind::Rlogin, Some(514));
+        e.desktop.tunnel_via = sessions.first().map(|s| s.id.clone());
+        Box::new(crate::rlogin::Plan::of(&e, sessions).expect("a plan"))
+    };
+    let rsh = Identity::Rlogin(rlogin("old", &[]));
+    let mut gate = myxterm_sessions::entry("gate", "gate", Some("ops"), None);
+    (gate.id, gate.port) = ("s-gate".into(), Some(2200));
+    let carried = rlogin("sw2", &[gate]);
+    let carried_telnet = Identity::Telnet {
+        host: "sw2".into(),
+        port: 23,
+        via: carried.via.clone(),
+    };
+    let carried = Identity::Rlogin(carried);
     let store = crate::edition::STORE;
     let far = Far::new(&ws, DEVICE, cx);
     let v = far.t.view.clone();
@@ -2858,6 +2875,11 @@ fn saved_twice_child(cx: &mut TestAppContext) {
         (&telnet(23), Kind::Telnet, "sw1", None, false),
         (&telnet(2001), Kind::Telnet, "sw1", Some(2001), false),
         (&telnet(2002), Kind::Telnet, "sw1", Some(2001), true),
+        (&rsh, Kind::Rlogin, "old", None, false),
+        (&rsh, Kind::Telnet, "old", None, true),
+        (&carried, Kind::Ssh, "gate", Some(2200), false),
+        (&carried, Kind::Ssh, "other", None, true),
+        (&carried_telnet, Kind::Ssh, "gate", Some(2200), false),
     ] {
         let what = format!("{kind:?} {host} {port:?}");
         v.update(cx, |v, _| v.identity_for_test(pane.clone()));

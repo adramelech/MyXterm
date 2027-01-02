@@ -52,6 +52,12 @@ impl Through {
         format!("{}\n{:?}", self.id, self.ssh)
     }
 
+    /// The servers on the way, each `[user@]host[:port]`.
+    pub fn stops(&self) -> impl Iterator<Item = &str> {
+        let jumps = self.ssh.jump.as_deref().unwrap_or_default().split(',');
+        (jumps.map(str::trim).filter(|j| !j.is_empty())).chain([self.ssh.destination.as_str()])
+    }
+
     /// For the identity strip: the session's name and, unless the name says it, where it goes. A name is free text, and
     /// two sessions can have the same.
     pub fn shown(&self) -> String {

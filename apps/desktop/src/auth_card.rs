@@ -3578,6 +3578,7 @@ mod ui_tests {
             hop: hop(),
             credential: "lab ops".into(),
             unproven: true,
+            becomes_own: false,
         };
         let round = kbd_round("", "", &[("Verification code: ", false)]);
         let cards = [

@@ -131,6 +131,11 @@ fn leads_to_one(at: &Identity, all: &[Entry]) -> bool {
             .into_iter()
             .any(|kind| saved(kind, host, port, 22))
     };
+    let through = |via: &Option<Box<crate::telnet_via::Through>>| {
+        via.iter().flat_map(|v| v.stops()).any(|stop| {
+            crate::connect::parse_destination(stop).is_ok_and(|(_, host, port)| ssh(&host, port))
+        })
+    };
     match at {
         Identity::Ssh(t) => {
             let known = |port: Option<u16>| port.or(t.is_builtin().then_some(22));
@@ -141,10 +146,12 @@ fn leads_to_one(at: &Identity, all: &[Entry]) -> bool {
         Identity::Mosh { label, .. } => {
             crate::connect::parse_destination(label).is_ok_and(|(_, host, port)| ssh(&host, port))
         }
-        Identity::Telnet { host, port, .. } => {
+        Identity::Telnet { host, port, via } => {
             let usual = myxterm_sessions::TELNET_PORT;
-            saved(Kind::Telnet, host, Some(*port), usual)
+            saved(Kind::Telnet, host, Some(*port), usual) || through(via)
         }
+        // The port says only which of the two protocols it is, not which machine: the host alone counts.
+        Identity::Rlogin(p) => saved(Kind::Rlogin, &p.host, None, p.port) || through(&p.via),
         // No address: this computer, a port that any device may be at, a cluster.
         Identity::Local { .. } | Identity::Serial { .. } | Identity::Pod { .. } => false,
     }

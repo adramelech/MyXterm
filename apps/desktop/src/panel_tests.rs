@@ -665,6 +665,7 @@ fn buttons_child(cx: &mut TestAppContext) {
         hop: p.hop.clone(),
         credential: "lab ops".into(),
         unproven: false,
+        becomes_own: false,
     };
     let later = |cx: &mut VisualTestContext| {
         cx.executor()
