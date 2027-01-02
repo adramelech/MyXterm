@@ -35,10 +35,15 @@ enum Shown {
     Data,
 }
 
+/// PowerShell on another Windows computer.
+pub(crate) const POWERSHELL_PAGE: &str = "WINDOWS_POWERSHELL";
+
 /// What the help tab opens at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum HelpAt {
     Pages,
+    /// One page, by its file name in `docs/user`.
+    Page(&'static str),
     Licences,
     Data,
 }
@@ -129,6 +134,12 @@ impl HelpView {
         self.copied = None;
         self.scroll.handle.scroll_to_top_of_item(0);
         cx.notify();
+    }
+
+    pub(crate) fn show_page(&mut self, name: &str, cx: &mut Context<Self>) {
+        if let Some(i) = self.pages.iter().position(|p| p.name == name) {
+            self.show(i, 0, cx);
+        }
     }
 
     /// Shows page `i`, at its block `block`.
@@ -723,6 +734,8 @@ mod tests {
             assert_eq!(name(v), "LINKS_AND_PROMPTS");
             v.step(1, cx);
             assert_ne!(name(v), "LINKS_AND_PROMPTS");
+            v.show_page(POWERSHELL_PAGE, cx);
+            assert!(matches!(v.shown, Shown::Page(i) if v.pages[i].name == POWERSHELL_PAGE));
             v.show_data(cx);
             assert!(v.data.len() > myxterm_paths::places::PLACES.len());
             assert!(v.data.iter().all(|d| !d.what.is_empty()));

@@ -80,6 +80,11 @@ impl Workspace {
             at @ (Identity::Telnet { via: None, .. } | Identity::Serial { .. }) => {
                 is_device_of(at, e)
             }
+            Identity::Rlogin(p) => {
+                e.kind == Kind::Rlogin
+                    && crate::rlogin::Plan::of(e, &self.via_session_of(e))
+                        .is_ok_and(|now| now.same_destination(p))
+            }
             Identity::Mosh { label, .. } => {
                 e.kind == Kind::Mosh && connect::mosh_label(e).is_ok_and(|now| now == *label)
             }

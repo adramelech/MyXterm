@@ -103,8 +103,8 @@ impl SshTarget {
         }
     }
 
-    /// This target was made anew from its saved session: it stays in the container, or the tmux session, that
-    /// `current` is in.
+    /// This target was made anew from its saved session: it stays in the container, or the session of tmux or
+    /// Screen, that `current` is in.
     pub(crate) fn stay_in(&mut self, current: &SshTarget) {
         if current.files.is_some() {
             *self = self.for_files();
@@ -114,7 +114,9 @@ impl SshTarget {
         if current.container.is_some() {
             self.container = current.container.clone();
             self.options.remote_command = None;
-        } else if command.and_then(myxterm_tmux::target_of).is_some() {
+        } else if command.is_some_and(|c| {
+            myxterm_tmux::target_of(c).is_some() || myxterm_tmux::screen::target_of(c).is_some()
+        }) {
             self.options.remote_command = command.map(str::to_string);
         }
     }

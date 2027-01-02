@@ -356,7 +356,8 @@ pub enum Identity {
         shell: String,
     },
     Ssh(SshTarget),
-    /// A serial console: the port, its line settings ("9600 8N1") and the BREAK length.
+    /// A serial console: the port, its line settings ("9600 8N1"; for the port of a virtual machine, that it is one)
+    /// and the BREAK length.
     Serial {
         port: String,
         settings: String,
@@ -369,6 +370,8 @@ pub enum Identity {
         /// Carried by this SSH session as far as its server (TUN-101).
         via: Option<Box<crate::telnet_via::Through>>,
     },
+    /// rlogin, or one command over rsh (PROTO-101). Always cleartext, as Telnet.
+    Rlogin(Box<crate::rlogin::Plan>),
     /// Mosh through the external client (PROTO-002): `user@host[:port]` and the command, reused by splits.
     Mosh {
         label: String,
@@ -390,6 +393,10 @@ impl Identity {
                 port.rsplit(['/', '\\']).next().unwrap_or(port).to_string()
             }
             Identity::Telnet { host, port, .. } => format!("telnet {host}:{port}"),
+            Identity::Rlogin(p) => match &p.command {
+                Some(c) => format!("rsh {}: {c}", p.host),
+                None => format!("rlogin {}", p.host),
+            },
             Identity::Mosh { label, .. } => label.clone(),
             Identity::Pod { place } => crate::connect::container_words(place),
         }
@@ -407,7 +414,7 @@ impl Identity {
     /// Serial, telnet or built-in-engine SSH: a byte stream, not a PTY.
     pub fn is_stream(&self) -> bool {
         match self {
-            Identity::Serial { .. } | Identity::Telnet { .. } => true,
+            Identity::Serial { .. } | Identity::Telnet { .. } | Identity::Rlogin(_) => true,
             Identity::Ssh(t) => t.is_builtin(),
             _ => false,
         }
@@ -422,7 +429,8 @@ pub struct SavedPassword {
     pub id: String,
     pub label: String,
     /// The scope host the vault checks: the Telnet host, or `serial:` + the serial port's device name
-    /// ("serial:ttyUSB0", "serial:COM3").
+    /// ("serial:ttyUSB0", "serial:COM3"). The port of a virtual machine (SER-101) is named by its whole path: anybody
+    /// can make a socket called `ttyUSB0` somewhere.
     pub host: String,
     pub still: myxterm_sshterm::broker::Still,
 }
@@ -434,6 +442,9 @@ pub fn saved_password_host(e: &myxterm_sessions::Entry) -> Option<String> {
         // A namespace of its own, so a serial credential can never match a host name.
         myxterm_sessions::Kind::Serial => {
             let port = e.serial.port.trim();
+            if myxterm_serial::is_virtual(port) {
+                return Some(format!("serial:{port}"));
+            }
             format!("serial:{}", port.rsplit(['/', '\\']).next().unwrap_or(port))
         }
         // Only Telnet and serial send a saved password into the terminal (a web session never: review M6).
@@ -444,7 +455,9 @@ pub fn saved_password_host(e: &myxterm_sessions::Entry) -> Option<String> {
         | myxterm_sessions::Kind::Mosh
         | myxterm_sessions::Kind::Web
         | myxterm_sessions::Kind::Ftp
-        | myxterm_sessions::Kind::S3 => return None,
+        | myxterm_sessions::Kind::S3
+        // Never: whoever is on the way could ask for it.
+        | myxterm_sessions::Kind::Rlogin => return None,
     };
     (!h.is_empty()).then_some(h)
 }
@@ -473,6 +486,7 @@ pub fn is_device_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
         Identity::Local { .. }
         | Identity::Ssh(_)
         | Identity::Mosh { .. }
+        | Identity::Rlogin(_)
         | Identity::Pod { .. } => false,
     }
 }
@@ -482,6 +496,9 @@ pub fn is_device_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
 pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {
     match identity {
         Identity::Telnet { host, .. } => host.trim().eq_ignore_ascii_case(scope),
+        Identity::Serial { port, .. } if myxterm_serial::is_virtual(port) => {
+            scope.strip_prefix("serial:") == Some(port.as_str())
+        }
         Identity::Serial { port, .. } => scope.strip_prefix("serial:").is_some_and(|name| {
             // The scope has the name as saved, the pane the path it opened (macOS: `tty.X` is opened as `cu.X`).
             let (dir, open) = port.split_at(port.rfind(['/', '\\']).map_or(0, |i| i + 1));
@@ -492,6 +509,7 @@ pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {
         Identity::Local { .. }
         | Identity::Ssh(_)
         | Identity::Mosh { .. }
+        | Identity::Rlogin(_)
         | Identity::Pod { .. } => false,
     }
 }
@@ -3981,7 +3999,7 @@ impl TerminalView {
             Some(EndKind::ClosedByPeer) => reason == myxterm_terminal::CLOSED_BY_REMOTE,
             // Telnet doesn't classify its ends.
             Some(EndKind::Unknown) => {
-                matches!(self.identity, Identity::Telnet { .. })
+                matches!(self.identity, Identity::Telnet { .. } | Identity::Rlogin(_))
                     && reason == myxterm_terminal::CLOSED_BY_REMOTE
             }
             Some(EndKind::Lost | EndKind::ByUser | EndKind::Failed) | None => false,
@@ -5065,6 +5083,14 @@ impl TerminalView {
                 crate::platform::local_label()
             ),
             Identity::Serial { port, settings, .. } => format!("{port}  {settings}"),
+            Identity::Rlogin(p) => match &p.via {
+                Some(v) => format!(
+                    "{}  ·  {}",
+                    p.place(),
+                    myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = v.shown())
+                ),
+                None => p.place(),
+            },
             Identity::Telnet { host, port, via } => {
                 let at = if *port == myxterm_sessions::TELNET_PORT {
                     host.clone()
@@ -5111,6 +5137,10 @@ impl TerminalView {
             }
             Identity::Mosh { .. } => Some("MOSH"),
             Identity::Serial { .. } => Some("SERIAL"),
+            Identity::Rlogin(p) => {
+                plate(p.plate());
+                None
+            }
             Identity::Telnet { .. } => {
                 plate("TELNET"); // l10n: not-ui a plate: English in every language
                 None
@@ -6016,12 +6046,20 @@ impl TerminalView {
     /// Send BREAK (serial tabs): holds the line in BREAK for the session's length, after any queued input. Runs on
     /// the session's writer thread, so the UI never waits for it.
     fn send_break(&mut self, _: &SendBreak, _window: &mut Window, cx: &mut Context<Self>) {
-        let Identity::Serial { break_len, .. } = &self.identity else {
+        let Identity::Serial {
+            port, break_len, ..
+        } = &self.identity
+        else {
             return;
         };
-        let break_len = *break_len;
+        let (break_len, machine) = (*break_len, myxterm_serial::is_virtual(port));
         if self.exited || self.locked_out(cx) {
             return;
+        }
+        if machine {
+            let why = myxterm_l10n::tr!("A virtual port has no BREAK: nothing was sent.");
+            self.break_note = Some((why.to_owned(), true).into());
+            return cx.notify();
         }
         if self.slow.is_some() {
             self.break_note = Some(slow_paste::busy_note());
@@ -6628,6 +6666,13 @@ impl TerminalView {
             // The plate and the pod come from the container the pane is in.
             Identity::Pod { .. } => ("", format!("kubectl · {}", crate::platform::local_label())),
             Identity::Serial { port, settings, .. } => ("SERIAL", format!("{port}  {settings}")),
+            Identity::Rlogin(p) => {
+                via_text = (p.via.as_ref())
+                    .map(|v| via_words(&v.shown()))
+                    .unwrap_or_default();
+                warn_text = Some(crate::strip_fit::words::unencrypted());
+                (p.plate(), p.place())
+            }
             Identity::Telnet { host, port, via } => {
                 via_text = via
                     .as_ref()
@@ -6693,7 +6738,9 @@ impl TerminalView {
             (failed, failed && l.settings.lock_input)
         });
         // The reason is on the reconnect bar under the terminal (SSH-012).
-        let serial_live = matches!(self.identity, Identity::Serial { .. }) && !self.exited;
+        // For the BREAK button: a virtual port has none.
+        let serial_live = !self.exited
+            && matches!(&self.identity, Identity::Serial { port, .. } if !myxterm_serial::is_virtual(port));
         let saved_live = self.saved_password.is_some()
             && !self.exited
             && matches!(
@@ -9790,7 +9837,7 @@ pub(crate) fn strip_spec(identity: &Identity, environment: Option<&str>) -> Stri
         // A local shell is never PROD: quiet band (R3 T3), no environment plate.
         Identity::Local { .. } => StripBand::Plain(color::BORDER).into_spec(None),
         // Telnet is unencrypted first; a classified Telnet session still shows its environment plate.
-        Identity::Telnet { .. } => StripSpec {
+        Identity::Telnet { .. } | Identity::Rlogin(_) => StripSpec {
             env: classified.map(str::to_string),
             band: if classified.is_some() {
                 StripBand::Env

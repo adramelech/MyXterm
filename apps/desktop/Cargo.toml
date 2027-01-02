@@ -87,6 +87,7 @@ myxterm-vault = { path = "../../crates/vault" }
 myxterm-tunnels = { path = "../../crates/tunnels" }
 myxterm-serial = { path = "../../crates/serial" }
 myxterm-telnet = { path = "../../crates/telnet" }
+myxterm-rlogin = { path = "../../crates/rlogin" }
 myxterm-nettools = { path = "../../crates/nettools" }
 myxterm-net-servers = { path = "../../crates/net-servers" }
 myxterm-net-servers-ssh = { path = "../../crates/net-servers-ssh" }

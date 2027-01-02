@@ -58,6 +58,15 @@ pub fn break_duration(o: &SerialOptions) -> Duration {
         .min(myxterm_serial::MAX_BREAK)
 }
 
+/// The line settings beside a port's name. The port of a virtual machine has none (SER-101).
+pub fn line_words(o: &SerialOptions) -> String {
+    if myxterm_serial::is_virtual(&o.port) {
+        tr!("virtual port").to_owned()
+    } else {
+        o.summary()
+    }
+}
+
 struct SerialCtl(myxterm_serial::Control);
 
 impl StreamControl for SerialCtl {
@@ -89,16 +98,28 @@ impl StreamControl for SerialCtl {
 pub fn serial_spec(o: &SerialOptions) -> StreamSpec {
     let path = o.port.clone();
     let settings = line_settings(o);
+    let machine = myxterm_serial::is_virtual(&path);
     StreamSpec {
-        connecting: Some(format!("Opening {path} at {}…", settings.summary())),
+        connecting: Some(if machine {
+            tr!("Opening {path}…", path = path)
+        } else {
+            format!("Opening {path} at {}…", settings.summary())
+        }),
         connect: Box::new(move || {
             let conn = myxterm_serial::open(&path, &settings)?;
             Ok(Stream {
-                banner: Some(format!(
-                    "Opened {} at {}. Press Enter if the device shows no prompt.",
-                    conn.path,
-                    settings.summary()
-                )),
+                banner: Some(if machine {
+                    tr!(
+                        "Opened {path}. Press Enter if the virtual machine shows no prompt.",
+                        path = conn.path
+                    )
+                } else {
+                    format!(
+                        "Opened {} at {}. Press Enter if the device shows no prompt.",
+                        conn.path,
+                        settings.summary()
+                    )
+                }),
                 reader: Box::new(conn.reader),
                 writer: Box::new(conn.writer),
                 control: Arc::new(SerialCtl(conn.control)),
@@ -230,6 +251,27 @@ mod tests {
             line_settings(&SerialOptions::default()),
             myxterm_serial::LineSettings::default()
         );
+    }
+
+    #[test]
+    fn a_virtual_port_has_no_speed() {
+        let mut o = SerialOptions {
+            port: "/dev/ttyUSB0".into(),
+            ..SerialOptions::default()
+        };
+        if cfg!(windows) {
+            o.port = "COM3".into();
+        }
+        assert_eq!(line_words(&o), "9600 8N1");
+        o.port = if cfg!(windows) {
+            r"\\.\pipe\vm1"
+        } else {
+            "/run/vm1.sock"
+        }
+        .into();
+        assert_eq!(line_words(&o), "virtual port");
+        let said = serial_spec(&o).connecting.expect("a line while it opens");
+        assert_eq!(said, format!("Opening {}\u{2026}", o.port));
     }
 
     #[test]

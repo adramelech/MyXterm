@@ -344,6 +344,12 @@ fn files_no_pane() -> &'static str {
     )
 }
 
+/// Restored, in a split of many or from a preset, nothing is sent in the clear by itself, and no command runs a second
+/// time (PROTO-101).
+fn rlogin_no_pane() -> &'static str {
+    tr!("rlogin and rsh sessions open one at a time, from the session list")
+}
+
 /// SSH sessions that open files only, in the question before several open at once.
 fn files_only_line(n: usize) -> String {
     trn!(
@@ -1268,6 +1274,7 @@ impl Workspace {
                     // Review M9: a web session is never opened by restore, a preset or the queue.
                     Kind::Web => return Err(web_no_tab().to_owned()),
                     Kind::Ftp | Kind::S3 => return Err(files_no_pane().to_owned()),
+                    Kind::Rlogin => return Err(rlogin_no_pane().to_owned()),
                     Kind::Serial | Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc => {}
                 }
                 Ok(Plan::Entry(Box::new(e)))
@@ -1312,7 +1319,7 @@ impl Workspace {
             Kind::Serial => {
                 let identity = Identity::Serial {
                     port: myxterm_serial::preferred_path(e.serial.port.trim()),
-                    settings: e.serial.summary(),
+                    settings: crate::backends::line_words(&e.serial),
                     break_len: crate::backends::break_duration(&e.serial),
                 };
                 let spec = crate::backends::serial_spec(&e.serial);
@@ -1338,6 +1345,8 @@ impl Workspace {
                     .map(|view| self.wire_pane(view, session, window, cx))
                     .map_err(|err| err.to_string())
             }
+            // A click on its session opens it: rlogin and rsh aren't started again by themselves.
+            Kind::Rlogin => Err(rlogin_no_pane().to_owned()),
             Kind::Ssh => {
                 let target = target_of(e)?;
                 self.ssh_pane(target, session, window, cx)
@@ -2312,7 +2321,7 @@ impl Workspace {
                 typed_login: match e.kind {
                     Kind::Ssh => e.ssh.engine() == myxterm_sessions::Engine::System,
                     Kind::Local | Kind::Rdp | Kind::Vnc | Kind::Ftp | Kind::S3 => false,
-                    Kind::Serial | Kind::Telnet | Kind::Mosh | Kind::Web => true,
+                    Kind::Serial | Kind::Telnet | Kind::Rlogin | Kind::Mosh | Kind::Web => true,
                 },
             })
             .collect();

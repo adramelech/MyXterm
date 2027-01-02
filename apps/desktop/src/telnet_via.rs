@@ -47,6 +47,11 @@ impl Through {
         self.id == other.id && self.ssh == other.ssh
     }
 
+    /// Every part of the way that decides where it leads and who carries it, for a comparison only.
+    pub fn leads_to(&self) -> String {
+        format!("{}\n{:?}", self.id, self.ssh)
+    }
+
     /// For the identity strip: the session's name and, unless the name says it, where it goes. A name is free text, and
     /// two sessions can have the same.
     pub fn shown(&self) -> String {
@@ -136,10 +141,35 @@ impl<W: io::Write> io::Write for ToSsh<W> {
     }
 }
 
+impl myxterm_rlogin::Line for Wire {
+    fn set_read_timeout(&self, timeout: Option<Duration>) -> io::Result<()> {
+        Line::set_read_timeout(self, timeout)
+    }
+    fn close(&self) {
+        self.0.close();
+    }
+}
+
 /// Starts ssh and speaks Telnet through it. Blocks for the sign-in: on the session's own thread only.
 pub fn connect(via: &Through, cfg: &Config) -> io::Result<myxterm_telnet::Connection> {
+    start(carried(via, &cfg.host, cfg.port)?, cfg, FIRST_BYTES)
+}
+
+/// The same way for rlogin and rsh (PROTO-101).
+pub fn for_rlogin(via: &Through, host: &str, port: u16) -> io::Result<myxterm_rlogin::Transport> {
+    let c = carried(via, host, port)?;
+    Ok(myxterm_rlogin::Transport {
+        reader: Box::new(c.reader),
+        writer: Box::new(ToSsh(c.writer)),
+        line: Box::new(Wire(c.line)),
+    })
+}
+
+fn carried(via: &Through, host: &str, port: u16) -> io::Result<Carried> {
+    let names = (via.name.clone(), format!("{host}:{port}"));
+    let said = Box::new(move |f: &Failure| said(f, &names.0, &names.1));
     if let Some(way) = &via.inside {
-        return over(crate::ssh_inside::open(way, &cfg.host, cfg.port)?, via, cfg);
+        return carry(crate::ssh_inside::open(way, host, port)?, said);
     }
     let program = stdio::stdio_program().ok_or_else(|| {
         io::Error::new(
@@ -151,21 +181,8 @@ pub fn connect(via: &Through, cfg: &Config) -> io::Result<myxterm_telnet::Connec
         io::Error::new(io::ErrorKind::InvalidInput, e.to_string())
     };
     let known = stdio::known_hosts_option().map_err(bad)?;
-    let args = stdio::stdio_args(&via.ssh, &cfg.host, cfg.port, known.as_deref()).map_err(bad)?;
-    over(stdio::spawn_stdio(&program, &args)?, via, cfg)
-}
-
-fn over(
-    child: stdio::StdioChild,
-    via: &Through,
-    cfg: &Config,
-) -> io::Result<myxterm_telnet::Connection> {
-    let names = (via.name.clone(), format!("{}:{}", cfg.host, cfg.port));
-    start(
-        carry(child, Box::new(move |f| said(f, &names.0, &names.1)))?,
-        cfg,
-        FIRST_BYTES,
-    )
+    let args = stdio::stdio_args(&via.ssh, host, port, known.as_deref()).map_err(bad)?;
+    carry(stdio::spawn_stdio(&program, &args)?, said)
 }
 
 fn start(

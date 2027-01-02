@@ -2736,22 +2736,29 @@ id = "SER-101"
 name = "Serial over named pipe / Unix socket / pty (VM consoles: Hyper-V, VMware, QEMU, virtual COM)"
 area = "serial"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
-notes = "MobaXterm 20.3 named pipe instead of COM port."
+notes = "2026-12-31: crates/serial and crates/comport open a named pipe of this computer (Windows), a Unix socket or a pseudo-terminal (macOS, Linux); no speed, no BREAK, no lines there. Tested with pipes, sockets and terminals of the tests; not tried with a real Hyper-V, VMware or QEMU machine. MobaXterm 20.3 has the named pipe instead of a COM port."
+acceptance = '''
+1. A Serial session opens the named pipe of a virtual machine on this computer; a pipe of another computer is refused. [windows]
+2. A Serial session opens a Unix socket and a pseudo-terminal by its path. [macos, linux]
+3. The tab shows no speed for such a port, says that there is no BREAK, and ends when the machine is turned off. [all]
+4. Tried with a real Hyper-V, VMware or QEMU machine. [all]
+'''
 
 [[feature]]
 id = "PROTO-101"
 name = "rlogin/rsh sessions (legacy clear-text; disabled unless enabled; PROD warning; policy-lockable)"
 area = "protocols"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_2"
-notes = "MobaXterm Rsh session type and rlogin (docs §1.2, §5.2)."
+acceptance = "rlogin and rsh sessions open only with Settings > Hosts > Allow rlogin and rsh, on production hosts only with a switch of this computer bound to host, port, names, command and way; both say that nothing is encrypted; a real rlogind and rshd answer; low-port use tried on macOS, Windows and Linux"
+notes = "Own client crate crates/rlogin; tried against netkit rlogind and rshd of Ubuntu 20.04. Open: a try by hand in the app, sandboxed packages (Mac App Store, Flatpak, Snap). MobaXterm Rsh session type and rlogin (docs §1.2, §5.2)."
 
 [[feature]]
 id = "PROTO-102"
@@ -3156,7 +3163,7 @@ tier = "P1"
 status = "in_progress"
 test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
-notes = "2026-12-25: crates/tmux (command, parser, names; tried against tmux 3.2a on a lab Linux host) and the list in the app (palette). Not done: screen, ending a session from the list. Tried in the app on Windows 11 (list, attach, back in the session after a cut connection)."
+notes = "2026-12-25: crates/tmux (command, parser, names; tried against tmux 3.2a on a lab Linux host) and the list in the app (palette). Not done: ending a session from the list. GNU Screen is TERM-149. Tried in the app on Windows 11 (list, attach, back in the session after a cut connection)."
 
 [[feature]]
 id = "SSH-109"
@@ -3961,13 +3968,18 @@ notes = "Planned, no date. TLS verification on, no silent fallback to plain HTTP
 
 [[feature]]
 id = "PROTO-111"
-name = "WinRM / PowerShell remoting sessions"
+name = "PowerShell on Windows computers, over SSH"
 area = "protocols"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. HTTPS by default; credentials only from the OS keychain or the opt-in vault."
+acceptance = '''
+1. The help page shows how to turn on the SSH server of Windows and get PowerShell in a MyXterm tab. [all]
+2. A click on a WinRM port that the network scan found opens an SSH session to that computer. [all]
+3. No WinRM session: PowerShell's own client can't be kept from running on this computer what is typed after the remote session has ended.
+'''
+notes = "2026-12-31: help page (docs/user/WINDOWS_POWERSHELL.md) and SSH from a found WinRM port, over SSH only (acceptance 3). Not verified: the page's steps by hand on Windows Server 2019, 2022 and 2025."
 
 [[feature]]
 id = "PROTO-112"
@@ -4110,11 +4122,11 @@ id = "TERM-149"
 name = "GNU Screen: list the sessions of a host and open one in a tab"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "User request (Lemmy)"
-notes = "Screen has no control mode, so its windows stay inside one tab, unlike tmux."
+notes = "2026-12-31: crates/tmux (module screen: command, parser, names) and the list in the app (palette: GNU Screen sessions). Tested with a real Screen 4.00.03 on macOS, not yet through SSH on a Linux host by hand. Screen has no control mode, so its windows stay inside one tab, unlike tmux."
 acceptance = '''
 1. The screen sessions of a host are listed and one opens in a tab; after a reconnect the tab opens the same one again, never by itself for PROD. [all]
 '''

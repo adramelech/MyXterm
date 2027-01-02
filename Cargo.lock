@@ -4282,6 +4282,7 @@ dependencies = [
  "myxterm-rdp-folders",
  "myxterm-recording",
  "myxterm-remote-display",
+ "myxterm-rlogin",
  "myxterm-runbooks",
  "myxterm-runon",
  "myxterm-s3",
@@ -4835,6 +4836,14 @@ dependencies = [
  "serde",
  "tempfile",
  "toml 0.9.12+spec-1.1.0",
+]
+
+[[package]]
+name = "myxterm-rlogin"
+version = "0.1.0"
+dependencies = [
+ "rustix",
+ "socket2",
 ]
 
 [[package]]

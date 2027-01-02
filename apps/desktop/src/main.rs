@@ -112,6 +112,7 @@ mod recordings_view;
 mod remote_desktop;
 mod remote_view;
 mod reveal;
+mod rlogin;
 mod run_on;
 mod run_on_view;
 mod secret_copy;
@@ -192,6 +193,7 @@ actions!(
         OpenAbout,
         /// The built-in help pages (APP-108).
         OpenHelp,
+        HelpPowerShell,
         OpenMyData,
         ShowNotices,
         /// "Lock MyXterm" (APP-110).
@@ -311,6 +313,7 @@ actions!(
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
+        ScreenSessions,
         TmuxZoom,
         TmuxEndWindow,
         PasteHistory,

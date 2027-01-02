@@ -2,7 +2,7 @@
 name = "myxterm-tmux"
 version = "0.1.0"
 publish = false
-description = "tmux on a host: its sessions (SSH-108) and its control mode (TERM-113): the commands, and the parsers of what the host answers (untrusted, bounded)"
+description = "tmux on a host: its sessions (SSH-108) and its control mode (TERM-113), and the sessions of GNU Screen (TERM-149): the commands, and the parsers of what the host answers (untrusted, bounded)"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

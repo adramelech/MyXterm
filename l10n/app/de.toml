@@ -472,6 +472,11 @@ src = "{client} and its model provider will receive the output."
 tgt = "{client} und sein Modellanbieter erhalten die Ausgabe."
 draft = "machine"
 
+[msg.033819dcc0f80f18]
+src = "Connecting to {host} ({kind}) through {via}…"
+tgt = "Verbinden mit {host} ({kind}) über {via}…"
+draft = "machine"
+
 [msg.03448e0f41907758]
 ctx = "reconnect bar"
 src = "the automatic reconnect was stopped"
@@ -609,6 +614,11 @@ draft = "machine"
 ctx = "run on section"
 src = "Preview"
 tgt = "Vorschau"
+draft = "machine"
+
+[msg.040f33ab274f5602]
+src = '{host} refused: "{said}".'
+tgt = "{host} hat abgelehnt: „{said}“."
 draft = "machine"
 
 [msg.04116da23bc7148a]
@@ -2530,6 +2540,11 @@ src = "{keys} stays with the command that has it now."
 tgt = "{keys} bleibt bei dem Befehl, der es jetzt hat."
 draft = "machine"
 
+[msg.115dcf8593ae3bf7]
+src = "virtual port"
+tgt = "virtueller Port"
+draft = "machine"
+
 [msg.116137d4f5b128db]
 src = "These you have never opened here, or you go elsewhere with them. They stay out of the new team unless you tick them; then everybody sees your name under them."
 tgt = "Diese haben Sie hier nie geöffnet, oder Sie gehen damit woandershin. Sie bleiben aus dem neuen Team, außer Sie haken sie an; dann sehen alle Ihren Namen darunter."
@@ -2695,6 +2710,11 @@ draft = "machine"
 ctx = "agent card"
 src = "Reject"
 tgt = "Ablehnen"
+draft = "machine"
+
+[msg.129db72dabf57463]
+src = "At the start"
+tgt = "Zu Beginn"
 draft = "machine"
 
 [msg.129f3a97d2f51e57]
@@ -4140,6 +4160,11 @@ src = "it has another picture embedded in it. Save the drawing as a PNG and add 
 tgt = "in sie ist ein weiteres Bild eingebettet. Speichern Sie die Zeichnung als PNG und fügen Sie dieses hinzu"
 draft = "machine"
 
+[msg.1c6b0abf5be124b2]
+src = 'rlogin and rsh are turned off on this computer. Settings > Hosts > "Allow rlogin and rsh" turns them on.'
+tgt = "rlogin und rsh sind auf diesem Computer ausgeschaltet. Einstellungen > Hosts > „rlogin und rsh erlauben“ schaltet sie ein."
+draft = "machine"
+
 [msg.1c6f7efecc68b2bb]
 src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
 tgt = "{keys} hat in den Formularen, Dateilisten oder Remotedesktops von MyXterm schon eine Aufgabe."
@@ -4567,6 +4592,11 @@ src = "Built-in: not included in this build"
 tgt = "Eingebaut: nicht in diesem Build enthalten"
 draft = "machine"
 
+[msg.1f17b55b0180dab8]
+src = "The command gets no input, and Ctrl+C doesn't reach it: after you close this tab it may still be running on the server."
+tgt = "Der Befehl bekommt keine Eingaben, und Strg+C erreicht ihn nicht: Auch nach dem Schließen dieses Tabs läuft er auf dem Server vielleicht weiter."
+draft = "machine"
+
 [msg.1f1a31798ecdbeb0]
 ctx = "text field menu name"
 src = "Edit"
@@ -4867,6 +4897,11 @@ draft = "machine"
 ctx = "import summary"
 src = "{sessions} {place}"
 tgt = "{sessions} {place}"
+draft = "machine"
+
+[msg.20fa23c0ceb3c2b1]
+src = "open elsewhere"
+tgt = "anderswo geöffnet"
 draft = "machine"
 
 [msg.210987af12f572ea]
@@ -5274,6 +5309,11 @@ draft = "machine"
 [msg.237d3048304376c5]
 src = "Create folder “{path}” here"
 tgt = "Ordner „{path}“ hier anlegen"
+draft = "machine"
+
+[msg.2381ca071ef91ec2]
+src = "GNU Screen sessions…"
+tgt = "GNU-Screen-Sitzungen…"
 draft = "machine"
 
 [msg.23896434f7ee2943]
@@ -5849,6 +5889,11 @@ src = "Choose at least two that are connected; otherwise the desktop stays in th
 tgt = "Wählen Sie mindestens zwei angeschlossene; sonst bleibt der Desktop in diesem Fenster."
 draft = "machine"
 
+[msg.271f671721638a1c]
+src = "The name of this computer's user can't be sent: it needs letters, digits and . _ - $ + only, and must start with a letter, a digit or _."
+tgt = "Der Benutzername dieses Computers kann nicht gesendet werden: Erlaubt sind nur Buchstaben, Ziffern und . _ - $ +, am Anfang ein Buchstabe, eine Ziffer oder _."
+draft = "machine"
+
 [msg.27266fd26dc0b6d1]
 src = "Show it"
 tgt = "Anzeigen"
@@ -6162,6 +6207,11 @@ tgt_one = "{n} Sitzung ist PROD."
 tgt_other = "{n} Sitzungen sind PROD."
 draft = "machine"
 
+[msg.28eadef3a8fa2d23]
+src = "For a virtual machine type the name of its pipe, for example {example}"
+tgt = "Für eine virtuelle Maschine den Namen ihrer Pipe eingeben, zum Beispiel {example}"
+draft = "machine"
+
 [msg.28f1b2a5418114b7]
 src = "The secret of its API token. No session can use it; forgetting it removes the server from the Proxmox list."
 tgt = "Das Geheimnis seines API-Tokens. Keine Sitzung kann es verwenden; beim Vergessen wird der Server aus der Proxmox-Liste entfernt."
@@ -6442,6 +6492,11 @@ draft = "machine"
 ctx = "containers of a host"
 src = "ID"
 tgt = "ID"
+draft = "machine"
+
+[msg.2b1359be087eefcf]
+src = "the same as the user name"
+tgt = "wie der Benutzername"
 draft = "machine"
 
 [msg.2b18b0ee6f1958db]
@@ -6923,6 +6978,11 @@ src = "queued"
 tgt = "in Warteschlange"
 draft = "machine"
 
+[msg.2dc8267682b90efb]
+src = "rlogin and rsh sessions open one at a time, from the session list"
+tgt = "rlogin- und rsh-Sitzungen öffnen sich nur einzeln, aus der Sitzungsliste"
+draft = "machine"
+
 [msg.2dc941f106afde18]
 src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
 tgt = "„Ausgabe hervorheben“ ist unter Einstellungen > Terminal aus, daher wird jetzt nichts eingefärbt."
@@ -7149,6 +7209,12 @@ draft = "machine"
 [msg.2f9caa388894cd70]
 src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 tgt = "Ctrl+Alt+Del an {address} senden? Das kann eine Linux-Konsole neu starten."
+draft = "machine"
+
+[msg.2fb2dbeeb543a612]
+ctx = "setting search words"
+src = "rlogin, rsh, remote shell, old, legacy, unix, telnet, unencrypted, plain text"
+tgt = "rlogin, rsh, remote shell, entfernte shell, alt, veraltet, unix, telnet, unverschlüsselt, klartext"
 draft = "machine"
 
 [msg.2fbde3d414210702]
@@ -7535,6 +7601,11 @@ draft = "machine"
 [msg.324d1104eab50f09]
 src = "Session list"
 tgt = "Sitzungsliste"
+draft = "machine"
+
+[msg.324f5fe99c3457b4]
+src = "The command is empty, too long or has control characters."
+tgt = "Der Befehl ist leer, zu lang oder enthält Steuerzeichen."
 draft = "machine"
 
 [msg.32621b7a85fae938]
@@ -8719,6 +8790,11 @@ src = "Typing was paused for a moment when this card appeared: nothing typed was
 tgt = "Die Eingabe war kurz pausiert, als diese Karte erschien: Nichts von dem Getippten wurde gesendet."
 draft = "machine"
 
+[msg.3adbbaa2d5e7e7f1]
+src = "Either the server doesn't trust this computer and this user name, or it accepts only connections from ports below 1024, which this one didn't have."
+tgt = "Entweder vertraut der Server diesem Computer und diesem Benutzernamen nicht, oder er nimmt nur Verbindungen von Ports unter 1024 an; diese hatte keinen solchen."
+draft = "machine"
+
 [msg.3aed44d829e616de]
 src = "SSH agent from the environment"
 tgt = "SSH-Agent aus der Umgebung"
@@ -9436,6 +9512,11 @@ draft = "machine"
 [msg.3fb7e40f729b6048]
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 tgt = "Einige dieser Sitzungen verwenden Passwörter, die MobaXterm gespeichert hat. Geben Sie das Master-Passwort von MobaXterm ein, um sie zu kopieren (Ziel: {store}), oder überspringen Sie das."
+draft = "machine"
+
+[msg.3fbaa797cb8981be]
+src = "{host} closed the connection at once. {why}"
+tgt = "{host} hat die Verbindung sofort geschlossen. {why}"
 draft = "machine"
 
 [msg.3fc091509c86e33a]
@@ -10414,6 +10495,11 @@ draft = "machine"
 [msg.461b92e933019772]
 src = "environment variables: a quotation mark isn't closed"
 tgt = "Umgebungsvariablen: Ein Anführungszeichen ist nicht geschlossen"
+draft = "machine"
+
+[msg.4624ecf25dd8d00a]
+src = "rsh runs this one command and shows its output, errors included. It gets no input, and Ctrl+C doesn't reach it: after you close the tab it may still be running."
+tgt = "rsh führt diesen einen Befehl aus und zeigt seine Ausgabe, auch die Fehler. Er bekommt keine Eingaben, und Strg+C erreicht ihn nicht: Auch nach dem Schließen des Tabs läuft er vielleicht weiter."
 draft = "machine"
 
 [msg.464883a9d056550a]
@@ -11414,6 +11500,11 @@ tgt_one = "Es endet nach {n} Minute ohne Nutzung, mit der Verbindung, im Ruhezus
 tgt_other = "Es endet nach {n} Minuten ohne Nutzung, mit der Verbindung, im Ruhezustand dieses Computers oder mit „Beenden“."
 draft = "machine"
 
+[msg.4bed6dcc0fb68630]
+src = "Allow for this production host"
+tgt = "Für diesen Produktionshost erlauben"
+draft = "machine"
+
 [msg.4beed4eaae1b2a5f]
 src = "Snippets"
 tgt = "Snippets"
@@ -11557,6 +11648,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Start"
 tgt = "Starten"
+draft = "machine"
+
+[msg.4cb38c354995cc81]
+src = "the saved session was changed; open it from Hosts"
+tgt = "die gespeicherte Sitzung wurde geändert; aus Hosts öffnen"
 draft = "machine"
 
 [msg.4cbe3503513b4593]
@@ -11825,6 +11921,12 @@ src = "Plain"
 tgt = "Einfach"
 draft = "machine"
 
+[msg.4e574bdd35febd35]
+ctx = "list name"
+src = "GNU Screen sessions"
+tgt = "GNU-Screen-Sitzungen"
+draft = "machine"
+
 [msg.4e7ed739aa73e55d]
 ctx = "containers of a host"
 src = "Services"
@@ -11978,6 +12080,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "SOCKS proxy (this tab)"
 tgt = "SOCKS-Proxy (dieser Tab)"
+draft = "machine"
+
+[msg.4f8275f3dd407b7d]
+src = "Protocol"
+tgt = "Protokoll"
 draft = "machine"
 
 [msg.4f8b621178cb9b21]
@@ -12511,6 +12618,16 @@ src = "Windows doesn't let the Store version add an entry to the menu of a folde
 tgt = "Windows lässt die Store-Version keinen Eintrag im Menü eines Ordners anlegen."
 draft = "machine"
 
+[msg.5342c3f4df59719a]
+src = "User name on this computer, as the server is told"
+tgt = "Benutzername auf diesem Computer, wie er dem Server genannt wird"
+draft = "machine"
+
+[msg.5343a18744bc693c]
+src = "Command *"
+tgt = "Befehl *"
+draft = "machine"
+
 [msg.5348260707616932]
 ctx = "vnc clipboard"
 src = "Always on"
@@ -12577,6 +12694,11 @@ draft = "machine"
 [msg.53c470685d8405ee]
 src = "Remote command"
 tgt = "Remote-Befehl"
+draft = "machine"
+
+[msg.53cc8ac6abc965f1]
+src = "Never"
+tgt = "Nie"
 draft = "machine"
 
 [msg.53cea0dad3b4a352]
@@ -12977,6 +13099,11 @@ draft = "machine"
 [msg.563c2678cd379d51]
 src = "Replace “{name}”"
 tgt = "„{name}“ ersetzen"
+draft = "machine"
+
+[msg.564a65cf77ccaeb0]
+src = "Opening {path}…"
+tgt = "{path} wird geöffnet…"
 draft = "machine"
 
 [msg.564b67bcfc7503c2]
@@ -14006,6 +14133,11 @@ src = "{list}; {item}"
 tgt = "{list}; {item}"
 draft = "machine"
 
+[msg.5caf4bbd05761eb9]
+src = "When the server asks"
+tgt = "Wenn der Server fragt"
+draft = "machine"
+
 [msg.5cb5f5ee73e6772b]
 src = "The save didn’t end properly: {path} on {host} may be missing. The old file is then {aside}. Your text is still here; MyXterm looks when it is connected again."
 tgt = "Das Speichern wurde nicht richtig beendet: {path} auf {host} fehlt möglicherweise. Die alte Datei ist dann {aside}. Ihr Text ist noch hier; MyXterm sieht nach, sobald es wieder verbunden ist."
@@ -14083,6 +14215,11 @@ draft = "machine"
 ctx = "messages of this run"
 src = "Notifications"
 tgt = "Benachrichtigungen"
+draft = "machine"
+
+[msg.5d582787735ee4d7]
+src = "The command would run a second time"
+tgt = "Der Befehl würde ein zweites Mal laufen"
 draft = "machine"
 
 [msg.5d64b8b8da894393]
@@ -14183,6 +14320,11 @@ draft = "machine"
 [msg.5e376a96713aa98e]
 src = "Copy as JSON"
 tgt = "Als JSON kopieren"
+draft = "machine"
+
+[msg.5e3f2eac144b0a26]
+src = "Through {via}: SSH protects the way to it; from there to {host} nothing is encrypted: everything you type, passwords included, can be read and changed on the way."
+tgt = "Über {via}: Bis dorthin schützt SSH; von dort zu {host} ist nichts verschlüsselt: Alles, was Sie eingeben, auch Passwörter, kann unterwegs gelesen und verändert werden."
 draft = "machine"
 
 [msg.5e3ffca8463f16b5]
@@ -15194,6 +15336,11 @@ src = "Don't upload"
 tgt = "Nicht hochladen"
 draft = "machine"
 
+[msg.654ed31d235d0b34]
+src = "everything you type there, passwords included, can be read and changed on the way; this computer only, until host, port, names, command or way change"
+tgt = "alles, was Sie dort eingeben, auch Passwörter, kann unterwegs gelesen und verändert werden; nur auf diesem Computer, bis sich Host, Port, Namen, Befehl oder Weg ändern"
+draft = "machine"
+
 [msg.655982b389d1cb4e]
 src = "an edited session (not saved)"
 tgt = "eine bearbeitete Sitzung (nicht gespeichert)"
@@ -15621,9 +15768,19 @@ src = "serial port: {e}"
 tgt = "Serieller Port: {e}"
 draft = "machine"
 
+[msg.6834b79524570410]
+src = "A Windows computer. Open {address} as an SSH session; its SSH server must be on."
+tgt = "Ein Windows-Computer. {address} als SSH-Sitzung öffnen; sein SSH-Server muss eingeschaltet sein."
+draft = "machine"
+
 [msg.68470a8ea58a559f]
 src = "{what}: `{s}` is not a number"
 tgt = "{what}: `{s}` ist keine Zahl"
+draft = "machine"
+
+[msg.684e68b2a299bda4]
+src = "Nothing is encrypted and nothing proves the server: the names, everything you type, passwords included, and everything shown can be read and changed on the way. Use SSH where the device has it."
+tgt = "Nichts ist verschlüsselt, und nichts beweist, dass es der richtige Server ist: Die Namen, alles, was Sie eingeben, auch Passwörter, und alles Angezeigte kann unterwegs gelesen und verändert werden. Nutzen Sie SSH, wo das Gerät es hat."
 draft = "machine"
 
 [msg.68536c05a393a5c3]
@@ -16776,6 +16933,11 @@ src = "Environment label"
 tgt = "Umgebungslabel"
 draft = "machine"
 
+[msg.7089ecb1bfcfcbe9]
+src = "Send the window size"
+tgt = "Fenstergröße senden"
+draft = "machine"
+
 [msg.7095b18c7afeff4a]
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 tgt = "Ihr System wird gebeten herunterzufahren; alle, die darauf arbeiten, verlieren die Verbindung."
@@ -17027,6 +17189,11 @@ draft = "machine"
 [msg.7213c98f5c68ce97]
 src = "Paste the line here"
 tgt = "Zeile hier einfügen"
+draft = "machine"
+
+[msg.7217998612a831c9]
+src = "This terminal type can't be sent."
+tgt = "Dieser Terminaltyp kann nicht gesendet werden."
 draft = "machine"
 
 [msg.721a7c7b9a3ace42]
@@ -17532,6 +17699,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Copy path"
 tgt = "Pfad kopieren"
+draft = "machine"
+
+[msg.7549198fe3c16bfa]
+src = "Sent to the server at the start; rsh sends none. xterm is the usual one here, as old systems know it; choose vt100 if the screen looks wrong. MyXterm still behaves as xterm. Applies the next time the session opens."
+tgt = "Wird dem Server zu Beginn gesendet; rsh sendet keinen. Üblich ist hier xterm, weil alte Systeme es kennen; wählen Sie vt100, wenn der Bildschirm falsch aussieht. MyXterm verhält sich weiter wie xterm. Gilt ab dem nächsten Öffnen der Sitzung."
 draft = "machine"
 
 [msg.75542eaca3b50fcc]
@@ -18384,6 +18556,11 @@ draft = "machine"
 [msg.7a42f28aee580986]
 src = "Records were removed from the end: {reason}"
 tgt = "Am Ende wurden Einträge entfernt: {reason}"
+draft = "machine"
+
+[msg.7a49df19110a5a79]
+src = 'MyXterm left out an "s": rlogin takes the characters before it, with it, as a window size.'
+tgt = "MyXterm hat ein „s“ weggelassen: rlogin hält die Zeichen davor zusammen mit ihm für eine Fenstergröße."
 draft = "machine"
 
 [msg.7a6679c26f32f3ba]
@@ -19904,6 +20081,11 @@ src = "address: {why}"
 tgt = "Adresse: {why}"
 draft = "machine"
 
+[msg.8483c44e27ac32e1]
+src = 'it is a production host, where everything you type, passwords included, could be read and changed on the way. If you want that, edit the session and turn on "Allow for this production host". A change of host, port, names, command or way turns it off again.'
+tgt = "es ist ein Produktionshost, und alles, was Sie eingeben, auch Passwörter, könnte unterwegs gelesen und verändert werden. Wenn Sie das wollen, bearbeiten Sie die Sitzung und schalten Sie „Für diesen Produktionshost erlauben“ ein. Eine Änderung von Host, Port, Namen, Befehl oder Weg schaltet es wieder aus."
+draft = "machine"
+
 [msg.84864959259c40a5]
 src = "Can't connect as saved: see below."
 tgt = "Verbindung wie gespeichert nicht möglich: siehe unten."
@@ -20418,6 +20600,11 @@ src = "Your ssh config forwards the SSH agent to this host. MyXterm turned that 
 tgt = "Ihre SSH-Konfiguration leitet den SSH-Agenten an diesen Host weiter. MyXterm hat das für diese Produktionssitzung ausgeschaltet; einschalten können Sie es in den erweiterten Einstellungen der Sitzung."
 draft = "machine"
 
+[msg.88620f39e840c920]
+src = "Connected to {host}. Nothing is encrypted and nothing proves the server: everything you type, passwords included, can be read and changed on the way."
+tgt = "Verbunden mit {host}. Nichts ist verschlüsselt, und nichts beweist, dass es der richtige Server ist: Alles, was Sie eingeben, auch Passwörter, kann unterwegs gelesen und verändert werden."
+draft = "machine"
+
 [msg.886ee2ba00885350]
 ctx = "data page"
 src = "folder"
@@ -20675,6 +20862,11 @@ draft = "machine"
 [msg.8a44a72ba18817ec]
 src = "Fonts you added"
 tgt = "Schriften, die Sie hinzugefügt haben"
+draft = "machine"
+
+[msg.8a466342ee795c54]
+src = "Through SSH only the way from that server on is readable. The connection comes from an ordinary port there, which strict servers refuse, and from that server's address: everybody on it is trusted like you. The window size is sent at the start."
+tgt = "Über SSH ist nur der Weg ab diesem Server lesbar. Die Verbindung kommt dort von einem gewöhnlichen Port, was strenge Server ablehnen, und von der Adresse dieses Servers: Jedem darauf wird so vertraut wie Ihnen. Die Fenstergröße wird zu Beginn gesendet."
 draft = "machine"
 
 [msg.8a677edebb7c6da8]
@@ -21397,6 +21589,11 @@ src = "Works on one item: select just that one"
 tgt = "Geht nur mit einem Element: Wählen Sie nur dieses aus"
 draft = "machine"
 
+[msg.900460ecf1cc060f]
+src = "An rsh tab can't be split: its command would run again."
+tgt = "Ein rsh-Tab lässt sich nicht teilen: Sein Befehl würde erneut laufen."
+draft = "machine"
+
 [msg.90050e26c892c2de]
 ctx = "containers of a host"
 src = "Name"
@@ -21762,6 +21959,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Port"
 tgt = "Port"
+draft = "machine"
+
+[msg.92283641824f3cbd]
+src = "GNU Screen sessions can be listed in an SSH tab."
+tgt = "GNU-Screen-Sitzungen lassen sich in einem SSH-Tab auflisten."
 draft = "machine"
 
 [msg.92283c9d78fa853d]
@@ -22449,6 +22651,11 @@ src = "Transfers that were running failed; the queue below says what became of e
 tgt = "Laufende Übertragungen sind fehlgeschlagen; die Warteschlange unten zeigt, was aus jeder geworden ist. MyXterm verbindet sich nicht von selbst erneut."
 draft = "machine"
 
+[msg.962430aec0b764dd]
+src = "For a virtual machine type the path of its socket or terminal, for example {example}"
+tgt = "Für eine virtuelle Maschine den Pfad ihres Sockets oder Terminals eingeben, zum Beispiel {example}"
+draft = "machine"
+
 [msg.9628a4caf7459e96]
 src = "{address} signs in without Network Level Authentication (NLA): it selected TLS only (xrdp, for example, works this way). Its certificate was verified. Nothing was sent."
 tgt = "{address} meldet sich ohne Authentifizierung auf Netzwerkebene (NLA) an: Er hat nur TLS gewählt (xrdp arbeitet zum Beispiel so). Sein Zertifikat wurde geprüft. Es wurde nichts gesendet."
@@ -22709,6 +22916,11 @@ src = "Windows and macOS may ask a certificate's issuer whether it is still vali
 tgt = "Windows und macOS fragen eventuell den Aussteller eines Zertifikats, ob es noch gültig ist, wenn Sie sich mit einem Server mit Zertifikat verbinden."
 draft = "machine"
 
+[msg.98624f4be2927a98]
+src = "The user name can't be sent: it needs letters, digits and . _ - $ + only, and must start with a letter, a digit or _."
+tgt = "Der Benutzername kann nicht gesendet werden: Erlaubt sind nur Buchstaben, Ziffern und . _ - $ +, am Anfang ein Buchstabe, eine Ziffer oder _."
+draft = "machine"
+
 [msg.98699e8dc5fa387b]
 src = "(random)"
 tgt = "(zufällig)"
@@ -22781,6 +22993,11 @@ src_one = "Quit with {n} edited file not uploaded?"
 src_other = "Quit with {n} edited files not uploaded?"
 tgt_one = "Beenden, obwohl {n} bearbeitete Datei nicht hochgeladen wurde?"
 tgt_other = "Beenden, obwohl {n} bearbeitete Dateien nicht hochgeladen wurden?"
+draft = "machine"
+
+[msg.98e7588d636cb370]
+src = "this tab has no saved session to reopen"
+tgt = "dieser Tab hat keine gespeicherte Sitzung zum erneuten Öffnen"
 draft = "machine"
 
 [msg.98f039df2336d147]
@@ -23519,6 +23736,16 @@ src = "Background tint"
 tgt = "Hintergrundtönung"
 draft = "machine"
 
+[msg.9d266f361bc1eda3]
+src = "{host} took the connection but doesn't answer. Is it an rlogin or rsh server?"
+tgt = "{host} hat die Verbindung angenommen, antwortet aber nicht. Ist es ein rlogin- oder rsh-Server?"
+draft = "machine"
+
+[msg.9d2ce9301ddeaa3b]
+src = "{kind} · unencrypted"
+tgt = "{kind} · unverschlüsselt"
+draft = "machine"
+
 [msg.9d2e0aa5e532a7c7]
 ctx = "session details"
 src = "Host"
@@ -23614,6 +23841,11 @@ draft = "machine"
 [msg.9dbb351d8b5f78fc]
 src = "Folder name"
 tgt = "Ordnername"
+draft = "machine"
+
+[msg.9dc3ee4109aa735b]
+src = "{host} refused."
+tgt = "{host} hat abgelehnt."
 draft = "machine"
 
 [msg.9dd11b31a32d372a]
@@ -24623,6 +24855,11 @@ src = "the rest of PROD"
 tgt = "der Rest von PROD"
 draft = "machine"
 
+[msg.a4d3bf9500a29305]
+src = "Connecting to {host} ({kind})…"
+tgt = "Verbinden mit {host} ({kind})…"
+draft = "machine"
+
 [msg.a4d981011e7d8785]
 src = "The system's ssh could not sign in. MyXterm's own client connects to {place}."
 tgt = "Das ssh des Systems konnte sich nicht anmelden. Der eigene Client von MyXterm verbindet sich mit {place}."
@@ -25091,6 +25328,11 @@ draft = "machine"
 [msg.a75d67808f691a17]
 src = "There is no network card with this name. “List cards” shows them."
 tgt = "Es gibt keine Netzwerkkarte mit diesem Namen. „Karten zeigen“ listet sie auf."
+draft = "machine"
+
+[msg.a768e670696aa159]
+src = "WinRM and PowerShell help"
+tgt = "Hilfe: WinRM, PowerShell"
 draft = "machine"
 
 [msg.a76b6bfba67f647f]
@@ -25617,6 +25859,12 @@ src = "Change shortcuts…"
 tgt = "Tastenkürzel ändern…"
 draft = "machine"
 
+[msg.ab39fec85e80a000]
+ctx = "settings"
+src = "Allow rlogin and rsh"
+tgt = "rlogin und rsh erlauben"
+draft = "machine"
+
 [msg.ab3c7eeea5071462]
 src = "Another MyXterm window serves the AI agents; turn them off there to serve them from this window."
 tgt = "Ein anderes MyXterm-Fenster bedient die KI-Agenten; schalten Sie sie dort aus, um sie von diesem Fenster aus zu bedienen."
@@ -26056,6 +26304,11 @@ src = "Refreshing…"
 tgt = "Wird aktualisiert…"
 draft = "machine"
 
+[msg.ae55a50f2cf8ae93]
+src = "Opened {path}. Press Enter if the virtual machine shows no prompt."
+tgt = "{path} ist geöffnet. Drücken Sie Enter, wenn die virtuelle Maschine keine Eingabeaufforderung zeigt."
+draft = "machine"
+
 [msg.ae5d476ccd844403]
 ctx = "agents page"
 src = "Keep"
@@ -26070,6 +26323,11 @@ draft = "machine"
 [msg.ae630fc0db01ea85]
 src = "New output since you last looked at this tab"
 tgt = "Neue Ausgabe, seit Sie diesen Tab zuletzt angesehen haben"
+draft = "machine"
+
+[msg.ae7c0f2915f2b26a]
+src = "No GNU Screen session is running on this host."
+tgt = "Auf diesem Host läuft keine GNU-Screen-Sitzung."
 draft = "machine"
 
 [msg.ae84df1335f21beb]
@@ -27053,6 +27311,11 @@ src = "{manager} has no usable password for this login: it is empty, too long or
 tgt = "{manager} hat kein brauchbares Passwort für dieses Login: Es ist leer, zu lang oder mehrzeilig."
 draft = "machine"
 
+[msg.b4745f733231e68a]
+src = "rsh knows no password: the server decides by address and name."
+tgt = "rsh kennt kein Passwort: Der Server entscheidet nach Adresse und Name."
+draft = "machine"
+
 [msg.b4748278a1db6891]
 src = "Line {line} of MyXterm's list of trusted certificates ({file}) can't be read, so MyXterm can't tell which certificate you trusted for {host}:{port}. Nothing was sent. Correct or remove that line, then press Connect."
 tgt = "Zeile {line} der Liste vertrauenswürdiger Zertifikate von MyXterm ({file}) ist nicht lesbar, daher kann MyXterm nicht feststellen, welchem Zertifikat Sie für {host}:{port} vertraut haben. Es wurde nichts gesendet. Korrigieren oder entfernen Sie diese Zeile und klicken Sie dann auf „Verbinden“."
@@ -27514,6 +27777,11 @@ src = "Join a team…"
 tgt = "Einem Team beitreten…"
 draft = "machine"
 
+[msg.b7a0d0fde3548955]
+src = "Couldn't record on this computer that this production host is allowed: {e}"
+tgt = "Auf diesem Computer ließ sich nicht festhalten, dass dieser Produktionshost erlaubt ist: {e}"
+draft = "machine"
+
 [msg.b7a19b21a62de3e6]
 src = "Offline mode is on: MyXterm doesn't look for updates."
 tgt = "Offline-Modus ist an: MyXterm sucht keine Updates."
@@ -27522,6 +27790,11 @@ draft = "machine"
 [msg.b7a28e49cd6d060f]
 src = "Passwords can't be stored on this computer right now: {problem}."
 tgt = "Passwörter können derzeit nicht auf diesem Computer gespeichert werden: {problem}."
+draft = "machine"
+
+[msg.b7b38a05ce2a99c8]
+src = "A virtual port has no BREAK: nothing was sent."
+tgt = "Ein virtueller Port hat kein BREAK: nichts wurde gesendet."
 draft = "machine"
 
 [msg.b7b55f8a3a94f386]
@@ -28419,6 +28692,11 @@ draft = "machine"
 [msg.bda5247fa1c160b5]
 src = "It is a lab here, where AI agents may do more without asking."
 tgt = "Sie gilt hier als Lab; KI-Agenten dürfen dort mehr ohne Rückfrage tun."
+draft = "machine"
+
+[msg.bdb24a13b237809a]
+src = """rlogin and rsh are turned off on this computer, so this session doesn't open. Settings > Hosts > "Allow rlogin and rsh" turns them on."""
+tgt = "rlogin und rsh sind auf diesem Computer ausgeschaltet, deshalb öffnet sich diese Sitzung nicht. Einstellungen > Hosts > „rlogin und rsh erlauben“ schaltet sie ein."
 draft = "machine"
 
 [msg.bdb58fb65b9b7346]
@@ -29625,6 +29903,11 @@ src = "Narrow the Files panel"
 tgt = "Dateibereich verschmälern"
 draft = "machine"
 
+[msg.c59c78da6311af5e]
+src = "rlogin and rsh need the user name on the server"
+tgt = "rlogin und rsh brauchen den Benutzernamen auf dem Server"
+draft = "machine"
+
 [msg.c59dc66c57abf5a8]
 ctx = "toast action"
 src = "Details"
@@ -29952,6 +30235,11 @@ src = "Your sessions to this host: {names}."
 tgt = "Ihre Sitzungen zu diesem Host: {names}."
 draft = "machine"
 
+[msg.c7d830cec384c62e]
+src = "rlogin/rsh · not encrypted"
+tgt = "rlogin/rsh · nicht verschlüsselt"
+draft = "machine"
+
 [msg.c7da1e64e60fe1a8]
 ctx = "sidebar position"
 src = "Right"
@@ -29967,6 +30255,12 @@ draft = "machine"
 [msg.c7ef5877ce406b0a]
 src = "Sessions of this type can't be shared with a team yet."
 tgt = "Sitzungen dieses Typs können noch nicht mit einem Team geteilt werden."
+draft = "machine"
+
+[msg.c7f101a40d34b4ce]
+ctx = "settings"
+src = "For old Unix systems and console servers that offer nothing else; the session editor then shows both under Telnet. Nothing is encrypted and nothing proves the server: everything you type, passwords included, can be read and changed on the way. The server believes the address and the user name it is told, so a connection from this computer may sign in as any user the server trusts from here, without a password. Off: no such session opens. Telnet isn't changed by this."
+tgt = "Für alte Unix-Systeme und Konsolenserver, die nichts anderes bieten; der Sitzungseditor zeigt dann beide unter Telnet. Nichts ist verschlüsselt, und nichts beweist, dass es der richtige Server ist: Alles, was Sie eingeben, auch Passwörter, kann unterwegs gelesen und verändert werden. Der Server glaubt der Adresse und dem genannten Benutzernamen; eine Verbindung von diesem Computer kann sich also ohne Passwort als jeder Benutzer anmelden, dem der Server von hier vertraut. Aus: Keine solche Sitzung öffnet sich. Telnet ist davon nicht betroffen."
 draft = "machine"
 
 [msg.c7f275a430f2c612]
@@ -31617,6 +31911,11 @@ src = "Server *"
 tgt = "Server *"
 draft = "machine"
 
+[msg.d20a87183afa7506]
+src = "rlogin and rsh carry only the terminal, so nothing was uploaded."
+tgt = "rlogin und rsh übertragen nur das Terminal, daher wurde nichts hochgeladen."
+draft = "machine"
+
 [msg.d211a0011e0c0184]
 src = "There is no team in this folder."
 tgt = "In diesem Ordner ist kein Team."
@@ -31953,6 +32252,11 @@ draft = "machine"
 [msg.d436aedccc418fb6]
 src = "Jump host {n} of {total}"
 tgt = "Jump-Host {n} von {total}"
+draft = "machine"
+
+[msg.d439ee0a9d1722b7]
+src = "This is the serial port of a virtual machine: speed, bits and flow control don't matter."
+tgt = "Das ist der serielle Port einer virtuellen Maschine: Geschwindigkeit, Bits und Flusskontrolle spielen keine Rolle."
 draft = "machine"
 
 [msg.d43a4834683465b8]
@@ -32426,6 +32730,11 @@ draft = "machine"
 [msg.d75b9dc5861eb373]
 src = "{check} · written in place, not atomic"
 tgt = "{check} · direkt geschrieben, nicht atomar"
+draft = "machine"
+
+[msg.d75beb3523648285]
+src = "Old Unix remote terminal or command. Unencrypted."
+tgt = "Altes Unix-Remote-Terminal oder einzelner Befehl. Unverschlüsselt."
 draft = "machine"
 
 [msg.d7628c050d8df476]
@@ -33851,6 +34160,11 @@ src = "File name"
 tgt = "Dateiname"
 draft = "machine"
 
+[msg.e0fe96c9b9c26f2e]
+src = "rsh needs a command; without one, choose rlogin"
+tgt = "rsh braucht einen Befehl; ohne Befehl wählen Sie rlogin"
+draft = "machine"
+
 [msg.e1079c5642d89119]
 src = "If your keyring is asking to be unlocked, answer it."
 tgt = "Wenn Ihr Schlüsselbund zum Entsperren auffordert, beantworten Sie die Anfrage."
@@ -34210,6 +34524,11 @@ draft = "machine"
 [msg.e34830f483deb136]
 src = "Upload files… (or drop them on the list)"
 tgt = "Dateien hochladen… (oder auf die Liste ziehen)"
+draft = "machine"
+
+[msg.e348b5da235230c9]
+src = "GNU Screen isn't installed on this host."
+tgt = "GNU Screen ist auf diesem Host nicht installiert."
 draft = "machine"
 
 [msg.e349d2891f1582b2]
@@ -35525,6 +35844,11 @@ src_one = "{n} ended PROD tab was not reconnected: press Reconnect in it"
 src_other = "{n} ended PROD tabs were not reconnected: press Reconnect in each"
 tgt_one = "{n} beendeter PROD-Tab wurde nicht neu verbunden: drücken Sie dort „Neu verbinden“"
 tgt_other = "{n} beendete PROD-Tabs wurden nicht neu verbunden: drücken Sie in jedem „Neu verbinden“"
+draft = "machine"
+
+[msg.eb62fe19a471e325]
+src = "The server may not trust this computer and this user name."
+tgt = "Vielleicht vertraut der Server diesem Computer und diesem Benutzernamen nicht."
 draft = "machine"
 
 [msg.eb63b9d0f7dd16c8]

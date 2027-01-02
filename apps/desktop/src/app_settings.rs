@@ -619,6 +619,10 @@ pub struct Settings {
     /// is off there. Elsewhere it always opens with one press.
     #[serde(default = "yes")]
     pub prod_socks_proxy: bool,
+    /// "Allow rlogin and rsh" (PROTO-101): off by default. A restored backup leaves it as it is
+    /// (`myxterm_backup::KEPT_SETTINGS`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub rlogin_rsh_allowed: bool,
     /// "Reconnect lost sessions automatically" (issue #327). Off by default. Only a lost link of a saved, non-PROD
     /// built-in-engine SSH session that signs in with a key or the agent; never PROD.
     #[serde(default)]
@@ -1095,6 +1099,7 @@ impl Default for Settings {
             alert_notify: false,
             open_many_cold: false,
             prod_socks_proxy: true,
+            rlogin_rsh_allowed: false,
             auto_reconnect: false,
             ask_quick_user: true,
             new_session_login: None,

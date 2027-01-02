@@ -66,6 +66,7 @@ fn certificate_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
         | Kind::Local
         | Kind::Serial
         | Kind::Telnet
+        | Kind::Rlogin
         | Kind::Vnc
         | Kind::Web => return,
     }

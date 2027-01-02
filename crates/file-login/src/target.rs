@@ -73,6 +73,7 @@ impl Target {
             | Kind::Local
             | Kind::Serial
             | Kind::Telnet
+            | Kind::Rlogin
             | Kind::Mosh
             | Kind::Rdp
             | Kind::Vnc

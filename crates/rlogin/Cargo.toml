@@ -1,0 +1,15 @@
+[package]
+name = "myxterm-rlogin"
+version = "0.1.0"
+publish = false
+description = "MyXterm rlogin and rsh client: RFC 1282, window size, one command over rsh without a second connection"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rustix = { version = "1.1", default-features = false, features = ["event", "net", "std"] }
+socket2 = "0.6"
+
+[target.'cfg(unix)'.dev-dependencies]
+rustix = { version = "1.1", default-features = false, features = ["process"] }

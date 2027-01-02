@@ -16,6 +16,8 @@
 //! - **BREAK** (`SetCommBreak`/`ClearCommBreak`) no longer queues behind a pending read either.
 //! - **Port names** are checked before Windows sees them ([`device_path`]): device names only, never a UNC or file
 //!   path.
+//! - **A named pipe** of this computer ([`open_pipe`], SER-101) is read and written the same way: Hyper-V, VMware and
+//!   QEMU show the serial port of a virtual machine as one.
 //!
 //! Known limits:
 //!
@@ -45,7 +47,7 @@ use std::time::Duration;
 #[cfg(windows)]
 mod win;
 #[cfg(windows)]
-pub use win::{Control, Reader, Writer, open};
+pub use win::{Control, Reader, Writer, open, open_pipe};
 
 /// Parity, as `myxterm-serial` names it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -225,6 +227,40 @@ pub fn device_path(path: &str) -> Result<String, String> {
     Ok(format!(r"\\.\{name}"))
 }
 
+/// Whether `path` is meant as a named pipe of this computer.
+pub fn is_pipe(path: &str) -> bool {
+    path.get(..PIPE.len())
+        .is_some_and(|p| p.eq_ignore_ascii_case(PIPE))
+}
+
+const PIPE: &str = r"\\.\pipe\";
+
+/// The path of a named pipe (SER-101: the serial port of a virtual machine), checked: `\\.\pipe\` and one name.
+///
+/// As for [`device_path`], the text may come from somebody else's session file. A pipe of another computer
+/// (`\\host\pipe\x`) would offer the user's credentials to that host, and a further `\` or `..` could lead out of the
+/// pipes, so both are refused.
+pub fn pipe_path(path: &str) -> Result<String, String> {
+    let name = if is_pipe(path) {
+        &path[PIPE.len()..]
+    } else {
+        ""
+    };
+    let bad = |c: char| {
+        c.is_control() || matches!(c, '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|')
+    };
+    if name.trim().is_empty()
+        || name.len() > 200
+        || name.ends_with(['.', ' '])
+        || name.contains(bad)
+    {
+        return Err(format!(
+            "{path:?} isn't the name of a pipe: use a name like \\\\.\\pipe\\vm1"
+        ));
+    }
+    Ok(format!("{PIPE}{name}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -305,6 +341,38 @@ mod tests {
         assert_eq!(ok("CNCA0"), r"\\.\CNCA0");
         assert_eq!(ok("com_0-x.1"), r"\\.\com_0-x.1");
         assert_eq!(ok(r"\\.\NUL"), r"\\.\NUL");
+    }
+
+    #[test]
+    fn pipes_are_of_this_computer_and_have_one_name() {
+        for (p, want) in [
+            (r"\\.\pipe\vm1", r"\\.\pipe\vm1"),
+            (r"\\.\PIPE\My VM (2).com1", r"\\.\pipe\My VM (2).com1"),
+            (r"\\.\pipe\станция", r"\\.\pipe\станция"),
+        ] {
+            assert!(is_pipe(p));
+            assert_eq!(pipe_path(p).as_deref(), Ok(want));
+            assert!(device_path(p).is_err(), "no COM port");
+        }
+        for bad in [
+            r"\\host\pipe\vm1",
+            r"\\.\pipe\",
+            r"\\.\pipe",
+            r"\\.\pipe\ ",
+            r"\\.\pipe\..",
+            r"\\.\pipe\..\C:\x",
+            r"\\.\pipe\a\b",
+            r"\\.\pipe\a/b",
+            r"\\.\pipe\a:b",
+            "\\\\.\\pipe\\a\0b",
+            r"\\?\pipe\vm1",
+            "COM3",
+            "",
+            "ж",
+        ] {
+            assert!(pipe_path(bad).is_err(), "{bad:?}");
+        }
+        assert!(!is_pipe(r"\\host\pipe\vm1") && !is_pipe("COM3") && !is_pipe("жжжжжж"));
     }
 
     /// A session file must not make Windows open a network share, a file or another namespace.

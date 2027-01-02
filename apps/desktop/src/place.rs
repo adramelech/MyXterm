@@ -422,10 +422,16 @@ pub(crate) fn of(e: &Entry) -> String {
         Kind::Ssh => Some(22),
         Kind::Rdp => Some(myxterm_sessions::RDP_PORT),
         Kind::Telnet => Some(myxterm_sessions::TELNET_PORT),
+        Kind::Rlogin => Some(e.rlogin.default_port()),
         Kind::Vnc | Kind::Local | Kind::Serial | Kind::Web | Kind::Ftp | Kind::S3 => None,
     });
+    let more = match e.kind {
+        // The name this side gives and the command decide what happens there.
+        Kind::Rlogin => format!("{:?}", (&e.rlogin.local_user, e.rlogin.command())),
+        _ => String::new(),
+    };
     format!(
-        "{:?}",
+        "{:?}{more}",
         (
             e.kind,
             e.host.trim().to_ascii_lowercase(),

@@ -130,6 +130,11 @@ fn full() -> Entry {
             bucket: s("bucket"),
             folder: s("folder"),
         },
+        rlogin: rlogin::RloginOptions {
+            local_user: s("MARK"),
+            command: s("MARK"),
+            size: rlogin::SendSize::Never,
+        },
         favorite: true,
         log: LogOptions {
             mode: LogMode::Always,
@@ -240,7 +245,8 @@ const STAYS: &[(&str, &str)] = &[
     ),
     (
         "of kinds that no team can share",
-        "ftp.anonymous ftp.folder ftp.mode s3.addressing s3.bucket s3.folder s3.region s3.security s3.service serial.port \
+        "rlogin.command rlogin.local_user rlogin.size ftp.anonymous ftp.folder ftp.mode s3.addressing \
+         s3.bucket s3.folder s3.region s3.security s3.service serial.port \
          shell working_dir wsl_distro",
     ),
 ];

@@ -136,6 +136,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("s3.addressing", Col::Route),
     ("s3.bucket", Col::Route),
     ("s3.folder", Col::Route),
+    // The command as for SSH; the name on this computer is one the server believes.
+    ("rlogin", Col::Local),
     ("favorite", Col::Free),
     ("log", Col::Local),
     ("terminal.bell", Col::Free),
@@ -862,7 +864,8 @@ pub fn adds(e: &Entry) -> Vec<Add> {
     add(s.x11 && s.x11_trusted, Add::TrustedX11);
     add(s.x11 && s.x11_own.is_some(), Add::OwnXServer);
     add(!s.forwards.is_empty(), Add::Forwards(s.forwards.len()));
-    add(s.remote_command.is_some(), Add::StartCommand);
+    let command = s.remote_command.is_some() || e.rlogin.command.is_some();
+    add(command, Add::StartCommand);
     add(!s.proxy_command.is_empty(), Add::ProxyCommand);
     let folders = e.desktop.shared_folders.len();
     add(folders > 0, Add::SharedFolders(folders));
@@ -878,7 +881,10 @@ pub fn has(e: &Entry) -> Vec<String> {
     let s = &e.ssh;
     [
         (!s.proxy_command.is_empty(), HAS_PROXY_COMMAND),
-        (s.remote_command.is_some(), "remote_command"),
+        (
+            s.remote_command.is_some() || e.rlogin.command.is_some(),
+            "remote_command",
+        ),
         (!s.forwards.is_empty(), "forwards"),
     ]
     .into_iter()

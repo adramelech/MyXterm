@@ -64,6 +64,11 @@ impl OpenAs {
     }
 }
 
+/// Windows' remote management, over HTTP and HTTPS. MyXterm reaches such a computer through SSH (PROTO-111).
+fn is_winrm(o: &Open) -> bool {
+    matches!(o.port, 5985 | 5986) && OpenAs::of(o).is_none()
+}
+
 /// A click on a found port.
 #[derive(Clone, Copy)]
 pub struct ScanOpen {
@@ -563,6 +568,26 @@ impl ScanView {
                         }))
                         .into_any_element()
                 }
+                None if is_winrm(o) => {
+                    let (ip, port) = (f.ip, o.port);
+                    chip(id, false, format!("{port} WinRM"))
+                        .debug_selector(move || format!("scan-open-{port}"))
+                        .tooltip(crate::files_panel::tip(
+                            tr!(
+                                "A Windows computer. Open {address} as an SSH session; its SSH server must be on.",
+                                address = ip
+                            ),
+                            &[],
+                        ))
+                        .on_click(cx.listener(move |_, _, _, cx| {
+                            cx.emit(ScanOpen {
+                                how: OpenAs::Ssh,
+                                ip,
+                                port: 22,
+                            });
+                        }))
+                        .into_any_element()
+                }
                 None => div().px_2().child(o.port.to_string()).into_any_element(),
             });
             // Beside the button, not in it: these are the other computer's words.
@@ -748,7 +773,7 @@ impl ScanView {
                 "192.0.2.40",
                 "win-app-1.example.net",
                 [0, 0x15, 0x5D, 3, 4, 5],
-                &[(3389, ""), (5900, ""), (9100, "")],
+                &[(3389, ""), (5900, ""), (5985, ""), (9100, "")],
             ),
             host("192.0.2.77", "", [0x52, 0x54, 0, 3, 4, 5], &[]),
             Event::Finished(Outcome::Done),
@@ -905,6 +930,13 @@ mod tests {
         assert_eq!(
             *got.borrow(),
             [(OpenAs::Rdp, Ipv4Addr::new(192, 0, 2, 40), 3389)]
+        );
+        // PROTO-111: WinRM is opened as SSH, at SSH's port.
+        let at = cx.debug_bounds("scan-open-5985").expect("WinRM").center();
+        cx.simulate_click(at, gpui::Modifiers::none());
+        assert_eq!(
+            got.borrow().last(),
+            Some(&(OpenAs::Ssh, Ipv4Addr::new(192, 0, 2, 40), 22))
         );
     }
 }

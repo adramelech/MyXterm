@@ -359,6 +359,9 @@ impl TerminalView {
             Identity::Telnet { .. } => Some(tr!(
                 "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
             )),
+            Identity::Rlogin(_) => Some(tr!(
+                "rlogin and rsh carry only the terminal, so nothing was uploaded."
+            )),
             Identity::Serial { .. } => Some(tr!(
                 "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
             )),

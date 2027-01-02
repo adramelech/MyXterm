@@ -321,6 +321,18 @@ fn a_restore_does_not_turn_ai_agents_on_again() {
 }
 
 #[test]
+fn a_restore_does_not_allow_rlogin_again() {
+    let (d, h) = profile();
+    put(&d, "settings.toml", "rlogin_rsh_allowed = true\n");
+    let p = h.snapshot(Reason::Automatic, T0).unwrap().unwrap();
+    let old = Snapshot::read(&p).unwrap();
+    put(&d, "settings.toml", "theme = \"light\"\n");
+    h.stage(&old).unwrap();
+    h.apply_staged(T0 + 1).unwrap().expect("restored");
+    assert!(!get(&d, "settings.toml").contains("rlogin"));
+}
+
+#[test]
 fn two_writers_at_once_make_whole_snapshots() {
     let (d, h) = profile();
     std::thread::scope(|s| {

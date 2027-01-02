@@ -33,6 +33,7 @@ pub mod rdcman;
 pub mod rdp_file;
 pub mod remmina;
 pub mod removed;
+pub mod rlogin;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
@@ -96,6 +97,9 @@ pub enum Kind {
     /// Files in S3 buckets (PROTO-007): `s3`, `user` (the access key ID), and for an S3-compatible server `host` and
     /// `port`. A file with one is file version 5 ([`FILE_VERSION`]).
     S3,
+    /// rlogin, or one command over rsh (PROTO-101; cleartext, for old systems): `host`, `user`, `port` (default 513 or
+    /// 514), `rlogin`. A file with one is file version 9 ([`FILE_VERSION`]).
+    Rlogin,
 }
 
 impl Kind {
@@ -116,6 +120,7 @@ impl Kind {
             Kind::Web => "Web",
             Kind::Ftp => "FTP",
             Kind::S3 => "S3",
+            Kind::Rlogin => "Rlogin",
         }
     }
 
@@ -1531,6 +1536,9 @@ pub struct Entry {
     /// S3 sessions (PROTO-007): `[session.s3]`, written only when set.
     #[serde(default, skip_serializing_if = "s3::S3Options::is_default")]
     pub s3: s3::S3Options,
+    /// rlogin and rsh (`kind = rlogin`).
+    #[serde(default, skip_serializing_if = "rlogin::RloginOptions::is_default")]
+    pub rlogin: rlogin::RloginOptions,
     #[serde(default, skip_serializing_if = "is_false")]
     pub favorite: bool,
     /// Terminal sessions: this session's logging (TERM-014). Default = follow Settings → Logging.
@@ -1607,6 +1615,7 @@ impl Entry {
             Kind::Local | Kind::Serial => return None,
             Kind::Ssh | Kind::Mosh => 22,
             Kind::Telnet => 23,
+            Kind::Rlogin => self.rlogin.default_port(),
             Kind::Rdp => 3389,
             Kind::Vnc => 5900,
             Kind::Ftp => 21,
@@ -1792,6 +1801,21 @@ impl Entry {
                     self.host,
                     self.port.unwrap_or(TELNET_PORT)
                 );
+            }
+            Kind::Rlogin => {
+                let port = self.port.unwrap_or(self.rlogin.default_port());
+                let via = if self.desktop.tunnel_via.is_some() {
+                    " · via SSH"
+                } else {
+                    ""
+                };
+                let how = if self.rlogin.command().is_some() {
+                    "rsh"
+                } else {
+                    "rlogin"
+                };
+                let user = self.user.as_deref().unwrap_or("");
+                return format!("{how} {user}@{}:{port}{via}", self.host);
             }
             // The parsed address without its query (review M7: the parser's host; a query may hold a token).
             Kind::Web => {
@@ -2037,12 +2061,15 @@ fn merge_looks(
 /// an older build would sign in differently than the person said.
 /// 8: an RDP session in full screen on one monitor (`monitors = "one"`, PROTO-105), refused by builds up to 1.0.1 in the
 /// same way: they don't know the word.
-pub const FILE_VERSION: u32 = 8;
+/// 9: an rlogin session (`kind = "rlogin"`, PROTO-101), refused by older builds in the same way.
+pub const FILE_VERSION: u32 = 9;
 
 /// The version a file with these sessions and explicit folders is written as (see [`FILE_VERSION`]).
 fn version_for(entries: &[Entry], folders: &[Vec<String>], sign_ins: &SignIns) -> u32 {
     let signs_in = |e: &Entry| !e.own.is_default() || e.agreed.is_some();
-    if (entries.iter()).any(|e| e.desktop.monitors == Some(RdpMonitors::One)) {
+    if entries.iter().any(|e| e.kind == Kind::Rlogin) {
+        9
+    } else if (entries.iter()).any(|e| e.desktop.monitors == Some(RdpMonitors::One)) {
         8
     } else if !sign_ins.is_empty() || entries.iter().any(signs_in) {
         7
@@ -4079,6 +4106,30 @@ addressing = "virtual_host"
 bucket = "backups"
 folder = "2026/december"
 "#;
+
+    /// PROTO-101: only a file with an rlogin session is one that older builds open read-only.
+    #[test]
+    fn a_file_with_an_rlogin_session_is_version_9() {
+        let p = tmp("rlogin-version");
+        let mut s = Store::load(&p).unwrap();
+        let of = |name: &str, kind| Entry {
+            id: name.into(),
+            kind,
+            ..entry(name, "192.0.2.1", None, None)
+        };
+        s.rewrite(|e, _, _| e.push(of("old", Kind::Telnet)))
+            .unwrap();
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(!text.contains("version = 9"), "{text}");
+        s.rewrite(|e, _, _| e.push(of("older", Kind::Rlogin)))
+            .unwrap();
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(text.contains("version = 9"), "{text}");
+        assert_eq!(
+            Store::load(&p).unwrap().get("older").unwrap().kind,
+            Kind::Rlogin
+        );
+    }
 
     /// REG-294: a copy, an import and an older build never connect a team's session without its question.
     #[test]

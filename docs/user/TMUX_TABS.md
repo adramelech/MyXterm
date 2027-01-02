@@ -57,6 +57,19 @@ gets there. Choose a session again in **tmux sessions of this host…**.
 
 It doesn't reconnect by itself.
 
+## GNU Screen
+
+**GNU Screen sessions…** (command palette) does the same for Screen: it lists the sessions with their numbers, as
+`screen -ls` does, and opens the one you choose, or a new one, in a tab. After **Reconnect** the tab is in the same session
+again.
+
+- Screen can't hand its windows to another program, so they stay inside one tab, with Screen's own keys (`Ctrl+A`).
+- A session that is open elsewhere stays open there: both terminals show it.
+- If the session ended meanwhile, Reconnect says that there is no such screen; it never opens another one in its place. Only a
+  session you started from the list is started anew.
+- Dead sessions, and those of other users, aren't in the list.
+- The first screen of a new session may be Screen's own greeting; Space or Enter goes on.
+
 ## Good to know
 
 - If somebody else has the same session open in a smaller terminal, tmux may make the windows as small as that one. The

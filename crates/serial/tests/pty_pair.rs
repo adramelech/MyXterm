@@ -135,3 +135,192 @@ fn a_port_without_control_lines_says_so() {
     assert!(conn.control.set_dtr(false).is_err());
     assert!(conn.control.set_rts(false).is_err());
 }
+
+/// SER-101: the serial port of a virtual machine, as a Unix socket.
+mod virtual_port {
+    use super::read_some;
+    use myxterm_serial::{LineSettings, OpenError, is_virtual, open};
+    use std::io::{Read, Write};
+    use std::os::unix::net::UnixListener;
+    use std::path::PathBuf;
+    use std::time::{Duration, Instant};
+
+    struct Dir(PathBuf);
+    impl Dir {
+        fn new(name: &str) -> Dir {
+            let d = std::env::temp_dir().join(format!("mxser{}{name}", std::process::id()));
+            std::fs::create_dir_all(&d).expect("folder");
+            Dir(d)
+        }
+        fn path(&self, name: &str) -> String {
+            self.0.join(name).to_string_lossy().into_owned()
+        }
+    }
+    impl Drop for Dir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn a_socket_is_a_port_without_a_line() {
+        let dir = Dir::new("a");
+        let path = dir.path("vm1.sock");
+        let vm = UnixListener::bind(&path).expect("bind");
+        let conn = open(&path, &LineSettings::default()).expect("open");
+        assert_eq!(conn.path, path);
+        let (mut vm, _) = vm.accept().expect("accept");
+        vm.write_all(b"login: ").expect("the machine writes");
+        let mut reader = conn.reader;
+        let mut buf = [0u8; 64];
+        let n = reader.read(&mut buf).expect("read");
+        assert_eq!(&buf[..n], b"login: ");
+        let mut writer = conn.writer;
+        writer.write_all(b"root\r").expect("write");
+        let mut got = [0u8; 5];
+        vm.read_exact(&mut got).expect("the machine reads");
+        assert_eq!(&got, b"root\r");
+
+        // At once, not after the length of the BREAK.
+        let t = Instant::now();
+        for e in [
+            conn.control.send_break(Duration::from_secs(5)),
+            conn.control.set_dtr(true),
+            conn.control.set_rts(true),
+            conn.control.lines().map(|_| ()),
+        ] {
+            assert_eq!(
+                e.expect_err("no line").kind(),
+                std::io::ErrorKind::Unsupported
+            );
+        }
+        assert!(t.elapsed() < Duration::from_secs(1));
+
+        // More than the socket holds: the writer waits until the machine takes it.
+        let big = vec![b'x'; 4 << 20];
+        let all = std::thread::spawn(move || {
+            writer.write_all(&big).expect("write all");
+            writer
+        });
+        let mut left = 4usize << 20;
+        let mut some = vec![0u8; 1 << 16];
+        while left > 0 {
+            left -= vm.read(&mut some).expect("read some");
+        }
+        let _writer = all.join().expect("writer");
+
+        // Turned off.
+        let rx = read_some(reader);
+        std::thread::sleep(Duration::from_millis(50));
+        drop(vm);
+        let e = rx
+            .recv_timeout(Duration::from_secs(5))
+            .expect("woke up")
+            .expect_err("gone");
+        assert!(e.to_string().contains("disconnected"), "{e}");
+    }
+
+    /// A real QEMU: `MYXTERM_QEMU_SERIAL` is the socket of `-serial unix:…,server=on,wait=off`, and the machine sends
+    /// back what it gets.
+    #[test]
+    #[ignore = "needs a running QEMU"]
+    fn a_machine_in_qemu_answers() {
+        let path = std::env::var("MYXTERM_QEMU_SERIAL").expect("MYXTERM_QEMU_SERIAL");
+        let conn = open(&path, &LineSettings::default()).expect("open");
+        let (mut reader, mut writer) = (conn.reader, conn.writer);
+        let text: Vec<u8> = (0..4000u32).map(|n| b'a' + (n % 26) as u8).collect();
+        let sent = text.clone();
+        let typing = std::thread::spawn(move || writer.write_all(&sent).map(|()| writer));
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut got = Vec::new();
+            let mut buf = [0u8; 256];
+            while got.len() < 4000 {
+                match reader.read(&mut buf) {
+                    Ok(n) => got.extend_from_slice(&buf[..n]),
+                    Err(e) => panic!("{e}"),
+                }
+            }
+            tx.send(got)
+        });
+        let got = rx.recv_timeout(Duration::from_secs(30)).expect("the echo");
+        let _writer = typing.join().expect("typed").expect("write");
+        // What the firmware itself wrote may stand before it.
+        assert!(got.windows(100).any(|w| w == &text[..100]));
+    }
+
+    #[test]
+    fn closing_wakes_the_reader() {
+        let dir = Dir::new("b");
+        let path = dir.path("vm.sock");
+        let _vm = UnixListener::bind(&path).expect("bind");
+        let conn = open(&path, &LineSettings::default()).expect("open");
+        let rx = read_some(conn.reader);
+        std::thread::sleep(Duration::from_millis(50));
+        conn.control.close();
+        let r = rx.recv_timeout(Duration::from_secs(2)).expect("woke up");
+        assert_eq!(r.expect("clean end").len(), 0);
+    }
+
+    #[test]
+    fn what_is_not_there_is_said_so() {
+        let dir = Dir::new("c");
+        let why = |p: &str| open(p, &LineSettings::default()).err().expect("refused");
+        let path = dir.path("none.sock");
+        assert_eq!(why(&path), OpenError::NobodyThere(path.clone()));
+        // The file is still there after the machine crashed.
+        let old = dir.path("old.sock");
+        drop(UnixListener::bind(&old).expect("bind"));
+        assert_eq!(why(&old), OpenError::NobodyThere(old.clone()));
+        let file = dir.path("file");
+        std::fs::write(&file, "x").expect("file");
+        assert!(why(&file).to_string().contains("neither"));
+        assert!(
+            why("/dev/myxterm-none")
+                .to_string()
+                .contains("isn't present")
+        );
+    }
+
+    #[test]
+    fn a_name_tells_a_wire_from_a_machine() {
+        for p in ["/run/vm/a.sock", " /tmp/x", "/dev/pts/3"] {
+            assert!(is_virtual(p), "{p}");
+        }
+        for p in ["/dev/ttyUSB0", "/dev/cu.usbserial-1", "COM3", ""] {
+            assert!(!is_virtual(p), "{p}");
+        }
+        assert_eq!(is_virtual("/dev/ttys003"), cfg!(target_os = "macos"));
+    }
+
+    /// QEMU's `-serial pty`, and socat's link to one.
+    #[test]
+    fn a_pseudo_terminal_opens_by_its_path() {
+        use serialport::{SerialPort, TTYPort};
+        let (mut master, slave) = TTYPort::pair().expect("pty pair");
+        let name = slave.name().expect("name");
+        drop(slave);
+        let dir = Dir::new("d");
+        let link = dir.path("com1");
+        std::os::unix::fs::symlink(&name, &link).expect("link");
+        for path in [name, link] {
+            let conn =
+                open(&path, &LineSettings::default()).unwrap_or_else(|e| panic!("{path}: {e}"));
+            let mut writer = conn.writer;
+            writer.write_all(b"ls\r").expect("write");
+            master.set_timeout(Duration::from_secs(5)).expect("timeout");
+            let mut got = [0u8; 3];
+            master.read_exact(&mut got).expect("read");
+            assert_eq!(&got, b"ls\r", "raw: no line feed for a return");
+            master.write_all(b"\x03ok").expect("answer");
+            let mut reader = conn.reader;
+            let mut buf = [0u8; 16];
+            let mut seen = Vec::new();
+            while seen.len() < 3 {
+                let n = reader.read(&mut buf).expect("read");
+                seen.extend_from_slice(&buf[..n]);
+            }
+            assert_eq!(seen, b"\x03ok");
+        }
+    }
+}

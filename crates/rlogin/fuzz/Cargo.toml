@@ -1,0 +1,28 @@
+# cargo-fuzz target for what an rlogin or rsh server controls, urgent bytes too, and for what is typed. Its own workspace
+# (the `[workspace]` table below), so normal builds, tests and `cargo deny` never see libfuzzer-sys. Seeds (committed):
+# `seeds/`. Working corpora go to `corpus/<target>` (git-ignored).
+#
+# Short run on the stable toolchain, no sanitizer (from the repository root):
+#   scripts/ci/fuzz-smoke.sh crates/rlogin/fuzz 30
+[package]
+name = "myxterm-rlogin-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+myxterm-rlogin = { path = ".." }
+
+[[bin]]
+name = "server"
+path = "fuzz_targets/server.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

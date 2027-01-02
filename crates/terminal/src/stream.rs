@@ -93,6 +93,10 @@ pub trait StreamControl: Send + Sync {
     fn exit_status(&self) -> Option<u32> {
         None
     }
+    /// Whether the far end may start a file transfer in the stream (ZMODEM) and name its folder (OSC 7).
+    fn transfers(&self) -> bool {
+        true
+    }
     /// Unblocks a pending read so the reader thread can end. Must not block.
     fn close(&self) {}
 }
@@ -481,6 +485,7 @@ fn reader(
 
     let mut buf = vec![0u8; READ_BUFFER];
     let mut timeout_set = false;
+    let transfers = control.transfers();
     let reason = loop {
         if shared.closed.load(Ordering::Acquire) {
             break None;
@@ -490,10 +495,16 @@ fn reader(
             Ok(n) => {
                 // An in-band transfer (ZMODEM) takes its bytes out first, before the OSC filter or the parser sees
                 // anything; the output tee (session logging) sees exactly what the parser gets, before it.
-                let keep = filter.filter(&mut buf[..n]);
+                let keep = if transfers {
+                    filter.filter(&mut buf[..n])
+                } else {
+                    n
+                };
                 if keep > 0 {
                     tee.observe(&buf[..keep]);
-                    osc7.observe(&buf[..keep]);
+                    if transfers {
+                        osc7.observe(&buf[..keep]);
+                    }
                     let mut t = term.lock();
                     // A bug in the feeder ends this session with a reason instead of a silently dead tab (R2 S7).
                     let fed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

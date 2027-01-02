@@ -149,7 +149,7 @@ jobs:
           retention-days: 14
 
   # What remote output reaches first: the terminal's OSC filter and feed path, the ZMODEM header and file-name
-  # parsers, tmux's control mode, the forwarded SSH agent, and the RFB (VNC) handshake. Every target of each fuzz crate runs for 60 s (scripts/ci/fuzz-smoke.sh:
+  # parsers, tmux's control mode, the forwarded SSH agent, an rlogin server's answers, and the RFB (VNC) handshake. Every target of each fuzz crate runs for 60 s (scripts/ci/fuzz-smoke.sh:
   # stable toolchain, libFuzzer coverage flags, no sanitizer, as vault-fuzz). A crash, a failed check or an out-of-memory report fails the job.
   parser-fuzz:
     name: fuzz (${{ matrix.name }})
@@ -161,6 +161,7 @@ jobs:
         include:
           - { name: terminal, dir: crates/terminal/fuzz }
           - { name: zmodem, dir: crates/zmodem/fuzz }
+          - { name: rlogin, dir: crates/rlogin/fuzz }
           - { name: rfb, dir: crates/rfb/fuzz }
           - { name: team, dir: crates/team/fuzz }
           - { name: tmux, dir: crates/tmux/fuzz }
