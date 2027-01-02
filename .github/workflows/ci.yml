@@ -74,6 +74,31 @@ jobs:
         env:
           MYXTERM_NEEDS_SSHD: "1" # XFER-106: the folder copies over a real sshd are never skipped here
         run: cargo nextest run --workspace --locked --no-fail-fast
+      - name: Passwords typed for the system's ssh, against a real sshd (BUG-340)
+        # Only root's sshd can check a password: one on a loopback port of its own, with a throw-away account of this
+        # runner (random password, one key). The same tests ran above against the test server of crates/ssh.
+        timeout-minutes: 10
+        run: |
+          d="$(mktemp -d)"
+          password="$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          sudo useradd --create-home --shell /bin/sh mxt340
+          echo "mxt340:$password" | sudo chpasswd
+          ssh-keygen -q -t ed25519 -N '' -f "$d/key"
+          sudo ssh-keygen -q -t ed25519 -N '' -f "$d/host"
+          sudo install -d -m 700 -o mxt340 ~mxt340/.ssh
+          sudo install -m 600 -o mxt340 "$d/key.pub" ~mxt340/.ssh/authorized_keys
+          printf '%s\n' "Port 22340" "ListenAddress 127.0.0.1" "HostKey $d/host" "PidFile $d/pid" "UsePAM yes" \
+            "PasswordAuthentication yes" "KbdInteractiveAuthentication no" "AllowUsers mxt340" > "$d/conf"
+          sudo mkdir -p /run/sshd
+          sudo /usr/sbin/sshd -t -f "$d/conf"
+          sudo /usr/sbin/sshd -f "$d/conf" -E "$d/log"
+          MXT_SSHD_PORT=22340 MXT_SSHD_USER=mxt340 MXT_SSHD_PASSWORD="$password" MXT_SSHD_KEY="$d/key" \
+            cargo nextest run -p myxterm-sshterm --locked --no-fail-fast --test system_master \
+            || { sudo tail -n 60 "$d/log"; exit 1; }
+          # They really were passwords, and this server's.
+          sudo grep -c "Accepted password for mxt340" "$d/log"
+          sudo grep -c "Failed password for mxt340" "$d/log"
       - name: SSH flow-control release gate at full volume (F-COR-1, 128 MiB, 5 s pause)
         env:
           MXT_FLOW_TEST_BYTES: "134217728"
@@ -231,6 +256,12 @@ jobs:
       - name: Vault KDF timings (informational, never a gate)
         continue-on-error: true
         run: cargo run --profile fast -p vault-kdf --locked -- --quick
+      # SESS-002: a move in a list of 10,000 sessions that use their folder's login. 50 ms on the reference Mac; this
+      # runner may take three times that.
+      - name: Cost of a save with folder logins (optimized)
+        env:
+          MYXTERM_COST_FACTOR: "3"
+        run: cargo test --profile fast -p myxterm-sessions --lib --locked -- --nocapture --test-threads 1 _cost_at_10k
       - name: Build the desktop app (fast profile)
         run: |
           cargo build --profile fast -p myxterm-desktop -p myxterm-vnc-engine --locked
@@ -251,6 +282,9 @@ jobs:
         # One at a time: run in parallel against the one fixture sshd, one of two concurrent x11-req requests was
         # refused now and then (trusted on main a66cc3a, untrusted on another run), which made main red.
         run: cargo nextest run -p myxterm-ssh -p myxterm-desktop --locked --no-fail-fast --run-ignored only --test-threads 1 -E 'test(/x11_e2e/)'
+      - name: A drag out of the window on X11 (Xvfb)
+        # SFTP-108: the drag source of crates/drag-out against a second X client that plays the file manager.
+        run: cargo nextest run -p myxterm-drag-out --locked --run-ignored only -E 'test(/xvfb/)'
       - name: X11 end-to-end logs (on failure)
         if: failure()
         run: |
@@ -318,6 +352,37 @@ jobs:
           cargo build --profile fast -p myxterm-desktop --features agents --locked
           agents=$(wc -c < target/fast/myxterm)
           echo "myxterm (fast profile): $plain bytes without agents, $agents bytes with, $((agents - plain)) more" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  containers-real:
+    # CONT-002: the scripts that list, start, stop and remove, against a real Docker and a real Compose project.
+    name: containers (Docker, ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Things to list and remove
+        run: |
+          image=busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          docker pull -q "$image"
+          docker tag "$image" localhost/mxqa-ops-image:1
+          docker tag "$image" localhost/mxqa-ops-image:2
+          docker volume create mxqa-ops-volume
+          docker network create mxqa-ops-network
+          mkdir -p "$RUNNER_TEMP/project"
+          printf '%s\n' 'services:' '  web: &same' "    image: $image" '    command: sleep 86400' '    init: true' \
+            '  db: *same' > "$RUNNER_TEMP/project/compose.yaml"
+          docker compose -p mxqa-ops-project -f "$RUNNER_TEMP/project/compose.yaml" create
+      - name: List, look, start, restart, stop and remove
+        run: cargo test -p myxterm-containers --locked -- --ignored live_stock --nocapture
+      - name: Nothing is left
+        run: |
+          [ -z "$(docker ps -aq --filter label=com.docker.compose.project=mxqa-ops-project)" ]
+          [ -z "$(docker network ls -q --filter name=mxqa-ops)" ]
+          [ -z "$(docker volume ls -q --filter name=mxqa-ops)" ]
 
   rdp-interop:
     name: rdp-interop (xrdp, ubuntu-24.04)

@@ -571,6 +571,7 @@ impl Workspace {
         s.waits = r.waits.iter().cloned().collect();
         s.page.keep(&r, by_hand);
         s.report = r;
+        self.snippet_bar.marks_changed();
         self.sync_suggestions(cx);
         #[cfg(feature = "agents")]
         self.agents_sync_profiles(cx);
@@ -579,6 +580,7 @@ impl Workspace {
 
     /// Not connected any more.
     pub(super) fn sync_off(&mut self) {
+        self.snippet_bar.marks_changed();
         let page = std::mem::take(&mut self.syncs.page);
         self.syncs = SyncState {
             saves: self.syncs.saves,
@@ -706,6 +708,7 @@ impl Workspace {
     ) -> Option<String> {
         let key = (what, id.to_owned());
         let from = self.syncs.fresh.remove(&key)?;
+        self.snippet_bar.marks_changed();
         match what {
             What::Snippet => self.sync_suggestions(cx),
             #[cfg(feature = "agents")]

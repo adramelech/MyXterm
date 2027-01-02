@@ -688,3 +688,195 @@ mod shell {
         assert!(text.starts_with("FIRST\n") && text.ends_with("LAST\n"));
     }
 }
+
+/// The board of hosts signs in by the same rules, and sends nothing by itself.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_sign_in_alone_asks_nobody_and_runs_nothing() {
+    use myxterm_runon::runner::sign_in;
+    let (server, d, kh, key) = key_server();
+    let t = target(0, &server, "ops", keys(&key));
+    // Its key isn't known yet.
+    let refused = sign_in(&t, &settings(&kh), Arc::new(NoSecrets), None).await;
+    assert!(matches!(
+        refused.err().map(|n| n.state),
+        Some(HostState::NotStarted {
+            failure: Failure::HostKey(_)
+        })
+    ));
+    trust(&kh, &server);
+    let conn = sign_in(&t, &settings(&kh), Arc::new(NoSecrets), None).await;
+    let conn = conn.unwrap_or_else(|s| panic!("{s:?}"));
+    assert!(!conn.is_closed());
+    let x = conn.exec_command("echo hi").await;
+    assert!(x.is_ok(), "channels can be opened on it");
+    drop(conn);
+
+    // Another key, and a saved password that isn't there: refused, not asked for.
+    let other = write_key(d.path(), "id_other", &ed25519(43));
+    let saved = AuthPlan::StoredPassword {
+        credential: "c".into(),
+        label: "c".into(),
+    };
+    for auth in [keys(&other), saved] {
+        let t = target(0, &server, "ops", auth);
+        let refused = sign_in(&t, &settings(&kh), Arc::new(NoSecrets), None).await;
+        assert!(matches!(
+            refused.err().map(|n| n.state),
+            Some(HostState::NotStarted {
+                failure: Failure::Auth(_)
+            })
+        ));
+    }
+}
+
+/// Hosts of the board: servers that all want "right", in one known_hosts file.
+fn password_servers(
+    n: usize,
+    after: Option<Duration>,
+) -> (Vec<TestServer>, tempfile::TempDir, PathBuf) {
+    let d = tempfile::tempdir().unwrap();
+    let kh = d.path().join("known_hosts");
+    let servers: Vec<_> = (0..n)
+        .map(|_| {
+            TestServer::start(
+                1,
+                ServerOpts {
+                    methods: vec![MethodKind::Password],
+                    password: Some("right".into()),
+                    password_answer_after: after,
+                    ..Default::default()
+                },
+            )
+        })
+        .collect();
+    for s in &servers {
+        trust(&kh, s);
+    }
+    (servers, d, kh)
+}
+
+fn saved(credential: &str) -> AuthPlan {
+    AuthPlan::StoredPassword {
+        credential: credential.into(),
+        label: credential.into(),
+    }
+}
+
+/// OPERATIONS_R1 M2: a wrong password for many hosts goes out once, however many are tried at a time and whatever
+/// other logins do meanwhile; nothing sends it again before somebody allows it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_board_sends_a_wrong_password_once() {
+    use myxterm_runon::ledger::{Key, Ledger};
+    use myxterm_runon::runner::{Gate, sign_in};
+    /// The login "good" is right, every other one is wrong.
+    struct Two;
+    impl Secrets for Two {
+        fn password(&self, c: &str, _: &str, _: &str, _: bool) -> Option<Secret> {
+            Some(Secret::new(if c == "good" { "right" } else { "wrong" }))
+        }
+        fn host_key_replaced(&self, _: &str, _: u16) -> bool {
+            false
+        }
+    }
+    let (servers, _d, kh) = password_servers(8, None);
+    let gate = Gate {
+        ledger: Arc::new(Ledger::default()),
+        server: |_| true,
+    };
+    let go = |i: usize, login: &str| {
+        let (t, s) = (target(i, &servers[i], "ops", saved(login)), settings(&kh));
+        let gate = Some(gate.clone());
+        tokio::spawn(async move { sign_in(&t, &s, Arc::new(Two), gate).await.map(drop) })
+    };
+    let bad = |s: &TestServer| s.count("auth:password:ops:bad");
+    let all = |servers: &[TestServer]| servers.iter().map(bad).sum::<usize>();
+    let tries: Vec<_> = (0..8)
+        .map(|i| (i, go(i, if i % 2 == 0 { "bad" } else { "good" })))
+        .collect();
+    let (mut refused, mut held) = (0, 0);
+    for (i, t) in tries {
+        match t.await.unwrap() {
+            Ok(()) => assert_eq!(i % 2, 1),
+            Err(n) if n.signing_in => refused += 1,
+            Err(n) => {
+                assert_eq!(n.held.expect("why").key, Key::Login("bad".into()));
+                held += 1;
+            }
+        }
+    }
+    assert_eq!((refused, held, all(&servers)), (1, 3, 1));
+    // Again, by itself: nothing. Allowed for one host: once more, there.
+    for i in [0, 2, 4] {
+        assert!(
+            go(i, "bad")
+                .await
+                .unwrap()
+                .expect_err("held")
+                .held
+                .is_some()
+        );
+    }
+    assert_eq!(all(&servers), 1);
+    gate.ledger.allow(&[Key::Login("bad".into())]);
+    let tried: Vec<_> = [0, 2, 4, 6].map(|i| go(i, "bad")).into();
+    for t in tried {
+        assert!(t.await.unwrap().is_err());
+    }
+    assert_eq!(all(&servers), 2);
+}
+
+/// M3: what times out after the password was sent was a sign-in, and stops it as a refusal does.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_slow_sign_in_counts_as_a_refused_one() {
+    use myxterm_runon::ledger::{Key, Ledger};
+    use myxterm_runon::runner::{Gate, sign_in};
+    let (servers, _d, kh) = password_servers(2, Some(Duration::from_secs(30)));
+    let gate = Gate {
+        ledger: Arc::new(Ledger::default()),
+        server: |_| true,
+    };
+    let mut s = settings(&kh);
+    s.connect_timeout = Duration::from_secs(2);
+    s.sign_in_timeout = Some(Duration::from_secs(2));
+    for (i, server) in servers.iter().enumerate() {
+        let t = target(i, server, "ops", saved("slow"));
+        let secrets = Arc::new(FixedSecret("wrong", Mutex::default()));
+        let why = sign_in(&t, &s, secrets, Some(gate.clone())).await;
+        let why = why.map(drop).expect_err("no answer");
+        assert_eq!((why.signing_in, why.held.is_some()), (i == 0, i == 1));
+    }
+    assert!(gate.ledger.stopped(&[Key::Login("slow".into())]).is_some());
+    assert_eq!(servers[1].count("auth:password"), 0);
+
+    // A host that isn't there is no sign-in, and stops nothing.
+    let mut t = target(3, &servers[0], "ops", saved("other"));
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    t.endpoint.port = port.local_addr().unwrap().port();
+    drop(port);
+    let why = sign_in(&t, &s, Arc::new(NoSecrets), Some(gate.clone())).await;
+    let why = why.map(drop).expect_err("nobody there");
+    assert!(!why.signing_in && why.held.is_none());
+    assert!(gate.ledger.stopped(&[Key::Login("other".into())]).is_none());
+}
+
+/// S11: a server that can't be watched isn't signed in to.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn another_kind_of_server_gets_no_sign_in() {
+    use myxterm_runon::ledger::Ledger;
+    use myxterm_runon::runner::{Gate, sign_in};
+    let (servers, _d, kh) = password_servers(1, None);
+    let gate = Gate {
+        ledger: Arc::new(Ledger::default()),
+        server: |name| !name.starts_with("SSH-2.0-"),
+    };
+    let t = target(0, &servers[0], "ops", saved("good"));
+    let secrets = Arc::new(FixedSecret("right", Mutex::default()));
+    let why = sign_in(&t, &settings(&kh), secrets.clone(), Some(gate)).await;
+    let why = why.map(drop).expect_err("another server");
+    assert!(why.other_server && !why.signing_in);
+    assert_eq!(servers[0].count("auth:"), 0);
+    assert!(
+        secrets.1.lock().unwrap().is_empty(),
+        "the vault wasn't read"
+    );
+}

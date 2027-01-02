@@ -474,3 +474,51 @@ fn low_child(cx: &mut TestAppContext) {
     let room = body.right() - figure.right();
     assert!(room >= px(crate::page_scroll::ROOM), "{room:?}");
 }
+
+#[test]
+fn the_figures_can_be_selected_and_copied() {
+    in_profile(&format!("{CHILD}copy_child"));
+}
+
+/// A figure with its name, on one line; the next answer of the host doesn't take the mark away, and the keyboard stays.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_figures_can_be_selected_and_copied"]
+fn copy_child(cx: &mut TestAppContext) {
+    use gpui::MouseButton;
+    let (ws, cx) = open(cx, 2);
+    cx.update(|_, cx| crate::select_text::init(cx));
+    let (key, _host) = tab(&ws, "one", None, cx);
+    front(&ws, key, cx);
+    ws.update(cx, |ws, cx| ws.toggle_side_panel(Side::Monitor, cx));
+    cx.simulate_resize(gpui::size(px(1024.0), px(900.0)));
+    pass(6, cx);
+    let value = cx.debug_bounds("monitor-figure-Load").expect("a figure");
+    let y = value.center().y;
+    let from = gpui::point(
+        cx.debug_bounds("side-monitor-body")
+            .expect("the panel")
+            .left()
+            + px(5.0),
+        y,
+    );
+    let to = gpui::point(value.right() - px(0.5), y);
+    let none = Modifiers::none();
+    cx.simulate_mouse_move(from, None, none);
+    cx.simulate_mouse_down(from, MouseButton::Left, none);
+    cx.simulate_mouse_move(to, MouseButton::Left, none);
+    cx.simulate_mouse_up(to, MouseButton::Left, none);
+    pass(4, cx);
+    cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-shift-c"));
+    let copied = cx.read_from_clipboard().and_then(|i| i.text());
+    let copied = copied.expect("copied");
+    let mut words = copied.split_whitespace();
+    assert_eq!(words.next(), Some("Load"), "{copied:?}");
+    assert_eq!(
+        words.filter_map(|w| w.parse::<f32>().ok()).count(),
+        3,
+        "{copied:?}"
+    );
+    assert!(!copied.contains('\n'), "{copied:?}");
+    let view = ws.read_with(cx, |ws, _| view_of(ws, key));
+    cx.update(|w, cx| assert!(view.focus_handle(cx).is_focused(w)));
+}

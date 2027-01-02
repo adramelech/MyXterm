@@ -9,7 +9,7 @@
 
 use flate2::{Compress, Compression, FlushCompress};
 use myxterm_rfb::messages::{ENCODINGS, encoding};
-use myxterm_rfb::update::{Canvas, DecodeError, Decoder, Event, Limits, MAX_CUT_TEXT, Rect};
+use myxterm_rfb::update::{Canvas, DecodeError, Decoder, Event, Limits, Rect};
 
 const LIMITS: Limits = Limits {
     max_width: 4096,
@@ -687,7 +687,15 @@ fn every_encoding_in_one_update_then_more_messages() {
     assert_eq!(out.error, None);
     assert_eq!(out.canvas, expected(&img, &rects));
     let mut want = damage_then_end(&rects);
-    want.extend([Event::Bell, Event::CutText { len: 5 }, Event::UpdateEnd]);
+    want.extend([
+        Event::Bell,
+        Event::CutText {
+            len: 5,
+            kept: false,
+            extended: false,
+        },
+        Event::UpdateEnd,
+    ]);
     assert_eq!(out.events, want);
 }
 
@@ -881,16 +889,10 @@ fn unrequested_encodings_and_messages() {
         assert_eq!(error_of(4, 4, &[t]), Some(DecodeError::UnknownMessage(t)));
     }
     let mut cut = vec![3, 0, 0, 0];
-    cut.extend_from_slice(&(MAX_CUT_TEXT + 1).to_be_bytes());
-    assert_eq!(
-        error_of(4, 4, &cut),
-        Some(DecodeError::CutTextTooLong(MAX_CUT_TEXT + 1))
-    );
-    let mut cut = vec![3, 0, 0, 0];
     cut.extend_from_slice(&u32::MAX.to_be_bytes());
     assert_eq!(
         error_of(4, 4, &cut),
-        Some(DecodeError::CutTextTooLong(u32::MAX))
+        Some(DecodeError::CutTextLength(u32::MAX))
     );
 }
 

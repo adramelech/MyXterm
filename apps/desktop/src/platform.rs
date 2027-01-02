@@ -196,6 +196,37 @@ pub fn start_failed_message(e: &std::io::Error, open_terminals: usize) -> String
 /// would follow its own app mode (GPUI sets that when the window opens and when the mode changes), so the bar stayed
 /// light over a dark app and the other way round. macOS and Linux: nothing to do (macOS draws the bar from the window
 /// appearance, Linux window managers draw their own).
+/// Windows: whether this run's windows go without the system's title bar, their top row being it (menus, buttons and the
+/// window controls in one row). Read once: a window can't change it. Never while MyXterm runs elevated: only the
+/// system's bar says "Administrator" (issue #360, M6).
+pub fn own_title_bar() -> bool {
+    #[cfg(test)]
+    if let Some(on) = TEST_OWN_TITLE_BAR.with(|t| t.get()) {
+        return on;
+    }
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        own_title_bar_for(
+            IS_WINDOWS,
+            crate::app_settings::saved_own_title_bar,
+            myxterm_elevation::app_elevated,
+        )
+    })
+}
+
+fn own_title_bar_for(
+    windows: bool,
+    wanted: impl FnOnce() -> bool,
+    elevated: impl FnOnce() -> bool,
+) -> bool {
+    windows && wanted() && !elevated()
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static TEST_OWN_TITLE_BAR: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+}
+
 pub fn match_title_bar(window: &gpui::Window, dark: bool) {
     #[cfg(windows)]
     {
@@ -841,6 +872,16 @@ fn open_in_program(setting: &str, file: &std::path::Path) -> Result<(), String> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// "Slim title bar": only on Windows, only when chosen, and never as an administrator, whose sign is the system's bar.
+    #[test]
+    fn the_systems_title_bar_goes_only_when_asked_and_never_as_administrator() {
+        let on = |w, wanted: bool, elevated: bool| own_title_bar_for(w, || wanted, || elevated);
+        assert!(on(true, true, false));
+        assert!(!on(true, true, true));
+        assert!(!on(true, false, false));
+        assert!(!on(false, true, false));
+    }
 
     /// Issue #436: an unquoted program path with spaces that names an existing file is one word; quotes, arguments
     /// and a missing file keep the command-line rules (and a failed start suggests quoting).

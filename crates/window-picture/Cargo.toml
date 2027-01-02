@@ -1,0 +1,25 @@
+[package]
+name = "myxterm-window-picture"
+version = "0.1.0"
+publish = false
+description = "MyXterm: while it is locked (APP-110) the system shows the app's icon instead of its last picture of a window: the taskbar on Windows, the Dock on macOS"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+raw-window-handle = "0.6"
+
+# In the graph already, through GPUI's backends. The one dwmapi function is declared in src/lib.rs.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "NSApplication",
+    "NSImage",
+    "NSResponder",
+    "NSView",
+    "NSWindow",
+    "objc2-quartz-core",
+] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "CALayer"] }

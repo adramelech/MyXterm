@@ -257,6 +257,11 @@ fn windows_arg(a: &str) -> String {
     out
 }
 
+/// `w` as one word of the value of `Exec=`: both rules of the file format at once.
+pub fn exec_value(w: &str) -> String {
+    entry_value(&exec_word(w))
+}
+
 /// One word of an `Exec` line: always in double quotes, `%` doubled (it starts a field code).
 fn exec_word(w: &str) -> String {
     let mut out = String::from('"');

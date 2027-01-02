@@ -136,7 +136,7 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           files=$(git diff --name-only "$BASE...$HEAD")
-          re='^(\.github/workflows/(release-build|package-install)\.yml$|packaging/|scripts/release/|engines/|third_party/|xtask/|apps/desktop/|\.cargo/|crates/(package-identity|paths|title-bar|x-launch)/|crates/update/src/target\.rs$|(about|deny|rust-toolchain)\.toml$|(LICENSE|NOTICE|THIRD_PARTY_LICENSES\.md)$|docs/PROJECT_INFO\.md$)|(^|/)Cargo\.(toml|lock)$'
+          re='^(\.github/workflows/(release-build|package-install|unix-tools)\.yml$|packaging/|scripts/release/|engines/|third_party/|xtask/|apps/desktop/|\.cargo/|crates/(package-identity|paths|title-bar|unix-shell|x-launch)/|crates/update/src/target\.rs$|(about|deny|rust-toolchain)\.toml$|(LICENSE|NOTICE|THIRD_PARTY_LICENSES\.md)$|docs/PROJECT_INFO\.md$)|(^|/)Cargo\.(toml|lock)$'
           if grep -E "$re" <<< "$files"; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
@@ -222,6 +222,15 @@ jobs:
           path: THIRD_PARTY_LICENSES.md
           retention-days: 7
           if-no-files-found: error
+      # The list of parts (SBOM) for tools that look for known vulnerabilities; job draft-release attaches it.
+      - name: List of parts (CycloneDX)
+        run: python3 scripts/release/sbom.py "myxterm-v${MYXTERM_VERSION}.cdx.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: "*.cdx.json"
+          retention-days: 7
+          if-no-files-found: error
 
   # MyXterm's X server for Windows (SSH-018): X.Org's sources, each checked against its pinned SHA-256, with our patches
   # (packaging/windows/x-server). They are compiled in a container that sees two folders and no secret. The app that is
@@ -258,9 +267,21 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # The Unix shell for Windows (TOOL-105, docs/release/UNIX_TOOLS.md): engines/unix-tools and, beside it, awk and less. The app
+  # that is built afterwards carries the SHA-256 of this very file, and that file those of the other two.
+  unix-tools:
+    name: Unix shell for Windows
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/unix-tools.yml
+    with:
+      for_release: true
+
   build:
     name: ${{ matrix.os }}
-    needs: [changes, notices, x-server]
+    needs: [changes, notices, x-server, unix-tools]
     strategy:
       fail-fast: false
       matrix:
@@ -394,6 +415,21 @@ jobs:
           echo "MYXTERM_X_SERVER_SHA256=$SUM" >> "$GITHUB_ENV"
           mkdir -p target/release
           cp "$dir/myxterm-xserver.exe" "$dir/X-SERVER-NOTICES.txt" target/release/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: runner.os == 'Windows' && needs.unix-tools.outputs.sha256 != ''
+        with:
+          name: unix-tools-windows
+          path: ${{ runner.temp }}/unix-tools
+      - name: Unix shell of this run (its SHA-256 goes into the app)
+        if: runner.os == 'Windows' && needs.unix-tools.outputs.sha256 != ''
+        env:
+          SUM: ${{ needs.unix-tools.outputs.sha256 }}   # from the job itself, not from the artifact
+        run: |
+          dir="$(cygpath -u "$RUNNER_TEMP")/unix-tools"
+          echo "$SUM  $dir/myxterm-unix.exe" | sha256sum --check --strict
+          echo "MYXTERM_UNIX_SHA256=$SUM" >> "$GITHUB_ENV"
+          mkdir -p target/release
+          cp "$dir"/myxterm-{unix,awk,less}.exe "$dir/UNIX-TOOLS-NOTICES.txt" target/release/
       - name: Build (release profile)
         if: runner.os == 'Windows'
         run: |
@@ -596,6 +632,11 @@ jobs:
                 cp target/release/myxterm-xserver.exe target/release/X-SERVER-NOTICES.txt "$PKG_DIR/"
               fi
               scripts/release/x-server-pair.sh "$PKG_DIR"
+              # The Unix shell (TOOL-105), awk and less, and the notices of the last two. The same rule.
+              if [[ -n "${MYXTERM_UNIX_SHA256:-}" ]]; then
+                cp target/release/myxterm-{unix,awk,less}.exe target/release/UNIX-TOOLS-NOTICES.txt "$PKG_DIR/"
+              fi
+              scripts/release/unix-tools-pair.sh "$PKG_DIR"
               # The administrator shell is never in the zip (TERM-112, ADR-0015): a portable folder can be changed
               # without administrator rights. The .msi alone carries it; the .msix, made from this zip, doesn't either.
               if [ -e "$PKG_DIR/myxterm-admin-shell.exe" ]; then echo "::error::the zip must not carry myxterm-admin-shell.exe"; exit 1; fi
@@ -1428,6 +1469,7 @@ jobs:
           7z l "out/$PKG" | grep -E '(UN)?SIGNED\.txt'
           rm -rf final && 7z x -y -ofinal "out/$PKG" > /dev/null
           scripts/release/x-server-pair.sh "final/$PKG_DIR"
+          scripts/release/unix-tools-pair.sh "final/$PKG_DIR"
       # The zip never carries the administrator shell, so it goes to the Store package on its own (ADR-0015).
       - name: Upload the administrator shell (to msix)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1537,6 +1579,7 @@ jobs:
         id: pair
         run: |
           rm -rf msix-content && 7z x -y -omsix-content "$PKG_MSIX" > /dev/null
+          scripts/release/unix-tools-pair.sh msix-content store
           if scripts/release/x-server-pair.sh msix-content store; then x=ok; else x=failed; fi
           echo "x=$x" >> "$GITHUB_OUTPUT"
           rm -rf msix-content
@@ -1714,7 +1757,7 @@ jobs:
   release-gate:
     # Another name when only Windows was built: such a run must never count as the required check `release-gate`.
     name: ${{ inputs.only != '' && format('{0}-only', inputs.only) || 'release-gate' }}
-    needs: [changes, notices, x-server, build, sign-macos, sign-windows, msix, linux-smoke, checksums]
+    needs: [changes, notices, x-server, unix-tools, build, sign-macos, sign-windows, msix, linux-smoke, checksums]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -1722,16 +1765,16 @@ jobs:
       - name: Result
         run: |
           echo "build needed: ${{ needs.changes.outputs.build }}"
-          echo "changes=${{ needs.changes.result }} notices=${{ needs.notices.result }} x-server=${{ needs.x-server.result }} build=${{ needs.build.result }} sign-macos=${{ needs.sign-macos.result }} sign-windows=${{ needs.sign-windows.result }} msix=${{ needs.msix.result }} linux-smoke=${{ needs.linux-smoke.result }} checksums=${{ needs.checksums.result }}"
+          echo "changes=${{ needs.changes.result }} notices=${{ needs.notices.result }} x-server=${{ needs.x-server.result }} unix-tools=${{ needs.unix-tools.result }} build=${{ needs.build.result }} sign-macos=${{ needs.sign-macos.result }} sign-windows=${{ needs.sign-windows.result }} msix=${{ needs.msix.result }} linux-smoke=${{ needs.linux-smoke.result }} checksums=${{ needs.checksums.result }}"
           [[ "${{ needs.changes.result }}" == success ]] || exit 1
           if [[ -n "${{ inputs.only }}" ]]; then [[ "${{ needs.build.result }}" == success ]]; exit; fi
           if [[ "${{ needs.changes.outputs.build }}" == true ]]; then
             # Needed: every job must have succeeded (a skip here means something upstream failed).
-            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
+            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.unix-tools.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
               [[ "$r" == success ]] || exit 1
             done
           else
-            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
+            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.unix-tools.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
               [[ "$r" == skipped ]] || exit 1
             done
           fi
@@ -1788,11 +1831,17 @@ jobs:
           path: dist
           merge-multiple: true
           skip-decompress: true
-      # Job checksums attests every file in SHA256SUMS; the Store package is not one of them but is attached to the
-      # release too, so it gets its own provenance (RC1/RC2: `gh attestation verify` on it answered 404).
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: dist
+      # Job checksums attests every file in SHA256SUMS; the Store package and the list of parts are not among them but
+      # are attached to the release too, so they get their own provenance (RC1/RC2: `gh attestation verify` answered 404).
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/*-store.msix
+          subject-path: |
+            dist/*-store.msix
+            dist/*.cdx.json
       # The release body starts with what is new: CHANGELOG.md's section for this version (else its Unreleased
       # section), read from the tagged commit. Only these two files are checked out, into src/, without credentials.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

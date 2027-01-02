@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 /// Things that are asked for one of these and are no program: file, what is asked, what
 /// it is.
 const NO_PROGRAM: &[(&str, &str, &str)] = &[
+    ("crates/tray/src/linux.rs", "item", "the icon's own thread"),
     (
         "apps/desktop/src/agents_page.rs",
         "h.service",
@@ -67,6 +68,11 @@ const ON_PURPOSE: &[(&str, usize, &str)] = &[
         "a test by hand against a real cluster",
     ),
     (
+        "crates/containers/src/stock_live.rs",
+        1,
+        "a test by hand and in CI against a real engine",
+    ),
+    (
         "crates/ssh/src/proxy.rs",
         1,
         "a process that becomes the proxy; it asks `may_become`",
@@ -103,9 +109,12 @@ const ELSEWHERE: &[(&str, usize, &str)] = &[
         1,
         "a process of its own that becomes the proxy",
     ),
+    ("crates/sshterm/src/sole.rs", 1, "macOS only"),
+    ("crates/win-key/src/lib.rs", 1, "Linux only (loginctl)"),
     ("crates/zmodem/src/sink.rs", 1, "macOS only"),
     ("apps/desktop/src/rdp_files.rs", 2, "macOS only"),
     ("apps/desktop/src/about.rs", 1, "macOS only"),
+    ("apps/desktop/src/link_programs.rs", 1, "Linux (xdg-mime)"),
     ("apps/desktop/src/connect.rs", 1, "macOS, Linux (ssh -V)"),
     ("apps/desktop/src/shell_idle.rs", 1, "macOS only"),
     (
@@ -115,7 +124,7 @@ const ELSEWHERE: &[(&str, usize, &str)] = &[
     ),
     (
         "apps/desktop/src/self_check.rs",
-        5,
+        6,
         "--self-check: a process of its own",
     ),
     (
@@ -396,7 +405,9 @@ fn no_program_starts_without_the_lock() {
     let mut files = 0;
     for (name, text) in ["crates", "apps", "engines"].into_iter().flat_map(sources) {
         files += 1;
-        if name.starts_with("crates/spawn-lock/") {
+        // The Unix shell on Windows (TOOL-105) is a program of its own that starts what people type into it. It has no
+        // pipes of the X server, and the App Store edition doesn't have it.
+        if name.starts_with("crates/spawn-lock/") || name.starts_with("engines/unix-tools/") {
             continue;
         }
         // No exception for a system: this is also what keeps the App Store edition from starting programs.

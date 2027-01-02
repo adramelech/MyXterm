@@ -95,6 +95,53 @@ fn mark_child(cx: &mut TestAppContext) {
     }
 }
 
+/// APP-110: the lock covers the mark, so its card says that a server runs; the server's time goes on behind it.
+#[test]
+fn the_lock_card_says_that_a_server_runs_and_its_time_goes_on() {
+    in_profile("workspace::serving_ui_tests::locked_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_lock_card_says_that_a_server_runs_and_its_time_goes_on"]
+fn locked_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let dir = match cfg!(windows) {
+        true => std::env::current_exe()
+            .and_then(|e| tempfile::tempdir_in(e.parent().expect("its folder"))),
+        false => tempfile::tempdir(),
+    };
+    let dir = dir.expect("a folder");
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .and_then(|l| l.local_addr())
+        .expect("a free port")
+        .port();
+    let (ws, cx) = open(cx, 2);
+    ws.update_in(cx, |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        let page = ws.nettools_page().expect("the page");
+        let serve = page.read(cx).serve_for_test(cx);
+        serve.update(cx, |v, cx| {
+            v.http_only_for_test(dir.path().to_path_buf(), port, cx);
+            v.stand_mut().ends_after = Some(Duration::from_secs(3));
+            v.start(cx);
+        });
+        ws.lock_for_picture(false, cx);
+    });
+    until(&ws, cx, "it listens", |ws, cx| ws.serving(cx).is_some());
+    assert!(cx.debug_bounds("app-lock-servers").is_some());
+    let said = ws.read_with(cx, |ws, cx| ws.lock_servers(cx));
+    assert_eq!(
+        said.as_deref(),
+        Some("1 server of MyXterm is running: HTTP.")
+    );
+    until(&ws, cx, "its time is over", |ws, cx| {
+        assert!(ws.is_locked());
+        ws.serving(cx).is_none()
+    });
+    assert!(cx.debug_bounds("app-lock-servers").is_none());
+    assert!(std::net::TcpStream::connect(("127.0.0.1", port)).is_err());
+}
+
 /// BUG-282: Start and Stop take each other's place. The page keeps the keyboard, whichever was clicked.
 #[test]
 fn a_button_that_goes_away_leaves_the_keyboard_to_the_page() {

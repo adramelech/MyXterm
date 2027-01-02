@@ -24,7 +24,7 @@ use gpui::{
 };
 use myxterm_l10n::{tr, trn};
 use myxterm_ssh::keys::{self, KeyFileEntry, KeyGenRequest, KeyScan, KeyType};
-use myxterm_ssh::{AgentListing, AgentSource, HostsView, KnownHostLine, KnownHostsFile};
+use myxterm_ssh::{AgentListing, HostsView, KnownHostLine, KnownHostsFile};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -215,7 +215,7 @@ pub struct KeysView {
     kh_scroll: UniformListScrollHandle,
     form: Option<GenForm>,
     card: Option<RemoveCard>,
-    notice: Option<(bool, String)>,
+    notice: Option<(u32, String)>,
     _filter_sub: Subscription,
     _keys_task: Option<Task<()>>,
     _hosts_task: Option<Task<()>>,
@@ -300,6 +300,45 @@ fn hosts_label(h: &HostsView) -> String {
         HostsView::Hashed => tr!("hashed entry (name not stored)").into(),
         HostsView::Names(n) => n.join(", "),
     }
+}
+
+/// What is said about a new key, and its colour: a warning if a second name of its file stays.
+fn created_notice(g: &keys::GeneratedKey) -> (u32, String) {
+    let text = if g.encrypted {
+        tr!(
+            "Created {path} ({kind}, passphrase-protected). Fingerprint {fp}. Public key: {public}.",
+            path = g.private_path.display(),
+            kind = g.info.kind,
+            fp = g.info.sha256,
+            public = g.public_path.display()
+        )
+    } else {
+        tr!(
+            "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}.",
+            path = g.private_path.display(),
+            kind = g.info.kind,
+            fp = g.info.sha256,
+            public = g.public_path.display()
+        )
+    };
+    let Some(second) = &g.second_copy else {
+        return (color::OK, text);
+    };
+    let second = tr!(
+        "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest.",
+        path = second.path.display(),
+        e = second.why
+    );
+    (color::WARN, crate::lang::sentences(&text, &second))
+}
+
+/// An old unfinished key file is still there ([`KeyScan::left_over`]).
+fn left_over_text(file: &keys::NotRemoved) -> String {
+    tr!(
+        "An unfinished key file could not be removed: {path} ({e}). It may be a private key, or a second name of one. Delete it, but don't overwrite it: that could destroy the key.",
+        path = file.path.display(),
+        e = file.why
+    )
 }
 
 impl KeysView {
@@ -431,7 +470,8 @@ impl KeysView {
         };
         let (tx, rx) = tokio::sync::oneshot::channel();
         rt.spawn(async move {
-            let _ = tx.send(myxterm_ssh::agent_identities(&AgentSource::Env, AGENT_TIMEOUT).await);
+            let agent = crate::which_agent::usual();
+            let _ = tx.send(myxterm_ssh::agent_identities(&agent, AGENT_TIMEOUT).await);
         });
         self.agent = AgentState::Asking;
         self._agent_task = Some(cx.spawn(async move |this, cx| {
@@ -608,26 +648,7 @@ impl KeysView {
             let res = work.await;
             let _ = this.update_in(cx, |this, window, cx| match res {
                 Ok(g) => {
-                    this.notice = Some((
-                        true,
-                        if g.encrypted {
-                            tr!(
-                                "Created {path} ({kind}, passphrase-protected). Fingerprint {fp}. Public key: {public}.",
-                                path = g.private_path.display(),
-                                kind = g.info.kind,
-                                fp = g.info.sha256,
-                                public = g.public_path.display()
-                            )
-                        } else {
-                            tr!(
-                                "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}.",
-                                path = g.private_path.display(),
-                                kind = g.info.kind,
-                                fp = g.info.sha256,
-                                public = g.public_path.display()
-                            )
-                        },
-                    ));
+                    this.notice = Some(created_notice(&g));
                     // Refocus only if the user is still here: a finished background job never moves focus
                     // (KEY_MANAGER_R2 M4).
                     let here = this.focus.contains_focused(window, cx);
@@ -773,7 +794,7 @@ impl KeysView {
             let _ = this.update(cx, |this, cx| {
                 this.notice = Some(match res {
                     Ok(n) => (
-                        true,
+                        color::OK,
                         trn!(
                             safety,
                             n = n,
@@ -781,7 +802,7 @@ impl KeysView {
                             other = "Removed {n} lines; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
                         ),
                     ),
-                    Err(e) => (false, tr!("Removal failed: {e}", e = e)),
+                    Err(e) => (color::ERROR, tr!("Removal failed: {e}", e = e)),
                 });
                 this.reload_hosts(cx);
             });
@@ -919,7 +940,7 @@ impl KeysView {
                 match res {
                     Ok((outcome, target)) => {
                         this.notice = Some((
-                            true,
+                            color::OK,
                             match outcome {
                                 myxterm_ssh::deploy::DeployOutcome::Added => tr!(
                                     "Added {fp} to ~/.ssh/authorized_keys of {target}. Test it by opening a new connection with this key (the server may read keys from another file).",
@@ -1320,7 +1341,7 @@ impl KeysView {
                         .h(px(28.0))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
-                            this.notice = Some((true, tr!("Public key copied.").into()));
+                            this.notice = Some((color::OK, tr!("Public key copied.").into()));
                             cx.notify();
                         })),
                 )
@@ -1389,6 +1410,16 @@ impl KeysView {
                 })
             }
         };
+        // Also in a folder without any key.
+        if let Load::Ready(scan) = &self.keys {
+            for (i, path) in scan.left_over.iter().enumerate() {
+                let row = scan.entries.len() + 1 + i;
+                s = s.child(Self::message(
+                    list_text(FILES, row, left_over_text(path)),
+                    color::WARN,
+                ));
+            }
+        }
         s
     }
 
@@ -1404,7 +1435,7 @@ impl KeysView {
                 .gap_3()
                 .child(div().flex_1().min_w_0().child(Self::section_title(
                     page_text(AGENT, tr!(ctx = "keys section", "Agent")),
-                    page_text(AGENT, tr!("Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window.")),
+                    page_text(AGENT, tr!("Keys held by your SSH agent (IdentityAgent in ~/.ssh/config, else SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window.")),
                 )))
                 .child(
                     Workspace::button("agent-ask", "plug", label, false)
@@ -1424,7 +1455,7 @@ impl KeysView {
             AgentState::Done(Ok(None)) => s.child(Self::message(
                 page_text(
                     AGENT,
-                    tr!("No agent is running (SSH_AUTH_SOCK is not set or nothing answers)."),
+                    tr!("No agent answers (neither IdentityAgent in ~/.ssh/config nor SSH_AUTH_SOCK leads to one)."),
                 ),
                 color::TEXT_SECONDARY,
             )),
@@ -1564,7 +1595,10 @@ impl KeysView {
                                                         color::TEXT
                                                     },
                                                 ))
-                                                .child(list_text(HOSTS, r, hosts_label(&l.hosts))),
+                                                .child(
+                                                    list_text(HOSTS, r, hosts_label(&l.hosts))
+                                                        .of(self.shown.len()),
+                                                ),
                                         ),
                                 )
                                 .child(
@@ -2087,11 +2121,8 @@ impl Render for KeysView {
                 )
             });
         let mut body = div().flex().flex_col().gap_5();
-        if let Some((ok, n)) = &self.notice {
-            body = body.child(Self::message(
-                page_text(PAGE, n.clone()),
-                if *ok { color::OK } else { color::ERROR },
-            ));
+        if let Some((color, n)) = &self.notice {
+            body = body.child(Self::message(page_text(PAGE, n.clone()), *color));
         }
         if let Some(f) = &self.form {
             body = body.child(self.form_view(f, cx));
@@ -2289,7 +2320,7 @@ mod tests {
         // Beside the keys, or in the app's own folder (portable, App Store edition).
         let hosts = known_hosts_path().expect("home");
         std::fs::create_dir_all(hosts.parent().expect("folder")).expect("its folder");
-        std::fs::write(hosts, format!("web1.example {key}\n")).expect("hosts");
+        std::fs::write(&hosts, format!("web1.example {key}\n")).expect("hosts");
         cx.update(crate::select_text::init);
         let (view, cx) =
             cx.add_window_view(|_, cx| KeysView::new(std::rc::Rc::new(|_| Vec::new()), cx));
@@ -2302,6 +2333,48 @@ mod tests {
         let line = format!("{}   {}", info.sha256, info.md5);
         assert_eq!(mark_and_copy(&line, cx), line);
         assert_eq!(mark_and_copy("web1.example", cx), "web1.example");
+        // One host is all of them. Of many only those on screen are drawn, and that is said.
+        assert!(!crate::select_text::testing::copy_all("web1.example", cx).1);
+        let many: String = (1..=200)
+            .map(|n| format!("web{n}.example {key}\n"))
+            .collect();
+        std::fs::write(&hosts, many).expect("hosts");
+        view.update(cx, |v, cx| v.reload_hosts(cx));
+        let (lines, left_out) = crate::select_text::testing::copy_all("web1.example", cx);
+        assert!(lines < 200 && left_out, "{lines}");
+        // Old unfinished key files that stay are named, also where there is no other key.
+        let files = ["a", "b"].map(|n| keys::NotRemoved {
+            path: dir.join(format!("{n}.keytmp-0123456789abcdef")),
+            why: "in use".into(),
+        });
+        view.update(cx, |v, cx| {
+            let left_over = files.to_vec();
+            v.keys = Load::Ready(KeyScan {
+                left_over,
+                ..Default::default()
+            });
+            cx.notify();
+        });
+        cx.run_until_parked();
+        for f in &files {
+            let text = left_over_text(f);
+            cx.update(|window, cx| crate::select_text::select_for_test(&text, window, cx));
+        }
+        // A new key is good news, but not all of it when a second name of its file stays.
+        let mut made = keys::GeneratedKey {
+            private_path: dir.join("lab"),
+            public_path: dir.join("lab.pub"),
+            info,
+            encrypted: false,
+            second_copy: None,
+        };
+        let (colour, text) = created_notice(&made);
+        assert_eq!(colour, color::OK);
+        let [second, _] = files;
+        made.second_copy = Some(second);
+        let (warning, longer) = created_notice(&made);
+        assert_eq!(warning, color::WARN);
+        assert!(longer.starts_with(&text) && longer.contains("a.keytmp-0123456789abcdef (in use)"));
     }
 }
 

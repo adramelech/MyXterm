@@ -526,10 +526,7 @@ mod tests {
         // The PROD flag comes from the pane's own session binding (in `paste_from`, which the Paste action and the
         // mouse paste both call).
         assert!(code.contains("fn paste(&mut self"));
-        let paste_fn = code
-            .split("fn paste_from(&mut self")
-            .nth(1)
-            .expect("fn paste_from");
+        let paste_fn = code.split("fn paste_from(").nth(1).expect("fn paste_from");
         let paste_fn = paste_fn.split("\n    fn ").next().unwrap_or(paste_fn);
         assert!(paste_fn.contains("let prod = self.link.prod();"));
         // Issue #360 M1: the strict rule is PROD or ADMIN, through the one predicate.

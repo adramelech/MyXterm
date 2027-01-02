@@ -458,6 +458,7 @@ impl Write for App {
 
 fn request(port: u16, pin: Option<[u8; 32]>) -> ConnectRequest {
     ConnectRequest {
+        relayed: false,
         address_host: "127.0.0.1".into(),
         address_port: port,
         server_name: COMPUTER.into(),
@@ -472,6 +473,7 @@ fn request(port: u16, pin: Option<[u8; 32]>) -> ConnectRequest {
         clipboard: ClipboardMode::Text,
         folders: vec!["Reports".into()],
         sound: SoundMode::Off,
+        keyboard_layout: myxterm_rdp::layout::US,
         gateway: Some(GatewayRequest {
             host: GATEWAY.into(),
             port: 443,
@@ -539,18 +541,16 @@ fn with_line<T: Send + 'static, R>(
     let server = std::thread::spawn(move || gateway(l, c));
     let events = Arc::new(Mutex::new(Vec::new()));
     let (tx, mut rx) = mpsc::channel(16);
-    let mut out = Out {
-        w: std::io::BufWriter::new(Box::new(App {
-            events: events.clone(),
-            buffer: Vec::new(),
-            tx,
-            gateway_password: how.password,
-            accept: how.accept,
-            sequence: myxterm_rdp::Sequence::new(req.policy, None)
-                .with_gateway(req.gateway.as_ref())
-                .with_folders(true),
-        })),
-    };
+    let mut out = Out::new(App {
+        events: events.clone(),
+        buffer: Vec::new(),
+        tx,
+        gateway_password: how.password,
+        accept: how.accept,
+        sequence: myxterm_rdp::Sequence::new(req.policy, None)
+            .with_gateway(req.gateway.as_ref())
+            .with_folders(true),
+    });
     let (result, value) = runtime().block_on(async {
         let tcp = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
         let g = req.gateway.as_ref().unwrap();
@@ -1209,17 +1209,15 @@ fn whole_way(protocol: u32, redirection: u32) -> (Fail, Vec<Event>, Vec<u8>, Vec
     });
     let events = Arc::new(Mutex::new(Vec::new()));
     let (tx, mut rx) = mpsc::channel(16);
-    let mut out = Out {
-        w: std::io::BufWriter::new(Box::new(App {
-            events: events.clone(),
-            buffer: Vec::new(),
-            tx,
-            gateway_password: Some(PASSWORD),
-            accept: true,
-            sequence: myxterm_rdp::Sequence::new(req.policy, req.pin)
-                .with_gateway(req.gateway.as_ref()),
-        })),
-    };
+    let mut out = Out::new(App {
+        events: events.clone(),
+        buffer: Vec::new(),
+        tx,
+        gateway_password: Some(PASSWORD),
+        accept: true,
+        sequence: myxterm_rdp::Sequence::new(req.policy, req.pin)
+            .with_gateway(req.gateway.as_ref()),
+    });
     let phase = std::cell::Cell::new(FailPhase::Connect);
     let devices = crate::Devices {
         sound: None,
@@ -1229,7 +1227,14 @@ fn whole_way(protocol: u32, redirection: u32) -> (Fail, Vec<Event>, Vec<u8>, Vec
         )),
     };
     let r = runtime().block_on(async {
-        let reached = crate::reach(&req, &mut rx, &mut out, &phase).await?;
+        let reached = crate::reach(
+            &req,
+            Ring::new(myxterm_rdp::proto::WIRE),
+            &mut rx,
+            &mut out,
+            &phase,
+        )
+        .await?;
         let reached = reached.expect("the gateway lets the user through");
         crate::connect(&req, reached, &mut rx, &mut out, &phase, devices).await
     });

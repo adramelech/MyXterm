@@ -131,6 +131,7 @@ fn card_line(card: &Card) -> String {
             format!("{k} hop{} attempt{}", p.hop.index, p.attempt)
         }
         Ask::ConfirmRelease { hop, .. } => format!("confirm hop{}", hop.index),
+        Ask::Manager(m) => format!("manager hop{} {:?}", m.hop.index, m.at.phase()),
         Ask::SystemPassword { hop } => format!("system-password {}@{}", hop.user, hop.host),
         Ask::ConfirmProxyRelease { proxy, user, .. } => format!("confirm-proxy {user}@{proxy}"),
         Ask::Sudo { hop, .. } => format!("sudo {}@{}", hop.user, hop.host),
@@ -3523,6 +3524,7 @@ fn code_row(server: &TestServer) -> myxterm_vault::otp::OtpRow {
         host: "127.0.0.1".into(),
         port: server.port(),
         period: 30,
+        counter: false,
     }
 }
 
@@ -3845,7 +3847,7 @@ impl Vault for RealCodes {
 /// a host that shows another key gets nothing.
 #[test]
 fn the_real_store_sends_a_code_only_to_the_key_it_was_bound_to() {
-    use myxterm_vault::otp::{OtpStore, Totp};
+    use myxterm_vault::otp::{Generator, OtpStore};
     // RFC 6238, appendix B: the SHA-1 key; its code at 57 seconds.
     const KEY: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
     for same_key in [true, false] {
@@ -3865,7 +3867,7 @@ fn the_real_store_sends_a_code_only_to_the_key_it_was_bound_to() {
             index: dir.path().join(myxterm_vault::otp::FILE_NAME),
         };
         let mut store = OtpStore::load(&v.index, &v.secrets).unwrap();
-        let totp = Totp::parse(KEY).unwrap();
+        let totp = Generator::parse(KEY).unwrap();
         store
             .bind(totp, "alice", "127.0.0.1", server.port(), &keys)
             .unwrap();

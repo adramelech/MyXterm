@@ -167,6 +167,12 @@ pub fn main(args: &[String]) -> i32 {
         r.check("relaunch through --proxy-exec", proxy_exec(&exe));
     }
     r.check("RDP helper", engine(myxterm_rdp::engine_path()));
+    if cfg!(windows) {
+        match unix_shell(&exe) {
+            Some(it) => r.check("Unix shell", it), // l10n: not-ui read by the release job
+            None => println!("Unix shell: none"),  // l10n: not-ui read by the release job
+        }
+    }
     if x_server {
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
         const NONE: &str = "there is none beside this MyXterm";
@@ -316,6 +322,31 @@ fn engine(path: Option<std::path::PathBuf>) -> Result<String, String> {
             err.trim()
         ))
     }
+}
+
+/// The Unix shell beside `exe` is the one of this build and works with its commands, awk and less.
+fn unix_shell(exe: &Path) -> Option<Result<String, String>> {
+    let folder = exe.parent()?;
+    myxterm_unix_shell::installed(folder).then(|| {
+        let ours = myxterm_unix_shell::checked(folder).map_err(|e| format!("{e:?}"))?;
+        let mut cmd = Command::new(&ours);
+        cmd.arg("-c")
+            .arg("seq 9 | grep 7 | awk '{ print $1 * 6 }' | less")
+            .stdin(Stdio::null());
+        #[cfg(windows)]
+        std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000); // CREATE_NO_WINDOW
+        let out = cmd.output_elsewhere().map_err(|e| e.to_string())?;
+        if out.status.success() && out.stdout.trim_ascii() == b"42" {
+            return Ok(format!("{} works", ours.display()));
+        }
+        Err(format!(
+            "{}: exit {:?}, {:?}, {:?}",
+            ours.display(),
+            out.status.code(),
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        ))
+    })
 }
 
 /// Creates [`FILE`] in `dir` (never over an existing file), reads it back and (unless `keep`) removes it again.

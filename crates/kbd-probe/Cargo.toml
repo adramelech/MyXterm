@@ -7,5 +7,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# No dependencies: the few OS functions are declared in src/lib.rs (CoreFoundation, Carbon and CoreGraphics on macOS, user32 +
-# kernel32 on Windows), so the reviewed unsafe surface is that one file.
+# The few OS functions are declared in src/lib.rs and src/physical.rs (CoreFoundation, Carbon, CoreGraphics and the
+# Objective-C runtime on macOS, user32 + kernel32 on Windows), so the reviewed unsafe surface is those two files.
+
+# Linux: which key types a character in the layout in use. The app links libxkbcommon already (gpui_linux).
+[target.'cfg(target_os = "linux")'.dependencies]
+xkbcommon = { version = "0.8.0", default-features = false }

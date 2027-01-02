@@ -14,13 +14,49 @@ const AGAIN: std::time::Duration = std::time::Duration::from_millis(20);
 
 pub(super) struct SlowPaste {
     paced: Paced,
+    /// It is for this pane only: the others of a multi-input group don't run it (AUTO-001).
+    alone: bool,
+    /// [`TerminalView::alone_line`] once its first text is sent, and once all is.
+    first_waits: bool,
+    line_waits: bool,
     _timer: Option<Task<()>>,
-    /// What the card shows: the lines sent and what is overdue.
-    shown: (usize, Option<Stuck>),
+    /// What the card was drawn for: the lines sent, what is overdue, and whether it is for this pane only.
+    shown: (usize, Option<Stuck>, bool),
     /// A key was held back, so the card says that.
     held: bool,
     /// Something from the other panes didn't fit any more.
     full: bool,
+}
+
+/// Enter, Ctrl+C and Ctrl+U: the line at the prompt was run, or is gone.
+pub(super) fn ends_line(keys: &[u8]) -> bool {
+    keys.iter().any(|b| matches!(b, b'\r' | b'\n' | 3 | 21))
+}
+
+/// Whether text that only this pane got waits at the prompt after a paste; `was`: before it. In doubt it does. Only a
+/// line break runs it, and not one in a bracketed paste.
+fn waits_after(was: bool, text: &str, alone: bool, bracketed: bool) -> bool {
+    let breaks = ['\n', '\r'];
+    if bracketed || !text.contains(breaks) {
+        was || alone
+    } else {
+        alone && !text.ends_with(breaks)
+    }
+}
+
+impl SlowPaste {
+    /// The text for this pane only is still being sent. What came from the group meanwhile waits behind it.
+    fn runs_alone(&self) -> bool {
+        self.alone && self.paced.first_runs()
+    }
+
+    /// The lines sent and all lines, of its own text or of the group's behind it.
+    fn progress(&self) -> (usize, usize) {
+        match self.alone {
+            true => self.paced.progress_apart(),
+            false => self.paced.progress(),
+        }
+    }
 }
 
 /// Said instead of a second paste, a BREAK or a password while a paste runs.
@@ -46,27 +82,37 @@ fn pace(o: &TerminalOptions) -> Pace {
 }
 
 impl TerminalView {
-    /// Every paste goes to the session here: at once, or at the session's own pace. The paste guard has run.
-    pub(super) fn paste_now(&mut self, text: &str, cx: &mut Context<Self>) {
+    /// Every paste goes to the session here: at once, or at the session's own pace. The paste guard has run. `alone`: the other
+    /// panes of a multi-input group don't get it.
+    pub(super) fn paste_now(&mut self, text: &str, alone: bool, cx: &mut Context<Self>) {
         let bracketed = self.session.bracketed_paste();
         if let Some(job) = &mut self.slow {
             // Only from other panes: this pane's own second paste is refused before it gets here.
-            job.full |= !job.paced.follow_text(text, bracketed);
+            if job.paced.follow_text(text, bracketed) {
+                job.line_waits = waits_after(job.line_waits, text, alone, bracketed);
+            } else {
+                job.full = true;
+            }
             return cx.notify();
         }
+        let waits = waits_after(self.alone_line, text, alone, bracketed);
         let pace = pace(&self.options);
         if !pace.is_on() {
             if !self.tmux_paste(text) {
                 self.session.paste(text);
             }
-            return;
+            self.alone_line = waits;
+            return cx.notify();
         }
         let now = cx.background_executor().now();
         self.line_buf.poison();
         self.slow = Some(SlowPaste {
             paced: Paced::new(text, bracketed, pace, now, &self.session),
+            alone,
+            first_waits: waits,
+            line_waits: waits,
             _timer: None,
-            shown: (0, None),
+            shown: (0, None, alone),
             held: false,
             full: false,
         });
@@ -104,13 +150,14 @@ impl TerminalView {
                     job.paced.sent(now);
                 }
                 Next::Wait(d) => {
-                    let shown = (job.paced.progress().0, job.paced.stuck(now));
+                    let shown = (job.progress().0, job.paced.stuck(now), job.runs_alone());
                     if std::mem::replace(&mut job.shown, shown) != shown {
                         cx.notify();
                     }
                     return Some(d);
                 }
                 Next::Done => {
+                    self.alone_line = job.line_waits;
                     if job.full {
                         let text = myxterm_l10n::tr!(
                             "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
@@ -127,10 +174,21 @@ impl TerminalView {
 
     /// Ends a running paste where it is, and the pane says where that was.
     pub(crate) fn stop_slow(&mut self, cx: &mut Context<Self>) {
-        let Some(job) = self.slow.take() else {
+        let Some(mut job) = self.slow.take() else {
             return;
         };
-        let (line, lines) = job.paced.progress();
+        let (line, lines) = job.progress();
+        let ran = line > 0 && !job.paced.in_a_block();
+        self.alone_line = if job.runs_alone() {
+            !ran || job.paced.in_a_line()
+        } else {
+            !ran && if job.alone {
+                job.first_waits
+            } else {
+                self.alone_line
+            }
+        };
+        let dropped = job.alone && job.paced.drop_later();
         let text = if job.paced.in_a_line() {
             myxterm_l10n::tr!(
                 "The paste stopped inside line {line} of {lines}. The start of that line was sent.",
@@ -148,10 +206,39 @@ impl TerminalView {
             self.session.write(close);
         }
         self.add_note(NoteLevel::Warn, text, cx);
+        if dropped {
+            self.say_dropped(cx);
+        }
+    }
+
+    fn say_dropped(&mut self, cx: &mut Context<Self>) {
+        let text = myxterm_l10n::tr!(
+            "What came from the other panes during this paste was not sent here."
+        );
+        self.add_note(NoteLevel::Warn, text.into(), cx);
+    }
+
+    /// A paste runs that is for this pane only: what is typed now answers it, and is for this pane, too.
+    pub(crate) fn pastes_alone(&self) -> bool {
+        self.slow.as_ref().is_some_and(SlowPaste::runs_alone)
+    }
+
+    /// The paste of the whole group was stopped in another pane. One of this pane alone goes on, without what came after it
+    /// from the others.
+    pub(crate) fn stop_group_paste(&mut self, cx: &mut Context<Self>) {
+        match &mut self.slow {
+            Some(job) if job.runs_alone() => {
+                if job.paced.drop_later() {
+                    job.line_waits = job.first_waits;
+                    self.say_dropped(cx);
+                }
+            }
+            _ => self.stop_slow(cx),
+        }
     }
 
     /// Keys while a paste runs; whether they were used here. Esc and Ctrl+C stop it, in the other panes of the group
-    /// too: those run the same paste.
+    /// too if those run the same paste.
     pub(super) fn slow_keys(&mut self, bytes: &[u8], cx: &mut Context<Self>) -> bool {
         let Some(job) = &mut self.slow else {
             return false;
@@ -159,8 +246,9 @@ impl TerminalView {
         let stuck = job.paced.stuck(cx.background_executor().now());
         match bytes {
             b"\x1b" | b"\x03" => {
+                let alone = job.runs_alone();
                 self.stop_slow(cx);
-                if self.member {
+                if self.member && !alone {
                     cx.emit(TerminalEvent::PasteStopped);
                 }
             }
@@ -179,9 +267,11 @@ impl TerminalView {
             return false;
         };
         if bytes == b"\x03" {
-            self.stop_slow(cx);
+            self.stop_group_paste(cx);
+        } else if job.paced.follow_keys(bytes) {
+            job.line_waits &= !ends_line(bytes);
         } else {
-            job.full |= !job.paced.follow_keys(bytes);
+            job.full = true;
         }
         true
     }
@@ -194,11 +284,28 @@ impl TerminalView {
         Some((line, lines, job.shown.1.is_some()))
     }
 
-    /// Over the terminal's first line, which keeps its size.
+    /// A card over the terminal, which keeps its size: at the top, or at the bottom while the cursor's line is in the upper
+    /// half. All of its text is in sight, in more lines if the pane is narrow.
+    fn over_terminal(&self, card: impl IntoElement) -> gpui::Div {
+        let row = self.last_cursor.map_or(f32::MAX, |(_, row)| row.into());
+        let half = self.bounds.map_or(0.0, |b| f32::from(b.size.height) / 2.0);
+        let low = self.find.is_some() || row * f32::from(self.cell.1) < half;
+        // Above the plate of the group.
+        let bottom = px(if self.member { 32.0 } else { 8.0 });
+        div()
+            .absolute()
+            .left_2()
+            .right_2()
+            .map(|d| if low { d.bottom(bottom) } else { d.top_2() })
+            .flex()
+            .justify_end()
+            .child(card)
+    }
+
     pub(super) fn slow_card(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
         let job = self.slow.as_ref()?;
-        let (_, lines) = job.paced.progress();
-        let (line, stuck) = job.shown;
+        let (line, lines) = job.progress();
+        let (stuck, alone) = (job.shown.1, job.runs_alone());
         let mut text = match stuck {
             None => myxterm_l10n::tr!(
                 "Pasting slowly: {line} of {lines} lines sent",
@@ -230,76 +337,128 @@ impl TerminalView {
                 .flex_none()
         };
         Some(
-            div()
-                .absolute()
-                .top_2()
-                .left_2()
-                .right_2()
-                .flex()
-                .justify_end()
-                .child(
-                    div()
-                        .debug_selector(|| "slow-paste".into())
-                        .occlude()
-                        .on_mouse_down(MouseButton::Left, stop)
-                        .on_mouse_down(MouseButton::Right, stop)
-                        .on_mouse_down(MouseButton::Middle, stop)
-                        .min_w_0()
-                        .h(px(30.0))
-                        .px_2()
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .rounded(px(size::R_SM))
-                        .border_1()
-                        .border_color(c(color::BORDER))
-                        .bg(c(color::SURFACE))
-                        .text_size(px(size::UI_SECONDARY))
-                        .text_color(c(color::TEXT))
-                        .when(stuck.is_some(), |d| {
-                            d.child(crate::assets::icon("warning", 13.0, color::WARN))
-                        })
-                        .child(
+            self.over_terminal(
+                div()
+                    .debug_selector(|| "slow-paste".into())
+                    .occlude()
+                    .on_mouse_down(MouseButton::Left, stop)
+                    .on_mouse_down(MouseButton::Right, stop)
+                    .on_mouse_down(MouseButton::Middle, stop)
+                    .min_w_0()
+                    .min_h(px(30.0))
+                    .px_2()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_2()
+                    .rounded(px(size::R_SM))
+                    .border_1()
+                    .border_color(c(color::BORDER))
+                    .bg(c(color::SURFACE))
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT))
+                    .when(stuck.is_some(), |d| {
+                        d.child(crate::assets::icon("warning", 13.0, color::WARN))
+                    })
+                    .when(alone && self.member, |d| {
+                        d.child(
                             div()
-                                .id("slow-paste-text")
-                                .min_w_0()
-                                .overflow_hidden()
-                                .whitespace_nowrap()
-                                .text_ellipsis()
-                                .tooltip(crate::files_panel::tip(text.clone(), &[]))
-                                .child(text),
-                        )
-                        .when(stuck.is_some(), |d| {
-                            d.child(
-                                button(
-                                    "slow-paste-on",
-                                    myxterm_l10n::tr!(button, ctx = "slow paste", "Go on"),
-                                )
-                                .on_click(cx.listener(
-                                    |this, _, window, cx| {
-                                        if let Some(job) = &mut this.slow {
-                                            job.paced.go_on();
-                                        }
-                                        window.focus(&this.focus, cx);
-                                        cx.notify();
-                                    },
+                                .debug_selector(|| "slow-paste-alone".into())
+                                .flex_none()
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(myxterm_l10n::tr!(
+                                    safety,
+                                    ctx = "slow paste",
+                                    "This pane only"
                                 )),
-                            )
-                        })
-                        .child(
+                        )
+                    })
+                    .child(
+                        div()
+                            .debug_selector(|| "slow-paste-text".into())
+                            .min_w_0()
+                            .child(text),
+                    )
+                    .when(stuck.is_some(), |d| {
+                        d.child(
                             button(
-                                "slow-paste-stop",
-                                myxterm_l10n::tr!(button, ctx = "slow paste", "Stop"),
+                                "slow-paste-on",
+                                myxterm_l10n::tr!(button, ctx = "slow paste", "Go on"),
                             )
                             .on_click(cx.listener(
                                 |this, _, window, cx| {
+                                    if let Some(job) = &mut this.slow {
+                                        job.paced.go_on();
+                                    }
                                     window.focus(&this.focus, cx);
-                                    this.slow_keys(b"\x1b", cx);
+                                    cx.notify();
                                 },
                             )),
-                        ),
-                ),
+                        )
+                    })
+                    .child(
+                        button(
+                            "slow-paste-stop",
+                            myxterm_l10n::tr!(button, ctx = "slow paste", "Stop"),
+                        )
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            window.focus(&this.focus, cx);
+                            this.slow_keys(b"\x1b", cx);
+                        })),
+                    ),
+            ),
         )
+    }
+}
+
+impl TerminalView {
+    /// While a line waits at the prompt that only this pane of a multi-input group got: the Enter goes to all of them. A
+    /// click hides it, because a program such as an editor may have taken the line without Enter.
+    pub(super) fn alone_card(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let shown = self.alone_line
+            && self.member
+            && !self.exited
+            && !self.watch_only()
+            && self.slow.is_none()
+            && self.pending_paste.is_none();
+        let card = || {
+            div()
+                .id("alone-line")
+                .debug_selector(|| "alone-line".into())
+                .occlude()
+                .cursor_pointer()
+                .tooltip(crate::files_panel::tip(
+                    myxterm_l10n::tr!("Click to hide this"),
+                    &[],
+                ))
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(|this, _, window, cx| {
+                        this.alone_line = false;
+                        window.focus(&this.focus, cx);
+                        cx.stop_propagation();
+                        cx.notify();
+                    }),
+                )
+                .min_w_0()
+                .px_2()
+                .py_1()
+                .flex()
+                .items_center()
+                .gap_2()
+                .rounded(px(size::R_SM))
+                .border_1()
+                .border_color(c(color::BORDER))
+                .bg(c(color::SURFACE))
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::TEXT))
+                .child(crate::assets::icon("warning", 13.0, color::WARN))
+                .child(div().min_w_0().child(myxterm_l10n::tr!(
+                    safety,
+                    "Only this pane got this line. Enter goes to the whole group."
+                )))
+        };
+        shown.then(|| self.over_terminal(card()))
     }
 }
 

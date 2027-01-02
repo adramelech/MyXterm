@@ -26,6 +26,7 @@ const ENGINE: &str = env!("CARGO_BIN_EXE_myxterm-rdp-engine");
 
 fn request(port: u16, policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectRequest {
     ConnectRequest {
+        relayed: false,
         address_host: "127.0.0.1".into(),
         address_port: port,
         server_name: "rdp.example.test".into(),
@@ -40,6 +41,7 @@ fn request(port: u16, policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectReques
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
         folders: Vec::new(),
         sound: myxterm_rdp::proto::SoundMode::Off,
+        keyboard_layout: myxterm_rdp::layout::US,
         gateway: None,
     }
 }
@@ -624,4 +626,108 @@ fn engine_exits_when_the_app_goes_away_at_every_connect_stage() {
         "password stage"
     );
     let _ = server.join();
+}
+
+/// The request of a session whose bytes this test carries, as the app does for one that goes through an SSH session.
+fn relayed(policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectRequest {
+    ConnectRequest {
+        relayed: true,
+        address_host: String::new(),
+        address_port: 0,
+        ..request(0, policy, pin)
+    }
+}
+
+/// Starts the helper and carries its bytes to `port`.
+fn start_relayed(req: ConnectRequest, port: u16) -> (Client, Receiver<()>) {
+    let (tx, rx) = channel();
+    let (client, relay) = Client::spawn_relayed(
+        Path::new(ENGINE),
+        req,
+        Box::new(move || {
+            let _ = tx.send(());
+        }),
+    )
+    .expect("spawn engine");
+    let to = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+    let from = to.try_clone().unwrap();
+    std::thread::spawn({
+        let relay = relay.clone();
+        move || {
+            relay.pump_out(from);
+            relay.end();
+        }
+    });
+    std::thread::spawn(move || {
+        let _ = relay.pump_in(&to);
+        let _ = to.shutdown(std::net::Shutdown::Write);
+    });
+    (client, rx)
+}
+
+/// PROTO-113: TLS runs from the helper to the computer itself, through whatever the app carries it over, so the
+/// certificate is checked against the computer's name there, too, and nothing follows before the decision.
+#[test]
+fn a_relayed_session_checks_the_computers_own_certificate() {
+    let cert = self_signed();
+    let fp = myxterm_tlstrust::sha256_fingerprint(&cert.der);
+    let (port, server) = fake_tls(cert);
+    let (client, rx) = start_relayed(relayed(NlaPolicy::Require, None), port);
+    let seen = collect(&client, &rx, is_final);
+    assert_eq!(server.join().unwrap(), None, "no CredSSP bytes");
+    assert!(!asked_password(&seen), "{seen:?}");
+    let shown = seen.iter().find_map(|u| match u {
+        Update::Event(Event::CertUntrusted(info)) => Some(info.sha256),
+        _ => None,
+    });
+    assert_eq!(shown, Some(fp), "{seen:?}");
+
+    let cert = self_signed();
+    let pin = myxterm_tlstrust::sha256_fingerprint(&cert.der);
+    let (port, server) = fake_tls(cert);
+    let (client, rx) = start_relayed(relayed(NlaPolicy::Require, Some(pin)), port);
+    let seen = collect(&client, &rx, |u| {
+        is_final(u) || matches!(u, Update::Event(Event::NeedPassword { .. }))
+    });
+    let nonce = nonce_of(&seen).unwrap_or_else(|| panic!("{seen:?}"));
+    client.send(&password(nonce));
+    let app_bytes = server.join().unwrap();
+    assert!(app_bytes.is_some_and(|n| n > 0), "CredSSP started");
+}
+
+/// A relayed session has no address and no gateway: a request with one is refused and nothing is ever dialled.
+#[test]
+fn a_relayed_session_never_dials() {
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    l.set_nonblocking(true).unwrap();
+    let port = l.local_addr().unwrap().port();
+    let mut with_address = relayed(NlaPolicy::Require, None);
+    with_address.address_host = "127.0.0.1".into();
+    with_address.address_port = port;
+    let (client, rx) = start(with_address);
+    let seen = collect(&client, &rx, is_final);
+    assert_eq!(failure(&seen), Some(FailKind::Engine), "{seen:?}");
+    assert!(l.accept().is_err(), "it dialled");
+
+    // The server's side ends before a word: the end of the stream, not a hang.
+    let (client, relay) = Client::spawn_relayed(
+        Path::new(ENGINE),
+        relayed(NlaPolicy::Require, None),
+        Box::new(|| {}),
+    )
+    .unwrap();
+    std::thread::spawn({
+        let relay = relay.clone();
+        move || {
+            relay.pump_out(&b"\x03"[..]);
+            relay.end();
+        }
+    });
+    let (_tx, rx) = channel();
+    let seen = collect(&client, &rx, is_final);
+    assert_eq!(
+        failure_phase(&seen),
+        Some((FailKind::Network, FailPhase::X224)),
+        "{seen:?}"
+    );
 }

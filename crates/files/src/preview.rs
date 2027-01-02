@@ -26,9 +26,12 @@ pub struct Preview {
     pub size: Option<u64>,
     pub mtime: Option<u32>,
     pub data: Vec<u8>,
-    /// `data` is the whole file.
+    /// `data` goes to the end of the file (and, unless a part was asked for, starts at its start).
     pub complete: bool,
 }
+
+/// The most of [`crate::Files::preview_part`] at once.
+pub const MAX_PART_BYTES: usize = 4 << 20;
 
 /// File contents never reach a log.
 impl fmt::Debug for Preview {
@@ -48,12 +51,18 @@ pub(crate) enum Ask {
     Read {
         path: String,
         generation: u64,
-        want: Want,
+        what: What,
     },
     Forget(u64),
 }
 
-type Job = (String, u64, Want);
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum What {
+    Start(Want),
+    Part { from: u64, len: usize },
+}
+
+type Job = (String, u64, What);
 
 /// Serves previews until the sender is gone. A forgotten one stops at once, also half-way.
 pub(crate) async fn run<F: RemoteFs>(
@@ -66,25 +75,25 @@ pub(crate) async fn run<F: RemoteFs>(
         Ask::Read {
             path,
             generation,
-            want,
+            what,
         } => {
             if waiting.len() >= MAX_WAITING {
                 answer(generation, Err("too many files are being opened".into()));
             } else {
-                waiting.push_back((path, generation, want));
+                waiting.push_back((path, generation, what));
             }
         }
         Ask::Forget(g) => waiting.retain(|(_, generation, _)| *generation != g),
     };
     loop {
-        let Some((path, generation, want)) = waiting.pop_front() else {
+        let Some((path, generation, what)) = waiting.pop_front() else {
             match asks.recv().await {
                 Some(ask) => queue(&mut waiting, ask),
                 None => return,
             }
             continue;
         };
-        let reading = read(fs, &path, want);
+        let reading = read(fs, &path, what);
         tokio::pin!(reading);
         loop {
             tokio::select! {
@@ -102,7 +111,7 @@ pub(crate) async fn run<F: RemoteFs>(
     }
 }
 
-async fn read<F: RemoteFs>(fs: &F, path: &str, want: Want) -> Result<Preview, String> {
+async fn read<F: RemoteFs>(fs: &F, path: &str, what: What) -> Result<Preview, String> {
     let named = |at: &str, e: crate::remote::FsError| format!("{at}: {e}");
     let canon = fs.canonicalize(path).await.map_err(|e| named(path, e))?;
     let meta = fs.lstat(&canon).await.map_err(|e| named(&canon, e))?;
@@ -113,6 +122,26 @@ async fn read<F: RemoteFs>(fs: &F, path: &str, want: Want) -> Result<Preview, St
     if !meta.is_regular() {
         return Err(format!("{canon} isn't a regular file"));
     }
+    let want = match what {
+        What::Start(want) => want,
+        What::Part { from, len } => {
+            if !fs.caps().read_from {
+                return Err("this server can't send a part of a file".into());
+            }
+            let src = fs.open_read_from(&canon, from).await;
+            let mut src = src.map_err(|e| named(&canon, e))?;
+            let mut data = Vec::new();
+            let ended = fill(&mut src, &mut data, len.min(MAX_PART_BYTES)).await?;
+            let end = from + data.len() as u64;
+            return Ok(Preview {
+                path: canon,
+                size: meta.size,
+                mtime: meta.mtime,
+                complete: ended || meta.size.is_some_and(|s| end >= s),
+                data,
+            });
+        }
+    };
     let mut src = fs.open_read(&canon).await.map_err(|e| named(&canon, e))?;
     let mut data = Vec::new();
     let mut complete = fill(&mut src, &mut data, HEAD).await?;

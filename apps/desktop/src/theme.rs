@@ -469,6 +469,8 @@ pub mod size {
     /// The command bar row (menus + labelled buttons; DES-006: one 34 px row, labels beside icons).
     pub const COMMAND_BAR: f32 = 36.0;
     pub const IDENTITY_STRIP: f32 = 24.0;
+    /// Of a remote desktop in full screen: as flat as its plates and buttons (18 px) allow.
+    pub const IDENTITY_STRIP_FLAT: f32 = 20.0;
     pub const STATUS_BAR: f32 = 24.0;
     pub const BAND: f32 = 3.0;
     /// Radius scale (DES-007 §2.2): plates/keycaps/checkbox · buttons/fields/rows/tabs · cards/menus · sheets.

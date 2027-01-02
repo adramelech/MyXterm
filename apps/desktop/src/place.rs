@@ -1,8 +1,11 @@
 //! Where a saved session leads: the machine and the way to it. A saved login belongs to both. The same private address
 //! behind another gateway or proxy is another machine (GHSA-46cm-f6wh-mw2h).
 
-use myxterm_sessions::{Engine, Entry, Kind, Origin, ProxyKind, SessionsNow, SshOptions};
+use myxterm_sessions::{
+    Engine, Entry, Kind, Offer, Origin, ProxyKind, Resolved, SessionsNow, SshOptions,
+};
 use myxterm_sshterm::broker::Still;
+use std::collections::HashSet;
 use std::sync::RwLock;
 
 /// The saved sessions of this run.
@@ -13,10 +16,132 @@ pub(crate) fn follow(sessions: SessionsNow) {
     *NOW.write().unwrap_or_else(|p| p.into_inner()) = Some(sessions);
 }
 
-/// Whether session `e`, whose login `credential` is about to be used, still leads to the same place and still names that
-/// login when it is asked. For a host that isn't saved here (`~/.ssh/config`) there is nothing that could change.
+fn now() -> Option<SessionsNow> {
+    NOW.read().unwrap_or_else(|p| p.into_inner()).clone()
+}
+
+/// What signs session `e` in, with what its folders give (SESS-002), as the file has it now. Everything that connects a
+/// saved session asks here and never the session itself: [`still`] looks at the same just before a login is sent.
+///
+/// `e` is the caller's copy. When the saved session leads elsewhere by now, or is gone, the copy's own values are
+/// returned, without a folder's: [`still`] refuses those.
+pub(crate) fn signs(e: &Entry) -> Resolved {
+    signs_on(e, e.ssh.engine())
+}
+
+/// [`signs`] for a connection on `engine`, whatever the session says: a tunnel runs a session of the system's ssh on the
+/// built-in one, and a tab stays on its engine when the session is edited. The system's ssh may go elsewhere by its own
+/// config, so what the person agreed to take from a folder holds for the engine it was agreed for.
+pub(crate) fn signs_on(e: &Entry, engine: Engine) -> Resolved {
+    let now = is_saved(e).then(now).flatten();
+    signs_as(e, engine, now.and_then(|now| now.resolved(&e.id)))
+}
+
+/// [`signs`] for many sessions, in their order, all from one look at the file.
+pub(crate) fn signs_all<'a>(
+    all: impl IntoIterator<Item = &'a Entry>,
+) -> Vec<(&'a Entry, Resolved)> {
+    let all: Vec<&Entry> = all.into_iter().collect();
+    let ids = all.iter().filter(|e| is_saved(e)).map(|e| e.id.as_str());
+    let mut now = now().map_or_else(Default::default, |now| now.resolved_all(ids));
+    (all.into_iter())
+        .map(|e| (e, signs_as(e, e.ssh.engine(), now.remove(&e.id))))
+        .collect()
+}
+
+/// What the person has to agree to before `e` takes it from its folder, with the session and its sign-in from the same
+/// state of the file. `None` as well when the saved session leads elsewhere than `e`.
+pub(crate) fn offered(e: &Entry) -> Option<(Entry, Resolved, Offer)> {
+    let found = is_saved(e).then(now).flatten()?.offered(&e.id)?;
+    (of(&found.0) == of(e)).then_some(found)
+}
+
+/// Saved session `id` as the file has it now.
+pub(crate) fn saved(id: &str) -> Option<Entry> {
+    now()?.get(id)
+}
+
+/// Where the saved PROD sessions are. A list that is agreed to at once treats every session that leads there, or goes
+/// through there, as PROD, as a tunnel does (`ssh_tab::tunnel_prod`): the same machine may be saved twice.
+#[derive(Default)]
+pub(crate) struct ProdPlaces(HashSet<(String, u16)>);
+
+impl ProdPlaces {
+    pub(crate) fn of(sessions: &[Entry]) -> ProdPlaces {
+        let prod = sessions
+            .iter()
+            .filter(|e| matches!(e.kind, Kind::Ssh | Kind::Rdp) && e.is_prod());
+        ProdPlaces(prod.map(Self::at).collect())
+    }
+
+    /// The same, of the sessions as the file has them now.
+    pub(crate) fn now() -> ProdPlaces {
+        now().map_or_else(Default::default, |now| now.look(Self::of))
+    }
+
+    fn at(e: &Entry) -> (String, u16) {
+        let port = match e.kind == Kind::Rdp {
+            true => myxterm_sessions::RDP_PORT,
+            false => 22,
+        };
+        (e.host.trim().to_ascii_lowercase(), e.port.unwrap_or(port))
+    }
+
+    /// Whether `e` is PROD, or its machine or a hop on the way is a PROD session's. `session` finds the one that a remote
+    /// desktop goes through.
+    pub(crate) fn leads(&self, e: &Entry, session: &dyn Fn(&str) -> Option<Entry>) -> bool {
+        if e.is_prod() {
+            return true;
+        }
+        if self.0.is_empty() {
+            return false;
+        }
+        let hop = |spec: &str| {
+            crate::connect::parse_destination(spec.trim()).is_ok_and(|(_, host, port)| {
+                (self.0).contains(&(host.to_ascii_lowercase(), port.unwrap_or(22)))
+            })
+        };
+        self.0.contains(&Self::at(e))
+            || (e.jump.as_deref()).is_some_and(|j| j.split(',').any(hop))
+            || (e.desktop.tunnel_via.as_deref())
+                .and_then(session)
+                .is_some_and(|via| self.leads(&via, &|_| None))
+    }
+}
+
+fn is_saved(e: &Entry) -> bool {
+    !e.id.is_empty() && e.origin == Origin::Saved
+}
+
+fn signs_as(e: &Entry, engine: Engine, now: Option<(Entry, Resolved)>) -> Resolved {
+    let Some((now, r)) = now.filter(|(now, _)| of(now) == of(e)) else {
+        return Resolved::own(e);
+    };
+    if now.kind == Kind::Ssh && now.ssh.engine() != engine {
+        return Resolved::own(&now);
+    }
+    r
+}
+
+/// Whether session `e`, whose login `credential` is about to be used, still leads to the same place and is still signed in
+/// with that login, its own or its folder's, when it is asked. For a host that isn't saved here (`~/.ssh/config`) there is
+/// nothing that could change.
 pub(crate) fn still(e: &Entry, credential: &str) -> Still {
-    still_named(e, credential, |e| e.credential.as_deref())
+    still_on(e, e.ssh.engine(), credential)
+}
+
+/// [`still`] for a sign-in on `engine`, by the rule of [`signs_on`]: a folder's login goes out only on the engine it was
+/// agreed for, also when the session was changed, and agreed to again, while the sign-in was under way.
+pub(crate) fn still_on(e: &Entry, engine: Engine, credential: &str) -> Still {
+    still_as(e, credential, move |now, id| {
+        let (e, r) = now.resolved(id)?;
+        let login = if e.kind == Kind::Ssh && e.ssh.engine() != engine {
+            Resolved::own(&e).credential
+        } else {
+            r.credential
+        };
+        Some((e, login))
+    })
 }
 
 /// [`still`] for the login of the session's proxy.
@@ -38,16 +163,27 @@ fn still_named(
     credential: &str,
     login: impl Fn(&Entry) -> Option<&str> + Send + Sync + 'static,
 ) -> Still {
+    still_as(e, credential, move |now, id| {
+        let e = now.get(id)?;
+        let login = login(&e).map(str::to_owned);
+        Some((e, login))
+    })
+}
+
+fn still_as(
+    e: &Entry,
+    credential: &str,
+    look: impl Fn(&SessionsNow, &str) -> Option<(Entry, Option<String>)> + Send + Sync + 'static,
+) -> Still {
     if e.id.is_empty() || e.origin != Origin::Saved {
         return Still::default();
     }
     let (id, place, credential) = (e.id.clone(), of(e), credential.to_string());
     Still::new(move || {
-        let now = NOW.read().unwrap_or_else(|p| p.into_inner()).clone();
         // No sessions file was read in this run: only in tests that have no window.
-        now.is_none_or(|now| {
-            now.get(&id)
-                .is_some_and(|e| of(&e) == place && login(&e) == Some(&credential))
+        now().is_none_or(|now| {
+            look(&now, &id)
+                .is_some_and(|(e, login)| of(&e) == place && login.as_ref() == Some(&credential))
         })
     })
 }
@@ -59,12 +195,18 @@ pub(crate) fn still_target(target: &myxterm_file_login::Target) -> Still {
     };
     let target = target.clone();
     Still::new(move || {
-        let now = NOW.read().unwrap_or_else(|p| p.into_inner()).clone();
-        now.is_none_or(|now| {
+        now().is_none_or(|now| {
             now.get(&id)
                 .is_some_and(|e| myxterm_file_login::Target::of(&e).is_ok_and(|t| t == target))
         })
     })
+}
+
+/// The environment that the saved session `id` has now, as its file says it: for a view that was opened from it a while
+/// ago. `None`: there is none, or no such session.
+pub(crate) fn environment(id: &str) -> Option<String> {
+    let now = NOW.read().unwrap_or_else(|p| p.into_inner()).clone();
+    now?.get(id)?.environment
 }
 
 /// How the first hop is reached. The proxy's own user name and credential are no part of the way.

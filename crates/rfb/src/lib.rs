@@ -10,7 +10,8 @@
 //! - [`vncauth`]: the DES challenge response.
 //! - [`messages`]: client messages (SetPixelFormat, SetEncodings, update requests, keys, pointer).
 //! - [`update`]: server messages after the handshake, decoded into a caller-owned canvas (Raw, CopyRect, RRE,
-//!   Hextile, ZRLE, DesktopSize, LastRect).
+//!   Hextile, ZRLE, Tight, DesktopSize, LastRect).
+//! - [`clipboard`]: the clipboard messages, plain and extended.
 //!
 //! Arithmetic on server-controlled numbers is checked in the source (`clippy::arithmetic_side_effects` is denied),
 //! not left to an `overflow-checks` profile key that a different workspace root would silently drop (VNC-ARCH-R2 M10).
@@ -18,6 +19,7 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::arithmetic_side_effects)]
 
+pub mod clipboard;
 pub mod handshake;
 pub mod messages;
 pub mod update;

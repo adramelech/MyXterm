@@ -286,11 +286,8 @@ impl RunOnView {
         // The credentials' keychain records (login names) are read off the UI thread first (BUG-019); the preview
         // is built when they are in.
         let sessions = (self.sessions)(cx);
-        let unread: Vec<String> = sessions
-            .iter()
-            .filter(|e| self.selected.contains(&e.id))
-            .flat_map(|e| crate::vault_io::uncached_for(e, &[]))
-            .collect();
+        let selected = sessions.iter().filter(|e| self.selected.contains(&e.id));
+        let unread = crate::vault_io::uncached_of(&crate::place::signs_all(selected), &[]);
         if !unread.is_empty() {
             if self._read.is_some() {
                 return;
@@ -493,6 +490,7 @@ impl RunOnView {
             .collect();
         let command: Arc<str> = Arc::from(plan.command.as_str());
         let mut settings = ExecSettings::new(self.known_hosts.clone());
+        settings.agent = crate::which_agent::usual();
         settings.concurrency = self.flow.options.concurrency;
         settings.exec_timeout = self.flow.options.timeout;
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<RunEvent>();
@@ -594,7 +592,7 @@ impl RunOnView {
         };
         let name = format!("run-{}.{}", plan.run_id, if json { "json" } else { "tsv" });
         let dir = crate::platform::home_dir().unwrap_or_else(std::env::temp_dir);
-        let rx = cx.prompt_for_new_path(&dir, Some(&name));
+        let rx = crate::system_dialog::save_path(&dir, Some(&name), cx);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let msg = match write_private(&path, body.as_bytes()) {
@@ -900,6 +898,7 @@ impl RunOnView {
         let canary = self.flow.canary();
         let prod_canary = self.flow.prod_canary();
         let n = plan.targets.len();
+        let all = n + plan.excluded.len();
         let mut out = Vec::with_capacity(range.len());
         for i in range {
             if i >= n {
@@ -916,11 +915,13 @@ impl RunOnView {
                         .opacity(0.7)
                         .child(icon("minus", 14.0, color::TEXT_TERTIARY))
                         .child(Self::env_tag(&e.env))
-                        .child(div().w(px(150.0)).flex_none().truncate().child(list_text(
-                            PREVIEW,
-                            i,
-                            e.name.clone(),
-                        )))
+                        .child(
+                            div()
+                                .w(px(150.0))
+                                .flex_none()
+                                .truncate()
+                                .child(list_text(PREVIEW, i, e.name.clone()).of(all)),
+                        )
                         .child(
                             Self::caption(list_text(
                                 PREVIEW,
@@ -982,7 +983,7 @@ impl RunOnView {
                         .flex_none()
                         .truncate()
                         .font_weight(FontWeight::MEDIUM)
-                        .child(list_text(PREVIEW, i, t.name.clone())),
+                        .child(list_text(PREVIEW, i, t.name.clone()).of(all)),
                 )
                 .child(
                     div()
@@ -1300,6 +1301,7 @@ impl RunOnView {
     fn result_items(&mut self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let running = self.flow.is_running();
         let cached = self.groups.clone();
+        let headings = self.headings();
         range
             .filter_map(|i| {
                 let item = if running {
@@ -1309,8 +1311,8 @@ impl RunOnView {
                 };
                 Some(match item {
                     Item::Row(id) => self.result_row(id, cx),
-                    Item::Header(g) => {
-                        let g = &cached.as_ref()?.0[g];
+                    Item::Header(n) => {
+                        let g = &cached.as_ref()?.0[n];
                         let col = match g.kind {
                             GroupKind::Unknown => color::WARN,
                             _ => color::TEXT,
@@ -1323,7 +1325,7 @@ impl RunOnView {
                             .overflow_hidden()
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(c(col))
-                            .child(list_text(RESULTS, i, g.header()))
+                            .child(list_text(RESULTS, n, g.header()).of(headings))
                             .when(g.has_canary, |d| {
                                 d.child(plate(
                                     tr!(ctx = "run plate", "canary").to_uppercase(),
@@ -1336,6 +1338,11 @@ impl RunOnView {
                 })
             })
             .collect()
+    }
+
+    /// How many headings the results have: the texts of that list. The hosts' rows act on a click.
+    fn headings(&self) -> usize {
+        self.groups.as_ref().map_or(0, |g| g.0.len())
     }
 
     /// Groups computed once after a stage ends (never while running, never per frame).
@@ -1424,7 +1431,8 @@ impl RunOnView {
         let mut s = Self::section(page_text(RESULTS, tr!(ctx = "run on", "Results"))).child(
             div()
                 .font_weight(FontWeight::MEDIUM)
-                .child(page_text(RESULTS, summary)),
+                // Between the headings of large groups there is none on screen.
+                .child(page_text(RESULTS, summary).of(self.headings())),
         );
         if let Some(a) = &self.audit_error {
             s = s.child(
@@ -1852,6 +1860,101 @@ mod tests {
         }
         assert_eq!(std::fs::read(&p).unwrap(), b"a\tb\n");
         let _ = std::fs::remove_file(&p);
+    }
+
+    /// The list before a run draws the hosts on screen: "Copy all" of a long one says that it isn't all.
+    #[gpui::test]
+    fn a_long_preview_is_not_copied_in_part_silently(cx: &mut gpui::TestAppContext) {
+        use myxterm_runon::{AuthPlan, Candidate, Endpoint, Resolved};
+        cx.update(crate::select_text::init);
+        let sessions: SessionSource = Rc::new(|_| Vec::new());
+        let logs: LogRoot = Rc::new(|_| Err("no logs in tests".into()));
+        let (view, cx) = cx.add_window_view(|_, cx| RunOnView::new(Vec::new(), sessions, logs, cx));
+        cx.simulate_resize(gpui::size(px(1200.0), px(1000.0)));
+        for (hosts, all) in [(2, true), (200, false)] {
+            let host = |n: usize| Candidate {
+                session_id: format!("s{n}"),
+                name: format!("lab-{n}"),
+                folder: Vec::new(),
+                env: Env::from_tag(Some("lab")),
+                resolved: Ok(Resolved {
+                    certificates: Vec::new(),
+                    endpoint: Endpoint::new("192.0.2.7", 1000 + n as u16, "ops"),
+                    jumps: Vec::new(),
+                    auth: AuthPlan::Agent,
+                }),
+            };
+            view.update(cx, |v, cx| {
+                let plan = RunPlan::build("r1", "uptime", (0..hosts).map(host).collect());
+                v.flow = Flow::new();
+                v.flow.preview(plan, Activation::Pointer).expect("preview");
+                cx.notify();
+            });
+            let (_, left_out) = crate::select_text::testing::copy_all("lab-0", cx);
+            assert_eq!(left_out, !all, "{hosts}");
+        }
+    }
+
+    /// The results: a group's heading is far below when many hosts said the same, and there is none on screen in the middle
+    /// of such a group. "Copy all" says so each time.
+    #[gpui::test]
+    fn headings_of_results_are_not_left_out_silently(cx: &mut gpui::TestAppContext) {
+        use crate::select_text::testing::copy_all;
+        use myxterm_runon::{AuthPlan, Candidate, Endpoint, HostResult, HostState, Resolved};
+        cx.update(crate::select_text::init);
+        let sessions: SessionSource = Rc::new(|_| Vec::new());
+        let logs: LogRoot = Rc::new(|_| Err("no logs in tests".into()));
+        let (view, cx) = cx.add_window_view(|_, cx| RunOnView::new(Vec::new(), sessions, logs, cx));
+        cx.simulate_resize(gpui::size(px(1200.0), px(1000.0)));
+        // So many hosts print one thing, and as many another.
+        for (hosts, all) in [(2, true), (60, false)] {
+            let host = |n: usize| Candidate {
+                session_id: format!("s{n}"),
+                name: format!("lab-{n}"),
+                folder: Vec::new(),
+                env: Env::from_tag(Some("lab")),
+                resolved: Ok(Resolved {
+                    certificates: Vec::new(),
+                    endpoint: Endpoint::new("192.0.2.7", 1000 + n as u16, "ops"),
+                    jumps: Vec::new(),
+                    auth: AuthPlan::Agent,
+                }),
+            };
+            let summary = view.update(cx, |v, cx| {
+                let plan = RunPlan::build("r1", "uptime", (0..2 * hosts).map(host).collect());
+                v.flow = Flow::new();
+                v.flow.preview(plan, Activation::Pointer).expect("preview");
+                v.reset_results();
+                v.flow.set_audit_ok(true);
+                let soon = Instant::now() + myxterm_runon::flow::DWELL;
+                v.flow.start(Activation::Pointer, soon, 0).expect("start");
+                for target in 0..2 * hosts {
+                    let mut result = HostResult::new(HostState::Finished {
+                        exit: Some(0),
+                        signal: None,
+                    });
+                    let out: &[u8] = if target < hosts { b"up" } else { b"down" };
+                    (result.stdout.head, result.stdout.total) = (Arc::from(out), out.len() as u64);
+                    let result = Box::new(result);
+                    v.on_event(RunEvent::Host { target, result }, cx);
+                }
+                v.on_event(RunEvent::StageDone { cancelled: false }, cx);
+                cx.notify();
+                results::summary(v.flow.plan().expect("plan"), v.flow.results())
+            });
+            let (lines, left_out) = copy_all(&summary, cx);
+            assert_eq!(left_out, !all, "{hosts}");
+            if !all {
+                // In the middle of the first group.
+                cx.simulate_event(gpui::ScrollEvent {
+                    position: gpui::point(px(600.0), px(400.0)),
+                    delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.0), px(-800.0))),
+                    ..Default::default()
+                });
+                // The only heading that was copied is out of sight now.
+                assert_eq!(copy_all(&summary, cx), (lines - 1, true));
+            }
+        }
     }
 
     /// What a host printed can be marked and copied, and the line above the results.

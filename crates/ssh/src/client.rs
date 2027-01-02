@@ -1337,6 +1337,19 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             message: "host key was not verified".into(),
         })?;
 
+    let server = shared.lock().ok().and_then(|s| {
+        let n = s.negotiated.as_ref()?;
+        Some(n.server_id.clone())
+    });
+    if !broker
+        .admit_dyn(&label, server.as_deref().unwrap_or_default())
+        .await
+    {
+        let bye = handle.disconnect(russh::Disconnect::ByApplication, "", "en");
+        let _ = tokio::time::timeout(Duration::from_secs(2), bye).await;
+        return Err(Error::Cancelled { hop: label.into() });
+    }
+
     phase(ConnectPhase::Authenticating);
     let mut asker = Asker {
         label: label.clone(),
@@ -2167,6 +2180,10 @@ async fn open_agent(cfg: &ConnectConfig, hop: &HopConfig, st: &mut AuthState) ->
     let Ok(Some((mut agent, which))) =
         tokio::time::timeout(cfg.agent_timeout, agent_client(&cfg.agent)).await
     else {
+        // One the user named: said, or nobody would know why its keys aren't offered (issue #521).
+        if let AgentSource::Path(p) = &cfg.agent {
+            (st.tried).push(format!("agent ({}, not answering)", p.display()));
+        }
         return None;
     };
     let ids = match tokio::time::timeout(cfg.agent_timeout, agent.request_identities()).await {

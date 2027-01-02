@@ -7116,6 +7116,41 @@ status = "fixed"
 notes = "The limit for reaching a server (15 s) also covered the whole sign-in. Repeated with OpenSSH 7.4 on CentOS 7 (UseDNS yes, the distribution's default) and name servers that never answer: the system ssh signs in after a wait, the built-in engine stopped at 15 s, and signs in at once where the lookup works. The sign-in now has its own limit of 120 s, OpenSSH's LoginGraceTime. Test: a_server_that_is_slow_to_answer_the_sign_in_gets_the_time."
 
 [[bug]]
+id = "BUG-340"
+title = "macOS, Linux: a password typed with \"Remember this password\" is not stored with the system's ssh"
+source = "GitHub issue #523, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: MyXterm accepted the ControlMaster as the tab's own only if it was the tab's ssh or a child of it. With
+# ControlPersist OpenSSH makes it a daemon (parent 1), so no sign-in was ever seen as finished.
+notes = "Measured on macOS with OpenSSH 10.3p1: the master's parent is process 1 from the start. The typed password was wiped after two minutes without a word, and a stored one was asked about again (\"The last sign-in with it didn't finish\"). Opened again within 15 s the tab rode the old connection, which hid it. Now a master that isn't the tab's ssh counts as its own only if all of this holds: only this tab was signing in at that control socket, from its start on (file lock in the app's own folder, which must be this user's and 0700 at that moment), ssh -O check didn't name that process before the password was sent, process and socket belong to this user and are younger than the password, and three seconds later ssh still runs and has asked nothing more. Of two tabs that sign in to the same host at once the second one gets a control socket of its own, because ssh gives only one of them a master. Nothing is stored when another question came after the password, or when PreferredAuthentications has a method after it that needs no question (ssh could have used a key after a wrong password). Whenever a ticked password isn't stored the pane says so; where it is known beforehand that nobody could tell (the tab found a master that was gone, no file locks), the card has the reason in place of the box. Tests with the real ssh: crates/sshterm/tests/system_master.rs, in CI on Linux also against a real sshd with an account of its own; every single condition: a_daemon_master_is_the_panes_own_only_when_everything_speaks_for_it. Not tried by hand in the app yet."
+
+[[bug]]
+id = "BUG-328"
+title = "RDP and VNC: after a reconnect the desktop is drawn in its old size at the top left"
+source = "Dot, TestFlight 1.0.2, xrdp, 2026-12-29"
+report_date = "2026-12-29"
+affected_version = "up to 1.0.2"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+notes = "Each connection has a framebuffer of its own that counts its sizes from the start, but the tab kept the last connection's tiles and compared only that count: the same number meant the old tiles stayed, with their old places. The size sent to the server was right, and so was the mouse. The tab now drops the picture when a connection ends or a new one begins. Tests: the_next_connection_draws_nothing_of_the_last_one (RDP), the_next_vnc_connection_draws_nothing_of_the_last_one. Not tried by hand against xrdp again."
+
+[[bug]]
+id = "BUG-329"
+title = "RDP and VNC: the release of a modifier tapped alone reaches the remote only with the next event"
+source = "found by a test for issue #462, 2026-12-31"
+report_date = "2026-12-31"
+affected_version = "up to 1.0.2"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+notes = "GPUI reports a modifier that was pressed and released alone as a keystroke of its own first. The captured desktop took that keystroke, which also stopped the change of modifiers, so Alt, Shift, Ctrl or the Windows key stayed down there until the next key or mouse event. Test: a_modifier_tapped_alone_is_released_at_once (RDP and VNC)."
+
+[[bug]]
 id = "BUG-327"
 title = "Two file servers on one folder: the second upload at the same time is refused"
 source = "Found by reading the code, 2026-12-31"

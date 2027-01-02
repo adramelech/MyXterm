@@ -242,12 +242,15 @@ impl TerminalView {
     }
 
     fn zm_choose_files(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: Some(tr!(ctx = "file dialog", "Send").into()),
-        });
+        let rx = crate::system_dialog::open_paths(
+            PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: true,
+                prompt: Some(tr!(ctx = "file dialog", "Send").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

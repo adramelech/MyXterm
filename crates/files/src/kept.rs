@@ -51,6 +51,15 @@ pub(crate) enum Rest {
     File,
     /// The folder a batch was unpacked in: files `0`, `1`, … of at most these sizes, and an empty marker.
     Folder { marker: String, sizes: Vec<u64> },
+    /// The old file of a replacement in two steps, while it runs: `part`, an upload of `size` bytes, takes its place at
+    /// `target`.
+    Replaced {
+        target: String,
+        part: String,
+        size: Option<u64>,
+        /// The person knows the names: nothing of it is removed any more.
+        told: bool,
+    },
 }
 
 /// Most of them remembered; the oldest go first and stay where they are.
@@ -67,6 +76,13 @@ impl Kept {
                 p.stranded.pop_front();
             }
             p.stranded.push_back(s);
+        }
+    }
+
+    /// It is no longer left behind.
+    pub(crate) fn settled(&self, s: &Stranded) {
+        if let Ok(mut p) = self.0.lock() {
+            p.stranded.retain(|x| x != s);
         }
     }
 
@@ -104,6 +120,23 @@ impl Kept {
             asked: dir.into(),
             file: None,
         });
+    }
+
+    /// What was being replaced in two steps when the connection ended and nobody was told: the file, and where its old and
+    /// its new content are then.
+    pub fn replacing(&self) -> Vec<[String; 3]> {
+        let all = self.0.lock();
+        let list = all.iter().flat_map(|p| p.stranded.iter());
+        list.filter_map(|s| match &s.what {
+            Rest::Replaced {
+                target,
+                part,
+                told: false,
+                ..
+            } => Some([target.clone(), s.path.clone(), part.clone()]),
+            _ => None,
+        })
+        .collect()
     }
 
     #[cfg(test)]

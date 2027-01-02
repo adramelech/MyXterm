@@ -65,6 +65,8 @@ pub(super) struct Kube {
     current: Option<Cluster>,
     /// The contexts the user marked as production (`prod_clusters` of the settings).
     marks: Vec<String>,
+    /// The contexts whose pods were shown last, newest first: they head the list (`recent_clusters` of the settings).
+    recent: Vec<String>,
     cluster: Option<Cluster>,
     /// `None`: all.
     namespace: Option<Name>,
@@ -116,6 +118,18 @@ pub(super) fn checked_marks(list: &[String]) -> Vec<String> {
         .collect();
     v.dedup();
     v
+}
+
+pub(super) fn checked_recent(list: &[String]) -> Vec<String> {
+    let mut v = checked_marks(list);
+    v.truncate(crate::app_settings::RECENT_MAX);
+    v
+}
+
+/// Those used last first, the others as they were.
+fn recent_first(clusters: &mut [Cluster], recent: &[String]) {
+    let place = |c: &Cluster| recent.iter().position(|r| r == c.as_str());
+    clusters.sort_by_key(|c| place(c).unwrap_or(usize::MAX));
 }
 
 /// Why there is no answer, and whether what was asked for may have happened all the same.
@@ -434,6 +448,7 @@ impl Source for Kube {
                         match r {
                             Ok(((l, odd), current)) => {
                                 (v.s.clusters, v.s.more, v.s.odd) = (l.list, l.more, odd);
+                                recent_first(&mut v.s.clusters, &v.s.recent);
                                 v.s.current = current;
                             }
                             Err(e) => {
@@ -460,6 +475,9 @@ impl Source for Kube {
                             0.3,
                             match self.current.as_ref() == Some(c) {
                                 true => tr!("kubectl's current context"),
+                                false if self.recent.iter().any(|r| r == c.as_str()) => {
+                                    tr!(ctx = "a cluster", "used recently")
+                                }
                                 false => "",
                             },
                         ),
@@ -665,6 +683,10 @@ impl Source for Kube {
             ("kube-open", Some(i)) => {
                 v.s.cluster = v.s.clusters.get(i).cloned();
                 v.s.namespace = None;
+                if let Some(c) = v.s.cluster.clone() {
+                    let recent = (v.ws).update(cx, |ws, _| ws.used_cluster(&c));
+                    v.s.recent = recent.unwrap_or_default();
+                }
                 turn(v, Page::Pods, window, cx);
             }
             ("kube-mark", Some(i)) => {
@@ -1002,6 +1024,8 @@ impl Workspace {
             Some(
                 t @ (Tab::Commander(_)
                 | Tab::Preview(_)
+                | Tab::Compare(_)
+                | Tab::Editor(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
                 | Tab::Web(_)
@@ -1030,6 +1054,7 @@ impl Workspace {
             odd: 0,
             current: None,
             marks: self.prod_clusters.clone(),
+            recent: self.recent_clusters.clone(),
             cluster: None,
             namespace: None,
             names: Vec::new(),
@@ -1040,6 +1065,15 @@ impl Workspace {
             now: now(),
         };
         self.open_list(s, window, cx);
+    }
+
+    /// The contexts used last, this one first.
+    fn used_cluster(&mut self, c: &Cluster) -> Vec<String> {
+        if self.recent_clusters.first().is_none_or(|f| f != c.as_str()) {
+            crate::app_settings::push_recent(&mut self.recent_clusters, c.as_str());
+            self.save_settings();
+        }
+        self.recent_clusters.clone()
     }
 
     /// Marks a context as production (`on`), or takes the mark away; the marks after it. Open tabs of a cluster that became

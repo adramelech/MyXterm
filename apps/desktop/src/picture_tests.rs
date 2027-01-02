@@ -39,6 +39,29 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("tunnels", |ws, w, cx| ws.open_tunnels(w, cx)),
     ("nettools", |ws, w, cx| ws.open_nettools(w, cx)),
     ("folder-menu", |ws, w, cx| ws.folder_menu_for_picture(w, cx)),
+    ("folder-login-sheet", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("sheet", w, cx)
+    }),
+    ("folder-login-editor", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("editor", w, cx)
+    }),
+    ("folder-login-pane", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("pane", w, cx)
+    }),
+    ("folder-login-prod", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("prod", w, cx)
+    }),
+    ("folder-login-rdp", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("rdp", w, cx)
+    }),
+    ("folder-login-open", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("open", w, cx)
+    }),
+    ("folder-login-page", |ws, w, cx| {
+        ws.folder_sign_in_for_picture("page", w, cx)
+    }),
+    ("link-card", |ws, w, cx| ws.link_for_picture(w, cx)),
+    ("link-programs", |ws, w, cx| ws.open_link_programs(w, cx)),
     ("ports", |ws, w, cx| {
         ws.open_nettools(w, cx);
         let page = ws.tabs.iter().find_map(|t| match t {
@@ -126,6 +149,8 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.open_keys(w, cx)
     }),
     ("run-on", |ws, w, cx| ws.open_run_on(w, cx)),
+    ("board-choice", |ws, w, cx| ws.open_board(Vec::new(), w, cx)),
+    ("board", |ws, w, cx| ws.board_for_picture(w, cx)),
     ("commander", |ws, w, cx| ws.open_commander(w, cx)),
     ("terminal", |ws, w, cx| {
         let out = b"$ ls -l\r\ntotal 2\r\n-rw-r--r-- 1 me me 120 notes.txt\r\n\x1b[32m$\x1b[0m ";
@@ -352,6 +377,7 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("monitor", |ws, _, cx| {
         ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx)
     }),
+    ("runbook", |ws, w, cx| ws.runbook_for_picture(w, cx)),
     ("rdp-certificate-changed", |ws, w, cx| {
         changed_certificate(ws, None, false, w, cx)
     }),
@@ -371,7 +397,107 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.session_list = crate::app_settings::SessionList::Compact;
         cx.notify();
     }),
+    ("recording", |ws, w, cx| {
+        ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx);
+        let v =
+            super::pane_menu_ui_tests::parked(b"sw-1> show clock\r\n10:14:07 UTC\r\nsw-1> ", cx);
+        // Demo mode records nothing by the command: the mark is drawn for a recording in the test's own folder.
+        let to = crate::terminal_view::RecordTo {
+            folder: std::env::temp_dir().join(format!("myxterm-picture-{}", std::process::id())),
+            names: crate::session_log::names_for(v.read(cx).identity(), None, "sw-1"),
+        };
+        v.update(cx, |v, cx| v.start_recording(to, cx))
+            .expect("records");
+        let pane = ws.wire_pane(v, None, w, cx);
+        let tab = TermTab::new(next_tab_uid(cx), vec![pane], 0, Layout::Columns);
+        let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+        ws.activate(i, w, cx);
+    }),
+    ("recordings-empty", |ws, w, cx| ws.open_recordings(w, cx)),
+    ("recordings", |ws, w, cx| {
+        let folder = myxterm_paths::recordings_dir().expect("a folder");
+        std::fs::create_dir_all(&folder).expect("made");
+        for (name, title, at) in [
+            ("sw-core-1_2026-12-24_101407", "sw-core-1", 1_798_107_247),
+            (
+                "db-01_2026-12-25_220101",
+                "db-01: a very long title that says what was done that night in the data centre, step by step",
+                1_798_236_061,
+            ),
+            ("demo", "", 1_798_300_000),
+        ] {
+            let body = format!(
+                "{{\"version\":2,\"width\":100,\"height\":24,\"timestamp\":{at},\"title\":\"{title}\"}}\n{REPLAYED}"
+            );
+            std::fs::write(folder.join(format!("{name}.cast")), body).expect("written");
+        }
+        std::fs::write(folder.join("broken.cast"), "nothing\n").expect("written");
+        ws.open_recordings(w, cx);
+    }),
+    ("replay", |ws, w, cx| {
+        let folder = myxterm_paths::recordings_dir().expect("a folder");
+        ws.play_recording(folder.join("sw-core-1_2026-12-24_101407.cast"), w, cx);
+        // The player is a real thread.
+        std::thread::sleep(std::time::Duration::from_millis(600));
+    }),
+    ("replay-broken", |ws, w, cx| {
+        let folder = myxterm_paths::recordings_dir().expect("a folder");
+        ws.play_recording(folder.join("broken.cast"), w, cx);
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }),
+    ("lock-setting-no-way", |ws, w, cx| {
+        ws.open_settings_words("inactivity", w, cx)
+    }),
+    ("lock-setting", |ws, w, cx| {
+        ws.lock_setting_for_picture();
+        ws.open_settings_words("inactivity", w, cx)
+    }),
+    ("editor-logging", |ws, w, cx| {
+        ws.open_editor(None, Vec::new(), w, cx);
+        if let Some(ed) = &ws.editor {
+            ed.update(cx, |ed, cx| ed.show_logging_for_picture(cx));
+        }
+    }),
+    ("tray-setting", |ws, w, cx| {
+        ws.open_settings_words("tray", w, cx)
+    }),
+    // A pinned tab, a group that is open and a folded one that hides a PROD tab.
+    ("tab-groups", |ws, w, cx| {
+        let keys = [
+            ("jump", "lab"),
+            ("web-1", "lab"),
+            ("web-2", "lab"),
+            ("db-1", "lab"),
+            ("db-2", "prod"),
+        ]
+        .map(|(name, env)| super::close_guard_ui_tests::live_tab(ws, name, Some(env), cx));
+        let at = |ws: &Workspace, n: usize| ws.tab_index(keys[n]).expect("open");
+        ws.activate(at(ws, 1), w, cx);
+        ws.toggle_pin(at(ws, 0), cx);
+        for (first, name) in [(1, "Web"), (3, "Databases")] {
+            ws.new_group(at(ws, first), w, cx);
+            ws.end_group_rename(true, true, w, cx);
+            let id = ws.groups.group_of(keys[first]).expect("grouped").id;
+            ws.groups.rename(id, name);
+            ws.join_group(at(ws, first + 1), id, cx);
+            if first == 3 {
+                ws.toggle_fold(id, cx);
+            }
+        }
+    }),
+    ("tab-list", |ws, _, cx| ws.set_tabs_side(true, cx)),
+    // Last: nothing else is drawn any more.
+    ("lock", |ws, _, cx| ws.lock_for_picture(false, cx)),
+    ("lock-stuck", |ws, _, cx| ws.lock_for_picture(true, cx)),
 ];
+
+/// What the recordings of the pictures play.
+const REPLAYED: &str = concat!(
+    "[0.0,\"o\",\"\\u001b[32mops@sw-core-1\\u001b[0m:~$ ls -l\\r\\n\"]\n",
+    "[0.1,\"o\",\"total 2\\r\\n-rw-r--r-- 1 ops ops 120 notes.txt\\r\\ndrwxr-xr-x 2 ops ops  64 \\u001b[1;34mbackup\\u001b[0m\\r\\n\"]\n",
+    "[0.2,\"o\",\"\\u001b[32mops@sw-core-1\\u001b[0m:~$ \"]\n",
+    "[754.0,\"o\",\"exit\\r\\n\"]\n",
+);
 
 /// An RDP tab whose computer shows another certificate than the trusted one; `confirm`: the step that replaces it.
 fn changed_certificate(

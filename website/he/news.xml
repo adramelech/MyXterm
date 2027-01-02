@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-he</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/he/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/he/news"/>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0 זמין עכשיו ב-Microsoft Store</title>
+    <id>tag:myxterm.org,2027-01-01:he/news/myxterm-1-0-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/myxterm-1-0-in-the-microsoft-store"/>
+    <published>2027-01-01T00:00:00Z</published>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Microsoft אישרה את MyXterm 1.0.0: הגרסה היציבה ל-Windows 11, בחינם, חתומה על ידי Microsoft וללא אזהרת SmartScreen.</summary>
+    <content type="html">&lt;p&gt;Microsoft אישרה את &lt;strong&gt;MyXterm 1.0.0&lt;/strong&gt;, והיא זמינה ב-Microsoft Store מאז 1 בינואר 2027: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;להורדת MyXterm מ-Microsoft Store&lt;/a&gt;. זו הגרסה היציבה, בחינם כמו בכל דרך אחרת. Microsoft חותמת על הגרסה הזאת, ולכן SmartScreen לא מזהיר בהתקנה. נדרש Windows 11.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm: עץ החיבורים משמאל, מסוף SSH באמצע ולוח הקבצים (SFTP) מימין.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;אם-myxterm-מה-store-כבר-מותקן-אצלכם&quot;&gt;אם MyXterm מה-Store כבר מותקן אצלכם&lt;/h2&gt;
+&lt;p&gt;עד עכשיו הייתה ב-Store גרסה 0.1.5. הגרסה החדשה מגיעה מעצמה, ואין צורך לעשות דבר. אם לא רוצים לחכות, אפשר לחפש עדכונים ביישום Store. החיבורים, ההגדרות והסיסמאות השמורות נשארים במקומם.&lt;/p&gt;
+&lt;h2 id=&quot;מה-חדש-לעומת-0-1-5&quot;&gt;מה חדש לעומת 0.1.5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;שולחן עבודה מרוחק&lt;/strong&gt; דרך &lt;a href=&quot;https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux&quot;&gt;Remote Desktop Gateway&lt;/a&gt; ועל &lt;a href=&quot;https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows&quot;&gt;כמה מסכים&lt;/a&gt;, עם צליל ותיקיות משותפות אם תאשרו אותם.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS ואחסון S3&lt;/strong&gt; ב-Commander בעל שני הלוחות, לצד SFTP.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ניטור השרת&lt;/strong&gt;: עומס, זיכרון, דיסק ורשת של שרת Linux תוך כדי עבודה, בלי להתקין דבר על השרת.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;מסופי מנהל&lt;/strong&gt;: שורת הפקודה ו-PowerShell בחלון נפרד, עכשיו גם בגרסת ה-Store.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;שרת X ל-Windows&lt;/strong&gt;, ניסיוני וכבוי עד שמפעילים אותו לחיבור מסוים.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;את השאר, עם תמונות, תמצאו ב&lt;a href=&quot;https://myxterm.org/he/news/myxterm-1-0-0&quot;&gt;חדשות על 1.0&lt;/a&gt;, וב&lt;a href=&quot;https://myxterm.org/he/docs/changelog#v1.0.0&quot;&gt;הערות הגרסה&lt;/a&gt; מופיע כל שינוי.&lt;/p&gt;
+&lt;h2 id=&quot;ה-store-או-הורדה-רגילה&quot;&gt;ה-Store או הורדה רגילה?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store&lt;/strong&gt;: Windows 11, חתימה של Microsoft, עדכונים דרך ה-Store. אין בה מצב נייד ואין פריט לתיקיות בתפריט של סייר הקבצים.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;‎.zip, ‎.msi, Scoop ו-Chocolatey&lt;/strong&gt;: Windows 10 ו-11. הקבצים האלה עדיין לא חתומים, ולכן SmartScreen מזהיר לפני ההפעלה הראשונה. השלבים מופיעים ב&lt;a href=&quot;https://myxterm.org/he/download-windows&quot;&gt;דף ההורדה ל-Windows&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ההורדות הרגילות כבר בגרסה 1.0.1. היא מתקנת בעיקר את העדכון של ה-zip הנייד, שגרסת ה-Store לא משתמשת בו. Microsoft בודקת כל גרסה לפני הפרסום, ולכן ה-Store עשוי לפגר בכמה ימים.&lt;/p&gt;
+&lt;h2 id=&quot;ספרו-לנו&quot;&gt;ספרו לנו&lt;/h2&gt;
+&lt;p&gt;משהו בגרסת ה-Store מתנהג אחרת ממה שציפיתם? פתחו &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;דיון ב-GitHub&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;דווחו על בעיה&lt;/a&gt;. בדרך כלל אנחנו מתקנים תוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>בקרוב ב־MyXterm: RDP ל־Windows Server 2012 R2 והתחברויות SSH לקבצים בלבד</title>
     <id>tag:myxterm.org,2026-12-30:he/news/rdp-old-windows-files-only-ssh</id>
@@ -294,7 +323,8 @@
     <published>2026-12-22T00:00:00Z</published>
     <updated>2026-12-22T00:00:00Z</updated>
     <summary>MyXterm זמין עכשיו ב־Microsoft Store, בחינם. כרגע יש שם את 0.1.2; גרסה 0.1.5 בתהליך אישור ותגיע כעדכון.</summary>
-    <content type="html">&lt;p&gt;MyXterm זמין עכשיו ב־Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;להורדת MyXterm מ־Microsoft Store&lt;/a&gt;. הוא חינמי, כמו בכל דרך אחרת להשיג אותו, והמפרסם הוא Pavel Stegnii. אם אתם מעדיפים להתקין כלים ב־Windows מה־Store, מהיום אפשר לעשות זאת. גרסת ה־Store דורשת Windows 11; ב־Windows 10 השתמשו ב־.zip או ב־.msi.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;strong&gt;עדכון, 1 בינואר 2027:&lt;/strong&gt; ב-Store יש עכשיו גרסה 1.0.0.&lt;/p&gt;
+&lt;p&gt;MyXterm זמין עכשיו ב־Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;להורדת MyXterm מ־Microsoft Store&lt;/a&gt;. הוא חינמי, כמו בכל דרך אחרת להשיג אותו, והמפרסם הוא Pavel Stegnii. אם אתם מעדיפים להתקין כלים ב־Windows מה־Store, מהיום אפשר לעשות זאת. גרסת ה־Store דורשת Windows 11; ב־Windows 10 השתמשו ב־.zip או ב־.msi.&lt;/p&gt;
 &lt;h2 id=&quot;איזו-גרסה-מקבלים-היום&quot;&gt;איזו גרסה מקבלים היום&lt;/h2&gt;
 &lt;p&gt;ב־Store יש כרגע את &lt;strong&gt;0.1.2&lt;/strong&gt;. זו החבילה מההגשה הראשונה שלנו, שחיכתה לאישור מאז 12 בדצמבר, משום שהיא מצהירה על יכולות מוגבלות (restricted capabilities). זו לא הגרסה החדשה ביותר.&lt;/p&gt;
 &lt;p&gt;את &lt;strong&gt;0.1.5&lt;/strong&gt; הגשנו ב־22 בדצמבר, והיא נמצאת כעת בתהליך אישור. כש־Microsoft תאשר אותה, ה־Store יעדכן את האפליקציה בעצמו, ולא תצטרכו לעשות דבר. בדרך כלל זה לוקח כמה ימים, אבל אנחנו לא יכולים להבטיח תאריך. אם אתם רוצים את 0.1.5 כבר עכשיו, השתמשו באחת החבילות האחרות שלמטה.&lt;/p&gt;

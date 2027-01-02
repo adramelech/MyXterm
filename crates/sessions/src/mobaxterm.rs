@@ -54,6 +54,17 @@ pub struct Skipped {
     pub reason: String,
 }
 
+impl Skipped {
+    /// Whether something about this very session kept it out, and [`Self::reason`] says what. Otherwise MyXterm imports
+    /// no session of its type.
+    pub fn is_for_itself(&self) -> bool {
+        matches!(
+            self.kind.as_str(),
+            "SSH" | "Telnet" | "Serial" | "RDP" | "VNC" | "Web" | "malformed" | "limit"
+        )
+    }
+}
+
 /// Text of an imported file: UTF-8, or the likeliest Windows code page ([`crate::code_page::read`]).
 pub fn decode_bytes(bytes: &[u8]) -> String {
     crate::code_page::read(bytes, None, crate::code_page::system()).0
@@ -1011,6 +1022,7 @@ mod tests {
         let kinds: Vec<&str> = imp.skipped.iter().map(|s| s.kind.as_str()).collect();
         assert_eq!(kinds, vec!["SFTP", "Shell", "unknown"]);
         assert!(reason_for(&imp, "wat").contains("99"));
+        assert!(!imp.skipped.iter().any(Skipped::is_for_itself));
     }
 
     /// Lines as MobaXterm 26.7 wrote them, the settings as its window showed them.
@@ -1275,6 +1287,7 @@ mod tests {
         assert!(reason_for(&imp, "Two").contains("more than one"));
         assert!(reason_for(&imp, "NoUser").contains("no user name"));
         assert!(reason_for(&imp, "NoHost").contains("empty"));
+        assert!(imp.skipped.iter().all(Skipped::is_for_itself));
         assert!(reason_for(&imp, "Option").contains("'-'"));
         assert!(reason_for(&imp, "OptionHost").contains("'-'"));
     }

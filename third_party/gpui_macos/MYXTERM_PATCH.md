@@ -46,9 +46,12 @@ pins GPUI at another revision. CI runs it on every push (`security.yml`). Every 
    | `open_with_system`: runs `open -- <path>` | `NSWorkspace openURL:`, macOS's own call for the same. MyXterm uses it for "Open the fonts folder" |
 
    `crates/spawn-lock/tests/every_start.rs` fails when this crate starts a program that `no-programs` doesn't take out.
+4. **`src/myxterm_before_end.rs` (new), `src/platform.rs`, `src/gpui_macos.rs`: a question before the end** (EDIT-001).
+   Upstream has no `applicationShouldTerminate:`, so Quit in the Dock, log out and shut down end the app at once.
+   `myxterm_before_end` gives the app a say; MyXterm uses it for text that isn't saved. Without the call nothing changes.
 
 ## Re-vendoring
 
 When GPUI's revision changes in `apps/desktop/Cargo.toml`: set `ZED_REV` in `scripts/vendor/gpui_macos.env`, copy the
-new upstream `crates/gpui_macos` over this directory (keep the files above), redo the three parts of the patch by hand,
+new upstream `crates/gpui_macos` over this directory (keep the files above), redo the four parts of the patch by hand,
 run `scripts/vendor/gpui_macos.sh diff`, then `check`. Look for new `sel!(_…)`, `_name` messages and private class names, and for new `new_std_command`.

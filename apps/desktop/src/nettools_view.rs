@@ -297,6 +297,11 @@ impl NettoolsView {
         self.serve.read(cx).busy(cx)
     }
 
+    /// The kinds of the open servers, each once per page.
+    pub fn serving_kinds(&self, cx: &App) -> Vec<&'static str> {
+        self.serve.read(cx).kinds(cx)
+    }
+
     /// Received messages that closing the tab would lose.
     pub fn unsaved(&self, cx: &App) -> usize {
         self.serve.read(cx).unsaved(cx)
@@ -391,6 +396,14 @@ impl NettoolsView {
         self.holder
             .update(cx, |i, cx| i.set_text(&port.to_string(), cx));
         self.start(cx);
+    }
+
+    /// Ping with `host` filled in, ready for Enter (TERM-151). A run under way keeps going, and is stopped by its own
+    /// button only.
+    pub fn fill_ping(&mut self, host: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.target.update(cx, |i, cx| i.set_text(host, cx));
+        self.suggestion = None;
+        self.select(Tool::Ping, window, cx);
     }
 
     /// Offers `host` (the selected session's) as a target when the tab is shown again. Never runs anything.

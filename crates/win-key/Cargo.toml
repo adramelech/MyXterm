@@ -2,10 +2,21 @@
 name = "myxterm-win-key"
 version = "0.1.0"
 publish = false
-description = "MyXterm: while a remote desktop has the keyboard on Windows, takes the Windows key and the keys pressed with it (a low-level keyboard hook) so they reach the remote instead of the local Start menu; its only unsafe is these OS calls"
+description = "MyXterm: while a remote desktop has the keyboard, lets the keys the system keeps for itself (the Windows key, Alt+Tab, Ctrl+Esc) reach the remote: a low-level keyboard hook on Windows, a keyboard grab on X11, the shortcuts-inhibit protocol on Wayland; its only unsafe is these OS calls"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# No dependencies: the few user32 / kernel32 functions are declared in src/win.rs, the reviewed unsafe surface (the same
-# arrangement as myxterm-kbd-probe). Off Windows the crate has no unsafe and `Grab::start` returns None.
+# Windows: the few user32 / kernel32 functions are declared in src/win.rs. The unsafe surface to review is src/win.rs and
+# src/linux.rs; on macOS the crate has none and `Grab::start` returns None.
+[dependencies]
+raw-window-handle = "0.6"
+
+# All in the graph through gpui_linux, with the same features: this crate speaks over GPUI's own connections, since a grab
+# made over another one would send the keys there.
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { version = "0.13", features = ["allow-unsafe-code"] }
+wayland-backend = { version = "0.3", features = ["client_system", "dlopen"] }
+wayland-client = "0.31"
+myxterm-spawn-lock = { path = "../spawn-lock" }
+wayland-protocols = { version = "0.32", features = ["client", "unstable"] }

@@ -9,6 +9,7 @@
 //! - [`host_security`]: the app's per-host record of NLA / accepted TLS, so a fall to TLS is never silent.
 //! - [`Client`]: spawns and supervises one helper; frames land in a bounded [`Framebuffer`] with damage.
 //! - [`folders`]: the messages for shared folders: file requests to the app, answers to the helper.
+//! - [`layout`]: this computer's keyboard layouts by their Windows ids.
 //! - [`input`]: GPUI key names and mouse positions → RDP scancodes, Unicode events and absolute pointer moves.
 //! - Pin decisions use `myxterm-tlstrust`, shared with FTPS (B2): the helper runs the TLS handshake with MyXterm's
 //!   own verifier, so a changed certificate on a pinned host is a hard stop before anything secret is sent.
@@ -31,6 +32,7 @@ pub mod folders;
 pub mod framebuffer;
 pub mod host_security;
 pub mod input;
+pub mod layout;
 pub mod monitors;
 pub mod negotiation;
 pub mod proto;

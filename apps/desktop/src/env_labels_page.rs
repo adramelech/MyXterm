@@ -239,7 +239,7 @@ impl Workspace {
         use std::io::Write as _;
         let body = env_labels::installed().to_toml();
         let dir = crate::platform::home_dir().unwrap_or_else(std::env::temp_dir);
-        let rx = cx.prompt_for_new_path(&dir, Some("myxterm-environment-labels.toml"));
+        let rx = crate::system_dialog::save_path(&dir, Some("myxterm-environment-labels.toml"), cx);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             // Not `write_atomic`: it makes the folder private, and this one is the user's own.
@@ -264,12 +264,15 @@ impl Workspace {
     }
 
     fn env_labels_import(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: Some(tr!("Import labels").into()),
-        });
+        let rx = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: Some(tr!("Import labels").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

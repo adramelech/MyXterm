@@ -9,14 +9,16 @@
 //! - credentials are decoded straight into zeroizing storage and encoded with their exact capacity, so no copy of a
 //!   password is left in a grown buffer;
 //! - version 2 adds the relayed transport (ADR-0014 point 13): for a tunnelled session the app relays the server's
-//!   bytes as `Wire` frames with a credit window each way ([`WIRE`]), and the request carries no address.
+//!   bytes as `Wire` frames with a credit window each way ([`WIRE`]), and the request carries no address;
+//! - version 3 adds what a session may choose (`Request::fast`, `Request::clipboard`), clipboard text both ways
+//!   ([`ClipText`]) and [`Command::Nudge`].
 
 use myxterm_remote_display::pipe::{DecodeError, MAX_STRING, Reader, Writer};
 use myxterm_tlstrust::CertInfo;
 use zeroize::Zeroizing;
 
 /// Pipe version both sides must agree on.
-pub const VERSION: u16 = 2;
+pub const VERSION: u16 = 3;
 /// "VNC1": tells a VNC hello from an RDP one (RDP's hello has no magic).
 pub const MAGIC: u32 = 0x564E_4331;
 /// Largest desktop side the helper accepts (the app's framebuffer cap).
@@ -29,6 +31,8 @@ pub const DEFAULT_MAX_PIXELS: u32 = 3840 * 2160;
 pub const MAX_CREDENTIAL: usize = 1024;
 /// Server text shown in MyXterm's cards: at most this many characters after escaping (then "…").
 pub const SERVER_TEXT_CAP: usize = 300;
+/// Clipboard text in either direction, in UTF-8 bytes. Longer text is not transferred, never cut.
+pub const MAX_CLIPBOARD_TEXT: usize = 1 << 20;
 /// Most server or client bytes in one wire frame.
 pub const MAX_WIRE: u32 = 16 << 10;
 /// Server → helper credit window (the app sends at most this much un-acked).
@@ -76,10 +80,13 @@ pub mod tag {
     pub const RELEASE_ALL: u8 = 0x12;
     pub const VISIBLE: u8 = 0x20;
     pub const REFRESH: u8 = 0x21;
+    pub const NUDGE: u8 = 0x22;
     pub const DISCONNECT: u8 = 0x30;
     pub const WIRE: u8 = 0x40;
     pub const WIRE_ACK: u8 = 0x41;
     pub const WIRE_END: u8 = 0x42;
+    pub const CLIPBOARD_AVAILABLE: u8 = 0x50;
+    pub const CLIPBOARD_TEXT: u8 = 0x51;
 
     pub const HELLO_ACK: u8 = 0x81;
     pub const STAGE: u8 = 0x82;
@@ -98,6 +105,11 @@ pub mod tag {
     pub const REFRESHED: u8 = 0x8F;
     pub const CLOSED: u8 = 0x90;
     pub const FAILED: u8 = 0x91;
+    pub const CLIPBOARD_READY: u8 = 0x92;
+    pub const NEED_TEXT: u8 = 0x93;
+    pub const REMOTE_TEXT: u8 = 0x94;
+    pub const REMOTE_TEXT_TOO_LONG: u8 = 0x95;
+    pub const TEXT_NOT_SENT: u8 = 0x96;
     pub const WIRE_EVENT: u8 = 0xA0;
     pub const WIRE_ACK_EVENT: u8 = 0xA1;
 }
@@ -141,6 +153,10 @@ pub struct Request {
     pub max_pixels: u32,
     /// SHA-256 of the pinned certificate: TLS is then required ([`allowed`] ⊆ TLS).
     pub pin: Option<[u8; 32]>,
+    /// JPEG pictures (the Tight encoding) where the server has them: less exact, less to send.
+    pub fast: bool,
+    /// Clipboard text may cross, both ways. Off: the helper drops the server's unread and offers none.
+    pub clipboard: bool,
 }
 
 impl Request {
@@ -219,6 +235,28 @@ impl std::fmt::Debug for Secret {
     }
 }
 
+/// Clipboard text: zeroized on drop, never printed, at most [`MAX_CLIPBOARD_TEXT`] bytes.
+#[derive(Clone, PartialEq, Eq)]
+pub struct ClipText(Zeroizing<String>);
+
+impl ClipText {
+    /// `None` when it is too long.
+    pub fn new(s: String) -> Option<ClipText> {
+        let s = Zeroizing::new(s);
+        (s.len() <= MAX_CLIPBOARD_TEXT).then_some(ClipText(s))
+    }
+
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for ClipText {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("<text>")
+    }
+}
+
 /// App → helper.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
@@ -252,6 +290,13 @@ pub enum Command {
     },
     /// A full screen update, asked for by the user.
     Refresh,
+    /// Keep-alive (issue #288): the pointer one pixel aside and back, never a key or a button. In a hidden tab too.
+    Nudge,
+    /// There is text on this computer's clipboard; which one is said only when the server asks ([`Event::NeedText`]).
+    ClipboardAvailable,
+    /// This computer's text: the answer to [`Event::NeedText`] (`None`: refused), or unasked for a server that can't
+    /// ask.
+    ClipboardText(Option<ClipText>),
     Disconnect,
     /// [`Transport::Relay`]: 1..=[`MAX_WIRE`] server bytes.
     Wire(Vec<u8>),
@@ -572,6 +617,19 @@ pub enum Event {
         count: u32,
         bytes: u64,
     },
+    /// Clipboard text can go to the server now. `asks`: the server is told that there is some and asks for it when
+    /// somebody pastes; else it can only be sent, in Latin-1. Said again when the server turns out to ask.
+    ClipboardReady {
+        asks: bool,
+    },
+    /// The server wants the text it was told about.
+    NeedText,
+    /// Text the server's user copied. The app decides whether it reaches this computer's clipboard.
+    RemoteText(ClipText),
+    /// The server copied more than [`MAX_CLIPBOARD_TEXT`]; it was not taken.
+    RemoteTextTooLong,
+    /// The server takes Latin-1 only and the text has other letters: nothing was sent.
+    TextNotSent,
     /// The first server byte after the full update for this epoch's `Visible` was asked for.
     Refreshed {
         epoch: u32,
@@ -772,6 +830,24 @@ fn read_secret(r: &mut Reader<'_>) -> Result<Secret, DecodeError> {
     Ok(Secret(z))
 }
 
+/// `u32 len | bytes`, at its exact size.
+fn text_frame(t: u8, head: &[u8], s: &str) -> Zeroizing<Vec<u8>> {
+    exact(t, head.len() + 4 + s.len(), |v| {
+        v.extend_from_slice(head);
+        v.extend_from_slice(&(s.len() as u32).to_le_bytes());
+        v.extend_from_slice(s.as_bytes());
+    })
+}
+
+fn read_clip(r: &mut Reader<'_>) -> Result<ClipText, DecodeError> {
+    let n = r.u32()? as usize;
+    if n > MAX_CLIPBOARD_TEXT {
+        return Err(DecodeError("clipboard text too long"));
+    }
+    let s = std::str::from_utf8(r.take(n)?).map_err(|_| DecodeError("not UTF-8"))?;
+    Ok(ClipText(Zeroizing::new(s.to_string())))
+}
+
 impl Command {
     pub fn encode(&self) -> Zeroizing<Vec<u8>> {
         use tag::*;
@@ -795,7 +871,9 @@ impl Command {
                 .u16(r.max_height)
                 .u32(r.max_pixels)
                 .bool(r.pin.is_some())
-                .bytes(&r.pin.unwrap_or([0; 32]));
+                .bytes(&r.pin.unwrap_or([0; 32]))
+                .bool(r.fast)
+                .bool(r.clipboard);
                 w.finish()
             }
             Command::Go { nonce } => {
@@ -835,6 +913,14 @@ impl Command {
                 w.finish()
             }
             Command::Refresh => Writer::new(REFRESH).finish(),
+            Command::Nudge => Writer::new(NUDGE).finish(),
+            Command::ClipboardAvailable => Writer::new(CLIPBOARD_AVAILABLE).finish(),
+            Command::ClipboardText(None) => {
+                let mut w = Writer::new(CLIPBOARD_TEXT);
+                w.bool(false);
+                w.finish()
+            }
+            Command::ClipboardText(Some(t)) => text_frame(CLIPBOARD_TEXT, &[1], &t.0),
             Command::Disconnect => Writer::new(DISCONNECT).finish(),
             Command::Wire(b) => {
                 let mut w = Writer::new(WIRE);
@@ -888,6 +974,8 @@ impl Command {
                     max_height,
                     max_pixels,
                     pin: has_pin.then_some(pin),
+                    fast: r.bool()?,
+                    clipboard: r.bool()?,
                 };
                 req.check().map_err(DecodeError)?;
                 Command::Connect(Box::new(req))
@@ -922,6 +1010,13 @@ impl Command {
                 epoch: r.u32()?,
             },
             tag::REFRESH => Command::Refresh,
+            tag::NUDGE => Command::Nudge,
+            tag::CLIPBOARD_AVAILABLE => Command::ClipboardAvailable,
+            tag::CLIPBOARD_TEXT => Command::ClipboardText(if r.bool()? {
+                Some(read_clip(&mut r)?)
+            } else {
+                None
+            }),
             tag::DISCONNECT => Command::Disconnect,
             tag::WIRE => Command::Wire(r.take(wire_bytes(p)?.len())?.to_vec()),
             tag::WIRE_ACK => Command::WireAck { bytes: r.u32()? },
@@ -1045,6 +1140,15 @@ impl Event {
                 w.u32(*count).u64(*bytes);
                 w.finish()
             }
+            Event::ClipboardReady { asks } => {
+                let mut w = Writer::new(CLIPBOARD_READY);
+                w.bool(*asks);
+                w.finish()
+            }
+            Event::NeedText => Writer::new(NEED_TEXT).finish(),
+            Event::RemoteText(t) => text_frame(REMOTE_TEXT, &[], &t.0),
+            Event::RemoteTextTooLong => Writer::new(REMOTE_TEXT_TOO_LONG).finish(),
+            Event::TextNotSent => Writer::new(TEXT_NOT_SENT).finish(),
             Event::Refreshed { epoch } => {
                 let mut w = Writer::new(REFRESHED);
                 w.u32(*epoch);
@@ -1133,6 +1237,11 @@ impl Event {
                 count: r.u32()?,
                 bytes: r.u64()?,
             },
+            tag::CLIPBOARD_READY => Event::ClipboardReady { asks: r.bool()? },
+            tag::NEED_TEXT => Event::NeedText,
+            tag::REMOTE_TEXT => Event::RemoteText(read_clip(&mut r)?),
+            tag::REMOTE_TEXT_TOO_LONG => Event::RemoteTextTooLong,
+            tag::TEXT_NOT_SENT => Event::TextNotSent,
             tag::REFRESHED => Event::Refreshed { epoch: r.u32()? },
             tag::CLOSED => Event::Closed {
                 reason: match r.u8()? {
@@ -1192,6 +1301,8 @@ pub(crate) mod tests {
             max_height: MAX_SIDE,
             max_pixels: DEFAULT_MAX_PIXELS,
             pin: None,
+            fast: false,
+            clipboard: false,
         }
     }
 
@@ -1230,6 +1341,15 @@ pub(crate) mod tests {
                 epoch: 9,
             },
             Command::Refresh,
+            Command::Nudge,
+            Command::ClipboardAvailable,
+            Command::ClipboardText(None),
+            Command::ClipboardText(ClipText::new("Привет\n".into())),
+            Command::Connect(Box::new(Request {
+                fast: true,
+                clipboard: true,
+                ..request()
+            })),
             Command::Disconnect,
         ]
     }
@@ -1248,6 +1368,11 @@ pub(crate) mod tests {
 
     fn events() -> Vec<Event> {
         vec![
+            Event::ClipboardReady { asks: true },
+            Event::NeedText,
+            Event::RemoteText(ClipText::new("été".into()).unwrap()),
+            Event::RemoteTextTooLong,
+            Event::TextNotSent,
             Event::HelloAck { version: VERSION },
             Event::Stage(Stage::Tls),
             Event::Security {
@@ -1373,10 +1498,10 @@ pub(crate) mod tests {
 
     #[test]
     fn byte_fixtures() {
-        // Hello: version 2 and "VNC1". RDP's hello is `version u16` alone: neither side decodes the other's.
+        // Hello: version 3 and "VNC1". RDP's hello is `version u16` alone: neither side decodes the other's.
         assert_eq!(
             &Command::Hello.encode()[..],
-            &[7, 0, 0, 0, 0x01, 2, 0, 0x31, 0x43, 0x4E, 0x56]
+            &[7, 0, 0, 0, 0x01, 3, 0, 0x31, 0x43, 0x4E, 0x56]
         );
         assert!(Command::decode(0x01, &[9, 0]).is_err(), "an RDP hello");
         assert!(Event::decode(0x81, &[9, 0]).is_err(), "an RDP hello ack");
@@ -1406,6 +1531,23 @@ pub(crate) mod tests {
             Event::decode(tag::RECT, &[]).is_err(),
             "rects are the reader's, never an event"
         );
+    }
+
+    #[test]
+    fn clipboard_text_is_whole_or_refused_and_never_printed() {
+        let most = ClipText::new("a".repeat(MAX_CLIPBOARD_TEXT)).unwrap();
+        assert!(ClipText::new("a".repeat(MAX_CLIPBOARD_TEXT + 1)).is_none());
+        let f = Command::ClipboardText(Some(most.clone())).encode();
+        let (t, p) = split(&f);
+        assert_eq!(
+            Command::decode(t, p).unwrap(),
+            Command::ClipboardText(Some(most.clone()))
+        );
+        assert_eq!(format!("{most:?}"), "<text>");
+        let mut long = ((MAX_CLIPBOARD_TEXT + 1) as u32).to_le_bytes().to_vec();
+        long.resize(long.len() + MAX_CLIPBOARD_TEXT + 1, b'a');
+        assert!(Event::decode(tag::REMOTE_TEXT, &long).is_err());
+        assert!(Event::decode(tag::REMOTE_TEXT, &[1, 0, 0, 0, 0xff]).is_err());
     }
 
     #[test]

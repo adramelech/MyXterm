@@ -9,6 +9,7 @@
 // The PTY tap's one unsafe forwarding lives in its own crate (`myxterm-pty-tap`), so this crate forbids unsafe.
 #![forbid(unsafe_code)]
 
+pub mod address;
 pub mod alerts;
 pub mod copy_mode;
 pub mod end;
@@ -31,6 +32,7 @@ pub mod osc_filter;
 pub mod paced;
 mod palette;
 mod readable;
+mod replay;
 mod search;
 mod stream;
 mod tee;
@@ -50,6 +52,7 @@ pub use osc7::{
 pub use palette::{
     CLASSIC_COLORS, ColorOverrides, Palette, Scheme, contrast_ratio, relative_luminance,
 };
+pub use replay::{ReplayScreen, ScreenSource};
 pub use search::{
     FindStatus, GridPoint, MAX_MATCHES, MAX_QUERY_LEN, SearchError, SearchMatch, SearchOptions,
     SearchResults, build_pattern,
@@ -628,10 +631,7 @@ impl Session {
         };
         #[cfg(not(windows))]
         let (token, account) = (Token::NotRead, None);
-        let config = Config {
-            scrolling_history: SCROLLBACK_LINES,
-            ..Config::default()
-        };
+        let config = engine_config(SCROLLBACK_LINES);
         let term = Arc::new(FairMutex::new(Term::new(config, &size, listener.clone())));
         // Before the event loop starts: the child's first output lands after the prelude.
         seed(&term, prelude);
@@ -752,10 +752,7 @@ impl Session {
             quiet: quiet.clone(),
             alerts: alerts.clone(),
         };
-        let config = Config {
-            scrolling_history: SCROLLBACK_LINES,
-            ..Config::default()
-        };
+        let config = engine_config(SCROLLBACK_LINES);
         let term = Arc::new(FairMutex::new(Term::new(config, &size, listener.clone())));
         // Before the stream threads start (they connect first, so the remote's output always comes after it).
         seed(&term, prelude);
@@ -1051,6 +1048,26 @@ impl Session {
     /// state alive, not the session.
     pub fn capture_source(&self) -> CaptureSource {
         CaptureSource(self.term.clone(), self.long.clone())
+    }
+
+    /// Draws this terminal's screen for a recording that begins (REC-001).
+    pub fn screen_source(&self) -> ScreenSource {
+        ScreenSource(self.term.clone())
+    }
+
+    /// Installs (or with `None` removes) the recorder of received output (REC-001), beside the session log's sink and
+    /// under the same rules ([`Session::set_output_sink`]).
+    pub fn set_recorder(&self, sink: Option<OutputSink>) -> std::io::Result<()> {
+        match &self.tee {
+            Some(t) => {
+                t.set(tee::For::Record, sink);
+                Ok(())
+            }
+            None => Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "output of local shells can't be recorded on this platform yet",
+            )),
+        }
     }
 
     /// Bytes of input dropped because a stalled stream let the input queue fill (always 0 for PTY sessions).
@@ -1419,6 +1436,16 @@ impl Session {
     /// The output of the last command with OSC 133 marks, as plain text (TERM-010).
     pub fn last_command_output(&self) -> Option<String> {
         marks::last_output(&*self.term.lock())
+    }
+
+    /// A command and its output (TERM-148): scrolled back, the one at the top of the view (where "Previous prompt"
+    /// stops), else the last that ran.
+    pub fn command_with_output(&self) -> Option<marks::CommandBlock> {
+        let t = self.term.lock();
+        let offset = t.grid().display_offset().min(t.grid().history_size());
+        let at = (offset > 0 && !self.long.active(t.mode()))
+            .then(|| -i32::try_from(offset).unwrap_or(0));
+        marks::command_block(&*t, at)
     }
 
     /// TERM-125: the cursor's cell as an absolute position (row counted from the oldest scrollback line), so a
@@ -1875,6 +1902,18 @@ impl Drop for Session {
     }
 }
 
+/// The engine's options for every session; nothing else makes them.
+///
+/// `kitty_keyboard` stays off, whatever the engine's default, until alacritty_terminal is newer than 0.26.0: later
+/// versions keep that list differently. `the_engines_own_keyboard_list_is_off` has to change with it.
+pub(crate) fn engine_config(lines: usize) -> Config {
+    Config {
+        scrolling_history: lines,
+        kitty_keyboard: false,
+        ..Config::default()
+    }
+}
+
 /// Parses `prelude` into the terminal locally (nothing is written to the child or stream).
 fn seed(term: &FairMutex<Term<Listener>>, prelude: &[u8]) {
     if prelude.is_empty() {
@@ -1968,6 +2007,54 @@ fn viewport_point(t: &Term<Listener>, col: u16, row: u16) -> Point {
     let line = Line(i32::try_from(vp.line).unwrap_or(0) - i32::try_from(offset).unwrap_or(0));
     // Never above the oldest line, even if output pushed the offset past the history (see feed::clamp_display_offset).
     Point::new(line.max(t.topmost_line()), vp.column)
+}
+
+#[cfg(test)]
+mod engine_config_tests {
+    use super::*;
+    use alacritty_terminal::event::VoidListener;
+    use alacritty_terminal::vte::ansi::Processor;
+
+    #[test]
+    fn the_engines_own_keyboard_list_is_off() {
+        let size = Size {
+            cols: 80,
+            rows: 24,
+            cell_width: 8,
+            cell_height: 16,
+        };
+        let mut term = Term::new(engine_config(100), &size, VoidListener);
+        let mut parser: Processor = Processor::new();
+        for _ in 0..5_000 {
+            parser.advance(&mut term, b"\x1b[>1u");
+        }
+        parser.advance(&mut term, b"\x1b[=31u");
+        assert!(!term.mode().intersects(TermMode::KITTY_KEYBOARD_PROTOCOL));
+    }
+
+    /// Every other place that makes the engine's options would bring its own.
+    #[test]
+    fn only_one_place_makes_the_engines_options() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        for f in std::fs::read_dir(src).expect("src").flatten() {
+            let path = f.path();
+            if path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("read");
+            // The program's part: tests stand below it.
+            let program = text.split("#[cfg(test)]\nmod ").next().unwrap_or_default();
+            let made = program.matches("Config::default()").count();
+            let named = program.matches("kitty_keyboard").count();
+            // Its remark and its field.
+            let want = if path.ends_with("lib.rs") {
+                (1, 2)
+            } else {
+                (0, 0)
+            };
+            assert_eq!((made, named), want, "{path:?}");
+        }
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<policyconfig>
+  <vendor>MyXterm</vendor>
+  <vendor_url>https://myxterm.org</vendor_url>
+  <!-- APP-110: MyXterm asks this to show its windows again after "Lock MyXterm". It gives no other right. -->
+  <action id="org.myxterm.unlock">
+    <description>Unlock MyXterm</description>
+    <message>Enter your password to unlock MyXterm</message>
+    <icon_name>org.myxterm.MyXterm</icon_name>
+    <defaults>
+      <allow_any>auth_self</allow_any>
+      <allow_inactive>auth_self</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

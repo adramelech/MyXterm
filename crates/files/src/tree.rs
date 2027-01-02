@@ -108,20 +108,20 @@ pub(super) async fn run<F: RemoteFs>(
             let (t, result) = match end {
                 Ended::File(end) => *end,
                 Ended::Batch(end) => {
-                    beside(&mut running, &mut done, l.batch_ended(end)).await;
+                    beside(&mut running, &mut done, heap(|| l.batch_ended(end))).await;
                     continue;
                 }
             };
             let id = t.id();
-            beside(&mut running, &mut done, l.copied(t, result)).await;
+            beside(&mut running, &mut done, heap(|| l.copied(t, result))).await;
             if let Some(a) = l.early.remove(&id) {
-                beside(&mut running, &mut done, l.answer(a)).await;
+                beside(&mut running, &mut done, heap(|| l.answer(a))).await;
             }
         }
         // Answers that arrived while a transfer or a walk step ran.
         while answers_open {
             match answer_rx.try_recv() {
-                Ok(a) => beside(&mut running, &mut done, l.answer(a)).await,
+                Ok(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
                 Err(mpsc::error::TryRecvError::Empty) => break,
                 Err(mpsc::error::TryRecvError::Disconnected) => answers_open = false,
             }
@@ -131,7 +131,7 @@ pub(super) async fn run<F: RemoteFs>(
             tokio::pin!(wake);
             // Registered before the look: a resume or a cancel between the two isn't missed.
             wake.as_mut().enable();
-            beside(&mut running, &mut done, l.end_stopped()).await;
+            beside(&mut running, &mut done, heap(|| l.end_stopped())).await;
             if ctx.control.paused() && done.is_empty() {
                 tokio::select! {
                     () = wake => {}
@@ -142,7 +142,7 @@ pub(super) async fn run<F: RemoteFs>(
                         None => queue_open = false,
                     },
                     a = answer_rx.recv(), if answers_open => match a {
-                        Some(a) => beside(&mut running, &mut done, l.answer(a)).await,
+                        Some(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
                         None => answers_open = false,
                     },
                 }
@@ -154,7 +154,7 @@ pub(super) async fn run<F: RemoteFs>(
         if room {
             if let Some(b) = l.next_batch() {
                 let probed = l.tar.probed;
-                running.push(Box::pin(async move {
+                running.push(heap(|| async move {
                     Ended::Batch(batch::run(copy_ctx, b, probed).await)
                 }));
                 continue;
@@ -162,7 +162,7 @@ pub(super) async fn run<F: RemoteFs>(
             let mut next = l.rerun.pop_front();
             if next.is_none() {
                 if l.ready.is_empty() {
-                    match beside(&mut running, &mut done, l.walk_next()).await {
+                    match beside(&mut running, &mut done, heap(|| l.walk_next())).await {
                         Walked::File(t) => next = Some(*t),
                         Walked::Batch => continue,
                         Walked::End => next = l.backlog.pop_front(),
@@ -177,10 +177,10 @@ pub(super) async fn run<F: RemoteFs>(
                     l.rerun.push_front(t);
                     room = false;
                 } else {
-                    if let Some(t) = beside(&mut running, &mut done, l.prepare(t)).await {
+                    if let Some(t) = beside(&mut running, &mut done, heap(|| l.prepare(t))).await {
                         ctx.control.set_asked(t.id(), false);
                         l.running.push(t.clone());
-                        running.push(Box::pin(async move {
+                        running.push(heap(|| async move {
                             Ended::File(Box::new(copy(copy_ctx, t).await))
                         }));
                     }
@@ -203,7 +203,7 @@ pub(super) async fn run<F: RemoteFs>(
                 None => queue_open = false,
             },
             a = answer_rx.recv(), if answers_open => match a {
-                Some(a) => beside(&mut running, &mut done, l.answer(a)).await,
+                Some(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
                 None => answers_open = false,
             },
             () = tokio::time::sleep_until(due.unwrap_or_else(tokio::time::Instant::now)), if due.is_some() => {}
@@ -220,6 +220,8 @@ struct DirPair {
     depth: usize,
     /// It and every folder above it, up to the one that is copied, were made by this transfer.
     fresh: bool,
+    /// Its path on the server it is copied from ([`Tree::lender`]); `local` is empty then.
+    there: String,
 }
 
 #[derive(Debug)]
@@ -318,6 +320,8 @@ struct RunningBatch {
 struct Tree {
     name: String,
     upload: bool,
+    /// The files come from another server (`upload` is set, too).
+    lender: Option<crate::Lender>,
     mode: Mode,
     /// Where it lands, for the summary.
     at: String,
@@ -356,6 +360,10 @@ impl Tree {
             TransferRequest::Upload {
                 local, remote_dir, ..
             } => (local, remote_dir),
+            TransferRequest::Relay { .. } => {
+                self.summary.changed += 1;
+                return self.note(format!("{}: changed while it was copied", t.name()));
+            }
             TransferRequest::EditDownload { .. } | TransferRequest::EditUpload { .. } => return,
         };
         self.summary.changed += 1;
@@ -524,7 +532,9 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
                 Some((mut t, Shown::Edit(shown))) => {
                     let approved = match &mut t {
-                        TransferRequest::EditUpload { approvals, .. } => approvals.approve(&shown),
+                        TransferRequest::EditUpload { approvals, .. } => {
+                            approvals.approve(&shown, answer)
+                        }
                         _ => false,
                     };
                     if approved {
@@ -802,6 +812,16 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
                 Ok(m.is_dir())
             }
+            TransferRequest::Relay { from, path, .. } => {
+                crate::relay::takes(self.ctx.fs)?;
+                let m = from.look(path, false).await?;
+                if m.is_symlink() && from.look(path, true).await.is_ok_and(|m| m.is_dir()) {
+                    return Err(format!(
+                        "{path} is a link to a folder; links are not followed when copying folders (open it and copy what is inside)"
+                    ));
+                }
+                Ok(m.is_dir())
+            }
             TransferRequest::Upload { local, .. } => {
                 let Ok(m) = tokio::fs::symlink_metadata(local).await else {
                     return Ok(false);
@@ -825,7 +845,14 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         let ctx = self.ctx;
         let id = t.id();
         let name = t.name();
-        let upload = matches!(t, TransferRequest::Upload { .. });
+        let upload = matches!(
+            t,
+            TransferRequest::Upload { .. } | TransferRequest::Relay { .. }
+        );
+        let lender = match &t {
+            TransferRequest::Relay { from, .. } => Some(from.clone()),
+            _ => None,
+        };
         let root: Result<(DirPair, bool), String> = match &t {
             TransferRequest::Download {
                 remote,
@@ -858,6 +885,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                             local,
                             depth: 0,
                             fresh: created,
+                            there: String::new(),
                         },
                         created,
                     ))
@@ -885,6 +913,50 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                             local: local.clone(),
                             depth: 0,
                             fresh: created,
+                            there: String::new(),
+                        },
+                        created,
+                    ))
+                }
+                .await
+            }
+            TransferRequest::Relay {
+                from,
+                path,
+                remote_dir,
+                ..
+            } => {
+                async {
+                    let there = from.real(path).await?;
+                    let remote = join_remote(remote_dir, &name)
+                        .ok_or_else(|| format!("“{name}” isn't a valid name on the server"))?;
+                    let created = ensure_remote_dir(ctx.fs, &remote).await?;
+                    // Two connections can lead to one server: a folder copied into itself would never end.
+                    let real = (ctx.fs.canonicalize(&remote).await)
+                        .map_err(|e| format!("{remote}: {e}"))?;
+                    let inside = real == there
+                        || (real.strip_prefix(there.trim_end_matches('/')))
+                            .is_some_and(|r| r.starts_with('/'));
+                    let itself = match inside {
+                        true => crate::relay::same_server(ctx.fs, from, &real).await,
+                        false => Ok(false),
+                    };
+                    if itself != Ok(false) {
+                        if created {
+                            remove_remote_dir(ctx.fs, &remote).await;
+                        }
+                        itself?;
+                        return Err(format!(
+                            "{real} is in the folder that is copied; choose another folder"
+                        ));
+                    }
+                    Ok((
+                        DirPair {
+                            remote,
+                            local: PathBuf::new(),
+                            depth: 0,
+                            fresh: created,
+                            there,
                         },
                         created,
                     ))
@@ -910,6 +982,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         // The script reads the folder as one line, and nothing else than an absolute path is one folder for SFTP and
         // the shell.
         let batches = self.tar.on
+            && lender.is_none()
             && self.ctx.control.tar.load(Ordering::Relaxed)
             && t.mode() == Mode::Copy
             && pair.remote.starts_with('/')
@@ -920,6 +993,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             singles: VecDeque::new(),
             name,
             upload,
+            lender,
             mode: t.mode(),
             at,
             cursor: None,
@@ -983,7 +1057,20 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 match item {
                     Item::File(name, listed) => {
                         let (mode, upload) = (tree.mode, tree.upload);
-                        let mut t = if upload {
+                        let mut t = if let Some(from) = &tree.lender {
+                            let Some(path) = join_remote(&pair.there, &name) else {
+                                tree.summary.names_skipped += 1;
+                                continue;
+                            };
+                            TransferRequest::Relay {
+                                id: 0,
+                                from: from.clone(),
+                                path,
+                                remote_dir: pair.remote,
+                                answer: None,
+                                folder: Some(tid),
+                            }
+                        } else if upload {
                             TransferRequest::Upload {
                                 // Set once it is handed out.
                                 id: 0,
@@ -1060,6 +1147,11 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                                             local: pair.local.join(&name),
                                             depth: pair.depth + 1,
                                             fresh: pair.fresh && made,
+                                            there: match tree.lender {
+                                                Some(_) => join_remote(&pair.there, &name)
+                                                    .unwrap_or_default(),
+                                                None => String::new(),
+                                            },
                                         })
                                 }
                                 None => Err(format!("“{name}” isn't a valid name on the server")),
@@ -1073,6 +1165,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                                         local,
                                         depth: pair.depth + 1,
                                         fresh: pair.fresh && made,
+                                        there: String::new(),
                                     })
                                 }
                                 _ => {
@@ -1105,7 +1198,9 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 self.maybe_finish_tree(tid).await;
                 return Walked::End;
             };
-            let listed = if tree.upload {
+            let listed = if let Some(from) = &tree.lender {
+                from.list(&dir.there).await
+            } else if tree.upload {
                 list_local_dir(&dir.local).await
             } else {
                 list_remote_dir(ctx.fs, &dir.remote).await
@@ -1626,7 +1721,8 @@ async fn private_folder<F: RemoteFs>(fs: &F, t: &TransferRequest) -> Result<(), 
     Ok(())
 }
 
-struct Listing {
+#[derive(Debug)]
+pub(crate) struct Listing {
     items: Vec<Item>,
     links: u64,
     special: u64,
@@ -1639,9 +1735,22 @@ struct Listing {
     staging: Vec<String>,
 }
 
+impl Listing {
+    /// Its files and folders: name, whether it is a folder, size and time of change.
+    pub(crate) fn entries(self) -> impl Iterator<Item = (String, bool, u64, Option<u32>)> {
+        self.items.into_iter().map(|i| match i {
+            Item::Dir(name) => (name, true, 0, None),
+            Item::File(name, about) => {
+                let (size, mtime) = about.map_or((0, None), |a| (a.size, a.mtime));
+                (name, false, size, mtime)
+            }
+        })
+    }
+}
+
 /// One remote folder's entries, after checking it is still the real folder the walk built the path for (not a link
 /// swapped in: the walk only builds canonical paths, so a canonical path that differs means a link).
-async fn list_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> Result<Listing, String> {
+pub(crate) async fn list_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> Result<Listing, String> {
     let m = fs.lstat(path).await.map_err(|e| format!("{path}: {e}"))?;
     let canon = fs
         .canonicalize(path)
@@ -1795,10 +1904,10 @@ async fn remove_source<F: RemoteFs>(fs: &F, t: &TransferRequest, copied: Seen) -
             Ok(_) => SourceAfter::KeptBecause("it changed after it was copied".into()),
             Err(e) => SourceAfter::KeptBecause(format!("couldn't check it: {e}")),
         },
-        // Edit transfers are copies.
-        TransferRequest::EditDownload { .. } | TransferRequest::EditUpload { .. } => {
-            SourceAfter::Kept
-        }
+        // Edit transfers are copies, and so is what comes from another server.
+        TransferRequest::Relay { .. }
+        | TransferRequest::EditDownload { .. }
+        | TransferRequest::EditUpload { .. } => SourceAfter::Kept,
     }
 }
 
@@ -1814,6 +1923,7 @@ async fn source_now<F: RemoteFs>(fs: &F, t: &TransferRequest, copied: Seen) -> O
             let m = tokio::fs::symlink_metadata(local).await.ok()?;
             Seen::new(m.len(), mtime_secs(&m))
         }
+        TransferRequest::Relay { from, path, .. } => from.look(path, false).await.ok()?.seen(),
         TransferRequest::EditDownload { .. } | TransferRequest::EditUpload { .. } => return None,
     };
     (now != copied).then_some(now.size)
@@ -1827,7 +1937,7 @@ async fn remove_local_dir(path: &Path) -> bool {
     }
 }
 
-async fn remove_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> bool {
+pub(crate) async fn remove_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> bool {
     match fs.lstat(path).await {
         Ok(m) if m.is_dir() && !m.is_symlink() => fs.rmdir(path).await.is_ok(),
         // The last file took it along.
@@ -1899,7 +2009,7 @@ async fn copy_file<F: RemoteFs>(ctx: Ctx<'_, F>, t: &TransferRequest) -> Result<
                 (false, Mode::Move) => DownloadKind::Moved,
                 (false, Mode::Copy) => DownloadKind::File,
             };
-            download(&ctx, remote, local_dir, *id, &name, *answer, kind).await
+            heap(|| download(&ctx, remote, local_dir, *id, &name, *answer, kind)).await
         }
         TransferRequest::Upload {
             id,
@@ -1916,7 +2026,27 @@ async fn copy_file<F: RemoteFs>(ctx: Ctx<'_, F>, t: &TransferRequest) -> Result<
                 (false, false, Some(f)) => UploadKind::New(f.mode),
                 (false, false, None) => UploadKind::File,
             };
-            upload(&ctx, local, remote_dir, *id, &name, *answer, kind).await
+            let from = Origin::Here(local);
+            heap(|| upload(&ctx, from, remote_dir, *id, &name, *answer, kind)).await
+        }
+        TransferRequest::Relay {
+            id,
+            from,
+            path,
+            remote_dir,
+            answer,
+            ..
+        } => {
+            let kind = match strict {
+                true => UploadKind::InFolder,
+                false => UploadKind::File,
+            };
+            let ctx = Ctx {
+                relayed: true,
+                ..ctx
+            };
+            let from = Origin::There(from, path);
+            heap(|| upload(&ctx, from, remote_dir, *id, &name, *answer, kind)).await
         }
         TransferRequest::EditDownload {
             id,

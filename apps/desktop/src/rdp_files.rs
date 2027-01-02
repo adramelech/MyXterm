@@ -175,7 +175,16 @@ const STAGING_MARKER: &str = ".myxterm-staging";
 
 /// Where files copied from a remote wait to be pasted locally: `<cache>/rdp-clipboard`, private to the user.
 pub fn staging_root() -> Option<PathBuf> {
-    myxterm_paths::cache_dir().map(|c| c.join("rdp-clipboard"))
+    staging_root_of("rdp-clipboard")
+}
+
+/// The staging root `name` in the cache folder (tests: in the temporary folder).
+pub fn staging_root_of(name: &str) -> Option<PathBuf> {
+    let cache = match cfg!(test) {
+        true => Some(std::env::temp_dir().join("myxterm-test-cache")),
+        false => myxterm_paths::cache_dir(),
+    };
+    cache.map(|c| c.join(name))
 }
 
 /// Whether `p` is a staged copy (so a paste back into the remote never re-offers what came from it).
@@ -186,10 +195,15 @@ pub fn is_staged(p: &Path) -> bool {
 /// The staging root, created if missing and checked: a real folder (never a symlink or junction), owned by the
 /// same user as the cache folder. `None` when that can't be ensured: staging is then refused (R2 B4).
 fn checked_root() -> std::io::Result<PathBuf> {
-    let cache =
-        myxterm_paths::cache_dir().ok_or_else(|| std::io::Error::other(tr!("no cache folder")))?;
+    checked_root_of("rdp-clipboard")
+}
+
+/// The same for the staging root `name` in the cache folder.
+fn checked_root_of(name: &str) -> std::io::Result<PathBuf> {
+    let root =
+        staging_root_of(name).ok_or_else(|| std::io::Error::other(tr!("no cache folder")))?;
+    let cache = root.parent().map(Path::to_path_buf).unwrap_or_default();
     std::fs::create_dir_all(&cache)?;
-    let root = cache.join("rdp-clipboard");
     match std::fs::create_dir(&root) {
         Ok(()) => {}
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
@@ -218,12 +232,19 @@ fn checked_root() -> std::io::Result<PathBuf> {
 /// Run at start, at every new copy, and when a copy is cancelled or fails.
 pub fn sweep_staging() {
     if let Ok(root) = checked_root() {
-        sweep_dir(&root);
+        sweep_dir(&root, Duration::ZERO);
+    }
+}
+
+/// [`sweep_staging`] for the staging root `name`: only what is at least `kept` old.
+pub fn sweep_staging_in(name: &str, kept: Duration) {
+    if let Ok(root) = checked_root_of(name) {
+        sweep_dir(&root, kept);
     }
 }
 
 /// The sweep of one staging root (separate for tests).
-fn sweep_dir(root: &Path) {
+fn sweep_dir(root: &Path, kept: Duration) {
     let Ok(entries) = std::fs::read_dir(root) else {
         return;
     };
@@ -233,7 +254,11 @@ fn sweep_dir(root: &Path) {
             .to_str()
             .is_some_and(|n| n.len() == 16 && n.bytes().all(|b| b.is_ascii_hexdigit()));
         let plain_dir = e.file_type().is_ok_and(|t| t.is_dir() && !t.is_symlink());
-        if ours && plain_dir && e.path().join(STAGING_MARKER).is_file() {
+        let marker = e.path().join(STAGING_MARKER);
+        let old = kept.is_zero()
+            || (std::fs::metadata(&marker).and_then(|m| m.modified()))
+                .is_ok_and(|t| t.elapsed().is_ok_and(|age| age >= kept));
+        if ours && plain_dir && old && marker.is_file() {
             let _ = std::fs::remove_dir_all(e.path());
         }
     }
@@ -241,7 +266,12 @@ fn sweep_dir(root: &Path) {
 
 /// Removes one staged copy (cancel, failure), with the same checks as [`sweep_staging`].
 pub fn remove_staged(dir: &Path) {
-    let Some(root) = staging_root() else {
+    remove_staged_in("rdp-clipboard", dir);
+}
+
+/// The same for a folder of the staging root `name`.
+pub fn remove_staged_in(name: &str, dir: &Path) {
+    let Some(root) = staging_root_of(name) else {
         return;
     };
     let plain_dir =
@@ -254,7 +284,12 @@ pub fn remove_staged(dir: &Path) {
 /// A fresh private folder for one copy. Earlier copies are removed (only one copy is ever on the clipboard).
 pub fn new_staging_dir() -> std::io::Result<PathBuf> {
     sweep_staging();
-    let root = checked_root()?;
+    staging_dir_in("rdp-clipboard")
+}
+
+/// A fresh private folder in the staging root `name`.
+pub fn staging_dir_in(name: &str) -> std::io::Result<PathBuf> {
+    let root = checked_root_of(name)?;
     let dir = root.join(random_hex());
     #[cfg_attr(not(unix), allow(unused_mut))]
     let mut b = std::fs::DirBuilder::new();
@@ -1016,7 +1051,7 @@ mod tests {
             std::fs::write(keep_outside.join(STAGING_MARKER), b"").unwrap();
             std::os::unix::fs::symlink(&keep_outside, root.join("aaaaaaaaaaaaaaaa")).unwrap();
         }
-        sweep_dir(&root);
+        sweep_dir(&root, Duration::ZERO);
         assert!(!ours.exists());
         assert!(unmarked.exists() && other.exists());
         assert!(

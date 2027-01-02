@@ -767,14 +767,17 @@ impl MobaSheet {
     }
 
     fn choose_reg(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: Some(gpui::SharedString::new_static(tr!(
-                "Choose MobaXterm's exported .reg file"
-            ))),
-        });
+        let rx = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: Some(gpui::SharedString::new_static(tr!(
+                    "Choose MobaXterm's exported .reg file"
+                ))),
+            },
+            cx,
+        );
         self._task = Some(cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

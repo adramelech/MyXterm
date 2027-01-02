@@ -332,6 +332,45 @@ mod tests {
     }
 
     #[test]
+    fn a_command_is_copied_with_its_output() {
+        // TERM-148.
+        let mut t = term(12, 10, 1000);
+        let mut f = feeder();
+        let block = |t: &Term<VoidListener>, at| {
+            marks::command_block(t, at).map(|b| (b.text, b.output_lines))
+        };
+        assert_eq!(block(&t, None), None, "nothing ran");
+        let mut s = String::new();
+        s += &bash_cmd("ls", "a\r\nb\r\n", 0);
+        s += &bash_cmd("true", "", 0);
+        s += &bash_cmd("echo a long line", "a long line\r\n", 0);
+        s += "\x1b]133;A\x07$ \x1b]133;B\x07typing";
+        f.feed(&mut t, s.as_bytes());
+        let some = |text: &str, n| Some((text.to_owned(), n));
+        // The last one that ran, not the line being typed; a wrapped command line is one line.
+        assert_eq!(block(&t, None), some("echo a long line\na long line", 1));
+        let rows: Vec<i32> = prompt_rows(&t).iter().map(|r| r.0).collect();
+        assert_eq!(block(&t, Some(rows[0])), some("ls\na\nb", 2));
+        assert_eq!(block(&t, Some(rows[0] + 2)), some("ls\na\nb", 2));
+        assert_eq!(block(&t, Some(rows[1])), some("true", 0));
+        assert_eq!(block(&t, Some(rows[3])), None, "it hasn't run");
+        assert!(!block(&t, None).unwrap().0.chars().any(marks::is_sentinel));
+        // While it runs: what is there so far.
+        let mut t = term(40, 10, 1000);
+        let mut f = feeder();
+        f.feed(
+            &mut t,
+            b"\x1b]133;A\x07$ \x1b]133;B\x07make\r\n\x1b]133;C\x07one\r\ntwo",
+        );
+        assert_eq!(block(&t, None), some("make\none\ntwo", 2));
+        // No mark B: the prompt can't be told from the command, so it stays.
+        let mut t = term(40, 10, 1000);
+        let mut f = feeder();
+        f.feed(&mut t, b"\x1b]133;A\x07> make\r\n\x1b]133;C\x07built\r\n");
+        assert_eq!(block(&t, None), some("> make\nbuilt", 1));
+    }
+
+    #[test]
     fn zsh_style_prompt_sp_and_fish_style_two_line_prompts() {
         // zsh: PROMPT_SP draws a reverse "%" and spaces, then CR, before the prompt; D comes from precmd.
         let mut t = term(30, 12, 1000);

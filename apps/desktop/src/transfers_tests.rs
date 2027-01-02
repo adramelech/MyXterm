@@ -62,6 +62,8 @@ fn ask(fc: &Entity<FileConn>, id: u64, cx: &mut VisualTestContext) {
             local: (1, None),
             remote: (2, None),
             folder: None,
+            from: None,
+            two_steps: false,
         });
         cx.notify();
     });
@@ -638,6 +640,140 @@ fn uploaded_child(cx: &mut TestAppContext) {
     });
     ask(&f.fc, 2, cx);
     assert!(!dock(cx).folded && shown("transfers-question", cx));
+}
+
+child!(
+    /// An upload that asked nothing is over: a question that comes later, about a copy from a Commander for example, is not
+    /// about the user's upload and stays a word of the title row.
+    a_later_question_leaves_the_list_folded,
+    later_child
+);
+
+#[gpui::test]
+#[ignore = "child"]
+fn later_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let t = ssh_tab(&ws, "lab-a", cx);
+    let f = with_files(&ws, &t, cx);
+    fold(true, cx);
+    f.panel.update(cx, |p, cx| {
+        p.external_drop(Side::Remote, "logs".into(), vec!["/tmp/copy-1".into()], cx)
+    });
+    run(&f.fc, 2, cx);
+    fail(&f.fc, 1, cx);
+    ask(&f.fc, 2, cx);
+    assert!(!dock(cx).folded, "one of them still runs");
+    f.fc.update(cx, |c, _| c.transfers.conflicts.clear());
+    fold(true, cx);
+    f.panel.update(cx, |p, cx| {
+        p.external_drop(Side::Remote, "logs".into(), vec!["/tmp/copy-2".into()], cx)
+    });
+    fail(&f.fc, 2, cx);
+    f.fc.update(cx, |c, cx| {
+        let (items, copy) = (vec![(9, "copy-9".into(), 10)], myxterm_files::Mode::Copy);
+        c.transfers.started(items, true, copy, "/srv".into());
+        cx.notify();
+    });
+    ask(&f.fc, 9, cx);
+    assert!(dock(cx).folded && shown("transfers-asks", cx));
+}
+
+child!(
+    /// The fold is one for all Files panels. Folded in one window, here or in another, while a row of the list has the
+    /// keyboard, the files there get it; also when the strip is dragged down.
+    the_keyboard_leaves_rows_that_another_window_folds,
+    two_windows_child
+);
+
+#[gpui::test]
+#[ignore = "child"]
+fn two_windows_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let (a, b) = (ssh_tab(&ws, "lab-a", cx), ssh_tab(&ws, "lab-b", cx));
+    let there = with_files(&ws, &b, cx);
+    run(&there.fc, 1, cx);
+    in_main_window(&ws, cx, |ws, window, cx| {
+        ws.move_tab_to_new_window(tab_of(ws, &b), window, cx);
+        ws.activate(tab_of(ws, &a), window, cx);
+    });
+    let here = with_files(&ws, &a, cx);
+    run(&here.fc, 1, cx);
+    fail(&here.fc, 1, cx);
+    here.fc.update(cx, |c, cx| {
+        c.transfers.history[0].again = Some(Again::Upload("/tmp/x".into(), "/srv".into()));
+        cx.notify();
+    });
+    let mut other = window_of_last(&ws, cx);
+    for by in ["another window", "command", "drag"] {
+        // Pressed, not clicked: the link has the keyboard, and nothing is copied again.
+        let link = bounds("transfer-retry-1", cx).center();
+        cx.simulate_mouse_move(link, None, Modifiers::none());
+        cx.simulate_mouse_down(link, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(at(900.0, 400.0), MouseButton::Left, Modifiers::none());
+        let keyboard = |cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            cx.update(|window, cx| here.panel.read(cx).keyboard_for_test(window))
+        };
+        assert_eq!((keyboard(cx), a.types(cx).as_str()), ((false, false), ""));
+        match by {
+            "another window" => other.dispatch_action(crate::FoldTransfers),
+            "command" => cx.dispatch_action(crate::FoldTransfers),
+            _ => pull(-200.0, cx, |_| {}),
+        }
+        assert!(dock(cx).folded && !shown(ROWS, cx));
+        assert_eq!(keyboard(cx), (true, false), "the files have it: {by}");
+        fold(false, cx);
+    }
+}
+
+child!(
+    /// In a low panel the question scrolls, and the arrow keys bring the button they choose into sight: Enter takes none
+    /// that nobody sees. The next question is seen from its start again.
+    the_chosen_button_of_a_low_question_is_in_sight,
+    chosen_child
+);
+
+#[gpui::test]
+#[ignore = "child"]
+fn chosen_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let t = ssh_tab(&ws, "lab-a", cx);
+    let f = with_files(&ws, &t, cx);
+    run(&f.fc, 40, cx);
+    ws.update(cx, |ws, cx| {
+        ws.files_width = Some(246.0);
+        cx.notify();
+    });
+    cx.simulate_resize(gpui::size(px(1800.0), px(420.0)));
+    press(bounds("files-dock-0", cx).center(), MouseButton::Left, cx);
+    ask(&f.fc, 1, cx);
+    ask(&f.fc, 2, cx);
+    let button = |i: usize| -> &'static str { format!("card-button-{i}").leak() };
+    // The whole button is in what is drawn of the question.
+    let seen = |i: usize, cx: &mut VisualTestContext| {
+        let (q, b) = (bounds("transfers-question", cx), bounds(button(i), cx));
+        b.top() >= q.top() && b.bottom() <= q.bottom()
+    };
+    assert!(height("transfers-question", cx) < 80.0, "low");
+    assert!(!seen(3, cx));
+    let top = bounds(button(0), cx).top();
+    cx.executor()
+        .advance_clock(std::time::Duration::from_secs(5));
+    for (key, i) in [
+        ("right", 1),
+        ("right", 2),
+        ("right", 3),
+        ("right", 0),
+        ("left", 3),
+    ] {
+        cx.simulate_keystrokes(key);
+        assert!(seen(i, cx), "{key} {i}");
+    }
+    f.fc.update(cx, |c, cx| {
+        c.transfers.conflicts.remove(0);
+        cx.notify();
+    });
+    assert_eq!(bounds(button(0), cx).top(), top, "from its start");
 }
 
 child!(

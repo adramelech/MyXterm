@@ -69,7 +69,8 @@ fn log_to_files_cols(cfg: Config, cols: u16, chunks: &[&[u8]]) -> Vec<(PathBuf, 
     let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
         .expect("template")
         .with(cfg.if_exists, cfg.resume.clone());
-    let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     logger.set_columns(cols);
     let mut tap = logger.tap();
     let (first, _) = wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
@@ -388,7 +389,8 @@ fn files_are_private_and_never_follow_a_planted_link() {
     let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
         .expect("template")
         .with(cfg.if_exists, cfg.resume.clone());
-    let _logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let _logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     let (e, _) = wait_for(&rx, |e| {
         matches!(e, Event::Failed(_) | Event::Opened { .. })
     });
@@ -419,7 +421,8 @@ fn windows_refuses_to_remove_an_open_log_or_its_folder() {
     let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
         .expect("template")
         .with(cfg.if_exists, cfg.resume.clone());
-    let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     let mut tap = logger.tap();
     let (e, _) = wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
     let Event::Opened { path, .. } = e else {
@@ -466,7 +469,8 @@ fn a_removed_folder_mid_session_is_a_loud_failure() {
     let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
         .expect("template")
         .with(cfg.if_exists, cfg.resume.clone());
-    let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     let mut tap = logger.tap();
     wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
     tap.observe(b"before\r\n");
@@ -514,7 +518,8 @@ fn a_folder_without_write_permission_is_reported() {
     let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
         .expect("template")
         .with(cfg.if_exists, cfg.resume.clone());
-    let _logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let _logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     let (e, _) = wait_for(&rx, |e| {
         matches!(e, Event::Failed(_) | Event::Opened { .. })
     });
@@ -605,7 +610,8 @@ fn disk_full_is_reported_once_locks_input_and_retry_resumes() {
         ..config(Path::new("unused"), Format::Raw)
     };
     let (on, rx) = events();
-    let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     let mut tap = logger.tap();
     wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
     let line = [b'x'; 99];
@@ -664,7 +670,8 @@ fn a_stalled_disk_never_blocks_the_producer_and_the_gap_is_loud() {
         ..config(Path::new("unused"), Format::Raw)
     };
     let (on, rx) = events();
-    let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     let mut tap = logger.tap();
     wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
     let chunk = vec![b'y'; BUF_CAP];
@@ -704,6 +711,7 @@ fn stopping_writes_what_was_already_received_and_reports_the_total() {
     let logger = start_with(
         Box::new(opener),
         &config(Path::new("u"), Format::Plain),
+        None,
         on,
         String::new(),
     )
@@ -881,6 +889,7 @@ fn two_appending_loggers_never_share_a_file() {
                 .with(cfg.if_exists, None),
         ),
         &cfg,
+        None,
         on_a,
         String::new(),
     )
@@ -897,6 +906,7 @@ fn two_appending_loggers_never_share_a_file() {
                 .with(cfg.if_exists, None),
         ),
         &cfg,
+        None,
         on_b,
         String::new(),
     )
@@ -968,7 +978,7 @@ fn append_refuses_links_hard_links_shared_files_and_fifos() {
         let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
             .expect("t")
             .with(cfg.if_exists, None);
-        let _l = start_with(Box::new(opener), &cfg, on, String::new()).expect("start");
+        let _l = start_with(Box::new(opener), &cfg, None, on, String::new()).expect("start");
         let (e, _) = wait_for(&rx, |e| {
             matches!(e, Event::Failed(_) | Event::Opened { .. })
         });
@@ -1008,7 +1018,7 @@ fn appending_to_a_file_others_can_read_says_so_once_and_keeps_its_mode() {
     let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
         .expect("t")
         .with(cfg.if_exists, None);
-    let l = start_with(Box::new(opener), &cfg, on, String::new()).expect("start");
+    let l = start_with(Box::new(opener), &cfg, None, on, String::new()).expect("start");
     let (e, _) = wait_for(&rx, |e| matches!(e, Event::Note(_)));
     let Event::Note(m) = e else { unreachable!() };
     assert!(m.contains("can be read by other users"), "{m}");
@@ -1027,7 +1037,8 @@ fn close_waits_until_a_flood_is_on_disk() {
     let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
         .expect("template")
         .with(cfg.if_exists, cfg.resume.clone());
-    let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     let mut tap = logger.tap();
     let (first, _) = wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
     let Event::Opened { path } = first else {
@@ -1061,7 +1072,8 @@ fn close_writes_the_partial_line_and_the_footer() {
     let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
         .expect("template")
         .with(cfg.if_exists, cfg.resume.clone());
-    let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let logger =
+        start_with(Box::new(opener), &cfg, None, on, header_label(&names())).expect("start");
     let mut tap = logger.tap();
     let (first, _) = wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
     let Event::Opened { path } = first else {

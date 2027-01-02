@@ -25,14 +25,17 @@ pub(crate) trait HandsOut: Served {
 }
 
 fn choose<V: HandsOut>(v: &mut V, cx: &mut Context<V>) {
-    let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-        files: false,
-        directories: true,
-        multiple: false,
-        prompt: Some(gpui::SharedString::new_static(tr!(
-            "Choose the folder to hand out"
-        ))),
-    });
+    let rx = crate::system_dialog::open_paths(
+        gpui::PathPromptOptions {
+            files: false,
+            directories: true,
+            multiple: false,
+            prompt: Some(gpui::SharedString::new_static(tr!(
+                "Choose the folder to hand out"
+            ))),
+        },
+        cx,
+    );
     let task = cx.spawn(async move |this, cx| {
         let Ok(Ok(Some(paths))) = rx.await else {
             return;

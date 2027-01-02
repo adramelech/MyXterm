@@ -99,6 +99,10 @@ pub struct ServerOpts {
     pub second_host_key: Option<PrivateKey>,
     /// End the connection instead of answering a password.
     pub hang_up_on_password: bool,
+    /// Take this long to answer a password, as a slow directory or a fail delay does.
+    pub password_answer_after: Option<Duration>,
+    /// The right keyboard-interactive answers are only the first factor: `password` must follow.
+    pub kbd_then_password: bool,
     /// What an account made for files gets for a shell; exec requests go the same way.
     pub no_shell: Option<NoShell>,
 }
@@ -371,6 +375,7 @@ impl server::Handler for Handler {
 
     async fn auth_password(&mut self, user: &str, password: &str) -> Result<Auth, Self::Error> {
         if self.opts.hang_up_on_password {
+            self.log("auth:password:hung-up");
             return Err(russh::Error::Disconnect);
         }
         let ok = self.opts.password.as_deref() == Some(password);
@@ -378,6 +383,9 @@ impl server::Handler for Handler {
             "auth:password:{user}:{}",
             if ok { "ok" } else { "bad" }
         ));
+        if let Some(wait) = self.opts.password_answer_after {
+            tokio::time::sleep(wait).await;
+        }
         Ok(if ok { Auth::Accept } else { self.reject() })
     }
 
@@ -485,6 +493,14 @@ impl server::Handler for Handler {
                 self.log(format!("kbd:round{}:ok", self.kbd_round));
                 self.kbd_round += 1;
                 if self.kbd_round == self.opts.kbd_rounds.len() {
+                    if self.opts.kbd_then_password {
+                        return Ok(Auth::Reject {
+                            proceed_with_methods: Some(MethodSet::from(
+                                &[MethodKind::Password][..],
+                            )),
+                            partial_success: true,
+                        });
+                    }
                     Ok(Auth::Accept)
                 } else {
                     Ok(self.kbd_prompt())

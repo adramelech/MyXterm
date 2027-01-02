@@ -1,0 +1,10 @@
+[package]
+name = "myxterm-app-lock"
+version = "0.1.0"
+publish = false
+description = "MyXterm: when the app is locked and when it may open again (APP-110): no window, no system call, no clock of its own"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]

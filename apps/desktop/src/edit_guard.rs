@@ -17,6 +17,17 @@ pub(super) enum GuardThen {
     /// The tabs (by key).
     Close(Vec<u64>),
     Pane(Entity<TerminalView>),
+    /// Copies stay for the next start by themselves: only texts are asked about.
+    Restart(settings_restart::RestartFor),
+}
+
+/// What ends, for the title of the card.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Ends {
+    Tabs,
+    App,
+    /// And comes back.
+    Restarts,
 }
 
 /// At most this many file lines on the card; the rest are counted.
@@ -28,6 +39,8 @@ pub(super) struct EditsGuard {
     /// "name: /path on host", one per changed copy.
     lines: Vec<String>,
     count: usize,
+    /// Not copies but unsaved texts of editor tabs (EDIT-001), by tab: they can't be kept.
+    texts: Vec<(u64, myxterm_editor::TextId)>,
     prod: bool,
     /// How many are copies of files opened as root (SFTP-101): none of those is kept. With nothing else there is no
     /// second button.
@@ -47,7 +60,7 @@ impl EditsGuard {
     }
 
     fn keeps(&self) -> bool {
-        self.as_root < self.count
+        self.texts.is_empty() && self.as_root < self.count
     }
 
     /// Whether button `i` deletes a changed copy: on PROD it then needs a second press.
@@ -67,6 +80,10 @@ impl EditsGuard {
 impl EditsGuard {
     pub(super) fn at_for_test(&self) -> (usize, usize) {
         (self.selected, self.as_root)
+    }
+
+    pub(super) fn lines_for_test(&self) -> &[String] {
+        &self.lines
     }
 }
 
@@ -119,6 +136,41 @@ pub(super) fn guard_text(quit: bool, count: usize) -> (String, String, String, S
     (title, body.to_string(), keep, discard)
 }
 
+/// The same for texts of editor tabs that were not saved.
+pub(super) fn text_guard_text(ends: Ends, count: usize) -> (String, String, String, String) {
+    let title = match ends {
+        Ends::Restarts => trn!(
+            safety,
+            n = count,
+            one = "Restart with {n} file not saved?",
+            other = "Restart with {n} files not saved?"
+        ),
+        Ends::App => trn!(
+            safety,
+            n = count,
+            one = "Quit with {n} file not saved?",
+            other = "Quit with {n} files not saved?"
+        ),
+        Ends::Tabs => trn!(
+            safety,
+            n = count,
+            one = "Close with {n} file not saved?",
+            other = "Close with {n} files not saved?"
+        ),
+    };
+    let body = tr!(
+        safety,
+        "What you changed is only in the editor tab. To save it, press Cancel and save there:"
+    );
+    let discard = trn!(
+        safety,
+        n = count,
+        one = "Discard changes in {n} file",
+        other = "Discard changes in {n} files"
+    );
+    (title, body.into(), String::new(), discard)
+}
+
 /// The two fields of one "another editor for some file types" row in Settings (issue #437).
 pub(super) struct EditRuleRow {
     types: Entity<TextInput>,
@@ -150,6 +202,9 @@ impl Workspace {
                     .flat_map(|p| conns_in(p, cx))
                     .collect(),
                 Some(Tab::Commander(v)) if pane.is_none() => vec![v.read(cx).connection().clone()],
+                Some(Tab::Editor(v)) if pane.is_none() => {
+                    v.read(cx).connection().cloned().into_iter().collect()
+                }
                 _ => Vec::new(),
             };
             for c in found {
@@ -183,6 +238,9 @@ impl Workspace {
                         .collect(),
                     Some(Tab::Commander(v)) if pane.is_some() || !tabs.contains(&i) => {
                         vec![v.read(cx).connection().clone()]
+                    }
+                    Some(Tab::Editor(v)) if pane.is_some() || !tabs.contains(&i) => {
+                        v.read(cx).connection().cloned().into_iter().collect()
                     }
                     _ => Vec::new(),
                 }
@@ -229,12 +287,16 @@ impl Workspace {
                 let stays = |i: &usize| pane.is_some() || !tabs.contains(i);
                 for (_, t) in self.tabs.iter().enumerate().filter(|(i, _)| stays(i)) {
                     if let Tab::Commander(v) = t
-                        && v.read(cx).connection() == &c
+                        && v.read(cx).uses(&c)
                     {
                         work.commanders.push(v.read(cx).title());
                     }
                 }
             }
+            // Copies into other servers that read from this one (SFTP-112).
+            work.transfers += (self.all_file_conns(cx).iter())
+                .map(|o| o.read(cx).reads_from(c.entity_id()))
+                .sum::<usize>();
             // A files-only tab's own connection is counted by itself (`files_work_of`): other words say what becomes of it.
             let owned = self.tabs.iter().any(|t| {
                 matches!(t, Tab::Commander(v) if v.read(cx).owns_connection() && v.read(cx).connection() == &c)
@@ -285,8 +347,12 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        if std::mem::take(&mut self.edits_guard_passed) || self.edits_guard.is_some() {
-            return self.edits_guard.is_some();
+        let passed = std::mem::take(&mut self.edits_guard_passed);
+        if self.edits_guard.is_some() || self.texts_guard(&then, window, cx) {
+            return true;
+        }
+        if passed {
+            return false;
         }
         let conns = match &then {
             GuardThen::Quit { .. } => self.all_file_conns(cx),
@@ -303,6 +369,7 @@ impl Workspace {
                     None => Vec::new(),
                 }
             }
+            GuardThen::Restart(_) => Vec::new(),
         };
         let mut lines = Vec::new();
         let mut count = 0;
@@ -330,23 +397,89 @@ impl Workspace {
         if count == 0 {
             return false;
         }
-        let focus = cx.focus_handle();
-        window.focus(&focus, cx);
-        self.menu = None;
-        let win = self.strips[self.strip_in(window)].win;
         self.edits_guard = Some(EditsGuard {
-            win,
+            win: self.strips[self.strip_in(window)].win,
             conns,
             then,
             lines,
             count,
+            texts: Vec::new(),
             prod,
             as_root,
             selected: 0,
             armed: false,
-            focus,
+            focus: cx.focus_handle(),
         });
+        self.guard_opens(window, cx);
+        true
+    }
+
+    pub(super) fn unsaved_texts(&self, cx: &App) -> usize {
+        let unsaved = |t: &&Tab| matches!(t, Tab::Editor(v) if v.read(cx).unsaved());
+        self.tabs.iter().filter(unsaved).count()
+    }
+
+    fn guard_opens(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(g) = &self.edits_guard {
+            window.focus(&g.focus, cx);
+        }
+        self.menu = None;
         cx.notify();
+    }
+
+    /// The same for unsaved texts of the editor tabs that would close. They come first, on a card of their own: what
+    /// saves them is another place than for copies.
+    pub(super) fn texts_guard(
+        &mut self,
+        then: &GuardThen,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let (then, tabs) = match then {
+            GuardThen::Quit { window_close } => (
+                GuardThen::Quit {
+                    window_close: *window_close,
+                },
+                (0..self.tabs.len()).collect(),
+            ),
+            GuardThen::Restart(what) => (GuardThen::Restart(*what), (0..self.tabs.len()).collect()),
+            GuardThen::Close(keys) => (GuardThen::Close(keys.clone()), self.indices_of(keys)),
+            // No editor is in a pane.
+            GuardThen::Pane(_) => return false,
+        };
+        let (mut texts, mut lines, mut prod) = (Vec::new(), Vec::new(), false);
+        for i in tabs {
+            let Tab::Editor(v) = &self.tabs[i] else {
+                continue;
+            };
+            let Some(text) = v.update(cx, |v, cx| v.unsaved_text(cx)) else {
+                continue;
+            };
+            let text = (self.tabs[i].key(), text);
+            if !self.texts_dropped.contains(&text) {
+                let v = v.read(cx);
+                texts.push(text);
+                lines.push(v.named(cx));
+                prod |= v.is_prod(cx);
+            }
+        }
+        if texts.is_empty() {
+            return false;
+        }
+        self.edits_guard = Some(EditsGuard {
+            win: self.strips[self.strip_in(window)].win,
+            conns: Vec::new(),
+            then,
+            lines,
+            count: texts.len(),
+            texts,
+            prod,
+            as_root: 0,
+            selected: 0,
+            armed: false,
+            focus: cx.focus_handle(),
+        });
+        self.guard_opens(window, cx);
         true
     }
 
@@ -359,6 +492,7 @@ impl Workspace {
         }
         if i == 0 {
             self.edits_guard = None;
+            self.texts_dropped.clear();
             self.activate(self.active_in(window), window, cx);
             cx.notify();
             return;
@@ -380,7 +514,9 @@ impl Workspace {
                 }
             });
         }
-        self.edits_guard_passed = true;
+        // A card about texts agrees to those only: the copies are asked about next.
+        self.edits_guard_passed = g.texts.is_empty();
+        self.texts_dropped.extend(g.texts);
         match g.then {
             GuardThen::Quit { window_close } => self.quit_goes_on(window_close, window, cx),
             GuardThen::Close(keys) => {
@@ -388,8 +524,12 @@ impl Workspace {
                 self.request_close(tabs, window, cx);
             }
             GuardThen::Pane(v) => self.request_close_pane(v, window, cx),
+            GuardThen::Restart(what) => self.restart_now(what, window, cx),
         }
         self.edits_guard_passed = false;
+        if self.edits_guard.is_none() {
+            self.texts_dropped.clear();
+        }
         cx.notify();
     }
 
@@ -560,6 +700,21 @@ impl Workspace {
             None => {
                 self.banner = Some(
                     tr!("Edit in local editor works on the file selected in the Files panel of an SSH tab: open Files and select a file.")
+                        .into(),
+                );
+                cx.notify();
+            }
+        }
+    }
+
+    /// The command box's "Edit selected file in a tab".
+    pub(super) fn edit_in_tab(&mut self, s: usize, cx: &mut Context<Self>) {
+        let panel = self.dock_pane(s, cx).and_then(|p| p.files.clone());
+        match panel {
+            Some(p) => FilesPanel::shown(&p, cx).update(cx, |p, cx| p.edit_in_tab(cx)),
+            None => {
+                self.banner = Some(
+                    tr!("Select a file in the Files panel of an SSH tab first: it opens in a tab of its own.")
                         .into(),
                 );
                 cx.notify();
@@ -954,14 +1109,18 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement> {
         let g = self.edits_guard.as_ref().filter(|g| g.win == win)?;
-        let quit = matches!(
-            g.then,
+        let ends = match g.then {
             GuardThen::Quit {
-                window_close: false
-            }
-        );
+                window_close: false,
+            } => Ends::App,
+            GuardThen::Restart(_) => Ends::Restarts,
+            _ => Ends::Tabs,
+        };
         let m = myxterm_l10n::modal(|| {
-            let (title, body, keep, discard) = guard_text(quit, g.count);
+            let (title, body, keep, discard) = match g.texts.is_empty() {
+                true => guard_text(ends != Ends::Tabs, g.count),
+                false => text_guard_text(ends, g.count),
+            };
             let again = |i: usize, label: String| {
                 if g.armed && g.selected == i {
                     tr!(safety, "Press again: {discard}", discard = label)
@@ -1097,7 +1256,13 @@ impl Workspace {
                         .when_some(original, |d, (otitle, obody, okeep, odiscard)| {
                             d.child(crate::lang::original_block(
                                 Some(otitle),
-                                vec![obody, format!("{okeep} · {odiscard}")],
+                                vec![
+                                    obody,
+                                    match okeep.is_empty() {
+                                        true => odiscard,
+                                        false => format!("{okeep} · {odiscard}"),
+                                    },
+                                ],
                             ))
                         })
                         .child(

@@ -149,7 +149,7 @@ impl RelayTunnel {
         err_delay: Duration,
     ) -> std::io::Result<RelayTunnel> {
         let StdioChild {
-            stdin,
+            mut stdin,
             stdout,
             stderr,
             guard,
@@ -183,7 +183,7 @@ impl RelayTunnel {
                 std::thread::Builder::new()
                     .name("vnc-ssh-in".into())
                     .spawn(move || {
-                        let _ = s.relay.pump_in(&stdin);
+                        let _ = s.relay.pump_in(&mut stdin);
                         drop(stdin);
                         set(&s.in_done);
                     })?;

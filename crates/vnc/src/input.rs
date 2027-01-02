@@ -449,6 +449,11 @@ impl Mouse {
         out
     }
 
+    /// A button is down.
+    pub fn held(&self) -> bool {
+        self.buttons != 0
+    }
+
     /// Focus left the pane: the buttons are up (the helper's `ReleaseAll` releases them on the server).
     pub fn release_all(&mut self) {
         self.buttons = 0;

@@ -13,7 +13,7 @@ type Answer = futures::channel::oneshot::Receiver<gpui::Result<Option<Vec<PathBu
 /// macOS's panel for something the app will need again after a restart.
 #[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
 pub(crate) fn pick(options: PathPromptOptions, cx: &mut App) -> Answer {
-    cx.prompt_for_paths(options)
+    crate::system_dialog::open_paths(options, cx)
 }
 
 /// How many picks are remembered.
@@ -53,7 +53,7 @@ mod store {
     }
 
     pub(crate) fn pick(options: PathPromptOptions, cx: &mut App) -> Answer {
-        let rx = cx.prompt_for_paths(options);
+        let rx = crate::system_dialog::open_paths(options, cx);
         let (tell, told) = futures::channel::oneshot::channel();
         cx.spawn(async move |cx| {
             let Ok(answer) = rx.await else { return };
@@ -159,11 +159,12 @@ mod tests {
             ("backup_page.rs", 1),     // restore from a backup file
             ("edition_sheet.rs", 1),   // server keys from a file
             ("env_labels_page.rs", 1), // import of labels
-            ("files_panel.rs", 2),     // uploads
+            ("files_panel.rs", 3),     // uploads, and a file to compare with once
             ("import_view.rs", 1),     // sessions of another program
             ("moba_passwords.rs", 1),  // the same
             ("own_icons.rs", 1),       // an icon: MyXterm keeps a copy
             ("rdp_view.rs", 1),        // files for the remote computer
+            ("recordings_view.rs", 1), // a recording: MyXterm keeps a copy
             ("servers_parts.rs", 1),   // the folder of a file server, asked for at every start
             ("web_tab.rs", 1),         // an upload in a web page
             ("zmodem_card.rs", 1),     // files to send
@@ -178,7 +179,7 @@ mod tests {
             let Ok(text) = std::fs::read_to_string(&p) else {
                 continue;
             };
-            let n = text.matches("= cx.prompt_for_paths(").count();
+            let n = (text.matches("= crate::system_dialog::open_paths(")).count();
             if n > 0 {
                 found.push((name, n));
             }

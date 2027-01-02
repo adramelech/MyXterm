@@ -29,11 +29,13 @@ pub(crate) fn privacy() -> &'static str {
 }
 
 /// Commands that need another program, or that the App Store does itself.
-const NOT_IN_STORE: [&str; 10] = [
+const NOT_IN_STORE: [&str; 11] = [
     "a-local",
     "a-external-tools",
     "a-desktop-shortcut",
     "a-folder-menu",
+    // The sandbox changes no choice of the system.
+    "a-link-programs",
     "a-drop-terminal",
     "a-xquartz",
     "a-updates",

@@ -43,7 +43,7 @@ or an address from last year, with a signature that was right at the time. The f
 
 | Shared | Only when you tick it, each time | Never |
 |---|---|---|
-| Name, folder, type (SSH, Mosh, Telnet, RDP, VNC, web), host, port, jump hosts, environment, the PROD mark, web address, terminal type, keep-alive, connect timeout | User name, notes, what stands after `?` in a web address | Passwords, keys, one-time codes, start commands, proxy commands, environment variables, port forwards, agent and X11 forwarding, shared RDP folders, looks, session logs, notes for AI agents |
+| Name, folder, type (SSH, Mosh, Telnet, RDP, VNC, web), host, port, jump hosts, environment, the PROD mark, web address, terminal type, keep-alive, connect timeout | User name, notes, what stands after `?` in a web address | Passwords, keys, one-time codes, start commands, proxy commands, environment variables, port forwards, agent and X11 forwarding, shared RDP folders, the shared VNC clipboard, looks, session logs, notes for AI agents |
 
 Notes that look as if they held a password stay on your computer even when you tick them. Don't rely on that: read them first.
 
