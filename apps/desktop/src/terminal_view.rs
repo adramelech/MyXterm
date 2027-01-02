@@ -12152,7 +12152,9 @@ mod type_ahead_tests {
         let mut t = crate::connect::parse("ops@127.0.0.1").expect("target");
         t.options.set_x11_mode(X11Forward::Untrusted);
         t.options.engine = Some(myxterm_sessions::Engine::Builtin);
-        assert!(initial_notes(&Identity::Ssh(t)).is_empty());
+        let notes = initial_notes(&Identity::Ssh(t));
+        // The App Store edition has a note of its own about X11 here.
+        assert!(notes.iter().all(|n| n.text != note.text));
     }
 
     /// BUILTIN_REMOTE_CMD_R1 M2: the pane names the command that runs instead of the login shell, and the note is a
