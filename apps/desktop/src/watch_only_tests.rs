@@ -166,9 +166,9 @@ fn the_ways_are_all_listed() {
     found.dedup();
     let known = [
         "focus_report.rs tell_focus write(",
-        "root_password.rs root_answer write_secret(",
         // Input the pane took before a long gap; needs a yes, and a lock refuses that (`late_input_asks_the_lock`).
         "mosh_late.rs send_mosh_late send_late(",
+        "root_password.rs root_answer write_secret(",
         "slow_paste.rs paste_now paste(",
         "slow_paste.rs slow_step offer(",
         "slow_paste.rs stop_slow write(",
