@@ -1,0 +1,27 @@
+# A test on a branch of its own, never merged: .github/winget-move/move.ps1.
+name: winget-move
+on:
+  push:
+    branches: [try/winget-move]
+permissions: {}
+jobs:
+  move:
+    name: ${{ matrix.scenario }} (${{ matrix.new }})
+    runs-on: windows-2025
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        new: [msi109]
+        scenario: [upgrade, upgrade-uninstall-previous, install-over, uninstall-install, uninstall-preserve, copy-first]
+        include:
+          - { new: msi101, scenario: upgrade }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/winget-move
+      - shell: pwsh
+        run: ./.github/winget-move/move.ps1 -Scenario ${{ matrix.scenario }} -New ${{ matrix.new }}
