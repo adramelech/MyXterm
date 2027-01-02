@@ -56,6 +56,8 @@ were, in the system's keychain.
 - Behind the card goes on what you started or allowed before: sound and the shared clipboard of a remote desktop, copying to
   the clipboard by a host you allowed that, AI agents within what you granted them, recordings and logs. Requests of agents
   that need your answer wait.
+- A server to which your SSH agent is forwarded gets nothing from it while MyXterm is locked, also if you had allowed it
+  before (with MyXterm's own SSH engine; the system's `ssh` forwards the agent by itself). The monitor and the board ask no host.
 - The Dock and the taskbar show MyXterm's icon instead of a small picture of a locked window. On Linux some desktops
   show the last picture of a minimized window for a moment, until it draws again.
 

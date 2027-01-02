@@ -2589,6 +2589,25 @@ impl VncView {
         }
     }
 
+    /// MyXterm was locked: what is held down goes up on the desktop now, not with the next key that reaches the tab.
+    pub(crate) fn let_go_for_lock(&mut self, cx: &mut Context<Self>) {
+        self.release_keyboard(cx);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn has_keyboard_for_test(
+        &mut self,
+        take: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if take {
+            self.phase = Phase::Connected;
+            self.capture(window, cx);
+        }
+        self.captured
+    }
+
     fn release_keyboard(&mut self, cx: &mut Context<Self>) {
         self.armed = None;
         self.marked = None;

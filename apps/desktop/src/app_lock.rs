@@ -782,12 +782,21 @@ impl Workspace {
         // SSH-017: a server gets nothing from the forwarded agent meanwhile.
         myxterm_sshterm::agent_use::set_locked(true);
         for t in &self.tabs {
-            if let Tab::Rdp(v) = t {
-                let v = v.downgrade();
-                // Not from inside an update of the desktop itself.
-                cx.defer(move |cx| {
-                    let _ = v.update(cx, |v, cx| v.let_go_for_lock(cx));
-                });
+            // Not from inside an update of the desktop itself.
+            match t {
+                Tab::Rdp(v) => {
+                    let v = v.downgrade();
+                    cx.defer(move |cx| {
+                        let _ = v.update(cx, |v, cx| v.let_go_for_lock(cx));
+                    });
+                }
+                Tab::Vnc(v) => {
+                    let v = v.downgrade();
+                    cx.defer(move |cx| {
+                        let _ = v.update(cx, |v, cx| v.let_go_for_lock(cx));
+                    });
+                }
+                _ => {}
             }
         }
         // Nobody sees figures now: no host is asked for them (MON-001, MON-002). The next picture after it goes on.
@@ -1278,4 +1287,4 @@ impl Workspace {
 
 #[cfg(test)]
 #[path = "app_lock_tests.rs"]
-mod tests;
+pub(super) mod tests;
