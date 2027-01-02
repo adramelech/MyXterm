@@ -848,7 +848,7 @@ pub fn open_duplicate(
 /// `prod`: the tab is PROD, whatever the session says now. `by`: who is there: `None` = nobody
 /// (a tunnel's automatic attempt), and the broker asks no question; else what a password manager may be asked on.
 #[allow(clippy::type_complexity)]
-fn sign_in_parts(
+pub(crate) fn sign_in_parts(
     target: &SshTarget,
     entry: Option<&Entry>,
     sessions: &[Entry],

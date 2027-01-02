@@ -869,7 +869,7 @@ fn whatever_resolves_a_session_refuses_one_that_asks() {
     }
     let new = |k| with(k, Ask::New);
     assert!(connect::from_entry(&new(Kind::Ssh)).is_err());
-    assert!(connect::mosh_session(&new(Kind::Mosh)).is_err());
+    assert!(crate::mosh_tab::identity(&new(Kind::Mosh)).is_err());
     assert!(crate::remote_desktop::target(&new(Kind::Rdp)).is_err());
     assert!(crate::remote_desktop::target(&new(Kind::Vnc)).is_err());
     assert!(crate::web_session::ready(&new(Kind::Web)).is_err());

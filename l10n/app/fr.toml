@@ -1677,11 +1677,6 @@ src = "Copy this text"
 tgt = "Copier ce texte"
 draft = "machine"
 
-[msg.0ab1bb44609136b4]
-src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
-tgt = "« {name} » utilise Mosh, un programme séparé que l’édition App Store ne peut pas lancer. Une session SSH vers le même hôte fonctionne."
-draft = "machine"
-
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -1782,6 +1777,11 @@ draft = "machine"
 [msg.0b934e5a8dd14f08]
 src = "Couldn't save the session: {e}"
 tgt = "Impossible d’enregistrer la session : {e}"
+draft = "machine"
+
+[msg.0b9a344c1c4fe003]
+src = "The host's answer isn't that of a mosh-server."
+tgt = "La réponse de l'hôte n'est pas celle d'un mosh-server."
 draft = "machine"
 
 [msg.0bacbed3c22ef06e]
@@ -2658,6 +2658,12 @@ src = "Files and folders"
 tgt = "Fichiers et dossiers"
 draft = "machine"
 
+[msg.122a31cec2ee0f6b]
+ctx = "Mosh: the host doesn't answer"
+src = "Keys aren't taken."
+tgt = "Les touches ne sont pas prises en compte."
+draft = "machine"
+
 [msg.122bfe66c04854c4]
 ctx = "session tree menu"
 src = "Runbook…"
@@ -2929,6 +2935,11 @@ tgt_many = "Partage {n} de dossiers"
 tgt_other = "Partage {n} dossiers"
 draft = "machine"
 
+[msg.13fa44cdc58b63bd]
+src = "mosh-server ended without saying why."
+tgt = "mosh-server s'est arrêté sans dire pourquoi."
+draft = "machine"
+
 [msg.140624db8e23eb7d]
 src = "Open {n}"
 tgt = "Ouvrir {n}"
@@ -2974,6 +2985,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "port"
 tgt = "port"
+draft = "machine"
+
+[msg.147fc1fe4dbdec5d]
+src = "Agents can't use Mosh sessions: MyXterm doesn't record their host keys for agents yet. Use an SSH session to the same host."
+tgt = "Les agents ne peuvent pas utiliser les sessions Mosh : MyXterm n'enregistre pas encore leurs clés d'hôte pour les agents. Utilisez une session SSH vers le même hôte."
 draft = "machine"
 
 [msg.148406267623a66a]
@@ -3050,6 +3066,12 @@ draft = "machine"
 [msg.14f57ed69ddb5e2f]
 src = "Import Xshell sessions (.xsh or Sessions folder)"
 tgt = "Importer des sessions Xshell (.xsh ou dossier Sessions)"
+draft = "machine"
+
+[msg.14f6a04cf47f7a0b]
+ctx = "Mosh: a paste is still going out"
+src = "Keys aren't taken. Esc stops it."
+tgt = "Les touches ne sont pas prises en compte. Échap l'arrête."
 draft = "machine"
 
 [msg.150741a5e806ec1d]
@@ -5750,6 +5772,11 @@ src = "Copy mode"
 tgt = "Mode copie"
 draft = "machine"
 
+[msg.2605693cc07f0a9b]
+src = "mosh-server needs a UTF-8 locale on the host: {said}"
+tgt = "mosh-server a besoin d'une locale UTF-8 sur l'hôte : {said}"
+draft = "machine"
+
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "{n} plus anciens non affichés"
@@ -5792,6 +5819,12 @@ draft = "machine"
 [msg.2679c9fde1b2e5e5]
 src = "New passphrase…"
 tgt = "Nouvelle phrase secrète…"
+draft = "machine"
+
+[msg.26856e6bba0b163d]
+ctx = "tooltip of the identity strip"
+src = "Mosh over UDP to {address} port {port}"
+tgt = "Mosh sur UDP vers {address}, port {port}"
 draft = "machine"
 
 [msg.2689f4cac126f7c2]
@@ -5904,6 +5937,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Upload"
 tgt = "Téléverser"
+draft = "machine"
+
+[msg.277033d3e4789f25]
+src = "the host's firewall must let them in"
+tgt = "le pare-feu de l'hôte doit les laisser entrer"
 draft = "machine"
 
 [msg.2770844cca808dc8]
@@ -7313,6 +7351,11 @@ src = "Restarting “{name}”…"
 tgt = "Redémarrage de « {name} »…"
 draft = "machine"
 
+[msg.30aaabe4863604d6]
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+tgt = "SSH, fichiers, RDP, VNC et tunnels sont tous là. Les apps de l'App Store s'exécutent dans le bac à sable d'Apple ; quelques fonctions qui ont besoin de tout le Mac manquent donc dans cette édition : le terminal local, les fenêtres X11 et vos propres programmes externes. MyXterm depuis notre site web les a aussi. Les deux sont gratuits."
+draft = "machine"
+
 [msg.30b2c19c772c06f6]
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
@@ -7354,6 +7397,11 @@ draft = "machine"
 [msg.30f1d35ba7c6bd1e]
 src = "Still open: its files were being copied or edited"
 tgt = "Toujours ouvert : ses fichiers étaient en cours de copie ou de modification"
+draft = "machine"
+
+[msg.3104415aacf83758]
+src = "Close tab"
+tgt = "Fermer l'onglet"
 draft = "machine"
 
 [msg.3110ac67912440d5]
@@ -8670,6 +8718,11 @@ src = "Hide Sessions"
 tgt = "Masquer Sessions"
 draft = "machine"
 
+[msg.3a693a8489ba731f]
+src = "Mosh sends the screen, not all output, so a log or recording would have gaps. Use SSH for that."
+tgt = "Mosh envoie l'écran, pas toute la sortie ; un journal ou un enregistrement aurait donc des trous. Utilisez SSH pour cela."
+draft = "machine"
+
 [msg.3a78cadcecec7621]
 src = """Couldn't open "{name}": {m}"""
 tgt = "Impossible d’ouvrir « {name} » : {m}"
@@ -8893,6 +8946,11 @@ draft = "machine"
 ctx = "commander"
 src = "This computer"
 tgt = "Cet ordinateur"
+draft = "machine"
+
+[msg.3c4372ca89ae8ac1]
+src = "The connection is back. Input you typed {time} ago ({n} bytes) didn't arrive. It is sent only if you say so."
+tgt = "La connexion est revenue. Ce que vous avez saisi il y a {time} ({n} octets) n'est pas arrivé. Ce n'est envoyé que si vous le demandez."
 draft = "machine"
 
 [msg.3c46cef7da70ae11]
@@ -10349,6 +10407,11 @@ src = "a saved proxy password"
 tgt = "un mot de passe de proxy enregistré"
 draft = "machine"
 
+[msg.45aace9a93ec0f36]
+src = "Paste cut off: {sent} of {of} bytes went out, the rest was dropped."
+tgt = "Collage interrompu : {sent} octets sur {of} sont partis, le reste a été abandonné."
+draft = "machine"
+
 [msg.45af17930ba492fc]
 src = "The terminal's colours, separate from the app's theme. Automatic follows the theme. Session and production markings keep their colours whatever you choose."
 tgt = "Les couleurs du terminal, distinctes du thème de l’app. Automatique suit le thème. Les marquages de session et de production conservent leurs couleurs quel que soit votre choix."
@@ -10669,6 +10732,11 @@ draft = "machine"
 [msg.475f419324eb3d61]
 src = "system default"
 tgt = "valeur par défaut du système"
+draft = "machine"
+
+[msg.47642ba1a0805193]
+src = "Still sending a paste, {n} KB left."
+tgt = "Un collage est encore en cours d'envoi, il reste {n} Ko."
 draft = "machine"
 
 [msg.47717d96184d5cb3]
@@ -11008,6 +11076,11 @@ draft = "machine"
 [msg.4944b2af0d737494]
 src = "With the new place this goes off here: {what}."
 tgt = "Avec la nouvelle destination, ceci est désactivé ici : {what}."
+draft = "machine"
+
+[msg.4944dbf5847e1ebf]
+src = "only if the host doesn't find it by itself"
+tgt = "seulement si l'hôte ne le trouve pas tout seul"
 draft = "machine"
 
 [msg.494c080cc5a86f36]
@@ -13006,6 +13079,12 @@ src = "Cancel"
 tgt = "Annuler"
 draft = "machine"
 
+[msg.566b2957430425fc]
+ctx = "which Mosh client"
+src = "Built in (preview)"
+tgt = "Intégré (aperçu)"
+draft = "machine"
+
 [msg.56751bea94371b93]
 src = "Updating “{label}” in the {store}…"
 tgt = "Mise à jour de « {label} » dans {store}…"
@@ -13260,6 +13339,11 @@ draft = "machine"
 [msg.57fd8f1e05d7138f]
 src = "Speed (baud)"
 tgt = "Vitesse (bauds)"
+draft = "machine"
+
+[msg.5801c79eea182152]
+src = "Path of mosh-server"
+tgt = "Chemin de mosh-server"
 draft = "machine"
 
 [msg.58068bdc718b808e]
@@ -13957,11 +14041,6 @@ src = "user@bastion:22, user@inner   (in order)"
 tgt = "user@bastion:22, user@inner   (dans l’ordre)"
 draft = "machine"
 
-[msg.5c5afbdbb3720513]
-src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
-tgt = "SSH, fichiers, RDP, VNC et tunnels : tout est là. Les apps de l’App Store s’exécutent dans le bac à sable d’Apple ; quelques fonctions qui ont besoin de tout le Mac ne sont donc pas dans cette édition : le terminal local, Mosh, les fenêtres X11 et vos propres programmes externes. MyXterm de notre site les a aussi. Les deux sont gratuits."
-draft = "machine"
-
 [msg.5c5ba2bd4c473bf8]
 src = "shell `{path}` isn't an absolute path"
 tgt = "le shell `{path}` n’est pas un chemin absolu"
@@ -14131,6 +14210,11 @@ draft = "machine"
 [msg.5dabb715e1e06428]
 src = "Opens in another app, so it never opens by itself. ↩ opens it."
 tgt = "S’ouvre dans une autre app, donc jamais automatiquement. ↩ l’ouvre."
+draft = "machine"
+
+[msg.5dacc8addbb7eb26]
+src = "{host} can't be reached now. The shell there stays open until mosh-server gives up, after 7 days unless the host sets another time."
+tgt = "{host} est injoignable pour l'instant. Le shell y reste ouvert jusqu'à ce que mosh-server abandonne, au bout de 7 jours sauf si l'hôte fixe un autre délai."
 draft = "machine"
 
 [msg.5daeb68704d60e45]
@@ -14308,6 +14392,11 @@ draft = "machine"
 [msg.5f5e1e9d20e61fa3]
 src = "Another session with its name waits."
 tgt = "Une autre session portant son nom attend."
+draft = "machine"
+
+[msg.5f645e90d7482c8e]
+src = "UDP ports: one port or a range like 60000-61000, from 1024"
+tgt = "Ports UDP : un port ou une plage comme 60000-61000, à partir de 1024"
 draft = "machine"
 
 [msg.5f7188e2b865423e]
@@ -14623,6 +14712,11 @@ draft = "machine"
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "L’ordinateur distant a copié du texte pendant que vous ne travailliez pas dans ce volet ; il n’a donc pas été placé dans votre presse-papiers. Cliquez pour le copier."
+draft = "machine"
+
+[msg.616c6bc25669eeb3]
+src = "Not confirmed for {time}."
+tgt = "Non confirmé depuis {time}."
 draft = "machine"
 
 [msg.617d0dd46de91b16]
@@ -15300,6 +15394,11 @@ src = "This can't be undone."
 tgt = "Cette action est irréversible."
 draft = "machine"
 
+[msg.66003b8affdc8aa3]
+src = "{host} hasn't confirmed your last input. What you typed before may still arrive when the connection is back. The screen is {time} old."
+tgt = "{host} n'a pas confirmé votre dernière saisie. Ce que vous avez tapé avant peut encore arriver quand la connexion reviendra. L'écran date de {time}."
+draft = "machine"
+
 [msg.6600e17157d3b016]
 ctx = "vnc picture"
 src = "Faster (JPEG)"
@@ -15926,6 +16025,12 @@ src = "Use it"
 tgt = "L’utiliser"
 draft = "machine"
 
+[msg.6a56e7a6179c1e8b]
+ctx = "which Mosh client"
+src = "Automatic"
+tgt = "Automatique"
+draft = "machine"
+
 [msg.6a57a56be0b88596]
 src = "Change password…"
 tgt = "Modifier le mot de passe…"
@@ -15988,6 +16093,11 @@ draft = "machine"
 [msg.6aa0d7e3d67a422d]
 src = "{host}, port from your ssh config"
 tgt = "{host}, port de votre configuration SSH"
+draft = "machine"
+
+[msg.6aa7e3a893ab4e7c]
+src = "mosh-server started, but no answer came over UDP port {port}. A firewall may block it."
+tgt = "mosh-server a démarré, mais aucune réponse n'est venue sur le port UDP {port}. Un pare-feu le bloque peut-être."
 draft = "machine"
 
 [msg.6aab96da65140dee]
@@ -20031,6 +20141,11 @@ src = "not renamed to “{to}”, or not completely: {why}"
 tgt = "pas renommé en « {to} », ou pas complètement : {why}"
 draft = "machine"
 
+[msg.85460322de7b5dee]
+src = "Automatic: this computer's mosh if it is installed"
+tgt = "Automatique : le mosh de cet ordinateur s'il est installé"
+draft = "machine"
+
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ journalisation impossible : {e}"
@@ -20508,6 +20623,12 @@ src = "The server refused the password from {manager}. If it was changed there, 
 tgt = "Le serveur a refusé le mot de passe de {manager}. S’il y a été changé, récupérez-le à nouveau."
 draft = "machine"
 
+[msg.88bc56a79e64ac66]
+ctx = "a length of time"
+src = "{n} min"
+tgt = "{n} min"
+draft = "machine"
+
 [msg.88c38808467ce7cd]
 src = "keyboard, Windows key and Alt+Tab captured · {chord} releases"
 tgt = "clavier, touche Windows et Alt+Tab capturés · {chord} libère"
@@ -20691,6 +20812,11 @@ draft = "machine"
 ctx = "colour scheme kind"
 src = "Dark"
 tgt = "Sombre"
+draft = "machine"
+
+[msg.8a064a12b2914a93]
+src = "Couldn't open a UDP socket: {said}"
+tgt = "Impossible d'ouvrir un socket UDP : {said}"
 draft = "machine"
 
 [msg.8a0a3402cf7d560b]
@@ -21010,6 +21136,11 @@ draft = "machine"
 [msg.8cf864b0755ebb8d]
 src = "A copy of “{name}” is on this computer until Files as root ends."
 tgt = "Une copie de « {name} » reste sur cet ordinateur jusqu’à la fin de « Fichiers en root »."
+draft = "machine"
+
+[msg.8d04100ec929d945]
+src = "The connection is back. Input you typed {time} ago ({n} bytes) was delivered now."
+tgt = "La connexion est revenue. Ce que vous avez saisi il y a {time} ({n} octets) vient d'être remis."
 draft = "machine"
 
 [msg.8d0c452e3a7593fc]
@@ -21565,6 +21696,18 @@ tgt_many = "{n} autorisations sont suspendues : leurs profils ont changé depuis
 tgt_other = "{n} autorisations sont suspendues : leurs profils ont changé depuis qu’elles ont été accordées."
 draft = "machine"
 
+[msg.90fe72a6892c5d93]
+ctx = "a length of time"
+src = "{n} s"
+tgt = "{n} s"
+draft = "machine"
+
+[msg.90fe8ba6892c880e]
+ctx = "a length of time"
+src = "{n} h"
+tgt = "{n} h"
+draft = "machine"
+
 [msg.9103faecf4345554]
 ctx = "palette hint"
 src = "Choose"
@@ -21619,6 +21762,11 @@ draft = "machine"
 [msg.9136b23a3bd1648d]
 src = "VNC client"
 tgt = "Client VNC"
+draft = "machine"
+
+[msg.9137a0f10ddbc8fe]
+src = "mosh-server isn't installed on the host. Install the package “mosh” there, or give its path in the session."
+tgt = "mosh-server n'est pas installé sur l'hôte. Installez-y le paquet « mosh » ou indiquez son chemin dans la session."
 draft = "machine"
 
 [msg.913db2bcf2439143]
@@ -23757,6 +23905,11 @@ src = "Tab width"
 tgt = "Largeur des onglets"
 draft = "machine"
 
+[msg.9ee8edf674f191ad]
+src = "mosh-server didn't start: {said}"
+tgt = "mosh-server n'a pas démarré : {said}"
+draft = "machine"
+
 [msg.9eecc6092c2f5f24]
 src = "It can't be connected to."
 tgt = "La connexion est impossible."
@@ -23846,6 +23999,11 @@ draft = "machine"
 [msg.9f64fb35441dcc5b]
 src = "the host took too long."
 tgt = "l’hôte a mis trop de temps."
+draft = "machine"
+
+[msg.9f6c7a492f79f7f7]
+src = "path of mosh-server: a name or a full path, without quotes, backslashes or exclamation marks"
+tgt = "chemin de mosh-server : un nom ou un chemin complet, sans guillemets, barres obliques inverses ni points d'exclamation"
 draft = "machine"
 
 [msg.9f80af7e52cf2a39]
@@ -24803,6 +24961,11 @@ src = "Close"
 tgt = "Fermer"
 draft = "machine"
 
+[msg.a5a9e27f29b92ac6]
+src = "Mosh sends UDP straight to the host, and UDP can't go through a jump host or proxy."
+tgt = "Mosh envoie l'UDP directement à l'hôte, et l'UDP ne peut pas passer par un hôte de rebond ou un proxy."
+draft = "machine"
+
 [msg.a5bdb51e2a28e356]
 src = "The encrypted password file, if you made one"
 tgt = "Le fichier de mots de passe chiffré, si vous en avez créé un"
@@ -24993,6 +25156,11 @@ draft = "machine"
 [msg.a6af50df426d5eec]
 src = "Sharing stopped: the remote computer sent something unexpected. The desktop works as usual."
 tgt = "Partage arrêté : l’ordinateur distant a envoyé quelque chose d’inattendu. Le bureau fonctionne normalement."
+draft = "machine"
+
+[msg.a6b9a58e0271ffdf]
+src = "Goes on after sleep and a change of network: with this computer's mosh, or with MyXterm's own Mosh-compatible client (preview)."
+tgt = "Continue après une mise en veille ou un changement de réseau : avec le mosh de cet ordinateur ou avec le client de MyXterm compatible avec Mosh (aperçu)."
 draft = "machine"
 
 [msg.a6c0fda7497cdded]
@@ -26956,6 +27124,11 @@ src = "zoom, scale, ui size, ui scale, dpi, hidpi, bigger, larger, smaller, smal
 tgt = "zoom, échelle, taille de l’interface, échelle de l’interface, dpi, hidpi, plus grand, agrandir, réduire, petit texte, loupe, accessibilité"
 draft = "machine"
 
+[msg.b3a32c9c59a40144]
+src = "UDP ports"
+tgt = "Ports UDP"
+draft = "machine"
+
 [msg.b3af7982c3480098]
 src = "Send stored password?"
 tgt = "Envoyer le mot de passe stocké ?"
@@ -27177,6 +27350,11 @@ draft = "machine"
 [msg.b4b9153b21d38b5e]
 src = "Opened through: {way}"
 tgt = "Ouvert via : {way}"
+draft = "machine"
+
+[msg.b4bac1f501916481]
+src = "Mosh client"
+tgt = "Client Mosh"
 draft = "machine"
 
 [msg.b4bda1603a3e26b4]
@@ -27492,6 +27670,11 @@ src = "The save didn’t end properly: {path} on {host} may be part old, part ne
 tgt = "L’enregistrement ne s’est pas terminé correctement : {path} sur {host} est peut-être en partie ancien, en partie nouveau. Votre texte est toujours ici ; MyXterm vérifiera une fois reconnecté."
 draft = "machine"
 
+[msg.b68f191bbe367ea3]
+src = "last heard from {host} {time} ago."
+tgt = "dernier signe de {host} il y a {time}."
+draft = "machine"
+
 [msg.b690e98d815501fc]
 src = "Looking for fixed-width fonts…"
 tgt = "Recherche de polices à chasse fixe…"
@@ -27673,6 +27856,11 @@ src = "Move tab left"
 tgt = "Déplacer l’onglet à gauche"
 draft = "machine"
 
+[msg.b84dfaebef4b62e2]
+src = "The connection is back. {n} bytes of input weren't taken while the host didn't answer."
+tgt = "La connexion est revenue. {n} octets de saisie n'ont pas été pris en compte pendant que l'hôte ne répondait pas."
+draft = "machine"
+
 [msg.b850c38341b12709]
 src = "Reverting stops what is running"
 tgt = "Revenir en arrière arrête ce qui est en cours d’exécution"
@@ -27851,6 +28039,11 @@ src = "Add at least one SSH session."
 tgt = "Ajoutez au moins une session SSH."
 draft = "machine"
 
+[msg.b9b8d46e6a9ea702]
+src = "Mosh-compatible (preview). The session goes on after sleep and a change of network, but it ends when MyXterm closes or updates. The host needs mosh-server and an open UDP port. No local echo yet, no scrollback, no log, no files, no tunnels."
+tgt = "Compatible avec Mosh (aperçu). La session continue après une mise en veille ou un changement de réseau, mais elle se termine quand MyXterm se ferme ou se met à jour. L'hôte a besoin de mosh-server et d'un port UDP ouvert. Pas encore d'écho local, pas d'historique de défilement, pas de journal, pas de fichiers, pas de tunnels."
+draft = "machine"
+
 [msg.b9b9c2b5a530e7c1]
 src = "The server's certificate is signed with {algorithm}, which is not accepted any more."
 tgt = "Le certificat du serveur est signé avec {algorithm}, qui n’est plus accepté."
@@ -27996,6 +28189,11 @@ draft = "machine"
 ctx = "folder's login"
 src = "Save"
 tgt = "Enregistrer"
+draft = "machine"
+
+[msg.bab14c7f30cad6a8]
+src = "The last of them may not have arrived. Look at the screen before you paste again."
+tgt = "Les derniers ne sont peut-être pas arrivés. Regardez l'écran avant de coller à nouveau."
 draft = "machine"
 
 [msg.babbf523f854a6e7]
@@ -32238,6 +32436,11 @@ src = "Choose a folder first."
 tgt = "Choisissez d’abord un dossier."
 draft = "machine"
 
+[msg.d54aa7a6f8727839]
+src = "The path of mosh-server can't have quotes, backslashes or exclamation marks."
+tgt = "Le chemin de mosh-server ne peut pas contenir de guillemets, de barres obliques inverses ni de points d'exclamation."
+draft = "machine"
+
 [msg.d54fba12cc6afc3f]
 src = "The file is empty."
 tgt = "Le fichier est vide."
@@ -35022,11 +35225,6 @@ src = "Disconnect"
 tgt = "Déconnecter"
 draft = "machine"
 
-[msg.e80a15b2635e3291]
-src = "SSH that survives roaming and sleep (needs mosh on both ends)."
-tgt = "SSH qui survit à l’itinérance et à la mise en veille (nécessite mosh aux deux extrémités)."
-draft = "machine"
-
 [msg.e80be28b99e15ec8]
 src = "Stop “{name}”?"
 tgt = "Arrêter « {name} » ?"
@@ -35902,6 +36100,11 @@ draft = "machine"
 [msg.ecbea9cb7c376bd9]
 src = "Save or close the session editor first, then restart."
 tgt = "Enregistrez ou fermez d’abord l’éditeur de session, puis redémarrez."
+draft = "machine"
+
+[msg.ecc4d4ac54779db7]
+src = "Send now"
+tgt = "Envoyer maintenant"
 draft = "machine"
 
 [msg.eccefc783c1c15bc]
@@ -37281,6 +37484,11 @@ src = "The {server} server runs only with the address “This computer only” f
 tgt = "Pour l’instant, le serveur {server} ne fonctionne qu’avec l’adresse « Cet ordinateur seulement »."
 draft = "machine"
 
+[msg.f5a58c7f639136aa]
+src = "The paste stopped. Its last {n} bytes weren't sent; what was sent before may still arrive."
+tgt = "Le collage s'est arrêté. Ses {n} derniers octets n'ont pas été envoyés ; ce qui a été envoyé avant peut encore arriver."
+draft = "machine"
+
 [msg.f5b1668bdb338941]
 src = "Markdown: # for a heading, - for a list. Each line between two lines of ``` is a command that a press puts into the terminal; it never runs by itself."
 tgt = "Markdown : # pour un titre, - pour une liste. Chaque ligne entre deux lignes de ``` est une commande qu'un clic place dans le terminal ; elle ne s'exécute jamais seule."
@@ -38070,6 +38278,12 @@ draft = "machine"
 [msg.fab72a40413bd27e]
 src = "key file can't contain control characters"
 tgt = "le fichier de clé ne peut pas contenir de caractères de contrôle"
+draft = "machine"
+
+[msg.fac9cb8e4b64a0f5]
+ctx = "which Mosh client"
+src = "mosh on this computer"
+tgt = "mosh sur cet ordinateur"
 draft = "machine"
 
 [msg.fada4036b4303f73]

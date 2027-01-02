@@ -56,6 +56,8 @@ pub(crate) use watch_only::TAG as LOCKED_TAG;
 mod find_bar;
 #[path = "focus_report.rs"]
 mod focus_report;
+#[path = "mosh_late.rs"]
+mod mosh_late;
 #[path = "pane_record.rs"]
 mod pane_record;
 pub(crate) use pane_record::RecordTo;
@@ -364,10 +366,10 @@ pub enum Identity {
         /// Carried by this SSH session as far as its server (TUN-101).
         via: Option<Box<crate::telnet_via::Through>>,
     },
-    /// Mosh through the external client (PROTO-002): `user@host[:port]` and the command, reused by splits.
+    /// Mosh: `user@host[:port]` and how it runs, reused by splits.
     Mosh {
         label: String,
-        launch: Command,
+        run: crate::mosh_tab::MoshRun,
     },
     /// A container of a pod, or its log, through this computer's own `kubectl` (CONT-001).
     Pod {
@@ -399,11 +401,24 @@ impl Identity {
         }
     }
 
-    /// Serial, telnet or built-in-engine SSH: a byte stream, not a PTY.
+    /// Mosh by the built-in client (PROTO-112).
+    pub fn is_built_in_mosh(&self) -> bool {
+        use crate::mosh_tab::MoshRun;
+        matches!(
+            self,
+            Identity::Mosh {
+                run: MoshRun::BuiltIn(_),
+                ..
+            }
+        )
+    }
+
+    /// Serial, telnet, built-in-engine SSH or built-in Mosh: no process on a PTY.
     pub fn is_stream(&self) -> bool {
         match self {
             Identity::Serial { .. } | Identity::Telnet { .. } => true,
             Identity::Ssh(t) => t.is_builtin(),
+            Identity::Mosh { .. } => self.is_built_in_mosh(),
             _ => false,
         }
     }
@@ -604,6 +619,8 @@ pub enum Launch {
         requests: tokio::sync::mpsc::Receiver<myxterm_sshterm::Request>,
         prod: bool,
     },
+    /// Mosh by the built-in client (PROTO-112): a new sign-in, a new server.
+    Mosh(Box<crate::mosh_tab::Start>),
     /// System OpenSSH with the in-pane password card (VAULT-101): `cmd` already carries the askpass variables.
     #[cfg(unix)]
     SystemSsh {
@@ -619,6 +636,8 @@ pub struct TerminalView {
     session: Session,
     /// TERM-113: this terminal shows a pane of a tmux session.
     tmux: Option<tmux_pane::Seat>,
+    /// PROTO-112: the built-in Mosh client runs here.
+    pub(crate) mosh: Option<crate::mosh_tab::Seat>,
     focus: FocusHandle,
     /// When you last typed in this pane (not input mirrored from another pane): a remote program's clipboard write
     /// (OSC 52) is applied only right after (TERM-020).
@@ -1558,6 +1577,7 @@ impl TerminalView {
         let mut view = TerminalView {
             session,
             tmux: None,
+            mosh: None,
             focus: cx.focus_handle(),
             typed_at: None,
             left_at: None,
@@ -1872,6 +1892,7 @@ impl TerminalView {
         environment: Option<String>,
     ) {
         self.link.bind(session, prod);
+        self.mosh_late_rule();
         self.environment = environment;
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
@@ -1920,6 +1941,7 @@ impl TerminalView {
             return;
         }
         self.link.set_prod(prod);
+        self.mosh_late_rule();
         self.environment = environment;
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
@@ -2608,7 +2630,15 @@ impl TerminalView {
         let (inbox, notify) = notice_inbox();
         #[cfg(unix)]
         let mut system = None;
+        let mut mosh = None;
         let (session, auth) = match launch {
+            Launch::Mosh(start) => {
+                mosh = Some((start.live, start.news));
+                (
+                    Session::spawn_stream_seeded(start.spec, size, &prelude, notify)?,
+                    Some((start.requests, start.prod)),
+                )
+            }
             Launch::Pty(mut cmd) => {
                 if matches!(identity, Identity::Local { .. }) {
                     let keep = self.history.take();
@@ -2637,6 +2667,7 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        self.mosh = mosh.map(|(live, news)| crate::mosh_tab::Seat::new(live, news, cx));
         // A saved password still being read was asked for the earlier connection.
         self._saved_task = None;
         watch_words::watch(&self.session);
@@ -2741,6 +2772,9 @@ impl TerminalView {
         if self.waiting.is_some() {
             self.log_later = Some((settings.clone(), names, forced));
             return Ok(());
+        }
+        if self.identity.is_built_in_mosh() {
+            return Err(crate::mosh_tab::no_log().into());
         }
         if !self.session.can_observe_output() {
             return Err(myxterm_l10n::tr!(
@@ -2874,7 +2908,7 @@ impl TerminalView {
         crate::cold::PaneState {
             exited: self.exited,
             by_user: self.link.is_by_user(),
-            attention: self.zmodem_attention(),
+            attention: self.zmodem_attention() || self.mosh_asks(),
             auth: self.auth.as_ref().map(|a| a.read(cx).sign_in_facts()),
             unreported_ssh: matches!(self.identity, Identity::Ssh(_) | Identity::Mosh { .. }),
             age: self.opened.elapsed(),
@@ -2886,6 +2920,7 @@ impl TerminalView {
             .as_ref()
             .is_some_and(|a| a.read(cx).needs_attention())
             || self.zmodem_attention()
+            || self.mosh_asks()
     }
 
     /// Until a built-in-engine shell is open, typed input is dropped, never queued for the remote shell (a password
@@ -3413,7 +3448,7 @@ impl TerminalView {
         #[cfg(test)]
         self.mirrored.extend_from_slice(bytes);
         self.inputs += 1;
-        if self.slow_mirrored(bytes, cx) {
+        if self.slow_mirrored(bytes, cx) || self.mosh_keys(bytes, cx) {
             return;
         }
         self.session.scroll_to_bottom();
@@ -3538,7 +3573,7 @@ impl TerminalView {
         if self.rest_of_a_cut_line(cx) {
             return;
         }
-        if self.slow_keys(&bytes, cx) {
+        if self.slow_keys(&bytes, cx) || self.mosh_keys(&bytes, cx) {
             return;
         }
         // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
@@ -3680,7 +3715,8 @@ impl TerminalView {
             self.drop_type_ahead(cx);
             self.zmodem_session_ended();
             self.upload_session_over(cx);
-            self.link.dropped(self.session.exit_reason());
+            let why = self.mosh_why().or_else(|| self.session.exit_reason());
+            self.link.dropped(why);
             self.openssh_changed = matches!(&self.identity, Identity::Ssh(t) if !t.is_builtin())
                 && crate::openssh_changed::applies(
                     self.session.exit_reason().as_deref(),
@@ -3934,7 +3970,7 @@ impl TerminalView {
         // command.
         let failed = match &self.identity {
             Identity::Ssh(_) if !self.identity.is_stream() => reason.ends_with(" 255"),
-            Identity::Mosh { .. } => !reason.ends_with(" 0"),
+            Identity::Mosh { .. } if !self.identity.is_stream() => !reason.ends_with(" 0"),
             _ => false,
         };
         let orderly = match self.end_kind() {
@@ -4960,7 +4996,8 @@ impl TerminalView {
         }
         use crate::strip_trust::Link;
         let link = match &self.identity {
-            Identity::Ssh(t) if t.is_builtin() => {
+            // PROTO-112: only the holder of the key can speak, and the key came over this sign-in.
+            id if id.is_built_in_mosh() || matches!(id, Identity::Ssh(t) if t.is_builtin()) => {
                 let last = self
                     .vouching()
                     .and_then(|a| a.read(cx).connected().and_then(|c| c.hops.last()));
@@ -4988,6 +5025,10 @@ impl TerminalView {
         if !how.is_empty() {
             out.push_str("  ·  ");
             out.push_str(&how);
+        }
+        if let Some(more) = self.mosh_details() {
+            out.push('\n');
+            out.push_str(&more);
         }
         out
     }
@@ -6560,6 +6601,9 @@ impl TerminalView {
                 // No kind for SSH and mosh (TAB_LOOK_R1 C3): the usual case needs none, mosh says so after its word.
                 ("", t.label())
             }
+            Identity::Mosh { label, .. } if self.identity.is_built_in_mosh() => {
+                ("MOSH", label.clone())
+            }
             Identity::Mosh { label, .. } => ("", label.clone()),
             // The plate and the pod come from the container the pane is in.
             Identity::Pod { .. } => ("", format!("kubectl · {}", crate::platform::local_label())),
@@ -6581,6 +6625,7 @@ impl TerminalView {
                 )
             }
         };
+        let plain_kind = matches!(kind, "SERIAL" | "MOSH");
         let said = |w: &str| match w {
             "" => String::new(),
             w => format!("  ·  {w}"),
@@ -6636,9 +6681,10 @@ impl TerminalView {
                 self.identity,
                 Identity::Telnet { .. } | Identity::Serial { .. }
             );
+        // An old picture first: whatever else there is to say belongs to a host that answers.
         let note = self
-            .break_note
-            .clone()
+            .mosh_strip()
+            .or_else(|| self.break_note.clone())
             .filter(|_| !self.exited || self.stays)
             .or_else(|| self.key_replaced_note().filter(|_| !self.exited));
         // What gives way, in the order of `strip_fit` (APP_REVIEW_R1 #5, BUG-087, APP-111 review M6), from the widths
@@ -6674,7 +6720,7 @@ impl TerminalView {
                 via: Some(via_text.as_str()).filter(|v| !v.is_empty()),
                 account: account.as_deref(),
                 trust: Some(trust_text.as_str()).filter(|t| !t.is_empty()),
-                kind: (kind == "SERIAL").then_some(kind),
+                kind: plain_kind.then_some(kind),
                 telnet: kind == "TELNET",
                 legacy: legacy.as_ref().map(|l| l.0),
                 lan: lan.as_ref().map(|l| l.0.as_str()),
@@ -6948,7 +6994,7 @@ impl TerminalView {
                         )
                     })
                     // B45 review M2: the kind is the first word to go when the host would go below its floor.
-                    .when(kind == "SERIAL" && !fit.compact, |d| {
+                    .when(plain_kind && !fit.compact, |d| {
                         d.child(
                             div()
                                 .debug_selector(|| "strip-kind".into())
@@ -8184,6 +8230,7 @@ impl Render for TerminalView {
                     .when_some(self.auth.clone(), |d, a| d.child(a))
                     .when(self.x_offer, |d| d.child(self.x_offer_card(cx)))
                     .when_some(self.slow_card(cx), |d, card| d.child(card))
+                    .when_some(self.mosh_card(cx), |d, card| d.child(card))
                     .children(self.alone_card(cx))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
                     .when_some(self.find.clone(), |d, bar| {
@@ -14827,7 +14874,7 @@ mod ctrl_clip_tests {
         };
         let mosh = || Identity::Mosh {
             label: "ops@127.0.0.1".into(),
-            launch: Command::default(),
+            run: crate::mosh_tab::MoshRun::System(Command::default()),
         };
         let mut ended = |id: Identity, output: &[u8], typed: &str, kind: EndKind, reason: &str| {
             let (spec, _wire, _feed) = test_stream();

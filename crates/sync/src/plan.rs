@@ -218,6 +218,8 @@ struct Op {
     to: To,
     /// Credentials to take off the session.
     drop: BTreeSet<String>,
+    /// It leads to another place then: what was set for the host before goes off, too.
+    moved: bool,
 }
 
 /// What to write into the stores. Labels go first, then sessions and folders, then snippets.
@@ -1279,6 +1281,8 @@ impl State {
                 expect: b.now,
                 to: b.was.map_or(To::Gone, To::Whole),
                 drop: BTreeSet::new(),
+                // Undone: the whole session as it was here.
+                moved: false,
             });
         }
         (out, left)
@@ -1335,6 +1339,7 @@ impl State {
             } else {
                 BTreeSet::new()
             },
+            moved,
         });
         c.apply(&mut copy);
         whole(&copy, &copy.index(&self.links), key)
@@ -1350,13 +1355,13 @@ impl State {
         for (key, mut rec) in picks {
             let here = idx.items.get(&key);
             let now = (!rec.gone).then(|| rec.h.clone());
-            let mut drop = BTreeSet::new();
+            let (mut drop, mut moved) = (BTreeSet::new(), false);
             if rec.gone {
                 rec.was =
                     (self.records.get(&key)).and_then(|m| State::was(&key, m, &ctx.local.labels));
             } else if let Some(id) = self.moved(&key, &rec.body, ctx, idx) {
                 out.rerouted.push(id);
-                drop = self.detach(&key, ctx);
+                (drop, moved) = (self.detach(&key, ctx), true);
             }
             if let (Some((What::Session, id)), None, false) = (What::of(&key), here, rec.gone)
                 && ctx.local.sessions.iter().any(|e| e.id == id)
@@ -1373,6 +1378,7 @@ impl State {
                     To::Body(known_of(&key, &rec.body))
                 },
                 drop,
+                moved,
                 key: key.clone(),
             });
             let marked = matches!(What::of(&key), Some((What::Session | What::Snippet, _)));
@@ -1565,6 +1571,9 @@ impl Changes {
                 && g.credential.as_ref().is_some_and(|c| op.drop.contains(c))
             {
                 g.credential = None;
+            }
+            if op.moved {
+                e.mosh.elsewhere();
             }
             match here {
                 Some(n) => entries[n] = e,

@@ -39,7 +39,7 @@ site, by the English text). A change in this table belongs there, too.
 | Terminal on this Mac | **No** | Yes | A shell in Apple's sandbox has no working keyboard control and can't reach your files or programs |
 | The `ssh` program of macOS, and the settings in `~/.ssh/config` | **No** | Yes | The sandbox gives that program no terminal. MyXterm's own SSH engine is used instead |
 | Sessions through another program (ProxyCommand) | **No** | Yes | The app may start no other programs. A jump host or a proxy often does the same |
-| Mosh | **No** | Yes | Mosh is a separate program |
+| Mosh | Yes, built-in client (preview) | Yes | The `mosh` program can't be started from the sandbox |
 | Windows of remote programs (X11 forwarding) | **No** | Yes | It needs XQuartz, a separate program |
 | SSH agent forwarding | **No** | Yes | It needs the `ssh` program of macOS. A jump host reaches the next host without it |
 | Your own external tools, opening files in a program you name | **No** | Yes | The app may start no other programs. "Edit in local editor" and Files as root work: macOS opens the copy in the default text editor, or in TextEdit when that one does not take the file's type |

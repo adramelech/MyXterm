@@ -33,8 +33,8 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use myxterm_sessions::{
-    Engine, Entry, Flow, Kind, LogFormat, LogIfExists, LogMode, LogOptions, LogStamps, Parity,
-    Proxy, ProxyKind, SerialOptions,
+    Engine, Entry, Flow, Kind, LogFormat, LogIfExists, LogMode, LogOptions, LogStamps, MoshClient,
+    MoshOptions, Parity, Proxy, ProxyKind, SerialOptions,
 };
 
 pub enum EditorEvent {
@@ -215,6 +215,9 @@ enum Field {
     EnvCustom,
     Key,
     Certificate,
+    /// Mosh: the server's path on the host, and its UDP ports.
+    MoshServer,
+    MoshPorts,
     RemoteCmd,
     /// SSH-103: variables sent to the server.
     SendEnv,
@@ -256,6 +259,7 @@ enum Group {
     /// SSH: a terminal, or files only (SFTP-110).
     OpenAs,
     Become,
+    MoshClient,
     KeepAlive,
     /// VNC: the picture's exactness (issue #422) and the clipboard (PROTO-114).
     VncPicture,
@@ -305,6 +309,7 @@ impl Group {
             Group::OpenIn => "g-open-in",
             Group::OpenAs => "g-open-as",
             Group::Become => "g-become",
+            Group::MoshClient => "g-mosh",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
             Group::VncPicture => "g-vnc-picture",
@@ -562,6 +567,8 @@ struct Shape {
     shares: Option<(u8, u8)>,
     /// RDP: a gateway is on, and with the computer's own user.
     gateway: (bool, bool),
+    /// Mosh: there is a client to choose, and the built-in one's own fields show.
+    mosh: (bool, bool),
     /// RDP: how many monitors are listed to choose from (0 while the choice is another one; PROTO-105).
     monitors: u8,
     /// RDP: the remote computer's keyboard layout counts, so the list of layouts shows.
@@ -803,7 +810,13 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
         Page::Advanced => {
             // SSH has its key on the first page, with "Sign in with".
             if s.kind == Kind::Mosh {
+                if s.mosh.0 {
+                    o.push(G::MoshClient.into());
+                }
                 o.extend([Stop::from(F::Key), B::PickKey.into()]);
+                if s.mosh.1 {
+                    o.extend([Stop::from(F::MoshServer), F::MoshPorts.into()]);
+                }
             }
             if s.kind == Kind::Ssh {
                 o.extend([
@@ -1052,7 +1065,10 @@ fn editor_fit(window_w: f32) -> EditorFit {
 fn kind_blurb(k: Kind) -> &'static str {
     match k {
         Kind::Ssh => tr!("Terminal and files over SSH."),
-        Kind::Mosh => tr!("SSH that survives roaming and sleep (needs mosh on both ends)."),
+        Kind::Mosh if crate::mosh_tab::CAN_START => tr!(
+            "Goes on after sleep and a change of network: with this computer's mosh, or with MyXterm's own Mosh-compatible client (preview)."
+        ),
+        Kind::Mosh => built_in_mosh(),
         Kind::Telnet => tr!("Plain-text terminal for legacy devices. Unencrypted."),
         Kind::Serial => tr!("A console port on this computer (USB or built-in)."),
         Kind::Rdp => {
@@ -1070,19 +1086,26 @@ fn kind_blurb(k: Kind) -> &'static str {
     }
 }
 
-/// Why this computer can't open sessions of type `k`: said when the type is picked, not only at Connect.
-fn kind_unavailable(k: Kind, windows: bool) -> Option<&'static str> {
-    (k == Kind::Mosh && windows).then(|| connect::mosh_install_hint(connect::Os::Windows))
+/// What the built-in Mosh client does and doesn't (PROTO-112).
+fn built_in_mosh() -> &'static str {
+    tr!(
+        "Mosh-compatible (preview). The session goes on after sleep and a change of network, but it ends when MyXterm closes or updates. The host needs mosh-server and an open UDP port. No local echo yet, no scrollback, no log, no files, no tunnels."
+    )
 }
 
-/// The entry the editor checks with mosh's rules. Windows never starts mosh, and its key paths hold backslashes, which
-/// mosh's `--ssh` can't: there the key file is left out of the check, so the session can be saved for another computer.
-fn mosh_checked(e: &Entry, windows: bool) -> Entry {
-    let mut e = e.clone();
-    if windows {
-        e.identity_file = None;
+/// The checks a Mosh tab makes when it opens, for the client it would use.
+fn check_mosh(e: &Entry) -> Result<(), String> {
+    match crate::mosh_tab::client(e) {
+        MoshClient::BuiltIn => crate::mosh_tab::built_in(e).map(|_| ()),
+        MoshClient::System => connect::mosh_command(
+            e,
+            std::path::Path::new("mosh"),
+            "ssh",
+            None,
+            &[("LANG", Some("C.UTF-8"))],
+        )
+        .map(|_| ()),
     }
-    e
 }
 
 fn kind_name(k: Kind) -> &'static str {
@@ -1118,7 +1141,6 @@ impl Detail {
 /// The type tiles, in display order.
 const KINDS: [Kind; KIND_COUNT] = [
     Kind::Ssh,
-    #[cfg(not(feature = "mac-app-store"))]
     Kind::Mosh,
     Kind::Telnet,
     Kind::Serial,
@@ -1131,8 +1153,8 @@ const KINDS: [Kind; KIND_COUNT] = [
     Kind::Local,
 ];
 
-/// The App Store edition offers neither Mosh nor a local shell (`edition::has_kind`).
-const KIND_COUNT: usize = if crate::edition::STORE { 8 } else { 10 };
+/// The App Store edition offers no local shell (`edition::has_kind`).
+const KIND_COUNT: usize = if crate::edition::STORE { 9 } else { 10 };
 
 const ENVIRONMENTS: [Option<&str>; 4] = [None, Some("prod"), Some("staging"), Some("lab")];
 
@@ -1234,6 +1256,10 @@ pub struct SessionEditor {
     key: Entity<TextInput>,
     /// SSH: the user certificate (SSH-006).
     certificate: Entity<TextInput>,
+    /// Mosh (PROTO-112).
+    mosh_client: Option<MoshClient>,
+    mosh_server: Entity<TextInput>,
+    mosh_ports: Entity<TextInput>,
     remote_cmd: Entity<TextInput>,
     send_env: Entity<TextInput>,
     keepalive: Entity<TextInput>,
@@ -1639,6 +1665,16 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         new.ssh.certificate_file.as_deref(),
     );
     diff(
+        "mosh-server", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        old.mosh.server.as_deref(),
+        new.mosh.server.as_deref(),
+    );
+    diff(
+        "UDP ports", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        old.mosh.ports.as_deref(),
+        new.mosh.ports.as_deref(),
+    );
+    diff(
         "remote command", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
         old.ssh.remote_command.as_deref(),
         new.ssh.remote_command.as_deref(),
@@ -1877,6 +1913,15 @@ impl SessionEditor {
             1024,
             cx,
         );
+        let mosh_client = e.mosh.client;
+        let mosh_server = field(
+            myxterm_moshterm::PROGRAM,
+            opt(&e.mosh.server),
+            true,
+            256,
+            cx,
+        );
+        let mosh_ports = field("60000-61000", opt(&e.mosh.ports), true, 16, cx);
         let remote_cmd = field(
             tr!("e.g. sudo -i   (runs instead of the login shell)"),
             opt(&e.ssh.remote_command),
@@ -2304,6 +2349,9 @@ impl SessionEditor {
             url,
             key,
             certificate,
+            mosh_client,
+            mosh_server,
+            mosh_ports,
             remote_cmd,
             send_env,
             keepalive,
@@ -2906,16 +2954,13 @@ impl SessionEditor {
                 )?;
                 e.identity_file = none_if_empty(self.text(&self.key, cx));
                 e.jump = None;
-                e.credential = None;
                 e.ssh = Default::default();
-                // The same checks mosh will apply when the tab opens (host, user, port, key path characters).
-                connect::mosh_command(
-                    &mosh_checked(&e, cfg!(windows)),
-                    std::path::Path::new("mosh"),
-                    "ssh",
-                    None,
-                    &[("LANG", Some("C.UTF-8"))],
-                )?;
+                e.mosh = self.mosh_options(cx);
+                check_mosh(&e)?;
+                // The computer's own mosh starts an ssh that asks in the tab; the built-in client's card remembers.
+                if !self.mosh_built_in() {
+                    e.credential = None;
+                }
                 let t = connect::checked(&e)?;
                 e.name = none_if_empty(self.text(&self.name, cx))
                     .unwrap_or_else(|| format!("mosh {}", t.label()));
@@ -3453,8 +3498,83 @@ impl SessionEditor {
             shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
             gateway: (self.gateway.on, self.gateway.same_user),
             monitors: self.monitors_listed(cx),
+            mosh: (crate::mosh_tab::CAN_START, self.mosh_built_in()),
             layouts: self.rdp_keyboard.is_some(),
         }
+    }
+
+    fn mosh_options(&self, cx: &App) -> MoshOptions {
+        let text = |f: &Entity<TextInput>| none_if_empty(self.text(f, cx).trim().to_string());
+        MoshOptions {
+            client: self.mosh_client,
+            server: text(&self.mosh_server),
+            ports: text(&self.mosh_ports),
+        }
+    }
+
+    /// The built-in Mosh client would open this session.
+    fn mosh_built_in(&self) -> bool {
+        let mut e = Entry::default();
+        e.mosh.client = self.mosh_client;
+        crate::mosh_tab::client(&e) == MoshClient::BuiltIn
+    }
+
+    /// Mosh: which client, the key, and what the built-in client needs to know of the host.
+    fn mosh_page(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let hint = |text: &'static str| {
+            div()
+                .pl(px(162.0))
+                .pt_1()
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::TEXT_TERTIARY))
+                .child(text)
+        };
+        let built_in = self.mosh_built_in();
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .when(crate::mosh_tab::CAN_START, |d| {
+                let chips = self.chip_row(
+                    Group::MoshClient,
+                    &[
+                        (None, tr!(ctx = "which Mosh client", "Automatic")),
+                        (
+                            Some(MoshClient::System),
+                            tr!(ctx = "which Mosh client", "mosh on this computer"),
+                        ),
+                        (
+                            Some(MoshClient::BuiltIn),
+                            tr!(ctx = "which Mosh client", "Built in (preview)"),
+                        ),
+                    ],
+                    self.mosh_client,
+                    |this, v| this.mosh_client = v,
+                    cx,
+                );
+                d.child(Self::row(
+                    tr!("Mosh client"),
+                    chips,
+                    Some(tr!("Automatic: this computer's mosh if it is installed")),
+                ))
+            })
+            .child(self.key_row(cx))
+            .when(built_in, |d| {
+                d.child(Self::row(
+                    tr!("Path of mosh-server"),
+                    self.input(Field::MoshServer),
+                    Some(tr!("only if the host doesn't find it by itself")),
+                ))
+                .child(Self::row(
+                    tr!("UDP ports"),
+                    div().w(px(162.0)).child(self.input(Field::MoshPorts)),
+                    Some(tr!("the host's firewall must let them in")),
+                ))
+                .child(hint(built_in_mosh()))
+            })
+            .when(!built_in, |d| {
+                d.child(hint(tr!("Mosh signs in with ssh (keys, agent, or a password typed in the tab), then switches to UDP 60000–61000. The host needs mosh-server; jump hosts aren't supported.")))
+            })
     }
 
     /// VNC: the security group shows where the tab can open the session (not "System app"), tunnelled or not
@@ -3681,6 +3801,8 @@ impl SessionEditor {
             Field::EnvCustom => &self.env_text,
             Field::Key => &self.key,
             Field::Certificate => &self.certificate,
+            Field::MoshServer => &self.mosh_server,
+            Field::MoshPorts => &self.mosh_ports,
             Field::RemoteCmd => &self.remote_cmd,
             Field::SendEnv => &self.send_env,
             Field::Keepalive => &self.keepalive,
@@ -4489,16 +4611,7 @@ impl SessionEditor {
         let body = div().flex().flex_col().gap_1().pt_3();
         match self.page {
             Page::Advanced => body
-                .when(self.kind == Kind::Mosh, |d| {
-                    d.child(self.key_row(cx)).child(
-                        div()
-                            .pl(px(162.0))
-                            .pt_1()
-                            .text_size(px(size::UI_SECONDARY))
-                            .text_color(c(color::TEXT_TERTIARY))
-                            .child(tr!("Mosh signs in with ssh (keys, agent, or a password typed in the tab), then switches to UDP 60000–61000. The host needs mosh-server; jump hosts aren't supported.")),
-                    )
-                })
+                .when(self.kind == Kind::Mosh, |d| d.child(self.mosh_page(cx)))
                 .when(self.kind == Kind::Ssh, |d| d
                 .child(self.certificate_row(cx))
                 .child(Self::row(tr!("Remote command"), self.input(Field::RemoteCmd), None))
@@ -7848,6 +7961,7 @@ impl SessionEditor {
             Ok(e) if e.kind == Kind::Ssh => connect::checked(&e)
                 .ok()
                 .map(|t| connect::display_command(&t)),
+            Ok(e) if e.kind == Kind::Mosh && self.mosh_built_in() => None,
             Ok(e) if e.kind == Kind::Mosh => connect::mosh_command(
                 &e,
                 std::path::Path::new("mosh"),
@@ -7894,7 +8008,6 @@ impl Render for SessionEditor {
             tr!("Edit session · {name}", name = self.base.name)
         };
         let preview = self.preview(cx);
-        let unavailable = kind_unavailable(self.kind, cfg!(windows));
         let basic = match self.kind {
             Kind::Rdp | Kind::Vnc => self.desktop_basic(cx),
             Kind::Web => self.web_basic(cx),
@@ -8229,12 +8342,8 @@ impl Render for SessionEditor {
                                         .mx_5()
                                         .mt(px(6.0))
                                         .text_size(px(size::UI_SECONDARY))
-                                        .text_color(c(if unavailable.is_some() {
-                                            color::WARN
-                                        } else {
-                                            color::TEXT_TERTIARY
-                                        }))
-                                        .child(unavailable.unwrap_or(kind_blurb(self.kind))),
+                                        .text_color(c(color::TEXT_TERTIARY))
+                                        .child(kind_blurb(self.kind)),
                                 )
                                 // Basic settings: no inner panel (DES-007 §5.9), just the fields.
                                 .child(
@@ -8649,6 +8758,7 @@ mod tests {
             tls_forget: false,
             shares: Some((0, 0)),
             gateway: (false, false),
+            mosh: (true, true),
             monitors: 0,
             layouts: false,
             term_other: false,
@@ -8774,8 +8884,11 @@ mod tests {
                     g(G::Env),
                     f(F::Folder),
                     g(G::Pages),
+                    g(G::MoshClient),
                     f(F::Key),
                     b(B::PickKey),
+                    f(F::MoshServer),
+                    f(F::MoshPorts),
                 ]),
             ),
             (
@@ -9157,6 +9270,8 @@ mod tests {
                             ),
                             // Only RDP reads it, and not these bits.
                             gateway: (bit(6), bit(9)),
+                            // Only Mosh reads it, and not these bits.
+                            mosh: (bit(6), bit(9)),
                             monitors: [0, 1, 2, 16][usize::from(bit(5)) + 2 * usize::from(bit(4))],
                             layouts: bit(11),
                         };
@@ -9212,6 +9327,8 @@ mod tests {
             F::EnvCustom,
             F::Key,
             F::Certificate,
+            F::MoshServer,
+            F::MoshPorts,
             F::RemoteCmd,
             F::SendEnv,
             F::Keepalive,
@@ -9255,6 +9372,7 @@ mod tests {
                 G::OpenIn,
                 G::OpenAs,
                 G::Become,
+                G::MoshClient,
                 G::KeepAlive,
                 G::VncPicture,
                 G::VncClipboard,
@@ -11014,12 +11132,20 @@ mod env_custom_ui_tests {
         }
     }
 
+    /// PROTO-112: the type says what the built-in client is before anyone relies on it.
     #[test]
-    fn mosh_says_at_once_that_windows_cant_open_it() {
-        let why = kind_unavailable(Kind::Mosh, true).expect("a reason");
-        assert!(why.contains("Windows") && why.contains("WSL"), "{why}");
-        assert_eq!(kind_unavailable(Kind::Mosh, false), None);
-        assert_eq!(kind_unavailable(Kind::Ssh, true), None);
+    fn the_built_in_mosh_says_what_it_is() {
+        let text = built_in_mosh();
+        for word in [
+            "Mosh-compatible",
+            "preview",
+            "ends when MyXterm closes",
+            "no scrollback",
+            "no log",
+        ] {
+            assert!(text.contains(word), "{word}: {text}");
+        }
+        assert!(kind_blurb(Kind::Mosh).contains("preview"));
     }
 
     /// A key picked on Windows has backslashes; "only letters, digits and /" kept the session from being saved.
@@ -11028,13 +11154,15 @@ mod env_custom_ui_tests {
         let mut e = myxterm_sessions::entry("m", "192.0.2.9", Some("ops"), None);
         e.kind = Kind::Mosh;
         e.identity_file = Some(r"C:\Users\ops\.ssh\id_ed25519".into());
-        let check = |e: &Entry| {
-            connect::mosh_command(e, std::path::Path::new("mosh"), "ssh", None, &[]).is_ok()
-        };
-        assert!(check(&mosh_checked(&e, true)));
-        assert!(!check(&mosh_checked(&e, false)), "mosh would split it");
+        e.mosh.client = Some(MoshClient::BuiltIn);
+        assert_eq!(check_mosh(&e), Ok(()));
+        if crate::mosh_tab::CAN_START {
+            e.mosh.client = Some(MoshClient::System);
+            assert!(check_mosh(&e).is_err(), "mosh would split it");
+            e.mosh.client = Some(MoshClient::BuiltIn);
+        }
         e.host = "-oProxyCommand=x".into();
-        assert!(!check(&mosh_checked(&e, true)), "the host is still checked");
+        assert!(check_mosh(&e).is_err(), "the host is still checked");
     }
 
     fn vnc_editor<'a>(

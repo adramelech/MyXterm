@@ -1639,11 +1639,6 @@ src = "Copy this text"
 tgt = "复制此文本"
 draft = "machine"
 
-[msg.0ab1bb44609136b4]
-src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
-tgt = "“{name}”使用 Mosh，这是一个独立程序，App Store 版本无法启动它。连接同一主机的 SSH 会话可以使用。"
-draft = "machine"
-
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -1740,6 +1735,11 @@ draft = "machine"
 [msg.0b934e5a8dd14f08]
 src = "Couldn't save the session: {e}"
 tgt = "无法保存会话：{e}"
+draft = "machine"
+
+[msg.0b9a344c1c4fe003]
+src = "The host's answer isn't that of a mosh-server."
+tgt = "主机的响应不是 mosh-server 的响应。"
 draft = "machine"
 
 [msg.0bacbed3c22ef06e]
@@ -2598,6 +2598,12 @@ src = "Files and folders"
 tgt = "文件和文件夹"
 draft = "machine"
 
+[msg.122a31cec2ee0f6b]
+ctx = "Mosh: the host doesn't answer"
+src = "Keys aren't taken."
+tgt = "不接受按键。"
+draft = "machine"
+
 [msg.122bfe66c04854c4]
 ctx = "session tree menu"
 src = "Runbook…"
@@ -2857,6 +2863,11 @@ src_other = "Shares {n} folders"
 tgt_other = "共享 {n} 个文件夹"
 draft = "machine"
 
+[msg.13fa44cdc58b63bd]
+src = "mosh-server ended without saying why."
+tgt = "mosh-server 已结束，但未说明原因。"
+draft = "machine"
+
 [msg.140624db8e23eb7d]
 src = "Open {n}"
 tgt = "打开 {n} 个"
@@ -2902,6 +2913,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "port"
 tgt = "端口"
+draft = "machine"
+
+[msg.147fc1fe4dbdec5d]
+src = "Agents can't use Mosh sessions: MyXterm doesn't record their host keys for agents yet. Use an SSH session to the same host."
+tgt = "代理不能使用 Mosh 会话：MyXterm 尚未为代理记录其主机密钥。请使用到同一主机的 SSH 会话。"
 draft = "machine"
 
 [msg.148406267623a66a]
@@ -2978,6 +2994,12 @@ draft = "machine"
 [msg.14f57ed69ddb5e2f]
 src = "Import Xshell sessions (.xsh or Sessions folder)"
 tgt = "导入 Xshell 会话（.xsh 或 Sessions 文件夹）"
+draft = "machine"
+
+[msg.14f6a04cf47f7a0b]
+ctx = "Mosh: a paste is still going out"
+src = "Keys aren't taken. Esc stops it."
+tgt = "不接受按键。按 Esc 停止粘贴。"
 draft = "machine"
 
 [msg.150741a5e806ec1d]
@@ -5632,6 +5654,11 @@ src = "Copy mode"
 tgt = "复制模式"
 draft = "machine"
 
+[msg.2605693cc07f0a9b]
+src = "mosh-server needs a UTF-8 locale on the host: {said}"
+tgt = "mosh-server 需要主机上有 UTF-8 区域设置：{said}"
+draft = "machine"
+
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "另有 {n} 条较早的记录未显示"
@@ -5672,6 +5699,12 @@ draft = "machine"
 [msg.2679c9fde1b2e5e5]
 src = "New passphrase…"
 tgt = "新密码短语…"
+draft = "machine"
+
+[msg.26856e6bba0b163d]
+ctx = "tooltip of the identity strip"
+src = "Mosh over UDP to {address} port {port}"
+tgt = "通过 UDP 使用 Mosh 连接到 {address} 端口 {port}"
 draft = "machine"
 
 [msg.2689f4cac126f7c2]
@@ -5782,6 +5815,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Upload"
 tgt = "上传"
+draft = "machine"
+
+[msg.277033d3e4789f25]
+src = "the host's firewall must let them in"
+tgt = "主机的防火墙必须允许它们进入"
 draft = "machine"
 
 [msg.2770844cca808dc8]
@@ -7159,6 +7197,11 @@ src = "Restarting “{name}”…"
 tgt = "正在重启“{name}”…"
 draft = "machine"
 
+[msg.30aaabe4863604d6]
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+tgt = "SSH、文件、RDP、VNC 和隧道都在这里。App Store 应用在 Apple 的沙盒中运行，因此此版本缺少少数需要访问整台 Mac 的功能：本地终端、X11 窗口和您自己的外部程序。我们网站上的 MyXterm 也包含这些功能。两者都是免费的。"
+draft = "machine"
+
 [msg.30b2c19c772c06f6]
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
@@ -7200,6 +7243,11 @@ draft = "machine"
 [msg.30f1d35ba7c6bd1e]
 src = "Still open: its files were being copied or edited"
 tgt = "仍保持打开：其文件当时正在复制或编辑"
+draft = "machine"
+
+[msg.3104415aacf83758]
+src = "Close tab"
+tgt = "关闭标签页"
 draft = "machine"
 
 [msg.3110ac67912440d5]
@@ -8492,6 +8540,11 @@ src = "Hide Sessions"
 tgt = "隐藏会话"
 draft = "machine"
 
+[msg.3a693a8489ba731f]
+src = "Mosh sends the screen, not all output, so a log or recording would have gaps. Use SSH for that."
+tgt = "Mosh 只发送屏幕内容，而不是全部输出，因此日志或录制会有缺失。请为此使用 SSH。"
+draft = "machine"
+
 [msg.3a78cadcecec7621]
 src = """Couldn't open "{name}": {m}"""
 tgt = "无法打开“{name}”：{m}"
@@ -8713,6 +8766,11 @@ draft = "machine"
 ctx = "commander"
 src = "This computer"
 tgt = "此计算机"
+draft = "machine"
+
+[msg.3c4372ca89ae8ac1]
+src = "The connection is back. Input you typed {time} ago ({n} bytes) didn't arrive. It is sent only if you say so."
+tgt = "连接已恢复。您在 {time} 前输入的内容（{n} 字节）没有送达。只有您确认后才会发送。"
 draft = "machine"
 
 [msg.3c46cef7da70ae11]
@@ -10135,6 +10193,11 @@ src = "a saved proxy password"
 tgt = "已保存的代理服务器密码"
 draft = "machine"
 
+[msg.45aace9a93ec0f36]
+src = "Paste cut off: {sent} of {of} bytes went out, the rest was dropped."
+tgt = "粘贴已中断：已发出 {sent} / {of} 字节，其余已丢弃。"
+draft = "machine"
+
 [msg.45af17930ba492fc]
 src = "The terminal's colours, separate from the app's theme. Automatic follows the theme. Session and production markings keep their colours whatever you choose."
 tgt = "终端的配色，独立于应用主题。“自动”跟随主题。无论如何选择，会话和生产环境标记都保持其颜色。"
@@ -10449,6 +10512,11 @@ draft = "machine"
 [msg.475f419324eb3d61]
 src = "system default"
 tgt = "系统默认"
+draft = "machine"
+
+[msg.47642ba1a0805193]
+src = "Still sending a paste, {n} KB left."
+tgt = "仍在发送粘贴内容，剩余 {n} KB。"
 draft = "machine"
 
 [msg.47717d96184d5cb3]
@@ -10784,6 +10852,11 @@ draft = "machine"
 [msg.4944b2af0d737494]
 src = "With the new place this goes off here: {what}."
 tgt = "使用新位置后，此处将关闭：{what}。"
+draft = "machine"
+
+[msg.4944dbf5847e1ebf]
+src = "only if the host doesn't find it by itself"
+tgt = "仅当主机自己找不到它时"
 draft = "machine"
 
 [msg.494c080cc5a86f36]
@@ -12754,6 +12827,12 @@ src = "Cancel"
 tgt = "取消"
 draft = "machine"
 
+[msg.566b2957430425fc]
+ctx = "which Mosh client"
+src = "Built in (preview)"
+tgt = "内置（预览）"
+draft = "machine"
+
 [msg.56751bea94371b93]
 src = "Updating “{label}” in the {store}…"
 tgt = "正在更新 {store} 中的“{label}”…"
@@ -13004,6 +13083,11 @@ draft = "machine"
 [msg.57fd8f1e05d7138f]
 src = "Speed (baud)"
 tgt = "速率（波特）"
+draft = "machine"
+
+[msg.5801c79eea182152]
+src = "Path of mosh-server"
+tgt = "mosh-server 的路径"
 draft = "machine"
 
 [msg.58068bdc718b808e]
@@ -13685,11 +13769,6 @@ src = "user@bastion:22, user@inner   (in order)"
 tgt = "user@bastion:22, user@inner（按顺序）"
 draft = "machine"
 
-[msg.5c5afbdbb3720513]
-src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
-tgt = "SSH、文件、RDP、VNC 和隧道都在这里。App Store 应用在 Apple 的沙盒中运行，因此此版本没有少数需要整台 Mac 的功能：本地终端、Mosh、X11 窗口以及您自己的外部程序。我们网站上的 MyXterm 也包含这些功能。两者都免费。"
-draft = "machine"
-
 [msg.5c5ba2bd4c473bf8]
 src = "shell `{path}` isn't an absolute path"
 tgt = "Shell `{path}` 不是绝对路径"
@@ -13853,6 +13932,11 @@ draft = "machine"
 [msg.5dabb715e1e06428]
 src = "Opens in another app, so it never opens by itself. ↩ opens it."
 tgt = "在另一个应用中打开，因此不会自动打开。按 ↩ 打开。"
+draft = "machine"
+
+[msg.5dacc8addbb7eb26]
+src = "{host} can't be reached now. The shell there stays open until mosh-server gives up, after 7 days unless the host sets another time."
+tgt = "现在无法访问 {host}。那里的 shell 会保持打开，直到 mosh-server 放弃：默认 7 天后，除非主机设置了其他时间。"
 draft = "machine"
 
 [msg.5daeb68704d60e45]
@@ -14030,6 +14114,11 @@ draft = "machine"
 [msg.5f5e1e9d20e61fa3]
 src = "Another session with its name waits."
 tgt = "另一个同名会话正在等待。"
+draft = "machine"
+
+[msg.5f645e90d7482c8e]
+src = "UDP ports: one port or a range like 60000-61000, from 1024"
+tgt = "UDP 端口：一个端口或一个范围，例如 60000-61000，从 1024 起"
 draft = "machine"
 
 [msg.5f7188e2b865423e]
@@ -14341,6 +14430,11 @@ draft = "machine"
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "你未在此窗格中操作时，远程复制了文本，因此它没有放入你的剪贴板。点击即可复制。"
+draft = "machine"
+
+[msg.616c6bc25669eeb3]
+src = "Not confirmed for {time}."
+tgt = "已有 {time} 未确认。"
 draft = "machine"
 
 [msg.617d0dd46de91b16]
@@ -15000,6 +15094,11 @@ src = "This can't be undone."
 tgt = "此操作无法撤销。"
 draft = "machine"
 
+[msg.66003b8affdc8aa3]
+src = "{host} hasn't confirmed your last input. What you typed before may still arrive when the connection is back. The screen is {time} old."
+tgt = "{host} 尚未确认您最后的输入。连接恢复后，之前输入的内容仍可能送达。屏幕内容是 {time} 前的。"
+draft = "machine"
+
 [msg.6600e17157d3b016]
 ctx = "vnc picture"
 src = "Faster (JPEG)"
@@ -15618,6 +15717,12 @@ src = "Use it"
 tgt = "使用"
 draft = "machine"
 
+[msg.6a56e7a6179c1e8b]
+ctx = "which Mosh client"
+src = "Automatic"
+tgt = "自动"
+draft = "machine"
+
 [msg.6a57a56be0b88596]
 src = "Change password…"
 tgt = "更改密码…"
@@ -15678,6 +15783,11 @@ draft = "machine"
 [msg.6aa0d7e3d67a422d]
 src = "{host}, port from your ssh config"
 tgt = "{host}，端口取自您的 ssh 配置"
+draft = "machine"
+
+[msg.6aa7e3a893ab4e7c]
+src = "mosh-server started, but no answer came over UDP port {port}. A firewall may block it."
+tgt = "mosh-server 已启动，但 UDP 端口 {port} 没有响应。可能被防火墙拦截。"
 draft = "machine"
 
 [msg.6aab96da65140dee]
@@ -19641,6 +19751,11 @@ src = "not renamed to “{to}”, or not completely: {why}"
 tgt = "未重命名为“{to}”，或未完全完成：{why}"
 draft = "machine"
 
+[msg.85460322de7b5dee]
+src = "Automatic: this computer's mosh if it is installed"
+tgt = "自动：如果已安装，则使用此计算机的 mosh"
+draft = "machine"
+
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ 无法记录日志：{e}"
@@ -20112,6 +20227,12 @@ src = "The server refused the password from {manager}. If it was changed there, 
 tgt = "服务器拒绝了来自 {manager} 的密码。如果密码已在那里更改，请重新获取。"
 draft = "machine"
 
+[msg.88bc56a79e64ac66]
+ctx = "a length of time"
+src = "{n} min"
+tgt = "{n} 分钟"
+draft = "machine"
+
 [msg.88c38808467ce7cd]
 src = "keyboard, Windows key and Alt+Tab captured · {chord} releases"
 tgt = "键盘、Windows 键和 Alt+Tab 已捕获 · {chord} 释放"
@@ -20291,6 +20412,11 @@ draft = "machine"
 ctx = "colour scheme kind"
 src = "Dark"
 tgt = "深色"
+draft = "machine"
+
+[msg.8a064a12b2914a93]
+src = "Couldn't open a UDP socket: {said}"
+tgt = "无法打开 UDP 套接字：{said}"
 draft = "machine"
 
 [msg.8a0a3402cf7d560b]
@@ -20604,6 +20730,11 @@ draft = "machine"
 [msg.8cf864b0755ebb8d]
 src = "A copy of “{name}” is on this computer until Files as root ends."
 tgt = "“{name}”的副本会保留在此电脑上，直到以 root 打开文件结束。"
+draft = "machine"
+
+[msg.8d04100ec929d945]
+src = "The connection is back. Input you typed {time} ago ({n} bytes) was delivered now."
+tgt = "连接已恢复。您在 {time} 前输入的内容（{n} 字节）刚刚送达。"
 draft = "machine"
 
 [msg.8d0c452e3a7593fc]
@@ -21151,6 +21282,18 @@ src_other = "{n} grants are suspended: their profiles changed since they were gr
 tgt_other = "{n} 个授权已暂停：其配置文件在授予后发生了变化。"
 draft = "machine"
 
+[msg.90fe72a6892c5d93]
+ctx = "a length of time"
+src = "{n} s"
+tgt = "{n} 秒"
+draft = "machine"
+
+[msg.90fe8ba6892c880e]
+ctx = "a length of time"
+src = "{n} h"
+tgt = "{n} 小时"
+draft = "machine"
+
 [msg.9103faecf4345554]
 ctx = "palette hint"
 src = "Choose"
@@ -21203,6 +21346,11 @@ draft = "machine"
 [msg.9136b23a3bd1648d]
 src = "VNC client"
 tgt = "VNC 客户端"
+draft = "machine"
+
+[msg.9137a0f10ddbc8fe]
+src = "mosh-server isn't installed on the host. Install the package “mosh” there, or give its path in the session."
+tgt = "主机上未安装 mosh-server。请在主机上安装软件包“mosh”，或在会话中填写其路径。"
 draft = "machine"
 
 [msg.913db2bcf2439143]
@@ -23307,6 +23455,11 @@ src = "Tab width"
 tgt = "标签页宽度"
 draft = "machine"
 
+[msg.9ee8edf674f191ad]
+src = "mosh-server didn't start: {said}"
+tgt = "mosh-server 未启动：{said}"
+draft = "machine"
+
 [msg.9eecc6092c2f5f24]
 src = "It can't be connected to."
 tgt = "无法连接。"
@@ -23394,6 +23547,11 @@ draft = "machine"
 [msg.9f64fb35441dcc5b]
 src = "the host took too long."
 tgt = "主机响应时间过长。"
+draft = "machine"
+
+[msg.9f6c7a492f79f7f7]
+src = "path of mosh-server: a name or a full path, without quotes, backslashes or exclamation marks"
+tgt = "mosh-server 的路径：名称或完整路径，不含引号、反斜杠或感叹号"
 draft = "machine"
 
 [msg.9f80af7e52cf2a39]
@@ -24329,6 +24487,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.a5a9e27f29b92ac6]
+src = "Mosh sends UDP straight to the host, and UDP can't go through a jump host or proxy."
+tgt = "Mosh 将 UDP 直接发送到主机，而 UDP 无法经过跳板机或代理。"
+draft = "machine"
+
 [msg.a5bdb51e2a28e356]
 src = "The encrypted password file, if you made one"
 tgt = "加密的密码文件（如果您创建了）"
@@ -24513,6 +24676,11 @@ draft = "machine"
 [msg.a6af50df426d5eec]
 src = "Sharing stopped: the remote computer sent something unexpected. The desktop works as usual."
 tgt = "已停止共享：远程计算机发送了意外内容。桌面照常工作。"
+draft = "machine"
+
+[msg.a6b9a58e0271ffdf]
+src = "Goes on after sleep and a change of network: with this computer's mosh, or with MyXterm's own Mosh-compatible client (preview)."
+tgt = "在睡眠和更换网络后继续：使用此计算机的 mosh，或 MyXterm 自己的 Mosh 兼容客户端（预览）。"
 draft = "machine"
 
 [msg.a6c0fda7497cdded]
@@ -26434,6 +26602,11 @@ src = "zoom, scale, ui size, ui scale, dpi, hidpi, bigger, larger, smaller, smal
 tgt = "缩放, 比例, 界面大小, 界面缩放, dpi, hidpi, 更大, 更小, 小字, 放大, 辅助功能, zoom, scale, ui size, ui scale, bigger, larger, smaller, small text, magnify, accessibility"
 draft = "machine"
 
+[msg.b3a32c9c59a40144]
+src = "UDP ports"
+tgt = "UDP 端口"
+draft = "machine"
+
 [msg.b3af7982c3480098]
 src = "Send stored password?"
 tgt = "发送已存储的密码？"
@@ -26651,6 +26824,11 @@ draft = "machine"
 [msg.b4b9153b21d38b5e]
 src = "Opened through: {way}"
 tgt = "打开途径：{way}"
+draft = "machine"
+
+[msg.b4bac1f501916481]
+src = "Mosh client"
+tgt = "Mosh 客户端"
 draft = "machine"
 
 [msg.b4bda1603a3e26b4]
@@ -26958,6 +27136,11 @@ src = "The save didn’t end properly: {path} on {host} may be part old, part ne
 tgt = "保存未正常结束：{host} 上的 {path} 可能一部分是旧内容、一部分是新内容。您的文本仍在此处；重新连接后 MyXterm 会检查。"
 draft = "machine"
 
+[msg.b68f191bbe367ea3]
+src = "last heard from {host} {time} ago."
+tgt = "上次收到 {host} 的响应是在 {time} 前。"
+draft = "machine"
+
 [msg.b690e98d815501fc]
 src = "Looking for fixed-width fonts…"
 tgt = "正在查找等宽字体…"
@@ -27135,6 +27318,11 @@ draft = "machine"
 [msg.b84d523353847b14]
 src = "Move tab left"
 tgt = "标签页左移"
+draft = "machine"
+
+[msg.b84dfaebef4b62e2]
+src = "The connection is back. {n} bytes of input weren't taken while the host didn't answer."
+tgt = "连接已恢复。主机无响应期间，有 {n} 字节的输入未被接受。"
 draft = "machine"
 
 [msg.b850c38341b12709]
@@ -27315,6 +27503,11 @@ src = "Add at least one SSH session."
 tgt = "请至少添加一个 SSH 会话。"
 draft = "machine"
 
+[msg.b9b8d46e6a9ea702]
+src = "Mosh-compatible (preview). The session goes on after sleep and a change of network, but it ends when MyXterm closes or updates. The host needs mosh-server and an open UDP port. No local echo yet, no scrollback, no log, no files, no tunnels."
+tgt = "兼容 Mosh（预览）。会话在睡眠和更换网络后继续，但在 MyXterm 关闭或更新时结束。主机需要 mosh-server 和一个开放的 UDP 端口。暂无本地回显、回滚、日志、文件和隧道。"
+draft = "machine"
+
 [msg.b9b9c2b5a530e7c1]
 src = "The server's certificate is signed with {algorithm}, which is not accepted any more."
 tgt = "服务器的证书使用 {algorithm} 签名，该算法已不再被接受。"
@@ -27458,6 +27651,11 @@ draft = "machine"
 ctx = "folder's login"
 src = "Save"
 tgt = "保存"
+draft = "machine"
+
+[msg.bab14c7f30cad6a8]
+src = "The last of them may not have arrived. Look at the screen before you paste again."
+tgt = "其中最后的部分可能未送达。再次粘贴前请先查看屏幕。"
 draft = "machine"
 
 [msg.babbf523f854a6e7]
@@ -31614,6 +31812,11 @@ src = "Choose a folder first."
 tgt = "请先选择文件夹。"
 draft = "machine"
 
+[msg.d54aa7a6f8727839]
+src = "The path of mosh-server can't have quotes, backslashes or exclamation marks."
+tgt = "mosh-server 的路径不能包含引号、反斜杠或感叹号。"
+draft = "machine"
+
 [msg.d54fba12cc6afc3f]
 src = "The file is empty."
 tgt = "文件为空。"
@@ -34342,11 +34545,6 @@ src = "Disconnect"
 tgt = "断开连接"
 draft = "machine"
 
-[msg.e80a15b2635e3291]
-src = "SSH that survives roaming and sleep (needs mosh on both ends)."
-tgt = "漫游和休眠后仍可保持的 SSH（两端都需要 mosh）。"
-draft = "machine"
-
 [msg.e80be28b99e15ec8]
 src = "Stop “{name}”?"
 tgt = "停止“{name}”？"
@@ -35200,6 +35398,11 @@ draft = "machine"
 [msg.ecbea9cb7c376bd9]
 src = "Save or close the session editor first, then restart."
 tgt = "请先保存或关闭会话编辑器，然后重启。"
+draft = "machine"
+
+[msg.ecc4d4ac54779db7]
+src = "Send now"
+tgt = "立即发送"
 draft = "machine"
 
 [msg.eccefc783c1c15bc]
@@ -36557,6 +36760,11 @@ src = "The {server} server runs only with the address “This computer only” f
 tgt = "{server} 服务器目前只能使用地址“仅限此计算机”。"
 draft = "machine"
 
+[msg.f5a58c7f639136aa]
+src = "The paste stopped. Its last {n} bytes weren't sent; what was sent before may still arrive."
+tgt = "粘贴已停止。最后 {n} 字节未发送；之前已发送的内容仍可能送达。"
+draft = "machine"
+
 [msg.f5b1668bdb338941]
 src = "Markdown: # for a heading, - for a list. Each line between two lines of ``` is a command that a press puts into the terminal; it never runs by itself."
 tgt = "Markdown：# 表示标题，- 表示列表。两行 ``` 之间的每一行都是一条命令，点按即可放入终端；它绝不会自行运行。"
@@ -37328,6 +37536,12 @@ draft = "machine"
 [msg.fab72a40413bd27e]
 src = "key file can't contain control characters"
 tgt = "密钥文件不能包含控制字符"
+draft = "machine"
+
+[msg.fac9cb8e4b64a0f5]
+ctx = "which Mosh client"
+src = "mosh on this computer"
+tgt = "此计算机上的 mosh"
 draft = "machine"
 
 [msg.fada4036b4303f73]

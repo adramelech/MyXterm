@@ -132,6 +132,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("s3.folder", Col::Route),
     ("favorite", Col::Free),
     ("log", Col::Local),
+    // What this computer has installed, and a program that runs on the host.
+    ("mosh", Col::Local),
     ("terminal.bell", Col::Free),
     ("terminal.paste_line_ms", Col::Free),
     ("terminal.paste_block", Col::Free),
@@ -804,6 +806,7 @@ pub enum Add {
     /// MyXterm's own X server is on for it.
     OwnXServer,
     Forwards(usize),
+    /// A command, or the path of a mosh-server.
     StartCommand,
     ProxyCommand,
     SharedFolders(usize),
@@ -852,7 +855,10 @@ pub fn adds(e: &Entry) -> Vec<Add> {
     add(s.x11 && s.x11_trusted, Add::TrustedX11);
     add(s.x11 && s.x11_own.is_some(), Add::OwnXServer);
     add(!s.forwards.is_empty(), Add::Forwards(s.forwards.len()));
-    add(s.remote_command.is_some(), Add::StartCommand);
+    add(
+        s.remote_command.is_some() || e.mosh.server.is_some(),
+        Add::StartCommand,
+    );
     add(!s.proxy_command.is_empty(), Add::ProxyCommand);
     let folders = e.desktop.shared_folders.len();
     add(folders > 0, Add::SharedFolders(folders));
