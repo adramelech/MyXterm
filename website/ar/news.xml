@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-ar</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ar/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news"/>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0 متوفر الآن في Microsoft Store</title>
+    <id>tag:myxterm.org,2027-01-01:ar/news/myxterm-1-0-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news/myxterm-1-0-in-the-microsoft-store"/>
+    <published>2027-01-01T00:00:00Z</published>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>وافقت Microsoft على MyXterm 1.0.0: الإصدار المستقر لنظام Windows 11، مجانًا، بتوقيع Microsoft ودون تحذير SmartScreen.</summary>
+    <content type="html">&lt;p&gt;وافقت Microsoft على &lt;strong&gt;MyXterm 1.0.0&lt;/strong&gt;، وهو متوفر في Microsoft Store منذ 1 يناير 2027: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;احصل على MyXterm من Microsoft Store&lt;/a&gt;. هذا هو الإصدار المستقر، وهو مجاني كما في كل طرق التثبيت الأخرى. توقّع Microsoft هذا الإصدار، لذلك لا يحذّر SmartScreen عند التثبيت. ويتطلب Windows 11.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;‏MyXterm: شجرة الجلسات على اليسار، وطرفية SSH في الوسط، ولوحة الملفات (SFTP) على اليمين.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;إذا-كان-myxterm-من-المتجر-مثبت-ا-لديك&quot;&gt;إذا كان MyXterm من المتجر مثبتًا لديك&lt;/h2&gt;
+&lt;p&gt;كان المتجر يقدّم الإصدار 0.1.5 حتى الآن. يصل الإصدار الجديد تلقائيًا ولا يلزمك فعل شيء. وإن لم ترغب في الانتظار، فابحث عن التحديثات في تطبيق المتجر. تبقى جلساتك وإعداداتك وكلمات المرور المحفوظة في مكانها.&lt;/p&gt;
+&lt;h2 id=&quot;ما-الجديد-مقارنة-بالإصدار-0-1-5&quot;&gt;ما الجديد مقارنة بالإصدار 0.1.5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;سطح المكتب البعيد&lt;/strong&gt; عبر &lt;a href=&quot;https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux&quot;&gt;Remote Desktop Gateway&lt;/a&gt; وعلى &lt;a href=&quot;https://myxterm.org/ar/articles/rdp-multiple-monitors-mac-windows&quot;&gt;عدة شاشات&lt;/a&gt;، مع الصوت والمجلدات المشتركة إذا سمحت بذلك.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP وFTPS وتخزين S3&lt;/strong&gt; في Commander ذي اللوحتين، إلى جانب SFTP.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;مراقبة المضيف&lt;/strong&gt;: الحمل والذاكرة والقرص والشبكة لخادم Linux أثناء عملك، دون تثبيت أي شيء على الخادم.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;طرفيات المسؤول&lt;/strong&gt;: موجه الأوامر وPowerShell في نافذة مستقلة، والآن في إصدار المتجر أيضًا.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;خادم X لنظام Windows&lt;/strong&gt;، تجريبي ومتوقف حتى تشغّله لجلسة معينة.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;تجد بقية الجديد مع الصور في &lt;a href=&quot;https://myxterm.org/ar/news/myxterm-1-0-0&quot;&gt;خبر الإصدار 1.0&lt;/a&gt;، وكل التغييرات في &lt;a href=&quot;https://myxterm.org/ar/docs/changelog#v1.0.0&quot;&gt;ملاحظات الإصدار&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;المتجر-أم-التنزيل-المباشر&quot;&gt;المتجر أم التنزيل المباشر؟&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store&lt;/strong&gt;: يتطلب Windows 11، بتوقيع Microsoft، ويحدّثه المتجر. ليس فيه وضع محمول ولا عنصر للمجلدات في قائمة مستكشف الملفات.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;‎.zip و‎.msi وScoop وChocolatey&lt;/strong&gt;: لنظامي Windows 10 و11. هذه الملفات غير موقّعة رقميًا بعد، لذلك يحذّر SmartScreen قبل التشغيل الأول. الخطوات في &lt;a href=&quot;https://myxterm.org/ar/download-windows&quot;&gt;صفحة التنزيل لنظام Windows&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;وصلت التنزيلات المباشرة إلى 1.0.1 بالفعل. يُصلح هذا الإصدار أساسًا تحديث ملف zip المحمول، وهو ما لا يستخدمه إصدار المتجر. تفحص Microsoft كل إصدار قبل نشره، لذلك قد يتأخر المتجر بضعة أيام.&lt;/p&gt;
+&lt;h2 id=&quot;أخبرنا&quot;&gt;أخبرنا&lt;/h2&gt;
+&lt;p&gt;هل يتصرف شيء في إصدار المتجر بخلاف ما تتوقع؟ ابدأ &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;نقاشًا على GitHub&lt;/a&gt; أو &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;افتح بلاغًا&lt;/a&gt;. نُصلح الأخطاء عادة خلال ساعات إلى أيام.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>قريبًا في MyXterm: اتصال RDP بخادم Windows Server 2012 R2 وجلسات SSH للملفات فقط</title>
     <id>tag:myxterm.org,2026-12-30:ar/news/rdp-old-windows-files-only-ssh</id>
@@ -294,7 +323,8 @@
     <published>2026-12-22T00:00:00Z</published>
     <updated>2026-12-22T00:00:00Z</updated>
     <summary>أصبح MyXterm متوفرًا في Microsoft Store مجانًا. فيه اليوم الإصدار 0.1.2؛ والإصدار 0.1.5 قيد الاعتماد وسيصل كتحديث.</summary>
-    <content type="html">&lt;p&gt;أصبح MyXterm متوفرًا في Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;احصل على MyXterm من Microsoft Store&lt;/a&gt;. وهو مجاني، كما في أي طريقة أخرى للحصول عليه، وناشره Pavel Stegnii. إذا كنت تفضّل تثبيت أدواتك على Windows من المتجر، فيمكنك ذلك من اليوم. يتطلب إصدار المتجر Windows 11؛ وعلى Windows 10 استخدم .zip أو .msi.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;strong&gt;تحديث، 1 يناير 2027:&lt;/strong&gt; يقدّم المتجر الآن الإصدار 1.0.0.&lt;/p&gt;
+&lt;p&gt;أصبح MyXterm متوفرًا في Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;احصل على MyXterm من Microsoft Store&lt;/a&gt;. وهو مجاني، كما في أي طريقة أخرى للحصول عليه، وناشره Pavel Stegnii. إذا كنت تفضّل تثبيت أدواتك على Windows من المتجر، فيمكنك ذلك من اليوم. يتطلب إصدار المتجر Windows 11؛ وعلى Windows 10 استخدم .zip أو .msi.&lt;/p&gt;
 &lt;h2 id=&quot;أي-إصدار-تحصل-عليه-اليوم&quot;&gt;أي إصدار تحصل عليه اليوم&lt;/h2&gt;
 &lt;p&gt;يقدّم المتجر حاليًا الإصدار &lt;strong&gt;0.1.2&lt;/strong&gt;. وهو الحزمة من أول طلب قدّمناه، وقد ظلت تنتظر الاعتماد منذ 12 ديسمبر لأنها تصرّح بقدرات مقيّدة (restricted capabilities). وهو ليس أحدث إصدار.&lt;/p&gt;
 &lt;p&gt;قدّمنا الإصدار &lt;strong&gt;0.1.5&lt;/strong&gt; في 22 ديسمبر، وهو الآن قيد الاعتماد. وعندما تعتمده Microsoft، سيحدّث المتجر التطبيق من تلقاء نفسه، ولن يتعين عليك فعل أي شيء. يستغرق ذلك عادةً أيامًا قليلة، لكننا لا نستطيع أن نعد بتاريخ. وإذا أردت الإصدار 0.1.5 الآن، فاستخدم إحدى الحزم الأخرى أدناه.&lt;/p&gt;

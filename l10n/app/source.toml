@@ -1114,6 +1114,11 @@ ctx = "bell"
 src = "Mark and flash"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.075477c828b9e961]
+kind = "plain"
+src = "Only the rows on screen were copied"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.075593609cbbe137]
 kind = "plain"
 src = "NLA preferred"

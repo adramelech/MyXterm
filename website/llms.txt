@@ -2,7 +2,7 @@
 
 > MyXterm 1.0 is the stable release, complete for daily work. It opens SSH, SFTP, FTP, S3, RDP, VNC, Telnet and serial sessions as tabs in one window, on macOS, Windows and Linux. It has tunnels, containers, tmux, a host monitor, snippets, passwords in the keychain of your system and an MCP server for AI agents. It is free under Apache-2.0, with no paid edition and no account, and imports your sessions from MobaXterm, PuTTY, SecureCRT and other programs.
 
-Status (as of 2026-12-30): stable release 1.0.1, 27 December 2026. v1.0.1 is the current stable release, published on 27 December 2026. [Release notes](https://myxterm.org/docs/changelog) · Apache-2.0 · [★ 462 on GitHub](https://github.com/adramelech/MyXterm/stargazers) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2027-01-01): stable release 1.0.1, 27 December 2026. v1.0.1 is the current stable release, published on 27 December 2026. [Release notes](https://myxterm.org/docs/changelog) · Apache-2.0 · [★ 462 on GitHub](https://github.com/adramelech/MyXterm/stargazers) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 ## Facts
 
@@ -21,7 +21,7 @@ Status (as of 2026-12-30): stable release 1.0.1, 27 December 2026. v1.0.1 is the
 - Passwords: only in the macOS Keychain, Windows Credential Manager or the Linux Secret Service
 - Off until switched on: sync through a folder, RDP sound and shared folders, automatic reconnect
 - Experimental and off by default: MyXterm's own X server for Windows
-- Not in this version: Microsoft Entra sign-in and Azure Virtual Desktop; VNC clipboard and file transfer; Passwords from 1Password, Bitwarden or KeePassXC at sign-in (you can set them up and test them, no more); FIDO2 security keys; Smart cards; Kerberos in the built-in SSH engine; Plugins; A text editor inside the program; Session recording and replay; A lock for the program after some idle time; Built-in FTP and NFS servers; Apps for iOS and Android
+- Not in this version: Microsoft Entra sign-in and Azure Virtual Desktop; VNC clipboard and file transfer; Passwords from 1Password, Bitwarden or KeePassXC at sign-in (you can set them up and test them, no more); FIDO2 security keys; Smart cards; Kerberos in the built-in SSH engine; Plugins; A text editor inside the program (from the next version on); Session recording and replay (from the next version on); A lock for the program after some idle time (from the next version on); Built-in FTP and NFS servers; Apps for iOS and Android
 - Signing: macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. No outside security audit has been done
 - Download: https://myxterm.org/download. Everything it does, by task: https://myxterm.org/features
 - Made by: Pavel Stegnii and contributors, https://github.com/adramelech/MyXterm
@@ -235,6 +235,7 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bi
 
 ## News
 
+- [MyXterm 1.0 is now in the Microsoft Store](https://myxterm.org/news/myxterm-1-0-in-the-microsoft-store) (2027-01-01): Microsoft approved MyXterm 1.0.0. Windows 11 users get the stable release from the Microsoft Store: free, signed by Microsoft, with no SmartScreen warning.
 - [Next in MyXterm: RDP to Windows Server 2012 R2, files-only SSH sessions](https://myxterm.org/news/rdp-old-windows-files-only-ssh) (2026-12-30): Merged after MyXterm 1.0.1: Remote Desktop to old Windows servers, SSH sessions that open files only, and replacing a changed certificate.
 - [After MyXterm 1.0.1: RSA keys on very old servers, a shorter session list](https://myxterm.org/news/after-1-0-1-old-servers-session-list) (2026-12-28): Merged for the version after MyXterm 1.0.1: RSA keys work on SSH servers older than OpenSSH 7.2, groups of the session list fold, and five fixes.
 - [tmux windows as tabs in MyXterm 1.0](https://myxterm.org/news/tmux-windows-as-tabs) (2026-12-27): MyXterm 1.0 opens every window of a tmux session in a tab of its own, with native scrolling and no prefix key, on macOS, Windows and Linux.
