@@ -172,6 +172,39 @@ fn asked_once(cx: &mut TestAppContext) {
     assert!(connected(&ws, cx).is_some(), "asked once");
 }
 
+in_demo!(only_the_left_button_gives_an_answer_the_keyboard, left_only);
+
+/// The right or middle button on "Use it", and the Enter after it for another pane: no login is taken, nothing connects.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by only_the_left_button_gives_an_answer_the_keyboard"]
+fn left_only(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    ready(cx);
+    let id = store(&ws, cx, |s| s.add(entry("db", "DC-East"))).expect("add");
+    give(&ws, cx, "DC-East", &login("ops"));
+    open_saved(&ws, cx, &id);
+    pause(cx);
+    let other = cx.update(|_, cx| cx.focus_handle());
+    for answer in ["folder-use", "folder-not-now", "folder-never"] {
+        let at = cx.debug_bounds(answer).expect(answer).center();
+        for button in [gpui::MouseButton::Right, gpui::MouseButton::Middle] {
+            cx.update(|window, cx| window.focus(&other, cx));
+            cx.simulate_mouse_down(at, button, gpui::Modifiers::none());
+            cx.simulate_mouse_up(at, button, gpui::Modifiers::none());
+            settle(cx);
+            let stays = cx.update(|window, _| other.is_focused(window));
+            assert!(stays, "{button:?} on {answer}");
+        }
+    }
+    assert!(asks(&ws, cx).is_some() && connected(&ws, cx).is_none());
+    // The left one does answer.
+    let at = cx.debug_bounds("folder-use").expect("drawn").center();
+    cx.simulate_click(at, gpui::Modifiers::none());
+    settle(cx);
+    assert!(connected(&ws, cx).is_some());
+}
+
 in_demo!(not_now_and_never, no);
 
 #[gpui::test]
