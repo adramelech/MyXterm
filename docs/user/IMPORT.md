@@ -5,7 +5,7 @@ program choose **Other programs…** and pick its file or folder: MyXterm tells 
 
 Nothing is saved before you have seen the summary and pressed Import. Importing the same file again adds nothing twice.
 Passwords and private keys are never read from these files; the summary says how many passwords were there. Xshell's keys
-have a step of their own, see below. Programs,
+and passwords have steps of their own, see below. Programs,
 start commands, proxies and port forwardings of a file are not taken over; the summary names them. One exception: local and
 SOCKS port forwardings of Xshell come along. They start with their session and listen on this computer only, whatever the
 file says, and the summary names every one of them, session by session, before you press Import. One import brings at most
@@ -60,6 +60,24 @@ size, fingerprint, and whether the key has a passphrase. They are copied to `~/.
   and the summary say so.
 - Ed25519 and RSA keys work. RSA keys below 2048 bits are copied with a warning. The format was worked out from made-up keys
   beside Xshell's own OpenSSH exports of them.
+
+## Passwords from Xshell
+
+After the sessions (and keys), MyXterm asks for Xshell's master password. Skip it, and no password is read.
+
+- Each password goes only to the session whose file holds it, for that server and user, into your system's password store.
+  Each server gets a login of its own, and MyXterm asks before it sends one there for the first time. PROD sessions, and
+  others that lead to the machine of one, get theirs only after a tick.
+- Not imported: passwords that Xshell saved without a master password (set one in Xshell first), those of Telnet sessions, of
+  sessions with a proxy or jump host, of sessions that don't sign in with a password or use an authentication profile of
+  Xshell, and those without a user name. The summary or the card names the sessions.
+- Only sessions without a login of their own (a key or a certificate is one, too) or a sign-in of their folder get a password,
+  also those that an earlier import saved. The card names both: the earlier ones, and those that get none.
+- The card doesn't come up behind another one or a question; MyXterm says so then. Importing the same file or folder again
+  brings it back.
+- The card warns if others may be able to change the session files: they could put another server beside a password.
+- The master password is not stored. Xshell's session files keep their copies of the passwords, weakly protected: delete the
+  files when you don't need them any more.
 
 ## A plain list of hosts
 

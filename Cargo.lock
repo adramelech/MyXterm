@@ -4340,6 +4340,7 @@ dependencies = [
  "myxterm-window-picture",
  "myxterm-x-launch",
  "myxterm-x-server",
+ "myxterm-xshell-secrets",
  "myxterm-zmodem",
  "nix 0.31.4",
  "proptest",
@@ -5001,6 +5002,7 @@ dependencies = [
  "myxterm-alloc-count",
  "myxterm-paths",
  "myxterm-s3",
+ "myxterm-xshell-secrets",
  "quick-xml",
  "serde",
  "serde_json",
@@ -5432,6 +5434,16 @@ name = "myxterm-x-server"
 version = "0.1.0"
 dependencies = [
  "tokio",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-xshell-secrets"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "rc4",
+ "sha2 0.11.2",
  "zeroize",
 ]
 
@@ -6977,6 +6989,15 @@ checksum = "22e18b0f0062d30d4230b2e85ff77fdfe4326feb054b9783a3460d8435c8ab91"
 dependencies = [
  "crossbeam-deque",
  "crossbeam-utils",
+]
+
+[[package]]
+name = "rc4"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "840038b674daa9f7a7957440d937951d15c0143c056e631e529141fd780e0c92"
+dependencies = [
+ "cipher 0.5.2",
 ]
 
 [[package]]
