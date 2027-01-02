@@ -39,8 +39,8 @@
 # a manual run uploads workflow artifacts and runs the package install tests (package-install.yml), as a tag does.
 # <tag> above is `preview-<short sha>` on a push to main, so the files are named after the preview they belong to.
 # Signed update metadata is a later, owner-approved step (docs/architecture/UPDATE_SYSTEM.md).
-# Job `store-submit` (store-submit.yml) submits a v* tag's .msix to the Microsoft Store with the `ms-store`
-# environment's secrets; without them it only prints a notice (docs/release/MICROSOFT_STORE.md, Automatic submission).
+# Job `store-submit` (store-submit.yml) submits a v* tag's .msix only from the canonical upstream repository; tags
+# on forks build draft releases for testing without submitting to the Microsoft Store.
 name: release-build
 
 on:
@@ -1945,16 +1945,15 @@ jobs:
           python3 -I -c 'import json,sys; json.load(open("meta/latest.json"))'
           gh release upload "$GITHUB_REF_NAME" meta/latest.json --repo "$GITHUB_REPOSITORY" --clobber
 
-  # APP-102 / ADR-0012: every v* tag submits its .msix to the Microsoft Store (product 9P17PJMVCL8P) through
-  # store-submit.yml, after `msix` and `release-gate` passed. Previews (pushes to main), pull requests and manual runs of
-  # this workflow never do. Nothing here needs this job, so a Store failure never blocks or changes the draft release;
-  # it only turns this job red with the reason in its summary (docs/release/MICROSOFT_STORE.md "Automatic submission").
+  # APP-102 / ADR-0012: only version tags in the canonical repository submit to the Microsoft Store. A v* tag on a
+  # fork is a GitHub test release, even if that fork has Store secrets configured. Previews, pull requests and manual
+  # runs never submit. Nothing here needs this job, so a Store failure never blocks or changes the draft release.
   store-submit:
     name: Microsoft Store
     needs: [msix, release-gate]
     # Never a package that lost its X server to a failed check: what the release says about the Store version isn't true for
     # it, so a person decides (job msix says so as an error).
-    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && needs.msix.outputs.without_x != 'yes'
+    if: github.event_name == 'push' && github.repository == 'adramelech/MyXterm' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && needs.msix.outputs.without_x != 'yes'
     permissions:
       contents: read
     uses: ./.github/workflows/store-submit.yml

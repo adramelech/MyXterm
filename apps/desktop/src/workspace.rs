@@ -9119,18 +9119,6 @@ impl Render for Workspace {
         }
         self.sync_monitor(window, cx);
         let strip = self.strip_in(window);
-        let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(strip)) {
-            Some(Tab::Home) => Some(self.home(window, cx).into_any_element()),
-            Some(Tab::Settings) => Some(self.settings_page(window, cx)),
-            Some(Tab::Updates) => Some(self.updates_page(cx)),
-            Some(Tab::Terminal(t)) => Some(self.panes_view(t, cx)),
-            Some(Tab::Cold(t)) => Some(self.cold_card(t, window, cx)),
-            Some(Tab::Workspaces) => Some(self.workspaces_page(window, cx)),
-            #[cfg(feature = "agents")]
-            Some(Tab::AgentsPage) => Some(self.agents_page(window, cx)),
-            Some(t) => t.view().map(|v| v.into_any_element()),
-            None => None,
-        };
         let bar = self
             .bar_pinned
             .then(|| self.command_bar(false, window, cx).into_any_element());
@@ -9213,6 +9201,26 @@ impl Render for Workspace {
         overlays.extend(self.agents_review_box(window, cx));
         #[cfg(feature = "agents")]
         overlays.extend(self.agents_grant_box(window, cx));
+        // GTK's X11 web surface is a transient toplevel above GPUI. Omit it from the scene while any app overlay is
+        // visible; the X11 backend then hides the GTK surface until the next frame without an overlay.
+        #[cfg(target_os = "linux")]
+        if let Some(Tab::Web(web)) = self.tabs.get(self.active_of(strip)) {
+            let suppress = !overlays.is_empty() || peek.is_some() || !self.toasts.is_empty();
+            let web = web.clone();
+            web.update(cx, |web, cx| web.suppress_native_view(suppress, cx));
+        }
+        let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(strip)) {
+            Some(Tab::Home) => Some(self.home(window, cx).into_any_element()),
+            Some(Tab::Settings) => Some(self.settings_page(window, cx)),
+            Some(Tab::Updates) => Some(self.updates_page(cx)),
+            Some(Tab::Terminal(t)) => Some(self.panes_view(t, cx)),
+            Some(Tab::Cold(t)) => Some(self.cold_card(t, window, cx)),
+            Some(Tab::Workspaces) => Some(self.workspaces_page(window, cx)),
+            #[cfg(feature = "agents")]
+            Some(Tab::AgentsPage) => Some(self.agents_page(window, cx)),
+            Some(t) => t.view().map(|v| v.into_any_element()),
+            None => None,
+        };
         #[cfg(feature = "agents")]
         self.agents_observe(peek.is_some() || !overlays.is_empty(), window, cx);
         let root = div()

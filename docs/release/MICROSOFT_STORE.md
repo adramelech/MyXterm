@@ -14,7 +14,7 @@ Status: live since 2026-12-22: https://apps.microsoft.com/detail/9P17PJMVCL8P
 | Packing (makepri + makeappx, unsigned) | `scripts/release/msix.ps1` |
 | Package version from the tag | `scripts/release/msix_version.py` |
 | CI install test (test-signed copy) | `scripts/release/msix-test.ps1` (**CI only**: it deletes MyXterm's data folders; it refuses to run off GitHub Actions or where MyXterm data exists) |
-| Workflow jobs | `msix` (build, test) and `store-submit` (Store submission on `v*` tags) in `.github/workflows/release-build.yml`; the submission itself, and its dry run, in `.github/workflows/store-submit.yml` |
+| Workflow jobs | `msix` (build, test) and `store-submit` (Store submission on canonical-upstream `v*` tags) in `.github/workflows/release-build.yml`; the submission itself, and its dry run, in `.github/workflows/store-submit.yml` |
 | Store-build behaviour in the app | `crates/package-identity`, `crates/paths`, `crates/update/src/target.rs`, `apps/desktop/src/self_check.rs` |
 
 ## Owner checklist
@@ -128,8 +128,9 @@ Never put a real hostname, IP, username or customer name in a screenshot.
 
 ## Automatic submission
 
-**State (2026-12-03):** the `ms-store` environment has its four secrets, so every `v*` tag submits its `.msix`
-automatically, **once the product has a published submission**. The Store submission API (and `msstore`) can't make
+**State (2026-12-03):** the canonical upstream repository's `ms-store` environment has its four secrets, so each
+upstream `v*` tag submits its `.msix` automatically, **once the product has a published submission**. Fork tags create
+GitHub test releases but never submit to the Store, even if a fork has Store secrets. The Store submission API (and `msstore`) can't make
 the first one: it is made by hand (steps 4 to 6 above) and must be **published** (certified and released), not only
 submitted. Until then each tag's Store job stops with "No published submission yet" and nothing else is affected.
 
@@ -140,8 +141,9 @@ status, and whether a tag would submit now. It never creates, changes, commits o
 
 ### What the workflow does (`.github/workflows/store-submit.yml`, called by job `store-submit` in `release-build.yml`)
 
-- Submits only from a pushed `v*` tag, after `msix` and `release-gate` passed, the `.msix` that run built. Previews
-  (`preview-<sha>`, pushes to `main`), pull requests and manual runs of `release-build` never call it. A manual run of
+- Submits only from a pushed `v*` tag in `adramelech/MyXterm`, after `msix` and `release-gate` passed, the `.msix` that
+  run built. Tags on forks, previews (`preview-<sha>`, pushes to `main`), pull requests and manual runs of `release-build`
+  never call it. A manual run of
   `store-submit` itself is always the dry run above.
 - Nothing in the release depends on it: if the Store step fails, the draft GitHub release is already complete and
   unchanged; only the *Microsoft Store* job is red, with the reason in its summary. Re-run that job after fixing the cause.

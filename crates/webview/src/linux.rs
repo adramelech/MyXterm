@@ -61,6 +61,7 @@ webkit_api!(
     webkit_website_data_manager_set_tls_errors_policy(manager: *mut GObject, policy: c_int) -> ()
 );
 webkit_api!(webkit_web_view_new_with_context(context: *mut WebKitWebContext) -> *mut GtkWidget);
+webkit_api!(webkit_web_view_get_user_content_manager(view: *mut WebKitWebView) -> *mut GObject);
 webkit_api!(webkit_web_view_set_settings(view: *mut WebKitWebView, settings: *mut GObject) -> ());
 webkit_api!(webkit_web_view_load_uri(view: *mut WebKitWebView, uri: *const c_char) -> ());
 webkit_api!(webkit_web_view_go_back(view: *mut WebKitWebView) -> ());
@@ -108,6 +109,14 @@ webkit_api!(
 );
 webkit_api!(webkit_script_dialog_prompt_set_text(dialog: *mut c_void, text: *const c_char) -> ());
 webkit_api!(webkit_script_dialog_close(dialog: *mut c_void) -> ());
+webkit_api!(
+    webkit_user_content_manager_register_script_message_handler(
+        manager: *mut GObject,
+        name: *const c_char,
+    ) -> c_int
+);
+webkit_api!(webkit_javascript_result_get_js_value(result: *mut GObject) -> *mut GObject);
+webkit_api!(jsc_value_to_string(value: *mut GObject) -> *mut c_char);
 webkit_api!(webkit_authentication_request_get_host(request: *mut GObject) -> *const c_char);
 webkit_api!(webkit_authentication_request_get_port(request: *mut GObject) -> u32);
 webkit_api!(webkit_authentication_request_get_realm(request: *mut GObject) -> *const c_char);
@@ -152,6 +161,7 @@ const WEBKIT_SYMBOLS: &[&[u8]] = &[
     b"webkit_web_context_get_website_data_manager\0",
     b"webkit_website_data_manager_set_tls_errors_policy\0",
     b"webkit_web_view_new_with_context\0",
+    b"webkit_web_view_get_user_content_manager\0",
     b"webkit_web_view_set_settings\0",
     b"webkit_web_view_load_uri\0",
     b"webkit_web_view_go_back\0",
@@ -182,6 +192,9 @@ const WEBKIT_SYMBOLS: &[&[u8]] = &[
     b"webkit_script_dialog_confirm_set_confirmed\0",
     b"webkit_script_dialog_prompt_set_text\0",
     b"webkit_script_dialog_close\0",
+    b"webkit_user_content_manager_register_script_message_handler\0",
+    b"webkit_javascript_result_get_js_value\0",
+    b"jsc_value_to_string\0",
     b"webkit_authentication_request_get_host\0",
     b"webkit_authentication_request_get_port\0",
     b"webkit_authentication_request_get_realm\0",
@@ -258,6 +271,7 @@ unsafe extern "C" {
 #[link(name = "glib-2.0")]
 unsafe extern "C" {
     fn g_quark_to_string(quark: u32) -> *const c_char;
+    fn g_free(memory: *mut c_void);
 }
 
 unsafe fn connect(
@@ -419,19 +433,10 @@ unsafe extern "C" fn script_dialog(
     data: *mut c_void,
 ) -> c_int {
     let page = unsafe { shared(data) };
-    let mut message = unsafe { text(webkit_script_dialog_get_message(dialog)) };
-    if message.starts_with("MYXTERM_FORM_V1:") {
-        let url = unsafe { text(webkit_web_view_get_uri(view)) };
-        if let Some(form) = FormCredentials::parse_bridge(&mut message, &url) {
-            let _ = emit(page, Event::FormSubmitted(form));
-        } else {
-            message.zeroize();
-        }
-        unsafe { webkit_script_dialog_close(dialog) };
-        return 1;
-    }
+    let message = unsafe { text(webkit_script_dialog_get_message(dialog)) };
     if page.mute_dialogs.get() {
-        unsafe { webkit_script_dialog_close(dialog) };
+        // Returning handled without taking a reference lets WebKit close this synchronous dialog after the signal
+        // callback unwinds. Calling close() here can crash when the page submits a form and immediately navigates.
         return 1;
     }
     let kind = match unsafe { webkit_script_dialog_get_dialog_type(dialog) } {
@@ -443,10 +448,7 @@ unsafe extern "C" fn script_dialog(
                 256,
             ),
         },
-        _ => {
-            unsafe { webkit_script_dialog_close(dialog) };
-            return 1;
-        }
+        _ => return 1,
     };
     let id = next_id(page);
     let event = Event::Dialog {
@@ -456,7 +458,7 @@ unsafe extern "C" fn script_dialog(
         origin: unsafe { text(webkit_web_view_get_uri(view)) },
     };
     if !emit(page, event) {
-        unsafe { webkit_script_dialog_close(dialog) };
+        // As above, WebKit closes the synchronous dialog when its last reference is dropped.
         return 1;
     }
     let held = unsafe { webkit_script_dialog_ref(dialog) };
@@ -464,6 +466,29 @@ unsafe extern "C" fn script_dialog(
         .borrow_mut()
         .insert(id, Pending::Dialog(held, kind));
     1
+}
+
+unsafe extern "C" fn form_message(_: *mut GObject, result: *mut GObject, data: *mut c_void) {
+    let page = unsafe { shared(data) };
+    if result.is_null() {
+        return;
+    }
+    let value = unsafe { webkit_javascript_result_get_js_value(result) };
+    if value.is_null() {
+        return;
+    }
+    let raw = unsafe { jsc_value_to_string(value) };
+    if raw.is_null() {
+        return;
+    }
+    let mut message = text(raw);
+    unsafe { g_free(raw.cast()) };
+    let url = unsafe { text(webkit_web_view_get_uri(page.view.get())) };
+    if let Some(form) = FormCredentials::parse_bridge(&mut message, &url) {
+        let _ = emit(page, Event::FormSubmitted(form));
+    } else {
+        message.zeroize();
+    }
 }
 
 unsafe extern "C" fn authenticate(
@@ -676,6 +701,31 @@ impl Page {
                 script_dialog as *const (),
                 signal_ref,
             );
+            let content_manager = webkit_web_view_get_user_content_manager(view_widget.cast());
+            if content_manager.is_null() {
+                gtk_widget_destroy(host);
+                g_object_unref(host);
+                g_object_unref(context);
+                drop(Rc::from_raw(signal_ref));
+                return Err("WebKitGTK could not create a script message channel".to_owned());
+            }
+            connect(
+                content_manager,
+                c"script-message-received::myxtermForm",
+                form_message as *const (),
+                signal_ref,
+            );
+            if webkit_user_content_manager_register_script_message_handler(
+                content_manager,
+                c"myxtermForm".as_ptr(),
+            ) == 0
+            {
+                gtk_widget_destroy(host);
+                g_object_unref(host);
+                g_object_unref(context);
+                drop(Rc::from_raw(signal_ref));
+                return Err("WebKitGTK could not register the form message channel".to_owned());
+            }
             connect(
                 view_widget.cast(),
                 c"authenticate",

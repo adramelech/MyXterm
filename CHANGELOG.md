@@ -6,6 +6,22 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [1.0.2-rc.4] - 2027-01-02
+
+### Changed
+
+- HTML form credentials now use the native WebView message channel on Linux and Windows instead of a JavaScript alert bridge.
+
+### Fixed
+
+- Linux/X11 web pages remain visible with the default pinned command bar; GTK pages yield only while an application overlay is open.
+- WebKitGTK no longer closes a synchronous script dialog from inside its callback when the page submits and navigates.
+
+### Security and testing notes
+
+- Form credentials are reported only after a same-origin user submission; saving remains opt-in and scoped to the exact origin.
+- Embedded web tabs in this test build still do not validate server TLS certificates. Windows requires the WebView2 Evergreen Runtime.
+
 ## [1.0.2-rc.3] - 2027-01-01
 
 ### Added

@@ -331,6 +331,9 @@ pub(crate) struct WebTab {
     /// Counts pages made live: an answer that comes back after its page was unloaded (a file picker still open)
     /// reaches nothing (S2).
     generation: u64,
+    /// X11 web pages are separate GTK toplevels. Hide the native surface while GPUI draws an overlay above it.
+    #[cfg(target_os = "linux")]
+    native_view_suppressed: bool,
     #[cfg(test)]
     pub(crate) log: Option<std::rc::Rc<std::cell::RefCell<myxterm_webview::FakeLog>>>,
 }
@@ -402,6 +405,8 @@ impl WebTab {
             prompt: cx.new(|cx| TextInput::new("", "", cx).first_line_paste()),
             background: None,
             generation: 0,
+            #[cfg(target_os = "linux")]
+            native_view_suppressed: false,
             #[cfg(test)]
             log: None,
         }
@@ -428,6 +433,15 @@ impl WebTab {
             self.team_asks = crate::connect::team_settled(e).is_err();
         }
         cx.notify();
+    }
+
+    /// Keep the X11 GTK toplevel from covering GPUI menus and sheets. The page and its state remain alive.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn suppress_native_view(&mut self, suppress: bool, cx: &mut Context<Self>) {
+        if self.native_view_suppressed != suppress {
+            self.native_view_suppressed = suppress;
+            cx.notify();
+        }
     }
 
     /// Whether session `e` leads to the page this tab was opened for. With no page loaded it does: the next one is the
@@ -2214,14 +2228,18 @@ impl Render for WebTab {
         let strip = self.strip(cx);
         let notes = self.notes_rows(cx);
         let card = self.cards.front().cloned().map(|k| self.card_view(&k, cx));
-        // Linux X11 surfaces are separate GTK toplevels. Hide the page while a blocking card is shown so it cannot
-        // cover navigation decision UI.
+        // Linux X11 surfaces are separate GTK toplevels. Hide the page while a blocking card or workspace overlay is
+        // shown so it cannot cover navigation decision UI or app menus.
         let has_card = card.is_some();
+        #[cfg(target_os = "linux")]
+        let show_native_view = !has_card && !self.native_view_suppressed;
+        #[cfg(not(target_os = "linux"))]
+        let show_native_view = !has_card;
         let page: gpui::AnyElement = match &self.page {
             Page::Live(l) => div()
                 .size_full()
                 .relative()
-                .when(!has_card, |d| d.child(l.0.view.clone()))
+                .when(show_native_view, |d| d.child(l.0.view.clone()))
                 .when_some(card, |d, card| {
                     d.child(
                         div()

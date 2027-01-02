@@ -388,7 +388,7 @@ fn configure(
             .SetIsZoomControlEnabled(false)
             .map_err(|e| e.to_string())?;
         settings
-            .SetIsWebMessageEnabled(false)
+            .SetIsWebMessageEnabled(true)
             .map_err(|e| e.to_string())?;
         settings
             .SetAreHostObjectsAllowed(false)
@@ -416,6 +416,12 @@ fn configure(
         }
         .into();
         let mut token = 0;
+        let form_message: ICoreWebView2WebMessageReceivedEventHandler = FormMessageReceived {
+            shared: Rc::downgrade(&shared),
+        }
+        .into();
+        core.add_WebMessageReceived(&form_message, &mut token)
+            .map_err(|e| e.to_string())?;
         core.add_NavigationStarting(&navigation, &mut token)
             .map_err(|e| e.to_string())?;
         let completed: ICoreWebView2NavigationCompletedEventHandler = NavigationCompleted {
@@ -511,6 +517,37 @@ impl ICoreWebView2NewWindowRequestedEventHandler_Impl for NewWindowRequested_Imp
         if let Nav::Cancel(stop) = policy::decide(&mut shared.nav, &url, Target::NewWindow { user })
         {
             let _ = shared.events.try_send(Event::Stopped(stop));
+        }
+        Ok(())
+    }
+}
+
+#[implement(ICoreWebView2WebMessageReceivedEventHandler)]
+struct FormMessageReceived {
+    shared: Weak<RefCell<Shared>>,
+}
+impl ICoreWebView2WebMessageReceivedEventHandler_Impl for FormMessageReceived_Impl {
+    fn Invoke(
+        &self,
+        _sender: Ref<ICoreWebView2>,
+        args: Ref<ICoreWebView2WebMessageReceivedEventArgs>,
+    ) -> windows::core::Result<()> {
+        let Some(args) = args.as_ref() else {
+            return Ok(());
+        };
+        let Some(shared) = self.shared.upgrade() else {
+            return Ok(());
+        };
+        let mut message =
+            unsafe { read_string(|out| args.TryGetWebMessageAsString(out)) }.unwrap_or_default();
+        let source = unsafe { read_string(|out| args.Source(out)) }.unwrap_or_default();
+        if let Some(form) = FormCredentials::parse_bridge(&mut message, &source) {
+            let _ = shared
+                .borrow_mut()
+                .events
+                .try_send(Event::FormSubmitted(form));
+        } else {
+            message.zeroize();
         }
         Ok(())
     }
