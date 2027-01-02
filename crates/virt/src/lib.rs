@@ -1,6 +1,7 @@
-//! The virtual machines and containers of a virtualization server (VIRT-001): today Proxmox VE ([`proxmox`]). What is
-//! said about a guest and what can be done with it ([`Guest`], [`Act`]) is the same for every kind of server, so Hyper-V
-//! or VMware can be added as another [`Kind`] and another module behind [`Client`].
+//! The virtual machines and containers of a virtualization server (VIRT-001): Proxmox VE ([`proxmox`]) over its own API.
+//! What is said about a guest and what can be done with it ([`Guest`], [`Act`]) is the same for every kind of server with
+//! an address and a sign-in of its own, so VMware can be added as another [`Kind`] and another module behind [`Client`].
+//! [`hyperv`] is asked over an SSH connection instead and saves nothing.
 //!
 //! Security: the token goes only to the server it was given for, over TLS whose certificate `myxterm-tlstrust` accepted
 //! (the system's trust, or the one certificate the user trusted for this host and port; a changed one stops before a
@@ -16,6 +17,7 @@ mod console;
 #[cfg(any(test, feature = "test-support"))]
 pub mod fake;
 mod http;
+pub mod hyperv;
 mod proxmox;
 mod store;
 mod ws;
@@ -127,6 +129,17 @@ fn is_host(h: &str) -> bool {
             && l.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
     };
     h.parse::<IpAddr>().is_ok() || h.len() <= 253 && h.split('.').all(label)
+}
+
+/// Whether somebody could connect there: not this computer itself, and not an address nobody is behind.
+fn reachable(ip: IpAddr) -> bool {
+    !(ip.is_loopback()
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || match ip {
+            IpAddr::V4(v) => v.is_link_local() || v.is_broadcast() || v.octets()[0] == 0,
+            IpAddr::V6(v) => v.is_unicast_link_local(),
+        })
 }
 
 /// `text` for showing: no control characters, none that turn text around or can't be seen, not too long.

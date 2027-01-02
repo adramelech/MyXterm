@@ -17,6 +17,7 @@ const POLICY: Policy = Policy {
     max_width: 3840,
     max_height: 2160,
     max_pixels: 3840 * 2160,
+    account_first: false,
 };
 
 /// Runs server turns (built before counting starts) and returns the allocations made while handling them.

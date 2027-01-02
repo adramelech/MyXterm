@@ -485,6 +485,7 @@ impl Workspace {
             || self.paste_pick.as_ref().is_some_and(|p| p.win == win)
             || self.server_pick.as_ref().is_some_and(|p| p.win == win)
             || self.containers.as_ref().is_some_and(|p| p.win == win)
+            || self.hyperv.as_ref().is_some_and(|p| p.win == win)
             || self.conn_details.as_ref().is_some_and(|p| p.win == win)
             || self.term_ui.float.as_ref().is_some_and(|f| f.0 == win)
             || (win == WinId::MAIN

@@ -8,6 +8,7 @@
 //! - [`handshake`]: version, security-type choice by the client's policy (never the server's order), VNC
 //!   authentication, VeNCrypt X.509 negotiation up to the TLS switch, SecurityResult, ClientInit and ServerInit.
 //! - [`vncauth`]: the DES challenge response.
+//! - [`appledh`]: Apple's sign-in with a Mac account.
 //! - [`messages`]: client messages (SetPixelFormat, SetEncodings, update requests, keys, pointer).
 //! - [`update`]: server messages after the handshake, decoded into a caller-owned canvas (Raw, CopyRect, RRE,
 //!   Hextile, ZRLE, Tight, DesktopSize, LastRect).
@@ -19,6 +20,7 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::arithmetic_side_effects)]
 
+pub mod appledh;
 pub mod clipboard;
 pub mod handshake;
 pub mod messages;

@@ -36,6 +36,15 @@ pub enum Word {
     PlainOk,
     /// A TLS connection with a verified certificate reached the desktop: TLS is required from now on.
     Tls,
+    /// The user agreed that this address gets the password of a Mac account without protection. Kept in a file of its own
+    /// ([`mac_accounts`]): an older MyXterm would take a line with this word for damage and connect to nothing.
+    MacAccount,
+}
+
+/// The file with the [`Word::MacAccount`] lines, beside the record at `records`. On this computer only: neither an import,
+/// sync, a copy of the session nor the MCP server ever writes it.
+pub fn mac_accounts(records: &Path) -> PathBuf {
+    records.with_file_name("vnc_mac_accounts.txt")
 }
 
 impl Word {
@@ -43,12 +52,14 @@ impl Word {
         match self {
             Word::PlainOk => "plain-ok",
             Word::Tls => "tls",
+            Word::MacAccount => "mac-account",
         }
     }
     fn parse(s: &str) -> Option<Word> {
         match s {
             "plain-ok" => Some(Word::PlainOk),
             "tls" => Some(Word::Tls),
+            "mac-account" => Some(Word::MacAccount),
             _ => None,
         }
     }
@@ -281,6 +292,30 @@ impl Records {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The agreement about a Mac's password has a file of its own, for one way, host and port.
+    #[test]
+    fn a_mac_agreement_is_for_one_address() {
+        let dir = std::env::temp_dir().join(format!("myxterm-mac-ok-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let records = dir.join("vnc_security.txt");
+        let file = mac_accounts(&records);
+        assert_eq!(file, dir.join("vnc_mac_accounts.txt"));
+        let mut r = Records::open(&file).unwrap();
+        r.record(Some("gate.test:22"), "192.0.2.9", 5900, Word::MacAccount)
+            .unwrap();
+        let r = Records::open(&file).unwrap();
+        let known = |via, host, port| r.lookup(via, host, port).unwrap();
+        let yes = Some(Word::MacAccount);
+        assert_eq!(known(Some("gate.test:22"), "192.0.2.9", 5900), yes);
+        assert_eq!(known(None, "192.0.2.9", 5900), None);
+        assert_eq!(known(Some("gate.test:2222"), "192.0.2.9", 5900), None);
+        assert_eq!(known(Some("gate.test:22"), "192.0.2.9", 5901), None);
+        assert_eq!(known(Some("gate.test:22"), "192.0.2.10", 5900), None);
+        assert!(!records.exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     fn dir(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("myxterm-vncrec-{}-{name}", std::process::id()));

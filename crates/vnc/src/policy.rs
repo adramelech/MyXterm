@@ -3,8 +3,8 @@
 //! failure shows. The view only draws what these return.
 
 use crate::proto::{
-    FailKind, MAX_PIXELS, MAX_SIDE, Offered, allowed, engine_error, net_error, security,
-    timeout_at, tls_error,
+    FailKind, MAX_PIXELS, MAX_SIDE, Offered, allowed, engine_error, net_error, protocol_error,
+    security, timeout_at, tls_error,
 };
 use crate::records::Word;
 
@@ -79,15 +79,22 @@ impl Narrowed {
     }
 }
 
+/// Whether a Mac may be given the name and password of an account (security type 30, PROTO-109). **Off**: a real Mac accepted
+/// the sign-in, but none has shown a picture yet, and nobody should give that password away for nothing (review
+/// REMOTE_DESKTOPS_2_R2, R2-M1). True only once hand test A1 has shown a real Mac's screen; `docs/user/VNC.md`, `CHANGELOG.md`
+/// and PROTO-109 in `docs/features.toml` change with it.
+pub const MAC_ACCOUNT_OFFERED: bool = false;
+
 /// The [`allowed`] bits for one attempt and the reasons they are narrowed. The only place the request's set is
 /// computed: PROD (unless the path is a loopback literal through a tunnel), Require TLS, a `tls` record and a pin
-/// each make it TLS-only.
+/// each make it TLS-only. `mac_account`: [`MAC_ACCOUNT_OFFERED`]; only the tests of that way say true.
 pub fn allowed_for(
     prod: bool,
     path: Path,
     require_tls: bool,
     record: Option<Word>,
     pinned: bool,
+    mac_account: bool,
 ) -> (u32, Narrowed) {
     let n = Narrowed {
         prod: prod_needs_tls(prod, path),
@@ -95,7 +102,11 @@ pub fn allowed_for(
         tls_seen: record == Some(Word::Tls),
         pinned,
     };
-    let bits = if n.any() { allowed::TLS } else { allowed::ALL };
+    let bits = match (n.any(), mac_account) {
+        (true, _) => allowed::TLS,
+        (false, true) => allowed::ALL,
+        (false, false) => allowed::ALL & !allowed::MAC_ACCOUNT,
+    };
     (bits, n)
 }
 
@@ -125,6 +136,14 @@ pub fn record_to_write(
 /// encrypted.
 pub fn ask_before_unencrypted(path: Path, unencrypted: bool, record: Option<Word>) -> bool {
     path == Path::Direct && unencrypted && record != Some(Word::PlainOk)
+}
+
+/// Whether the person has to agree before a Mac gets the password of an account (security type 30): whoever answers can read
+/// it. Once for this address; on PROD each time, because the editor offers no way to take a PROD session's word back. Also
+/// for the SSH server's own loopback ([`prod_needs_tls`] lets PROD do it there and nowhere else): the host key proves the
+/// computer, not which program listens on that port, and any account there may open one.
+pub fn mac_account_asks(prod: bool, agreed: bool) -> bool {
+    prod || !agreed
 }
 
 /// A failure that means the server stopped waiting while a card waited for the user (VNC-UI-R4 M5): the card stays
@@ -198,6 +217,8 @@ pub struct Context {
     /// A tunnel whose last part is not encrypted ([`Path::TunnelSameHost`], [`Path::TunnelOnward`]): the PROD
     /// refusal names it.
     pub tunnel: Option<TunnelNames>,
+    /// The sign-in was with a Mac account.
+    pub mac: bool,
 }
 
 /// Our names for the security types a server offers.
@@ -208,7 +229,9 @@ pub fn type_names(o: &Offered) -> String {
             security::NONE => "None".into(),
             security::VNC_AUTH => "VNC password".into(),
             security::VENCRYPT => "VeNCrypt".into(),
-            security::APPLE_DH => "Apple (macOS Screen Sharing)".into(),
+            security::APPLE_DH => "Mac account (macOS Screen Sharing)".into(),
+            // Not documented by Apple; MyXterm speaks none of them.
+            t @ 31..=36 => format!("Apple type {t}"),
             5 => "RA2".into(),
             16 => "Tight".into(),
             18 => "TLS (anonymous)".into(),
@@ -242,6 +265,20 @@ fn ended(title: &str, body: impl Into<String>, buttons: &[Button]) -> Card {
 /// The way out stated on every PROD "needs encryption" card: what to change, not a button around the stop.
 pub const PROD_WAY_OUT: &str = "To use this server: turn on TLS (VeNCrypt with a certificate) on it, or choose \
                                 another way to open it in Edit session.";
+
+/// The same for a Mac, whose Screen Sharing has no TLS.
+pub const PROD_WAY_OUT_MAC: &str = if MAC_ACCOUNT_OFFERED {
+    "To use this Mac: turn on Remote Login on it, save an SSH session to it, and let this session go through that one with the \
+     host 127.0.0.1."
+} else {
+    "To use this Mac: turn on Remote Login on it, save an SSH session to it, and let this session go through that one with the \
+     host 127.0.0.1. Set a VNC password on the Mac as well."
+};
+
+/// For a Mac that offers only its own sign-ins. The Mac's own words for its setting.
+const MAC_NEEDS_VNC_PASSWORD: &str = "On the Mac, turn on \u{201c}VNC viewers may control screen with password\u{201d} \
+                                      (System Settings > General > Sharing > Screen Sharing), or use its own Screen \
+                                      Sharing app.";
 
 /// The policy refusal for a choice-less server, worded by the strongest reason.
 fn policy_card(ctx: &Context, what: String) -> Card {
@@ -277,7 +314,8 @@ fn policy_card(ctx: &Context, what: String) -> Card {
     };
     if ctx.narrowed.prod && ctx.tunnel.is_none() {
         body.push(' ');
-        body.push_str(PROD_WAY_OUT);
+        let mac = ctx.offered.is_some_and(|o| o.contains(security::APPLE_DH));
+        body.push_str(if mac { PROD_WAY_OUT_MAC } else { PROD_WAY_OUT });
     }
     Card {
         kind: CardKind::Policy,
@@ -407,14 +445,16 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                     format!("The server offers no TLS (RFB 3.{minor}, offers: {offered})."),
                 )
             } else {
-                ended(
-                    "Security not supported",
-                    format!(
-                        "The server offers only security MyXterm does not support yet (RFB 3.{minor}, offers: \
-                         {offered})."
-                    ),
-                    &[Close, SystemClient],
-                )
+                let mut body = format!(
+                    "The server offers only security MyXterm does not support yet (RFB 3.{minor}, offers: {offered})."
+                );
+                if kind == FailKind::NoAllowedType
+                    && offered_bits(numbers).contains(security::APPLE_DH)
+                {
+                    body.push(' ');
+                    body.push_str(MAC_NEEDS_VNC_PASSWORD);
+                }
+                ended("Security not supported", body, &[Close, SystemClient])
             }
         }
         FailKind::VeNCryptNoX509 | FailKind::VeNCryptNotStarted => {
@@ -472,6 +512,14 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                     "The server refuses sign-ins for now (too many failed attempts). Wait before trying again.",
                     &[Close, Reconnect],
                 )
+            } else if ctx.mac {
+                // Nothing tries again by itself: macOS slows down and locks accounts.
+                ended(
+                    "The Mac refused the sign-in",
+                    "The Mac did not accept this name and password, or this account may not see its screen (System \
+                     Settings > General > Sharing > Screen Sharing).",
+                    &retry,
+                )
             } else {
                 ended(
                     "Wrong password",
@@ -514,6 +562,14 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
             "No desktop",
             "The server reported a desktop of 0 pixels.",
             &retry,
+        ),
+        FailKind::Protocol if numbers[0] == protocol_error::MAC_NUMBERS => ended(
+            "Sign-in not possible",
+            format!(
+                "The Mac sign-in this server offers can't be used ({} bit key, or numbers no Mac sends). Nothing was sent.",
+                numbers[1].saturating_mul(8)
+            ),
+            &[Close],
         ),
         FailKind::Protocol => ended(
             "Protocol error",
@@ -868,13 +924,13 @@ mod tests {
     fn the_allowed_set_names_every_reason() {
         let d = Path::Direct;
         assert_eq!(
-            allowed_for(false, d, false, None, false),
+            allowed_for(false, d, false, None, false, true),
             (allowed::ALL, Narrowed::default())
         );
-        let (bits, n) = allowed_for(true, d, false, None, false);
+        let (bits, n) = allowed_for(true, d, false, None, false, true);
         assert_eq!(bits, allowed::TLS);
         assert!(n.prod && !n.had_tls());
-        let (bits, n) = allowed_for(true, Path::TunnelLoopback, false, None, false);
+        let (bits, n) = allowed_for(true, Path::TunnelLoopback, false, None, false, true);
         assert_eq!(
             bits,
             allowed::ALL,
@@ -882,19 +938,22 @@ mod tests {
         );
         assert!(!n.any());
         for path in [Path::TunnelSameHost, Path::TunnelOnward] {
-            let (bits, n) = allowed_for(true, path, false, None, false);
+            let (bits, n) = allowed_for(true, path, false, None, false, true);
             assert_eq!(bits, allowed::TLS, "PROD past the SSH server: {path:?}");
             assert!(n.prod);
         }
-        assert_eq!(allowed_for(false, d, true, None, false).0, allowed::TLS);
-        let (bits, n) = allowed_for(false, d, false, Some(Word::Tls), false);
+        assert_eq!(
+            allowed_for(false, d, true, None, false, true).0,
+            allowed::TLS
+        );
+        let (bits, n) = allowed_for(false, d, false, Some(Word::Tls), false, true);
         assert_eq!(bits, allowed::TLS);
         assert!(n.tls_seen && n.had_tls());
         assert_eq!(
-            allowed_for(false, d, false, Some(Word::PlainOk), false).0,
+            allowed_for(false, d, false, Some(Word::PlainOk), false, true).0,
             allowed::ALL
         );
-        let (bits, n) = allowed_for(false, d, false, None, true);
+        let (bits, n) = allowed_for(false, d, false, None, true, true);
         assert_eq!(bits, allowed::TLS);
         assert!(n.pinned && n.had_tls());
     }
@@ -908,7 +967,8 @@ mod tests {
                 for require_tls in [false, true] {
                     for record in [None, Some(Word::PlainOk), Some(Word::Tls)] {
                         for pinned in [false, true] {
-                            let (bits, n) = allowed_for(prod, path, require_tls, record, pinned);
+                            let (bits, n) =
+                                allowed_for(prod, path, require_tls, record, pinned, true);
                             let prod_reason = prod && path != Path::TunnelLoopback;
                             let want = Narrowed {
                                 prod: prod_reason,
@@ -1058,6 +1118,7 @@ mod tests {
             minor: 8,
             has_detail: false,
             tunnel: None,
+            mac: false,
         }
     }
 
@@ -1305,11 +1366,15 @@ mod tests {
     fn an_unsupported_only_server_is_not_a_policy_refusal() {
         let c = card_for(
             FailKind::NoAllowedType,
-            &no_allowed(8, &[30]),
+            &no_allowed(8, &[33, 35]),
             &ctx(false, Narrowed::default()),
         );
         assert_eq!(c.kind, CardKind::Ended);
-        assert!(c.body.contains("Apple (macOS Screen Sharing)"));
+        assert!(
+            c.body.contains("Apple type 33, Apple type 35"),
+            "{}",
+            c.body
+        );
         assert_eq!(c.buttons, [Button::Close, Button::SystemClient]);
     }
 
@@ -1382,6 +1447,67 @@ mod tests {
                 ..q
             }
         );
+    }
+
+    /// Reviews MAC_HYPERV_XDMCP_R1 and MAC_SIGN_IN_HYPERV_R1: PROD gives a Mac's password only to the SSH server itself,
+    /// and is asked each time; elsewhere the person agrees once.
+    #[test]
+    fn where_a_mac_account_may_go() {
+        assert!(mac_account_asks(false, false) && !mac_account_asks(false, true));
+        assert!(mac_account_asks(true, false) && mac_account_asks(true, true));
+        for path in PATHS {
+            let own = path == Path::TunnelLoopback;
+            let bits = |prod, tls, word| allowed_for(prod, path, tls, word, false, true).0;
+            assert_eq!(bits(true, false, None) & allowed::MAC_ACCOUNT != 0, own);
+            assert_ne!(bits(false, false, None) & allowed::MAC_ACCOUNT, 0);
+            assert_eq!(bits(false, true, None) & allowed::MAC_ACCOUNT, 0);
+            assert_eq!(
+                bits(false, false, Some(Word::Tls)) & allowed::MAC_ACCOUNT,
+                0
+            );
+        }
+    }
+
+    /// Review REMOTE_DESKTOPS_2_R2, R2-M1: as long as no real Mac has shown a picture, no attempt may give it an account.
+    #[test]
+    fn a_mac_account_is_not_offered_yet() {
+        const { assert!(!MAC_ACCOUNT_OFFERED) };
+        for path in PATHS {
+            for prod in [false, true] {
+                for record in [None, Some(Word::PlainOk), Some(Word::MacAccount)] {
+                    let (on, n) = allowed_for(prod, path, false, record, false, true);
+                    let (off, same) =
+                        allowed_for(prod, path, false, record, false, MAC_ACCOUNT_OFFERED);
+                    assert_eq!(off & allowed::MAC_ACCOUNT, 0, "{prod} {path:?} {record:?}");
+                    assert_eq!(off, on & !allowed::MAC_ACCOUNT, "nothing else changes");
+                    assert_eq!(n, same);
+                }
+            }
+        }
+        // The card of a Mac that offers nothing else names the way that is there.
+        let c = card_for(
+            FailKind::NoAllowedType,
+            &no_allowed(8, &[30, 33, 36, 35]),
+            &ctx(false, Narrowed::default()),
+        );
+        assert!(c.body.contains("VNC viewers may control"), "{}", c.body);
+        assert!(PROD_WAY_OUT_MAC.contains("VNC password"));
+    }
+
+    #[test]
+    fn cards_of_a_mac() {
+        let mut c = ctx(false, Narrowed::default());
+        c.mac = true;
+        let failed = |c: &Context, kind, numbers| card_for(kind, &numbers, c);
+        let wrong = failed(&c, FailKind::AuthFailed, [0; 10]);
+        assert_eq!(wrong.title, "The Mac refused the sign-in");
+        assert!(wrong.body.contains("Screen Sharing"));
+        let mut n = [0; 10];
+        n[0] = protocol_error::MAC_NUMBERS;
+        n[1] = 64;
+        let short = failed(&c, FailKind::Protocol, n);
+        assert!(short.body.contains("512 bit"), "{}", short.body);
+        assert!(short.body.ends_with("Nothing was sent."));
     }
 
     #[test]

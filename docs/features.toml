@@ -3944,10 +3944,10 @@ id = "PROTO-109"
 name = "Apple Remote Desktop (ARD) / Screen Sharing sessions in a tab"
 area = "protocols"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. Builds on PROTO-004 (built-in VNC)."
+notes = "2027-01-02: switched off (`MAC_ACCOUNT_OFFERED` in crates/vnc/src/policy.rs, review REMOTE_DESKTOPS_2_R2) until a real Mac has shown its screen; nothing of it can be reached in the app. Built and tested: the sign-in with a Mac account (security type 30), its card, PROD only through SSH. macOS 15.8.3 on a runner of GitHub accepted it and refused a wrong password (the recorded exchange is a test), but no picture came: the Mac ended the connection half a second later, before our first message. Found in our engine: it filled 33 MB of memory before that message; that is gone, whether it was the cause isn't known. Next: scripts/ci/mac-sign-in-trial.sh tells silence, missing screen recording permission and another account at the screen apart; then hand test A1. Not done: the encrypted types of newer macOS, which Apple does not document."
 
 [[feature]]
 id = "PROTO-110"
@@ -4323,7 +4323,7 @@ tier = "P2"
 status = "in_progress"
 test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "2026-12-26: Proxmox VE: nodes, virtual machines and containers with state and address, start, shut down and stop behind a question, a session to one (crates/virt, API token in the keychain, certificate pinned by fingerprint). The crate was tried against Proxmox VE 9.3; the app was tried by hand on macOS with a real token on 2026-12-27. The screen of a virtual machine in a VNC tab through the same API connection. Not done: the console of a container (Proxmox leaves a program behind that keeps its port), Hyper-V, VMware."
+notes = "2026-12-26: Proxmox VE: nodes, virtual machines and containers with state and address, start, shut down and stop behind a question, a session to one (crates/virt, API token in the keychain, certificate pinned by fingerprint). The crate was tried against Proxmox VE 9.3; the app was tried by hand on macOS with a real token on 2026-12-27. The screen of a virtual machine in a VNC tab through the same API connection. 2026-12-31: the machines of a Hyper-V host over the SSH tab in front, start, shut down and turn off behind a question (palette, nothing saved); the commands were tried on the Hyper-V of a CI runner with machines that have no system; not proven until tried by hand on a host in use. Not done: the console of a container (Proxmox leaves a program behind that keeps its port), the screen of a Hyper-V machine, VMware."
 
 [[feature]]
 id = "DB-001"

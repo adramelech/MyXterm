@@ -311,7 +311,7 @@ files = ["apps/desktop/src/tailnet_view.rs"]
 kind = "button"
 ctx = "button: a virtual machine"
 src = "Start {name}"
-files = ["apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/hyperv_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.0296cb6b3ffe97aa]
 kind = "plain"
@@ -1026,6 +1026,11 @@ kind = "plain"
 src = "Connecting to the Remote Desktop Gateway…"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.06cdb40b13e760d7]
+kind = "plain"
+src = "Hyper-V failed without a message."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.06db1605f636707b]
 kind = "plain"
 src = "Find and replace"
@@ -1599,6 +1604,11 @@ kind = "plain"
 src = """"{via}" accepted none of your SSH keys. This way signs in only with a key from the SSH agent or the session's key file, never with a password"""
 files = ["apps/desktop/src/telnet_via.rs"]
 
+[msg.0a98280dc14a5f9a]
+kind = "plain"
+src = "The system in the machine is asked to shut down. If it refuses or can't be asked, nothing happens and you are told."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.0a9eab5c0a33bb24]
 kind = "safety"
 src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
@@ -1976,6 +1986,11 @@ kind = "safety"
 src = "This server takes no temporary file. If the upload is interrupted, this file is left incomplete and what was there before is lost."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.0d3097b7319a382a]
+kind = "plain"
+src = "“{name}” on {host} was turned off."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.0d533b5c6686a0fe]
 kind = "plain"
 src = 'The SSH tunnel for "{name}" is still connecting…'
@@ -2236,7 +2251,7 @@ files = ["apps/desktop/src/cert_replace.rs"]
 kind = "plain"
 ctx = "a virtual machine"
 src = "unknown"
-files = ["apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/hyperv_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.0f8a9c4bcae2135f]
 kind = "plain"
@@ -2352,6 +2367,11 @@ files = ["apps/desktop/src/tray_view.rs"]
 kind = "plain"
 src = "Reading the file…"
 files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/compare_view.rs", "apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
+
+[msg.10c6697fc73c9354]
+kind = "plain"
+src = "This account may not manage Hyper-V. An administrator can add it to the group “Hyper-V Administrators” on the host; it counts from the next sign-in."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.10cce85cd2f2b07b]
 kind = "plain"
@@ -3338,6 +3358,11 @@ kind = "safety"
 src = "Your text is not written through a changed path; it stays in this tab."
 files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
+[msg.1791fea242e0218e]
+kind = "safety"
+src = "Clipboard text sent to {host} without encryption: others on the network can read it. Paste it there."
+files = ["apps/desktop/src/vnc_view/clip.rs"]
+
 [msg.179773a928af60a8]
 kind = "button"
 ctx = "reset all shortcuts"
@@ -3403,7 +3428,7 @@ files = ["apps/desktop/src/offline.rs"]
 [msg.18144c08d657d9b3]
 kind = "plain"
 src = "Asking the host…"
-files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/status_monitor.rs", "apps/desktop/src/stock_view.rs", "apps/desktop/src/tmux_view.rs"]
+files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/hyperv_view.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/status_monitor.rs", "apps/desktop/src/stock_view.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.181fb8fe761f472a]
 kind = "plain"
@@ -3718,6 +3743,11 @@ kind = "plain"
 src = "High contrast is on. This scheme isn’t a high-contrast one."
 files = ["apps/desktop/src/term_settings.rs"]
 
+[msg.1a6c53bd61dbcefa]
+kind = "safety"
+src = "Nothing proves that your Mac is what answers at {address}. Whoever answers gets the name and the password of the Mac account, and whoever listens on the way reads the screen and everything you type."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.1a7a7284f7d76c8b]
 kind = "plain"
 src = "Make a team…"
@@ -3848,11 +3878,6 @@ kind = "plain"
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 files = ["apps/desktop/src/tab_menu.rs"]
-
-[msg.1b1f26f17d93384b]
-kind = "safety"
-src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
-files = ["apps/desktop/src/session_editor/vnc.rs"]
 
 [msg.1b21f83c7ca52c7c]
 kind = "plain"
@@ -4777,6 +4802,11 @@ kind = "plain"
 ctx = "network tools"
 src = "Disconnect"
 files = ["apps/desktop/src/servers_parts.rs"]
+
+[msg.21202afbe2b59df9]
+kind = "plain"
+src = "This Windows has no Hyper-V, or its PowerShell module isn't installed."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.213d050543f79691]
 kind = "plain"
@@ -6711,6 +6741,12 @@ kind = "plain"
 src = "unsaved host: never connects in bulk"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.2d7d7ca9ea1c1643]
+kind = "button"
+ctx = "button: a virtual machine"
+src = "Turn off {name}"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.2d8aeb01a8ba36f2]
 kind = "plain"
 src = "Wireshark isn't installed on this computer. Install it from wireshark.org together with Npcap, which its installer offers."
@@ -7638,7 +7674,7 @@ files = ["apps/desktop/src/update_view.rs"]
 [msg.346cb459f35217fe]
 kind = "plain"
 src = "{target} via {jump}"
-files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/command_bar.rs", "apps/desktop/src/connect.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/teams_words.rs"]
+files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/command_bar.rs", "apps/desktop/src/connect.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/hyperv_view.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/teams_words.rs"]
 
 [msg.34730cc7177b3b89]
 kind = "plain"
@@ -8952,6 +8988,11 @@ kind = "plain"
 src = "Moved {what}. The top level now keeps your order; the button beside Saved sorts it by name."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.3e1f4d202d45b171]
+kind = "plain"
+src = "The host is sent: {cmdlet}"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.3e285d73e4b69abd]
 kind = "plain"
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
@@ -9241,6 +9282,11 @@ ctx = "edit state"
 src = "waiting for your answer"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.400e0a0125877aaa]
+kind = "safety"
+src = "Send the Mac password to what listens on {address} there"
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.40184f2900692c4f]
 kind = "plain"
 src = "the secret that Proxmox showed once"
@@ -9402,6 +9448,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Edit snippet"
 files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.40ec3c7df6045480]
+kind = "button"
+ctx = "card button"
+src = "Continue"
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.40eec8c6efe1077c]
 kind = "plain"
@@ -9675,6 +9727,11 @@ files = ["apps/desktop/src/tray_view.rs"]
 kind = "plain"
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.42ed8d37ff7a6ceb]
+kind = "plain"
+src = "On PROD this is asked each time."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.42feaafef52fbdae]
 kind = "plain"
@@ -10272,6 +10329,11 @@ kind = "plain"
 src = "Host monitor on PROD hosts"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.46e2435ce4232d33]
+kind = "plain"
+src = "Turning off “{name}” on {host} didn't work. {why}"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.4701f1b94c6a7df0]
 kind = "plain"
 src = "Lines that couldn't be read: {n}"
@@ -10759,6 +10821,11 @@ kind = "plain"
 src = "The App Store edition uses kubectl on a host, not the one on this Mac: open an SSH tab to a host with kubectl first."
 files = ["apps/desktop/src/edition.rs"]
 
+[msg.4989dfd6e79967f2]
+kind = "safety"
+src = "The answer about “{name}” on {host} was lost ({why}), so nobody knows whether it was done. MyXterm doesn't try again. Look at the list."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.4994e6e70e379f27]
 kind = "plain"
 src = "Couldn't delete: {e}"
@@ -10783,7 +10850,7 @@ files = ["apps/desktop/src/session_editor/code.rs"]
 kind = "plain"
 ctx = "button: a virtual machine, asks first"
 src = "Shut down…"
-files = ["apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/hyperv_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.49ab748388b4c7fc]
 kind = "safety"
@@ -12192,6 +12259,11 @@ kind = "plain"
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.537cf1898eb4b993]
+kind = "safety"
+src = "SSH protects only the way to the SSH server. From there on nothing proves that your Mac is what answers at {address}: whoever answers gets the name and the password of the Mac account, and whoever listens there reads the screen and everything you type."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.537ecc52bd895a3c]
 kind = "button"
 src = "Forget, used by sessions?"
@@ -12359,6 +12431,11 @@ files = ["apps/desktop/src/editor_view.rs"]
 kind = "plain"
 src = "Add to favorites"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.546a019e176c8457]
+kind = "plain"
+src = "Hyper-V virtual machines…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.546d42371d16f2e4]
 kind = "plain"
@@ -12699,7 +12776,7 @@ files = ["apps/desktop/src/tab_menu.rs"]
 [msg.569a9a9f1bd8bc01]
 kind = "safety"
 src = "This is a PROD host."
-files = ["apps/desktop/src/containers_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/hyperv_view.rs"]
 
 [msg.56a31a9a0a5eca8f]
 kind = "plain"
@@ -13044,6 +13121,11 @@ kind = "safety"
 src = "{p} PROD and {a} ADMIN"
 files = ["apps/desktop/src/admin.rs"]
 
+[msg.58d82965daf18b98]
+kind = "safety"
+src = "SSH proves the computer, not the program: whatever listens on {address} of the SSH server gets the name and the password of the Mac account. If other people have accounts there, one of them may listen instead of the Mac's Screen Sharing."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.58e902d369931946]
 kind = "safety"
 src_one = "{n} live remote session will be disconnected:"
@@ -13107,6 +13189,11 @@ kind = "plain"
 ctx = "network tools form"
 src = "Stops after"
 files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/servers_stand.rs"]
+
+[msg.594e2036f755f6ed]
+kind = "plain"
+src = "↑↓ machines · tab buttons · esc closes"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.595b178fcf5e17d9]
 kind = "plain"
@@ -13243,6 +13330,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Permissions work on one item: select just that one."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.59fcf94583fca2e9]
+kind = "plain"
+ctx = "virtual machines of a host"
+src = "Refresh"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.5a175b85af95ba79]
 kind = "plain"
@@ -13497,6 +13590,11 @@ ctx = "session tree menu"
 src = "Rename"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.5be1f81b3d58359b]
+kind = "plain"
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer; a lock shortcut you chose yourself goes to the remote computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.5be91373e8d76cec]
 kind = "plain"
 src = "If the passphrase was changed on another computer, type the new one here."
@@ -13564,6 +13662,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Start of the file"
 files = ["apps/desktop/src/editor_view.rs"]
+
+[msg.5c3f7578b83774da]
+kind = "safety"
+src = "This connection isn't encrypted: others on the network can read what you paste on {host}."
+files = ["apps/desktop/src/vnc_view/clip.rs"]
 
 [msg.5c4d4368c5a6bf46]
 kind = "plain"
@@ -14648,6 +14751,12 @@ kind = "plain"
 src = "Undone: {what}"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.64052ebf2310d70b]
+kind = "plain"
+ctx = "name of the list"
+src = "Virtual machines"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.6406d96f4bf2109b]
 kind = "safety"
 src = "This host's key changed. This can mean an attack. Verify with the host owner."
@@ -15131,6 +15240,11 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 kind = "plain"
 src = "Type the new password."
 files = ["apps/desktop/src/password_change.rs"]
+
+[msg.67a016df2981df89]
+kind = "plain"
+src = "Shutting down “{name}” on {host} didn't work. {why}"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.67aa12ae1bb8901d]
 kind = "plain"
@@ -15881,6 +15995,11 @@ kind = "plain"
 src = "Couldn't record that this host uses NLA: {e}"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.6d2460a1ba5771c8]
+kind = "plain"
+src = "The safe way: turn on Remote Login on the Mac, save an SSH session to it, and let this session go through that one with the host 127.0.0.1."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.6d3af78a9a76aeff]
 kind = "plain"
 src = "Sign-in for this folder"
@@ -15980,7 +16099,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 [msg.6de0497db752f2f0]
 kind = "plain"
 src = "Nothing here matches the search."
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_sheet.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/hyperv_view.rs", "apps/desktop/src/list_sheet.rs"]
 
 [msg.6de05a19fee0259d]
 kind = "plain"
@@ -16108,6 +16227,11 @@ files = ["apps/desktop/src/servers_syslog.rs"]
 kind = "plain"
 src = "Paste history opens on a terminal tab."
 files = ["apps/desktop/src/paste_history.rs"]
+
+[msg.6ec95f0921274005]
+kind = "plain"
+src = "Shutting down “{name}”… This can take minutes."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.6ecb102e5e546b9d]
 kind = "plain"
@@ -16532,6 +16656,12 @@ kind = "plain"
 src = "Every {m} min without input, the remote pointer moves one pixel and back, so the remote session doesn't lock or log off. No keys are sent. Edit the session to turn it off."
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.71b8710d13edff3d]
+kind = "plain"
+ctx = "auth plate"
+src = "Mac account"
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.71b92cd8306669af]
 kind = "plain"
 src = "No QR code was found in the picture. Take one that shows the whole code, sharp and straight."
@@ -16686,7 +16816,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "button"
 ctx = "session tree"
 src = "Cancel"
-files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/list_sheet.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_page.rs", "apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/hyperv_view.rs", "apps/desktop/src/list_sheet.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_page.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.72f89cf81482e2e0]
 kind = "plain"
@@ -17092,6 +17222,11 @@ ctx = "tunnel form"
 src = "Name"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.75567aa85d8c5fc6]
+kind = "plain"
+src = "Hyper-V had a question first, so nothing was done: the system in the machine can't be asked to shut down, or somebody is working in it."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.755fad5736ebc50f]
 kind = "safety"
 src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
@@ -17147,6 +17282,11 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "MyXterm asks before it sends one of these passwords for the first time. Once a server has accepted it, it is used without asking."
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.75b210631ccac8ee]
+kind = "plain"
+src = "Hyper-V shows this account no virtual machines on this host."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.75b21593e56203b7]
 kind = "plain"
@@ -17539,6 +17679,11 @@ src_one = "{n} byte of it is not text. MyXterm shows it as a code."
 src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
+[msg.77f043f5bb1ef667]
+kind = "safety"
+src = "Type the start of the machine's ID to go on: {id}"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.77f27b4dfba309d4]
 kind = "plain"
 ctx = "session field"
@@ -17605,7 +17750,7 @@ files = ["apps/desktop/src/sync_run.rs"]
 [msg.786ab5ab2158a4ad]
 kind = "plain"
 src = "Starting “{name}” on {host} didn't work. {why}"
-files = ["apps/desktop/src/containers_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/hyperv_view.rs"]
 
 [msg.786ba53541dc759a]
 kind = "plain"
@@ -17887,6 +18032,11 @@ ctx = "tab menu"
 src = "New group…"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.79f5cfdf8e867a72]
+kind = "plain"
+src = "There are more virtual machines than this list shows."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.79f97227db0766fd]
 kind = "plain"
 src = "The connection broke before the answer: look at the list before you try again."
@@ -18047,6 +18197,12 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "The list of saved searches is full. Remove one first."
 files = ["apps/desktop/src/saved_search.rs"]
+
+[msg.7b4df9df4aa38205]
+kind = "plain"
+ctx = "button: cut the power of a virtual machine, asks first"
+src = "Turn off…"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.7b546ab46957ec36]
 kind = "plain"
@@ -19214,7 +19370,7 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 ctx = "button: a virtual machine, asks first"
 src = "Start…"
-files = ["apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/hyperv_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.832c2677f52b4a55]
 kind = "safety"
@@ -19295,6 +19451,11 @@ files = ["apps/desktop/src/notices.rs"]
 kind = "button"
 src = "Continue although the canary failed"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.83eda5d472d384f6]
+kind = "safety"
+src = "The name and password of an account of the Mac. What listens on {address} of the SSH server receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.83efb91b496083b0]
 kind = "plain"
@@ -19426,6 +19587,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "No hosts match “{f}”."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.84a99967d72b1d06]
+kind = "safety"
+src = "Send the Mac password to {address} without protection"
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.84b529f35576ad2b]
 kind = "plain"
@@ -20182,7 +20348,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 ctx = "a virtual machine"
 src = "paused"
-files = ["apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/hyperv_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.8aaec7a5e061135b]
 kind = "plain"
@@ -20959,6 +21125,12 @@ kind = "safety"
 src = "the host key has changed"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.90d6e6142822dffe]
+kind = "plain"
+ctx = "a virtual machine"
+src = "in trouble"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.90e204f0ffbba76b]
 kind = "safety"
 src_one = "{n} can be changed"
@@ -21044,6 +21216,11 @@ files = ["apps/desktop/src/add_many.rs"]
 kind = "plain"
 src = "PROD · Choose files for {host}"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.9151a18fd221f400]
+kind = "plain"
+src = "Shut down “{name}”?"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.915c12f7e5da2371]
 kind = "safety"
@@ -21237,6 +21414,11 @@ kind = "plain"
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.92728f5f241c5469]
+kind = "safety"
+src = "Type the machine's name to go on: {name}"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.92a49cf2a54738b9]
 kind = "plain"
@@ -21653,6 +21835,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.952a3bfaea20a6f4]
+kind = "safety"
+src = "The name and password of an account of this Mac. Whoever answers at {address} receives the password itself; nobody checks that it is your Mac. MyXterm doesn't store it."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.953c2c83a604894d]
 kind = "plain"
@@ -22090,7 +22277,7 @@ files = ["apps/desktop/src/conn_details.rs"]
 kind = "button"
 ctx = "button: a virtual machine"
 src = "Shut down {name}"
-files = ["apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/hyperv_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.985a8f4ff67dd2a5]
 kind = "plain"
@@ -22638,6 +22825,12 @@ kind = "plain"
 src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.9b64ba58eed2058d]
+kind = "plain"
+ctx = "a virtual machine"
+src = "changing"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.9b69534556748c3c]
 kind = "plain"
 src = "8 hours"
@@ -22962,6 +23155,11 @@ kind = "safety"
 ctx = "card title"
 src = "Replace the trusted certificate?"
 files = ["apps/desktop/src/cert_replace.rs"]
+
+[msg.9d96b1e47d174d52]
+kind = "plain"
+src = "Copied: {text}"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.9d9925a71de7a553]
 kind = "plain"
@@ -24274,6 +24472,12 @@ kind = "plain"
 src = "Shut down {what} on the node {node}?"
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.a668701e76a0086d]
+kind = "plain"
+ctx = "a virtual machine"
+src = "saved"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.a6869bc223e9fad4]
 kind = "plain"
 src = "listen port is required"
@@ -24999,6 +25203,11 @@ ctx = "files error"
 src = "Back"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.abb78aecfffbafae]
+kind = "plain"
+src = "This machine isn't in the state any more that the list showed. Nothing was done. Look at the list again."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.abc357c705cd6ddd]
 kind = "plain"
 src = "saved · {check}"
@@ -25676,6 +25885,11 @@ ctx = "status bar figure, very short"
 src = "CPU"
 files = ["apps/desktop/src/status_monitor.rs"]
 
+[msg.afd70404e5d84a00]
+kind = "plain"
+src = "Tick the line first, or cancel."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.afde82ea5e187c4e]
 kind = "button"
 ctx = "agents review"
@@ -25757,6 +25971,12 @@ kind = "plain"
 src = "Which side of the window the Sessions sidebar is on. Drag its edge to change its width; double-click the edge for the default width."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.b05993f5abcc0184]
+kind = "plain"
+ctx = "palette search words"
+src = "hypervisor vm windows start stop"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.b061c20c30615b4c]
 kind = "plain"
 src = '"{name}": {why}; signing in without it.'
@@ -25809,6 +26029,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "The saved credential “{label}” is for user {of}, so it isn't used or replaced for {user}. Type the password."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.b0af991d0239cafe]
+kind = "plain"
+ctx = "a virtual machine"
+src = "Starting “{name}”…"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.b0b4b54651f0e4f9]
 kind = "plain"
@@ -26077,6 +26303,11 @@ kind = "plain"
 src = "Bucket in the host name"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.b2869ed176e3b68a]
+kind = "safety"
+src = "This Mac asks for one of its accounts"
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.b2870cd495e8d075]
 kind = "plain"
 src = 'give the full path, starting with the drive (C:\…\vncviewer.exe)'
@@ -26145,6 +26376,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "{path} ({place})"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.b339ede4e9e0a6dd]
+kind = "safety"
+src = "This is like pulling the plug: unsaved work in the machine is lost, and its files may be damaged."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.b3468adb670650eb]
 kind = "plain"
@@ -27405,6 +27641,11 @@ kind = "plain"
 src = "Updates come from Microsoft Store."
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.bbabdace934b4b4e]
+kind = "plain"
+src = "This host didn't answer as Windows PowerShell does."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.bbae7d54653f77df]
 kind = "plain"
 ctx = "details toggle"
@@ -28184,6 +28425,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "button"
 src = "Confirm & connect"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.c109d0f84e6d9a7b]
+kind = "plain"
+src = "MyXterm keeps this for the SSH session and this address, not for the computer: if the SSH session leads to another one, you aren't asked again."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.c10cc803bb13284f]
 kind = "plain"
@@ -29443,11 +29689,6 @@ ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.c9550cd5afe8621f]
-kind = "plain"
-src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.c958e3ab47df74dc]
 kind = "plain"
 src = "Working…"
@@ -29662,6 +29903,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "safety"
 src = "The shell here seems to be on another machine or in a container. The file goes to {host}, and its path is shown here to copy."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.caac9f8816397797]
+kind = "plain"
+src = "This machine is gone or has another name now. Nothing was done. Look at the list again."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.caaeea05437f1815]
 kind = "plain"
@@ -29988,7 +30234,7 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 ctx = "search field"
 src = "Search"
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_picker.rs", "apps/desktop/src/list_sheet.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/hyperv_view.rs", "apps/desktop/src/list_picker.rs", "apps/desktop/src/list_sheet.rs"]
 
 [msg.ccf259c50bd41c3e]
 kind = "plain"
@@ -30713,6 +30959,11 @@ src_one = "{n} older one is gone."
 src_other = "{n} older ones are gone."
 files = ["apps/desktop/src/servers_syslog.rs"]
 
+[msg.d16c4b40eb5fa504]
+kind = "plain"
+src = "Copy address"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.d177dba7716159f8]
 kind = "plain"
 src = "Start directory"
@@ -31107,6 +31358,12 @@ files = ["apps/desktop/src/teams_ask.rs"]
 kind = "plain"
 src = "Remote desktop, {address}, {security}"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.d3dfcccecd06349b]
+kind = "plain"
+ctx = "a virtual machine"
+src = "off"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.d3ec35103b4d52cb]
 kind = "plain"
@@ -32090,6 +32347,11 @@ kind = "plain"
 src = "New snippet with a button"
 files = ["apps/desktop/src/snippet_bar.rs"]
 
+[msg.da9d2c65272c3f37]
+kind = "safety"
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows; on Linux MyXterm can't tell)."
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.daa58033bd0fca32]
 kind = "plain"
 src = "Recording. Everything programs show in this tab goes into a file, also a password they show."
@@ -32194,6 +32456,11 @@ kind = "plain"
 src_one = "Remove host {name} ({n} line)…"
 src_other = "Remove host {name} ({n} lines)…"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.db6feefc487f6cf7]
+kind = "safety"
+src = "MyXterm knows this computer through an SSH session only and hasn't signed in to it directly yet, so the saved password isn't used unless you tick it."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.db744983ba163823]
 kind = "plain"
@@ -32446,6 +32713,11 @@ kind = "plain"
 ctx = "about row"
 src = "Contact"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.dd3044b84e7d9d91]
+kind = "plain"
+src = "MyXterm keeps this for the address, not for the computer: if another one gets the address, you aren't asked again."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.dd3bd6216123ba90]
 kind = "safety"
@@ -33519,6 +33791,11 @@ kind = "safety"
 src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.e47107ebf8259f42]
+kind = "plain"
+src = "Turn off “{name}”?"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.e47c77ad1a5afee9]
 kind = "plain"
 src = "Add a shortcut to {command}"
@@ -33534,11 +33811,16 @@ kind = "button"
 src = "Keep"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.e4a6842be9738507]
+kind = "plain"
+src = "Not supported: this host doesn't run OpenSSH for Windows. Nothing was sent."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.e4aa60bffe183c3d]
 kind = "plain"
 ctx = "a virtual machine"
 src = "running"
-files = ["apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/hyperv_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.e4ac3b333d12b042]
 kind = "plain"
@@ -34829,6 +35111,11 @@ kind = "plain"
 src = "The QR code can't be used: {e}."
 files = ["apps/desktop/src/session_editor/code.rs"]
 
+[msg.ec42ad1a8b087d30]
+kind = "safety"
+src = "This host has more than one machine of this name."
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.ec45ce4e00a9fc0d]
 kind = "plain"
 src = "Signs in as {user} on {place}."
@@ -35188,6 +35475,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "Choose folder…"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.eedd0d9c6f081523]
+kind = "plain"
+src = "The Mac's sign-in takes at most {most} bytes for the name and for the password. Nothing was sent."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.eeddde436d6a06cf]
 kind = "plain"
@@ -35652,6 +35944,11 @@ kind = "plain"
 src = "Switch on UDP, TCP or both."
 files = ["apps/desktop/src/servers_syslog.rs"]
 
+[msg.f1f59b802dba56db]
+kind = "plain"
+src = "Turning off “{name}”…"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.f20d055b964a427b]
 kind = "plain"
 src = "Sends the files you pick into the typed folder"
@@ -35702,6 +35999,11 @@ files = ["apps/desktop/src/stock_view.rs"]
 kind = "plain"
 src = "Open a Telnet link?"
 files = ["apps/desktop/src/link_card.rs"]
+
+[msg.f24b2331eb73ccad]
+kind = "plain"
+src = "Virtual machine {name} ({id}) on {host}"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.f250ff78e079d489]
 kind = "plain"
@@ -35767,11 +36069,6 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "This copy of MyXterm wasn't installed from a .deb or .rpm package, so the system doesn't know how to ask for your password for it."
 files = ["apps/desktop/src/app_lock.rs"]
-
-[msg.f2bf35e0bb8976dd]
-kind = "safety"
-src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
-files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.f2c06c5811efb082]
 kind = "plain"
@@ -36442,6 +36739,11 @@ kind = "button"
 src = "Bring them back"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.f6f69dc043e50c47]
+kind = "plain"
+src = "Virtual machines of {host}"
+files = ["apps/desktop/src/hyperv_view.rs"]
+
 [msg.f6fe4535d6ec0f75]
 kind = "plain"
 src_one = "{n} session here isn't with the team as it is."
@@ -36534,6 +36836,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Keyboard layout"
 files = ["apps/desktop/src/session_editor/keyboard.rs"]
+
+[msg.f76c62521187060b]
+kind = "plain"
+src = "The virtual machines of a Windows host can be listed in an SSH tab."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.f775bc6ec5775c8b]
 kind = "safety"
@@ -36663,6 +36970,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Baltic"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.f86b23a83aebe943]
+kind = "plain"
+src = "“{name}” on {host} was shut down."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.f86d5fea82431b13]
 kind = "plain"
@@ -36826,7 +37138,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.f95e0fa30b6148da]
 kind = "plain"
 src = "“{name}” on {host} was started."
-files = ["apps/desktop/src/containers_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/hyperv_view.rs"]
 
 [msg.f973d72af3bc81ba]
 kind = "plain"
@@ -37627,6 +37939,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Ask where to save each download again"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.fef4c1cffaeee4d7]
+kind = "plain"
+ctx = "a virtual machine"
+src = "Start “{name}”?"
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.ff0107a804094f92]
 kind = "plain"

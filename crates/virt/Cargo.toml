@@ -29,6 +29,8 @@ getrandom = "0.3"
 # The WebSocket handshake of a console (RFC 6455).
 base64 = "0.22"
 sha1 = "0.11"
+# Which name a Hyper-V machine was shown with.
+sha2 = "0.11"
 zeroize = "1.7"
 
 [dev-dependencies]

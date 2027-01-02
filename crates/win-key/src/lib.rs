@@ -226,7 +226,10 @@ impl Grab {
 #[cfg(target_os = "linux")]
 pub fn lock_here() -> std::io::Result<()> {
     use myxterm_spawn_lock::RunElsewhere;
-    let mut c = std::process::Command::new("loginctl");
+    // The system's own first; by name where a system keeps it elsewhere (NixOS).
+    let own = ["/usr/bin/loginctl", "/bin/loginctl"];
+    let own = own.into_iter().find(|p| std::path::Path::new(p).is_file());
+    let mut c = std::process::Command::new(own.unwrap_or("loginctl"));
     c.arg("lock-session");
     // Programs a desktop starts may run outside the session's own scope, where logind can't tell which one is meant.
     if let Ok(id) = std::env::var("XDG_SESSION_ID")

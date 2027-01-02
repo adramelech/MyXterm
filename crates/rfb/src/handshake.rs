@@ -39,7 +39,7 @@
 //! - Secrets: the password is only borrowed, the DES key schedule is wiped, the challenge is wiped after use, and
 //!   `out` ([`Outbound`]) is a fixed buffer wiped on clear and drop. `Debug` never prints a secret.
 
-use crate::vncauth;
+use crate::{appledh, vncauth};
 use zeroize::Zeroize;
 
 /// Longest server string read (a failure reason or the desktop name). Longer ones end the connection.
@@ -94,6 +94,9 @@ pub enum Choice {
     X509Vnc,
     /// VeNCrypt subtype 262: TLS, then user name and password inside it.
     X509Plain,
+    /// Type 30: name and password of a Mac account under Apple's Diffie-Hellman ([`appledh`]). No encryption after it, and
+    /// whoever answers can read both.
+    MacAccount,
 }
 
 impl Choice {
@@ -104,6 +107,7 @@ impl Choice {
             Choice::X509None => 4,
             Choice::X509Vnc => 8,
             Choice::X509Plain => 16,
+            Choice::MacAccount => 32,
         }
     }
 
@@ -113,7 +117,7 @@ impl Choice {
             Choice::X509None => Some(260),
             Choice::X509Vnc => Some(261),
             Choice::X509Plain => Some(262),
-            Choice::None | Choice::VncAuth => None,
+            Choice::None | Choice::VncAuth | Choice::MacAccount => None,
         }
     }
 
@@ -129,7 +133,7 @@ pub struct AllowedSet(u8);
 
 impl AllowedSet {
     pub const EMPTY: AllowedSet = AllowedSet(0);
-    pub const ALL: AllowedSet = AllowedSet(31);
+    pub const ALL: AllowedSet = AllowedSet(63);
     /// TLS required: only the X.509 subtypes.
     pub const TLS_ONLY: AllowedSet = AllowedSet(4 | 8 | 16);
 
@@ -162,6 +166,7 @@ pub enum Outer {
     None,
     VncAuth,
     VeNCrypt,
+    MacAccount,
 }
 
 impl Outer {
@@ -170,6 +175,7 @@ impl Outer {
             Outer::None => 1,
             Outer::VncAuth => 2,
             Outer::VeNCrypt => 19,
+            Outer::MacAccount => 30,
         }
     }
 }
@@ -238,12 +244,23 @@ pub enum PasswordKind {
     VncPassword,
     /// X509Plain: user name and password, sent inside TLS.
     UserPassword,
+    /// Type 30: name and password of a Mac account; the answer needs [`Secret::MacAccount`]'s random bytes.
+    MacAccount,
 }
 
 /// A borrowed secret for [`Handshake::password`]. The caller owns (and wipes) the storage.
 pub enum Secret<'a> {
     Password(&'a [u8]),
-    UserPassword { user: &'a [u8], password: &'a [u8] },
+    UserPassword {
+        user: &'a [u8],
+        password: &'a [u8],
+    },
+    MacAccount {
+        user: &'a [u8],
+        password: &'a [u8],
+        /// Fresh from the system's random source, for this answer alone.
+        entropy: &'a [u8; appledh::ENTROPY],
+    },
 }
 
 impl std::fmt::Debug for Secret<'_> {
@@ -251,6 +268,7 @@ impl std::fmt::Debug for Secret<'_> {
         f.write_str(match self {
             Secret::Password(_) => "Secret::Password(..)",
             Secret::UserPassword { .. } => "Secret::UserPassword(..)",
+            Secret::MacAccount { .. } => "Secret::MacAccount(..)",
         })
     }
 }
@@ -336,6 +354,9 @@ pub struct Policy {
     pub max_width: u16,
     pub max_height: u16,
     pub max_pixels: u32,
+    /// The session names a user: a server that offers both the Mac account (30) and the VNC password (2) is asked for the
+    /// account. Never before TLS.
+    pub account_first: bool,
 }
 
 /// Where the handshake is, for the engine's per-stage deadline and the Connecting card.
@@ -411,6 +432,8 @@ pub enum Error {
     /// The server did not accept our VeNCrypt subtype. TurboVNC does this when it offers X.509 without having a
     /// certificate, and then sends a failed SecurityResult: its reason is in [`Handshake::reason`] (issue #445).
     VeNCryptSubtypeRefused,
+    /// Type 30: the server's numbers can't be used ([`appledh`]), or its prime has fewer than 1024 bits. Nothing was sent.
+    BadKeyExchange { length: u16 },
     /// Bytes arrived in clear after the subtype acknowledgement, before TLS.
     BytesBeforeTls,
     /// The server sent bytes while the handshake was waiting for the app (Go, TLS or the password).
@@ -425,6 +448,8 @@ pub enum Error {
     NameTooLong,
     /// A user name or password longer than [`MAX_CREDENTIAL`] (refused, never cut).
     CredentialTooLong,
+    /// Type 30: the name or the password holds a zero byte, where the Mac would stop reading. Nothing was sent.
+    CredentialZeroByte,
     /// The engine called a method in the wrong state, or with the wrong kind of secret.
     Misuse,
     /// The engine did not empty [`Outbound`] between steps.
@@ -563,6 +588,16 @@ enum State {
     AwaitTlsStart(Choice),
     AwaitTlsDone(Choice),
     Challenge,
+    /// Type 30: generator and length, then prime and public key, which stay in `buf` for the answer.
+    MacHead,
+    MacNumbers {
+        g: u16,
+        len: usize,
+    },
+    AwaitMac {
+        g: u16,
+        len: usize,
+    },
     AwaitPassword(PasswordKind),
     SecResult,
     ServerInit,
@@ -684,7 +719,12 @@ impl Handshake {
             | State::ReasonLen(Why::SubtypeRefused)
             | State::Reason(Why::SubtypeRefused) => Stage::VeNCrypt,
             State::AwaitTlsStart(_) | State::AwaitTlsDone(_) => Stage::Tls,
-            State::Challenge33 | State::Challenge | State::AwaitPassword(_) => Stage::Auth,
+            State::Challenge33
+            | State::Challenge
+            | State::MacHead
+            | State::MacNumbers { .. }
+            | State::AwaitMac { .. }
+            | State::AwaitPassword(_) => Stage::Auth,
             State::SecResult
             | State::ReasonLen(Why::AuthFailed { .. })
             | State::Reason(Why::AuthFailed { .. }) => Stage::Result,
@@ -798,6 +838,7 @@ impl Handshake {
             State::AwaitGo(_)
             | State::AwaitTlsStart(_)
             | State::AwaitTlsDone(_)
+            | State::AwaitMac { .. }
             | State::AwaitPassword(_) => {
                 if data.is_empty() {
                     Ok(0)
@@ -843,6 +884,7 @@ impl Handshake {
                     hs.expect(State::AwaitPassword(PasswordKind::VncPassword), 0);
                 }
                 Outer::VncAuth => hs.expect(State::Challenge, 16),
+                Outer::MacAccount => hs.expect(State::MacHead, 4),
                 Outer::None if hs.version == Version::V3_8 => hs.expect(State::SecResult, 4),
                 Outer::None => hs.client_init(out)?,
             }
@@ -874,7 +916,9 @@ impl Handshake {
             Choice::X509None => self.expect(State::SecResult, 4),
             Choice::X509Vnc => self.expect(State::Challenge, 16),
             Choice::X509Plain => self.expect(State::AwaitPassword(PasswordKind::UserPassword), 0),
-            Choice::None | Choice::VncAuth => return Err(self.fail(Error::Misuse)),
+            Choice::None | Choice::VncAuth | Choice::MacAccount => {
+                return Err(self.fail(Error::Misuse));
+            }
         }
         Ok(())
     }
@@ -883,6 +927,9 @@ impl Handshake {
     /// `out`.
     pub fn password(&mut self, secret: &Secret<'_>, out: &mut Outbound) -> Result<(), Error> {
         self.guarded(out, |hs, out| {
+            if let State::AwaitMac { g, len } = hs.state {
+                return hs.mac_answer(g, len, secret, out);
+            }
             let State::AwaitPassword(kind) = hs.state else {
                 return Err(Error::Misuse);
             };
@@ -910,6 +957,48 @@ impl Handshake {
         })
     }
 
+    fn mac_answer(
+        &mut self,
+        g: u16,
+        len: usize,
+        secret: &Secret<'_>,
+        out: &mut Outbound,
+    ) -> Result<(), Error> {
+        let Secret::MacAccount {
+            user,
+            password,
+            entropy,
+        } = secret
+        else {
+            return Err(Error::Misuse);
+        };
+        if [user, password]
+            .iter()
+            .any(|t| t.len() > appledh::MAX_FIELD)
+        {
+            return Err(Error::CredentialTooLong);
+        }
+        if !appledh::fits(user) || !appledh::fits(password) {
+            return Err(Error::CredentialZeroByte);
+        }
+        let end = len.checked_mul(2).ok_or(Error::Misuse)?;
+        let (p, y) = (self.buf.get(..end))
+            .and_then(|b| b.split_at_checked(len))
+            .ok_or(Error::Misuse)?;
+        let mut answer = Box::new([0u8; appledh::MAX_ANSWER]);
+        let made = appledh::answer(g, p, y, user, password, entropy, &mut answer);
+        let pushed = match made.and_then(|n| answer.get(..n)) {
+            Some(a) => out.push(&[a]),
+            None => Err(Error::BadKeyExchange {
+                length: u16::try_from(len).unwrap_or(u16::MAX),
+            }),
+        };
+        answer.zeroize();
+        pushed?;
+        self.expect(State::SecResult, 4);
+        Ok(())
+    }
+
     /// ClientInit, always shared (ADR-0014 point 11), then wait for ServerInit.
     fn client_init(&mut self, out: &mut Outbound) -> Result<(), Error> {
         out.push(&[&[1u8]])?;
@@ -929,6 +1018,7 @@ impl Handshake {
                 Some(Step::StartTls { subtype })
             }
             State::AwaitPassword(kind) => Some(Step::NeedPassword(kind)),
+            State::AwaitMac { .. } => Some(Step::NeedPassword(PasswordKind::MacAccount)),
             State::Done(init) => Some(Step::Done(init)),
             _ => None,
         }
@@ -1023,12 +1113,21 @@ impl Handshake {
                     }
                     let a = self.policy.allowed;
                     let o = self.offered;
+                    // TLS first, whatever else is offered. The Mac account only where the session names a user, or where the
+                    // server takes nothing that sends less.
+                    let mac = self.version == Version::V3_8
+                        && a.contains(Choice::MacAccount)
+                        && o.contains(30);
                     let chosen = if self.version == Version::V3_8 && a.any_tls() && o.contains(19) {
                         Some(Outer::VeNCrypt)
+                    } else if mac && self.policy.account_first {
+                        Some(Outer::MacAccount)
                     } else if a.contains(Choice::VncAuth) && o.contains(2) {
                         Some(Outer::VncAuth)
                     } else if a.contains(Choice::None) && o.contains(1) {
                         Some(Outer::None)
+                    } else if mac {
+                        Some(Outer::MacAccount)
                     } else {
                         None
                     };
@@ -1124,6 +1223,22 @@ impl Handshake {
                         .copy_from_slice(msg.get(..16).ok_or(Error::Misuse)?);
                     self.expect(State::AwaitPassword(PasswordKind::VncPassword), 0);
                 }
+                State::MacHead => {
+                    let (g, length) = (be16(msg, 0), be16(msg, 2));
+                    let len = appledh::length(length).ok_or(Error::BadKeyExchange { length })?;
+                    let both = len.checked_mul(2).ok_or(Error::Misuse)?;
+                    self.expect(State::MacNumbers { g, len }, both);
+                }
+                State::MacNumbers { g, len } => {
+                    let (p, y) = msg.split_at_checked(len).ok_or(Error::Misuse)?;
+                    // Before anybody is asked for a password.
+                    if !appledh::usable(g, p, y) {
+                        return Err(Error::BadKeyExchange {
+                            length: u16::try_from(len).unwrap_or(u16::MAX),
+                        });
+                    }
+                    self.expect(State::AwaitMac { g, len }, 0);
+                }
                 State::SecResult => {
                     let status = be32(msg, 0);
                     if status == 0 {
@@ -1175,6 +1290,7 @@ impl Handshake {
                 State::AwaitGo(_)
                 | State::AwaitTlsStart(_)
                 | State::AwaitTlsDone(_)
+                | State::AwaitMac { .. }
                 | State::AwaitPassword(_)
                 | State::Done(_)
                 | State::Failed(_) => return Err(Error::Misuse),

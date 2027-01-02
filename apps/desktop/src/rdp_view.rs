@@ -1433,8 +1433,10 @@ impl Login {
         // Refused earlier in this run (the password was changed on the server): the card asks for the new one.
         let refused = (credential.as_ref()).is_some_and(|c| crate::ssh_tab::is_rejected(&c.0));
         let users = (credential.as_ref()).map_or(0, |c| crate::vault_io::sessions_using(&c.0));
-        // The same name behind another gateway may be another computer.
-        let new_place = credential.is_some() && gateway::new_place(entry);
+        // The same name behind another gateway may be another computer, and so may the one that was behind an SSH server
+        // when the session was edited while no tab was open (review REMOTE_DESKTOPS_CODE_R2).
+        let new_place = credential.is_some()
+            && (gateway::new_place(entry) || ssh::known_behind_ssh_only(entry));
         Login {
             use_credential: credential.is_some() && !refused && !new_place,
             new_place,
@@ -5205,7 +5207,7 @@ impl RdpView {
                         } else if self.gw().is_none() {
                             tr!(
                                 safety,
-                                "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+                                "MyXterm knows this computer through an SSH session only and hasn't signed in to it directly yet, so the saved password isn't used unless you tick it."
                             )
                         } else {
                             tr!(
