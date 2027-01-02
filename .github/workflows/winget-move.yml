@@ -6,7 +6,7 @@ on:
 permissions: {}
 jobs:
   move:
-    name: ${{ matrix.scenario }} (${{ matrix.new }})
+    name: ${{ matrix.scenario }} ${{ matrix.new }} silent ${{ matrix.silent }}
     runs-on: windows-2025
     timeout-minutes: 25
     permissions:
@@ -14,14 +14,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        new: [msi109]
-        scenario: [upgrade, install-over, uninstall-install, uninstall-preserve, copy-first]
         include:
-          - { new: msi101, scenario: upgrade }
+          - { new: msi109, scenario: uninstall-install, silent: $false }
+          - { new: msi109, scenario: uninstall-install, silent: $true }
+          - { new: msi109, scenario: install-over, silent: $true }
+          - { new: msi109, scenario: copy-first, silent: $true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/winget-move
       - shell: pwsh
-        run: ./.github/winget-move/move.ps1 -Scenario ${{ matrix.scenario }} -New ${{ matrix.new }}
+        run: ./.github/winget-move/move.ps1 -Scenario ${{ matrix.scenario }} -New ${{ matrix.new }} -Silent:${{ matrix.silent }}

@@ -1,6 +1,6 @@
 # A test, never merged: what happens to somebody who installed MyXterm 1.0.1 with WinGet while the package was the
 # portable zip, when the package becomes the .msi. msi109 is the .msi of 1.0.1 under a number that is higher.
-param([Parameter(Mandatory)] [string] $Scenario, [string] $New = 'msi109')
+param([Parameter(Mandatory)] [string] $Scenario, [string] $New = 'msi109', [switch] $Silent)
 $ErrorActionPreference = 'Continue'
 $PSNativeCommandUseErrorActionPreference = $false
 $here = $PSScriptRoot
@@ -9,13 +9,26 @@ $link = Join-Path $wg 'Links\myxterm.exe'
 $msiExe = Join-Path $env:ProgramFiles 'MyXterm\myxterm.exe'
 $common = '--accept-source-agreements', '--disable-interactivity'
 $agree = $common + '--accept-package-agreements'
+if ($Silent) { $agree += '--silent' }
 $sum = $env:GITHUB_STEP_SUMMARY; if (-not $sum) { $sum = 'summary.md' }
 
 function Say([string] $t) { Write-Output $t; $t >> $sum }
 function Run([string[]] $a) {
   Say "`n**winget $($a -join ' ')**`n"; '```' >> $sum
-  $out = & winget.exe @a 2>&1 | ForEach-Object { "$_" -replace '[\u2580-\u259F]+.*$', '' } | Where-Object { $_.Trim() -and $_.Trim() -notmatch '^[-\\|/]+$' }
-  $code = $LASTEXITCODE
+  $log = Join-Path $env:RUNNER_TEMP 'run.txt'
+  $p = Start-Process winget.exe -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput $log
+  $null = $p.Handle
+  if (-not $p.WaitForExit(240000)) {
+    Say 'NOT FINISHED after 4 minutes. Programs that run:'
+    Get-CimInstance Win32_Process | Where-Object Name -in 'msiexec.exe', 'winget.exe', 'consent.exe', 'myxterm.exe' | ForEach-Object { Say "  $($_.Name): $($_.CommandLine)" }
+    Get-Process | Where-Object MainWindowTitle | ForEach-Object { Say "  window: $($_.ProcessName): $($_.MainWindowTitle)" }
+    Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir", $env:TEMP -Filter *.log -ErrorAction SilentlyContinue |
+      Sort-Object LastWriteTime | Select-Object -Last 2 | ForEach-Object { Say $_.Name; Get-Content $_.FullName -Tail 25 | ForEach-Object { Write-Output $_ } }
+    Get-Process msiexec, winget -ErrorAction SilentlyContinue | Stop-Process -Force
+    Start-Sleep 2
+  }
+  $code = $p.ExitCode
+  $out = Get-Content $log -Encoding utf8 | ForEach-Object { "$_" -replace '[\u2580-\u259F]+.*$', '' } | Where-Object { $_.Trim() -and $_.Trim() -notmatch '^[-\\|/]+$' }
   $out | ForEach-Object { Write-Output $_; $_ >> $sum }
   ('exit code 0x{0:X8}' -f $code) | Tee-Object -FilePath $sum -Append
   '```' >> $sum
