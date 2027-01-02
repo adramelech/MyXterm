@@ -352,6 +352,38 @@ fn others(cx: &mut TestAppContext) {
     assert_eq!(plan(&ws, cx, &id).as_deref(), Some(ops.as_str()), "itself");
     let e = store(&ws, cx, |s| s.get(&id).cloned()).expect("entry");
     assert_eq!(crate::ssh_tab::planned_login_as_hop(&e), None);
+    // So a reconnect through it isn't held up by a login that is never sent, and still notices a change of the folder.
+    let through = |e: &Entry| {
+        let facts = crate::auto_reconnect::SessionFacts {
+            entry: None,
+            prod: false,
+            jumps: std::slice::from_ref(e),
+            builtin_engine: true,
+            container: false,
+            was_up: true,
+        };
+        let f = crate::auto_reconnect::facts(true, false, &facts);
+        let rev = crate::auto_reconnect::revision(None, std::slice::from_ref(e));
+        (f.stored_password, rev)
+    };
+    let (stored, before) = through(&e);
+    assert!(!stored);
+    let own = Entry {
+        credential: Some(ops.clone()),
+        ..e.clone()
+    };
+    assert!(through(&own).0);
+    set(
+        &ws,
+        cx,
+        "DC-East",
+        FolderSignIn {
+            with: Some(SignInWith::Keys),
+            root: None,
+        },
+    );
+    assert_ne!(through(&e).1, before);
+    give(&ws, cx, "DC-East", &ops);
     #[cfg(feature = "agents")]
     {
         use crate::agents_profiles::live_profile;

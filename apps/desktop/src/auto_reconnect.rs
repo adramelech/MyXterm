@@ -136,6 +136,7 @@ pub fn facts(setting_on: bool, locked_off: bool, s: &SessionFacts) -> Facts {
         stored_password: signs.credential.is_some()
             || e.and_then(|e| e.ssh.proxy.as_ref())
                 .is_some_and(|p| p.credential.is_some())
+            // A jump host's folder gives it nothing on the way to another host (SESS-002, rule 2): only its own login is sent.
             || s.jumps.iter().any(|j| j.credential.is_some()),
         passwords_allowed: false,
         was_up: s.was_up,
@@ -150,7 +151,7 @@ pub fn revision(entry: Option<&Entry>, jumps: &[Entry]) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     format!("{entry:?}{:?}", entry.map(crate::place::signs)).hash(&mut h);
     for j in jumps {
-        format!("{j:?}").hash(&mut h);
+        format!("{j:?}{:?}", crate::place::signs(j)).hash(&mut h);
     }
     h.finish()
 }

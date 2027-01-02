@@ -11,7 +11,8 @@ Text only, both ways, up to 1 MB; longer text is not sent at all, never cut.
 
 - **Your text** goes to the desktop that has the keyboard. Copy here, click into the desktop, paste there.
 - **Text copied on the desktop** reaches your clipboard right after you worked in the tab. Copied at another time it waits:
-  the strip shows **Copy remote text**, so a server can't replace your clipboard behind your back.
+  the strip shows **Copy remote text**, so a server can't replace your clipboard behind your back. A
+  password copied there is ordinary text here, and Windows' clipboard history and clipboard managers keep it.
 - **PROD** with "Always on": your text goes there only when you paste (Ctrl+V, Shift+Insert, or ⌘V for the desktop of a
   Mac), and several lines need a second press.
 
