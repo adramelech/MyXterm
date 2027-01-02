@@ -62,6 +62,25 @@ fn bind(addr: SocketAddr) -> std::io::Result<TcpListener> {
         };
         drop(socket(every, false)?);
     }
+    unshared(addr, 16)
+}
+
+/// The port of a local forward or a SOCKS proxy, on whatever address the person chose, only if nobody has it (BUG-350).
+/// May wait a moment for a program that has the port and is slow to answer.
+#[cfg(unix)]
+pub fn for_forward(addr: SocketAddr) -> std::io::Result<TcpListener> {
+    unshared(addr, 1024)
+}
+
+/// Windows has no SO_REUSEADDR set here, so the usual way takes a port from nobody who listens on the same address.
+#[cfg(windows)]
+pub fn for_forward(addr: SocketAddr) -> std::io::Result<TcpListener> {
+    let l = TcpListener::bind(addr)?;
+    l.set_nonblocking(true)?;
+    Ok(l)
+}
+
+fn unshared(addr: SocketAddr, waiting: i32) -> std::io::Result<TcpListener> {
     let s = match socket(addr, false) {
         // A closed connection keeps the port for up to a minute: a second sign-in would find it taken by the first one.
         #[cfg(unix)]
@@ -72,7 +91,7 @@ fn bind(addr: SocketAddr) -> std::io::Result<TcpListener> {
     // this one's connections only if this one had it, too.
     #[cfg(unix)]
     s.set_reuse_address(true)?;
-    s.listen(16)?;
+    s.listen(waiting)?;
     s.set_nonblocking(true)?;
     Ok(s.into())
 }
@@ -87,7 +106,8 @@ fn nobody_listens(addr: SocketAddr) -> bool {
 /// `reuse`: SO_REUSEADDR, only after [`nobody_listens`].
 fn socket(addr: SocketAddr, reuse: bool) -> std::io::Result<Socket> {
     let s = Socket::new(Domain::for_address(addr), Type::STREAM, Some(Protocol::TCP))?;
-    if addr.is_ipv6() {
+    // Every address (a forward's choice) stays as the system has it: on most, IPv4 comes in there too.
+    if addr.is_ipv6() && !addr.ip().is_unspecified() {
         s.set_only_v6(true)?;
     }
     #[cfg(windows)]
@@ -190,6 +210,34 @@ mod tests {
             assert_eq!(listen(Host::V6, at.port()).err(), Some(Taken::InUse));
             assert_eq!(listen(Host::Localhost, at.port()).err(), Some(Taken::InUse));
         }
+    }
+
+    /// BUG-350: on macOS a forward took the browser's requests away from a program that has the port on every address.
+    #[test]
+    fn a_forward_takes_no_port_from_a_program_that_listens() {
+        #[cfg(unix)]
+        {
+            let every = TcpListener::bind((Ipv4Addr::UNSPECIFIED, 0)).expect("v4");
+            let port = every.local_addr().expect("address").port();
+            let e = for_forward(SocketAddr::from((Ipv4Addr::LOCALHOST, port))).err();
+            assert_eq!(e.map(|e| e.kind()), Some(ErrorKind::AddrInUse));
+        }
+        // The same address, and the port again as soon as it is free, with what is left of a connection.
+        let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, free()));
+        for _ in 0..2 {
+            let l = for_forward(addr).expect("free");
+            let e = for_forward(addr).err();
+            assert_eq!(e.map(|e| e.kind()), Some(ErrorKind::AddrInUse));
+            l.set_nonblocking(false).expect("waits");
+            let mut client = std::net::TcpStream::connect(addr).expect("up");
+            // The question whether somebody listens may have come before it.
+            let mine = client.local_addr().expect("address");
+            while l.accept().expect("comes").1 != mine {}
+            let _ = std::io::Read::read(&mut client, &mut [0u8; 1]);
+        }
+        // Port 0 and every address, as a tunnel may ask for.
+        let any = for_forward(SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0))).expect("any");
+        assert_ne!(any.local_addr().expect("address").port(), 0);
     }
 
     #[test]

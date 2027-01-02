@@ -7116,6 +7116,28 @@ status = "fixed"
 notes = "The limit for reaching a server (15 s) also covered the whole sign-in. Repeated with OpenSSH 7.4 on CentOS 7 (UseDNS yes, the distribution's default) and name servers that never answer: the system ssh signs in after a wait, the built-in engine stopped at 15 s, and signs in at once where the lookup works. The sign-in now has its own limit of 120 s, OpenSSH's LoginGraceTime. Test: a_server_that_is_slow_to_answer_the_sign_in_gets_the_time."
 
 [[bug]]
+id = "BUG-351"
+title = "The card of a web address opens only a part of it when the terminal wrapped it over several rows"
+source = "found while writing SSH-113, 2027-01-02"
+report_date = "2027-01-02"
+affected_version = "up to 1.0.2"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+notes = "A click on a plain address read one row of the screen, so the browser got the address without its end. The rows that the terminal wrapped are read as one line now, from whichever row is clicked. Rows that tmux or screen draws by itself can't be joined. Tests: a_wrapped_line_is_joined_and_says_when_it_may_be_cut, a_link_in_the_text_is_read_whole_by_click_and_by_keyboard."
+
+[[bug]]
+id = "BUG-350"
+title = "macOS: a local forward or SOCKS proxy takes its port from a program that already listens on every address"
+source = "found while writing SSH-113, 2027-01-02"
+report_date = "2027-01-02"
+affected_version = "up to 1.0.2"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+notes = "The usual way to listen sets SO_REUSEADDR on macOS and Linux. On macOS a listener on 127.0.0.1 then stands beside one on every address and gets its connections, and MyXterm said nothing. A forward asks for the port without that option first, and with it only after a connection to the port was clearly refused (what is left of an earlier forward). The check before the system's ssh opens a tunnel uses the same way. Windows is as before. Tests: a_forward_takes_no_port_from_a_program_that_listens, preflight_sees_a_program_that_listens_on_every_address."
+
+[[bug]]
 id = "BUG-340"
 title = "macOS, Linux: a password typed with \"Remember this password\" is not stored with the system's ssh"
 source = "GitHub issue #523, 2026-12-28"

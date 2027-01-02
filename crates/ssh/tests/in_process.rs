@@ -1054,6 +1054,20 @@ async fn local_forward_is_loopback_and_stops_on_drop() {
     let (echo, echo_task) = echo_server().await;
     let conn = connect(c, ScriptBroker::new(vec![])).await.unwrap();
 
+    // BUG-350: a program that listens on every address keeps its port.
+    #[cfg(unix)]
+    {
+        let other = std::net::TcpListener::bind("0.0.0.0:0").expect("listen");
+        let mut taken = LocalForward::new("127.0.0.1", echo.port());
+        taken
+            .bind
+            .set_port(other.local_addr().expect("address").port());
+        let e = conn.forward_local(taken).await.err();
+        assert!(
+            matches!(e, Some(myxterm_ssh::Error::ForwardBind { .. })),
+            "{e:?}"
+        );
+    }
     let mut bad = LocalForward::new("127.0.0.1", echo.port());
     bad.bind = "0.0.0.0:0".parse().unwrap();
     assert!(matches!(

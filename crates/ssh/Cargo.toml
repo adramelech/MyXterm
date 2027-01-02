@@ -10,6 +10,8 @@ license.workspace = true
 [dependencies]
 myxterm-spawn-lock = { path = "../spawn-lock", features = ["tokio"] }
 myxterm-paths = { path = "../paths" }
+# Listens for a forward without taking the port from a program that has it (BUG-350).
+myxterm-sign-in-back = { path = "../sign-in-back" }
 # ADR-0004. Default features: aws-lc-rs crypto backend, RSA, zlib compression.
 russh = "0.65.4"
 russh-sftp = "4"

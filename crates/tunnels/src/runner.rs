@@ -10,7 +10,7 @@ use crate::{Bind, Kind, SshVia, Tunnel, ValidationError, host_port, parse_bind_h
 use myxterm_spawn_lock::SpawnAlone as _;
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Read};
-use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::net::{IpAddr, SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStderr, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -485,7 +485,7 @@ pub fn preflight(t: &Tunnel) -> Result<(), StartError> {
 
 fn preflight_bind(bind: Bind, port: u16, shown_host: &str) -> Result<(), StartError> {
     for (i, ip) in bind.local_addrs().into_iter().enumerate() {
-        match TcpListener::bind(SocketAddr::new(ip, port)) {
+        match myxterm_sign_in_back::for_forward(SocketAddr::new(ip, port)) {
             Ok(l) => drop(l),
             Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
                 return Err(StartError::PortInUse {
@@ -1061,6 +1061,7 @@ fn classify_line(line: &str, bind: &str, port: u16, kind: Kind) -> Option<(Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::net::TcpListener;
 
     #[test]
     fn backoff_doubles_and_is_capped_at_60_s() {
@@ -1133,6 +1134,15 @@ mod tests {
             }
             .is_active()
         );
+    }
+
+    /// BUG-350: on macOS the port looked free beside such a program, and ssh then took it.
+    #[cfg(unix)]
+    #[test]
+    fn preflight_sees_a_program_that_listens_on_every_address() {
+        let l = TcpListener::bind("0.0.0.0:0").expect("bind");
+        let port = l.local_addr().expect("addr").port();
+        assert!(preflight_bind(Bind::Localhost, port, "localhost").is_err());
     }
 
     #[test]

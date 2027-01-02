@@ -134,10 +134,14 @@ pub(crate) async fn start(ctx: Ctx) -> Result<ForwardHandle> {
     {
         return Err(Error::Forward("invalid remote host".into()));
     }
-    let listener = TcpListener::bind(spec.bind)
+    // Beside this thread: a program that has the port may be slow to say so.
+    let bind = spec.bind;
+    let listener = tokio::task::spawn_blocking(move || myxterm_sign_in_back::for_forward(bind))
         .await
+        .unwrap_or_else(|e| Err(std::io::Error::other(e)))
+        .and_then(TcpListener::from_std)
         .map_err(|e| Error::ForwardBind {
-            addr: spec.bind,
+            addr: bind,
             kind: e.kind(),
             detail: e.to_string(),
         })?;

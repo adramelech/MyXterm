@@ -8,7 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
-- **Links on screen… lists plain web addresses too**, not only links that the program marked; an address that the terminal wrapped over several rows opens whole.
+- **Links on screen… lists plain web addresses too**, not only links that the program marked.
 - **A sign-in in the browser for a command on the server (SSH-113)**: ⌘-click (Ctrl-click) the link that the command prints, and the card offers to bring the answer back: one port of this computer leads to the same port of the server, over the tab's own connection. It opens only with that press, takes connections from this computer only, and closes after the sign-in, with **Stop**, with the tab, the lock or sleep, and after five minutes at the latest.
 - **One sign-in for a whole folder (SESS-002)**: right-click a folder > **Sign-in for this folder…** and choose a saved login, or keys and the SSH agent, and whether to become root. Every SSH and RDP session in it without a sign-in of its own uses it, and you change it in one place. Before a password goes to a host for the first time, MyXterm shows the host, the port, the user and the way there and asks; PROD is never included by itself, nor is a session that leads to a PROD session's host. The session window says "From folder …" and has **Use the folder's**. [Guide](docs/user/FOLDER_SIGN_IN.md).
 - **Login for new sessions (SESS-002)**: Settings > Hosts has a saved login that new SSH and RDP sessions start with in the session window.
@@ -97,6 +97,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- **A web address that wraps over several rows opens whole from its card (BUG-351)**; before, the browser got only the part in the row that you clicked.
+- **macOS: a local forward or SOCKS proxy no longer takes its port from a program that already listens on it (BUG-350)**. MyXterm says that the port is in use instead.
 - **"Remember this password" with the system's `ssh` (BUG-340, #523)**: on macOS, and on Linux with the system's `ssh`, a password typed with the box ticked was not stored, so MyXterm asked again once the connection had been gone for 15 seconds, and it said nothing. It is stored now, about three seconds after `ssh` confirmed that this sign-in worked. Two tabs that sign in to the same host at the same moment no longer get in each other's way. When a password isn't stored, the tab says so and why: MyXterm couldn't find out whether the sign-in worked, the server asked something else after it, or your ssh config lets `ssh` try a key after the password (`PreferredAuthentications`), so a wrong one could go unnoticed. When MyXterm knows beforehand that it won't be able to tell which password signed in, for example because the connection the tab wanted to use was lost at that moment, the box isn't offered and the reason stands in its place.
 - Import from MobaXterm and other programs: a session that is left out for something of its own (two different user names, a port that can't be, a gateway) is named with its reason. Before, the card counted it among the "session types that aren't imported yet".
 - **RDP and VNC: only the text you had when you clicked in goes to the desktop**: what another program or another device puts on the clipboard while you work in the desktop is no longer given out when the desktop asks; paste, or click in again. What a password manager marks as secret (macOS and Windows) goes only when you paste.
