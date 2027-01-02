@@ -1779,11 +1779,6 @@ kind = "safety"
 src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back; after that, Settings › Backups does for 30 days."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
-[msg.0eb94cb30d2fc2d2]
-kind = "plain"
-src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only."
-files = ["apps/desktop/src/import_view.rs"]
-
 [msg.0eb9b5985aed206f]
 kind = "plain"
 src = "a name that isn't handed out"
@@ -15218,6 +15213,11 @@ kind = "plain"
 src = "Go to open tab…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.797718246ee9d1cc]
+kind = "plain"
+src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only. Not tried with a real export yet."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.797bb7ceae4441d1]
 kind = "plain"
 ctx = "command bar button"
@@ -27256,6 +27256,12 @@ files = ["apps/desktop/src/kube_view.rs"]
 kind = "plain"
 src = "Vendor values follow each vendor's console documentation."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.d8d43d0542b0298a]
+kind = "plain"
+ctx = "import result"
+src = "{summary} Not understood: {list}. This import was never tried on a real export. Please report this list at {url}: it has no names of entries and no passwords in it."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.d8dde8e3dc807510]
 kind = "safety"

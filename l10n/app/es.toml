@@ -1838,11 +1838,6 @@ src = "Saved credentials and one-time codes in the keychain are not deleted. Und
 tgt = "Las credenciales y los códigos de un solo uso guardados en el llavero no se eliminan. Deshacer lo restaura todo; después, puede hacerlo durante 30 días en Configuración › Copias de seguridad."
 draft = "machine"
 
-[msg.0eb94cb30d2fc2d2]
-src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only."
-tgt = "Devolutions Remote Desktop Manager: Archivo > Exportar como .json, sin clave maestra. Solo entradas RDP."
-draft = "machine"
-
 [msg.0eb9b5985aed206f]
 src = "a name that isn't handed out"
 tgt = "un nombre que no se entrega"
@@ -15538,6 +15533,11 @@ src = "Go to open tab…"
 tgt = "Ir a una pestaña abierta…"
 draft = "machine"
 
+[msg.797718246ee9d1cc]
+src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only. Not tried with a real export yet."
+tgt = "Devolutions Remote Desktop Manager: Archivo > Exportar como .json, sin clave maestra. Solo entradas RDP. Aún no probado con una exportación real."
+draft = "machine"
+
 [msg.797bb7ceae4441d1]
 ctx = "command bar button"
 src = "New session"
@@ -27798,6 +27798,12 @@ draft = "machine"
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "Los valores de fabricante siguen la documentación de consola de cada fabricante."
+draft = "machine"
+
+[msg.d8d43d0542b0298a]
+ctx = "import result"
+src = "{summary} Not understood: {list}. This import was never tried on a real export. Please report this list at {url}: it has no names of entries and no passwords in it."
+tgt = "{summary} No se entendió: {list}. Esta importación nunca se ha probado con una exportación real. Envía esta lista a {url}: no contiene nombres de entradas ni contraseñas."
 draft = "machine"
 
 [msg.d8dde8e3dc807510]

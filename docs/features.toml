@@ -2548,7 +2548,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
-notes = "MobaXterm 7.4 (mRemoteNG), 7.7 (PuttyCM, folder structure), 8.5 (Exceed), 10.4 (SuperPuTTY), 26.0 (RDM). mRemoteNG and RDM matter most; Exceed is P2-level. 2026-12-25: mRemoteNG and SuperPuTTY are in (SESS-135). 2026-12-31: Devolutions RDM, JSON export, RDP entries only (crates/sessions/src/rdm.rs): built after Devolutions' page about the format, which names no other type and no port field; a real export was never tried. Its .rdm and .xml files and the other types need one. PuTTY Connection Manager and Exceed are open."
+notes = "MobaXterm 7.4 (mRemoteNG), 7.7 (PuttyCM, folder structure), 8.5 (Exceed), 10.4 (SuperPuTTY), 26.0 (RDM). mRemoteNG and RDM matter most; Exceed is P2-level. 2026-12-25: mRemoteNG and SuperPuTTY are in (SESS-135). 2026-12-31: Devolutions RDM, JSON export, RDP entries only (crates/sessions/src/rdm.rs): built after Devolutions' page about the format, which names no other type and no port field; not tried on a real export yet, so the import names the types and fields it didn't understand and asks for a report (review IMPORT_RDM_R1). Its .rdm and .xml files and the other types need one. PuTTY Connection Manager and Exceed are open."
 acceptance = '''
 1. mRemoteNG and SuperPuTTY files keep their folders; passwords are only counted. [all]
 2. PuTTY Connection Manager and Exceed files. [all]
