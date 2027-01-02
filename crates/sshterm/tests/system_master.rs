@@ -433,6 +433,15 @@ fn alone(place: &Place) -> At {
     }
 }
 
+/// A place where nobody signs in while another one is taken. Two names share a lock file once in 4096 times: then that name
+/// is busy too, and the tab takes another.
+fn another(cm: &Path) -> Place {
+    (0..8)
+        .map(|n| Place::new(cm, format!("apart {n} {}", cm.display())))
+        .find(|p| matches!(p.turn(), Turn::Sole(_)))
+        .expect("a name of its own")
+}
+
 /// Keys play no part.
 const NO_KEYS: &[&str] = &["PubkeyAuthentication=no", "KbdInteractiveAuthentication=no"];
 
@@ -483,7 +492,7 @@ fn two_tabs_that_sign_in_at_once_both_keep_their_password() {
     let mut first = Tab::open(&s, cm.path(), "a", alone(&place), NO_KEYS);
     // What `SshTarget::sign_in_at` does with a name where another tab is signing in.
     assert!(matches!(place.turn(), Turn::Busy));
-    let apart = Place::new(cm.path(), format!("two, apart {}", cm.path().display()));
+    let apart = another(cm.path());
     let mut second = Tab::open(&s, cm.path(), "b", alone(&apart), NO_KEYS);
     for tab in [&mut second, &mut first] {
         let seen = tab.run(&[&s.password], || {});
@@ -636,7 +645,7 @@ fn two_programs_that_sign_in_at_once_keep_only_their_own_password() {
     other.says("card");
     assert!(matches!(common(cm.path()).turn(), Turn::Busy));
     // What `SshTarget::sign_in_at` does then.
-    let apart = Place::new(cm.path(), format!("apart {}", cm.path().display()));
+    let apart = another(cm.path());
     let mut tab = Tab::open(&s, cm.path(), "b", alone(&apart), NO_KEYS);
     let seen = tab.run(&[&s.password], || {});
     assert!(seen.signed_in, "{seen:?}");
