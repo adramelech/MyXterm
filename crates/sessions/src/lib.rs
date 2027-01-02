@@ -1981,6 +1981,18 @@ impl SessionsNow {
         f(&self.tree().0)
     }
 
+    /// Whether `f` is true of the sessions in the file, or of those that this store read last and a window still shows: a
+    /// file that can't be read has none. For a warning that must not be missed.
+    pub fn any(&self, f: impl Fn(&[Entry]) -> bool) -> bool {
+        if f(&self.tree().0) {
+            return true;
+        }
+        let seen = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        let (ours, other) = (seen.ours.clone(), seen.theirs.is_some());
+        drop(seen);
+        other && f(&ours.0)
+    }
+
     /// The session as it is saved and what signs it in, with what its folders give (SESS-002), both from one state of the
     /// file.
     pub fn resolved(&self, id: &str) -> Option<(Entry, Resolved)> {

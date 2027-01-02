@@ -1686,6 +1686,11 @@ kind = "plain"
 src = "Copy this text"
 files = ["apps/desktop/src/help_view.rs", "apps/desktop/src/notices.rs"]
 
+[msg.0ab1bb44609136b4]
+kind = "plain"
+src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.0abf4a99bad88cc8]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -4014,6 +4019,11 @@ ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.1b1f26f17d93384b]
+kind = "safety"
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+files = ["apps/desktop/src/session_editor/vnc.rs"]
+
 [msg.1b21f83c7ca52c7c]
 kind = "plain"
 src = "Writing known_hosts…"
@@ -4371,6 +4381,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "Click again to include {what} pane(s)"
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.1d35f9e1917f1ecd]
+kind = "plain"
+src = "The button presses Enter"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.1d423a0406d7b4ea]
 kind = "plain"
@@ -6513,6 +6528,11 @@ kind = "plain"
 src = "As it is"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.2a9078eecff49565]
+kind = "plain"
+src = "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.2a9a29bc9822dc27]
 kind = "plain"
 src = "S3-compatible server"
@@ -7240,6 +7260,11 @@ kind = "plain"
 src = "On by default: {frequency}. {disclosure}"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.2f1bb001865c7e5a]
+kind = "plain"
+src = "A click presses Enter, too, if an empty prompt waits."
+files = ["apps/desktop/src/snippet_bar.rs"]
+
 [msg.2f2f9ec91ecae749]
 kind = "button"
 ctx = "files card"
@@ -7395,6 +7420,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "This pane is already in the multi-input group"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.30815440d8f38563]
+kind = "plain"
+ctx = "setting search words"
+src = "snippet, button, run command, execute, return, auto enter, macro"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3089f87d60c6813c]
 kind = "plain"
@@ -7820,6 +7851,11 @@ kind = "plain"
 ctx = "identity strip"
 src = "su to root at sign-in"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.331a44a98c93562e]
+kind = "plain"
+src = "Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.331a8525f1ffc356]
 kind = "plain"
@@ -8415,6 +8451,11 @@ kind = "plain"
 src = "With a password chosen, a button beside su's question types it once you press it. The login has to name this host and be root's."
 files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
+[msg.37f9cd279a4263e6]
+kind = "plain"
+src = "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.380227938ce94b92]
 kind = "safety"
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8630,6 +8671,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "changed while being opened"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.393c0638076da501]
+kind = "plain"
+src = "For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3946881994b6db04]
 kind = "plain"
@@ -10312,6 +10358,11 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "plain"
 src = "saved credential {id}"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.44329138680bf161]
+kind = "safety"
+src = "The button presses Enter: the command runs at once."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.4449701d4173a0cf]
 kind = "plain"
@@ -12244,6 +12295,12 @@ kind = "plain"
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 files = ["apps/desktop/src/web_session.rs"]
 
+[msg.501405ecc504a050]
+kind = "safety"
+ctx = "snippet sheet"
+src = "Insert and press Enter"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.502d227ec732986e]
 kind = "plain"
 src = "Start {thing}?"
@@ -14050,6 +14107,11 @@ kind = "plain"
 src = "The draft can’t be read: {why}"
 files = ["apps/desktop/src/drafts.rs"]
 
+[msg.5b35357c6f8ff3e0]
+kind = "plain"
+src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest."
+files = ["apps/desktop/src/keys_view.rs"]
+
 [msg.5b3d2e41202fc310]
 kind = "plain"
 ctx = "session editor"
@@ -14234,6 +14296,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "user@bastion:22, user@inner   (in order)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.5c5afbdbb3720513]
+kind = "plain"
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.5c5ba2bd4c473bf8]
 kind = "plain"
@@ -14535,6 +14602,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The server opened no channel for it: {reason}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.5eb3236f8591cd51]
+kind = "plain"
+src = "Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.5eb3e885c49261df]
 kind = "plain"
@@ -15611,6 +15683,11 @@ files = ["apps/desktop/src/commander.rs", "apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Unsaved when MyXterm last ended. Open the file to put its text back in."
 files = ["apps/desktop/src/drafts_ws.rs"]
+
+[msg.65e2385f7c840e54]
+kind = "plain"
+src = "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.66003b8affdc8aa3]
 kind = "safety"
@@ -18236,6 +18313,11 @@ kind = "safety"
 src = "This computer adds: {what}."
 files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.76d68966f4eb42ec]
+kind = "plain"
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.76dcc5b30875bcdd]
 kind = "plain"
 src = "The text has a control character in it: type it again."
@@ -19962,6 +20044,11 @@ kind = "plain"
 src = "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
 files = ["apps/desktop/src/file_conn.rs"]
 
+[msg.81f796405d0747c5]
+kind = "safety"
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.820d826de9649837]
 kind = "plain"
 src = "uses your SSH agent"
@@ -20562,6 +20649,11 @@ files = ["apps/desktop/src/kube_view.rs"]
 kind = "plain"
 src = "→ {path} (a number is added if it exists)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.85e936a8a7c3e3b0]
+kind = "plain"
+src = "Inserted without Enter: the text has a tab or more than one line."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.85ea59bdd7cac2e7]
 kind = "plain"
@@ -23579,6 +23671,11 @@ kind = "plain"
 src = "Fullest disk: {path}, {used} of {total} used"
 files = ["apps/desktop/src/status_monitor.rs"]
 
+[msg.99e7841f1d3c0650]
+kind = "plain"
+src = "This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.99f17ab746a96a7f]
 kind = "plain"
 src = "{frequency} (default)"
@@ -26345,6 +26442,11 @@ kind = "plain"
 src = "another program"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.ab3f2c19d4f65272]
+kind = "plain"
+src = "Without Enter: the terminal asks about this text first."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.ab5ea20c7861c1ee]
 kind = "plain"
 src = "Use port 2323 for Telnet"
@@ -27332,6 +27434,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "This forward is gone: the connection changed."
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.b118521415ac2895]
+kind = "plain"
+src = "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.b11c8f105612e725]
 kind = "plain"
@@ -29483,6 +29590,11 @@ kind = "plain"
 src = "Workspaces…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.bf95f1c9584764ae]
+kind = "plain"
+src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.bfabf305c0367a14]
 kind = "button"
 src = "Add SSH server keys from a file…"
@@ -30210,6 +30322,11 @@ kind = "plain"
 src = "The team's list of people was written by a newer MyXterm. Update this one."
 files = ["apps/desktop/src/teams_page.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.c3faddd240e09aa9]
+kind = "plain"
+src = "Whether the button presses Enter is locked by {origin}: {why}"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.c400d0746506a204]
 kind = "plain"
 src = "VNC engine missing"
@@ -30250,6 +30367,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Make a new server key. Clients that know the old one will warn."
 files = ["apps/desktop/src/servers_ssh.rs"]
+
+[msg.c45c9232fe323794]
+kind = "safety"
+src = "Inserted without Enter: this pane is in a multi-input group."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.c45ed185a22ff952]
 kind = "plain"
@@ -31073,6 +31195,11 @@ ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.c9550cd5afe8621f]
+kind = "plain"
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.c958e3ab47df74dc]
 kind = "plain"
 src = "Working…"
@@ -31277,6 +31404,11 @@ files = ["apps/desktop/src/app_lock.rs"]
 kind = "plain"
 src = "it doesn't speak iperf3"
 files = ["apps/desktop/src/speed_rows.rs"]
+
+[msg.ca92a16418e3d4b5]
+kind = "plain"
+src = "Press Enter only at an empty prompt"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.ca9c9e684e7c74b0]
 kind = "plain"
@@ -33365,6 +33497,11 @@ kind = "plain"
 src = "Add a client for:"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.d7a86e2a483e615c]
+kind = "plain"
+src = "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.d7ac539dc60cca0d]
 kind = "plain"
 ctx = "settings section"
@@ -34511,6 +34648,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "App setting (plain)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.df47980ecaf7f93d]
+kind = "safety"
+src = "Inserted without Enter: you may be on another computer here."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.df55f633bbddaf73]
 kind = "plain"
@@ -35887,6 +36029,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Disconnect"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.e80a15b2635e3291]
+kind = "plain"
+src = "SSH that survives roaming and sleep (needs mosh on both ends)."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.e80be28b99e15ec8]
 kind = "plain"
@@ -37649,6 +37796,11 @@ kind = "plain"
 src = "This copy of MyXterm wasn't installed from a .deb or .rpm package, so the system doesn't know how to ask for your password for it."
 files = ["apps/desktop/src/app_lock.rs"]
 
+[msg.f2bf35e0bb8976dd]
+kind = "safety"
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.f2c06c5811efb082]
 kind = "plain"
 src = "How often each host is asked. A press takes the next pace: a slower one leaves less in the hosts' own logs."
@@ -37955,6 +38107,11 @@ kind = "plain"
 src = "asking the host…"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.f4a2256c82c07075]
+kind = "plain"
+src = "A click presses Enter, too."
+files = ["apps/desktop/src/snippet_bar.rs"]
+
 [msg.f4ab5a5e48734f47]
 kind = "plain"
 src = "Open workspace: {name}"
@@ -38006,6 +38163,11 @@ kind = "plain"
 ctx = "network tools"
 src = "Name or address"
 files = ["apps/desktop/src/nettools_speed.rs"]
+
+[msg.f4f921a9eed844e1]
+kind = "plain"
+src = """the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick "Built-in SSH engine""""
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.f4fb3114f87862fe]
 kind = "plain"
@@ -39097,6 +39259,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fba016ff9ce11c73]
+kind = "safety"
+src = "Inserted without Enter: this is a PROD or administrator session."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.fbb43d67d1ecce1d]
 kind = "plain"

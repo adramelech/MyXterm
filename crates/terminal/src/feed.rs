@@ -50,6 +50,9 @@ impl<T: EventListener> Sink for FeedSink<'_, T> {
             self.parser.stop_sync(self.term);
         }
         self.marks.on_mark(self.term, mark);
+        if matches!(mark, Mark::CommandStart) {
+            self.alerts.prompt_marked();
+        }
         self.watch.mark(mark, self.alerts, Instant::now);
     }
 

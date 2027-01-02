@@ -166,6 +166,9 @@ pub struct Paced {
     later: (usize, usize),
     /// The bytes sent last were of the first text.
     sent_first: bool,
+    /// The owner presses Enter once all is sent: the end of the text, which has to show on the screen first if the pace
+    /// waits for that, and [`Screen::outputs`] when the paste began.
+    enter: Option<(String, u64)>,
     line: usize,
     lines: usize,
 }
@@ -207,11 +210,18 @@ impl Paced {
             follow: 0,
             later: (0, 0),
             sent_first: false,
+            enter: None,
             line: 0,
             lines: 0,
         };
         p.push(clean(text), bracketed);
         p
+    }
+
+    /// Its owner presses Enter behind this one-line text: [`Next::Done`] comes when that is due.
+    pub fn before_enter(mut self, text: &str, screen: &dyn Screen) -> Paced {
+        self.enter = Some((tail(&clean(text)), screen.outputs()));
+        self
     }
 
     fn push(&mut self, text: String, bracketed: bool) {
@@ -255,7 +265,8 @@ impl Paced {
 
     /// The first text is being sent, or what it waits for belongs to it.
     pub fn first_runs(&self) -> bool {
-        self.queue.len() > self.later.0 || (self.sent_first && self.waiting.is_some())
+        self.queue.len() > self.later.0
+            || (self.sent_first && (self.waiting.is_some() || self.enter.is_some()))
     }
 
     /// Takes back what follows the first text while that runs. Whether there was anything.
@@ -327,7 +338,7 @@ impl Paced {
     }
 
     pub fn next(&mut self, now: Instant, screen: &dyn Screen) -> Next {
-        if self.queue.is_empty() {
+        if self.queue.is_empty() && self.enter.is_none() {
             return Next::Done;
         }
         if let Some(pause) = self.pause {
@@ -350,6 +361,9 @@ impl Paced {
         }
         if now < self.not_before {
             return Next::Wait(self.not_before - now);
+        }
+        if self.queue.is_empty() {
+            return Next::Done;
         }
         // Read before the bytes go out: an echo can be faster than anything after it.
         self.before = Before {
@@ -388,6 +402,22 @@ impl Paced {
 
     /// The bytes of the last [`Next::Send`] were taken at `now`.
     pub fn sent(&mut self, now: Instant) {
+        self.count(now);
+        let echo = self.pace.wait != Wait::Nothing && self.queue.is_empty();
+        if let Some((end, outputs)) = self.enter.as_ref().filter(|_| echo) {
+            self.waiting = Some(Waiting {
+                what: For::Line(end.clone()),
+                before: Before {
+                    outputs: *outputs,
+                    text: None,
+                },
+                since: now,
+                calm: (*outputs, now),
+            });
+        }
+    }
+
+    fn count(&mut self, now: Instant) {
         let waits = self.waits();
         self.sent_first = self.queue.len() > self.later.0;
         let n = self.bytes().len();
@@ -416,7 +446,7 @@ impl Paced {
             end_of_line.then(|| For::Line(tail(&text[..*at])))
         };
         if text.len() == *at {
-            self.line += usize::from(!enter);
+            self.line += usize::from(!enter && self.enter.is_none());
             self.queue.pop_front();
         }
         self.waiting = what.filter(|_| waits).map(|what| {
@@ -429,6 +459,11 @@ impl Paced {
             }
         });
     }
+}
+
+/// Whether `line` ends as the prompts of most shells and devices do.
+pub fn ends_like_prompt(line: &str) -> bool {
+    line.trim_end().ends_with(['#', '>', '$', '%'])
 }
 
 /// The end of the last line of `sent` as the screen will show it; empty if that can't be told (a Tab completes, a
@@ -460,7 +495,7 @@ impl Waiting {
                 let left = *empty || Some(&text) != self.before.text.as_ref();
                 let at_prompt = || {
                     let end = text.trim_end().chars().last();
-                    end.is_some_and(|c| "#>$%".contains(c) || Some(c) == prompt_end)
+                    (ends_like_prompt(&text) || (end.is_some() && end == prompt_end))
                         && now.duration_since(self.calm.1) >= CALM
                 };
                 left && (!prompt || at_prompt())
@@ -793,6 +828,34 @@ mod tests {
         p.go_on();
         assert!(!p.first_runs());
         assert_eq!(p.progress_apart(), (0, 2));
+    }
+
+    /// An Enter of the owner is due when all pauses are over and, if the pace waits, the text shows.
+    #[test]
+    fn an_enter_behind_the_text_waits_for_it() {
+        for bracketed in [false, true] {
+            let c = Console::default();
+            c.show("r1#");
+            let mut now = Instant::now();
+            let pace = pace(0, 3, 50, Wait::Echo);
+            let mut p = Paced::new("uptime", bracketed, pace, now, &c).before_enter("uptime", &c);
+            let out = run(&mut p, &mut now, &c, PATIENCE * 2);
+            assert!(!sent(&out).concat().contains('\r'));
+            assert_eq!(p.next(now, &c), Next::Wait(LOOK_STUCK), "{bracketed}");
+            assert_eq!((p.stuck(now), p.first_runs()), (Some(Stuck::Echo), true));
+            assert_eq!((p.progress(), p.in_a_line()), ((0, 1), true));
+            c.show("upt");
+            assert_ne!(p.next(now, &c), Next::Done);
+            c.show("ime");
+            assert_eq!(p.next(now, &c), Next::Done);
+        }
+        let c = Console::default();
+        let mut now = Instant::now();
+        let slow = pace(0, 3, 50, Wait::Nothing);
+        let mut p = Paced::new("uptime", false, slow, now, &c).before_enter("uptime", &c);
+        let start = now;
+        run(&mut p, &mut now, &c, LONG);
+        assert_eq!(now - start, MS * 100, "also the last pause");
     }
 
     /// Whatever the pace, exactly the text arrives.

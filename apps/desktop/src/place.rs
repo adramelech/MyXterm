@@ -1,6 +1,7 @@
 //! Where a saved session leads: the machine and the way to it. A saved login belongs to both. The same private address
 //! behind another gateway or proxy is another machine (GHSA-46cm-f6wh-mw2h).
 
+use crate::terminal_view::Identity;
 use myxterm_sessions::{
     Engine, Entry, Kind, Offer, Origin, ProxyKind, RdpNla, Resolved, SessionsNow, SshOptions,
 };
@@ -106,6 +107,46 @@ impl ProdPlaces {
             || (e.desktop.tunnel_via.as_deref())
                 .and_then(session)
                 .is_some_and(|via| self.leads(&via, &|_| None))
+    }
+}
+
+/// Whether a saved PROD session is where terminal `at` leads, or at a hop on the way there, whatever the terminal's own
+/// session says, if it has one. The file may have to be read: for a click, never for a frame.
+pub(crate) fn leads_to_prod(at: &Identity) -> bool {
+    now().is_some_and(|now| now.any(|all| leads_to_one(at, all)))
+}
+
+fn leads_to_one(at: &Identity, all: &[Entry]) -> bool {
+    // `port`: `None` where only ~/.ssh/config may know it. Then the host alone counts.
+    let saved = |kind, host: &str, port: Option<u16>, usual: u16| {
+        all.iter().any(|e| {
+            e.kind == kind
+                && e.is_prod()
+                && myxterm_links::same_host(&e.host, host)
+                && port.is_none_or(|p| p == e.port.unwrap_or(usual))
+        })
+    };
+    let ssh = |host: &str, port| {
+        [Kind::Ssh, Kind::Mosh]
+            .into_iter()
+            .any(|kind| saved(kind, host, port, 22))
+    };
+    match at {
+        Identity::Ssh(t) => {
+            let known = |port: Option<u16>| port.or(t.is_builtin().then_some(22));
+            let mut hops = (t.jump.as_deref().unwrap_or_default().split(','))
+                .filter_map(|j| crate::connect::parse_destination(j.trim()).ok());
+            ssh(&t.host, known(t.port)) || hops.any(|(_, host, port)| ssh(&host, known(port)))
+        }
+        Identity::Mosh { label, .. } => {
+            crate::connect::parse_destination(label).is_ok_and(|(_, host, port)| ssh(&host, port))
+        }
+        Identity::Telnet { host, port, .. } => {
+            let usual = myxterm_sessions::TELNET_PORT;
+            saved(Kind::Telnet, host, Some(*port), usual)
+        }
+        // No address: this computer, a port that any device may be at, a cluster.
+        Identity::Local { .. } | Identity::Serial { .. } | Identity::Pod { .. } => false,
     }
 }
 

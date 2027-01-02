@@ -163,6 +163,11 @@ impl TerminalView {
         self.sg = State::default();
     }
 
+    /// The shell is on the computer this session was opened to, for all that is known.
+    pub(super) fn suggest_at_home(&self) -> bool {
+        self.sg.place.at_home()
+    }
+
     /// The shell named the host it runs on (OSC 7).
     pub(super) fn suggest_reported(&mut self, host: &str) {
         self.sg.place.reported(host);

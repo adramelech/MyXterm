@@ -203,7 +203,9 @@ fn a_panic_in_one_sessions_backend_read_ends_that_session_only() {
 
 #[test]
 fn a_panic_in_one_sessions_backend_write_ends_that_session_only() {
-    a_dies_b_lives(|a| a.session.write(b"PANIC-IN-WRITE".to_vec()));
+    a_dies_b_lives(|a| {
+        a.session.write(b"PANIC-IN-WRITE".to_vec());
+    });
 }
 
 #[test]

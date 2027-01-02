@@ -1733,6 +1733,11 @@ src = "Copy this text"
 tgt = "Copiar este texto"
 draft = "machine"
 
+[msg.0ab1bb44609136b4]
+src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
+tgt = "“{name}” usa o Mosh, um programa separado que a edição da App Store não pode iniciar. Uma sessão SSH para o mesmo host funciona."
+draft = "machine"
+
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -4113,6 +4118,11 @@ src = "Close tabs to the left ({count})"
 tgt = "Fechar abas à esquerda ({count})"
 draft = "machine"
 
+[msg.1b1f26f17d93384b]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+tgt = "Um servidor antigo, que não consegue pedir seu texto, recebe tudo o que está na área de transferência assim que você clica na área de trabalho. Nunca por uma conexão sem criptografia, nem o que um gerenciador de senhas marca como secreto (macOS e Windows)."
+draft = "machine"
+
 [msg.1b21f83c7ca52c7c]
 src = "Writing known_hosts…"
 tgt = "Gravando known_hosts…"
@@ -4471,6 +4481,11 @@ draft = "machine"
 [msg.1d2f01a8f62c45c0]
 src = "Click again to include {what} pane(s)"
 tgt = "Clique novamente para incluir {what} painel(is)"
+draft = "machine"
+
+[msg.1d35f9e1917f1ecd]
+src = "The button presses Enter"
+tgt = "O botão pressiona Enter"
 draft = "machine"
 
 [msg.1d423a0406d7b4ea]
@@ -6654,6 +6669,11 @@ src = "As it is"
 tgt = "Como está"
 draft = "machine"
 
+[msg.2a9078eecff49565]
+src = "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
+tgt = "Um terminal acabou de fechar enquanto você digitava: nada foi inserido. Tente de novo em instantes."
+draft = "machine"
+
 [msg.2a9a29bc9822dc27]
 src = "S3-compatible server"
 tgt = "Servidor compatível com S3"
@@ -7401,6 +7421,11 @@ src = "On by default: {frequency}. {disclosure}"
 tgt = "Ativado por padrão: {frequency}. {disclosure}"
 draft = "machine"
 
+[msg.2f1bb001865c7e5a]
+src = "A click presses Enter, too, if an empty prompt waits."
+tgt = "Um clique também pressiona Enter se um prompt vazio espera."
+draft = "machine"
+
 [msg.2f2f9ec91ecae749]
 ctx = "files card"
 src = "Delete"
@@ -7555,6 +7580,12 @@ draft = "machine"
 [msg.307ce68b3d1e2b6e]
 src = "This pane is already in the multi-input group"
 tgt = "Este painel já está no grupo de entrada múltipla"
+draft = "machine"
+
+[msg.30815440d8f38563]
+ctx = "setting search words"
+src = "snippet, button, run command, execute, return, auto enter, macro"
+tgt = "snippet, botão, executar comando, enter automático, retorno, macro"
 draft = "machine"
 
 [msg.3089f87d60c6813c]
@@ -7989,6 +8020,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "su to root at sign-in"
 tgt = "su para root ao entrar"
+draft = "machine"
+
+[msg.331a44a98c93562e]
+src = "Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter."
+tgt = "Só uma linha, e nunca em uma sessão PROD nem em um grupo de entrada múltipla: ali é inserido sem Enter."
 draft = "machine"
 
 [msg.331a8525f1ffc356]
@@ -8595,6 +8631,11 @@ src = "With a password chosen, a button beside su's question types it once you p
 tgt = "Com uma senha escolhida, um botão ao lado da pergunta do su a digita quando você o pressiona. O login precisa citar este host e ser o do root."
 draft = "machine"
 
+[msg.37f9cd279a4263e6]
+src = "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+tgt = "Inserido sem Enter: o MyXterm não vê com certeza que um prompt vazio espera. Em um que ele ainda não conhece, pressione Enter uma vez você mesmo."
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8813,6 +8854,11 @@ draft = "machine"
 [msg.39341d02834e0e3a]
 src = "changed while being opened"
 tgt = "alterado durante a abertura"
+draft = "machine"
+
+[msg.393c0638076da501]
+src = "For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD."
+tgt = "Para os botões de snippets que pressionam Enter: só uma linha, nunca em uma sessão PROD nem em um grupo de entrada múltipla; isso vale sempre. Desligado: Enter também vem após uma linha digitada pela metade, em um pedido de senha, em um editor, em um shell de administrador e em um computador alcançado por ssh a partir daqui, que o MyXterm não conhece como PROD."
 draft = "machine"
 
 [msg.3946881994b6db04]
@@ -10531,6 +10577,11 @@ draft = "machine"
 [msg.44147df412f1a8f4]
 src = "saved credential {id}"
 tgt = "credencial salva {id}"
+draft = "machine"
+
+[msg.44329138680bf161]
+src = "The button presses Enter: the command runs at once."
+tgt = "O botão pressiona Enter: o comando é executado na hora."
 draft = "machine"
 
 [msg.4449701d4173a0cf]
@@ -12492,6 +12543,12 @@ src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}” não tem nome de usuário para copiar. Edite a sessão para adicionar um."
 draft = "machine"
 
+[msg.501405ecc504a050]
+ctx = "snippet sheet"
+src = "Insert and press Enter"
+tgt = "Inserir e pressionar Enter"
+draft = "machine"
+
 [msg.502d227ec732986e]
 src = "Start {thing}?"
 tgt = "Iniciar {thing}?"
@@ -14332,6 +14389,11 @@ src = "The draft can’t be read: {why}"
 tgt = "Não é possível ler o rascunho: {why}"
 draft = "machine"
 
+[msg.5b35357c6f8ff3e0]
+src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest."
+tgt = "O arquivo de chave tem um segundo nome que não pôde ser removido: {path} ({e}). Não o sobrescreva para se livrar dele: isso destruiria a chave. O MyXterm o remove quando esta página for aberta de novo, no mínimo depois de uma hora."
+draft = "machine"
+
 [msg.5b3d2e41202fc310]
 ctx = "session editor"
 src = "Remove"
@@ -14517,6 +14579,11 @@ draft = "machine"
 [msg.5c570a314684289f]
 src = "user@bastion:22, user@inner   (in order)"
 tgt = "user@bastion:22, user@inner   (em ordem)"
+draft = "machine"
+
+[msg.5c5afbdbb3720513]
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+tgt = "SSH, arquivos, RDP, VNC e túneis: está tudo aqui. Os apps da App Store são executados na sandbox da Apple, por isso algumas funções que precisam do Mac inteiro não estão nesta edição: o terminal local, o Mosh, as janelas X11 e os seus próprios programas externos. O MyXterm do nosso site também tem essas funções. Os dois são gratuitos."
 draft = "machine"
 
 [msg.5c5ba2bd4c473bf8]
@@ -14823,6 +14890,11 @@ draft = "machine"
 [msg.5e9f04b7f09ef90a]
 src = "The server opened no channel for it: {reason}"
 tgt = "O servidor não abriu um canal para isso: {reason}"
+draft = "machine"
+
+[msg.5eb3236f8591cd51]
+src = "Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter."
+tgt = "Só para uma linha em um prompt vazio, e nunca em uma sessão PROD ou de administrador nem em um grupo de entrada múltipla: senão é inserido sem Enter."
 draft = "machine"
 
 [msg.5eb3e885c49261df]
@@ -15920,6 +15992,11 @@ draft = "machine"
 [msg.65dad6b40e22eec5]
 src = "Unsaved when MyXterm last ended. Open the file to put its text back in."
 tgt = "Não salvo quando o MyXterm terminou pela última vez. Abra o arquivo para recolocar o texto."
+draft = "machine"
+
+[msg.65e2385f7c840e54]
+src = "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+tgt = "Inserido sem Enter: um programa ocupa o terminal, como um editor, tmux, screen ou Mosh."
 draft = "machine"
 
 [msg.66003b8affdc8aa3]
@@ -18597,6 +18674,11 @@ src = "This computer adds: {what}."
 tgt = "Este computador acrescenta: {what}."
 draft = "machine"
 
+[msg.76d68966f4eb42ec]
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+tgt = "Inserido sem Enter: o terminal não podia recebê-lo naquele momento. Veja a linha antes de pressionar Enter."
+draft = "machine"
+
 [msg.76dcc5b30875bcdd]
 src = "The text has a control character in it: type it again."
 tgt = "O texto contém um caractere de controle: digite-o de novo."
@@ -20356,6 +20438,11 @@ src = "Files isn't connected; reconnect, then press Upload again (the copy is ke
 tgt = "O painel Arquivos não está conectado; reconecte e pressione Enviar novamente (a cópia foi mantida)"
 draft = "machine"
 
+[msg.81f796405d0747c5]
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+tgt = "Inserido sem Enter: este host, ou um no caminho até ele, está salvo como PROD."
+draft = "machine"
+
 [msg.820d826de9649837]
 src = "uses your SSH agent"
 tgt = "usa seu agente SSH"
@@ -20962,6 +21049,11 @@ draft = "machine"
 [msg.85dd5f00f8c080d3]
 src = "→ {path} (a number is added if it exists)"
 tgt = "→ {path} (um número é adicionado se já existir)"
+draft = "machine"
+
+[msg.85e936a8a7c3e3b0]
+src = "Inserted without Enter: the text has a tab or more than one line."
+tgt = "Inserido sem Enter: o texto tem uma tabulação ou mais de uma linha."
 draft = "machine"
 
 [msg.85ea59bdd7cac2e7]
@@ -24033,6 +24125,11 @@ src = "Fullest disk: {path}, {used} of {total} used"
 tgt = "Disco mais cheio: {path}, {used} de {total} em uso"
 draft = "machine"
 
+[msg.99e7841f1d3c0650]
+src = "This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right."
+tgt = "Este snippet mudou desde que você marcou Enter para o botão dele. Confira e marque de novo se estiver certo."
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency} (padrão)"
@@ -26851,6 +26948,11 @@ src = "another program"
 tgt = "outro programa"
 draft = "machine"
 
+[msg.ab3f2c19d4f65272]
+src = "Without Enter: the terminal asks about this text first."
+tgt = "Sem Enter: o terminal pergunta primeiro sobre este texto."
+draft = "machine"
+
 [msg.ab5ea20c7861c1ee]
 src = "Use port 2323 for Telnet"
 tgt = "Usar a porta 2323 para Telnet"
@@ -27863,6 +27965,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "This forward is gone: the connection changed."
 tgt = "Este encaminhamento não existe mais: a conexão mudou."
+draft = "machine"
+
+[msg.b118521415ac2895]
+src = "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
+tgt = "Login na aba, senhas armazenadas e Arquivos pela mesma conexão. Não lê ~/.ssh/config; sem encaminhamento de agente ainda."
 draft = "machine"
 
 [msg.b11c8f105612e725]
@@ -30054,6 +30161,11 @@ src = "Workspaces…"
 tgt = "Espaços de trabalho…"
 draft = "machine"
 
+[msg.bf95f1c9584764ae]
+src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
+tgt = "Executa no lugar do shell de login, então sair do root encerra a sessão. O su pede a senha do root, o sudo pede a sua, na aba: digite-a lá. O MyXterm não armazena nem envia essa senha. Funciona com os dois motores SSH."
+draft = "machine"
+
 [msg.bfabf305c0367a14]
 src = "Add SSH server keys from a file…"
 tgt = "Adicionar chaves de servidores SSH…"
@@ -30795,6 +30907,11 @@ src = "The team's list of people was written by a newer MyXterm. Update this one
 tgt = "A lista de pessoas da equipe foi gravada por um MyXterm mais novo. Atualize este."
 draft = "machine"
 
+[msg.c3faddd240e09aa9]
+src = "Whether the button presses Enter is locked by {origin}: {why}"
+tgt = "Se o botão pressiona Enter está bloqueado por {origin}: {why}"
+draft = "machine"
+
 [msg.c400d0746506a204]
 src = "VNC engine missing"
 tgt = "Mecanismo VNC ausente"
@@ -30836,6 +30953,11 @@ draft = "machine"
 [msg.c45a1645d35452d8]
 src = "Make a new server key. Clients that know the old one will warn."
 tgt = "Criar uma nova chave do servidor. Clientes que conhecem a antiga vão avisar."
+draft = "machine"
+
+[msg.c45c9232fe323794]
+src = "Inserted without Enter: this pane is in a multi-input group."
+tgt = "Inserido sem Enter: este painel está em um grupo de entrada múltipla."
 draft = "machine"
 
 [msg.c45ed185a22ff952]
@@ -31680,6 +31802,11 @@ src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, r
 tgt = "rdp, área de trabalho remota, dpi, escala, borrado, nítido, retina, hidpi, resolução"
 draft = "machine"
 
+[msg.c9550cd5afe8621f]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "A tecla Super, Alt+Tab e os outros atalhos do ambiente de trabalho funcionam no computador remoto enquanto uma aba RDP está com o teclado, sempre ou só em tela cheia. {keys} devolve o teclado. Super+L e Ctrl+Alt+L sempre bloqueiam este computador. Com o Wayland, o ambiente pode perguntar antes, e alguns atalhos podem ficar aqui. Vale a partir do próximo clique em uma área de trabalho."
+draft = "machine"
+
 [msg.c958e3ab47df74dc]
 src = "Working…"
 tgt = "Trabalhando…"
@@ -31887,6 +32014,11 @@ draft = "machine"
 [msg.ca9162f457f3824d]
 src = "it doesn't speak iperf3"
 tgt = "não fala iperf3"
+draft = "machine"
+
+[msg.ca92a16418e3d4b5]
+src = "Press Enter only at an empty prompt"
+tgt = "Pressionar Enter só em um prompt vazio"
 draft = "machine"
 
 [msg.ca9c9e684e7c74b0]
@@ -34014,6 +34146,11 @@ src = "Add a client for:"
 tgt = "Adicionar um cliente para:"
 draft = "machine"
 
+[msg.d7a86e2a483e615c]
+src = "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+tgt = "Inserido sem Enter: o snippet mudou desde que você marcou Enter para o botão dele. Um clique direito no botão o mostra."
+draft = "machine"
+
 [msg.d7ac539dc60cca0d]
 ctx = "settings section"
 src = "Appearance"
@@ -35187,6 +35324,11 @@ draft = "machine"
 [msg.df4688fee7f10707]
 src = "App setting (plain)"
 tgt = "Configuração do aplicativo (simples)"
+draft = "machine"
+
+[msg.df47980ecaf7f93d]
+src = "Inserted without Enter: you may be on another computer here."
+tgt = "Inserido sem Enter: você pode estar em outro computador aqui."
 draft = "machine"
 
 [msg.df55f633bbddaf73]
@@ -36588,6 +36730,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Disconnect"
 tgt = "Desconectar"
+draft = "machine"
+
+[msg.e80a15b2635e3291]
+src = "SSH that survives roaming and sleep (needs mosh on both ends)."
+tgt = "SSH que sobrevive a roaming e suspensão (exige mosh nas duas pontas)."
 draft = "machine"
 
 [msg.e80be28b99e15ec8]
@@ -38384,6 +38531,11 @@ src = "This copy of MyXterm wasn't installed from a .deb or .rpm package, so the
 tgt = "Esta cópia do MyXterm não foi instalada por um pacote .deb ou .rpm, então o sistema não sabe como pedir sua senha para ela."
 draft = "machine"
 
+[msg.f2bf35e0bb8976dd]
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+tgt = "Até agora esta sessão passava por uma sessão SSH. O MyXterm ainda não entrou diretamente neste computador, por isso a senha salva só é usada se você a marcar."
+draft = "machine"
+
 [msg.f2c06c5811efb082]
 src = "How often each host is asked. A press takes the next pace: a slower one leaves less in the hosts' own logs."
 tgt = "Com que frequência cada host é consultado. Um toque passa ao próximo ritmo: um mais lento deixa menos nos registros dos hosts."
@@ -38692,6 +38844,11 @@ src = "asking the host…"
 tgt = "consultando o host…"
 draft = "machine"
 
+[msg.f4a2256c82c07075]
+src = "A click presses Enter, too."
+tgt = "Um clique também pressiona Enter."
+draft = "machine"
+
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "Abrir espaço de trabalho: {name}"
@@ -38744,6 +38901,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Name or address"
 tgt = "Nome ou endereço"
+draft = "machine"
+
+[msg.f4f921a9eed844e1]
+src = """the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick "Built-in SSH engine""""
+tgt = "o motor SSH integrado ainda não é compatível com o encaminhamento de agente: desative-o ou desmarque “Motor SSH integrado”"
 draft = "machine"
 
 [msg.f4fb3114f87862fe]
@@ -39863,6 +40025,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "pasta de logs: use um caminho completo, ~/… ou uma pasta dentro da pasta de logs do aplicativo"
+draft = "machine"
+
+[msg.fba016ff9ce11c73]
+src = "Inserted without Enter: this is a PROD or administrator session."
+tgt = "Inserido sem Enter: esta é uma sessão PROD ou de administrador."
 draft = "machine"
 
 [msg.fbb43d67d1ecce1d]

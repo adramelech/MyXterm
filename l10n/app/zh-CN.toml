@@ -1695,6 +1695,11 @@ src = "Copy this text"
 tgt = "复制此文本"
 draft = "machine"
 
+[msg.0ab1bb44609136b4]
+src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
+tgt = "“{name}”使用 Mosh，这是一个独立程序，App Store 版本无法启动它。连接同一主机的 SSH 会话可以使用。"
+draft = "machine"
+
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -4023,6 +4028,11 @@ src = "Close tabs to the left ({count})"
 tgt = "关闭左侧标签页（{count}）"
 draft = "machine"
 
+[msg.1b1f26f17d93384b]
+src = "An older server, which can't ask for your text, gets everything on your clipboard as soon as you click into the desktop. Never over a connection without encryption, and not what a password manager marks as secret (macOS and Windows)."
+tgt = "无法请求文本的较旧服务器会在你点击进入桌面时立即收到剪贴板中的全部内容。绝不通过未加密的连接发送，也不发送密码管理器标记为机密的内容（macOS 和 Windows）。"
+draft = "machine"
+
 [msg.1b21f83c7ca52c7c]
 src = "Writing known_hosts…"
 tgt = "正在写入 known_hosts…"
@@ -4379,6 +4389,11 @@ draft = "machine"
 [msg.1d2f01a8f62c45c0]
 src = "Click again to include {what} pane(s)"
 tgt = "再点一次以包含 {what} 个窗格"
+draft = "machine"
+
+[msg.1d35f9e1917f1ecd]
+src = "The button presses Enter"
+tgt = "按钮会按 Enter"
 draft = "machine"
 
 [msg.1d423a0406d7b4ea]
@@ -6520,6 +6535,11 @@ src = "As it is"
 tgt = "原样"
 draft = "machine"
 
+[msg.2a9078eecff49565]
+src = "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
+tgt = "您正在输入时有一个终端刚刚关闭：未插入任何内容。请稍后再试。"
+draft = "machine"
+
 [msg.2a9a29bc9822dc27]
 src = "S3-compatible server"
 tgt = "兼容 S3 的服务器"
@@ -7247,6 +7267,11 @@ src = "On by default: {frequency}. {disclosure}"
 tgt = "默认开启：{frequency}。{disclosure}"
 draft = "machine"
 
+[msg.2f1bb001865c7e5a]
+src = "A click presses Enter, too, if an empty prompt waits."
+tgt = "如果有空提示符在等待，点击时也会按 Enter。"
+draft = "machine"
+
 [msg.2f2f9ec91ecae749]
 ctx = "files card"
 src = "Delete"
@@ -7401,6 +7426,12 @@ draft = "machine"
 [msg.307ce68b3d1e2b6e]
 src = "This pane is already in the multi-input group"
 tgt = "此窗格已在同步输入组中"
+draft = "machine"
+
+[msg.30815440d8f38563]
+ctx = "setting search words"
+src = "snippet, button, run command, execute, return, auto enter, macro"
+tgt = "命令片段, 按钮, 运行命令, 执行, 回车, 自动回车, 宏"
 draft = "machine"
 
 [msg.3089f87d60c6813c]
@@ -7825,6 +7856,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "su to root at sign-in"
 tgt = "登录时用 su 切换到 root"
+draft = "machine"
+
+[msg.331a44a98c93562e]
+src = "Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter."
+tgt = "仅限一行，且绝不用于 PROD 会话或同步输入组：在那些地方插入时不按 Enter。"
 draft = "machine"
 
 [msg.331a8525f1ffc356]
@@ -8421,6 +8457,11 @@ src = "With a password chosen, a button beside su's question types it once you p
 tgt = "选择密码后，su 提问旁的按钮会在您按下时输入该密码。该登录信息必须列出此主机，并且属于 root。"
 draft = "machine"
 
+[msg.37f9cd279a4263e6]
+src = "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+tgt = "已插入，未按 Enter：MyXterm 无法确定是否有空提示符在等待。在它尚不认识的提示符处，请先自己按一次 Enter。"
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8635,6 +8676,11 @@ draft = "machine"
 [msg.39341d02834e0e3a]
 src = "changed while being opened"
 tgt = "在打开期间发生了更改"
+draft = "machine"
+
+[msg.393c0638076da501]
+src = "For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD."
+tgt = "适用于会按 Enter 的命令片段按钮：仅限一行，绝不用于 PROD 会话或同步输入组，这始终有效。关闭时：在输入到一半的行后、询问密码时、编辑器中、管理员 shell 中，以及从此处通过 ssh 到达、MyXterm 不知道是 PROD 的计算机上，也会按 Enter。"
 draft = "machine"
 
 [msg.3946881994b6db04]
@@ -10317,6 +10363,11 @@ draft = "machine"
 [msg.44147df412f1a8f4]
 src = "saved credential {id}"
 tgt = "已保存的凭据 {id}"
+draft = "machine"
+
+[msg.44329138680bf161]
+src = "The button presses Enter: the command runs at once."
+tgt = "按钮会按 Enter：命令会立即运行。"
 draft = "machine"
 
 [msg.4449701d4173a0cf]
@@ -12250,6 +12301,12 @@ src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}”没有可复制的用户名。编辑会话以添加一个。"
 draft = "machine"
 
+[msg.501405ecc504a050]
+ctx = "snippet sheet"
+src = "Insert and press Enter"
+tgt = "插入并按 Enter"
+draft = "machine"
+
 [msg.502d227ec732986e]
 src = "Start {thing}?"
 tgt = "启动 {thing}？"
@@ -14056,6 +14113,11 @@ src = "The draft can’t be read: {why}"
 tgt = "无法读取草稿：{why}"
 draft = "machine"
 
+[msg.5b35357c6f8ff3e0]
+src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest."
+tgt = "密钥文件还有第二个名称，无法删除：{path}（{e}）。不要用覆盖的方式清除它：那会毁掉密钥。再次打开此页面时 MyXterm 会将其删除，最早在一小时之后。"
+draft = "machine"
+
 [msg.5b3d2e41202fc310]
 ctx = "session editor"
 src = "Remove"
@@ -14239,6 +14301,11 @@ draft = "machine"
 [msg.5c570a314684289f]
 src = "user@bastion:22, user@inner   (in order)"
 tgt = "user@bastion:22, user@inner（按顺序）"
+draft = "machine"
+
+[msg.5c5afbdbb3720513]
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+tgt = "SSH、文件、RDP、VNC 和隧道都在这里。App Store 应用在 Apple 的沙盒中运行，因此此版本没有少数需要整台 Mac 的功能：本地终端、Mosh、X11 窗口以及您自己的外部程序。我们网站上的 MyXterm 也包含这些功能。两者都免费。"
 draft = "machine"
 
 [msg.5c5ba2bd4c473bf8]
@@ -14539,6 +14606,11 @@ draft = "machine"
 [msg.5e9f04b7f09ef90a]
 src = "The server opened no channel for it: {reason}"
 tgt = "服务器没有为此打开通道：{reason}"
+draft = "machine"
+
+[msg.5eb3236f8591cd51]
+src = "Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter."
+tgt = "仅限空提示符处的一行，且绝不用于 PROD 或管理员会话或同步输入组：否则插入时不按 Enter。"
 draft = "machine"
 
 [msg.5eb3e885c49261df]
@@ -15614,6 +15686,11 @@ draft = "machine"
 [msg.65dad6b40e22eec5]
 src = "Unsaved when MyXterm last ended. Open the file to put its text back in."
 tgt = "MyXterm 上次结束时未保存。打开该文件即可放回文本。"
+draft = "machine"
+
+[msg.65e2385f7c840e54]
+src = "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+tgt = "已插入，未按 Enter：有程序占满了终端，例如编辑器、tmux、screen 或 Mosh。"
 draft = "machine"
 
 [msg.66003b8affdc8aa3]
@@ -18239,6 +18316,11 @@ src = "This computer adds: {what}."
 tgt = "此计算机会附加：{what}。"
 draft = "machine"
 
+[msg.76d68966f4eb42ec]
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+tgt = "已插入，未按 Enter：终端当时无法接收。按 Enter 前请先查看该行。"
+draft = "machine"
+
 [msg.76dcc5b30875bcdd]
 src = "The text has a control character in it: type it again."
 tgt = "文本中含有控制字符：请重新输入。"
@@ -19964,6 +20046,11 @@ src = "Files isn't connected; reconnect, then press Upload again (the copy is ke
 tgt = "文件功能未连接；请重新连接后再次点击“上传”（已保留副本）"
 draft = "machine"
 
+[msg.81f796405d0747c5]
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+tgt = "已插入，未按 Enter：此主机或途经的某台主机已保存为 PROD。"
+draft = "machine"
+
 [msg.820d826de9649837]
 src = "uses your SSH agent"
 tgt = "使用您的 SSH 代理"
@@ -20562,6 +20649,11 @@ draft = "machine"
 [msg.85dd5f00f8c080d3]
 src = "→ {path} (a number is added if it exists)"
 tgt = "→ {path}（若已存在则加编号）"
+draft = "machine"
+
+[msg.85e936a8a7c3e3b0]
+src = "Inserted without Enter: the text has a tab or more than one line."
+tgt = "已插入，未按 Enter：文本含有制表符或不止一行。"
 draft = "machine"
 
 [msg.85ea59bdd7cac2e7]
@@ -23577,6 +23669,11 @@ src = "Fullest disk: {path}, {used} of {total} used"
 tgt = "最满的磁盘：{path}，已用 {used}，共 {total}"
 draft = "machine"
 
+[msg.99e7841f1d3c0650]
+src = "This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right."
+tgt = "自您为其按钮勾选 Enter 以来，此命令片段已更改。请查看，确认无误后重新勾选。"
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency}（默认）"
@@ -26343,6 +26440,11 @@ src = "another program"
 tgt = "其他程序"
 draft = "machine"
 
+[msg.ab3f2c19d4f65272]
+src = "Without Enter: the terminal asks about this text first."
+tgt = "未按 Enter：终端会先询问此文本。"
+draft = "machine"
+
 [msg.ab5ea20c7861c1ee]
 src = "Use port 2323 for Telnet"
 tgt = "将端口 2323 用于 Telnet"
@@ -27329,6 +27431,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "This forward is gone: the connection changed."
 tgt = "此转发已不存在：连接已变化。"
+draft = "machine"
+
+[msg.b118521415ac2895]
+src = "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
+tgt = "在标签页中登录、使用已保存的密码，并在同一连接上使用文件。不读取 ~/.ssh/config；暂不支持 SSH 代理转发。"
 draft = "machine"
 
 [msg.b11c8f105612e725]
@@ -29480,6 +29587,11 @@ src = "Workspaces…"
 tgt = "工作区…"
 draft = "machine"
 
+[msg.bf95f1c9584764ae]
+src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
+tgt = "代替登录 Shell 运行，因此退出 root 即结束会话。su 询问 root 密码，sudo 询问你自己的密码，均在标签页中：请在那里输入。MyXterm 不会保存或发送该密码。两种 SSH 引擎均适用。"
+draft = "machine"
+
 [msg.bfabf305c0367a14]
 src = "Add SSH server keys from a file…"
 tgt = "从文件添加 SSH 服务器密钥…"
@@ -30207,6 +30319,11 @@ src = "The team's list of people was written by a newer MyXterm. Update this one
 tgt = "团队人员名单由更新版本的 MyXterm 写入。请更新此版本。"
 draft = "machine"
 
+[msg.c3faddd240e09aa9]
+src = "Whether the button presses Enter is locked by {origin}: {why}"
+tgt = "按钮是否按 Enter 已被 {origin} 锁定：{why}"
+draft = "machine"
+
 [msg.c400d0746506a204]
 src = "VNC engine missing"
 tgt = "缺少 VNC 引擎"
@@ -30246,6 +30363,11 @@ draft = "machine"
 [msg.c45a1645d35452d8]
 src = "Make a new server key. Clients that know the old one will warn."
 tgt = "生成新的服务器密钥。知道旧密钥的客户端会发出警告。"
+draft = "machine"
+
+[msg.c45c9232fe323794]
+src = "Inserted without Enter: this pane is in a multi-input group."
+tgt = "已插入，未按 Enter：此窗格位于同步输入组中。"
 draft = "machine"
 
 [msg.c45ed185a22ff952]
@@ -31070,6 +31192,11 @@ src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, r
 tgt = "rdp, 远程桌面, dpi, 缩放, 模糊, 清晰, retina, hidpi, 分辨率"
 draft = "machine"
 
+[msg.c9550cd5afe8621f]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Super+L and Ctrl+Alt+L always lock this computer. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 {keys} 可收回键盘。Super+L 和 Ctrl+Alt+L 始终锁定本机。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
+draft = "machine"
+
 [msg.c958e3ab47df74dc]
 src = "Working…"
 tgt = "正在处理…"
@@ -31273,6 +31400,11 @@ draft = "machine"
 [msg.ca9162f457f3824d]
 src = "it doesn't speak iperf3"
 tgt = "对方不支持 iperf3"
+draft = "machine"
+
+[msg.ca92a16418e3d4b5]
+src = "Press Enter only at an empty prompt"
+tgt = "仅在空提示符处按 Enter"
 draft = "machine"
 
 [msg.ca9c9e684e7c74b0]
@@ -33362,6 +33494,11 @@ src = "Add a client for:"
 tgt = "添加客户端："
 draft = "machine"
 
+[msg.d7a86e2a483e615c]
+src = "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+tgt = "已插入，未按 Enter：自您为其按钮勾选 Enter 以来，该命令片段已更改。右键点击按钮可查看。"
+draft = "machine"
+
 [msg.d7ac539dc60cca0d]
 ctx = "settings section"
 src = "Appearance"
@@ -34507,6 +34644,11 @@ draft = "machine"
 [msg.df4688fee7f10707]
 src = "App setting (plain)"
 tgt = "应用设置（纯文本）"
+draft = "machine"
+
+[msg.df47980ecaf7f93d]
+src = "Inserted without Enter: you may be on another computer here."
+tgt = "已插入，未按 Enter：您在此处可能位于另一台计算机上。"
 draft = "machine"
 
 [msg.df55f633bbddaf73]
@@ -35882,6 +36024,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Disconnect"
 tgt = "断开连接"
+draft = "machine"
+
+[msg.e80a15b2635e3291]
+src = "SSH that survives roaming and sleep (needs mosh on both ends)."
+tgt = "漫游和休眠后仍可保持的 SSH（两端都需要 mosh）。"
 draft = "machine"
 
 [msg.e80be28b99e15ec8]
@@ -37644,6 +37791,11 @@ src = "This copy of MyXterm wasn't installed from a .deb or .rpm package, so the
 tgt = "此 MyXterm 不是通过 .deb 或 .rpm 软件包安装的，因此系统不知道如何为它询问你的密码。"
 draft = "machine"
 
+[msg.f2bf35e0bb8976dd]
+src = "This session went through an SSH session until now. MyXterm hasn't signed in to this computer directly yet, so the saved password isn't used unless you tick it."
+tgt = "此会话此前通过 SSH 会话连接。MyXterm 尚未直接登录过此计算机，因此除非你勾选，否则不会使用已保存的密码。"
+draft = "machine"
+
 [msg.f2c06c5811efb082]
 src = "How often each host is asked. A press takes the next pace: a slower one leaves less in the hosts' own logs."
 tgt = "每台主机的询问频率。按一下切换到下一档：越慢，在主机自己的日志中留下的记录越少。"
@@ -37950,6 +38102,11 @@ src = "asking the host…"
 tgt = "正在询问主机…"
 draft = "machine"
 
+[msg.f4a2256c82c07075]
+src = "A click presses Enter, too."
+tgt = "点击时也会按 Enter。"
+draft = "machine"
+
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "打开工作区：{name}"
@@ -38000,6 +38157,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Name or address"
 tgt = "名称或地址"
+draft = "machine"
+
+[msg.f4f921a9eed844e1]
+src = """the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick "Built-in SSH engine""""
+tgt = "内置 SSH 引擎暂不支持 SSH 代理转发：请关闭它，或取消勾选“内置 SSH 引擎”"
 draft = "machine"
 
 [msg.f4fb3114f87862fe]
@@ -39091,6 +39253,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "日志文件夹：请使用完整路径、~/…，或应用日志文件夹内的文件夹"
+draft = "machine"
+
+[msg.fba016ff9ce11c73]
+src = "Inserted without Enter: this is a PROD or administrator session."
+tgt = "已插入，未按 Enter：这是 PROD 或管理员会话。"
 draft = "machine"
 
 [msg.fbb43d67d1ecce1d]

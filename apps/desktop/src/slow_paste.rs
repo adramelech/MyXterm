@@ -16,9 +16,10 @@ pub(super) struct SlowPaste {
     paced: Paced,
     /// It is for this pane only: the others of a multi-input group don't run it (AUTO-001).
     alone: bool,
-    /// [`TerminalView::alone_line`] once its first text is sent, and once all is.
-    first_waits: bool,
+    /// [`TerminalView::alone_line`] by what was sent so far.
     line_waits: bool,
+    /// Enter comes behind this text, if nothing forbids it then ([`TerminalView::run_line`]).
+    enter: Option<Run>,
     _timer: Option<Task<()>>,
     /// What the card was drawn for: the lines sent, what is overdue, and whether it is for this pane only.
     shown: (usize, Option<Stuck>, bool),
@@ -28,9 +29,10 @@ pub(super) struct SlowPaste {
     full: bool,
 }
 
-/// Enter, Ctrl+C and Ctrl+U: the line at the prompt was run, or is gone.
+/// Enter and Ctrl+C: the line at the prompt was run, or is gone. Not Ctrl+U: cmd.exe, and PowerShell with its usual keys, don't
+/// clear the line with it, and which shell this is nobody says for sure.
 pub(super) fn ends_line(keys: &[u8]) -> bool {
-    keys.iter().any(|b| matches!(b, b'\r' | b'\n' | 3 | 21))
+    keys.iter().any(|b| matches!(b, b'\r' | b'\n' | 3))
 }
 
 /// Whether text that only this pane got waits at the prompt after a paste; `was`: before it. In doubt it does. Only a
@@ -86,32 +88,40 @@ impl TerminalView {
     /// panes of a multi-input group don't get it.
     pub(super) fn paste_now(&mut self, text: &str, alone: bool, cx: &mut Context<Self>) {
         let bracketed = self.session.bracketed_paste();
+        let enter = self.enter_next.take();
         if let Some(job) = &mut self.slow {
             // Only from other panes: this pane's own second paste is refused before it gets here.
-            if job.paced.follow_text(text, bracketed) {
-                job.line_waits = waits_after(job.line_waits, text, alone, bracketed);
-            } else {
-                job.full = true;
-            }
+            job.full |= !job.paced.follow_text(text, bracketed);
             return cx.notify();
         }
-        let waits = waits_after(self.alone_line, text, alone, bracketed);
         let pace = pace(&self.options);
         if !pace.is_on() {
             if !self.tmux_paste(text) {
-                self.session.paste(text);
+                if !self.session.paste(text) {
+                    if enter.is_some() {
+                        self.add_note(NoteLevel::Warn, no_input().into(), cx);
+                    }
+                    return cx.notify();
+                }
                 self.root_follow(cx);
             }
-            self.alone_line = waits;
+            self.alone_line = waits_after(self.alone_line, text, alone, bracketed);
+            if let Some(run) = enter {
+                self.run_line(run, cx);
+            }
             return cx.notify();
         }
         let now = cx.background_executor().now();
         self.line_buf.poison();
+        let mut paced = Paced::new(text, bracketed, pace, now, &self.session);
+        if enter.is_some() {
+            paced = paced.before_enter(text, &self.session);
+        }
         self.slow = Some(SlowPaste {
-            paced: Paced::new(text, bracketed, pace, now, &self.session),
+            paced,
             alone,
-            first_waits: waits,
-            line_waits: waits,
+            line_waits: self.alone_line,
+            enter,
             _timer: None,
             shown: (0, None, alone),
             held: false,
@@ -145,9 +155,12 @@ impl TerminalView {
                         self.stop_slow(cx);
                         return None;
                     }
+                    let ran = ends_line(&bytes) && !job.paced.in_a_block();
+                    let own = job.runs_alone();
                     if !self.session.offer(bytes) {
                         return Some(AGAIN);
                     }
+                    job.line_waits = !ran && (own || job.line_waits);
                     job.paced.sent(now);
                 }
                 Next::Wait(d) => {
@@ -159,6 +172,7 @@ impl TerminalView {
                 }
                 Next::Done => {
                     self.alone_line = job.line_waits;
+                    let enter = job.enter.take();
                     if job.full {
                         let text = myxterm_l10n::tr!(
                             "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
@@ -166,6 +180,9 @@ impl TerminalView {
                         self.add_note(NoteLevel::Warn, text.into(), cx);
                     }
                     self.slow = None;
+                    if let Some(run) = enter {
+                        self.run_line(run, cx);
+                    }
                     cx.notify();
                     return None;
                 }
@@ -179,16 +196,7 @@ impl TerminalView {
             return;
         };
         let (line, lines) = job.progress();
-        let ran = line > 0 && !job.paced.in_a_block();
-        self.alone_line = if job.runs_alone() {
-            !ran || job.paced.in_a_line()
-        } else {
-            !ran && if job.alone {
-                job.first_waits
-            } else {
-                self.alone_line
-            }
-        };
+        self.alone_line = job.line_waits;
         let dropped = job.alone && job.paced.drop_later();
         let text = if job.paced.in_a_line() {
             myxterm_l10n::tr!(
@@ -230,7 +238,6 @@ impl TerminalView {
         match &mut self.slow {
             Some(job) if job.runs_alone() => {
                 if job.paced.drop_later() {
-                    job.line_waits = job.first_waits;
                     self.say_dropped(cx);
                 }
             }
@@ -269,12 +276,36 @@ impl TerminalView {
         };
         if bytes == b"\x03" {
             self.stop_group_paste(cx);
-        } else if job.paced.follow_keys(bytes) {
-            job.line_waits &= !ends_line(bytes);
         } else {
-            job.full = true;
+            job.full |= !job.paced.follow_keys(bytes);
         }
         true
+    }
+
+    /// Presses Enter behind the text that is there now. At a slow pace it was put there a while ago, so what forbids it is asked
+    /// again.
+    fn run_line(&mut self, run: Run, cx: &mut Context<Self>) {
+        if run.on_empty {
+            let start = self.session.cursor_point();
+            self.line_buf.known(&run.text, start);
+        }
+        let prod_place = crate::place::leads_to_prod(&self.identity);
+        let why = self.no_enter(&run.text, None, prod_place).or_else(|| {
+            (!self.press_enter(cx)).then(|| {
+                myxterm_l10n::tr!(
+                    "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+                )
+            })
+        });
+        if let Some(why) = why {
+            return self.add_note(NoteLevel::Warn, why.into(), cx);
+        }
+        // Its echo may still be under way, so the Enter alone doesn't always record it.
+        if run.on_empty
+            && let Some(text) = crate::cmd_history::worth_keeping(&run.text)
+        {
+            cx.emit(TerminalEvent::Command { text, here: None });
+        }
     }
 
     /// Tests: the lines sent, all lines, and whether it waits for the user.

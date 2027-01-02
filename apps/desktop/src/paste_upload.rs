@@ -722,7 +722,7 @@ impl TerminalView {
     /// the file isn't.
     pub(crate) fn insert_path(&mut self, line: &str, cx: &mut Context<Self>) {
         self.session.scroll_to_bottom();
-        self.inputs += 1;
+        self.count_input();
         #[cfg(test)]
         self.written.extend_from_slice(line.as_bytes());
         let session = &self.session;
