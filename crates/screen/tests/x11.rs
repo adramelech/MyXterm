@@ -219,7 +219,9 @@ fn xvfb_our_windows_are_grey() {
 fn xvfb_what_we_leave_behind_is_grey_until_somebody_draws() {
     let (c, m) = (Client::new(), first());
     let mut other = Other::start(&std::env::current_exe().unwrap());
-    let (mut ours, mut kept) = looks(&m, std::process::id());
+    let (_, mut kept) = looks(&m, NOBODY);
+    let seat = Seat::new(std::process::id());
+    let mut ours = Screen::new(m.clone(), seat.clone());
     let (here, there) = ((60, 70), (260, 70));
     assert!(shows(&mut ours, &mut kept, here, GREEN_BYTES));
     // For longer than any fixed time: nothing of ours, and grey at the end.
@@ -251,6 +253,20 @@ fn xvfb_what_we_leave_behind_is_grey_until_somebody_draws() {
     let (mut all, mut seen) = looks(&m, NOBODY);
     assert!(shows(&mut all, &mut seen, here, RED_BYTES));
     drop(all);
+    // Release review S1: nobody looked for a moment, or the server was asked anew.
+    drop(ours);
+    let mut ours = Screen::new(m.clone(), seat.clone());
+    stays(&mut ours, &mut kept, "closed, and looked at anew");
+    clean(&mut other, &mut ours, &mut kept);
+    // Closed while nobody looked.
+    c.conn.map_window(w).unwrap();
+    c.conn.sync().unwrap();
+    assert!(shows(&mut ours, &mut kept, here, GREY));
+    drop(ours);
+    c.conn.unmap_window(w).unwrap();
+    c.conn.sync().unwrap();
+    let mut ours = Screen::new(m.clone(), seat.clone());
+    stays(&mut ours, &mut kept, "closed while nobody looked");
     clean(&mut other, &mut ours, &mut kept);
 
     c.conn.map_window(w).unwrap();
@@ -443,6 +459,16 @@ fn xvfb_no_picture_while_the_desktop_shows_copies() {
     c.conn.sync().unwrap();
     let (mut ours, mut p) = looks(&m, std::process::id());
     let free = (600, 500);
+    assert!(shows(&mut ours, &mut p, free, [0; 3]));
+    // Release review S2: shown and gone between two looks. The desktop may still let it fade.
+    let short = c.window(c.root, Rect::new(300, 200, 10, 10));
+    c.conn.destroy_window(short).unwrap();
+    c.conn.sync().unwrap();
+    let _ = ours.next(Duration::ZERO, &mut p);
+    assert_eq!(
+        p.board.view().row(Rect::new(600, 500, 1, 1), 500)[..3],
+        GREY
+    );
     assert!(shows(&mut ours, &mut p, free, [0; 3]));
     let hold = || {
         let mode = GrabMode::ASYNC;

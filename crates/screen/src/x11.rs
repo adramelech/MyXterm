@@ -257,6 +257,8 @@ struct Shared {
     ours: Mutex<HashSet<u32>>,
     /// A lock screen that logind doesn't know of.
     covered: AtomicBool,
+    /// What the last [`Screen`] kept grey when it lost the server or nobody looked, and where its monitor was.
+    left: Mutex<Option<(i32, i32, Linger)>>,
 }
 
 impl Seat {
@@ -266,6 +268,7 @@ impl Seat {
             session: session(),
             ours: Mutex::new(HashSet::from([app])),
             covered: AtomicBool::new(false),
+            left: Mutex::new(None),
         }))
     }
 
@@ -288,6 +291,24 @@ impl Seat {
     fn away(&self) -> Option<Away> {
         self.0.session.as_ref().and_then(Session::away)
     }
+
+    fn keep(&self, m: &Monitor, ours: Linger) {
+        *self.0.left.lock().unwrap_or_else(PoisonError::into_inner) = Some((m.x, m.y, ours));
+    }
+
+    fn kept(&self, m: &Monitor) -> Linger {
+        let left = (self.0.left.lock().unwrap_or_else(PoisonError::into_inner)).take();
+        let Some((x, y, mut ours)) = left else {
+            return Linger::default();
+        };
+        let at = |own: u16, from: i32| from.saturating_add(own.into());
+        let place = |r: Rect| {
+            let size = (r.width.into(), r.height.into());
+            in_picture((at(r.x, x), at(r.y, y)), size, m)
+        };
+        ours.again(place, Instant::now());
+        ours
+    }
 }
 
 // ---- the picture ----
@@ -305,7 +326,7 @@ struct Open {
     root: Window,
     damage: u32,
     region: u32,
-    /// The monitor as the server has it, with our windows painted over.
+    /// The monitor as the server has it. Ours are painted over before it is published, not before.
     seen: Vec<u8>,
     /// What is painted over in `seen`.
     hidden: Vec<Rect>,
@@ -361,7 +382,11 @@ impl Screen {
     fn look(&mut self, wait: Duration, into: &mut Picture) -> Result<(), Away> {
         let open = match &mut self.open {
             Some(o) => o,
-            none => none.insert(Open::new(&self.monitor).map_err(|Lost| Away::Failed(0))?),
+            none => {
+                let mut new = Open::new(&self.monitor).map_err(|Lost| Away::Failed(0))?;
+                new.ours = self.seat.kept(&self.monitor);
+                none.insert(new)
+            }
         };
         let r = open.next(wait, into, &self.monitor, &self.seat);
         match r {
@@ -369,15 +394,27 @@ impl Screen {
             Ok(Some(away)) => {
                 // Kept while a lock screen is there: it says when that one goes.
                 if away != Away::Locked {
-                    self.open = None;
+                    self.close();
                 }
                 Err(away)
             }
             Err(Lost) => {
-                self.open = None;
+                self.close();
                 Err(Away::Failed(1))
             }
         }
+    }
+
+    fn close(&mut self) {
+        if let Some(o) = self.open.take() {
+            self.seat.keep(&self.monitor, o.ours);
+        }
+    }
+}
+
+impl Drop for Screen {
+    fn drop(&mut self) {
+        self.close();
     }
 }
 
@@ -390,7 +427,7 @@ impl Source for Screen {
         let r = if into.board.size() != self.size() {
             Err(Away::Changed)
         } else if let Some(away) = self.seat.away() {
-            self.open = None;
+            self.close();
             Err(away)
         } else {
             self.look(wait, into)
@@ -496,17 +533,17 @@ impl Open {
                 | Event::CirculateNotify(_) => self.news.windows = true,
                 _ => {}
             }
-            if self.strokes.is_some() {
-                self.follow(&e, m);
-            }
+            self.follow(&e, m);
         }
         Ok(())
     }
 
     /// Without a compositor: what a window of ours leaves behind, at the moment when it leaves. The strokes told after
-    /// that are not its own.
+    /// that are not its own. With one: a window that was shown so shortly that nobody has looked whose it was can still
+    /// be drawn, fading.
     fn follow(&mut self, e: &Event, m: &Monitor) {
         let at = Instant::now();
+        let late = self.strokes.is_none();
         let place = |(x, y): (i16, i16), (w, h): (u16, u16), border: u16| {
             let wide = |side: u16| i32::from(side) + 2 * i32::from(border);
             in_picture((x.into(), y.into()), (wide(w), wide(h)), m)
@@ -518,7 +555,7 @@ impl Open {
             }
             Event::ConfigureNotify(e) => {
                 let r = place((e.x, e.y), (e.width, e.height), e.border_width);
-                if !self.ours.moved(e.window, r, at)
+                if (late || !self.ours.moved(e.window, r, at))
                     && let Some(one) = self.unseen.get_mut(&e.window)
                 {
                     *one = r;
@@ -526,8 +563,13 @@ impl Open {
             }
             Event::UnmapNotify(e) => {
                 // Nobody has looked whose it was.
-                if !self.ours.gone(e.window, at)
-                    && let Some(r) = self.unseen.get(&e.window)
+                let unseen = self.unseen.get(&e.window);
+                if late {
+                    if unseen.is_some() {
+                        self.ours.cover(at);
+                    }
+                } else if !self.ours.gone(e.window, at)
+                    && let Some(r) = unseen
                 {
                     self.ours.leave(*r, false, at);
                 }
@@ -573,9 +615,9 @@ impl Open {
                     .conn
                     .damage_create(id, self.root, ReportLevel::RAW_RECTANGLES)?)
                 .check()?;
-                self.strokes = Some(id);
-                // It begins with a word about the whole screen, which says nothing.
+                // It begins with a word about the whole screen. Nobody drew there: heard before it counts.
                 self.listen(m)?;
+                self.strokes = Some(id);
                 // A window of ours may have gone just before anybody looked.
                 self.ours.cover(Instant::now());
             }
@@ -1253,6 +1295,29 @@ impl Layout for XDesk {
     fn caps_lock(&self) -> bool {
         let state = self.at.as_ref().and_then(|c| c.state().ok());
         state.is_some_and(|s| s.contains(KeyButMask::LOCK))
+    }
+}
+
+impl XDesk {
+    /// What is down at the server, whoever pressed it: the buttons, by the first bits of VNC's mask.
+    pub fn buttons_down(&mut self) -> u8 {
+        let state = self.with(|c| c.state()).map_or(0, u16::from);
+        let held = |mask: KeyButMask, bit: u8| if state & u16::from(mask) != 0 { bit } else { 0 };
+        held(KeyButMask::BUTTON1, 1) | held(KeyButMask::BUTTON2, 2) | held(KeyButMask::BUTTON3, 4)
+    }
+
+    /// Lets go of every key that is down, whoever pressed it.
+    pub fn keys_up(&mut self) -> bool {
+        self.with(|c| {
+            let keys = c.conn.query_keymap()?.reply()?.keys;
+            for key in 8..=u8::MAX {
+                if keys[usize::from(key / 8)] & (1 << (key % 8)) != 0 {
+                    c.fake(KEY_UP, key, (0, 0))?;
+                }
+            }
+            c.done()
+        })
+        .is_some()
     }
 }
 

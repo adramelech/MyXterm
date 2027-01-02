@@ -62,6 +62,12 @@ impl System for X11 {
                 height: 1,
                 first: true,
             });
-        drop(Rules::holding(XDesk::new(self.seat.clone()), m, held));
+        // The list is what the app heard last. The server knows what the helper that died pressed after that: its keys
+        // stay down and repeat until somebody lets go of them. What the person holds at this moment goes up, too.
+        let mut desk = XDesk::new(self.seat.clone());
+        let mut held = held.clone();
+        held.buttons |= desk.buttons_down();
+        drop(Rules::holding(desk, m, &held));
+        XDesk::new(self.seat.clone()).keys_up();
     }
 }

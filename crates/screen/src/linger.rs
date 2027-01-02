@@ -98,6 +98,11 @@ impl Linger {
     /// What the server says now. `late`: a compositor draws the screen.
     pub fn set(&mut self, areas: Vec<Area>, late: bool, at: Instant) {
         let until = at + LATE;
+        // A compositor came: nobody tells of strokes any more, and it draws everything itself.
+        if late && self.before.iter().any(|l| !l.bare.is_empty()) {
+            self.before.clear();
+            self.all = Some(until);
+        }
         let mut left = Vec::new();
         for old in &self.now {
             let new = areas.iter().find(|a| a.window == old.window);
@@ -140,6 +145,22 @@ impl Linger {
             until,
             bare,
             asked: false,
+        });
+    }
+
+    /// Nobody listened for a while. What was bare then counts as bare until somebody draws it now, and where the windows
+    /// were is compared with where they are. `place`: where a place of that picture is in this one.
+    pub fn again(&mut self, place: impl Fn(Rect) -> Rect, at: Instant) {
+        for a in &mut self.now {
+            a.place = place(a.place);
+        }
+        self.before.retain_mut(|l| {
+            l.place = place(l.place);
+            l.bare = l.bare.iter().map(|b| place(*b)).collect();
+            l.bare.retain(|b| !b.is_empty());
+            l.until = Some(at + LATE);
+            l.asked = false;
+            !l.place.is_empty()
         });
     }
 
@@ -282,6 +303,38 @@ mod tests {
         l.set(Vec::new(), false, hour);
         assert!(hides(&mut l, hour + LATE, first));
         assert!(!l.gone(1, hour) && !l.moved(1, first, hour));
+    }
+
+    /// Release review of 2 January 2027, S1: a new connection to the server, perhaps with the monitor somewhere else.
+    #[test]
+    fn what_is_bare_is_not_forgotten() {
+        let (mut l, at) = (Linger::default(), Instant::now());
+        l.set(vec![area(1, 0, false), area(2, 50, false)], false, at);
+        assert!(l.gone(1, at));
+        l.drawn(Rect::new(0, 0, 10, 100));
+        let hour = at + Duration::from_secs(3600);
+        l.hidden(hour, WHOLE);
+        assert_eq!(l.ask().len(), 1);
+        l.again(|r| Rect::new(r.x + 5, r.y, r.width, r.height), hour);
+        // Number 2 went meanwhile.
+        l.set(Vec::new(), false, hour);
+        let later = hour + LATE;
+        let (first, second) = (Rect::new(15, 10, 10, 20), Rect::new(55, 10, 20, 20));
+        assert_eq!(l.hidden(later, WHOLE), [first, second]);
+        // The programs are asked again: one of them may have drawn while nobody listened.
+        assert_eq!(l.ask(), [first, second]);
+        // Outside of the monitor now.
+        l.again(|_| Rect::default(), later);
+        assert_eq!(l.hidden(later, WHOLE), []);
+    }
+
+    #[test]
+    fn a_compositor_that_comes_later_cleans_everything() {
+        let (mut l, at) = (Linger::default(), Instant::now());
+        l.leave(Rect::new(0, 10, 20, 20), false, at);
+        l.set(Vec::new(), true, at);
+        assert_eq!(l.hidden(at, WHOLE), [WHOLE]);
+        assert_eq!(l.hidden(at + LATE, WHOLE), []);
     }
 
     #[test]
