@@ -2,9 +2,12 @@
 //! type into it, so they are ignored.
 #![cfg(target_os = "linux")]
 
+use std::io::{BufRead, BufReader, Write};
+use std::path::Path;
+use std::process::{Child, ChildStdin, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use myxterm_keysym::from_char;
+use myxterm_keysym::{from_char, named};
 use myxterm_picture::Rect;
 use myxterm_screen::input::Rules;
 use myxterm_screen::x11::{Screen, Seat, XDesk, check, monitors};
@@ -79,7 +82,102 @@ fn looks(m: &Monitor, app: u32) -> (Screen, Picture) {
 }
 
 const RED_BYTES: [u8; 3] = [0, 0, 255];
+const GREEN_BYTES: [u8; 3] = [0, 255, 0];
 const GREY: [u8; 3] = [0x60; 3];
+
+/// Whether any pixel of the picture is red.
+fn any_red(p: &Picture) -> bool {
+    let (w, h) = p.board.size();
+    let all = Rect::new(0, 0, w, h);
+    (0..h).any(|y| {
+        let row = p.board.view().row(all, y).as_chunks::<4>().0;
+        row.iter().any(|p| p[..3] == RED_BYTES)
+    })
+}
+
+const ROLE: &str = "MYXTERM_TEST_ROLE";
+
+/// Another program with one window, which has no background: what was over it stays on the screen until it draws.
+struct Other {
+    child: Child,
+    to: ChildStdin,
+    from: BufReader<std::process::ChildStdout>,
+}
+
+impl Other {
+    fn start(program: &Path) -> Other {
+        let mut child = Command::new(program)
+            .args([
+                "--exact",
+                "plays_another_program",
+                "--ignored",
+                "--nocapture",
+            ])
+            .env(ROLE, "another")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let to = child.stdin.take().unwrap();
+        let from = BufReader::new(child.stdout.take().unwrap());
+        let mut o = Other { child, to, from };
+        o.answer();
+        o
+    }
+
+    fn answer(&mut self) {
+        let mut line = String::new();
+        while !line.contains("DONE") {
+            line.clear();
+            assert_ne!(self.from.read_line(&mut line).unwrap(), 0, "it ended");
+        }
+    }
+
+    fn draws(&mut self) {
+        writeln!(self.to, "draw").unwrap();
+        self.answer();
+    }
+}
+
+impl Drop for Other {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+#[test]
+#[ignore = "a role, started by others"]
+fn plays_another_program() {
+    if !std::env::var(ROLE).is_ok_and(|r| r == "another") {
+        return;
+    }
+    let c = Client::new();
+    let (w, gc) = (c.conn.generate_id().unwrap(), c.conn.generate_id().unwrap());
+    let look = CreateWindowAux::new().override_redirect(1);
+    let class = WindowClass::INPUT_OUTPUT;
+    (c.conn
+        .create_window(0, w, c.root, 20, 20, 400, 300, 0, class, 0, &look))
+    .unwrap();
+    let green = x11rb::protocol::xproto::CreateGCAux::new().foreground(0xff00);
+    c.conn.create_gc(gc, w, &green).unwrap();
+    c.conn.map_window(w).unwrap();
+    let mut lines = std::io::stdin().lines();
+    loop {
+        let all = x11rb::protocol::xproto::Rectangle {
+            x: 0,
+            y: 0,
+            width: 400,
+            height: 300,
+        };
+        c.conn.poly_fill_rectangle(w, gc, &[all]).unwrap();
+        c.conn.sync().unwrap();
+        println!("\nDONE");
+        if !matches!(lines.next(), Some(Ok(_))) {
+            return;
+        }
+    }
+}
 
 #[test]
 #[ignore = "needs an X server of its own (Xvfb)"]
@@ -100,7 +198,7 @@ fn xvfb_our_windows_are_grey() {
     c.conn.sync().unwrap();
     assert!(shows(&mut all, &mut seen, (220, 230), RED_BYTES));
     assert!(shows(&mut ours, &mut kept, (220, 230), GREY));
-    assert!(!shows(&mut ours, &mut kept, (60, 70), GREY));
+    assert!(shows(&mut ours, &mut kept, (60, 70), [0; 3]));
     // Never for a moment: a hundred new windows, and each picture looked at.
     for i in 0..100u16 {
         let n = c.window(c.root, Rect::new(i * 2, 300, 20, 20));
@@ -113,6 +211,91 @@ fn xvfb_our_windows_are_grey() {
         c.conn.destroy_window(n).unwrap();
     }
     c.conn.destroy_window(w).unwrap();
+}
+
+/// Code review of 2 January 2027, M1: no compositor, and a program that is busy. Our window goes, its pixels don't.
+#[test]
+#[ignore = "needs an X server of its own (Xvfb)"]
+fn xvfb_what_we_leave_behind_is_grey_until_somebody_draws() {
+    let (c, m) = (Client::new(), first());
+    let mut other = Other::start(&std::env::current_exe().unwrap());
+    let (mut ours, mut kept) = looks(&m, std::process::id());
+    let (here, there) = ((60, 70), (260, 70));
+    assert!(shows(&mut ours, &mut kept, here, GREEN_BYTES));
+    // For longer than any fixed time: nothing of ours, and grey at the end.
+    let stays = |ours: &mut Screen, kept: &mut Picture, what: &str| {
+        let end = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < end {
+            let _ = ours.next(Duration::from_millis(20), kept);
+            assert!(!any_red(kept), "{what}");
+        }
+        let now = &kept
+            .board
+            .view()
+            .row(Rect::new(here.0, here.1, 1, 1), here.1)[..3];
+        assert_eq!(now, GREY, "{what}");
+    };
+    let clean = |other: &mut Other, ours: &mut Screen, kept: &mut Picture| {
+        other.draws();
+        assert!(shows(ours, kept, here, GREEN_BYTES));
+        assert!(!any_red(kept));
+    };
+    let place = Rect::new(40, 50, 80, 60);
+
+    let w = c.window(c.root, place);
+    assert!(shows(&mut ours, &mut kept, here, GREY));
+    c.conn.unmap_window(w).unwrap();
+    c.conn.sync().unwrap();
+    stays(&mut ours, &mut kept, "closed");
+    // It is really there, or this test says nothing.
+    let (mut all, mut seen) = looks(&m, NOBODY);
+    assert!(shows(&mut all, &mut seen, here, RED_BYTES));
+    drop(all);
+    clean(&mut other, &mut ours, &mut kept);
+
+    c.conn.map_window(w).unwrap();
+    c.conn.sync().unwrap();
+    assert!(shows(&mut ours, &mut kept, here, GREY));
+    let to = x11rb::protocol::xproto::ConfigureWindowAux::new().x(240);
+    c.conn.configure_window(w, &to).unwrap();
+    c.conn.sync().unwrap();
+    stays(&mut ours, &mut kept, "moved");
+    assert!(shows(&mut ours, &mut kept, there, GREY));
+    // Drawn by the other one before the next look.
+    other.draws();
+    c.conn.destroy_window(w).unwrap();
+    c.conn.sync().unwrap();
+    other.draws();
+    assert!(shows(&mut ours, &mut kept, there, GREEN_BYTES));
+    assert!(shows(&mut ours, &mut kept, here, GREEN_BYTES));
+
+    // Came and went between two looks, as a tooltip does.
+    let w = c.window(c.root, place);
+    c.conn.destroy_window(w).unwrap();
+    c.conn.sync().unwrap();
+    stays(&mut ours, &mut kept, "between two looks");
+    clean(&mut other, &mut ours, &mut kept);
+}
+
+/// The same code review, S6: another MyXterm is ours before anybody tells of it.
+#[test]
+#[ignore = "needs an X server of its own (Xvfb)"]
+fn xvfb_another_myxterm_is_grey_at_once() {
+    let m = first();
+    let dir = std::env::temp_dir().join(format!("myxterm-second-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let program = dir.join("myxterm");
+    std::fs::copy(std::env::current_exe().unwrap(), &program).unwrap();
+    let (mut screen, mut p) = looks(&m, NOBODY);
+    assert!(shows(&mut screen, &mut p, (60, 70), [0; 3]));
+    let mut other = Other::start(&program);
+    other.draws();
+    let _ = screen.next(Duration::ZERO, &mut p);
+    assert_eq!(p.board.view().row(Rect::new(60, 70, 1, 1), 70)[..3], GREY);
+    let mut hand = Rules::new(XDesk::new(Seat::new(NOBODY)), m);
+    assert_eq!(hand.pointer(60, 70, 1), Hit::Ours);
+    drop(other);
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 fn typed(c: &Client, until: usize) -> Vec<u32> {
@@ -138,6 +321,12 @@ fn xvfb_keys_go_to_others_and_never_to_us() {
     let (c, m) = (Client::new(), first());
     let w = c.window(c.root, Rect::new(0, 0, 200, 200));
     (c.conn.set_input_focus(InputFocus::PARENT, w, CURRENT_TIME)).unwrap();
+    // The server keeps Ctrl, Alt and F1 to itself. As a key with nothing but its name it would come to the window.
+    let all = (c.conn.get_keyboard_mapping(8, 248).unwrap().reply()).unwrap();
+    let each = usize::from(all.keysyms_per_keycode);
+    let at = (all.keysyms.chunks(each)).position(|k| k[0] == named::F1);
+    let key = 8 + u8::try_from(at.expect("F1")).unwrap();
+    (c.conn.change_keyboard_mapping(1, key, 1, &[named::F1])).unwrap();
     c.conn.sync().unwrap();
     let me = std::process::id();
     let mut hand = Rules::new(XDesk::only_into(me, Seat::new(NOBODY)), m.clone());
@@ -149,6 +338,22 @@ fn xvfb_keys_go_to_others_and_never_to_us() {
         assert_eq!(hand.key(sym, false), Hit::Done, "{ch}");
     }
     assert_eq!(typed(&c, text.len()), text.map(|ch| from_char(ch).unwrap()));
+    // Never to a text console, and the key alone as ever.
+    let (ctrl, alt) = (named::CONTROL_L, named::ALT_L);
+    let (f1, f2) = (named::F1, named::F1 + 1);
+    for (sym, down) in [
+        (ctrl, true),
+        (alt, true),
+        (f1, true),
+        (f1, false),
+        (alt, false),
+        (ctrl, false),
+        (f2, true),
+        (f2, false),
+    ] {
+        assert_eq!(hand.key(sym, down), Hit::Done);
+    }
+    assert_eq!(typed(&c, 3), [ctrl, alt, f2]);
     assert_eq!(hand.pointer(50, 60, 0), Hit::Done);
     let at = c.conn.query_pointer(c.root).unwrap().reply().unwrap();
     let at = (i32::from(at.root_x) - m.x, i32::from(at.root_y) - m.y);
@@ -163,6 +368,39 @@ fn xvfb_keys_go_to_others_and_never_to_us() {
     std::thread::sleep(Duration::from_millis(300));
     assert_eq!(hand.key(from_char('a').unwrap(), true), Hit::Ours);
     assert_eq!(hand.pointer(50, 60, 1), Hit::Ours);
+}
+
+/// The same code review, M3: when the root window has the keyboard, the window under the pointer gets the keys.
+#[test]
+#[ignore = "needs an X server of its own (Xvfb)"]
+fn xvfb_keys_for_the_window_under_the_pointer() {
+    let (c, m) = (Client::new(), first());
+    let w = c.window(c.root, Rect::new(0, 0, 200, 200));
+    c.conn
+        .set_input_focus(InputFocus::PARENT, c.root, CURRENT_TIME)
+        .unwrap();
+    let point = |x: i16| {
+        (c.conn.warp_pointer(x11rb::NONE, c.root, 0, 0, 0, 0, x, 50)).unwrap();
+        c.conn.sync().unwrap();
+    };
+    point(50);
+    let a = from_char('a').unwrap();
+    // The server does so, or this test says nothing.
+    let me = std::process::id();
+    let mut free = Rules::new(XDesk::new(Seat::new(NOBODY)), m.clone());
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(free.key(a, true), Hit::Done);
+    assert_eq!(free.key(a, false), Hit::Done);
+    assert_eq!(typed(&c, 1), [a]);
+
+    let mut hand = Rules::new(XDesk::new(Seat::new(me)), m);
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(hand.key(a, true), Hit::Ours);
+    // Beside it nothing of ours gets them.
+    point(400);
+    assert_eq!(hand.key(a, true), Hit::Done);
+    assert_eq!(hand.key(a, false), Hit::Done);
+    c.conn.destroy_window(w).unwrap();
 }
 
 #[test]

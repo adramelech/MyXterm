@@ -34,6 +34,19 @@ pub fn program_at(at: SocketAddr) -> Option<String> {
     Some(file.file_name()?.to_string_lossy().into_owned())
 }
 
+/// Whether this process is a MyXterm, by the name of its program file. An update takes the file away under a program that
+/// runs.
+pub(crate) fn is_myxterm(process: u32) -> bool {
+    let file = std::fs::read_link(format!("/proc/{process}/exe")).unwrap_or_default();
+    let name = file.file_name().and_then(|n| n.to_str());
+    name.is_some_and(|n| n.strip_suffix(" (deleted)").unwrap_or(n) == "myxterm")
+}
+
+/// From here on this process and what it starts can't get more rights, by no program file that gives them.
+pub fn no_more_rights() -> bool {
+    rustix::thread::set_no_new_privs(true).is_ok()
+}
+
 /// Ends this process `after` the one that started it, whatever its threads do then. Until that moment it can put right
 /// what it must. `false`: the parent can't be watched, or is gone.
 pub fn end_after_parent(after: Duration) -> bool {

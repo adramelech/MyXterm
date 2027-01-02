@@ -6,14 +6,15 @@
 //! - **MyXterm's windows are painted grey**, each with its frame, whatever lies above it. Which windows are ours the server
 //!   says (X-Resource: the process of each client), not the windows. Places and picture belong together: if a window was
 //!   made, moved or shown while the picture was taken, the picture is thrown away and taken again. A compositor draws
-//!   later than the server moves: what was ours stays grey for a while (`linger`).
+//!   later than the server moves, and without one the pixels of a window stay when it goes, until the program below draws
+//!   there: what was ours stays grey until then (`linger`).
 //! - **The lock screen is an ordinary window.** logind says that the session is locked ([`Session`]); a locker that
 //!   doesn't tell logind is known by a window over the whole monitor while somebody holds the keyboard.
 //! - **Small copies of windows** (Alt+Tab, overviews) are drawn by the compositor. While it has the keyboard for itself the
 //!   picture is grey. Copies that it draws without that, over a taskbar, can't be known.
 //! - Nothing of this works on Wayland or for a server on another computer: [`check`] says so, and nothing is shared.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -29,8 +30,9 @@ use x11rb::protocol::randr::{self, ConnectionExt as _};
 use x11rb::protocol::res::{ClientIdMask, ClientIdSpec, ConnectionExt as _};
 use x11rb::protocol::xfixes::{ConnectionExt as _, CursorNotifyMask};
 use x11rb::protocol::xproto::{
-    Atom, AtomEnum, ChangeWindowAttributesAux, ConnectionExt as _, CreateWindowAux, EventMask,
-    GrabMode, GrabStatus, ImageFormat, ImageOrder, KeyButMask, MapState, Window, WindowClass,
+    Atom, AtomEnum, ChangeWindowAttributesAux, ConfigureWindowAux, ConnectionExt as _,
+    CreateWindowAux, EventMask, GrabMode, GrabStatus, ImageFormat, ImageOrder, KeyButMask,
+    MapState, StackMode, Window, WindowClass,
 };
 use x11rb::protocol::xtest::ConnectionExt as _;
 use x11rb::rust_connection::RustConnection;
@@ -38,15 +40,17 @@ use x11rb::rust_connection::RustConnection;
 use crate::evdev::{Keymap, Press, Spare};
 use crate::input::{Button, Desk, Meets};
 use crate::keys::{Layout, Stroke};
-use crate::linger::{Area, Linger};
-use crate::session::Session;
-use crate::{Away, Monitor, Picture, Source};
+use crate::linger::{Area, Linger, apart};
+use crate::session::{self, Session};
+use crate::{Away, Monitor, Picture, Source, linux};
 
 /// How long keys rest after another window came to the front.
 const REST: Duration = Duration::from_millis(200);
 /// Between two looks: while something changes, and after a while without.
 const QUICK: Duration = Duration::from_millis(15);
 const SLOW: Duration = Duration::from_millis(100);
+/// The longest while a desktop could show small copies of our windows: a quick Alt+Tab holds the keyboard for about 100 ms.
+const BRIEF: Duration = Duration::from_millis(40);
 /// The most windows that are looked through, and how deep: a frame, one window in it, the program's.
 const MAX_WINDOWS: usize = 8192;
 const DEEP: usize = 4;
@@ -152,7 +156,24 @@ pub fn check() -> Result<(), No> {
     if !plain(&conn, root) {
         return Err(No::Pixels);
     }
+    // An older one doesn't say that it is one of Wayland.
+    if session::find(&env("DISPLAY"), terminal(&conn, root)).1 {
+        return Err(No::Wayland);
+    }
     Ok(())
+}
+
+/// The virtual terminal the server is on, if it says so.
+fn terminal(conn: &RustConnection, root: Window) -> Option<u32> {
+    let name = conn.intern_atom(true, b"XFree86_VT").ok()?.reply().ok()?;
+    let said = conn.get_property(false, root, name.atom, AtomEnum::INTEGER, 0, 1);
+    said.ok()?.reply().ok()?.value32()?.next()
+}
+
+fn session() -> Option<Session> {
+    let (conn, root) = connect().ok()?;
+    let display = std::env::var("DISPLAY").unwrap_or_default();
+    session::find(&display, terminal(&conn, root)).0
 }
 
 /// Whether a picture of the root window is 4 bytes for each pixel: blue, green, red, nothing.
@@ -242,7 +263,7 @@ impl Seat {
     /// `app`: the process that is MyXterm in any case.
     pub fn new(app: u32) -> Seat {
         Seat(Arc::new(Shared {
-            session: Session::open(),
+            session: session(),
             ours: Mutex::new(HashSet::from([app])),
             covered: AtomicBool::new(false),
         }))
@@ -253,9 +274,15 @@ impl Seat {
         ours.extend(processes);
     }
 
+    /// Whether the system tells when the session is locked. Else only a window over the whole monitor is a sign.
+    pub fn knows_lock(&self) -> bool {
+        self.0.session.is_some()
+    }
+
     fn is_ours(&self, process: u32) -> bool {
         let ours = self.0.ours.lock().unwrap_or_else(PoisonError::into_inner);
-        ours.contains(&process)
+        // Another MyXterm, from its first window on: nobody has to tell of it first.
+        ours.contains(&process) || linux::is_myxterm(process)
     }
 
     fn away(&self) -> Option<Away> {
@@ -283,12 +310,19 @@ struct Open {
     /// What is painted over in `seen`.
     hidden: Vec<Rect>,
     ours: Linger,
+    /// Without a compositor: tells of each stroke, in one row with what happens to windows.
+    strokes: Option<u32>,
+    /// Windows at the top level that weren't shown when they were looked at, or are newer: one of them can come and go
+    /// between two looks.
+    unseen: HashMap<Window, Rect>,
     /// Owned by a compositor, if one runs.
     compositor: Atom,
     /// One runs, and a window of ours exists, perhaps minimized.
     copies: bool,
     /// Never shown, for [`Open::keyboard_is_held`].
     probe: Window,
+    /// Shows nothing, for [`Open::ask_to_draw`].
+    sheet: Window,
     /// `_NET_WM_WINDOW_TYPE`, and its values for menus.
     kind: Atom,
     menus: [Atom; 3],
@@ -398,6 +432,10 @@ impl Open {
         let (class, look) = (WindowClass::INPUT_ONLY, CreateWindowAux::new());
         conn.create_window(0, probe, root, -1, -1, 1, 1, 0, class, 0, &look)?
             .check()?;
+        let sheet = conn.generate_id()?;
+        let (class, look) = (WindowClass::INPUT_OUTPUT, look.override_redirect(1));
+        conn.create_window(0, sheet, root, -1, -1, 1, 1, 0, class, 0, &look)?
+            .check()?;
         let (damage, region) = (conn.generate_id()?, conn.generate_id()?);
         conn.xfixes_create_region(region, &[])?.check()?;
         conn.damage_create(damage, root, ReportLevel::NON_EMPTY)?
@@ -410,9 +448,12 @@ impl Open {
             seen: vec![0; usize::from(m.width) * usize::from(m.height) * 4],
             hidden: Vec::new(),
             ours: Linger::default(),
+            strokes: None,
+            unseen: HashMap::new(),
             compositor,
             copies: false,
             probe,
+            sheet,
             kind,
             menus,
             due: vec![Rect::new(0, 0, m.width, m.height)],
@@ -427,15 +468,24 @@ impl Open {
         })
     }
 
-    /// Takes what the server has told so far. Everything that happened before the last answer is there.
-    fn listen(&mut self) -> Result<(), Lost> {
+    /// Takes what the server has told so far. Everything that happened before the last answer is there, in its order.
+    fn listen(&mut self, m: &Monitor) -> Result<(), Lost> {
         while let Some(e) = self.conn.poll_for_event()? {
             match e {
+                Event::DamageNotify(e) if Some(e.damage) == self.strokes => {
+                    let (at, size) = ((e.area.x, e.area.y), (e.area.width, e.area.height));
+                    let place = (at.0.into(), at.1.into());
+                    (self.ours).drawn(in_picture(place, (size.0.into(), size.1.into()), m));
+                    continue;
+                }
                 Event::DamageNotify(_) => self.news.damaged = true,
                 Event::XfixesCursorNotify(_) => self.news.cursor = true,
                 Event::RandrScreenChangeNotify(_) | Event::RandrNotify(_) => {
                     self.news.monitors = true;
                 }
+                Event::MapNotify(e) if e.window == self.sheet => continue,
+                Event::UnmapNotify(e) if e.window == self.sheet => continue,
+                Event::ConfigureNotify(e) if e.window == self.sheet => continue,
                 Event::CreateNotify(_)
                 | Event::DestroyNotify(_)
                 | Event::MapNotify(_)
@@ -446,6 +496,90 @@ impl Open {
                 | Event::CirculateNotify(_) => self.news.windows = true,
                 _ => {}
             }
+            if self.strokes.is_some() {
+                self.follow(&e, m);
+            }
+        }
+        Ok(())
+    }
+
+    /// Without a compositor: what a window of ours leaves behind, at the moment when it leaves. The strokes told after
+    /// that are not its own.
+    fn follow(&mut self, e: &Event, m: &Monitor) {
+        let at = Instant::now();
+        let place = |(x, y): (i16, i16), (w, h): (u16, u16), border: u16| {
+            let wide = |side: u16| i32::from(side) + 2 * i32::from(border);
+            in_picture((x.into(), y.into()), (wide(w), wide(h)), m)
+        };
+        match e {
+            Event::CreateNotify(e) if self.unseen.len() < MAX_WINDOWS => {
+                let r = place((e.x, e.y), (e.width, e.height), e.border_width);
+                self.unseen.insert(e.window, r);
+            }
+            Event::ConfigureNotify(e) => {
+                let r = place((e.x, e.y), (e.width, e.height), e.border_width);
+                if !self.ours.moved(e.window, r, at)
+                    && let Some(one) = self.unseen.get_mut(&e.window)
+                {
+                    *one = r;
+                }
+            }
+            Event::UnmapNotify(e) => {
+                // Nobody has looked whose it was.
+                if !self.ours.gone(e.window, at)
+                    && let Some(r) = self.unseen.get(&e.window)
+                {
+                    self.ours.leave(*r, false, at);
+                }
+            }
+            Event::DestroyNotify(e) => {
+                self.unseen.remove(&e.window);
+            }
+            // Into a frame of the window manager: the server hides it for that.
+            Event::ReparentNotify(e) if e.parent != self.root => {
+                self.unseen.remove(&e.window);
+            }
+            _ => {}
+        }
+    }
+
+    /// A window without a background comes and goes: every program below draws that place again.
+    fn ask_to_draw(&mut self, m: &Monitor) -> Result<(), Lost> {
+        for r in self.ours.ask() {
+            let at = |own: u16, from: i32| from.saturating_add(own.into());
+            let look = ConfigureWindowAux::new()
+                .x(at(r.x, m.x))
+                .y(at(r.y, m.y))
+                .width(u32::from(r.width))
+                .height(u32::from(r.height))
+                .stack_mode(StackMode::ABOVE);
+            self.conn.configure_window(self.sheet, &look)?;
+            self.conn.map_window(self.sheet)?;
+            self.conn.unmap_window(self.sheet)?;
+        }
+        Ok(())
+    }
+
+    /// Without a compositor each stroke is told.
+    fn tell_strokes(&mut self, on: bool, m: &Monitor) -> Result<(), Lost> {
+        match self.strokes {
+            Some(id) if !on => {
+                self.strokes = None;
+                self.conn.damage_destroy(id)?.check()?;
+            }
+            None if on => {
+                let id = self.conn.generate_id()?;
+                (self
+                    .conn
+                    .damage_create(id, self.root, ReportLevel::RAW_RECTANGLES)?)
+                .check()?;
+                self.strokes = Some(id);
+                // It begins with a word about the whole screen, which says nothing.
+                self.listen(m)?;
+                // A window of ours may have gone just before anybody looked.
+                self.ours.cover(Instant::now());
+            }
+            _ => {}
         }
         Ok(())
     }
@@ -459,13 +593,18 @@ impl Open {
     ) -> Result<Option<Away>, Lost> {
         std::thread::sleep(wait.min(self.rest));
         let pointer = self.conn.query_pointer(self.root)?.reply()?;
-        self.listen()?;
+        self.listen(m)?;
         if let Some(since) = self.over
             && since.elapsed() >= ASK_AGAIN
         {
             self.news.windows = true;
         }
-        let over = self.ours.over(Instant::now());
+        // Asked at every look, not only when something is drawn: it can be over before the next picture.
+        let copies = self.copies && self.keyboard_is_held()? && !self.menu_is_open()?;
+        if copies {
+            self.ours.cover(Instant::now());
+        }
+        let over = copies || self.ours.over(Instant::now());
         if over || self.news.damaged || self.news.windows || self.news.monitors {
             for left in (0..=TRIES).rev() {
                 let held = left == 0;
@@ -473,7 +612,7 @@ impl Open {
                     self.conn.grab_server()?;
                     // What happened before comes first.
                     self.conn.get_input_focus()?.reply()?;
-                    self.listen()?;
+                    self.listen(m)?;
                 }
                 let taken = self.take(m, seat);
                 if held {
@@ -510,7 +649,8 @@ impl Open {
         self.rest = if into.is_new() {
             QUICK
         } else {
-            (self.rest.max(QUICK) * 5 / 4).min(SLOW)
+            let most = if self.copies { BRIEF } else { SLOW };
+            (self.rest.max(QUICK) * 5 / 4).min(most)
         };
         Ok(None)
     }
@@ -537,7 +677,14 @@ impl Open {
             return Ok(Taken::Away(Away::Changed));
         }
         if std::mem::take(&mut self.news.windows) {
+            let owner = self.conn.get_selection_owner(self.compositor)?.reply()?;
+            let late = owner.owner != x11rb::NONE;
+            self.tell_strokes(!late, m)?;
+            self.unseen.clear();
             let found = self.windows(m, seat)?;
+            self.unseen.extend(&found.unseen);
+            // What happened until now, in its order, before the list takes the place of it.
+            self.listen(m)?;
             if found.over {
                 self.over = Some(Instant::now());
                 if self.keyboard_is_held()? {
@@ -549,12 +696,13 @@ impl Open {
             } else {
                 self.over = None;
             }
-            let owner = self.conn.get_selection_owner(self.compositor)?.reply()?;
-            let late = owner.owner != x11rb::NONE;
             self.copies = late && found.any;
             self.ours.set(found.ours, late, Instant::now());
         }
         self.hide(whole);
+        if self.strokes.is_some() {
+            self.ask_to_draw(m)?;
+        }
         if std::mem::take(&mut self.news.damaged) {
             self.conn
                 .damage_subtract(self.damage, x11rb::NONE, self.region)?;
@@ -574,9 +722,12 @@ impl Open {
         if self.due.len() > 2 * MAX_AREAS {
             self.due = vec![whole];
         }
+        self.due = apart(&self.due, &[], 2 * MAX_AREAS);
+        // What is painted over isn't asked for.
+        let fetch = apart(&self.due, &self.hidden, 2 * MAX_AREAS);
         let root = self.root;
-        let mut asked = Vec::with_capacity(self.due.len());
-        for r in &self.due {
+        let mut asked = Vec::with_capacity(fetch.len());
+        for r in &fetch {
             let place =
                 |own: u16, from: i32| i16::try_from(from + i32::from(own)).map_err(|_| Lost);
             let (x, y) = (place(r.x, m.x)?, place(r.y, m.y)?);
@@ -597,7 +748,7 @@ impl Open {
         }
         // An answer that comes after everything that happened until now.
         self.conn.get_input_focus()?.reply()?;
-        self.listen()?;
+        self.listen(m)?;
         // Asked after the picture was taken: whoever draws such copies has taken the keyboard before.
         if self.copies && self.keyboard_is_held()? && !self.menu_is_open()? {
             self.ours.cover(Instant::now());
@@ -617,9 +768,11 @@ impl Open {
     /// Brings `hidden` up to date, and fetches what was and what is.
     fn hide(&mut self, whole: Rect) {
         let hidden = self.ours.hidden(Instant::now(), whole);
+        let hidden = apart(&hidden, &[], 2 * MAX_AREAS);
         if hidden != self.hidden {
-            self.due.append(&mut self.hidden);
-            self.due.extend(&hidden);
+            // Only what is different now: a window that is dragged leaves a long way.
+            self.due.extend(apart(&self.hidden, &hidden, MAX_AREAS));
+            self.due.extend(apart(&hidden, &self.hidden, MAX_AREAS));
             self.hidden = hidden;
         }
     }
@@ -671,15 +824,22 @@ impl Open {
         };
         let mut shown: Vec<Area> = Vec::new();
         for (w, attributes, place) in asked {
+            if w == self.sheet {
+                continue;
+            }
             let (Some(a), Some(g)) = (there(attributes.reply())?, there(place.reply())?) else {
                 continue;
             };
-            if a.map_state != MapState::VIEWABLE || a.class == WindowClass::INPUT_ONLY {
+            if a.class == WindowClass::INPUT_ONLY {
                 continue;
             }
             let wide = |side: u16| i32::from(side) + 2 * i32::from(g.border_width);
             let size = (wide(g.width), wide(g.height));
             let r = in_picture((g.x.into(), g.y.into()), size, m);
+            if a.map_state != MapState::VIEWABLE {
+                found.unseen.insert(w, r);
+                continue;
+            }
             if r.is_empty() {
                 continue;
             }
@@ -771,6 +931,8 @@ enum Taken {
 #[derive(Default)]
 struct Found {
     ours: Vec<Area>,
+    /// Not shown now, and not looked at whose they are.
+    unseen: HashMap<Window, Rect>,
     /// A program of ours talks to the server.
     any: bool,
     over: bool,
@@ -877,6 +1039,8 @@ struct Connected {
     front: (Window, Instant),
 }
 
+/// F1 to F12, by their Windows numbers.
+const F_KEYS: std::ops::RangeInclusive<u8> = 0x70..=0x7b;
 const KEY_DOWN: u8 = 2;
 const KEY_UP: u8 = 3;
 const BUTTON_DOWN: u8 = 4;
@@ -951,6 +1115,9 @@ impl Connected {
         for s in strokes {
             match *s {
                 Stroke::Key(k, down) => {
+                    if down && F_KEYS.contains(&k.code) && !k.extended && self.would_switch()? {
+                        continue;
+                    }
                     let key = match self.map.press(k).ok_or(Lost)? {
                         Press::Key(key) => key,
                         Press::Lend(symbol) => self.lend(symbol)?,
@@ -969,6 +1136,12 @@ impl Connected {
             }
         }
         self.done()
+    }
+
+    /// Ctrl, Alt and F1 to F12 go to a text console. The person would sit there and not see what a guest does here.
+    fn would_switch(&self) -> Result<bool, Lost> {
+        let both = KeyButMask::CONTROL | KeyButMask::MOD1;
+        Ok(self.state()? & both == both)
     }
 
     fn click(&self, button: u8) -> Result<(), Lost> {
@@ -1094,13 +1267,13 @@ impl Desk for XDesk {
             if focus != c.front.0 {
                 c.front = (focus, Instant::now());
             }
-            // 1: whatever lies under the pointer has the keyboard.
-            let chain = if focus <= 1 {
-                let p = c.conn.query_pointer(c.root)?.reply()?;
-                c.under(p.root_x.into(), p.root_y.into())?
-            } else {
-                up(c, focus)?
-            };
+            // 1: whatever lies under the pointer has the keyboard. So it is, too, when that lies inside of the window
+            // that has it: always when this is the root window, as on an empty workspace.
+            let p = c.conn.query_pointer(c.root)?.reply()?;
+            let mut chain = c.under(p.root_x.into(), p.root_y.into())?;
+            if focus > 1 && !chain.contains(&focus) {
+                chain = up(c, focus)?;
+            }
             Ok((focus, c.front.1, chain))
         }) else {
             return Meets::Away;

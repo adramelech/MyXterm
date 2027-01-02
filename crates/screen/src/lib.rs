@@ -23,7 +23,7 @@ pub mod keys;
 mod linger;
 #[cfg(target_os = "linux")]
 pub mod linux;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", test))]
 mod session;
 pub mod shape;
 #[cfg(any(windows, target_os = "linux", test))]
