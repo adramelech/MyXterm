@@ -421,6 +421,13 @@ pub struct Settings {
     pub snippet_bar: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub snippet_buttons: Vec<String>,
+    /// The buttons that press Enter: by id, the hash of the snippet's name and text as they were when that was ticked.
+    /// Written also when it is empty: only a table is merged by its keys, so no window brings back what another took away.
+    #[serde(default)]
+    pub snippet_enter: std::collections::BTreeMap<String, String>,
+    /// They do so only where an empty line waits at a prompt.
+    #[serde(default = "yes")]
+    pub snippet_enter_prompt: bool,
     /// Saved sessions whose host didn't answer as a Linux host does: "session-id host:port". Not asked again by itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub monitor_not: Vec<String>,
@@ -1040,6 +1047,8 @@ impl Default for Settings {
             monitor_bar: true,
             snippet_bar: false,
             snippet_buttons: Vec::new(),
+            snippet_enter: Default::default(),
+            snippet_enter_prompt: true,
             sidebar_right: false,
             files_left: false,
             own_title_bar: false,
@@ -2325,6 +2334,28 @@ mod tests {
         let (_, disk, _) = SettingsFile::open(p);
         assert!(disk.logging.enabled && disk.logging.lock_input);
         assert_eq!(disk.logging.rotate_mb, 100);
+    }
+
+    /// A button that no longer presses Enter stays so, whatever another window ticked meanwhile.
+    #[test]
+    fn a_tick_for_enter_that_was_taken_away_does_not_come_back() {
+        let p = dir("enter").join("settings.toml");
+        let (mut a, mut sa, _) = SettingsFile::open(p.clone());
+        sa.snippet_enter.insert("x".into(), "1".into());
+        a.save(&sa).expect("ticked");
+        let (mut b, mut sb, _) = SettingsFile::open(p.clone());
+        sb.snippet_enter.insert("y".into(), "2".into());
+        b.save(&sb).expect("another one, there");
+        sa.snippet_enter.clear();
+        a.save(&sa).expect("none, here");
+        sb.snippet_enter.insert("z".into(), "3".into());
+        b.save(&sb).expect("one more");
+        let (_, disk, notice) = SettingsFile::open(p);
+        assert!(notice.is_none());
+        assert_eq!(
+            disk.snippet_enter.into_keys().collect::<Vec<_>>(),
+            ["y", "z"]
+        );
     }
 
     #[test]

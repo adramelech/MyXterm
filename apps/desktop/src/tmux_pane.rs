@@ -88,6 +88,12 @@ impl TerminalView {
         }
     }
 
+    /// [`Self::tmux_holds`], without counting as something typed.
+    pub(super) fn tmux_rests(&self) -> bool {
+        let hold = self.tmux.as_ref().and_then(|s| s.hold);
+        hold.is_some_and(|last| last.elapsed() < crate::auth_card::TYPE_AHEAD_GRACE)
+    }
+
     /// Something typed now goes nowhere.
     pub(super) fn tmux_holds(&mut self) -> bool {
         let Some(hold) = self.tmux.as_mut().map(|s| &mut s.hold) else {

@@ -2,6 +2,7 @@
 
 use crate::auth_card::{AuthEvent, AuthPane, TypeAheadFate};
 use crate::connect::SshTarget;
+use crate::enter_rule;
 use crate::keys::{self, Mods};
 use crate::reconnect::{Ask, Link, Phase, Press, Request};
 use crate::theme::{self, c, color, lit, size};
@@ -720,6 +721,15 @@ pub struct TerminalView {
     /// The line at the prompt began with a paste for this pane only (AUTO-001). Also kept outside a multi-input group: it
     /// may join one before the line is run.
     alone_line: bool,
+    /// The next paste is a line that Enter comes behind (AUTO-001).
+    enter_next: Option<Run>,
+    /// The prompt behind which the user began to type last, and whether that is where the shell marks its prompts.
+    prompt: Option<String>,
+    at_mark: bool,
+    /// [`Session::outputs`] when something was typed or pasted last.
+    asked: Option<u64>,
+    /// [`Session::outputs`] of the last frame, and when it was drawn with them first.
+    drawn_outputs: (u64, std::time::Instant),
     /// A changed host key was replaced from this pane's card at this time (HH:MM), and whether the connection made
     /// after it is up: the strip says so for that connection (HOST_KEY_REPLACE_R1 S1).
     key_replaced: Option<(String, bool)>,
@@ -1404,6 +1414,17 @@ struct PendingPaste {
     alone: bool,
 }
 
+fn no_input() -> &'static str {
+    myxterm_l10n::tr!("That terminal can't take input right now: nothing was inserted.")
+}
+
+/// A line that a button runs.
+struct Run {
+    text: String,
+    /// Nothing stood on the line before.
+    on_empty: bool,
+}
+
 /// The paste card's lines while the user edits them (issue #302): one field per line, the trailing break kept.
 struct PasteEdit {
     rows: Vec<Entity<crate::text_input::TextInput>>,
@@ -1613,6 +1634,11 @@ impl TerminalView {
             compose_draft: Vec::new(),
             break_note: None,
             alone_line: false,
+            enter_next: None,
+            prompt: None,
+            at_mark: true,
+            asked: None,
+            drawn_outputs: (0, std::time::Instant::now()),
             key_replaced: None,
             saved: false,
             openssh_changed: false,
@@ -2683,6 +2709,8 @@ impl TerminalView {
         self.cwd = None;
         self.break_note = None;
         self.alone_line = false;
+        self.line_buf = Default::default();
+        (self.prompt, self.at_mark, self.asked) = (None, true, None);
         self.key_replaced = self.key_replaced.take().filter(|(_, up)| !up);
         self.openssh_changed = false;
         self.pending_paste = None;
@@ -2948,6 +2976,8 @@ impl TerminalView {
                         self.suggest_line_sent(&bytes, None, false);
                     }
                     self.line_buf.poison();
+                    let _ = self.line_buf.feed(&bytes, || None);
+                    self.count_input();
                     self.session.write(bytes);
                 }
                 if over > 0 {
@@ -3388,6 +3418,25 @@ impl TerminalView {
         self.alone_line
     }
 
+    /// Tests: what was written so far doesn't count.
+    #[cfg(test)]
+    pub(crate) fn forget_written_for_test(&mut self) {
+        self.written.clear();
+    }
+
+    /// Tests: output was drawn just now.
+    #[cfg(test)]
+    pub(crate) fn drawn_now_for_test(&mut self) {
+        self.drawn_outputs.1 = std::time::Instant::now();
+    }
+
+    /// Tests: the notes over the terminal go.
+    #[cfg(test)]
+    pub(crate) fn dismiss_notes_for_test(&mut self, cx: &mut Context<Self>) {
+        self.notes.clear();
+        cx.notify();
+    }
+
     /// Tests: what typing and pasting wrote to the session.
     #[cfg(test)]
     pub(crate) fn written_for_test(&self) -> &[u8] {
@@ -3412,7 +3461,7 @@ impl TerminalView {
         }
         #[cfg(test)]
         self.mirrored.extend_from_slice(bytes);
-        self.inputs += 1;
+        self.count_input();
         if self.slow_mirrored(bytes, cx) {
             return;
         }
@@ -3421,7 +3470,9 @@ impl TerminalView {
         if bytes.contains(&b'\r') {
             self.suggest_line_sent(bytes, None, false);
         }
+        self.note_prompt();
         self.line_buf.poison();
+        let _ = self.line_buf.feed(bytes, || None);
         self.session.write(bytes.to_vec());
         cx.notify();
     }
@@ -3460,7 +3511,7 @@ impl TerminalView {
         }
         #[cfg(test)]
         self.mirrored.extend_from_slice(text.as_bytes());
-        self.inputs += 1;
+        self.count_input();
         self.session.scroll_to_bottom();
         self.suggest_pasted(text);
         self.line_buf.poison();
@@ -3490,11 +3541,36 @@ impl TerminalView {
         self.cut = Some(std::time::Instant::now());
     }
 
-    /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
-    fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
+    /// Before the first key of a command line: its prompt is on the screen. In a shell that marks its prompts another one may run
+    /// that doesn't (`sudo -i`): its prompt counts from here on, until the next mark.
+    fn note_prompt(&mut self) {
+        if !self.line_buf.nothing_since() {
+            return;
+        }
+        let marks = self.session.marks_prompts();
+        let at_mark = marks
+            && self
+                .session
+                .prompt_input(crate::cmd_history::MAX_LINE)
+                .is_some();
+        let new = (self.session.cursor_line())
+            .and_then(|(line, _)| enter_rule::note(self.prompt.as_deref(), &line));
+        self.at_mark =
+            at_mark || (marks && (self.prompt.is_none() || (self.at_mark && new.is_none())));
+        self.prompt = new.or(self.prompt.take());
+    }
+
+    fn count_input(&mut self) {
+        self.inputs += 1;
+        self.asked = Some(self.session.outputs());
+    }
+
+    /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members. Whether
+    /// it was written: not when it was dropped or is kept for later.
+    fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) -> bool {
         self.bar_guard.typed(std::time::Instant::now());
         if self.tmux_holds() || crate::held_key::rests(cx) {
-            return;
+            return false;
         }
         self.left_at = None;
         if self.auto.holds_input() || self.unattended {
@@ -3514,15 +3590,15 @@ impl TerminalView {
             {
                 self.dropped_at = None;
                 self.acknowledge_auto(cx);
-                return;
+                return false;
             }
             if bytes == b"\x1b" && matches!(self.auto, crate::auto_reconnect::Auto::Trying { .. }) {
                 self.stop_auto_with(crate::auto_reconnect::Auto::Off, cx);
                 cx.emit(TerminalEvent::AutoChanged);
-                return;
+                return false;
             }
             self.dropped_at = Some(now);
-            return;
+            return false;
         }
         if self.input_blocked(cx) {
             // A locked pane keeps nothing for later either.
@@ -3530,16 +3606,16 @@ impl TerminalView {
                 self.input_held_back(cx);
             }
             self.locked_out(cx);
-            return;
+            return false;
         }
         if self.locked_out(cx) {
-            return;
+            return false;
         }
         if self.rest_of_a_cut_line(cx) {
-            return;
+            return false;
         }
         if self.slow_keys(&bytes, cx) {
-            return;
+            return false;
         }
         // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
         self.settle_type_ahead(cx);
@@ -3554,10 +3630,12 @@ impl TerminalView {
         // the write so the Enter itself can't change the row.
         self.suggest_close_list();
         let was_empty = submitted && self.line_buf.sure_text() == Some("");
+        self.note_prompt();
         let session = &self.session;
         let finished = self.line_buf.feed(&bytes, || session.cursor_point());
         // Run, cancelled or all of it deleted.
-        self.alone_line &= !slow_paste::ends_line(&bytes) && self.line_buf.sure_text() != Some("");
+        let deleted = matches!(bytes[..], [0x7f | 8]) && self.line_buf.sure_text() == Some("");
+        self.alone_line &= !slow_paste::ends_line(&bytes) && !deleted;
         let here = if submitted {
             let line = finished.as_ref().map(|f| f.text.as_str());
             self.suggest_line_sent(&bytes, line, was_empty)
@@ -3582,14 +3660,24 @@ impl TerminalView {
             .and_then(|(f, screen)| crate::cmd_history::decide(&f, &screen));
         #[cfg(test)]
         self.written.extend_from_slice(&bytes);
-        self.inputs += 1;
-        self.session.write(bytes);
-        if let Some(text) = command {
+        self.count_input();
+        let written = self.session.write(bytes);
+        if let Some(text) = command.filter(|_| written) {
             cx.emit(TerminalEvent::Command { text, here });
         }
         if submitted {
             cx.emit(TerminalEvent::Submitted);
         }
+        written
+    }
+
+    /// Enter for the line that a button put here, whether it was written. Where it can't be right now it isn't typed at all:
+    /// it would be kept for the next shell, or taken for the user's yes to one that came back by itself.
+    fn press_enter(&mut self, cx: &mut Context<Self>) -> bool {
+        self.can_take_input(cx)
+            && !self.tmux_rests()
+            && !crate::held_key::resting(cx)
+            && self.typed(b"\r".to_vec(), cx)
     }
 
     /// `alone`: the other panes of a multi-input group don't get it.
@@ -3608,7 +3696,7 @@ impl TerminalView {
         self.keep_paste(text, cx);
         #[cfg(test)]
         self.written.extend_from_slice(text.as_bytes());
-        self.inputs += 1;
+        self.count_input();
         if self.member && !alone && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Pasted {
                 text: text.to_string(),
@@ -3616,6 +3704,7 @@ impl TerminalView {
             });
         }
         self.suggest_pasted(text);
+        self.note_prompt();
         let session = &self.session;
         self.line_buf.paste(text, || session.cursor_point());
         // One that began before multi-input was switched on is for this pane, too.
@@ -4088,7 +4177,7 @@ impl TerminalView {
                     if mirrored {
                         // Already sent to the other panes by the one it came from: this pane only.
                         if self.can_take_input(cx) {
-                            self.inputs += 1;
+                            self.count_input();
                             self.session.scroll_to_bottom();
                             self.suggest_pasted(&text);
                             self.line_buf.poison();
@@ -6014,6 +6103,126 @@ impl TerminalView {
         self.insert(text, true, cx)
     }
 
+    /// AUTO-001: [`Self::insert_here`] and then Enter, for a button on which the user ticked that. `Some`: it is there without
+    /// Enter, and why. A false "without" costs the user one key, a false Enter can cost a server: so only where an empty line
+    /// of this session's own shell surely waits.
+    pub(crate) fn insert_and_run(
+        &mut self,
+        text: &str,
+        cx: &mut Context<Self>,
+    ) -> Result<Option<&'static str>, &'static str> {
+        let prod_place = crate::place::leads_to_prod(&self.identity);
+        let why = self.with_line(|line| self.no_enter(text, Some(line), prod_place));
+        self.enter_next = why.is_none().then(|| Run {
+            text: text.to_owned(),
+            on_empty: self.with_line(|line| line.waits_empty()),
+        });
+        let put = self.insert(text, true, cx);
+        self.enter_next = None;
+        put?;
+        Ok(self.asks_first().or(why))
+    }
+
+    /// AUTO-001: [`Self::insert_here`] for a button that presses no Enter here because of `why`; what there is to say then.
+    pub(crate) fn insert_only(
+        &mut self,
+        text: &str,
+        why: &'static str,
+        cx: &mut Context<Self>,
+    ) -> Result<Option<&'static str>, &'static str> {
+        self.insert_here(text, cx)?;
+        Ok(Some(self.asks_first().unwrap_or(why)))
+    }
+
+    /// The paste card is up: nothing of the text is there yet.
+    fn asks_first(&self) -> Option<&'static str> {
+        (self.pending_paste.is_some())
+            .then(|| myxterm_l10n::tr!("Without Enter: the terminal asks about this text first."))
+    }
+
+    /// Why Enter isn't pressed behind `text` here. For every frame, so without [`crate::place::leads_to_prod`]: whoever
+    /// promises an Enter asks that once.
+    pub(crate) fn not_run(&self, text: &str) -> Option<&'static str> {
+        self.with_line(|line| self.no_enter(text, Some(line), false))
+    }
+
+    /// `line`: `None` once the text is there and Enter is due. `prod_place`: [`crate::place::leads_to_prod`].
+    fn no_enter(
+        &self,
+        text: &str,
+        line: Option<enter_rule::Line>,
+        prod_place: bool,
+    ) -> Option<&'static str> {
+        use enter_rule::Why;
+        let place = enter_rule::Place {
+            prod: self.link.prod(),
+            prod_place,
+            group: self.member,
+            admin: self.admin(),
+            away: !self.suggest_at_home(),
+            program: self.session.alt_screen(),
+            text,
+            line,
+        };
+        let why = enter_rule::why_not(crate::workspace::only_at_prompt(), &place)?;
+        Some(match why {
+            Why::Prod | Why::Admin => crate::snippet_sheet::guarded(),
+            Why::ProdPlace => crate::snippet_sheet::prod_place(),
+            Why::Group => myxterm_l10n::tr!(
+                safety,
+                "Inserted without Enter: this pane is in a multi-input group."
+            ),
+            Why::Away => myxterm_l10n::tr!(
+                safety,
+                "Inserted without Enter: you may be on another computer here."
+            ),
+            Why::Program => myxterm_l10n::tr!(
+                "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+            ),
+            Why::Lines | Why::Tab => {
+                myxterm_l10n::tr!(
+                    "Inserted without Enter: the text has a tab or more than one line."
+                )
+            }
+            Why::Line => myxterm_l10n::tr!(
+                "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+            ),
+        })
+    }
+
+    /// The login shell of an SSH or local session in which nothing was typed or pasted yet, and its output is still. A console may
+    /// hold half a line, and so may a tmux window.
+    fn untouched(&self) -> bool {
+        const STILL: std::time::Duration = std::time::Duration::from_millis(200);
+        let own = match &self.identity {
+            Identity::Local { .. } => true,
+            Identity::Ssh(t) => t.remote_command().is_none() && t.container.is_none(),
+            _ => false,
+        };
+        let (outputs, at) = self.drawn_outputs;
+        own && self.tmux.is_none()
+            && self.asked.is_none()
+            && self.type_ahead.is_empty()
+            && outputs == self.session.outputs()
+            && at.elapsed() >= STILL
+    }
+
+    /// What is known of the line the cursor is on.
+    fn with_line<T>(&self, f: impl FnOnce(enter_rule::Line) -> T) -> T {
+        let (before, behind) = self.session.cursor_line().unwrap_or_default();
+        let marks = self.session.marks_prompts();
+        let marked = marks.then(|| self.session.at_prompt("").is_some());
+        f(enter_rule::Line {
+            answered: self.asked != Some(self.session.outputs()),
+            marked: marked.filter(|at_prompt| *at_prompt || self.at_mark),
+            noted: self.prompt.as_deref(),
+            before: &before,
+            behind,
+            since: !self.line_buf.nothing_since(),
+            first: self.untouched(),
+        })
+    }
+
     fn insert(
         &mut self,
         text: &str,
@@ -6032,13 +6241,12 @@ impl TerminalView {
             ));
         }
         if self.input_blocked(cx)
+            || self.session.input_dropped()
             || self.link_card.is_some()
             || self.link_focus.is_some()
             || self.session.copy_mode()
         {
-            return Err(myxterm_l10n::tr!(
-                "That terminal can't take input right now: nothing was inserted."
-            ));
+            return Err(no_input());
         }
         if self.slow.is_some() {
             return Err(myxterm_l10n::tr!(
@@ -6048,6 +6256,11 @@ impl TerminalView {
         if self.pending_paste.as_ref().is_some_and(|p| p.compose) {
             return Err(myxterm_l10n::tr!(
                 "The \u{201c}Compose text\u{201d} box is open in that terminal: nothing was inserted."
+            ));
+        }
+        if self.tmux_rests() || crate::held_key::resting(cx) {
+            return Err(myxterm_l10n::tr!(
+                "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
             ));
         }
         if self.pending_paste.is_some() || self.upload_asks() {
@@ -7861,6 +8074,10 @@ impl Render for TerminalView {
         }
         // Set again at prepaint while the link plate is drawn.
         self.plate_bounds.set(None);
+        let outputs = self.session.outputs();
+        if self.drawn_outputs.0 != outputs {
+            self.drawn_outputs = (outputs, std::time::Instant::now());
+        }
         let snapshot = self.session.snapshot(&self.palette);
         let palette = self.palette.clone();
         let picture =

@@ -4305,6 +4305,11 @@ draft = "machine"
 src = "Click again to include {what} pane(s)"
 tgt = "Нажмите ещё раз, чтобы включить панель(и) ({what})"
 
+[msg.1d35f9e1917f1ecd]
+src = "The button presses Enter"
+tgt = "Кнопка нажимает Enter"
+draft = "machine"
+
 [msg.1d423a0406d7b4ea]
 src = "It is used in this tab. Add it to the session to keep it."
 tgt = "Он используется в этой вкладке. Чтобы сохранить его, добавьте его в сессию."
@@ -6403,6 +6408,11 @@ src = "As it is"
 tgt = "Как есть"
 draft = "machine"
 
+[msg.2a9078eecff49565]
+src = "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
+tgt = "Терминал только что закрылся, пока вы печатали: ничего не вставлено. Повторите через мгновение."
+draft = "machine"
+
 [msg.2a9a29bc9822dc27]
 src = "S3-compatible server"
 tgt = "S3-совместимый сервер"
@@ -7129,6 +7139,11 @@ src = "On by default: {frequency}. {disclosure}"
 tgt = "По умолчанию включено: {frequency}. {disclosure}"
 draft = "machine"
 
+[msg.2f1bb001865c7e5a]
+src = "A click presses Enter, too, if an empty prompt waits."
+tgt = "Щелчок также нажимает Enter, если ждёт пустое приглашение."
+draft = "machine"
+
 [msg.2f2f9ec91ecae749]
 ctx = "files card"
 src = "Delete"
@@ -7266,6 +7281,12 @@ draft = "machine"
 [msg.307ce68b3d1e2b6e]
 src = "This pane is already in the multi-input group"
 tgt = "Эта панель уже в группе группового ввода"
+draft = "machine"
+
+[msg.30815440d8f38563]
+ctx = "setting search words"
+src = "snippet, button, run command, execute, return, auto enter, macro"
+tgt = "сниппет, кнопка, выполнить команду, ввод, автоматический enter, макрос"
 draft = "machine"
 
 [msg.3089f87d60c6813c]
@@ -7674,6 +7695,11 @@ draft = "machine"
 [msg.330ea4d1a67493ef]
 src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."
 tgt = "KiTTY: папка Sessions или экспорт реестра. SuperPuTTY: Sessions.XML."
+draft = "machine"
+
+[msg.331a44a98c93562e]
+src = "Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter."
+tgt = "Только одна строка и никогда в сеансе PROD и в группе группового ввода: там вставка идёт без Enter."
 draft = "machine"
 
 [msg.331a8525f1ffc356]
@@ -8270,6 +8296,11 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "Перенаправить удалённый порт на этот компьютер (например, базу данных или веб-консоль за бастионом) или запустить прокси SOCKS."
 draft = "machine"
 
+[msg.37f9cd279a4263e6]
+src = "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+tgt = "Вставлено без Enter: MyXterm не видит наверняка, что ждёт пустое приглашение. В приглашении, которого он ещё не знает, нажмите Enter один раз сами."
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8483,6 +8514,11 @@ draft = "machine"
 [msg.39341d02834e0e3a]
 src = "changed while being opened"
 tgt = "изменился во время открытия"
+draft = "machine"
+
+[msg.393c0638076da501]
+src = "For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD."
+tgt = "Для кнопок сниппетов, которые нажимают Enter: только одна строка, никогда в сеансе PROD и в группе группового ввода, это действует всегда. Выключено: Enter нажимается и после наполовину набранной строки, при запросе пароля, в редакторе, в оболочке администратора и на компьютере, куда вы попали отсюда по ssh и который MyXterm не знает как PROD."
 draft = "machine"
 
 [msg.3946881994b6db04]
@@ -10119,6 +10155,11 @@ draft = "machine"
 [msg.44147df412f1a8f4]
 src = "saved credential {id}"
 tgt = "сохранённые учётные данные {id}"
+draft = "machine"
+
+[msg.44329138680bf161]
+src = "The button presses Enter: the command runs at once."
+tgt = "Кнопка нажимает Enter: команда выполнится сразу."
 draft = "machine"
 
 [msg.4449701d4173a0cf]
@@ -11997,6 +12038,12 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "У «{name}» нет имени пользователя для копирования. Измените сессию, чтобы добавить его."
+draft = "machine"
+
+[msg.501405ecc504a050]
+ctx = "snippet sheet"
+src = "Insert and press Enter"
+tgt = "Вставить и нажать Enter"
 draft = "machine"
 
 [msg.502d227ec732986e]
@@ -14231,6 +14278,11 @@ src = "The server opened no channel for it: {reason}"
 tgt = "Сервер не открыл для этого канал: {reason}"
 draft = "machine"
 
+[msg.5eb3236f8591cd51]
+src = "Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter."
+tgt = "Только для одной строки в пустом приглашении и никогда в сеансе PROD или администратора и в группе группового ввода: иначе вставка идёт без Enter."
+draft = "machine"
+
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "Импорт из MobaXterm…"
@@ -15281,6 +15333,11 @@ draft = "machine"
 [msg.65d56791d37aeb02]
 src = "This can't be undone."
 tgt = "Это нельзя отменить."
+draft = "machine"
+
+[msg.65e2385f7c840e54]
+src = "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+tgt = "Вставлено без Enter: терминал занят программой, например редактором, tmux, screen или Mosh."
 draft = "machine"
 
 [msg.6600e17157d3b016]
@@ -17829,6 +17886,11 @@ src = "This computer adds: {what}."
 tgt = "Этот компьютер добавляет: {what}."
 draft = "machine"
 
+[msg.76d68966f4eb42ec]
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+tgt = "Вставлено без Enter: терминал не мог его принять в этот момент. Посмотрите на строку, прежде чем нажать Enter."
+draft = "machine"
+
 [msg.76dcc5b30875bcdd]
 src = "The text has a control character in it: type it again."
 tgt = "В тексте есть управляющий символ: наберите его заново."
@@ -19520,6 +19582,11 @@ src = "Files isn't connected; reconnect, then press Upload again (the copy is ke
 tgt = "«Файлы» не подключены; переподключитесь и снова нажмите «Отправить» (копия сохранена)"
 draft = "machine"
 
+[msg.81f796405d0747c5]
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+tgt = "Вставлено без Enter: этот хост или один из хостов на пути к нему сохранён как PROD."
+draft = "machine"
+
 [msg.820d826de9649837]
 src = "uses your SSH agent"
 tgt = "использует ваш агент SSH"
@@ -20101,6 +20168,11 @@ draft = "machine"
 [msg.85dd5f00f8c080d3]
 src = "→ {path} (a number is added if it exists)"
 tgt = "→ {path} (добавляется номер, если файл существует)"
+draft = "machine"
+
+[msg.85e936a8a7c3e3b0]
+src = "Inserted without Enter: the text has a tab or more than one line."
+tgt = "Вставлено без Enter: в тексте есть табуляция или больше одной строки."
 draft = "machine"
 
 [msg.85ea59bdd7cac2e7]
@@ -22978,6 +23050,11 @@ src = "Fullest disk: {path}, {used} of {total} used"
 tgt = "Самый заполненный диск: {path}, занято {used} из {total}"
 draft = "machine"
 
+[msg.99e7841f1d3c0650]
+src = "This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right."
+tgt = "Этот сниппет изменился с тех пор, как вы отметили Enter для его кнопки. Посмотрите на него и отметьте снова, если всё верно."
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency} (по умолчанию)"
@@ -25635,6 +25712,11 @@ draft = "machine"
 [msg.ab3cf19601d01ce0]
 src = "another program"
 tgt = "другая программа"
+draft = "machine"
+
+[msg.ab3f2c19d4f65272]
+src = "Without Enter: the terminal asks about this text first."
+tgt = "Без Enter: терминал сначала спрашивает об этом тексте."
 draft = "machine"
 
 [msg.ab5ea20c7861c1ee]
@@ -29424,6 +29506,11 @@ src = "The team's list of people was written by a newer MyXterm. Update this one
 tgt = "Список людей команды записан более новым MyXterm. Обновите этот."
 draft = "machine"
 
+[msg.c3faddd240e09aa9]
+src = "Whether the button presses Enter is locked by {origin}: {why}"
+tgt = "Нажатие Enter кнопкой заблокировано: {origin}: {why}"
+draft = "machine"
+
 [msg.c400d0746506a204]
 src = "VNC engine missing"
 tgt = "Движок VNC отсутствует"
@@ -29465,6 +29552,11 @@ draft = "machine"
 [msg.c45a1645d35452d8]
 src = "Make a new server key. Clients that know the old one will warn."
 tgt = "Создать новый ключ сервера. Клиенты, знающие старый, покажут предупреждение."
+draft = "machine"
+
+[msg.c45c9232fe323794]
+src = "Inserted without Enter: this pane is in a multi-input group."
+tgt = "Вставлено без Enter: эта панель в группе группового ввода."
 draft = "machine"
 
 [msg.c45ed185a22ff952]
@@ -30458,6 +30550,11 @@ draft = "machine"
 [msg.ca9162f457f3824d]
 src = "it doesn't speak iperf3"
 tgt = "это не iperf3"
+draft = "machine"
+
+[msg.ca92a16418e3d4b5]
+src = "Press Enter only at an empty prompt"
+tgt = "Нажимать Enter только в пустом приглашении"
 draft = "machine"
 
 [msg.ca9c9e684e7c74b0]
@@ -32534,6 +32631,11 @@ src = "Add a client for:"
 tgt = "Добавить клиент для:"
 draft = "machine"
 
+[msg.d7a86e2a483e615c]
+src = "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+tgt = "Вставлено без Enter: сниппет изменился с тех пор, как вы отметили Enter для его кнопки. Щёлкните кнопку правой кнопкой мыши, чтобы его увидеть."
+draft = "machine"
+
 [msg.d7ac539dc60cca0d]
 ctx = "settings section"
 src = "Appearance"
@@ -33653,6 +33755,11 @@ draft = "machine"
 [msg.df4688fee7f10707]
 src = "App setting (plain)"
 tgt = "Из настроек приложения (plain)"
+draft = "machine"
+
+[msg.df47980ecaf7f93d]
+src = "Inserted without Enter: you may be on another computer here."
+tgt = "Вставлено без Enter: возможно, здесь вы на другом компьютере."
 draft = "machine"
 
 [msg.df55f633bbddaf73]
@@ -37060,6 +37167,11 @@ src = "asking the host…"
 tgt = "запрос к хосту…"
 draft = "machine"
 
+[msg.f4a2256c82c07075]
+src = "A click presses Enter, too."
+tgt = "Щелчок также нажимает Enter."
+draft = "machine"
+
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "Открыть рабочую область: {name}"
@@ -38190,6 +38302,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "папка журналов: полный путь, ~/… или папка внутри папки журналов приложения"
+draft = "machine"
+
+[msg.fba016ff9ce11c73]
+src = "Inserted without Enter: this is a PROD or administrator session."
+tgt = "Вставлено без Enter: это сеанс PROD или администратора."
 draft = "machine"
 
 [msg.fbb43d67d1ecce1d]

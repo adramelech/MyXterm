@@ -238,9 +238,10 @@ fn a_line_for_this_pane_waits_until_it_is_run(cx: &mut TestAppContext) {
         (Here("a\nb\n"), false),
         (Here("a\nb"), true),
         (Key(b'x'), true),
-        (Key(21), false),
-        (Here("a"), true),
-        (Other(21), false),
+        // Ctrl+U: not every shell clears the line with it (cmd.exe, PowerShell), and nobody says which one this is.
+        (Key(21), true),
+        (Other(21), true),
+        (Key(3), false),
         (Here("a"), true),
         (Key(b'\n'), false),
         (Here("a"), true),
@@ -261,7 +262,9 @@ fn a_line_for_this_pane_waits_until_it_is_run(cx: &mut TestAppContext) {
                 c.term.update(c.cx, |t, cx| match *what {
                     Here(text) => t.pasted(text, false, true, cx),
                     All(text) => t.send_paste(text, false, cx),
-                    Key(k) => t.typed(vec![k], cx),
+                    Key(k) => {
+                        t.typed(vec![k], cx);
+                    }
                     Other(k) => t.send_input(&[k], cx),
                 });
                 c.after(200);
@@ -271,6 +274,21 @@ fn a_line_for_this_pane_waits_until_it_is_run(cx: &mut TestAppContext) {
             }
         }
     }
+    // Deleted, character by character.
+    c.term.update(c.cx, |t, cx| {
+        t.set_options(every(0), cx);
+        t.typed(vec![3], cx);
+        t.pasted("ab", false, true, cx);
+        t.typed(vec![0x7f], cx);
+        assert!(t.alone_line_for_test());
+        t.typed(vec![0x7f], cx);
+        assert!(!t.alone_line_for_test());
+        // Also when Tab was used in the session.
+        t.typed(b"l\t\r".to_vec(), cx);
+        t.pasted("a", false, true, cx);
+        t.typed(vec![0x7f], cx);
+        assert!(!t.alone_line_for_test());
+    });
     // Stopped: between two lines nothing waits, in a bracketed paste all of it does.
     c.term.update(c.cx, |t, cx| t.set_options(every(1000), cx));
     for (mode, waits) in [("l", false), ("h", true)] {
@@ -285,6 +303,50 @@ fn a_line_for_this_pane_waits_until_it_is_run(cx: &mut TestAppContext) {
         let flag = c.term.read_with(c.cx, |t, _| t.alone_line_for_test());
         assert_eq!(flag, waits, "stopped, {mode}");
     }
+}
+
+/// The group's Enter ran the line, then its paste is stopped in the first line: nothing of this pane's own is left. Without
+/// that Enter it still stands there.
+#[gpui::test]
+fn a_line_the_group_ran_does_not_come_back(cx: &mut TestAppContext) {
+    let slowly = TerminalOptions {
+        paste_block: Some(1),
+        paste_block_ms: Some(1000),
+        ..Default::default()
+    };
+    let mut c = Console::new(cx, slowly);
+    for ran in [true, false] {
+        c.term.update(c.cx, |t, cx| {
+            t.pasted("ab", false, true, cx);
+            if ran {
+                t.send_input(b"\r", cx);
+            }
+            t.send_paste("xyz\n", false, cx);
+        });
+        let mut sent = String::new();
+        while !sent.contains('x') {
+            sent += &c.after(100);
+        }
+        assert_eq!(sent, if ran { "ab\rx" } else { "abx" });
+        c.term.update(c.cx, |t, cx| t.typed(vec![0x1b], cx));
+        assert_eq!(c.state(), None);
+        let flag = c.term.read_with(c.cx, |t, _| t.alone_line_for_test());
+        assert_eq!(flag, !ran);
+    }
+}
+
+/// Right after a tab closed under the user's fingers nothing is inserted, and that is said.
+#[gpui::test]
+fn an_insert_after_a_tab_closed_says_why_not(cx: &mut TestAppContext) {
+    let c = Console::new(cx, every(0));
+    let insert = |c: &mut Console| c.term.update(c.cx, |t, cx| t.insert_here("ls", cx));
+    let mut c = c;
+    c.cx.update(|_, cx| crate::held_key::rest(cx));
+    let why = insert(&mut c).expect_err("dropped");
+    assert!(why.contains("just closed"), "{why}");
+    c.cx.update(|_, cx| crate::held_key::rested(cx));
+    assert_eq!(insert(&mut c), Ok(()));
+    assert_eq!(c.after(0), "ls");
 }
 
 /// What the others typed goes with their paste that is stopped, and the pane says so. Once.
@@ -335,4 +397,23 @@ fn keys_from_other_panes_follow_the_paste(cx: &mut TestAppContext) {
         t.send_input(b"\x03", cx);
     });
     assert_eq!(c.after(2000), "one\r");
+}
+
+/// Number 26, finding 6: what was typed before the connection was lost isn't on the new one's line.
+#[gpui::test]
+fn a_new_connection_begins_with_an_empty_line(cx: &mut TestAppContext) {
+    let c = Console::new(cx, every(0));
+    c.term.update(c.cx, |t, cx| {
+        t.typed(b"half".to_vec(), cx);
+        assert_eq!(t.line_buf.sure_text(), Some("half"));
+        let spec = StreamSpec {
+            connecting: None,
+            connect: Box::new(|| Err(std::io::Error::other("no"))),
+        };
+        let identity = t.identity.clone();
+        t.restart(Launch::Stream(spec), identity, cx)
+            .expect("started");
+        assert_eq!(t.line_buf.sure_text(), Some(""));
+        assert!(t.asked.is_none(), "nothing was typed there yet");
+    });
 }

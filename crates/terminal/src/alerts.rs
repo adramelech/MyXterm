@@ -253,6 +253,8 @@ pub struct AlertSlot {
     held: Mutex<Held>,
     quiet: AtomicU64,
     base: Instant,
+    /// The shell marked the end of a prompt (OSC 133 B) in this session.
+    marks: AtomicBool,
 }
 
 impl Default for AlertSlot {
@@ -262,6 +264,14 @@ impl Default for AlertSlot {
 }
 
 impl AlertSlot {
+    pub(crate) fn prompt_marked(&self) {
+        self.marks.store(true, Ordering::Relaxed);
+    }
+
+    pub(crate) fn marks_prompts(&self) -> bool {
+        self.marks.load(Ordering::Relaxed)
+    }
+
     pub fn new(wake: impl Fn() + Send + Sync + 'static) -> AlertSlot {
         let slot = AlertSlot {
             wake: Box::new(wake),
@@ -274,6 +284,7 @@ impl AlertSlot {
                 line: [0; MAX_MESSAGE],
             }),
             quiet: AtomicU64::new(OFF),
+            marks: AtomicBool::new(false),
             base: Instant::now(),
         };
         // macOS makes the lock's own memory at its first use: here, not on the output path.

@@ -128,6 +128,7 @@ fn write_child(cx: &mut TestAppContext) {
             label: "web-1".into(),
             prod: false,
             alone: false,
+            enter: Enter::No,
         };
         assert!(ws.runbook.note.is_none());
         ws.use_runbook_command((at, "reboot"), target, window, cx);
@@ -156,6 +157,48 @@ fn write_child(cx: &mut TestAppContext) {
     assert!(ws.read_with(cx, |ws, _| {
         ws.runbook.text(Some(&rb::id_of_session(&id))).is_none()
     }));
+}
+
+#[test]
+fn a_command_of_a_runbook_never_presses_enter() {
+    in_profile(&format!("{CHILD}no_enter_child"));
+}
+
+/// Not even one with the name and the text of a snippet whose button presses it.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_command_of_a_runbook_never_presses_enter"]
+fn no_enter_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let (id, v) = session(&ws, None, None, cx);
+    const ASKS: &str = "kill {{pid=1}}";
+    ws.update(cx, |ws, cx| {
+        ws.set_enter_at_prompt(false, cx);
+        for text in ["uptime", ASKS] {
+            let store = ws.snippets().expect("store");
+            let id = store.add("web-1", text).expect("add");
+            ws.set_snippet_button(&id, true);
+            ws.set_snippet_enter(&id, true, "web-1", text);
+        }
+        let owner = Owner::Session(id);
+        ws.save_runbook(&owner, TEXT, cx).expect("save");
+        ws.toggle_side_panel(Side::Runbook, cx);
+    });
+    cx.run_until_parked();
+    let mut want = String::new();
+    for (button, text, put) in [(0, "uptime", "uptime"), (1, ASKS, "kill 1")] {
+        let at = row_of(&ws, text, cx);
+        for (what, enter) in [
+            (format!("snippet-button-{button}"), "\r"),
+            (format!("runbook-command-{at}"), ""),
+        ] {
+            click(&what, cx);
+            if sheet_open(cx) {
+                keys("enter", cx);
+            }
+            want += &format!("{put}{enter}");
+            assert_eq!(written(&v, cx), want, "{what}");
+        }
+    }
 }
 
 #[test]

@@ -24,11 +24,17 @@ impl StreamControl for Sizes {
 pub(super) struct Term {
     pub(super) view: Entity<TerminalView>,
     pub(super) tx: Sender<Vec<u8>>,
-    written: Arc<Mutex<Vec<u8>>>,
+    pub(super) written: Arc<Mutex<Vec<u8>>>,
     pub(super) sizes: Sizes,
 }
 
 impl Term {
+    /// What the host got since the last time.
+    pub(super) fn sent(&self) -> String {
+        let bytes = std::mem::take(&mut *self.written.lock().expect("sent"));
+        String::from_utf8_lossy(&bytes).into_owned()
+    }
+
     /// What reaches the terminal when "k" is typed.
     pub(super) fn types(&self, cx: &mut VisualTestContext) -> String {
         self.written.lock().expect("typed").clear();
@@ -40,6 +46,14 @@ impl Term {
 
 /// A terminal tab for `ops@host`, in front, with the keyboard.
 pub(super) fn ssh_tab(ws: &Entity<Workspace>, host: &str, cx: &mut VisualTestContext) -> Term {
+    tab_as(ws, Identity::Ssh(target(host)), cx)
+}
+
+pub(super) fn tab_as(
+    ws: &Entity<Workspace>,
+    identity: Identity,
+    cx: &mut VisualTestContext,
+) -> Term {
     let (tx, rx) = channel::<Vec<u8>>();
     let (written, sizes) = (Arc::new(Mutex::new(Vec::new())), Sizes::default());
     let (w, sz) = (written.clone(), sizes.clone());
@@ -54,9 +68,8 @@ pub(super) fn ssh_tab(ws: &Entity<Workspace>, host: &str, cx: &mut VisualTestCon
             })
         }),
     };
-    let target = target(host);
     let view = in_main_window(ws, cx, |ws, window, cx| {
-        let view = TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view");
+        let view = TerminalView::open_stream(spec, identity, cx).expect("view");
         let pane = ws.wire_pane(view.clone(), None, window, cx);
         let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
         ws.activate(i, window, cx);

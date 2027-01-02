@@ -202,11 +202,14 @@ impl Handle {
         Handle { tx, shared }
     }
 
-    pub(crate) fn write(&self, bytes: Cow<'static, [u8]>) {
+    /// Whether the queue took them.
+    pub(crate) fn write(&self, bytes: Cow<'static, [u8]>) -> bool {
         let n = bytes.len() as u64;
-        if let Err(TrySendError::Full(_)) = self.tx.try_send(Out::Bytes(bytes)) {
+        let put = self.tx.try_send(Out::Bytes(bytes));
+        if let Err(TrySendError::Full(_)) = put {
             self.shared.dropped.fetch_add(n, Ordering::Relaxed);
         }
+        put.is_ok()
     }
 
     /// Queues `bytes` unless the last offered ones are still on their way; whether they were taken.
@@ -808,11 +811,11 @@ mod tests {
 
         let lock = r.session.input_lock();
         lock.store(true, std::sync::atomic::Ordering::Release);
-        r.session.write(b"typed-while-locked".to_vec());
-        r.session.paste("pasted-while-locked");
+        assert!(!r.session.write(b"typed-while-locked".to_vec()));
+        assert!(!r.session.paste("pasted-while-locked"));
         std::thread::sleep(Duration::from_millis(100));
         lock.store(false, std::sync::atomic::Ordering::Release);
-        r.session.write(b"after-unlock".to_vec());
+        assert!(r.session.write(b"after-unlock".to_vec()));
         wait("write", || {
             String::from_utf8_lossy(&r.sink.0.lock().expect("sink")).contains("after-unlock")
         });

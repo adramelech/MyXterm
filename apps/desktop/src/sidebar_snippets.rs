@@ -1,7 +1,7 @@
 //! The Snippets side of the panel under the session tree (AUTO-001): saved commands for the terminal in front, by
 //! double-click or Enter, and their rows in the command box.
 //!
-//! A snippet goes the way of a paste (paste guard, PROD rules), without Enter; one with variables asks for them
+//! A snippet goes the way of a paste (paste guard, PROD rules), without Enter (a button can press it, `snippet_bar`); one with variables asks for them
 //! first. "Run on hosts" only fills in that page's command field.
 
 use super::sidebar_history::Side;
@@ -190,6 +190,7 @@ impl Workspace {
             label: view.read(cx).identity().default_title(),
             prod: prod || view.read(cx).link().prod(),
             alone,
+            enter: Enter::No,
         })
     }
 
@@ -198,7 +199,8 @@ impl Workspace {
         self.put_snippet(id, false, window, cx);
     }
 
-    /// `alone`: into that terminal only, also while it is in multi-input.
+    /// `alone`: into that terminal only, also while it is in multi-input. That is a button of the bar, which can press
+    /// Enter.
     pub(super) fn put_snippet(
         &mut self,
         id: &str,
@@ -212,7 +214,7 @@ impl Workspace {
             return;
         };
         let strip = self.strip_in(window);
-        let Some(target) = self.snippet_target(strip, alone, cx) else {
+        let Some(mut target) = self.snippet_target(strip, alone, cx) else {
             self.snippet_says(
                 tr!("Switch to a terminal tab to use a snippet.").into(),
                 window,
@@ -220,12 +222,23 @@ impl Workspace {
             );
             return;
         };
+        if alone {
+            target.enter = self.snippet_bar.enter_of(&s);
+            // Once, at the click: the sheet for the variables says in every frame whether Enter comes.
+            if target.enter == Enter::Yes
+                && (target.view.upgrade())
+                    .is_some_and(|v| crate::place::leads_to_prod(v.read(cx).identity()))
+            {
+                target.enter = Enter::ProdPlace;
+            }
+        }
         if let Err(why) = self.insert_or_ask(s, target, window, cx) {
             self.snippet_says(why.into(), window, cx);
         }
     }
 
-    /// Puts a text into that terminal, without Enter; its variables are asked for first.
+    /// Puts a text into that terminal; its variables are asked for first. Enter comes behind it only if the target says so,
+    /// and only `put_snippet` makes one that does.
     pub(super) fn insert_or_ask(
         &mut self,
         s: Snippet,
@@ -240,8 +253,11 @@ impl Workspace {
         }
         let text = myxterm_snippets::fill(&s.text, |_| "");
         if let Some(view) = target.view.upgrade() {
-            target.insert(&text, cx)?;
+            let why = target.insert(&text, cx)?;
             window.focus(&view.focus_handle(cx), cx);
+            if let Some(why) = why {
+                self.snippet_says(why.into(), window, cx);
+            }
         }
         cx.notify();
         Ok(())
@@ -320,10 +336,13 @@ impl Workspace {
             return;
         }
         let text = text.to_owned();
-        let button = id.is_some_and(|id| self.snippet_bar.has(id));
+        let button = (
+            id.is_some_and(|id| self.snippet_bar.has(id)),
+            (old.as_ref()).map_or(Enter::No, |s| self.snippet_bar.enter_of(s)),
+        );
         self.open_snippet_sheet(window, cx, move |w, cx| match old {
             Some(s) => SnippetSheet::edit(Some(s.id), &s.name, &s.text, button, w, cx),
-            None => SnippetSheet::edit(None, "", &text, false, w, cx),
+            None => SnippetSheet::edit(None, "", &text, (false, Enter::No), w, cx),
         });
     }
 
@@ -364,7 +383,13 @@ impl Workspace {
     ) {
         let (mut run_on, mut saved) = (None, None);
         let done = match ev {
-            SheetEvent::Close | SheetEvent::Inserted => Ok(()),
+            SheetEvent::Close => Ok(()),
+            SheetEvent::Inserted(why) => {
+                if let Some(why) = why {
+                    self.snippet_says((*why).into(), window, cx);
+                }
+                Ok(())
+            }
             SheetEvent::RunOn(text) => {
                 run_on = Some(text.clone());
                 Ok(())
@@ -401,9 +426,18 @@ impl Workspace {
         };
         match ev {
             SheetEvent::Remove(id) if done.is_ok() => self.set_snippet_button(id, false),
-            SheetEvent::Save { button, .. } => {
+            SheetEvent::Save {
+                button,
+                enter,
+                name,
+                text,
+                ..
+            } => {
                 if let Some(id) = &saved {
                     self.set_snippet_button(id, *button);
+                    if let Some(on) = enter {
+                        self.set_snippet_enter(id, *on, name, text);
+                    }
                 }
             }
             _ => {}
@@ -418,7 +452,7 @@ impl Workspace {
         }
         if let Some((_, ret)) = self.snip.sheet.take() {
             // Not back to the panel's filter: the next Enter there would open the sheet again.
-            let ret = ret.filter(|_| !matches!(ev, SheetEvent::Inserted));
+            let ret = ret.filter(|_| !matches!(ev, SheetEvent::Inserted(_)));
             match (run_on, ret) {
                 (Some(text), _) => self.command_to_run_on(&text, window, cx),
                 (None, Some(f)) => window.focus(&f, cx),
