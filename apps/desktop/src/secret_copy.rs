@@ -181,6 +181,7 @@ mod tests {
             "editor_view.rs",
             "files_panel.rs",
             "help_view.rs",
+            "hyperv_view.rs", // an address
             "keys_view.rs",
             "moba_passwords.rs",
             "nettools_speed.rs",
