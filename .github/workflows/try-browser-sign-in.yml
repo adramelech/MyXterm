@@ -1,0 +1,34 @@
+# Never to be merged. Runs what SSH-113 (a sign-in in the browser back to the server) does on Windows, which nobody has at hand.
+name: try-browser-sign-in
+on:
+  push:
+    branches: ["try/browser-sign-in"]
+permissions:
+  contents: read
+concurrency:
+  group: try-browser-sign-in
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: never
+  RUSTFLAGS: "-D warnings -C target-feature=+crt-static -C control-flow-guard=yes"
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-nextest
+      - name: The port and the streams
+        run: cargo nextest run -p myxterm-sign-in-back -p myxterm-sshterm -p myxterm-terminal --locked --no-fail-fast
+      - name: The app's tests for it
+        if: ${{ !cancelled() }}
+        run: cargo nextest run -p myxterm-desktop --locked --no-fail-fast -- sign_in_back screen_links app_lock keybinds palette link address
+      - name: Clippy of the app
+        if: ${{ !cancelled() }}
+        run: cargo clippy -p myxterm-desktop -p myxterm-sign-in-back -p myxterm-sshterm -p myxterm-terminal --all-targets --locked -- -D warnings
