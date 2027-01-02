@@ -368,7 +368,8 @@ fn screen_helper(exe: &Path) -> Option<Result<String, String>> {
     }
     Some((|| {
         let mut cmd = Command::new(&helper);
-        cmd.stdin(Stdio::piped())
+        cmd.arg("--engine")
+            .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         let mut child = cmd
