@@ -8745,6 +8745,12 @@ src = "Tell me when it appears"
 tgt = "Avisar quando aparecer"
 draft = "machine"
 
+[msg.3989df0fefbbb74e]
+ctx = "reconnect bar"
+src = "Run the command again"
+tgt = "Executar o comando de novo"
+draft = "machine"
+
 [msg.399aa441adc9c335]
 ctx = "list name"
 src = "Login"
@@ -24334,6 +24340,11 @@ draft = "machine"
 [msg.9eaecebce21ce82f]
 src = "Last file: {date}"
 tgt = "Último arquivo: {date}"
+draft = "machine"
+
+[msg.9eb051f551ac9579]
+src = "PROD: click once more to run the command again on {dest}"
+tgt = "PROD: clique mais uma vez para executar o comando de novo em {dest}"
 draft = "machine"
 
 [msg.9eb98f1d2893a259]

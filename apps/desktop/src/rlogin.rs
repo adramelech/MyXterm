@@ -289,11 +289,11 @@ fn open(plan: Plan, grid: (u16, u16)) -> StreamSpec {
                 local_user: plan.local_user.clone(),
                 connect_timeout: CONNECT,
             };
-            let size = match (plan.size, &plan.via) {
-                (SendSize::Auto, None) => Size::Asked,
+            let size = match plan.size {
                 // The server's question is an urgent byte, which an SSH channel doesn't carry.
-                (SendSize::Auto, Some(_)) | (SendSize::AtStart, _) => Size::AtStart,
-                (SendSize::Never, _) => Size::Never,
+                SendSize::Auto => Size::usual(plan.via.is_none()),
+                SendSize::AtStart => Size::AtStart,
+                SendSize::Never => Size::Never,
             };
             let made = match (&plan.via, &plan.command) {
                 (None, None) => myxterm_rlogin::login(&cfg, &plan.term, size, grid),
@@ -315,6 +315,7 @@ fn open(plan: Plan, grid: (u16, u16)) -> StreamSpec {
                 reader: Box::new(Told {
                     from: conn.reader,
                     control: control.clone(),
+                    left_out: false,
                     say: Vec::new(),
                 }),
                 writer: Box::new(conn.writer),
@@ -424,6 +425,7 @@ impl StreamControl for Ctl {
 struct Told {
     from: Reader,
     control: Arc<Ctl>,
+    left_out: bool,
     say: Vec<u8>,
 }
 
@@ -431,13 +433,15 @@ impl Read for Told {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         if self.say.is_empty() {
             let n = self.from.read(buf)?;
-            // What was left out is told with the answer of the server to the rest.
-            let left = self.control.control.left_out();
-            if left > 0 {
+            // What was left out is told with the answer of the server to the rest, and only behind a whole line: in the
+            // middle of an escape sequence it would spoil both.
+            self.left_out |= self.control.control.left_out() > 0;
+            if self.left_out && n > 0 && buf[n - 1] == b'\n' {
+                self.left_out = false;
                 let text = tr!(
                     "MyXterm left out an \"s\": rlogin takes the characters before it, with it, as a window size."
                 );
-                self.say = format!("\r\n\x1b[2m{text}\x1b[0m\r\n").into_bytes();
+                self.say = format!("\r\x1b[2m{text}\x1b[0m\r\n").into_bytes();
             }
             return Ok(n);
         }

@@ -8556,6 +8556,12 @@ kind = "plain"
 src = "Tell me when it appears"
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.3989df0fefbbb74e]
+kind = "plain"
+ctx = "reconnect bar"
+src = "Run the command again"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.399aa441adc9c335]
 kind = "plain"
 ctx = "list name"
@@ -23836,6 +23842,11 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "plain"
 src = "Last file: {date}"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.9eb051f551ac9579]
+kind = "safety"
+src = "PROD: click once more to run the command again on {dest}"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.9eb98f1d2893a259]
 kind = "plain"

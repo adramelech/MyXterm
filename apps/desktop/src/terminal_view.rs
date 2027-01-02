@@ -2508,6 +2508,11 @@ impl TerminalView {
         req
     }
 
+    /// An rsh tab: connecting again sends its command again.
+    fn runs_one_command(&self) -> bool {
+        matches!(&self.identity, Identity::Rlogin(p) if p.is_command())
+    }
+
     /// A key in the ended pane, by its name or as committed text. Only one that isn't part of typing reaches the bar
     /// ([`crate::reconnect::KeyGuard`]); a held key does nothing.
     fn bar_press_key(
@@ -2518,7 +2523,9 @@ impl TerminalView {
         cx: &mut Context<Self>,
     ) -> Press {
         let now = std::time::Instant::now();
-        let bar_key = matches!(key, "r" | "enter") || (key == "n" && !self.carries_files());
+        // What was typed into an rsh tab as its command ended must not run the command again: only its button does.
+        let bar_key = !self.runs_one_command()
+            && (matches!(key, "r" | "enter") || (key == "n" && !self.carries_files()));
         let armed = self.link.armed().is_some();
         let admitted = !held && bar_key && self.bar_guard.admits(now, armed);
         self.bar_guard.typed(now);
@@ -2533,7 +2540,7 @@ impl TerminalView {
         if !bar_key {
             self.link.disarm();
         }
-        if key == "n" && !bar_key {
+        if matches!(key, "r" | "enter" | "n") && !bar_key {
             return Press::Ignored;
         }
         let p = self.link.key_with(key, shift);
@@ -8436,10 +8443,16 @@ impl TerminalView {
             _ => ("EXITED", color::WARN), // l10n: not-ui state plate
         };
         let dest = self.identity.default_title();
+        let again = self.runs_one_command();
         let failed_step = self.failed_step();
-        let armed = link
-            .armed()
-            .and_then(|a| crate::reconnect::armed_text(a, &dest));
+        let armed = link.armed().and_then(|a| match a {
+            Ask::Reconnect if again => Some(myxterm_l10n::tr!(
+                safety,
+                "PROD: click once more to run the command again on {dest}",
+                dest = dest
+            )),
+            a => crate::reconnect::armed_text(a, &dest),
+        });
         let (detail, detail_col) = match (armed, &self.auto) {
             (Some(text), _) => (text, color::PROD_TEXT),
             (None, Auto::Waiting { at, .. }) => {
@@ -8631,8 +8644,12 @@ impl TerminalView {
             })
             .child(button(
                 "rc-reconnect",
-                myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
-                "R",
+                if again {
+                    myxterm_l10n::tr!(ctx = "reconnect bar", "Run the command again")
+                } else {
+                    myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect")
+                },
+                if again { "" } else { "R" },
                 Ask::Reconnect,
                 &self.bar_focus[0],
                 cx,
