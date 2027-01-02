@@ -1446,6 +1446,10 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         }
         // Not while anything else waits for an answer that won't come: the copies are complete either way.
         if !tree.summary.cancelled && !self.ended.get() && !control.stopped(tid) {
+            #[cfg(test)]
+            if let Some(f) = control.before_last_look.get() {
+                f();
+            }
             let big = std::mem::take(&mut tree.big);
             let looks = big
                 .iter()

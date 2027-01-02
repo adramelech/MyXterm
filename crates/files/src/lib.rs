@@ -1146,6 +1146,10 @@ struct Control {
     #[cfg(test)]
     #[allow(clippy::type_complexity)]
     after_piece: std::sync::OnceLock<Box<dyn Fn(&str, u64) + Send + Sync>>,
+    /// Tests: runs when every file of a folder is copied, before its sources are looked at once more.
+    #[cfg(test)]
+    #[allow(clippy::type_complexity)]
+    before_last_look: std::sync::OnceLock<Box<dyn Fn() + Send + Sync>>,
 }
 
 struct Turn<'a>(
@@ -1190,6 +1194,8 @@ impl Default for Control {
             before_mkdir: std::sync::OnceLock::new(),
             #[cfg(test)]
             after_piece: std::sync::OnceLock::new(),
+            #[cfg(test)]
+            before_last_look: std::sync::OnceLock::new(),
         }
     }
 }
@@ -11879,16 +11885,15 @@ mod tests {
             let (src, copy) = (from.join("a.bin"), to.join("a.bin"));
             let once = Arc::new(AtomicBool::new(false));
             let did = once.clone();
-            let hook = move |name: &str, _| {
-                if name == "z.bin"
-                    && let Some(what) = what
-                    && copy.exists()
-                    && !did.swap(true, Ordering::Relaxed)
-                {
+            // Two files are copied at once: while z.bin is copied, a.bin may still be on its way to the disk.
+            let hook = move || {
+                if let Some(what) = what {
+                    assert!(copy.exists(), "copied before the last look");
+                    assert!(!did.swap(true, Ordering::Relaxed), "one last look");
                     does(what, &src, 0);
                 }
             };
-            assert!(h.files.control.after_piece.set(Box::new(hook)).is_ok());
+            assert!(h.files.control.before_last_look.set(Box::new(hook)).is_ok());
             if upload {
                 h.files.upload(from.clone(), h.remote());
             } else {
