@@ -1,0 +1,74 @@
+# Never to be merged (no-screen-sharing.sh fails with it). Builds MyXterm with the helper that shares the screen (SRV-102)
+# for the hand tests and the virus scan. This repository is public and so are its artifacts: what this uploads is
+# encrypted for the testers' key (.github/try-build.crt has only the public half) and gone after a day.
+name: try-screen-sharing
+on:
+  push:
+    branches: ["try/screen-sharing"]
+permissions:
+  contents: read
+concurrency:
+  group: try-screen-sharing
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_RELEASE_LTO: "off"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-nextest
+      - name: The helper, its crates and the update that takes it away
+        run: cargo nextest run -p myxterm-screen -p myxterm-window-guard -p myxterm-screen-share -p myxterm-screen-engine -p myxterm-update -p myxterm-spawn-lock --locked --no-fail-fast
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          echo "MYXTERM_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "DIR=myxterm-screen-try-${RUNNER_OS,,}-$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          export RUSTFLAGS="-C target-feature=+crt-static -C control-flow-guard=yes"
+          cargo build --release -p myxterm-desktop -p myxterm-vnc-engine -p myxterm-screen-engine --locked
+          cargo build --release --manifest-path engines/rdp-engine/Cargo.toml --target-dir target --locked
+      - name: Package
+        run: |
+          mkdir "$DIR"
+          for p in myxterm myxterm-rdp-engine myxterm-vnc-engine myxterm-screen-engine; do
+            if grep -a -i -q 'vcruntime140\.dll' "target/release/$p.exe"; then echo "::error::$p needs VCRUNTIME140.dll"; exit 1; fi
+            cp "target/release/$p.exe" "$DIR/"
+          done
+          cp LICENSE NOTICE packaging/portable/MyXterm.portable "$DIR/"
+          "$DIR/myxterm.exe" --version
+          # The program of this folder starts the helper of this folder. The folder it writes to then goes away again.
+          "$DIR/myxterm.exe" --self-check | tee self-check.txt || true
+          grep -q 'screen sharing: .*screen-engine.exe answers' self-check.txt
+          rm -rf "$DIR/data"
+          7z a -tzip package "$DIR" > /dev/null; mv package.zip package
+      - name: Encrypt for the testers
+        run: |
+          sha256sum package
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in package -out "$DIR.cms" .github/try-build.crt
+          rm -rf package "$DIR"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.DIR }}.cms
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
