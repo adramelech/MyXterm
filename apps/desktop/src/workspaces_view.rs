@@ -197,6 +197,17 @@ pub(super) struct NameSheet {
     _sub: gpui::Subscription,
 }
 
+impl NameSheet {
+    /// What has its keyboard, and what had it before.
+    pub(super) fn keyboard(&mut self, cx: &App) -> (FocusHandle, &mut Option<FocusHandle>) {
+        let at = match self.replace {
+            Some(_) => self.buttons.clone(),
+            None => self.input.focus_handle(cx),
+        };
+        (at, &mut self.ret)
+    }
+}
+
 /// Workspaces state of the window.
 pub(super) struct WsState {
     saved: Option<Workspaces>,

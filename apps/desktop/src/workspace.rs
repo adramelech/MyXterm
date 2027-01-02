@@ -3955,6 +3955,13 @@ impl Workspace {
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
                 TerminalEvent::ReconnectLive => ws.reconnect_live(view, window, cx),
                 TerminalEvent::OpenFiles => ws.open_files_of(view, window, cx),
+                TerminalEvent::Pressed => {
+                    let s = ws.strip_in(window);
+                    let dock = ws.dock_visible(s, cx);
+                    ws.follow_pane_focus(view, window, cx);
+                    // The Files column came or went: a double click's second press isn't for what is there now.
+                    ws.clicked_arrow |= ws.dock_visible(s, cx) != dock;
+                }
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
                 TerminalEvent::OpenCredentials => ws.open_credentials(window, cx),
                 TerminalEvent::EditSession => {
@@ -5774,6 +5781,28 @@ impl Workspace {
             Some(f) if s != MAIN_STRIP => f.clone(),
             _ => self.focus.clone(),
         }
+    }
+
+    /// A command was put into `view`: its pane is in front and has the keyboard, for the Enter that runs it.
+    fn show_pane(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(ti) = self.tab_of_view(view) else {
+            return;
+        };
+        let front = ti == self.active_in(window);
+        if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti)
+            && let Some(pi) = t.panes.iter().position(|p| &p.view == view)
+        {
+            if front && t.focused == pi {
+                return window.focus(&view.focus_handle(cx), cx);
+            }
+            t.focused = pi;
+        }
+        self.activate(ti, window, cx);
     }
 
     fn activate(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
@@ -13224,14 +13253,15 @@ impl Workspace {
             &sheet,
             cx,
             |ws, _, ev: &crate::cmd_history::SheetEvent, window, cx| {
-                let crate::cmd_history::SheetEvent::Closed { note } = ev;
+                let crate::cmd_history::SheetEvent::Closed { note, sent } = ev;
                 if let Some(n) = note {
                     ws.info = Some(n.clone());
                 }
                 if let Some((_, ret)) = ws.history_sheet.take() {
-                    match ret {
-                        Some(f) => window.focus(&f, cx),
-                        None => ws.refocus_active(window, cx),
+                    match (sent.as_ref().and_then(|v| v.upgrade()), ret) {
+                        (Some(view), _) => ws.show_pane(&view, window, cx),
+                        (None, Some(f)) => window.focus(&f, cx),
+                        (None, None) => ws.refocus_active(window, cx),
                     }
                 }
                 cx.notify();

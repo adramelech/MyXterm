@@ -523,6 +523,8 @@ pub enum TerminalEvent {
     Submitted,
     /// A sign-in card started or stopped waiting (tab badge), or the connection came up (identity strip).
     Attention,
+    /// The sign-in card was clicked: its pane is the one the user is at.
+    Pressed,
     /// Output arrived while the workspace watches this pane (its tab is in the background, issue #322). Sent once:
     /// the pane stops watching until the workspace arms it again ([`TerminalView::set_output_watch`]).
     Output,
@@ -1778,6 +1780,7 @@ impl TerminalView {
                 cx.emit(TerminalEvent::Attention);
                 cx.notify();
             }
+            AuthEvent::Pressed => cx.emit(TerminalEvent::Pressed),
             AuthEvent::CloseRequested => cx.emit(TerminalEvent::CloseRequested),
             AuthEvent::Remembered {
                 session,
@@ -2171,6 +2174,12 @@ impl TerminalView {
     #[cfg(test)]
     pub(crate) fn drawn_scheme_for_test(&self) -> Option<myxterm_terminal::Scheme> {
         self.palette_key.as_ref().and_then(|k| k.scheme)
+    }
+
+    /// Tests: its sign-in card.
+    #[cfg(test)]
+    pub(crate) fn auth_for_test(&self) -> Option<Entity<AuthPane>> {
+        self.auth.clone()
     }
 
     /// Tests: the link is lost (keepalive timeout) after the pane had signed in, without a real engine.

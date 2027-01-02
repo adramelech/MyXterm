@@ -117,7 +117,16 @@ impl Workspace {
             let Some(p) = ws.server_pick.take() else {
                 return;
             };
-            window.focus(&p.commander.focus_handle(cx), cx);
+            let had = p.picker.read(cx).has_focus(window, cx);
+            match ws.tabs.get(ws.active_in(window)) {
+                Some(Tab::Commander(c)) if *c == p.commander => {
+                    // Not after a click into something else, which closed it.
+                    if had || ws.keyboard_is_free(window, cx) {
+                        window.focus(&p.commander.focus_handle(cx), cx);
+                    }
+                }
+                _ => ws.list_closed(had, None, window, cx),
+            }
             if let PickerEvent::Picked(id) = ev {
                 match id.parse().ok().and_then(|i: usize| p.choices.get(i)) {
                     Some(choice) => ws.bind_left_half(&p.commander, choice, cx),

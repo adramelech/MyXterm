@@ -301,8 +301,8 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<TmuxPick> {
         let p = self.tmux_pick.take()?;
-        window.focus(&p.view.focus_handle(cx), cx);
-        cx.notify();
+        let had = p.picker.read(cx).has_focus(window, cx);
+        self.list_closed(had, Some(&p.view), window, cx);
         Some(p)
     }
 

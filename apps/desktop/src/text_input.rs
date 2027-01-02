@@ -1447,6 +1447,11 @@ impl Render for TextInput {
             }))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_right_mouse_down))
+            // GPUI does that by itself, but not on a card (`chrome::left_only`).
+            .on_mouse_down(
+                MouseButton::Middle,
+                cx.listener(|input, _, window, cx| window.focus(&input.focus_handle, cx)),
+            )
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_move(cx.listener(Self::on_mouse_move))
@@ -1604,6 +1609,9 @@ mod menu_ui_tests {
             div()
                 .size_full()
                 .p(px(20.0))
+                .capture_any_mouse_down(|ev, window, _| {
+                    crate::remote_view::chrome::left_only(ev, window)
+                })
                 .child(div().w(px(300.0)).child(self.0.clone()))
         }
     }
@@ -1634,6 +1642,26 @@ mod menu_ui_tests {
         cx.simulate_mouse_down(b.center(), MouseButton::Right, Modifiers::none());
         cx.simulate_mouse_up(b.center(), MouseButton::Right, Modifiers::none());
         cx.run_until_parked();
+    }
+
+    /// The middle button gives the field the keyboard, also on a card, and does nothing else.
+    #[gpui::test]
+    fn a_middle_click_focuses_the_field(cx: &mut TestAppContext) {
+        let (input, cx) = field(cx, "sw1.lab.example");
+        cx.write_to_clipboard(ClipboardItem::new_string("other".into()));
+        cx.dispatch_action(SelectAll);
+        cx.update(|window, cx| window.blur(cx));
+        cx.run_until_parked();
+        let b = input.read_with(cx, |i, _| i.last_bounds.expect("laid out"));
+        cx.simulate_mouse_down(b.center(), MouseButton::Middle, Modifiers::none());
+        cx.simulate_mouse_up(b.center(), MouseButton::Middle, Modifiers::none());
+        cx.run_until_parked();
+        cx.update(|window, cx| assert!(input.read(cx).focus_handle.is_focused(window)));
+        input.read_with(cx, |i, _| {
+            assert_eq!(i.content.as_ref(), "sw1.lab.example");
+            assert_eq!(i.selected_range, 0..15, "the selection stays");
+            assert!(i.menu.is_none());
+        });
     }
 
     /// Issue #332: a right click on a selection opens the menu with Copy ready and keeps the selection; Enter copies

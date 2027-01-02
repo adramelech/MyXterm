@@ -757,6 +757,11 @@ impl Render for SecureInput {
                     this.open_menu_at(ev.position, window, cx);
                 }),
             )
+            // GPUI does that by itself, but not on a card (`chrome::left_only`).
+            .on_mouse_down(
+                gpui::MouseButton::Middle,
+                cx.listener(|this, _, window, cx| window.focus(&this.focus, cx)),
+            )
             .w_full()
             .flex()
             .items_center()
@@ -1420,6 +1425,9 @@ mod menu_tests {
             div()
                 .size_full()
                 .p(px(20.0))
+                .capture_any_mouse_down(|ev, window, _| {
+                    crate::remote_view::chrome::left_only(ev, window)
+                })
                 .on_key_down(move |ev: &KeyDownEvent, _, _| {
                     // Every named key: what a card, or a list around it, could act on.
                     if ev.keystroke.key.chars().count() > 1 {
@@ -1495,6 +1503,21 @@ mod menu_tests {
         assert_eq!(value(&field, cx).as_str(), "pa ss");
         assert_eq!(reached.get(), (0, 0));
         cx.update(|window, cx| assert!(field.read(cx).focus.is_focused(window)));
+    }
+
+    /// The middle button gives the field the keyboard, also on a card, and does nothing else.
+    #[gpui::test]
+    fn a_middle_click_focuses_the_field(cx: &mut TestAppContext) {
+        let (field, other, _, cx) = card(cx);
+        cx.write_to_clipboard(ClipboardItem::new_string("pass".into()));
+        cx.update(|window, cx| window.focus(&other, cx));
+        cx.run_until_parked();
+        let b = field.read_with(cx, |f, _| f.painted_bounds().expect("drawn"));
+        cx.simulate_mouse_down(b.center(), MouseButton::Middle, Modifiers::none());
+        cx.simulate_mouse_up(b.center(), MouseButton::Middle, Modifiers::none());
+        cx.run_until_parked();
+        cx.update(|window, cx| assert!(field.read(cx).focus.is_focused(window)));
+        assert!(!open(&field, cx) && value(&field, cx).is_empty());
     }
 
     fn release(cx: &mut VisualTestContext) {

@@ -1473,6 +1473,24 @@ mod tests {
     /// HOST_KEY_REPLACE_R2 F3: a mouse click on Disconnect or Back acts from a step's first moment; the ones that lead to
     /// the replace don't, and neither does a key.
     #[gpui::test]
+    fn only_the_left_button_gives_a_button_the_keyboard(cx: &mut TestAppContext) {
+        let mut s = stopped(cx, false, &plain_line(), |f| changed(hop(), f, Some(NEW)));
+        s.wait(3_000);
+        let elsewhere = s.term.read_with(s.cx, |t, _| t.elsewhere.clone());
+        s.cx.update(|window, cx| window.focus(&elsewhere, cx));
+        for id in ["hk-disconnect", "hk-replace"] {
+            for button in [MouseButton::Right, MouseButton::Middle] {
+                s.draw();
+                let at = s.cx.debug_bounds(id).expect(id).center();
+                s.cx.simulate_mouse_down(at, button, Modifiers::none());
+                s.cx.simulate_mouse_up(at, button, Modifiers::none());
+                let stays = s.cx.update(|window, _| elsewhere.is_focused(window));
+                assert!(stays, "{button:?} on {id}");
+            }
+        }
+    }
+
+    #[gpui::test]
     fn the_safe_buttons_take_a_click_at_once(cx: &mut TestAppContext) {
         rule(cx, &[], false);
         let mut s = stopped(cx, false, &plain_line(), |f| changed(hop(), f, Some(NEW)));

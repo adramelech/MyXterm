@@ -17,8 +17,8 @@ use crate::workspace::{ButtonKind, Workspace, focusable_flat, plate};
 
 pub enum SheetEvent {
     Close,
-    /// Put into the terminal, which gets the keyboard.
-    Inserted,
+    /// Put into this terminal, which gets the keyboard.
+    Inserted(WeakEntity<TerminalView>),
     /// Save this; `id`: instead of that one. The sheet stays until [`SnippetSheet::failed`] or the workspace drops it.
     Save {
         id: Option<String>,
@@ -443,7 +443,7 @@ impl SnippetSheet {
         match to {
             Use::RunOn => cx.emit(SheetEvent::RunOn(text.to_owned())),
             Use::Insert(t) => match t.insert(text, cx) {
-                Ok(()) => cx.emit(SheetEvent::Inserted),
+                Ok(()) => cx.emit(SheetEvent::Inserted(t.view.clone())),
                 Err(why) => {
                     self.note = Some(why.into());
                     cx.notify();

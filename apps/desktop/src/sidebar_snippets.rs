@@ -364,7 +364,7 @@ impl Workspace {
     ) {
         let (mut run_on, mut saved) = (None, None);
         let done = match ev {
-            SheetEvent::Close | SheetEvent::Inserted => Ok(()),
+            SheetEvent::Close | SheetEvent::Inserted(_) => Ok(()),
             SheetEvent::RunOn(text) => {
                 run_on = Some(text.clone());
                 Ok(())
@@ -418,11 +418,15 @@ impl Workspace {
         }
         if let Some((_, ret)) = self.snip.sheet.take() {
             // Not back to the panel's filter: the next Enter there would open the sheet again.
-            let ret = ret.filter(|_| !matches!(ev, SheetEvent::Inserted));
-            match (run_on, ret) {
-                (Some(text), _) => self.command_to_run_on(&text, window, cx),
-                (None, Some(f)) => window.focus(&f, cx),
-                (None, None) => self.refocus_active(window, cx),
+            let sent = match ev {
+                SheetEvent::Inserted(view) => view.upgrade(),
+                _ => None,
+            };
+            match (run_on, sent, ret) {
+                (Some(text), ..) => self.command_to_run_on(&text, window, cx),
+                (_, Some(view), _) => self.show_pane(&view, window, cx),
+                (.., Some(f)) => window.focus(&f, cx),
+                _ => self.refocus_active(window, cx),
             }
         }
         cx.notify();
