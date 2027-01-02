@@ -1528,8 +1528,8 @@ mod tests {
                     ..resolved(true)
                 })
             }
-            fn signed_in(&self, _: u32) -> bool {
-                false
+            fn master(&self) -> Option<u32> {
+                None
             }
         }
         c.recheck(&Changed);

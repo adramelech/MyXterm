@@ -942,7 +942,7 @@ fn files_of_every_older_version_are_read_and_written_back() {
             host("web", "[session.web]\nurl = \"https://10.0.0.5/\"\n"),
         ),
         (4, host("ftp", "")),
-        (5, host("s3", "[session.s3]\nregion = \"garage\"\n")),
+        (5, host("s3", "[session.s3]\nservice = \"custom\"\nregion = \"garage\"\n")),
         (
             6,
             host(
@@ -962,7 +962,7 @@ fn files_of_every_older_version_are_read_and_written_back() {
         std::fs::write(&p, format!("version = {version}\n{body}")).unwrap();
         l.s = Store::load(&p).unwrap_or_else(|e| panic!("version {version}: {e}"));
         assert!(!l.s.read_only(), "version {version}");
-        let (entries, signs) = (l.s.entries().to_vec(), l.s.folder_sign_ins().clone());
+        let (entries, signs) = (l.s.entries().to_vec(), l.s.folder_sign_ins().to_vec());
         assert_eq!(entries.len(), 1, "version {version}");
         l.s.save().unwrap();
         let plain = l.text();
@@ -974,7 +974,7 @@ fn files_of_every_older_version_are_read_and_written_back() {
         assert_eq!(l.text(), plain, "version {version}");
         let again = Store::load(&p).unwrap();
         assert_eq!(again.entries(), entries, "version {version}");
-        assert_eq!(*again.folder_sign_ins(), signs, "version {version}");
+        assert_eq!(again.folder_sign_ins(), signs, "version {version}");
     }
     assert_eq!(FILE_VERSION, 9, "a new version needs a line here");
 }
