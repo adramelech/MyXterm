@@ -9703,8 +9703,12 @@ mod tests {
         )
         .chain((0..16).map(|i| Stop::Check(C::Screen(i))))
         .collect();
-        // The controls of a kind and of an engine this edition doesn't have.
+        // The controls of a kind and of an engine this edition doesn't have, and how the agent is forwarded: it forwards
+        // none.
         let local = [
+            Stop::Group(G::AgentHow),
+            Stop::Group(G::AgentKeys),
+            Stop::Field(F::AgentKeys),
             Stop::Field(F::Workdir),
             Stop::Field(F::ShellPath),
             Stop::Button(B::Shell),

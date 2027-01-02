@@ -555,7 +555,7 @@ mod tests {
                 Engine::System => Engine::Builtin,
             })
         };
-        let edits: [(bool, bool, Edit); 15] = [
+        let edits: [(bool, bool, Edit); 13] = [
             (false, true, |e| e.name = "renamed".into()),
             (false, false, |e| e.host = "10.0.0.6".into()),
             (false, false, |e| e.credential = Some("c-2".into())),
@@ -568,13 +568,15 @@ mod tests {
             // Asks who signs in each time, on either side (#465).
             (true, false, |e| e.ssh.ask_sign_in = true),
             (false, false, |e| e.ssh.ask_sign_in = true),
-            (true, false, other_engine),
-            (false, false, other_engine),
             (true, false, |e| e.user = Some("root".into())),
             (false, false, |e| e.user = Some("root".into())),
             (false, false, |e| e.user = None),
         ];
-        for (n, (own, holds, edit)) in edits.iter().enumerate() {
+        let engine: [(bool, bool, Edit); 2] =
+            [(true, false, other_engine), (false, false, other_engine)];
+        // The App Store edition has one SSH engine: there is no other to change to.
+        let engine = engine.iter().filter(|_| !crate::edition::STORE);
+        for (n, (own, holds, edit)) in edits.iter().chain(engine).enumerate() {
             let was = if *own { &twin } else { &e };
             let mut now = was.clone();
             edit(&mut now);
@@ -690,6 +692,10 @@ mod tests {
             ("no login", |t| t.credential = None),
         ];
         for (what, edit) in other {
+            // The App Store edition has one SSH engine.
+            if crate::edition::STORE && what == "engine" {
+                continue;
+            }
             let mut t = good.clone();
             edit(&mut t);
             assert!(names(&e, t).is_empty(), "{what}");
