@@ -27,7 +27,8 @@ first and their text stops being a link.
 
 `ssh:` and `telnet:` links come back to MyXterm if it is [the program for them](OPEN_LINKS.md): then you see its own card.
 
-Plain web addresses without OSC 8 still open with ⌘/Ctrl-click as before.
+Plain web addresses without OSC 8 open from a card after ⌘/Ctrl-click, and **Links on screen…** lists them too. If a command on the
+server waits for the answer of the link, the card can [bring it there](BROWSER_SIGN_IN_BACK.md).
 
 ## Host addresses
 

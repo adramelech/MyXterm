@@ -85,7 +85,7 @@ fn words() -> Words {
     }
 }
 
-fn begin(family: &Family, server: Arc<Server>, limits: Limits) -> Back {
+fn begin(family: &Family, server: Arc<dyn Open>, limits: Limits) -> Back {
     let port = {
         let l = TcpListener::bind("127.0.0.1:0").expect("a port");
         l.local_addr().expect("address").port()
@@ -192,6 +192,28 @@ async fn a_stream_without_an_answer_counts_as_nobody() {
             .expect("page")
             .contains("Nobody answers")
     );
+}
+
+/// A server that never says whether it connects holds the browser for a while only.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_server_that_never_answers_the_question_counts_as_nobody() {
+    struct Silent;
+    impl Open for Silent {
+        fn open(&self) -> Coming<Result<Box<dyn Stream>, Refused>> {
+            Box::pin(std::future::pending())
+        }
+        fn ended(&self) -> Coming<()> {
+            Box::pin(std::future::pending())
+        }
+    }
+    let limits = Limits {
+        open: Duration::from_millis(200),
+        ..quick()
+    };
+    let b = begin(&redirect(), Arc::new(Silent), limits);
+    let page = tokio::time::timeout(Duration::from_secs(3), browser(b.port)).await;
+    let page = page.expect("in time").expect("page");
+    assert!(page.contains("Nobody answers"), "{page}");
 }
 
 /// Review M3: an address on the server itself may lead on to a page where the sign-in takes minutes.

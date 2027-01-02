@@ -7448,6 +7448,11 @@ src = "Full screen"
 tgt = "Pantalla completa"
 draft = "machine"
 
+[msg.31833951544a31d2]
+src = "This link leads back to port {port} of {host}. To bring it there, this tab needs the built-in SSH engine. It opens in your browser:"
+tgt = "Este enlace vuelve al puerto {port} de {host}. Para llevarlo allí, esta pestaña necesita el motor SSH integrado. Se abre en su navegador:"
+draft = "machine"
+
 [msg.319c877be819e1a4]
 src = "QR code from the clipboard"
 tgt = "Código QR del portapapeles"
@@ -7587,6 +7592,11 @@ draft = "machine"
 [msg.32621b7a85fae938]
 src = "New from template: {name}"
 tgt = "Nueva a partir de plantilla: {name}"
+draft = "machine"
+
+[msg.3263eb10c610c67b]
+src = "Nothing answers on port {port} of {host}. If the command runs in a container or on a computer you went on to from there, MyXterm can't reach it."
+tgt = "Nada responde en el puerto {port} de {host}. Si el comando se ejecuta en un contenedor o en un equipo al que pasó desde allí, MyXterm no puede alcanzarlo."
 draft = "machine"
 
 [msg.326b6557fba22cec]
@@ -21217,11 +21227,6 @@ src_other = "{n} lines left out: {list}."
 tgt_one = "{n} línea omitida: {list}."
 tgt_many = "{n} líneas omitidas: {list}."
 tgt_other = "{n} líneas omitidas: {list}."
-draft = "machine"
-
-[msg.8ddeb7827120874b]
-src = "Nothing answers on port {port} of {host}. If the command runs on a computer you went on to from there, MyXterm can't reach it."
-tgt = "Nada responde en el puerto {port} de {host}. Si el comando se ejecuta en un equipo al que pasó desde allí, MyXterm no puede alcanzarlo."
 draft = "machine"
 
 [msg.8ddebc6a80818885]

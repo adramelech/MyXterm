@@ -1048,6 +1048,15 @@ mod tests {
         parser.advance(&mut t, format!("\x1b[2J\x1b[H{full}\r\nrest").as_bytes());
         let w = at(&t, 0, 3);
         assert_eq!((w.text, w.cut), (full, true));
+        // Longer than what is looked at, above and below.
+        let mut t = Term::new(Config::default(), &TermSize::new(80, 150), VoidListener);
+        parser.advance(&mut t, "z".repeat(80 * 140).as_bytes());
+        parser.advance(&mut t, b"z");
+        for row in [0, 70, 140] {
+            let w = at(&t, row, 0);
+            assert!(w.cut, "{row}");
+            assert!(w.text.len() <= 80 * (2 * WRAPPED_ROWS as usize + 1));
+        }
     }
 
     /// Ten times the scrollback sessions have: every step moves by one line, down to the oldest one and back.

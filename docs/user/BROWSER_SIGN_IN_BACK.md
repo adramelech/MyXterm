@@ -5,7 +5,7 @@ the browser sends the answer there. Your browser runs on this computer, so the a
 MyXterm can bring the answer to the server.
 
 1. Run the command on the server, in an SSH tab.
-2. ⌘-click the link it prints (Windows, Linux: Ctrl-click).
+2. ⌘-click the link it prints (Windows, Linux: Ctrl-click). By keyboard: **Links on screen…** in the command palette, Tab to the link, Enter.
 3. The card names the server, the port and the sign-in page. Press **B**: the page opens, and the answer goes to the server.
 
 **Enter** only opens the link, as always. **N** opens the port but not the link, for when you want to sign in with another browser on
@@ -32,9 +32,10 @@ pages in your browser can reach that port of the server, too.
 
 ## When it doesn't work
 
-- **The card has no B.** The link has no port of the command in it, or the tab has no connection of its own that can carry it. In tmux and
-  screen, a link that is longer than a row can't be read whole: make the window wider, or run the command outside.
+- **The card has no B.** The link has no port of the command in it, or the card says that the tab needs the built-in SSH engine: then
+  choose that engine for the session and connect again. On Windows, tabs of the system's `ssh` can never carry it. In tmux and screen, a link that is longer than a row can't be read whole: make the window wider, or run the command outside.
 - **"Another program on this computer uses port …"** The link names the port, so it can't be another one. Close that program.
-- **"Nothing answers on port …"** The command has ended, or it runs on a computer that you went on to from the server.
+- **"Nothing answers on port …"** The command has ended, or it runs in a container or on a computer that you went on to from the server.
+  In a tab of the system's `ssh` it can also mean that the server allows no forwarded connections: that `ssh` doesn't say which.
 - **"… allows no forwarded connections"** The server's settings forbid it (`AllowTcpForwarding` of OpenSSH).
 - Many commands can also sign in with a code that you type into the page. That needs no port at all.

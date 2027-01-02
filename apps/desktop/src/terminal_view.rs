@@ -63,6 +63,8 @@ pub(crate) use pane_record::RecordTo;
 mod paste_upload;
 #[path = "replay_view.rs"]
 pub(crate) mod replay_view;
+#[path = "screen_links.rs"]
+mod screen_links;
 #[path = "sign_in_back.rs"]
 pub(crate) mod sign_in_back;
 #[path = "slow_paste.rs"]
@@ -742,7 +744,7 @@ pub struct TerminalView {
     /// A port of this computer leads to this pane's host (SSH-113).
     back_plate: Option<sign_in_back::Plate>,
     /// Keyboard access to the links on screen: the list and the focused one (TERM-008 acceptance 1).
-    link_focus: Option<(Vec<LinkHit>, usize)>,
+    link_focus: Option<(Vec<screen_links::ScreenLink>, usize)>,
     /// The cell the pointer is on, so the hovered link is re-read when output changes it (R2 N2).
     hover_cell: Option<(u16, u16)>,
     /// When a link card or link focus appeared: Enter does nothing for a moment, so a key press meant for something
@@ -3785,18 +3787,23 @@ impl TerminalView {
             self.apply_hover(fresh);
         }
         if let Some((links, idx)) = &self.link_focus {
-            let focused = links.get(*idx).map(|h| (h.key.clone(), h.uri.clone()));
-            let fresh = self.session.visible_links();
+            let (focused, idx) = (links.get(*idx).map(|h| (h.key(), h.uri.clone())), *idx);
+            let fresh = self.links_on_screen();
             if fresh.is_empty() {
                 self.link_focus = None;
                 self.session
                     .set_link_hover(self.hover_link.as_ref().map(|h| h.key.clone()));
                 return;
             }
-            let i = focused
-                .and_then(|(k, u)| fresh.iter().position(|h| h.key == k && h.uri == u))
-                .unwrap_or(0);
-            self.session.set_link_hover(Some(fresh[i].key.clone()));
+            let same = |h: &screen_links::ScreenLink| {
+                (focused.as_ref()).is_some_and(|(k, u)| h.key() == *k && h.uri == *u)
+            };
+            // The same address may stand there twice.
+            let i = match fresh.get(idx) {
+                Some(h) if same(h) => idx,
+                _ => fresh.iter().position(same).unwrap_or(0),
+            };
+            self.session.set_link_hover(fresh[i].key());
             self.link_focus = Some((fresh, i));
         }
     }
@@ -4320,22 +4327,10 @@ impl TerminalView {
                 }
                 return;
             }
-            // The whole line where long lines aren't wrapped (TERM-146): an address the pane's edge cuts is never
-            // opened cut.
-            // Nor is one that the terminal wrapped.
-            let (line, cut) = match self.session.long_line_at(col, row) {
-                Some(line) => (Some(line), false),
-                None => {
-                    let w = self.session.wrapped_line_at(col, row);
-                    let cut = w.as_ref().is_some_and(|w| w.cut);
-                    (w.map(|w| (w.text, w.col)), cut)
-                }
-            };
-            if let Some(url) = line.as_ref().and_then(|(text, col)| url_at(text, *col)) {
-                let ends = line.as_ref().is_some_and(|(text, _)| text.ends_with(&url));
-                self.plain_link(url, cut && ends, cx);
+            if self.plain_link_at(col, row, cx) {
                 return;
             }
+            let line = self.text_under(col, row);
             // A host address (TERM-107, TERM-151): its card offers the ways to open it. The text is untrusted, so the
             // card shows the exact target of each, and nothing opens until one is chosen.
             if let Some(host) = line.as_ref().and_then(|(text, col)| host_at(text, *col))
@@ -4982,12 +4977,12 @@ impl TerminalView {
                 let hit = links[*idx].clone();
                 self.link_focus = None;
                 self.session.set_link_hover(None);
-                self.activate_link(hit, cx);
+                self.activate_screen_link(hit, cx);
                 return;
             }
             _ => return,
         }
-        self.session.set_link_hover(Some(links[*idx].key.clone()));
+        self.session.set_link_hover(links[*idx].key());
     }
 
     /// "Show who and where" (palette; B45 review S1): the keyboard way to read the whole identity when
@@ -5136,14 +5131,14 @@ impl TerminalView {
 
     /// Links on screen… (palette): keyboard focus on the first link; Tab / arrows move, Enter activates.
     fn focus_links(&mut self, _: &FocusLinks, _window: &mut Window, cx: &mut Context<Self>) {
-        let links = self.session.visible_links();
+        let links = self.links_on_screen();
         if links.is_empty() {
             self.break_note = Some(StripNote::new(
                 myxterm_l10n::tr!("No links on screen"),
                 false,
             ));
         } else {
-            self.session.set_link_hover(Some(links[0].key.clone()));
+            self.session.set_link_hover(links[0].key());
             self.link_focus = Some((links, 0));
             self.link_armed_at = Some(std::time::Instant::now());
         }
@@ -7549,11 +7544,13 @@ impl TerminalView {
                                 "The address hides its real host (user info or escaped characters). It goes to:"
                             )
                             .into(),
-                            Why::PlainText => myxterm_l10n::tr!(
-                                safety,
-                                "It was found in the text; the program didn't mark it as a link. It opens in your browser:"
-                            )
-                            .into(),
+                            Why::PlainText => self.offer_lacks().unwrap_or_else(|| {
+                                myxterm_l10n::tr!(
+                                    safety,
+                                    "It was found in the text; the program didn't mark it as a link. It opens in your browser:"
+                                )
+                                .into()
+                            }),
                         },
                         Some(card.uri.clone()),
                         myxterm_l10n::tr!(safety, "Enter: open   ·   C: copy address   ·   Esc: cancel")
@@ -9820,7 +9817,7 @@ fn word_at(text: &str, col: usize) -> Option<&str> {
         c += w;
     }
     let at = at?;
-    let is_sep = |ch: char| ch.is_whitespace() || matches!(ch, '"' | '\'' | '<' | '>' | '`' | '|');
+    let is_sep = ends_word;
     if text[at..].starts_with(is_sep) {
         return None;
     }
@@ -9831,12 +9828,21 @@ fn word_at(text: &str, col: usize) -> Option<&str> {
     text.get(start..end)
 }
 
+/// What stands between the words of a line, for addresses.
+fn ends_word(ch: char) -> bool {
+    ch.is_whitespace() || matches!(ch, '"' | '\'' | '<' | '>' | '`' | '|')
+}
+
 /// The web address under display column `col` of a terminal line, if any: `http://` or `https://` only (never
 /// `file:`, `javascript:` or custom schemes), surrounding brackets, quotes and trailing punctuation trimmed, no
 /// control characters, at most 2048 characters (TERM-107).
 fn url_at(text: &str, col: usize) -> Option<String> {
-    let mut word = word_at(text, col)?;
-    word = word.trim_start_matches(['(', '[', '{']);
+    url_of(word_at(text, col)?)
+}
+
+/// The web address that a word is, without what stands around it.
+fn url_of(word: &str) -> Option<String> {
+    let mut word = word.trim_start_matches(['(', '[', '{']);
     // Trailing punctuation, and a closing bracket that has no opening one inside the address.
     loop {
         let trimmed = word.trim_end_matches(['.', ',', ';', ':', '!', '?']);

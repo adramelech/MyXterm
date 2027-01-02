@@ -5,6 +5,7 @@ use super::super::panel_tests::{Term, ssh_tab};
 use super::*;
 use gpui::{Modifiers, TestAppContext, VisualTestContext};
 use myxterm_sign_in_back::{Coming, Open, Refused, Stream};
+use myxterm_terminal::{LinkAction, Why};
 use std::cell::RefCell;
 use std::io::{Read as _, Write as _};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -192,21 +193,23 @@ fn offer_child(cx: &mut TestAppContext) {
         let card = t.view.read_with(cx, |v, _| v.back_for_test().1.cloned());
         assert_eq!(card, None);
     }
-    // Without a connection that can carry it a link that the program marked opens at once, as ever.
-    let marked = |t: &Term, cx: &mut VisualTestContext| {
-        t.view.update(cx, |v, cx| v.marked_link_for_test(&good, cx));
-        cx.run_until_parked();
-        t.view.read_with(cx, |v, _| v.offer_for().is_some())
-    };
-    assert!(marked(&t, cx));
-    assert_eq!(cx.opened_url(), None);
+    // A tab of the system's `ssh` that shares no connection: its card says so, and nothing opens by itself when that
+    // is found out a moment after the click.
     WAY.set(None);
-    until(cx, "it opens", |cx| {
-        marked(&t, cx);
-        cx.opened_url().as_deref() == Some(&good)
-    });
     assert!(!click_link(&t, &good, false, cx));
+    t.view.update(cx, |v, cx| v.marked_link_for_test(&good, cx));
+    until(cx, "said", |cx| {
+        t.view.read_with(cx, |v, _| v.lacks_for_test().is_some())
+    });
+    assert_eq!(cx.opened_url(), None);
     server(None);
+    let offers = |v: &TerminalView, action| v.offers_for_test(&good, &action);
+    t.view.read_with(cx, |v, _| {
+        assert!(offers(v, LinkAction::Open));
+        // The text names another place than the link: no second button on that card.
+        assert!(!offers(v, LinkAction::Confirm(Why::TextDiffers)));
+        assert!(!offers(v, LinkAction::Confirm(Why::OddAuthority)));
+    });
     // A terminal of this computer: the port is here already.
     let (_, local) = ws.update_in(cx, |ws, window, cx| {
         let pane = super::super::admin_ui_tests::local_pane(ws, false, window, cx);
@@ -215,6 +218,163 @@ fn offer_child(cx: &mut TestAppContext) {
     local.update(cx, |v, cx| v.link_for_test(&good, false, cx));
     cx.run_until_parked();
     assert!(local.read_with(cx, |v, _| v.offer_for().is_none()));
+    assert!(!local.read_with(cx, |v, _| offers(v, LinkAction::Open)));
+    // The tab has ended: nothing carries it.
+    let Term { view, tx, .. } = t;
+    drop(tx);
+    until(cx, "ended", |cx| view.read_with(cx, |v, _| v.exited()));
+    assert!(!view.read_with(cx, |v, _| offers(v, LinkAction::Open)));
+}
+
+#[test]
+fn a_tab_that_cannot_carry_it_says_so_and_opens_nothing_later() {
+    in_profile(&format!("{CHILD}lacks_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_tab_that_cannot_carry_it_says_so_and_opens_nothing_later"]
+fn lacks_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    let t = ssh_tab(&ws, "web-1", cx);
+    let good = link(8400);
+    let lacks = |cx: &VisualTestContext| t.view.read_with(cx, |v, _| v.lacks_for_test());
+    // Shown first, then the answer comes: the rows are new, so the time in which nothing chooses begins anew.
+    server(None);
+    assert!(click_link(&t, &good, false, cx));
+    t.view.update(cx, |v, cx| {
+        v.link_read_for_test();
+        v.offer_ready(cx);
+        assert!(v.link_fresh_for_test());
+    });
+    // The answer comes later and is no: a link that the program marked stays a card.
+    t.view.update(cx, |v, cx| {
+        v.marked_link_for_test(&good, cx);
+    });
+    cx.run_until_parked();
+    (t.view).update(cx, |v, cx| v.offer_none(false, true, cx));
+    cx.run_until_parked();
+    assert_eq!(cx.opened_url(), None);
+    assert!(lacks(cx).is_some_and(|s| s.contains("8400") && s.contains("web-1")));
+    assert!(t.view.read_with(cx, |v, _| !v.back_for_test().0));
+
+    // A built-in tab whose connection isn't up never takes the system's ssh instead.
+    WAY.set(None);
+    let wait = myxterm_sign_in_back::waits_on(&good).expect("a link that waits");
+    let way = |ws: &Workspace, cx: &App| ws.back_way(&t.view, &wait, cx).is_some();
+    ws.update(cx, |ws, _| {
+        let pane = (ws.tabs.iter_mut())
+            .filter_map(|x| match x {
+                Tab::Terminal(x) => Some(&mut x.panes),
+                _ => None,
+            })
+            .flatten()
+            .find(|p| p.view == t.view)
+            .expect("its pane");
+        pane.link = Some(Default::default());
+    });
+    assert!(!ws.read_with(cx, way));
+    // And its card doesn't say that it needs the engine that it has.
+    assert!(!click_link(&t, &good, false, cx));
+    assert_eq!(lacks(cx), None);
+    // Known at once: a link that the program marked opens with the click, as ever.
+    t.view.update(cx, |v, cx| v.marked_link_for_test(&good, cx));
+    cx.run_until_parked();
+    assert_eq!(cx.opened_url(), Some(good));
+}
+
+#[test]
+fn a_link_in_the_text_is_read_whole_by_click_and_by_keyboard() {
+    in_profile(&format!("{CHILD}text_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_link_in_the_text_is_read_whole_by_click_and_by_keyboard"]
+fn text_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    let t = ssh_tab(&ws, "web-1", cx);
+    server(None);
+    let cols = usize::from(t.view.read_with(cx, |v, _| v.grid_size()).0);
+    let says = |bytes: String, cx: &mut VisualTestContext| {
+        let sign = "DONE";
+        t.tx.send(format!("\x1b[2J\x1b[H{bytes}{sign}").into_bytes())
+            .expect("the host says it");
+        until(cx, "on screen", |cx| {
+            t.view
+                .read_with(cx, |v, _| v.text_for_test().contains(sign))
+        });
+    };
+    let click = |row, cx: &mut VisualTestContext| {
+        let hit = t.view.update(cx, |v, cx| v.click_cell_for_test(3, row, cx));
+        cx.run_until_parked();
+        assert!(hit, "an address is there");
+        t.view
+            .read_with(cx, |v, _| (v.back_for_test().0, v.card_uri_for_test()))
+    };
+    // The terminal wrapped it: whole, from every row of it.
+    let long = format!("{}&pad={}", link(8400), "x".repeat(cols * 2));
+    says(format!("{long}\r\n\r\n"), cx);
+    for row in [0, 1, 2] {
+        assert_eq!(click(row, cx), (true, Some(long.clone())));
+    }
+    // By keyboard the same: the list, Enter, and the card is there.
+    cx.simulate_keystrokes("escape");
+    cx.dispatch_action(crate::FocusLinks);
+    cx.run_until_parked();
+    assert_eq!(t.view.read_with(cx, |v, _| v.screen_links_for_test()), 1);
+    t.view.update(cx, |v, _| v.link_read_for_test());
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert_eq!(
+        t.view
+            .read_with(cx, |v, _| (v.back_for_test().0, v.card_uri_for_test())),
+        (true, Some(long.clone()))
+    );
+    assert_eq!(cx.opened_url(), None);
+    cx.simulate_keystrokes("escape");
+
+    // tmux drew the row full and went on in a row of its own: the port may lack its last digits.
+    let head = "https://oidc.example/a?pad=";
+    let tail = "&redirect_uri=http://127.0.0.1:84";
+    let row = format!("{head}{}{tail}", "x".repeat(cols - head.len() - tail.len()));
+    assert_eq!(row.len(), cols);
+    says(format!("{row}\r\n00/cb\r\n"), cx);
+    assert_eq!(click(0, cx), (false, Some(row.clone())));
+    cx.simulate_keystrokes("escape");
+    cx.dispatch_action(crate::FocusLinks);
+    t.view.update(cx, |v, _| v.link_read_for_test());
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert_eq!(
+        t.view
+            .read_with(cx, |v, _| (v.back_for_test().0, v.card_uri_for_test())),
+        (false, Some(row))
+    );
+}
+
+/// The link holds what signs somebody in: it goes to the browser and nowhere else.
+#[test]
+fn nothing_of_the_link_is_logged() {
+    for src in [
+        include_str!("sign_in_back.rs"),
+        include_str!("sign_in_back_ws.rs"),
+        include_str!("../../../crates/sshterm/src/back.rs"),
+    ] {
+        for word in [
+            "println!",
+            "dbg!",
+            "log::",
+            "tracing::",
+            "warn!(",
+            "info!(",
+            "std::fs",
+            "File::",
+            "Tell::",
+        ] {
+            assert!(!src.contains(word), "{word}");
+        }
+    }
 }
 
 #[test]
@@ -253,6 +413,23 @@ fn end_child(cx: &mut TestAppContext) {
     held.set_read_timeout(Some(Duration::from_secs(20)))
         .expect("timeout");
     assert!(!matches!(held.read(&mut [0; 8]), Ok(n) if n > 0));
+
+    // Pressed, and taken back before the port is open: it never opens.
+    let port = free();
+    let what = Bring {
+        uri: link(port),
+        wait: myxterm_sign_in_back::waits_on(&link(port)).expect("a link that waits"),
+        open: false,
+    };
+    ws.update(cx, |ws, cx| {
+        ws.bring_back(&t.view, &what, cx);
+        ws.back_end(cx);
+    });
+    for _ in 0..30 {
+        cx.run_until_parked();
+        assert_eq!(browser(port), None);
+        std::thread::sleep(Duration::from_millis(10));
+    }
 
     // The tab is closed.
     let u = ssh_tab(&ws, "web-2", cx);

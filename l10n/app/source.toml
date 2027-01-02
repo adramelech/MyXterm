@@ -7281,6 +7281,11 @@ ctx = "session field"
 src = "Full screen"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.31833951544a31d2]
+kind = "safety"
+src = "This link leads back to port {port} of {host}. To bring it there, this tab needs the built-in SSH engine. It opens in your browser:"
+files = ["apps/desktop/src/sign_in_back.rs"]
+
 [msg.319c877be819e1a4]
 kind = "plain"
 src = "QR code from the clipboard"
@@ -7420,6 +7425,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "New from template: {name}"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.3263eb10c610c67b]
+kind = "plain"
+src = "Nothing answers on port {port} of {host}. If the command runs in a container or on a computer you went on to from there, MyXterm can't reach it."
+files = ["apps/desktop/src/sign_in_back_ws.rs"]
 
 [msg.326b6557fba22cec]
 kind = "safety"
@@ -20810,11 +20820,6 @@ kind = "plain"
 src_one = "{n} line left out: {list}."
 src_other = "{n} lines left out: {list}."
 files = ["apps/desktop/src/import_view.rs"]
-
-[msg.8ddeb7827120874b]
-kind = "plain"
-src = "Nothing answers on port {port} of {host}. If the command runs on a computer you went on to from there, MyXterm can't reach it."
-files = ["apps/desktop/src/sign_in_back_ws.rs"]
 
 [msg.8ddebc6a80818885]
 kind = "plain"

@@ -11,14 +11,22 @@ use myxterm_terminal::links::Why;
 #[derive(Debug, Clone)]
 pub(super) struct Offer {
     wait: Wait,
-    /// The tab has a connection that can carry it. The workspace says so right after the card came up.
-    ready: bool,
+    can: Can,
     /// The program marked it as a link (OSC 8): without the offer the click opens it at once, as ever.
     opens: bool,
 }
 
-/// What a press on the card asks for.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// Whether the tab has a connection that can carry it. The workspace says so right after the card came up.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Can {
+    Asked,
+    Yes,
+    /// Only the built-in engine could.
+    No,
+}
+
+/// What a press on the card asks for. No `Debug`: the whole link is in it.
+#[derive(Clone)]
 pub struct Bring {
     pub uri: String,
     pub wait: Wait,
@@ -58,7 +66,7 @@ impl TerminalView {
         let wait = waits_on(uri)?;
         Some(Offer {
             wait,
-            ready: false,
+            can: Can::Asked,
             opens: *action == LinkAction::Open,
         })
     }
@@ -72,20 +80,41 @@ impl TerminalView {
 
     pub(crate) fn offer_ready(&mut self, cx: &mut Context<Self>) {
         if let Some(o) = self.link_card.as_mut().and_then(|c| c.back.as_mut()) {
-            o.ready = true;
+            o.can = Can::Yes;
+            // The rows are new: a press that was meant for the card before them chooses nothing.
+            self.link_armed_at = Some(std::time::Instant::now());
             cx.notify();
         }
     }
 
-    /// Nothing can carry it: the card says nothing more than on any other link.
-    pub(crate) fn offer_none(&mut self, cx: &mut Context<Self>) {
-        let opens = (self.link_card.as_mut())
-            .and_then(|c| c.back.take())
-            .is_some_and(|o| o.opens);
+    /// Nothing can carry it. `at_once`: still in the click, so a link that the program marked opens as ever. Later
+    /// nothing opens by itself. `lacks`: the tab's own `ssh` shares no connection, and the card says what would help.
+    pub(crate) fn offer_none(&mut self, at_once: bool, lacks: bool, cx: &mut Context<Self>) {
+        let Some(card) = self.link_card.as_mut() else {
+            return;
+        };
+        let opens = at_once && card.back.as_ref().is_some_and(|o| o.opens);
+        match &mut card.back {
+            Some(o) if lacks => o.can = Can::No,
+            back => *back = None,
+        }
         if opens && let Some(card) = self.link_card.take() {
             cx.open_url(&card.uri);
         }
         cx.notify();
+    }
+
+    /// Why the card of this link has no way to the server, where the person can change that.
+    pub(super) fn offer_lacks(&self) -> Option<String> {
+        let o = self.link_card.as_ref()?.back.as_ref()?;
+        (o.can == Can::No).then(|| {
+            tr!(
+                safety,
+                "This link leads back to port {port} of {host}. To bring it there, this tab needs the built-in SSH engine. It opens in your browser:",
+                port = o.wait.port,
+                host = self.host_name()
+            )
+        })
     }
 
     /// What the card's link waits for, pressed or not.
@@ -96,7 +125,7 @@ impl TerminalView {
     /// The card's offer, once it can be pressed.
     pub(super) fn offered(&self) -> Option<&Wait> {
         let o = self.link_card.as_ref()?.back.as_ref()?;
-        o.ready.then_some(&o.wait)
+        (o.can == Can::Yes).then_some(&o.wait)
     }
 
     /// The host as the strip has it: the one this pane signed in to.
@@ -326,6 +355,47 @@ impl TerminalView {
         let action = LinkAction::Open;
         let back = self.offer(url, &action);
         self.marked_link(url.to_owned(), url.to_owned(), action, back, cx);
+    }
+
+    /// Tests: whether `url` gets an offer where a click would do `action`.
+    #[cfg(test)]
+    pub(crate) fn offers_for_test(&self, url: &str, action: &LinkAction) -> bool {
+        self.offer(url, action).is_some()
+    }
+
+    /// Tests: what the card says the tab lacks.
+    #[cfg(test)]
+    pub(crate) fn lacks_for_test(&self) -> Option<String> {
+        self.offer_lacks()
+    }
+
+    /// Tests: the address on the card.
+    #[cfg(test)]
+    pub(crate) fn card_uri_for_test(&self) -> Option<String> {
+        self.link_card.as_ref().map(|c| c.uri.clone())
+    }
+
+    /// Tests: how many links the keyboard's list has.
+    #[cfg(test)]
+    pub(crate) fn screen_links_for_test(&self) -> usize {
+        self.link_focus.as_ref().map_or(0, |(l, _)| l.len())
+    }
+
+    /// Tests: whether a press counts already.
+    #[cfg(test)]
+    pub(crate) fn link_fresh_for_test(&self) -> bool {
+        (self.link_armed_at).is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(400))
+    }
+
+    /// Tests: a click on the web address under this cell.
+    #[cfg(test)]
+    pub(crate) fn click_cell_for_test(
+        &mut self,
+        col: u16,
+        row: u16,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        self.plain_link_at(col, row, cx)
     }
 
     /// Tests: the card is older than the time in which nothing chooses.

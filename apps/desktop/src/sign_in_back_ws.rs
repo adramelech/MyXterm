@@ -74,13 +74,27 @@ impl Workspace {
         None
     }
 
+    /// A tab that is connected by the system's `ssh`, not by the built-in engine.
+    fn own_ssh(&self, view: &Entity<TerminalView>) -> bool {
+        (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Terminal(t) => Some(&t.panes),
+                _ => None,
+            })
+            .flatten()
+            .any(|p| p.view == *view && p.link.is_none())
+    }
+
     /// The card of a link is up that a command on the server waits for.
     pub(super) fn link_waits(&mut self, view: &Entity<TerminalView>, cx: &mut Context<Self>) {
         let Some(at) = view.read(cx).offer_for().cloned() else {
             return;
         };
         match self.back_way(view, &at, cx) {
-            None => view.update(cx, |v, cx| v.offer_none(cx)),
+            None => {
+                let lacks = self.own_ssh(view);
+                view.update(cx, |v, cx| v.offer_none(true, lacks, cx));
+            }
             Some(Way::Engine(_)) => view.update(cx, |v, cx| v.offer_ready(cx)),
             #[cfg(test)]
             Some(Way::Test(_)) => view.update(cx, |v, cx| v.offer_ready(cx)),
@@ -95,7 +109,7 @@ impl Workspace {
                         // The card may be another one by now.
                         _ if v.offer_for() != Some(&at) => {}
                         true => v.offer_ready(cx),
-                        false => v.offer_none(cx),
+                        false => v.offer_none(false, true, cx),
                     });
                 })
                 .detach();
@@ -120,7 +134,12 @@ impl Workspace {
             if let Some(b) = before {
                 b.stop().await;
             }
-            let _ = ws.update(cx, |ws, cx| ws.back_start(&view, &what, cx));
+            // Beside the window's thread: a program that has the port may be slow to say so.
+            let (host, port) = (what.wait.host, what.wait.port);
+            let got = cx
+                .background_spawn(async move { back::listen(host, port) })
+                .await;
+            let _ = ws.update(cx, |ws, cx| ws.back_start(&view, &what, got, cx));
         }));
     }
 
@@ -128,6 +147,7 @@ impl Workspace {
         &mut self,
         view: &gpui::WeakEntity<TerminalView>,
         what: &Bring,
+        got: Result<Vec<std::net::TcpListener>, back::Taken>,
         cx: &mut Context<Self>,
     ) {
         let Some(view) = view.upgrade() else {
@@ -142,7 +162,7 @@ impl Workspace {
         let Some(way) = self.back_way(&view, &what.wait, cx) else {
             return say(tr!("The connection to this host has ended.").into(), cx);
         };
-        let listeners = match back::listen(what.wait.host, port) {
+        let listeners = match got {
             Ok(l) => l,
             Err(back::Taken::InUse) => {
                 return say(
@@ -317,7 +337,7 @@ impl Workspace {
 
 fn nobody(port: u16, host: &str) -> String {
     tr!(
-        "Nothing answers on port {port} of {host}. If the command runs on a computer you went on to from there, MyXterm can't reach it.",
+        "Nothing answers on port {port} of {host}. If the command runs in a container or on a computer you went on to from there, MyXterm can't reach it.",
         port = port,
         host = host
     )

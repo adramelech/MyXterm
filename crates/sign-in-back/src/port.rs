@@ -202,6 +202,18 @@ mod tests {
     }
 
     /// The side that closes first keeps the connection for a while, and with it the port.
+    /// On Windows SO_REUSEADDR takes a port from a program that has it, unless that one asked to be alone.
+    #[cfg(windows)]
+    #[test]
+    fn nobody_else_gets_the_port_beside_it() {
+        let port = free();
+        let _l = listen(Host::V4, port).expect("free");
+        let s = Socket::new(Domain::IPV4, Type::STREAM, None).expect("socket");
+        s.set_reuse_address(true).expect("set");
+        let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+        assert!(s.bind(&addr.into()).is_err());
+    }
+
     #[test]
     fn a_port_is_free_again_after_it_was_used() {
         let port = free();

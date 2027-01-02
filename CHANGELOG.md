@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Links on screen… lists plain web addresses too**, not only links that the program marked; an address that the terminal wrapped over several rows opens whole.
 - **A sign-in in the browser for a command on the server (SSH-113)**: ⌘-click (Ctrl-click) the link that the command prints, and the card offers to bring the answer back: one port of this computer leads to the same port of the server, over the tab's own connection. It opens only with that press, takes connections from this computer only, and closes after the sign-in, with **Stop**, with the tab, the lock or sleep, and after five minutes at the latest.
 - **One sign-in for a whole folder (SESS-002)**: right-click a folder > **Sign-in for this folder…** and choose a saved login, or keys and the SSH agent, and whether to become root. Every SSH and RDP session in it without a sign-in of its own uses it, and you change it in one place. Before a password goes to a host for the first time, MyXterm shows the host, the port, the user and the way there and asks; PROD is never included by itself, nor is a session that leads to a PROD session's host. The session window says "From folder …" and has **Use the folder's**. [Guide](docs/user/FOLDER_SIGN_IN.md).
 - **Login for new sessions (SESS-002)**: Settings > Hosts has a saved login that new SSH and RDP sessions start with in the session window.

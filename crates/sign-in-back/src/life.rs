@@ -76,10 +76,10 @@ impl Life {
 
     /// Whether it is over. `busy`: a browser's request is on its way.
     pub fn over(&self, now: Instant, wall: SystemTime, busy: bool) -> Option<End> {
-        // A clock that was set back counts as over, too: nobody knows how long it was.
+        // A clock that was set back by a little is no reason: the steady one goes on. Sleep only moves it forward.
         let by_wall = wall.duration_since(self.wall);
         if now.duration_since(self.since) >= self.limits.most
-            || by_wall.map_or(true, |d| d >= self.limits.most)
+            || by_wall.is_ok_and(|d| d >= self.limits.most)
         {
             return Some(End::Time);
         }
@@ -126,7 +126,14 @@ mod tests {
         let (l, t, w) = life(true);
         // An hour under a closed lid: the steady clock stood still.
         assert_eq!(l.over(t + S, w + S * 3600, false), Some(End::Time));
-        assert_eq!(l.over(t + S, w - S * 3600, false), Some(End::Time));
+    }
+
+    #[test]
+    fn a_clock_that_is_set_right_ends_nothing() {
+        let (l, t, w) = life(true);
+        let back = w - Duration::from_millis(20);
+        assert_eq!(l.over(t + S, back, false), None);
+        assert_eq!(l.over(t + S * 300, back, false), Some(End::Time));
     }
 
     #[test]
