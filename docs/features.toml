@@ -4138,11 +4138,11 @@ id = "SSH-113"
 name = "Bring a sign-in in the browser back to a command on the server (aws sso login and the like)"
 area = "ssh"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "docs/research 2026-12-25 (Oryxis)"
-notes = "A one-time forward of the port that the command waits on, offered, never set up without a press."
+notes = "crates/sign-in-back (which link, one loopback port, its end), crates/sshterm/src/back.rs (streams on the tab's own connection, both engines), the card of a link and a plate in the pane. Tried against a test server and OpenSSH's sshd, not with the real aws, gcloud or az, and not by hand on Windows or Linux."
 acceptance = '''
 1. When a program on the host waits for a browser on a local port, MyXterm offers to forward that port and closes it afterwards. [all]
 '''

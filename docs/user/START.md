@@ -28,6 +28,7 @@ tells you: [SSH host keys](HOST_KEYS.md).
 - Drag a tab out of the window and it gets a window of its own; drag it back when you like. Nothing reconnects. In a
   maximized window drop it on **New window** at the right end of the tabs.
 - Several tabs at once: [tiles](TILES.md) put them side by side, and make tabs of them again.
+- A command on the server wants a sign-in in the browser: [bring it back to the command](BROWSER_SIGN_IN_BACK.md).
 - Links such as `ssh://web.example` in a browser [can open MyXterm](OPEN_LINKS.md).
 - Files of an SSH host: the Files panel at the right side of its tab. Drag files in, or
   [paste them into the terminal](PASTE_FILES.md).
