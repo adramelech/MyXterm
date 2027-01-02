@@ -22,13 +22,11 @@ function Run([string[]] $a) {
     Say 'NOT FINISHED after 90 seconds. Programs that run:'
     Get-CimInstance Win32_Process | Where-Object Name -in 'msiexec.exe', 'winget.exe', 'consent.exe', 'myxterm.exe' | ForEach-Object { Say "  $($_.Name): $($_.CommandLine)" }
     Get-Process | Where-Object MainWindowTitle | ForEach-Object { Say "  window: $($_.ProcessName): $($_.MainWindowTitle)" }
-    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-    $ids = (Get-Process winget -ErrorAction SilentlyContinue).Id
-    foreach ($w in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition)) {
-      if ($w.Current.ProcessId -notin $ids) { continue }
-      Say "  dialog: $($w.Current.Name) [$($w.Current.ClassName)]"
-      foreach ($e in $w.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) { Say "    $($e.Current.ControlType.ProgrammaticName): $($e.Current.Name)" }
-    }
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $pic = New-Object Drawing.Bitmap $r.Width, $r.Height
+    [Drawing.Graphics]::FromImage($pic).CopyFromScreen($r.Location, [Drawing.Point]::Empty, $r.Size)
+    $pic.Save((Join-Path $env:RUNNER_TEMP 'screen.png'))
     Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir", $env:TEMP -Filter *.log -ErrorAction SilentlyContinue |
       Sort-Object LastWriteTime | Select-Object -Last 2 | ForEach-Object { Say $_.Name; Get-Content $_.FullName -Tail 25 | ForEach-Object { Write-Output $_ } }
     Get-Process msiexec, winget -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -65,6 +63,13 @@ function State([string] $when) {
 Say "# $Scenario, new package: $New"
 Say "winget $(winget.exe --version)"
 Run (@('settings', '--enable', 'LocalManifestFiles'))
+
+if ($Scenario -eq 'plain') {
+  Run (@('install', '--manifest', "$here\$New") + $agree)
+  Get-Content "$env:LOCALAPPDATA\Temp\WinGet\*\*.msi:Zone.Identifier" -ErrorAction SilentlyContinue
+  State 'after a plain winget install of the .msi'
+  exit 0
+}
 
 # A source of our own on this computer: the public one doesn't offer MyXterm yet, and its package is to change.
 $tmp = $env:RUNNER_TEMP
