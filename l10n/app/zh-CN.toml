@@ -8817,6 +8817,11 @@ src = "Cancel restore"
 tgt = "取消还原"
 draft = "machine"
 
+[msg.3cc10d8e87b007ac]
+src = "Ctrl+Alt+Backspace takes control back, too."
+tgt = "按 Ctrl+Alt+Backspace 也可以收回控制权。"
+draft = "machine"
+
 [msg.3cc272a77145159d]
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 tgt = "终端类型：只能包含字母、数字和 . _ + -，最长 64 个字符，以字母或数字开头"

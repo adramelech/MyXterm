@@ -17,6 +17,9 @@ const HIGH: f32 = 176.0;
 /// The question at the door has one line more: which program it comes from.
 const DOOR: f32 = HIGH + 44.0;
 
+/// Each line below the first one in the low bar.
+const LINE: f32 = 20.0;
+
 /// A press sooner than this after a question came was meant for something else.
 const FRESH: Duration = Duration::from_millis(500);
 
@@ -242,6 +245,11 @@ impl ShareBar {
     }
 }
 
+/// The key that takes control back without the mouse. The helper looks for it, and only on Windows so far.
+pub(crate) fn key_back() -> Option<&'static str> {
+    cfg!(windows).then(|| tr!(safety, "Ctrl+Alt+Backspace takes control back, too."))
+}
+
 /// Another program's word, not ours.
 pub(crate) fn quoted(name: &str) -> String {
     format!("\u{201c}{name}\u{201d}")
@@ -254,20 +262,21 @@ impl Render for ShareBar {
             (self.about, self.since) = (about, Instant::now());
         }
         let card = matches!(about, About::Knock(_) | About::Giving(_));
+        let soon = self.share.read(cx).soon() && !card;
+        let control = matches!(about, About::Control(_));
+        let key = key_back().filter(|_| control || matches!(about, About::Giving(_)));
         let high = match about {
             About::Knock(_) => DOOR,
-            About::Giving(_) => HIGH,
-            _ => LOW,
+            About::Giving(_) => HIGH + key.map_or(0.0, |_| LINE),
+            _ => LOW + LINE * f32::from(u8::from(soon) + u8::from(key.is_some())),
         };
         self.fit(high, window, cx);
         let (col, text) = self.text(about, cx);
         let prod = self.share.read(cx).prod_open();
-        let soon = self.share.read(cx).soon();
         let door = self.share.read(cx).sharing().knocking().first();
         let program = door
             .and_then(|g| g.program.as_ref())
             .map(|p| p.name().to_string());
-        let control = matches!(about, About::Control(_));
         div()
             .size_full()
             .overflow_hidden()
@@ -313,7 +322,13 @@ impl Render for ShareBar {
                         }))
                         .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(safety, "Never share your screen with somebody who called you or wrote to you out of the blue.")))
                     })
-                    .when(soon && !card, |d| {
+                    .children(key.map(|k| {
+                        div()
+                            .text_size(px(size::UI_SECONDARY))
+                            .text_color(c(color::TEXT_SECONDARY))
+                            .child(k)
+                    }))
+                    .when(soon, |d| {
                         d.child(div().text_size(px(size::UI_SECONDARY)).text_color(c(color::TEXT_SECONDARY)).child(tr!("Sharing ends in 5 minutes.")))
                     }),
             )

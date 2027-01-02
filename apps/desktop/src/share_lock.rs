@@ -167,7 +167,8 @@ pub(crate) fn frame() -> Option<gpui::Div> {
                     .font_family(theme::UI_FONT)
                     .text_size(px(size::UI_TEXT))
                     .text_color(c(color::TEXT))
-                    .child(tr!(safety, "A guest controls this computer. MyXterm takes no input until you press Take back in the bar at the top of the screen.")),
+                    .child(tr!(safety, "A guest controls this computer. MyXterm takes no input until you press Take back in the bar at the top of the screen."))
+                    .children(crate::share_bar::key_back().map(|k| div().pt_2().child(k))),
             ),
     }))
 }

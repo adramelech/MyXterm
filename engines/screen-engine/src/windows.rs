@@ -8,7 +8,7 @@ use myxterm_screen::win::{self, Screen, WinDesk};
 use myxterm_screen::{Hand, Monitor, Source};
 use myxterm_screen_share::pipe::Ours;
 
-use crate::system::System;
+use crate::system::{System, Wake};
 
 #[derive(Default)]
 pub struct Windows {
@@ -24,8 +24,9 @@ impl System for Windows {
         Box::new(Screen::new(monitor.clone()))
     }
 
-    fn hand(&self, monitor: &Monitor) -> Box<dyn Hand> {
-        Box::new(Rules::new(WinDesk::new(self.ours.clone()), monitor.clone()))
+    fn hand(&self, monitor: &Monitor, wake: Wake) -> Option<Box<dyn Hand>> {
+        let desk = WinDesk::for_guest(self.ours.clone(), wake)?;
+        Some(Box::new(Rules::new(desk, monitor.clone())))
     }
 
     fn ours(&self, ours: Ours) {

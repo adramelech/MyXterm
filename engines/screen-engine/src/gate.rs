@@ -6,6 +6,9 @@
 //!   input is dropped, after [`GONE`] the run ends. So a hung app doesn't leave a guest at the keyboard.
 //! - What is held down is let go when control is taken back, when the guest leaves, when it is silent for [`SILENT`]
 //!   and when the picture turns grey. The app has the list of it ([`Gate::held_news`]) in case this process dies.
+//! - The person at the computer comes first ([`myxterm_screen::person`]): a press or a move of the person's empties the
+//!   guest's hands, and what the guest still holds counts again only when it was let go and pressed anew. The key that takes
+//!   control back works in here, without the app.
 //! - Control is lost for good when the picture was grey for [`GREY`]: whoever comes back to the computer decides anew.
 //!
 //! There is no clock in here: every call says what time it is.
@@ -32,6 +35,8 @@ pub enum Dropped {
     NoControl,
     /// The picture is grey.
     Grey,
+    /// The person at the computer uses mouse or keyboard, or did when this was pressed.
+    Person,
     TooMany,
 }
 
@@ -56,7 +61,12 @@ struct Control<H> {
     /// Buttons as the guest has them, and those of them that were too many: they stay up until they are let go.
     buttons: u8,
     refused: u8,
+    /// Keys as the guest has them; `true`: not pressed here, or let go by the person's doing.
+    syms: Vec<(u32, bool)>,
 }
+
+/// More keys than one guest holds.
+const MAX_SYMS: usize = 32;
 
 impl<H> Control<H> {
     fn count(&mut self, now: Instant) {
@@ -112,16 +122,19 @@ impl<H: Hand> Gate<H> {
     }
 
     /// Gives control to `guest`, and takes it from whoever had it. `make` builds the hand; it isn't called while the
-    /// picture is grey. Whether the guest has control now.
-    pub fn give(&mut self, guest: u64, now: Instant, make: impl FnOnce() -> H) -> bool {
+    /// picture is grey, and it can say no. Whether the guest has control now.
+    pub fn give(&mut self, guest: u64, now: Instant, make: impl FnOnce() -> Option<H>) -> bool {
         self.pass(now);
         self.take_back();
         if self.grey() {
             return false;
         }
+        let Some(hand) = make() else {
+            return false;
+        };
         self.control = Some(Control {
             guest,
-            hand: make(),
+            hand,
             heard: now,
             second: now,
             presses: 0,
@@ -129,6 +142,7 @@ impl<H: Hand> Gate<H> {
             moves: 0,
             buttons: 0,
             refused: 0,
+            syms: Vec::new(),
         });
         true
     }
@@ -156,7 +170,22 @@ impl<H: Hand> Gate<H> {
     }
 
     pub fn key(&mut self, guest: u64, sym: u32, down: bool, now: Instant) -> Result<Hit, Dropped> {
-        let c = self.open(guest, now)?;
+        let open = self.open(guest, now);
+        if let Some(c) = self.control.as_mut().filter(|c| c.guest == guest) {
+            let at = c.syms.iter().position(|(s, _)| *s == sym);
+            match (at, down) {
+                // A repeat.
+                (Some(i), true) if c.syms[i].1 => return Err(Dropped::Person),
+                (Some(_), true) => {}
+                (Some(i), false) => {
+                    c.syms.remove(i);
+                }
+                (None, true) if c.syms.len() < MAX_SYMS => c.syms.push((sym, open.is_err())),
+                (None, _) => {}
+            }
+        }
+        open?;
+        let c = self.control.as_mut().ok_or(Dropped::NoControl)?;
         if down {
             c.count(now);
             if c.presses >= MAX_KEYS_PER_SECOND {
@@ -175,7 +204,14 @@ impl<H: Hand> Gate<H> {
         buttons: u8,
         now: Instant,
     ) -> Result<Hit, Dropped> {
-        let c = self.open(guest, now)?;
+        let open = self.open(guest, now);
+        if open.is_err()
+            && let Some(c) = self.control.as_mut().filter(|c| c.guest == guest)
+        {
+            (c.refused, c.buttons) = (buttons, buttons);
+        }
+        open?;
+        let c = self.control.as_mut().ok_or(Dropped::NoControl)?;
         c.count(now);
         let pressed = buttons & !c.buttons;
         let changed = buttons != c.buttons;
@@ -202,6 +238,7 @@ impl<H: Hand> Gate<H> {
 
     /// To be called at [`Gate::next`] at the latest.
     pub fn pass(&mut self, now: Instant) -> Passed {
+        self.person();
         self.shade(now);
         let mut passed = Passed {
             end: now.saturating_duration_since(self.beat) >= GONE,
@@ -219,6 +256,23 @@ impl<H: Hand> Gate<H> {
             c.hand.release_all();
         }
         passed
+    }
+
+    /// What the person at the computer did. Whether the guest's input is dropped because of it.
+    fn person(&mut self) -> bool {
+        let Some(c) = &mut self.control else {
+            return false;
+        };
+        let p = c.hand.person();
+        if p.came || p.back {
+            c.hand.forget();
+            c.refused = c.buttons;
+            c.syms.iter_mut().for_each(|s| s.1 = true);
+        }
+        if p.back {
+            self.take_back();
+        }
+        p.busy
     }
 
     /// When time changes something next, if nothing happens before.
@@ -255,15 +309,16 @@ impl<H: Hand> Gate<H> {
         Some(held)
     }
 
-    fn open(&mut self, guest: u64, now: Instant) -> Result<&mut Control<H>, Dropped> {
+    fn open(&mut self, guest: u64, now: Instant) -> Result<(), Dropped> {
         self.pass(now);
-        let grey = self.grey();
+        let (grey, busy) = (self.grey(), self.person());
         match &mut self.control {
             Some(c) if c.guest == guest => {
                 c.heard = now;
-                match grey {
-                    true => Err(Dropped::Grey),
-                    false => Ok(c),
+                match (grey, busy) {
+                    (true, _) => Err(Dropped::Grey),
+                    (_, true) => Err(Dropped::Person),
+                    _ => Ok(()),
                 }
             }
             _ => Err(Dropped::NoControl),

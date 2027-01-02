@@ -12,8 +12,9 @@ pub trait System: Send + Sync {
     fn monitors(&self) -> Vec<Monitor>;
     /// Called on the thread that will look.
     fn source(&self, monitor: &Monitor) -> Box<dyn Source>;
-    /// Called only when the app gives control, on the thread that will use it.
-    fn hand(&self, monitor: &Monitor) -> Box<dyn Hand>;
+    /// Called only when the app gives control, on the thread that will use it. `wake`: the person at the computer did
+    /// something, ask the hand. `None`: nobody could look out for the person, so nobody gets control.
+    fn hand(&self, monitor: &Monitor, wake: Wake) -> Option<Box<dyn Hand>>;
     /// MyXterm's own processes and windows, which no event may reach.
     fn ours(&self, ours: Ours);
     /// The name of the program on this computer that has this end of a connection, which was there `then`.
@@ -27,3 +28,5 @@ pub trait System: Send + Sync {
 }
 
 pub type Sys = Arc<dyn System>;
+/// Called on any thread; never waits.
+pub type Wake = Box<dyn Fn() + Send + Sync>;

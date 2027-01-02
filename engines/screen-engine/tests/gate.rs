@@ -7,6 +7,7 @@ use myxterm_keysym::named;
 use myxterm_screen::fake::{Did, FakeDesk};
 use myxterm_screen::input::{Button, Held, Rules};
 use myxterm_screen::keys::Stroke;
+use myxterm_screen::person::Person;
 use myxterm_screen::{Hit, Monitor};
 use myxterm_screen_engine::gate::{
     Dropped, Gate, MAX_CLICKS_PER_SECOND, MAX_KEYS_PER_SECOND, MAX_MOVES_PER_SECOND,
@@ -56,7 +57,7 @@ impl Test {
                 height: 600,
                 first: true,
             };
-            Rules::new(desk, monitor)
+            Some(Rules::new(desk, monitor))
         })
     }
 
@@ -287,4 +288,54 @@ fn a_no_counts() {
         noes.no(IpAddr::from([198, 51, 100, n]));
     }
     assert!(!noes.may_ask(ip("192.0.2.1")));
+}
+
+/// Hand test row 1. The person's press let go of everything; what the guest still holds down begins nothing anew.
+#[test]
+fn the_person_comes_first() {
+    let mut t = Test::new();
+    assert!(t.give(7, 0.0));
+    let at = (5, 5);
+    let point = |t: &mut Test, buttons, s: f64| t.gate.pointer(7, at, buttons, t.start + secs(s));
+    assert_eq!(point(&mut t, 1, 0.1), Ok(Hit::Done));
+    assert_eq!(t.key(7, true, 0.1), Ok(Hit::Done));
+    t.desk.did();
+    t.desk.desktop().person = Person {
+        came: true,
+        busy: true,
+        back: false,
+    };
+    // Heard by the wake alone.
+    t.gate.pass(t.start + secs(0.2));
+    assert!(t.gate.held_news().is_none_or(|h| h.is_empty()));
+    for s in [0.3, 0.4] {
+        assert_eq!(point(&mut t, 1, s), Err(Dropped::Person));
+        assert_eq!(point(&mut t, 1 | 4, s), Err(Dropped::Person));
+        assert_eq!(t.key(7, true, s), Err(Dropped::Person));
+    }
+    assert!(t.desk.did().is_empty(), "the fence let go already");
+    t.desk.desktop().person = Person::default();
+    assert!(t.gate.in_control() == Some(7), "the guest goes on");
+    // Still held since before: no press.
+    assert_eq!(point(&mut t, 1 | 4, 1.5), Ok(Hit::Done));
+    assert_eq!(t.key(7, true, 1.5), Err(Dropped::Person));
+    assert_eq!(t.desk.did(), [Did::Move(5, 5)]);
+    assert_eq!(t.key(7, false, 1.6), Ok(Hit::Done));
+    assert_eq!(t.key(7, true, 1.6), Ok(Hit::Done));
+    assert_eq!(point(&mut t, 0, 1.6), Ok(Hit::Done));
+    assert_eq!(point(&mut t, 1, 1.6), Ok(Hit::Done));
+    assert!(t.desk.did().contains(&Did::Button(Button::Left, true)));
+}
+
+#[test]
+fn the_key_takes_back_without_the_app() {
+    let mut t = Test::new();
+    assert!(t.give(7, 0.0));
+    t.key(7, true, 0.1).unwrap();
+    t.desk.did();
+    t.desk.desktop().person.back = true;
+    t.gate.pass(t.start + secs(0.2));
+    assert_eq!(t.gate.in_control(), None);
+    assert!(t.desk.did().is_empty(), "the fence let go already");
+    assert_eq!(t.key(7, true, 0.3), Err(Dropped::NoControl));
 }

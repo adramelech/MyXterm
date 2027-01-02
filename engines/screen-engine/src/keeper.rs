@@ -62,6 +62,8 @@ pub enum Word {
     NoScreen,
     /// The password is worth nothing any more.
     Used,
+    /// The person at the computer did something: the gate asks the hand.
+    Person,
     Door(servers::Event),
     /// The app closed the pipe, wrote nonsense, or is gone.
     AppGone,
@@ -111,6 +113,8 @@ struct Known {
 struct Keeper {
     system: Sys,
     events: SyncSender<Event>,
+    /// Its own ear, for the hand.
+    to: SyncSender<Word>,
     common: Arc<Common>,
     gate: Gate<Box<dyn Hand>>,
     capture: Capture,
@@ -234,6 +238,7 @@ fn start(
     Ok(Some(Keeper {
         system: Arc::clone(system),
         events: events.clone(),
+        to: to.clone(),
         common,
         gate: Gate::new(Instant::now()),
         capture,
@@ -361,6 +366,8 @@ impl Keeper {
             Word::NoScreen => return Err(End::NoScreen),
             Word::AppGone => return Err(End::NoApp),
             Word::Used => return say(&self.events, Event::Used),
+            // `settle` asks.
+            Word::Person => {}
             Word::Door(e) => return self.door(e),
         }
         Ok(())
@@ -379,8 +386,10 @@ impl Keeper {
             }
             Command::Control(Some(guest)) => {
                 let there = self.known.get(&guest).is_some_and(|k| k.stay.is_some());
-                let (system, monitor) = (&self.system, &self.monitor);
-                if !there || !self.gate.give(guest, now, || system.hand(monitor)) {
+                let (system, monitor, to) = (&self.system, &self.monitor, self.to.clone());
+                // Full: there are words enough, and each of them asks the hand.
+                let wake = Box::new(move || drop(to.try_send(Word::Person)));
+                if !there || !self.gate.give(guest, now, || system.hand(monitor, wake)) {
                     // The app believes that this guest has control now. If another one had it, `settle` says so.
                     self.gate.take_back();
                     if self.had.is_none() {

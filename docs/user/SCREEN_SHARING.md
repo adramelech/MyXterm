@@ -19,6 +19,7 @@ Never share your screen with somebody who called you or wrote to you out of the 
 3. When somebody connects with it, a bar at the top of your screen asks you. **Only look** lets the guest in, **No**
    doesn't. Without your answer nobody sees anything.
 4. **Give control...** lets the guest use mouse and keyboard. **Take back** ends that at once, **End** ends everything.
+   On Windows **Ctrl+Alt+Backspace** takes control back, too, without the mouse.
 
 Each password is for one guest. For the next guest press **New password**.
 
@@ -74,6 +75,15 @@ screen that you didn't think of.
   stays grey until the program there has drawn it again.
 - A guest with control can do everything you can do on this computer. That includes saved passwords in other programs and
   every server you can reach.
+- **On Windows you come first.** When you press a key or a button, or move the mouse, everything the guest holds down is let
+  go, and the guest's mouse and keys do nothing until you have been still for a second. A key the guest still holds then
+  must be pressed anew. On Linux it is not so yet: there a guest who holds a mouse button can keep **Take back** from being
+  pressed.
+- For this, MyXterm's helper sees your keys while a guest has control, and only then. It looks for Ctrl+Alt+Backspace and
+  keeps nothing.
+- Keys that another program sends for you (a program that remaps keys) don't count as yours. Clicks do, also those of the
+  on-screen keyboard. While the window in front belongs to a program with administrator rights, Windows shows MyXterm none
+  of your input; the guest can't use such a window, and Ctrl+Alt+Backspace works there, too.
 - While a guest has control, MyXterm takes no input, starts nothing, and refuses AI agents.
 - A file dialog that was open while a guest had control counts as closed: what was chosen there is not used.
 - After a guest had control, treat the computer as one that somebody else has used.

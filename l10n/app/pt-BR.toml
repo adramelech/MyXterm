@@ -9003,6 +9003,11 @@ src = "Cancel restore"
 tgt = "Cancelar restauração"
 draft = "machine"
 
+[msg.3cc10d8e87b007ac]
+src = "Ctrl+Alt+Backspace takes control back, too."
+tgt = "Ctrl+Alt+Backspace também retoma o controle."
+draft = "machine"
+
 [msg.3cc272a77145159d]
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 tgt = "tipo de terminal: somente letras, dígitos e . _ + -, até 64, começando com uma letra ou um dígito"

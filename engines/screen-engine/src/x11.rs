@@ -8,7 +8,7 @@ use myxterm_screen::x11::{self, Screen, Seat, XDesk};
 use myxterm_screen::{Hand, Monitor, Source, linux};
 use myxterm_screen_share::pipe::Ours;
 
-use crate::system::System;
+use crate::system::{System, Wake};
 
 pub struct X11 {
     seat: Seat,
@@ -32,8 +32,10 @@ impl System for X11 {
         Box::new(Screen::new(monitor.clone(), self.seat.clone()))
     }
 
-    fn hand(&self, monitor: &Monitor) -> Box<dyn Hand> {
-        Box::new(Rules::new(XDesk::new(self.seat.clone()), monitor.clone()))
+    /// Nobody looks out for the person here yet: no package for Linux has this helper.
+    fn hand(&self, monitor: &Monitor, _: Wake) -> Option<Box<dyn Hand>> {
+        let desk = XDesk::new(self.seat.clone());
+        Some(Box::new(Rules::new(desk, monitor.clone())))
     }
 
     fn ours(&self, ours: Ours) {

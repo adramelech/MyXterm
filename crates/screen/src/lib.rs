@@ -7,7 +7,9 @@
 //! - [`fake`]: a screen and a hand for tests.
 //! - [`shape`]: Windows' pointer pictures.
 //! - `who`: which program is at the other end of a connection.
-//! - `win`: Windows. The only file with unsafe code.
+//! - [`person`]: the person at the computer comes before the guest. `win_person` sees the person's input on Windows; X11 has
+//!   nothing of the kind yet.
+//! - `win`: Windows. With `win_person` the only files with unsafe code.
 //! - `x11`: Linux with an X server, with `evdev` (its keyboard), `linger` (what stays grey) and `session` (logind). `linux`: processes.
 //!
 //! Nothing here knows a guest, a socket or a permission: who may do what is decided by the caller.
@@ -23,6 +25,7 @@ pub mod keys;
 mod linger;
 #[cfg(target_os = "linux")]
 pub mod linux;
+pub mod person;
 #[cfg(any(target_os = "linux", test))]
 mod session;
 pub mod shape;
@@ -31,6 +34,9 @@ mod who;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub mod win;
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod win_person;
 #[cfg(target_os = "linux")]
 pub mod x11;
 
@@ -163,6 +169,8 @@ pub enum Hit {
     NoSuchKey,
     /// Lock screen, question of the system, another session.
     Away,
+    /// Nobody would see it if the person at the computer pressed something now: nothing may be held down.
+    Unwatched,
     /// The system refused.
     Failed,
 }
@@ -177,6 +185,12 @@ pub trait Hand {
     fn release_all(&mut self);
     /// What is down now, for whoever must let it go if this process can't.
     fn held(&self) -> input::Held;
+    /// What the person at the computer did since the last question.
+    fn person(&mut self) -> person::Person {
+        person::Person::default()
+    }
+    /// Everything was let go already, before the person's own press: nothing more is done about it.
+    fn forget(&mut self) {}
 }
 
 impl<H: Hand + ?Sized> Hand for Box<H> {
@@ -194,6 +208,14 @@ impl<H: Hand + ?Sized> Hand for Box<H> {
 
     fn held(&self) -> input::Held {
         (**self).held()
+    }
+
+    fn person(&mut self) -> person::Person {
+        (**self).person()
+    }
+
+    fn forget(&mut self) {
+        (**self).forget();
     }
 }
 

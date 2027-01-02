@@ -7,6 +7,7 @@ use myxterm_picture::{Move, Pointer, Rect, View};
 
 use crate::input::{Button, Desk, Meets};
 use crate::keys::{Layout, Stroke};
+use crate::person::Person;
 use crate::{Away, Picture, Source};
 
 #[derive(Default)]
@@ -149,6 +150,10 @@ pub struct Desktop {
     /// Letters and where they lie: the key and what it needs held.
     pub layout: Vec<(char, u8, u8)>,
     pub caps_lock: bool,
+    /// What the person did. `came` is said once.
+    pub person: Person,
+    /// So many presses are still seen; `None`: all.
+    pub seen: Option<u32>,
 }
 
 impl FakeDesk {
@@ -230,5 +235,23 @@ impl Desk for FakeDesk {
     fn wheel(&mut self, right: i8, down: i8) -> bool {
         self.desktop().did.push(Did::Wheel(right, down));
         true
+    }
+
+    fn watched(&mut self) -> bool {
+        match &mut self.desktop().seen {
+            None => true,
+            Some(0) => false,
+            Some(n) => {
+                *n -= 1;
+                true
+            }
+        }
+    }
+
+    fn person(&mut self) -> Person {
+        let mut d = self.desktop();
+        let now = d.person;
+        d.person.came = false;
+        now
     }
 }

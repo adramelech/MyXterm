@@ -22,7 +22,7 @@ use myxterm_screen::keys::Stroke;
 use myxterm_screen::{Away as Gone, Hand, Monitor, Source};
 use myxterm_screen_engine::door::WRONG;
 use myxterm_screen_engine::keeper::{self, App, Back, EVENTS, WORDS, Word};
-use myxterm_screen_engine::system::{Sys, System};
+use myxterm_screen_engine::system::{Sys, System, Wake};
 use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, Ours, Password, VERSION};
 use myxterm_screen_share::plan::{Plan, USUAL, Way};
 
@@ -41,6 +41,7 @@ struct Fakes {
     /// Whose program was asked for.
     asked: Mutex<Vec<SocketAddr>>,
     lock_unknown: AtomicBool,
+    wake: Mutex<Option<Wake>>,
 }
 
 impl System for Fakes {
@@ -52,9 +53,10 @@ impl System for Fakes {
         self.sources.fetch_add(1, Ordering::SeqCst);
         Box::new(self.stage.source())
     }
-    fn hand(&self, m: &Monitor) -> Box<dyn Hand> {
+    fn hand(&self, m: &Monitor, wake: Wake) -> Option<Box<dyn Hand>> {
         self.hands.fetch_add(1, Ordering::SeqCst);
-        Box::new(Rules::new(self.desk.clone(), m.clone()))
+        *self.wake.lock().unwrap() = Some(wake);
+        Some(Box::new(Rules::new(self.desk.clone(), m.clone())))
     }
     fn ours(&self, _: Ours) {}
     fn knows_lock(&self) -> bool {
@@ -126,6 +128,7 @@ impl Helper {
             released: Mutex::default(),
             asked: Mutex::default(),
             lock_unknown: AtomicBool::new(false),
+            wake: Mutex::default(),
         });
         let (to, words) = sync_channel(WORDS);
         let (say, events) = sync_channel(EVENTS);
@@ -599,6 +602,21 @@ fn control_is_taken_back() {
     hold(&h, &mut c);
     h.say(Command::Control(None));
     everything_let_go(&h);
+    assert_eq!(h.hears(), Event::Held(Held::default()));
+    assert_eq!(h.hears(), Event::Closed);
+    c.says(&key_event(true, named::RETURN));
+    h.quiet(0.3);
+    assert!(h.fakes.desk.did().is_empty());
+}
+
+/// The key of the person at the computer: nothing of the app has to work for it.
+#[test]
+fn the_person_takes_back_without_the_app() {
+    let h = Helper::new((64, 64));
+    let (_, mut c) = h.in_control();
+    hold(&h, &mut c);
+    h.fakes.desk.desktop().person.back = true;
+    (h.fakes.wake.lock().unwrap().as_ref().unwrap())();
     assert_eq!(h.hears(), Event::Held(Held::default()));
     assert_eq!(h.hears(), Event::Closed);
     c.says(&key_event(true, named::RETURN));
