@@ -1144,6 +1144,11 @@ src = "Mark and flash"
 tgt = "Отметка и рамка"
 draft = "machine"
 
+[msg.075477c828b9e961]
+src = "Only the rows on screen were copied"
+tgt = "Скопированы только строки, видимые на экране"
+draft = "machine"
+
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "NLA предпочтительно"

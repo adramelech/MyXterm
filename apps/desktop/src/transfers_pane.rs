@@ -131,8 +131,8 @@ pub(crate) struct Pane {
     on_arrow: bool,
     /// While the strip is dragged: what is drawn, and what holds once the button comes up.
     drag: Option<Kept>,
-    /// The rows went away: if they had the keyboard, it goes back.
-    closed: bool,
+    /// Whether they were folded in the last frame: the fold is one for all views, and any of them changes it.
+    was_folded: Option<bool>,
     /// The user uploaded files from here: a question about them is shown, also when the list is folded.
     pub uploaded: bool,
     /// The heights of the files above and of the rows when they were drawn last.
@@ -156,7 +156,7 @@ impl Pane {
             press: None,
             on_arrow: false,
             drag: None,
-            closed: false,
+            was_folded: None,
             uploaded: false,
             above: Default::default(),
             shown: Default::default(),
@@ -199,13 +199,11 @@ impl Pane {
 
     fn settle(&mut self, cx: &mut App) {
         if let Some(to) = self.drag.take() {
-            self.closed |= to.folded;
             keep(self.place, to, cx);
         }
     }
 
-    fn fold(&mut self, folded: bool, cx: &mut App) {
-        self.closed |= folded;
+    fn fold(&self, folded: bool, cx: &mut App) {
         let now = kept(self.place, cx);
         keep(self.place, Kept { folded, ..now }, cx);
     }
@@ -243,7 +241,7 @@ pub(crate) fn step<V: Host>(v: &mut V, by: f32, cx: &mut Context<V>) {
 /// "Fold or unfold transfers", and the arrow.
 pub(crate) fn toggle<V: Host>(v: &mut V, cx: &mut Context<V>) {
     let to = !kept(v.pane().place, cx).folded;
-    v.pane_mut().fold(to, cx);
+    v.pane().fold(to, cx);
     cx.notify();
 }
 
@@ -280,10 +278,12 @@ pub(crate) fn sync<V: Host>(v: &mut V, asks: bool, window: &mut Window, cx: &mut
     if asks && std::mem::take(&mut v.pane_mut().uploaded) && v.pane().folded(cx) {
         cx.defer_in(window, |v, _, cx| unfold(v, cx));
     }
-    if std::mem::take(&mut v.pane_mut().closed) {
-        // After this frame, which no longer has them.
-        cx.defer_in(window, |v, window, cx| {
-            if window.focused(cx).is_some_and(|h| !h.is_rendered(window)) {
+    let folded = v.pane().folded(cx);
+    if v.pane_mut().was_folded.replace(folded) == Some(false) && folded {
+        let had = window.focused(cx).is_some();
+        // After this frame, which no longer has them. A link in a row is gone with its focus.
+        cx.defer_in(window, move |v, window, cx| {
+            if had && window.focused(cx).is_none_or(|h| !h.is_rendered(window)) {
                 v.keyboard_back(window, cx);
             }
         });

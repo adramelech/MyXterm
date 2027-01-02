@@ -118,7 +118,12 @@ fn small_child(cx: &mut TestAppContext) {
     let (ws, cx) = hosts_ui_tests::open(cx, 1);
     let size = crate::window_geometry::MIN_SIZE;
     cx.simulate_resize(gpui::size(px(size.0), px(size.1)));
-    for theme in [Theme::Dark, Theme::Light, Theme::HighContrast] {
+    for theme in [
+        Theme::Dark,
+        Theme::Graphite,
+        Theme::Light,
+        Theme::HighContrast,
+    ] {
         set_theme(theme);
         ws.update_in(cx, |ws, window, cx| ws.open_edition(None, window, cx));
         cx.run_until_parked();

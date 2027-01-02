@@ -2192,6 +2192,10 @@ impl Workspace {
             cx.refresh_windows();
         });
         ws._subs.push(sub);
+        let sub = cx.observe_global::<crate::select_text::LeftOut>(|ws, cx| {
+            ws.push_hint(tr!("Only the rows on screen were copied").into(), cx);
+        });
+        ws._subs.push(sub);
         // The update toast's time counts only while the window is active (minimised or in the background: paused).
         // A two-step multi-input include is cleared by any key press in this window, bound to an action or not:
         // keystroke observers run after the key was handled, whatever handled it (Fable A1 review M1).
@@ -19570,6 +19574,10 @@ mod select_text_ui_tests {
             cx.run_until_parked();
         }
         assert_eq!(shown(cx), 0);
+        // What was copied in part is said.
+        cx.update(|_, cx| cx.set_global(crate::select_text::LeftOut));
+        cx.run_until_parked();
+        assert_eq!(shown(cx), 1);
     }
 }
 
