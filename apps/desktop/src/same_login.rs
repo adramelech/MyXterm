@@ -114,10 +114,8 @@ fn choose(
     details: impl Fn(&str) -> Option<Credential>,
     rejected: &dyn Fn(&str) -> bool,
 ) -> Option<SameLogin> {
-    let same = |a: &str, b: &str| match e.kind {
-        Kind::Rdp => a.to_lowercase() == b.to_lowercase(),
-        _ => a == b,
-    };
+    let windows = e.kind == Kind::Rdp;
+    let same = |a: &str, b: &str| a == b || (windows && a.to_lowercase() == b.to_lowercase());
     let host = e.host.trim();
     let mut found: Vec<SameLogin> = Vec::new();
     for (twin, row) in candidates(e, twins, row, rejected) {

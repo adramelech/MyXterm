@@ -3642,7 +3642,7 @@ impl RdpView {
         self.settle_always(&Update::Event(connected), cx);
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub(crate) fn tick_saved_for_test(&mut self) {
         self.use_credential = true;
     }

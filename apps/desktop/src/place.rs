@@ -171,9 +171,10 @@ fn twins_of_all(sessions: &[&Entry], all: &[Entry]) -> Vec<Vec<Twin>> {
     }
     // Coarser than `is_twin`, which decides: sessions apart here are never twins.
     let key = |e: &Entry| {
-        let usual = match e.kind {
-            Kind::Rdp => myxterm_sessions::RDP_PORT,
-            _ => 22,
+        let usual = if e.kind == Kind::Rdp {
+            myxterm_sessions::RDP_PORT
+        } else {
+            22
         };
         let host = e.host.trim().to_ascii_lowercase();
         (host, e.port.unwrap_or(usual))
@@ -249,10 +250,14 @@ fn shared_address(host: &str) -> bool {
 fn is_twin(e: &Entry, t: &Entry) -> bool {
     let user = |e: &Entry| {
         let user = e.user.as_deref().map(str::trim).filter(|u| !u.is_empty());
-        user.map(|u| match e.kind {
-            // Windows' names don't care about capitals.
-            Kind::Rdp => u.to_lowercase(),
-            _ => u.to_string(),
+        // Windows' names don't care about capitals.
+        let windows = e.kind == Kind::Rdp;
+        user.map(|u| {
+            if windows {
+                u.to_lowercase()
+            } else {
+                u.to_string()
+            }
         })
     };
     let (own, other) = (user(e), user(t));

@@ -9944,8 +9944,16 @@ mod tests {
                 self.refused.fetch_add(1, Ordering::Relaxed);
                 return Box::pin(std::future::ready(Err("too many channels".to_string())));
             }
+            // The first command stays until another one came and was refused: on a fast computer they might never meet.
+            let meet = self.one_exec.load(Ordering::Relaxed);
             Box::pin(async move {
                 let _one = one;
+                for _ in 0..500 {
+                    if !meet || self.refused.load(Ordering::Relaxed) > 0 {
+                        break;
+                    }
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
                 let (prog, args) = match argv[0].as_str() {
                     "sh" => ("/bin/sh", &argv[1..]),
                     _ => ("/bin/sh", &argv[..0]),

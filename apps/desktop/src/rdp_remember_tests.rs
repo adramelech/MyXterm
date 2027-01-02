@@ -542,9 +542,10 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         // Nothing is offered on this computer's own address; the SSH card below is given its login.
-        let host = match kind {
-            Kind::Rdp => "192.0.2.1",
-            _ => "127.0.0.1",
+        let host = if kind == Kind::Rdp {
+            "192.0.2.1"
+        } else {
+            "127.0.0.1"
         };
         let login = {
             let mut dir = crate::credentials_view::open_store().expect("credentials");
