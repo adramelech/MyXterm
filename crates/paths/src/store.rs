@@ -166,6 +166,20 @@ pub fn save_checked<E: From<io::Error>>(
     Ok(Fingerprint::of(Some(&bytes)))
 }
 
+/// Writes a file that belongs beside another one (the vault's backup): a link at `path` itself is replaced, never written
+/// through, and the folder's rights stay as they are. `produce` gets what is there under the writers' lock (`None`: nothing,
+/// or a link) and returns what to write, or an error that leaves everything as it is. No `<name>.bak`.
+pub fn save_beside<E: From<io::Error>>(
+    path: &Path,
+    produce: impl FnOnce(Option<Vec<u8>>) -> Result<Vec<u8>, E>,
+) -> Result<(), E> {
+    let _lock = WriteLock::acquire(path)?;
+    let link = std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink());
+    let bytes = produce(if link { None } else { read(path)? })?;
+    write_locked(path, &bytes, false, &mut |_| {})?;
+    Ok(())
+}
+
 /// Creates `dir` (and missing parents) 0700 on Unix; an existing real folder that group or others can read is
 /// narrowed to 0700. A link is used as it is (never chmod'ed through). Errors narrowing are ignored (a folder owned
 /// by someone else, or a file system without modes): the write itself reports what matters.
@@ -873,6 +887,32 @@ mod tests {
         std::fs::remove_file(&p).unwrap();
         let e = read_for_load(&p).unwrap_err();
         assert!(e.to_string().contains("s.toml.bak"), "{e}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_beside_another_replaces_a_planted_link_and_keeps_the_folders_rights() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = tempfile::tempdir().unwrap();
+        std::fs::set_permissions(d.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
+        let (p, victim) = (d.path().join("v.bak"), d.path().join("victim"));
+        std::fs::write(&victim, b"mine").unwrap();
+        std::os::unix::fs::symlink(&victim, &p).unwrap();
+        save_beside::<io::Error>(&p, |there| {
+            assert_eq!(there, None);
+            Ok(b"new".to_vec())
+        })
+        .unwrap();
+        assert_eq!(std::fs::read(&victim).unwrap(), b"mine");
+        assert!(std::fs::symlink_metadata(&p).unwrap().is_file());
+        let r = save_beside::<io::Error>(&p, |there| {
+            assert_eq!(there.as_deref(), Some(&b"new"[..]));
+            Err(ErrorKind::Other.into())
+        });
+        assert!(r.is_err());
+        assert_eq!(std::fs::read(&p).unwrap(), b"new");
+        let mode = std::fs::metadata(d.path()).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o755);
     }
 
     #[test]
