@@ -12,7 +12,8 @@ can be undone. Nothing is sent anywhere. The list is in **Settings › Backups**
 | | The pictures of your own icons (the folder `icons` beside your settings: copy it yourself) |
 
 Known host keys and agent permissions are left out on purpose: an old copy could undo a decision about security. For the
-same reason a restore never turns AI agents on or off.
+same reason a restore never turns AI agents on or off, and leaves out the [root password](BECOME_ROOT.md) chosen in a session:
+choose it again after the restore.
 
 ## When a backup is made
 

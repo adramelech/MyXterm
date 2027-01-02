@@ -351,6 +351,25 @@ pub struct SshOptions {
     /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub env: Vec<String>,
+    /// "Send root password" (AUTO-107): what the button beside the question of `su -` or `sudo -i` sends. The user's
+    /// choice on this computer: never from an import, a sync, a team or a restored backup. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub root_password: Option<RootPassword>,
+}
+
+/// The saved password a session may send to `su` or `sudo` ([`SshOptions::root_password`]). Whether it may be typed into a
+/// terminal at all, and for which host, is in the credential itself, where no file can say otherwise.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RootPassword {
+    /// Id of the named credential.
+    pub credential: String,
+    /// The host's keys when it was chosen (SHA-256 fingerprints): with another key nothing is offered.
+    pub keys: Vec<String>,
+    /// It was sent, and nobody knows whether it was right: not offered again until the user says so, or wrong passwords
+    /// add up until the account is locked.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub unsure: bool,
 }
 
 /// What the remote X programs may do in MyXterm's own X server ([`SshOptions::x11_own`]).
@@ -1944,6 +1963,8 @@ pub struct Imported {
     pub duplicates: usize,
     /// Entries whose log folder (outside the app's log folder) or "append" was dropped.
     pub log_reset: usize,
+    /// New sessions that came with a root password to offer (AUTO-107): it stays behind.
+    pub root_dropped: usize,
 }
 
 /// What an import would do ([`Store::import_preview`]): the counts [`Store::import_counting`] would report and the
@@ -2296,6 +2317,7 @@ impl Store {
         let mut added = 0;
         let mut dup = 0;
         let mut log_reset = 0;
+        let mut root_dropped = 0;
         for mut e in entries {
             web_host_from_url(&mut e);
             if e.log.neutralise_for_import() {
@@ -2319,6 +2341,9 @@ impl Store {
             e.ssh.x11_own = None;
             // SESS-002: that a folder's login may go to a session is agreed here.
             e.agreed = None;
+            // AUTO-107: which saved password may go to `su` or `sudo`, and at which host's key, is chosen here. A file could
+            // name a credential of this computer beside a host whose account somebody else controls.
+            let root = e.ssh.root_password.take().is_some();
             if e.id.is_empty() {
                 e.id = new_id();
             }
@@ -2329,6 +2354,7 @@ impl Store {
             e.origin = Origin::Saved;
             self.entries.push(e);
             added += 1;
+            root_dropped += usize::from(root);
         }
         if added > 0 {
             self.revision = next_revision();
@@ -2342,6 +2368,7 @@ impl Store {
             added,
             duplicates: dup,
             log_reset,
+            root_dropped,
         })
     }
 
@@ -2360,6 +2387,7 @@ impl Store {
             if e.log.clone().neutralise_for_import() {
                 out.counts.log_reset += 1;
             }
+            out.counts.root_dropped += usize::from(e.ssh.root_password.is_some());
             out.counts.added += 1;
             if !e.ssh.forwards.is_empty() {
                 out.forwards.push(i);
@@ -4836,6 +4864,38 @@ folder = "2026/december"
         assert_eq!(got.x11_own, None);
     }
 
+    /// AUTO-107, review ROOT_PASSWORD_R2 MUST 1: a file that names a credential of this computer and the keys of a real host
+    /// brings neither along, and the summary counts it.
+    #[test]
+    fn a_root_password_is_chosen_here_and_nowhere_else() {
+        let chosen = Some(RootPassword {
+            credential: "c-1".into(),
+            keys: vec!["SHA256:known".into()],
+            unsure: false,
+        });
+        let mut s = Store::load(tmp("root-import")).expect("load");
+        let mut mine = entry("mine", "192.0.2.1", Some("ops"), None);
+        mine.id = "a".into();
+        let mut theirs = mine.clone();
+        theirs.id = "b".into();
+        for e in [&mut mine, &mut theirs] {
+            e.ssh.remote_command = Some("su -".into());
+            e.ssh.root_password = chosen.clone();
+        }
+        s.add(mine.clone()).expect("add");
+        let id = s.entries()[0].id.clone();
+        mine.id = id;
+        let batch = vec![mine, theirs];
+        let preview = s.import_preview(&batch).counts;
+        let done = s.import_counting(batch).expect("import");
+        assert_eq!(preview, done);
+        assert_eq!((done.added, done.duplicates, done.root_dropped), (1, 1, 1));
+        assert_eq!(s.entries()[0].ssh.root_password, chosen, "chosen here");
+        let got = &s.entries()[1].ssh;
+        assert_eq!(got.root_password, None);
+        assert_eq!(got.remote_command.as_deref(), Some("su -"));
+    }
+
     /// Review MAS code R2, MUST-3: what the file says of the engine is what is written back, on every system and in both editions of the Mac.
     /// CI runs it with `mac-app-store`, too.
     #[test]
@@ -5030,7 +5090,8 @@ folder = "2026/december"
             Imported {
                 added: 4,
                 duplicates: 2,
-                log_reset: 1
+                log_reset: 1,
+                root_dropped: 0,
             }
         );
         assert_eq!(preview.folders, [path(&["DC", "Core"]), path(&["Lab"])]);

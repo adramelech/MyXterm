@@ -288,6 +288,7 @@ impl myxterm_runon::Secrets for RunSecrets {
             prod,
             exact_scope: false,
             confirmed: false,
+            in_band: false,
         };
         let rel = crate::ssh_tab::release_to(credential, &Default::default(), &to).ok()?;
         // Once the store has answered: that can take as long as its own question to the user.

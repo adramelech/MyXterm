@@ -399,6 +399,7 @@ impl Tab {
             prod: false,
             exact_scope: false,
             confirmed: true,
+            in_band: false,
         };
         let id = seen.remembered.as_deref().expect("stored");
         let release = self.store.release_to(id, &to).expect("release");

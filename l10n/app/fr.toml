@@ -1305,6 +1305,11 @@ src = "The file channel is closed. Nothing was uploaded."
 tgt = "Le canal de fichiers est fermé. Rien n’a été envoyé."
 draft = "machine"
 
+[msg.0850c902c67d366f]
+src = "MyXterm shows a button beside the password question of this session. It types “{label}” into the terminal of {host}, once for each press and never by itself. Whoever controls your account on that server can imitate the question and gets the password, just as when you type it. Allow it for this password?"
+tgt = "MyXterm affiche un bouton à côté de la demande de mot de passe de cette session. Il saisit « {label} » dans le terminal de {host}, une fois par pression et jamais de lui-même. Quiconque contrôle votre compte sur ce serveur peut imiter la demande et obtient le mot de passe, comme lorsque vous le saisissez. L’autoriser pour ce mot de passe ?"
+draft = "machine"
+
 [msg.0854de1aa0c88477]
 src = "The text is too long to type ({n} characters, the limit is {max}). Send it as a file."
 tgt = "Le texte est trop long à taper ({n} caractères, la limite est {max}). Envoyez-le comme fichier."
@@ -1569,6 +1574,11 @@ draft = "machine"
 [msg.09f13e1c1396eeeb]
 src = "Show the file"
 tgt = "Afficher le fichier"
+draft = "machine"
+
+[msg.0a04b5c2910e321c]
+src = "PROD: send the root password to {host}?"
+tgt = "PROD : envoyer le mot de passe root à {host} ?"
 draft = "machine"
 
 [msg.0a080bd571b3112e]
@@ -3925,6 +3935,11 @@ src = "Both"
 tgt = "Les deux"
 draft = "machine"
 
+[msg.1b050b303e1ef1a4]
+src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. Works with both SSH engines."
+tgt = "S’exécute à la place du shell de connexion : quitter root termine donc la session. su demande le mot de passe root, sudo le vôtre, dans l’onglet : saisissez-le là. Fonctionne avec les deux moteurs SSH."
+draft = "machine"
+
 [msg.1b085af5b56888c7]
 src = "This recording has the old format of asciinema before 2018 (version 1). “asciinema convert” makes a newer one of it."
 tgt = "Cet enregistrement est dans l’ancien format d’asciinema, d’avant 2018 (version 1). « asciinema convert » en fait un plus récent."
@@ -5173,6 +5188,11 @@ src = "Verify chain"
 tgt = "Vérifier la chaîne"
 draft = "machine"
 
+[msg.22e63bb9a119ede1]
+src = "The server refused the saved root password. It isn't offered again until you say so in the session."
+tgt = "Le serveur a refusé le mot de passe root enregistré. Il n’est plus proposé tant que vous ne le confirmez pas dans la session."
+draft = "machine"
+
 [msg.22fc3df4aaf5edd5]
 src = "Edit it as it is"
 tgt = "Modifier tel quel"
@@ -6111,6 +6131,11 @@ draft = "machine"
 [msg.28bd581bc53a4619]
 src = "There is no Trash for this folder: this is permanent."
 tgt = "Ce dossier n’a pas de corbeille : la suppression est définitive."
+draft = "machine"
+
+[msg.28c0fddec493d7e5]
+src = "This password can't be used here: {why}"
+tgt = "Ce mot de passe ne peut pas être utilisé ici : {why}"
 draft = "machine"
 
 [msg.28c2a3c4f9aa28f1]
@@ -7657,6 +7682,12 @@ src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XM
 tgt = "KiTTY : son dossier Sessions ou une exportation du registre. SuperPuTTY : Sessions.XML."
 draft = "machine"
 
+[msg.33166149ff9d337c]
+ctx = "identity strip"
+src = "su to root at sign-in"
+tgt = "su vers root à la connexion"
+draft = "machine"
+
 [msg.331a8525f1ffc356]
 src = "Not checked: too many checks in the last 5 minutes. You can still decide."
 tgt = "Non vérifié : trop de vérifications au cours des 5 dernières minutes. Vous pouvez tout de même décider."
@@ -8251,6 +8282,11 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "Redirigez un port distant vers cet ordinateur (p. ex. une base de données ou une console web derrière un bastion), ou lancez un proxy SOCKS."
 draft = "machine"
 
+[msg.37e503c21dcd6dca]
+src = "With a password chosen, a button beside su's question types it once you press it. The login has to name this host and be root's."
+tgt = "Avec un mot de passe choisi, un bouton à côté de la demande de su le saisit quand vous appuyez dessus. L’identifiant doit nommer cet hôte et être celui de root."
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8512,6 +8548,11 @@ src = "Login"
 tgt = "Identifiant"
 draft = "machine"
 
+[msg.399ab74168b01d92]
+src = "Root password for the button"
+tgt = "Mot de passe root pour le bouton"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "La modification nécessite SFTP : via SCP, un fichier ne peut pas être remplacé en toute sécurité. Téléchargez-le plutôt."
@@ -8679,6 +8720,11 @@ draft = "machine"
 ctx = "a device of a tailnet"
 src = "offline"
 tgt = "hors ligne"
+draft = "machine"
+
+[msg.3ab7c51ebb5ca839]
+src = "Only with the built-in SSH engine: with the system's ssh, MyXterm can't make sure that the question comes from the right server."
+tgt = "Uniquement avec le moteur SSH intégré : avec le ssh du système, MyXterm ne peut pas s’assurer que la demande vient du bon serveur."
 draft = "machine"
 
 [msg.3ad3e5062b24c023]
@@ -9536,6 +9582,12 @@ src = "S3 over http · not encrypted"
 tgt = "S3 en http · non chiffré"
 draft = "machine"
 
+[msg.40803afed8f4825f]
+ctx = "identity strip"
+src = "sudo to root at sign-in"
+tgt = "sudo vers root à la connexion"
+draft = "machine"
+
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "La session a changé pendant que ceci était ouvert. Vérifiez-la de nouveau."
@@ -9587,6 +9639,11 @@ draft = "machine"
 [msg.40d10221b2176ee3]
 src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
 tgt = "Colore aussi les adresses IP et MAC, les noms d’interface, les URL et des mots comme ok ou running, comme MobaXterm. Plus chargé : chaque ligne de sortie réseau reçoit plusieurs couleurs."
+draft = "machine"
+
+[msg.40d3bb8c68dd0e58]
+src = "Don't allow"
+tgt = "Ne pas autoriser"
 draft = "machine"
 
 [msg.40d48c0c6fb64f78]
@@ -10619,6 +10676,11 @@ src = "Files aren't available for this tab yet"
 tgt = "Les fichiers ne sont pas encore disponibles pour cet onglet"
 draft = "machine"
 
+[msg.475e1d1f0fb272b8]
+src = "It was sent, and the server refused it or the connection ended before that was known. The button stays away until you say that the password is right: wrong ones can lock the account."
+tgt = "Il a été envoyé, et le serveur l’a refusé ou la connexion s’est terminée avant qu’on le sache. Le bouton reste absent jusqu’à ce que vous disiez que le mot de passe est bon : des mots de passe erronés peuvent verrouiller le compte."
+draft = "machine"
+
 [msg.475f419324eb3d61]
 src = "system default"
 tgt = "valeur par défaut du système"
@@ -11206,6 +11268,12 @@ draft = "machine"
 [msg.4af0f1e75b5bbe61]
 src = "Its SELinux label can't be kept: a service may no longer be allowed to read it."
 tgt = "Son étiquette SELinux ne peut pas être conservée : un service n’aura peut-être plus le droit de le lire."
+draft = "machine"
+
+[msg.4b2002fffad94aa0]
+ctx = "sync: this computer adds"
+src = "a saved root password"
+tgt = "un mot de passe root enregistré"
 draft = "machine"
 
 [msg.4b22ee48ac2f9651]
@@ -12207,6 +12275,11 @@ draft = "machine"
 [msg.51dfe1f2c80176a6]
 src = "Line times in this pane"
 tgt = "Heure des lignes ici"
+draft = "machine"
+
+[msg.51e0b06eaab129d5]
+src = "Not sent: the question has changed meanwhile"
+tgt = "Non envoyé : la demande a changé entre-temps"
 draft = "machine"
 
 [msg.51e63bc1e434a748]
@@ -13385,6 +13458,11 @@ src = "As on this computer"
 tgt = "Comme sur cet ordinateur"
 draft = "machine"
 
+[msg.59389450841640a0]
+src = "Types the saved password into this question, once. Never sent by itself. A server that somebody else controls can imitate the question."
+tgt = "Saisit le mot de passe enregistré dans cette demande, une fois. Jamais envoyé de lui-même. Un serveur contrôlé par quelqu’un d’autre peut imiter la demande."
+draft = "machine"
+
 [msg.593c1f34fb4877f0]
 src = "I asked them. Agree"
 tgt = "J’ai demandé. Accepter"
@@ -13829,6 +13907,11 @@ draft = "machine"
 [msg.5c182e6bb6f1c9fb]
 src = "Restart {thing}?"
 tgt = "Redémarrer {thing} ?"
+draft = "machine"
+
+[msg.5c1fae5f8bae0e5a]
+src = "Allow"
+tgt = "Autoriser"
 draft = "machine"
 
 [msg.5c2377d02b57322d]
@@ -15863,6 +15946,11 @@ src = "No recordings yet. In a terminal tab, choose “Start or stop recording�
 tgt = "Aucun enregistrement. Dans un onglet de terminal, choisissez « Enregistrer ou arrêter » dans la zone de commande ou le menu contextuel."
 draft = "machine"
 
+[msg.6a71e29f199d64e9]
+src = "The root passwords chosen in its sessions were left out: choose them again where you need them."
+tgt = "Les mots de passe root choisis dans ses sessions n’ont pas été repris : choisissez-les à nouveau là où vous en avez besoin."
+draft = "machine"
+
 [msg.6a787cc66e80b228]
 src = "via tab {title}"
 tgt = "via l’onglet {title}"
@@ -16089,6 +16177,11 @@ draft = "machine"
 [msg.6c5b740c6e102708]
 src = "A proxy asked for a sign-in: refused. Web tabs don't sign in to proxies."
 tgt = "Un proxy a demandé une connexion : refusée. Les onglets web ne se connectent pas aux proxys."
+draft = "machine"
+
+[msg.6c639d10bb364d5e]
+src = "Sent the saved root password"
+tgt = "Mot de passe root enregistré envoyé"
 draft = "machine"
 
 [msg.6c6bc8ba0430cd07]
@@ -16868,6 +16961,11 @@ draft = "machine"
 [msg.718cf5dc6e360b24]
 src = "Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."
 tgt = "Rien n'est chiffré ici. Quiconque se trouve entre cet ordinateur et les appareils peut lire et modifier ce qui est envoyé."
+draft = "machine"
+
+[msg.718d00d914a48dc8]
+src = "The server showed the password in the terminal. It was blanked on the screen, but a session log may have it: change the password."
+tgt = "Le serveur a affiché le mot de passe dans le terminal. Il a été effacé de l’écran, mais un journal de session peut le contenir : changez le mot de passe."
 draft = "machine"
 
 [msg.71928f73751232da]
@@ -18129,6 +18227,11 @@ src = "Sessions that will use them: {n}"
 tgt = "Sessions qui les utiliseront : {n}"
 draft = "machine"
 
+[msg.791ee5474e47665f]
+src = "Saved root password not offered: no known question came"
+tgt = "Mot de passe root enregistré non proposé : aucune demande connue n’est arrivée"
+draft = "machine"
+
 [msg.79395790698e1627]
 src = "Line {line} stays as it is, its key can't be read: {why}"
 tgt = "La ligne {line} reste telle quelle, sa clé est illisible : {why}"
@@ -18702,6 +18805,11 @@ src = "Connect without TLS…"
 tgt = "Se connecter sans TLS…"
 draft = "machine"
 
+[msg.7cd247b23d70e0c1]
+src = "Whether the saved root password was right isn't known. It isn't offered again until you say so in the session."
+tgt = "On ne sait pas si le mot de passe root enregistré était bon. Il n’est plus proposé tant que vous ne le confirmez pas dans la session."
+draft = "machine"
+
 [msg.7cdc6c71835bc4be]
 src = "“{name}”: {colour}, production-like (PROD guards)."
 tgt = "« {name} » : {colour}, de type production (garde-fous PROD)."
@@ -18786,6 +18894,11 @@ draft = "machine"
 [msg.7d512ef419b702bc]
 src = "The invitation is on the clipboard. It holds no secret, but send it on a way you trust: a chat you already use, not a file in the folder."
 tgt = "L’invitation est dans le presse-papiers. Elle ne contient aucun secret, mais envoyez-la par un moyen de confiance : une messagerie que vous utilisez déjà, pas un fichier dans le dossier."
+draft = "machine"
+
+[msg.7d622102753b9ba9]
+src = "Your password for the button"
+tgt = "Votre mot de passe pour le bouton"
 draft = "machine"
 
 [msg.7d6459f35f281129]
@@ -19998,6 +20111,11 @@ draft = "machine"
 [msg.85fc3ff747c37a3d]
 src = "PROD {host}: files will leave this production host."
 tgt = "PROD {host} : des fichiers vont quitter cet hôte de production."
+draft = "machine"
+
+[msg.8603b9d7cb7e6e0e]
+src = "Click in the terminal to use the saved root password"
+tgt = "Cliquez dans le terminal pour utiliser le mot de passe root enregistré"
 draft = "machine"
 
 [msg.8609d86ef7cacdf2]
@@ -21388,6 +21506,11 @@ src = "Make canary"
 tgt = "Définir comme canari"
 draft = "machine"
 
+[msg.90bdf881a0fe6fe0]
+src = "Saved root password not offered: you typed"
+tgt = "Mot de passe root enregistré non proposé : vous avez saisi du texte"
+draft = "machine"
+
 [msg.90c765c41159783a]
 src = "This computer is in as many teams as it can be."
 tgt = "Cet ordinateur est déjà dans le nombre maximal d’équipes."
@@ -21599,6 +21722,11 @@ draft = "machine"
 ctx = "permission bit"
 src = "run"
 tgt = "exéc."
+draft = "machine"
+
+[msg.91f12fa5df9950c9]
+src = "The server showed the password in the terminal. It was blanked here; change it if others could see it."
+tgt = "Le serveur a affiché le mot de passe dans le terminal. Il a été effacé ici ; changez-le si d’autres ont pu le voir."
 draft = "machine"
 
 [msg.91f4a47a6cf33154]
@@ -22037,6 +22165,11 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "mémoire : {n}"
+draft = "machine"
+
+[msg.94ef5549e1117276]
+src = "Send root password"
+tgt = "Envoyer le mot de passe root"
 draft = "machine"
 
 [msg.94f020126f86fa72]
@@ -23854,6 +23987,11 @@ src = "PROD: MyXterm signs in to the production host {address} with a blank pass
 tgt = "PROD : MyXterm se connecte à l’hôte de production {address} avec un mot de passe vide."
 draft = "machine"
 
+[msg.a091662cb0508dc4]
+src = "The password is right: offer it again"
+tgt = "Le mot de passe est bon : le proposer à nouveau"
+draft = "machine"
+
 [msg.a0b18e3bbbe66dcf]
 ctx = "tab title"
 src = "About MyXterm"
@@ -24342,6 +24480,11 @@ src_other = "{n} tabs stay as they are: a tab holds at most {max} panes."
 tgt_one = "{n} onglet reste tel quel : un onglet contient au plus {max} volets."
 tgt_many = "{n} d’onglets restent tels quels : un onglet contient au plus {max} volets."
 tgt_other = "{n} onglets restent tels quels : un onglet contient au plus {max} volets."
+draft = "machine"
+
+[msg.a3ae426d93de93ab]
+src = "Saved root password not offered: the question is too old"
+tgt = "Mot de passe root enregistré non proposé : la demande est trop ancienne"
 draft = "machine"
 
 [msg.a3ca510028c96d85]
@@ -27769,6 +27912,11 @@ draft = "machine"
 [msg.ba6db83051d9b94f]
 src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
 tgt = "{send} : envoyer   ·   {next} : nouvelle ligne   ·   {esc} : fermer, le texte reste"
+draft = "machine"
+
+[msg.ba7496760e8c293d]
+src = "With a password chosen, a button beside sudo's question types it once you press it. The login has to name this host and your user name on it."
+tgt = "Avec un mot de passe choisi, un bouton à côté de la demande de sudo le saisit quand vous appuyez dessus. L’identifiant doit nommer cet hôte et votre nom d’utilisateur sur celui-ci."
 draft = "machine"
 
 [msg.ba78d7804e6bc1e9]
@@ -32325,6 +32473,11 @@ src = "Automatic reconnect stopped: the host key needs you. Press R."
 tgt = "Reconnexion automatique arrêtée : la clé d'hôte exige votre intervention. Appuyez sur R."
 draft = "machine"
 
+[msg.d79d27b12779e8bc]
+src = "the root password was chosen for another host or port: choose it again, or choose none"
+tgt = "le mot de passe root a été choisi pour un autre hôte ou port : choisissez-le à nouveau ou n’en choisissez aucun"
+draft = "machine"
+
 [msg.d7a66a729c0ff6b1]
 src = "Add a client for:"
 tgt = "Ajouter un client pour :"
@@ -32657,6 +32810,14 @@ draft = "machine"
 [msg.da02dc04356f467f]
 src = "Can't copy the ssh command: {why}"
 tgt = "Impossible de copier la commande ssh : {why}"
+draft = "machine"
+
+[msg.da079a5ab577e566]
+src_one = "{n} session would send a saved root password: left out. Choose it again in the session if you want it."
+src_other = "{n} sessions would send a saved root password: left out. Choose it again in each session if you want it."
+tgt_one = "{n} session enverrait un mot de passe root enregistré : laissé de côté. Choisissez-le à nouveau dans la session si vous le voulez."
+tgt_many = "{n} sessions enverraient un mot de passe root enregistré : laissé de côté. Choisissez-le à nouveau dans chaque session si vous le voulez."
+tgt_other = "{n} sessions enverraient un mot de passe root enregistré : laissé de côté. Choisissez-le à nouveau dans chaque session si vous le voulez."
 draft = "machine"
 
 [msg.da0a177ab0a5fcc3]
@@ -33754,6 +33915,11 @@ src = "Target"
 tgt = "Cible"
 draft = "machine"
 
+[msg.e17cbce02946edc5]
+src = "Switch this session to the built-in engine"
+tgt = "Passer cette session au moteur intégré"
+draft = "machine"
+
 [msg.e18016946879fdb7]
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 tgt = "kubectl n’est pas sur cet ordinateur, ou pas là où MyXterm cherche : les dossiers de PATH et les emplacements habituels."
@@ -34161,6 +34327,11 @@ draft = "machine"
 [msg.e3fb7ff919cf2e26]
 src = "You aren't allowed to do that in this team."
 tgt = "Vous n’avez pas le droit de faire cela dans cette équipe."
+draft = "machine"
+
+[msg.e4135a34aa6ec69b]
+src = "MyXterm doesn't know this server's key yet. Connect once, check the key, then choose the password."
+tgt = "MyXterm ne connaît pas encore la clé de ce serveur. Connectez-vous une fois, vérifiez la clé, puis choisissez le mot de passe."
 draft = "machine"
 
 [msg.e41ab2bffd6c113d]
@@ -35724,6 +35895,11 @@ src = "only the built-in SSH engine reconnects by itself"
 tgt = "seul le moteur SSH intégré se reconnecte seul"
 draft = "machine"
 
+[msg.ed3cd16d202aaf7c]
+src = "Not sent: the pane takes no input now"
+tgt = "Non envoyé : le volet n’accepte pas de saisie pour le moment"
+draft = "machine"
+
 [msg.ed3e19d375fe73c2]
 src = "Its folder can't be read now: {error}. Your sessions are untouched."
 tgt = "Son dossier est illisible pour le moment : {error}. Vos sessions sont intactes."
@@ -37158,6 +37334,11 @@ draft = "machine"
 [msg.f6a232f7d1efa923]
 src = "the host key can't be verified"
 tgt = "la clé d’hôte ne peut pas être vérifiée"
+draft = "machine"
+
+[msg.f6b49cc311a9a4fb]
+src = "Turned off by your administrator."
+tgt = "Désactivé par votre administrateur."
 draft = "machine"
 
 [msg.f6ba22baa87153d8]

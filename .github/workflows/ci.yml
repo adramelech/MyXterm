@@ -429,7 +429,7 @@ jobs:
   sftp-scale:
     name: sftp-scale (OpenSSH sshd + netem, ubuntu-24.04)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Toolchain (from rust-toolchain.toml)
@@ -494,6 +494,38 @@ jobs:
           echo "| (netem: 25 ms each way on lo, 50 ms RTT) | | | | | | | |" >> "$MYXTERM_SCALE_OUT"
           cargo test --profile fast --locked -p myxterm-files --test scale transfers_at_scale -- --nocapture
           sudo tc qdisc del dev lo root
+      # AUTO-107: the real questions of su and sudo, with a user, passwords and a server made for this runner alone.
+      - name: Root password at the real su and sudo
+        run: |
+          d="$RUNNER_TEMP/rootstep"
+          mkdir -p "$d"
+          own=$(openssl rand -hex 12)
+          root=$(openssl rand -hex 12)
+          sudo useradd -m -s /bin/bash mxops
+          printf 'mxops:%s\nroot:%s\n' "$own" "$root" | sudo chpasswd
+          echo 'mxops ALL=(ALL:ALL) PASSWD: ALL' | sudo tee /etc/sudoers.d/mxops >/dev/null
+          sudo chmod 440 /etc/sudoers.d/mxops
+          ssh-keygen -q -t ed25519 -N '' -f "$d/key"
+          ssh-keygen -q -t ed25519 -N '' -f "$d/host"
+          sudo cp "$d/key.pub" /etc/ssh/mxops.keys
+          sudo tee /etc/ssh/mxops_sshd >/dev/null <<CFG
+          Port 2223
+          ListenAddress 127.0.0.1
+          HostKey $d/host
+          AuthorizedKeysFile /etc/ssh/mxops.keys
+          AllowUsers mxops
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          UsePAM yes
+          StrictModes no
+          PidFile /run/mxops_sshd.pid
+          CFG
+          sudo mkdir -p /run/sshd
+          sudo /usr/sbin/sshd -f /etc/ssh/mxops_sshd -E "$RUNNER_TEMP/sshd/rootstep.log"
+          echo 'mxops 127.0.0.1 2223' > "$d/target"
+          printf '%s\n%s\n' "$own" "$root" > "$d/passwords"
+          echo "[127.0.0.1]:2223 $(cut -d' ' -f1,2 "$d/host.pub")" > "$d/known_hosts"
+          MYXTERM_ROOT_STEP_LAB="$d" cargo test --profile fast --locked -p myxterm-sshterm --test root_step_lab -- --ignored --nocapture
       - name: Results
         if: always()
         run: |

@@ -652,6 +652,8 @@ pub enum NoteAction {
     Reconnect,
     /// The account seems to have no terminal (BUG-313): open its files, on a connection that asks for none.
     OpenFiles,
+    /// The note names the command that makes the session root: its row has the button for the saved password (AUTO-107).
+    RootPassword,
 }
 
 /// A non-blocking line for the pane (dismissible). Never contains a secret.
@@ -1593,6 +1595,7 @@ impl UiBroker {
                     exact_scope,
                     // Only reached after a Yes on the card when the plan asks.
                     confirmed: asked,
+                    in_band: false,
                 },
             );
             // The last look, after everything that can take time (the card, the store's own question).
@@ -1940,6 +1943,7 @@ impl UiBroker {
                             prod,
                             exact_scope: true,
                             confirmed: presence,
+                            in_band: false,
                         },
                     )
                 };
@@ -3395,6 +3399,7 @@ mod tests {
                     prod: false,
                     exact_scope: false,
                     confirmed: false,
+                    in_band: false,
                 },
             )
             .unwrap();
@@ -3443,6 +3448,7 @@ mod tests {
                         prod: false,
                         exact_scope: false,
                         confirmed: false,
+                        in_band: false,
                     },
                 ),
                 Err(myxterm_vault::Error::Rejected(_))

@@ -64,6 +64,7 @@ cmd-alt-l ToggleWatchOnly Terminal
 ctrl-shift-space CopyMode Terminal
 cmd-alt-b SendBreak Terminal
 cmd-alt-p SendSavedPassword Terminal
+cmd-alt-u SendRootPassword Terminal
 cmd-m Minimize
 cmd-h HideApp
 cmd-alt-h HideOthers
@@ -141,6 +142,7 @@ ctrl-shift-r ToggleWatchOnly Terminal
 ctrl-shift-space CopyMode Terminal
 ctrl-shift-f9 SendBreak Terminal
 ctrl-shift-f8 SendSavedPassword Terminal
+ctrl-shift-f7 SendRootPassword Terminal
 ctrl-pagedown NoAction Terminal && ctrl_page_to_program
 ctrl-pageup NoAction Terminal && ctrl_page_to_program
 shift-insert Paste

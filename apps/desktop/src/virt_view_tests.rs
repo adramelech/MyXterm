@@ -410,6 +410,7 @@ fn form_child(cx: &mut TestAppContext) {
         exact_scope: true,
         confirmed: true,
         user: None,
+        in_band: false,
     };
     let still = myxterm_sshterm::broker::Still::default();
     let own = |host| tokens().expect("read").release_to(&s.credential, &to(host));

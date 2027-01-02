@@ -594,6 +594,8 @@ struct Ctl {
     /// ([`reserve`]) and is released once, on close or drop.
     shells: Arc<AtomicUsize>,
     released: AtomicBool,
+    /// The exit status, once the server said one.
+    status: Mutex<Option<u32>>,
 }
 
 impl Ctl {
@@ -614,6 +616,7 @@ impl Ctl {
             link,
             shells,
             released: AtomicBool::new(false),
+            status: Mutex::new(None),
         }
     }
 
@@ -695,6 +698,10 @@ pub(crate) fn end_kind(conn: &Connection) -> EndKind {
 }
 
 impl StreamControl for Ctl {
+    fn exit_status(&self) -> Option<u32> {
+        *self.status.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
     fn resize(&self, size: Size) {
         // Runs on the session's writer thread. A failure means the channel is gone; the reader reports it.
         let w = self.writer.clone();
@@ -785,6 +792,7 @@ impl Read for ShellRead {
                 Got::TimedOut => return Err(ErrorKind::TimedOut.into()),
                 Got::Event(Some(ChannelEvent::Data(d) | ChannelEvent::Stderr(d))) => self.cur = d,
                 Got::Event(Some(ChannelEvent::ExitStatus(s))) => {
+                    *self.ctl.status.lock().unwrap_or_else(|p| p.into_inner()) = Some(s);
                     self.exit = Some((exit_reason(self.command, s), true));
                 }
                 Got::Event(Some(ChannelEvent::ExitSignal { signal, .. })) => {

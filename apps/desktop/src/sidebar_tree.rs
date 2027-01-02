@@ -1045,7 +1045,7 @@ impl Workspace {
             }
             "c" | "t" => {
                 self.menu = None;
-                self.open_entry(&e, key == "t", window, cx);
+                self.open_entry_by_hand(&e, key == "t", window, cx);
             }
             "e" => {
                 self.menu = None;

@@ -8,6 +8,7 @@ mod from_folder;
 mod gateway;
 mod keyboard;
 mod monitors;
+mod root_choice;
 mod shares;
 mod vnc;
 
@@ -452,6 +453,12 @@ enum Button {
     /// "Use the folder's" (SESS-002).
     UseFolders,
     ProxyCred,
+    /// The password of the button for `su` and `sudo`, its question, and what to do about an unknown result (AUTO-107).
+    RootCred,
+    RootAllow,
+    RootDeny,
+    RootAgain,
+    RootEngine,
     PickLogFolder,
     /// Terminal page: the session's own background image.
     PickPicture,
@@ -530,6 +537,7 @@ struct Shape {
     agent: bool,
     own_x: OwnXShape,
     builtin: bool,
+    root: root_choice::RootShape,
     proxy: ProxyMode,
     /// There are folders to choose from: the button of their list shows.
     folders: bool,
@@ -573,12 +581,24 @@ struct Shape {
 /// MCP-001: longest notes for AI agents (the grant's limit, `myxterm_agent_policy::grants::MAX_AGENT_NOTES`).
 pub(crate) const AGENT_NOTES_MAX: usize = 500;
 
+fn root_stops(shape: root_choice::RootShape) -> Vec<Stop> {
+    use root_choice::RootShape as R;
+    let buttons: &[Button] = match shape {
+        R::Hidden => &[],
+        R::Engine => &[Button::RootEngine],
+        R::Pick => &[Button::RootCred],
+        R::Asking => &[Button::RootCred, Button::RootAllow, Button::RootDeny],
+        R::Unsure => &[Button::RootCred, Button::RootAgain],
+    };
+    buttons.iter().map(|b| (*b).into()).collect()
+}
+
 /// Issue #292: the remote commands "Become root" sets.
 const BECOME_SU: &str = "su -";
 const BECOME_SUDO: &str = "sudo -i";
 fn become_note() -> &'static str {
     tr!(
-        "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
+        "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. Works with both SSH engines."
     )
 }
 
@@ -811,7 +831,10 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                     B::PickCertificate.into(),
                     F::RemoteCmd.into(),
                     G::Become.into(),
-                    F::SendEnv.into(),
+                ]);
+                o.extend(root_stops(s.root));
+                o.extend([
+                    Stop::from(F::SendEnv),
                     F::Keepalive.into(),
                     C::Compress.into(),
                     C::X11.into(),
@@ -1382,6 +1405,7 @@ pub struct SessionEditor {
     x11_own: Option<myxterm_sessions::OwnXServer>,
     /// The question before Full mode is open.
     x11_full_asked: bool,
+    root: root_choice::RootChoice,
     own_x_offered: bool,
     /// Update checks run by themselves: they bring the notice that switches a flawed X server off.
     update_checks: bool,
@@ -1655,6 +1679,12 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         myxterm_sessions::forward_lines(&new.ssh.forwards),
     );
     diff("forwards", Some(&of), Some(&nf));
+    let root = |e: &Entry| e.ssh.root_password.as_ref().map(|r| r.credential.clone());
+    diff(
+        "root password", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        root(old).as_deref(),
+        root(new).as_deref(),
+    );
     diff(
         "credential",
         old.credential.as_deref(),
@@ -2268,6 +2298,7 @@ impl SessionEditor {
             x11_trusted: base.ssh.x11_trusted,
             x11_own: base.ssh.x11_own,
             x11_full_asked: false,
+            root: root_choice::RootChoice::of(entry),
             update_checks: true,
             own_x_offered: crate::own_x::offered(base.ssh.x11_own.is_some()),
             agent: base.ssh.agent_forwarding,
@@ -3016,6 +3047,7 @@ impl SessionEditor {
                 e.files_auto = self.files_auto;
                 e.ssh.certificate_file = none_if_empty(self.text(&self.certificate, cx));
                 e.ssh.remote_command = none_if_empty(self.text(&self.remote_cmd, cx));
+                e.ssh.root_password = self.root_saved(cx)?;
                 e.ssh.env = connect::split_args(&self.text(&self.send_env, cx))
                     .map_err(|_| tr!("environment variables: a quotation mark isn't closed"))?;
                 e.ssh.forwards =
@@ -3435,6 +3467,7 @@ impl SessionEditor {
                 Some(_) => OwnXShape::On,
             },
             builtin: self.engine == Engine::Builtin,
+            root: self.root_shape(cx),
             proxy: self.proxy_mode,
             folders: !self.folders.is_empty(),
             putty: myxterm_sessionlog::has_putty_codes(&self.text(&self.log_template, cx)),
@@ -4357,7 +4390,7 @@ impl SessionEditor {
     }
 
     /// Issue #292: "Become root" fills the remote command with `su -` or `sudo -i`. The prompt that follows is the
-    /// real one from su or sudo, answered in the tab; MyXterm never types that password.
+    /// real one from su or sudo, answered in the tab; a saved password goes there only with a press on its button.
     fn become_choices(&self, cx: &mut Context<Self>) -> gpui::Div {
         let current = self.remote_cmd.read(cx).text();
         let current = current.trim();
@@ -4503,6 +4536,7 @@ impl SessionEditor {
                 .child(self.certificate_row(cx))
                 .child(Self::row(tr!("Remote command"), self.input(Field::RemoteCmd), None))
                 .child(self.become_choices(cx))
+                .children(self.root_choice(cx))
                 .child(Self::row(tr!("Environment variables"), self.input(Field::SendEnv), Some(tr!("for the server, which takes the names it allows (AcceptEnv); saved as plain text"))))
                 .child(Self::row(tr!("Keepalive (s)"), div().w(px(96.0)).child(self.input(Field::Keepalive)), Some(tr!("sends a probe when idle"))))
                 .child(
@@ -5605,7 +5639,7 @@ impl SessionEditor {
 
     /// The first choice of the list `which` opens: no saved login.
     fn no_login(&self, which: Button) -> &'static str {
-        if which == Button::ProxyCred {
+        if matches!(which, Button::ProxyCred | Button::RootCred) {
             return tr!("No password");
         }
         match self.kind {
@@ -5622,6 +5656,9 @@ impl SessionEditor {
     fn chosen_login(&self, which: Button) -> Option<&String> {
         match which {
             Button::ProxyCred => self.proxy_credential.as_ref(),
+            Button::RootCred => {
+                (self.root.asked.as_ref()).or(self.root.chosen.as_ref().map(|r| &r.credential))
+            }
             _ => self.credential.as_ref(),
         }
     }
@@ -5646,6 +5683,9 @@ impl SessionEditor {
         let (id, toggle): (_, fn(&mut Self, &mut Window, &mut Context<Self>)) = match which {
             Button::ProxyCred => ("se-proxy-login", |this, window, cx| {
                 this.toggle_logins(Button::ProxyCred, window, cx)
+            }),
+            Button::RootCred => ("se-root-login", |this, window, cx| {
+                this.toggle_logins(Button::RootCred, window, cx)
             }),
             _ => ("se-login", |this, window, cx| {
                 this.toggle_logins(Button::SignIn, window, cx)
@@ -5736,6 +5776,8 @@ impl SessionEditor {
         if which == Button::ProxyCred {
             self.proxy_credential = id;
             self.error = None;
+        } else if which == Button::RootCred {
+            self.pick_root(id);
         } else {
             if self.credential != id {
                 self.close_password_change(window, cx);
@@ -8638,6 +8680,7 @@ mod tests {
             agent: false,
             own_x: OwnXShape::NotOffered,
             builtin: true,
+            root: Default::default(),
             proxy: ProxyMode::None,
             folders: false,
             putty: false,
@@ -9127,6 +9170,16 @@ mod tests {
                                 OwnXShape::Asking,
                             ][usize::from(bit(1)) + 2 * usize::from(bit(0))],
                             builtin: bit(6),
+                            root: {
+                                use root_choice::RootShape as R;
+                                // On the system's ssh there is only the way to the built-in engine (bit 6).
+                                let own = [R::Hidden, R::Pick, R::Asking, R::Unsure];
+                                match (bit(6), usize::from(bit(7)) + 2 * usize::from(bit(8))) {
+                                    (true, i) => own[i],
+                                    (false, 0) => R::Hidden,
+                                    (false, _) => R::Engine,
+                                }
+                            },
                             proxy,
                             folders: bit(7),
                             putty: bit(8),
@@ -9349,6 +9402,11 @@ mod tests {
                 B::SignIn,
                 B::UseFolders,
                 B::ProxyCred,
+                B::RootCred,
+                B::RootAllow,
+                B::RootDeny,
+                B::RootAgain,
+                B::RootEngine,
                 B::PickLogFolder,
                 B::PickPicture,
                 B::LogPutty,

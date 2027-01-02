@@ -63,6 +63,8 @@ pub(crate) use pane_record::RecordTo;
 mod paste_upload;
 #[path = "replay_view.rs"]
 pub(crate) mod replay_view;
+#[path = "root_password.rs"]
+pub(crate) mod root_password;
 #[path = "slow_paste.rs"]
 mod slow_paste;
 #[path = "suggest_view.rs"]
@@ -491,14 +493,6 @@ pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {
     }
 }
 
-/// What one press of "Send saved password" writes: the secret and a carriage return, nothing else.
-pub fn saved_password_bytes(secret: &[u8]) -> Vec<u8> {
-    let mut v = Vec::with_capacity(secret.len() + 1);
-    v.extend_from_slice(secret);
-    v.push(b'\r');
-    v
-}
-
 pub enum TerminalEvent {
     TitleChanged,
     /// "Open Credentials" on a sign-in card: the program of a password manager has to be looked at there.
@@ -563,6 +557,12 @@ pub enum TerminalEvent {
         made_for: String,
         credential: String,
         label: String,
+    },
+    /// The root password of saved session `session` is about to be sent (`unsure`), or has worked (AUTO-107).
+    RootPasswordSent {
+        session: String,
+        credential: String,
+        unsure: bool,
     },
     /// A pane action from the identity strip (APP_REVIEW_R1 #5), acting on this pane.
     Pane(PaneAction),
@@ -834,6 +834,8 @@ pub struct TerminalView {
     resize_held: bool,
     /// Telnet / serial: the saved password offered as "Send saved password" (never sent by itself).
     saved_password: Option<SavedPassword>,
+    /// "Send root password" (AUTO-107).
+    root: root_password::Root,
     /// The keychain read of a press in progress (one at a time).
     _saved_task: Option<Task<()>>,
     /// In-band ZMODEM transfers (XFER-101); `None` where the session's output can't be filtered.
@@ -1250,6 +1252,17 @@ fn remote_command(identity: &Identity) -> Option<&str> {
     }
 }
 
+/// The strip names the user who signed in, so it also says that the session's command asks for root. That is what
+/// MyXterm started, not what the server says about itself (ROOT_PASSWORD_R1 S6).
+fn root_at_sign_in(identity: &Identity) -> Option<&'static str> {
+    use myxterm_sshterm::root_step::How;
+    let command = remote_command(identity).filter(|_| identity.container().is_none())?;
+    Some(match How::of(command)? {
+        How::Su => myxterm_l10n::tr!(ctx = "identity strip", "su to root at sign-in"),
+        How::Sudo => myxterm_l10n::tr!(ctx = "identity strip", "sudo to root at sign-in"),
+    })
+}
+
 /// What a pane that doesn't show the login shell says first.
 fn command_note(identity: &Identity, prod: bool) -> Option<Note> {
     container_note(identity, prod).or_else(|| remote_command_note(identity, prod))
@@ -1330,7 +1343,8 @@ fn remote_command_note(identity: &Identity, prod: bool) -> Option<Note> {
             "This session runs its remote command instead of the login shell: {shown}",
             shown = shown
         ),
-        action: None,
+        action: matches!(identity, Identity::Ssh(t) if t.root.is_some())
+            .then_some(NoteAction::RootPassword),
     })
 }
 
@@ -1611,6 +1625,7 @@ impl TerminalView {
             compose_draft: Vec::new(),
             break_note: None,
             alone_line: false,
+            root: Default::default(),
             key_replaced: None,
             saved: false,
             openssh_changed: false,
@@ -1773,6 +1788,7 @@ impl TerminalView {
                 }
                 this.auto_sign_in_changed(cx);
                 this.settle_type_ahead(cx);
+                this.root_follow(cx);
                 cx.emit(TerminalEvent::Attention);
                 cx.notify();
             }
@@ -2022,9 +2038,8 @@ impl TerminalView {
         if !matches!(
             self.identity,
             Identity::Telnet { .. } | Identity::Serial { .. }
-        ) || self.exited
-            || self._saved_task.is_some()
-            || self.locked_out(cx)
+        ) || self._saved_task.is_some()
+            || self.secret_locked_out(cx)
         {
             return;
         }
@@ -2056,6 +2071,7 @@ impl TerminalView {
                     exact_scope: true,
                     // The user's own command, each time.
                     confirmed: true,
+                    in_band: false,
                 },
             )
             .map(|r| r.secret)
@@ -2091,14 +2107,21 @@ impl TerminalView {
                             v.session.scroll_to_bottom();
                             v.line_buf.poison();
                             v.alone_line = false;
-                            v.session.write(saved_password_bytes(secret.expose()));
-                            (
-                                myxterm_l10n::tr!(
-                                    "Sent the saved password of \u{201c}{label}\u{201d}",
-                                    label = label
-                                ),
-                                false,
-                            )
+                            if v.session.write_secret(secret.expose(), None) {
+                                (
+                                    myxterm_l10n::tr!(
+                                        "Sent the saved password of \u{201c}{label}\u{201d}",
+                                        label = label
+                                    ),
+                                    false,
+                                )
+                            } else {
+                                (
+                                    myxterm_l10n::tr!("Not sent: the pane takes no input now")
+                                        .into(),
+                                    true,
+                                )
+                            }
                         }
                         Ok(_) => (
                             myxterm_l10n::tr!("Not sent: the session ended").into(),
@@ -3421,6 +3444,7 @@ impl TerminalView {
         }
         self.line_buf.poison();
         self.session.write(bytes.to_vec());
+        self.root_follow(cx);
         cx.notify();
     }
 
@@ -3582,6 +3606,8 @@ impl TerminalView {
         self.written.extend_from_slice(&bytes);
         self.inputs += 1;
         self.session.write(bytes);
+        // sudo echoes nothing: without this the button for its question would stay.
+        self.root_follow(cx);
         if let Some(text) = command {
             cx.emit(TerminalEvent::Command { text, here });
         }
@@ -3668,6 +3694,7 @@ impl TerminalView {
             cx.write_to_clipboard(gpui::ClipboardItem::new_string(req.text));
         }
         if got.contains(Notice::Exited) {
+            self.root_ended(cx);
             self.exited = true;
             self.stays = false;
             self.waiting = None;
@@ -3690,6 +3717,7 @@ impl TerminalView {
             redraw = true;
         }
         if got.contains(Notice::Damage) {
+            self.root_follow(cx);
             self.announce_output(cx);
             // A pane that isn't drawn gets no frame to arm the flush timer from: do it here for its one notice.
             self.arm_sync_timer(cx);
@@ -4265,6 +4293,7 @@ impl TerminalView {
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let was_focused = self.mouse_focused(window, cx);
+        self.root_pressed_in_pane(cx);
         window.focus(&self.focus, cx);
         self.tmux_free();
         self.cut = None;
@@ -4979,6 +5008,10 @@ impl TerminalView {
     /// The strip's tooltip on the host: who and where whole, then how sure that is.
     pub(crate) fn who_and_how(&self, cx: &App) -> String {
         let mut out = self.who();
+        if let Some(root) = root_at_sign_in(&self.identity) {
+            out.push_str("  ·  ");
+            out.push_str(root);
+        }
         if let Some(account) = self.session.shell_account().filter(|_| self.admin()) {
             out.push_str(&admin_account(account));
         }
@@ -5893,6 +5926,11 @@ impl TerminalView {
                             )),
                         )
                     })
+                    .children(
+                        (n.action == Some(NoteAction::RootPassword))
+                            .then(|| self.root_row(cx))
+                            .flatten(),
+                    )
                     .child(
                         crate::workspace::focusable_flat(div().id(("pane-note-close", i)))
                             .size(px(22.0))
@@ -6555,6 +6593,9 @@ impl TerminalView {
                 });
                 legacy = legacy_mark(&t.options.legacy, used.as_deref(), t.is_builtin());
                 via_text = via;
+                if let Some(root) = root_at_sign_in(&self.identity) {
+                    via_text.push_str(&format!("  ·  {root}"));
+                }
                 // No kind for SSH and mosh (TAB_LOOK_R1 C3): the usual case needs none, mosh says so after its word.
                 ("", t.label())
             }
@@ -7969,6 +8010,7 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::open_find))
                     .on_action(cx.listener(Self::send_break))
                     .on_action(cx.listener(Self::send_saved_password))
+                    .on_action(cx.listener(Self::send_root_password))
                     .on_action(
                         cx.listener(|this, _: &PrevPrompt, _, cx| this.jump_prompt(true, cx)),
                     )
@@ -14394,7 +14436,8 @@ mod command_history_tests {
                 fn_name = rest.split(['(', '<']).next().unwrap_or("");
             }
             // `paste_now` is every paste's way to the session (TERM-104).
-            if !(t.contains("session.write(") || t.contains("self.paste_now(")) {
+            let raw = ["session.write(", "session.write_secret(", "self.paste_now("];
+            if !raw.iter().any(|w| t.contains(w)) {
                 continue;
             }
             seen += 1;

@@ -785,6 +785,7 @@ impl Core {
                 exact_scope: false,
                 // Only reached after a Yes on the card when it was shown.
                 confirmed: asked,
+                in_band: false,
             },
         );
         if !plan.still.holds() {
@@ -2560,6 +2561,7 @@ mod tests {
             prod: false,
             exact_scope: false,
             confirmed: true,
+            in_band: false,
         };
         let right = list.release_to(&new.id, &to).unwrap();
         assert_eq!(right.secret.expose(), b"right");

@@ -882,6 +882,11 @@ fn sign_in_parts(
     // Issue #327 (Fable M4, M5): an automatic reconnect signs in with keys and the agent only, asks nothing and
     // releases no stored secret; the broker reads this from the target.
     t.unattended = unattended;
+    // AUTO-107: the command carries a mark of this connection, so that its question can be told from others.
+    target.root = crate::terminal_view::root_password::mark_for(&target, unattended);
+    if let Some((how, mark)) = &target.root {
+        t.command = Some(mark.command(*how));
+    }
     // HOST_KEY_REPLACE_R1 M3, R2 MF1: a host whose key was replaced is no known host until a person typed a secret for
     // it, so no stored password goes to it by itself (nor, on the first connection, a remote command, X11 or a remote
     // forward).
@@ -1049,6 +1054,7 @@ fn tunnel_ssh_target(
                 team: false,
                 files: None,
                 apart: None,
+                root: None,
             })
         }
         (myxterm_tunnels::Via::Session(_), None) => {

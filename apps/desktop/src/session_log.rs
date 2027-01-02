@@ -235,6 +235,7 @@ mod tests {
             team: false,
             files: None,
             apart: None,
+            root: None,
         })
     }
 

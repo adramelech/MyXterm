@@ -316,11 +316,31 @@ fn keep_settings(restored: &str, present: &Path) -> String {
     t.to_string()
 }
 
+/// `restored` sessions without the root password each may send into its terminal: that is chosen on this computer for the
+/// host's present key, and a backup can be somebody else's file. With how many lost it.
+fn without_root_passwords(restored: &str) -> (String, usize) {
+    // Most files have none, and stay as they are, byte for byte.
+    let Ok(mut t) = restored.parse::<toml::Table>() else {
+        return (restored.into(), 0);
+    };
+    let sessions = t.get_mut("session").and_then(|s| s.as_array_mut());
+    let gone = (sessions.into_iter().flatten())
+        .filter_map(|s| s.get_mut("ssh")?.as_table_mut()?.remove("root_password"))
+        .count();
+    if gone == 0 {
+        (restored.into(), 0)
+    } else {
+        (t.to_string(), gone)
+    }
+}
+
 /// What a restore at the start did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Restored {
     /// When the restored snapshot was made.
     pub created: u64,
+    /// So many sessions had a root password chosen, and don't any more.
+    pub root_passwords: usize,
 }
 
 /// What [`History::start`] did.
@@ -575,17 +595,25 @@ impl History {
         if self.snapshot(Reason::BeforeRestore, now).is_err() {
             self.set_aside(now)?;
         }
+        let mut root_passwords = 0;
         for f in &s.files {
             let p = self.profile.join(&f.name);
             let text = if f.name == "settings.toml" {
                 keep_settings(&f.text, &p)
+            } else if f.name == "sessions.toml" {
+                let (text, gone) = without_root_passwords(&f.text);
+                root_passwords = gone;
+                text
             } else {
                 f.text.clone()
             };
             store::write_atomic(&p, text.as_bytes(), true).map_err(|e| io(&p, e))?;
         }
         self.cancel_staged()?;
-        Ok(Some(Restored { created: s.created }))
+        Ok(Some(Restored {
+            created: s.created,
+            root_passwords,
+        }))
     }
 
     /// Copies the present files as they are into `history/before-restore-<time>/`.

@@ -331,6 +331,7 @@ impl Workspace {
                 | TerminalEvent::MultiInputPress(_)
                 | TerminalEvent::ConnectTo(_)
                 | TerminalEvent::OpenAddress(..)
+                | TerminalEvent::RootPasswordSent { .. }
                 | TerminalEvent::Command { .. } => {}
             },
         );

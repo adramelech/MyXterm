@@ -3745,6 +3745,7 @@ impl RdpView {
                             exact_scope: false,
                             // Connect on the card that names the credential, each time (never by itself).
                             confirmed: true,
+                            in_band: false,
                         },
                     )
                     .and_then(|rel| {

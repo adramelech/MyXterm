@@ -29,6 +29,12 @@ pub struct SshTarget {
     /// Another tab was signing in at this target's control socket when this one started, or this one has no sign-in
     /// helper that could take its turn, so it has a socket of its own (BUG-340). Duplicates of the tab share it; never saved.
     pub apart: Option<String>,
+    /// How this one connection becomes root, and the mark its question carries (AUTO-107). Made anew for each connection
+    /// that a person is there for ([`crate::terminal_view::root_password::mark_for`]), never saved.
+    pub root: Option<(
+        myxterm_sshterm::root_step::How,
+        myxterm_sshterm::root_step::Mark,
+    )>,
 }
 
 /// A new mark for a connection that shares its socket with nobody before it ([`SshTarget::files`],
@@ -128,6 +134,8 @@ impl SshTarget {
         o.x11 = false;
         o.x11_trusted = false;
         o.x11_own = None;
+        o.root_password = None;
+        t.root = None;
         t
     }
 
@@ -1309,6 +1317,7 @@ pub(crate) fn checked(e: &Entry) -> Result<SshTarget, String> {
         team: e.team.is_some(),
         files: None,
         apart: None,
+        root: None,
     };
     if !t.is_builtin() {
         // ssh's own quoting differs between its versions, and newer ones fill in % and ${…} here.

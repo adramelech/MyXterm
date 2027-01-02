@@ -85,6 +85,7 @@ impl Session {
             hover: Mutex::new(None),
             long: Default::default(),
             watch: AtomicBool::new(true),
+            inputs: Default::default(),
         };
         let screen = ReplayScreen {
             term,

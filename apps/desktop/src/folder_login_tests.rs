@@ -623,6 +623,7 @@ fn vaults_say(cx: &mut TestAppContext) {
             exact_scope: false,
             confirmed: true,
             user: None,
+            in_band: false,
         };
         release_to(&ops, &still(&e, &ops), &to).map(|r| r.username)
     };
