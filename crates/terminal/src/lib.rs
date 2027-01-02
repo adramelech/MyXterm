@@ -42,7 +42,7 @@ pub use feed::Feeder;
 pub use filter::{OutputFilter, RawWriter};
 pub use grid::{Grid, MAX_COLS, MAX_ROWS};
 pub use links::{LinkAction, LinkTable, Why};
-pub use long_lines::Sideways;
+pub use long_lines::{Sideways, Wrapped};
 pub use marks::{ExitStatus, RowMark};
 pub use notice::{ClipboardRequest, MAX_TITLE_CHARS, Notice, NoticeInbox, NoticeSet, Recv};
 pub use osc7::{

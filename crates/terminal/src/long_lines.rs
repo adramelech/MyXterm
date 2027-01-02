@@ -762,6 +762,41 @@ pub(crate) fn beside<T>(t: &Term<T>, line: Joined, p: Point, back: bool) -> Opti
     }
 }
 
+/// A line that the terminal wrapped, as one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Wrapped {
+    pub text: String,
+    /// The column of the cell in it.
+    pub col: usize,
+    /// It may go on below: its last row is full, but the terminal didn't wrap there (tmux and screen draw rows of their
+    /// own), or it is longer than what is looked at.
+    pub cut: bool,
+}
+
+/// Rows looked at on each side of the cell.
+const WRAPPED_ROWS: i32 = 64;
+
+fn wrapped<T>(t: &Term<T>, p: Point) -> Option<Wrapped> {
+    let (top, bottom) = (topmost(t), t.screen_lines() as i32 - 1);
+    let at = p.line.0;
+    if at < top || at > bottom || p.column.0 >= t.columns() {
+        return None;
+    }
+    let (mut first, mut last) = (at, at);
+    while first > top && first > at - WRAPPED_ROWS && wraps(t, first - 1) {
+        first -= 1;
+    }
+    while last < bottom && last < at + WRAPPED_ROWS && wraps(t, last) {
+        last += 1;
+    }
+    let line = Joined { first, last };
+    Some(Wrapped {
+        text: text(t, line, 0, usize::MAX - 1),
+        col: column(t, first, p),
+        cut: row_end(t, last) == t.columns() || (first > top && wraps(t, first - 1)),
+    })
+}
+
 impl Session {
     /// [`Session::snapshot`] with every wrapped line as one line (TERM-146).
     pub(crate) fn snapshot_long(&self, t: &mut Term<Listener>, palette: &Palette) -> Snapshot {
@@ -923,6 +958,13 @@ impl Session {
         line_at(&t, &v, col.into(), row.into())
     }
 
+    /// The line under a cell of the view with the rows that the terminal wrapped it into, where long lines wrap.
+    pub fn wrapped_line_at(&self, col: u16, row: u16) -> Option<Wrapped> {
+        let t = self.term.lock();
+        let p = crate::viewport_point(&t, col, row);
+        wrapped(&t, p)
+    }
+
     /// The link of the cell at `p` with everything it covers on its line; columns are the view's.
     pub(crate) fn long_link(
         t: &Term<Listener>,
@@ -982,6 +1024,30 @@ mod tests {
             ..State::default()
         };
         (t, s)
+    }
+
+    /// A link over several rows is one link; one whose last row is full may go on, and nobody can say so.
+    #[test]
+    fn a_wrapped_line_is_joined_and_says_when_it_may_be_cut() {
+        let mut t = Term::new(Config::default(), &TermSize::new(80, 6), VoidListener);
+        let mut parser: Processor = Processor::new();
+        let long = format!("open https://a.example/?{}", "x".repeat(200));
+        parser.advance(&mut t, format!("before\r\n{long}\r\nafter").as_bytes());
+        let at = |t: &Term<VoidListener>, row: i32, col: usize| {
+            wrapped(t, Point::new(Line(row), Column(col))).expect("on the screen")
+        };
+        for (row, col) in [(1, 10), (2, 0), (3, 5)] {
+            let w = at(&t, row, col);
+            assert_eq!(w.text, long);
+            assert_eq!(w.col, (row as usize - 1) * 80 + col);
+            assert!(!w.cut);
+        }
+        assert_eq!(at(&t, 0, 0).text, "before");
+        // Exactly to the edge, and then a new row by the program itself.
+        let full = "y".repeat(80);
+        parser.advance(&mut t, format!("\x1b[2J\x1b[H{full}\r\nrest").as_bytes());
+        let w = at(&t, 0, 3);
+        assert_eq!((w.text, w.cut), (full, true));
     }
 
     /// Ten times the scrollback sessions have: every step moves by one line, down to the oldest one and back.
