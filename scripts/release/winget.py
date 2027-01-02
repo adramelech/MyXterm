@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Write the winget manifests for one MyXterm release (multi-file format, schema 1.6).
+"""Write the winget manifests for one MyXterm release (multi-file format, schema 1.28).
 
-    python3 scripts/release/winget.py --version 0.4.0 --tag v0.4.0 --sha256 <hex> [--out packaging/winget/out]
+    python3 scripts/release/winget.py --version 1.0.2 --tag v1.0.2 --sha256 <hex> --product-code {GUID} [--out DIR]
 
-The installer is the release zip `myxterm-windows-x86_64-<tag>.zip` with the portable `myxterm.exe` inside
-(`InstallerType: zip`, `NestedInstallerType: portable`), so it works before there is an MSI. The output folder is
-laid out as winget-pkgs expects (`manifests/a/adramelech/MyXterm/<version>/`); submitting it is a pull request to
-microsoft/winget-pkgs after a real (non-preview) release, done by the owner or with `wingetcreate submit`.
+The installer is the release's `.msi`, for all users. Never the `.zip`: it is the portable copy, which keeps sessions
+and settings in `data` beside the program. WinGet owns the folder it unpacked a zip into and deletes it with everything
+in it at every upgrade and uninstall. The `.msi` keeps them in `%APPDATA%\\MyXterm`, which nothing removes.
+
+The product code is another one in every `.msi`; the workflow winget-publish.yml reads it from the file. The output
+folder is laid out as winget-pkgs expects (`manifests/a/adramelech/MyXterm/<version>/`); submitting it is a pull request
+to microsoft/winget-pkgs after a real (non-preview) release, done by that workflow or with `wingetcreate submit`.
 Only real, published release assets may be referenced: the script refuses a SHA-256 that is not 64 hex digits.
 """
 import argparse
@@ -17,6 +20,8 @@ import sys
 ID = "adramelech.MyXterm"
 REPO = "https://github.com/adramelech/MyXterm"
 SCHEMA = "1.28.0"
+# The same in every release: packaging/windows/myxterm.wxs (winget_test.py compares them).
+UPGRADE_CODE = "{70EE062F-82F1-440E-A881-C6160ED1F069}"
 
 
 def check_plain_scalars(name: str, text: str) -> None:
@@ -39,7 +44,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", required=True, help="package version, e.g. 0.4.0")
     ap.add_argument("--tag", required=True, help="git tag of the GitHub release, e.g. v0.4.0")
-    ap.add_argument("--sha256", required=True, help="SHA-256 of the Windows zip (from SHA256SUMS)")
+    ap.add_argument("--sha256", required=True, help="SHA-256 of the Windows .msi (from SHA256SUMS)")
+    ap.add_argument("--product-code", required=True, help="ProductCode of that .msi, e.g. {909131AC-...}")
     ap.add_argument("--out", default="packaging/winget/out")
     a = ap.parse_args()
     if not re.fullmatch(r"[0-9a-fA-F]{64}", a.sha256):
@@ -48,8 +54,13 @@ def main() -> int:
     if not re.fullmatch(r"[0-9]+(\.[0-9]+){1,3}([-+][0-9A-Za-z.-]+)?", a.version):
         print("--version must look like 0.4.0", file=sys.stderr)
         return 2
-    url = f"{REPO}/releases/download/{a.tag}/myxterm-windows-x86_64-{a.tag}.zip"
-    folder = f"myxterm-windows-x86_64-{a.tag}"
+    if not re.fullmatch(r"\{[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\}", a.product_code):
+        print("--product-code must look like {909131AC-53D4-46EE-9A71-F3D485E450A9}", file=sys.stderr)
+        return 2
+    if a.product_code == UPGRADE_CODE:
+        print("--product-code is the upgrade code: read ProductCode from the .msi", file=sys.stderr)
+        return 2
+    url = f"{REPO}/releases/download/{a.tag}/myxterm-windows-x86_64-{a.tag}.msi"
     head = f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.{{kind}}.{SCHEMA}.schema.json\n"
     files = {
         f"{ID}.yaml": head.format(kind="version")
@@ -58,11 +69,12 @@ def main() -> int:
         f"{ID}.installer.yaml": head.format(kind="installer")
         + f"""PackageIdentifier: {ID}
 PackageVersion: {a.version}
-InstallerType: zip
-NestedInstallerType: portable
-NestedInstallerFiles:
-  - RelativeFilePath: {folder}\\myxterm.exe
-    PortableCommandAlias: myxterm
+InstallerType: wix
+Scope: machine
+UpgradeBehavior: install
+ProductCode: '{a.product_code}'
+AppsAndFeaturesEntries:
+  - UpgradeCode: '{UPGRADE_CODE}'
 Installers:
   - Architecture: x64
     InstallerUrl: {url}

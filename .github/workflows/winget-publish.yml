@@ -1,5 +1,5 @@
 # WinGet (`winget install adramelech.MyXterm`, issue #215): the manifests for one GitHub release are written by
-# scripts/release/winget.py (the portable zip, checked against the release's SHA256SUMS), kept as an artifact, and,
+# scripts/release/winget.py (the .msi, checked against the release's SHA256SUMS), kept as an artifact, and,
 # for a published non-pre-release, submitted as a pull request to microsoft/winget-pkgs with wingetcreate.
 #
 # When:
@@ -28,6 +28,7 @@ on:
   pull_request:
     paths:
       - scripts/release/winget.py
+      - scripts/release/winget_test.py
       - .github/workflows/winget-publish.yml
 
 permissions: {}
@@ -56,6 +57,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Test the script
+        shell: bash
+        run: python scripts/release/winget_test.py
+
       - name: Which release
         id: rel
         shell: bash
@@ -77,13 +82,17 @@ jobs:
           fi
           if [[ "$tag" == *-* ]]; then submit=false; fi
           mkdir -p "$RUNNER_TEMP/release"
-          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$RUNNER_TEMP/release"
-          zip="myxterm-windows-x86_64-$tag.zip"
-          sha=$(awk -v f="$zip" '$2 == f || $2 == "*" f { print $1 }' "$RUNNER_TEMP/release/SHA256SUMS")
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS \
+            --pattern "myxterm-windows-x86_64-$tag.msi" --dir "$RUNNER_TEMP/release"
+          msi="myxterm-windows-x86_64-$tag.msi"
+          sha=$(awk -v f="$msi" '$2 == f || $2 == "*" f { print $1 }' "$RUNNER_TEMP/release/SHA256SUMS")
           if ! [[ "$sha" =~ ^[0-9a-fA-F]{64}$ ]]; then
-            echo "::error::no SHA-256 for $zip in the release's SHA256SUMS"; exit 1
+            echo "::error::no SHA-256 for $msi in the release's SHA256SUMS"; exit 1
           fi
+          got=$(sha256sum < "$RUNNER_TEMP/release/$msi" | cut -d ' ' -f 1)
+          if [[ "${got,,}" != "${sha,,}" ]]; then echo "::error::$msi: SHA-256 $got, SHA256SUMS says $sha"; exit 1; fi
           {
+            echo "msi=$msi"
             echo "tag=$tag"
             echo "version=${tag#v}"
             echo "sha=$sha"
@@ -94,6 +103,22 @@ jobs:
             echo "Trigger: \`$GITHUB_EVENT_NAME\`; pull request to microsoft/winget-pkgs: **$submit**."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Another one in every .msi, so it is read from the file.
+      - name: Product code of the .msi
+        id: msi
+        shell: pwsh
+        env:
+          MSI: ${{ steps.rel.outputs.msi }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = Join-Path $env:RUNNER_TEMP "release/$env:MSI" | Resolve-Path
+          $db = (New-Object -ComObject WindowsInstaller.Installer).OpenDatabase("$path", 0)
+          $view = $db.OpenView("SELECT Value FROM Property WHERE Property = 'ProductCode'")
+          $view.Execute()
+          $code = $view.Fetch().StringData(1)
+          "code=$code" >> $env:GITHUB_OUTPUT
+          "Product code: ``$code``." >> $env:GITHUB_STEP_SUMMARY
+
       - name: Write the manifests
         id: man
         shell: bash
@@ -101,9 +126,11 @@ jobs:
           TAG: ${{ steps.rel.outputs.tag }}
           VERSION: ${{ steps.rel.outputs.version }}
           SHA: ${{ steps.rel.outputs.sha }}
+          CODE: ${{ steps.msi.outputs.code }}
         run: |
           out="$RUNNER_TEMP/winget"
-          python scripts/release/winget.py --version "$VERSION" --tag "$TAG" --sha256 "$SHA" --out "$out"
+          python scripts/release/winget.py --version "$VERSION" --tag "$TAG" --sha256 "$SHA" \
+            --product-code "$CODE" --out "$out"
           dir="$out/manifests/a/adramelech/MyXterm/$VERSION"
           ls -l "$dir"
           test "$(ls "$dir" | wc -l)" -ge 3
