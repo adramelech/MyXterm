@@ -62,6 +62,11 @@ impl Linger {
         self.now = areas;
     }
 
+    /// Everything, for a while: the desktop draws small copies of windows somewhere.
+    pub fn cover(&mut self, at: Instant) {
+        self.all = Some(at + LATE);
+    }
+
     /// Whether something was kept and its time is up.
     pub fn over(&self, at: Instant) -> bool {
         self.all.is_some_and(|t| t <= at) || self.before.iter().any(|(_, t)| *t <= at)
@@ -139,6 +144,15 @@ mod tests {
         let menu = Rect::new(80, 10, 20, 20);
         assert_eq!(l.hidden(at, WHOLE)[1..], [way, menu]);
         assert_eq!(l.hidden(at + LATE, WHOLE), [Rect::new(50, 10, 20, 20)]);
+    }
+
+    #[test]
+    fn a_cover_ends_by_itself() {
+        let (mut l, at) = (Linger::default(), Instant::now());
+        l.cover(at);
+        assert_eq!(l.hidden(at, WHOLE), [WHOLE]);
+        assert!(l.over(at + LATE));
+        assert_eq!(l.hidden(at + LATE, WHOLE), []);
     }
 
     #[test]

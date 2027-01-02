@@ -287,7 +287,7 @@ jobs:
         run: cargo nextest run -p myxterm-drag-out --locked --run-ignored only -E 'test(/xvfb/)'
       - name: Sharing an X11 screen (Xvfb)
         # SRV-102: our windows grey, keys never into them, a lock screen. One at a time: they share the keyboard.
-        run: cargo nextest run -p myxterm-screen -p myxterm-window-guard --locked --run-ignored only --test-threads 1 -E 'test(/xvfb/)'
+        run: cargo nextest run -p myxterm-screen -p myxterm-window-guard -p myxterm-screen-engine --locked --run-ignored only --test-threads 1 -E 'test(/xvfb|a_killed_myxterm/)'
       - name: X11 end-to-end logs (on failure)
         if: failure()
         run: |

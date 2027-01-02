@@ -44,8 +44,23 @@ impl Protocol for Screen {
     /// It never sends a picture: a message with this number ends it.
     const RECT_TAG: u8 = u8::MAX;
     /// It lets go of the keys and buttons a guest holds down; killed together with the app it could not. It watches the
-    /// app's process and ends seconds after it (`myxterm_screen::win::end_after_parent`).
+    /// app's process and ends seconds after it (`end_after_parent` in `myxterm_screen`).
     const ENDS_WITH_APP: bool = false;
+
+    /// Linux: which screen it is, the leave to talk to it, and whether it is a Wayland one, where nothing is shared.
+    fn extra_env(_: &First) -> &'static [&'static str] {
+        if cfg!(target_os = "linux") {
+            &[
+                "DISPLAY",
+                "XAUTHORITY",
+                "HOME",
+                "WAYLAND_DISPLAY",
+                "XDG_SESSION_TYPE",
+            ]
+        } else {
+            &[]
+        }
+    }
 
     fn hello() -> Frame {
         Command::Hello(VERSION).encode()

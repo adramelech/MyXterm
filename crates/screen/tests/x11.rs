@@ -13,7 +13,8 @@ use x11rb::CURRENT_TIME;
 use x11rb::connection::Connection as _;
 use x11rb::protocol::Event;
 use x11rb::protocol::xproto::{
-    ConnectionExt as _, CreateWindowAux, EventMask, GrabMode, InputFocus, Window, WindowClass,
+    AtomEnum, ConnectionExt as _, CreateWindowAux, EventMask, GrabMode, InputFocus, PropMode,
+    Window, WindowClass,
 };
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
@@ -183,4 +184,64 @@ fn xvfb_a_lock_screen_is_no_picture() {
     c.conn.destroy_window(w).unwrap();
     c.conn.sync().unwrap();
     assert!(screen.next(Duration::ZERO, &mut p).is_ok());
+}
+
+/// A desktop with a compositor holds the keyboard while it shows small copies of windows, ours among them.
+#[test]
+#[ignore = "needs an X server of its own (Xvfb)"]
+fn xvfb_no_picture_while_the_desktop_shows_copies() {
+    let (c, m) = (Client::new(), first());
+    let atom = |n: &str| {
+        (c.conn
+            .intern_atom(false, n.as_bytes())
+            .unwrap()
+            .reply()
+            .unwrap())
+        .atom
+    };
+    let w = c.window(c.root, Rect::new(40, 40, 100, 100));
+    let compositor = atom("_NET_WM_CM_S0");
+    (c.conn.set_selection_owner(w, compositor, CURRENT_TIME)).unwrap();
+    c.conn.sync().unwrap();
+    let (mut ours, mut p) = looks(&m, std::process::id());
+    let free = (600, 500);
+    assert!(shows(&mut ours, &mut p, free, [0; 3]));
+    let hold = || {
+        let mode = GrabMode::ASYNC;
+        let held = c
+            .conn
+            .grab_keyboard(false, c.root, CURRENT_TIME, mode, mode);
+        held.unwrap().reply().unwrap();
+    };
+    hold();
+    c.window(c.root, Rect::new(300, 300, 10, 10));
+    assert!(shows(&mut ours, &mut p, free, GREY));
+    // And it stays so.
+    let end = Instant::now() + Duration::from_secs(2);
+    while Instant::now() < end {
+        let _ = ours.next(Duration::from_millis(20), &mut p);
+        assert_eq!(
+            p.board.view().row(Rect::new(600, 500, 1, 1), 500)[..3],
+            GREY
+        );
+    }
+    // A menu of a program has the keyboard as well.
+    let menu = c.window(c.root, Rect::new(400, 40, 50, 50));
+    let (kind, is) = (
+        atom("_NET_WM_WINDOW_TYPE"),
+        atom("_NET_WM_WINDOW_TYPE_POPUP_MENU"),
+    );
+    let replace = PropMode::REPLACE;
+    (c.conn
+        .change_property32(replace, menu, kind, AtomEnum::ATOM, &[is]))
+    .unwrap();
+    c.conn.sync().unwrap();
+    assert!(shows(&mut ours, &mut p, free, [0; 3]));
+    // Nobody looks at copies without a window of ours.
+    let (mut all, mut seen) = looks(&m, NOBODY);
+    c.conn.destroy_window(menu).unwrap();
+    c.conn.sync().unwrap();
+    assert!(shows(&mut all, &mut seen, free, [0; 3]));
+    c.conn.ungrab_keyboard(CURRENT_TIME).unwrap();
+    c.conn.sync().unwrap();
 }

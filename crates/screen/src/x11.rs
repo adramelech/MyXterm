@@ -9,6 +9,8 @@
 //!   later than the server moves: what was ours stays grey for a while (`linger`).
 //! - **The lock screen is an ordinary window.** logind says that the session is locked ([`Session`]); a locker that
 //!   doesn't tell logind is known by a window over the whole monitor while somebody holds the keyboard.
+//! - **Small copies of windows** (Alt+Tab, overviews) are drawn by the compositor. While it has the keyboard for itself the
+//!   picture is grey. Copies that it draws without that, over a taskbar, can't be known.
 //! - Nothing of this works on Wayland or for a server on another computer: [`check`] says so, and nothing is shared.
 
 use std::collections::HashSet;
@@ -27,8 +29,8 @@ use x11rb::protocol::randr::{self, ConnectionExt as _};
 use x11rb::protocol::res::{ClientIdMask, ClientIdSpec, ConnectionExt as _};
 use x11rb::protocol::xfixes::{ConnectionExt as _, CursorNotifyMask};
 use x11rb::protocol::xproto::{
-    Atom, AtomEnum, ChangeWindowAttributesAux, ConnectionExt as _, EventMask, GrabMode, GrabStatus,
-    ImageFormat, ImageOrder, KeyButMask, MapState, Window, WindowClass,
+    Atom, AtomEnum, ChangeWindowAttributesAux, ConnectionExt as _, CreateWindowAux, EventMask,
+    GrabMode, GrabStatus, ImageFormat, ImageOrder, KeyButMask, MapState, Window, WindowClass,
 };
 use x11rb::protocol::xtest::ConnectionExt as _;
 use x11rb::rust_connection::RustConnection;
@@ -283,6 +285,13 @@ struct Open {
     ours: Linger,
     /// Owned by a compositor, if one runs.
     compositor: Atom,
+    /// One runs, and a window of ours exists, perhaps minimized.
+    copies: bool,
+    /// Never shown, for [`Open::keyboard_is_held`].
+    probe: Window,
+    /// `_NET_WM_WINDOW_TYPE`, and its values for menus.
+    kind: Atom,
+    menus: [Atom; 3],
     /// To be fetched: kept when a try is thrown away.
     due: Vec<Rect>,
     news: News,
@@ -376,6 +385,19 @@ impl Open {
         let screen = conn.setup().roots.iter().position(|s| s.root == root);
         let name = format!("_NET_WM_CM_S{}", screen.unwrap_or(0));
         let compositor = conn.intern_atom(false, name.as_bytes())?.reply()?.atom;
+        let atom = |name: &str| -> Result<Atom, Lost> {
+            Ok(conn.intern_atom(false, name.as_bytes())?.reply()?.atom)
+        };
+        let kind = atom("_NET_WM_WINDOW_TYPE")?;
+        let menus = [
+            atom("_NET_WM_WINDOW_TYPE_POPUP_MENU")?,
+            atom("_NET_WM_WINDOW_TYPE_DROPDOWN_MENU")?,
+            atom("_NET_WM_WINDOW_TYPE_COMBO")?,
+        ];
+        let probe = conn.generate_id()?;
+        let (class, look) = (WindowClass::INPUT_ONLY, CreateWindowAux::new());
+        conn.create_window(0, probe, root, -1, -1, 1, 1, 0, class, 0, &look)?
+            .check()?;
         let (damage, region) = (conn.generate_id()?, conn.generate_id()?);
         conn.xfixes_create_region(region, &[])?.check()?;
         conn.damage_create(damage, root, ReportLevel::NON_EMPTY)?
@@ -389,6 +411,10 @@ impl Open {
             hidden: Vec::new(),
             ours: Linger::default(),
             compositor,
+            copies: false,
+            probe,
+            kind,
+            menus,
             due: vec![Rect::new(0, 0, m.width, m.height)],
             news: News {
                 damaged: true,
@@ -525,14 +551,10 @@ impl Open {
             }
             let owner = self.conn.get_selection_owner(self.compositor)?.reply()?;
             let late = owner.owner != x11rb::NONE;
+            self.copies = late && found.any;
             self.ours.set(found.ours, late, Instant::now());
         }
-        let hidden = self.ours.hidden(Instant::now(), whole);
-        if hidden != self.hidden {
-            self.due.append(&mut self.hidden);
-            self.due.extend(&hidden);
-            self.hidden = hidden;
-        }
+        self.hide(whole);
         if std::mem::take(&mut self.news.damaged) {
             self.conn
                 .damage_subtract(self.damage, x11rb::NONE, self.region)?;
@@ -576,6 +598,11 @@ impl Open {
         // An answer that comes after everything that happened until now.
         self.conn.get_input_focus()?.reply()?;
         self.listen()?;
+        // Asked after the picture was taken: whoever draws such copies has taken the keyboard before.
+        if self.copies && self.keyboard_is_held()? && !self.menu_is_open()? {
+            self.ours.cover(Instant::now());
+            self.hide(whole);
+        }
         if lost {
             self.news.monitors = true;
             self.due = vec![whole];
@@ -585,6 +612,35 @@ impl Open {
         } else {
             Taken::Good
         })
+    }
+
+    /// Brings `hidden` up to date, and fetches what was and what is.
+    fn hide(&mut self, whole: Rect) {
+        let hidden = self.ours.hidden(Instant::now(), whole);
+        if hidden != self.hidden {
+            self.due.append(&mut self.hidden);
+            self.due.extend(&hidden);
+            self.hidden = hidden;
+        }
+    }
+
+    /// A menu of an ordinary program has the keyboard, too, and is no reason to hide anything.
+    fn menu_is_open(&self) -> Result<bool, Lost> {
+        let conn = &self.conn;
+        let tops = conn.query_tree(self.root)?.reply()?.children;
+        let mut asked = Vec::new();
+        for w in tops.into_iter().rev().take(MAX_WINDOWS) {
+            let kinds = conn.get_property(false, w, self.kind, AtomEnum::ATOM, 0, 8)?;
+            asked.push((conn.get_window_attributes(w)?, kinds));
+        }
+        let mut open = false;
+        for (attributes, kinds) in asked {
+            let (a, kinds) = (there(attributes.reply())?, there(kinds.reply())?);
+            let shown = a.is_some_and(|a| a.override_redirect && a.map_state == MapState::VIEWABLE);
+            let mut kinds = kinds.iter().filter_map(|k| k.value32()).flatten();
+            open |= shown && kinds.any(|k| self.menus.contains(&k));
+        }
+        Ok(open)
     }
 
     /// The windows at the top level that hold one of ours, and whether one lies over the whole monitor as a lock screen
@@ -609,7 +665,10 @@ impl Open {
         for w in &tops {
             asked.push((*w, conn.get_window_attributes(*w)?, conn.get_geometry(*w)?));
         }
-        let mut found = Found::default();
+        let mut found = Found {
+            any: !ours.is_empty(),
+            ..Found::default()
+        };
         let mut shown: Vec<Area> = Vec::new();
         for (w, attributes, place) in asked {
             let (Some(a), Some(g)) = (there(attributes.reply())?, there(place.reply())?) else {
@@ -688,11 +747,12 @@ impl Open {
         Ok(text.contains("guard window"))
     }
 
-    /// Whether some program has the keyboard for itself, as a lock screen must.
+    /// Whether some program has the keyboard for itself, as a lock screen must. Asked for with a window that isn't shown,
+    /// so that this never takes it: the server looks at other owners first.
     fn keyboard_is_held(&self) -> Result<bool, Lost> {
         let mode = GrabMode::ASYNC;
         let r = (self.conn)
-            .grab_keyboard(false, self.root, CURRENT_TIME, mode, mode)?
+            .grab_keyboard(false, self.probe, CURRENT_TIME, mode, mode)?
             .reply()?;
         if r.status == GrabStatus::SUCCESS {
             self.conn.ungrab_keyboard(CURRENT_TIME)?;
@@ -711,6 +771,8 @@ enum Taken {
 #[derive(Default)]
 struct Found {
     ours: Vec<Area>,
+    /// A program of ours talks to the server.
+    any: bool,
     over: bool,
 }
 

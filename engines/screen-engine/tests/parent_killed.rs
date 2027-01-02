@@ -1,6 +1,6 @@
 //! The helper isn't in the job that ends with the app (code review S1): it must let go of a guest's keys when MyXterm is
 //! killed. So it must end by itself, and for certain. Real processes: this file plays MyXterm, too.
-#![cfg(windows)]
+#![cfg(any(windows, target_os = "linux"))]
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -13,12 +13,17 @@ use myxterm_screen_share::pipe::{Event, Ours, Password};
 use myxterm_screen_share::plan::{PORT, Plan, USUAL, Way};
 
 const ROLE: &str = "MYXTERM_TEST_ROLE";
+const APP: &str = if cfg!(windows) {
+    "myxterm.exe"
+} else {
+    "myxterm"
+};
 
 /// A folder with "MyXterm" (this test) and the helper beside it, as in a package: the helper serves nobody else.
 fn installed(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("myxterm-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(std::env::current_exe().unwrap(), dir.join("myxterm.exe")).unwrap();
+    std::fs::copy(std::env::current_exe().unwrap(), dir.join(APP)).unwrap();
     let helper = env!("CARGO_BIN_EXE_myxterm-screen-engine");
     std::fs::copy(helper, dir.join(link::FILE)).unwrap();
     dir
@@ -26,7 +31,7 @@ fn installed(name: &str) -> PathBuf {
 
 /// Starts this test's program in a role, and reads the first line it says.
 fn role(dir: &Path, role: &str) -> (Child, String) {
-    let mut child = Command::new(dir.join("myxterm.exe"))
+    let mut child = Command::new(dir.join(APP))
         .args(["--exact", role, "--ignored", "--nocapture"])
         .env(ROLE, role)
         .stdout(Stdio::piped())
@@ -39,6 +44,14 @@ fn role(dir: &Path, role: &str) -> (Child, String) {
     (child, line)
 }
 
+#[cfg(target_os = "linux")]
+fn lives(process: u32) -> bool {
+    let stat = std::fs::read_to_string(format!("/proc/{process}/stat")).unwrap_or_default();
+    // One that has ended can wait for somebody to ask how.
+    (stat.rsplit_once(") ")).is_some_and(|(_, rest)| !rest.starts_with('Z'))
+}
+
+#[cfg(windows)]
 fn lives(process: u32) -> bool {
     let out = Command::new("tasklist")
         .args(["/NH", "/FO", "CSV", "/FI", &format!("PID eq {process}")])
@@ -58,6 +71,7 @@ fn gone_after(process: u32, at_most: Duration) -> Duration {
 }
 
 #[test]
+#[cfg_attr(target_os = "linux", ignore = "needs an X server of its own (Xvfb)")]
 fn a_killed_myxterm_leaves_no_helper() {
     let dir = installed("killed");
     let (mut app, line) = role(&dir, "plays_myxterm");
@@ -150,9 +164,11 @@ fn hangs() {
     if !is_role("hangs") {
         return;
     }
-    assert!(myxterm_screen::win::end_after_parent(Duration::from_secs(
-        1
-    )));
+    #[cfg(target_os = "linux")]
+    use myxterm_screen::linux as system;
+    #[cfg(windows)]
+    use myxterm_screen::win as system;
+    assert!(system::end_after_parent(Duration::from_secs(1)));
     println!("\nSAYS ready");
     std::thread::sleep(Duration::from_secs(120));
 }
