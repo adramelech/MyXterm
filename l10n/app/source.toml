@@ -3131,6 +3131,11 @@ kind = "plain"
 src = "This client has requests waiting or running. Remove it and end them?"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.15cdc593d2d8e112]
+kind = "plain"
+src = "Passwords not imported, the session has no user name: {names}."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.15e68f9a960dd563]
 kind = "plain"
 src = "Proxy"
@@ -4855,6 +4860,11 @@ kind = "plain"
 src = "Devices may also send files here"
 files = ["apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_ssh.rs"]
 
+[msg.213ed88183fab61d]
+kind = "plain"
+src = "Passwords that Xshell saved without a master password can't be read here."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.21434d09acfe0269]
 kind = "plain"
 src = "Stopped on {host}: {thing}."
@@ -5617,6 +5627,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.25bb91c1d2dbecef]
+kind = "plain"
+src = "Sessions saved earlier that also get a password: {names}."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.25ce22b4855b395f]
 kind = "plain"
@@ -11255,11 +11270,6 @@ kind = "plain"
 src = "PROD sessions that are left as they are: {n}."
 files = ["apps/desktop/src/xshell_keys.rs"]
 
-[msg.4be3b0a0c9b2620e]
-kind = "plain"
-src = "Saved passwords: from MobaXterm only, with its master password."
-files = ["apps/desktop/src/workspace.rs"]
-
 [msg.4be713cc48d26ae3]
 kind = "safety"
 src = "In it: {contents}. These replace what you have now; anything else stays."
@@ -12038,6 +12048,11 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "safety"
 src = "It would become a lab session, where fewer questions are asked."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.50f8f49217fd768f]
+kind = "plain"
+src = "Passwords not imported, the file has two or something else in their place: {names}."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.5105329881c74f14]
 kind = "button"
@@ -13018,6 +13033,11 @@ kind = "plain"
 src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.573ff75a0b07ac7e]
+kind = "safety"
+src = "Others may be able to change these session files, and with that where a password goes: look at the address when MyXterm asks before the first use."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.5748c2780681c1f4]
 kind = "plain"
 src = "About this edition"
@@ -13191,6 +13211,11 @@ files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 kind = "plain"
 src = " from {manager}"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.5833c269ba76ea4b]
+kind = "plain"
+src = "Left out, they have a login, a key or a folder's sign-in already, or were changed: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.58369d7a24b277cc]
 kind = "plain"
@@ -13535,6 +13560,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "This folder isn't remembered: your Mac runs programs from it or takes commands from it. macOS leaves it open to MyXterm until you quit. For an SSH key, choose the key file itself."
 files = ["apps/desktop/src/edition.rs"]
+
+[msg.5a5021fcd2d7712b]
+kind = "plain"
+src = "Passwords from Xshell"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.5a5a7aa364e150e2]
 kind = "safety"
@@ -15385,6 +15415,11 @@ src_one = "Saved {n} file to {dir}."
 src_other = "Saved {n} files to {dir}."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.67659b9d8e087149]
+kind = "plain"
+src = "Left out, this master password doesn't open them: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.676d0283b60aee2d]
 kind = "plain"
 src = "PROD: allow network listeners for this app run first"
@@ -15762,6 +15797,11 @@ kind = "plain"
 src = "Saved by a newer MyXterm: read-only here"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.69eb6d437a8fb1df]
+kind = "plain"
+src = "Passwords not imported, the session goes through a proxy or jump host in Xshell, and without it the same address can be another computer: {names}."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.6a20f7d351c99640]
 kind = "plain"
 ctx = "palette search words"
@@ -16022,6 +16062,11 @@ files = ["apps/desktop/src/pane_alerts.rs"]
 kind = "plain"
 src = "Moved {what} to {place}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.6c2d78768f06ff3e]
+kind = "plain"
+src = "Skipped passwords can come later: import the same file or folder again."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.6c2e49bcf6023995]
 kind = "plain"
@@ -19018,6 +19063,11 @@ kind = "safety"
 src = "This is a production host: MyXterm asks before every connection."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.7f154de551843b2d]
+kind = "plain"
+src = "Some of these sessions use passwords that Xshell saved. Type Xshell's master password to copy them to the {store}, or skip this."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.7f1c952164335bf5]
 kind = "plain"
 src = "Connect to {host} once first. The code is bound to the host's key, and this computer doesn't know that key yet."
@@ -19563,6 +19613,11 @@ ctx = "commander bar"
 src = "Mark"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.82febe1686593ce8]
+kind = "plain"
+src = "The saved passwords from Xshell weren't imported: no session takes one now, or another card is open."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.8309f534c8b2343e]
 kind = "plain"
 src = "There are more files in the folder than MyXterm looks at. Some sessions may be missing."
@@ -19853,6 +19908,16 @@ files = ["apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 src = "The key in the settings file can’t be read. Choose one."
 files = ["apps/desktop/src/drop_terminal.rs"]
+
+[msg.84ef500db36ede1a]
+kind = "plain"
+src = "Passwords not imported, sign-in with a password is off in the session: {names}."
+files = ["apps/desktop/src/import_view.rs"]
+
+[msg.84f2f808af4febf5]
+kind = "plain"
+src = "Passwords not imported, Telnet has no sign-in for them: {names}."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.84f4b2588441a01f]
 kind = "plain"
@@ -21188,6 +21253,11 @@ ctx = "session tree group"
 src = "Favorites"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.8f52aee1ede5c770]
+kind = "plain"
+src = "Saved passwords: from MobaXterm and Xshell, with the master password."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.8f7bc094cdb790c5]
 kind = "plain"
 ctx = "update frequency"
@@ -21411,6 +21481,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Dismiss"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.90f091d9f0d80c85]
+kind = "plain"
+src = "Sessions that have a password from Xshell now: {n}."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.90fe168604a38dc8]
 kind = "plain"
@@ -23845,6 +23920,11 @@ kind = "plain"
 src = "Written by a newer MyXterm. Update this one."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.a0378164b0375c52]
+kind = "safety"
+src = "Xshell's session files keep their copies, and those are weakly protected: delete the files when you don't need them any more."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.a03961c0976dfec0]
 kind = "plain"
 src = "Send the saved password"
@@ -25060,6 +25140,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Bitwarden is locked. Run `bw unlock --raw` in a terminal and paste here what it prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
 files = ["apps/desktop/src/auth_card/manager.rs"]
+
+[msg.a7b61e045efa88ad]
+kind = "plain"
+src = "The saved passwords weren't imported, because another card is open. Close it and import the same file or folder again."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.a7b70effaf1d6da0]
 kind = "plain"
@@ -27516,6 +27601,11 @@ ctx = "drag out notice"
 src = "The folder can't be listed, so nothing was saved: {why}"
 files = ["apps/desktop/src/drag_host.rs"]
 
+[msg.b7e9fe9b80a22d56]
+kind = "plain"
+src = "This master password opens none of them. Passwords that Xshell saved without a master password can't be read here."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.b80ca2608f8354bf]
 kind = "plain"
 ctx = "palette search words"
@@ -28576,6 +28666,11 @@ kind = "plain"
 ctx = "tab title setting"
 src = "Program's title"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.bf3cd55693653e2e]
+kind = "plain"
+src = "Passwords not imported, the session signs in by an authentication profile of Xshell: {names}."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.bf5215ce871240ca]
 kind = "plain"
@@ -37310,6 +37405,11 @@ kind = "plain"
 src = "Add a client first: there is no one to grant to."
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.f7284720198b427e]
+kind = "plain"
+src = "Xshell's master password"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.f730b084bc3153ff]
 kind = "button"
 ctx = "card button"
@@ -37518,6 +37618,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "SHA-1 is broken for signatures; use only for equipment that offers nothing newer"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f85bb5e7e3648a20]
+kind = "plain"
+src = "Left out, the password has a character that MyXterm can't use, such as a tab: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.f86428a0f4542932]
 kind = "plain"

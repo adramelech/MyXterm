@@ -12516,6 +12516,8 @@ impl Workspace {
         }
         w.transfers += (self.nettools_page()).map_or(0, |v| v.read(cx).handing_out(cx));
         w.operations += usize::from(self.copies_xshell_keys(cx));
+        w.operations +=
+            usize::from((self.moba_sheet.as_ref()).is_some_and(|s| s.0.read(cx).stores()));
         // MCP-001 step 3e: quitting cancels every agent request still open; the guard says so.
         #[cfg(feature = "agents")]
         if let Some(h) = self.agents.host.as_ref() {
@@ -14401,7 +14403,7 @@ impl Workspace {
                             .text_size(px(size::CAPTION))
                             .text_color(c(color::TEXT_TERTIARY))
                             .child(tr!(
-                                "Saved passwords: from MobaXterm only, with its master password."
+                                "Saved passwords: from MobaXterm and Xshell, with the master password."
                             )),
                     )
                     .child(

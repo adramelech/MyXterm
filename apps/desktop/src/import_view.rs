@@ -10,7 +10,7 @@ use myxterm_sessions::code_page::{self, CodePage};
 use myxterm_sessions::mobaxterm::{self, Skipped};
 use std::sync::Arc;
 
-use crate::moba_passwords::Offer;
+use crate::moba_passwords::{Offer, Program};
 use myxterm_sessions::moba_saved;
 
 /// A parsed import waiting for Import / Cancel. Nothing of it is saved until then.
@@ -21,9 +21,11 @@ pub(super) struct PendingImport {
     pub skipped: Vec<Skipped>,
     pub unsupported: Vec<String>,
     pub passwords: usize,
+    /// Those of them that Xshell saved: why each stays behind, and its session.
+    pub passwords_left: Vec<(myxterm_sessions::xshell::PasswordLeft, String)>,
     /// Left out already: sessions of a table that are saved under another ID.
     pub known: usize,
-    /// Passwords that "Passwords from MobaXterm" can offer after the sessions are saved (VAULT-103).
+    /// Passwords that "Passwords from …" can offer after the sessions are saved (VAULT-103).
     pub offer: Option<Arc<Offer>>,
     /// The file wasn't Unicode (issue #431): it can be read again with another code page.
     pub legacy: Option<Legacy>,
@@ -227,6 +229,7 @@ impl PendingImport {
             skipped: p.skipped,
             unsupported: p.unsupported_fields,
             passwords: count,
+            passwords_left: Vec::new(),
             known: 0,
             offer,
             legacy: page.map(|page| Legacy { bytes, page, from }),
@@ -280,6 +283,52 @@ fn page_name(page: CodePage) -> String {
         _ => tr!(ctx = "text encoding", "Western European"),
     };
     format!("{what} ({})", page.number())
+}
+
+/// Why passwords that Xshell saved stay behind: a line for each reason, never among the "and 2 more".
+fn passwords_left(all: &[(myxterm_sessions::xshell::PasswordLeft, String)]) -> Vec<String> {
+    use myxterm_sessions::xshell::PasswordLeft as Left;
+    let mut by_reason: std::collections::BTreeMap<Left, Vec<String>> = Default::default();
+    for (why, session) in all {
+        let name = myxterm_ssh::keys::display_safe(session);
+        by_reason.entry(*why).or_default().push(name);
+    }
+    let line = |(why, names): (Left, Vec<String>)| {
+        let more = names.len().saturating_sub(3);
+        let names = names[..names.len() - more].join(", ");
+        let names = if more > 0 {
+            tr!("{names} and {more} more", names = names, more = more)
+        } else {
+            names
+        };
+        match why {
+            Left::Telnet => tr!(
+                "Passwords not imported, Telnet has no sign-in for them: {names}.",
+                names = names
+            ),
+            Left::Proxy => tr!(
+                "Passwords not imported, the session goes through a proxy or jump host in Xshell, and without it the same address can be another computer: {names}.",
+                names = names
+            ),
+            Left::Off => tr!(
+                "Passwords not imported, sign-in with a password is off in the session: {names}.",
+                names = names
+            ),
+            Left::Profile => tr!(
+                "Passwords not imported, the session signs in by an authentication profile of Xshell: {names}.",
+                names = names
+            ),
+            Left::NoUser => tr!(
+                "Passwords not imported, the session has no user name: {names}.",
+                names = names
+            ),
+            Left::Unclear => tr!(
+                "Passwords not imported, the file has two or something else in their place: {names}.",
+                names = names
+            ),
+        }
+    };
+    by_reason.into_iter().map(line).collect()
 }
 
 /// Most port forwards one import brings. The card names each of them, so that none opens a port that nobody saw.
@@ -430,6 +479,7 @@ pub(super) fn summary_lines(
     if let Some(keys) = &p.keys {
         lines.push(keys.summary());
     }
+    lines.extend(passwords_left(&p.passwords_left));
     lines.push(if p.offer.is_some() {
         tr!("Saved passwords: MyXterm asks about them in the next step.").to_string()
     } else if p.passwords > 0 {
@@ -472,14 +522,15 @@ fn exported_text(n: usize, left_out: usize, path: &std::path::Path) -> String {
     format!("{done} {left}")
 }
 
-/// The first three with the reason, and how many more.
+/// The first three with the reason, which is said once for those beside each other, and how many more.
 fn named<'a>(skipped: impl ExactSizeIterator<Item = &'a Skipped>) -> String {
     let more = skipped.len().saturating_sub(3);
-    let shown: Vec<String> = skipped
-        .take(3)
-        .map(|s| format!("{} ({})", s.name, s.reason))
-        .collect();
-    let shown = shown.join("; ");
+    let shown: Vec<&Skipped> = skipped.take(3).collect();
+    let same = shown.chunk_by(|a, b| a.reason == b.reason).map(|of| {
+        let names: Vec<&str> = of.iter().map(|s| s.name.as_str()).collect();
+        format!("{} ({})", names.join(", "), of[0].reason)
+    });
+    let shown = same.collect::<Vec<_>>().join("; ");
     if more > 0 {
         tr!("{shown}; and {more} more", shown = shown, more = more)
     } else {
@@ -584,15 +635,17 @@ fn parse_import(source: ImportSource, path: &std::path::Path) -> Result<PendingI
     };
     let p = result.map_err(failed)?;
     let keys = super::xshell_keys::Offer::new(&p.entries, p.stored_keys, p.key_passphrases, path);
+    let offer = crate::moba_passwords::xshell::offer(&p.entries, p.sealed, path).map(Arc::new);
     Ok(PendingImport {
         source,
         keys,
         entries: p.entries,
         skipped: p.skipped,
         unsupported: p.unsupported_fields,
-        passwords: p.saved_passwords,
+        passwords: p.saved_passwords + p.passwords_left.len(),
+        passwords_left: p.passwords_left,
         known: 0,
-        offer: None,
+        offer,
         legacy: None,
     })
 }
@@ -804,6 +857,11 @@ impl Workspace {
             p.known += myxterm_sessions::csv::drop_known(&mut p.entries, store.entries());
         }
         (p.keys.iter_mut()).for_each(|keys| keys.saved_before(store));
+        // The card promises a question about passwords only if there is something to ask.
+        if (p.offer.as_ref()).is_some_and(|offer| !offer.any_after_import(store)) {
+            p.offer = None;
+        }
+        (p.offer.iter_mut()).for_each(|offer| Arc::make_mut(offer).saved_before(store));
         let mut preview = store.import_preview(&p.entries);
         leave_out_forwards(&mut p.entries, &mut preview);
         let n = preview.counts.added;
@@ -822,15 +880,10 @@ impl Workspace {
                     (!why.is_empty()).then(|| why.join(" "))
                 }
             };
-            let m = match why {
-                Some(why) => format!("{m} {why}"),
-                None => m,
-            };
-            let offered = self.offer_moba_passwords(p.offer.as_ref(), cx);
-            let m = match self.offer_xshell_keys(p.keys, cx) {
-                Some(why_not) => crate::lang::sentences(&m, &why_not),
-                None => m,
-            };
+            let left = passwords_left(&p.passwords_left);
+            let (offered, no_keys) = self.offer_secrets(p.keys, p.offer, cx);
+            let m = [m].into_iter().chain(why).chain(left).chain(no_keys);
+            let m = m.collect::<Vec<_>>().join(" ");
             self.info = Some(if offered {
                 m
             } else if p.passwords > 0 {
@@ -904,6 +957,7 @@ impl Workspace {
             skipped,
             unsupported,
             passwords,
+            passwords_left: _,
             known,
             offer,
             legacy: _,
@@ -913,8 +967,8 @@ impl Workspace {
         let (skipped, unsupported) = (skipped.len(), unsupported.len());
         let (message, warning) = match self.store.as_mut().map(|s| s.import(entries)) {
             Some(Ok((added, dup))) => {
-                let offered = self.offer_moba_passwords(offer.as_ref(), cx);
-                no_keys = self.offer_xshell_keys(keys, cx);
+                let offered;
+                (offered, no_keys) = self.offer_secrets(keys, offer, cx);
                 if !offered {
                     self.in_main(cx, move |ws, window, cx| {
                         ws.offer_mouse_habits(source, window, cx)
@@ -980,32 +1034,76 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Opens "Passwords from MobaXterm" when a saved session can take one of the file's passwords. Whether it does.
-    fn offer_moba_passwords(&mut self, offer: Option<&Arc<Offer>>, cx: &mut Context<Self>) -> bool {
+    /// Offers the keys, then the passwords: one sheet at a time. Whether passwords are, or will be, asked about, and why
+    /// the keys are not.
+    fn offer_secrets(
+        &mut self,
+        keys: Option<super::xshell_keys::Offer>,
+        offer: Option<Arc<Offer>>,
+        cx: &mut Context<Self>,
+    ) -> (bool, Option<String>) {
+        let mut left = offer.clone();
+        let no_keys = self.offer_xshell_keys(keys, &mut left, cx);
+        // Taken: they are asked about when the card of the keys is closed.
+        let later = left.is_none()
+            && (offer.zip(self.store.as_ref())).is_some_and(|(o, s)| !o.targets(s).is_empty());
+        (later || self.offer_passwords(left.as_ref(), cx), no_keys)
+    }
+
+    /// Opens "Passwords from …" when a saved session can take one of the file's passwords. Whether it does.
+    pub(super) fn offer_passwords(
+        &mut self,
+        offer: Option<&Arc<Offer>>,
+        cx: &mut Context<Self>,
+    ) -> bool {
         let (Some(offer), Some(store)) = (offer.cloned(), self.store.as_ref()) else {
             return false;
         };
-        let targets = offer.targets(store);
         // One at a time: a second sheet would end with the first one's answer.
-        if targets.is_empty() || self.moba_sheet.is_some() {
+        if offer.targets(store).is_empty() || self.moba_sheet.is_some() {
             return false;
         }
+        let from = offer.from;
         self.in_main(cx, move |ws, window, cx| {
+            // Behind another card or question nobody would see it, and it would take the keyboard from the command box or a
+            // menu.
+            let asked = ws.pending_close.is_some()
+                || ws.edits_guard.is_some()
+                || ws.palette.is_some()
+                || ws.menu.is_some();
+            let Some(store) = (ws.store.as_ref()).filter(|_| !asked && !ws.asks_in(window)) else {
+                let text = tr!(
+                    "The saved passwords weren't imported, because another card is open. Close it and import the same file or folder again."
+                );
+                let said = ws.info.take();
+                let said = said.map(|s| crate::lang::sentences(&s, text));
+                ws.info = Some(said.unwrap_or_else(|| text.into()));
+                return cx.notify();
+            };
+            // It comes up by itself: the main window isn't raised for it ([`Workspace::raise_main_for_sheet`]).
+            ws.main_sheet_open = true;
             let ret = window.focused(cx).filter(|h| *h != ws.menu_focus);
             let sheet =
-                cx.new(|cx| crate::moba_passwords::MobaSheet::new(&offer, targets, window, cx));
-            let sub = ws.hub_subscribe(&sheet, cx, |ws, sheet, ev, window, cx| {
+                cx.new(|cx| crate::moba_passwords::MobaSheet::new(&offer, store, window, cx));
+            let sub = ws.hub_subscribe(&sheet, cx, move |ws, sheet, ev, window, cx| {
                 if let crate::moba_passwords::SheetEvent::Stored(s) = ev {
                     let from_reg = sheet.read(cx).used_reg_file();
-                    ws.moba_stored(s, from_reg, cx);
+                    ws.passwords_stored(s, from, from_reg, cx);
                 }
-                if let Some((_, ret)) = ws.moba_sheet.take() {
+                let sheet = ws.moba_sheet.take();
+                // The passwords are stored while this window asks about quitting: the keyboard stays with that question.
+                if ws.asks_in(window) {
+                    return cx.notify();
+                }
+                if let Some((_, ret)) = sheet {
                     match ret {
                         Some(f) => window.focus(&f, cx),
                         None => ws.refocus_active(window, cx),
                     }
                 }
-                ws.offer_mouse_habits(ImportSource::MobaXterm, window, cx);
+                if from == Program::MobaXterm {
+                    ws.offer_mouse_habits(ImportSource::MobaXterm, window, cx);
+                }
                 cx.notify();
             });
             ws._subs.push(sub);
@@ -1077,9 +1175,10 @@ impl Workspace {
     }
 
     /// The passwords are in the keychain: the sessions get them, with one write.
-    fn moba_stored(
+    fn passwords_stored(
         &mut self,
         s: &crate::moba_passwords::Stored,
+        from: Program,
         from_reg: bool,
         cx: &mut Context<Self>,
     ) {
@@ -1104,10 +1203,15 @@ impl Workspace {
         }
         match linked {
             Ok(n) => {
-                let mut text = tr!(
-                    "Sessions that have a password from MobaXterm now: {n}.",
-                    n = n
-                );
+                let mut text = match from {
+                    Program::MobaXterm => tr!(
+                        "Sessions that have a password from MobaXterm now: {n}.",
+                        n = n
+                    ),
+                    Program::Xshell => {
+                        tr!("Sessions that have a password from Xshell now: {n}.", n = n)
+                    }
+                };
                 if from_reg {
                     text.push(' ');
                     text.push_str(tr!("Delete the .reg file: your passwords are in it."));
@@ -1168,6 +1272,7 @@ mod tests {
                 "Font (5 sessions)".into(),
             ],
             passwords: 2,
+            passwords_left: Vec::new(),
             known: 0,
             offer: None,
             legacy: None,
@@ -1895,6 +2000,75 @@ mod forwards_ui_tests {
         std::fs::remove_dir_all(&dir).expect("clean up");
     }
 
+    #[test]
+    fn passwords_left_behind_do_not_hide_the_warning() {
+        super::hosts_ui_tests::in_profile("workspace::import_view::forwards_ui_tests::order_child");
+    }
+
+    /// Skipped sessions, settings not applied, keys and passwords come first, then the forwards: in the default window
+    /// the warning and its first row are in sight below all of them, or the warning's English is.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by passwords_left_behind_do_not_hide_the_warning"]
+    fn order_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        let dir = folder("order");
+        for i in 0..20 {
+            session(&dir, &format!("m{i:02}"), &socks(1000 + 100 * i, 2));
+        }
+        for i in 0..4 {
+            for (name, protocol, more) in [
+                ("telnet", "TELNET", "Password=made-up\n"),
+                (
+                    "proxy",
+                    "SSH",
+                    "Password=made-up\n[CONNECTION:PROXY]\nProxy=bastion\n",
+                ),
+                ("key", "SSH", "UserKey=lab\n"),
+                ("serial", "SERIAL", ""),
+            ] {
+                let text = format!(
+                    "[CONNECTION]\nProtocol={protocol}\nHost=192.0.2.7\nPort=22\n\
+                     [CONNECTION:AUTHENTICATION]\nUserName=ops\n{more}"
+                );
+                std::fs::write(dir.join(format!("{name}{i}.xsh")), text).expect("a session");
+            }
+        }
+        let lines = ask(&ws, &dir, cx);
+        let order = [
+            "32 new sessions",
+            "4 left out: serial0, serial1, serial2 (",
+            "Not applied: ",
+            "Sessions that use an SSH key from Xshell: 4.",
+            "Passwords not imported, Telnet",
+            "Passwords not imported, the session goes through",
+            "8 saved passwords in the file were not read",
+            "20 new sessions bring port forwardings.",
+            "m00: D 1000 (SOCKS), D 1001 (SOCKS)",
+        ];
+        assert_eq!(lines.len(), order.len() + 19, "{lines:?}");
+        for (line, start) in lines.iter().zip(order) {
+            assert!(line.starts_with(start), "{line}, not {start}");
+        }
+        for lang in Lang::SHIPPED {
+            myxterm_l10n::with_lang(lang, || {
+                ask(&ws, &dir, cx);
+                cx.run_until_parked();
+                let (room, line) = match lang {
+                    Lang::En => ("tree-confirm-lines", "tree-confirm-line-9"),
+                    _ => ("tree-confirm-original", "l10n-original-line-0"),
+                };
+                let room = cx.debug_bounds(room).expect("drawn");
+                let line = cx.debug_bounds(line).expect("drawn");
+                assert!(
+                    line.bottom() <= room.bottom(),
+                    "{lang:?}: {line:?} {room:?}"
+                );
+            });
+            cx.simulate_keystrokes("escape");
+        }
+        std::fs::remove_dir_all(&dir).expect("clean up");
+    }
+
     fn folder(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("myxterm-xsh-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -1945,12 +2119,13 @@ mod password_ui_tests {
     use std::time::Duration;
 
     // Made up, written by MobaXterm Home 26.7 (see crates/moba-secrets/tests).
+    // Not 192.0.2.x: some of the demo's sessions there are PROD, and then what leads to the same machine is, too.
     const MASTER: &str = "QA317f75939e97d94fd9ad06ac";
     const PLAIN: &str = "QA21262b9ee4a029de";
     const FILE: &str = "[Bookmarks]\r\nSubRep=\r\nImgNum=42\r\n\
-        sw1= #109#0%192.0.2.1%22%[switches]%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
-        sw2= #109#0%192.0.2.2%22%[switches]%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
-        own= #109#0%192.0.2.3%22%root%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
+        sw1= #109#0%203.0.113.1%22%[switches]%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
+        sw2= #109#0%203.0.113.2%22%[switches]%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
+        own= #109#0%203.0.113.3%22%root%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
         [Passwords]\r\nmobauser@mobaserver=_@wcU0YKY+IiMtxEFWBMSQOCgU5eNlnZRzud3ERl4Q2q/XaGZcXdu6M=\r\n\
         [Credentials]\r\nswitches=admin:_@J2wN0TuZSV+zcGVRxY4M99ineXDc4tr4dtR5GsFPsS\r\n";
 
@@ -1978,6 +2153,354 @@ mod password_ui_tests {
         }
     }
 
+    /// What the import card on screen says.
+    fn card_of(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> String {
+        ws.read_with(cx, |ws, _| {
+            let card = ws.tree.confirm.as_ref().expect("the card");
+            card.lines.join("\n")
+        })
+    }
+
+    /// MobaXterm's file with a password for two sessions.
+    fn file() -> PendingImport {
+        let from = std::path::Path::new("MobaXterm.ini").into();
+        PendingImport::mobaxterm(FILE.as_bytes().to_vec().into(), None, from)
+    }
+
+    #[test]
+    fn the_passwords_come_up_behind_no_other_question() {
+        super::hosts_ui_tests::in_profile_with(
+            "workspace::import_view::password_ui_tests::questions_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    /// Nobody would see the sheet, and an Esc for what is in front could answer it. It doesn't come up, and that is said.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_passwords_come_up_behind_no_other_question"]
+    fn questions_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        cx.update(|window, _| window.activate_window());
+        let mut seen = Vec::new();
+        for what in ["quit", "notices", "command box", "menu"] {
+            ws.update_in(cx, |ws, window, cx| {
+                ws.finish_import(file(), cx);
+                match what {
+                    "quit" => {
+                        ws.pending_close = Some(ws.keys_of(&[0]));
+                        window.focus(&ws.close_focus, cx);
+                    }
+                    "notices" => ws.open_notices(window, cx),
+                    "menu" => ws.open_menu(MenuTarget::Menus, Default::default(), cx),
+                    _ => ws.open_palette(window, cx),
+                }
+            });
+            cx.run_until_parked();
+            ws.update(cx, |ws, _| {
+                let said: Vec<String> = ws.toasts.drain(..).map(|t| t.text.to_string()).collect();
+                let said = said.join("\n") + ws.info.take().unwrap_or_default().as_str();
+                let silent = !said.contains("saved passwords weren't imported");
+                if ws.moba_sheet.take().is_some() || silent {
+                    seen.push((what, said));
+                }
+                (ws.sheet, ws.pending_close) = (None, None);
+                (ws.palette, ws.menu) = (None, None);
+            });
+        }
+        assert!(seen.is_empty(), "{seen:?}");
+        ws.update(cx, |ws, cx| ws.finish_import(file(), cx));
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.moba_sheet.is_some()));
+    }
+
+    #[test]
+    fn the_passwords_raise_no_window() {
+        super::hosts_ui_tests::in_profile_with(
+            "workspace::import_view::password_ui_tests::windows_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    /// The sheet comes up by itself after the import: the window in use stays in front.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_passwords_raise_no_window"]
+    fn windows_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        cx.executor().allow_parking();
+        // Its reader is another thread.
+        let _term = super::super::panel_tests::ssh_tab(&ws, "lab-a", cx);
+        ws.update_in(cx, |ws, window, cx| {
+            let last = ws.tabs.len() - 1;
+            ws.move_tab_to_new_window(last, window, cx)
+        });
+        cx.run_until_parked();
+        let other = ws.read_with(cx, |ws, _| ws.strips.last().and_then(|s| s.handle));
+        let other = other.expect("a second window");
+        let active = |cx: &mut VisualTestContext| cx.cx.update(|cx| cx.active_window());
+        let _ = cx
+            .cx
+            .update(|cx| other.update(cx, |_, window, _| window.activate_window()));
+        cx.run_until_parked();
+        assert_eq!(active(cx), Some(other));
+        ws.update(cx, |ws, cx| ws.finish_import(file(), cx));
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.moba_sheet.is_some()));
+        assert_eq!(active(cx), Some(other));
+        // A question in that window is no reason to leave the main one without a keyboard when the sheet is closed.
+        ws.update(cx, |ws, cx| {
+            ws.pending_close = Some(ws.keys_of(&[ws.tabs.len() - 1]));
+            ws.sheet_win = ws.strips.last().expect("its tabs").win;
+            cx.notify();
+        });
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        super::super::tab_window::ui_tests::in_main_window(&ws, cx, |ws, window, cx| {
+            assert!(ws.moba_sheet.is_none() && ws.pending_close.is_some());
+            let at = window.focused(cx);
+            assert!(at.is_some_and(|f| ws.focus.contains(&f, window)));
+        });
+    }
+
+    #[test]
+    fn quitting_asks_while_passwords_are_stored() {
+        super::hosts_ui_tests::in_profile_with(
+            "workspace::import_view::password_ui_tests::storing_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    /// Some would be in the password store, and no session would use them. When all are stored the sheet closes, and the
+    /// question keeps the keyboard.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by quitting_asks_while_passwords_are_stored"]
+    fn storing_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        cx.executor().allow_parking();
+        cx.update(|window, cx| {
+            crate::bindings(cx);
+            window.activate_window();
+        });
+        ws.update(cx, |ws, cx| ws.finish_import(file(), cx));
+        cx.run_until_parked();
+        let sheet = ws.read_with(cx, |ws, _| ws.moba_sheet.as_ref().expect("sheet").0.clone());
+        cx.simulate_input(MASTER);
+        cx.simulate_keystrokes("enter");
+        until(cx, "the report", |cx| {
+            sheet.read_with(cx, |s, _| s.at_report())
+        });
+        cx.executor()
+            .advance_clock(crate::auth_card::TYPE_AHEAD_GRACE * 2);
+        assert!(ws.update(cx, |ws, cx| ws.quit_work(cx).is_empty()));
+        sheet.update_in(cx, |s, window, cx| s.press_for_test(window, cx));
+        assert_eq!(ws.update(cx, |ws, cx| ws.quit_work(cx).operations), 1);
+        assert!(!ws.update_in(cx, |ws, window, cx| ws.request_quit(window, cx)));
+        until(cx, "stored", |cx| {
+            ws.read_with(cx, |ws, _| ws.moba_sheet.is_none())
+        });
+        let asked = ws.update_in(cx, |ws, window, _| {
+            ws.pending_close.is_some() && ws.close_focus.is_focused(window)
+        });
+        assert!(asked, "the question has the keyboard");
+    }
+
+    #[test]
+    fn xshell_passwords_follow_their_sessions() {
+        super::hosts_ui_tests::in_profile_with(
+            "workspace::import_view::password_ui_tests::xshell_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    /// SESS-133: the keys first, then the passwords; a wrong master password changes nothing; the right one gives each
+    /// session the password of its own file, marked as imported. Not one with a jump host or without a user name.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by xshell_passwords_follow_their_sessions"]
+    fn xshell_child(cx: &mut TestAppContext) {
+        // Written by Xshell 8.0 for made-up sessions (see crates/xshell-secrets).
+        const MASTER: &str = "Master-Pass-1";
+        const PLAIN: &str = "made-up-1";
+        const VALUE: &str = "1QZPbMkJYYV10vekr/sWOtlfNZP0xvmwW4moEFv80mBBBZZH1j23WJU=";
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        cx.executor().allow_parking();
+        cx.update(|window, cx| {
+            crate::bindings(cx);
+            window.activate_window();
+        });
+        let dir = std::env::temp_dir().join(format!("myxterm-xsh-ui-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("folder");
+        for (name, host, user, proxy, key) in [
+            ("sw1", "203.0.113.1", "ops", "", ""),
+            ("sw2", "203.0.113.2", "ops", "", "lab"),
+            ("far", "203.0.113.3", "ops", "bastion", ""),
+            ("nobody", "203.0.113.4", "", "", ""),
+        ] {
+            let text = format!(
+                "[CONNECTION:PROXY]\nProxy={proxy}\n[CONNECTION]\nProtocol=SSH\nHost={host}\nPort=22\n\
+                 [CONNECTION:AUTHENTICATION]\nUserName={user}\nPassword={VALUE}\nUserKey={key}\n"
+            );
+            std::fs::write(dir.join(format!("{name}.xsh")), text).expect("a session");
+        }
+        let import = |cx: &mut VisualTestContext| {
+            let p = parse_import(ImportSource::Xshell, &dir).unwrap_or_else(|e| panic!("{e}"));
+            assert_eq!(p.passwords, 2, "a jump host, and no user name");
+            let store = ws.read_with(cx, |ws, _| {
+                ws.store.as_ref().expect("store").import_preview(&p.entries)
+            });
+            let card = summary_lines(&p, &store);
+            let of = |start: &str| card.iter().filter(|l| l.starts_with(start)).count();
+            assert_eq!(of("Passwords not imported, the session goes through"), 1);
+            assert!(card.iter().any(|l| l.ends_with("another computer: far.")));
+            assert!(card.iter().any(|l| l.ends_with("no user name: nobody.")));
+            assert_eq!(of("Saved passwords: MyXterm asks"), 1);
+            assert!(
+                !card.iter().any(|l| l.contains("were not imported")),
+                "{card:?}"
+            );
+            ws.update(cx, |ws, cx| ws.finish_import(p, cx));
+            cx.run_until_parked();
+        };
+        let import_again = |cx: &mut VisualTestContext| {
+            let p = parse_import(ImportSource::Xshell, &dir).unwrap_or_else(|e| panic!("{e}"));
+            ws.update_in(cx, |ws, window, cx| ws.ask_import(p, window, cx));
+            cx.run_until_parked();
+        };
+        let creds = || crate::credentials_view::open_store().expect("store");
+
+        import(cx);
+        ws.read_with(cx, |ws, _| {
+            assert!(ws.sheet.is_some() && ws.moba_sheet.is_none(), "keys first");
+        });
+        let later = |cx: &mut VisualTestContext| {
+            let grace = crate::auth_card::TYPE_AHEAD_GRACE;
+            cx.executor().advance_clock(grace * 2);
+            cx.run_until_parked();
+        };
+        later(cx);
+        // Held a little too long, as X11 reports it: it closes the card of the keys and not the sheet that follows.
+        crate::held_key::hold("escape", false, cx);
+        until(cx, "then the passwords", |cx| {
+            ws.read_with(cx, |ws, _| ws.moba_sheet.is_some())
+        });
+        ws.read_with(cx, |ws, _| {
+            assert!(ws.sheet.is_none() && ws.moba_sheet.is_some())
+        });
+        let sheet = ws.read_with(cx, |ws, _| ws.moba_sheet.as_ref().expect("sheet").0.clone());
+        // The rest of a line for a terminal is no master password, also with a Tab in it.
+        cx.simulate_keystrokes("tab");
+        cx.simulate_input("ls -l");
+        cx.simulate_keystrokes("enter escape");
+        later(cx);
+        assert!(sheet.read_with(cx, |s, cx| s.untouched(cx)));
+        cx.simulate_input("wrong");
+        cx.simulate_keystrokes("enter");
+        until(cx, "refused", |cx| {
+            sheet.read_with(cx, |s, _| s.problem().is_some())
+        });
+        assert!(creds().list().is_empty());
+        cx.simulate_input(MASTER);
+        let click = |cx: &mut VisualTestContext| {
+            let at = cx.debug_bounds("moba-main").expect("the button").center();
+            cx.simulate_click(at, gpui::Modifiers::default());
+        };
+        click(cx);
+        until(cx, "the report", |cx| {
+            sheet.read_with(cx, |s, _| s.at_report())
+        });
+        // The second half of a double click: the report is there to be read.
+        click(cx);
+        cx.run_until_parked();
+        assert!(sheet.read_with(cx, |s, _| s.at_report() && !s.is_busy()));
+        assert!(creds().list().is_empty(), "not before Import");
+        later(cx);
+        click(cx);
+        until(cx, "imported", |cx| {
+            ws.read_with(cx, |ws, _| ws.moba_sheet.is_none())
+        });
+
+        let s = creds();
+        assert_eq!(s.list().len(), 2, "one for each host");
+        assert!(s.list().iter().all(|row| row.asks_first()));
+        let credential = |name: &str, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                let store = ws.store.as_ref().expect("store");
+                let e = store.get(&format!("xshell:{name}")).expect("session");
+                e.credential.clone()
+            })
+        };
+        for (name, host) in [("sw1", "203.0.113.1"), ("sw2", "203.0.113.2")] {
+            let id = credential(name, cx).expect("a login");
+            let c = s.details(&id).expect("read");
+            assert_eq!(
+                (c.hosts, c.username.as_deref()),
+                (vec![host.to_string()], Some("ops"))
+            );
+        }
+        assert_eq!(
+            (credential("far", cx), credential("nobody", cx)),
+            (None, None)
+        );
+        // One server accepts its password: the other one is still asked about.
+        let first = credential("sw1", cx).expect("a login");
+        let mut s = creds();
+        assert_eq!(s.accepted(&first).ok(), Some(true));
+        let asked: Vec<bool> = s.list().iter().map(|row| row.asks_first()).collect();
+        assert_eq!(asked.iter().filter(|a| **a).count(), 1);
+        // Once more: nothing new, and still said why one stays behind.
+        import_again(cx);
+        let said = ws.read_with(cx, |ws, _| {
+            let all = ws.toasts.iter().map(|t| t.text.to_string());
+            all.collect::<Vec<_>>().join("\n")
+        });
+        assert!(
+            said.contains("nothing new to save") && said.contains("another computer: far."),
+            "{said}"
+        );
+        let asks = |ws: &Workspace| ws.moba_sheet.is_some();
+        assert!(!ws.read_with(cx, |ws, _| asks(ws)), "nothing to ask for");
+        // With a new session that has no password, the card promises no question about passwords.
+        let text = "[CONNECTION]\nProtocol=SSH\nHost=203.0.113.5\nPort=22\n";
+        std::fs::write(dir.join("new.xsh"), text).expect("a session");
+        import_again(cx);
+        let card = card_of(&ws, cx);
+        assert!(card.contains("1 new session"), "{card}");
+        assert!(!card.contains("MyXterm asks about them"), "{card}");
+        std::fs::remove_file(dir.join("new.xsh")).expect("gone");
+        ws.update(cx, |ws, _| ws.tree.confirm = None);
+        // A session that was saved earlier and has no login any more: it is offered again, and the sheet says so.
+        ws.update(cx, |ws, _| {
+            let store = ws.store.as_mut().expect("store");
+            let mut e = store.get("xshell:sw1").expect("sw1").clone();
+            e.credential = None;
+            store.update(e).expect("without a login");
+        });
+        import_again(cx);
+        // No card of the keys before it: the session that uses one has a login now.
+        until(cx, "the passwords again", |cx| {
+            ws.read_with(cx, |ws, _| ws.moba_sheet.is_some())
+        });
+        let sheet = ws.read_with(cx, |ws, _| ws.moba_sheet.as_ref().expect("sheet").0.clone());
+        let earlier = sheet.read_with(cx, |s, _| s.saved_earlier().to_vec());
+        assert_eq!(earlier, ["sw1 (203.0.113.1)"]);
+        // The other one has its login already, and the report says so.
+        cx.update(|window, _| window.activate_window());
+        later(cx);
+        cx.simulate_input(MASTER);
+        cx.simulate_keystrokes("enter");
+        until(cx, "the report again", |cx| {
+            sheet.read_with(cx, |s, _| s.at_report())
+        });
+        let lines = sheet.read_with(cx, |s, _| s.lines_for_test());
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.ends_with("or were changed: sw2 (203.0.113.2)")),
+            "{lines:?}"
+        );
+        std::fs::remove_dir_all(&dir).expect("clean up");
+        never_on_disk(&[PLAIN, MASTER, VALUE], Vec::new());
+    }
+
     /// VAULT-103: the sheet opens after the sessions are saved, a wrong master password changes nothing, a right one
     /// gives each session its own credential, marked as imported. Doing it all again offers nothing.
     #[gpui::test]
@@ -2003,7 +2526,7 @@ mod password_ui_tests {
             let mut all = s
                 .entries()
                 .iter()
-                .filter(|e| e.host.starts_with("192.0.2."));
+                .filter(|e| e.host.starts_with("203.0.113."));
             all.find(|e| e.name == name).expect("session").clone()
         };
         let creds = || crate::credentials_view::open_store().expect("store");
@@ -2018,6 +2541,10 @@ mod password_ui_tests {
             assert!(named(ws, "sw1").credential.is_none());
         });
 
+        // The question about the mouse that follows is open: nothing comes up behind it.
+        ws.update(cx, |ws, _| {
+            assert!(ws.tree.confirm.take().is_some());
+        });
         // Again: the same sessions are there already, and still without a password.
         import(cx);
         assert!(ws.read_with(cx, |ws, _| ws.moba_sheet.is_some()));
@@ -2052,7 +2579,7 @@ mod password_ui_tests {
         };
         assert!(row.asks_first(), "{row:?}");
         let c = s.details(&row.id).expect("read");
-        assert_eq!(c.hosts, ["192.0.2.1", "192.0.2.2"]);
+        assert_eq!(c.hosts, ["203.0.113.1", "203.0.113.2"]);
         assert_eq!(c.username.as_deref(), Some("admin"));
         ws.read_with(cx, |ws, _| {
             for name in ["sw1", "sw2"] {
@@ -2067,6 +2594,18 @@ mod password_ui_tests {
             ws.read_with(cx, |ws, _| ws.moba_sheet.is_none()),
             "nothing left to offer"
         );
+        // Nor does the card promise it when one more session is in the file.
+        let own = FILE.lines().find(|l| l.contains("own=")).expect("own");
+        let new = own
+            .replace("own=", "new=")
+            .replace("203.0.113.3", "203.0.113.5");
+        let text = FILE.replace("[Passwords]", &format!("{new}\r\n[Passwords]"));
+        let from = std::path::Path::new("MobaXterm.ini").into();
+        let p = PendingImport::mobaxterm(text.into_bytes().into(), None, from);
+        ws.update_in(cx, |ws, window, cx| ws.ask_import(p, window, cx));
+        let card = card_of(&ws, cx);
+        assert!(card.contains("1 new session"), "{card}");
+        assert!(!card.contains("MyXterm asks about them"), "{card}");
 
         never_on_disk(&[PLAIN, MASTER], Vec::new());
     }

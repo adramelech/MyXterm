@@ -56,6 +56,7 @@ myxterm-sessions = { path = "../../crates/sessions" }
 myxterm-paths = { path = "../../crates/paths" }
 myxterm-backup = { path = "../../crates/backup" }
 myxterm-moba-secrets = { path = "../../crates/moba-secrets" }
+myxterm-xshell-secrets = { path = "../../crates/xshell-secrets" }
 # Names from the command line for the MyXterm that is running (discussion #464).
 myxterm-local-endpoint = { path = "../../crates/local-endpoint" }
 myxterm-open-running = { path = "../../crates/open-running" }

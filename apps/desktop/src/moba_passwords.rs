@@ -9,9 +9,11 @@
 //! - Every one is marked as imported: MyXterm asks before the first use, until a server has accepted it. See
 //!   [`myxterm_vault::credentials::IndexEntry::imported`].
 //! - An installed MobaXterm keeps its passwords in the registry: the sheet asks for an exported `.reg` file.
+//! - The passwords of Xshell's session files take the same way ([`xshell`], SESS-133).
 
 use crate::secure_input::SecureInput;
 use crate::theme::{self, c, color, size};
+use crate::type_ahead::Pause;
 use crate::workspace::Workspace;
 use gpui::{
     App, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, Task,
@@ -20,14 +22,50 @@ use gpui::{
 use myxterm_l10n::tr;
 use myxterm_moba_secrets::{Check, Form, Key, Sealed};
 use myxterm_sessions::moba_saved::{self, RegError, Saved};
-use myxterm_sessions::{Entry, is_prod_env, mobaxterm};
+use myxterm_sessions::{Entry, Source, mobaxterm};
 use myxterm_vault::{Credential, Kind, Secret};
+use myxterm_xshell_secrets as xshell_secrets;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use zeroize::{Zeroize, Zeroizing};
 
+pub(crate) mod xshell;
+
+/// The program the passwords come from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Program {
+    MobaXterm,
+    Xshell,
+}
+
+/// A password as its file has it: encrypted.
+#[derive(Debug)]
+enum Value {
+    MobaXterm(Sealed),
+    Xshell(xshell_secrets::Sealed),
+}
+
+/// The key made from the typed master password. Both kinds are wiped on drop, and neither prints.
+#[derive(Debug)]
+enum Opener {
+    MobaXterm(Key),
+    Xshell(xshell_secrets::Key),
+}
+
+impl Opener {
+    fn open(&self, value: &Value) -> Option<Zeroizing<Vec<u8>>> {
+        match (self, value) {
+            (Opener::MobaXterm(key), Value::MobaXterm(s)) => key.open(s).ok(),
+            (Opener::Xshell(key), Value::Xshell(s)) => key.open(s).ok(),
+            _ => None,
+        }
+    }
+}
+
 /// Hosts of one credential; a password used by more is stored more than once.
 const HOSTS: usize = 64;
+/// Characters in the name of a credential.
+const LABEL: usize = 128;
 /// What writes the file of an installed MobaXterm. The same in the command prompt and in PowerShell.
 const EXPORT: &str = r"reg export HKCU\Software\Mobatek\MobaXterm MobaXterm.reg";
 
@@ -38,6 +76,8 @@ enum Named {
     Credential(String),
     /// Saved for this login on this host ([`moba_saved::ssh_name`]).
     Login(String),
+    /// Xshell: the session's file holds it.
+    Own(xshell_secrets::Sealed),
 }
 
 impl Named {
@@ -48,6 +88,7 @@ impl Named {
                 (saved.credential_named(n)).map(|c| (c.user.as_str(), c.value.as_str()))
             }
             Named::Login(n) => (of.user.as_deref()).zip(saved.hosts.get(n).map(String::as_str)),
+            Named::Own(_) => None,
         }
     }
 
@@ -55,7 +96,7 @@ impl Named {
     fn key(&self) -> Named {
         match self {
             Named::Credential(n) => Named::Credential(n.to_lowercase()),
-            Named::Login(n) => Named::Login(n.clone()),
+            Named::Login(_) | Named::Own(_) => self.clone(),
         }
     }
 }
@@ -70,12 +111,18 @@ fn login_of(e: &Entry) -> Option<Named> {
     Some(Named::Login(name))
 }
 
-/// What a MobaXterm file offers besides its sessions.
-#[derive(Debug)]
+/// What a MobaXterm file, or the session files of Xshell, offer besides the sessions.
+#[derive(Debug, Clone)]
 pub(crate) struct Offer {
+    pub(crate) from: Program,
+    /// MobaXterm's lists; empty for Xshell.
     saved: Saved,
     /// The sessions that name a saved credential, as the file has them, and that name.
     refs: Vec<(Entry, Named)>,
+    /// Ids of sessions that were saved before this import.
+    earlier: std::collections::HashSet<String>,
+    /// Others may be able to change the session files (Xshell).
+    others: bool,
 }
 
 impl Offer {
@@ -105,24 +152,55 @@ impl Offer {
             .chain(own)
             .filter(|(e, name)| usable(e, name))
             .collect();
-        (!refs.is_empty()).then_some(Offer { saved, refs })
+        (!refs.is_empty()).then_some(Offer {
+            from: Program::MobaXterm,
+            saved,
+            refs,
+            earlier: Default::default(),
+            others: false,
+        })
+    }
+
+    /// Before the import is saved: remembers which sessions are there already.
+    pub(crate) fn saved_before(&mut self, store: &myxterm_sessions::Store) {
+        let ids = self.refs.iter().map(|(e, _)| &e.id);
+        self.earlier = ids.filter(|id| store.get(id).is_some()).cloned().collect();
     }
 
     /// The saved sessions that could take a password now.
     pub(crate) fn targets(&self, now: &myxterm_sessions::Store) -> Vec<Target> {
-        self.refs
-            .iter()
-            .filter_map(|(file, name)| {
-                let e = now.get(&file.id)?;
-                let t = Target {
-                    file: file.clone(),
-                    name: name.clone(),
-                    prod: e.environment.as_deref().is_some_and(is_prod_env),
-                };
-                t.takes(e, None).then_some(t)
-            })
+        let prod = crate::place::ProdPlaces::of(now.entries());
+        let session = |id: &str| now.get(id).cloned();
+        let all = self.refs.iter();
+        all.filter_map(|(file, name)| {
+            let e = now.get(&file.id)?;
+            let prod = prod.leads(e, &session);
+            target(file, name, e, now).map(|t| Target { prod, ..t })
+        })
+        .collect()
+    }
+
+    /// The saved sessions that the file has a password for, and that are none of the [`Offer::targets`].
+    fn others_than_targets(&self, now: &myxterm_sessions::Store) -> Vec<String> {
+        let all = self.refs.iter();
+        all.filter_map(|(file, name)| Some((file, name, now.get(&file.id)?)))
+            .filter(|(file, name, e)| target(file, name, e, now).is_none())
+            .map(|(_, _, e)| named(e))
             .collect()
     }
+
+    /// Whether there will be [`Offer::targets`] once the import is saved: the sessions are there already, or will be as
+    /// in the file.
+    pub(crate) fn any_after_import(&self, now: &myxterm_sessions::Store) -> bool {
+        (self.refs.iter()).any(|(file, name)| {
+            target(file, name, now.get(&file.id).unwrap_or(file), now).is_some()
+        })
+    }
+}
+
+/// A session as a list names it: two can have the same name.
+fn named(e: &Entry) -> String {
+    format!("{} ({})", e.name, e.host)
 }
 
 /// The Remote Desktop gateway on the way, as in [`crate::place::of`].
@@ -136,13 +214,46 @@ fn gateway(e: &Entry) -> Option<(String, bool)> {
 pub(crate) struct Target {
     file: Entry,
     name: Named,
+    /// It is PROD, or leads to a machine that is ([`crate::place::ProdPlaces`]).
     prod: bool,
+}
+
+/// `now`, saved as `file` has it, if it could take the password `name`. Whether it is PROD is for the caller to say.
+fn target(
+    file: &Entry,
+    name: &Named,
+    now: &Entry,
+    store: &myxterm_sessions::Store,
+) -> Option<Target> {
+    let t = Target {
+        file: file.clone(),
+        name: name.clone(),
+        prod: now.is_prod(),
+    };
+    (t.takes(now, None) && !answered(now, store)).then_some(t)
+}
+
+/// The session's folder says how it signs in (SESS-002), or the session does, although it names nothing: a login of its own
+/// would take the place of that. A key file is another matter ([`Target::takes`]).
+fn answered(e: &Entry, store: &myxterm_sessions::Store) -> bool {
+    let mut e = e.clone();
+    (e.identity_file, e.ssh.certificate_file) = (None, None);
+    store.resolve(&e).sign_in != Source::Nothing
 }
 
 impl Target {
     /// Whether the saved session `now` is still the one in the file and has nothing of its own to sign in with.
     /// `user`: the credential's user name, once it is known (a session that has it already is fine too).
     fn takes(&self, now: &Entry, user: Option<&str>) -> bool {
+        // Xshell's file has the user name, too. And a key or a certificate is a login of its own: with a password beside it,
+        // "Run on many hosts" would look at the password only.
+        if matches!(self.name, Named::Own(_))
+            && (now.identity_file.is_some()
+                || now.ssh.certificate_file.is_some()
+                || crate::place::of(now) != crate::place::of(&self.file))
+        {
+            return false;
+        }
         now.credential.is_none()
             && !now.ssh.ask_sign_in
             && !now.desktop.blank_password
@@ -166,6 +277,10 @@ enum Why {
     Unreadable,
     Unusable,
     Routes,
+    /// Xshell: saved under another master password, or without one.
+    OtherMaster,
+    /// Xshell: the master password opens it, but no password field takes it.
+    NotText,
 }
 
 /// One password to import, still encrypted.
@@ -173,7 +288,7 @@ enum Why {
 struct Item {
     name: String,
     user: String,
-    sealed: Sealed,
+    sealed: Value,
     sessions: Vec<Target>,
 }
 
@@ -186,6 +301,8 @@ pub(crate) struct Plan {
     question: Vec<String>,
     /// Entries saved for one login that no session of the file has.
     others: usize,
+    /// Xshell: sessions that have a login of their own by now, or were changed.
+    own: Vec<String>,
 }
 
 /// Why a master password isn't taken.
@@ -196,14 +313,13 @@ enum Refused {
     CantCheck,
     /// The master password is right, yet most of the values don't open.
     MostUnreadable,
+    /// Xshell: none of the passwords opens.
+    OpensNone,
 }
 
-/// The key for a typed master password: its text as UTF-8, or in the Windows code page MobaXterm was measured with. The
-/// check entry decides.
-fn key_for(master: &str, saved: &Saved) -> Result<Key, Refused> {
-    let check = (saved.check.as_deref())
-        .and_then(|v| Sealed::parse(v).ok())
-        .ok_or(Refused::CantCheck)?;
+/// The bytes a typed master password may stand for: its text as UTF-8, or in the Windows code page MobaXterm was measured
+/// with.
+fn spellings(master: &str) -> Vec<Zeroizing<Vec<u8>>> {
     let mut spellings = vec![Zeroizing::new(master.as_bytes().to_vec())];
     if !master.is_ascii() {
         // Of its full size at once, so that no copy is left behind while it grows.
@@ -213,8 +329,16 @@ fn key_for(master: &str, saved: &Saved) -> Result<Key, Refused> {
             spellings.push(western);
         }
     }
+    spellings
+}
+
+/// The key for a typed master password; the check entry decides between its [`spellings`].
+fn key_for(master: &str, saved: &Saved) -> Result<Key, Refused> {
+    let check = (saved.check.as_deref())
+        .and_then(|v| Sealed::parse(v).ok())
+        .ok_or(Refused::CantCheck)?;
     let mut verdict = Refused::Wrong;
-    for bytes in spellings {
+    for bytes in spellings(master) {
         let key = Key::derive(&bytes);
         match key.check(&check) {
             Check::Right => return Ok(key),
@@ -267,6 +391,8 @@ fn plan(saved: &Saved, targets: &[Target], key: &Key) -> Result<Plan, Refused> {
                     Some(p) => format!("{login}:{p}"),
                 }
             }
+            // Those are in `xshell::plan`.
+            Named::Own(_) => continue,
         };
         let name = shown.as_str();
         let Some((user, value)) = first.name.find(saved, &first.file) else {
@@ -296,12 +422,10 @@ fn plan(saved: &Saved, targets: &[Target], key: &Key) -> Result<Plan, Refused> {
                     let item = Item {
                         name: name.into(),
                         user: user.to_string(),
-                        sealed,
+                        sealed: Value::MobaXterm(sealed),
                         sessions,
                     };
-                    if item.credentials(true).iter().all(|(c, _)| c.storable())
-                        && mobaxterm::usable_user(&item.user)
-                    {
+                    if item.usable() {
                         if text.contains(&b'?') {
                             out.question.push(name.into());
                         }
@@ -319,6 +443,12 @@ fn plan(saved: &Saved, targets: &[Target], key: &Key) -> Result<Plan, Refused> {
 }
 
 impl Item {
+    /// Whether the store takes it, for every session.
+    fn usable(&self) -> bool {
+        self.credentials(true).iter().all(|(c, _)| c.storable())
+            && mobaxterm::usable_user(&self.user)
+    }
+
     /// The credentials to store for this password, each with the sessions it is for: one, or more when it is used on
     /// more hosts than a credential may name. Without `prod`: neither PROD sessions nor their hosts.
     fn credentials(&self, prod: bool) -> Vec<(Credential, Vec<Target>)> {
@@ -403,12 +533,12 @@ impl Stored {
 
 /// Writes the passwords of `plan` (blocking: the vault thread). The rows and the keychain items are separate steps, so
 /// that a keychain dialog left open doesn't hold up every other credential write.
-fn store(plan: &Plan, prod: bool, key: &Key) -> Result<Stored, String> {
+fn store(plan: &Plan, prod: bool, key: &Opener) -> Result<Stored, String> {
     let mut list = Vec::new();
     let mut sessions = Vec::new();
     for i in &plan.items {
         for (c, targets) in i.credentials(prod) {
-            let text = key.open(&i.sealed).map_err(|_| cant_read().to_string())?;
+            let text = (key.open(&i.sealed)).ok_or_else(|| cant_read().to_string())?;
             list.push((c, Secret::from_slice(&text)));
             sessions.push((targets, i.user.clone()));
         }
@@ -417,7 +547,11 @@ fn store(plan: &Plan, prod: bool, key: &Key) -> Result<Stored, String> {
         .map_or(0, |d| d.as_secs());
     let mut unique = [0u8; 4];
     getrandom::fill(&mut unique).map_err(|e| e.to_string())?;
-    let batch = format!("moba-{secs}-{:08x}", u32::from_le_bytes(unique));
+    let from = match key {
+        Opener::MobaXterm(_) => "moba",
+        Opener::Xshell(_) => "xshell",
+    };
+    let batch = format!("{from}-{secs}-{:08x}", u32::from_le_bytes(unique));
     let text = |e: myxterm_vault::Error| e.to_string();
     let open = crate::credentials_view::open_store;
     let (items, s) = {
@@ -463,14 +597,17 @@ pub(crate) fn link(
     let mut unused: std::collections::BTreeSet<String> =
         links.iter().map(|l| l.credential.clone()).collect();
     let all: Vec<String> = unused.iter().cloned().collect();
+    let places = crate::place::ProdPlaces::of(store.entries());
+    let session = |id: &str| store.get(id).cloned();
     let entries: Vec<Entry> = links
         .iter()
         .filter_map(|l| {
             let mut e = store.get(&l.target.file.id)?.clone();
             let same = e.user == l.target.file.user || e.user.as_deref() == Some(&l.user);
             // It became PROD while the sheet was open: it wasn't in what the user agreed to.
-            let prod = e.environment.as_deref().is_some_and(is_prod_env) && !l.target.prod;
-            if !same || prod || !l.target.takes(&e, Some(&l.user)) {
+            let prod = !l.target.prod && places.leads(&e, &session);
+            let takes = l.target.takes(&e, Some(&l.user)) && !answered(&e, store);
+            if !same || prod || !takes {
                 return None;
             }
             unused.remove(&l.credential);
@@ -498,6 +635,9 @@ fn refused_text(why: Refused) -> &'static str {
         ),
         Refused::MostUnreadable => tr!(
             "The master password is right, but most of the saved passwords can't be read. Nothing is imported."
+        ),
+        Refused::OpensNone => tr!(
+            "This master password opens none of them. Passwords that Xshell saved without a master password can't be read here."
         ),
     }
 }
@@ -573,12 +713,26 @@ fn report(plan: &Plan, saved: &Saved, stale: usize, prod: bool) -> Vec<String> {
                 "Left out, MyXterm can't use the user name or the address: {names}",
                 names = names
             ),
+            Why::OtherMaster => tr!(
+                "Left out, this master password doesn't open them: {names}",
+                names = names
+            ),
+            Why::NotText => tr!(
+                "Left out, the password has a character that MyXterm can't use, such as a tab: {names}",
+                names = names
+            ),
         });
     }
     if !plan.question.is_empty() {
         out.push(tr!(
             "Contains a question mark, so MobaXterm may have lost a letter: {names}",
             names = names(&plan.question)
+        ));
+    }
+    if !plan.own.is_empty() {
+        out.push(tr!(
+            "Left out, they have a login, a key or a folder's sign-in already, or were changed: {names}",
+            names = names(&plan.own)
         ));
     }
     if plan.others > 0 {
@@ -609,7 +763,7 @@ enum Step {
     /// An installed MobaXterm: the `.reg` file is still to be chosen.
     Registry,
     Master,
-    Report(Arc<Plan>, Arc<Key>),
+    Report(Arc<Plan>, Arc<Opener>),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -622,8 +776,15 @@ enum Stop {
 }
 
 pub(crate) struct MobaSheet {
+    from: Program,
     saved: Arc<Saved>,
     targets: Arc<Vec<Target>>,
+    /// Of them, those that were saved before this import.
+    earlier: Vec<String>,
+    /// See [`Plan::own`].
+    own: Vec<String>,
+    /// See [`Offer::others`].
+    others: bool,
     step: Step,
     /// Entries of the `.ini` that don't count, because the passwords are in the registry.
     stale: usize,
@@ -637,8 +798,9 @@ pub(crate) struct MobaSheet {
     skip_focus: FocusHandle,
     busy: Option<String>,
     error: Option<String>,
-    /// When the step on screen began: an Enter meant for the one before doesn't answer it.
+    /// When the step on screen began: an Enter or a click meant for the one before doesn't answer it.
     since: std::time::Instant,
+    pause: Pause,
     _task: Option<Task<()>>,
 }
 
@@ -653,16 +815,31 @@ impl Focusable for MobaSheet {
 impl MobaSheet {
     pub(crate) fn new(
         offer: &Offer,
-        targets: Vec<Target>,
+        now: &myxterm_sessions::Store,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> MobaSheet {
+        let targets = offer.targets(now);
         let secret = cx.new(|cx| {
-            SecureInput::new(tr!(ctx = "password field", "MobaXterm master password"), cx)
+            let hint = match offer.from {
+                Program::MobaXterm => tr!(ctx = "password field", "MobaXterm master password"),
+                Program::Xshell => tr!("Xshell's master password"),
+            };
+            SecureInput::new(hint, cx)
         });
         let registry = offer.saved.in_registry;
         let sheet = MobaSheet {
+            from: offer.from,
             saved: Arc::new(offer.saved.clone()),
+            earlier: (targets.iter())
+                .filter(|t| offer.earlier.contains(&t.file.id))
+                .map(|t| named(&t.file))
+                .collect(),
+            own: match offer.from {
+                Program::MobaXterm => Vec::new(),
+                Program::Xshell => offer.others_than_targets(now),
+            },
+            others: offer.others,
             targets: Arc::new(targets),
             step: if registry {
                 Step::Registry
@@ -685,8 +862,20 @@ impl MobaSheet {
             busy: None,
             error: None,
             since: cx.background_executor().now(),
+            pause: Pause::new(cx.background_executor().now()),
             _task: None,
         };
+        if offer.from == Program::Xshell {
+            window.focus(&sheet.focus, cx);
+            crate::type_ahead::after_pause(window, cx, |v, window, cx| {
+                let quiet = v.pause.quiet(cx.background_executor().now());
+                if quiet && v.focus.is_focused(window) {
+                    window.focus(&v.handle(Stop::Secret, cx), cx);
+                }
+                quiet
+            });
+            return sheet;
+        }
         let first = if registry { Stop::Main } else { Stop::Secret };
         window.focus(&sheet.handle(first, cx), cx);
         sheet
@@ -757,6 +946,10 @@ impl MobaSheet {
         match &self.step {
             Step::Registry => self.choose_reg(window, cx),
             Step::Master => self.check(window, cx),
+            // A second press that was meant for "Read passwords": the report is there to be read.
+            Step::Report(..)
+                if cx.background_executor().now().duration_since(self.since)
+                    < crate::auth_card::TYPE_AHEAD_GRACE => {}
             Step::Report(p, key) => {
                 let (p, key) = (p.clone(), key.clone());
                 if p.counts(self.prod).0 > 0 {
@@ -828,14 +1021,21 @@ impl MobaSheet {
             cx.notify();
             return;
         }
-        let (saved, targets) = (self.saved.clone(), self.targets.clone());
+        let (saved, targets, from) = (self.saved.clone(), self.targets.clone(), self.from);
         self.busy = Some(tr!("Reading the passwords\u{2026}").into());
         self.error = None;
         let work = cx.background_executor().spawn(async move {
-            let key = key_for(&master, &saved);
+            let key = match from {
+                Program::MobaXterm => key_for(&master, &saved),
+                Program::Xshell => {
+                    let read = xshell::plan(&targets, &master);
+                    master.zeroize();
+                    return read;
+                }
+            };
             master.zeroize();
             let key = key?;
-            plan(&saved, &targets, &key).map(|p| (p, key))
+            plan(&saved, &targets, &key).map(|p| (p, Opener::MobaXterm(key)))
         });
         self._task = Some(cx.spawn_in(window, async move |this, cx| {
             let r = work.await;
@@ -846,13 +1046,14 @@ impl MobaSheet {
 
     fn checked(
         &mut self,
-        r: Result<(Plan, Key), Refused>,
+        r: Result<(Plan, Opener), Refused>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         self.busy = None;
         let to = match r {
-            Ok((p, key)) => {
+            Ok((mut p, key)) => {
+                p.own = std::mem::take(&mut self.own);
                 let to = if p.counts(false).0 > 0 {
                     Stop::Main
                 } else {
@@ -871,7 +1072,13 @@ impl MobaSheet {
         cx.notify();
     }
 
-    fn import(&mut self, p: Arc<Plan>, key: Arc<Key>, window: &mut Window, cx: &mut Context<Self>) {
+    fn import(
+        &mut self,
+        p: Arc<Plan>,
+        key: Arc<Opener>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let name = crate::credentials_view::store_name();
         self.busy = Some(tr!(
             "Storing the passwords in the {store}\u{2026}",
@@ -919,16 +1126,18 @@ impl MobaSheet {
 
     fn on_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let k = &ev.keystroke;
+        let now = cx.background_executor().now();
+        if self.from == Program::Xshell
+            && self.focus.is_focused(window)
+            && !self.pause.key(now, &k.key)
+        {
+            return cx.stop_propagation();
+        }
         let at = self.focused(window, cx);
         match k.key.as_str() {
             // The Enter that pressed Import on the card before, still held, answers nothing here.
-            "enter" | "space" if ev.is_held => {}
-            // Neither does a second press that was meant for "Read passwords": the report is there to be read.
-            "enter" | "space"
-                if at == Some(Stop::Main)
-                    && matches!(self.step, Step::Report(..))
-                    && cx.background_executor().now().duration_since(self.since)
-                        < crate::auth_card::TYPE_AHEAD_GRACE => {}
+            // Nor does the Esc that closed the card of the keys.
+            "enter" | "space" | "escape" if crate::held_key::held(ev, cx) => {}
             "escape" => self.close(cx),
             "enter" if at == Some(Stop::Secret) => self.main(window, cx),
             "enter" | "space" => match at {
@@ -989,17 +1198,39 @@ impl Render for MobaSheet {
             Step::Master => {
                 body = body
                     .child(line(
-                        tr!(
-                            "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this.",
-                            store = store
-                        ),
+                        match self.from {
+                            Program::MobaXterm => tr!(
+                                "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this.",
+                                store = store
+                            ),
+                            Program::Xshell => tr!(
+                                "Some of these sessions use passwords that Xshell saved. Type Xshell's master password to copy them to the {store}, or skip this.",
+                                store = store
+                            ),
+                        },
                         color::TEXT_SECONDARY,
                     ))
+                    .children((self.from == Program::Xshell).then(|| {
+                        let text = tr!("Passwords that Xshell saved without a master password can't be read here.");
+                        line(text.into(), color::TEXT_SECONDARY)
+                    }))
+                    .children((self.from == Program::Xshell && !self.earlier.is_empty()).then(|| {
+                        let text = tr!("Sessions saved earlier that also get a password: {names}.", names = names(&self.earlier));
+                        line(text, color::TEXT_SECONDARY)
+                    }))
+                    .children(self.others.then(|| {
+                        let text = tr!(safety, "Others may be able to change these session files, and with that where a password goes: look at the address when MyXterm asks before the first use.");
+                        line(text.into(), color::WARN)
+                    }))
                     .child(self.secret.clone())
                     .child(line(
                         tr!("The master password itself isn't stored.").into(),
                         color::TEXT_TERTIARY,
-                    ));
+                    ))
+                    .children((self.from == Program::Xshell).then(|| {
+                        let text = tr!("Skipped passwords can come later: import the same file or folder again.");
+                        line(text.into(), color::TEXT_TERTIARY)
+                    }));
                 tr!(button, "Read passwords")
             }
             Step::Report(p, _) => {
@@ -1019,6 +1250,12 @@ impl Render for MobaSheet {
                 if self.from_reg {
                     body = body.child(line(
                         tr!(safety, "Delete the exported file afterwards: with the master password, anyone can read the passwords in it.").into(),
+                        color::TEXT_SECONDARY,
+                    ));
+                }
+                if self.from == Program::Xshell && p.counts(true).0 > 0 {
+                    body = body.child(line(
+                        tr!(safety, "Xshell's session files keep their copies, and those are weakly protected: delete the files when you don't need them any more.").into(),
                         color::TEXT_SECONDARY,
                     ));
                 }
@@ -1057,6 +1294,10 @@ impl Render for MobaSheet {
                     .aria_label(e.clone()),
             );
         }
+        let title = match self.from {
+            Program::MobaXterm => tr!("Passwords from MobaXterm"),
+            Program::Xshell => tr!("Passwords from Xshell"),
+        };
         let stops = self.stops();
         let buttons = div()
             .flex()
@@ -1117,14 +1358,10 @@ impl Render for MobaSheet {
                     .id("moba-sheet")
                     .track_focus(&self.focus)
                     .role(gpui::Role::Dialog)
-                    .aria_label(tr!("Passwords from MobaXterm"))
+                    .aria_label(title)
+                    // Tab goes to the key handler, too, and waits for the pause as every key.
+                    .key_context(crate::keybinds::CARD_KEYS)
                     .on_key_down(cx.listener(Self::on_key))
-                    .on_action(cx.listener(|v, _: &crate::FocusNextControl, window, cx| {
-                        v.tab(false, window, cx)
-                    }))
-                    .on_action(cx.listener(|v, _: &crate::FocusPrevControl, window, cx| {
-                        v.tab(true, window, cx)
-                    }))
                     .w_full()
                     .min_h_0()
                     .overflow_y_scroll()
@@ -1142,7 +1379,7 @@ impl Render for MobaSheet {
                             .text_size(px(14.0))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(c(color::TEXT))
-                            .child(tr!("Passwords from MobaXterm")),
+                            .child(title),
                     )
                     .child(body)
                     .child(buttons),
@@ -1156,9 +1393,39 @@ impl MobaSheet {
         self.error.as_deref()
     }
 
+    /// Passwords are on their way into the store, and no session has one yet.
+    pub(crate) fn stores(&self) -> bool {
+        self.busy.is_some() && matches!(self.step, Step::Report(..))
+    }
+
     #[cfg(test)]
     pub(crate) fn is_busy(&self) -> bool {
         self.busy.is_some()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn lines_for_test(&self) -> Vec<String> {
+        match &self.step {
+            Step::Report(p, _) => report(p, &self.saved, self.stale, self.prod),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The button of the step on screen.
+    #[cfg(test)]
+    pub(crate) fn press_for_test(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.main(window, cx);
+    }
+
+    /// Nothing was typed and nothing answered.
+    #[cfg(test)]
+    pub(crate) fn untouched(&self, cx: &App) -> bool {
+        self.secret.read(cx).is_empty() && self.error.is_none() && matches!(self.step, Step::Master)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn saved_earlier(&self) -> &[String] {
+        &self.earlier
     }
 
     #[cfg(test)]
@@ -1245,7 +1512,8 @@ mod tests {
             (item.name.as_str(), item.user.as_str()),
             ("switches", "admin")
         );
-        assert!(key.open(&item.sealed).expect("opens").as_slice() == PLAIN.as_bytes());
+        let opener = Opener::MobaXterm(key_for(MASTER, &offer.saved).expect("again"));
+        assert!(opener.open(&item.sealed).expect("opens").as_slice() == PLAIN.as_bytes());
         assert_eq!(p.left[&Why::Unusable], ["dash"]);
         assert_eq!((p.counts(false), p.counts(true)), ((1, 2), (1, 3)));
         assert_eq!(p.prod_sessions(), 1);
@@ -1460,7 +1728,7 @@ mod tests {
         let item = Item {
             name: "n".into(),
             user: "u".into(),
-            sealed: Sealed::parse(VALUE).expect("value"),
+            sealed: Value::MobaXterm(Sealed::parse(VALUE).expect("value")),
             sessions: (0..HOSTS + 1).map(file).collect(),
         };
         let parts = item.credentials(false);

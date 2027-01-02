@@ -15,15 +15,19 @@
 //! (`BaudRate=6`) that we haven't measured, so serial sessions are skipped instead of guessed. `Proxy` names a proxy or a
 //! jump host defined elsewhere in Xshell: reported.
 //!
-//! Security (REG-025, untrusted input): limits and checks as in [`crate::putty`]. Saved passwords are only counted.
+//! Security (REG-025, untrusted input): limits and checks as in [`crate::putty`]. A saved password of an SSH or Remote
+//! Desktop session is handed on encrypted, as it is in the file ([`Import::sealed`]). Not that of a session with a proxy or
+//! a jump host: without it the same address can be another machine. Those and the others that stay behind are named
+//! ([`Import::passwords_left`]).
 
 use crate::putty::{
     Builder, Fields, Found, MAX_LINE_BYTES, MAX_SESSION_FILE_BYTES, checked, decode_text,
     shown_name,
 };
-pub use crate::putty::{Import, ImportError, Skipped};
+pub use crate::putty::{Import, ImportError, PasswordLeft, Skipped};
 use crate::securecrt::{Files, walk};
 use crate::{ForwardKind, Kind, MAX_SESSION_FORWARDS, SessionForward, validate_forwards};
+use myxterm_xshell_secrets::Sealed;
 use std::path::Path;
 
 /// Reads the `Sessions` folder of Xshell (or a folder that holds one).
@@ -87,6 +91,7 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
     const PORT: &str = "connection|port";
     const PROTOCOL: &str = "connection|protocol";
     const USER: &str = "connection:authentication|username";
+    const PROXY: &str = "connection:proxy|proxy";
     let f = fields(text);
     let get = |k: &str| f.get(k).unwrap_or("");
     let shown = shown_name(folder, name);
@@ -119,14 +124,37 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
     let Some(mut e) = checked(b, found) else {
         return;
     };
-    if !get("connection:authentication|password").is_empty() {
-        b.saved_password();
-    }
-    if !matches!(
-        get("connection:proxy|proxy").to_ascii_lowercase().as_str(),
+    let direct = matches!(
+        get(PROXY).to_ascii_lowercase().as_str(),
         "" | "none" | "<none>"
-    ) {
+    );
+    if !direct {
         b.unsupported("proxy or jump host was not imported (set it in MyXterm before you connect)");
+    }
+    const PASSWORD: &str = "connection:authentication|password";
+    const METHODS: &str = "connection:authentication|authmethodlist";
+    const PROFILE: &str = "connection:authentication|useauthprofile";
+    if !get(PASSWORD).is_empty() {
+        let methods = f.get(METHODS);
+        let why = if kind == Kind::Telnet {
+            Err(PasswordLeft::Telnet)
+        } else if !direct {
+            Err(PasswordLeft::Proxy)
+        } else if get(PROFILE) == "1" {
+            Err(PasswordLeft::Profile)
+        } else if methods.is_some_and(|m| !m.split(',').any(|m| m.trim() == "01")) {
+            Err(PasswordLeft::Off)
+        } else if e.user.is_none() {
+            Err(PasswordLeft::NoUser)
+        } else if f.unusable(&[PASSWORD, PROXY, METHODS, PROFILE]).is_some() {
+            Err(PasswordLeft::Unclear)
+        } else {
+            Sealed::parse(get(PASSWORD)).ok_or(PasswordLeft::Unclear)
+        };
+        match why {
+            Ok(sealed) => b.sealed(&e.id, sealed),
+            Err(why) => b.password_left(why, &shown),
+        }
     }
     if kind == Kind::Ssh {
         let on = |k: &str| get(k) == "1";
@@ -255,8 +283,9 @@ mod tests {
         .replace("Proxy=\r\n", "Proxy=bastion\r\n")
         .replace("FwdReqCount=0", "FwdReqCount=1\r\nFwdReq_0_Incoming=1");
         let imp = one(&text);
-        assert_eq!(imp.saved_passwords, 1);
-        assert_eq!(imp.unsupported_fields.len(), 3, "{imp:?}");
+        let left = [(PasswordLeft::Proxy, "gw".to_string())];
+        assert_eq!(imp.passwords_left, left);
+        assert_eq!(imp.unsupported_fields.len(), 2, "{imp:?}");
         assert!(!format!("{imp:?}").contains("SECRETBLOB"));
 
         let e = &one(&xsh("TELNET", "192.0.2.8", "23", "")).entries[0];
@@ -298,7 +327,7 @@ mod tests {
             (Kind::Rdp, "192.0.2.10", Some(3389), Some(r"EXAMPLE\ops"))
         );
         assert!(e.ssh == crate::SshOptions::default());
-        assert_eq!(imp.saved_passwords, 1);
+        assert_eq!(imp.passwords_left.len(), 1);
     }
 
     #[test]
@@ -324,6 +353,49 @@ mod tests {
         };
         assert_eq!(saved("UserKey=ops\r\nPassphrase=SECRETBLOB\r\n"), 1);
         assert_eq!(saved("UserKey=ops\r\nPassphrase=\r\n"), 0);
+    }
+
+    #[test]
+    fn a_password_is_handed_on_sealed_unless_its_way_is_lost() {
+        // Written by Xshell 8.0 for a made-up session.
+        const VALUE: &str = "1QZPbMkJYYV10vekr/sWOtlfNZP0xvmwW4moEFv80mBBBZZH1j23WJU=";
+        let saved = |protocol: &str, more: &str, proxy: &str| {
+            let text = xsh(protocol, "192.0.2.7", "22", &format!("Password={more}\r\n"));
+            let imp = one(&text.replace("Proxy=\r\n", &format!("Proxy={proxy}\r\n")));
+            assert!(!format!("{imp:?}").contains(VALUE));
+            assert_eq!(imp.saved_passwords, 0);
+            let left: Vec<_> = imp.passwords_left.into_iter().map(|(why, _)| why).collect();
+            (imp.sealed.len(), left)
+        };
+        let handed_on = (1, Vec::new());
+        let left = |why| (0, vec![why]);
+        assert_eq!(saved("SSH", VALUE, ""), handed_on);
+        assert_eq!(saved("RDP", VALUE, "<None>"), handed_on);
+        assert_eq!(saved("SSH", VALUE, "bastion"), left(PasswordLeft::Proxy));
+        assert_eq!(saved("TELNET", VALUE, ""), left(PasswordLeft::Telnet));
+        let with = |more: &str| saved("SSH", &format!("{VALUE}\r\n{more}"), "");
+        assert_eq!(with("AuthMethodList=01,10,20,30"), handed_on);
+        assert_eq!(with("AuthMethodList=00,11,20,30"), left(PasswordLeft::Off));
+        assert_eq!(with("UseAuthProfile=0"), handed_on);
+        assert_eq!(with("UseAuthProfile=1"), left(PasswordLeft::Profile));
+        // Two answers to one question: none is taken.
+        for twice in ["Password=other", "UseAuthProfile=0\r\nUseAuthProfile=1"] {
+            assert_eq!(with(twice), left(PasswordLeft::Unclear), "{twice}");
+        }
+        assert_eq!(saved("SSH", VALUE, "\r\nProxy=bastion").0, 0);
+        assert_eq!(
+            saved("SSH", "bm90IG9uZQ==", ""),
+            left(PasswordLeft::Unclear)
+        );
+        assert_eq!(saved("SSH", "", ""), (0, Vec::new()));
+        let text = xsh("SSH", "192.0.2.7", "22", &format!("Password={VALUE}\r\n"));
+        let user = text
+            .lines()
+            .find(|l| l.starts_with("UserName="))
+            .expect("a user");
+        let imp = one(&text.replace(user, "UserName="));
+        assert!(imp.sealed.is_empty(), "{imp:?}");
+        assert_eq!(imp.passwords_left[0].0, PasswordLeft::NoUser);
     }
 
     /// An SSH session with these lines about forwards.

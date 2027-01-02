@@ -3214,6 +3214,11 @@ src = "This client has requests waiting or running. Remove it and end them?"
 tgt = "Цей клієнт має запити, що очікують або виконуються. Видалити його й завершити їх?"
 draft = "machine"
 
+[msg.15cdc593d2d8e112]
+src = "Passwords not imported, the session has no user name: {names}."
+tgt = "Паролі не імпортовано, у сеансі немає імені користувача: {names}."
+draft = "machine"
+
 [msg.15e68f9a960dd563]
 src = "Proxy"
 tgt = "Проксі"
@@ -4963,6 +4968,11 @@ src = "Devices may also send files here"
 tgt = "Пристрої можуть і надсилати сюди файли"
 draft = "machine"
 
+[msg.213ed88183fab61d]
+src = "Passwords that Xshell saved without a master password can't be read here."
+tgt = "Паролі, які Xshell зберіг без майстер-пароля, тут прочитати не можна."
+draft = "machine"
+
 [msg.21434d09acfe0269]
 src = "Stopped on {host}: {thing}."
 tgt = "Зупинено на {host}: {thing}."
@@ -5741,6 +5751,11 @@ draft = "machine"
 [msg.25b239c96a3e6c66]
 src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
 tgt = "«Файли від root» завершено; запустіть його знову й натисніть «Вивантажити» (копію збережено)"
+draft = "machine"
+
+[msg.25bb91c1d2dbecef]
+src = "Sessions saved earlier that also get a password: {names}."
+tgt = "Раніше збережені сеанси, які теж отримають пароль: {names}."
 draft = "machine"
 
 [msg.25ce22b4855b395f]
@@ -11491,11 +11506,6 @@ src = "PROD sessions that are left as they are: {n}."
 tgt = "Сеансів PROD, які залишаються без змін: {n}."
 draft = "machine"
 
-[msg.4be3b0a0c9b2620e]
-src = "Saved passwords: from MobaXterm only, with its master password."
-tgt = "Збережені паролі: лише з MobaXterm, з його майстер-паролем."
-draft = "machine"
-
 [msg.4be713cc48d26ae3]
 src = "In it: {contents}. These replace what you have now; anything else stays."
 tgt = "Усередині: {contents}. Це замінить те, що є зараз; усе інше залишиться."
@@ -12283,6 +12293,11 @@ draft = "machine"
 [msg.50e85b2fa068ac87]
 src = "It would become a lab session, where fewer questions are asked."
 tgt = "Він стане лабораторним сеансом, де ставиться менше запитань."
+draft = "machine"
+
+[msg.50f8f49217fd768f]
+src = "Passwords not imported, the file has two or something else in their place: {names}."
+tgt = "Паролі не імпортовано, у файлі їх два або на їхньому місці щось інше: {names}."
 draft = "machine"
 
 [msg.5105329881c74f14]
@@ -13284,6 +13299,11 @@ src = "Each local tab keeps its own commands for the arrow-up key, and a workspa
 tgt = "Кожна локальна вкладка має власні команди за стрілкою вгору, і робочий простір або відновлений останній сеанс повертає їх. Лише для нових вкладок. bash працює одразу, якщо ваш .bashrc не задає HISTFILE; для zsh і tcsh потрібно кілька рядків у файлі запуску, їх можна скопіювати тут. Інші оболонки мають одну спільну історію. Команди зберігаються відкритим текстом у теці даних і можуть містити введені паролі. Оболонки, запущені у вкладці через su, sudo -E, tmux або screen, можуть писати в той самий файл."
 draft = "machine"
 
+[msg.573ff75a0b07ac7e]
+src = "Others may be able to change these session files, and with that where a password goes: look at the address when MyXterm asks before the first use."
+tgt = "Можливо, інші можуть змінити ці файли сеансів, а отже, і те, куди піде пароль: перевірте адресу, коли MyXterm запитає перед першим використанням."
+draft = "machine"
+
 [msg.5748c2780681c1f4]
 src = "About this edition"
 tgt = "Про цю версію"
@@ -13456,6 +13476,11 @@ draft = "machine"
 [msg.582dfca874ef3010]
 src = " from {manager}"
 tgt = " із {manager}"
+draft = "machine"
+
+[msg.5833c269ba76ea4b]
+src = "Left out, they have a login, a key or a folder's sign-in already, or were changed: {names}"
+tgt = "Пропущено, вони вже мають вхід, ключ або вхід теки, або їх змінено: {names}"
 draft = "machine"
 
 [msg.58369d7a24b277cc]
@@ -13810,6 +13835,11 @@ draft = "machine"
 [msg.5a4de02454930b4c]
 src = "This folder isn't remembered: your Mac runs programs from it or takes commands from it. macOS leaves it open to MyXterm until you quit. For an SSH key, choose the key file itself."
 tgt = "Цю теку не запам'ятано: з неї Mac запускає програми або читає команди. macOS лишає її відкритою для MyXterm, доки ви його не завершите. Для ключа SSH виберіть сам файл ключа."
+draft = "machine"
+
+[msg.5a5021fcd2d7712b]
+src = "Passwords from Xshell"
+tgt = "Паролі з Xshell"
 draft = "machine"
 
 [msg.5a5a7aa364e150e2]
@@ -15699,6 +15729,11 @@ tgt_few = "Збережено {n} файли у {dir}."
 tgt_many = "Збережено {n} файлів у {dir}."
 draft = "machine"
 
+[msg.67659b9d8e087149]
+src = "Left out, this master password doesn't open them: {names}"
+tgt = "Пропущено, цей майстер-пароль їх не відкриває: {names}"
+draft = "machine"
+
 [msg.676d0283b60aee2d]
 src = "PROD: allow network listeners for this app run first"
 tgt = "PROD: спершу дозвольте мережеві слухачі на цей запуск застосунку"
@@ -16078,6 +16113,11 @@ src = "Saved by a newer MyXterm: read-only here"
 tgt = "Збережено новішою версією MyXterm: тут лише для читання"
 draft = "machine"
 
+[msg.69eb6d437a8fb1df]
+src = "Passwords not imported, the session goes through a proxy or jump host in Xshell, and without it the same address can be another computer: {names}."
+tgt = "Паролі не імпортовано: у Xshell сеанс іде через проксі або проміжний хост, а без нього та сама адреса може бути іншим комп'ютером: {names}."
+draft = "machine"
+
 [msg.6a20f7d351c99640]
 ctx = "palette search words"
 src = "template workspace new"
@@ -16345,6 +16385,11 @@ draft = "machine"
 [msg.6c271e2ad0c4a1a6]
 src = "Moved {what} to {place}."
 tgt = "Переміщено {what} до {place}."
+draft = "machine"
+
+[msg.6c2d78768f06ff3e]
+src = "Skipped passwords can come later: import the same file or folder again."
+tgt = "Пропущені паролі можна взяти пізніше: імпортуйте той самий файл або папку ще раз."
 draft = "machine"
 
 [msg.6c2e49bcf6023995]
@@ -19406,6 +19451,11 @@ src = "This is a production host: MyXterm asks before every connection."
 tgt = "Це продакшн-хост: MyXterm запитує перед кожним підключенням."
 draft = "machine"
 
+[msg.7f154de551843b2d]
+src = "Some of these sessions use passwords that Xshell saved. Type Xshell's master password to copy them to the {store}, or skip this."
+tgt = "Деякі з цих сеансів використовують паролі, збережені в Xshell. Введіть головний пароль Xshell, щоб скопіювати їх (куди: {store}), або пропустіть цей крок."
+draft = "machine"
+
 [msg.7f1c952164335bf5]
 src = "Connect to {host} once first. The code is bound to the host's key, and this computer doesn't know that key yet."
 tgt = "Спочатку один раз під’єднайтеся до {host}. Код прив’язується до ключа хоста, а цей комп’ютер його ще не знає."
@@ -19955,6 +20005,11 @@ src = "Mark"
 tgt = "Позначити"
 draft = "machine"
 
+[msg.82febe1686593ce8]
+src = "The saved passwords from Xshell weren't imported: no session takes one now, or another card is open."
+tgt = "Збережені паролі з Xshell не імпортовано: зараз жоден сеанс їх не бере, або відкрито іншу картку."
+draft = "machine"
+
 [msg.8309f534c8b2343e]
 src = "There are more files in the folder than MyXterm looks at. Some sessions may be missing."
 tgt = "У папці більше файлів, ніж переглядає MyXterm. Деяких сеансів може бракувати."
@@ -20249,6 +20304,16 @@ draft = "machine"
 [msg.84dd3a5e375e9c09]
 src = "The key in the settings file can’t be read. Choose one."
 tgt = "Клавішу у файлі налаштувань не вдалося прочитати. Виберіть клавішу."
+draft = "machine"
+
+[msg.84ef500db36ede1a]
+src = "Passwords not imported, sign-in with a password is off in the session: {names}."
+tgt = "Паролі не імпортовано, вхід за паролем у сеансі вимкнено: {names}."
+draft = "machine"
+
+[msg.84f2f808af4febf5]
+src = "Passwords not imported, Telnet has no sign-in for them: {names}."
+tgt = "Паролі не імпортовано, у Telnet для них немає входу: {names}."
 draft = "machine"
 
 [msg.84f4b2588441a01f]
@@ -21602,6 +21667,11 @@ src = "Favorites"
 tgt = "Вибране"
 draft = "machine"
 
+[msg.8f52aee1ede5c770]
+src = "Saved passwords: from MobaXterm and Xshell, with the master password."
+tgt = "Збережені паролі: з MobaXterm і Xshell, з головним паролем."
+draft = "machine"
+
 [msg.8f7bc094cdb790c5]
 ctx = "update frequency"
 src = "Weekly"
@@ -21826,6 +21896,11 @@ draft = "machine"
 [msg.90ed0f4e69a00d5b]
 src = "Dismiss"
 tgt = "Закрити"
+draft = "machine"
+
+[msg.90f091d9f0d80c85]
+src = "Sessions that have a password from Xshell now: {n}."
+tgt = "Сеансів, які тепер мають пароль із Xshell: {n}."
 draft = "machine"
 
 [msg.90fe168604a38dc8]
@@ -24307,6 +24382,11 @@ src = "Written by a newer MyXterm. Update this one."
 tgt = "Записано новішим MyXterm. Оновіть цей."
 draft = "machine"
 
+[msg.a0378164b0375c52]
+src = "Xshell's session files keep their copies, and those are weakly protected: delete the files when you don't need them any more."
+tgt = "У файлах сеансів Xshell залишаються копії паролів, і захищені вони слабко: видаліть ці файли, коли вони більше не потрібні."
+draft = "machine"
+
 [msg.a03961c0976dfec0]
 src = "Send the saved password"
 tgt = "Надіслати збережений пароль"
@@ -25545,6 +25625,11 @@ draft = "machine"
 [msg.a7ad73dd3ec7396f]
 src = "Bitwarden is locked. Run `bw unlock --raw` in a terminal and paste here what it prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
 tgt = "Bitwarden заблоковано. Виконайте `bw unlock --raw` у терміналі та вставте сюди те, що команда виведе. Цей ключ сеансу відкриває все ваше сховище: MyXterm тримає його в пам’яті до виходу й передає лише програмі Bitwarden."
+draft = "machine"
+
+[msg.a7b61e045efa88ad]
+src = "The saved passwords weren't imported, because another card is open. Close it and import the same file or folder again."
+tgt = "Збережені паролі не імпортовано, бо відкрита інша картка. Закрийте її та імпортуйте той самий файл або теку ще раз."
 draft = "machine"
 
 [msg.a7b70effaf1d6da0]
@@ -28058,6 +28143,11 @@ src = "The folder can't be listed, so nothing was saved: {why}"
 tgt = "Не вдалося отримати список вмісту папки; нічого не збережено: {why}"
 draft = "machine"
 
+[msg.b7e9fe9b80a22d56]
+src = "This master password opens none of them. Passwords that Xshell saved without a master password can't be read here."
+tgt = "Цей головний пароль не підходить до жодного з них. Паролі, які Xshell зберіг без головного пароля, тут прочитати не можна."
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -29135,6 +29225,11 @@ draft = "machine"
 ctx = "tab title setting"
 src = "Program's title"
 tgt = "Заголовок програми"
+draft = "machine"
+
+[msg.bf3cd55693653e2e]
+src = "Passwords not imported, the session signs in by an authentication profile of Xshell: {names}."
+tgt = "Паролі не імпортовано, сеанс входить за профілем автентифікації Xshell: {names}."
 draft = "machine"
 
 [msg.bf5215ce871240ca]
@@ -38053,6 +38148,11 @@ src = "Add a client first: there is no one to grant to."
 tgt = "Спершу додайте клієнт: дозволяти поки нікому."
 draft = "machine"
 
+[msg.f7284720198b427e]
+src = "Xshell's master password"
+tgt = "Головний пароль Xshell"
+draft = "machine"
+
 [msg.f730b084bc3153ff]
 ctx = "card button"
 src = "Cancel"
@@ -38264,6 +38364,11 @@ draft = "machine"
 [msg.f84db318fcf639c3]
 src = "SHA-1 is broken for signatures; use only for equipment that offers nothing newer"
 tgt = "SHA-1 зламано для підписів; використовуйте лише для обладнання, що не пропонує нічого новішого"
+draft = "machine"
+
+[msg.f85bb5e7e3648a20]
+src = "Left out, the password has a character that MyXterm can't use, such as a tab: {names}"
+tgt = "Пропущено, у паролі є символ, який MyXterm не може використати, наприклад табуляція: {names}"
 draft = "machine"
 
 [msg.f86428a0f4542932]

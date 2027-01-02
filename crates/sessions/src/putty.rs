@@ -44,6 +44,22 @@ const MAX_HOST_LEN: usize = 255;
 const MAX_USER_LEN: usize = 255;
 const MAX_DISPLAY_NAME: usize = 80;
 
+/// Why a password that Xshell saved stays behind.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PasswordLeft {
+    Telnet,
+    /// The session goes through a proxy or jump host there, which isn't imported: the same address can be another machine.
+    Proxy,
+    /// Sign-in with a password is off in the session.
+    Off,
+    /// The session signs in by an authentication profile; what its file says isn't used.
+    Profile,
+    /// The session has no user name: it would go out for whoever signs in there.
+    NoUser,
+    /// Given twice, or not in the format.
+    Unclear,
+}
+
 /// Result of one import (PuTTY or SecureCRT). Nothing is written anywhere; the caller previews and then stores
 /// `entries` with [`crate::Store::import`] (stable ids make re-import idempotent).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -57,7 +73,11 @@ pub struct Import {
     pub stored_keys: Vec<(String, String)>,
     /// How many of them have the key's passphrase saved in the source. It was never read or decoded.
     pub key_passphrases: usize,
-    /// Sessions that had a saved (encrypted) password in the source. The passwords were never read or decoded.
+    /// (entry id, password): what Xshell saved for the session, still encrypted. Opening it takes its master password.
+    pub sealed: Vec<(String, myxterm_xshell_secrets::Sealed)>,
+    /// Passwords that Xshell saved and that stay behind: why, and for which session.
+    pub passwords_left: Vec<(PasswordLeft, String)>,
+    /// Other programs' sessions with a saved (encrypted) password. The passwords were never read or decoded.
     pub saved_passwords: usize,
 }
 
@@ -818,6 +838,14 @@ impl Builder {
     pub(crate) fn stored_key(&mut self, id: &str, name: &str, passphrase: bool) {
         self.out.stored_keys.push((id.into(), name.into()));
         self.out.key_passphrases += usize::from(passphrase);
+    }
+
+    pub(crate) fn sealed(&mut self, id: &str, password: myxterm_xshell_secrets::Sealed) {
+        self.out.sealed.push((id.into(), password));
+    }
+
+    pub(crate) fn password_left(&mut self, why: PasswordLeft, session: &str) {
+        (self.out.passwords_left).push((why, display_name(session)));
     }
 
     pub(crate) fn saved_password(&mut self) {

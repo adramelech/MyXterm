@@ -1,0 +1,15 @@
+[package]
+name = "myxterm-xshell-secrets"
+version = "0.1.0"
+publish = false
+description = "Opens the saved passwords of Xshell sessions with the user's own master password (pure: no IO, decrypt only)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# RustCrypto, MIT OR Apache-2.0. sha2 was in the graph before; rc4 is new here (same authors).
+rc4 = { version = "0.2", features = ["zeroize"] }
+sha2 = { version = "0.11", features = ["zeroize"] }
+base64 = "0.22"
+zeroize = { version = "1.9", features = ["alloc"] }

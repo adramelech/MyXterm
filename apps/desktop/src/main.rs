@@ -159,6 +159,7 @@ mod text_input;
 mod theme;
 mod transfers_pane;
 mod tunnels_view;
+mod type_ahead;
 mod updates;
 mod vault_io;
 mod vnc_console;

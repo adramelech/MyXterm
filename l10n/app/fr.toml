@@ -3214,6 +3214,11 @@ src = "This client has requests waiting or running. Remove it and end them?"
 tgt = "Ce client a des requêtes en attente ou en cours. Le retirer et les terminer ?"
 draft = "machine"
 
+[msg.15cdc593d2d8e112]
+src = "Passwords not imported, the session has no user name: {names}."
+tgt = "Mots de passe non importés, la session n’a pas de nom d’utilisateur : {names}."
+draft = "machine"
+
 [msg.15e68f9a960dd563]
 src = "Proxy"
 tgt = "Proxy"
@@ -4963,6 +4968,11 @@ src = "Devices may also send files here"
 tgt = "Les appareils peuvent aussi envoyer des fichiers ici"
 draft = "machine"
 
+[msg.213ed88183fab61d]
+src = "Passwords that Xshell saved without a master password can't be read here."
+tgt = "Les mots de passe que Xshell a enregistrés sans mot de passe principal ne peuvent pas être lus ici."
+draft = "machine"
+
 [msg.21434d09acfe0269]
 src = "Stopped on {host}: {thing}."
 tgt = "Arrêté sur {host} : {thing}."
@@ -5741,6 +5751,11 @@ draft = "machine"
 [msg.25b239c96a3e6c66]
 src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
 tgt = "« Fichiers en root » est terminé ; relancez-le, puis appuyez sur Téléverser (la copie est conservée)"
+draft = "machine"
+
+[msg.25bb91c1d2dbecef]
+src = "Sessions saved earlier that also get a password: {names}."
+tgt = "Sessions déjà enregistrées qui reçoivent aussi un mot de passe : {names}."
 draft = "machine"
 
 [msg.25ce22b4855b395f]
@@ -11491,11 +11506,6 @@ src = "PROD sessions that are left as they are: {n}."
 tgt = "Sessions PROD laissées telles quelles : {n}."
 draft = "machine"
 
-[msg.4be3b0a0c9b2620e]
-src = "Saved passwords: from MobaXterm only, with its master password."
-tgt = "Mots de passe enregistrés : depuis MobaXterm seulement, avec son mot de passe principal."
-draft = "machine"
-
 [msg.4be713cc48d26ae3]
 src = "In it: {contents}. These replace what you have now; anything else stays."
 tgt = "Contenu : {contents}. Cela remplace ce que vous avez maintenant ; tout le reste est conservé."
@@ -12283,6 +12293,11 @@ draft = "machine"
 [msg.50e85b2fa068ac87]
 src = "It would become a lab session, where fewer questions are asked."
 tgt = "Elle deviendrait une session de labo, où moins de questions sont posées."
+draft = "machine"
+
+[msg.50f8f49217fd768f]
+src = "Passwords not imported, the file has two or something else in their place: {names}."
+tgt = "Mots de passe non importés, le fichier en contient deux ou autre chose à leur place : {names}."
 draft = "machine"
 
 [msg.5105329881c74f14]
@@ -13284,6 +13299,11 @@ src = "Each local tab keeps its own commands for the arrow-up key, and a workspa
 tgt = "Chaque onglet local garde ses propres commandes pour la touche flèche haut, et un espace de travail ou la dernière session restaurée les ramène. Nouveaux onglets seulement. bash fonctionne tout de suite, sauf si votre .bashrc définit HISTFILE ; zsh et tcsh ont besoin de quelques lignes dans leur fichier de démarrage, à copier ici. Les autres shells gardent un seul historique. Les commandes sont en texte clair dans le dossier de données et peuvent contenir des mots de passe que vous avez tapés. Les shells lancés dans l'onglet avec su, sudo -E, tmux ou screen peuvent écrire dans le même fichier."
 draft = "machine"
 
+[msg.573ff75a0b07ac7e]
+src = "Others may be able to change these session files, and with that where a password goes: look at the address when MyXterm asks before the first use."
+tgt = "D’autres peuvent peut-être modifier ces fichiers de session, et donc la destination d’un mot de passe : vérifiez l’adresse quand MyXterm demande avant la première utilisation."
+draft = "machine"
+
 [msg.5748c2780681c1f4]
 src = "About this edition"
 tgt = "À propos de cette édition"
@@ -13456,6 +13476,11 @@ draft = "machine"
 [msg.582dfca874ef3010]
 src = " from {manager}"
 tgt = " depuis {manager}"
+draft = "machine"
+
+[msg.5833c269ba76ea4b]
+src = "Left out, they have a login, a key or a folder's sign-in already, or were changed: {names}"
+tgt = "Laissées de côté, elles ont déjà un identifiant, une clé ou la connexion d’un dossier, ou ont été modifiées : {names}"
 draft = "machine"
 
 [msg.58369d7a24b277cc]
@@ -13810,6 +13835,11 @@ draft = "machine"
 [msg.5a4de02454930b4c]
 src = "This folder isn't remembered: your Mac runs programs from it or takes commands from it. macOS leaves it open to MyXterm until you quit. For an SSH key, choose the key file itself."
 tgt = "Ce dossier n'est pas mémorisé : votre Mac y lance des programmes ou y lit des commandes. macOS le laisse ouvert à MyXterm jusqu'à ce que vous le quittiez. Pour une clé SSH, choisissez le fichier de la clé lui-même."
+draft = "machine"
+
+[msg.5a5021fcd2d7712b]
+src = "Passwords from Xshell"
+tgt = "Mots de passe de Xshell"
 draft = "machine"
 
 [msg.5a5a7aa364e150e2]
@@ -15699,6 +15729,11 @@ tgt_many = "{n} fichiers enregistrés dans {dir}."
 tgt_other = "{n} fichiers enregistrés dans {dir}."
 draft = "machine"
 
+[msg.67659b9d8e087149]
+src = "Left out, this master password doesn't open them: {names}"
+tgt = "Laissés de côté, ce mot de passe principal ne les ouvre pas : {names}"
+draft = "machine"
+
 [msg.676d0283b60aee2d]
 src = "PROD: allow network listeners for this app run first"
 tgt = "PROD : autorisez d’abord les écoutes réseau pour cette exécution de l’application"
@@ -16078,6 +16113,11 @@ src = "Saved by a newer MyXterm: read-only here"
 tgt = "Enregistré par un MyXterm plus récent : lecture seule ici"
 draft = "machine"
 
+[msg.69eb6d437a8fb1df]
+src = "Passwords not imported, the session goes through a proxy or jump host in Xshell, and without it the same address can be another computer: {names}."
+tgt = "Mots de passe non importés, la session passe dans Xshell par un proxy ou un hôte de rebond, et sans lui la même adresse peut être un autre ordinateur : {names}."
+draft = "machine"
+
 [msg.6a20f7d351c99640]
 ctx = "palette search words"
 src = "template workspace new"
@@ -16345,6 +16385,11 @@ draft = "machine"
 [msg.6c271e2ad0c4a1a6]
 src = "Moved {what} to {place}."
 tgt = "{what} déplacé vers {place}."
+draft = "machine"
+
+[msg.6c2d78768f06ff3e]
+src = "Skipped passwords can come later: import the same file or folder again."
+tgt = "Les mots de passe ignorés peuvent venir plus tard : importez de nouveau le même fichier ou dossier."
 draft = "machine"
 
 [msg.6c2e49bcf6023995]
@@ -19406,6 +19451,11 @@ src = "This is a production host: MyXterm asks before every connection."
 tgt = "C’est un hôte de production : MyXterm demande confirmation avant chaque connexion."
 draft = "machine"
 
+[msg.7f154de551843b2d]
+src = "Some of these sessions use passwords that Xshell saved. Type Xshell's master password to copy them to the {store}, or skip this."
+tgt = "Certaines de ces sessions utilisent des mots de passe enregistrés par Xshell. Saisissez le mot de passe principal de Xshell pour les copier (destination : {store}), ou passez cette étape."
+draft = "machine"
+
 [msg.7f1c952164335bf5]
 src = "Connect to {host} once first. The code is bound to the host's key, and this computer doesn't know that key yet."
 tgt = "Connectez-vous d'abord une fois à {host}. Le code est lié à la clé de l'hôte, que cet ordinateur ne connaît pas encore."
@@ -19955,6 +20005,11 @@ src = "Mark"
 tgt = "Marquer"
 draft = "machine"
 
+[msg.82febe1686593ce8]
+src = "The saved passwords from Xshell weren't imported: no session takes one now, or another card is open."
+tgt = "Les mots de passe enregistrés de Xshell n’ont pas été importés : aucune session n’en prend à présent, ou une autre carte est ouverte."
+draft = "machine"
+
 [msg.8309f534c8b2343e]
 src = "There are more files in the folder than MyXterm looks at. Some sessions may be missing."
 tgt = "Le dossier contient plus de fichiers que MyXterm n’en examine. Certaines sessions peuvent manquer."
@@ -20249,6 +20304,16 @@ draft = "machine"
 [msg.84dd3a5e375e9c09]
 src = "The key in the settings file can’t be read. Choose one."
 tgt = "La touche du fichier de paramètres est illisible. Choisissez-en une."
+draft = "machine"
+
+[msg.84ef500db36ede1a]
+src = "Passwords not imported, sign-in with a password is off in the session: {names}."
+tgt = "Mots de passe non importés, la connexion par mot de passe est désactivée dans la session : {names}."
+draft = "machine"
+
+[msg.84f2f808af4febf5]
+src = "Passwords not imported, Telnet has no sign-in for them: {names}."
+tgt = "Mots de passe non importés, Telnet n'a pas de connexion pour eux : {names}."
 draft = "machine"
 
 [msg.84f4b2588441a01f]
@@ -21602,6 +21667,11 @@ src = "Favorites"
 tgt = "Favoris"
 draft = "machine"
 
+[msg.8f52aee1ede5c770]
+src = "Saved passwords: from MobaXterm and Xshell, with the master password."
+tgt = "Mots de passe enregistrés : de MobaXterm et Xshell, avec le mot de passe principal."
+draft = "machine"
+
 [msg.8f7bc094cdb790c5]
 ctx = "update frequency"
 src = "Weekly"
@@ -21826,6 +21896,11 @@ draft = "machine"
 [msg.90ed0f4e69a00d5b]
 src = "Dismiss"
 tgt = "Masquer"
+draft = "machine"
+
+[msg.90f091d9f0d80c85]
+src = "Sessions that have a password from Xshell now: {n}."
+tgt = "Sessions qui ont maintenant un mot de passe de Xshell : {n}."
 draft = "machine"
 
 [msg.90fe168604a38dc8]
@@ -24307,6 +24382,11 @@ src = "Written by a newer MyXterm. Update this one."
 tgt = "Écrit par un MyXterm plus récent. Mettez celui-ci à jour."
 draft = "machine"
 
+[msg.a0378164b0375c52]
+src = "Xshell's session files keep their copies, and those are weakly protected: delete the files when you don't need them any more."
+tgt = "Les fichiers de session de Xshell gardent leurs copies, et celles-ci sont mal protégées : supprimez ces fichiers quand vous n'en avez plus besoin."
+draft = "machine"
+
 [msg.a03961c0976dfec0]
 src = "Send the saved password"
 tgt = "Envoyer le mot de passe enregistré"
@@ -25545,6 +25625,11 @@ draft = "machine"
 [msg.a7ad73dd3ec7396f]
 src = "Bitwarden is locked. Run `bw unlock --raw` in a terminal and paste here what it prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
 tgt = "Bitwarden est verrouillé. Exécutez `bw unlock --raw` dans un terminal et collez ici ce qui s’affiche. Cette clé de session déverrouille tout votre coffre : MyXterm la garde en mémoire jusqu’à sa fermeture et ne la donne qu’au programme de Bitwarden."
+draft = "machine"
+
+[msg.a7b61e045efa88ad]
+src = "The saved passwords weren't imported, because another card is open. Close it and import the same file or folder again."
+tgt = "Les mots de passe enregistrés n’ont pas été importés, car une autre carte est ouverte. Fermez-la et importez à nouveau le même fichier ou dossier."
 draft = "machine"
 
 [msg.a7b70effaf1d6da0]
@@ -28058,6 +28143,11 @@ src = "The folder can't be listed, so nothing was saved: {why}"
 tgt = "Impossible de lister le dossier ; rien n’a été enregistré : {why}"
 draft = "machine"
 
+[msg.b7e9fe9b80a22d56]
+src = "This master password opens none of them. Passwords that Xshell saved without a master password can't be read here."
+tgt = "Ce mot de passe principal n’en ouvre aucun. Les mots de passe que Xshell a enregistrés sans mot de passe principal ne peuvent pas être lus ici."
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -29135,6 +29225,11 @@ draft = "machine"
 ctx = "tab title setting"
 src = "Program's title"
 tgt = "Titre du programme"
+draft = "machine"
+
+[msg.bf3cd55693653e2e]
+src = "Passwords not imported, the session signs in by an authentication profile of Xshell: {names}."
+tgt = "Mots de passe non importés, la session se connecte avec un profil d'authentification de Xshell : {names}."
 draft = "machine"
 
 [msg.bf5215ce871240ca]
@@ -38053,6 +38148,11 @@ src = "Add a client first: there is no one to grant to."
 tgt = "Ajoutez d’abord un client : il n’y a personne à qui accorder."
 draft = "machine"
 
+[msg.f7284720198b427e]
+src = "Xshell's master password"
+tgt = "Mot de passe principal de Xshell"
+draft = "machine"
+
 [msg.f730b084bc3153ff]
 ctx = "card button"
 src = "Cancel"
@@ -38264,6 +38364,11 @@ draft = "machine"
 [msg.f84db318fcf639c3]
 src = "SHA-1 is broken for signatures; use only for equipment that offers nothing newer"
 tgt = "SHA-1 est cassé pour les signatures ; à n’utiliser que pour un équipement qui ne propose rien de plus récent"
+draft = "machine"
+
+[msg.f85bb5e7e3648a20]
+src = "Left out, the password has a character that MyXterm can't use, such as a tab: {names}"
+tgt = "Laissés de côté, le mot de passe contient un caractère que MyXterm ne peut pas utiliser, une tabulation par exemple : {names}"
 draft = "machine"
 
 [msg.f86428a0f4542932]
