@@ -24,6 +24,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod back;
 pub mod broker;
 pub mod files;
 pub mod files_only;

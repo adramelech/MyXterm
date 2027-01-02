@@ -5041,6 +5041,7 @@ dependencies = [
  "myxterm-alloc-count",
  "myxterm-files",
  "myxterm-nettools",
+ "myxterm-sign-in-back",
  "myxterm-spawn-lock",
  "myxterm-ssh",
  "myxterm-sshterm",

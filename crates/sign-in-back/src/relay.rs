@@ -29,7 +29,7 @@ pub enum Refused {
     Forbidden,
 }
 
-type Coming<T> = Pin<Box<dyn Future<Output = T> + Send>>;
+pub type Coming<T> = Pin<Box<dyn Future<Output = T> + Send>>;
 
 /// The tab's connection to the server. It opens streams on the connection that is there and never signs in anew.
 pub trait Open: Send + Sync + 'static {

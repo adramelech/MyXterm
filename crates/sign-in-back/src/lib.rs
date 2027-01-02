@@ -20,4 +20,4 @@ pub mod relay;
 pub use life::{End, Limits};
 pub use link::{Family, Host, Wait, waits_on};
 pub use port::{Taken, listen};
-pub use relay::{Back, Now, Open, Refused, Stream, Words, start};
+pub use relay::{Back, Coming, Now, Open, Refused, Stream, Words, start};
