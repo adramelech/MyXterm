@@ -12,7 +12,9 @@ out, and so does a click on another tab, pane or window.
 Settings > Remote desktop > **Windows key, Alt+Tab** has three choices: **To the RDP tab** (the default on Windows), **In full
 screen only** (as Microsoft's own client does it; the default on Linux), and **Stay here**.
 
-Locking always means your own computer: Win+L on Windows, Super+L and Ctrl+Alt+L on Linux. On Linux with X11 a screen locker
+Locking always means your own computer: Win+L on Windows, Super+L and Ctrl+Alt+L on Linux. If you gave your Linux desktop
+another lock shortcut, MyXterm doesn't know it: while an RDP desktop holds the shortcuts, it goes to the remote computer. Press
+Ctrl+Shift+Space first, then lock. On Linux with X11 a screen locker
 can't take the keyboard while a desktop holds the shortcuts, so MyXterm lets go of them after 30 seconds without a key or the
 mouse, and takes them again when you go on. If MyXterm itself hangs, all keys work on your computer again after two seconds
 (Windows).

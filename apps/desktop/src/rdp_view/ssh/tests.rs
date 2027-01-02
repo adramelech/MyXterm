@@ -168,6 +168,24 @@ fn a_saved_password_doesnt_follow_from_ssh_to_direct(cx: &mut TestAppContext) {
     assert_eq!(state(cx), (true, false));
 }
 
+/// Review REMOTE_DESKTOPS_CODE_R2: the same where the session was edited while no tab was open.
+#[gpui::test]
+fn a_computer_known_behind_ssh_only_is_a_new_place_without_it(cx: &mut TestAppContext) {
+    let (_, mut entry, cx) = card(None, cx);
+    entry.host = "192.0.2.78".into();
+    let new = |e: &Entry, cx: &mut VisualTestContext| cx.update(|_, _| known_behind_ssh_only(e));
+    let known = |host: &str| {
+        let mut h = host_security().expect("a record for the tests");
+        h.record_nla(host, RDP_PORT).expect("written");
+    };
+    known("ssh:gate.example.test:22>192.0.2.78");
+    assert!(!new(&entry, cx), "through SSH the pair counts");
+    entry.desktop.tunnel_via = None;
+    assert!(new(&entry, cx));
+    known("192.0.2.78");
+    assert!(!new(&entry, cx), "signed in to directly since");
+}
+
 /// Nothing starts through a session that is gone or isn't SSH, and never two ways at once.
 #[gpui::test]
 fn a_way_that_cant_be_used_starts_nothing(cx: &mut TestAppContext) {

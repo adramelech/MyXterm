@@ -26,6 +26,8 @@ pub(super) struct Clip {
     send: Option<(u64, Instant)>,
     /// "Western European letters only" was said.
     latin_said: bool,
+    /// That others can read a paste was said, once for a connection.
+    open_said: bool,
 }
 
 /// Paste in the desktop: Ctrl+V, Ctrl+Shift+V, ⌘V (the desktop of a Mac) or Shift+Insert.
@@ -54,10 +56,14 @@ impl VncView {
     fn sends_unasked(&self) -> bool {
         self.entry.desktop.clipboard_on_click
             && !self.prod
-            && self
-                .session
-                .as_ref()
-                .is_some_and(|s| !s.sequence().unencrypted() || self.path == Path::TunnelLoopback)
+            && self.session.is_some()
+            && !self.line_is_open()
+    }
+
+    /// Others on the way can read what crosses.
+    fn line_is_open(&self) -> bool {
+        self.path != Path::TunnelLoopback
+            && (self.session.as_ref()).is_some_and(|s| s.sequence().unencrypted())
     }
 
     /// "Send clipboard" is offered: this server can't ask for the text.
@@ -104,13 +110,24 @@ impl VncView {
         self.notice = None;
         self.offer_clipboard(true, cx);
         if self.clip.offered.is_some() {
-            self.notice = Some((
-                tr!(
-                    "Clipboard text sent to {host}. Paste it there.",
-                    host = self.host
+            // The plate says it all the time; here it is about this very text (review REMOTE_DESKTOPS_CODE_R2).
+            self.notice = Some(match self.line_is_open() {
+                true => (
+                    tr!(
+                        safety,
+                        "Clipboard text sent to {host} without encryption: others on the network can read it. Paste it there.",
+                        host = self.host
+                    ),
+                    true,
                 ),
-                false,
-            ));
+                false => (
+                    tr!(
+                        "Clipboard text sent to {host}. Paste it there.",
+                        host = self.host
+                    ),
+                    false,
+                ),
+            });
         }
         cx.notify();
     }
@@ -196,6 +213,18 @@ impl VncView {
             self.notice = None;
         }
         self.offer_clipboard(true, cx);
+        if self.clip.offered.is_some() && self.line_is_open() && !self.clip.open_said {
+            self.clip.open_said = true;
+            self.notice = Some((
+                tr!(
+                    safety,
+                    "This connection isn't encrypted: others on the network can read what you paste on {host}.",
+                    host = self.host
+                ),
+                true,
+            ));
+            cx.notify();
+        }
         true
     }
 
@@ -208,6 +237,7 @@ impl VncView {
     pub(super) fn clip_ready(&mut self, asks: bool, cx: &mut Context<Self>) {
         self.clip.ready = Some(asks);
         self.clip.offered = None;
+        self.clip.open_said = false;
         if self.captured {
             self.offer_clipboard(false, cx);
         }

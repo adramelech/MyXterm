@@ -10,6 +10,7 @@
 //!   exactly that certificate (the trust card's answer).
 //! - `MYXTERM_VNC_TEST_PASSWORD`: answers a password request (test servers only; never printed). Without it a
 //!   password request ends the run.
+//! - `VNC_SNAPSHOT_USER=<name>`: the account for a server that asks for one (a Mac).
 //! - `VNC_SNAPSHOT_TYPE=<text>`: once connected, types the text and Enter (key down and up per character), after
 //!   moving the pointer to `VNC_SNAPSHOT_POINT=x,y` if given.
 
@@ -183,7 +184,10 @@ impl Run {
                         );
                         let secret =
                             Secret::new(zeroize::Zeroizing::new(pw)).expect("password size");
-                        if let Err(v) = s.credentials(None, secret) {
+                        let user = std::env::var("VNC_SNAPSHOT_USER")
+                            .ok()
+                            .map(|u| Secret::new(zeroize::Zeroizing::new(u)).expect("name size"));
+                        if let Err(v) = s.credentials(user, secret) {
                             println!("credentials refused by the Sequence: {}", v.0);
                             return Outcome::Done;
                         }
@@ -324,6 +328,7 @@ fn main() {
         pin: None,
         fast: false,
         clipboard: false,
+        account_first: std::env::var_os("VNC_SNAPSHOT_USER").is_some(),
     };
     if let Outcome::Trust(r) = run.attempt(request) {
         println!("--- connecting again, trusting only that certificate");

@@ -200,6 +200,14 @@ impl<SE: crate::extensions::ShellExtensions> crate::Shell<SE> {
         params: &ExecutionParameters,
     ) -> Result<ExecutionResult, error::Error> {
         let parse_result = self.parse_string(command);
+        // MyXterm: a line from the prompt also ends with a Ctrl+C that came just before this.
+        if let Some(interruptible) = crate::interrupt::Interruptible::entered_line() {
+            let mut params = params.clone();
+            params.interruptible = interruptible;
+            return self
+                .run_parsed_result(parse_result, source_info, &params)
+                .await;
+        }
         self.run_parsed_result(parse_result, source_info, params)
             .await
     }

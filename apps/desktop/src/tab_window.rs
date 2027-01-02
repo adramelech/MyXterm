@@ -215,6 +215,7 @@ impl Workspace {
             self.containers
                 .as_ref()
                 .map(|p| (p.win, p.panel.entity_id())),
+            self.hyperv.as_ref().map(|p| (p.win, p.panel.entity_id())),
             self.tmux_pick
                 .as_ref()
                 .map(|p| (p.win, p.picker.entity_id())),
@@ -783,6 +784,7 @@ impl Workspace {
             .children(self.paste_picker_box(win, window))
             .children(self.server_picker_box(win, window))
             .children(self.containers_box(win, window))
+            .children(self.hyperv_box(win, window))
             .children(self.team_question_box(win, window))
             .children(self.conn_details_box(win, window))
             .children(self.scheme_float_box(win, window))

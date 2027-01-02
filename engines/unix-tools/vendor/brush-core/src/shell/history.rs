@@ -1,3 +1,4 @@
+// Modified by the MyXterm project; see MYXTERM_PATCH.md.
 //! History management for shells.
 
 use std::{collections::BTreeSet, path::PathBuf};
@@ -120,6 +121,13 @@ impl<SE: crate::extensions::ShellExtensions> crate::Shell<SE> {
             timestamp: Some(crate::history::ItemTimestamp::now()),
             dirty: true,
         })?;
+
+        // MyXterm: now and not only at `exit`, because most people just close the tab.
+        if self.options.interactive
+            && let Err(e) = self.save_history()
+        {
+            tracing::debug!("couldn't save history: {e}");
+        }
 
         Ok(())
     }

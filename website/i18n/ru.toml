@@ -8093,11 +8093,11 @@ fact = true
 src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-partial">partial</span> <span class="id">PROTO-113</span>'''
 tgt = '''Вкладки RDP и VNC через сохранённую SSH-сессию, без туннеля, который надо запускать вручную <span class="st st-partial">частично</span> <span class="id">PROTO-113</span>'''
 
-[segments.ee8ab694e219]
+[segments.34b0a11c7741]
 pages = ["roadmap"]
 fact = true
-src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
-tgt = '''Сессии Apple Remote Desktop (общий доступ к экрану) <span class="st st-planned">в планах</span> <span class="id">PROTO-109</span>'''
+src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-in_progress">in progress</span> <span class="id">PROTO-109</span>'''
+tgt = '''Сессии Apple Remote Desktop (общий доступ к экрану) <span class="st st-in_progress">в работе</span> <span class="id">PROTO-109</span>'''
 
 [segments.dc78881f6ebe]
 pages = ["roadmap"]

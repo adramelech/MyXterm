@@ -46,6 +46,7 @@ left alone, because it often belongs to Git Bash.
   that WSL has filled with such names.
 - `sed -i` never deletes the file first. When Windows doesn't let it replace the file, the old text stays, and the message
   says where the new text is (with `-i.bak` also where the old one is, if it has that name already). The file keeps its access rights.
+- `cat a b > b` says that it would read its own output and leaves `b` as it is. On Linux the text of `b` is gone by then.
 - For Windows `a` and `A` are one file, so `sort a > A` empties it before `sort` reads it, as `sort a > a` does everywhere.
 - `rm` deletes at once, not into the Recycle Bin.
 
@@ -66,7 +67,9 @@ A program with a window of its own, such as `notepad`, doesn't notice Ctrl+C. Th
 ## The history
 
 Your commands are kept in `unix-shell-history` in MyXterm's data folder
-([where that is](DATA_LOCATIONS.md)). A line that begins with a space isn't kept: use that when a password is in it.
+([where that is](DATA_LOCATIONS.md)), each when you enter it. Only you, the system and administrators can open the file, in a
+portable copy, too. If you carry that copy to another computer on an NTFS disk, the history may not open there.
+A line that begins with a space isn't kept: use that when a password is in it.
 Delete the file to forget everything.
 
 In the edition from the Microsoft Store, Windows keeps what programs in MyXterm's tabs write under `%AppData%` in a copy that belongs to
@@ -74,9 +77,11 @@ MyXterm and goes away when you uninstall it. That is so in PowerShell tabs, too.
 
 ## What doesn't work yet
 
-- **Ctrl+C also ends commands in the background** (`command &`).
+- **Ctrl+C while a command runs also ends those in the background** (`command &`): Windows tells every program of the tab. At
+  the prompt it only drops the line you are typing, as on Linux, and commands in the background go on. To end one, find its
+  number with `tasklist` and use `taskkill /pid NUMBER`, or close the tab.
 - **`trap … INT`** isn't called on Windows. `trap … EXIT` works.
-- **No job control:** no `fg`, `bg` or Ctrl+Z, and no `kill`. `taskkill /pid NUMBER` of Windows does that.
+- **No job control:** no `fg`, `bg` or Ctrl+Z, and no `kill`: use `taskkill` as above.
 - **`<(…)` and `>(…)`** don't work. Use a file from `mktemp`.
 - **Batch files** (`.bat`, `.cmd`) don't start while the shell is in a network folder (`//server/share`): Windows would run
   them in its own folder. Give the share a drive letter.

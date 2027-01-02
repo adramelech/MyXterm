@@ -1,6 +1,8 @@
 # LF in the working tree on every OS, Windows checkouts included: generated files (docs/PROJECT_STATUS.md, checked by
 # `cargo xtask status --check`), fixtures and snapshots are compared byte for byte.
 * text=auto eol=lf
+# As upstream has them: some files have CRLF, and scripts/vendor/unix-tools.sh compares byte for byte.
+engines/unix-tools/vendor/crossterm/** -text
 *.jpg binary
 *.png binary
 *.xkm binary

@@ -315,6 +315,7 @@ actions!(
         ComposeText,
         SerialLines,
         HostContainers,
+        HostMachines,
         HostProcesses,
         HostStock,
         KubePods,

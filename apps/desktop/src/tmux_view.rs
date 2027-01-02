@@ -29,8 +29,23 @@ pub(super) struct TmuxPick {
     _ask: gpui::Task<()>,
 }
 
-/// Why the host in front can't be asked over `link`. `not_ssh` says it for a tab of another kind.
+/// Why the host in front can't be asked over `link`: [`not_now`], or it may not run the commands of a Unix host.
 pub(super) fn unavailable(
+    pane: &Pane,
+    link: Option<&dyn Channels>,
+    not_ssh: &'static str,
+    cx: &App,
+) -> Option<&'static str> {
+    not_now(pane, link, not_ssh, cx).or_else(|| {
+        let software = link?.server_software();
+        (!crate::monitor::may_ask(software.as_deref())).then_some(tr!(
+            "Not supported: this host doesn't run OpenSSH or Dropbear. Nothing was sent."
+        ))
+    })
+}
+
+/// Why no host can be asked over `link` now. `not_ssh` says it for a tab of another kind.
+pub(super) fn not_now(
     pane: &Pane,
     link: Option<&dyn Channels>,
     not_ssh: &'static str,
@@ -50,11 +65,6 @@ pub(super) fn unavailable(
     }
     if !link.is_ready() {
         return Some(tr!("Waiting for the sign-in."));
-    }
-    if !crate::monitor::may_ask(link.server_software().as_deref()) {
-        return Some(tr!(
-            "Not supported: this host doesn't run OpenSSH or Dropbear. Nothing was sent."
-        ));
     }
     None
 }

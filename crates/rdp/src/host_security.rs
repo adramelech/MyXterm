@@ -101,6 +101,17 @@ impl HostSecurity {
             .unwrap_or(Seen::None)
     }
 
+    /// The computer is known through an SSH server only: without it the same name may be another one.
+    pub fn only_through_ssh(&self, host: &str, port: u16) -> bool {
+        let Some(k) = key(host, port) else {
+            return false;
+        };
+        let behind = |known: &str| {
+            known.starts_with("ssh:") && known.rsplit_once('>').is_some_and(|(_, at)| at == k)
+        };
+        !self.map.contains_key(&k) && self.map.keys().any(|known| behind(known))
+    }
+
     /// An NLA sign-in completed: the host is `nla` from now on (monotone upgrade from any state). Writes only on a
     /// change.
     pub fn record_nla(&mut self, host: &str, port: u16) -> std::io::Result<()> {
@@ -213,6 +224,20 @@ mod tests {
             HostSecurity::open(&p).unwrap().get("h.example.test", 3392),
             Seen::None
         );
+    }
+
+    #[test]
+    fn a_computer_behind_an_ssh_server_is_not_the_one_here() {
+        let p = tmp("behind");
+        let mut h = HostSecurity::open(&p).unwrap();
+        assert!(!h.only_through_ssh("Desk", 3389));
+        h.record_nla("gw.example.test:443>desk", 3389).unwrap();
+        assert!(!h.only_through_ssh("desk", 3389), "a gateway");
+        h.record_nla("ssh:gate.example.test:22>desk", 3389).unwrap();
+        assert!(h.only_through_ssh("Desk", 3389));
+        assert!(!h.only_through_ssh("desk", 3390) && !h.only_through_ssh("esk", 3389));
+        h.record_nla("desk", 3389).unwrap();
+        assert!(!h.only_through_ssh("desk", 3389));
     }
 
     #[test]

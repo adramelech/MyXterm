@@ -181,7 +181,9 @@ impl Source {
         let dropped = self.drag(ended).unwrap_or(false) || self.written;
         let _ = self.tx.unbounded_send(Message::Ended { dropped });
         let _ = self.x.destroy_window(self.window);
-        let _ = self.x.flush();
+        // Wait until the server has done all of it. It drops a client whose connection closed at once, with the requests
+        // it hadn't read yet: the last `XdndLeave` got lost, and the file manager went on showing a drag.
+        let _ = self.x.sync();
     }
 
     /// Whether something was dropped.
