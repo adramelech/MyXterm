@@ -136,7 +136,7 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">MyXterm 也已上架 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>，免费提供：见下文的 <a href="#store">Microsoft Store</a>。待构建签名后，计划提供 <code>winget</code> 软件包。</p>
+      <p data-i18n="fact">MyXterm 也已上架 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>，免费提供：见下文的 <a href="#store">Microsoft Store</a>。也可以通过 <a href="#winget">WinGet</a>、Chocolatey 和 Scoop 安装。</p>
 
       <h2 id="install">安装</h2>
       <h3>便携版 .zip</h3>
@@ -156,6 +156,10 @@
       <p class="store-badge"><a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="/assets/badges/ms-store-zh-cn.svg" data-lang-src="/assets/badges/ms-store-{lang}.svg" width="161" height="44" alt="从 Microsoft Store 获取 MyXterm"></a></p>
       <p data-i18n="fact">MyXterm 自 2026年12月22日起已在 Microsoft Store 上架。它是同一个免费应用，没有付费版。Store 版本由 Microsoft 签名，因此 SmartScreen 不会对它显示<q>未知发布者</q>警告，更新由 Store 安装：内置更新程序在这里不适用。</p>
       <p data-i18n="fact">Microsoft 在商店提供每个版本之前都会审核，因此商店可能比本页晚几天。从 1.0.0 版起，商店版也能打开管理员 Shell。商店版中只缺一项：资源管理器文件夹菜单中的条目。商店版需要 Windows 11；Windows 10 请使用 .zip 或 .msi。</p>
+      <h3 id="winget">WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet 会从 GitHub Releases 下载 .msi，校验其 SHA-256，并为所有用户安装，因此 Windows 会请求管理员权限。用 <code>winget upgrade adramelech.MyXterm</code> 更新。新版本要经过 Microsoft 审核后才会出现在那里。</p>
+      <p data-i18n="fact">如果 WinGet 安装的 1.0.1 是便携版（<code>myxterm.exe</code> 旁边有 <code>data</code> 文件夹），请在升级或卸载前先复制该文件夹。</p>
       <h3 id="chocolatey">Chocolatey</h3>
       <pre><code>choco install myxterm</code></pre>
       <p data-i18n="fact">该软件包从 GitHub Releases 下载 .msi，校验其 SHA-256 后安装。新版本要经过 Chocolatey 自己的审核后才会出现在那里。</p>

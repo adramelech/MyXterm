@@ -836,11 +836,11 @@ fact = true
 src = "Windows 10 and 11"
 tgt = "Windows 10 ו־11"
 
-[segments.54f47dbc92b5]
+[segments.d4d3bab10379]
 pages = ["index"]
 fact = true
-src = "With Scoop, or with Chocolatey:"
-tgt = "עם Scoop, או עם Chocolatey:"
+src = "With WinGet (Windows asks for administrator rights), Scoop or Chocolatey:"
+tgt = "עם WinGet (Windows מבקש הרשאות מנהל), Scoop או Chocolatey:"
 
 [segments.d3b503d0b82b]
 pages = ["index"]
@@ -3763,11 +3763,11 @@ fact = true
 src = "You want a normal installed app. Every preview build includes it: a per-machine install, unsigned like the .zip."
 tgt = "רוצים אפליקציה מותקנת רגילה. כל preview build כולל אותה: התקנה לכל המחשב, לא חתומה כמו ה־.zip."
 
-[segments.827b2458a5b1]
+[segments.28b62a0f5b12]
 pages = ["download-windows"]
 fact = true
-src = '''MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. A <code>winget</code> package is planned once builds are signed.'''
-tgt = '''MyXterm זמין גם ב־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, בחינם: ראו <a href="#store">Microsoft Store</a> בהמשך. חבילת <code>winget</code> מתוכננת אחרי שה־builds ייחתמו.'''
+src = '''MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. <a href="#winget">WinGet</a>, Chocolatey and Scoop have it too.'''
+tgt = '''MyXterm זמין גם ב־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, בחינם: ראו <a href="#store">Microsoft Store</a> בהמשך. היא זמינה גם ב־<a href="#winget">WinGet</a>, ב־Chocolatey וב־Scoop.'''
 
 [segments.569ca49f4aaf]
 pages = ["download-windows", "download-macos", "download-linux"]
@@ -3835,6 +3835,23 @@ pages = ["download-windows"]
 fact = true
 src = "Microsoft checks every version before the Store offers it, so the Store can be some days behind this page. Since version 1.0.0 it opens administrator shells too. One thing is not in the Store version: the entry in Explorer's menu for folders. The Store version needs Windows 11; on Windows 10 use the .zip or .msi."
 tgt = "Microsoft בודקת כל גרסה לפני שה־Store מציע אותה, ולכן ה־Store יכול לפגר בכמה ימים אחרי הדף הזה. החל מגרסה 1.0.0 היא פותחת גם מעטפות shell של מנהל מערכת. דבר אחד לא קיים בגרסת ה־Store: הפריט בתפריט התיקיות של סייר הקבצים. גרסת ה־Store דורשת Windows 11; ב־Windows 10 השתמשו ב־.zip או ב־.msi."
+
+[segments.370ae048d165]
+pages = ["download-windows", "articles/myxterm-on-windows"]
+src = "WinGet"
+tgt = "WinGet"
+
+[segments.dd23e3fe32d9]
+pages = ["download-windows"]
+fact = true
+src = "WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>. A new version appears there after Microsoft's review."
+tgt = "WinGet מוריד את ה־.msi מ־GitHub Releases, בודק את ה־SHA-256 שלו ומתקין אותו לכל המשתמשים, ולכן Windows מבקש הרשאות מנהל. עדכנו עם <code>winget upgrade adramelech.MyXterm</code>. גרסה חדשה מופיעה שם אחרי הבדיקה של Microsoft."
+
+[segments.f75f2645d2b7]
+pages = ["download-windows"]
+fact = true
+src = "If WinGet installed 1.0.1 as the portable copy (there is a <code>data</code> folder beside <code>myxterm.exe</code>), copy that folder before you upgrade or uninstall it."
+tgt = "אם WinGet התקין את 1.0.1 כעותק נייד (לצד <code>myxterm.exe</code> יש תיקייה בשם <code>data</code>), העתיקו את התיקייה הזאת לפני שדרוג או הסרה."
 
 [segments.f0e3ff918eb7]
 pages = ["download-windows"]
@@ -5636,11 +5653,11 @@ fact = true
 src = '''Installer and portable editions. <a href="https://mobaxterm.mobatek.net/download.html" class="src">download page</a>'''
 tgt = '''מהדורות מתקין ו־portable. <a href="https://mobaxterm.mobatek.net/download.html" class="src">עמוד ההורדה</a>'''
 
-[segments.6fe07e538378]
+[segments.7cb7f1291302]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three"
-tgt = "<data/> היא הגרסה היציבה הנוכחית. גרסאות macOS חתומות ומאושרות (notarized); גרסאות Windows ו־Linux עדיין לא חתומות דיגיטלית. .dmg ו־.zip ל־macOS; .msi ו־.zip ל־Windows, Microsoft Store, Scoop ו־Chocolatey; .deb, .rpm, AppImage ו־.tar.gz ל־Linux. מצב נייד בשלושתן"
+src = "<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, WinGet, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three"
+tgt = "<data/> היא הגרסה היציבה הנוכחית. גרסאות macOS חתומות ומאושרות (notarized); גרסאות Windows ו־Linux עדיין לא חתומות דיגיטלית. .dmg ו־.zip ל־macOS; .msi ו־.zip ל־Windows, Microsoft Store, WinGet, Scoop ו־Chocolatey; .deb, .rpm, AppImage ו־.tar.gz ל־Linux. מצב נייד בשלושתן"
 
 [segments.7c76efa3b4d4]
 pages = ["mobaxterm-alternative"]
@@ -7270,11 +7287,11 @@ fact = true
 src = "Where can I download it?"
 tgt = "איפה אפשר להוריד אותו?"
 
-[segments.d3fe04caf3be]
+[segments.cc2041b66ece]
 pages = ["faq"]
 fact = true
-src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
-tgt = '''מ<a href="/download">דף ההורדה</a>, שמקשר לקבצים ב־<a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. כרגע זו הגרסה היציבה החדשה ביותר, <data/>, ל־Windows (x64), ל־macOS (Apple silicon ו־Intel) ול־Linux (x64 ו־ARM של 64 ביט), חתומה ומאושרת (notarized) ב־macOS בלבד. היא זמינה גם ב־Homebrew, Scoop, Chocolatey, Microsoft Store ו־AUR. אפשר גם לבנות מקוד המקור עם Rust 1.100 באמצעות <code>cargo run --release -p myxterm-desktop</code>.'''
+src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
+tgt = '''מ<a href="/download">דף ההורדה</a>, שמקשר לקבצים ב־<a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. כרגע זו הגרסה היציבה החדשה ביותר, <data/>, ל־Windows (x64), ל־macOS (Apple silicon ו־Intel) ול־Linux (x64 ו־ARM של 64 ביט), חתומה ומאושרת (notarized) ב־macOS בלבד. היא זמינה גם ב־Homebrew, WinGet, Scoop, Chocolatey, Microsoft Store ו־AUR. אפשר גם לבנות מקוד המקור עם Rust 1.100 באמצעות <code>cargo run --release -p myxterm-desktop</code>.'''
 
 [segments.1418baab9c29]
 pages = ["faq"]
@@ -7742,11 +7759,11 @@ fact = true
 src = "Yes. MyXterm 1.0 is the stable release and complete for daily work on macOS, Windows and Linux. Every change to the program is tested in CI on the three systems, with about 4,900 automated tests (4,600 on Windows). The main functions were tried by hand on macOS, Windows 11 and Linux, and most of what is new on Windows 11. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. No third-party security audit has been done. What MyXterm can do lists every function, and the release notes list the known limitations."
 tgt = "כן. MyXterm 1.0 הוא הגרסה היציבה, שלמה לעבודה יומיומית ב־macOS, Windows ו־Linux. כל שינוי בתוכנה נבדק ב־CI בשלוש המערכות, עם כ־4,900 בדיקות אוטומטיות (4,600 ב־Windows). הפונקציות העיקריות נוסו ידנית ב־macOS, ב־Windows 11 וב־Linux, ורוב מה שחדש ב־Windows 11. גרסאות macOS חתומות ומאושרות (notarized); גרסאות Windows ו־Linux עדיין לא חתומות דיגיטלית, ולכן Windows SmartScreen מזהיר. לא נעשתה ביקורת אבטחה של צד שלישי. ”מה MyXterm יודע לעשות” מפרט כל פונקציה, והערות הגרסה מפרטות את המגבלות הידועות."
 
-[segments.84dd0a51a832]
+[segments.5e420530f9e1]
 pages = ["faq"]
 fact = true
-src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
-tgt = "מדף ההורדה, שמקשר לקבצים ב־GitHub Releases. כרגע זו הגרסה היציבה החדשה ביותר ל־Windows (x64), ל־macOS (Apple silicon ו־Intel) ול־Linux (x64 ו־ARM של 64 ביט), חתומה ומאושרת (notarized) ב־macOS בלבד. היא זמינה גם ב־Homebrew, Scoop, Chocolatey, Microsoft Store ו־AUR. אפשר גם לבנות מקוד המקור עם Rust 1.100 באמצעות cargo run --release -p myxterm-desktop."
+src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
+tgt = "מדף ההורדה, שמקשר לקבצים ב־GitHub Releases. כרגע זו הגרסה היציבה החדשה ביותר ל־Windows (x64), ל־macOS (Apple silicon ו־Intel) ול־Linux (x64 ו־ARM של 64 ביט), חתומה ומאושרת (notarized) ב־macOS בלבד. היא זמינה גם ב־Homebrew, WinGet, Scoop, Chocolatey, Microsoft Store ו־AUR. אפשר גם לבנות מקוד המקור עם Rust 1.100 באמצעות cargo run --release -p myxterm-desktop."
 
 [segments.50d888ea117b]
 pages = ["roadmap"]
@@ -45590,17 +45607,23 @@ fact = true
 src = '''No installer and no administrator rights. Extract it to a folder you own, for example <code>%USERPROFILE%\Apps\MyXterm</code>, and run <code>myxterm.exe</code>. The <code>MyXterm.portable</code> file next to it keeps sessions, settings, tunnels, logs and trusted SSH hosts in a <code>data</code> folder beside the program instead of your user profile. Copy the folder to a USB stick or another PC to take them along. Saved passwords stay in the Credential Manager of the PC they were saved on. On a write-protected stick MyXterm runs read-only and says so.'''
 tgt = '''בלי מתקין ובלי הרשאות מנהל מערכת. חלצו אותו לתיקייה שבבעלותכם, למשל <code>%USERPROFILE%\Apps\MyXterm</code>, והריצו את <code>myxterm.exe</code>. הקובץ <code>MyXterm.portable</code> שלצדו שומר sessions, הגדרות, tunnels, לוגים ו־hosts מהימנים של SSH בתיקיית <code>data</code> ליד התוכנה, במקום בפרופיל המשתמש שלכם. העתיקו את התיקייה להתקן USB או למחשב אחר כדי לקחת אותם איתכם. סיסמאות שמורות נשארות ב־Credential Manager של המחשב שבו נשמרו. בהתקן USB מוגן כתיבה MyXterm רץ במצב קריאה בלבד ואומר זאת.'''
 
+[segments.b0952fca4116]
+pages = ["articles/myxterm-on-windows"]
+fact = true
+src = "WinGet downloads the <code>.msi</code>, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>."
+tgt = "WinGet מוריד את ה־<code>.msi</code>, בודק את ה־SHA-256 שלו ומתקין אותו לכל המשתמשים, ולכן Windows מבקש הרשאות מנהל. עדכנו עם <code>winget upgrade adramelech.MyXterm</code>."
+
 [segments.6cefd7585c05]
 pages = ["articles/myxterm-on-windows"]
 fact = true
 src = '''Scoop downloads the portable <code>.zip</code> and checks it against the SHA-256 published with the release. Your data is in <code>%USERPROFILE%\scoop\persist\myxterm\data</code> and survives updates. Update with <code>scoop update myxterm</code>: a Scoop copy never replaces its own files, and when it finds a new version it shows you that command instead. <code>myxterm/myxterm-rc</code> follows release candidates too.'''
 tgt = '''Scoop מוריד את ה־<code>.zip</code> הנייד ובודק אותו מול ה־SHA-256 שמתפרסם עם הגרסה. הנתונים שלכם נמצאים ב־<code>%USERPROFILE%\scoop\persist\myxterm\data</code> ושורדים עדכונים. עדכנו עם <code>scoop update myxterm</code>: עותק של Scoop לא מחליף את הקבצים של עצמו, וכשהוא מוצא גרסה חדשה הוא מציג לכם את הפקודה הזו במקום. <code>myxterm/myxterm-rc</code> עוקב גם אחרי גרסאות release candidate.'''
 
-[segments.3202a414d184]
+[segments.402876a6b9fc]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = '''MyXterm has been available in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11. A winget package is planned once the builds are signed.'''
-tgt = '''MyXterm זמין ב־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> מאז 22 בדצמבר 2026, בחינם. גרסת ה־Store חתומה בידי Microsoft, מתעדכנת דרך ה־Store ודורשת Windows 11. חבילת winget מתוכננת אחרי שה־builds ייחתמו.'''
+src = '''MyXterm has been available in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11.'''
+tgt = '''MyXterm זמין ב־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> מאז 22 בדצמבר 2026, בחינם. גרסת ה־Store חתומה בידי Microsoft, מתעדכנת דרך ה־Store ודורשת Windows 11.'''
 
 [segments.ac0513a93b2b]
 pages = ["articles/myxterm-on-windows"]
@@ -47605,11 +47628,11 @@ fact = true
 src = "<strong>A monitor panel</strong> with CPU, memory, disks and network of a Linux host, and a list of saved commands (snippets)."
 tgt = "<strong>חלונית ניטור</strong> עם CPU, זיכרון, דיסקים ורשת של host עם Linux, ורשימה של פקודות שמורות (snippets)."
 
-[segments.080426851f3c]
+[segments.284da1ceff89]
 pages = ["articles/mobaxterm-alternative-windows"]
 fact = true
-src = '''Install it as a portable <code>.zip</code> (no administrator rights; sessions and settings in a folder beside the program), as an <code>.msi</code> for all users, with Scoop or Chocolatey (<code>choco install myxterm</code>), or from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. A <code>winget</code> package is planned once the builds are signed. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in <a href="/articles/myxterm-on-windows">MyXterm on Windows</a>.'''
-tgt = '''התקינו אותו כקובץ <code>.zip</code> נייד (בלי הרשאות מנהל; ה־sessions וההגדרות נשמרים בתיקייה לצד התוכנה), כקובץ <code>.msi</code> לכל המשתמשים, באמצעות Scoop או Chocolatey (<code>choco install myxterm</code>), או להוריד מ־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>; חבילת <code>winget</code> מתוכננת ברגע שה־builds ייחתמו. מכיוון שקובצי Windows עדיין לא חתומים דיגיטלית, SmartScreen מזהיר לפני ההפעלה הראשונה. הפרטים נמצאים במאמר <a href="/articles/myxterm-on-windows">MyXterm ב־Windows</a>.'''
+src = '''Install it as a portable <code>.zip</code> (no administrator rights; sessions and settings in a folder beside the program), as an <code>.msi</code> for all users, with WinGet (<code>winget install adramelech.MyXterm</code>), Scoop or Chocolatey (<code>choco install myxterm</code>), or from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in <a href="/articles/myxterm-on-windows">MyXterm on Windows</a>.'''
+tgt = '''התקינו אותו כקובץ <code>.zip</code> נייד (בלי הרשאות מנהל; ה־sessions וההגדרות נשמרים בתיקייה לצד התוכנה), כקובץ <code>.msi</code> לכל המשתמשים, באמצעות WinGet (<code>winget install adramelech.MyXterm</code>), Scoop או Chocolatey (<code>choco install myxterm</code>), או להוריד מ־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. מכיוון שקובצי Windows עדיין לא חתומים דיגיטלית, SmartScreen מזהיר לפני ההפעלה הראשונה. הפרטים נמצאים במאמר <a href="/articles/myxterm-on-windows">MyXterm ב־Windows</a>.'''
 
 [segments.897c12adda71]
 pages = ["articles/mobaxterm-alternative-windows"]

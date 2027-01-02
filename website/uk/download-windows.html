@@ -136,7 +136,7 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">MyXterm є також у <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, безкоштовно: див. розділ <a href="#store">Microsoft Store</a> нижче. Пакет <code>winget</code> заплановано, щойно збірки будуть підписані.</p>
+      <p data-i18n="fact">MyXterm є також у <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, безкоштовно: див. розділ <a href="#store">Microsoft Store</a> нижче. Він є також у <a href="#winget">WinGet</a>, Chocolatey і Scoop.</p>
 
       <h2 id="install">Встановлення</h2>
       <h3>Портативний .zip</h3>
@@ -156,6 +156,10 @@
       <p class="store-badge"><a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="/assets/badges/ms-store-uk.svg" data-lang-src="/assets/badges/ms-store-{lang}.svg" width="161" height="44" alt="Завантажити MyXterm з Microsoft Store"></a></p>
       <p data-i18n="fact">MyXterm доступний у Microsoft Store з 22&nbsp;грудня 2026&nbsp;року. Це той самий безкоштовний застосунок, платної редакції немає. Версія зі Store підписана Microsoft, тому SmartScreen не показує для неї попередження <q>Невідомий видавець</q>, а оновлення встановлює сам Store: вбудований механізм оновлення там не діє.</p>
       <p data-i18n="fact">Microsoft перевіряє кожну версію, перш ніж Store її запропонує, тож Store може відставати від цієї сторінки на кілька днів. Від версії 1.0.0 вона теж відкриває оболонки з правами адміністратора. Одного у версії зі Store немає: пункту в меню папок Провідника. Версія зі Store потребує Windows 11; на Windows 10 використовуйте .zip або .msi.</p>
+      <h3 id="winget">WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet завантажує .msi з GitHub Releases, перевіряє його SHA-256 і встановлює для всіх користувачів, тому Windows запитує права адміністратора. Оновлюйте командою <code>winget upgrade adramelech.MyXterm</code>. Нова версія з’являється там після перевірки в Microsoft.</p>
+      <p data-i18n="fact">Якщо WinGet установив 1.0.1 як портативну копію (поруч із <code>myxterm.exe</code> є тека <code>data</code>), скопіюйте цю теку перед оновленням або видаленням.</p>
       <h3 id="chocolatey">Chocolatey</h3>
       <pre><code>choco install myxterm</code></pre>
       <p data-i18n="fact">Пакет завантажує .msi з GitHub Releases, перевіряє його SHA-256 і встановлює. Нова версія з’являється там після власної перевірки Chocolatey.</p>

@@ -104,12 +104,15 @@
       <p data-i18n="fact">La opción habitual para una aplicación instalada con normalidad. Se abre con doble clic y se aprueba el aviso de administrador. Tiene dos páginas: una con un acceso directo en el escritorio opcional y otra que ofrece iniciar MyXterm. Se instala para todos los usuarios en <code>C:\Program Files\MyXterm</code>, añade MyXterm al menú Inicio y se actualiza en el mismo sitio. Las sesiones y los ajustes van a <code>%APPDATA%\MyXterm</code>. Para una instalación silenciosa desde un PowerShell de administrador: <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>. Windows Installer no conserva una copia de los archivos antiguos, así que una actualización instalada así no tiene Revert: para volver atrás, hay que instalar el <code>.msi</code> anterior.</p>
       <h3>El .zip portable</h3>
       <p data-i18n="fact">Sin instalador y sin derechos de administrador. Se extrae en una carpeta propia, por ejemplo <code>%USERPROFILE%\Apps\MyXterm</code>, y se ejecuta <code>myxterm.exe</code>. El archivo <code>MyXterm.portable</code> que está a su lado hace que las sesiones, los ajustes, los túneles, los registros y los hosts SSH de confianza se guarden en una carpeta <code>data</code> junto al programa, en lugar de en el perfil de usuario. Basta copiar la carpeta a una memoria USB o a otro equipo para llevárselos. Las contraseñas guardadas se quedan en el Administrador de credenciales del equipo donde se guardaron. En una memoria protegida contra escritura, MyXterm se ejecuta en modo de solo lectura y lo indica.</p>
+      <h3>WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet descarga el <code>.msi</code>, comprueba su SHA-256 y lo instala para todos los usuarios, así que Windows pide permisos de administrador. Se actualiza con <code>winget upgrade adramelech.MyXterm</code>.</p>
       <h3>Scoop</h3>
       <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
 scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">Scoop descarga el <code>.zip</code> portable y lo comprueba con el SHA-256 publicado con la versión. Los datos están en <code>%USERPROFILE%\scoop\persist\myxterm\data</code> y se conservan al actualizar. Se actualiza con <code>scoop update myxterm</code>: una copia de Scoop nunca reemplaza sus propios archivos, y cuando encuentra una versión nueva muestra ese comando en lugar de actualizarse. <code>myxterm/myxterm-rc</code> sigue también las versiones candidatas.</p>
       <h3>Microsoft Store</h3>
-      <p data-i18n="fact">MyXterm está en <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> desde el 22 de diciembre de 2026, gratis. La versión de la Store está firmada por Microsoft, la actualiza la Store y necesita Windows 11. Hay previsto un paquete de winget cuando las compilaciones estén firmadas.</p>
+      <p data-i18n="fact">MyXterm está en <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> desde el 22 de diciembre de 2026, gratis. La versión de la Store está firmada por Microsoft, la actualiza la Store y necesita Windows 11.</p>
       <h3>Cuál elegir</h3>
       <ul>
         <li><strong>Para probarlo, o sin derechos de administrador:</strong> el <code>.zip</code> portable.</li>

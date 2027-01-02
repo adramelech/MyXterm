@@ -104,12 +104,15 @@
       <p data-i18n="fact">对于常规的已安装应用，这通常是首选。双击它并批准管理员提示即可。它有两页：一页可选创建桌面快捷方式，另一页提供启动 MyXterm 的选项。它会为所有用户安装到 <code>C:\Program Files\MyXterm</code>，在开始菜单中添加 MyXterm，并支持原地升级。你的会话和设置保存在 <code>%APPDATA%\MyXterm</code>。要从管理员 PowerShell 静默安装：<code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>。Windows Installer 不保留旧文件的副本，所以用这种方式安装的更新没有“还原”：要退回旧版本，请安装更早的 <code>.msi</code>。</p>
       <h3>便携版 .zip</h3>
       <p data-i18n="fact">无需安装程序，也不需要管理员权限。把它解压到你自己的文件夹，例如 <code>%USERPROFILE%\Apps\MyXterm</code>，然后运行 <code>myxterm.exe</code>。旁边的 <code>MyXterm.portable</code> 文件会让会话、设置、隧道、日志和受信任的 SSH 主机保存在程序旁的 <code>data</code> 文件夹中，而不是你的用户配置文件里。把该文件夹复制到 U 盘或另一台电脑，就能带着它们走。保存的密码仍留在保存它们的那台电脑的凭据管理器中。在写保护的 U 盘上，MyXterm 以只读方式运行，并会提示这一点。</p>
+      <h3>WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet 会下载 <code>.msi</code>，校验其 SHA-256，并为所有用户安装，因此 Windows 会请求管理员权限。用 <code>winget upgrade adramelech.MyXterm</code> 更新。</p>
       <h3>Scoop</h3>
       <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
 scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">Scoop 会下载便携版 <code>.zip</code>，并对照随发行版发布的 SHA-256 进行校验。你的数据位于 <code>%USERPROFILE%\scoop\persist\myxterm\data</code>，更新后仍然保留。用 <code>scoop update myxterm</code> 更新：Scoop 安装的副本不会自行替换自己的文件，发现新版本时只会向你显示这条命令。<code>myxterm/myxterm-rc</code> 同样会跟进候选版本。</p>
       <h3>Microsoft Store</h3>
-      <p data-i18n="fact">MyXterm 自 2026年12月22日起在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 免费上架。Store 版本由 Microsoft 签名，由 Store 更新，需要 Windows 11。待构建签名后，计划提供 winget 软件包。</p>
+      <p data-i18n="fact">MyXterm 自 2026年12月22日起在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 免费上架。Store 版本由 Microsoft 签名，由 Store 更新，需要 Windows 11。</p>
       <h3>该选哪一款</h3>
       <ul>
         <li><strong>想试用，或没有管理员权限：</strong>便携版 <code>.zip</code>。</li>

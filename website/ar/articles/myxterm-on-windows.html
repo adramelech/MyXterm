@@ -104,12 +104,15 @@
       <p data-i18n="fact">هو الخيار المعتاد لتطبيق مثبّت عادي. انقر عليه نقرًا مزدوجًا ووافق على مطالبة المسؤول. فيه صفحتان: واحدة فيها اختصار اختياري على سطح المكتب، وأخرى تعرض تشغيل <bdi dir="ltr">MyXterm</bdi>. يُثبَّت لجميع المستخدمين في <code>C:\Program Files\MyXterm</code>، ويضيف <bdi dir="ltr">MyXterm</bdi> إلى قائمة ابدأ، ويُحدَّث في مكانه. تُحفظ جلساتك وإعداداتك في <code>%APPDATA%\MyXterm</code>. للتثبيت الصامت من <bdi dir="ltr">PowerShell</bdi> بصلاحيات المسؤول: <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>. لا يحتفظ <bdi dir="ltr">Windows Installer</bdi> بنسخة من الملفات القديمة، لذا لا يتوفر <bdi dir="ltr">Revert</bdi> لتحديث ثُبّت بهذه الطريقة: للرجوع، ثبّت ملف <code>.msi</code> الأقدم.</p>
       <h3>ملف <bdi dir="ltr">.zip</bdi> المحمول</h3>
       <p data-i18n="fact">بلا مثبّت وبلا صلاحيات مسؤول. فك الضغط إلى مجلد تملكه، مثل <code>%USERPROFILE%\Apps\MyXterm</code>، وشغّل <code>myxterm.exe</code>. يحفظ الملف <code>MyXterm.portable</code> المجاور له الجلسات والإعدادات والأنفاق والسجلات ومضيفات <bdi dir="ltr">SSH</bdi> الموثوقة في مجلد <code>data</code> بجوار البرنامج بدلًا من ملف تعريف المستخدم. انسخ المجلد إلى ذاكرة <bdi dir="ltr">USB</bdi> أو إلى جهاز آخر لتأخذها معك. تبقى كلمات المرور المحفوظة في مدير بيانات الاعتماد على الجهاز الذي حُفظت فيه. وعلى ذاكرة محمية من الكتابة يعمل <bdi dir="ltr">MyXterm</bdi> للقراءة فقط ويذكر ذلك.</p>
+      <h3><bdi dir="ltr">WinGet</bdi></h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">ينزّل <bdi dir="ltr">WinGet</bdi> ملف <code>.msi</code> ويتحقق من <bdi dir="ltr">SHA-256</bdi> الخاص به ويثبّته لجميع المستخدمين، لذا يطلب <bdi dir="ltr">Windows</bdi> صلاحيات المسؤول. حدّث بالأمر <code>winget upgrade adramelech.MyXterm</code>.</p>
       <h3><bdi dir="ltr">Scoop</bdi></h3>
       <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
 scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">ينزّل <bdi dir="ltr">Scoop</bdi> ملف <code>.zip</code> المحمول ويتحقق منه مقابل قيمة <bdi dir="ltr">SHA-256</bdi> المنشورة مع الإصدار. تقع بياناتك في <code>%USERPROFILE%\scoop\persist\myxterm\data</code> وتبقى بعد التحديثات. حدّث بالأمر <code>scoop update myxterm</code>: لا تستبدل نسخة <bdi dir="ltr">Scoop</bdi> ملفاتها بنفسها، وعندما تجد إصدارًا جديدًا تعرض عليك هذا الأمر. وتتبع الحزمة <code>myxterm/myxterm-rc</code> النسخ المرشحة للإصدار أيضًا.</p>
       <h3><bdi dir="ltr">Microsoft Store</bdi></h3>
-      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> متوفر في <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><bdi dir="ltr">Microsoft Store</bdi></a> منذ 22 ديسمبر 2026 مجانًا. إصدار المتجر موقّع من <bdi dir="ltr">Microsoft</bdi> ويحدّثه المتجر ويتطلب <bdi dir="ltr">Windows 11</bdi>. وحزمة <bdi dir="ltr">winget</bdi> مخطط لها بعد توقيع البنى.</p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> متوفر في <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><bdi dir="ltr">Microsoft Store</bdi></a> منذ 22 ديسمبر 2026 مجانًا. إصدار المتجر موقّع من <bdi dir="ltr">Microsoft</bdi> ويحدّثه المتجر ويتطلب <bdi dir="ltr">Windows 11</bdi>.</p>
       <h3>أيّها تختار</h3>
       <ul>
         <li><strong>للتجربة، أو دون صلاحيات مسؤول:</strong> ملف <code>.zip</code> المحمول.</li>

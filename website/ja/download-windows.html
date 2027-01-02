@@ -137,7 +137,7 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">MyXterm は <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> からも無料で入手できます。下の <a href="#store">Microsoft Store</a> をご覧ください。<code>winget</code> パッケージはビルドが署名されてから提供する予定です。</p>
+      <p data-i18n="fact">MyXterm は <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> からも無料で入手できます。下の <a href="#store">Microsoft Store</a> をご覧ください。<a href="#winget">WinGet</a>、Chocolatey、Scoop でも入手できます。</p>
 
       <h2 id="install">インストール</h2>
       <h3>ポータブル版 .zip</h3>
@@ -157,6 +157,10 @@
       <p class="store-badge"><a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="/assets/badges/ms-store-ja.svg" data-lang-src="/assets/badges/ms-store-{lang}.svg" width="161" height="44" alt="Microsoft Store から MyXterm を入手"></a></p>
       <p data-i18n="fact">MyXterm は 2026 年 12 月 22 日から Microsoft Store に掲載されています。有料版のない同じ無料アプリです。Store 版は Microsoft が署名しているため、SmartScreen の <q>不明な発行元</q> 警告は表示されません。更新も Store がインストールするため、内蔵アップデーターは適用されません。</p>
       <p data-i18n="fact">Microsoft は各バージョンを Store で公開する前に審査するため、このページより数日遅れることがあります。1.0.0 からは管理者シェルも開けます。Store 版にない機能は 1 つあり、エクスプローラーのフォルダーメニューの項目です。Store 版は Windows 11 が必要です。Windows 10 では .zip または .msi を使用してください。</p>
+      <h3 id="winget">WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet は GitHub Releases から .msi をダウンロードして SHA-256 を確認し、全ユーザー向けにインストールします。そのため、Windows が管理者権限を求めます。<code>winget upgrade adramelech.MyXterm</code> で更新してください。新しいバージョンは Microsoft の審査後に公開されます。</p>
+      <p data-i18n="fact">WinGet が 1.0.1 をポータブル版としてインストールした場合 (<code>myxterm.exe</code> の隣に <code>data</code> フォルダーがある場合) は、更新やアンインストールの前にそのフォルダーをコピーしてください。</p>
       <h3 id="chocolatey">Chocolatey</h3>
       <pre><code>choco install myxterm</code></pre>
       <p data-i18n="fact">パッケージは GitHub Releases から .msi をダウンロードして SHA-256 を確認し、インストールします。新しいバージョンは Chocolatey 独自の審査後に公開されます。</p>

@@ -91,8 +91,7 @@ sessions imported from MobaXterm that use a stored credential (#208, PR #211); a
 ~/.ssh/config (#205); the Microsoft Store package (PR #209); typing on a Windows COM port no longer waits for the port's
 pending read (#217, BUG-106; not yet tried with a real COM port). **Fixed in 0.1.3 (released 2026-12-14; mostly automated tests only, see the release notes):** the terminal font and font size (font picker, #212, #225, #311); a per-session terminal type such as `vt100` (#220); the clipboard text shown in the multi-line paste confirmation (#226); an option to close active sessions without asking,
 except PROD (#227); dragging saved sessions into a custom order (#228); the Hosts view, a closed Files panel and a hidden sidebar remembered (#212); the Windows 10 1809 window, movable again (#287, #221). Planned: the interface font (#212); moving tabs by drag and drop and with the keyboard
-(#213); WinGet (#215, submitted as
-microsoft/winget-pkgs#500542).
+(#213). WinGet (#215): in Microsoft's catalogue since 2027-01-02 (microsoft/winget-pkgs#518869).
 **From user feedback (Pikabu post, 2026-12-08/09):** fixed in 0.1.2 (#199): RDP to Windows Server with RDS licensing
 failed during the licensing exchange ("invalid securityHeaderFlags", BUG-096; upstream IronRDP fix backported; checked by
 hand against an RDS-licensed server); MobaXterm import brings RDP and VNC sessions, not only SSH (BUG-097); Settings that

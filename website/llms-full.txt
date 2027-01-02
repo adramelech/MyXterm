@@ -133,7 +133,11 @@ Or the [.dmg](https://myxterm.org/download-macos), signed and notarized.
 
 #### Windows 10 and 11
 
-With Scoop, or with Chocolatey:
+With WinGet (Windows asks for administrator rights), Scoop or Chocolatey:
+
+```
+winget install adramelech.MyXterm
+```
 
 ```
 scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
@@ -445,7 +449,7 @@ Yes. MyXterm 1.0 is the stable release and complete for daily work on macOS, Win
 
 #### Where can I download it?
 
-From the [download page](https://myxterm.org/download), which links to files on [GitHub Releases](https://github.com/adramelech/MyXterm/releases). Today that is the newest stable release, v1.0.1, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using `cargo run --release -p myxterm-desktop`.
+From the [download page](https://myxterm.org/download), which links to files on [GitHub Releases](https://github.com/adramelech/MyXterm/releases). Today that is the newest stable release, v1.0.1, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using `cargo run --release -p myxterm-desktop`.
 
 ### Security and privacy
 
@@ -844,7 +848,7 @@ MobaXterm column: what Mobatek's own pages say, each cell linked to its page, as
 | Platforms | A Windows application; its changelog mentions running it on macOS or Linux through Wine, PlayOnMac or CrossOver. [changelog v20.4, v21.0](https://mobaxterm.mobatek.net/download-home-edition.html) | macOS (Apple silicon and Intel), Windows 10 and 11 (x64), Linux (x64 and 64-bit ARM). The packages for Intel Macs and for ARM Linux were started in CI only, not on a real computer |
 | Price and editions | Free Home edition with stated limits (12 saved sessions, 2 SSH tunnels, 4 macros); paid Professional edition per user. [download page](https://mobaxterm.mobatek.net/download.html) | Free for everyone. One edition, no caps, no license keys, no account |
 | Licence | Mobatek's licence terms; Home edition for one user per copy. [licence page](https://mobaxterm.mobatek.net/license.html) | Open source, Apache-2.0 |
-| Releases | Installer and portable editions. [download page](https://mobaxterm.mobatek.net/download.html) | v1.0.1 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three |
+| Releases | Installer and portable editions. [download page](https://mobaxterm.mobatek.net/download.html) | v1.0.1 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, WinGet, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three |
 | Import sessions | Not applicable | MobaXterm sessions of the types SSH, RDP, VNC, Telnet and serial, with their folders; their passwords too, if you choose it and type the MobaXterm master password. Also PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG and [others](https://myxterm.org/features#sessions) |
 | Session types | SSH, Telnet, Rsh, XDMCP, RDP, VNC, FTP, SFTP, Serial, File, Shell, Browser, Mosh, AWS S3, WSL. [documentation §1.2](https://mobaxterm.mobatek.net/documentation.html#1_2) | SSH, Telnet, serial, mosh, local shells and WSL; RDP and VNC in a tab; FTP, FTPS and S3; a web page of a device in a tab on macOS only. No Rsh and no XDMCP. The VNC tab has no clipboard and no file transfer yet |
 | Split panes | Split into 2 terminals (vertical or horizontal) or 4. [documentation §2.1](https://mobaxterm.mobatek.net/documentation.html#2_1) | Up to 9 panes in a tab, in columns, rows or a grid; drag a divider to resize. Several saved sessions can open in one split tab, and a pane can move to a tab of its own |
@@ -2767,7 +2771,7 @@ Windows 11, 6 December 2026. The Hosts page and the palette show demo hosts on d
 | `myxterm-windows-x86_64-<tag>.zip` | Portable .zip: keeps everything in its own folder; good for USB sticks; saved passwords stay on the PC. `myxterm.exe`, a `MyXterm.portable` marker, licence files and an `UNSIGNED.txt` note. Nothing is installed. | You want to try it, have no administrator rights, or run it from a USB stick or a tools folder. |
 | `myxterm-windows-x86_64-<tag>.msi` | Windows Installer package: installs for all users into `C:\Program Files\MyXterm` with a Start menu shortcut, and upgrades in place. | You want a normal installed app. Every preview build includes it: a per-machine install, unsigned like the .zip. |
 
-MyXterm is also in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), free: see Microsoft Store below. A `winget` package is planned once builds are signed.
+MyXterm is also in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), free: see Microsoft Store below. WinGet, Chocolatey and Scoop have it too.
 
 ### Install
 
@@ -2792,6 +2796,16 @@ Portable means no installer and nothing in your user profile: sessions, settings
 MyXterm has been in the Microsoft Store since 22 December 2026. It is the same free app, with no paid edition. The Store version is signed by Microsoft, so SmartScreen does not show the “Unknown publisher” warning for it, and the Store installs its updates: the built-in updater does not apply there.
 
 Microsoft checks every version before the Store offers it, so the Store can be some days behind this page. Since version 1.0.0 it opens administrator shells too. One thing is not in the Store version: the entry in Explorer's menu for folders. The Store version needs Windows 11; on Windows 10 use the .zip or .msi.
+
+#### WinGet
+
+```
+winget install adramelech.MyXterm
+```
+
+WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with `winget upgrade adramelech.MyXterm`. A new version appears there after Microsoft's review.
+
+If WinGet installed 1.0.1 as the portable copy (there is a `data` folder beside `myxterm.exe`), copy that folder before you upgrade or uninstall it.
 
 #### Chocolatey
 
@@ -8250,6 +8264,14 @@ The usual choice for a normal installed app. Double-click it and approve the adm
 
 No installer and no administrator rights. Extract it to a folder you own, for example `%USERPROFILE%\Apps\MyXterm`, and run `myxterm.exe`. The `MyXterm.portable` file next to it keeps sessions, settings, tunnels, logs and trusted SSH hosts in a `data` folder beside the program instead of your user profile. Copy the folder to a USB stick or another PC to take them along. Saved passwords stay in the Credential Manager of the PC they were saved on. On a write-protected stick MyXterm runs read-only and says so.
 
+#### WinGet
+
+```
+winget install adramelech.MyXterm
+```
+
+WinGet downloads the `.msi`, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with `winget upgrade adramelech.MyXterm`.
+
 #### Scoop
 
 ```
@@ -8261,7 +8283,7 @@ Scoop downloads the portable `.zip` and checks it against the SHA-256 published 
 
 #### Microsoft Store
 
-MyXterm has been available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11. A winget package is planned once the builds are signed.
+MyXterm has been available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11.
 
 #### Which one to pick
 
@@ -9068,7 +9090,7 @@ MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager. T
 - **Passwords only in Windows Credential Manager,** never in a file.
 - **A monitor panel** with CPU, memory, disks and network of a Linux host, and a list of saved commands (snippets).
 
-Install it as a portable `.zip` (no administrator rights; sessions and settings in a folder beside the program), as an `.msi` for all users, with Scoop or Chocolatey (`choco install myxterm`), or from the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P). A `winget` package is planned once the builds are signed. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in [MyXterm on Windows](https://myxterm.org/articles/myxterm-on-windows).
+Install it as a portable `.zip` (no administrator rights; sessions and settings in a folder beside the program), as an `.msi` for all users, with WinGet (`winget install adramelech.MyXterm`), Scoop or Chocolatey (`choco install myxterm`), or from the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P). Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in [MyXterm on Windows](https://myxterm.org/articles/myxterm-on-windows).
 
 ### What MyXterm doesn't do
 

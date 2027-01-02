@@ -136,7 +136,7 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">MyXterm gibt es auch kostenlos im <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>: siehe unten <a href="#store">Microsoft Store</a>. Ein <code>winget</code>-Paket ist geplant, sobald die Builds signiert sind.</p>
+      <p data-i18n="fact">MyXterm gibt es auch kostenlos im <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>: siehe unten <a href="#store">Microsoft Store</a>. Auch über <a href="#winget">WinGet</a>, Chocolatey und Scoop ist es zu haben.</p>
 
       <h2 id="install">Installation</h2>
       <h3>Portables .zip</h3>
@@ -156,6 +156,10 @@
       <p class="store-badge"><a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="/assets/badges/ms-store-de.svg" data-lang-src="/assets/badges/ms-store-{lang}.svg" width="161" height="44" alt="MyXterm aus dem Microsoft Store holen"></a></p>
       <p data-i18n="fact">MyXterm ist seit dem 22. Dezember 2026 im Microsoft Store. Es ist dieselbe kostenlose App, ohne kostenpflichtige Edition. Die Store-Version ist von Microsoft signiert, deshalb zeigt SmartScreen dafür keine Warnung <q>Unbekannter Herausgeber</q>, und der Store installiert ihre Updates: Der eingebaute Updater gilt dort nicht.</p>
       <p data-i18n="fact">Microsoft prüft jede Version, bevor der Store sie anbietet, daher kann der Store dieser Seite einige Tage hinterherhinken. Seit Version 1.0.0 öffnet sie auch Administrator-Shells. Eines fehlt in der Store-Version: der Eintrag im Explorer-Menü für Ordner. Die Store-Version braucht Windows 11; unter Windows 10 nehmen Sie die .zip oder die .msi.</p>
+      <h3 id="winget">WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet lädt die .msi von GitHub Releases herunter, prüft ihre SHA-256 und installiert sie für alle Benutzer, daher fragt Windows nach Administratorrechten. Aktualisieren Sie mit <code>winget upgrade adramelech.MyXterm</code>. Eine neue Version erscheint dort nach der Prüfung durch Microsoft.</p>
+      <p data-i18n="fact">Falls WinGet 1.0.1 als portable Kopie installiert hat (neben <code>myxterm.exe</code> liegt ein Ordner <code>data</code>), kopieren Sie diesen Ordner, bevor Sie aktualisieren oder deinstallieren.</p>
       <h3 id="chocolatey">Chocolatey</h3>
       <pre><code>choco install myxterm</code></pre>
       <p data-i18n="fact">Das Paket lädt die .msi von GitHub Releases, prüft ihre SHA-256 und installiert sie. Eine neue Version erscheint dort nach der eigenen Prüfung durch Chocolatey.</p>

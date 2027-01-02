@@ -835,11 +835,11 @@ fact = true
 src = "Windows 10 and 11"
 tgt = "Windows 10 y 11"
 
-[segments.54f47dbc92b5]
+[segments.d4d3bab10379]
 pages = ["index"]
 fact = true
-src = "With Scoop, or with Chocolatey:"
-tgt = "Con Scoop, o con Chocolatey:"
+src = "With WinGet (Windows asks for administrator rights), Scoop or Chocolatey:"
+tgt = "Con WinGet (Windows pide permisos de administrador), Scoop o Chocolatey:"
 
 [segments.d3b503d0b82b]
 pages = ["index"]
@@ -3762,11 +3762,11 @@ fact = true
 src = "You want a normal installed app. Every preview build includes it: a per-machine install, unsigned like the .zip."
 tgt = "Se quiere una aplicación instalada normal. Todas las versiones preliminares lo incluyen: instalación por equipo, sin firmar como el .zip."
 
-[segments.827b2458a5b1]
+[segments.28b62a0f5b12]
 pages = ["download-windows"]
 fact = true
-src = '''MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. A <code>winget</code> package is planned once builds are signed.'''
-tgt = '''MyXterm también está en <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, gratis: consulta <a href="#store">Microsoft Store</a> más abajo. Hay previsto un paquete de <code>winget</code> cuando las compilaciones estén firmadas.'''
+src = '''MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. <a href="#winget">WinGet</a>, Chocolatey and Scoop have it too.'''
+tgt = '''MyXterm también está en <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, gratis: consulta <a href="#store">Microsoft Store</a> más abajo. También está en <a href="#winget">WinGet</a>, Chocolatey y Scoop.'''
 
 [segments.569ca49f4aaf]
 pages = ["download-windows", "download-macos", "download-linux"]
@@ -3834,6 +3834,23 @@ pages = ["download-windows"]
 fact = true
 src = "Microsoft checks every version before the Store offers it, so the Store can be some days behind this page. Since version 1.0.0 it opens administrator shells too. One thing is not in the Store version: the entry in Explorer's menu for folders. The Store version needs Windows 11; on Windows 10 use the .zip or .msi."
 tgt = "Microsoft revisa cada versión antes de que la Store la ofrezca, así que la Store puede ir unos días por detrás de esta página. Desde la versión 1.0.0 también abre shells de administrador. Una cosa no está en la versión de la Store: la entrada en el menú de carpetas del Explorador. La versión de la Store necesita Windows 11; en Windows 10 se usa el .zip o el .msi."
+
+[segments.370ae048d165]
+pages = ["download-windows", "articles/myxterm-on-windows"]
+src = "WinGet"
+tgt = "WinGet"
+
+[segments.dd23e3fe32d9]
+pages = ["download-windows"]
+fact = true
+src = "WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>. A new version appears there after Microsoft's review."
+tgt = "WinGet descarga el .msi de GitHub Releases, comprueba su SHA-256 y lo instala para todos los usuarios, así que Windows pide permisos de administrador. Se actualiza con <code>winget upgrade adramelech.MyXterm</code>. Una versión nueva aparece allí después de la revisión de Microsoft."
+
+[segments.f75f2645d2b7]
+pages = ["download-windows"]
+fact = true
+src = "If WinGet installed 1.0.1 as the portable copy (there is a <code>data</code> folder beside <code>myxterm.exe</code>), copy that folder before you upgrade or uninstall it."
+tgt = "Si WinGet instaló 1.0.1 como copia portátil (hay una carpeta <code>data</code> junto a <code>myxterm.exe</code>), copie esa carpeta antes de actualizar o desinstalar."
 
 [segments.f0e3ff918eb7]
 pages = ["download-windows"]
@@ -5635,11 +5652,11 @@ fact = true
 src = '''Installer and portable editions. <a href="https://mobaxterm.mobatek.net/download.html" class="src">download page</a>'''
 tgt = '''Ediciones con instalador y portátil. <a href="https://mobaxterm.mobatek.net/download.html" class="src">página de descarga</a>'''
 
-[segments.6fe07e538378]
+[segments.7cb7f1291302]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three"
-tgt = "<data/> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código. macOS: .dmg y .zip; Windows: .msi y .zip, Microsoft Store, Scoop y Chocolatey; Linux: .deb, .rpm, AppImage y .tar.gz. Modo portátil en los tres"
+src = "<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, WinGet, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three"
+tgt = "<data/> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código. macOS: .dmg y .zip; Windows: .msi y .zip, Microsoft Store, WinGet, Scoop y Chocolatey; Linux: .deb, .rpm, AppImage y .tar.gz. Modo portátil en los tres"
 
 [segments.7c76efa3b4d4]
 pages = ["mobaxterm-alternative"]
@@ -7269,11 +7286,11 @@ fact = true
 src = "Where can I download it?"
 tgt = "¿Dónde se puede descargar?"
 
-[segments.d3fe04caf3be]
+[segments.cc2041b66ece]
 pages = ["faq"]
 fact = true
-src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
-tgt = '''Desde la <a href="/download">página de descarga</a>, que enlaza con los archivos de <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Hoy es la versión estable más reciente, <data/>, para Windows (x64), macOS (Apple silicon e Intel) y Linux (x64 y ARM de 64 bits), firmada y notarizada solo en macOS. También está en Homebrew, Scoop, Chocolatey, Microsoft Store y AUR. Además, se puede compilar desde el código fuente con Rust 1.100 mediante <code>cargo run --release -p myxterm-desktop</code>.'''
+src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
+tgt = '''Desde la <a href="/download">página de descarga</a>, que enlaza con los archivos de <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Hoy es la versión estable más reciente, <data/>, para Windows (x64), macOS (Apple silicon e Intel) y Linux (x64 y ARM de 64 bits), firmada y notarizada solo en macOS. También está en Homebrew, WinGet, Scoop, Chocolatey, Microsoft Store y AUR. Además, se puede compilar desde el código fuente con Rust 1.100 mediante <code>cargo run --release -p myxterm-desktop</code>.'''
 
 [segments.1418baab9c29]
 pages = ["faq"]
@@ -7741,11 +7758,11 @@ fact = true
 src = "Yes. MyXterm 1.0 is the stable release and complete for daily work on macOS, Windows and Linux. Every change to the program is tested in CI on the three systems, with about 4,900 automated tests (4,600 on Windows). The main functions were tried by hand on macOS, Windows 11 and Linux, and most of what is new on Windows 11. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. No third-party security audit has been done. What MyXterm can do lists every function, and the release notes list the known limitations."
 tgt = "Sí. MyXterm 1.0 es la versión estable y está completo para el trabajo diario en macOS, Windows y Linux. Cada cambio del programa se prueba en la CI en los tres sistemas, con unas 4900 pruebas automatizadas (4600 en Windows). Las funciones principales se probaron a mano en macOS, Windows 11 y Linux, y la mayor parte de las novedades en Windows 11. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux todavía no tienen firma de código, así que Windows SmartScreen muestra un aviso. No se ha realizado ninguna auditoría de seguridad de terceros. Qué puede hacer MyXterm enumera todas las funciones, y las notas de la versión enumeran las limitaciones conocidas."
 
-[segments.84dd0a51a832]
+[segments.5e420530f9e1]
 pages = ["faq"]
 fact = true
-src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
-tgt = "Desde la página de descarga, que enlaza con los archivos de GitHub Releases. Hoy es la versión estable más reciente para Windows (x64), macOS (Apple silicon e Intel) y Linux (x64 y ARM de 64 bits), firmada y notarizada solo en macOS. También está en Homebrew, Scoop, Chocolatey, Microsoft Store y AUR. Además, se puede compilar desde el código fuente con Rust 1.100 mediante cargo run --release -p myxterm-desktop."
+src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
+tgt = "Desde la página de descarga, que enlaza con los archivos de GitHub Releases. Hoy es la versión estable más reciente para Windows (x64), macOS (Apple silicon e Intel) y Linux (x64 y ARM de 64 bits), firmada y notarizada solo en macOS. También está en Homebrew, WinGet, Scoop, Chocolatey, Microsoft Store y AUR. Además, se puede compilar desde el código fuente con Rust 1.100 mediante cargo run --release -p myxterm-desktop."
 
 [segments.50d888ea117b]
 pages = ["roadmap"]
@@ -45589,17 +45606,23 @@ fact = true
 src = '''No installer and no administrator rights. Extract it to a folder you own, for example <code>%USERPROFILE%\Apps\MyXterm</code>, and run <code>myxterm.exe</code>. The <code>MyXterm.portable</code> file next to it keeps sessions, settings, tunnels, logs and trusted SSH hosts in a <code>data</code> folder beside the program instead of your user profile. Copy the folder to a USB stick or another PC to take them along. Saved passwords stay in the Credential Manager of the PC they were saved on. On a write-protected stick MyXterm runs read-only and says so.'''
 tgt = '''Sin instalador y sin derechos de administrador. Se extrae en una carpeta propia, por ejemplo <code>%USERPROFILE%\Apps\MyXterm</code>, y se ejecuta <code>myxterm.exe</code>. El archivo <code>MyXterm.portable</code> que está a su lado hace que las sesiones, los ajustes, los túneles, los registros y los hosts SSH de confianza se guarden en una carpeta <code>data</code> junto al programa, en lugar de en el perfil de usuario. Basta copiar la carpeta a una memoria USB o a otro equipo para llevárselos. Las contraseñas guardadas se quedan en el Administrador de credenciales del equipo donde se guardaron. En una memoria protegida contra escritura, MyXterm se ejecuta en modo de solo lectura y lo indica.'''
 
+[segments.b0952fca4116]
+pages = ["articles/myxterm-on-windows"]
+fact = true
+src = "WinGet downloads the <code>.msi</code>, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>."
+tgt = "WinGet descarga el <code>.msi</code>, comprueba su SHA-256 y lo instala para todos los usuarios, así que Windows pide permisos de administrador. Se actualiza con <code>winget upgrade adramelech.MyXterm</code>."
+
 [segments.6cefd7585c05]
 pages = ["articles/myxterm-on-windows"]
 fact = true
 src = '''Scoop downloads the portable <code>.zip</code> and checks it against the SHA-256 published with the release. Your data is in <code>%USERPROFILE%\scoop\persist\myxterm\data</code> and survives updates. Update with <code>scoop update myxterm</code>: a Scoop copy never replaces its own files, and when it finds a new version it shows you that command instead. <code>myxterm/myxterm-rc</code> follows release candidates too.'''
 tgt = '''Scoop descarga el <code>.zip</code> portable y lo comprueba con el SHA-256 publicado con la versión. Los datos están en <code>%USERPROFILE%\scoop\persist\myxterm\data</code> y se conservan al actualizar. Se actualiza con <code>scoop update myxterm</code>: una copia de Scoop nunca reemplaza sus propios archivos, y cuando encuentra una versión nueva muestra ese comando en lugar de actualizarse. <code>myxterm/myxterm-rc</code> sigue también las versiones candidatas.'''
 
-[segments.3202a414d184]
+[segments.402876a6b9fc]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = '''MyXterm has been available in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11. A winget package is planned once the builds are signed.'''
-tgt = '''MyXterm está en <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> desde el 22 de diciembre de 2026, gratis. La versión de la Store está firmada por Microsoft, la actualiza la Store y necesita Windows 11. Hay previsto un paquete de winget cuando las compilaciones estén firmadas.'''
+src = '''MyXterm has been available in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11.'''
+tgt = '''MyXterm está en <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> desde el 22 de diciembre de 2026, gratis. La versión de la Store está firmada por Microsoft, la actualiza la Store y necesita Windows 11.'''
 
 [segments.ac0513a93b2b]
 pages = ["articles/myxterm-on-windows"]
@@ -47604,11 +47627,11 @@ fact = true
 src = "<strong>A monitor panel</strong> with CPU, memory, disks and network of a Linux host, and a list of saved commands (snippets)."
 tgt = "<strong>Un panel de monitorización</strong> con CPU, memoria, discos y red de un host Linux, y una lista de comandos guardados (fragmentos de comandos)."
 
-[segments.080426851f3c]
+[segments.284da1ceff89]
 pages = ["articles/mobaxterm-alternative-windows"]
 fact = true
-src = '''Install it as a portable <code>.zip</code> (no administrator rights; sessions and settings in a folder beside the program), as an <code>.msi</code> for all users, with Scoop or Chocolatey (<code>choco install myxterm</code>), or from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. A <code>winget</code> package is planned once the builds are signed. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in <a href="/articles/myxterm-on-windows">MyXterm on Windows</a>.'''
-tgt = '''Se instala como <code>.zip</code> portátil (sin derechos de administrador; sesiones y ajustes en una carpeta junto al programa), como <code>.msi</code> para todos los usuarios, con Scoop o Chocolatey (<code>choco install myxterm</code>), o desde <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>; hay previsto un paquete de <code>winget</code> para cuando las compilaciones estén firmadas. Como los archivos de Windows aún no tienen firma de código, SmartScreen muestra un aviso antes del primer arranque. Los detalles están en <a href="/articles/myxterm-on-windows">MyXterm en Windows</a>.'''
+src = '''Install it as a portable <code>.zip</code> (no administrator rights; sessions and settings in a folder beside the program), as an <code>.msi</code> for all users, with WinGet (<code>winget install adramelech.MyXterm</code>), Scoop or Chocolatey (<code>choco install myxterm</code>), or from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in <a href="/articles/myxterm-on-windows">MyXterm on Windows</a>.'''
+tgt = '''Se instala como <code>.zip</code> portátil (sin derechos de administrador; sesiones y ajustes en una carpeta junto al programa), como <code>.msi</code> para todos los usuarios, con WinGet (<code>winget install adramelech.MyXterm</code>), Scoop o Chocolatey (<code>choco install myxterm</code>), o desde <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. Como los archivos de Windows aún no tienen firma de código, SmartScreen muestra un aviso antes del primer arranque. Los detalles están en <a href="/articles/myxterm-on-windows">MyXterm en Windows</a>.'''
 
 [segments.897c12adda71]
 pages = ["articles/mobaxterm-alternative-windows"]
