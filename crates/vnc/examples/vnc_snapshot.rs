@@ -1,6 +1,6 @@
 //! Development tool and interop check: connects the real VNC engine to a server through the app's own `Session`
 //! (the same checks the tab runs), saves an early full frame and the last one as PPM, and prints what happened.
-//! Direct route, non-PROD.
+//! Direct route, non-PROD. Of the last picture it says how many colours it has: one means an empty screen.
 //!
 //! `cargo run -p myxterm-vnc --example vnc_snapshot -- <engine> <host> <port> <out-dir> [seconds]`
 //!
@@ -100,6 +100,19 @@ impl Run {
         self.t0.elapsed().as_millis()
     }
 
+    /// Saves it, and says enough about it to tell a screen from an empty one without looking.
+    fn last_picture(&self, fb: &myxterm_remote_display::Framebuffer) {
+        save_ppm(fb, &self.dir.join("vnc_last.ppm"));
+        let (w, h) = (usize::from(fb.width()), usize::from(fb.height()));
+        let mut colours = std::collections::HashSet::new();
+        for y in 0..h {
+            for p in fb.data()[y * fb.stride()..][..w * 4].as_chunks::<4>().0 {
+                colours.insert([p[0], p[1], p[2]]);
+            }
+        }
+        println!("last picture: {w}x{h}, {} colours", colours.len());
+    }
+
     fn attempt(&self, mut request: Request) -> Outcome {
         let (local, down, up) = counting_proxy(self.server.0.clone(), self.server.1);
         request.port = local;
@@ -114,7 +127,11 @@ impl Run {
         let mut frames = 0u32;
         let mut typed = false;
         let mut out = Vec::new();
-        let deadline = Instant::now() + Duration::from_secs(self.secs + 30);
+        // The first start of a program can take half a minute on a busy Mac, so the time for connecting counts from the
+        // engine's first word.
+        let start = Duration::from_secs(120);
+        let mut deadline = Instant::now() + start;
+        let mut spoke = false;
         while Instant::now() < deadline {
             out.clear();
             s.poll(&mut out);
@@ -126,6 +143,10 @@ impl Run {
                         return Outcome::Done;
                     }
                 };
+                if !spoke {
+                    spoke = true;
+                    deadline = Instant::now() + Duration::from_secs(self.secs + 30);
+                }
                 match e {
                     Event::Security {
                         minor,
@@ -221,7 +242,12 @@ impl Run {
                         return Outcome::Done;
                     }
                     Event::Closed { reason } => {
-                        println!("[{:>6} ms] Closed: {reason:?}", self.ms());
+                        println!(
+                            "[{:>6} ms] Closed: {reason:?}, {} ms after Connected",
+                            self.ms(),
+                            connected_at.map_or(0, |c: Instant| c.elapsed().as_millis())
+                        );
+                        s.with_framebuffer(|fb| self.last_picture(fb));
                         return Outcome::Done;
                     }
                     other => println!("[{:>6} ms] {other:?}", self.ms()),
@@ -289,7 +315,7 @@ impl Run {
             }
             std::thread::sleep(Duration::from_millis(5));
         }
-        s.with_framebuffer(|fb| save_ppm(fb, &self.dir.join("vnc_last.ppm")));
+        s.with_framebuffer(|fb| self.last_picture(fb));
         println!(
             "done: {frames} updates, {} bytes down, {} bytes up, connected {}",
             down.load(Ordering::Relaxed),

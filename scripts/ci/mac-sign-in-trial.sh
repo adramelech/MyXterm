@@ -15,6 +15,8 @@ at=127.0.0.1:5900
 good=0
 bad=0
 pictures=0
+engines=0
+stayed=0
 
 try() { # what, user, password, expected exit code
   echo "--- $1"
@@ -25,17 +27,27 @@ try() { # what, user, password, expected exit code
   sleep 2
 }
 
-# The whole engine, against the account made here. A picture is reported, not demanded: on
-# 2026-12-31 none came. The Mac ended the second connection half a second after the sign-in, before the engine had sent its
-# first message. Three causes are possible, and after() and permit() tell them apart: our silence after the
-# sign-in, no permission to record the screen, and an account that isn't the one at the screen.
-engine() {
-  echo "--- the engine"
+# The whole engine. A picture is reported, not demanded. What the trials showed:
+# - 2026-12-31 and 2027-01-02: the Mac ended every connection within seconds, whether we said nothing, asked at once or had the
+#   whole screen already, with permission to record the screen and without. So neither our silence nor that permission is it.
+# - The one connection its log covers ended with "MenuXPCConnectionDied", then "DisconnectViewersSilently": a program of the
+#   Mac's own, in the session it had opened for an account that isn't the one at the screen ("off console 1").
+# So the account at the screen and the ordinary VNC password are tried as well: if they stay, it is those sessions.
+engine() { # what, user (empty: the VNC password), password
+  echo "--- the engine: $1"
   local out="$RUNNER_TEMP/engine.txt"
-  VNC_SNAPSHOT_USER=mxadmin MYXTERM_VNC_TEST_PASSWORD=$word \
-    "$bin/examples/vnc_snapshot" "$bin/myxterm-vnc-engine" 127.0.0.1 5900 "$RUNNER_TEMP" 10 | tee "$out"
-  if grep -q "update 1:" "$out"; then pictures=$((pictures + 1)); else echo "NO PICTURE came"; fi
+  if [ -n "$2" ]; then export VNC_SNAPSHOT_USER=$2; else unset VNC_SNAPSHOT_USER; fi
+  MYXTERM_VNC_TEST_PASSWORD=$3 \
+    "$bin/examples/vnc_snapshot" "$bin/myxterm-vnc-engine" 127.0.0.1 5900 "$RUNNER_TEMP" 20 | tee "$out"
+  engines=$((engines + 1))
+  if has_picture "$out"; then pictures=$((pictures + 1)); else echo "NO PICTURE came"; fi
+  if grep -q "Closed:" "$out"; then echo "THE MAC HUNG UP"; elif grep -q "connected true" "$out"; then stayed=$((stayed + 1)); fi
+  mkdir -p "$RUNNER_TEMP/pictures"
+  [ -f "$RUNNER_TEMP/vnc_last.ppm" ] && mv "$RUNNER_TEMP/vnc_last.ppm" "$RUNNER_TEMP/pictures/$engines.ppm"
 }
+
+# An update with pixels in it. The first one the tool prints is the empty desktop.
+has_picture() { grep -qE "update [0-9]+: .* [1-9][0-9]* px," "$1"; }
 
 # What the Mac does after the sign-in: when we say nothing, and when we ask for the screen at once.
 after() { # user
@@ -46,7 +58,7 @@ after() { # user
 }
 
 # Lets the Mac's own screen sharing record the screen and send input, as a person would in System Settings. Needs a runner
-# without System Integrity Protection; not tried yet.
+# without System Integrity Protection, as GitHub's are.
 permit() {
   local db="/Library/Application Support/com.apple.TCC/TCC.db" s
   csrutil status
@@ -71,11 +83,23 @@ for u in mxadmin mxplain; do sudo dseditgroup -o edit -a "$u" -t user com.apple.
 sudo launchctl enable system/com.apple.screensharing
 sudo launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist 2>&1 || true
 if open_port; then
+  # Before anybody else signs in: after that another account can be at the screen.
+  me=$(stat -f %Su /dev/console)
+  echo "=== the account at the screen: $me"
+  sudo dscl . -passwd "/Users/$me" "$word"
+  sudo dseditgroup -o edit -a "$me" -t user com.apple.access_screensharing
+  if dscl . -authonly "$me" "$word"; then
+    permit
+    after "$me"
+    engine "the account at the screen" "$me" "$word"
+  else
+    echo "its password can't be set: not tried"
+  fi
   try "an administrator" mxadmin "$word" 0
   try "an ordinary account" mxplain "$word" 0
   try "a wrong password" mxadmin "${word}x" 2
   try "the right one after it" mxadmin "$word" 0
-  engine
+  engine "an administrator" mxadmin "$word"
 else
   echo "nothing listens on 5900"
 fi
@@ -88,24 +112,19 @@ sleep 3
 if open_port; then
   try "an administrator, Remote Management" mxadmin "$word" 0
   try "an ordinary account, Remote Management" mxplain "$word" 0
-  engine
+  engine "an administrator" mxadmin "$word"
   after mxadmin
-  echo "=== with permission to record the screen"
-  permit
-  after mxadmin
-  engine
-  me=$(stat -f %Su /dev/console)
-  echo "=== the account at the screen: $me"
-  sudo sysadminctl -resetPasswordFor "$me" -newPassword "$word" 2>&1 | tail -1
-  sudo "$kick" -configure -access -on -users "$me" -privs -all 2>&1 | tail -1
-  after "$me"
+  echo "=== the ordinary VNC password, for comparison"
+  sudo "$kick" -configure -clientopts -setvnclegacy -vnclegacy yes -setvncpw -vncpw "${word:0:8}" 2>&1 | tail -1
+  engine "the VNC password" "" "${word:0:8}"
 else
   echo "nothing listens on 5900"
 fi
 
 echo "=== what the Mac wrote"
-sudo log show --last 10m --style compact --predicate \
+sudo log show --last 20m --style compact --predicate \
   'process == "screensharingd" OR process == "ScreensharingAgent" OR (process == "tccd" AND eventMessage CONTAINS "screensharing")' \
-  2>/dev/null | tail -200
-echo "$good let in, $bad wrong, $pictures of 3 with a picture"
+  2>/dev/null | grep -E \
+  "good authentication|off console|set encodings|closing connection|MenuXPC|DisconnectViewers|fatal|login window|Operation not permitted|denied" | tail -200
+echo "$good let in, $bad wrong, $pictures of $engines with a picture, $stayed of $engines stayed"
 [ "$good" -gt 0 ] && [ "$bad" -eq 0 ]

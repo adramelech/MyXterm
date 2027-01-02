@@ -860,7 +860,7 @@ async fn connect(
                     .ok_or(memory)?;
                 // Only whether there is room. The memory itself comes zeroed from the system, a page when it is first used:
                 // filling all of it here kept the server waiting for our first message (a second in a debug build on a slow
-                // Mac, and the Mac hung up meanwhile) and took memory a small desktop never needs.
+                // Mac) and took memory a small desktop never needs.
                 let mut room = Vec::<u8>::new();
                 if room.try_reserve_exact(cap).is_err() || ALLOC.budget().in_use() > SOFT_LIMIT {
                     return Err(memory.into());
