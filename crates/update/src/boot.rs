@@ -113,7 +113,36 @@ pub struct Installed {
     pub at: Secs,
     /// (installed path, kept previous copy, the path existed before the update)
     pub items: Vec<(PathBuf, PathBuf, bool)>,
+    /// Programs of the old version that the new package doesn't have: (installed path, where it is kept).
+    #[serde(default)]
+    pub gone: Vec<(PathBuf, PathBuf)>,
     pub snapshot: PathBuf,
+}
+
+/// Programs that a package may or may not have. MyXterm offers what the file beside it can do, so one of an older version
+/// must not stay behind when the new package has none.
+const SOMETIMES: [&str; 2] = ["myxterm-screen-engine", "myxterm-screen-engine.exe"];
+
+/// Which of [`SOMETIMES`] lie beside the program that `items` replace, without a new copy. Nothing else in the folder is
+/// touched: it may be the user's.
+fn left_behind(items: &[Item]) -> Vec<PathBuf> {
+    let program = |it: &&Item| {
+        let name = it.install.file_name().and_then(|n| n.to_str());
+        name.is_some_and(|n| {
+            n.eq_ignore_ascii_case("myxterm") || n.eq_ignore_ascii_case("myxterm.exe")
+        })
+    };
+    let Some(folder) = items
+        .iter()
+        .find(program)
+        .and_then(|it| it.install.parent())
+    else {
+        return Vec::new();
+    };
+    (SOMETIMES.iter().map(|n| folder.join(n)))
+        .filter(|p| std::fs::symlink_metadata(p).is_ok_and(|m| m.is_file()))
+        .filter(|p| !items.iter().any(|it| it.install == *p))
+        .collect()
 }
 
 /// A line for the restore bar at the next start.
@@ -304,6 +333,12 @@ pub fn apply(
             (it.install.clone(), kept, it.had_old)
         })
         .collect();
+    let gone = (left_behind(&plan.items).into_iter())
+        .map(|p| {
+            let kept = l.previous(from).join(p.file_name().unwrap_or_default());
+            (p, kept)
+        })
+        .collect();
     write(
         &l.installed(),
         &Installed {
@@ -311,6 +346,7 @@ pub fn apply(
             to: to.into(),
             at: now,
             items,
+            gone,
             snapshot: snap,
         },
     )?;
@@ -359,6 +395,11 @@ fn settle(l: &Layout, id: &str) {
             && std::fs::symlink_metadata(&backup).is_ok()
         {
             let _ = swap::move_path(&backup, kept);
+        }
+    }
+    for (install, kept) in &rec.gone {
+        if std::fs::symlink_metadata(kept).is_err() {
+            let _ = swap::move_path(install, kept);
         }
     }
     for (install, ..) in &rec.items {
@@ -600,14 +641,20 @@ pub fn go_back_with(
     };
     let mut items = Vec::new();
     let mut added = Vec::new();
-    let mut emptied: Vec<&PathBuf> = Vec::new();
-    for ((install, kept, had), area) in rec.items.iter().zip(&areas) {
+    let mut emptied: Vec<PathBuf> = Vec::new();
+    // What the update took away comes back with the rest. One that is not kept was never taken away.
+    let gone = (rec.gone.iter())
+        .filter(|(_, kept)| std::fs::symlink_metadata(kept).is_ok())
+        .map(|(install, kept)| (install.clone(), kept.clone(), true));
+    let all: Vec<_> = rec.items.iter().cloned().chain(gone).collect();
+    for (install, kept, had) in &all {
+        let area = &sibling_area(install, &id);
         let name = install.file_name().unwrap_or_default();
         // Only copies made by an earlier attempt can be here. Once per folder, as in `prepare`.
-        if !emptied.contains(&area) {
+        if !emptied.contains(area) {
             swap::fresh_area(area, &l.dir).map_err(not_ready)?;
             std::fs::create_dir_all(area.join("old")).map_err(not_ready)?;
-            emptied.push(area);
+            emptied.push(area.clone());
         }
         if *had {
             if std::fs::symlink_metadata(kept).is_err() {
@@ -925,6 +972,7 @@ mod tests {
                 to: "1.3.0".into(),
                 at: T0,
                 items,
+                gone: Vec::new(),
                 snapshot: e.layout.snapshot("1.3.0"),
             },
         )?;
@@ -1074,6 +1122,90 @@ mod tests {
             "{}",
             n.text()
         );
+    }
+
+    /// A package without the helper that shares the screen takes the old one away, and going back brings it back. Nothing
+    /// else in the folder is touched, and a stopped update takes nothing away.
+    #[test]
+    fn a_program_the_new_package_does_not_have_goes_and_can_come_back() {
+        for (program, helper) in [
+            ("myxterm.exe", "myxterm-screen-engine.exe"),
+            ("myxterm", "myxterm-screen-engine"),
+        ] {
+            for (new_has_it, stop) in [(false, false), (true, false), (false, true)] {
+                let dir = tempfile::tempdir().expect("d");
+                let (app, data) = (dir.path().join("app"), dir.path().join("app/data/config"));
+                let l = Layout::new(data.join("updates"));
+                let staged = l.staging("1.3.0").join("x");
+                for d in [&app, &data, &staged] {
+                    std::fs::create_dir_all(d).expect("dir");
+                }
+                for f in [program, helper, "notes.txt"] {
+                    std::fs::write(app.join(f), format!("old {f}")).expect("w");
+                }
+                let new: &[&str] = if new_has_it {
+                    &[program, helper]
+                } else {
+                    &[program]
+                };
+                let pairs: Vec<_> = (new.iter())
+                    .map(|f| {
+                        std::fs::write(staged.join(f), format!("new {f}")).expect("w");
+                        (app.join(f), staged.join(f))
+                    })
+                    .collect();
+                let read = |f: &str| std::fs::read_to_string(app.join(f)).ok();
+                let plan = prepare("1.3.0", &pairs).expect("prepare");
+                let r = apply(&l, &data, "1.2.4", "1.3.0", plan, T0, &mut |s| {
+                    stop && s == swap::Step::Commit
+                });
+                if stop {
+                    assert_eq!(r, Err(SwapError::Killed));
+                    assert_eq!(start(&l, "1.2.4"), Start::Normal);
+                    assert_eq!(read(helper), Some(format!("old {helper}")));
+                    assert_eq!(read(program), Some(format!("old {program}")));
+                    continue;
+                }
+                r.expect("apply");
+                assert_eq!(read(program), Some(format!("new {program}")));
+                assert_eq!(read(helper), new_has_it.then(|| format!("new {helper}")));
+                assert_eq!(read("notes.txt").as_deref(), Some("old notes.txt"));
+
+                let rec = read_installed(&l).expect("record");
+                go_back(&l, &data, &rec, Back::Revert, T0 + 60).expect("back");
+                for f in [program, helper, "notes.txt"] {
+                    assert_eq!(read(f), Some(format!("old {f}")));
+                }
+            }
+        }
+    }
+
+    /// Killed right after the commit: the next start takes the old helper away.
+    #[test]
+    fn a_program_left_behind_goes_at_the_next_start() {
+        let dir = tempfile::tempdir().expect("d");
+        let (app, data) = (dir.path().join("app"), dir.path().join("data"));
+        let l = Layout::new(data.join("updates"));
+        let staged = l.staging("1.3.0").join("x");
+        for d in [&app, &data, &staged] {
+            std::fs::create_dir_all(d).expect("dir");
+        }
+        let (program, helper) = (app.join("myxterm"), app.join("myxterm-screen-engine"));
+        for f in [&program, &helper, &staged.join("myxterm")] {
+            std::fs::write(f, "x").expect("w");
+        }
+        let plan = prepare("1.3.0", &[(program, staged.join("myxterm"))]).expect("prepare");
+        apply(&l, &data, "1.2.4", "1.3.0", plan.clone(), T0, &mut |_| {
+            false
+        })
+        .expect("apply");
+        // As if it had been killed before the tidying.
+        let kept = l.previous("1.2.4").join("myxterm-screen-engine");
+        std::fs::rename(&kept, &helper).expect("back");
+        let phase = Phase::Committed;
+        swap::write_journal(&l.journal(), &Plan { phase, ..plan }).expect("journal");
+        start(&l, "1.3.0");
+        assert!(!helper.exists() && kept.exists());
     }
 
     /// A portable folder (Windows, Linux .tar.gz) is many files side by side, and they share one work folder. BUG-288:
