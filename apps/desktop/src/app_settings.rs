@@ -666,6 +666,10 @@ pub struct Settings {
     /// existed, so whoever set an editor keeps it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files_own_editor: Option<bool>,
+    /// Settings → Files → Keep drafts of unsaved text (EDIT-103). Off by default. Only here, never in a session file or an
+    /// import.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub editor_drafts: crate::drafts::Keep,
     /// Settings → Files → Download folder (issue #337): where Files downloads go when a tab has no folder of its own;
     /// empty = the system's Downloads. Only here, never in a session file or an import.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -1111,6 +1115,7 @@ impl Default for Settings {
             files_edit_with: String::new(),
             files_edit_rules: Vec::new(),
             files_own_editor: None,
+            editor_drafts: crate::drafts::Keep::Never,
             download_folder: String::new(),
             download_ask: false,
             files_click_shows: false,
@@ -1993,6 +1998,23 @@ mod tests {
         assert!(text.contains("files_auto_open = false"), "{text}");
         let back: Settings = toml::from_str(&text).expect("de");
         assert_eq!(back, off);
+    }
+
+    #[test]
+    fn drafts_are_off_until_somebody_chose() {
+        use crate::drafts::Keep;
+        let old: Settings = toml::from_str("").expect("parse");
+        assert_eq!(old.editor_drafts, Keep::Never);
+        assert!(!toml::to_string(&old).expect("write").contains("drafts"));
+        for keep in [Keep::NotProd, Keep::Always] {
+            let set = Settings {
+                editor_drafts: keep,
+                ..Settings::default()
+            };
+            let text = toml::to_string(&set).expect("write");
+            let back: Settings = toml::from_str(&text).expect("read");
+            assert_eq!(back.editor_drafts, keep, "{text}");
+        }
     }
 
     #[test]

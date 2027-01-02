@@ -733,3 +733,433 @@ fn the_mouse_finds_its_place_in_a_long_file(cx: &mut TestAppContext) {
         "{bounds:?} {low:?}"
     );
 }
+
+// Drafts (EDIT-103).
+
+mod drafts_kept {
+    use super::*;
+    use crate::drafts::{self, Keep};
+
+    /// A keychain for each test: they run beside each other, and one that switches drafts off forgets the key.
+    fn chain() -> Box<dyn myxterm_vault::SecretStore> {
+        thread_local! {
+            static MEM: std::sync::Arc<myxterm_vault::MemoryStore> = std::sync::Arc::default();
+        }
+        Box::new(MEM.with(Clone::clone))
+    }
+
+    fn on(cx: &mut TestAppContext, keep: Keep) -> tempfile::TempDir {
+        let dir = tempfile::tempdir().expect("dir");
+        again(cx, keep, &dir);
+        dir
+    }
+
+    /// As another start of MyXterm on that folder.
+    fn again(cx: &mut TestAppContext, keep: Keep, dir: &tempfile::TempDir) {
+        let at = dir.path().join("drafts");
+        if keep != Keep::Never {
+            std::fs::create_dir_all(&at).expect("chosen on this computer");
+        }
+        cx.update(|cx| drafts::start_in(keep, Some(at), chain, cx));
+        cx.run_until_parked();
+    }
+
+    fn files(dir: &tempfile::TempDir) -> usize {
+        let Ok(all) = std::fs::read_dir(dir.path().join("drafts")) else {
+            return 0;
+        };
+        (all.map(|e| e.expect("entry").file_name()))
+            .filter(|n| n.to_string_lossy().ends_with(".draft"))
+            .count()
+    }
+
+    impl Open<'_> {
+        fn wait(&mut self, secs: u64) {
+            self.cx
+                .executor()
+                .advance_clock(std::time::Duration::from_secs(secs));
+            self.rest();
+        }
+
+        /// The connection has a host key, as the built-in engine's do.
+        fn keyed(&mut self) {
+            let fc = self.conn();
+            fc.update(self.cx, |c, _| c.way_for_test("jump", "key-1"));
+        }
+    }
+
+    fn open_at<'a>(
+        cx: &'a mut TestAppContext,
+        env: Option<&str>,
+        path: &str,
+        data: &[u8],
+    ) -> Open<'a> {
+        let dir = a_dir();
+        let root = dir.join("edit.noindex");
+        let env = env.map(str::to_owned);
+        let fc = cx.new(|_| FileConn::for_test("ops@files.example", env, Conn::Ready, root));
+        let mut o = show(cx, dir, Place::Remote(fc), path.into(), false);
+        o.keyed();
+        o.said(read_for_test(path, data));
+        o
+    }
+
+    #[gpui::test]
+    fn off_nothing_is_written(cx: &mut TestAppContext) {
+        let dir = on(cx, Keep::Never);
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.cx.simulate_input("typed ");
+        o.wait(60);
+        assert!(!dir.path().join("drafts").exists());
+        assert!(!o.sees("editor-draft"));
+    }
+
+    #[gpui::test]
+    fn a_draft_goes_with_the_text(cx: &mut TestAppContext) {
+        let dir = on(cx, Keep::NotProd);
+        let mut o = open_at(cx, Some("Test"), PATH, b"a\n");
+        o.cx.simulate_input("typed ");
+        assert_eq!(files(&dir), 0);
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+        for e in std::fs::read_dir(dir.path().join("drafts")).expect("dir") {
+            let bytes = std::fs::read(e.expect("entry").path()).expect("read");
+            let text = String::from_utf8_lossy(&bytes);
+            assert!(!text.contains("typed") && !text.contains("app.conf"));
+            assert!(!text.contains("example"));
+        }
+        // Undone: nothing is unsaved.
+        o.keys("cmd-z", "ctrl-z");
+        assert_eq!(files(&dir), 0);
+        o.cx.simulate_input("more ");
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+        o.save();
+        o.saved();
+        assert!(!o.unsaved());
+        assert_eq!(files(&dir), 0);
+        // Closed.
+        o.cx.simulate_input("x");
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+        let v = o.v.downgrade();
+        o.cx.update(|w, _| w.remove_window());
+        drop(o);
+        // It is let go with the next change of anything.
+        cx.update(|_| {});
+        cx.run_until_parked();
+        assert!(v.upgrade().is_none());
+        assert_eq!(files(&dir), 0);
+    }
+
+    #[gpui::test]
+    fn a_secret_gets_one_only_when_asked(cx: &mut TestAppContext) {
+        let dir = on(cx, Keep::Always);
+        let mut o = open_at(cx, None, "/srv/app/.env", b"A=1\n");
+        o.cx.simulate_input("B=2 ");
+        o.wait(10);
+        assert_eq!(files(&dir), 0);
+        o.click("editor-draft");
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+        o.click("editor-draft");
+        assert_eq!(files(&dir), 0, "and not any more");
+        o.wait(10);
+        assert_eq!(files(&dir), 0);
+    }
+
+    #[gpui::test]
+    fn a_text_that_becomes_a_secret_loses_its_draft(cx: &mut TestAppContext) {
+        let dir = on(cx, Keep::Always);
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.cx.simulate_input("typed ");
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+        assert!(!o.sees("editor-draft"));
+        o.cx.simulate_input("-----BEGIN PRIVATE KEY-----");
+        o.wait(3);
+        assert_eq!(files(&dir), 0);
+        assert!(o.sees("editor-draft"));
+    }
+
+    #[gpui::test]
+    fn production_needs_always(cx: &mut TestAppContext) {
+        let dir = on(cx, Keep::NotProd);
+        let mut o = open_at(cx, Some("PROD"), PATH, b"a\n");
+        o.cx.simulate_input("typed ");
+        o.wait(10);
+        assert_eq!(files(&dir), 0);
+        assert!(o.sees("editor-draft"));
+        assert!(o.cx.update(|_, cx| drafts::choose(Keep::Always, cx)));
+        o.rest();
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+        // Narrowed again: it goes, the text stays.
+        assert!(o.cx.update(|_, cx| drafts::choose(Keep::NotProd, cx)));
+        o.rest();
+        assert_eq!(files(&dir), 0);
+        assert!(o.unsaved());
+        assert!(o.cx.update(|_, cx| drafts::choose(Keep::Never, cx)));
+        o.rest();
+        assert!(!dir.path().join("drafts").exists());
+    }
+
+    #[gpui::test]
+    fn a_server_without_an_environment_needs_always(cx: &mut TestAppContext) {
+        let dir = on(cx, Keep::NotProd);
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.cx.simulate_input("typed ");
+        o.wait(10);
+        assert_eq!(files(&dir), 0);
+        assert!(o.sees("editor-draft"), "and it says why");
+        assert!(o.cx.update(|_, cx| drafts::choose(Keep::Always, cx)));
+        o.rest();
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+    }
+
+    /// One draft of `PATH` that a crash left. `base`: the checksum of the file then; the tests' server says none.
+    fn crashed(cx: &mut TestAppContext, dir: &tempfile::TempDir, key: &str, base: &str) {
+        crashed_by(cx, dir, "jump", key, base);
+    }
+
+    fn crashed_by(
+        cx: &mut TestAppContext,
+        dir: &tempfile::TempDir,
+        via: &str,
+        key: &str,
+        base: &str,
+    ) {
+        use myxterm_drafts::{About, Key, Store, Whose};
+        let key_of = Key::get_or_make(&*chain(), &dir.path().join("drafts")).expect("key");
+        let s = Store::open(&dir.path().join("drafts"), key_of).expect("opens");
+        let about = About {
+            whose: Whose::Server {
+                label: "ops@files.example".into(),
+                keys: Some(vec![key.into()]),
+                way: format!("ops@files.example via {via}"),
+                words: format!("ops@files.example via {via}"),
+            },
+            path: PATH.into(),
+            environment: Some("Test".into()),
+            encoding: "UTF-8".into(),
+            base: base.into(),
+            older: false,
+            at: drafts::now() - 60,
+        };
+        s.put(&s.id(), &about, "lost and found\n").expect("put");
+        drop(s);
+        again(cx, Keep::Always, dir);
+    }
+
+    #[gpui::test]
+    fn what_a_crash_left_is_offered_for_the_same_file(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        assert_eq!(cx.update(|cx| drafts::told(cx)), 1);
+        // It can't be switched off by a click while that is there.
+        assert!(!cx.update(|cx| drafts::choose(Keep::Never, cx)));
+        assert_eq!(files(&dir), 1);
+
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        assert!(o.sees("editor-draft-card"));
+        assert_eq!(o.text(), "a\n", "nothing by itself");
+        let lines = o.v.read_with(o.cx, |v, _| v.draft_lines()).expect("a card");
+        assert_eq!(lines.len(), 3);
+        assert!(lines[1].contains("ops@files.example via jump") && lines[1].contains("Test"));
+        o.click("editor-draft-in");
+        assert_eq!(o.text(), "lost and found\n");
+        assert!(o.unsaved() && !o.sees("editor-draft-card"));
+        assert_eq!(files(&dir), 1, "until this one has its own");
+        o.wait(3);
+        assert_eq!(files(&dir), 2);
+        o.keys("cmd-z", "ctrl-z");
+        assert_eq!(o.text(), "a\n");
+        assert_eq!(files(&dir), 1, "the old one is still there");
+        o.keys("cmd-shift-z", "ctrl-y");
+        o.save();
+        o.saved();
+        assert_eq!(files(&dir), 0);
+        assert!(o.cx.update(|_, cx| drafts::choose(Keep::Never, cx)));
+    }
+
+    #[gpui::test]
+    fn another_server_at_that_address_gets_no_offer(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-of-another", "");
+        {
+            let mut o = open_at(cx, None, PATH, b"a\n");
+            assert!(!o.sees("editor-draft-card"));
+        }
+        // Two machines of one image, each behind its own jump host.
+        crashed_by(cx, &dir, "another jump", "key-1", "");
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        assert!(!o.sees("editor-draft-card"));
+        assert_eq!(files(&dir), 2);
+    }
+
+    /// The colleague's version is on the server: only the card says that the text doesn't have it.
+    #[gpui::test]
+    fn a_draft_put_in_over_a_changed_file_still_says_so_after_the_next_crash(
+        cx: &mut TestAppContext,
+    ) {
+        let changed = |o: &Open| {
+            let lines = o.v.read_with(o.cx, |v, _| v.draft_lines()).expect("a card");
+            lines.iter().any(|l| l.contains("has changed since"))
+        };
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "of an older file");
+        for round in 1..=2 {
+            let mut o = open_at(cx, None, PATH, b"theirs\n");
+            assert!(changed(&o), "round {round}");
+            o.click("editor-draft-in");
+            o.cx.simulate_input("more ");
+            o.wait(3);
+            assert_eq!(files(&dir), round + 1);
+            // The next crash: the folder as it is now.
+            let kept = tempfile::tempdir().expect("dir");
+            let all = std::fs::read_dir(dir.path().join("drafts")).expect("dir");
+            for e in all {
+                let e = e.expect("entry");
+                std::fs::copy(e.path(), kept.path().join(e.file_name())).expect("copy");
+            }
+            o.cx.update(|w, _| w.remove_window());
+            drop(o);
+            cx.update(|_| {});
+            cx.run_until_parked();
+            cx.update(|cx| cx.remove_global::<drafts::Drafts>());
+            std::fs::create_dir_all(dir.path().join("drafts")).expect("dir");
+            for e in std::fs::read_dir(kept.path()).expect("dir") {
+                let e = e.expect("entry");
+                std::fs::copy(e.path(), dir.path().join("drafts").join(e.file_name()))
+                    .expect("copy");
+            }
+            again(cx, Keep::Always, &dir);
+        }
+        // Saved: the file has the text now, and what is typed then is typed over it.
+        let mut o = open_at(cx, None, PATH, b"theirs\n");
+        o.click("editor-draft-in");
+        o.save();
+        o.saved();
+        assert!(o.v.read_with(o.cx, |v, _| !v.drafting.older));
+    }
+
+    #[gpui::test]
+    fn a_put_in_text_that_becomes_a_secret_loses_its_draft(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.click("editor-draft-in");
+        o.wait(3);
+        assert_eq!(files(&dir), 2, "the old one and its own");
+        assert!(!o.sees("editor-draft"));
+        o.cx.simulate_input("-----BEGIN PRIVATE KEY-----");
+        o.wait(3);
+        assert_eq!(files(&dir), 1, "only the old one, without the key");
+        assert!(o.sees("editor-draft"), "and it says so");
+    }
+
+    fn has_key(dir: &tempfile::TempDir) -> bool {
+        let key = myxterm_drafts::Key::get(&*chain(), &dir.path().join("drafts"));
+        key.expect("keychain").is_some()
+    }
+
+    /// Settings that were damaged by the same power cut, reset, or come from another computer.
+    #[gpui::test]
+    fn a_start_with_never_deletes_nothing_by_itself(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        again(cx, Keep::Never, &dir);
+        assert_eq!((files(&dir), cx.update(|cx| drafts::told(cx))), (1, 1));
+        assert!(has_key(&dir));
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.click("editor-draft-in");
+        assert_eq!(o.text(), "lost and found\n");
+        o.wait(10);
+        assert_eq!(files(&dir), 1, "no new ones are written");
+        o.save();
+        o.saved();
+        assert!(!dir.path().join("drafts").exists(), "the last one is gone");
+        assert!(!has_key(&dir));
+    }
+
+    #[gpui::test]
+    fn all_go_with_one_confirmed_press(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        cx.update(drafts::delete_all);
+        cx.run_until_parked();
+        assert!(!dir.path().join("drafts").exists() && !has_key(&dir));
+        assert_eq!(cx.update(|cx| drafts::keep(cx)), Keep::Never);
+    }
+
+    /// The settings may roam, the choice doesn't.
+    #[gpui::test]
+    fn settings_of_another_computer_turn_nothing_on(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        let at = dir.path().join("drafts");
+        let place = Some(at.clone());
+        cx.update(|cx| drafts::start_in(Keep::Always, place, chain, cx));
+        cx.run_until_parked();
+        assert!(!at.exists() && !has_key(&dir));
+        assert!(cx.update(|cx| drafts::note(cx).is_some()));
+        assert!(cx.update(|cx| drafts::choose(Keep::Always, cx)));
+        cx.run_until_parked();
+        assert!(at.exists() && cx.update(|cx| drafts::store(cx).is_some()));
+    }
+
+    #[gpui::test]
+    fn drafts_whose_key_is_lost_are_told(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        myxterm_drafts::Key::forget(&*chain(), &dir.path().join("drafts")).expect("gone");
+        again(cx, Keep::Always, &dir);
+        assert_eq!(cx.update(|cx| drafts::unread(cx)), 1);
+        assert!(!has_key(&dir), "no new one over them");
+        assert!(cx.update(|cx| drafts::store(cx).is_none()));
+        cx.update(drafts::delete_unread);
+        cx.run_until_parked();
+        assert_eq!(files(&dir), 0);
+        assert!(has_key(&dir) && cx.update(|cx| drafts::store(cx).is_some()));
+    }
+
+    #[gpui::test]
+    fn an_offer_can_wait_or_go(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "of an older file");
+        {
+            let mut o = open_at(cx, None, PATH, b"a\n");
+            let lines = o.v.read_with(o.cx, |v, _| v.draft_lines());
+            assert_eq!(
+                lines.expect("a card").len(),
+                4,
+                "it says that the file changed"
+            );
+            o.click("editor-draft-not");
+            assert!(!o.sees("editor-draft-card"));
+            o.cx.update(|w, _| w.remove_window());
+        }
+        cx.run_until_parked();
+        assert_eq!(files(&dir), 1);
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.click("editor-draft-delete");
+        assert_eq!(files(&dir), 1, "the first press asks");
+        o.click("editor-draft-delete");
+        assert_eq!(files(&dir), 0);
+        assert!(!o.sees("editor-draft-card"));
+    }
+
+    #[gpui::test]
+    fn quitting_leaves_none(cx: &mut TestAppContext) {
+        let dir = on(cx, Keep::Always);
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.cx.simulate_input("typed ");
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+        o.cx.update(|_, cx| drafts::end(cx));
+        assert_eq!(files(&dir), 0);
+        o.cx.simulate_input("late ");
+        o.wait(10);
+        assert_eq!(files(&dir), 0);
+    }
+}

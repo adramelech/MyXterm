@@ -232,7 +232,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 97] = [
+pub(crate) const SETTINGS: [SettingDef; 98] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1036,6 +1036,22 @@ pub(crate) const SETTINGS: [SettingDef; 97] = [
             tr!(
                 ctx = "setting search words",
                 "editor, f4, tab, built-in, internal, external, own"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // EDIT-103.
+    SettingDef {
+        id: "editor_drafts",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Keep drafts of unsaved text").into()),
+        help: Msg(|| {
+            tr!("What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "editor, draft, autosave, recover, crash, unsaved, backup"
             )
         }),
         needs: Needs::Now,
@@ -1982,6 +1998,7 @@ impl Workspace {
                     || crate::edit_copy::edit_rule_lines() != d.files_edit_rules
             }
             "files_own_editor" => crate::edit_copy::own_editor(),
+            "editor_drafts" => self.editor_drafts != d.editor_drafts,
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
             "files_click_shows" => crate::downloads::click_shows() != d.files_click_shows,
@@ -2088,6 +2105,7 @@ impl Workspace {
             "files_auto_open" => self.set_files_auto(d.files_auto_open, cx),
             "files_edit_with" => self.reset_edit_with(&d.files_edit_with, cx),
             "files_own_editor" => crate::edit_copy::set_own_editor(false),
+            "editor_drafts" => self.choose_drafts(d.editor_drafts, cx),
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
             "files_click_shows" => crate::downloads::set_click_shows(d.files_click_shows),
@@ -3495,6 +3513,7 @@ impl Workspace {
                     |_, i| crate::edit_copy::set_own_editor(i == 1),
                 )
                 .into_any_element(),
+            "editor_drafts" => self.drafts_control(locked.is_none(), cx),
             "download_folder" => self.download_folder_control(locked.is_none(), cx),
             "download_dates" => self
                 .switch(
@@ -4495,7 +4514,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 97] = [
+const SETTING_RESET_IDS: [&str; 98] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4547,6 +4566,7 @@ const SETTING_RESET_IDS: [&str; 97] = [
     "reset-files",
     "reset-files-side",
     "reset-own-editor",
+    "reset-editor-drafts",
     "reset-edit-with",
     "reset-download-folder",
     "reset-download-ask",

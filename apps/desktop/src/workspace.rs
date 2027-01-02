@@ -60,8 +60,11 @@ pub(crate) mod agents_ws;
 pub(crate) mod app_lock;
 #[path = "backup_page.rs"]
 mod backup_page;
+pub(crate) use backup_page::when;
 #[path = "command_bar.rs"]
 mod command_bar;
+#[path = "drafts_ws.rs"]
+mod drafts_ws;
 #[path = "drop_terminal.rs"]
 mod drop_terminal;
 #[path = "edit_guard.rs"]
@@ -1238,6 +1241,12 @@ pub struct Workspace {
     home_recent: usize,
     connect_restored: bool,
     tab_history: bool,
+    /// EDIT-103, as saved; `crate::drafts` has what is in use.
+    editor_drafts: crate::drafts::Keep,
+    /// "Delete" was pressed once on this draft.
+    drafts_armed: Option<myxterm_drafts::Id>,
+    /// "Delete all" was pressed once.
+    drafts_all_armed: bool,
     /// TERM-101: the drop-down terminal, its settings and its key.
     drop: drop_terminal::DropTerminal,
     tray: tray_view::Tray,
@@ -1763,6 +1772,7 @@ impl Workspace {
         crate::downloads::set_click_shows(settings.files_click_shows);
         crate::downloads::set_keep_dates(settings.download_keep_dates);
         crate::downloads::set_one_stream(settings.files_one_stream);
+        crate::drafts::start(settings.editor_drafts, cx);
         let (store, banner) = match myxterm_sessions::data_dir()
             .map(|d| Store::load(d.join("sessions.toml")))
         {
@@ -1973,6 +1983,9 @@ impl Workspace {
             restore_last: settings.restore_last_session,
             connect_restored: settings.connect_restored,
             tab_history: settings.tab_history,
+            editor_drafts: settings.editor_drafts,
+            drafts_armed: None,
+            drafts_all_armed: false,
             drop: drop_terminal::DropTerminal::new(&settings),
             tray: tray_view::Tray::new(settings.tray_icon),
             open_many_cold: settings.open_many_cold,
@@ -2261,6 +2274,7 @@ impl Workspace {
         // from (two integers and a pointer); only a change there walks the panes.
         // Issue #342 (M1, R4): what used to run while drawing runs after every change instead.
         let sub = cx.observe_self(|ws, cx| ws.after_change(cx));
+        (ws._subs).push(cx.observe_global::<crate::drafts::Drafts>(|_, cx| cx.notify()));
         ws._subs.push(sub);
         // An update notice from this start: warnings stay as a banner, "Updated to …" is a toast.
         if let Some(n) = ws.upd.notice.take() {
@@ -10180,6 +10194,7 @@ impl Render for Workspace {
                                     d.child(self.crash_bar(p, cx))
                                 })
                                 .children(self.rescue_bar(cx))
+                                .children(self.drafts_bar(cx))
                                 .children(self.restore_bar(cx))
                                 .child(self.with_dock(strip, content, window, cx))
                                 .children(snippet_bar)
@@ -10214,6 +10229,7 @@ fn quit_app(cx: &mut App) {
     quit_tests::QUITS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     #[cfg(not(test))]
     crate::before_end::goes();
+    crate::drafts::end(cx);
     cx.quit();
 }
 
@@ -12752,6 +12768,7 @@ impl Workspace {
             files_edit_with: crate::edit_copy::edit_with(),
             files_edit_rules: crate::edit_copy::edit_rule_lines(),
             files_own_editor: Some(crate::edit_copy::own_editor()),
+            editor_drafts: self.editor_drafts,
             download_folder: crate::downloads::folder(),
             download_ask: crate::downloads::ask(),
             files_click_shows: crate::downloads::click_shows(),

@@ -55,6 +55,7 @@ mod conn_details;
 mod connect;
 mod credentials_view;
 mod downloads;
+mod drafts;
 mod drag_host;
 mod drag_out;
 mod edit_copy;
@@ -830,6 +831,7 @@ fn main() {
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 before_end::goes();
+                drafts::end(cx);
                 cx.quit();
             }
         })

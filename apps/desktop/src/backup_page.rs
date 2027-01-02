@@ -92,7 +92,7 @@ pub(super) fn start_again() {
     }
 }
 
-pub(super) fn when(t: u64) -> String {
+pub(crate) fn when(t: u64) -> String {
     i64::try_from(t)
         .ok()
         .and_then(|t| jiff::Timestamp::from_second(t).ok())

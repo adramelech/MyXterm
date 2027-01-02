@@ -56,6 +56,23 @@ impl Encoding {
             Encoding::Old(e) => e.name(),
         }
     }
+
+    /// Its name in a draft: each has one of its own.
+    pub(crate) fn id(self) -> &'static str {
+        match self {
+            Encoding::Utf8Broken => "UTF-8 with other bytes",
+            Encoding::Utf16Le => "UTF-16LE",
+            Encoding::Utf16Be => "UTF-16BE",
+            e => e.name(),
+        }
+    }
+
+    pub(crate) fn by_id(id: &str) -> Option<Encoding> {
+        use Encoding::{Old, Utf8, Utf8Broken, Utf8Mark, Utf16Be, Utf16Le};
+        ([Utf8, Utf8Mark, Utf8Broken, Utf16Le, Utf16Be].into_iter())
+            .chain(OLD.iter().map(|e| Old(e)))
+            .find(|e| e.id() == id)
+    }
 }
 
 /// A byte that a one-byte encoding has no character for is this and its number (a private character, as in the WHATWG's

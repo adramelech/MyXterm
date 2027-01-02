@@ -177,6 +177,7 @@ mod tests {
             "conn_details_view.rs",
             "copy_view.rs",
             "data_page.rs",
+            "drafts.rs", // what may be a secret goes through `copy`
             "drop_terminal.rs",
             "editor_view.rs",
             "files_panel.rs",
