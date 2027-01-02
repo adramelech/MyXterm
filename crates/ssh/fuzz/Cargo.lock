@@ -1016,6 +1016,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-elevation"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-package-identity"
 version = "0.1.0"
 
@@ -1044,8 +1048,10 @@ dependencies = [
  "hmac",
  "libc",
  "md5",
+ "myxterm-elevation",
  "myxterm-paths",
  "myxterm-spawn-lock",
+ "rsa",
  "russh",
  "russh-sftp",
  "rustix",
