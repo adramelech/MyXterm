@@ -6,7 +6,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
-## [1.0.2] - 2027-01-05
+## [1.0.2] - 2027-01-03
 
 ### Highlights
 

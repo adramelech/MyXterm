@@ -1,7 +1,7 @@
 # Releasing v1.0.2
 
 Security fixes, and what users asked for and reported since 1.0.1. The list is in `CHANGELOG.md`, section
-`## [1.0.2] - 2027-01-05`. **The date is a placeholder**: put the day of the tag there and here before tagging.
+`## [1.0.2] - 2027-01-03`. If the tag comes on another day, change it there and here before tagging.
 
 Steps as in `RELEASE_1.0.0.md`: tag `v1.0.2`, wait for the draft, sign, publish, then Homebrew, Scoop, Chocolatey, WinGet and the
 pages (`RELEASE = "v1.0.2"`, the README's badge and version), which are merged only after the GitHub release is published. The version
