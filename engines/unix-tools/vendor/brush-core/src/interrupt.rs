@@ -22,6 +22,8 @@
 //!   force after that.
 //! * A program with a window of its own (`notepad`) is never attached, whenever the key comes. It isn't
 //!   ended by force, because it may hold text that nobody has saved: the shell waits for it.
+//! * The key may come right after Enter, before the line has begun. The program that embeds the shell tells when the line was
+//!   typed ([`line_entered`]).
 //!
 //! "Ends" means: each pipeline that starts or finishes afterwards reports status 130 and leaves the
 //! function or script around it. Background lists never look.
@@ -73,6 +75,24 @@ pub fn pressed(attached: Option<&[u32]>) {
     }
 }
 
+/// What [`STOPS`] was before the user entered the line that runs next; `u64::MAX` when there is none.
+static BEFORE_LINE: AtomicU64 = AtomicU64::new(u64::MAX);
+
+/// How often a command line was to end so far, for [`line_entered`].
+pub fn stops() -> u64 {
+    STOPS.load(Ordering::SeqCst)
+}
+
+/// The user has entered a line: it also ends with a Ctrl+C that came before the shell began to run it. A line of one loop
+/// would otherwise go on although the key was pressed after Enter.
+///
+/// # Arguments
+///
+/// * `before` - What [`stops`] was while the line was being typed.
+pub fn line_entered(before: u64) {
+    BEFORE_LINE.store(before, Ordering::SeqCst);
+}
+
 /// Whether, and since when, a command line looks for Ctrl+C.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Interruptible(Option<u64>);
@@ -85,6 +105,12 @@ impl Default for Interruptible {
 }
 
 impl Interruptible {
+    /// The line that the user has just entered, once ([`line_entered`]).
+    pub(crate) fn entered_line() -> Option<Self> {
+        let before = BEFORE_LINE.swap(u64::MAX, Ordering::SeqCst);
+        (before != u64::MAX).then_some(Self(Some(before)))
+    }
+
     /// A list in the background, which Ctrl+C is not meant for.
     pub(crate) const NEVER: Self = Self(None);
 

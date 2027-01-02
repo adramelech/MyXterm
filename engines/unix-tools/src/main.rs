@@ -14,6 +14,7 @@ mod console;
 mod files;
 mod guards;
 mod helper;
+mod input;
 mod null;
 mod rm;
 mod script;

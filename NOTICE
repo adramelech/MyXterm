@@ -26,8 +26,10 @@ The Windows packages carry a Unix shell with its commands. myxterm-unix.exe is b
 brush (https://github.com/reubeno/brush), Copyright (c) 2024 reuben olinsky, and from the
 coreutils, findutils, diffutils, grep and sed of the uutils project
 (https://github.com/uutils), all under the MIT License (diffutils: MIT or Apache-2.0).
-brush-core, findutils, diffutils and uu_grep are modified; each modification is described
-in engines/unix-tools/vendor/<name>/MYXTERM_PATCH.md. Beside it are myxterm-awk.exe, a
+Its keyboard input is crossterm (https://github.com/crossterm-rs/crossterm), Copyright (c)
+2019 Timon, MIT License.
+brush-core, crossterm, findutils, diffutils, sed and uu_grep are modified; each modification
+is described in engines/unix-tools/vendor/<name>/MYXTERM_PATCH.md. Beside it are myxterm-awk.exe, a
 modified GoAWK (https://github.com/benhoyt/goawk) by Ben Hoyt, and myxterm-less.exe, less
 (https://www.greenwoodsoftware.com/less/) by Mark Nudelman; their licences are in
 UNIX-TOOLS-NOTICES.txt beside them.

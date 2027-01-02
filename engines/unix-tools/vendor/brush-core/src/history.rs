@@ -1,3 +1,4 @@
+// Modified by the MyXterm project; see MYXTERM_PATCH.md.
 //! Facilities for tracking and persisting the shell's command history.
 
 use std::{
@@ -7,6 +8,11 @@ use std::{
 };
 
 use crate::error;
+
+/// Creates an empty history file that only its owner may read. Set by the program that embeds the shell; without it, a new file
+/// gets the rights of its folder.
+pub static CREATE: std::sync::OnceLock<fn(&Path) -> std::io::Result<()>> =
+    std::sync::OnceLock::new();
 
 /// Represents a unique identifier for a history item.
 type ItemId = i64;
@@ -204,6 +210,13 @@ impl History {
         unsaved_items_only: bool,
         write_timestamps: bool,
     ) -> Result<(), error::Error> {
+        // MyXterm: a new file is for its owner only, as in bash.
+        if let Some(create) = CREATE.get()
+            && !history_file_path.as_ref().exists()
+        {
+            create(history_file_path.as_ref())?;
+        }
+
         // Open the file
         let mut file_options = std::fs::File::options();
 

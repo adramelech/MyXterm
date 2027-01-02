@@ -67,6 +67,33 @@ index e038ca1..0fd13b3 100644
  [target."cfg(any(unix, windows))".dependencies.hostname]
  version = "0.4.2"
  
+diff --git a/src/commands.rs b/src/commands.rs
+index d419cbd..3b397f3 100644
+--- a/src/commands.rs
++++ b/src/commands.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ //! Command execution
+ 
+ use std::{
+@@ -799,7 +800,7 @@ pub(crate) async fn invoke_shell_function(
+     // Apply any redirects specified at function definition-time.
+     if let Some(redirects) = redirects {
+         for redirect in &redirects.0 {
+-            interp::setup_redirect(context.shell, &mut context.params, redirect).await?;
++            interp::setup_redirect(context.shell, &mut context.params, redirect, None).await?;
+         }
+     }
+ 
+@@ -898,7 +899,7 @@ async fn run_substitution_command(
+     // If we failed to parse, then we'll fall below and handle it there.
+     if let Ok(program) = &parse_result {
+         if let Some(redir) = try_unwrap_bare_input_redir_program(program) {
+-            interp::setup_redirect(&mut shell, &mut params, redir).await?;
++            interp::setup_redirect(&mut shell, &mut params, redir, None).await?;
+             std::io::copy(&mut params.stdin(&shell), &mut params.stdout(&shell))?;
+             return Ok(ExecutionResult::new(0));
+         }
 diff --git b/src/crlf.rs b/src/crlf.rs
 new file mode 100644
 index 0000000..2d944d9
@@ -163,8 +190,43 @@ index 0000000..2d944d9
 +        }
 +    }
 +}
+diff --git a/src/history.rs b/src/history.rs
+index 967d313..1ccd359 100644
+--- a/src/history.rs
++++ b/src/history.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ //! Facilities for tracking and persisting the shell's command history.
+ 
+ use std::{
+@@ -8,6 +9,11 @@ use std::{
+ 
+ use crate::error;
+ 
++/// Creates an empty history file that only its owner may read. Set by the program that embeds the shell; without it, a new file
++/// gets the rights of its folder.
++pub static CREATE: std::sync::OnceLock<fn(&Path) -> std::io::Result<()>> =
++    std::sync::OnceLock::new();
++
+ /// Represents a unique identifier for a history item.
+ type ItemId = i64;
+ 
+@@ -204,6 +210,13 @@ impl History {
+         unsaved_items_only: bool,
+         write_timestamps: bool,
+     ) -> Result<(), error::Error> {
++        // MyXterm: a new file is for its owner only, as in bash.
++        if let Some(create) = CREATE.get()
++            && !history_file_path.as_ref().exists()
++        {
++            create(history_file_path.as_ref())?;
++        }
++
+         // Open the file
+         let mut file_options = std::fs::File::options();
+ 
 diff --git a/src/interp.rs b/src/interp.rs
-index 58e6397..c1fae69 100644
+index 58e6397..8e6e9b6 100644
 --- a/src/interp.rs
 +++ b/src/interp.rs
 @@ -1,3 +1,4 @@
@@ -247,7 +309,17 @@ index 58e6397..c1fae69 100644
          };
  
          match wait_result {
-@@ -793,6 +816,7 @@ impl Execute for ast::CoprocessCommand {
+@@ -682,7 +705,8 @@ impl<SE: extensions::ShellExtensions> ExecuteInPipeline<SE> for ast::Command {
+                 // Set up any additional redirects.
+                 if let Some(redirects) = redirects {
+                     for redirect in &redirects.0 {
+-                        setup_redirect(&mut pipeline_context.shell, &mut params, redirect).await?;
++                        setup_redirect(&mut pipeline_context.shell, &mut params, redirect, None)
++                            .await?;
+                     }
+                 }
+ 
+@@ -793,6 +817,7 @@ impl Execute for ast::CoprocessCommand {
  
          // Setup redirection for the coprocess's shell's stdin/stdout.
          let mut child_params = params.clone();
@@ -255,12 +327,153 @@ index 58e6397..c1fae69 100644
          child_params
              .open_files
              .set_fd(OpenFiles::STDIN_FD, stdin_reader.into());
+@@ -1204,6 +1229,8 @@ impl<SE: extensions::ShellExtensions> ExecuteInPipeline<SE> for ast::SimpleComma
+         let mut assignments = vec![];
+         let mut args: Vec<CommandArg> = vec![];
+         let mut command_takes_assignments = false;
++        // MyXterm: emptied only when the whole command line is known.
++        let mut outputs = crate::outputs::Outputs::default();
+ 
+         // Capture the status change count before expansion, so we can detect
+         // if expansion (e.g., command substitution) set an exit status.
+@@ -1212,7 +1239,13 @@ impl<SE: extensions::ShellExtensions> ExecuteInPipeline<SE> for ast::SimpleComma
+         for item in prefix_iter.chain(cmd_name_items.iter()).chain(suffix_iter) {
+             match item {
+                 CommandPrefixOrSuffixItem::IoRedirect(redirect) => {
+-                    if let Err(e) = setup_redirect(&mut context.shell, &mut params, redirect).await
++                    if let Err(e) = setup_redirect(
++                        &mut context.shell,
++                        &mut params,
++                        redirect,
++                        Some(&mut outputs),
++                    )
++                    .await
+                     {
+                         writeln!(params.stderr(&context.shell), "error: {e}")?;
+                         return Ok(ExecutionResult::general_error().into());
+@@ -1318,6 +1351,19 @@ impl<SE: extensions::ShellExtensions> ExecuteInPipeline<SE> for ast::SimpleComma
+             }
+         }
+ 
++        if let Some(message) = outputs.refusal(&context.shell, &params, &args) {
++            if outputs.take_errors(&context.shell, &params) {
++                writeln!(context.shell.stderr(), "{message}")?;
++            } else {
++                writeln!(params.stderr(&context.shell), "{message}")?;
++            }
++            return Ok(ExecutionResult::general_error().into());
++        }
++        if let Err(e) = outputs.empty() {
++            writeln!(params.stderr(&context.shell), "error: {e}")?;
++            return Ok(ExecutionResult::general_error().into());
++        }
++
+         // If we have a command, then execute it.
+         if let Some(CommandArg::String(cmd_name)) = args.first() {
+             let cmd_name = cmd_name.clone();
+@@ -1758,6 +1804,7 @@ pub(crate) async fn setup_redirect(
+     shell: &mut Shell<impl extensions::ShellExtensions>,
+     params: &'_ mut ExecutionParameters,
+     redirect: &ast::IoRedirect,
++    mut outputs: Option<&mut crate::outputs::Outputs>,
+ ) -> Result<(), error::Error> {
+     match redirect {
+         ast::IoRedirect::OutputAndError(f, append) => {
+@@ -1768,13 +1815,20 @@ pub(crate) async fn setup_redirect(
+             }
+ 
+             let expanded_file_path = expanded_fields.remove(0);
+-            setup_redirect_output_and_error_to(shell, params, &expanded_file_path, *append)?;
++            setup_redirect_output_and_error_to(
++                shell,
++                params,
++                &expanded_file_path,
++                *append,
++                outputs,
++            )?;
+         }
+ 
+         ast::IoRedirect::File(specified_fd_num, kind, target) => {
+             match target {
+                 ast::IoFileRedirectTarget::Filename(f) => {
+                     let mut options = std::fs::File::options();
++                    let mut empties = false;
+ 
+                     let mut expanded_fields =
+                         expansion::full_expand_and_split_word(shell, params, f).await?;
+@@ -1807,7 +1861,8 @@ pub(crate) async fn setup_redirect(
+                             } else {
+                                 options.create(true);
+                                 options.write(true);
+-                                options.truncate(true);
++                                options.truncate(outputs.is_none());
++                                empties = true;
+                             }
+                         }
+                         ast::IoFileRedirectKind::Append => {
+@@ -1822,7 +1877,8 @@ pub(crate) async fn setup_redirect(
+                         ast::IoFileRedirectKind::Clobber => {
+                             options.create(true);
+                             options.write(true);
+-                            options.truncate(true);
++                            options.truncate(outputs.is_none());
++                            empties = true;
+                         }
+                         ast::IoFileRedirectKind::DuplicateInput => {
+                             options.read(true);
+@@ -1844,6 +1900,11 @@ pub(crate) async fn setup_redirect(
+                             )
+                         })?;
+ 
++                    if let Some(outputs) = outputs.as_mut()
++                        && (empties || matches!(kind, ast::IoFileRedirectKind::Append))
++                    {
++                        outputs.add(&expanded_file_path, &opened_file, empties);
++                    }
+                     params.open_files.set_fd(fd_num, opened_file);
+                 }
+ 
+@@ -1910,6 +1971,7 @@ pub(crate) async fn setup_redirect(
+                         // given by `expanded`.
+                         setup_redirect_output_and_error_to(
+                             shell, params, &expanded, false, /* append? */
++                            outputs,
+                         )?;
+                     } else {
+                         return Err(error::ErrorKind::InvalidRedirection.into());
+@@ -1994,6 +2056,7 @@ fn setup_redirect_output_and_error_to(
+     params: &mut ExecutionParameters,
+     file_path: &str,
+     append: bool,
++    outputs: Option<&mut crate::outputs::Outputs>,
+ ) -> Result<(), error::Error> {
+     let abs_file_path: PathBuf = shell.absolute_path(Path::new(file_path));
+ 
+@@ -2001,7 +2064,7 @@ fn setup_redirect_output_and_error_to(
+     file_options
+         .create(true)
+         .write(true)
+-        .truncate(!append)
++        .truncate(!append && outputs.is_none())
+         .append(append);
+ 
+     let stdout_file = shell
+@@ -2013,6 +2076,9 @@ fn setup_redirect_output_and_error_to(
+             )
+         })?;
+ 
++    if let Some(outputs) = outputs {
++        outputs.add(&abs_file_path, &stdout_file, !append);
++    }
+     let stderr_file = stdout_file.clone();
+ 
+     params.open_files.set_fd(OpenFiles::STDOUT_FD, stdout_file);
 diff --git b/src/interrupt.rs b/src/interrupt.rs
 new file mode 100644
-index 0000000..d694492
+index 0000000..25fd76f
 --- /dev/null
 +++ b/src/interrupt.rs
-@@ -0,0 +1,237 @@
+@@ -0,0 +1,263 @@
 +// Modified by the MyXterm project; see MYXTERM_PATCH.md. (This file is new.)
 +//! Ctrl+C on Windows: ends the command line that is running, never the shell.
 +//!
@@ -285,6 +498,8 @@ index 0000000..d694492
 +//!   force after that.
 +//! * A program with a window of its own (`notepad`) is never attached, whenever the key comes. It isn't
 +//!   ended by force, because it may hold text that nobody has saved: the shell waits for it.
++//! * The key may come right after Enter, before the line has begun. The program that embeds the shell tells when the line was
++//!   typed ([`line_entered`]).
 +//!
 +//! "Ends" means: each pipeline that starts or finishes afterwards reports status 130 and leaves the
 +//! function or script around it. Background lists never look.
@@ -336,6 +551,24 @@ index 0000000..d694492
 +    }
 +}
 +
++/// What [`STOPS`] was before the user entered the line that runs next; `u64::MAX` when there is none.
++static BEFORE_LINE: AtomicU64 = AtomicU64::new(u64::MAX);
++
++/// How often a command line was to end so far, for [`line_entered`].
++pub fn stops() -> u64 {
++    STOPS.load(Ordering::SeqCst)
++}
++
++/// The user has entered a line: it also ends with a Ctrl+C that came before the shell began to run it. A line of one loop
++/// would otherwise go on although the key was pressed after Enter.
++///
++/// # Arguments
++///
++/// * `before` - What [`stops`] was while the line was being typed.
++pub fn line_entered(before: u64) {
++    BEFORE_LINE.store(before, Ordering::SeqCst);
++}
++
 +/// Whether, and since when, a command line looks for Ctrl+C.
 +#[derive(Clone, Copy, Debug)]
 +pub(crate) struct Interruptible(Option<u64>);
@@ -348,6 +581,12 @@ index 0000000..d694492
 +}
 +
 +impl Interruptible {
++    /// The line that the user has just entered, once ([`line_entered`]).
++    pub(crate) fn entered_line() -> Option<Self> {
++        let before = BEFORE_LINE.swap(u64::MAX, Ordering::SeqCst);
++        (before != u64::MAX).then_some(Self(Some(before)))
++    }
++
 +    /// A list in the background, which Ctrl+C is not meant for.
 +    pub(crate) const NEVER: Self = Self(None);
 +
@@ -499,7 +738,7 @@ index 0000000..d694492
 +    }
 +}
 diff --git a/src/lib.rs b/src/lib.rs
-index 25e5c9a..7194223 100644
+index 25e5c9a..2708276 100644
 --- a/src/lib.rs
 +++ b/src/lib.rs
 @@ -1,3 +1,4 @@
@@ -520,7 +759,7 @@ index 25e5c9a..7194223 100644
  pub mod env;
  pub mod error;
  pub mod escape;
-@@ -25,6 +22,7 @@ pub mod history;
+@@ -25,12 +22,14 @@ pub mod history;
  pub mod int_utils;
  pub mod interfaces;
  mod interp;
@@ -528,6 +767,125 @@ index 25e5c9a..7194223 100644
  mod ioutils;
  pub mod jobs;
  mod keywords;
+ pub mod namedoptions;
+ pub mod openfiles;
+ pub mod options;
++pub mod outputs;
+ pub mod pathcache;
+ pub mod pathsearch;
+ pub mod patterns;
+diff --git b/src/outputs.rs b/src/outputs.rs
+new file mode 100644
+index 0000000..a9f8726
+--- /dev/null
++++ b/src/outputs.rs
+@@ -0,0 +1,106 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md. (This file is new.)
++//! The files that the redirections of one command write to.
++//!
++//! Upstream empties such a file while it still reads the command line. A command that then refuses, as `cat a b > b` does,
++//! refuses too late: the text of `b` is gone. Here the files are emptied right before the command starts, and the
++//! program that embeds the shell is asked first ([`REFUSES`]).
++
++use std::fs::File;
++use std::path::Path;
++use std::sync::{Arc, OnceLock};
++
++use crate::commands::CommandArg;
++use crate::openfiles::{OpenFile, OpenFiles};
++use crate::{ExecutionParameters, Shell, extensions};
++
++/// A command that is about to write into a file of its own redirection. Nothing has been changed in it yet.
++#[derive(Debug)]
++pub struct Redirected<'a> {
++    /// The command's name as it was written; never that of a function.
++    pub command: &'a str,
++    /// Its arguments, without the name.
++    pub args: &'a [String],
++    /// The folder that relative names start from.
++    pub folder: &'a Path,
++    /// The file that the command reads as its standard input, if it is one.
++    pub input: Option<&'a File>,
++    /// The file that it writes to.
++    pub output: &'a File,
++}
++
++/// Gives the message to print when a command must not run. Set by the program that embeds the shell.
++pub static REFUSES: OnceLock<fn(&Redirected<'_>) -> Option<String>> = OnceLock::new();
++
++/// The files of one command, in the order they were written in.
++#[derive(Default)]
++pub(crate) struct Outputs(Vec<(Arc<File>, bool)>);
++
++impl Outputs {
++    /// Notes an open file; `empties` for `>` and not for `>>`.
++    pub(crate) fn add(&mut self, path: &Path, file: &OpenFile, empties: bool) {
++        // `/dev/stdout` and the like are files that were open before.
++        if crate::shell::fs::shell_fd_path_to_fd(path).is_none()
++            && let OpenFile::File(file) = file
++        {
++            self.0.push((Arc::clone(file), empties));
++        }
++    }
++
++    /// Why the command must not run, if [`REFUSES`] says so.
++    pub(crate) fn refusal(
++        &self,
++        shell: &Shell<impl extensions::ShellExtensions>,
++        params: &ExecutionParameters,
++        args: &[CommandArg],
++    ) -> Option<String> {
++        let refuses = REFUSES.get()?;
++        let (name, args) = args.split_first()?;
++        let Some(OpenFile::File(output)) = params.try_fd(shell, OpenFiles::STDOUT_FD) else {
++            return None;
++        };
++        if !self.0.iter().any(|(file, _)| Arc::ptr_eq(file, &output)) {
++            return None;
++        }
++        let command = name.to_string();
++        if shell.funcs().get(&command).is_some() {
++            return None;
++        }
++        let args: Vec<String> = args.iter().map(ToString::to_string).collect();
++        let input = match params.try_fd(shell, OpenFiles::STDIN_FD) {
++            Some(OpenFile::File(file)) => Some(file),
++            _ => None,
++        };
++        refuses(&Redirected {
++            command: &command,
++            args: &args,
++            folder: shell.working_dir(),
++            input: input.as_deref(),
++            output: &output,
++        })
++    }
++
++    /// Whether the command's messages go into one of the files too (`&> file`): then a refusal is shown, not written.
++    pub(crate) fn take_errors(
++        &self,
++        shell: &Shell<impl extensions::ShellExtensions>,
++        params: &ExecutionParameters,
++    ) -> bool {
++        match params.try_fd(shell, OpenFiles::STDERR_FD) {
++            Some(OpenFile::File(errors)) => {
++                let output = params.try_fd(shell, OpenFiles::STDOUT_FD);
++                matches!(output, Some(OpenFile::File(output)) if Arc::ptr_eq(&errors, &output))
++            }
++            _ => false,
++        }
++    }
++
++    /// Empties the files. Devices have nothing to empty.
++    pub(crate) fn empty(self) -> std::io::Result<()> {
++        for (file, empties) in self.0 {
++            if empties && file.metadata().is_ok_and(|it| it.is_file() && it.len() > 0) {
++                file.set_len(0)?;
++            }
++        }
++        Ok(())
++    }
++}
 diff --git a/src/processes.rs b/src/processes.rs
 index 334c3a4..91da404 100644
 --- a/src/processes.rs
@@ -635,7 +993,7 @@ index e3af51f..a72c377 100644
          let result = match self {
              Self::StartedProcess(child) => ExecutionWaitResult::Stopped(child),
 diff --git a/src/shell/execution.rs b/src/shell/execution.rs
-index 3fe0154..20bb716 100644
+index 3fe0154..93430fe 100644
 --- a/src/shell/execution.rs
 +++ b/src/shell/execution.rs
 @@ -1,3 +1,4 @@
@@ -656,8 +1014,23 @@ index 3fe0154..20bb716 100644
  
          self.run_in_script_frame(call_type, &source_info, args, parse_result, params)
              .await
+@@ -195,6 +200,14 @@ impl<SE: crate::extensions::ShellExtensions> crate::Shell<SE> {
+         params: &ExecutionParameters,
+     ) -> Result<ExecutionResult, error::Error> {
+         let parse_result = self.parse_string(command);
++        // MyXterm: a line from the prompt also ends with a Ctrl+C that came just before this.
++        if let Some(interruptible) = crate::interrupt::Interruptible::entered_line() {
++            let mut params = params.clone();
++            params.interruptible = interruptible;
++            return self
++                .run_parsed_result(parse_result, source_info, &params)
++                .await;
++        }
+         self.run_parsed_result(parse_result, source_info, params)
+             .await
+     }
 diff --git a/src/shell/fs.rs b/src/shell/fs.rs
-index 4589c3b..1c61b38 100644
+index 4589c3b..02f3440 100644
 --- a/src/shell/fs.rs
 +++ b/src/shell/fs.rs
 @@ -1,3 +1,4 @@
@@ -675,6 +1048,56 @@ index 4589c3b..1c61b38 100644
              path.to_owned()
          } else {
              self.working_dir().join(path)
+@@ -280,7 +282,7 @@ impl<SE: crate::extensions::ShellExtensions> crate::Shell<SE> {
+     }
+ }
+ 
+-fn shell_fd_path_to_fd(path: &Path) -> Option<ShellFd> {
++pub(crate) fn shell_fd_path_to_fd(path: &Path) -> Option<ShellFd> {
+     match path.to_str()? {
+         "/dev/stdin" => return Some(openfiles::OpenFiles::STDIN_FD),
+         "/dev/stdout" => return Some(openfiles::OpenFiles::STDOUT_FD),
+diff --git a/src/shell/history.rs b/src/shell/history.rs
+index 721f5de..d52f8db 100644
+--- a/src/shell/history.rs
++++ b/src/shell/history.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ //! History management for shells.
+ 
+ use std::{collections::BTreeSet, path::PathBuf};
+@@ -121,6 +122,13 @@ impl<SE: crate::extensions::ShellExtensions> crate::Shell<SE> {
+             dirty: true,
+         })?;
+ 
++        // MyXterm: now and not only at `exit`, because most people just close the tab.
++        if self.options.interactive
++            && let Err(e) = self.save_history()
++        {
++            tracing::debug!("couldn't save history: {e}");
++        }
++
+         Ok(())
+     }
+ }
+diff --git a/src/shell.rs b/src/shell.rs
+index 80f7514..13baa7d 100644
+--- a/src/shell.rs
++++ b/src/shell.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project; see MYXTERM_PATCH.md.
+ //! Module defining the core shell structure and behavior.
+ 
+ use std::borrow::Cow;
+@@ -32,7 +33,7 @@ mod completion;
+ mod env;
+ mod execution;
+ mod expansion;
+-mod fs;
++pub(crate) mod fs;
+ mod funcs;
+ mod history;
+ mod initscripts;
 diff --git a/src/sys/tokio_process.rs b/src/sys/tokio_process.rs
 index 14730d6..c556126 100644
 --- a/src/sys/tokio_process.rs

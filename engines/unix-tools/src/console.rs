@@ -1,5 +1,5 @@
-//! The Windows console: Ctrl+C and UTF-8. Unsafe code of our own is here, in `files.rs` (one call) and in `start.rs` (one
-//! call), nowhere else in `src/`.
+//! The Windows console: Ctrl+C and UTF-8. Unsafe code of our own is here, in `files.rs` and in `start.rs` (one call), nowhere
+//! else in `src/`.
 
 #[cfg(windows)]
 mod imp {
@@ -7,7 +7,8 @@ mod imp {
     use std::sync::atomic::{AtomicU32, Ordering};
     use windows_sys::Win32::System::Console::{
         CTRL_C_EVENT, GenerateConsoleCtrlEvent, GetConsoleOutputCP, GetConsoleProcessList,
-        SetConsoleCtrlHandler, SetConsoleOutputCP,
+        INPUT_RECORD, KEY_EVENT, PeekConsoleInputW, ReadConsoleInputW, SetConsoleCtrlHandler,
+        SetConsoleOutputCP,
     };
     use windows_sys::Win32::System::JobObjects::{
         AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
@@ -63,6 +64,34 @@ mod imp {
             SetConsoleCtrlHandler(None, 0);
             SetConsoleCtrlHandler(Some(on_control), 1);
         }
+    }
+
+    /// Whether Ctrl+C was typed ahead: after Enter, but while the line editor still took every key for text. Then it was no
+    /// Ctrl+C for anybody. Takes it out of the keys that wait, with those before it, as a Unix terminal does.
+    pub fn take_typed_ctrl_c() -> bool {
+        let input = std::io::stdin();
+        let input = input.as_raw_handle();
+        let mut keys = [INPUT_RECORD::default(); 256];
+        let mut count = 0;
+        // SAFETY: the handle is this process's own; the room, its length and the place for the count belong together.
+        if unsafe { PeekConsoleInputW(input, keys.as_mut_ptr(), 256, &raw mut count) } == 0 {
+            return false;
+        }
+        let waiting = keys.get(..count as usize).unwrap_or_default();
+        let last = waiting.iter().rposition(|key| {
+            // SAFETY: the event is a key event, and every value of the character is a valid `u16`.
+            u32::from(key.EventType) == KEY_EVENT
+                && unsafe {
+                    let key = key.Event.KeyEvent;
+                    key.bKeyDown != 0 && key.uChar.UnicodeChar == 3
+                }
+        });
+        let Some(last) = last else {
+            return false;
+        };
+        // SAFETY: as above. So many are there, and nobody else reads them, so the call doesn't wait.
+        unsafe { ReadConsoleInputW(input, keys.as_mut_ptr(), last as u32 + 1, &raw mut count) };
+        true
     }
 
     /// Leaves Ctrl+C to the program that this one has started and waits for.
@@ -123,6 +152,10 @@ mod imp {
 mod imp {
     pub fn keep_shell_alive_on_ctrl_c() {}
 
+    pub fn take_typed_ctrl_c() -> bool {
+        false
+    }
+
     pub fn leave_ctrl_c_to_child() {}
 
     pub fn end_with_us(_: &std::process::Child) {}
@@ -136,4 +169,6 @@ mod imp {
     }
 }
 
-pub use imp::{Utf8Output, end_with_us, keep_shell_alive_on_ctrl_c, leave_ctrl_c_to_child};
+pub use imp::{
+    Utf8Output, end_with_us, keep_shell_alive_on_ctrl_c, leave_ctrl_c_to_child, take_typed_ctrl_c,
+};
