@@ -24,6 +24,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod agent_use;
 pub mod broker;
 pub mod files;
 pub mod files_only;
@@ -35,6 +36,7 @@ pub mod replaced;
 pub mod root_step;
 pub mod seen_keys;
 pub mod shell;
+pub mod ssh_says;
 #[cfg(unix)]
 pub mod sole;
 #[cfg(unix)]

@@ -555,7 +555,7 @@ pub type Planned = (Launch, Identity, Option<myxterm_sshterm::EngineLink>);
 
 /// Turns a plan into a launch for [`crate::terminal_view::TerminalView::restart`]. `size` is the pane's grid.
 pub fn launch(
-    relaunch: Relaunch,
+    mut relaunch: Relaunch,
     entry: Option<&Entry>,
     sessions: &[Entry],
     prod: bool,
@@ -565,6 +565,14 @@ pub fn launch(
     // Issue #327: only the built-in engine reconnects with nobody at the pane (Fable M9).
     if unattended && !matches!(relaunch, Relaunch::Engine { .. }) {
         return Err(tr!("only the built-in SSH engine reconnects by itself").into());
+    }
+    if let Relaunch::Pty {
+        cmd,
+        identity: Identity::Ssh(target),
+    } = &mut relaunch
+        && !target.is_builtin()
+    {
+        target.system_agent(prod, cmd)?;
     }
     Ok(match relaunch {
         #[cfg(unix)]

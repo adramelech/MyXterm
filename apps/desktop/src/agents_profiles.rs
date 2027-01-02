@@ -58,6 +58,8 @@ pub(crate) fn live_profile(
         x11_own: _,
         // Forwards belong to the human's tab that owns them, never to an agent connection.
         forwards: _,
+        // The person's keys, lent to a server for the person's own tab: a connection of an AI agent never asks for it.
+        agent_forward: _,
         // Whether a person is there to answer sign-in questions: how the broker asks, not where or how strongly the
         // connection is checked.
         unattended: _,

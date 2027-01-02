@@ -827,7 +827,8 @@ pub fn prepare(
     ),
     String,
 > {
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, by)?;
+    let (target, mut t, broker, requests) = sign_in_parts(target, entry, sessions, prod, by)?;
+    shell_forwards(&target, &mut t, prod || is_prod(entry));
     let spec = if target.files.is_some() {
         myxterm_sshterm::stream_spec_files(&t, broker, link)
     } else {
@@ -850,12 +851,18 @@ pub fn open_duplicate(
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
     let size = (100, 30);
-    let (target, t, broker, requests) =
+    let (target, mut t, broker, requests) =
         sign_in_parts(target, entry, sessions, prod, Some(Managers::Ask))?;
+    shell_forwards(&target, &mut t, prod || is_prod(entry));
     let fallback = myxterm_sshterm::stream_spec_linked(&t, broker.clone(), size, link.clone());
     let spec =
         myxterm_sshterm::stream_spec_shared(shared, &t, broker, size, link.clone(), fallback);
     Ok((started(target, spec, requests, prod, tmux, cx)?, link))
+}
+
+/// The one place that forwards the SSH agent (SSH-017): the shell of a tab that a person opened.
+fn shell_forwards(target: &SshTarget, t: &mut myxterm_sshterm::Target, prod: bool) {
+    t.agent_forward = target.agent_wish(prod);
 }
 
 /// The engine target, broker and sign-in request queue for a new connection to `target` (see [`prepare`]).

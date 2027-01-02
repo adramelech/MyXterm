@@ -135,6 +135,7 @@ mod tests {
             peer_addr: None,
             host_certificate: None,
             user_certificate: None,
+            user_key: None,
         }
     }
 

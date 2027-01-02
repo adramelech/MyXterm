@@ -36,6 +36,8 @@ fn full() -> Entry {
             x11_trusted: true,
             x11_own: Some(OwnXServer::Full),
             agent_forwarding: true,
+            agent_forwarding_use: Some(AgentUse::Always),
+            agent_forwarding_keys: vec!["MARK key".into()],
             keepalive_secs: Some(9),
             remote_command: s("MARK start"),
             connect_timeout_secs: Some(8),

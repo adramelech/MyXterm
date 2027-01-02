@@ -333,6 +333,11 @@ kind = "button"
 src = "Read passwords"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.02ac69a8263b107b]
+kind = "safety"
+src = "An AI agent is working on this host, so it may be the one who asks."
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.02babfa2881ee1dd]
 kind = "plain"
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
@@ -973,6 +978,11 @@ kind = "safety"
 src = "PROD over FTP: delete one folder at a time, without other items marked."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.0673f596c84bc1cd]
+kind = "plain"
+src = "refused: a key that isn't forwarded"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.067cf560ace2f4f4]
 kind = "plain"
 src = "SSH agent (off)"
@@ -1118,6 +1128,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "NLA preferred"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.0756412e56f0dfe0]
+kind = "safety"
+src = "Sign in as {user} with your key {key}, on a host that MyXterm doesn't know ({host})."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.0776094de8773d13]
 kind = "plain"
@@ -2668,6 +2683,11 @@ kind = "plain"
 src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer, or use Open selected."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.12bdeaf863cfea14]
+kind = "safety"
+src = "Allow it only if you have just started this yourself. A server that was taken over can ask like this too."
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.12be72e942261ec2]
 kind = "button"
 src = "Import passwords"
@@ -2862,6 +2882,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Show in the file manager"
 files = ["apps/desktop/src/data_page.rs", "apps/desktop/src/recordings_view.rs"]
+
+[msg.1455b31634a82017]
+kind = "safety"
+src = "This session asks before the server may use a key of your SSH agent, or forwards chosen keys only. The system's ssh can't do either, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off, or let it forward without asking."
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.14616d086abc42e0]
 kind = "safety"
@@ -3942,6 +3967,11 @@ kind = "plain"
 src = "{name} got a second connection: it was in the tab on screen."
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.1baccb187183a54c]
+kind = "safety"
+src = "You see each use and where it goes. A server that has been taken over can wait for the moment when you expect a question."
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.1bc547d51f6ef069]
 kind = "safety"
 src = "FTP (unencrypted)"
@@ -4158,6 +4188,11 @@ files = ["apps/desktop/src/keybinds.rs"]
 kind = "plain"
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.1cec94531b6ad55b]
+kind = "safety"
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same. To only pass through this server, use a jump host."
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.1cedf58a2a660fc0]
 kind = "plain"
@@ -4429,6 +4464,11 @@ files = ["apps/desktop/src/editor_view.rs"]
 kind = "plain"
 src = "“{name}” was removed."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.1eb03e7954123edc]
+kind = "plain"
+src = "Sign-in in the tab, stored passwords, and Files over the same connection. Of ~/.ssh/config it uses only IdentityAgent."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.1ebb2c2a43d3c341]
 kind = "plain"
@@ -5652,6 +5692,11 @@ kind = "button"
 src = "New passphrase…"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.267b6320850d0fcb]
+kind = "plain"
+src = "sign in as {user} on {host}"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.2689f4cac126f7c2]
 kind = "plain"
 ctx = "empty folder"
@@ -6296,6 +6341,12 @@ kind = "plain"
 ctx = "session details"
 src = "Sessions"
 files = ["apps/desktop/src/session_details.rs"]
+
+[msg.2ae35ee004e3ed7d]
+kind = "plain"
+ctx = "agent forwarding"
+src = "Chosen keys"
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.2ae535c54080a81d]
 kind = "plain"
@@ -7884,6 +7935,11 @@ kind = "plain"
 src = "Network, last 3 hours"
 files = ["apps/desktop/src/board_view.rs"]
 
+[msg.3604e69d57f2b9b9]
+kind = "plain"
+src = "a host the request doesn't name"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.36148af993928675]
 kind = "plain"
 src = "Copy lines for zsh"
@@ -8196,6 +8252,11 @@ kind = "plain"
 ctx = "agents page"
 src = "Add grant…"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.3875575ff89e6629]
+kind = "safety"
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.3877ebcfbfe42519]
 kind = "plain"
@@ -8636,6 +8697,12 @@ kind = "plain"
 ctx = "setting search words"
 src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.3b95b15c59a5c036]
+kind = "button"
+ctx = "SSH agent question"
+src = "Allow for 10 minutes"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.3ba5d7839fe0e1e4]
 kind = "plain"
@@ -9197,6 +9264,12 @@ files = ["apps/desktop/src/nettools_scan.rs"]
 kind = "plain"
 src = "a file"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.3f6469a4e73932e6]
+kind = "plain"
+ctx = "agent forwarding"
+src = "Without asking"
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.3f68cca7ce6a4df9]
 kind = "plain"
@@ -9883,6 +9956,11 @@ kind = "plain"
 src_one = "{n} new session came at once."
 src_other = "{n} new sessions came at once."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.43a9833f9a26e1a6]
+kind = "safety"
+src = "The system's ssh can't ask or choose keys: it forwards all of them. With MyXterm's SSH engine you can be asked."
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.43bef8fa9d0cf863]
 kind = "plain"
@@ -10668,6 +10746,12 @@ kind = "plain"
 src = "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.4862e72307570a18]
+kind = "plain"
+ctx = "SSH agent"
+src = "signed"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.487461cfa7513871]
 kind = "button"
 src = "Decide in Settings > Teams"
@@ -10956,6 +11040,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "the saved password isn't valid text"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.4a4f354289ed105a]
+kind = "plain"
+src = "No answer for a minute is a no. From the keyboard: “Answer SSH agent question” in the command palette"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.4a614f6f1a6a7a48]
 kind = "plain"
@@ -12023,6 +12112,11 @@ kind = "plain"
 src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.51c50e8d3281d0fc]
+kind = "plain"
+src = "Answer SSH agent question"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.51dfe1f2c80176a6]
 kind = "plain"
 src = "Line times in this pane"
@@ -12110,6 +12204,11 @@ files = ["apps/desktop/src/edition.rs"]
 kind = "plain"
 src = "One hour more"
 files = ["apps/desktop/src/servers_stand.rs"]
+
+[msg.5264777c12a9b832]
+kind = "safety"
+src = "Sign in as {user} with your key {key}. The request doesn't say on which host."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.5275915c59260f68]
 kind = "safety"
@@ -12774,6 +12873,11 @@ kind = "plain"
 src = "This device has no SFTP, so its folders can't be listed. Files are copied one at a time over SCP."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.56932d06f22919cf]
+kind = "plain"
+src = "refused: an old signature with SHA-1"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.569a4a397352f589]
 kind = "plain"
 src = "The user name has characters a shell would misread"
@@ -12911,6 +13015,11 @@ files = ["apps/desktop/src/session_editor/code.rs"]
 kind = "plain"
 src = "echo requests (1–100), 2 s wait for each reply"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.5777964261d05469]
+kind = "plain"
+src = "SSH agent, refused to this server ({n} in all):"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.577a2ccfac9c1422]
 kind = "plain"
@@ -16496,6 +16605,11 @@ ctx = "session icon"
 src = "Container or cluster"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.70c00fa0377e3eb1]
+kind = "safety"
+src = "{host} wants to use a key of your SSH agent"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.70c03e7384894b7a]
 kind = "plain"
 src = "remote command can't contain control characters"
@@ -16882,6 +16996,11 @@ kind = "plain"
 src = "what is ignored"
 files = ["apps/desktop/src/compare_view.rs"]
 
+[msg.738e34b4e5c16bdb]
+kind = "plain"
+src = "unknown data"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.7397c2fa59f18e2c]
 kind = "plain"
 src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
@@ -17043,6 +17162,11 @@ files = ["apps/desktop/src/preview_view.rs"]
 kind = "plain"
 src = "Always stops after 3 sign-in failures in a row, so a wrong key can't lock accounts."
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.7471a29d78e49f2a]
+kind = "plain"
+src = "refused: nobody has typed here since the tab reconnected by itself"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.7472f819dc962919]
 kind = "plain"
@@ -17255,6 +17379,11 @@ kind = "plain"
 ctx = "import source"
 src = "CSV table…"
 files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.75ad1b5fb6e83595]
+kind = "plain"
+src = "agent forwarding: no key is chosen"
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.75b065d6257555d0]
 kind = "plain"
@@ -17486,6 +17615,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/
 kind = "plain"
 src = "{n}. {title} — {what}{env}  (focused)"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.76f43cae202136f8]
+kind = "plain"
+src = "Nothing asks for your SSH agent in this pane."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.7707ad2791ca4ce5]
 kind = "plain"
@@ -18025,6 +18159,11 @@ kind = "plain"
 src_one = "{n} more saved session leads there. Open it from the session list."
 src_other = "{n} more saved sessions lead there. Open them from the session list."
 files = ["apps/desktop/src/link_card.rs"]
+
+[msg.7a3b37370dface77]
+kind = "plain"
+src = "agent forwarding: “{key}” is no fingerprint (ssh-add -l shows them: SHA256:…)"
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.7a42f28aee580986]
 kind = "plain"
@@ -18899,6 +19038,11 @@ ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.7ffde9c60d9b4fe3]
+kind = "plain"
+src = "refused: neither a sign-in nor a signature that MyXterm knows"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.80024a1f58d449eb]
 kind = "plain"
 src = "Select text in the terminal first, then save it."
@@ -19555,6 +19699,11 @@ kind = "plain"
 src = "No tab closed in this window yet"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.84a7976f1f57f304]
+kind = "safety"
+src = "The system's ssh forwards all your keys and asks nothing. That is set in this session or in your ssh config."
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.84a801274837392b]
 kind = "plain"
 src = "No hosts match “{f}”."
@@ -19930,6 +20079,11 @@ kind = "plain"
 src = "not in this part"
 files = ["apps/desktop/src/editor_view.rs"]
 
+[msg.87a0df7a1bc8b5e6]
+kind = "safety"
+src = "This session is marked PROD and forwards your SSH agent. On PROD each use is asked for, and the system's ssh can't ask, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off."
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.87a9761407d365db]
 kind = "plain"
 src = "Computers in the folder: {names}."
@@ -20030,6 +20184,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "PROD: press again"
 files = ["apps/desktop/src/port_lines.rs"]
+
+[msg.885bf2f9569aba91]
+kind = "safety"
+src = "Your ssh config forwards the SSH agent to this host. MyXterm turned that off for this production session; you can turn it on in the session's Advanced settings."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.886ee2ba00885350]
 kind = "plain"
@@ -20322,6 +20481,12 @@ ctx = "a virtual machine"
 src = "paused"
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.8aaaa6f6aa2e5bae]
+kind = "plain"
+src_one = "Agent forwarding is off in {n} session that had it on: {names}. You can switch it on in the session."
+src_other = "Agent forwarding is off in {n} sessions that had it on: {names}. You can switch it on in each session."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.8aaec7a5e061135b]
 kind = "plain"
 src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
@@ -20538,6 +20703,11 @@ kind = "plain"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: sign-in needs you. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
+
+[msg.8ca2474d95ed822b]
+kind = "plain"
+src = "Nobody waits for the answer any more. Esc: back to the terminal"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.8cb79f17d8ebefd6]
 kind = "plain"
@@ -20949,6 +21119,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Cyrillic"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.8fe29093d1ea648a]
+kind = "safety"
+src = "Sign in as {user} on {host} with your key {key}."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.8fe7a802ac266239]
 kind = "plain"
@@ -21529,6 +21704,11 @@ kind = "button"
 src = "Get it again"
 files = ["apps/desktop/src/auth_card/manager.rs"]
 
+[msg.93c2fc9247c42fac]
+kind = "plain"
+src = "your agent didn't sign"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.93c33ea1addf5656]
 kind = "safety"
 src = "Replace {name} on {host}?"
@@ -21916,6 +22096,12 @@ ctx = "session list"
 src = "Compact"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.95b51431eb0fe69c]
+kind = "plain"
+ctx = "agent forwarding"
+src = "All keys"
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.95b5e910f9b2dbb3]
 kind = "plain"
 src = "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)"
@@ -22284,7 +22470,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.9884b9b8f340e7b1]
 kind = "plain"
 src = "Agent forwarding"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.988956e523e4dcd1]
 kind = "safety"
@@ -22837,6 +23023,11 @@ kind = "plain"
 src = "Network, all interfaces: {down} received, {up} sent"
 files = ["apps/desktop/src/status_monitor.rs"]
 
+[msg.9bbe25c1a4298839]
+kind = "safety"
+src = "This session is marked PROD: each use is asked for, and the system's ssh can't ask, so it won't connect. Turn on MyXterm's SSH engine below."
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.9bbea9298fd03c36]
 kind = "plain"
 src = "unexpected text after `]`"
@@ -23016,6 +23207,12 @@ files = ["apps/desktop/src/sidebar_snippets.rs"]
 kind = "safety"
 src = '"{credential}" is used only when you agree. Sign in to {address} with it?'
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.9ce9200fd50eab23]
+kind = "plain"
+ctx = "agent forwarding"
+src = "The key that signed in"
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.9cfef189aaeb4f8b]
 kind = "plain"
@@ -24075,6 +24272,12 @@ kind = "safety"
 src = "Overwrite takes two steps on this server: the old file is renamed, then the new one takes its place. If the connection ends between them, there is no file at this path."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a442f224e8ef45b8]
+kind = "button"
+ctx = "SSH agent question"
+src = "Refuse"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.a4487cb96e9e9af0]
 kind = "plain"
 src = "Duplicated."
@@ -24411,6 +24614,11 @@ kind = "plain"
 ctx = "security plate"
 src = "TLS to {server}"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.a64a6fd8eaadc6f7]
+kind = "plain"
+src = "1: allow once   ·   2: allow for 10 minutes   ·   Esc: refuse"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.a64ad6ef15d02489]
 kind = "plain"
@@ -25233,7 +25441,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.ac21f14cca7d05ce]
 kind = "plain"
 src = "the remote host can use your keys while connected"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.ac2dd410db5ad4c5]
 kind = "plain"
@@ -26074,11 +26282,6 @@ ctx = "tab menu"
 src = "This forward is gone: the connection changed."
 files = ["apps/desktop/src/tab_menu.rs"]
 
-[msg.b118521415ac2895]
-kind = "plain"
-src = "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.b11c8f105612e725]
 kind = "plain"
 src = "last opened {time}"
@@ -26209,6 +26412,12 @@ kind = "button"
 src = "Forget the session key"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.b230f7d1a0a31bbe]
+kind = "plain"
+ctx = "session field"
+src = "Agent forwarding: ask or not"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.b23c83abb9a299ec]
 kind = "plain"
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
@@ -26318,6 +26527,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "System OpenSSH on Windows: the credential's login name is used when Username is empty; ssh asks for the password in the terminal, and stored or remembered passwords aren't used. The built-in SSH engine (Advanced) uses them."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b35a6d69b9a4e9ec]
+kind = "safety"
+src = "Sign a git commit or tag with your key {key}."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.b35c64cdb8d6f530]
 kind = "plain"
@@ -26933,6 +27147,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Restart now…"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.b73d5fbe520043b9]
+kind = "plain"
+ctx = "SSH agent"
+src = "refused by you, or not answered"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.b74d478d39225bed]
 kind = "plain"
@@ -27885,6 +28105,11 @@ kind = "plain"
 src = "{name} can't be read: {why}"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.bdc651fce3a89e99]
+kind = "plain"
+src = "SSH agent, used by this server:"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.bdd1d99e65555fc7]
 kind = "plain"
 src = "Send BREAK (serial)"
@@ -28394,6 +28619,11 @@ kind = "plain"
 src = "A session's own image must be a file on this computer, not on a network share."
 files = ["apps/desktop/src/term_picture.rs"]
 
+[msg.c15168b3ce01eebd]
+kind = "plain"
+src = "1: allow once   ·   2: allow for 10 minutes   ·   3: allow for this connection   ·   Esc: refuse"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.c153b934049f5d5d]
 kind = "plain"
 ctx = "tab menu"
@@ -28599,6 +28829,12 @@ kind = "safety"
 src = "U, then U again: upload   ·   F: change the folder   ·   Esc: cancel"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.c2d395a1761cee6e]
+kind = "button"
+ctx = "SSH agent question"
+src = "Allow for this connection"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.c2dd4737d6f5c386]
 kind = "plain"
 src = "“{name}” isn't a valid folder name"
@@ -28775,6 +29011,11 @@ files = ["apps/desktop/src/sidebar_history.rs"]
 kind = "plain"
 src = "Previous prompt"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.c3cbc2979d0dddd3]
+kind = "safety"
+src = "This is your first connection to this host."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.c3ceceafe8fd6cec]
 kind = "plain"
@@ -29821,6 +30062,11 @@ ctx = "tab menu"
 src = "Unfold group"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.ca9d02a91eb2c27e]
+kind = "safety"
+src = "Sign a file for “{purpose}” with your key {key}."
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.caa1b42608ad96f2]
 kind = "plain"
 src = "Any program running as you can use any paired client. Agents together can reach everything granted below."
@@ -30510,6 +30756,11 @@ files = ["apps/desktop/src/replay_view.rs"]
 kind = "plain"
 src = "Certificates and desktops you agreed to"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.cf756549176d2c7b]
+kind = "plain"
+src = "refused: too many questions at once"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.cf8013fec9441858]
 kind = "plain"
@@ -32610,6 +32861,11 @@ kind = "plain"
 src = "The saved password is too long to send. Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.dd012c2fdfbf6809]
+kind = "plain"
+src = "Signatures in this connection: {n}"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.dd16f5b59a76e143]
 kind = "plain"
 src = "sends a probe when idle"
@@ -32938,6 +33194,11 @@ kind = "plain"
 src = "Left out, no password is saved for them: {names}"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.df654c5a32ec1c17]
+kind = "safety"
+src = "The system's ssh can't ask or choose keys, so this session won't connect. Turn on MyXterm's SSH engine below, or choose “Without asking” and not chosen keys."
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.df65cd4be2f64a13]
 kind = "plain"
 src = "date unknown"
@@ -33054,6 +33315,12 @@ kind = "plain"
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.e0135de3689fba2d]
+kind = "plain"
+ctx = "agent forwarding"
+src = "Ask before each use"
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.e0142c0dd4738496]
 kind = "plain"
@@ -33531,6 +33798,11 @@ kind = "button"
 src = "Cancel"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.e338a031f3a003b4]
+kind = "plain"
+src = "a host whose name is hidden in your known_hosts"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.e33b45c2ce6842ac]
 kind = "plain"
 src = "a quote in the command isn't closed"
@@ -33971,6 +34243,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Open folder"
 files = ["apps/desktop/src/recordings_view.rs"]
+
+[msg.e5fc98704d6d88a1]
+kind = "safety"
+src = "Sign in as {user} with your key {key}, on a host that you know, but whose name is hidden in your known_hosts."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.e5ff41b6f96dad50]
 kind = "safety"
@@ -36054,6 +36331,11 @@ kind = "safety"
 src = "Restore only a file you trust: a backup can hold commands and programs that MyXterm runs."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.f32431ee021e89ca]
+kind = "plain"
+src = "signature for {purpose}"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.f33a7ff4afe8ab41]
 kind = "plain"
 src = "Another server…"
@@ -36078,6 +36360,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "type the characters shown"
 files = ["apps/desktop/src/auth_card/authority.rs", "apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/cert_replace.rs", "apps/desktop/src/keys_view.rs"]
+
+[msg.f364dfdbd4442118]
+kind = "plain"
+src = "refused: MyXterm was locked"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.f36c6c9523e1f924]
 kind = "plain"
@@ -36309,11 +36596,6 @@ kind = "plain"
 ctx = "network tools"
 src = "Name or address"
 files = ["apps/desktop/src/nettools_speed.rs"]
-
-[msg.f4f921a9eed844e1]
-kind = "plain"
-src = """the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick "Built-in SSH engine""""
-files = ["apps/desktop/src/connect.rs"]
 
 [msg.f4fb3114f87862fe]
 kind = "plain"
@@ -36764,6 +37046,11 @@ kind = "plain"
 ctx = "keys to the remote desktop"
 src = "In full screen only"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f7b3a3677ad5a0b2]
+kind = "safety"
+src = "The signature would use SHA-1, which is no longer safe."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.f7bd9909da3a155a]
 kind = "plain"
@@ -37221,6 +37508,11 @@ files = ["apps/desktop/src/conn_details.rs"]
 kind = "plain"
 src = "key file can't contain control characters"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.facce873558ff528]
+kind = "plain"
+src = "refused: forwarding is off for this connection"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.fada4036b4303f73]
 kind = "plain"
@@ -37915,6 +38207,12 @@ files = ["apps/desktop/src/servers_parts.rs"]
 kind = "plain"
 src = "Couldn't change “{label}”: {e}"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.ff84b94a7e9e8292]
+kind = "button"
+ctx = "SSH agent question"
+src = "Allow once"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.ff855792c20017fa]
 kind = "plain"

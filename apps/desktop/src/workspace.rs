@@ -3358,11 +3358,15 @@ impl Workspace {
             // password"); everything else is asked in the terminal as before (VAULT-101).
             #[cfg_attr(not(unix), allow(unused_mut))]
             let mut cmd = target.command();
+            target
+                .system_agent(prod, &mut cmd)
+                .map_err(std::io::Error::other)?;
             #[cfg(unix)]
             let plan = crate::ssh_tab::system_sign_in(&mut target, sign_in_entry, prod, &mut cmd);
             #[cfg(not(unix))]
             let plan: Result<(), String> =
                 Err(tr!("Windows OpenSSH can't hand its password prompt to MyXterm").to_owned());
+            let args = cmd.args.clone();
             let view = TerminalView::open(cmd, Identity::Ssh(target), cx)?;
             match plan {
                 #[cfg(unix)]
@@ -3371,6 +3375,7 @@ impl Workspace {
                 Ok(()) => {}
                 // Said in the pane instead of a Remember box that would do nothing (BUG-020).
                 Err(why) => {
+                    view.update(cx, |v, cx| v.ask_system_agent(prod, args, cx));
                     if let Some(text) = crate::ssh_tab::unavailable_note(sign_in_entry, &why) {
                         view.update(cx, |v, cx| {
                             v.add_note(myxterm_sshterm::NoteLevel::Info, text, cx)

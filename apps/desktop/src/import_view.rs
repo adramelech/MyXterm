@@ -323,15 +323,42 @@ fn forwards_warning(preview: &myxterm_sessions::ImportPreview) -> Vec<String> {
     lines
 }
 
-/// The session with its folder, and every port it opens.
-fn forwards_row(e: &Entry) -> String {
+/// Sessions whose agent forwarding stays behind, named (AGENT_FORWARDING_R1 M11): whoever wants it switches it on there.
+fn agent_line(p: &PendingImport, preview: &myxterm_sessions::ImportPreview) -> Option<String> {
+    const NAMED: usize = 10;
+    let n = preview.agent.len();
+    let names: Vec<String> = (preview.agent.iter())
+        .take(NAMED)
+        .map(|&i| place_name(&p.entries[i]))
+        .collect();
+    let names = names.join(", ");
+    let names = match n.saturating_sub(NAMED) {
+        0 => names,
+        more => tr!("{names} and {more} more", names = names, more = more),
+    };
+    (n > 0).then(|| {
+        trn!(
+            n = n,
+            one = "Agent forwarding is off in {n} session that had it on: {names}. You can switch it on in the session.",
+            other = "Agent forwarding is off in {n} sessions that had it on: {names}. You can switch it on in each session.",
+            names = names
+        )
+    })
+}
+
+fn place_name(e: &Entry) -> String {
     let safe = myxterm_ssh::keys::display_safe;
     let name: Vec<String> = (e.folder.iter())
         .chain([&e.name])
         .map(|s| safe(s))
         .collect();
+    name.join("/")
+}
+
+/// The session with its folder, and every port it opens.
+fn forwards_row(e: &Entry) -> String {
     let rules: Vec<String> = e.ssh.forwards.iter().map(|r| r.label()).collect();
-    format!("{}: {}", name.join("/"), rules.join(", "))
+    format!("{}: {}", place_name(e), rules.join(", "))
 }
 
 /// The summary's lines, before anything is saved. `preview`: what the store would do with the entries.
@@ -444,6 +471,7 @@ pub(super) fn summary_lines(
     } else {
         tr!("No saved passwords were read.").to_string()
     });
+    lines.extend(agent_line(p, preview));
     // Last: a long list must not push the rest out of sight. The warning stands right above the sessions it is about.
     lines.extend(forwards_warning(preview).into_iter().rev());
     lines.extend(

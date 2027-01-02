@@ -776,6 +776,25 @@ impl Workspace {
         .detach();
     }
 
+    /// What ends, or is let go, when MyXterm locks, also at a start that begins locked. A new poller, and whatever could use
+    /// the person's keys or passwords without them, belongs here.
+    fn ends_with_the_lock(&mut self, cx: &mut Context<Self>) {
+        // SSH-017: a server gets nothing from the forwarded agent meanwhile.
+        myxterm_sshterm::agent_use::set_locked(true);
+        for t in &self.tabs {
+            if let Tab::Rdp(v) = t {
+                let v = v.downgrade();
+                // Not from inside an update of the desktop itself.
+                cx.defer(move |cx| {
+                    let _ = v.update(cx, |v, cx| v.let_go_for_lock(cx));
+                });
+            }
+        }
+        // Nobody sees figures now: no host is asked for them (MON-001, MON-002). The next picture after it goes on.
+        self.hide_monitor(cx);
+        self.hide_board(cx);
+    }
+
     fn lock_with(&mut self, why: Why, cx: &mut Context<Self>) {
         if !self.lock.core.lock(why) {
             return;
@@ -791,18 +810,7 @@ impl Workspace {
         // A row of Settings that waits for a key would take the next one, from behind the card.
         self.keys_stop(cx);
         self.drop_listen_stop(cx);
-        for t in &self.tabs {
-            if let Tab::Rdp(v) = t {
-                let v = v.downgrade();
-                // Not from inside an update of the desktop itself.
-                cx.defer(move |cx| {
-                    let _ = v.update(cx, |v, cx| v.let_go_for_lock(cx));
-                });
-            }
-        }
-        // Nobody sees figures now: no host is asked for them (MON-001, MON-002). The next picture after it goes on.
-        self.hide_monitor(cx);
-        self.hide_board(cx);
+        self.ends_with_the_lock(cx);
         self.lock_look_admin(cx);
         self.forget_notifications(cx);
         self.sync_windows(cx);
@@ -910,6 +918,7 @@ impl Workspace {
 
     fn lock_opened(&mut self, cx: &mut Context<Self>) {
         LOCKED.set(false);
+        myxterm_sshterm::agent_use::set_locked(false);
         if let Some(m) = &self.lock.marker {
             m.open(self.lock.held.take());
         }

@@ -130,7 +130,7 @@ impl SshTarget {
         let o = &mut t.options;
         o.remote_command = None;
         o.forwards.clear();
-        o.agent_forwarding = false;
+        o.no_agent_forwarding();
         o.x11 = false;
         o.x11_trusted = false;
         o.x11_own = None;
@@ -481,7 +481,9 @@ impl SshTarget {
             }
         }
         if o.agent_forwarding {
-            opt("ForwardAgent", "yes".into());
+            // It can't ask or choose keys, so what needs that never gets here ([`Self::system_agent`]); `no` is the backstop.
+            let on = !o.agent_needs_builtin();
+            opt("ForwardAgent", if on { "yes" } else { "no" }.into());
         }
         if let Some(s) = o.keepalive_secs {
             opt("ServerAliveInterval", s.to_string());
@@ -684,6 +686,16 @@ impl SshTarget {
             label: self.label(),
         })
     }
+}
+
+const NO_AGENT: &str = "ForwardAgent=no";
+
+/// `args` as they were before [`SshTarget::system_agent`] turned forwarding off.
+pub(crate) fn without_no_agent(mut args: Vec<String>) -> Vec<String> {
+    if args.first().is_some_and(|a| a == "-o") && args.get(1).is_some_and(|a| a == NO_AGENT) {
+        args.drain(..2);
+    }
+    args
 }
 
 /// OpenSSH's `ForkAfterAuthentication` (`ssh -f` from the config).
@@ -1584,19 +1596,10 @@ pub fn legacy_algorithms(l: &myxterm_sessions::SshLegacy) -> myxterm_ssh::Legacy
     }
 }
 
-/// Options of a saved session the built-in engine can't honour yet (refused, never silently dropped).
+/// Options of a saved session the built-in engine can't honour (refused, never silently dropped).
 pub fn builtin_unsupported(o: &SshOptions) -> Option<String> {
-    if crate::edition::STORE && o.agent_forwarding {
-        return Some(crate::edition::see_more(
-            crate::edition::agent_forwarding().into(),
-        ));
-    }
-    o.agent_forwarding.then(|| {
-        tr!(
-            "the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick \"Built-in SSH engine\""
-        )
-        .to_string()
-    })
+    (crate::edition::STORE && o.agent_forwarding)
+        .then(|| crate::edition::see_more(crate::edition::agent_forwarding().into()))
 }
 
 /// `~/` → the home directory, for key paths typed in the editor.
@@ -1656,6 +1659,58 @@ impl SshTarget {
 
     pub fn is_builtin(&self) -> bool {
         self.options.engine() == myxterm_sessions::Engine::Builtin
+    }
+
+    /// What a terminal's shell on the built-in engine forwards of the SSH agent (SSH-017). [`Self::builtin`] leaves it out,
+    /// because files, tunnels, runs, monitoring and AI agents start there as well: only `ssh_tab::shell_forwards` asks.
+    pub(crate) fn agent_wish(&self, prod: bool) -> Option<myxterm_sshterm::agent_use::AgentWish> {
+        use myxterm_sessions::{AgentKeys, AgentUse};
+        use myxterm_ssh::agent_forward::{rules::Mode, serve::Keys};
+        // In a container the shell is another one than the server's, which has the agent.
+        if crate::edition::STORE || self.files.is_some() || self.container.is_some() {
+            return None;
+        }
+        let f = self.options.agent_forward()?;
+        Some(myxterm_sshterm::agent_use::AgentWish {
+            mode: match f.how {
+                AgentUse::Ask => Mode::Ask,
+                AgentUse::Always => Mode::On,
+            },
+            keys: match f.keys {
+                AgentKeys::SignedIn => Keys::SignedIn,
+                AgentKeys::Only(k) => Keys::Only(k),
+                AgentKeys::All => Keys::All,
+            },
+            prod,
+        })
+    }
+
+    /// Before a terminal on the system's ssh starts: it hands the whole agent on without a word, so a session that wants
+    /// to be asked, or chose its keys, doesn't start there, and no production session does: there every use is asked for,
+    /// whatever the session says (review AGENT_FORWARDING_R2, R1). That holds for each connect, also for a session saved
+    /// before it was PROD. With its switch off, forwarding is off by name: a `Host *` line in the ssh config is no
+    /// decision about this host.
+    pub(crate) fn system_agent(&self, prod: bool, cmd: &mut Command) -> Result<(), String> {
+        if self.options.agent_needs_builtin() {
+            return Err(tr!(
+                safety,
+                "This session asks before the server may use a key of your SSH agent, or forwards chosen keys only. The system's ssh can't do either, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off, or let it forward without asking."
+            )
+            .into());
+        }
+        if prod && self.options.agent_forwarding {
+            return Err(tr!(
+                safety,
+                "This session is marked PROD and forwards your SSH agent. On PROD each use is asked for, and the system's ssh can't ask, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off."
+            )
+            .into());
+        }
+        if prod && !cmd.args.iter().any(|a| a == NO_AGENT) {
+            // Before `--` and the destination; ssh takes the first value it is given.
+            cmd.args
+                .splice(0..0, ["-o".to_string(), NO_AGENT.to_string()]);
+        }
+        Ok(())
     }
 
     /// The agent for this target, whose name in `~/.ssh/config` is `alias`. The jump hosts are asked with it too.
@@ -1799,6 +1854,84 @@ mod tests {
     }
 
     /// SFTP-110: files only is the same way to the same host, with nothing a terminal would do there.
+    /// SSH-017, review M8, M9 and S9.
+    #[test]
+    fn only_a_shell_forwards_the_agent() {
+        use myxterm_sessions::AgentUse;
+        use myxterm_ssh::agent_forward::{rules::Mode, serve::Keys};
+        let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
+        e.ssh.engine = Some(myxterm_sessions::Engine::System);
+        let on = |e: &Entry| {
+            let t = from_entry(e).unwrap();
+            let args = |prod| {
+                let mut cmd = t.command();
+                t.system_agent(prod, &mut cmd).map(|()| {
+                    let end = cmd.args.iter().position(|a| a == "--").unwrap();
+                    let set = |a: &&String| a.starts_with("ForwardAgent=");
+                    cmd.args[..end].iter().find(set).cloned()
+                })
+            };
+            (args(false), args(true))
+        };
+        let some = |s: &str| Ok(Some(s.to_string()));
+        assert_eq!(on(&e), (Ok(None), some("ForwardAgent=no")));
+        // A session of an earlier version goes on as it did.
+        e.ssh.agent_forwarding = true;
+        for how in [None, Some(AgentUse::Always)] {
+            e.ssh.agent_forwarding_use = how;
+            let (plain, prod) = on(&e);
+            assert_eq!(plain, some("ForwardAgent=yes"));
+            assert!(prod.is_err_and(|e| e.contains("marked PROD")), "{how:?}");
+        }
+        for careful in [
+            |e: &mut Entry| e.ssh.agent_forwarding_use = Some(AgentUse::Ask),
+            |e: &mut Entry| e.ssh.agent_forwarding_keys = vec!["SHA256:a".into()],
+        ] {
+            let mut e = e.clone();
+            careful(&mut e);
+            let (plain, prod) = on(&e);
+            assert!(plain.is_err() && prod.is_err());
+            let args = from_entry(&e).unwrap().command().args;
+            assert!(args.iter().any(|a| a == NO_AGENT));
+            assert!(!args.iter().any(|a| a == "ForwardAgent=yes"));
+        }
+
+        // The built-in engine: the wish is there for a shell, and no way to a connection carries it along.
+        let mut t = from_entry(&e).unwrap();
+        if crate::edition::STORE {
+            assert_eq!(t.agent_wish(false), None);
+            return;
+        }
+        let wish = t.agent_wish(true).expect("on");
+        assert_eq!((wish.mode, wish.keys), (Mode::On, Keys::SignedIn));
+        assert!(wish.prod);
+        assert_eq!(t.builtin(Some("me")).unwrap().agent_forward, None);
+        assert_eq!(t.for_files().agent_wish(false), None);
+        t.options.agent_forwarding_use = None;
+        assert_eq!(t.agent_wish(false).unwrap().mode, Mode::Ask);
+        let set = concat!(".agent_", "forward = ");
+        let mut dirs = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+        let mut found = Vec::new();
+        while let Some(d) = dirs.pop() {
+            for f in std::fs::read_dir(d).expect("src") {
+                let f = f.expect("entry").path();
+                if f.is_dir() {
+                    dirs.push(f);
+                } else if f.extension().is_some_and(|x| x == "rs") {
+                    let n = std::fs::read_to_string(&f)
+                        .expect("read")
+                        .matches(set)
+                        .count();
+                    found.extend(std::iter::repeat_n(f.clone(), n));
+                }
+            }
+        }
+        assert!(
+            matches!(&found[..], [f] if f.ends_with("ssh_tab.rs")),
+            "{found:?}"
+        );
+    }
+
     #[test]
     fn for_files_keeps_the_way_and_drops_the_terminal() {
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
@@ -2156,14 +2289,13 @@ mod tests {
         no_user.options.remote_command = Some("   ".into());
         assert_eq!(no_user.builtin(Some("me")).unwrap().command, None);
         no_user.options.agent_forwarding = true;
-        let e = no_user.builtin(Some("me")).unwrap_err();
-        let why = if crate::edition::STORE {
-            crate::edition::agent_forwarding()
+        let built = no_user.builtin(Some("me"));
+        if crate::edition::STORE {
+            let e = built.unwrap_err();
+            assert!(e.contains(crate::edition::agent_forwarding()), "{e}");
         } else {
-            "agent forwarding yet"
-        };
-        assert!(e.contains(why), "{e}");
-        assert!(!e.contains("remote command"), "{e}");
+            assert_eq!(built.unwrap().agent_forward, None);
+        }
         // X11 is supported by the built-in engine now (SSH-018).
         let mut x = parse("db.lab").expect("ok");
         x.options.x11 = true;

@@ -73,6 +73,8 @@ pub struct Target {
     pub x11: Option<X11Mode>,
     /// With [`Self::x11`]: MyXterm's own X server instead of one found on this computer. No fallback either way.
     pub x11_own: Option<crate::own_x::OwnX>,
+    /// Agent forwarding for this tab's shell (SSH-017); `None` = off. Never set for files, tunnels, runs and helpers.
+    pub agent_forward: Option<crate::agent_use::AgentWish>,
     /// Runs instead of the login shell, on the PTY (the session's remote command, issue #292); `None` = the shell.
     pub command: Option<String>,
     /// The session's legacy algorithms (#346). Applied to the target hop only, never to a jump host.
@@ -102,6 +104,7 @@ impl Target {
             proxy: None,
             x11: None,
             x11_own: None,
+            agent_forward: None,
             command: None,
             legacy: LegacyAlgorithms::default(),
             forwards: Vec::new(),

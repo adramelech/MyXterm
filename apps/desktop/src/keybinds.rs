@@ -257,6 +257,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("divider-up", "a-size-u", ["ctrl-cmd-up"], [], ResizePaneUp, TERMINAL),
         def!("divider-down", "a-size-d", ["ctrl-cmd-down"], [], ResizePaneDown, TERMINAL),
         def!("who-and-where", "a-who", [], [], ShowPaneIdentity),
+        def!("answer-ssh-agent", "a-agent", [], [], AnswerAgent),
         // Alt+[ and Alt+] only while the tab is split: else they are the program's (nano's matching bracket, #463).
         def!("next-pane", "a-next", ["cmd-]"], ["alt-]"], NextPane, "", Guard::OtherDefaults(SPLIT_TAB)),
         def!("previous-pane", "a-prev", ["cmd-["], ["alt-["], PrevPane, "", Guard::OtherDefaults(SPLIT_TAB)),

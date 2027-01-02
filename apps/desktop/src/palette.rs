@@ -1130,6 +1130,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             ),
             ShowPaneIdentity
         ),
+        // SSH-017: the card never takes the keyboard by itself.
+        p!(
+            "a-agent",
+            PANE,
+            "key",
+            tr!("Answer SSH agent question"),
+            AnswerAgent
+        ),
         c!("a-next", PANE, "chevron-right", tr!("Next pane"), NextPane),
         c!(
             "a-prev",

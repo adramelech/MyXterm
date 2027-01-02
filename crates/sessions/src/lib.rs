@@ -295,6 +295,15 @@ pub struct SshOptions {
     /// Agent forwarding (`ForwardAgent`): off by default, shown with a warning in the editor.
     #[serde(default, skip_serializing_if = "is_false")]
     pub agent_forwarding: bool,
+    /// With `agent_forwarding`: whether each use is asked about (SSH-017). `None` in files of earlier versions: the
+    /// built-in engine asks, the system's `ssh`, which can't, forwards as it always did. See
+    /// [`SshOptions::agent_forward`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_forwarding_use: Option<AgentUse>,
+    /// Which keys the server may see and use: fingerprints (`SHA256:…`), or [`ALL_AGENT_KEYS`] alone. Empty: the key that
+    /// signed in. The user's choice on this computer: never from an import, never synced or taken from a team.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub agent_forwarding_keys: Vec<String>,
     /// `ServerAliveInterval` in seconds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keepalive_secs: Option<u32>,
@@ -371,6 +380,102 @@ pub struct RootPassword {
     #[serde(default, skip_serializing_if = "is_false")]
     pub unsure: bool,
 }
+
+/// [`SshOptions::agent_forwarding_keys`]: every key of the agent.
+pub const ALL_AGENT_KEYS: &str = "all";
+
+/// How a server may use the forwarded agent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase", from = "String")]
+pub enum AgentUse {
+    /// A question in the pane before each use.
+    Ask,
+    Always,
+}
+
+impl From<String> for AgentUse {
+    /// What this version doesn't know is the careful one.
+    fn from(s: String) -> AgentUse {
+        match s.as_str() {
+            "always" => AgentUse::Always,
+            _ => AgentUse::Ask,
+        }
+    }
+}
+
+/// What a session forwards ([`SshOptions::agent_forward`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentForward {
+    pub how: AgentUse,
+    pub keys: AgentKeys,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AgentKeys {
+    /// The one that signed in.
+    SignedIn,
+    /// These fingerprints.
+    Only(Vec<String>),
+    All,
+}
+
+impl SshOptions {
+    /// Agent forwarding as the session says it; `None`: off.
+    pub fn agent_forward(&self) -> Option<AgentForward> {
+        self.agent_forwarding.then(|| AgentForward {
+            how: self.agent_forwarding_use.unwrap_or(AgentUse::Ask),
+            keys: match &self.agent_forwarding_keys[..] {
+                [] => AgentKeys::SignedIn,
+                [all] if all == ALL_AGENT_KEYS => AgentKeys::All,
+                some => AgentKeys::Only(some.to_vec()),
+            },
+        })
+    }
+
+    /// Whether the session asks for something the system's `ssh` can't do, which hands the whole agent on without a word:
+    /// it was saved with "Ask", or with chosen keys.
+    pub fn agent_needs_builtin(&self) -> bool {
+        self.agent_forwarding
+            && (self.agent_forwarding_use == Some(AgentUse::Ask)
+                || self
+                    .agent_forwarding_keys
+                    .iter()
+                    .any(|k| k != ALL_AGENT_KEYS))
+    }
+
+    /// Off, with everything that belongs to it.
+    pub fn no_agent_forwarding(&mut self) {
+        self.agent_forwarding = false;
+        self.agent_forwarding_use = None;
+        self.agent_forwarding_keys.clear();
+    }
+}
+
+/// The fingerprints of [`SshOptions::agent_forwarding_keys`] as typed, separated by spaces, commas or lines. `Err`: the
+/// word that is none, or `None` when there is no word at all.
+pub fn parse_agent_keys(text: &str) -> Result<Vec<String>, Option<String>> {
+    let mut keys: Vec<String> = Vec::new();
+    for k in text.split([' ', ',', ';', '\n', '\t']) {
+        if k.is_empty() || keys.iter().any(|have| have == k) {
+            continue;
+        }
+        let ok = (k.strip_prefix("SHA256:")).is_some_and(|h| {
+            h.len() == 43
+                && (h.bytes()).all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/'))
+        });
+        if !ok || keys.len() == MAX_AGENT_KEYS {
+            return Err(Some(k.chars().take(64).collect()));
+        }
+        keys.push(k.to_string());
+    }
+    if keys.is_empty() {
+        return Err(None);
+    }
+    Ok(keys)
+}
+
+/// Most keys one session may choose.
+const MAX_AGENT_KEYS: usize = 32;
 
 /// What the remote X programs may do in MyXterm's own X server ([`SshOptions::x11_own`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1977,6 +2082,8 @@ pub struct ImportPreview {
     pub forwards: Vec<usize>,
     /// New sessions whose port forwards the caller took out again, more than it can name.
     pub forwards_left_out: usize,
+    /// New sessions with agent forwarding in the file: it comes in switched off.
+    pub agent: Vec<usize>,
 }
 
 /// The saved-session store.
@@ -2344,6 +2451,8 @@ impl Store {
             // AUTO-107: which saved password may go to `su` or `sudo`, and at which host's key, is chosen here. A file could
             // name a credential of this computer beside a host whose account somebody else controls.
             let root = e.ssh.root_password.take().is_some();
+            // SSH-017: whether a server may use this person's keys is chosen here, too. The card names the sessions that had it on.
+            e.ssh.no_agent_forwarding();
             if e.id.is_empty() {
                 e.id = new_id();
             }
@@ -2391,6 +2500,9 @@ impl Store {
             out.counts.added += 1;
             if !e.ssh.forwards.is_empty() {
                 out.forwards.push(i);
+            }
+            if e.ssh.agent_forwarding {
+                out.agent.push(i);
             }
             if !e.folder.is_empty() {
                 folders.insert(e.folder.clone());
@@ -4834,6 +4946,51 @@ folder = "2026/december"
         assert_eq!(back.x11_mode(), X11Forward::Trusted);
         o.set_x11_mode(X11Forward::Off);
         assert!(o.is_default());
+    }
+
+    /// SSH-017: files of earlier versions ask in the built-in engine and go on with the system's ssh; the word "ask", or
+    /// chosen keys, only the built-in engine can keep.
+    #[test]
+    fn agent_forwarding_asks_unless_it_says_always() {
+        let read = |t: &str| toml::from_str::<SshOptions>(t).unwrap();
+        assert_eq!(SshOptions::default().agent_forward(), None);
+        assert_eq!(
+            read("agent_forwarding_use = \"always\"").agent_forward(),
+            None
+        );
+        let old = read("agent_forwarding = true");
+        assert_eq!(
+            old.agent_forward(),
+            Some(AgentForward {
+                how: AgentUse::Ask,
+                keys: AgentKeys::SignedIn
+            })
+        );
+        assert!(!old.agent_needs_builtin());
+        assert_eq!(toml::to_string(&old).unwrap(), "agent_forwarding = true\n");
+        for word in ["ask", "sometimes", ""] {
+            let o = read(&format!(
+                "agent_forwarding = true\nagent_forwarding_use = \"{word}\""
+            ));
+            assert_eq!(o.agent_forward().unwrap().how, AgentUse::Ask, "{word:?}");
+            assert!(o.agent_needs_builtin());
+            assert!(
+                toml::to_string(&o)
+                    .unwrap()
+                    .contains("agent_forwarding_use = \"ask\"")
+            );
+        }
+        let mut o = read(
+            "agent_forwarding = true\nagent_forwarding_use = \"always\"\nagent_forwarding_keys = [\"all\"]",
+        );
+        let f = o.agent_forward().unwrap();
+        assert_eq!((f.how, f.keys), (AgentUse::Always, AgentKeys::All));
+        assert!(!o.agent_needs_builtin());
+        o.agent_forwarding_keys = vec!["SHA256:a".into(), ALL_AGENT_KEYS.into()];
+        assert!(matches!(o.agent_forward().unwrap().keys, AgentKeys::Only(k) if k.len() == 2));
+        assert!(o.agent_needs_builtin());
+        o.no_agent_forwarding();
+        assert_eq!(o, SshOptions::default());
     }
 
     /// SSH-018: our own X server is off by default, written only when chosen, and never comes in with an import.

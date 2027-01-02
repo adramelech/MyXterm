@@ -27,7 +27,7 @@
 
 use crate::broker::{Ask, Card, Note, NoteLevel, RememberOffer, Reply, Request, SignIn, Vault};
 use crate::sole::{Doubt, Place, Process, Socket, Sole, Turn};
-use myxterm_spawn_lock::SpawnAlone as _;
+use crate::ssh_says::run_bounded;
 use myxterm_ssh::{Answer, HopLabel, Secret};
 use myxterm_vault::Destination;
 use myxterm_vault::askpass::{self, Accepted, Canceller, Expected, Incoming, Listener};
@@ -95,6 +95,8 @@ pub struct Resolved {
     /// `PreferredAuthentications` has a method after "password" that can sign in without a question (a key, Kerberos,
     /// the computer itself). ssh then may go on to it after a wrong password without asking again.
     pub silent_after: bool,
+    /// The agent is forwarded: by this session, or by the person's own ssh config.
+    pub agent: bool,
 }
 
 /// The two questions put to OpenSSH; a trait so tests can answer them.
@@ -123,28 +125,6 @@ pub struct OpenSsh {
     pub destination: String,
 }
 
-fn run_bounded(cmd: &mut std::process::Command, limit: Duration) -> Option<std::process::Output> {
-    use std::process::Stdio;
-    let mut child = cmd
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn_alone()
-        .ok()?;
-    let end = Instant::now() + limit;
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => return child.wait_with_output().ok(),
-            Ok(None) if Instant::now() < end => std::thread::sleep(Duration::from_millis(15)),
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return None;
-            }
-        }
-    }
-}
-
 /// Parses `ssh -G` output into [`Resolved`] (`known` answers whether known_hosts has a key for `(name, port)`).
 pub fn parse_resolved(
     text: &str,
@@ -156,6 +136,7 @@ pub fn parse_resolved(
     let mut strict = false;
     let mut alias = None;
     let mut control_path = None;
+    let mut agent = false;
     let mut files: Vec<PathBuf> = Vec::new();
     // OpenSSH's own values. "password" is the last of its methods, so nothing comes after it without the setting.
     let mut preferred: Option<String> = None;
@@ -169,6 +150,7 @@ pub fn parse_resolved(
             "hostname" => host = Some(v.to_string()),
             "port" => port = v.parse().map_err(|_| "ssh -G: bad port")?,
             "stricthostkeychecking" => strict = matches!(v, "true" | "yes" | "ask"),
+            "forwardagent" => agent = crate::ssh_says::agent_line(v),
             "hostkeyalias" => alias = Some(v.to_string()),
             "preferredauthentications" => preferred = Some(v.to_ascii_lowercase()),
             "pubkeyauthentication" => keys = !matches!(v, "no" | "false"),
@@ -218,6 +200,7 @@ pub fn parse_resolved(
         known_keys,
         control_path,
         silent_after,
+        agent,
     })
 }
 
@@ -565,6 +548,9 @@ impl Core {
             Ok(r) => {
                 if let (Some(place), Some(path)) = (&self.at.place, &r.control_path) {
                     place.socket_is(Some(path));
+                }
+                if r.agent {
+                    let _ = self.tx.try_send(Request::AgentBySystem);
                 }
                 self.resolved = Some(r);
             }
@@ -1351,6 +1337,7 @@ mod tests {
             prompt_host: "db1.lab".into(),
             control_path: None,
             silent_after: false,
+            agent: false,
         }
     }
 
@@ -2133,6 +2120,7 @@ mod tests {
                 prompt_host: "db1.lab.example".into(),
                 control_path: None,
                 silent_after: false,
+                agent: false,
             }
         );
         // ControlPath: used only when fully expanded and absolute.
@@ -2160,6 +2148,15 @@ mod tests {
         assert!(!r.strict && !r.host_key_known, "alias is looked up");
         assert_eq!(r.prompt_host, "other", "the prompt names the alias");
         assert!(parse_resolved("port 22\n", |_, _, _| 1).is_err());
+        // SSH-017: the strip says it, also when only a `Host *` of the ssh config forwards.
+        for (line, on) in [
+            ("forwardagent no", false),
+            ("forwardagent yes", true),
+            ("forwardagent /run/a.sock", true),
+        ] {
+            let r = parse_resolved(&format!("user a\nhostname h\n{line}\n"), |_, _, _| 0);
+            assert_eq!(r.expect("parsed").agent, on, "{line}");
+        }
     }
 
     /// F-PERF-7: OpenSSH is asked less and less often while an outcome is pending.
@@ -2189,6 +2186,7 @@ mod tests {
             fn resolve(&self) -> Result<Resolved, String> {
                 Ok(Resolved {
                     control_path: Some(self.0.clone()),
+                    agent: false,
                     ..resolved(true)
                 })
             }
@@ -2226,6 +2224,7 @@ mod tests {
             fn resolve(&self) -> Result<Resolved, String> {
                 Ok(Resolved {
                     control_path: self.path.clone(),
+                    agent: false,
                     ..resolved(true)
                 })
             }

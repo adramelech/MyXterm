@@ -11,6 +11,7 @@
 //! failing SFTP channel closes only itself: the shell channel and the transport keep running (the pump design of
 //! `myxterm_ssh::channel`).
 
+use crate::agent_use::AgentUse;
 use crate::broker::UiBroker;
 use crate::replaced::Withheld;
 use myxterm_files::root::{AskSudo, Press, RootLogin, SudoQuestion};
@@ -40,6 +41,8 @@ enum State {
         broker: Option<Arc<UiBroker>>,
         /// This tab's record of its connection (SSH-002): the Files panel's SFTP is a step in it.
         timeline: Recorder,
+        /// The connection's forwarded agent (SSH-017), the same in every tab that shares it.
+        agent: Option<Arc<AgentUse>>,
     },
     /// Will never be up again (sign-in failed or cancelled, shell ended, tab closed).
     Ended(String),
@@ -89,6 +92,7 @@ pub struct SharedConnection {
     pub(crate) rt: Handle,
     pub(crate) shells: Arc<AtomicUsize>,
     pub(crate) withheld: Withheld,
+    pub(crate) agent: Option<Arc<AgentUse>>,
 }
 
 impl SharedConnection {
@@ -114,11 +118,13 @@ impl EngineLink {
             Withheld::No,
             None,
             Recorder::off(),
+            None,
         );
     }
 
     /// [`EngineLink::set_up`] with the connection's shell count (shared by every tab on the connection) and whether the
     /// session's own acts were withheld on it. `timeline` is this tab's record.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn set_up_counted(
         &self,
         conn: &Arc<Connection>,
@@ -127,6 +133,7 @@ impl EngineLink {
         withheld: Withheld,
         broker: Option<Arc<UiBroker>>,
         timeline: Recorder,
+        agent: Option<Arc<AgentUse>>,
     ) {
         self.state.send_replace(State::Up {
             conn: Arc::downgrade(conn),
@@ -135,6 +142,7 @@ impl EngineLink {
             withheld,
             broker,
             timeline,
+            agent,
         });
     }
 
@@ -195,6 +203,7 @@ impl EngineLink {
                 rt,
                 shells,
                 withheld,
+                agent,
                 ..
             } => {
                 let conn = conn.upgrade().filter(|c| !c.is_closed())?;
@@ -203,6 +212,7 @@ impl EngineLink {
                     rt: rt.clone(),
                     shells: shells.clone(),
                     withheld: *withheld,
+                    agent: agent.clone(),
                 })
             }
             _ => None,

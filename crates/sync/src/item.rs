@@ -65,6 +65,9 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.x11_trusted", Col::On),
     ("ssh.x11_own", Col::Local),
     ("ssh.agent_forwarding", Col::On),
+    // Beside it, never by itself: "always" where it was "ask" is a question on the other computer, too.
+    ("ssh.agent_forwarding_use", Col::On),
+    ("ssh.agent_forwarding_keys", Col::Local),
     ("ssh.keepalive_secs", Col::Free),
     ("ssh.connect_timeout_secs", Col::Free),
     ("ssh.remote_command", Col::Local),

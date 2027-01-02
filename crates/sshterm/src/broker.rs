@@ -873,6 +873,12 @@ pub enum Request {
     /// Nobody waits for the card with this broker's last sudo question any more ([`Ask::Sudo`]: sudo gave up, or Files
     /// was closed): a card that isn't live leaves the pane.
     CardGone,
+    /// The server wants to use a key of the forwarded agent (SSH-017). Beside the terminal: it takes no keyboard.
+    Agent(crate::agent_use::AgentCard),
+    /// The plate or the list of uses changed, or a question nobody waits for any more has to go.
+    AgentChanged(crate::agent_use::AgentSeat),
+    /// The system's ssh forwards the whole agent, for this session or by the person's own ssh config (`ssh -G`).
+    AgentBySystem,
     Connected(Connected),
     Failed(Failure),
     /// The tab's port forwards and their states (issue #335), whole list each time something changes.
@@ -1207,6 +1213,15 @@ impl UiBroker {
     /// The attempt that starts now is written into `rec`.
     pub(crate) fn timeline(&self, rec: &myxterm_ssh::timeline::Recorder) {
         self.send(Request::Timeline(rec.clone()));
+    }
+
+    /// Shows the question in this pane; `false`: the pane is gone.
+    pub(crate) async fn agent_card(&self, card: crate::agent_use::AgentCard) -> bool {
+        self.tx.send(Request::Agent(card)).await.is_ok()
+    }
+
+    pub(crate) fn agent_changed(&self, seat: crate::agent_use::AgentSeat) {
+        self.send(Request::AgentChanged(seat));
     }
 
     /// The tab's forwards changed state (issue #335).
@@ -3115,6 +3130,13 @@ impl Broker for UiBroker {
                 NoteLevel::Warn,
                 format!(
                     "{} presented a certificate that doesn't count: {why}. Its key is the recorded one, so the connection goes on.",
+                    hop.host
+                ),
+            ),
+            Notice::AgentChannelRefused => self.note(
+                NoteLevel::Info,
+                format!(
+                    "{} asked for the keys in your SSH agent and was refused: agent forwarding is off in this session.",
                     hop.host
                 ),
             ),

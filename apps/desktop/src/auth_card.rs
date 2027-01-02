@@ -186,6 +186,13 @@ impl KeyGuard {
     }
 }
 
+/// The pane's seat at the agent, whether the system's ssh forwards it, and a question.
+pub(crate) type AgentNews = (
+    Option<myxterm_sshterm::agent_use::AgentSeat>,
+    bool,
+    Option<myxterm_sshterm::agent_use::AgentCard>,
+);
+
 pub enum AuthEvent {
     /// Attention or connection state changed (tab badge, identity strip).
     Changed,
@@ -401,6 +408,7 @@ pub struct AuthPane {
     needs_user: Option<myxterm_ssh::PromptKindTag>,
     /// System OpenSSH: OpenSSH confirmed the sign-in ([`Request::SignedIn`]).
     signed_in: bool,
+    agent: AgentNews,
     /// A card was shown in this connection attempt (BUG-083: keys typed before the shell opened are then never sent).
     card_seen: bool,
     /// A key was pressed in this pane since this connection attempt began: it may have been meant for the shell, so no
@@ -489,6 +497,7 @@ impl AuthPane {
             stop: replace::Stop::new(cx),
             needs_user: None,
             signed_in: false,
+            agent: Default::default(),
             card_seen: false,
             key_pressed: false,
             answered: None,
@@ -516,6 +525,12 @@ impl AuthPane {
     pub fn inline(mut self) -> AuthPane {
         self.inline = true;
         self
+    }
+
+    /// What the terminal hasn't taken yet of the forwarded agent (SSH-017). Its card isn't one of the sign-in's: the shell
+    /// goes on beside it.
+    pub(crate) fn take_agent(&mut self) -> AgentNews {
+        std::mem::take(&mut self.agent)
     }
 
     /// The host-key hard stop is shown (changed, revoked, unverifiable, unsupported).
@@ -563,6 +578,9 @@ impl AuthPane {
             Request::SignedIn => self.signed_in = true,
             Request::NeedsUser(tag) => self.needs_user = Some(tag),
             Request::Forwards(f) => self.forwards = Some(f),
+            Request::Agent(card) => self.agent.2 = Some(card),
+            Request::AgentChanged(seat) => self.agent.0 = Some(seat),
+            Request::AgentBySystem => self.agent.1 = true,
             Request::Remembered {
                 session,
                 made_for,

@@ -3,6 +3,7 @@
 //! (DES-004). It adds a live, copyable preview of the equivalent OpenSSH command and field-level validation.
 //! Nothing here stores a secret: credentials come from the vault (VAULT-001), never from this form.
 
+mod agent;
 mod code;
 mod from_folder;
 mod gateway;
@@ -217,6 +218,8 @@ enum Field {
     Key,
     Certificate,
     RemoteCmd,
+    /// SSH-017: fingerprints of the keys that may be forwarded.
+    AgentKeys,
     /// SSH-103: variables sent to the server.
     SendEnv,
     Keepalive,
@@ -257,6 +260,9 @@ enum Group {
     /// SSH: a terminal, or files only (SFTP-110).
     OpenAs,
     Become,
+    /// SSH-017: how the agent is forwarded, and which of its keys.
+    AgentHow,
+    AgentKeys,
     KeepAlive,
     /// VNC: the picture's exactness (issue #422) and the clipboard (PROTO-114).
     VncPicture,
@@ -306,6 +312,8 @@ impl Group {
             Group::OpenIn => "g-open-in",
             Group::OpenAs => "g-open-as",
             Group::Become => "g-become",
+            Group::AgentHow => "g-agent-how",
+            Group::AgentKeys => "g-agent-keys",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
             Group::VncPicture => "g-vnc-picture",
@@ -535,6 +543,8 @@ struct Shape {
     code: code::CodeShape,
     x11: bool,
     agent: bool,
+    /// Its keys are chosen: the field for them shows.
+    agent_keys: bool,
     own_x: OwnXShape,
     builtin: bool,
     root: root_choice::RootShape,
@@ -623,6 +633,7 @@ fn order_in(store: bool, s: &Shape) -> Vec<Stop> {
         Stop::Check(Check::Engine) => !store,
         Stop::Check(Check::X11) => !store || s.x11,
         Stop::Check(Check::Agent) => !store || s.agent,
+        Stop::Group(Group::AgentHow | Group::AgentKeys) | Stop::Field(Field::AgentKeys) => !store,
         _ => true,
     });
     o
@@ -853,6 +864,12 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                             B::X11FullYes.into(),
                             B::X11FullNo.into(),
                         ]),
+                    }
+                }
+                if s.agent {
+                    o.extend([Stop::from(G::AgentHow), G::AgentKeys.into()]);
+                    if s.agent_keys {
+                        o.push(F::AgentKeys.into());
                     }
                 }
                 o.extend([
@@ -1257,6 +1274,7 @@ pub struct SessionEditor {
     key: Entity<TextInput>,
     /// SSH: the user certificate (SSH-006).
     certificate: Entity<TextInput>,
+    agent_keys: Entity<TextInput>,
     remote_cmd: Entity<TextInput>,
     send_env: Entity<TextInput>,
     keepalive: Entity<TextInput>,
@@ -1409,7 +1427,7 @@ pub struct SessionEditor {
     own_x_offered: bool,
     /// Update checks run by themselves: they bring the notice that switches a flawed X server off.
     update_checks: bool,
-    agent: bool,
+    agent: agent::AgentForm,
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
     ask_sign_in: bool,
@@ -1523,7 +1541,7 @@ fn engine_hint(e: Engine) -> &'static str {
     match e {
         Engine::Builtin => {
             tr!(
-                "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
+                "Sign-in in the tab, stored passwords, and Files over the same connection. Of ~/.ssh/config it uses only IdentityAgent."
             )
         }
         Engine::System if cfg!(windows) => {
@@ -1768,9 +1786,7 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
             kind_name(new.kind)
         ));
     }
-    if new.ssh.agent_forwarding && !old.ssh.agent_forwarding {
-        out.push("agent forwarding: off → on".into()); // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
-    }
+    out.extend(agent::widened(&old.ssh, &new.ssh));
     // #346: allowing weaker algorithms on PROD is confirmed like any other widening.
     let added: Vec<&str> = legacy_labels(&new.ssh.legacy)
         .into_iter()
@@ -1905,6 +1921,13 @@ impl SessionEditor {
             opt(&e.ssh.certificate_file),
             true,
             1024,
+            cx,
+        );
+        let agent_keys = field(
+            "SHA256:…", // l10n: not-ui a fingerprint
+            &agent::keys_text(&e.ssh),
+            true,
+            2048,
             cx,
         );
         let remote_cmd = field(
@@ -2301,7 +2324,7 @@ impl SessionEditor {
             root: root_choice::RootChoice::of(entry),
             update_checks: true,
             own_x_offered: crate::own_x::offered(base.ssh.x11_own.is_some()),
-            agent: base.ssh.agent_forwarding,
+            agent: agent::AgentForm::of(&base.ssh),
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
             files_only: base.ssh.files_only,
@@ -2335,6 +2358,7 @@ impl SessionEditor {
             url,
             key,
             certificate,
+            agent_keys,
             remote_cmd,
             send_env,
             keepalive,
@@ -3037,12 +3061,13 @@ impl SessionEditor {
                 // Kept while our own X server is on, which doesn't look at it: the session may be synced to a computer
                 // that uses another X server with this answer.
                 e.ssh.x11_trusted = self.x11 && self.x11_trusted;
-                e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
                 e.ssh.files_only = self.files_only;
                 e.ssh.no_monitor = self.no_monitor;
                 e.ssh.choose_engine(self.engine);
+                let keys = self.text(&self.agent_keys, cx);
+                self.agent.build(&mut e.ssh, self.engine, &keys)?;
                 e.ssh.legacy = self.legacy;
                 e.files_auto = self.files_auto;
                 e.ssh.certificate_file = none_if_empty(self.text(&self.certificate, cx));
@@ -3459,7 +3484,8 @@ impl SessionEditor {
                 && self.engine == Engine::System,
             code: self.code_shape(cx),
             x11: self.x11,
-            agent: self.agent,
+            agent: self.agent.on,
+            agent_keys: self.agent.chosen(),
             own_x: match self.x11_own {
                 _ if !self.own_x_offered || !self.own_x_fits() => OwnXShape::NotOffered,
                 None => OwnXShape::Off,
@@ -3714,6 +3740,7 @@ impl SessionEditor {
             Field::EnvCustom => &self.env_text,
             Field::Key => &self.key,
             Field::Certificate => &self.certificate,
+            Field::AgentKeys => &self.agent_keys,
             Field::RemoteCmd => &self.remote_cmd,
             Field::SendEnv => &self.send_env,
             Field::Keepalive => &self.keepalive,
@@ -4550,14 +4577,9 @@ impl SessionEditor {
                         .when(!crate::edition::STORE || self.x11, |d| {
                             d.child(self.checkbox(Check::X11, self.x11, tr!("X11 forwarding"), None, |t| t.x11 = !t.x11, cx))
                         })
-                        .when(!crate::edition::STORE || self.agent, |d| d.child(self.checkbox(
-                            Check::Agent,
-                            self.agent,
-                            tr!("Agent forwarding"),
-                            Some(tr!("the remote host can use your keys while connected")),
-                            |t| t.agent = !t.agent,
-                            cx,
-                        )))
+                        .when(!crate::edition::STORE || self.agent.on, |d| {
+                            d.child(self.agent_switch(cx))
+                        })
                         .child(self.checkbox(
                             Check::NoAutoReconnect,
                             self.no_auto_reconnect,
@@ -4568,6 +4590,9 @@ impl SessionEditor {
                         )),
                 )
                 .when(self.x11, |d| d.child(self.x11_group(cx)))
+                .when(self.agent.on && !crate::edition::STORE, |d| {
+                    d.child(self.agent_group(cx))
+                })
                 .when(!crate::edition::STORE, |d| d.child(
                     div()
                         .pl(px(162.0))
@@ -8678,6 +8703,7 @@ mod tests {
             code: (false, false, false, false),
             x11: false,
             agent: false,
+            agent_keys: false,
             own_x: OwnXShape::NotOffered,
             builtin: true,
             root: Default::default(),
@@ -9163,6 +9189,8 @@ mod tests {
                             code: (bit(3), bit(4), bit(5), bit(6)),
                             x11: bit(5),
                             agent: bit(6),
+                            // Only the Advanced page of SSH reads it; raw_log is not on that page.
+                            agent_keys: bit(9),
                             own_x: [
                                 OwnXShape::NotOffered,
                                 OwnXShape::Off,
@@ -9265,6 +9293,7 @@ mod tests {
             F::EnvCustom,
             F::Key,
             F::Certificate,
+            F::AgentKeys,
             F::RemoteCmd,
             F::SendEnv,
             F::Keepalive,
@@ -9308,6 +9337,8 @@ mod tests {
                 G::OpenIn,
                 G::OpenAs,
                 G::Become,
+                G::AgentHow,
+                G::AgentKeys,
                 G::KeepAlive,
                 G::VncPicture,
                 G::VncClipboard,
@@ -9460,9 +9491,11 @@ mod tests {
         assert_eq!(x(&s, true), [true, false, false]);
         s.agent = true;
         assert_eq!(x(&s, true), [true, true, false]);
-        // Everything else stays where it was.
+        // Everything else stays where it was. Which keys, and whether to ask, isn't there: this edition forwards none.
         let mut all = order_in(false, &s);
-        all.retain(|s| *s != Stop::Check(Check::Engine));
+        let agent = [Stop::from(Group::AgentHow), Group::AgentKeys.into()];
+        assert!(agent.iter().all(|s| all.contains(s)));
+        all.retain(|s| *s != Stop::Check(Check::Engine) && !agent.contains(s));
         assert_eq!(order_in(true, &s), all);
     }
 

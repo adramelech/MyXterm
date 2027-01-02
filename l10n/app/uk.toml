@@ -352,6 +352,11 @@ src = "Read passwords"
 tgt = "Прочитати паролі"
 draft = "machine"
 
+[msg.02ac69a8263b107b]
+src = "An AI agent is working on this host, so it may be the one who asks."
+tgt = "На цьому хості працює ШІ-агент, тож запит може надходити від нього."
+draft = "machine"
+
 [msg.02babfa2881ee1dd]
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
 tgt = "#000000 #BB0000 #00BB00 … (16 кольорів, потім текст, тло, курсор)"
@@ -1010,6 +1015,11 @@ src = "PROD over FTP: delete one folder at a time, without other items marked."
 tgt = "PROD через FTP: видаляйте по одній папці, не позначаючи інших елементів."
 draft = "machine"
 
+[msg.0673f596c84bc1cd]
+src = "refused: a key that isn't forwarded"
+tgt = "відхилено: цей ключ не переспрямовується"
+draft = "machine"
+
 [msg.067cf560ace2f4f4]
 src = "SSH agent (off)"
 tgt = "SSH-агент (вимкнено)"
@@ -1156,6 +1166,11 @@ draft = "machine"
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "NLA бажано"
+draft = "machine"
+
+[msg.0756412e56f0dfe0]
+src = "Sign in as {user} with your key {key}, on a host that MyXterm doesn't know ({host})."
+tgt = "Вхід як {user} з вашим ключем {key} на хост, якого MyXterm не знає ({host})."
 draft = "machine"
 
 [msg.0776094de8773d13]
@@ -2743,6 +2758,11 @@ src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer,
 tgt = "У вкладці не більше {max} панелей; вибрано {k}. Виберіть не більше {max} або скористайтеся «Відкрити вибрані»."
 draft = "machine"
 
+[msg.12bdeaf863cfea14]
+src = "Allow it only if you have just started this yourself. A server that was taken over can ask like this too."
+tgt = "Дозволяйте, лише якщо ви самі щойно це запустили. Зламаний сервер може запитати так само."
+draft = "machine"
+
 [msg.12be72e942261ec2]
 src = "Import passwords"
 tgt = "Імпорт паролів"
@@ -2942,6 +2962,11 @@ draft = "machine"
 [msg.1430564d0b013161]
 src = "Show in the file manager"
 tgt = "Показати у файловому менеджері"
+draft = "machine"
+
+[msg.1455b31634a82017]
+src = "This session asks before the server may use a key of your SSH agent, or forwards chosen keys only. The system's ssh can't do either, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off, or let it forward without asking."
+tgt = "Цей сеанс питає, перш ніж сервер зможе використати ключ вашого агента SSH, або переспрямовує лише вибрані ключі. Системний ssh не вміє ні того, ні іншого, тому підключення не було. У розширених налаштуваннях сеансу ввімкніть рушій SSH MyXterm, або вимкніть переспрямування агента, або дозвольте переспрямування без запитань."
 draft = "machine"
 
 [msg.14616d086abc42e0]
@@ -4039,6 +4064,11 @@ src = "{name} got a second connection: it was in the tab on screen."
 tgt = "{name} отримав друге підключення: він був у вкладці на екрані."
 draft = "machine"
 
+[msg.1baccb187183a54c]
+src = "You see each use and where it goes. A server that has been taken over can wait for the moment when you expect a question."
+tgt = "Ви бачите кожне використання й куди воно веде. Зламаний сервер може дочекатися моменту, коли ви очікуєте запитання."
+draft = "machine"
+
 [msg.1bc547d51f6ef069]
 src = "FTP (unencrypted)"
 tgt = "FTP (без шифрування)"
@@ -4256,6 +4286,11 @@ draft = "machine"
 [msg.1cea1ea6f60e07a2]
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 tgt = "Пароль надсилається лише на цей комп’ютер, усередині автентифікації на рівні мережі, після перевірки його сертифіката."
+draft = "machine"
+
+[msg.1cec94531b6ad55b]
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same. To only pass through this server, use a jump host."
+tgt = "Поки ви підключені, сервер може користуватися ключами вашого агента SSH: входити на інші комп’ютери від вашого імені, підписувати коміти git. Скопіювати їх він не може. Те саме може будь-хто, хто там root. Щоб лише пройти через цей сервер, використовуйте jump-хост."
 draft = "machine"
 
 [msg.1cedf58a2a660fc0]
@@ -4531,6 +4566,11 @@ draft = "machine"
 [msg.1eaa4889ad3668fe]
 src = "“{name}” was removed."
 tgt = "«{name}» прибрано зі списку."
+draft = "machine"
+
+[msg.1eb03e7954123edc]
+src = "Sign-in in the tab, stored passwords, and Files over the same connection. Of ~/.ssh/config it uses only IdentityAgent."
+tgt = "Вхід у вкладці, збережені паролі та «Файли» через те саме підключення. З ~/.ssh/config використовується лише IdentityAgent."
 draft = "machine"
 
 [msg.1ebb2c2a43d3c341]
@@ -5784,6 +5824,11 @@ src = "New passphrase…"
 tgt = "Нова парольна фраза…"
 draft = "machine"
 
+[msg.267b6320850d0fcb]
+src = "sign in as {user} on {host}"
+tgt = "вхід як {user}: {host}"
+draft = "machine"
+
 [msg.2689f4cac126f7c2]
 ctx = "empty folder"
 src = "Show hidden files"
@@ -6439,6 +6484,12 @@ draft = "machine"
 ctx = "session details"
 src = "Sessions"
 tgt = "Сеанси"
+draft = "machine"
+
+[msg.2ae35ee004e3ed7d]
+ctx = "agent forwarding"
+src = "Chosen keys"
+tgt = "Вибрані ключі"
 draft = "machine"
 
 [msg.2ae535c54080a81d]
@@ -8065,6 +8116,11 @@ src = "Network, last 3 hours"
 tgt = "Мережа, останні 3 години"
 draft = "machine"
 
+[msg.3604e69d57f2b9b9]
+src = "a host the request doesn't name"
+tgt = "хост, не названий у запиті"
+draft = "machine"
+
 [msg.36148af993928675]
 src = "Copy lines for zsh"
 tgt = "Копіювати рядки для zsh"
@@ -8382,6 +8438,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Add grant…"
 tgt = "Додати дозвіл…"
+draft = "machine"
+
+[msg.3875575ff89e6629]
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same."
+tgt = "Поки ви підключені, сервер може користуватися ключами вашого агента SSH: входити на інші комп’ютери від вашого імені, підписувати коміти git. Скопіювати їх він не може. Те саме може будь-хто, хто там root."
 draft = "machine"
 
 [msg.3877ebcfbfe42519]
@@ -8826,6 +8887,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
 tgt = "дзвінок, сигнал, писк, звук, шум, без звуку, тихо, візуальний сигнал, спалах, BEL, сповіщення"
+draft = "machine"
+
+[msg.3b95b15c59a5c036]
+ctx = "SSH agent question"
+src = "Allow for 10 minutes"
+tgt = "Дозволити на 10 хвилин"
 draft = "machine"
 
 [msg.3ba5d7839fe0e1e4]
@@ -9403,6 +9470,12 @@ draft = "machine"
 [msg.3f6104a7b25bc5ba]
 src = "a file"
 tgt = "файл"
+draft = "machine"
+
+[msg.3f6469a4e73932e6]
+ctx = "agent forwarding"
+src = "Without asking"
+tgt = "Без запитань"
 draft = "machine"
 
 [msg.3f68cca7ce6a4df9]
@@ -10118,6 +10191,11 @@ src_other = "{n} new sessions came at once."
 tgt_one = "Одразу надійшов {n} новий сеанс."
 tgt_few = "Одразу надійшли {n} нові сеанси."
 tgt_many = "Одразу надійшло {n} нових сеансів."
+draft = "machine"
+
+[msg.43a9833f9a26e1a6]
+src = "The system's ssh can't ask or choose keys: it forwards all of them. With MyXterm's SSH engine you can be asked."
+tgt = "Системний ssh не вміє питати й вибирати ключі: він переспрямовує всі. З рушієм SSH MyXterm вас можуть питати."
 draft = "machine"
 
 [msg.43bef8fa9d0cf863]
@@ -10916,6 +10994,12 @@ src = "Opens in the system VNC app until Settings > Remote desktop > VNC client 
 tgt = "Відкривається в системному застосунку VNC, доки в розділі Налаштування > Віддалений робочий стіл > Клієнт VNC не вибрано «Вбудований»."
 draft = "machine"
 
+[msg.4862e72307570a18]
+ctx = "SSH agent"
+src = "signed"
+tgt = "підписано"
+draft = "machine"
+
 [msg.487461cfa7513871]
 src = "Decide in Settings > Teams"
 tgt = "Вирішити в «Налаштування > Команди»"
@@ -11207,6 +11291,11 @@ draft = "machine"
 [msg.4a3b5ba6b1c8298e]
 src = "the saved password isn't valid text"
 tgt = "збережений пароль не є дійсним текстом"
+draft = "machine"
+
+[msg.4a4f354289ed105a]
+src = "No answer for a minute is a no. From the keyboard: “Answer SSH agent question” in the command palette"
+tgt = "Хвилина без відповіді означає «ні». З клавіатури: «Відповісти на запитання агента SSH» у палітрі команд"
 draft = "machine"
 
 [msg.4a614f6f1a6a7a48]
@@ -12287,6 +12376,11 @@ src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop 
 tgt = "MyXterm не може передати Remmina чи FreeRDP шлюз віддалених робочих столів цього сеансу. Відкрийте його у вкладці MyXterm."
 draft = "machine"
 
+[msg.51c50e8d3281d0fc]
+src = "Answer SSH agent question"
+tgt = "Відповісти на запитання агента SSH"
+draft = "machine"
+
 [msg.51dfe1f2c80176a6]
 src = "Line times in this pane"
 tgt = "Час рядків у цій панелі"
@@ -12373,6 +12467,11 @@ draft = "machine"
 [msg.5259a6bcd9f1e358]
 src = "One hour more"
 tgt = "Ще годину"
+draft = "machine"
+
+[msg.5264777c12a9b832]
+src = "Sign in as {user} with your key {key}. The request doesn't say on which host."
+tgt = "Вхід як {user} з вашим ключем {key}. У запиті не сказано, на який хост."
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -13052,6 +13151,11 @@ src = "This device has no SFTP, so its folders can't be listed. Files are copied
 tgt = "На цьому пристрої немає SFTP, тому його папки не можна показати списком. Файли копіюються по одному через SCP."
 draft = "machine"
 
+[msg.56932d06f22919cf]
+src = "refused: an old signature with SHA-1"
+tgt = "відхилено: старий підпис із SHA-1"
+draft = "machine"
+
 [msg.569a4a397352f589]
 src = "The user name has characters a shell would misread"
 tgt = "В імені користувача є символи, які оболонка може неправильно інтерпретувати"
@@ -13197,6 +13301,11 @@ draft = "machine"
 [msg.576f5e2014d42a2e]
 src = "echo requests (1–100), 2 s wait for each reply"
 tgt = "ехо-запити (1–100), очікування відповіді на кожен 2 с"
+draft = "machine"
+
+[msg.5777964261d05469]
+src = "SSH agent, refused to this server ({n} in all):"
+tgt = "Агент SSH, відмовлено цьому серверу (усього {n}):"
 draft = "machine"
 
 [msg.577a2ccfac9c1422]
@@ -16248,6 +16357,11 @@ src = "Unix shell"
 tgt = "Оболонка Unix"
 draft = "machine"
 
+[msg.6cb0e53e3cb4cdb7]
+src = "No answer for a minute is a no. From the keyboard: “Answer the SSH agent question” in the command palette"
+tgt = "Хвилина без відповіді означає «ні». З клавіатури: «Відповісти на запитання агента SSH» у палітрі команд"
+draft = "machine"
+
 [msg.6cb1045895964fa4]
 src = "The owners of this team are to change. Ask an owner you know before you agree, and compare the codes: whoever wrote the list chose the names in it."
 tgt = "Власники цієї команди змінюються. Перш ніж погодитися, запитайте знайомого власника й порівняйте коди: імена у списку вибрав той, хто його написав."
@@ -16864,6 +16978,11 @@ src = "Container or cluster"
 tgt = "Контейнер або кластер"
 draft = "machine"
 
+[msg.70c00fa0377e3eb1]
+src = "{host} wants to use a key of your SSH agent"
+tgt = "{host} хоче використати ключ вашого агента SSH"
+draft = "machine"
+
 [msg.70c03e7384894b7a]
 src = "remote command can't contain control characters"
 tgt = "віддалена команда не може містити керувальних символів"
@@ -17254,6 +17373,11 @@ src = "what is ignored"
 tgt = "те, що не враховується"
 draft = "machine"
 
+[msg.738e34b4e5c16bdb]
+src = "unknown data"
+tgt = "невідомі дані"
+draft = "machine"
+
 [msg.7397c2fa59f18e2c]
 src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
 tgt = "Лише текст, в обидва боки, до 1 МБ. Старі сервери не вміють запитувати ваш текст: вони отримують його, коли ви вставляєте на робочому столі або вибираєте «Надіслати буфер обміну», і приймають лише західноєвропейські літери. Лише у вкладці MyXterm."
@@ -17416,6 +17540,11 @@ draft = "machine"
 [msg.7450ad1ecfd6cbbf]
 src = "Always stops after 3 sign-in failures in a row, so a wrong key can't lock accounts."
 tgt = "Завжди зупиняється після 3 невдалих входів поспіль, щоб неправильний ключ не заблокував облікові записи."
+draft = "machine"
+
+[msg.7471a29d78e49f2a]
+src = "refused: nobody has typed here since the tab reconnected by itself"
+tgt = "відхилено: відколи вкладка перепідключилася сама, тут ніхто нічого не вводив"
 draft = "machine"
 
 [msg.7472f819dc962919]
@@ -17628,6 +17757,11 @@ draft = "machine"
 ctx = "import source"
 src = "CSV table…"
 tgt = "Таблиця CSV…"
+draft = "machine"
+
+[msg.75ad1b5fb6e83595]
+src = "agent forwarding: no key is chosen"
+tgt = "переспрямування агента: не вибрано жодного ключа"
 draft = "machine"
 
 [msg.75b065d6257555d0]
@@ -17863,6 +17997,11 @@ draft = "machine"
 [msg.76df0ed838b7ff8c]
 src = "{n}. {title} — {what}{env}  (focused)"
 tgt = "{n}. {title} — {what}{env}  (у фокусі)"
+draft = "machine"
+
+[msg.76f43cae202136f8]
+src = "Nothing asks for your SSH agent in this pane."
+tgt = "У цій панелі ніщо не запитує ваш агент SSH."
 draft = "machine"
 
 [msg.7707ad2791ca4ce5]
@@ -18419,6 +18558,11 @@ src_other = "{n} more saved sessions lead there. Open them from the session list
 tgt_one = "Туди веде ще {n} збережений сеанс. Відкрийте його зі списку сеансів."
 tgt_few = "Туди ведуть ще {n} збережені сеанси. Відкрийте їх зі списку сеансів."
 tgt_many = "Туди ведуть ще {n} збережених сеансів. Відкрийте їх зі списку сеансів."
+draft = "machine"
+
+[msg.7a3b37370dface77]
+src = "agent forwarding: “{key}” is no fingerprint (ssh-add -l shows them: SHA256:…)"
+tgt = "переспрямування агента: «{key}» не відбиток (їх показує ssh-add -l: SHA256:…)"
 draft = "machine"
 
 [msg.7a42f28aee580986]
@@ -19308,6 +19452,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "ключ хоста, відбиток, відомі хости, known_hosts, змінений ключ, замінити ключ, підтвердження, host key, fingerprint"
 draft = "machine"
 
+[msg.7ffde9c60d9b4fe3]
+src = "refused: neither a sign-in nor a signature that MyXterm knows"
+tgt = "відхилено: це не вхід і не підпис, відомий MyXterm"
+draft = "machine"
+
 [msg.80024a1f58d449eb]
 src = "Select text in the terminal first, then save it."
 tgt = "Спочатку виділіть текст у терміналі, потім збережіть його."
@@ -19969,6 +20118,11 @@ src = "No tab closed in this window yet"
 tgt = "У цьому вікні ще не закрито жодної вкладки"
 draft = "machine"
 
+[msg.84a7976f1f57f304]
+src = "The system's ssh forwards all your keys and asks nothing. That is set in this session or in your ssh config."
+tgt = "Системний ssh переспрямовує всі ваші ключі й нічого не питає. Це задано в цьому сеансі або у вашій конфігурації ssh."
+draft = "machine"
+
 [msg.84a801274837392b]
 src = "No hosts match “{f}”."
 tgt = "Немає хостів, що відповідають «{f}»."
@@ -20350,6 +20504,11 @@ src = "not in this part"
 tgt = "не в цій частині"
 draft = "machine"
 
+[msg.87a0df7a1bc8b5e6]
+src = "This session is marked PROD and forwards your SSH agent. On PROD each use is asked for, and the system's ssh can't ask, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off."
+tgt = "Цей сеанс позначено як PROD, і він переспрямовує ваш агент SSH. На PROD про кожне використання запитують, а системний ssh питати не вміє, тому з’єднання не було. У розширених налаштуваннях сеансу увімкніть рушій SSH MyXterm або вимкніть переспрямування агента."
+draft = "machine"
+
 [msg.87a9761407d365db]
 src = "Computers in the folder: {names}."
 tgt = "Комп’ютери в папці: {names}."
@@ -20450,6 +20609,11 @@ draft = "machine"
 [msg.884ce3a84cfe6d1d]
 src = "PROD: press again"
 tgt = "PROD: натисніть ще раз"
+draft = "machine"
+
+[msg.885bf2f9569aba91]
+src = "Your ssh config forwards the SSH agent to this host. MyXterm turned that off for this production session; you can turn it on in the session's Advanced settings."
+tgt = "Ваша конфігурація ssh переспрямовує агент SSH на цей хост. Для цього виробничого сеансу MyXterm це вимкнув; увімкнути можна в розширених налаштуваннях сеансу."
 draft = "machine"
 
 [msg.886ee2ba00885350]
@@ -20747,6 +20911,14 @@ src = "paused"
 tgt = "на паузі"
 draft = "machine"
 
+[msg.8aaaa6f6aa2e5bae]
+src_one = "Agent forwarding is off in {n} session that had it on: {names}. You can switch it on in the session."
+src_other = "Agent forwarding is off in {n} sessions that had it on: {names}. You can switch it on in each session."
+tgt_one = "Переспрямування агента вимкнено в {n} сеансі, де воно було ввімкнене: {names}. Увімкнути його можна в сеансі."
+tgt_few = "Переспрямування агента вимкнено у {n} сеансах, де воно було ввімкнене: {names}. Увімкнути його можна в сеансі."
+tgt_many = "Переспрямування агента вимкнено у {n} сеансах, де воно було ввімкнене: {names}. Увімкнути його можна в сеансі."
+draft = "machine"
+
 [msg.8aaec7a5e061135b]
 src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
 tgt = "Інші комп’ютери використовують {folder}. Введіть парольну фразу, яку MyXterm показав на першому. Там вона в «Налаштування > Синхронізація»."
@@ -20971,6 +21143,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: sign-in needs you. Press R."
 tgt = "Автопідключення зупинено: вхід потребує вашої участі. Натисніть R."
+draft = "machine"
+
+[msg.8ca2474d95ed822b]
+src = "Nobody waits for the answer any more. Esc: back to the terminal"
+tgt = "Відповіді більше ніхто не чекає. Esc: назад до термінала"
 draft = "machine"
 
 [msg.8cb79f17d8ebefd6]
@@ -21392,6 +21569,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Cyrillic"
 tgt = "Кирилиця"
+draft = "machine"
+
+[msg.8fe29093d1ea648a]
+src = "Sign in as {user} on {host} with your key {key}."
+tgt = "Вхід як {user} на {host} з вашим ключем {key}."
 draft = "machine"
 
 [msg.8fe7a802ac266239]
@@ -21981,6 +22163,11 @@ src = "Get it again"
 tgt = "Отримати знову"
 draft = "machine"
 
+[msg.93c2fc9247c42fac]
+src = "your agent didn't sign"
+tgt = "ваш агент не підписав"
+draft = "machine"
+
 [msg.93c33ea1addf5656]
 src = "Replace {name} on {host}?"
 tgt = "Замінити {name} на {host}?"
@@ -22374,6 +22561,12 @@ draft = "machine"
 ctx = "session list"
 src = "Compact"
 tgt = "Компактний"
+draft = "machine"
+
+[msg.95b51431eb0fe69c]
+ctx = "agent forwarding"
+src = "All keys"
+tgt = "Усі ключі"
 draft = "machine"
 
 [msg.95b5e910f9b2dbb3]
@@ -23313,6 +23506,11 @@ src = "Network, all interfaces: {down} received, {up} sent"
 tgt = "Мережа, усі інтерфейси: приймання {down}, передавання {up}"
 draft = "machine"
 
+[msg.9bbe25c1a4298839]
+src = "This session is marked PROD: each use is asked for, and the system's ssh can't ask, so it won't connect. Turn on MyXterm's SSH engine below."
+tgt = "Цей сеанс позначено як PROD: про кожне використання запитують, а системний ssh питати не вміє, тому він не підключиться. Увімкніть нижче рушій SSH MyXterm."
+draft = "machine"
+
 [msg.9bbea9298fd03c36]
 src = "unexpected text after `]`"
 tgt = "несподіваний текст після `]`"
@@ -23497,6 +23695,12 @@ draft = "machine"
 [msg.9cda101ca399bea9]
 src = '"{credential}" is used only when you agree. Sign in to {address} with it?'
 tgt = "«{credential}» використовується лише з вашої згоди. Увійти на {address} із цими даними?"
+draft = "machine"
+
+[msg.9ce9200fd50eab23]
+ctx = "agent forwarding"
+src = "The key that signed in"
+tgt = "Ключ, з яким виконано вхід"
 draft = "machine"
 
 [msg.9cfef189aaeb4f8b]
@@ -24575,6 +24779,12 @@ src = "Overwrite takes two steps on this server: the old file is renamed, then t
 tgt = "На цьому сервері перезапис відбувається у два кроки: старий файл перейменовується, потім новий займає його місце. Якщо з’єднання обірветься між ними, файлу за цим шляхом не буде."
 draft = "machine"
 
+[msg.a442f224e8ef45b8]
+ctx = "SSH agent question"
+src = "Refuse"
+tgt = "Відхилити"
+draft = "machine"
+
 [msg.a4487cb96e9e9af0]
 src = "Duplicated."
 tgt = "Продубльовано."
@@ -24850,6 +25060,11 @@ src = "This tab is already in the main window"
 tgt = "Ця вкладка вже в головному вікні"
 draft = "machine"
 
+[msg.a5f2cde2f0ce503d]
+src = "Answer the SSH agent question"
+tgt = "Відповісти на запитання агента SSH"
+draft = "machine"
+
 [msg.a5f5abdcc47c367a]
 src = "No session tabs to save: open a session or a local terminal first."
 tgt = "Немає вкладок сеансів для збереження: спершу відкрийте сеанс або локальний термінал."
@@ -24920,6 +25135,11 @@ draft = "machine"
 ctx = "security plate"
 src = "TLS to {server}"
 tgt = "TLS до {server}"
+draft = "machine"
+
+[msg.a64a6fd8eaadc6f7]
+src = "1: allow once   ·   2: allow for 10 minutes   ·   Esc: refuse"
+tgt = "1: дозволити один раз   ·   2: дозволити на 10 хвилин   ·   Esc: відхилити"
 draft = "machine"
 
 [msg.a64ad6ef15d02489]
@@ -26763,6 +26983,12 @@ src = "Forget the session key"
 tgt = "Забути ключ сеансу"
 draft = "machine"
 
+[msg.b230f7d1a0a31bbe]
+ctx = "session field"
+src = "Agent forwarding: ask or not"
+tgt = "Переспрямування агента: питати чи ні"
+draft = "machine"
+
 [msg.b23c83abb9a299ec]
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 tgt = "Пауза: «{name}» завершено під час входу. Решта вкладок чекають, щоб неправильний пароль не пробувати на кожній."
@@ -26873,6 +27099,11 @@ draft = "machine"
 [msg.b3468adb670650eb]
 src = "System OpenSSH on Windows: the credential's login name is used when Username is empty; ssh asks for the password in the terminal, and stored or remembered passwords aren't used. The built-in SSH engine (Advanced) uses them."
 tgt = "Системний OpenSSH у Windows: якщо «Ім’я користувача» порожнє, використовується ім’я для входу з облікових даних; ssh запитує пароль у терміналі, а збережені чи запам’ятані паролі не використовуються. Вбудований рушій SSH («Додатково») їх використовує."
+draft = "machine"
+
+[msg.b35a6d69b9a4e9ec]
+src = "Sign a git commit or tag with your key {key}."
+tgt = "Підписати коміт або тег git вашим ключем {key}."
 draft = "machine"
 
 [msg.b35c64cdb8d6f530]
@@ -27502,6 +27733,12 @@ draft = "machine"
 [msg.b708d933f9585f20]
 src = "Restart now…"
 tgt = "Перезапустити зараз…"
+draft = "machine"
+
+[msg.b73d5fbe520043b9]
+ctx = "SSH agent"
+src = "refused by you, or not answered"
+tgt = "відхилено вами або залишилося без відповіді"
 draft = "machine"
 
 [msg.b74d478d39225bed]
@@ -28471,6 +28708,11 @@ src = "{name} can't be read: {why}"
 tgt = "Не вдається прочитати {name}: {why}"
 draft = "machine"
 
+[msg.bdc651fce3a89e99]
+src = "SSH agent, used by this server:"
+tgt = "Агент SSH, використаний цим сервером:"
+draft = "machine"
+
 [msg.bdd1d99e65555fc7]
 src = "Send BREAK (serial)"
 tgt = "Надіслати BREAK (послідовний порт)"
@@ -28998,6 +29240,11 @@ src = "A session's own image must be a file on this computer, not on a network s
 tgt = "Власне зображення сеансу має бути файлом на цьому комп’ютері, а не в мережевій теці."
 draft = "machine"
 
+[msg.c15168b3ce01eebd]
+src = "1: allow once   ·   2: allow for 10 minutes   ·   3: allow for this connection   ·   Esc: refuse"
+tgt = "1: дозволити один раз   ·   2: дозволити на 10 хвилин   ·   3: дозволити для цього підключення   ·   Esc: відхилити"
+draft = "machine"
+
 [msg.c153b934049f5d5d]
 ctx = "tab menu"
 src = "Copy SSH command"
@@ -29203,6 +29450,12 @@ src = "U, then U again: upload   ·   F: change the folder   ·   Esc: cancel"
 tgt = "U, потім ще раз U: завантажити   ·   F: змінити папку   ·   Esc: скасувати"
 draft = "machine"
 
+[msg.c2d395a1761cee6e]
+ctx = "SSH agent question"
+src = "Allow for this connection"
+tgt = "Дозволити для цього підключення"
+draft = "machine"
+
 [msg.c2dd4737d6f5c386]
 src = "“{name}” isn't a valid folder name"
 tgt = "«{name}» — недопустима назва папки"
@@ -29382,6 +29635,11 @@ draft = "machine"
 [msg.c3c73a22a4e617a6]
 src = "Previous prompt"
 tgt = "Попередній запит"
+draft = "machine"
+
+[msg.c3cbc2979d0dddd3]
+src = "This is your first connection to this host."
+tgt = "Це ваше перше підключення до цього хоста."
 draft = "machine"
 
 [msg.c3ceceafe8fd6cec]
@@ -30456,6 +30714,11 @@ src = "Unfold group"
 tgt = "Розгорнути групу"
 draft = "machine"
 
+[msg.ca9d02a91eb2c27e]
+src = "Sign a file for “{purpose}” with your key {key}."
+tgt = "Підписати файл для «{purpose}» вашим ключем {key}."
+draft = "machine"
+
 [msg.caa1b42608ad96f2]
 src = "Any program running as you can use any paired client. Agents together can reach everything granted below."
 tgt = "Будь-яка програма, запущена від вашого імені, може використовувати будь-який під’єднаний клієнт. Усі агенти разом можуть звертатися до всього, що дозволено нижче."
@@ -31156,6 +31419,11 @@ draft = "machine"
 [msg.cf5a0a23af23909f]
 src = "Certificates and desktops you agreed to"
 tgt = "Сертифікати й робочі столи, яким ви довірилися"
+draft = "machine"
+
+[msg.cf756549176d2c7b]
+src = "refused: too many questions at once"
+tgt = "відхилено: забагато запитань одразу"
 draft = "machine"
 
 [msg.cf8013fec9441858]
@@ -33305,6 +33573,11 @@ src = "The saved password is too long to send. Nothing was sent."
 tgt = "Збережений пароль надто довгий для надсилання. Нічого не надіслано."
 draft = "machine"
 
+[msg.dd012c2fdfbf6809]
+src = "Signatures in this connection: {n}"
+tgt = "Підписів у цьому підключенні: {n}"
+draft = "machine"
+
 [msg.dd16f5b59a76e143]
 src = "sends a probe when idle"
 tgt = "надсилає пробу, коли немає активності"
@@ -33637,6 +33910,11 @@ src = "Left out, no password is saved for them: {names}"
 tgt = "Пропущено, для них пароль не збережено: {names}"
 draft = "machine"
 
+[msg.df654c5a32ec1c17]
+src = "The system's ssh can't ask or choose keys, so this session won't connect. Turn on MyXterm's SSH engine below, or choose “Without asking” and not chosen keys."
+tgt = "Системний ssh не вміє питати й вибирати ключі, тому цей сеанс не підключиться. Увімкніть нижче рушій SSH MyXterm або виберіть «Без запитань» і не вибрані ключі."
+draft = "machine"
+
 [msg.df65cd4be2f64a13]
 src = "date unknown"
 tgt = "дата невідома"
@@ -33758,6 +34036,12 @@ src_other = "Opened “{name}”: {n} tabs added, not connected."
 tgt_one = "Відкрито «{name}»: додано {n} вкладку без підключення."
 tgt_few = "Відкрито «{name}»: додано {n} вкладки без підключення."
 tgt_many = "Відкрито «{name}»: додано {n} вкладок без підключення."
+draft = "machine"
+
+[msg.e0135de3689fba2d]
+ctx = "agent forwarding"
+src = "Ask before each use"
+tgt = "Питати перед кожним використанням"
 draft = "machine"
 
 [msg.e0142c0dd4738496]
@@ -34242,6 +34526,11 @@ src = "Cancel"
 tgt = "Скасувати"
 draft = "machine"
 
+[msg.e338a031f3a003b4]
+src = "a host whose name is hidden in your known_hosts"
+tgt = "хост, ім’я якого приховане у вашому known_hosts"
+draft = "machine"
+
 [msg.e33b45c2ce6842ac]
 src = "a quote in the command isn't closed"
 tgt = "лапка в команді не закрита"
@@ -34693,6 +34982,11 @@ draft = "machine"
 [msg.e5ee0df5eb677f07]
 src = "Open folder"
 tgt = "Відкрити папку"
+draft = "machine"
+
+[msg.e5fc98704d6d88a1]
+src = "Sign in as {user} with your key {key}, on a host that you know, but whose name is hidden in your known_hosts."
+tgt = "Вхід як {user} з вашим ключем {key} на хост, який ви знаєте, але ім’я якого приховане у вашому known_hosts."
 draft = "machine"
 
 [msg.e5ff41b6f96dad50]
@@ -35995,6 +36289,11 @@ src = "About MyXterm"
 tgt = "Про MyXterm"
 draft = "machine"
 
+[msg.eda3cbaf42f76e98]
+src = "SSH agent, refused to this server:"
+tgt = "Агент SSH, відмовлено цьому серверу:"
+draft = "machine"
+
 [msg.edb6ca8dc5fa9b82]
 src = "Can't remove the icon: {why}."
 tgt = "Не вдається вилучити значок: {why}."
@@ -36811,6 +37110,11 @@ src = "Restore only a file you trust: a backup can hold commands and programs th
 tgt = "Відновлюйте лише файл, якому довіряєте: у резервній копії можуть бути команди та програми, які MyXterm запускає."
 draft = "machine"
 
+[msg.f32431ee021e89ca]
+src = "signature for {purpose}"
+tgt = "підпис для {purpose}"
+draft = "machine"
+
 [msg.f33a7ff4afe8ab41]
 src = "Another server…"
 tgt = "Інший сервер…"
@@ -36834,6 +37138,11 @@ draft = "machine"
 [msg.f34b316a2da0a913]
 src = "type the characters shown"
 tgt = "введіть показані символи"
+draft = "machine"
+
+[msg.f364dfdbd4442118]
+src = "refused: MyXterm was locked"
+tgt = "відхилено: MyXterm було заблоковано"
 draft = "machine"
 
 [msg.f36c6c9523e1f924]
@@ -37544,6 +37853,11 @@ src = "In full screen only"
 tgt = "Лише на весь екран"
 draft = "machine"
 
+[msg.f7b3a3677ad5a0b2]
+src = "The signature would use SHA-1, which is no longer safe."
+tgt = "Підпис використовував би SHA-1, який більше не безпечний."
+draft = "machine"
+
 [msg.f7bd9909da3a155a]
 src = "What MyXterm knows of your teams can't be read, so nothing is changed: {file}. Put a backup of this file back, or move it away and join the teams again. Your sessions stay."
 tgt = "Не вдається прочитати, що MyXterm знає про ваші команди, тому нічого не змінюється: {file}. Поверніть резервну копію цього файлу або приберіть його і вступіть до команд знову. Ваші сеанси лишаються."
@@ -38005,6 +38319,11 @@ draft = "machine"
 [msg.fab72a40413bd27e]
 src = "key file can't contain control characters"
 tgt = "файл ключа не може містити керувальних символів"
+draft = "machine"
+
+[msg.facce873558ff528]
+src = "refused: forwarding is off for this connection"
+tgt = "відхилено: переспрямування для цього підключення вимкнено"
 draft = "machine"
 
 [msg.fada4036b4303f73]
@@ -38716,6 +39035,12 @@ draft = "machine"
 [msg.ff83e7dd13058057]
 src = "Couldn't change “{label}”: {e}"
 tgt = "Не вдалося змінити «{label}»: {e}"
+draft = "machine"
+
+[msg.ff84b94a7e9e8292]
+ctx = "SSH agent question"
+src = "Allow once"
+tgt = "Дозволити один раз"
 draft = "machine"
 
 [msg.ff855792c20017fa]
