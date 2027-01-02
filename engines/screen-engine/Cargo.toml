@@ -33,3 +33,6 @@ myxterm-remote-display = { path = "../../crates/remote-display" }
 myxterm-keysym = { path = "../../crates/keysym" }
 myxterm-rfb = { path = "../../crates/rfb" }
 miniz_oxide = "0.9"
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+x11rb = { version = "0.13", features = ["damage", "randr", "res", "xfixes", "xtest"] }

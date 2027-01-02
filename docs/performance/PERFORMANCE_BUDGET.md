@@ -63,6 +63,23 @@ Windows keeps between one and two send buffers (64 KiB each) unsent; a smaller b
 goes through it in 2.5 µs p99. During a folder copy at 2 Mbit/s a key waits 18.5 ms p50 and 20.7 ms p99 (without folder data 0.3 ms
 p99); the direct line in the same run: 33.1 and 33.7 ms. Not measured: a real session on a slow line.
 
+**Sharing this screen on X11 (SRV-102), proposed, not gated.** One guest on the same computer who asks for the next picture at
+once; `engines/screen-engine/tests/cost.rs`, release build, 2027-01-02, Linux container on a Ryzen AI Max+ 395 that other builds
+used too, `Xvfb` 3840x2160, one run of 10 s for each line, percent of one core. "X server" in brackets: the same without a guest.
+
+| What happens on the screen | Helper | X server | Pictures/s |
+|---|---|---|---|
+| nothing | 0.0 to 0.2 % | 0.0 to 0.2 % (0.0) | 0 |
+| typing, 10 strokes a second | 0.4 to 1.1 % | 0.2 to 0.3 % (0.0) | 10 |
+| a window of another program (1200x800) is dragged, 60 steps a second | 6.9 to 8.5 % | 8.2 to 9.1 % (6.9) | 30 |
+| a window of MyXterm is dragged like that | 5.5 to 6.1 % | 5.6 to 6.9 % (not measured) | 28 |
+| noise of 1920x1080, 30 times a second | 97 to 98 % | 8.4 to 9.0 % (3.7) | 27 to 29 |
+
+The range is without and with the name of a compositor taken. Helper's memory at most 162 MiB. Noise is the worst case for the
+compression; a film was not measured. Before places were asked for only once, dragging a window of MyXterm took 88 to 90 %
+of the X server and gave 2.5 to 2.9 pictures a second. **Not measured**: real graphics, where the X server reads the picture back from the card, a real
+compositor, several guests, a slow line.
+
 **Web tabs (PROTO-008), proposed, not gated.** Hidden web pages add ≤ 0.1 % core to idle and make no periodic frame of
 ours; ≤ 80 MB RSS of engine processes per live page; at most 8 live pages (the cap is code). Cold start unchanged (WebKit
 is loaded on the first Load page, never at start). Hand numbers, 2026-12-19, M1 Pro, debug build, method

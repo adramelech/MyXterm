@@ -4948,6 +4948,7 @@ dependencies = [
  "myxterm-screen",
  "myxterm-screen-share",
  "tokio",
+ "x11rb",
 ]
 
 [[package]]
