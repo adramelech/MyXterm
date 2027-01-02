@@ -6,6 +6,7 @@
 //! - that path is accepted as a system-OpenSSH `ProxyCommand` program (`--proxy-connect` / `--proxy-exec`);
 //! - the app can start itself again (`--version`), and through `--proxy-exec` (decode, then start with no shell);
 //! - the RDP helper next to it starts (run without `--engine` it refuses with exit code 2, which proves the launch);
+//! - the helper that shares this screen, where the package has one: it answers MyXterm's first word, and shares nothing;
 //! - Windows only, with `--x-server`: MyXterm's X server lies next to it, starts in its cage, lets a made-up program in and
 //!   leaves no container behind. It opens no window, but needs a visible desktop: over ssh this check fails. Only when asked,
 //!   because the server is off until somebody switches it on;
@@ -23,7 +24,8 @@
 //! keeps them; without it they are removed again. Nothing here reads a session, a setting or a secret of the user's,
 //! and nothing is sent over the network.
 
-use myxterm_spawn_lock::RunElsewhere as _;
+use myxterm_spawn_lock::{RunElsewhere as _, SpawnAlone as _};
+use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -172,6 +174,10 @@ pub fn main(args: &[String]) -> i32 {
             Some(it) => r.check("Unix shell", it), // l10n: not-ui read by the release job
             None => println!("Unix shell: none"),  // l10n: not-ui read by the release job
         }
+    }
+    match screen_helper(&exe) {
+        Some(it) => r.check("screen sharing", it), // l10n: not-ui read by the release job
+        None => println!("screen sharing: none"),  // l10n: not-ui read by the release job
     }
     if x_server {
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
@@ -349,9 +355,49 @@ fn unix_shell(exe: &Path) -> Option<Result<String, String>> {
     })
 }
 
+/// The helper that shares the screen starts from this package and talks as this MyXterm does. It is given no screen and
+/// opens no door: after the first word its pipe ends. `None`: this package has none.
+fn screen_helper(exe: &Path) -> Option<Result<String, String>> {
+    use myxterm_screen_share::pipe::{Command as Say, End, Event, VERSION};
+
+    let helper = myxterm_screen_share::link::file(exe)?;
+    if !crate::share_screen::screen_here() {
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        let why = "not started: it can't share a screen here";
+        return Some(Ok(format!("{} {why}", helper.display())));
+    }
+    Some((|| {
+        let mut cmd = Command::new(&helper);
+        cmd.stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let mut child = cmd
+            .spawn_alone()
+            // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+            .map_err(|e| format!("can't start {}: {e}", helper.display()))?;
+        // One that ended already is told by its code below.
+        if let Some(mut to) = child.stdin.take() {
+            let _ = to.write_all(&Say::Hello(VERSION).encode());
+        }
+        let out = child.wait_with_output().map_err(|e| e.to_string())?;
+        let mut want = Event::Hello(VERSION).encode().to_vec();
+        want.extend_from_slice(&Event::Ended(End::Asked).encode());
+        if out.status.success() && out.stdout == want {
+            // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+            return Ok(format!("{} answers", helper.display()));
+        }
+        Err(format!(
+            "{}: exit {:?}, {:?}, {:?}",
+            helper.display(),
+            out.status.code(),
+            out.stdout,
+            String::from_utf8_lossy(&out.stderr)
+        ))
+    })())
+}
+
 /// Creates [`FILE`] in `dir` (never over an existing file), reads it back and (unless `keep`) removes it again.
 fn write_read(dir: Option<&Path>, keep: bool) -> Result<String, String> {
-    use std::io::Write;
     myxterm_paths::ensure_writable()?;
     // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
     let dir = dir.ok_or("not resolved (no profile folder)")?;
