@@ -285,6 +285,9 @@ jobs:
       - name: A drag out of the window on X11 (Xvfb)
         # SFTP-108: the drag source of crates/drag-out against a second X client that plays the file manager.
         run: cargo nextest run -p myxterm-drag-out --locked --run-ignored only -E 'test(/xvfb/)'
+      - name: Sharing an X11 screen (Xvfb)
+        # SRV-102: our windows grey, keys never into them, a lock screen. One at a time: they share the keyboard.
+        run: cargo nextest run -p myxterm-screen -p myxterm-window-guard --locked --run-ignored only --test-threads 1 -E 'test(/xvfb/)'
       - name: X11 end-to-end logs (on failure)
         if: failure()
         run: |

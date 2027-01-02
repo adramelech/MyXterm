@@ -14,7 +14,8 @@
 //! Call [`Guard::lock`] and [`Guard::look`] on the thread of the windows, but outside of any handler of them: the system
 //! answers by calling the windows back before the call returns.
 //!
-//! Windows only. Elsewhere [`Guard::start`] says so, and nothing is shared.
+//! Windows, and Linux with an X server, where the helper does the first two (see `x11`). Elsewhere [`Guard::start`] says so,
+//! and nothing is shared.
 
 #![deny(unsafe_code)]
 
@@ -26,14 +27,17 @@ mod alone;
 mod win;
 #[cfg(windows)]
 mod imp {
-    pub use crate::alone::Only;
+    pub use crate::alone::{Only, others, taken, tell};
     pub use crate::win::{Guard, hide_new, stretch};
 }
+#[cfg(target_os = "linux")]
+#[path = "x11.rs"]
+mod imp;
 
 use std::path::PathBuf;
 use std::time::Duration;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     use super::Bar;
 
@@ -90,9 +94,9 @@ pub struct Only(#[allow(dead_code)] imp::Only);
 impl Only {
     /// `None`: somebody has it already. `another` is told each time a MyXterm didn't start because of it.
     pub fn take(another: Told) -> std::io::Result<Option<Only>> {
-        #[cfg(windows)]
-        return Ok(alone::Only::take(another)?.map(Only));
-        #[cfg(not(windows))]
+        #[cfg(any(windows, target_os = "linux"))]
+        return Ok(imp::Only::take(another)?.map(Only));
+        #[cfg(not(any(windows, target_os = "linux")))]
         {
             drop(another);
             Err(std::io::ErrorKind::Unsupported.into())
@@ -103,31 +107,31 @@ impl Only {
 /// Other processes of MyXterm with a window on this desktop, whatever their version, edition or folder. A copy whose
 /// program file has another name isn't found: to MyXterm it is another program.
 pub fn others() -> std::io::Result<Vec<Another>> {
-    #[cfg(windows)]
-    return alone::others();
-    #[cfg(not(windows))]
+    #[cfg(any(windows, target_os = "linux"))]
+    return imp::others();
+    #[cfg(not(any(windows, target_os = "linux")))]
     Ok(Vec::new())
 }
 
 /// Whether another MyXterm shares the screen of this session, so that this one must not open a window. That one is told.
 /// Asks for `wait` before it says yes: at a restart the old process may still be on its way out.
 pub fn shared_elsewhere(wait: Duration) -> bool {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     {
-        if !alone::taken() {
+        if !imp::taken() {
             return false;
         }
-        alone::tell();
+        imp::tell();
         let end = std::time::Instant::now() + wait;
         while std::time::Instant::now() < end {
             std::thread::sleep(Duration::from_millis(100));
-            if !alone::taken() {
+            if !imp::taken() {
                 return false;
             }
         }
         true
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "linux")))]
     {
         let _ = wait;
         false
@@ -135,7 +139,7 @@ pub fn shared_elsewhere(wait: Duration) -> bool {
 }
 
 /// Tells the person something without a window of this process: Windows shows it in a box of its own, which goes by itself
-/// after two minutes. Nothing waits for it.
+/// after two minutes. Nothing waits for it. On Linux nothing: there the MyXterm that shares the screen says it.
 pub fn say(text: &str) {
     #[cfg(windows)]
     alone::say(text, 120);
@@ -181,7 +185,7 @@ impl Guard {
 }
 
 /// Where a bar is looked for: near both ends and in the middle, in the system's units.
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
 fn places(left: i32, top: i32, right: i32, bottom: i32) -> [(i32, i32); 3] {
     let (w, y) = (right - left, top + (bottom - top) / 2);
     [

@@ -39,6 +39,12 @@ windows = { version = "0.62", features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 
+# All are in the graph already. X11 is spoken in Rust, without a library to install.
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { version = "0.13", features = ["damage", "randr", "res", "xfixes", "xtest"] }
+zbus = "5"
+rustix = { version = "1.1", default-features = false, features = ["event", "process", "std"] }
+
 [[example]]
 name = "screen_probe"
 required-features = ["test-hooks"]

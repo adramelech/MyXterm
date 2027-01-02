@@ -4924,7 +4924,10 @@ version = "0.1.0"
 dependencies = [
  "myxterm-keysym",
  "myxterm-picture",
+ "rustix",
  "windows 0.62.2",
+ "x11rb",
+ "zbus 5.19.3",
 ]
 
 [[package]]
@@ -5414,6 +5417,7 @@ name = "myxterm-window-guard"
 version = "0.1.0"
 dependencies = [
  "windows-sys 0.61.2",
+ "x11rb",
 ]
 
 [[package]]

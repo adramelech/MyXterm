@@ -8,20 +8,31 @@
 //! - [`shape`]: Windows' pointer pictures.
 //! - `who`: which program is at the other end of a connection.
 //! - `win`: Windows. The only file with unsafe code.
+//! - `x11`: Linux with an X server, with `evdev` (its keyboard), `linger` (what stays grey) and `session` (logind). `linux`: processes.
 //!
 //! Nothing here knows a guest, a socket or a permission: who may do what is decided by the caller.
 
 #![deny(unsafe_code)]
 
+#[cfg(any(target_os = "linux", test))]
+mod evdev;
 pub mod fake;
 pub mod input;
 pub mod keys;
+#[cfg(any(target_os = "linux", test))]
+mod linger;
+#[cfg(target_os = "linux")]
+pub mod linux;
+#[cfg(target_os = "linux")]
+mod session;
 pub mod shape;
-#[cfg(any(windows, test))]
+#[cfg(any(windows, target_os = "linux", test))]
 mod who;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub mod win;
+#[cfg(target_os = "linux")]
+pub mod x11;
 
 use std::time::Duration;
 

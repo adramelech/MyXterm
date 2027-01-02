@@ -14,7 +14,7 @@
 //! - [`capture`]: looks at the screen while somebody is in.
 //! - [`limits`]: what one guest or one address gets no more of.
 //! - [`parent`]: whether MyXterm started this.
-//! - [`system`]: the system's screen and hand; `windows` is the first.
+//! - [`system`]: the system's screen and hand; `windows`, and `x11` for Linux.
 
 #![forbid(unsafe_code)]
 
@@ -28,3 +28,5 @@ pub mod shown;
 pub mod system;
 #[cfg(windows)]
 pub mod windows;
+#[cfg(target_os = "linux")]
+pub mod x11;

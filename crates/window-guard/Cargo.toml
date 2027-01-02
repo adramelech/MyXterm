@@ -2,7 +2,7 @@
 name = "myxterm-window-guard"
 version = "0.1.0"
 publish = false
-description = "MyXterm while its screen is shared (Windows): its own windows out of the picture, no input into them, whether the bar is really on the screen, and no second MyXterm"
+description = "MyXterm while its screen is shared (Windows, X11): its own windows out of the picture, no input into them, whether the bar is really on the screen, and no second MyXterm"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -22,3 +22,7 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+# In the graph already.
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { version = "0.13", features = ["randr", "res"] }

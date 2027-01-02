@@ -1,16 +1,21 @@
 //! Which program on this computer is at the other end of a connection: a guest behind a tunnel comes from the tunnel's
 //! program. Only a hint for the person; any program can have any name.
 
-use std::net::{Ipv4Addr, SocketAddrV4};
+#[cfg(any(windows, test))]
+use std::net::Ipv4Addr;
+use std::net::SocketAddrV4;
+#[cfg(any(windows, test))]
 use std::time::SystemTime;
 
 /// The most rows that are looked at.
 pub(crate) const ROWS: usize = 100_000;
 /// State, address and port here, address and port there, process. Addresses and ports as they are on the wire.
+#[cfg(any(windows, test))]
 pub(crate) const COLUMNS: usize = 6;
 
 /// The process that has the end `at` in Windows' table of connections (`MIB_TCPTABLE_OWNER_PID`): a number of rows, then
 /// the rows. `None` when it isn't clear: nobody, or more than one.
+#[cfg(any(windows, test))]
 pub(crate) fn owner(table: &[u32], at: SocketAddrV4) -> Option<u32> {
     let (count, rows) = table.split_first()?;
     let port = |p: u32| {
@@ -32,7 +37,21 @@ pub(crate) fn owner(table: &[u32], at: SocketAddrV4) -> Option<u32> {
     found
 }
 
+/// The number of the socket that has the end `at`, in Linux' table of connections (`/proc/net/tcp`). Addresses are written
+/// there as this computer keeps them in memory, ports as numbers.
+#[cfg(any(target_os = "linux", test))]
+pub(crate) fn socket(table: &str, at: SocketAddrV4) -> Option<u64> {
+    let address = u32::from_ne_bytes(at.ip().octets());
+    let here = format!("{address:08X}:{:04X}", at.port());
+    let mut rows = table.lines().skip(1).take(ROWS);
+    let row = rows.find(|r| r.split_ascii_whitespace().nth(1) == Some(here.as_str()))?;
+    // 0: a connection that is over.
+    let socket = row.split_ascii_whitespace().nth(9)?.parse().ok()?;
+    (socket != 0).then_some(socket)
+}
+
 /// Whether a process that Windows says was `born` (tenths of a microsecond since 1601) was there at `then`.
+#[cfg(any(windows, test))]
 pub(crate) fn before(born: u64, then: SystemTime) -> bool {
     /// From 1601 to 1970, in seconds.
     const TO_1970: u64 = 11_644_473_600;
@@ -56,6 +75,31 @@ mod tests {
         assert!(before(born, then));
         assert!(!before(born + 1, then));
         assert!(!before(1, SystemTime::UNIX_EPOCH - Duration::from_secs(1)));
+    }
+
+    #[test]
+    fn linux_says_which_socket() {
+        let address = |ip: [u8; 4], port: u16| format!("{:08X}:{port:04X}", u32::from_ne_bytes(ip));
+        let (here, far) = ([127, 0, 0, 1], [192, 0, 2, 1]);
+        let line = |from: String, to: String, socket: u64| {
+            format!(
+                "   0: {from} {to} 01 00000000:00000000 00:00000000 00000000  1000        0 {socket} 1 0 20\n"
+            )
+        };
+        let table = [
+            "  sl  local_address rem_address   st tx_queue rx_queue ...\n".to_string(),
+            line(address(here, 5901), address(here, 50_001), 71),
+            line(address(here, 50_001), address(here, 5901), 72),
+            line(address(here, 50_002), address(far, 22), 0),
+        ]
+        .concat();
+        let at = |port| SocketAddrV4::new(here.into(), port);
+        assert_eq!(socket(&table, at(50_001)), Some(72));
+        assert_eq!(socket(&table, at(5901)), Some(71));
+        assert_eq!(socket(&table, at(50_002)), None);
+        assert_eq!(socket(&table, at(22)), None);
+        assert_eq!(socket("", at(22)), None);
+        assert_eq!(socket("x\n1: 2", at(22)), None);
     }
 
     fn row(ip: [u8; 4], port: u16, process: u32) -> [u32; COLUMNS] {

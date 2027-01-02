@@ -79,13 +79,18 @@ static DUMPS_OFF: AtomicBool = AtomicBool::new(false);
 /// Everything an engine does before it reads anything (step 1 of the crate doc). `name` is the binary's name, for
 /// the usage message and the panic hook.
 pub fn start(name: &'static str) {
+    start_and_outlive(name);
+    die_with_parent();
+}
+
+/// The same for a helper that has something to put right when the app was killed. It must end by itself soon after.
+pub fn start_and_outlive(name: &'static str) {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args != ["--engine"] {
         eprintln!("{name} {}", myxterm_remote_display::ENGINE_USAGE_MARKER);
         std::process::exit(exit_code::USAGE);
     }
     harden();
-    die_with_parent();
     install_panic_hook(name);
 }
 
