@@ -769,8 +769,12 @@ mod drafts_kept {
             return 0;
         };
         (all.map(|e| e.expect("entry").file_name()))
-            .filter(|n| n.to_string_lossy().ends_with(".draft"))
+            .filter(|n| is_draft(&n.to_string_lossy()))
             .count()
+    }
+
+    fn is_draft(name: &str) -> bool {
+        name.ends_with(".draft")
     }
 
     impl Open<'_> {
@@ -822,12 +826,26 @@ mod drafts_kept {
         assert_eq!(files(&dir), 0);
         o.wait(3);
         assert_eq!(files(&dir), 1);
+        let mut read = 0;
         for e in std::fs::read_dir(dir.path().join("drafts")).expect("dir") {
-            let bytes = std::fs::read(e.expect("entry").path()).expect("read");
-            let text = String::from_utf8_lossy(&bytes);
-            assert!(!text.contains("typed") && !text.contains("app.conf"));
-            assert!(!text.contains("example"));
+            let path = e.expect("entry").path();
+            let name = path.file_name().expect("name").to_string_lossy();
+            let mut says = name.to_string();
+            // Not the lock file of this run: Windows lets nobody read what is locked. It is empty ([`drafts`]).
+            if is_draft(&name) {
+                says.push_str(&String::from_utf8_lossy(
+                    &std::fs::read(&path).expect("read"),
+                ));
+                read += 1;
+            } else {
+                assert!(name.ends_with(".run"), "{name}");
+                assert_eq!(std::fs::metadata(&path).expect("meta").len(), 0, "{name}");
+            }
+            for secret in ["typed", "app.conf", "example"] {
+                assert!(!says.contains(secret), "{secret} in {name}");
+            }
         }
+        assert_eq!(read, 1);
         // Undone: nothing is unsaved.
         o.keys("cmd-z", "ctrl-z");
         assert_eq!(files(&dir), 0);
