@@ -270,6 +270,70 @@ impl Drop for SecureEntry {
     }
 }
 
+/// Whether the key-down that is being handled is a repeat of a key that stays down. Only macOS is asked, where no key-up
+/// comes while Command is down; `None` elsewhere, and when it is no key-down.
+pub fn repeats() -> Option<bool> {
+    #[cfg(target_os = "macos")]
+    return repeat::repeats();
+    #[cfg(not(target_os = "macos"))]
+    None
+}
+
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+mod repeat {
+    use std::ffi::{CStr, c_char, c_void};
+
+    type Id = *mut c_void;
+
+    #[link(name = "objc")]
+    unsafe extern "C" {
+        fn objc_getClass(name: *const c_char) -> Id;
+        fn sel_registerName(name: *const c_char) -> *const c_void;
+        fn objc_msgSend();
+    }
+
+    unsafe extern "C" {
+        fn pthread_main_np() -> i32;
+    }
+
+    const KEY_DOWN: usize = 10;
+
+    /// `[object name]` with a pointer-sized answer.
+    ///
+    /// SAFETY (caller): `object` is null or a live object whose method `name` takes no argument and returns a pointer or
+    /// an integer of at most that size.
+    unsafe fn send(object: Id, name: &CStr) -> usize {
+        // SAFETY: `objc_msgSend` is called through the signature of the method, as its contract asks; a message to nil
+        // returns 0.
+        unsafe {
+            let call: unsafe extern "C" fn(Id, *const c_void) -> usize =
+                std::mem::transmute(objc_msgSend as unsafe extern "C" fn());
+            call(object, sel_registerName(name.as_ptr()))
+        }
+    }
+
+    pub fn repeats() -> Option<bool> {
+        // SAFETY: AppKit is used on the main thread only. `currentEvent` is null or an event that is alive while it is
+        // handled; every event has a `type`, and `isARepeat` is asked of a key-down only, where it is defined. Its
+        // answer is one byte, the rest is undefined.
+        unsafe {
+            if pthread_main_np() != 1 {
+                return None;
+            }
+            let app = send(
+                objc_getClass(c"NSApplication".as_ptr()),
+                c"sharedApplication",
+            );
+            let event = send(app as Id, c"currentEvent") as Id;
+            if event.is_null() || send(event, c"type") != KEY_DOWN {
+                return None;
+            }
+            Some(send(event, c"isARepeat") & 0xFF != 0)
+        }
+    }
+}
+
 #[cfg(target_os = "macos")]
 #[allow(unsafe_code)]
 mod secure {

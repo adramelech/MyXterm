@@ -5785,6 +5785,15 @@ impl TerminalView {
         self.session.port()
     }
 
+    pub(crate) fn on_prod(&self) -> bool {
+        self.link.prod()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn prod_for_test(&mut self, prod: bool) {
+        self.link.set_prod(prod);
+    }
+
     /// Whether DTR and RTS may be switched now, else why not.
     pub(crate) fn may_switch_lines(&self) -> Result<(), &'static str> {
         if self.watch_only() {
@@ -7724,7 +7733,12 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::clear_scrollback))
                     .on_action(cx.listener(Self::open_find))
                     .on_action(cx.listener(Self::send_break))
-                    .on_action(cx.listener(Self::send_saved_password))
+                    .on_action(cx.listener(|this, a: &SendSavedPassword, window, cx| {
+                        // A shortcut that stays down sends it once.
+                        if !crate::held_key::shortcut_repeats(cx) {
+                            this.send_saved_password(a, window, cx);
+                        }
+                    }))
                     .on_action(
                         cx.listener(|this, _: &PrevPrompt, _, cx| this.jump_prompt(true, cx)),
                     )
@@ -10327,7 +10341,7 @@ mod tests {
             vec![
                 "fn send_saved_password(",
                 "this.send_saved_password(&SendSavedPassword, window, cx);",
-                ".on_action(cx.listener(Self::send_saved_password))",
+                "this.send_saved_password(a, window, cx);",
             ],
             "every use of send_saved_password"
         );
@@ -12357,7 +12371,7 @@ mod scrollbar_tests {
     }
     impl Render for Host {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div().size_full().child(self.term.clone())
+            crate::held_key::guard(div().size_full()).child(self.term.clone())
         }
     }
 
@@ -12440,6 +12454,36 @@ mod scrollbar_tests {
         for _ in 0..20 {
             std::thread::sleep(Duration::from_millis(10));
             cx.run_until_parked();
+        }
+    }
+
+    /// A held shortcut sends the saved password once. Here the session is another than the one it is for, so each try says
+    /// so and nothing is read from the vault.
+    #[gpui::test]
+    fn a_held_shortcut_tries_the_saved_password_once(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (term, _wire, _feed, cx) = pane_fed(cx, b"");
+        let tried = |cx: &mut VisualTestContext| {
+            term.update(cx, |t, _| t.break_note.take())
+                .is_some_and(|n| n.text.starts_with("Not sent"))
+        };
+        term.update(cx, |t, _| {
+            t.set_saved_password(Some(SavedPassword {
+                id: "none".into(),
+                label: "switch".into(),
+                host: "192.0.2.9".into(),
+                still: myxterm_sshterm::broker::Still::new(|| true),
+            }))
+        });
+        use crate::held_key::{Repeats, hold_while, with_shortcuts};
+        with_shortcuts(cx);
+        for how in [Repeats::Marked, Repeats::Plain, Repeats::Pairs] {
+            let mut tries = 0;
+            hold_while("ctrl-shift-f8", how, cx, |cx| {
+                tries += usize::from(tried(cx))
+            });
+            tries += usize::from(tried(cx));
+            assert_eq!(tries, 1, "{how:?}");
         }
     }
 

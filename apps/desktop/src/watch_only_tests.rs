@@ -245,8 +245,6 @@ fn the_lock_outlives_the_connection_and_prod_asks_twice(cx: &mut TestAppContext)
     assert!(!plate(cx));
     cx.dispatch_action(ToggleWatchOnly);
     assert!(plate(cx) && locked(cx) == (true, true));
-    cx.dispatch_action(ToggleWatchOnly);
-    assert_eq!(locked(cx), (true, true), "the key is still down");
     assert_eq!(term.read_with(cx, |t, _| t.grid_size()), size);
 
     // Another session in the pane.
@@ -323,4 +321,36 @@ fn the_key_that_locks_the_compose_box_away_unlocks(cx: &mut TestAppContext) {
         t.toggle_watch(&ToggleWatchOnly, window, cx)
     });
     assert!(term.read_with(cx, |t, _| t.watch_only()) && on_it(cx));
+}
+
+/// The shortcut that stays down locks and doesn't unlock, and on a PROD pane that is locked it asks and doesn't answer
+/// (SAFE-002), however the platform reports it and whatever is clicked meanwhile. Pressed again, it does.
+#[gpui::test]
+fn a_held_key_never_unlocks(cx: &mut TestAppContext) {
+    const KEY: &str = "ctrl-shift-r";
+    cx.executor().allow_parking();
+    let (term, _wire, _feed, cx) = pane_fed(cx, b"");
+    let locked = |cx: &mut VisualTestContext| term.read_with(cx, |t, _| t.watch_only());
+    crate::held_key::with_shortcuts(cx);
+    crate::held_key::hold_each_way(KEY, cx, |how, cx| {
+        assert!(locked(cx), "{how}");
+        on(&term, cx, |t, cx| t.press_watch(cx));
+        assert!(!locked(cx));
+    });
+
+    on(&term, cx, |t, cx| {
+        t.link.set_prod(true);
+        t.press_watch(cx);
+    });
+    crate::held_key::hold_each_way(KEY, cx, |how, cx| {
+        assert!(locked(cx), "{how}");
+        assert!(term.read_with(cx, |t, _| t.watch.armed.is_some()), "{how}");
+        cx.simulate_keystrokes(KEY);
+        assert!(!locked(cx), "pressed again, {how}");
+        on(&term, cx, |t, cx| t.press_watch(cx));
+        cx.simulate_event(gpui::KeyUpEvent {
+            keystroke: gpui::Keystroke::parse(KEY).expect("a key"),
+        });
+        std::thread::sleep(Duration::from_millis(30));
+    });
 }

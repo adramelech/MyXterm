@@ -27,9 +27,11 @@ fn keys_move_mark_and_copy_and_the_program_hears_nothing(cx: &mut TestAppContext
     settle(cx);
     sent(&wire);
     let on = |cx: &mut VisualTestContext| term.read_with(cx, |t, _| t.copy_mode());
-    cx.dispatch_action(CopyMode);
-    cx.dispatch_action(CopyMode);
-    cx.run_until_parked();
+    cx.update(|_, cx| {
+        crate::held_key::watch_keys(cx);
+        cx.bind_keys([gpui::KeyBinding::new("f9", CopyMode, Some("Terminal"))]);
+    });
+    crate::held_key::hold("f9", false, cx);
     assert!(on(cx), "a key that stays down doesn't end it");
     assert!(cx.debug_bounds("copy-plate").is_some());
     cx.simulate_keystrokes("enter");

@@ -7,12 +7,14 @@
 //!   new two-step control is safe without a check of its own. Only what types them gets them: terminals, remote
 //!   desktops, text fields (Space), Find (Enter goes on to the next hit), and only where the key went down: the Enter
 //!   that closed a sheet doesn't go on in the shell behind it.
-//! - A shortcut or a chord taken before the key listeners doesn't say that it repeats: [`Again`].
+//! - A shortcut or a chord taken before the key listeners doesn't say that it repeats: [`Again`], and for the app's own
+//!   shortcuts [`shortcut_repeats`].
 //! - What is still typed for a session that has just closed its tab is not for what is in front now ([`rest`]).
 
+use crate::multi_input::{ARM_MAX, ARM_MIN};
 use gpui::{
-    App, InteractiveElement as _, KeyDownEvent, ParentElement as _, Styled as _, WeakFocusHandle,
-    Window,
+    App, InteractiveElement as _, KeyDownEvent, Keystroke, Modifiers, ParentElement as _,
+    Styled as _, WeakFocusHandle, Window,
 };
 use std::time::{Duration, Instant};
 
@@ -47,7 +49,7 @@ impl HeldKey {
 
 /// Without a key-up in between, the same key coming again within this time is still down: X11 marks no repeat, and its
 /// first one comes after 660 ms by default. A key-up that went to another window costs one press at most.
-const SAME_PRESS: Duration = Duration::from_millis(1200);
+pub(crate) const SAME_PRESS: Duration = Duration::from_millis(1200);
 
 /// The key that went down last (keyboards repeat only that one).
 struct Down {
@@ -60,6 +62,13 @@ struct Down {
     chord: bool,
 }
 
+/// The keystroke that came last, shortcuts too.
+struct Stroke {
+    key: String,
+    modifiers: Modifiers,
+    again: Again,
+}
+
 /// The keys as the windows' roots saw them.
 #[derive(Default)]
 struct Keys {
@@ -69,7 +78,9 @@ struct Keys {
     up: Option<(String, Instant)>,
     /// The key-down being handled is a repeat.
     repeat: bool,
-    shortcut: Option<Again>,
+    stroke: Option<Stroke>,
+    /// Whether the keystroke that is being handled is a repeat; `None`: nothing of the keyboard is.
+    stroke_repeats: Option<bool>,
     /// A tab closed because the user left its session: when, or when something was typed last since.
     rest: Option<Instant>,
 }
@@ -107,20 +118,33 @@ impl Keys {
             self.down = None;
         }
         self.up = Some((key.to_string(), now));
-        self.released();
+        self.stroke_repeats = None;
+        if let Some(s) = self.stroke.as_mut().filter(|s| s.key == key) {
+            s.again.released(now);
+        }
     }
 
-    fn modifiers_changed(&mut self) {
+    fn modifiers_changed(&mut self, modifiers: Modifiers, now: Instant) {
         if self.unmarked == Some(true) && self.down.as_ref().is_some_and(|d| d.chord) {
             self.down = None;
         }
-        self.released();
+        // Another one pressed as well lets go of nothing.
+        if let Some(s) = (self.stroke.as_mut()).filter(|s| !s.modifiers.is_subset_of(&modifiers)) {
+            s.again.released(now);
+            self.stroke_repeats = None;
+        }
     }
 
-    fn released(&mut self) {
-        if let Some(s) = &mut self.shortcut {
-            s.released();
-        }
+    /// A keystroke on its way to the shortcuts. `marked`: what the platform says of it.
+    fn stroke(&mut self, k: &Keystroke, marked: Option<bool>, now: Instant) {
+        let before = self.stroke.take().filter(|s| s.key == k.key);
+        let repeats = before.is_some_and(|mut s| !s.again.pressed(now));
+        self.stroke_repeats = Some(marked.unwrap_or(repeats));
+        self.stroke = Some(Stroke {
+            key: k.key.clone(),
+            modifiers: k.modifiers,
+            again: Again::new(now),
+        });
     }
 
     /// Something is typed now; `held`: by a key that is still down.
@@ -163,9 +187,11 @@ pub(crate) fn watch_keys(cx: &mut App) {
         if k.is_modifier_key() {
             return;
         }
+        let now = Instant::now();
         let keys = cx.default_global::<Keys>();
+        keys.stroke(k, myxterm_kbd_probe::repeats(), now);
         let held = keys.down.as_ref().is_some_and(|d| d.key == k.key);
-        if keys.rests(held, Instant::now()) && !(m.control || m.alt || m.platform) {
+        if keys.rests(held, now) && !(m.control || m.alt || m.platform) {
             cx.stop_propagation();
         }
     })
@@ -248,17 +274,22 @@ pub(crate) fn guard(root: gpui::Div) -> gpui::Div {
         cx.default_global::<Keys>()
             .key_up(&ev.keystroke.key, Instant::now())
     })
-    .on_modifiers_changed(|_, _, cx| cx.default_global::<Keys>().modifiers_changed())
-    .capture_any_mouse_down(|_, _, cx| cx.default_global::<Keys>().released())
+    .on_modifiers_changed(|ev, _, cx| {
+        cx.default_global::<Keys>()
+            .modifiers_changed(ev.modifiers, Instant::now())
+    })
+    // What a click starts is no repeat; the key that is down meanwhile stays down.
+    .capture_any_mouse_down(|_, _, cx| cx.default_global::<Keys>().stroke_repeats = None)
     .child(click_ends_rest())
 }
 
 /// The first press of a chord that asks and whose second press answers, where nobody says whether a key-down is a
-/// repeat: the second counts after something was released, or after a pause no key repeat makes.
+/// repeat: the second counts after something was released, or after a pause no key repeat makes. A key-up with the next
+/// key-down right behind it is a held key on X11, no release.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Again {
     tried: Instant,
-    released: bool,
+    released: Option<Instant>,
 }
 
 /// Longer than the longest delay before a key repeats (macOS: 1.8 s). Without it Cmd held and V pressed twice would
@@ -269,17 +300,24 @@ impl Again {
     pub fn new(now: Instant) -> Again {
         Again {
             tried: now,
-            released: false,
+            released: None,
         }
     }
 
-    pub fn released(&mut self) {
-        self.released = true;
+    pub fn released(&mut self, now: Instant) {
+        self.released.get_or_insert(now);
+    }
+
+    /// Tests: let go of this very moment, however slow this computer is.
+    #[cfg(test)]
+    pub fn just_released(&mut self) {
+        self.released = (self.released).map(|_| Instant::now() + Duration::from_secs(60));
     }
 
     /// The chord came again: whether that is a press of its own.
     pub fn pressed(&mut self, now: Instant) -> bool {
-        let fresh = self.released || now.saturating_duration_since(self.tried) >= PAUSE;
+        let since = |t: Instant| now.saturating_duration_since(t);
+        let fresh = self.released.is_some_and(|t| since(t) >= PAIR) || since(self.tried) >= PAUSE;
         *self = Again::new(now);
         fresh
     }
@@ -317,25 +355,111 @@ impl CameUp {
     }
 }
 
-/// For a shortcut whose second press answers what the first one asked: whether this one is only the key still down.
+/// For a shortcut whose second press answers what the first one asked, or that sends something: whether this one is only
+/// the key still down. Once per keystroke; what a click or a menu starts is none.
 pub(crate) fn shortcut_repeats(cx: &mut App) -> bool {
-    let now = Instant::now();
-    match &mut cx.default_global::<Keys>().shortcut {
-        Some(s) => !s.pressed(now),
-        none => {
-            *none = Some(Again::new(now));
-            false
+    let known = cx.default_global::<Keys>().stroke_repeats.take();
+    // macOS: a shortcut that came by way of the menu bar.
+    known.unwrap_or_else(|| myxterm_kbd_probe::repeats() == Some(true))
+}
+
+/// A question on PROD whose second press answers it (BREAK, the unlock of a watch-only pane, DTR and RTS). It goes by
+/// itself after [`ARM_MAX`].
+pub(crate) struct Asked {
+    at: Instant,
+    _forget: gpui::Task<()>,
+}
+
+/// What a press means while such a question may stand.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Press {
+    /// None stands: ask.
+    Asks,
+    /// Part of the press that asked, as in a double click.
+    TooSoon,
+    Answers,
+}
+
+impl Asked {
+    /// `forget` runs when nobody answered.
+    pub fn new<V: 'static>(
+        cx: &mut gpui::Context<V>,
+        forget: impl FnOnce(&mut V) + 'static,
+    ) -> Asked {
+        Asked {
+            at: cx.background_executor().now(),
+            _forget: cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(ARM_MAX).await;
+                let _ = this.update(cx, |v, cx| {
+                    forget(v);
+                    cx.notify();
+                });
+            }),
         }
     }
+
+    pub fn press(asked: Option<&Asked>, cx: &App) -> Press {
+        let now = cx.background_executor().now();
+        match asked.map(|a| now.saturating_duration_since(a.at)) {
+            Some(age) if age < ARM_MIN => Press::TooSoon,
+            Some(age) if age <= ARM_MAX => Press::Answers,
+            _ => Press::Asks,
+        }
+    }
+}
+
+/// How a platform reports a held key.
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Repeats {
+    /// macOS, Windows, Wayland: each says so. A shortcut doesn't hear it.
+    Marked,
+    /// X11: each looks like a press.
+    Plain,
+    /// X11, where the client didn't get both at once: a key-up before each, at the same moment.
+    Pairs,
 }
 
 /// One key held for a while in a test's window: down, five repeats, up. `marked`: as macOS, Windows and Wayland report
 /// it; otherwise as X11 does, where a repeat looks like a press.
 #[cfg(test)]
 pub(crate) fn hold(key: &'static str, marked: bool, cx: &mut gpui::VisualTestContext) {
-    let keystroke = gpui::Keystroke::parse(key).expect("a key");
+    let how = match marked {
+        true => Repeats::Marked,
+        false => Repeats::Plain,
+    };
+    hold_while(key, how, cx, |_| {});
+}
+
+/// [`hold`], and what happens before each repeat.
+#[cfg(test)]
+pub(crate) fn hold_while(
+    key: &'static str,
+    how: Repeats,
+    cx: &mut gpui::VisualTestContext,
+    mut meanwhile: impl FnMut(&mut gpui::VisualTestContext),
+) {
+    let keystroke = Keystroke::parse(key).expect("a key");
+    let marked = how == Repeats::Marked;
     cx.update(|_, cx| cx.default_global::<Keys>().unmarked = Some(!marked));
     for n in 0..6 {
+        if n > 0 {
+            meanwhile(cx);
+        }
+        if n > 0 && how == Repeats::Pairs {
+            cx.simulate_event(gpui::KeyUpEvent {
+                keystroke: keystroke.clone(),
+            });
+            // However long this computer takes to draw: the same moment.
+            cx.update(|_, cx| {
+                let k = cx.default_global::<Keys>();
+                let soon = Instant::now() + Duration::from_secs(60);
+                k.up = k.up.take().map(|(key, _)| (key, soon));
+                if let Some(s) = &mut k.stroke {
+                    s.again.released = s.again.released.map(|_| soon);
+                }
+            });
+        }
         cx.simulate_event(KeyDownEvent {
             keystroke: keystroke.clone(),
             is_held: marked && n > 0,
@@ -346,6 +470,44 @@ pub(crate) fn hold(key: &'static str, marked: bool, cx: &mut gpui::VisualTestCon
     cx.simulate_event(gpui::KeyUpEvent { keystroke });
     cx.update(|_, cx| cx.default_global::<Keys>().unmarked = None);
     cx.run_until_parked();
+    // A person needs longer for the next press than X11 for a pair.
+    std::thread::sleep(2 * PAIR);
+}
+
+/// The shortcuts of Windows and Linux in a test's window, as in the program. Once per test.
+#[cfg(test)]
+pub(crate) fn with_shortcuts(cx: &mut gpui::VisualTestContext) {
+    cx.update(|_, cx| {
+        watch_keys(cx);
+        cx.bind_keys(crate::key_bindings_for(false));
+    });
+}
+
+/// A shortcut in a test's window ([`with_shortcuts`]), held each way a platform reports it, without and with a click
+/// meanwhile; the executor's clock goes on 600 ms before each repeat. `after` gets the window when it is let go.
+#[cfg(test)]
+pub(crate) fn hold_each_way(
+    key: &'static str,
+    cx: &mut gpui::VisualTestContext,
+    mut after: impl FnMut(&str, &mut gpui::VisualTestContext),
+) {
+    for how in [Repeats::Marked, Repeats::Plain, Repeats::Pairs] {
+        for click in [false, true] {
+            hold_while(key, how, cx, |cx| {
+                if click {
+                    let at = cx.update(|w, _| w.viewport_size());
+                    let at = gpui::point(at.width / 2.0, at.height / 2.0);
+                    cx.simulate_mouse_down(at, gpui::MouseButton::Left, Modifiers::none());
+                    cx.simulate_mouse_up(at, gpui::MouseButton::Left, Modifiers::none());
+                }
+                cx.executor().advance_clock(Duration::from_millis(600));
+                // What was sent goes out on a real thread.
+                std::thread::sleep(Duration::from_millis(50));
+                cx.run_until_parked();
+            });
+            after(&format!("{how:?}, click: {click}"), cx);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -399,8 +561,47 @@ mod tests {
         assert!(!down(&mut k, "tab", false, 4100));
         // The key-up of a chord got lost; its modifier's came.
         assert!(!down(&mut k, "ctrl-enter", false, 5000));
-        k.modifiers_changed();
+        k.modifiers_changed(Modifiers::none(), ms(5100));
         assert!(!down(&mut k, "ctrl-enter", false, 5300));
+    }
+
+    #[test]
+    fn a_shortcut_repeats_until_its_own_keys_are_let_go() {
+        let t = Instant::now();
+        let ms = |n| t + Duration::from_millis(n);
+        let mut k = Keys::default();
+        let stroke = |k: &mut Keys, key: &'static str, marked, at| {
+            k.stroke(&Keystroke::parse(key).expect("a key"), marked, ms(at));
+            k.stroke_repeats.expect("of the keyboard")
+        };
+        const BREAK: &str = "ctrl-shift-f9";
+        assert!(!stroke(&mut k, BREAK, None, 0));
+        assert!(stroke(&mut k, BREAK, None, 660));
+        // X11's pairs.
+        for n in [690, 720, 750] {
+            k.key_up("f9", ms(n));
+            assert!(stroke(&mut k, BREAK, None, n + 1), "{n}");
+        }
+        // Another key let go, another modifier pressed as well.
+        k.key_up("a", ms(760));
+        let more = Modifiers {
+            alt: true,
+            ..Modifiers::control_shift()
+        };
+        k.modifiers_changed(more, ms(770));
+        assert!(stroke(&mut k, BREAK, None, 800));
+        // Let go: the key, or what it needs.
+        k.key_up("f9", ms(810));
+        assert!(!stroke(&mut k, BREAK, None, 900));
+        k.modifiers_changed(Modifiers::control(), ms(910));
+        assert!(!stroke(&mut k, BREAK, None, 1000));
+        assert!(!stroke(&mut k, "ctrl-shift-f8", None, 1010), "another");
+
+        // macOS with Command kept down: no key-up, but its word.
+        let bye = "cmd-alt-b";
+        assert!(!stroke(&mut k, bye, Some(false), 2000));
+        assert!(stroke(&mut k, bye, Some(true), 2400));
+        assert!(!stroke(&mut k, bye, Some(false), 2700), "pressed again");
     }
 
     #[test]
@@ -411,10 +612,12 @@ mod tests {
         for n in [1800, 1830, 1860] {
             assert!(!a.pressed(ms(n)));
         }
-        a.released();
+        a.released(ms(1870));
         assert!(a.pressed(ms(1900)));
         assert!(!a.pressed(ms(1930)), "each press starts anew");
-        assert!(a.pressed(ms(3930)));
+        a.released(ms(1960));
+        assert!(!a.pressed(ms(1961)), "X11: still down");
+        assert!(a.pressed(ms(3961)));
     }
 
     #[test]

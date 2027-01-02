@@ -2005,7 +2005,7 @@ impl RdpView {
 
     fn paste_keys_released(&mut self) {
         if let Some(p) = &mut self.prod_paste {
-            p.again.released();
+            p.again.released(Instant::now());
         }
     }
 
@@ -7235,9 +7235,24 @@ mod pane_ui_tests {
         for _ in 0..3 {
             assert!(!cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
         }
-        cx.simulate_event(KeyUpEvent {
-            keystroke: Keystroke::parse("ctrl-v").expect("a key"),
-        });
+        let key_up = |cx: &mut VisualTestContext| {
+            cx.simulate_event(KeyUpEvent {
+                keystroke: Keystroke::parse("ctrl-v").expect("a key"),
+            })
+        };
+        // X11 reports a held key as key-up and key-down at the same moment.
+        for _ in 0..3 {
+            key_up(cx);
+            cx.update(|_, cx| {
+                rdp.update(cx, |v, cx| {
+                    let asked = v.prod_paste.as_mut().expect("asked");
+                    asked.again.just_released();
+                    assert!(!v.before_paste(cx), "still down");
+                })
+            });
+        }
+        key_up(cx);
+        std::thread::sleep(Duration::from_millis(30));
         assert!(cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
         assert!(ask(cx).contains("text: Some"), "confirmed");
         // Elsewhere the clipboard follows, as before.
@@ -7284,6 +7299,7 @@ mod pane_ui_tests {
         cx.simulate_event(KeyUpEvent {
             keystroke: Keystroke::parse("v").expect("a key"),
         });
+        std::thread::sleep(Duration::from_millis(30));
         cx.simulate_keystrokes("v");
         let out = sent(&rdp, cx).join(" ");
         assert!(out.contains("scancode: 47"), "confirmed: {out}");

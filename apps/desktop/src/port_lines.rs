@@ -3,6 +3,7 @@
 
 use super::notices::Closed;
 use super::*;
+use crate::held_key::{Asked, Press};
 use gpui::Task;
 use myxterm_terminal::{OwnLine, Port, PortLines};
 use std::time::Duration;
@@ -18,7 +19,7 @@ struct LinesSheet {
     now: Option<PortLines>,
     problem: Option<String>,
     /// PROD: the line whose switch was pressed once.
-    armed: Option<OwnLine>,
+    armed: Option<(OwnLine, Asked)>,
     focus: FocusHandle,
     _reads: Task<()>,
 }
@@ -91,13 +92,25 @@ impl LinesSheet {
         }
     }
 
+    /// The label may come while the sheet is open.
+    fn on_prod(&self, cx: &App) -> bool {
+        self.prod || (self.view.upgrade()).is_some_and(|v| v.read(cx).on_prod())
+    }
+
     fn switch(&mut self, line: OwnLine, cx: &mut Context<Self>) {
         let Some(on) = self.own(line) else {
             return;
         };
-        if self.prod && self.armed != Some(line) {
-            self.armed = Some(line);
-            return cx.notify();
+        if self.on_prod(cx) {
+            let asked = (self.armed.as_ref()).and_then(|(l, a)| (*l == line).then_some(a));
+            match Asked::press(asked, cx) {
+                Press::Answers => {}
+                Press::TooSoon => return,
+                Press::Asks => {
+                    self.armed = Some((line, Asked::new(cx, |s: &mut Self| s.armed = None)));
+                    return cx.notify();
+                }
+            }
         }
         self.armed = None;
         let may = (self.view.upgrade()).map_or(Err(tr!("That terminal is closed.")), |v| {
@@ -131,7 +144,7 @@ impl LinesSheet {
             OwnLine::Rts => ("line-rts", "R", tr!("this computer asks to send")),
         };
         let label = match on {
-            _ if self.armed == Some(line) => tr!("PROD: press again"),
+            _ if self.armed.as_ref().is_some_and(|a| a.0 == line) => tr!("PROD: press again"),
             Some(true) => tr!("Switch off"),
             Some(false) => tr!("Switch on"),
             None => "",
@@ -211,7 +224,7 @@ impl Render for LinesSheet {
                 let k = &ev.keystroke;
                 match k.key.as_str() {
                     "escape" => cx.emit(Closed),
-                    _ if ev.is_held || k.modifiers.modified() => return,
+                    _ if crate::held_key::held(ev, cx) || k.modifiers.modified() => return,
                     "d" => s.switch(OwnLine::Dtr, cx),
                     "r" => s.switch(OwnLine::Rts, cx),
                     _ => return,
@@ -232,7 +245,7 @@ impl Render for LinesSheet {
                             .text_color(c(color::TEXT))
                             .child(self.name.clone()),
                     )
-                    .when(self.prod, |d| d.child(super::env_plate("prod", true))),
+                    .when(self.on_prod(cx), |d| d.child(super::env_plate("prod", true))),
             )
             .child(
                 div()
@@ -337,6 +350,8 @@ impl Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::held_key::{Repeats, hold_while};
+    use crate::multi_input::ARM_MAX;
     use crate::terminal_view::Identity;
     use gpui::{TestAppContext, VisualTestContext};
     use myxterm_terminal::{Stream, StreamControl, StreamSpec};
@@ -365,7 +380,7 @@ mod tests {
     struct Shown(Entity<LinesSheet>, Entity<TerminalView>);
     impl Render for Shown {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div().size_full().child(self.0.clone())
+            crate::held_key::guard(div().size_full()).child(self.0.clone())
         }
     }
 
@@ -428,14 +443,30 @@ mod tests {
         cx.simulate_keystrokes("r");
         settle(cx);
         assert_eq!(at(cx).rts, None, "the flow control has it");
-        sheet.update(cx, |s, _| s.prod = true);
-        cx.simulate_keystrokes("d");
+        // The PROD label comes while the sheet is open. One held key asks, and so does a double press.
+        term.update(cx, |t, _| t.prod_for_test(true));
+        for how in [Repeats::Marked, Repeats::Plain, Repeats::Pairs] {
+            hold_while("d", how, cx, |cx| {
+                cx.executor().advance_clock(Duration::from_millis(600));
+                cx.run_until_parked();
+            });
+            settle(cx);
+            assert!(at(cx).dtr, "held, {how:?}");
+            cx.executor().advance_clock(ARM_MAX);
+            cx.run_until_parked();
+            assert!(sheet.read_with(cx, |s, _| s.armed.is_none()), "gone");
+        }
+        cx.simulate_keystrokes("d d");
         settle(cx);
-        assert!(at(cx).dtr, "pressed once on PROD");
+        assert!(at(cx).dtr, "a double press");
+        cx.executor().advance_clock(ARM_MAX);
+        cx.run_until_parked();
+        cx.simulate_keystrokes("d");
+        cx.executor().advance_clock(Duration::from_millis(600));
         cx.simulate_keystrokes("d");
         settle(cx);
         assert!(!at(cx).dtr);
-        sheet.update(cx, |s, _| s.prod = false);
+        term.update(cx, |t, _| t.prod_for_test(false));
         term.update(cx, |t, cx| t.press_watch(cx));
         cx.simulate_keystrokes("d");
         settle(cx);
