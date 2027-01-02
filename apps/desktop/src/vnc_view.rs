@@ -2602,8 +2602,10 @@ impl VncView {
         cx: &mut Context<Self>,
     ) -> bool {
         if take {
+            // There is no server behind it that could allow input.
             self.phase = Phase::Connected;
-            self.capture(window, cx);
+            window.focus(&self.focus, cx);
+            self.captured = true;
         }
         self.captured
     }

@@ -378,7 +378,8 @@ fn one_place_sends_and_only_a_press_gets_there() {
                 .unwrap_or_default()
                 .to_string_lossy()
                 .into_owned();
-            let test = name.ends_with("_tests.rs");
+            // who.rs only names them, in the table of who asks for a login.
+            let test = name.ends_with("_tests.rs") || name == "who.rs";
             if !name.ends_with(".rs") || test || name.starts_with("root_password") {
                 continue;
             }
