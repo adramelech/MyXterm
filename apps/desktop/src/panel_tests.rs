@@ -299,22 +299,37 @@ fn typed(
     (to_a, to_b, marked)
 }
 
-#[test]
-fn a_click_beside_the_field_of_a_sign_in_card_types_into_the_card() {
-    in_profile(&format!("{CHILD}card_child"));
+const KEY: &str =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIM8/1OxuVJfoJwfOegTJmVYKog1p11Ojnp0PmCJDhdF";
+
+/// What a sign-in to `ops@lab-b` asks.
+fn question(kind: myxterm_ssh::PromptKind) -> myxterm_sshterm::Ask {
+    myxterm_sshterm::Ask::Ssh(Box::new(myxterm_ssh::Prompt {
+        hop: myxterm_ssh::HopLabel {
+            index: 0,
+            count: 1,
+            host: "lab-b.example.test".into(),
+            port: 22,
+            user: "ops".into(),
+        },
+        kind,
+        attempt: 1,
+        host_key: myxterm_ssh::HostKey::from_openssh(KEY).expect("test key"),
+        host_key_status: None,
+        host_key_first_use: false,
+        after_partial_success: false,
+    }))
 }
 
-/// The card of the pane beside it: the password must not reach the session that had the keyboard.
-#[gpui::test]
-#[ignore = "a child: run by the test above in a throw-away profile"]
-fn card_child(cx: &mut TestAppContext) {
-    use myxterm_ssh::{Answer, HopLabel, HostKey, Prompt, PromptKind};
-    use myxterm_sshterm::{Ask, Card, RememberOffer, Reply, Request};
-    const KEY: &str =
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIM8/1OxuVJfoJwfOegTJmVYKog1p11Ojnp0PmCJDhdF";
-    cx.update(crate::text_input::bind_keys);
-    let (ws, cx) = start(cx);
-    let a = ssh_tab(&ws, "lab-a", cx);
+/// A pane beside `a` that signs in: its cards come from the test. `a` keeps the keyboard.
+fn card_pane(
+    ws: &Entity<Workspace>,
+    a: &Term,
+    cx: &mut VisualTestContext,
+) -> (
+    Entity<TerminalView>,
+    tokio::sync::mpsc::Sender<myxterm_sshterm::Request>,
+) {
     let (tx, rx) = tokio::sync::mpsc::channel(8);
     let spec = StreamSpec {
         connecting: None,
@@ -324,11 +339,11 @@ fn card_child(cx: &mut TestAppContext) {
             }
         }),
     };
-    let view = in_main_window(&ws, cx, |ws, window, cx| {
+    let view = in_main_window(ws, cx, |ws, window, cx| {
         let who = Identity::Ssh(target("lab-b"));
         let view = TerminalView::open_engine(spec, who, rx, false, cx).expect("view");
         let pane = ws.wire_pane(view.clone(), None, window, cx);
-        let i = tab_of(ws, &a);
+        let i = tab_of(ws, a);
         let Some(Tab::Terminal(t)) = ws.tabs.get_mut(i) else {
             panic!("a terminal")
         };
@@ -338,23 +353,25 @@ fn card_child(cx: &mut TestAppContext) {
         ws.activate(i, window, cx);
         view
     });
-    let ask = || {
-        Ask::Ssh(Box::new(Prompt {
-            hop: HopLabel {
-                index: 0,
-                count: 1,
-                host: "lab-b.example.test".into(),
-                port: 22,
-                user: "ops".into(),
-            },
-            kind: PromptKind::Password,
-            attempt: 1,
-            host_key: HostKey::from_openssh(KEY).expect("test key"),
-            host_key_status: None,
-            host_key_first_use: false,
-            after_partial_success: false,
-        }))
-    };
+    (view, tx)
+}
+
+#[test]
+fn a_click_beside_the_field_of_a_sign_in_card_types_into_the_card() {
+    in_profile(&format!("{CHILD}card_child"));
+}
+
+/// The card of the pane beside it: the password must not reach the session that had the keyboard.
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn card_child(cx: &mut TestAppContext) {
+    use myxterm_ssh::{Answer, PromptKind};
+    use myxterm_sshterm::{Card, RememberOffer, Reply, Request};
+    cx.update(crate::text_input::bind_keys);
+    let (ws, cx) = start(cx);
+    let a = ssh_tab(&ws, "lab-a", cx);
+    let (view, tx) = card_pane(&ws, &a, cx);
+    let ask = || question(PromptKind::Password);
     let (card, mut reply) = Card::for_test(ask(), None, RememberOffer::None);
     assert!(tx.try_send(Request::Card(card)).is_ok());
     settle(cx);
@@ -419,6 +436,63 @@ fn card_child(cx: &mut TestAppContext) {
     assert!(bounds("secure-input-paste", cx).is_some(), "on the field");
     assert!(dock(cx), "marked");
     cx.simulate_keystrokes("escape");
+    // The same click closes a menu or list of the other pane, which gives the keyboard back to that one: the card takes
+    // it all the same, also with the right button.
+    let was = cx.update(|window, _| window.viewport_size());
+    // So wide that no list covers the card.
+    cx.simulate_resize(gpui::size(px(2600.0), px(900.0)));
+    let mut wrong = Vec::new();
+    for open in ["nothing"]
+        .into_iter()
+        .chain(MENUS)
+        .chain(LISTS)
+        .chain(["move"])
+    {
+        for button in [MouseButton::Left, MouseButton::Right] {
+            for (place, x) in [("header", 40.0), ("edge", -4.0)] {
+                back(cx);
+                match open {
+                    "nothing" => {}
+                    what if MENUS.contains(&what) => open_menu(&ws, what, &a, cx),
+                    what => open_list(&ws, what, &a, cx),
+                }
+                let head = bounds("auth-card-header", cx).expect("the card");
+                let at = gpui::point(head.left() + px(x), head.center().y);
+                cx.simulate_mouse_down(at, button, Modifiers::none());
+                cx.simulate_mouse_up(at, button, Modifiers::none());
+                cx.run_until_parked();
+                let closed = in_main_window(&ws, cx, |ws, window, _| {
+                    ws.menu.is_none() && !ws.asks_in(window)
+                });
+                assert!(closed, "{open} is closed by the click");
+                let typed = a.types(cx);
+                let in_card = view.update_in(cx, |v, window, cx| {
+                    v.focus_handle(cx).contains_focused(window, cx)
+                });
+                if !typed.is_empty() || !in_card || !dock(cx) {
+                    wrong.push((open, button, place, typed, in_card));
+                }
+                // The menu of its text, if there is one.
+                cx.simulate_click(at, Modifiers::none());
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+    // So low that the card scrolls: its scroll bar takes the press for itself.
+    cx.simulate_resize(gpui::size(px(2600.0), px(335.0)));
+    for open in ["nothing", "pane menu"] {
+        back(cx);
+        if open != "nothing" {
+            open_menu(&ws, open, &a, cx);
+        }
+        let auth = view.read_with(cx, |v, _| v.auth_for_test()).expect("card");
+        let bar = auth.read_with(cx, |p, _| p.bar_for_test());
+        let bar = bar.expect("the card scrolls");
+        cx.simulate_click(bar, Modifiers::none());
+        assert!(ws.read_with(cx, |ws, _| ws.menu.is_none()));
+        assert_eq!(a.types(cx), "", "{open}");
+    }
+    cx.simulate_resize(was);
     // A button does what it says, although the Files column comes with its pane.
     back(cx);
     later(cx);
@@ -442,6 +516,14 @@ fn card_child(cx: &mut TestAppContext) {
     back(cx);
     let card = bounds("auth-card", cx).expect("the card");
     let edge = gpui::point(card.right() - px(30.0), card.top() + px(24.0));
+    // The right button is for copying the error: the Enter after it is for the other pane, and reconnects nothing here.
+    cx.simulate_mouse_down(edge, MouseButton::Right, Modifiers::none());
+    cx.simulate_mouse_up(edge, MouseButton::Right, Modifiers::none());
+    later(cx);
+    a.written.lock().expect("typed").clear();
+    cx.simulate_keystrokes("enter");
+    settle(cx);
+    assert_eq!(*a.written.lock().expect("typed"), b"\r");
     cx.simulate_click(edge, Modifiers::none());
     cx.run_until_parked();
     assert_eq!(a.types(cx), "");
@@ -463,6 +545,71 @@ fn card_child(cx: &mut TestAppContext) {
         _ => false,
     });
     assert!(marked);
+}
+
+#[test]
+fn a_right_click_on_the_card_of_a_new_host_key_leaves_the_keyboard() {
+    in_profile(&format!("{CHILD}trust_child"));
+}
+
+/// Enter on that card is "Trust and save" after a second. The right button is for copying the fingerprint, and the Enter
+/// after it is for the command line of the other pane, also when the press has closed that one's menu.
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn trust_child(cx: &mut TestAppContext) {
+    use myxterm_sshterm::{Card, RememberOffer, Reply, Request};
+    let (ws, cx) = start(cx);
+    cx.simulate_resize(gpui::size(px(1900.0), px(900.0)));
+    cx.update(|window, _| window.activate_window());
+    let a = ssh_tab(&ws, "lab-a", cx);
+    let (_view, tx) = card_pane(&ws, &a, cx);
+    let key = myxterm_ssh::HostKey::from_openssh(KEY).expect("test key");
+    let kind = myxterm_ssh::PromptKind::HostKey {
+        algorithm: key.algorithm(),
+        fingerprint: key.fingerprint(),
+        authority: None,
+    };
+    let (card, mut reply) = Card::for_test(question(kind), None, RememberOffer::None);
+    assert!(tx.try_send(Request::Card(card)).is_ok());
+    settle(cx);
+    let later = |cx: &mut VisualTestContext| {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(2));
+        cx.run_until_parked();
+    };
+    later(cx);
+    let head = bounds("auth-card-header", cx).expect("the card");
+    for open in ["nothing", "pane menu"] {
+        // The first of its lines under the pointer.
+        let mut y = 0.0;
+        let all = loop {
+            if open != "nothing" {
+                open_menu(&ws, open, &a, cx);
+            }
+            let at = head.bottom_left() + gpui::point(px(60.0), px(y));
+            cx.simulate_mouse_down(at, MouseButton::Right, Modifiers::none());
+            cx.simulate_mouse_up(at, MouseButton::Right, Modifiers::none());
+            cx.run_until_parked();
+            assert!(ws.read_with(cx, |ws, _| ws.menu.is_none()));
+            if let Some(all) = bounds("st-copy-all", cx) {
+                break all;
+            }
+            y += 8.0;
+            assert!(y < 300.0, "text");
+        };
+        cx.simulate_click(all.center(), Modifiers::none());
+        later(cx);
+        a.written.lock().expect("typed").clear();
+        cx.simulate_keystrokes("enter");
+        settle(cx);
+        assert!(reply.try_recv().is_err(), "nothing is trusted: {open}");
+        assert_eq!(*a.written.lock().expect("typed"), b"\r", "{open}");
+    }
+    // The left button chooses the card.
+    cx.simulate_click(head.center(), Modifiers::none());
+    later(cx);
+    cx.simulate_keystrokes("enter");
+    assert!(matches!(reply.try_recv(), Ok(Reply::TrustAndSave)));
 }
 
 #[test]
@@ -579,6 +726,69 @@ fn list_closes_child(cx: &mut TestAppContext) {
         let to_b = if click { "k" } else { "" };
         assert_eq!(typed(&ws, &a, &b, cx).1, to_b, "clicked: {click}");
     }
+}
+
+#[test]
+fn a_click_that_closes_a_menu_chooses_who_has_the_keyboard() {
+    in_profile(&format!("{CHILD}menu_closes_child"));
+}
+
+/// A menu of the left pane is closed by a click into the right one, with any button: what is typed next goes there.
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn menu_closes_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    cx.simulate_resize(gpui::size(px(1900.0), px(800.0)));
+    let (a, b) = (ssh_tab(&ws, "lab-a", cx), ssh_tab(&ws, "lab-b", cx));
+    beside(&ws, &a, &b, cx);
+    let g = grid_of(&b, cx);
+    let there = gpui::point(g.right() - px(80.0), g.center().y);
+    let mut wrong = Vec::new();
+    for what in MENUS {
+        for button in [MouseButton::Left, MouseButton::Right, MouseButton::Middle] {
+            in_main_window(&ws, cx, |ws, window, cx| {
+                window.focus(&a.view.focus_handle(cx), cx);
+                if let Some(Tab::Terminal(t)) = ws.tabs.get_mut(tab_of(ws, &a)) {
+                    t.focused = 0;
+                }
+            });
+            open_menu(&ws, what, &a, cx);
+            cx.simulate_mouse_down(there, button, Modifiers::none());
+            cx.simulate_mouse_up(there, button, Modifiers::none());
+            cx.run_until_parked();
+            // The right button has opened that pane's own menu.
+            let own = ws.read_with(cx, |ws, _| ws.menu.is_some());
+            assert_eq!(own, button == MouseButton::Right, "{what}");
+            if own {
+                cx.simulate_keystrokes("escape");
+                cx.run_until_parked();
+            }
+            let got = typed(&ws, &a, &b, cx);
+            if got != (String::new(), "k".to_string(), 1) {
+                wrong.push((what, button, got));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
+/// Menus that are open while a pane has, or had, the keyboard.
+const MENUS: [&str; 3] = ["pane menu", "tab menu", "menus"];
+
+/// Opens one at the left edge of the window, over no pane's middle.
+fn open_menu(ws: &Entity<Workspace>, what: &str, t: &Term, cx: &mut VisualTestContext) {
+    let at = gpui::point(px(4.0), px(60.0));
+    in_main_window(ws, cx, |ws, window, cx| match what {
+        "pane menu" => ws.open_pane_menu(t.view.entity_id(), at, false, window, cx),
+        "tab menu" => {
+            let key = ws.tabs[tab_of(ws, t)].key();
+            ws.open_tab_menu(MenuTarget::Tab(key), at, false, window, cx)
+        }
+        "menus" => ws.open_menu(MenuTarget::Menus, at, cx),
+        _ => panic!("{what}"),
+    });
+    cx.run_until_parked();
+    assert!(ws.read_with(cx, |ws, _| ws.menu.is_some()), "{what}");
 }
 
 /// Lists that hang over the tabs.

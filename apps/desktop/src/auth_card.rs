@@ -993,7 +993,23 @@ impl AuthPane {
     fn pressed(&mut self, ev: &gpui::MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         self.stop_mouse_down();
         self.pressed = true;
-        if ev.button == MouseButton::Left && !self.focus.contains_focused(window, cx) {
+        let takes = match ev.button {
+            MouseButton::Left => true,
+            // Only where something is typed. Elsewhere it is for copying a fingerprint or an error: the Enter that
+            // follows is meant for another pane, and would trust the key or connect again here.
+            MouseButton::Right => (self.active.as_ref())
+                .is_some_and(|a| !a.fields.is_empty() && !decides_trust(&a.card.ask)),
+            _ => false,
+        };
+        if takes {
+            // Once everything has seen the press: a menu or list of another pane that it closes gives the keyboard back
+            // to that pane. No key comes in between.
+            cx.defer_in(window, |p, window, cx| p.take_keyboard(window, cx));
+        }
+    }
+
+    fn take_keyboard(&self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.focus.contains_focused(window, cx) {
             let to = self.focus_target(cx);
             window.focus(&to.unwrap_or_else(|| self.terminal_focus.clone()), cx);
         }
@@ -2732,6 +2748,11 @@ mod ui_tests {
         pub(crate) fn ask_for_test(&mut self, card: Card, cx: &mut Context<Self>) {
             self.handle(Request::Card(card), cx);
             cx.notify();
+        }
+
+        /// The middle of its scroll bar, when it has one.
+        pub(crate) fn bar_for_test(&self) -> Option<gpui::Point<gpui::Pixels>> {
+            self.card_scroll.thumb_centre()
         }
     }
 

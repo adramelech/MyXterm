@@ -2174,6 +2174,12 @@ impl TerminalView {
         self.palette_key.as_ref().and_then(|k| k.scheme)
     }
 
+    /// Tests: its sign-in card.
+    #[cfg(test)]
+    pub(crate) fn auth_for_test(&self) -> Option<Entity<AuthPane>> {
+        self.auth.clone()
+    }
+
     /// Tests: the link is lost (keepalive timeout) after the pane had signed in, without a real engine.
     #[cfg(test)]
     pub(crate) fn lose_for_test(&mut self, cx: &mut Context<Self>) {
