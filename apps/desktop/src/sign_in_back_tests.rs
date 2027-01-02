@@ -258,6 +258,15 @@ fn lacks_child(cx: &mut TestAppContext) {
     assert!(lacks(cx).is_some_and(|s| s.contains("8400") && s.contains("web-1")));
     assert!(t.view.read_with(cx, |v, _| !v.back_for_test().0));
 
+    // The same when it is known in the click, as on Windows.
+    t.view.update(cx, |v, cx| {
+        v.marked_link_for_test(&good, cx);
+        v.offer_none(true, true, cx);
+        assert!(v.lacks_for_test().is_some());
+    });
+    cx.run_until_parked();
+    assert_eq!(cx.opened_url(), None);
+
     // A built-in tab whose connection isn't up never takes the system's ssh instead.
     WAY.set(None);
     let wait = myxterm_sign_in_back::waits_on(&good).expect("a link that waits");

@@ -88,12 +88,13 @@ impl TerminalView {
     }
 
     /// Nothing can carry it. `at_once`: still in the click, so a link that the program marked opens as ever. Later
-    /// nothing opens by itself. `lacks`: the tab's own `ssh` shares no connection, and the card says what would help.
+    /// nothing opens by itself. `lacks`: the tab's own `ssh` shares no connection, and the card says what would help, also
+    /// at once: on Windows that is known in the click.
     pub(crate) fn offer_none(&mut self, at_once: bool, lacks: bool, cx: &mut Context<Self>) {
         let Some(card) = self.link_card.as_mut() else {
             return;
         };
-        let opens = at_once && card.back.as_ref().is_some_and(|o| o.opens);
+        let opens = at_once && !lacks && card.back.as_ref().is_some_and(|o| o.opens);
         match &mut card.back {
             Some(o) if lacks => o.can = Can::No,
             back => *back = None,
