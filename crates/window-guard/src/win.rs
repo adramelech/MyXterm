@@ -3,11 +3,13 @@
 use crate::{Bar, Look, Told, alone, places};
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, mpsc};
+use windows_sys::Wdk::System::SystemServices::RtlGetVersion;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::Graphics::Gdi::{
     GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromWindow,
 };
+use windows_sys::Win32::System::SystemInformation::OSVERSIONINFOW;
 use windows_sys::Win32::System::Threading::{GetCurrentProcessId, GetCurrentThreadId};
 use windows_sys::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, IsWindowEnabled};
@@ -61,7 +63,17 @@ fn ours() -> Vec<isize> {
     all
 }
 
-/// Takes a window out of every picture. Before Windows 10 2004 it is black there instead.
+/// The number of this Windows, whatever compatibility mode the program runs in.
+pub fn build() -> Option<u32> {
+    let mut v = OSVERSIONINFOW {
+        dwOSVersionInfoSize: size_of::<OSVERSIONINFOW>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: writes into the local, whose size is told; kept nowhere. 0 is success.
+    (unsafe { RtlGetVersion(&raw mut v) } == 0).then_some(v.dwBuildNumber)
+}
+
+/// Takes a window out of every picture. Before Windows 10 2004 it is black there instead, and the page isn't offered.
 fn hide(w: isize) -> bool {
     // SAFETY: windows by number; one that is gone is an error, not undefined behaviour.
     unsafe {

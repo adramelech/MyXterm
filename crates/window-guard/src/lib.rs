@@ -28,7 +28,7 @@ mod win;
 #[cfg(windows)]
 mod imp {
     pub use crate::alone::{Only, others, taken, tell};
-    pub use crate::win::{Guard, hide_new, stretch};
+    pub use crate::win::{Guard, build, hide_new, stretch};
 }
 #[cfg(target_os = "linux")]
 #[path = "x11.rs"]
@@ -147,6 +147,24 @@ pub fn say(text: &str) {
     let _ = text;
 }
 
+/// Windows 10 2004, the first that leaves a window out of a picture. Before, it is a black area there.
+#[cfg_attr(not(windows), allow(dead_code))]
+const LEAVES_OUT: u32 = 19041;
+
+/// Whether this system can keep our windows out of a picture. Nothing is shared where it can't.
+pub fn can_hide() -> bool {
+    #[cfg(windows)]
+    return new_enough(imp::build());
+    #[cfg(not(windows))]
+    return cfg!(target_os = "linux");
+}
+
+/// A build that isn't known is too old.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn new_enough(build: Option<u32>) -> bool {
+    build.is_some_and(|b| b >= LEAVES_OUT)
+}
+
 /// Makes a window of ours higher or lower by this factor. The keyboard stays where it is: a question that comes up must
 /// not take it from what the person types. To be called as [`Guard::look`].
 pub fn stretch(window: isize, by: f32) {
@@ -197,6 +215,21 @@ fn places(left: i32, top: i32, right: i32, bottom: i32) -> [(i32, i32); 3] {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_windows_that_shows_our_windows_black_is_too_old() {
+        for (build, yes) in [
+            (None, false),
+            (Some(17763), false),
+            (Some(19040), false),
+            (Some(19041), true),
+            (Some(26200), true),
+        ] {
+            assert_eq!(super::new_enough(build), yes, "{build:?}");
+        }
+        #[cfg(windows)]
+        assert!(super::imp::build().is_some_and(|b| b > 10_000));
+    }
+
     #[test]
     fn three_places_inside() {
         for (l, t, r, b) in [(0, 0, 400, 40), (-1920, -200, -1400, -150), (5, 5, 6, 6)] {

@@ -154,10 +154,10 @@ impl Here for System {
     }
 }
 
-/// Windows, or Linux with an X server of this computer. The helper looks closer.
-fn screen_here() -> bool {
+/// Windows 10 2004 or later, or Linux with an X server of this computer. The helper looks closer.
+pub(crate) fn screen_here() -> bool {
     let env = |name| std::env::var(name).unwrap_or_default();
-    cfg!(windows)
+    (cfg!(windows) && myxterm_window_guard::can_hide())
         || (cfg!(target_os = "linux")
             && env("WAYLAND_DISPLAY").is_empty()
             && env("XDG_SESSION_TYPE") != "wayland"
