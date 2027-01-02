@@ -312,6 +312,7 @@ impl Workspace {
                 // Of a terminal, a split or an automatic reconnect, which a files-only tab has none of. "Reconnect" on a
                 // note is for what waited because the host's key was replaced: nothing of it is asked for here.
                 TerminalEvent::Output
+                | TerminalEvent::Pressed
                 | TerminalEvent::Alert(_)
                 | TerminalEvent::Input(_)
                 | TerminalEvent::Pasted { .. }

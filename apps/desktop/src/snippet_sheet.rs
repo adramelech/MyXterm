@@ -19,8 +19,8 @@ use crate::workspace::{
 
 pub enum SheetEvent {
     Close,
-    /// Put into the terminal, which gets the keyboard. `Some`: why the button didn't press Enter.
-    Inserted(Option<&'static str>),
+    /// Put into this terminal, which gets the keyboard. `Some`: why the button didn't press Enter.
+    Inserted(WeakEntity<TerminalView>, Option<&'static str>),
     /// Save this; `id`: instead of that one. The sheet stays until [`SnippetSheet::failed`] or the workspace drops it.
     Save {
         id: Option<String>,
@@ -516,7 +516,7 @@ impl SnippetSheet {
                     ..t.clone()
                 };
                 match quiet.insert(text, cx) {
-                    Ok(_) => cx.emit(SheetEvent::Inserted(None)),
+                    Ok(_) => cx.emit(SheetEvent::Inserted(t.view.clone(), None)),
                     Err(why) => {
                         self.note = Some(why.into());
                         cx.notify();
@@ -524,7 +524,7 @@ impl SnippetSheet {
                 }
             }
             Use::Insert(t) => match t.insert(text, cx) {
-                Ok(why) => cx.emit(SheetEvent::Inserted(why)),
+                Ok(why) => cx.emit(SheetEvent::Inserted(t.view.clone(), why)),
                 Err(why) => {
                     self.note = Some(why.into());
                     cx.notify();

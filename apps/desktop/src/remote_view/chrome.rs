@@ -2,7 +2,17 @@
 //! strip buttons and the dismissable notice row. No protocol words.
 
 use crate::theme::{self, c, color, size};
-use gpui::{App, ClickEvent, FontWeight, Role, Window, div, prelude::*, px};
+use gpui::{
+    App, ClickEvent, FontWeight, MouseButton, MouseDownEvent, Role, Window, div, prelude::*, px,
+};
+
+/// Only the left button presses a button of a card. GPUI gives what can have the keyboard the keyboard with every button,
+/// and then Enter presses it. For a card's `capture_any_mouse_down`; fields and texts open their menus all the same.
+pub fn left_only(ev: &MouseDownEvent, window: &mut Window) {
+    if ev.button != MouseButton::Left {
+        window.prevent_default();
+    }
+}
 
 /// A card drawn in place of the remote image: a title row (with the PROD plate for PROD sessions) and `body`.
 pub fn card_frame(prod: bool, title: String, body: gpui::Div) -> gpui::Div {
@@ -20,6 +30,7 @@ pub fn card_frame(prod: bool, title: String, body: gpui::Div) -> gpui::Div {
         .shadow(theme::elevation(2))
         .text_size(px(size::UI_TEXT))
         .text_color(c(color::TEXT))
+        .capture_any_mouse_down(|ev, window, _| left_only(ev, window))
         .child(
             div()
                 .flex()

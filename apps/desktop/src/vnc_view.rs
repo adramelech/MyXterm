@@ -2706,7 +2706,11 @@ impl VncView {
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
-        if matches!(self.phase, Phase::Connected) || !self.focus.contains_focused(window, cx) {
+        // Another button than the left one gives a card no keyboard ([`chrome::left_only`]).
+        let card = !matches!(self.phase, Phase::Connected) && window.default_prevented();
+        if !card
+            && (matches!(self.phase, Phase::Connected) || !self.focus.contains_focused(window, cx))
+        {
             window.focus(&self.focus, cx);
         }
         self.pan(ev.position, cx);
@@ -3195,6 +3199,7 @@ impl VncView {
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         Workspace::button_kind(("vnc-card-button", i), "", label, kind)
+            .debug_selector(move || format!("vnc-card-button-{i}"))
             .track_focus(&self.stops[i])
             .on_click(cx.listener(move |this, _, window, cx| on(this, window, cx)))
             .into_any_element()
@@ -5490,6 +5495,35 @@ mod tests {
         assert!(focused(&vnc, cx, 0), "Cancel is focused");
         press_enter(cx);
         assert!(!lab.pins().exists(), "nothing was trusted");
+        assert_eq!(ended_title(&vnc, cx), "Disconnected");
+        assert_eq!(lab.dialled(), 1, "no new attempt");
+    }
+
+    /// The right and the middle button give no button the keyboard: Enter is still Cancel, not "Trust once".
+    #[gpui::test]
+    fn only_the_left_button_gives_a_button_the_keyboard(cx: &mut TestAppContext) {
+        let lab = Lab::new("trust-right");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h,
+            &vnc,
+            cx,
+            [
+                subtype(security::X509_VNC),
+                Event::CertUntrusted(cert([3; 32])),
+            ],
+        );
+        for button in [MouseButton::Right, MouseButton::Middle] {
+            let at = cx.debug_bounds("vnc-card-button-1").expect("Trust once");
+            cx.simulate_mouse_down(at.center(), button, gpui::Modifiers::none());
+            cx.simulate_mouse_up(at.center(), button, gpui::Modifiers::none());
+            cx.run_until_parked();
+            assert!(focused(&vnc, cx, 0), "{button:?}: Cancel is focused");
+        }
+        press_enter(cx);
         assert_eq!(ended_title(&vnc, cx), "Disconnected");
         assert_eq!(lab.dialled(), 1, "no new attempt");
     }

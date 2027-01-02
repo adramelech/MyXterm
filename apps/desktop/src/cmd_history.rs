@@ -290,7 +290,11 @@ pub(crate) fn filter_label() -> &'static str {
 
 /// The sheet ended: the workspace puts the keyboard back and shows `note`, if any.
 pub enum SheetEvent {
-    Closed { note: Option<String> },
+    Closed {
+        note: Option<String>,
+        /// The terminal that got a command.
+        sent: Option<WeakEntity<TerminalView>>,
+    },
 }
 
 /// The Command history sheet (opened from the command box or View > Command history).
@@ -368,8 +372,11 @@ impl HistorySheet {
         cx.try_global::<History>()?.entries().get(i).cloned()
     }
 
-    fn close(&mut self, note: Option<String>, cx: &mut Context<Self>) {
-        cx.emit(SheetEvent::Closed { note });
+    fn close(&mut self, cx: &mut Context<Self>) {
+        cx.emit(SheetEvent::Closed {
+            note: None,
+            sent: None,
+        });
     }
 
     /// Puts the selected command into the target pane through its paste path, without Enter.
@@ -391,7 +398,8 @@ impl HistorySheet {
                         source = e.label
                     )
                 });
-                self.close(note, cx);
+                let sent = Some(self.target.clone());
+                cx.emit(SheetEvent::Closed { note, sent });
             }
             Err(why) => {
                 self.note = Some(why.to_string());
@@ -421,7 +429,7 @@ impl HistorySheet {
         let empty_filter = self.filter.read(cx).text().is_empty();
         let n = self.rows.len();
         match k.key.as_str() {
-            "escape" => self.close(None, cx),
+            "escape" => self.close(cx),
             "enter" if n > 0 => self.insert(self.selected, cx),
             "down" if n > 0 => self.selected = (self.selected + 1).min(n - 1),
             "up" => self.selected = self.selected.saturating_sub(1),
@@ -667,7 +675,7 @@ impl gpui::Render for HistorySheet {
                             .child(div().flex_1())
                             .child(
                                 Workspace::button("history-close", "", tr!(ctx = "command history", "Close"), false)
-                                    .on_click(cx.listener(|this, _, _, cx| this.close(None, cx))),
+                                    .on_click(cx.listener(|this, _, _, cx| this.close(cx))),
                             )
                             .child(
                                 Workspace::button("history-insert", "", tr!("Insert"), true).on_click(

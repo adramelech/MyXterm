@@ -697,11 +697,9 @@ impl Workspace {
             if let PickerEvent::Picked(id) = ev {
                 ws.set_term_scheme(scheme_of_id(id), cx);
             }
-            // Back to the pane it was opened from, unless the click that closed it has gone to another control.
-            if float.is_none_or(|(_, p, _)| p.read(cx).focus_handle(cx).is_focused(window)) {
-                ws.refocus_active(window, cx);
+            if let Some((_, p, _)) = float {
+                ws.list_closed(p.read(cx).has_focus(window, cx), None, window, cx);
             }
-            cx.notify();
         });
         window.focus(&picker.read(cx).focus_handle(cx), cx);
         self.term_ui.float = Some((win, picker, sub));

@@ -4787,7 +4787,13 @@ impl RdpView {
         // Over a card, a click on its background must not take the keyboard from the card's field (owner review
         // 2026-11-30: clicking a sign-in field seemed to do nothing). The desktop itself takes it on any click.
         if matches!(self.phase, Phase::Connected) || !self.focus.contains_focused(window, cx) {
-            window.focus(&self.focus, cx);
+            // Another button than the left one on a card ([`chrome::left_only`]): only to a field that waits for
+            // something. On the view itself Enter would connect.
+            if !matches!(self.phase, Phase::Connected) && window.default_prevented() {
+                self.focus_card_field(window, cx);
+            } else {
+                window.focus(&self.focus, cx);
+            }
         }
         let Some((x, y)) = self.remote_point(ev.position, window) else {
             return;
@@ -7330,6 +7336,44 @@ mod card_ui_tests {
     fn press(cx: &mut VisualTestContext, keys: &str) {
         cx.simulate_keystrokes(keys);
         cx.run_until_parked();
+    }
+
+    /// The right and the middle button give no button the keyboard. Like a press beside the field they give it to the field,
+    /// if it was outside the card.
+    #[gpui::test]
+    fn only_the_left_button_gives_a_button_the_keyboard(cx: &mut TestAppContext) {
+        let (rdp, cx) = card(cx, Some("admin"));
+        assert_eq!(focused(&rdp, cx), Some(CardStop::Password));
+        let other = cx.update(|_, cx| cx.focus_handle());
+        for outside in [false, true] {
+            for (id, beside) in [
+                ("rdp-connect", false),
+                ("rdp-blank", false),
+                ("rdp-connect", true),
+            ] {
+                for button in [MouseButton::Right, MouseButton::Middle] {
+                    if outside {
+                        cx.update(|window, cx| window.focus(&other, cx));
+                        cx.run_until_parked();
+                        assert_eq!(focused(&rdp, cx), None);
+                    }
+                    let b = cx.debug_bounds(id).expect(id);
+                    let at = match beside {
+                        // The card's edge below the buttons.
+                        true => gpui::point(b.center().x, b.bottom() + px(6.0)),
+                        false => b.center(),
+                    };
+                    cx.simulate_mouse_down(at, button, gpui::Modifiers::none());
+                    cx.simulate_mouse_up(at, button, gpui::Modifiers::none());
+                    cx.run_until_parked();
+                    assert_eq!(
+                        focused(&rdp, cx),
+                        Some(CardStop::Password),
+                        "{button:?} on {id}, beside: {beside}, from outside: {outside}"
+                    );
+                }
+            }
+        }
     }
 
     /// REG-137 (BUG-082): on the sign-in card Tab goes user name, password, Remember, Connect, Open in system client

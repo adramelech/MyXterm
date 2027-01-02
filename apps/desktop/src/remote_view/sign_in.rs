@@ -245,7 +245,11 @@ impl SshSignIn {
             }
             AuthEvent::Note(n) => self.note = Some(n.text.clone()),
             // Only a terminal tab's failure card has these. The way to a desktop asks no password manager yet, as a tunnel.
-            AuthEvent::EditSession | AuthEvent::Details | AuthEvent::OpenCredentials => {}
+            // Pressed: the tab has no other pane that could be the marked one.
+            AuthEvent::Pressed
+            | AuthEvent::EditSession
+            | AuthEvent::Details
+            | AuthEvent::OpenCredentials => {}
         }
         cx.notify();
     }

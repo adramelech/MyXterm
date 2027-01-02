@@ -505,11 +505,8 @@ impl Workspace {
         let Some(p) = self.conn_details.take() else {
             return;
         };
-        match p.view.upgrade() {
-            Some(v) => window.focus(&v.focus_handle(cx), cx),
-            None => self.refocus_active(window, cx),
-        }
-        cx.notify();
+        let had = p.panel.read(cx).focus.contains_focused(window, cx);
+        self.list_closed(had, p.view.upgrade().as_ref(), window, cx);
     }
 
     pub(super) fn conn_details_box(

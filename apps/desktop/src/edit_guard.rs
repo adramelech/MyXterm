@@ -48,7 +48,7 @@ pub(super) struct EditsGuard {
     /// 0 Cancel, 1 keep, 2 discard.
     selected: usize,
     armed: bool,
-    focus: FocusHandle,
+    pub(super) focus: FocusHandle,
     /// Issue #342 (Fable M-1): the window it was asked in, the only one that draws it (its keyboard is there).
     pub(super) win: super::strips::WinId,
 }
