@@ -40,7 +40,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.startswith("/information"):
-            return self.say({"SourceIdentifier": "myxterm-test", "ServerSupportedVersions": ["1.0.0", "1.1.0"]})
+            return self.say({"SourceIdentifier": "myxterm-test", "ServerSupportedVersions": ["1.0.0", "1.1.0", "1.4.0"]})
         locale = {"PackageLocale": "en-US", "Publisher": "Pavel Stegnii", "PackageName": "MyXterm", "License": "Apache-2.0", "ShortDescription": "Test"}
         self.say({"PackageIdentifier": ID, "Versions": [
             {"PackageVersion": v, "DefaultLocale": locale, "Installers": [i]} for v, i in versions()]})
