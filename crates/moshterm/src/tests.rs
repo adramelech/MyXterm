@@ -28,7 +28,7 @@ struct Tab {
 
 fn tab(cols: u16, rows: u16) -> Tab {
     let host = Host::start();
-    let (session, live, news) = connect(host.port, cols, rows);
+    let (session, live, news) = connect(host.port, &host.key, cols, rows);
     // The fake server clears its screen for a new size and, unlike a real one, has no shell that draws it again.
     let sized = || {
         host.server
@@ -47,19 +47,19 @@ fn tab(cols: u16, rows: u16) -> Tab {
 }
 
 /// As [`stream_spec`], without the SSH part.
-fn connect(port: u16, cols: u16, rows: u16) -> (Session, Arc<Live>, Arc<AtomicUsize>) {
+fn connect(port: u16, key: &str, cols: u16, rows: u16) -> (Session, Arc<Live>, Arc<AtomicUsize>) {
     let news = Arc::new(AtomicUsize::new(0));
     let n = news.clone();
     let live = Live::new(move || {
         n.fetch_add(1, Ordering::Relaxed);
     });
-    let l = live.clone();
+    let (l, key) = (live.clone(), host::key(key));
     let spec = StreamSpec {
         connecting: None,
         connect: Box::new(move || {
             let rt = myxterm_sshterm::runtime()?;
             let now = clock::now();
-            let core = Core::new(Client::new(host::key(), cols, rows, now), l);
+            let core = Core::new(Client::new(key, cols, rows, now), l);
             let net =
                 rt.block_on(async { Net::new("127.0.0.1:22".parse().unwrap(), port, now) })?;
             let mut reader = Reader::new(core.clone(), net, rt.handle().clone());
@@ -278,9 +278,10 @@ fn a_paste_ends_with_a_short_sleep() {
     use myxterm_mosh::{Datagram, Health, Millis, fake::Server};
     let later = |ms: u64| Millis(clock::now().0 + ms);
     let live = Live::new(|| {});
-    let client = Client::new(host::key(), 80, 24, clock::now());
+    let key = || host::key("AAECAwQFBgcICQoLDA0ODw");
+    let client = Client::new(key(), 80, 24, clock::now());
     let core = Core::new(client, live.clone());
-    let (mut server, mut p) = (Server::new(&host::key()), Datagram::default());
+    let (mut server, mut p) = (Server::new(&key()), Datagram::default());
     // Packets there at one time, and answers at another, if any.
     let mut talk = |ms: u64, answer: Option<u64>| {
         let mut c = core.client.lock().unwrap();
@@ -378,7 +379,10 @@ fn a_reader_that_goes_ends_the_server() {
     let host = Host::start();
     let rt = myxterm_sshterm::runtime().unwrap();
     let now = clock::now();
-    let core = Core::new(Client::new(host::key(), 80, 24, now), Live::new(|| {}));
+    let core = Core::new(
+        Client::new(host::key(&host.key), 80, 24, now),
+        Live::new(|| {}),
+    );
     let net = rt.block_on(async { Net::new("127.0.0.1:22".parse().unwrap(), host.port, now) });
     let mut reader = Reader::new(core.clone(), net.unwrap(), rt.handle().clone());
     assert_eq!(rt.block_on(reader.first()), None);
@@ -387,6 +391,39 @@ fn a_reader_that_goes_ends_the_server() {
     // A writer that is left over doesn't wait for anything.
     let end = std::io::Write::write(&mut Writer(core), &[b'x'; 100_000]).unwrap_err();
     assert_eq!(end.kind(), ErrorKind::BrokenPipe);
+}
+
+/// The port of a host that is gone belongs to the next one. What a tab still says to the old host is nothing there, and
+/// the new host's own tab works.
+#[test]
+fn a_tab_says_nothing_to_the_next_host_on_its_port() {
+    let Tab {
+        host,
+        session,
+        live,
+        ..
+    } = tab(80, 24);
+    for i in 0..5 {
+        host.output(&format!("screen {i}\r\n"));
+        std::thread::sleep(Duration::from_millis(60));
+    }
+    wait_for("the screens", || {
+        let s = session.snapshot(&Palette::default());
+        s.lines.iter().any(|l| l.text.contains("screen 4"))
+    });
+    let port = host.port;
+    host.stop();
+    let next = Host::start_on(port);
+    session.write(&b"x"[..]);
+    session.shut_down();
+    drop(session);
+    wait_for("the old tab's end", || Arc::strong_count(&live) == 1);
+    wait_for("its last words", || {
+        next.packets.load(Ordering::Relaxed) >= 3
+    });
+    let (_session, live, _) = connect(next.port, &next.key, 80, 24);
+    assert!(matches!(live.state(), State::Live { .. }));
+    assert!(next.keys().is_empty() && !next.server.lock().unwrap().over);
 }
 
 /// Closing the tab ends the shell on the host at once.
@@ -431,7 +468,7 @@ fn closing_under_a_flood() {
 fn hosts() {
     let hosts: Vec<Host> = (0..100).map(|_| Host::start()).collect();
     for h in &hosts {
-        println!("port {}", h.port);
+        println!("port {} {}", h.port, h.key);
     }
     let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
 }
@@ -471,7 +508,8 @@ fn usage() -> (Duration, u64) {
 /// Hosts in a process of their own, and tabs to them.
 struct Bench {
     child: std::process::Child,
-    ports: Vec<u16>,
+    /// Port and key of each.
+    hosts: Vec<(u16, String)>,
     tabs: Vec<(Session, Arc<Live>, Arc<AtomicUsize>)>,
 }
 
@@ -487,18 +525,20 @@ impl Bench {
         let mut lines = std::io::BufReader::new(child.stdout.take().unwrap()).lines();
         let port = |l: std::io::Result<String>| {
             let l = l.unwrap();
-            l.split("port ").nth(1).map(|p| p.trim().parse().unwrap())
+            let (port, key) = l.split("port ").nth(1)?.trim().split_once(' ')?;
+            Some((port.parse().unwrap(), key.to_owned()))
         };
-        let ports = lines.by_ref().filter_map(port).take(100).collect();
+        let hosts = lines.by_ref().filter_map(port).take(100).collect();
         // It says after a minute that it still runs, and ends when nobody hears it.
         std::thread::spawn(move || lines.for_each(drop));
         let tabs = Vec::new();
-        Bench { child, ports, tabs }
+        Bench { child, hosts, tabs }
     }
 
     fn open(&mut self, n: usize) {
         for i in self.tabs.len()..n {
-            self.tabs.push(connect(self.ports[i], 200, 50));
+            let (port, key) = &self.hosts[i];
+            self.tabs.push(connect(*port, key, 200, 50));
         }
         std::thread::sleep(Duration::from_secs(5));
     }

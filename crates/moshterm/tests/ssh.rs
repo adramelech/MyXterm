@@ -7,7 +7,7 @@ mod host;
 #[path = "../../ssh/tests/support/mod.rs"]
 mod support;
 
-use host::{Host, KEY, wait_for};
+use host::{Host, wait_for};
 use myxterm_moshterm::{Live, Options, State, Why, stream_spec};
 use myxterm_ssh::AgentSource;
 use myxterm_sshterm::{Hop, Request, Target, UiBroker};
@@ -114,12 +114,16 @@ fn text(s: &Session) -> String {
     lines.join("\n")
 }
 
+/// Made for tests; no host has it.
+const KEY: &str = "AAECAwQFBgcICQoLDA0ODw";
+
 #[test]
 fn starts_and_leaves_ssh() {
     let s = setup();
     let host = Host::start();
+    let key = &host.key;
     let script = format!(
-        "echo hello; echo; echo 'MOSH CONNECT {} {KEY}'; echo '[mosh-server detached, pid = 77]' >&2",
+        "echo hello; echo; echo 'MOSH CONNECT {} {key}'; echo '[mosh-server detached, pid = 77]' >&2",
         host.port
     );
     let (session, live) = s.open(&s.target(), s.server(&script));
@@ -134,7 +138,7 @@ fn starts_and_leaves_ssh() {
     wait_for("the keys", || host.keys() == b"id\r");
     let told = s.told.lock().unwrap().join("\n");
     assert!(told.contains("Connected"), "{told}");
-    assert!(!told.contains(KEY) && !format!("{:?}", live.state()).contains(KEY));
+    assert!(!told.contains(key) && !format!("{:?}", live.state()).contains(key));
 }
 
 #[test]
