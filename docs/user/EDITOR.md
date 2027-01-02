@@ -9,7 +9,11 @@ For a quick change to a configuration file or a script on a server, without anot
 
 The strip above the text always names the host and the file.
 
-**F3** shows the file without changing it: text in the same view, read-only; pictures, tables and JSON in a view of their own.
+**F3** shows the file without changing it: text in the same view, read-only; pictures, tables, JSON and Markdown in a view of their own.
+
+A Markdown file (`.md`) is shown as formatted text: headings, lists, tables, code. **As it is** shows the file itself. The file may come from
+somebody else, so nothing in it is loaded or opened: a link has its address in brackets behind it, a picture is its description and its
+address, HTML is shown as it is written. A click selects a part, Copy copies it. Files over 1 MiB are shown as they are.
 
 ## Your own editor instead
 
@@ -40,7 +44,8 @@ A dot before the file's name in the tab, and **not saved** above the text, mean 
 
 ## Where your text is
 
-- The text of a file on a server is only in the memory of MyXterm. No copy of it is written to this computer's disk.
+- The text of a file on a server is only in the memory of MyXterm. No copy of it is written to this computer's disk, unless you turn on
+  drafts (below).
 - So **a crash or a power cut loses what you didn't save**. Closing the tab, the window or MyXterm with unsaved changes asks
   first, and so does restarting it, also for an update. Logging out of macOS or Windows waits for that answer, on Linux it doesn't.
 - The file keeps its encoding and its line ends, also when they are mixed. Every byte you don't touch stays as it was.
@@ -48,6 +53,34 @@ A dot before the file's name in the tab, and **not saved** above the text, mean 
   type a character that the encoding doesn't have, MyXterm says so and offers UTF-8. If the encoding was only a guess, choose it first.
 - A UTF-8 file with a few wrong bytes opens read-only and says where the first one is. You can edit it as it is, and those bytes stay,
   or read it in another encoding.
+
+## Drafts of unsaved text
+
+Off at first. **Settings > Files > Keep drafts of unsaved text** has **Never**, **Not from PROD** and **Always**.
+
+- With drafts on, MyXterm keeps what you typed and didn't save on this computer, a few seconds after you type. After a crash or a power
+  cut a bar says so at the next start. Open the same file again and choose **Put the text in**: the text is in the tab then, and in the
+  file only when you save. If the file has changed since, the card says that.
+- Drafts are encrypted. The key is in the system's keychain; without a keychain, and in portable mode, there are no drafts. Only
+  your account on this computer can open their folder (on Windows, administrators too).
+- They stay on this computer: the folder doesn't roam with a Windows profile and isn't part of sync, teams or MyXterm's backups. The
+  choice counts for one computer. If your settings come along to another one, there are no drafts there until you choose it there.
+- A draft is deleted when you save the file, undo your changes, close the tab or quit MyXterm, and after 7 days in any case.
+- **Deleted means removed, not erased.** The disk may keep the encrypted blocks for a while, and a backup of the whole computer (Time
+  Machine, File History) may have a copy. Whoever has such a copy and can also open your keychain can read it until the key is gone.
+- **Never** deletes the drafts and the key. While texts from last time are listed it refuses: copy or delete them, or press **Delete all
+  and switch off** twice. If another MyXterm is running with drafts of its own, those and the key stay until it ends.
+- Files opened as root get none. **Not from PROD** keeps drafts of this computer's files and of servers that have an environment which
+  isn't production; a server without an environment may be one, so it needs **Always**. A file that looks like a secret (a key,
+  `.env`, `shadow`, a password's hash or a token in the text) gets none. **no draft** above the text says why; for a secret, press it
+  if you want one for this tab.
+- A password inside an ordinary configuration file isn't recognised. Its draft is encrypted like the others.
+- A draft is only offered for the same path on the same server: same account and address, same jump hosts, same host keys on the way. The
+  card says where it was typed. Settings lists all that are left, with **Copy** and **Delete**, also for servers you can't reach any
+  more. **Copy** asks first for a text of a production server, of one without an environment, or with a secret in it; such a text leaves
+  the clipboard after a minute.
+- **"… can't be read on this computer"** in Settings: the key isn't in the keychain any more, or a draft is damaged. No new drafts are
+  kept while the key is missing; **Delete** ends that.
 
 ## Big files
 

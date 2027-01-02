@@ -324,14 +324,16 @@ pub(crate) async fn prepare(fwd: &X11Forwarding) -> Result<Prepared, String> {
 // ---------------------------------------------------------------------------------------------------------------------
 // The inbound gate.
 
-/// Decides which server-initiated channels a connection accepts. Today only X11 has grants; remote forwards and agent
-/// forwarding will add theirs here (X11_R1 S13).
+/// Decides which server-initiated channels a connection accepts: X11, remote forwards and the forwarded agent each need a
+/// grant (X11_R1 S13).
 #[derive(Default)]
 pub(crate) struct InboundGate {
     x11: Mutex<Option<Arc<X11Grant>>>,
     next_id: AtomicU64,
     /// Remote forwards (`-R`, issue #335): `forwarded-tcpip` channels are admitted only for these ports.
     remote: Mutex<Vec<Arc<crate::forward::RemoteGrant>>>,
+    /// The forwarded agent (SSH-017): one for the connection, while a shell that asked for it is open.
+    pub(crate) agent: crate::agent_forward::grant::AgentGate,
 }
 
 /// Where a grant's channels go. One or the other: there is no way from our own server to a display.
@@ -442,6 +444,7 @@ impl InboundGate {
         for g in remote {
             g.revoke();
         }
+        self.agent.shutdown();
     }
 
     pub(crate) fn add_remote(&self, g: Arc<crate::forward::RemoteGrant>) {

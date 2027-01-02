@@ -13,8 +13,8 @@
 //! 2. [`spawn_commands`]: the stdin thread. It reads commands unbuffered (no library buffer keeps a copy of a
 //!    password frame) into a zeroizing scratch buffer, at most `max_frame` bytes each; sets the Disconnect flag
 //!    *before* the Disconnect is offered to the session (so the session can drop what waits in front of it:
-//!    BUG-070); never blocks on a full queue: it retries every 10 ms for up to 2 s, then gives the session up
-//!    (VNC-ARCH-R2 M3, RDP R2 N1). On end of stdin (the app closed the pipe or died), a bad frame or a given-up
+//!    BUG-070); never blocks on a full queue: it retries every 10 ms, 2 s of waiting in all (a time in which the
+//!    computer slept doesn't count), then gives the session up (VNC-ARCH-R2 M3, RDP R2 N1). On end of stdin (the app closed the pipe or died), a bad frame or a given-up
 //!    session it runs the exit sequence: the session's channel is closed, 500 ms later `gone` is called (the
 //!    engine abandons a connect in progress), 2 s later the process exits with code 0.
 //! 3. [`write_region`]: a damaged region of the engine's image, clamped to the image and cut into strips that fit
@@ -209,27 +209,43 @@ pub enum End {
     Stalled,
 }
 
-/// Offers `c` until it is taken, the session is gone, or `stall` has passed (retrying every `retry`).
+/// Offers `c` until it is taken, the session is gone, or it was full for `stall` (retrying every `retry`).
+///
+/// Counts its own waits, not the clock: when the computer slept, or was so busy that nobody ran, the clock goes on but
+/// the session had no time to make room. Each wait counts for what it really took, as macOS stretches the short ones of a
+/// process in the background to several times what was asked; but for ten times `retry` at most, and then the session is
+/// asked again. `wait` waits and says how long it took: [`sleep`].
 pub fn offer_within<C>(
     offer: &mut impl FnMut(C) -> Offer<C>,
     mut c: C,
     stall: Duration,
     retry: Duration,
+    wait: &mut impl FnMut(Duration) -> Duration,
 ) -> Result<(), End> {
-    let deadline = Instant::now().checked_add(stall);
+    // Zero would never add up to `stall`.
+    let retry = retry.max(Duration::from_millis(1));
+    let mut waited = Duration::ZERO;
     loop {
         match offer(c) {
             Offer::Sent => return Ok(()),
             Offer::Closed => return Err(End::Gone),
             Offer::Full(back) => {
-                if deadline.is_none_or(|d| Instant::now() >= d) {
+                if waited >= stall {
                     return Err(End::Stalled);
                 }
                 c = back;
-                std::thread::sleep(retry);
+                let took = wait(retry).clamp(retry, retry.saturating_mul(10));
+                waited = waited.saturating_add(took);
             }
         }
     }
+}
+
+/// Sleeps for at least `d`, and says how long it was.
+pub fn sleep(d: Duration) -> Duration {
+    let start = Instant::now();
+    std::thread::sleep(d);
+    start.elapsed()
 }
 
 /// Reads one frame of at most `max_frame` payload bytes and decodes it. `Ok(None)` at end of stream. The scratch
@@ -274,7 +290,7 @@ pub fn serve<C>(
         if is_disconnect(&c) {
             note_disconnect();
         }
-        if let Err(end) = offer_within(offer, c, timing.stall, timing.retry) {
+        if let Err(end) = offer_within(offer, c, timing.stall, timing.retry, &mut sleep) {
             return end;
         }
     }

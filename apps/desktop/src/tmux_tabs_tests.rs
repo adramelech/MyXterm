@@ -1235,6 +1235,19 @@ fn cut_line_child(cx: &mut TestAppContext) {
     assert!(!host.told().join("\n").contains("send-keys"));
     act(&ws, cx, |ws, _, cx| kind(ws, "ls", cx));
     heard(&host, "send-keys");
+    // A pane next to it has closed under the user's fingers: a snippet says why it isn't there.
+    let insert = |ws: &mut Workspace, cx: &mut Context<Workspace>| {
+        let v = ws.term_tab(1).expect("tab").pane().view.clone();
+        v.update(cx, |v, cx| v.insert_here("uptime", cx))
+    };
+    ws.update(cx, |ws, cx| {
+        let v = ws.term_tab(1).expect("tab").pane().view.clone();
+        v.update(cx, |v, _| v.tmux_hold());
+        let why = insert(ws, cx).expect_err("dropped");
+        assert!(why.contains("just closed"), "{why}");
+    });
+    std::thread::sleep(crate::auth_card::TYPE_AHEAD_GRACE + Duration::from_millis(100));
+    ws.update(cx, |ws, cx| assert_eq!(insert(ws, cx), Ok(())));
 }
 
 #[test]

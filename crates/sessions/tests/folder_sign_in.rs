@@ -922,6 +922,100 @@ fn files_without_it_stay_as_they_were_and_files_with_it_are_version_7() {
     );
 }
 
+/// Every version this build reads: the file opens for writing, and after a change that is taken back it is what it was, in
+/// the same version. What a version is for stands in [`FILE_VERSION`].
+#[test]
+fn files_of_every_older_version_are_read_and_written_back() {
+    let host = |kind: &str, more: &str| {
+        format!(
+            "[[session]]\nid = \"a\"\nname = \"one\"\nkind = \"{kind}\"\nhost = \"10.0.0.5\"\n{more}"
+        )
+    };
+    let folder = "[[folder]]\npath = [\"Empty\"]\n";
+    let sign_in = "[[folder]]\npath = [\"Empty\"]\n\n[folder.sign_in]\nwith = \"login\"\ncredential = \"c-a\"\n";
+    let one = "[session.desktop]\nmonitors = \"one\"\n";
+    let files = [
+        (1, host("ssh", "")),
+        (2, format!("{folder}{}", host("ssh", ""))),
+        (
+            3,
+            host("web", "[session.web]\nurl = \"https://10.0.0.5/\"\n"),
+        ),
+        (4, host("ftp", "")),
+        (
+            5,
+            host(
+                "s3",
+                "[session.s3]\nservice = \"custom\"\nregion = \"garage\"\n",
+            ),
+        ),
+        (
+            6,
+            host(
+                "ssh",
+                "[session.team]\nteam = \"t\"\nid = \"9f2a61c07be4d583\"\nask = \"new\"\n",
+            ),
+        ),
+        (7, format!("{sign_in}{}", host("ssh", ""))),
+        (8, host("rdp", one)),
+        (8, format!("{sign_in}{}", host("rdp", one))),
+        (9, format!("{sign_in}{}", host("rlogin", ""))),
+    ];
+    for (version, body) in files {
+        let mut l = lab();
+        let p = l.s.path().to_path_buf();
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, format!("version = {version}\n{body}")).unwrap();
+        l.s = Store::load(&p).unwrap_or_else(|e| panic!("version {version}: {e}"));
+        assert!(!l.s.read_only(), "version {version}");
+        let (entries, signs) = (l.s.entries().to_vec(), l.s.folder_sign_ins().to_vec());
+        assert_eq!(entries.len(), 1, "version {version}");
+        l.s.save().unwrap();
+        let plain = l.text();
+        assert!(plain.contains(&format!("version = {version}\n")), "{plain}");
+
+        // A change, and the way back.
+        let more = l.add("two", &[]);
+        l.s.remove(&more).unwrap();
+        assert_eq!(l.text(), plain, "version {version}");
+        let again = Store::load(&p).unwrap();
+        assert_eq!(again.entries(), entries, "version {version}");
+        assert_eq!(again.folder_sign_ins(), signs, "version {version}");
+    }
+    assert_eq!(FILE_VERSION, 9, "a new version needs a line here");
+}
+
+/// The newest of what a file holds decides its version, and nothing of the others is lost (PROTO-105, PROTO-101).
+#[test]
+fn a_folders_sign_in_with_one_monitor_and_rlogin_in_one_file() {
+    let mut l = lab();
+    let desk = l.add_as("desk", &["A"], |e| {
+        e.kind = Kind::Rdp;
+        e.desktop.monitors = Some(RdpMonitors::One);
+    });
+    assert!(l.text().contains("version = 8"), "{}", l.text());
+    l.use_for_all(&["A"], login("c-a"));
+    let text = l.text();
+    assert!(text.contains("version = 8"), "{text}");
+    assert!(text.contains("[folder.sign_in]") && text.contains("monitors = \"one\""));
+    assert_eq!(l.other().entries(), l.s.entries());
+    assert_eq!(l.login(&desk).as_deref(), Some("c-a"));
+
+    let old = l.add_as("old", &["A"], |e| e.kind = Kind::Rlogin);
+    assert!(l.text().contains("version = 9"), "{}", l.text());
+    let again = l.other();
+    assert_eq!(again.entries(), l.s.entries());
+    assert_eq!(again.folder_sign_ins(), l.s.folder_sign_ins());
+    // rlogin has no saved login, and the folder's isn't offered to it.
+    assert!(l.login(&old).is_none() && l.s.offer(&old).is_none());
+
+    // Without them the file is again one that older builds read.
+    l.s.remove(&old).unwrap();
+    assert!(l.text().contains("version = 8"), "{}", l.text());
+    l.edit(&desk, |e| e.desktop.monitors = None);
+    assert!(l.text().contains("version = 7"), "{}", l.text());
+}
+
 #[test]
 fn a_file_that_says_something_unknown_is_refused() {
     let l = lab();

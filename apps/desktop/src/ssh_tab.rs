@@ -549,6 +549,13 @@ pub(crate) fn sign_in(
             target: true,
         });
         s.codes.extend(code_for(&t.hop));
+        // Issue #539. Not while the folder's login waits for its own answer: one question at a time.
+        if s.target.is_none()
+            && e.ssh.engine() == myxterm_sessions::Engine::Builtin
+            && crate::place::offered(e).is_none()
+        {
+            s.offered = crate::same_login::find(e, Some(&t.hop.user)).map(|l| l.for_ssh(e));
+        }
     }
     for (i, hop) in t.jumps.iter().enumerate() {
         let Some((e, plan)) = jump_session(t, i, sessions, local.as_deref()) else {
@@ -714,6 +721,13 @@ fn system_sign_in_with(
             target: true,
         });
     }
+    // Issue #539, as in [`sign_in`].
+    if plan.target.is_none()
+        && let Some(e) = entry.filter(|e| e.ssh.engine() == myxterm_sessions::Engine::System)
+        && crate::place::offered(e).is_none()
+    {
+        plan.offered = crate::same_login::find(e, target.user.as_deref()).map(|l| l.for_ssh(e));
+    }
     Ok(SystemPlan {
         sign_in,
         probe: myxterm_sshterm::system::OpenSsh {
@@ -813,7 +827,8 @@ pub fn prepare(
     ),
     String,
 > {
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, by)?;
+    let (target, mut t, broker, requests) = sign_in_parts(target, entry, sessions, prod, by)?;
+    shell_forwards(&target, &mut t, prod || is_prod(entry));
     let spec = if target.files.is_some() {
         myxterm_sshterm::stream_spec_files(&t, broker, link)
     } else {
@@ -836,12 +851,18 @@ pub fn open_duplicate(
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
     let size = (100, 30);
-    let (target, t, broker, requests) =
+    let (target, mut t, broker, requests) =
         sign_in_parts(target, entry, sessions, prod, Some(Managers::Ask))?;
+    shell_forwards(&target, &mut t, prod || is_prod(entry));
     let fallback = myxterm_sshterm::stream_spec_linked(&t, broker.clone(), size, link.clone());
     let spec =
         myxterm_sshterm::stream_spec_shared(shared, &t, broker, size, link.clone(), fallback);
     Ok((started(target, spec, requests, prod, tmux, cx)?, link))
+}
+
+/// The one place that forwards the SSH agent (SSH-017): the shell of a tab that a person opened.
+fn shell_forwards(target: &SshTarget, t: &mut myxterm_sshterm::Target, prod: bool) {
+    t.agent_forward = target.agent_wish(prod);
 }
 
 /// The engine target, broker and sign-in request queue for a new connection to `target` (see [`prepare`]).
@@ -882,6 +903,11 @@ pub(crate) fn sign_in_parts(
     // Issue #327 (Fable M4, M5): an automatic reconnect signs in with keys and the agent only, asks nothing and
     // releases no stored secret; the broker reads this from the target.
     t.unattended = unattended;
+    // AUTO-107: the command carries a mark of this connection, so that its question can be told from others.
+    target.root = crate::terminal_view::root_password::mark_for(&target, unattended);
+    if let Some((how, mark)) = &target.root {
+        t.command = Some(mark.command(*how));
+    }
     // HOST_KEY_REPLACE_R1 M3, R2 MF1: a host whose key was replaced is no known host until a person typed a secret for
     // it, so no stored password goes to it by itself (nor, on the first connection, a remote command, X11 or a remote
     // forward).
@@ -1049,6 +1075,7 @@ fn tunnel_ssh_target(
                 team: false,
                 files: None,
                 apart: None,
+                root: None,
             })
         }
         (myxterm_tunnels::Via::Session(_), None) => {
@@ -1088,11 +1115,36 @@ pub(crate) fn way_is_prod(v: &Entry, sessions: &[Entry]) -> bool {
             .any(|(_, host, port)| hop_is_prod(&host, port.unwrap_or(22), sessions))
 }
 
+/// [`way_is_prod`] for many sessions: each is one look, however many there are.
+pub(crate) struct ProdHosts(std::collections::HashSet<(String, u16)>);
+
+impl ProdHosts {
+    pub(crate) fn of(sessions: &[Entry]) -> ProdHosts {
+        let prod = (sessions.iter()).filter(|e| e.kind == Kind::Ssh && is_prod(Some(e)));
+        ProdHosts(prod.map(|e| Self::key(&e.host, e.port)).collect())
+    }
+
+    /// Two hosts have the same one exactly when [`myxterm_links::same_host`] says so.
+    fn key(host: &str, port: Option<u16>) -> (String, u16) {
+        let meant = myxterm_links::host_meant(host).unwrap_or_else(|| host.trim().to_owned());
+        (meant.to_ascii_lowercase(), port.unwrap_or(22))
+    }
+
+    pub(crate) fn way(&self, v: &Entry) -> bool {
+        is_prod(Some(v))
+            || self.0.contains(&Self::key(&v.host, v.port))
+            || (v.jump.as_deref().unwrap_or_default().split(','))
+                .filter_map(|j| connect::parse_destination(j.trim()).ok())
+                .any(|(_, host, port)| self.0.contains(&Self::key(&host, port)))
+    }
+}
+
 /// The environment `e` counts as wherever PROD is asked about, one rule for tabs, the board, the monitor and links from
-/// outside: a Telnet or RDP session that goes through the SSH session `via` has the more severe one of the two. The
+/// outside: a Telnet, rlogin or RDP session that goes through the SSH session `via` has the more severe one of the two. The
 /// other kinds as they are; VNC does it in its own tab. A folder has no environment.
 pub(crate) fn guarded_env(e: &Entry, via: Option<&Entry>, sessions: &[Entry]) -> Option<String> {
-    let through = (via.filter(|_| matches!(e.kind, Kind::Telnet | Kind::Rdp))).and_then(|v| {
+    let guards = matches!(e.kind, Kind::Telnet | Kind::Rlogin | Kind::Rdp);
+    let through = via.filter(|_| guards).and_then(|v| {
         if !is_prod(Some(v)) && way_is_prod(v, sessions) {
             return Some("prod".to_string());
         }

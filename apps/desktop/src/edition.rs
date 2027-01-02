@@ -298,6 +298,7 @@ mod tests {
             "a-kube",
             "a-virt",
             "a-tmux",
+            "a-screen",
             "a-tmux-zoom",
             "a-tmux-end",
         ] {

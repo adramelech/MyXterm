@@ -424,8 +424,8 @@ fn putty_protocol(p: &str) -> Result<Kind, (String, String)> {
         "" | "ssh" => return Ok(Kind::Ssh),
         "telnet" => return Ok(Kind::Telnet),
         "serial" => return Ok(Kind::Serial),
+        "rlogin" => return Ok(Kind::Rlogin),
         "raw" => "Raw",
-        "rlogin" => "Rlogin",
         "supdup" => "SUPDUP",
         "ssh-connection" => "Bare ssh-connection",
         _ => {
@@ -568,6 +568,25 @@ pub(crate) fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, fro
         .any(|k| (f.get(k).and_then(|m| m.trim().parse::<u32>().ok())).unwrap_or(0) != 0);
     if proxy {
         b.unsupported("proxy settings were not imported (add a proxy to the session in MyXterm)");
+    }
+    if kind == Kind::Rlogin {
+        // A name that can't be sent comes over as it is; opening such a session says why.
+        let local = (f.get("localusername").map(|u| u.trim().to_owned())).filter(|u| !u.is_empty());
+        return b.push(Entry {
+            id,
+            name,
+            folder,
+            host,
+            port,
+            user,
+            kind,
+            rlogin: crate::rlogin::RloginOptions {
+                local_user: local,
+                ..Default::default()
+            },
+            origin: Origin::Saved,
+            ..Entry::default()
+        });
     }
     if kind == Kind::Telnet {
         if user.is_some() {
@@ -1289,7 +1308,6 @@ mod tests {
     fn non_ssh_protocols_are_skipped_with_labels() {
         for (proto, label) in [
             ("raw", "Raw"),
-            ("rlogin", "Rlogin"),
             ("supdup", "SUPDUP"),
             ("ssh-connection", "Bare ssh-connection"),
             ("gopher", "unknown"),
@@ -1300,6 +1318,22 @@ mod tests {
         }
         let ssh = parse_unix_session("x", "HostName=192.0.2.1\nProtocol=SSH\n");
         assert_eq!(ssh.entries.len(), 1);
+    }
+
+    /// PROTO-101: the names come along; what may not be sent is refused by the check that opens the session.
+    #[test]
+    fn an_rlogin_session_comes_over() {
+        let imp = parse_unix_session(
+            "old",
+            "HostName=192.0.2.1\nProtocol=rlogin\nPortNumber=2513\nUserName=oper\nLocalUserName=ann\n",
+        );
+        let e = &imp.entries[0];
+        assert_eq!((e.kind, e.port), (Kind::Rlogin, Some(2513)));
+        assert_eq!(e.user.as_deref(), Some("oper"));
+        assert_eq!(e.rlogin.local_user.as_deref(), Some("ann"));
+        assert_eq!(e.rlogin.command, None);
+        let none = parse_unix_session("old", "HostName=192.0.2.1\nProtocol=rlogin\n");
+        assert_eq!(none.entries[0].user, None, "said when it opens");
     }
 
     #[test]

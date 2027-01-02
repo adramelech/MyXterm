@@ -105,6 +105,12 @@ pub(super) fn items() -> Vec<Item> {
             dir,
         ));
     }
+    if let Some(dir) = l.drafts_dir().filter(|_| !l.is_portable()) {
+        out.push(item(
+            tr!("Encrypted drafts of unsaved text, if you turned them on").to_owned(),
+            dir,
+        ));
+    }
     out
 }
 

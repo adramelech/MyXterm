@@ -4267,6 +4267,7 @@ dependencies = [
  "myxterm-backup",
  "myxterm-containers",
  "myxterm-displays",
+ "myxterm-drafts",
  "myxterm-drag-out",
  "myxterm-editor",
  "myxterm-elevation",
@@ -4302,6 +4303,7 @@ dependencies = [
  "myxterm-rdp-folders",
  "myxterm-recording",
  "myxterm-remote-display",
+ "myxterm-rlogin",
  "myxterm-runbooks",
  "myxterm-runon",
  "myxterm-s3",
@@ -4375,6 +4377,22 @@ dependencies = [
 [[package]]
 name = "myxterm-displays"
 version = "0.1.0"
+
+[[package]]
+name = "myxterm-drafts"
+version = "0.1.0"
+dependencies = [
+ "chacha20poly1305",
+ "getrandom 0.3.4",
+ "myxterm-paths",
+ "myxterm-vault",
+ "poly1305",
+ "serde",
+ "serde_json",
+ "sha2 0.11.2",
+ "tempfile",
+ "zeroize",
+]
 
 [[package]]
 name = "myxterm-drag-out"
@@ -4772,6 +4790,7 @@ name = "myxterm-preview"
 version = "0.1.0"
 dependencies = [
  "image",
+ "pulldown-cmark",
  "serde",
  "serde_json",
 ]
@@ -4878,6 +4897,14 @@ dependencies = [
  "sha2 0.11.2",
  "zeroize",
  "zune-jpeg",
+]
+
+[[package]]
+name = "myxterm-rlogin"
+version = "0.1.0"
+dependencies = [
+ "rustix",
+ "socket2",
 ]
 
 [[package]]
@@ -5158,6 +5185,7 @@ dependencies = [
  "myxterm-sessionlog",
  "rustix",
  "tempfile",
+ "zeroize",
 ]
 
 [[package]]
@@ -5285,6 +5313,7 @@ dependencies = [
  "myxterm-paths",
  "myxterm-pm-launch",
  "myxterm-spawn-lock",
+ "myxterm-vault-format",
  "nix 0.31.4",
  "percent-encoding",
  "secret-service",
@@ -6729,6 +6758,17 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "pulldown-cmark"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3db2be46835f013dd3f4fa7f5f7402c537787b54ebb6fe2b94bbdd7e2669bb7b"
+dependencies = [
+ "bitflags 2.13.2",
+ "memchr",
+ "unicase",
 ]
 
 [[package]]
@@ -8776,6 +8816,12 @@ checksum = "7285e83a80ce76f5e7bce79fa41f68d78ba62d1003cf27bf748ab24413808cf4"
 dependencies = [
  "thiserror 2.0.21",
 ]
+
+[[package]]
+name = "unicase"
+version = "2.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "357cc3acc6a036009fd6c973ed009037c732d60d0b4f6c673e9041497482a28f"
 
 [[package]]
 name = "unicode-bidi"

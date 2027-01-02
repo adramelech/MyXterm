@@ -76,6 +76,7 @@ fn secret_service_stores_reads_and_deletes_a_named_credential() {
                 prod: false,
                 exact_scope: false,
                 confirmed: false,
+                in_band: false,
             }
         ),
         Err(Error::Unencrypted { .. })

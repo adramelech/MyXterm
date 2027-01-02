@@ -83,10 +83,12 @@ myxterm-help = { path = "../../crates/help" }
 myxterm-preview = { path = "../../crates/preview" }
 # The text of the built-in editor (EDIT-001).
 myxterm-editor = { path = "../../crates/editor" }
+myxterm-drafts = { path = "../../crates/drafts" }
 myxterm-vault = { path = "../../crates/vault" }
 myxterm-tunnels = { path = "../../crates/tunnels" }
 myxterm-serial = { path = "../../crates/serial" }
 myxterm-telnet = { path = "../../crates/telnet" }
+myxterm-rlogin = { path = "../../crates/rlogin" }
 myxterm-nettools = { path = "../../crates/nettools" }
 myxterm-net-servers = { path = "../../crates/net-servers" }
 myxterm-net-servers-ssh = { path = "../../crates/net-servers-ssh" }

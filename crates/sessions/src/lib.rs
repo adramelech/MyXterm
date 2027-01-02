@@ -31,9 +31,11 @@ pub mod mremoteng;
 pub mod putty;
 pub mod query;
 pub mod rdcman;
+pub mod rdm;
 pub mod rdp_file;
 pub mod remmina;
 pub mod removed;
+pub mod rlogin;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
@@ -99,6 +101,9 @@ pub enum Kind {
     /// Files in S3 buckets (PROTO-007): `s3`, `user` (the access key ID), and for an S3-compatible server `host` and
     /// `port`. A file with one is file version 5 ([`FILE_VERSION`]).
     S3,
+    /// rlogin, or one command over rsh (PROTO-101; cleartext, for old systems): `host`, `user`, `port` (default 513 or
+    /// 514), `rlogin`. A file with one is file version 9 ([`FILE_VERSION`]).
+    Rlogin,
 }
 
 impl Kind {
@@ -119,6 +124,7 @@ impl Kind {
             Kind::Web => "Web",
             Kind::Ftp => "FTP",
             Kind::S3 => "S3",
+            Kind::Rlogin => "Rlogin",
         }
     }
 
@@ -298,6 +304,15 @@ pub struct SshOptions {
     /// Agent forwarding (`ForwardAgent`): off by default, shown with a warning in the editor.
     #[serde(default, skip_serializing_if = "is_false")]
     pub agent_forwarding: bool,
+    /// With `agent_forwarding`: whether each use is asked about (SSH-017). `None` in files of earlier versions: the
+    /// built-in engine asks, the system's `ssh`, which can't, forwards as it always did. See
+    /// [`SshOptions::agent_forward`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_forwarding_use: Option<AgentUse>,
+    /// Which keys the server may see and use: fingerprints (`SHA256:…`), or [`ALL_AGENT_KEYS`] alone. Empty: the key that
+    /// signed in. The user's choice on this computer: never from an import, never synced or taken from a team.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub agent_forwarding_keys: Vec<String>,
     /// `ServerAliveInterval` in seconds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keepalive_secs: Option<u32>,
@@ -354,7 +369,122 @@ pub struct SshOptions {
     /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub env: Vec<String>,
+    /// "Send root password" (AUTO-107): what the button beside the question of `su -` or `sudo -i` sends. The user's
+    /// choice on this computer: never from an import, a sync, a team or a restored backup. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub root_password: Option<RootPassword>,
 }
+
+/// The saved password a session may send to `su` or `sudo` ([`SshOptions::root_password`]). Whether it may be typed into a
+/// terminal at all, and for which host, is in the credential itself, where no file can say otherwise.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RootPassword {
+    /// Id of the named credential.
+    pub credential: String,
+    /// The host's keys when it was chosen (SHA-256 fingerprints): with another key nothing is offered.
+    pub keys: Vec<String>,
+    /// It was sent, and nobody knows whether it was right: not offered again until the user says so, or wrong passwords
+    /// add up until the account is locked.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub unsure: bool,
+}
+
+/// [`SshOptions::agent_forwarding_keys`]: every key of the agent.
+pub const ALL_AGENT_KEYS: &str = "all";
+
+/// How a server may use the forwarded agent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase", from = "String")]
+pub enum AgentUse {
+    /// A question in the pane before each use.
+    Ask,
+    Always,
+}
+
+impl From<String> for AgentUse {
+    /// What this version doesn't know is the careful one.
+    fn from(s: String) -> AgentUse {
+        match s.as_str() {
+            "always" => AgentUse::Always,
+            _ => AgentUse::Ask,
+        }
+    }
+}
+
+/// What a session forwards ([`SshOptions::agent_forward`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentForward {
+    pub how: AgentUse,
+    pub keys: AgentKeys,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AgentKeys {
+    /// The one that signed in.
+    SignedIn,
+    /// These fingerprints.
+    Only(Vec<String>),
+    All,
+}
+
+impl SshOptions {
+    /// Agent forwarding as the session says it; `None`: off.
+    pub fn agent_forward(&self) -> Option<AgentForward> {
+        self.agent_forwarding.then(|| AgentForward {
+            how: self.agent_forwarding_use.unwrap_or(AgentUse::Ask),
+            keys: match &self.agent_forwarding_keys[..] {
+                [] => AgentKeys::SignedIn,
+                [all] if all == ALL_AGENT_KEYS => AgentKeys::All,
+                some => AgentKeys::Only(some.to_vec()),
+            },
+        })
+    }
+
+    /// Whether the session asks for something the system's `ssh` can't do, which hands the whole agent on without a word:
+    /// it was saved with "Ask", or with chosen keys.
+    pub fn agent_needs_builtin(&self) -> bool {
+        self.agent_forwarding
+            && (self.agent_forwarding_use == Some(AgentUse::Ask)
+                || self
+                    .agent_forwarding_keys
+                    .iter()
+                    .any(|k| k != ALL_AGENT_KEYS))
+    }
+
+    /// Off, with everything that belongs to it.
+    pub fn no_agent_forwarding(&mut self) {
+        self.agent_forwarding = false;
+        self.agent_forwarding_use = None;
+        self.agent_forwarding_keys.clear();
+    }
+}
+
+/// The fingerprints of [`SshOptions::agent_forwarding_keys`] as typed, separated by spaces, commas or lines. `Err`: the
+/// word that is none, or `None` when there is no word at all.
+pub fn parse_agent_keys(text: &str) -> Result<Vec<String>, Option<String>> {
+    let mut keys: Vec<String> = Vec::new();
+    for k in text.split([' ', ',', ';', '\n', '\t']) {
+        if k.is_empty() || keys.iter().any(|have| have == k) {
+            continue;
+        }
+        let ok = (k.strip_prefix("SHA256:")).is_some_and(|h| {
+            h.len() == 43
+                && (h.bytes()).all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/'))
+        });
+        if !ok || keys.len() == MAX_AGENT_KEYS {
+            return Err(Some(k.chars().take(64).collect()));
+        }
+        keys.push(k.to_string());
+    }
+    if keys.is_empty() {
+        return Err(None);
+    }
+    Ok(keys)
+}
+
+/// Most keys one session may choose.
+const MAX_AGENT_KEYS: usize = 32;
 
 /// What the remote X programs may do in MyXterm's own X server ([`SshOptions::x11_own`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1410,6 +1540,9 @@ pub struct Entry {
     /// S3 sessions (PROTO-007): `[session.s3]`, written only when set.
     #[serde(default, skip_serializing_if = "s3::S3Options::is_default")]
     pub s3: s3::S3Options,
+    /// rlogin and rsh (`kind = rlogin`).
+    #[serde(default, skip_serializing_if = "rlogin::RloginOptions::is_default")]
+    pub rlogin: rlogin::RloginOptions,
     #[serde(default, skip_serializing_if = "is_false")]
     pub favorite: bool,
     /// Terminal sessions: this session's logging (TERM-014). Default = follow Settings → Logging.
@@ -1489,6 +1622,7 @@ impl Entry {
             Kind::Local | Kind::Serial => return None,
             Kind::Ssh | Kind::Mosh => 22,
             Kind::Telnet => 23,
+            Kind::Rlogin => self.rlogin.default_port(),
             Kind::Rdp => 3389,
             Kind::Vnc => 5900,
             Kind::Ftp => 21,
@@ -1675,6 +1809,21 @@ impl Entry {
                     self.port.unwrap_or(TELNET_PORT)
                 );
             }
+            Kind::Rlogin => {
+                let port = self.port.unwrap_or(self.rlogin.default_port());
+                let via = if self.desktop.tunnel_via.is_some() {
+                    " · via SSH"
+                } else {
+                    ""
+                };
+                let how = if self.rlogin.command().is_some() {
+                    "rsh"
+                } else {
+                    "rlogin"
+                };
+                let user = self.user.as_deref().unwrap_or("");
+                return format!("{how} {user}@{}:{port}{via}", self.host);
+            }
             // The parsed address without its query (review M7: the parser's host; a query may hold a token).
             Kind::Web => {
                 return match web::parse_url(&self.web.url) {
@@ -1832,6 +1981,18 @@ impl SessionsNow {
         f(&self.tree().0)
     }
 
+    /// Whether `f` is true of the sessions in the file, or of those that this store read last and a window still shows: a
+    /// file that can't be read has none. For a warning that must not be missed.
+    pub fn any(&self, f: impl Fn(&[Entry]) -> bool) -> bool {
+        if f(&self.tree().0) {
+            return true;
+        }
+        let seen = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        let (ours, other) = (seen.ours.clone(), seen.theirs.is_some());
+        drop(seen);
+        other && f(&ours.0)
+    }
+
     /// The session as it is saved and what signs it in, with what its folders give (SESS-002), both from one state of the
     /// file.
     pub fn resolved(&self, id: &str) -> Option<(Entry, Resolved)> {
@@ -1919,12 +2080,15 @@ fn merge_looks(
 /// an older build would sign in differently than the person said.
 /// 8: an RDP session in full screen on one monitor (`monitors = "one"`, PROTO-105), refused by builds up to 1.0.1 in the
 /// same way: they don't know the word.
-pub const FILE_VERSION: u32 = 8;
+/// 9: an rlogin session (`kind = "rlogin"`, PROTO-101), refused by older builds in the same way.
+pub const FILE_VERSION: u32 = 9;
 
 /// The version a file with these sessions and explicit folders is written as (see [`FILE_VERSION`]).
 fn version_for(entries: &[Entry], folders: &[Vec<String>], sign_ins: &SignIns) -> u32 {
     let signs_in = |e: &Entry| !e.own.is_default() || e.agreed.is_some();
-    if (entries.iter()).any(|e| e.desktop.monitors == Some(RdpMonitors::One)) {
+    if entries.iter().any(|e| e.kind == Kind::Rlogin) {
+        9
+    } else if (entries.iter()).any(|e| e.desktop.monitors == Some(RdpMonitors::One)) {
         8
     } else if !sign_ins.is_empty() || entries.iter().any(signs_in) {
         7
@@ -1950,6 +2114,8 @@ pub struct Imported {
     pub duplicates: usize,
     /// Entries whose log folder (outside the app's log folder) or "append" was dropped.
     pub log_reset: usize,
+    /// New sessions that came with a root password to offer (AUTO-107): it stays behind.
+    pub root_dropped: usize,
 }
 
 /// What an import would do ([`Store::import_preview`]): the counts [`Store::import_counting`] would report and the
@@ -1962,6 +2128,8 @@ pub struct ImportPreview {
     pub forwards: Vec<usize>,
     /// New sessions whose port forwards the caller took out again, more than it can name.
     pub forwards_left_out: usize,
+    /// New sessions with agent forwarding in the file: it comes in switched off.
+    pub agent: Vec<usize>,
 }
 
 /// The saved-session store.
@@ -2302,6 +2470,7 @@ impl Store {
         let mut added = 0;
         let mut dup = 0;
         let mut log_reset = 0;
+        let mut root_dropped = 0;
         for mut e in entries {
             web_host_from_url(&mut e);
             if e.log.neutralise_for_import() {
@@ -2325,6 +2494,11 @@ impl Store {
             e.ssh.x11_own = None;
             // SESS-002: that a folder's login may go to a session is agreed here.
             e.agreed = None;
+            // AUTO-107: which saved password may go to `su` or `sudo`, and at which host's key, is chosen here. A file could
+            // name a credential of this computer beside a host whose account somebody else controls.
+            let root = e.ssh.root_password.take().is_some();
+            // SSH-017: whether a server may use this person's keys is chosen here, too. The card names the sessions that had it on.
+            e.ssh.no_agent_forwarding();
             if e.id.is_empty() {
                 e.id = new_id();
             }
@@ -2335,6 +2509,7 @@ impl Store {
             e.origin = Origin::Saved;
             self.entries.push(e);
             added += 1;
+            root_dropped += usize::from(root);
         }
         if added > 0 {
             self.revision = next_revision();
@@ -2348,6 +2523,7 @@ impl Store {
             added,
             duplicates: dup,
             log_reset,
+            root_dropped,
         })
     }
 
@@ -2366,9 +2542,13 @@ impl Store {
             if e.log.clone().neutralise_for_import() {
                 out.counts.log_reset += 1;
             }
+            out.counts.root_dropped += usize::from(e.ssh.root_password.is_some());
             out.counts.added += 1;
             if !e.ssh.forwards.is_empty() {
                 out.forwards.push(i);
+            }
+            if e.ssh.agent_forwarding {
+                out.agent.push(i);
             }
             if !e.folder.is_empty() {
                 folders.insert(e.folder.clone());
@@ -3946,6 +4126,30 @@ bucket = "backups"
 folder = "2026/december"
 "#;
 
+    /// PROTO-101: only a file with an rlogin session is one that older builds open read-only.
+    #[test]
+    fn a_file_with_an_rlogin_session_is_version_9() {
+        let p = tmp("rlogin-version");
+        let mut s = Store::load(&p).unwrap();
+        let of = |name: &str, kind| Entry {
+            id: name.into(),
+            kind,
+            ..entry(name, "192.0.2.1", None, None)
+        };
+        s.rewrite(|e, _, _| e.push(of("old", Kind::Telnet)))
+            .unwrap();
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(!text.contains("version = 9"), "{text}");
+        s.rewrite(|e, _, _| e.push(of("older", Kind::Rlogin)))
+            .unwrap();
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(text.contains("version = 9"), "{text}");
+        assert_eq!(
+            Store::load(&p).unwrap().get("older").unwrap().kind,
+            Kind::Rlogin
+        );
+    }
+
     /// REG-294: a copy, an import and an older build never connect a team's session without its question.
     #[test]
     fn a_mark_of_a_team_is_never_copied_and_older_builds_refuse_the_file() {
@@ -4814,6 +5018,51 @@ folder = "2026/december"
         assert!(o.is_default());
     }
 
+    /// SSH-017: files of earlier versions ask in the built-in engine and go on with the system's ssh; the word "ask", or
+    /// chosen keys, only the built-in engine can keep.
+    #[test]
+    fn agent_forwarding_asks_unless_it_says_always() {
+        let read = |t: &str| toml::from_str::<SshOptions>(t).unwrap();
+        assert_eq!(SshOptions::default().agent_forward(), None);
+        assert_eq!(
+            read("agent_forwarding_use = \"always\"").agent_forward(),
+            None
+        );
+        let old = read("agent_forwarding = true");
+        assert_eq!(
+            old.agent_forward(),
+            Some(AgentForward {
+                how: AgentUse::Ask,
+                keys: AgentKeys::SignedIn
+            })
+        );
+        assert!(!old.agent_needs_builtin());
+        assert_eq!(toml::to_string(&old).unwrap(), "agent_forwarding = true\n");
+        for word in ["ask", "sometimes", ""] {
+            let o = read(&format!(
+                "agent_forwarding = true\nagent_forwarding_use = \"{word}\""
+            ));
+            assert_eq!(o.agent_forward().unwrap().how, AgentUse::Ask, "{word:?}");
+            assert!(o.agent_needs_builtin());
+            assert!(
+                toml::to_string(&o)
+                    .unwrap()
+                    .contains("agent_forwarding_use = \"ask\"")
+            );
+        }
+        let mut o = read(
+            "agent_forwarding = true\nagent_forwarding_use = \"always\"\nagent_forwarding_keys = [\"all\"]",
+        );
+        let f = o.agent_forward().unwrap();
+        assert_eq!((f.how, f.keys), (AgentUse::Always, AgentKeys::All));
+        assert!(!o.agent_needs_builtin());
+        o.agent_forwarding_keys = vec!["SHA256:a".into(), ALL_AGENT_KEYS.into()];
+        assert!(matches!(o.agent_forward().unwrap().keys, AgentKeys::Only(k) if k.len() == 2));
+        assert!(o.agent_needs_builtin());
+        o.no_agent_forwarding();
+        assert_eq!(o, SshOptions::default());
+    }
+
     /// SSH-018: our own X server is off by default, written only when chosen, and never comes in with an import.
     #[test]
     fn our_own_x_server_is_chosen_here_and_nowhere_else() {
@@ -4840,6 +5089,38 @@ folder = "2026/december"
         let got = &s.entries()[0].ssh;
         assert!(got.x11);
         assert_eq!(got.x11_own, None);
+    }
+
+    /// AUTO-107, review ROOT_PASSWORD_R2 MUST 1: a file that names a credential of this computer and the keys of a real host
+    /// brings neither along, and the summary counts it.
+    #[test]
+    fn a_root_password_is_chosen_here_and_nowhere_else() {
+        let chosen = Some(RootPassword {
+            credential: "c-1".into(),
+            keys: vec!["SHA256:known".into()],
+            unsure: false,
+        });
+        let mut s = Store::load(tmp("root-import")).expect("load");
+        let mut mine = entry("mine", "192.0.2.1", Some("ops"), None);
+        mine.id = "a".into();
+        let mut theirs = mine.clone();
+        theirs.id = "b".into();
+        for e in [&mut mine, &mut theirs] {
+            e.ssh.remote_command = Some("su -".into());
+            e.ssh.root_password = chosen.clone();
+        }
+        s.add(mine.clone()).expect("add");
+        let id = s.entries()[0].id.clone();
+        mine.id = id;
+        let batch = vec![mine, theirs];
+        let preview = s.import_preview(&batch).counts;
+        let done = s.import_counting(batch).expect("import");
+        assert_eq!(preview, done);
+        assert_eq!((done.added, done.duplicates, done.root_dropped), (1, 1, 1));
+        assert_eq!(s.entries()[0].ssh.root_password, chosen, "chosen here");
+        let got = &s.entries()[1].ssh;
+        assert_eq!(got.root_password, None);
+        assert_eq!(got.remote_command.as_deref(), Some("su -"));
     }
 
     /// Review MAS code R2, MUST-3: what the file says of the engine is what is written back, on every system and in both editions of the Mac.
@@ -5036,7 +5317,8 @@ folder = "2026/december"
             Imported {
                 added: 4,
                 duplicates: 2,
-                log_reset: 1
+                log_reset: 1,
+                root_dropped: 0,
             }
         );
         assert_eq!(preview.folders, [path(&["DC", "Core"]), path(&["Lab"])]);

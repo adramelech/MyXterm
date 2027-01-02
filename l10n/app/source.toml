@@ -338,6 +338,11 @@ kind = "button"
 src = "Read passwords"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.02ac69a8263b107b]
+kind = "safety"
+src = "An AI agent is working on this host, so it may be the one who asks."
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.02babfa2881ee1dd]
 kind = "plain"
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
@@ -454,6 +459,11 @@ files = ["apps/desktop/src/own_icons.rs"]
 kind = "safety"
 src = "{client} and its model provider will receive the output."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.033819dcc0f80f18]
+kind = "plain"
+src = "Connecting to {host} ({kind}) through {via}…"
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.03448e0f41907758]
 kind = "plain"
@@ -594,6 +604,11 @@ ctx = "run on section"
 src = "Preview"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.040f33ab274f5602]
+kind = "plain"
+src = '{host} refused: "{said}".'
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.04116da23bc7148a]
 kind = "plain"
 src = "No dragging, cut and paste, renaming or deleting in the Sessions sidebar. For shared consoles."
@@ -652,6 +667,11 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 src = "MyXterm offered: {names}"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.04820b0cd52c96e1]
+kind = "safety"
+src = "The system’s ssh checked that server, so MyXterm doesn’t know its key. The address and the way there are the same."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.0488bf157eb3a2d2]
 kind = "plain"
@@ -864,6 +884,11 @@ src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save i
 src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.0582f5ee529bb727]
+kind = "plain"
+src = "it doesn’t fit the file as it is now"
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.059b3d13ce6ba236]
 kind = "plain"
 src_one = "{n} opens files only: it gets a tab that waits for Connect."
@@ -978,6 +1003,11 @@ kind = "safety"
 src = "PROD over FTP: delete one folder at a time, without other items marked."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.0673f596c84bc1cd]
+kind = "plain"
+src = "refused: a key that isn't forwarded"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.067cf560ace2f4f4]
 kind = "plain"
 src = "SSH agent (off)"
@@ -1009,6 +1039,12 @@ kind = "plain"
 ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.069a036916fa159a]
+kind = "button"
+ctx = "drafts"
+src = "Delete"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.069e1396eb4190e8]
 kind = "plain"
@@ -1133,6 +1169,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "NLA preferred"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.0756412e56f0dfe0]
+kind = "safety"
+src = "Sign in as {user} with your key {key}, on a host that MyXterm doesn't know ({host})."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.0776094de8773d13]
 kind = "plain"
@@ -1280,6 +1321,11 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 kind = "plain"
 src = "The file channel is closed. Nothing was uploaded."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.0850c902c67d366f]
+kind = "safety"
+src = "MyXterm shows a button beside the password question of this session. It types “{label}” into the terminal of {host}, once for each press and never by itself. Whoever controls your account on that server can imitate the question and gets the password, just as when you type it. Allow it for this password?"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.0854de1aa0c88477]
 kind = "plain"
@@ -1541,6 +1587,11 @@ kind = "plain"
 src = "Show the file"
 files = ["apps/desktop/src/nettools_capture.rs"]
 
+[msg.0a04b5c2910e321c]
+kind = "safety"
+src = "PROD: send the root password to {host}?"
+files = ["apps/desktop/src/root_password.rs"]
+
 [msg.0a080bd571b3112e]
 kind = "plain"
 src = "connect timeout must be 1–3600 seconds"
@@ -1722,6 +1773,12 @@ files = ["apps/desktop/src/keys_page.rs"]
 kind = "plain"
 src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\MobaXterm.'
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.0b8ba6d25c93367f]
+kind = "plain"
+src_one = "Delete {n} draft and switch off"
+src_other = "Delete all {n} drafts and switch off"
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.0b8c4f4c47911868]
 kind = "plain"
@@ -2005,6 +2062,12 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "safety"
 src = "This connection is not encrypted"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.0d7723f3685e5f15]
+kind = "plain"
+ctx = "keep drafts"
+src = "Always"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.0d7816132137f1ae]
 kind = "plain"
@@ -2497,6 +2560,11 @@ kind = "plain"
 src = "{keys} stays with the command that has it now."
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.115dcf8593ae3bf7]
+kind = "plain"
+src = "virtual port"
+files = ["apps/desktop/src/backends.rs"]
+
 [msg.116137d4f5b128db]
 kind = "safety"
 src = "These you have never opened here, or you go elsewhere with them. They stay out of the new team unless you tick them; then everybody sees your name under them."
@@ -2672,6 +2740,11 @@ kind = "plain"
 src = "not an Xshell key file"
 files = ["apps/desktop/src/xshell_keys.rs"]
 
+[msg.129db72dabf57463]
+kind = "plain"
+src = "At the start"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.129f3a97d2f51e57]
 kind = "plain"
 src = "{client} closed right away (exit code {code})"
@@ -2698,6 +2771,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer, or use Open selected."
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.12bdeaf863cfea14]
+kind = "safety"
+src = "Allow it only if you have just started this yourself. A server that was taken over can ask like this too."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.12be72e942261ec2]
 kind = "button"
@@ -2898,6 +2976,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Show in the file manager"
 files = ["apps/desktop/src/data_page.rs", "apps/desktop/src/recordings_view.rs"]
+
+[msg.1455b31634a82017]
+kind = "safety"
+src = "This session asks before the server may use a key of your SSH agent, or forwards chosen keys only. The system's ssh can't do either, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off, or let it forward without asking."
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.14616d086abc42e0]
 kind = "safety"
@@ -3103,6 +3186,11 @@ kind = "plain"
 src_one = "{n} profile connects through a proxy or a proxy command."
 src_other = "{n} profiles connect through a proxy or a proxy command."
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.159c3ab9e9b6d80b]
+kind = "plain"
+src = "The draft can’t be put in: {why}. Settings > Files can copy its text."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.15a144c7a58c48c9]
 kind = "safety"
@@ -3905,6 +3993,11 @@ ctx = "tab title setting"
 src = "Both"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.1b050b303e1ef1a4]
+kind = "plain"
+src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. Works with both SSH engines."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.1b085af5b56888c7]
 kind = "plain"
 src = "This recording has the old format of asciinema before 2018 (version 1). “asciinema convert” makes a newer one of it."
@@ -3998,6 +4091,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "{name} got a second connection: it was in the tab on screen."
 files = ["apps/desktop/src/pane_move.rs"]
+
+[msg.1baccb187183a54c]
+kind = "safety"
+src = "You see each use and where it goes. A server that has been taken over can wait for the moment when you expect a question."
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.1bc547d51f6ef069]
 kind = "safety"
@@ -4114,6 +4212,11 @@ kind = "plain"
 src = "it has another picture embedded in it. Save the drawing as a PNG and add that"
 files = ["apps/desktop/src/own_icons.rs"]
 
+[msg.1c6b0abf5be124b2]
+kind = "plain"
+src = 'rlogin and rsh are turned off on this computer. Settings > Hosts > "Allow rlogin and rsh" turns them on.'
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.1c6f7efecc68b2bb]
 kind = "plain"
 src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
@@ -4216,6 +4319,11 @@ kind = "plain"
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.1cec94531b6ad55b]
+kind = "safety"
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same. To only pass through this server, use a jump host."
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.1cedf58a2a660fc0]
 kind = "plain"
 src = "Clipboard text sent when you click in"
@@ -4263,6 +4371,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "Click again to include {what} pane(s)"
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.1d35f9e1917f1ecd]
+kind = "plain"
+src = "The button presses Enter"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.1d423a0406d7b4ea]
 kind = "plain"
@@ -4487,6 +4600,11 @@ kind = "plain"
 src = "“{name}” was removed."
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.1eb03e7954123edc]
+kind = "plain"
+src = "Sign-in in the tab, stored passwords, and Files over the same connection. Of ~/.ssh/config it uses only IdentityAgent."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.1ebb2c2a43d3c341]
 kind = "plain"
 src = "Click an open session to go to its tab"
@@ -4527,6 +4645,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Built-in: not included in this build"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.1f17b55b0180dab8]
+kind = "plain"
+src = "The command gets no input, and Ctrl+C doesn't reach it: after you close this tab it may still be running on the server."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.1f1a31798ecdbeb0]
 kind = "plain"
@@ -4684,6 +4807,11 @@ kind = "plain"
 src = "Restarting {name}…"
 files = ["apps/desktop/src/kube_view.rs"]
 
+[msg.200092fe9c441345]
+kind = "plain"
+src = "Files opened as root never get a draft on this computer."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.20027408465b6395]
 kind = "plain"
 src = "ZMODEM: stopping…"
@@ -4828,6 +4956,11 @@ ctx = "import summary"
 src = "{sessions} {place}"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.20fa23c0ceb3c2b1]
+kind = "plain"
+src = "open elsewhere"
+files = ["apps/desktop/src/tmux_view.rs"]
+
 [msg.210987af12f572ea]
 kind = "plain"
 ctx = "background tint"
@@ -4883,7 +5016,7 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 [msg.21562b6848f1ac4a]
 kind = "plain"
 src = "host is required"
-files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs"]
+files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.215c5cb815b0dcae]
 kind = "plain"
@@ -4893,7 +5026,7 @@ files = ["apps/desktop/src/teams_ask.rs"]
 [msg.21611639faf2ec22]
 kind = "plain"
 src = "the saved session no longer exists; open the host again from Hosts or the sidebar"
-files = ["apps/desktop/src/reconnect.rs"]
+files = ["apps/desktop/src/reconnect.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.2163dead528d614f]
 kind = "plain"
@@ -5132,6 +5265,11 @@ ctx = "agents page"
 src = "Verify chain"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.22e63bb9a119ede1]
+kind = "safety"
+src = "The server refused the saved root password. It isn't offered again until you say so in the session."
+files = ["apps/desktop/src/root_password.rs"]
+
 [msg.22fc3df4aaf5edd5]
 kind = "button"
 src = "Edit it as it is"
@@ -5227,6 +5365,11 @@ files = ["apps/desktop/src/session_details.rs"]
 kind = "plain"
 src = "Create folder “{path}” here"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.2381ca071ef91ec2]
+kind = "plain"
+src = "GNU Screen sessions…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.23896434f7ee2943]
 kind = "button"
@@ -5714,6 +5857,11 @@ kind = "button"
 src = "New passphrase…"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.267b6320850d0fcb]
+kind = "plain"
+src = "sign in as {user} on {host}"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.26856e6bba0b163d]
 kind = "plain"
 ctx = "tooltip of the identity strip"
@@ -5799,6 +5947,11 @@ kind = "plain"
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 files = ["apps/desktop/src/session_editor/monitors.rs"]
 
+[msg.271f671721638a1c]
+kind = "plain"
+src = "The name of this computer's user can't be sent: it needs letters, digits and . _ - $ + only, and must start with a letter, a digit or _."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.27266fd26dc0b6d1]
 kind = "plain"
 src = "Show it"
@@ -5817,7 +5970,7 @@ files = ["apps/desktop/src/stock_view.rs"]
 [msg.27599ce0f5925b40]
 kind = "plain"
 src = "invalid host `{host}`"
-files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs"]
+files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.276245d9709afa06]
 kind = "plain"
@@ -5964,6 +6117,11 @@ kind = "plain"
 src = "Pause or resume transfers"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.280fc9521b89df0c]
+kind = "plain"
+src = "With “Remember this password” ticked, this session signs in with it from now on; nothing is stored twice."
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.281ef7c9702c4714]
 kind = "plain"
 src = "Log automatically"
@@ -6066,6 +6224,11 @@ kind = "safety"
 src = "There is no Trash for this folder: this is permanent."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.28c0fddec493d7e5]
+kind = "plain"
+src = "This password can't be used here: {why}"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
+
 [msg.28c2a3c4f9aa28f1]
 kind = "plain"
 src = "Copied {host}"
@@ -6108,6 +6271,11 @@ kind = "safety"
 src_one = "{n} session is PROD."
 src_other = "{n} sessions are PROD."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.28eadef3a8fa2d23]
+kind = "plain"
+src = "For a virtual machine type the name of its pipe, for example {example}"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.28f1b2a5418114b7]
 kind = "plain"
@@ -6208,6 +6376,11 @@ kind = "safety"
 ctx = "identity strip"
 src = "certificate only"
 files = ["apps/desktop/src/strip_trust.rs"]
+
+[msg.2999a9b695f47eb4]
+kind = "plain"
+src = "It was typed in {file} on {place}"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.29a9b0db50784be5]
 kind = "safety"
@@ -6345,6 +6518,11 @@ kind = "plain"
 src = "As it is"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.2a9078eecff49565]
+kind = "plain"
+src = "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.2a9a29bc9822dc27]
 kind = "plain"
 src = "S3-compatible server"
@@ -6366,6 +6544,12 @@ ctx = "session details"
 src = "Sessions"
 files = ["apps/desktop/src/session_details.rs"]
 
+[msg.2ae35ee004e3ed7d]
+kind = "plain"
+ctx = "agent forwarding"
+src = "Chosen keys"
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.2ae535c54080a81d]
 kind = "plain"
 ctx = "host monitor"
@@ -6383,6 +6567,11 @@ kind = "plain"
 ctx = "containers of a host"
 src = "ID"
 files = ["apps/desktop/src/stock_view.rs"]
+
+[msg.2b1359be087eefcf]
+kind = "plain"
+src = "the same as the user name"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.2b18b0ee6f1958db]
 kind = "plain"
@@ -6865,6 +7054,11 @@ kind = "plain"
 src = "queued"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.2dc8267682b90efb]
+kind = "plain"
+src = "rlogin and rsh sessions open one at a time, from the session list"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.2dc941f106afde18]
 kind = "plain"
 src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
@@ -7056,6 +7250,11 @@ kind = "plain"
 src = "On by default: {frequency}. {disclosure}"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.2f1bb001865c7e5a]
+kind = "plain"
+src = "A click presses Enter, too, if an empty prompt waits."
+files = ["apps/desktop/src/snippet_bar.rs"]
+
 [msg.2f2f9ec91ecae749]
 kind = "button"
 ctx = "files card"
@@ -7091,6 +7290,12 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "safety"
 src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.2fb2dbeeb543a612]
+kind = "plain"
+ctx = "setting search words"
+src = "rlogin, rsh, remote shell, old, legacy, unix, telnet, unencrypted, plain text"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.2fbde3d414210702]
 kind = "plain"
@@ -7147,6 +7352,12 @@ kind = "safety"
 src = "Host key can't be checked: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.301e386323c7442c]
+kind = "button"
+ctx = "drafts"
+src = "Show"
+files = ["apps/desktop/src/drafts_ws.rs"]
+
 [msg.302443ecef3a1ebf]
 kind = "plain"
 ctx = "new-tab button action"
@@ -7184,6 +7395,11 @@ kind = "button"
 src = "Discard changes to {name}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.306bbb244a26b0f7]
+kind = "plain"
+src = "Always sign in to this session with it (after a successful sign-in)"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.306c780d5e8b7783]
 kind = "plain"
 ctx = "move picker"
@@ -7194,6 +7410,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "This pane is already in the multi-input group"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.30815440d8f38563]
+kind = "plain"
+ctx = "setting search words"
+src = "snippet, button, run command, execute, return, auto enter, macro"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3089f87d60c6813c]
 kind = "plain"
@@ -7295,6 +7517,11 @@ kind = "plain"
 src_one = "{n} file in the folder isn't signed or was changed outside MyXterm. It isn't used."
 src_other = "{n} files in the folder aren't signed or were changed outside MyXterm. They aren't used."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.313e60474a4e725a]
+kind = "safety"
+src = "If the server accepts “{label}”, it becomes this session's own login."
+files = ["apps/desktop/src/same_login.rs"]
 
 [msg.313ecd64454edcca]
 kind = "safety"
@@ -7474,6 +7701,11 @@ kind = "plain"
 src = "Session list"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.324f5fe99c3457b4]
+kind = "plain"
+src = "The command is empty, too long or has control characters."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.32621b7a85fae938]
 kind = "plain"
 src = "New from template: {name}"
@@ -7603,6 +7835,17 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.33166149ff9d337c]
+kind = "plain"
+ctx = "identity strip"
+src = "su to root at sign-in"
+files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.331a44a98c93562e]
+kind = "plain"
+src = "Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.331a8525f1ffc356]
 kind = "plain"
@@ -7958,6 +8201,11 @@ kind = "plain"
 src = "Network, last 3 hours"
 files = ["apps/desktop/src/board_view.rs"]
 
+[msg.3604e69d57f2b9b9]
+kind = "plain"
+src = "a host the request doesn't name"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.36148af993928675]
 kind = "plain"
 src = "Copy lines for zsh"
@@ -8188,6 +8436,16 @@ kind = "plain"
 src = "Forward a remote port to this computer (e.g. a database or a web console behind a bastion), or run a SOCKS proxy."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.37e503c21dcd6dca]
+kind = "plain"
+src = "With a password chosen, a button beside su's question types it once you press it. The login has to name this host and be root's."
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
+
+[msg.37f9cd279a4263e6]
+kind = "plain"
+src = "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.380227938ce94b92]
 kind = "safety"
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8265,6 +8523,11 @@ kind = "plain"
 ctx = "agents page"
 src = "Add grant…"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.3875575ff89e6629]
+kind = "safety"
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.3877ebcfbfe42519]
 kind = "plain"
@@ -8399,6 +8662,11 @@ kind = "plain"
 src = "changed while being opened"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.393c0638076da501]
+kind = "plain"
+src = "For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.3946881994b6db04]
 kind = "plain"
 src = "cancelled"
@@ -8439,11 +8707,22 @@ kind = "plain"
 src = "Tell me when it appears"
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.3989df0fefbbb74e]
+kind = "plain"
+ctx = "reconnect bar"
+src = "Run the command again"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.399aa441adc9c335]
 kind = "plain"
 ctx = "list name"
 src = "Login"
 files = ["apps/desktop/src/folder_sheet.rs", "apps/desktop/src/session_editor.rs", "apps/desktop/src/term_settings.rs"]
+
+[msg.399ab74168b01d92]
+kind = "plain"
+src = "Root password for the button"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.39a8460eb6f2e76d]
 kind = "plain"
@@ -8617,10 +8896,20 @@ ctx = "a device of a tailnet"
 src = "offline"
 files = ["apps/desktop/src/tailnet_view.rs"]
 
+[msg.3ab7c51ebb5ca839]
+kind = "plain"
+src = "Only with the built-in SSH engine: with the system's ssh, MyXterm can't make sure that the question comes from the right server."
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
+
 [msg.3ad3e5062b24c023]
 kind = "safety"
 src = "Typing was paused for a moment when this card appeared: nothing typed was sent."
 files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/who_view.rs"]
+
+[msg.3adbbaa2d5e7e7f1]
+kind = "plain"
+src = "Either the server doesn't trust this computer and this user name, or it accepts only connections from ports below 1024, which this one didn't have."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.3aed44d829e616de]
 kind = "plain"
@@ -8701,6 +8990,12 @@ ctx = "setting search words"
 src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.3b95b15c59a5c036]
+kind = "button"
+ctx = "SSH agent question"
+src = "Allow for 10 minutes"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.3ba5d7839fe0e1e4]
 kind = "plain"
 src = "Go to terminal folder"
@@ -8715,6 +9010,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Slowly"
 files = ["apps/desktop/src/type_text.rs"]
+
+[msg.3bb79e3d28953862]
+kind = "plain"
+src = "Your settings ask for drafts, but nobody turned them on on this computer. Choose it here if you want them."
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.3bc9bd7b5d8b44f1]
 kind = "safety"
@@ -8867,6 +9167,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "the encoding ({one}, {two})"
 files = ["apps/desktop/src/compare_view.rs"]
+
+[msg.3cccff5b890c093c]
+kind = "plain"
+src = "Not all drafts could be deleted: {why}"
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.3cd3583f67a93f14]
 kind = "button"
@@ -9272,6 +9577,12 @@ kind = "plain"
 src = "a file"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.3f6469a4e73932e6]
+kind = "plain"
+ctx = "agent forwarding"
+src = "Without asking"
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.3f68cca7ce6a4df9]
 kind = "plain"
 src = "Terminal"
@@ -9328,6 +9639,11 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.3fbaa797cb8981be]
+kind = "plain"
+src = "{host} closed the connection at once. {why}"
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.3fc091509c86e33a]
 kind = "plain"
@@ -9458,6 +9774,12 @@ kind = "plain"
 src = "S3 over http · not encrypted"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.40803afed8f4825f]
+kind = "plain"
+ctx = "identity strip"
+src = "sudo to root at sign-in"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.409000987a91e9ed]
 kind = "plain"
 src = "The session changed while this was open. Check it again."
@@ -9505,6 +9827,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "The paste stopped after line {line} of {lines}."
 files = ["apps/desktop/src/slow_paste.rs"]
+
+[msg.40d3bb8c68dd0e58]
+kind = "button"
+src = "Don't allow"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.40d48c0c6fb64f78]
 kind = "plain"
@@ -9969,6 +10296,11 @@ src_one = "{n} new session came at once."
 src_other = "{n} new sessions came at once."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.43a9833f9a26e1a6]
+kind = "safety"
+src = "The system's ssh can't ask or choose keys: it forwards all of them. With MyXterm's SSH engine you can be asked."
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.43bef8fa9d0cf863]
 kind = "plain"
 ctx = "changed certificate card"
@@ -10016,6 +10348,11 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "plain"
 src = "saved credential {id}"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.44329138680bf161]
+kind = "safety"
+src = "The button presses Enter: the command runs at once."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.4449701d4173a0cf]
 kind = "plain"
@@ -10293,6 +10630,11 @@ kind = "plain"
 src = "environment variables: a quotation mark isn't closed"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.4624ecf25dd8d00a]
+kind = "plain"
+src = "rsh runs this one command and shows its output, errors included. It gets no input, and Ctrl+C doesn't reach it: after you close the tab it may still be running."
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.464883a9d056550a]
 kind = "plain"
 src = "Full screen, from the next connection. MyXterm tab only. Several monitors don't work on Linux yet."
@@ -10540,6 +10882,11 @@ kind = "plain"
 src = "Files aren't available for this tab yet"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.475e1d1f0fb272b8]
+kind = "safety"
+src = "It was sent, and the server refused it or the connection ended before that was known. The button stays away until you say that the password is right: wrong ones can lock the account."
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
+
 [msg.475f419324eb3d61]
 kind = "plain"
 src = "system default"
@@ -10616,7 +10963,7 @@ files = ["apps/desktop/src/recordings_view.rs", "apps/desktop/src/replay_view.rs
 kind = "plain"
 ctx = "banner"
 src = "Dismiss"
-files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/drafts_ws.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.47b98523bfc9e76e]
 kind = "plain"
@@ -10762,6 +11109,12 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4862e72307570a18]
+kind = "plain"
+ctx = "SSH agent"
+src = "signed"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.487461cfa7513871]
 kind = "button"
@@ -11062,6 +11415,11 @@ kind = "plain"
 src = "the saved password isn't valid text"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
+[msg.4a4f354289ed105a]
+kind = "plain"
+src = "No answer for a minute is a no. From the keyboard: “Answer SSH agent question” in the command palette"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.4a614f6f1a6a7a48]
 kind = "plain"
 src = "Not connected. ↩ connects; its folder's login is asked about first."
@@ -11135,6 +11493,12 @@ files = ["apps/desktop/src/cmd_history.rs"]
 kind = "safety"
 src = "Its SELinux label can't be kept: a service may no longer be allowed to read it."
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.4b2002fffad94aa0]
+kind = "plain"
+ctx = "sync: this computer adds"
+src = "a saved root password"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.4b22ee48ac2f9651]
 kind = "plain"
@@ -11288,6 +11652,11 @@ src_one = "It ends after {n} minute without use, when the connection ends, when 
 src_other = "It ends after {n} minutes without use, when the connection ends, when this computer sleeps, or with End."
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.4bed6dcc0fb68630]
+kind = "plain"
+src = "Allow for this production host"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.4beed4eaae1b2a5f]
 kind = "plain"
 src = "Snippets"
@@ -11432,6 +11801,11 @@ kind = "plain"
 ctx = "network tools"
 src = "Start"
 files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_speed.rs", "apps/desktop/src/servers_stand.rs"]
+
+[msg.4cb38c354995cc81]
+kind = "plain"
+src = "the saved session was changed; open it from Hosts"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.4cbe3503513b4593]
 kind = "plain"
@@ -11607,7 +11981,7 @@ files = ["apps/desktop/src/keybinds.rs"]
 kind = "plain"
 ctx = "field named in an error"
 src = "port"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.4de46997bfd9a707]
 kind = "plain"
@@ -11696,6 +12070,12 @@ files = ["apps/desktop/src/reach_view.rs"]
 kind = "plain"
 src = "Plain"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.4e574bdd35febd35]
+kind = "plain"
+ctx = "list name"
+src = "GNU Screen sessions"
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.4e7ed739aa73e55d]
 kind = "plain"
@@ -11858,6 +12238,11 @@ ctx = "tab menu"
 src = "SOCKS proxy (this tab)"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.4f8275f3dd407b7d]
+kind = "plain"
+src = "Protocol"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.4f8b621178cb9b21]
 kind = "plain"
 src = "changed {when}"
@@ -11899,6 +12284,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 files = ["apps/desktop/src/web_session.rs"]
+
+[msg.501405ecc504a050]
+kind = "safety"
+ctx = "snippet sheet"
+src = "Insert and press Enter"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.502d227ec732986e]
 kind = "plain"
@@ -12138,10 +12529,20 @@ kind = "plain"
 src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.51c50e8d3281d0fc]
+kind = "plain"
+src = "Answer SSH agent question"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.51dfe1f2c80176a6]
 kind = "plain"
 src = "Line times in this pane"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.51e0b06eaab129d5]
+kind = "plain"
+src = "Not sent: the question has changed meanwhile"
+files = ["apps/desktop/src/root_password.rs"]
 
 [msg.51e63bc1e434a748]
 kind = "plain"
@@ -12220,6 +12621,11 @@ files = ["apps/desktop/src/edition.rs"]
 kind = "plain"
 src = "One hour more"
 files = ["apps/desktop/src/servers_stand.rs"]
+
+[msg.5264777c12a9b832]
+kind = "safety"
+src = "Sign in as {user} with your key {key}. The request doesn't say on which host."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.5275915c59260f68]
 kind = "safety"
@@ -12374,6 +12780,16 @@ kind = "plain"
 src = "Windows doesn't let the Store version add an entry to the menu of a folder."
 files = ["apps/desktop/src/folder_menu.rs"]
 
+[msg.5342c3f4df59719a]
+kind = "plain"
+src = "User name on this computer, as the server is told"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
+[msg.5343a18744bc693c]
+kind = "plain"
+src = "Command *"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.5348260707616932]
 kind = "plain"
 ctx = "vnc clipboard"
@@ -12446,6 +12862,11 @@ files = ["apps/desktop/src/root_panel.rs"]
 kind = "plain"
 src = "Remote command"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.53cc8ac6abc965f1]
+kind = "plain"
+src = "Never"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.53cea0dad3b4a352]
 kind = "plain"
@@ -12858,6 +13279,11 @@ kind = "button"
 src = "Replace “{name}”"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.564a65cf77ccaeb0]
+kind = "plain"
+src = "Opening {path}…"
+files = ["apps/desktop/src/backends.rs"]
+
 [msg.564b67bcfc7503c2]
 kind = "plain"
 src = "That terminal can't take input right now: nothing was inserted."
@@ -12909,6 +13335,11 @@ files = ["apps/desktop/src/status_monitor.rs"]
 kind = "plain"
 src = "This device has no SFTP, so its folders can't be listed. Files are copied one at a time over SCP."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.56932d06f22919cf]
+kind = "plain"
+src = "refused: an old signature with SHA-1"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.569a4a397352f589]
 kind = "plain"
@@ -13047,6 +13478,11 @@ files = ["apps/desktop/src/session_editor/code.rs"]
 kind = "plain"
 src = "echo requests (1–100), 2 s wait for each reply"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.5777964261d05469]
+kind = "plain"
+src = "SSH agent, refused to this server ({n} in all):"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.577a2ccfac9c1422]
 kind = "plain"
@@ -13335,6 +13771,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "As on this computer"
 files = ["apps/desktop/src/session_editor/keyboard.rs"]
+
+[msg.59389450841640a0]
+kind = "safety"
+src = "Types the saved password into this question, once. Never sent by itself. A server that somebody else controls can imitate the question."
+files = ["apps/desktop/src/root_password.rs"]
 
 [msg.593c1f34fb4877f0]
 kind = "button"
@@ -13651,6 +14092,11 @@ kind = "safety"
 src = "The session has already ended."
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.5b23974c534bf605]
+kind = "plain"
+src = "The draft can’t be read: {why}"
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.5b3d2e41202fc310]
 kind = "plain"
 ctx = "session editor"
@@ -13783,6 +14229,11 @@ kind = "plain"
 src = "Restart {thing}?"
 files = ["apps/desktop/src/stock_view.rs"]
 
+[msg.5c1fae5f8bae0e5a]
+kind = "button"
+src = "Allow"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
+
 [msg.5c2377d02b57322d]
 kind = "plain"
 src = "Report an issue"
@@ -13887,6 +14338,11 @@ ctx = "list"
 src = "{list}; {item}"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.5caf4bbd05761eb9]
+kind = "plain"
+src = "When the server asks"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.5cb5f5ee73e6772b]
 kind = "plain"
 src = "The save didn’t end properly: {path} on {host} may be missing. The old file is then {aside}. Your text is still here; MyXterm looks when it is connected again."
@@ -13963,6 +14419,11 @@ kind = "plain"
 ctx = "messages of this run"
 src = "Notifications"
 files = ["apps/desktop/src/notices.rs"]
+
+[msg.5d582787735ee4d7]
+kind = "plain"
+src = "The command would run a second time"
+files = ["apps/desktop/src/tab_menu_view.rs"]
 
 [msg.5d64b8b8da894393]
 kind = "safety"
@@ -14068,6 +14529,11 @@ kind = "plain"
 src = "Copy as JSON"
 files = ["apps/desktop/src/nettools_speed.rs"]
 
+[msg.5e3f2eac144b0a26]
+kind = "safety"
+src = "Through {via}: SSH protects the way to it; from there to {host} nothing is encrypted: everything you type, passwords included, can be read and changed on the way."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.5e3ffca8463f16b5]
 kind = "plain"
 ctx = "session tree group"
@@ -14117,6 +14583,11 @@ kind = "plain"
 src = "The server opened no channel for it: {reason}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.5eb3236f8591cd51]
+kind = "plain"
+src = "Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.5eb3e885c49261df]
 kind = "plain"
 src = "Import from MobaXterm…"
@@ -14152,6 +14623,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Files panel position"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.5eed5592d11f71af]
+kind = "plain"
+src = "Settings > Files keeps no drafts of files from production servers."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.5efe5942921c9f5e]
 kind = "plain"
@@ -14192,7 +14668,7 @@ files = ["apps/desktop/src/mosh_tab.rs"]
 [msg.5f7188e2b865423e]
 kind = "safety"
 src = "Press again: {discard}"
-files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_view.rs"]
+files = ["apps/desktop/src/drafts_ws.rs", "apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_drafts.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.5f7ccbf1d988c69b]
 kind = "plain"
@@ -14332,7 +14808,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.6020e03f1425dbc4]
 kind = "plain"
 src = "(not a saved login)"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.602730a00fbbe836]
 kind = "plain"
@@ -14693,6 +15169,11 @@ kind = "plain"
 src_one = "{n} byte"
 src_other = "{n} bytes"
 files = ["apps/desktop/src/agents_file.rs"]
+
+[msg.62aeee9ea4fe63b2]
+kind = "button"
+src = "Delete the draft"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.62b64ba77ae0377d]
 kind = "plain"
@@ -15100,6 +15581,11 @@ kind = "button"
 src = "Don't upload"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.654ed31d235d0b34]
+kind = "safety"
+src = "everything you type there, passwords included, can be read and changed on the way; this computer only, until host, port, names, command or way change"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.655982b389d1cb4e]
 kind = "safety"
 src = "an edited session (not saved)"
@@ -15172,6 +15658,16 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "safety"
 src = "This can't be undone."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/workspaces_view.rs"]
+
+[msg.65dad6b40e22eec5]
+kind = "plain"
+src = "Unsaved when MyXterm last ended. Open the file to put its text back in."
+files = ["apps/desktop/src/drafts_ws.rs"]
+
+[msg.65e2385f7c840e54]
+kind = "plain"
+src = "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.66003b8affdc8aa3]
 kind = "safety"
@@ -15379,6 +15875,11 @@ kind = "plain"
 src = "Not saved: {e}."
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/runbook_panel.rs", "apps/desktop/src/sidebar_snippets.rs"]
 
+[msg.6751280079bbb7a7]
+kind = "safety"
+src = "This computer is PROD: Connect asks once more."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.6756680e54832208]
 kind = "plain"
 src_one = "Saved {n} file to {dir}."
@@ -15492,6 +15993,11 @@ kind = "plain"
 src = "Edit in local editor works on the file selected in the Files panel of an SSH tab: open Files and select a file."
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.67ff98da3be42516]
+kind = "safety"
+src = "This text looks like a secret, or its server is or may be a production one. The clipboard shows it to other programs, and maybe to other computers. Press Copy again to copy it."
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.680a03d543a0c7f7]
 kind = "plain"
 src = "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
@@ -15528,10 +16034,20 @@ kind = "plain"
 src = "serial port: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.6834b79524570410]
+kind = "plain"
+src = "A Windows computer. Open {address} as an SSH session; its SSH server must be on."
+files = ["apps/desktop/src/nettools_scan.rs"]
+
 [msg.68470a8ea58a559f]
 kind = "plain"
 src = "{what}: `{s}` is not a number"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.684e68b2a299bda4]
+kind = "safety"
+src = "Nothing is encrypted and nothing proves the server: the names, everything you type, passwords included, and everything shown can be read and changed on the way. Use SSH where the device has it."
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.68536c05a393a5c3]
 kind = "safety"
@@ -15713,7 +16229,7 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 [msg.697b3eb4b640d49b]
 kind = "plain"
 src = "Not sent: the session changed meanwhile"
-files = ["apps/desktop/src/terminal_view.rs"]
+files = ["apps/desktop/src/root_password.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.697d5a857a41d51b]
 kind = "plain"
@@ -15832,6 +16348,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "No recordings yet. In a terminal tab, choose “Start or stop recording” in the command box or in the right-click menu."
 files = ["apps/desktop/src/recordings_view.rs"]
+
+[msg.6a71e29f199d64e9]
+kind = "plain"
+src = "The root passwords chosen in its sessions were left out: choose them again where you need them."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.6a787cc66e80b228]
 kind = "plain"
@@ -16063,6 +16584,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "A proxy asked for a sign-in: refused. Web tabs don't sign in to proxies."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.6c639d10bb364d5e]
+kind = "plain"
+src = "Sent the saved root password"
+files = ["apps/desktop/src/root_password.rs"]
 
 [msg.6c6bc8ba0430cd07]
 kind = "plain"
@@ -16657,6 +17183,11 @@ ctx = "containers of a host"
 src = "Volumes"
 files = ["apps/desktop/src/stock_view.rs"]
 
+[msg.7070f36d6bcdbc23]
+kind = "safety"
+src = "Use “{label}”"
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.707682d089bdf3c4]
 kind = "plain"
 src = "Its file was written by a newer MyXterm."
@@ -16678,6 +17209,11 @@ kind = "plain"
 ctx = "sync row"
 src = "Environment label"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.7089ecb1bfcfcbe9]
+kind = "plain"
+src = "Send the window size"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.7095b18c7afeff4a]
 kind = "plain"
@@ -16710,6 +17246,11 @@ kind = "plain"
 ctx = "session icon"
 src = "Container or cluster"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.70c00fa0377e3eb1]
+kind = "safety"
+src = "{host} wants to use a key of your SSH agent"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.70c03e7384894b7a]
 kind = "plain"
@@ -16835,6 +17376,11 @@ kind = "plain"
 src = "Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."
 files = ["apps/desktop/src/servers_stand.rs"]
 
+[msg.718d00d914a48dc8]
+kind = "safety"
+src = "The server showed the password in the terminal. It was blanked on the screen, but a session log may have it: change the password."
+files = ["apps/desktop/src/root_password.rs"]
+
 [msg.71928f73751232da]
 kind = "plain"
 src = "On {host}"
@@ -16875,6 +17421,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "No QR code was found in the picture. Take one that shows the whole code, sharp and straight."
 files = ["apps/desktop/src/session_editor/code.rs"]
+
+[msg.71cb498a87b7ff26]
+kind = "plain"
+src = "No drafts are kept: {why}"
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.71cd2e5a7447f3c4]
 kind = "plain"
@@ -16932,6 +17483,11 @@ files = ["apps/desktop/src/processes_view.rs"]
 kind = "plain"
 src = "Paste the line here"
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.7217998612a831c9]
+kind = "plain"
+src = "This terminal type can't be sent."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.721a7c7b9a3ace42]
 kind = "plain"
@@ -17108,6 +17664,11 @@ kind = "plain"
 src = "what is ignored"
 files = ["apps/desktop/src/compare_view.rs"]
 
+[msg.738e34b4e5c16bdb]
+kind = "plain"
+src = "unknown data"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.7397c2fa59f18e2c]
 kind = "plain"
 src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
@@ -17270,6 +17831,11 @@ kind = "plain"
 src = "Always stops after 3 sign-in failures in a row, so a wrong key can't lock accounts."
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.7471a29d78e49f2a]
+kind = "plain"
+src = "refused: nobody has typed here since the tab reconnected by itself"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.7472f819dc962919]
 kind = "plain"
 src = "MyXterm controls what agents do through MyXterm. It cannot stop a program running as you from using your SSH keys directly."
@@ -17430,6 +17996,11 @@ ctx = "files menu"
 src = "Copy path"
 files = ["apps/desktop/src/files_menu.rs"]
 
+[msg.7549198fe3c16bfa]
+kind = "plain"
+src = "Sent to the server at the start; rsh sends none. xterm is the usual one here, as old systems know it; choose vt100 if the screen looks wrong. MyXterm still behaves as xterm. Applies the next time the session opens."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.75542eaca3b50fcc]
 kind = "plain"
 ctx = "tunnel form"
@@ -17455,6 +18026,11 @@ files = ["apps/desktop/src/xshell_keys.rs"]
 kind = "plain"
 src = "Edit selected file in a tab"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.756f32bb9ee7c8e3]
+kind = "button"
+src = "Put the text in"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.7574ceffc7d06c7e]
 kind = "plain"
@@ -17491,6 +18067,11 @@ kind = "plain"
 ctx = "import source"
 src = "CSV table…"
 files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.75ad1b5fb6e83595]
+kind = "plain"
+src = "agent forwarding: no key is chosen"
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.75b065d6257555d0]
 kind = "plain"
@@ -17653,7 +18234,7 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 ctx = "session editor"
 src = "Username"
-files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/who_view.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/rlogin.rs", "apps/desktop/src/who_view.rs"]
 
 [msg.765cfe0435d32d21]
 kind = "safety"
@@ -17712,6 +18293,11 @@ kind = "safety"
 src = "This computer adds: {what}."
 files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.76d68966f4eb42ec]
+kind = "plain"
+src = "Inserted without Enter: the terminal couldn't take it right now. Look at the line before you press Enter."
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.76dcc5b30875bcdd]
 kind = "plain"
 src = "The text has a control character in it: type it again."
@@ -17721,12 +18307,17 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 kind = "plain"
 ctx = "session editor"
 src = "Port"
-files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/gateway.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/gateway.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.76df0ed838b7ff8c]
 kind = "plain"
 src = "{n}. {title} — {what}{env}  (focused)"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.76f43cae202136f8]
+kind = "plain"
+src = "Nothing asks for your SSH agent in this pane."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.7707ad2791ca4ce5]
 kind = "plain"
@@ -18109,6 +18700,11 @@ kind = "plain"
 src = "Sessions that will use them: {n}"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.791ee5474e47665f]
+kind = "plain"
+src = "Saved root password not offered: no known question came"
+files = ["apps/desktop/src/root_password.rs"]
+
 [msg.79395790698e1627]
 kind = "safety"
 src = "Line {line} stays as it is, its key can't be read: {why}"
@@ -18159,6 +18755,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "Go to open tab…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.797718246ee9d1cc]
+kind = "plain"
+src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only. Not tried with a real export yet."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.797bb7ceae4441d1]
 kind = "plain"
@@ -18272,10 +18873,20 @@ src_one = "{n} more saved session leads there. Open it from the session list."
 src_other = "{n} more saved sessions lead there. Open them from the session list."
 files = ["apps/desktop/src/link_card.rs"]
 
+[msg.7a3b37370dface77]
+kind = "plain"
+src = "agent forwarding: “{key}” is no fingerprint (ssh-add -l shows them: SHA256:…)"
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.7a42f28aee580986]
 kind = "plain"
 src = "Records were removed from the end: {reason}"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.7a49df19110a5a79]
+kind = "plain"
+src = 'MyXterm left out an "s": rlogin takes the characters before it, with it, as a window size.'
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.7a6679c26f32f3ba]
 kind = "plain"
@@ -18684,6 +19295,11 @@ kind = "safety"
 src = "Connect without TLS…"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.7cd247b23d70e0c1]
+kind = "safety"
+src = "Whether the saved root password was right isn't known. It isn't offered again until you say so in the session."
+files = ["apps/desktop/src/root_password.rs"]
+
 [msg.7cdc6c71835bc4be]
 kind = "plain"
 src = "“{name}”: {colour}, production-like (PROD guards)."
@@ -18767,6 +19383,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "The invitation is on the clipboard. It holds no secret, but send it on a way you trust: a chat you already use, not a file in the folder."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.7d622102753b9ba9]
+kind = "plain"
+src = "Your password for the button"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.7d6459f35f281129]
 kind = "plain"
@@ -18924,6 +19545,12 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Its host key isn't trusted. Open a tab to it to check the key."
 files = ["apps/desktop/src/board_view.rs"]
+
+[msg.7e4d31de24aa963f]
+kind = "plain"
+src_one = "MyXterm ended with unsaved text in {n} file. An encrypted draft of it was kept."
+src_other = "MyXterm ended with unsaved text in {n} files. Encrypted drafts of them were kept."
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.7e547d0eea8b5d51]
 kind = "plain"
@@ -19150,6 +19777,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.7ffde9c60d9b4fe3]
+kind = "plain"
+src = "refused: neither a sign-in nor a signature that MyXterm knows"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.80024a1f58d449eb]
 kind = "plain"
@@ -19391,6 +20023,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.81f796405d0747c5]
+kind = "safety"
+src = "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.820d826de9649837]
 kind = "plain"
@@ -19807,6 +20444,11 @@ kind = "plain"
 src = "address: {why}"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.8483c44e27ac32e1]
+kind = "safety"
+src = 'it is a production host, where everything you type, passwords included, could be read and changed on the way. If you want that, edit the session and turn on "Allow for this production host". A change of host, port, names, command or way turns it off again.'
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.84864959259c40a5]
 kind = "plain"
 src = "Can't connect as saved: see below."
@@ -19826,6 +20468,11 @@ files = ["apps/desktop/src/kube_view.rs"]
 kind = "plain"
 src = "No tab closed in this window yet"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.84a7976f1f57f304]
+kind = "safety"
+src = "The system's ssh forwards all your keys and asks nothing. That is set in this session or in your ssh config."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.84a801274837392b]
 kind = "plain"
@@ -19858,6 +20505,11 @@ files = ["apps/desktop/src/drop_terminal.rs"]
 kind = "plain"
 src = "Lock tab title"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.8511736d17ec693e]
+kind = "plain"
+src = "Save or undo your changes first: the draft replaces all of the text in this tab."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.85181d2ef08c9e41]
 kind = "plain"
@@ -19978,6 +20630,11 @@ kind = "plain"
 src = "→ {path} (a number is added if it exists)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.85e936a8a7c3e3b0]
+kind = "plain"
+src = "Inserted without Enter: the text has a tab or more than one line."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.85ea59bdd7cac2e7]
 kind = "plain"
 src = "Release candidates and other pre-release builds, checked against the same MyXterm signature. On by default while this copy is itself a pre-release; a stable copy gets stable releases only unless you turn this on."
@@ -20003,6 +20660,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "safety"
 src = "PROD {host}: files will leave this production host."
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.8603b9d7cb7e6e0e]
+kind = "plain"
+src = "Click in the terminal to use the saved root password"
+files = ["apps/desktop/src/root_password.rs"]
 
 [msg.8609d86ef7cacdf2]
 kind = "plain"
@@ -20095,6 +20757,11 @@ kind = "plain"
 ctx = "commander bar"
 src = "New folder"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.86f88ae789bf7f5b]
+kind = "plain"
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.86f8d4eeb6cb9645]
 kind = "plain"
@@ -20207,6 +20874,11 @@ kind = "plain"
 src = "not in this part"
 files = ["apps/desktop/src/editor_view.rs"]
 
+[msg.87a0df7a1bc8b5e6]
+kind = "safety"
+src = "This session is marked PROD and forwards your SSH agent. On PROD each use is asked for, and the system's ssh can't ask, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off."
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.87a9761407d365db]
 kind = "plain"
 src = "Computers in the folder: {names}."
@@ -20307,6 +20979,16 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "PROD: press again"
 files = ["apps/desktop/src/port_lines.rs"]
+
+[msg.885bf2f9569aba91]
+kind = "safety"
+src = "Your ssh config forwards the SSH agent to this host. MyXterm turned that off for this production session; you can turn it on in the session's Advanced settings."
+files = ["apps/desktop/src/agent_use_card.rs"]
+
+[msg.88620f39e840c920]
+kind = "safety"
+src = "Connected to {host}. Nothing is encrypted and nothing proves the server: everything you type, passwords included, can be read and changed on the way."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.886ee2ba00885350]
 kind = "plain"
@@ -20577,6 +21259,11 @@ kind = "plain"
 src = "Fonts you added"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.8a466342ee795c54]
+kind = "safety"
+src = "Through SSH only the way from that server on is readable. The connection comes from an ordinary port there, which strict servers refuse, and from that server's address: everybody on it is trusted like you. The window size is sent at the start."
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.8a677edebb7c6da8]
 kind = "plain"
 src_one = "{n} SSH server key added."
@@ -20609,6 +21296,12 @@ kind = "plain"
 ctx = "a virtual machine"
 src = "paused"
 files = ["apps/desktop/src/hyperv_view.rs", "apps/desktop/src/virt_view.rs"]
+
+[msg.8aaaa6f6aa2e5bae]
+kind = "plain"
+src_one = "Agent forwarding is off in {n} session that had it on: {names}. You can switch it on in the session."
+src_other = "Agent forwarding is off in {n} sessions that had it on: {names}. You can switch it on in each session."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.8aaec7a5e061135b]
 kind = "plain"
@@ -20694,6 +21387,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "The system font of this computer."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.8b55eb7bf99a420e]
+kind = "safety"
+src = "“{label}” is saved for this address and account (session “{session}”). It isn't used unless you choose it."
+files = ["apps/desktop/src/same_login.rs"]
 
 [msg.8b5e53da943794ce]
 kind = "plain"
@@ -20822,6 +21520,11 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: sign-in needs you. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.8ca2474d95ed822b]
+kind = "plain"
+src = "Nobody waits for the answer any more. Esc: back to the terminal"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.8cb79f17d8ebefd6]
 kind = "plain"
 src = "Send it over the connection of:"
@@ -20923,6 +21626,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.8d477231b51dcb78]
+kind = "plain"
+src = "The drafts can’t be read now: {why}"
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.8d48d002aee8ae4b]
 kind = "button"
@@ -21238,6 +21946,11 @@ ctx = "text encoding"
 src = "Cyrillic"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.8fe29093d1ea648a]
+kind = "safety"
+src = "Sign in as {user} on {host} with your key {key}."
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.8fe7a802ac266239]
 kind = "plain"
 ctx = "settings section"
@@ -21264,6 +21977,11 @@ files = ["apps/desktop/src/teams_run.rs"]
 kind = "plain"
 src = "Works on one item: select just that one"
 files = ["apps/desktop/src/files_menu.rs"]
+
+[msg.900460ecf1cc060f]
+kind = "plain"
+src = "An rsh tab can't be split: its command would run again."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.90050e26c892c2de]
 kind = "plain"
@@ -21379,6 +22097,11 @@ files = ["apps/desktop/src/main.rs"]
 kind = "plain"
 src = "Make canary"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.90bdf881a0fe6fe0]
+kind = "plain"
+src = "Saved root password not offered: you typed"
+files = ["apps/desktop/src/root_password.rs"]
 
 [msg.90c765c41159783a]
 kind = "plain"
@@ -21615,6 +22338,11 @@ ctx = "permission bit"
 src = "run"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.91f12fa5df9950c9]
+kind = "safety"
+src = "The server showed the password in the terminal. It was blanked here; change it if others could see it."
+files = ["apps/desktop/src/root_password.rs"]
+
 [msg.91f4a47a6cf33154]
 kind = "safety"
 src = "This is the service that takes the connections to this host. Without it nobody can sign in any more, and you can't either, until somebody starts it again at the machine itself."
@@ -21646,6 +22374,11 @@ kind = "plain"
 ctx = "network tools form"
 src = "Port"
 files = ["apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_speed.rs", "apps/desktop/src/servers_ssh.rs", "apps/desktop/src/servers_syslog.rs", "apps/desktop/src/servers_telnet.rs"]
+
+[msg.92283641824f3cbd]
+kind = "plain"
+src = "GNU Screen sessions can be listed in an SSH tab."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.92283c9d78fa853d]
 kind = "plain"
@@ -21845,6 +22578,11 @@ kind = "button"
 src = "Get it again"
 files = ["apps/desktop/src/auth_card/manager.rs"]
 
+[msg.93c2fc9247c42fac]
+kind = "plain"
+src = "your agent didn't sign"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.93c33ea1addf5656]
 kind = "safety"
 src = "Replace {name} on {host}?"
@@ -21859,6 +22597,12 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "There are no pods."
 files = ["apps/desktop/src/kube_view.rs"]
+
+[msg.93d6469ace886057]
+kind = "plain"
+ctx = "setting search words"
+src = "editor, draft, autosave, recover, crash, unsaved, backup"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.93d8b6f034f92b0f]
 kind = "button"
@@ -22057,6 +22801,11 @@ kind = "plain"
 src = "memory: {n}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.94ef5549e1117276]
+kind = "safety"
+src = "Send root password"
+files = ["apps/desktop/src/keybinds.rs", "apps/desktop/src/root_password.rs"]
+
 [msg.94f020126f86fa72]
 kind = "plain"
 ctx = "tab menu"
@@ -22237,10 +22986,22 @@ kind = "safety"
 src = "Xshell's key folder was not found. The search ended at {folder}, because {why}: a key there could be somebody else's."
 files = ["apps/desktop/src/xshell_keys.rs"]
 
+[msg.95b51431eb0fe69c]
+kind = "plain"
+ctx = "agent forwarding"
+src = "All keys"
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.95b5e910f9b2dbb3]
 kind = "plain"
 src = "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.95b6adc3736a4eef]
+kind = "plain"
+src_one = "Delete {n} draft"
+src_other = "Delete all {n} drafts"
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.95bdcefa5791b7ce]
 kind = "plain"
@@ -22330,6 +23091,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "Transfers that were running failed; the queue below says what became of each. MyXterm doesn't connect again by itself."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.962430aec0b764dd]
+kind = "plain"
+src = "For a virtual machine type the path of its socket or terminal, for example {example}"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.9628a4caf7459e96]
 kind = "safety"
@@ -22467,6 +23233,12 @@ kind = "plain"
 src = "Copy command and its output"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.974a17f03a564805]
+kind = "plain"
+src_one = "{n} draft can’t be read on this computer: its key is missing, or it is damaged."
+src_other = "{n} drafts can’t be read on this computer: their key is missing, or they are damaged."
+files = ["apps/desktop/src/drafts_ws.rs"]
+
 [msg.97739ce8b91ef71c]
 kind = "plain"
 src = "looked at again"
@@ -22592,6 +23364,11 @@ kind = "plain"
 src = "Windows and macOS may ask a certificate's issuer whether it is still valid when you connect to a server with a certificate."
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.98624f4be2927a98]
+kind = "plain"
+src = "The user name can't be sent: it needs letters, digits and . _ - $ + only, and must start with a letter, a digit or _."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.98699e8dc5fa387b]
 kind = "plain"
 src = "(random)"
@@ -22610,7 +23387,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.9884b9b8f340e7b1]
 kind = "plain"
 src = "Agent forwarding"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.988956e523e4dcd1]
 kind = "safety"
@@ -22664,6 +23441,16 @@ kind = "safety"
 src_one = "Quit with {n} edited file not uploaded?"
 src_other = "Quit with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.98e7588d636cb370]
+kind = "plain"
+src = "this tab has no saved session to reopen"
+files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.98ef462dcb78fd9a]
+kind = "plain"
+src = "Unsaved text of this file is kept encrypted on this computer. Press to stop and delete it."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.98f039df2336d147]
 kind = "plain"
@@ -22787,6 +23574,11 @@ kind = "safety"
 src = "Not connected: TLS required"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.998408c2f6b64fa3]
+kind = "plain"
+src = "There are no drafts in portable mode."
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.9992e2af05f314e2]
 kind = "plain"
 src = "It gets more or less of the CPUs when others want them too."
@@ -22823,6 +23615,11 @@ kind = "plain"
 src = "Download"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.99b6ff510f8216f4]
+kind = "plain"
+src = "Encrypted drafts of unsaved text, if you turned them on"
+files = ["apps/desktop/src/data_page.rs"]
+
 [msg.99b91bce7d14a678]
 kind = "plain"
 src = "App setting"
@@ -22853,6 +23650,11 @@ files = ["apps/desktop/src/nettools_scan.rs"]
 kind = "plain"
 src = "Fullest disk: {path}, {used} of {total} used"
 files = ["apps/desktop/src/status_monitor.rs"]
+
+[msg.99e7841f1d3c0650]
+kind = "plain"
+src = "This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.99f17ab746a96a7f]
 kind = "plain"
@@ -23169,6 +23971,11 @@ kind = "plain"
 src = "Network, all interfaces: {down} received, {up} sent"
 files = ["apps/desktop/src/status_monitor.rs"]
 
+[msg.9bbe25c1a4298839]
+kind = "safety"
+src = "This session is marked PROD: each use is asked for, and the system's ssh can't ask, so it won't connect. Turn on MyXterm's SSH engine below."
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.9bbea9298fd03c36]
 kind = "plain"
 src = "unexpected text after `]`"
@@ -23354,6 +24161,12 @@ kind = "safety"
 src = '"{credential}" is used only when you agree. Sign in to {address} with it?'
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.9ce9200fd50eab23]
+kind = "plain"
+ctx = "agent forwarding"
+src = "The key that signed in"
+files = ["apps/desktop/src/session_editor/agent.rs"]
+
 [msg.9cfef189aaeb4f8b]
 kind = "plain"
 ctx = "edit state"
@@ -23394,6 +24207,16 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "Background tint"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.9d266f361bc1eda3]
+kind = "plain"
+src = "{host} took the connection but doesn't answer. Is it an rlogin or rsh server?"
+files = ["apps/desktop/src/rlogin.rs"]
+
+[msg.9d2ce9301ddeaa3b]
+kind = "plain"
+src = "{kind} · unencrypted"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.9d2e0aa5e532a7c7]
 kind = "plain"
@@ -23474,6 +24297,12 @@ src_one = "Open {n} with shared input"
 src_other = "Open {n} with shared input"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.9d9f9deb09199854]
+kind = "button"
+ctx = "drafts"
+src = "Copy"
+files = ["apps/desktop/src/drafts_ws.rs"]
+
 [msg.9da1159707496e1b]
 kind = "plain"
 src = "Scroll to the left"
@@ -23500,6 +24329,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "Folder name"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.9dc3ee4109aa735b]
+kind = "plain"
+src = "{host} refused."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.9dd11b31a32d372a]
 kind = "safety"
@@ -23600,6 +24434,11 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "plain"
 src = "Last file: {date}"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.9eb051f551ac9579]
+kind = "safety"
+src = "PROD: click once more to run the command again on {dest}"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.9eb98f1d2893a259]
 kind = "plain"
@@ -23886,6 +24725,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "PROD: MyXterm signs in to the production host {address} with a blank password."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.a091662cb0508dc4]
+kind = "plain"
+src = "The password is right: offer it again"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.a0b18e3bbbe66dcf]
 kind = "plain"
@@ -24242,6 +25086,11 @@ ctx = "settings section"
 src = "Keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a2ba38f9ffcdd8ea]
+kind = "plain"
+src = "MyXterm ended on {date} with unsaved text in this file. The text is still here"
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.a2c2a8d00d7e5b11]
 kind = "plain"
 ctx = "commander bar"
@@ -24394,6 +25243,11 @@ src_one = "{n} tab stays as it is: a tab holds at most {max} panes."
 src_other = "{n} tabs stay as they are: a tab holds at most {max} panes."
 files = ["apps/desktop/src/tiles.rs"]
 
+[msg.a3ae426d93de93ab]
+kind = "plain"
+src = "Saved root password not offered: the question is too old"
+files = ["apps/desktop/src/root_password.rs"]
+
 [msg.a3ca510028c96d85]
 kind = "plain"
 src = "Copies the typed file into your Downloads folder"
@@ -24452,6 +25306,12 @@ kind = "safety"
 src = "Overwrite takes two steps on this server: the old file is renamed, then the new one takes its place. If the connection ends between them, there is no file at this path."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a442f224e8ef45b8]
+kind = "button"
+ctx = "SSH agent question"
+src = "Refuse"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.a4487cb96e9e9af0]
 kind = "plain"
 src = "Duplicated."
@@ -24476,6 +25336,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.a472d43820032bb0]
+kind = "button"
+src = "Press again to delete"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.a47f077a44b67138]
 kind = "plain"
@@ -24528,6 +25393,11 @@ kind = "plain"
 ctx = "run stage"
 src = "the rest of PROD"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.a4d3bf9500a29305]
+kind = "plain"
+src = "Connecting to {host} ({kind})…"
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.a4d981011e7d8785]
 kind = "plain"
@@ -24804,6 +25674,11 @@ ctx = "security plate"
 src = "TLS to {server}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.a64a6fd8eaadc6f7]
+kind = "plain"
+src = "1: allow once   ·   2: allow for 10 minutes   ·   Esc: refuse"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.a64ad6ef15d02489]
 kind = "plain"
 src = "Remove line {n}"
@@ -24873,6 +25748,11 @@ kind = "plain"
 ctx = "tunnel form hint"
 src = "save"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.a69ed30b63773b16]
+kind = "plain"
+src = "Keep drafts of unsaved text"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a6af50df426d5eec]
 kind = "safety"
@@ -25001,6 +25881,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "There is no network card with this name. “List cards” shows them."
 files = ["apps/desktop/src/nettools_capture.rs"]
+
+[msg.a768e670696aa159]
+kind = "plain"
+src = "WinRM and PowerShell help"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a76b6bfba67f647f]
 kind = "plain"
@@ -25521,6 +26406,12 @@ kind = "plain"
 src = "Change shortcuts…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.ab39fec85e80a000]
+kind = "plain"
+ctx = "settings"
+src = "Allow rlogin and rsh"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.ab3c7eeea5071462]
 kind = "plain"
 src = "Another MyXterm window serves the AI agents; turn them off there to serve them from this window."
@@ -25530,6 +26421,11 @@ files = ["apps/desktop/src/agents_ui.rs"]
 kind = "plain"
 src = "another program"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.ab3f2c19d4f65272]
+kind = "plain"
+src = "Without Enter: the terminal asks about this text first."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.ab5ea20c7861c1ee]
 kind = "plain"
@@ -25646,7 +26542,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.ac21f14cca7d05ce]
 kind = "plain"
 src = "the remote host can use your keys while connected"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.ac2dd410db5ad4c5]
 kind = "plain"
@@ -25968,6 +26864,11 @@ kind = "plain"
 src = "Refreshing…"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.ae55a50f2cf8ae93]
+kind = "plain"
+src = "Opened {path}. Press Enter if the virtual machine shows no prompt."
+files = ["apps/desktop/src/backends.rs"]
+
 [msg.ae5d476ccd844403]
 kind = "button"
 ctx = "agents page"
@@ -25983,6 +26884,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "New output since you last looked at this tab"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.ae7c0f2915f2b26a]
+kind = "plain"
+src = "No GNU Screen session is running on this host."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.ae84df1335f21beb]
 kind = "plain"
@@ -26509,11 +27415,6 @@ ctx = "tab menu"
 src = "This forward is gone: the connection changed."
 files = ["apps/desktop/src/tab_menu.rs"]
 
-[msg.b118521415ac2895]
-kind = "plain"
-src = "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.b11c8f105612e725]
 kind = "plain"
 src = "last opened {time}"
@@ -26632,7 +27533,7 @@ files = ["apps/desktop/src/rdp_view/gateway.rs"]
 [msg.b1e2739fee8ee37e]
 kind = "plain"
 src = "port must be 1–65535"
-files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor.rs", "apps/desktop/src/web_session.rs"]
+files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/rlogin.rs", "apps/desktop/src/web_session.rs"]
 
 [msg.b1f097f413fbf708]
 kind = "plain"
@@ -26648,6 +27549,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "new passphrase (optional)"
 files = ["apps/desktop/src/xshell_keys.rs"]
+
+[msg.b230f7d1a0a31bbe]
+kind = "plain"
+ctx = "session field"
+src = "Agent forwarding: ask or not"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.b23c83abb9a299ec]
 kind = "plain"
@@ -26774,6 +27681,11 @@ files = ["apps/desktop/src/hyperv_view.rs"]
 kind = "plain"
 src = "System OpenSSH on Windows: the credential's login name is used when Username is empty; ssh asks for the password in the terminal, and stored or remembered passwords aren't used. The built-in SSH engine (Advanced) uses them."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b35a6d69b9a4e9ec]
+kind = "safety"
+src = "Sign a git commit or tag with your key {key}."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.b35c64cdb8d6f530]
 kind = "plain"
@@ -26986,6 +27898,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "{manager} has no usable password for this login: it is empty, too long or has several lines."
 files = ["apps/desktop/src/auth_card/manager.rs"]
+
+[msg.b4745f733231e68a]
+kind = "plain"
+src = "rsh knows no password: the server decides by address and name."
+files = ["apps/desktop/src/rlogin.rs"]
 
 [msg.b4748278a1db6891]
 kind = "safety"
@@ -27415,6 +28332,12 @@ kind = "plain"
 src = "Restart now…"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.b73d5fbe520043b9]
+kind = "plain"
+ctx = "SSH agent"
+src = "refused by you, or not answered"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.b74d478d39225bed]
 kind = "plain"
 src = "MyXterm asks once for this session on this computer. Use https where the server supports it."
@@ -27457,6 +28380,11 @@ kind = "plain"
 src = "Join a team…"
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.b7a0d0fde3548955]
+kind = "plain"
+src = "Couldn't record on this computer that this production host is allowed: {e}"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.b7a19b21a62de3e6]
 kind = "plain"
 src = "Offline mode is on: MyXterm doesn't look for updates."
@@ -27466,6 +28394,11 @@ files = ["apps/desktop/src/about.rs", "apps/desktop/src/data_page.rs", "apps/des
 kind = "plain"
 src = "Passwords can't be stored on this computer right now: {problem}."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.b7b38a05ce2a99c8]
+kind = "plain"
+src = "A virtual port has no BREAK: nothing was sent."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.b7b55f8a3a94f386]
 kind = "button"
@@ -27867,6 +28800,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
 files = ["apps/desktop/src/compose.rs"]
+
+[msg.ba7496760e8c293d]
+kind = "plain"
+src = "With a password chosen, a button beside sudo's question types it once you press it. The login has to name this host and your user name on it."
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.ba78d7804e6bc1e9]
 kind = "plain"
@@ -28381,6 +29319,11 @@ kind = "safety"
 src = "It is a lab here, where AI agents may do more without asking."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.bdb24a13b237809a]
+kind = "plain"
+src = """rlogin and rsh are turned off on this computer, so this session doesn't open. Settings > Hosts > "Allow rlogin and rsh" turns them on."""
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.bdb58fb65b9b7346]
 kind = "plain"
 src = "Copy public key"
@@ -28390,6 +29333,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "{name} can't be read: {why}"
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.bdc651fce3a89e99]
+kind = "plain"
+src = "SSH agent, used by this server:"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.bdd1d99e65555fc7]
 kind = "plain"
@@ -28458,6 +29406,12 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Files as root (sudo)"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.be6fe664512f55b2]
+kind = "plain"
+ctx = "keep drafts"
+src = "Never"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.be83addb67aeb4d4]
 kind = "safety"
@@ -28611,11 +29565,6 @@ kind = "plain"
 src = "Workspaces…"
 files = ["apps/desktop/src/palette.rs"]
 
-[msg.bf95f1c9584764ae]
-kind = "plain"
-src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.bfabf305c0367a14]
 kind = "button"
 src = "Add SSH server keys from a file…"
@@ -28637,15 +29586,25 @@ ctx = "team's details"
 src = "Close"
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.bfb7e9c0564874fb]
+kind = "plain"
+src = "Copy or delete the texts below first: this choice would delete them."
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.bfbf065a8131051f]
 kind = "plain"
 src = "Saved password not sent: {e}"
-files = ["apps/desktop/src/terminal_view.rs"]
+files = ["apps/desktop/src/root_password.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.bfcdd71b72942bde]
 kind = "plain"
 src = "Jump hosts"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.bfd99250e5e50477]
+kind = "plain"
+src = "No draft of this text could be kept: {why}"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.bfdb7dc20e8fbf44]
 kind = "button"
@@ -28910,6 +29869,11 @@ kind = "plain"
 src = "A session's own image must be a file on this computer, not on a network share."
 files = ["apps/desktop/src/term_picture.rs"]
 
+[msg.c15168b3ce01eebd]
+kind = "plain"
+src = "1: allow once   ·   2: allow for 10 minutes   ·   3: allow for this connection   ·   Esc: refuse"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.c153b934049f5d5d]
 kind = "plain"
 ctx = "tab menu"
@@ -29120,6 +30084,12 @@ kind = "safety"
 src = "U, then U again: upload   ·   F: change the folder   ·   Esc: cancel"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.c2d395a1761cee6e]
+kind = "button"
+ctx = "SSH agent question"
+src = "Allow for this connection"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.c2dd4737d6f5c386]
 kind = "plain"
 src = "“{name}” isn't a valid folder name"
@@ -29297,6 +30267,11 @@ kind = "plain"
 src = "Previous prompt"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.c3cbc2979d0dddd3]
+kind = "safety"
+src = "This is your first connection to this host."
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.c3ceceafe8fd6cec]
 kind = "plain"
 src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
@@ -29316,6 +30291,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "The team's list of people was written by a newer MyXterm. Update this one."
 files = ["apps/desktop/src/teams_page.rs", "apps/desktop/src/teams_words.rs"]
+
+[msg.c3faddd240e09aa9]
+kind = "plain"
+src = "Whether the button presses Enter is locked by {origin}: {why}"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.c400d0746506a204]
 kind = "plain"
@@ -29357,6 +30337,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Make a new server key. Clients that know the old one will warn."
 files = ["apps/desktop/src/servers_ssh.rs"]
+
+[msg.c45c9232fe323794]
+kind = "safety"
+src = "Inserted without Enter: this pane is in a multi-input group."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.c45ed185a22ff952]
 kind = "plain"
@@ -29566,6 +30551,11 @@ kind = "plain"
 src = "Narrow the Files panel"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.c59c78da6311af5e]
+kind = "plain"
+src = "rlogin and rsh need the user name on the server"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.c59dc66c57abf5a8]
 kind = "plain"
 ctx = "toast action"
@@ -29674,6 +30664,11 @@ ctx = "drag out"
 src = "The system asked for an entry that wasn't dragged; nothing was saved."
 files = ["apps/desktop/src/drag_out.rs"]
 
+[msg.c6625f17d6439c5a]
+kind = "plain"
+src = "This file looks like a secret, so its unsaved text isn’t kept on this computer. Press to keep an encrypted draft until you save or close it."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.c67254db7ef3c67b]
 kind = "plain"
 src = "Tailscale didn't answer."
@@ -29742,7 +30737,7 @@ files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/session_editor/fr
 kind = "button"
 ctx = "text editor"
 src = "Not now"
-files = ["apps/desktop/src/editor_view.rs"]
+files = ["apps/desktop/src/editor_drafts.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.c6c877b80e91485c]
 kind = "plain"
@@ -29896,6 +30891,11 @@ kind = "safety"
 src = "Your sessions to this host: {names}."
 files = ["apps/desktop/src/teams_ask.rs"]
 
+[msg.c7d830cec384c62e]
+kind = "plain"
+src = "rlogin/rsh · not encrypted"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.c7da1e64e60fe1a8]
 kind = "plain"
 ctx = "sidebar position"
@@ -29912,6 +30912,12 @@ files = ["apps/desktop/src/removed_page.rs"]
 kind = "plain"
 src = "Sessions of this type can't be shared with a team yet."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.c7f101a40d34b4ce]
+kind = "safety"
+ctx = "settings"
+src = "For old Unix systems and console servers that offer nothing else; the session editor then shows both under Telnet. Nothing is encrypted and nothing proves the server: everything you type, passwords included, can be read and changed on the way. The server believes the address and the user name it is told, so a connection from this computer may sign in as any user the server trusts from here, without a password. Off: no such session opens. Telnet isn't changed by this."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.c7f275a430f2c612]
 kind = "plain"
@@ -29942,6 +30948,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "The console asks for another sign-in than the server announced."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.c81be779bd1c4a39]
+kind = "safety"
+src = "The file has changed since then. The draft doesn’t have those changes."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.c820322edea9a81a]
 kind = "plain"
@@ -30359,11 +31370,21 @@ kind = "plain"
 src = "it doesn't speak iperf3"
 files = ["apps/desktop/src/speed_rows.rs"]
 
+[msg.ca92a16418e3d4b5]
+kind = "plain"
+src = "Press Enter only at an empty prompt"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.ca9c9e684e7c74b0]
 kind = "plain"
 ctx = "tab menu"
 src = "Unfold group"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.ca9d02a91eb2c27e]
+kind = "safety"
+src = "Sign a file for “{purpose}” with your key {key}."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.caa1b42608ad96f2]
 kind = "plain"
@@ -30726,7 +31747,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 [msg.cd16bb99f286a391]
 kind = "plain"
 src = "Remote host *"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/rlogin.rs"]
 
 [msg.cd1e00eed0b930f0]
 kind = "plain"
@@ -30802,7 +31823,7 @@ files = ["apps/desktop/src/runbook_panel.rs", "apps/desktop/src/sidebar_snippets
 [msg.cd96b97b615b7387]
 kind = "plain"
 src = "the session has no host"
-files = ["apps/desktop/src/ftp_conn.rs"]
+files = ["apps/desktop/src/ftp_conn.rs", "apps/desktop/src/rlogin.rs"]
 
 [msg.cdb99e047e50a2d9]
 kind = "safety"
@@ -31065,6 +32086,11 @@ kind = "plain"
 src = "Certificates and desktops you agreed to"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.cf756549176d2c7b]
+kind = "plain"
+src = "refused: too many questions at once"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.cf8013fec9441858]
 kind = "plain"
 src = "The login “{login}” of the folder “{folder}” isn't used: this session gives its password to its Remote Desktop Gateway as well."
@@ -31271,6 +32297,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "“{name}” is no longer on this computer"
 files = ["apps/desktop/src/editor_view.rs"]
+
+[msg.d090dff77067b28b]
+kind = "plain"
+ctx = "text editor"
+src = "no draft"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.d090f9afb9151be8]
 kind = "plain"
@@ -31558,6 +32590,11 @@ files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Server *"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.d20a87183afa7506]
+kind = "plain"
+src = "rlogin and rsh carry only the terminal, so nothing was uploaded."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.d211a0011e0c0184]
 kind = "plain"
@@ -31899,6 +32936,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "Jump host {n} of {total}"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.d439ee0a9d1722b7]
+kind = "plain"
+src = "This is the serial port of a virtual machine: speed, bits and flow control don't matter."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.d43a4834683465b8]
 kind = "plain"
@@ -32378,6 +33420,11 @@ kind = "plain"
 src = "{check} · written in place, not atomic"
 files = ["apps/desktop/src/file_conn.rs"]
 
+[msg.d75beb3523648285]
+kind = "plain"
+src = "Old Unix remote terminal or command. Unencrypted."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.d7628c050d8df476]
 kind = "plain"
 ctx = "file dialog"
@@ -32405,10 +33452,20 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the host key needs you. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.d79d27b12779e8bc]
+kind = "plain"
+src = "the root password was chosen for another host or port: choose it again, or choose none"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
+
 [msg.d7a66a729c0ff6b1]
 kind = "plain"
 src = "Add a client for:"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.d7a86e2a483e615c]
+kind = "plain"
+src = "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.d7ac539dc60cca0d]
 kind = "plain"
@@ -32507,6 +33564,12 @@ kind = "plain"
 src = "On the other computer it goes through a proxy command. Commands are not synced."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.d88c498658e3e794]
+kind = "plain"
+ctx = "keep drafts"
+src = "Not from PROD"
+files = ["apps/desktop/src/drafts_ws.rs"]
+
 [msg.d891b29cd1808897]
 kind = "plain"
 ctx = "setting value"
@@ -32548,6 +33611,12 @@ kind = "plain"
 ctx = "containers of a host"
 src = "Compose projects"
 files = ["apps/desktop/src/stock_view.rs"]
+
+[msg.d8d43d0542b0298a]
+kind = "plain"
+ctx = "import result"
+src = "{summary} Not understood: {list}. This import was never tried on a real export. Please report this list at {url}: it has no names of entries and no passwords in it."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.d8ddd5030789d1ef]
 kind = "plain"
@@ -32742,6 +33811,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Can't copy the ssh command: {why}"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.da079a5ab577e566]
+kind = "safety"
+src_one = "{n} session would send a saved root password: left out. Choose it again in the session if you want it."
+src_other = "{n} sessions would send a saved root password: left out. Choose it again in each session if you want it."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.da0a177ab0a5fcc3]
 kind = "plain"
@@ -33211,6 +34286,11 @@ kind = "plain"
 src = "The saved password is too long to send. Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.dd012c2fdfbf6809]
+kind = "plain"
+src = "Signatures in this connection: {n}"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.dd16f5b59a76e143]
 kind = "plain"
 src = "sends a probe when idle"
@@ -33534,6 +34614,11 @@ kind = "plain"
 src = "App setting (plain)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.df47980ecaf7f93d]
+kind = "safety"
+src = "Inserted without Enter: you may be on another computer here."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.df55f633bbddaf73]
 kind = "plain"
 src = "Hosts at a time"
@@ -33543,6 +34628,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Left out, no password is saved for them: {names}"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.df654c5a32ec1c17]
+kind = "safety"
+src = "The system's ssh can't ask or choose keys, so this session won't connect. Turn on MyXterm's SSH engine below, or choose “Without asking” and not chosen keys."
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.df65cd4be2f64a13]
 kind = "plain"
@@ -33660,6 +34750,12 @@ kind = "plain"
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.e0135de3689fba2d]
+kind = "plain"
+ctx = "agent forwarding"
+src = "Ask before each use"
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.e0142c0dd4738496]
 kind = "plain"
@@ -33800,6 +34896,11 @@ kind = "plain"
 src = "File name"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.e0fe96c9b9c26f2e]
+kind = "plain"
+src = "rsh needs a command; without one, choose rlogin"
+files = ["apps/desktop/src/session_editor/rlogin.rs"]
+
 [msg.e1079c5642d89119]
 kind = "plain"
 src = "If your keyring is asking to be unlocked, answer it."
@@ -33845,6 +34946,11 @@ kind = "plain"
 ctx = "tunnel form"
 src = "Target"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.e17cbce02946edc5]
+kind = "plain"
+src = "Switch this session to the built-in engine"
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.e18016946879fdb7]
 kind = "plain"
@@ -34137,6 +35243,11 @@ kind = "button"
 src = "Cancel"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.e338a031f3a003b4]
+kind = "plain"
+src = "a host whose name is hidden in your known_hosts"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.e33b45c2ce6842ac]
 kind = "plain"
 src = "a quote in the command isn't closed"
@@ -34152,6 +35263,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "Upload files… (or drop them on the list)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.e348b5da235230c9]
+kind = "plain"
+src = "GNU Screen isn't installed on this host."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.e349d2891f1582b2]
 kind = "plain"
@@ -34247,6 +35363,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "You aren't allowed to do that in this team."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.e4135a34aa6ec69b]
+kind = "plain"
+src = "MyXterm doesn't know this server's key yet. Connect once, check the key, then choose the password."
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
 
 [msg.e41ab2bffd6c113d]
 kind = "plain"
@@ -34582,6 +35703,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Open folder"
 files = ["apps/desktop/src/recordings_view.rs"]
+
+[msg.e5fc98704d6d88a1]
+kind = "safety"
+src = "Sign in as {user} with your key {key}, on a host that you know, but whose name is hidden in your known_hosts."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.e5ff41b6f96dad50]
 kind = "safety"
@@ -35459,6 +36585,11 @@ src_one = "{n} ended PROD tab was not reconnected: press Reconnect in it"
 src_other = "{n} ended PROD tabs were not reconnected: press Reconnect in each"
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.eb62fe19a471e325]
+kind = "plain"
+src = "The server may not trust this computer and this user name."
+files = ["apps/desktop/src/rlogin.rs"]
+
 [msg.eb63b9d0f7dd16c8]
 kind = "plain"
 src_one = "{n} more refused request isn't listed."
@@ -35797,6 +36928,11 @@ kind = "plain"
 src = "Connect to it with {key}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.ed39fe22d59bce13]
+kind = "plain"
+src = "It replaces the text in this tab, and undo brings that back. The file changes only when you save."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.ed3b75291707f7d2]
 kind = "plain"
 src = "The line comes from a newer MyXterm. Update this one."
@@ -35806,6 +36942,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "only the built-in SSH engine reconnects by itself"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.ed3cd16d202aaf7c]
+kind = "plain"
+src = "Not sent: the pane takes no input now"
+files = ["apps/desktop/src/root_password.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.ed3e19d375fe73c2]
 kind = "plain"
@@ -35821,6 +36962,11 @@ files = ["apps/desktop/src/help_view.rs"]
 kind = "plain"
 src = "{why} Help > About this edition says more."
 files = ["apps/desktop/src/edition.rs"]
+
+[msg.ed63efeef0445e35]
+kind = "plain"
+src = "In the clipboard: the text of {file} from {place}"
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.ed6ad8d979c6c053]
 kind = "plain"
@@ -35935,6 +37081,12 @@ files = ["apps/desktop/src/commander_queue.rs"]
 kind = "safety"
 src = "PROD: “{name}” would accept connections from the network into a PROD host. Press Start again to allow network listeners for this app run and start it; Esc cancels."
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.ee570629f01f65c3]
+kind = "plain"
+ctx = "text editor"
+src = "draft on"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.ee57854df27dc078]
 kind = "plain"
@@ -36691,6 +37843,11 @@ kind = "safety"
 src = "Restore only a file you trust: a backup can hold commands and programs that MyXterm runs."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.f32431ee021e89ca]
+kind = "plain"
+src = "signature for {purpose}"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.f33a7ff4afe8ab41]
 kind = "plain"
 src = "Another server…"
@@ -36715,6 +37872,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "type the characters shown"
 files = ["apps/desktop/src/auth_card/authority.rs", "apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/cert_replace.rs", "apps/desktop/src/keys_view.rs"]
+
+[msg.f364dfdbd4442118]
+kind = "plain"
+src = "refused: MyXterm was locked"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.f36c6c9523e1f924]
 kind = "plain"
@@ -36900,6 +38062,11 @@ kind = "plain"
 src = "asking the host…"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.f4a2256c82c07075]
+kind = "plain"
+src = "A click presses Enter, too."
+files = ["apps/desktop/src/snippet_bar.rs"]
+
 [msg.f4ab5a5e48734f47]
 kind = "plain"
 src = "Open workspace: {name}"
@@ -36951,11 +38118,6 @@ kind = "plain"
 ctx = "network tools"
 src = "Name or address"
 files = ["apps/desktop/src/nettools_speed.rs"]
-
-[msg.f4f921a9eed844e1]
-kind = "plain"
-src = """the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick "Built-in SSH engine""""
-files = ["apps/desktop/src/connect.rs"]
 
 [msg.f4fb3114f87862fe]
 kind = "plain"
@@ -37245,6 +38407,11 @@ kind = "safety"
 src = "the host key can't be verified"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.f6b49cc311a9a4fb]
+kind = "plain"
+src = "Turned off by your administrator."
+files = ["apps/desktop/src/session_editor/root_choice.rs"]
+
 [msg.f6ba22baa87153d8]
 kind = "plain"
 src = "A picture behind the text of your terminals, held back so far that the text stays readable. Never behind production sessions, tinted panes or in high contrast. The file stays where it is; only its path is saved."
@@ -37426,6 +38593,11 @@ kind = "plain"
 ctx = "keys to the remote desktop"
 src = "In full screen only"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f7b3a3677ad5a0b2]
+kind = "safety"
+src = "The signature would use SHA-1, which is no longer safe."
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.f7bd9909da3a155a]
 kind = "plain"
@@ -37900,6 +39072,11 @@ ctx = "which Mosh client"
 src = "mosh on this computer"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.facce873558ff528]
+kind = "plain"
+src = "refused: forwarding is off for this connection"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.fada4036b4303f73]
 kind = "plain"
 ctx = "sync"
@@ -38032,6 +39209,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fba016ff9ce11c73]
+kind = "safety"
+src = "Inserted without Enter: this is a PROD or administrator session."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.fbb43d67d1ecce1d]
 kind = "plain"
@@ -38427,6 +39609,11 @@ kind = "plain"
 src = "MyXterm asks Proxmox over https only. Type the address without http://."
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.fe71fed74ef02b3f]
+kind = "plain"
+src = "Nobody said which environment this server is, so it may be production: Settings > Files keeps drafts of its files only with Always. Give the session an environment to change that."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.fe7307237559f1d3]
 kind = "plain"
 src = "is a reserved device name"
@@ -38604,6 +39791,12 @@ files = ["apps/desktop/src/servers_parts.rs"]
 kind = "plain"
 src = "Couldn't change “{label}”: {e}"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.ff84b94a7e9e8292]
+kind = "button"
+ctx = "SSH agent question"
+src = "Allow once"
+files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.ff855792c20017fa]
 kind = "plain"

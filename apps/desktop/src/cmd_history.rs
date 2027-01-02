@@ -93,6 +93,17 @@ impl LineBuffer {
         }
     }
 
+    /// `text` was put on an empty line at `start`, and nothing else since.
+    pub fn known(&mut self, text: &str, start: Option<CellPoint>) {
+        *self = LineBuffer::default();
+        self.paste(text, || start);
+    }
+
+    /// Nothing was typed since the last Enter, but for a space that a pager took.
+    pub fn nothing_since(&self) -> bool {
+        self.sure_text().is_some_and(|t| t.trim().is_empty())
+    }
+
     /// The line as it stands, while the keys tell it completely.
     pub fn sure_text(&self) -> Option<&str> {
         (!self.unsure).then_some(self.text.as_str())
@@ -164,16 +175,17 @@ pub fn decide(f: &Finished, screen: &LineBeforeCursor) -> Option<String> {
     if echoed != text || screen.cells[have - n] < f.start {
         return None;
     }
-    if myxterm_suggest::secret::prompt_is_secret(prompt)
-        || myxterm_suggest::secret::line_is_secret(text)
-    {
+    if myxterm_suggest::secret::prompt_is_secret(prompt) {
         return None;
     }
+    worth_keeping(text)
+}
+
+/// A command as it is recorded; not one that looks like a secret or has something hidden in it.
+pub fn worth_keeping(text: &str) -> Option<String> {
     let check = crate::paste_guard::check(text);
-    if check.lines > 1 || check.breaks > 0 || check.hidden > 0 {
-        return None;
-    }
-    Some(text.trim_end().to_string())
+    let plain = check.lines <= 1 && check.breaks == 0 && check.hidden == 0;
+    (plain && !myxterm_suggest::secret::line_is_secret(text)).then(|| text.trim_end().to_string())
 }
 
 /// One recorded command.
@@ -278,7 +290,11 @@ pub(crate) fn filter_label() -> &'static str {
 
 /// The sheet ended: the workspace puts the keyboard back and shows `note`, if any.
 pub enum SheetEvent {
-    Closed { note: Option<String> },
+    Closed {
+        note: Option<String>,
+        /// The terminal that got a command.
+        sent: Option<WeakEntity<TerminalView>>,
+    },
 }
 
 /// The Command history sheet (opened from the command box or View > Command history).
@@ -356,8 +372,11 @@ impl HistorySheet {
         cx.try_global::<History>()?.entries().get(i).cloned()
     }
 
-    fn close(&mut self, note: Option<String>, cx: &mut Context<Self>) {
-        cx.emit(SheetEvent::Closed { note });
+    fn close(&mut self, cx: &mut Context<Self>) {
+        cx.emit(SheetEvent::Closed {
+            note: None,
+            sent: None,
+        });
     }
 
     /// Puts the selected command into the target pane through its paste path, without Enter.
@@ -379,7 +398,8 @@ impl HistorySheet {
                         source = e.label
                     )
                 });
-                self.close(note, cx);
+                let sent = Some(self.target.clone());
+                cx.emit(SheetEvent::Closed { note, sent });
             }
             Err(why) => {
                 self.note = Some(why.to_string());
@@ -409,7 +429,7 @@ impl HistorySheet {
         let empty_filter = self.filter.read(cx).text().is_empty();
         let n = self.rows.len();
         match k.key.as_str() {
-            "escape" => self.close(None, cx),
+            "escape" => self.close(cx),
             "enter" if n > 0 => self.insert(self.selected, cx),
             "down" if n > 0 => self.selected = (self.selected + 1).min(n - 1),
             "up" => self.selected = self.selected.saturating_sub(1),
@@ -655,7 +675,7 @@ impl gpui::Render for HistorySheet {
                             .child(div().flex_1())
                             .child(
                                 Workspace::button("history-close", "", tr!(ctx = "command history", "Close"), false)
-                                    .on_click(cx.listener(|this, _, _, cx| this.close(None, cx))),
+                                    .on_click(cx.listener(|this, _, _, cx| this.close(cx))),
                             )
                             .child(
                                 Workspace::button("history-insert", "", tr!("Insert"), true).on_click(
@@ -710,7 +730,7 @@ mod tests {
             typed("lss\u{7f} -l\r", at),
             Some(Finished {
                 text: "ls -l".into(),
-                start: at
+                start: at,
             })
         );
         assert_eq!(typed("ls\x1b[A\r", at), None, "an arrow key");
@@ -791,7 +811,7 @@ mod tests {
             decide(
                 &Finished {
                     text: "ab".into(),
-                    start: p(10, 0)
+                    start: p(10, 0),
                 },
                 &stale
             ),
@@ -802,7 +822,7 @@ mod tests {
             decide(
                 &Finished {
                     text: "abc123".into(),
-                    start: p(10, 7)
+                    start: p(10, 7),
                 },
                 &screen("Token: ", "abc123", 10)
             ),
@@ -813,7 +833,7 @@ mod tests {
             decide(
                 &Finished {
                     text: l.into(),
-                    start: p(10, 2)
+                    start: p(10, 2),
                 },
                 &screen("$ ", l, 10)
             ),
@@ -823,7 +843,7 @@ mod tests {
             decide(
                 &Finished {
                     text: " ls".into(),
-                    start: p(10, 2)
+                    start: p(10, 2),
                 },
                 &screen("$ ", " ls", 10)
             ),
@@ -833,7 +853,7 @@ mod tests {
             decide(
                 &Finished {
                     text: "l".into(),
-                    start: p(10, 2)
+                    start: p(10, 2),
                 },
                 &screen("$ ", "l", 10)
             ),
@@ -845,7 +865,7 @@ mod tests {
             decide(
                 &Finished {
                     text: "git st".into(),
-                    start: p(10, 2)
+                    start: p(10, 2),
                 },
                 &screen("$ ", "git st", 10)
             ),

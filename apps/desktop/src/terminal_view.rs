@@ -2,14 +2,15 @@
 
 use crate::auth_card::{AuthEvent, AuthPane, TypeAheadFate};
 use crate::connect::SshTarget;
+use crate::enter_rule;
 use crate::keys::{self, Mods};
 use crate::reconnect::{Ask, Link, Phase, Press, Request};
 use crate::theme::{self, c, color, lit, size};
 use crate::{
     ClearScrollback, Copy, CopyCommandAndOutput, CopyLastOutput, CopyMode, CopyWithTimes,
     DismissPaneNotes, Find, FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft,
-    ScrollRight, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand,
-    ToggleLineTimes, ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
+    ScrollRight, SendBreak, SendRootPassword, SendSavedPassword, ShowPaneIdentity, StartXQuartz,
+    SuggestCommand, ToggleLineTimes, ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -52,6 +53,8 @@ mod watch_only;
 pub(crate) mod watch_words;
 pub(crate) use watch_only::TAG as LOCKED_TAG;
 
+#[path = "agent_use_card.rs"]
+mod agent_use_card;
 #[path = "find_bar.rs"]
 mod find_bar;
 #[path = "focus_report.rs"]
@@ -65,6 +68,8 @@ pub(crate) use pane_record::RecordTo;
 mod paste_upload;
 #[path = "replay_view.rs"]
 pub(crate) mod replay_view;
+#[path = "root_password.rs"]
+pub(crate) mod root_password;
 #[path = "slow_paste.rs"]
 mod slow_paste;
 #[path = "suggest_view.rs"]
@@ -353,7 +358,8 @@ pub enum Identity {
         shell: String,
     },
     Ssh(SshTarget),
-    /// A serial console: the port, its line settings ("9600 8N1") and the BREAK length.
+    /// A serial console: the port, its line settings ("9600 8N1"; for the port of a virtual machine, that it is one)
+    /// and the BREAK length.
     Serial {
         port: String,
         settings: String,
@@ -366,6 +372,8 @@ pub enum Identity {
         /// Carried by this SSH session as far as its server (TUN-101).
         via: Option<Box<crate::telnet_via::Through>>,
     },
+    /// rlogin, or one command over rsh (PROTO-101). Always cleartext, as Telnet.
+    Rlogin(Box<crate::rlogin::Plan>),
     /// Mosh: `user@host[:port]` and how it runs, reused by splits.
     Mosh {
         label: String,
@@ -387,6 +395,10 @@ impl Identity {
                 port.rsplit(['/', '\\']).next().unwrap_or(port).to_string()
             }
             Identity::Telnet { host, port, .. } => format!("telnet {host}:{port}"),
+            Identity::Rlogin(p) => match &p.command {
+                Some(c) => format!("rsh {}: {c}", p.host),
+                None => format!("rlogin {}", p.host),
+            },
             Identity::Mosh { label, .. } => label.clone(),
             Identity::Pod { place } => crate::connect::container_words(place),
         }
@@ -416,7 +428,7 @@ impl Identity {
     /// Serial, telnet, built-in-engine SSH or built-in Mosh: no process on a PTY.
     pub fn is_stream(&self) -> bool {
         match self {
-            Identity::Serial { .. } | Identity::Telnet { .. } => true,
+            Identity::Serial { .. } | Identity::Telnet { .. } | Identity::Rlogin(_) => true,
             Identity::Ssh(t) => t.is_builtin(),
             Identity::Mosh { .. } => self.is_built_in_mosh(),
             _ => false,
@@ -432,7 +444,8 @@ pub struct SavedPassword {
     pub id: String,
     pub label: String,
     /// The scope host the vault checks: the Telnet host, or `serial:` + the serial port's device name
-    /// ("serial:ttyUSB0", "serial:COM3").
+    /// ("serial:ttyUSB0", "serial:COM3"). The port of a virtual machine (SER-101) is named by its whole path: anybody
+    /// can make a socket called `ttyUSB0` somewhere.
     pub host: String,
     pub still: myxterm_sshterm::broker::Still,
 }
@@ -444,6 +457,9 @@ pub fn saved_password_host(e: &myxterm_sessions::Entry) -> Option<String> {
         // A namespace of its own, so a serial credential can never match a host name.
         myxterm_sessions::Kind::Serial => {
             let port = e.serial.port.trim();
+            if myxterm_serial::is_virtual(port) {
+                return Some(format!("serial:{port}"));
+            }
             format!("serial:{}", port.rsplit(['/', '\\']).next().unwrap_or(port))
         }
         // Only Telnet and serial send a saved password into the terminal (a web session never: review M6).
@@ -454,7 +470,9 @@ pub fn saved_password_host(e: &myxterm_sessions::Entry) -> Option<String> {
         | myxterm_sessions::Kind::Mosh
         | myxterm_sessions::Kind::Web
         | myxterm_sessions::Kind::Ftp
-        | myxterm_sessions::Kind::S3 => return None,
+        | myxterm_sessions::Kind::S3
+        // Never: whoever is on the way could ask for it.
+        | myxterm_sessions::Kind::Rlogin => return None,
     };
     (!h.is_empty()).then_some(h)
 }
@@ -483,6 +501,7 @@ pub fn is_device_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
         Identity::Local { .. }
         | Identity::Ssh(_)
         | Identity::Mosh { .. }
+        | Identity::Rlogin(_)
         | Identity::Pod { .. } => false,
     }
 }
@@ -492,6 +511,9 @@ pub fn is_device_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
 pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {
     match identity {
         Identity::Telnet { host, .. } => host.trim().eq_ignore_ascii_case(scope),
+        Identity::Serial { port, .. } if myxterm_serial::is_virtual(port) => {
+            scope.strip_prefix("serial:") == Some(port.as_str())
+        }
         Identity::Serial { port, .. } => scope.strip_prefix("serial:").is_some_and(|name| {
             // The scope has the name as saved, the pane the path it opened (macOS: `tty.X` is opened as `cu.X`).
             let (dir, open) = port.split_at(port.rfind(['/', '\\']).map_or(0, |i| i + 1));
@@ -502,16 +524,9 @@ pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {
         Identity::Local { .. }
         | Identity::Ssh(_)
         | Identity::Mosh { .. }
+        | Identity::Rlogin(_)
         | Identity::Pod { .. } => false,
     }
-}
-
-/// What one press of "Send saved password" writes: the secret and a carriage return, nothing else.
-pub fn saved_password_bytes(secret: &[u8]) -> Vec<u8> {
-    let mut v = Vec::with_capacity(secret.len() + 1);
-    v.extend_from_slice(secret);
-    v.push(b'\r');
-    v
 }
 
 pub enum TerminalEvent {
@@ -538,6 +553,8 @@ pub enum TerminalEvent {
     Submitted,
     /// A sign-in card started or stopped waiting (tab badge), or the connection came up (identity strip).
     Attention,
+    /// The sign-in card was clicked: its pane is the one the user is at.
+    Pressed,
     /// Output arrived while the workspace watches this pane (its tab is in the background, issue #322). Sent once:
     /// the pane stops watching until the workspace arms it again ([`TerminalView::set_output_watch`]).
     Output,
@@ -578,6 +595,12 @@ pub enum TerminalEvent {
         made_for: String,
         credential: String,
         label: String,
+    },
+    /// The root password of saved session `session` is about to be sent (`unsure`), or has worked (AUTO-107).
+    RootPasswordSent {
+        session: String,
+        credential: String,
+        unsure: bool,
     },
     /// A pane action from the identity strip (APP_REVIEW_R1 #5), acting on this pane.
     Pane(PaneAction),
@@ -732,6 +755,8 @@ pub struct TerminalView {
     /// Where the link plate was drawn this frame: the pointer over it is not over the grid (no report).
     plate_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     pending_paste: Option<PendingPaste>,
+    /// What the server may do with the SSH agent, and its question (SSH-017).
+    agent: agent_use_card::PaneAgent,
     /// The text of the compose box closed without sending (AUTO-102). In memory only.
     compose_draft: Vec<String>,
     /// A short note in the identity strip: the last Send BREAK on a serial tab, prompt navigation, copy output.
@@ -739,6 +764,15 @@ pub struct TerminalView {
     /// The line at the prompt began with a paste for this pane only (AUTO-001). Also kept outside a multi-input group: it
     /// may join one before the line is run.
     alone_line: bool,
+    /// The next paste is a line that Enter comes behind (AUTO-001).
+    enter_next: Option<Run>,
+    /// The prompt behind which the user began to type last, and whether that is where the shell marks its prompts.
+    prompt: Option<String>,
+    at_mark: bool,
+    /// [`Session::outputs`] when something was typed or pasted last.
+    asked: Option<u64>,
+    /// [`Session::outputs`] of the last frame, and when it was drawn with them first.
+    drawn_outputs: (u64, std::time::Instant),
     /// A changed host key was replaced from this pane's card at this time (HH:MM), and whether the connection made
     /// after it is up: the strip says so for that connection (HOST_KEY_REPLACE_R1 S1).
     key_replaced: Option<(String, bool)>,
@@ -855,6 +889,8 @@ pub struct TerminalView {
     resize_held: bool,
     /// Telnet / serial: the saved password offered as "Send saved password" (never sent by itself).
     saved_password: Option<SavedPassword>,
+    /// "Send root password" (AUTO-107).
+    root: root_password::Root,
     /// The keychain read of a press in progress (one at a time).
     _saved_task: Option<Task<()>>,
     /// In-band ZMODEM transfers (XFER-101); `None` where the session's output can't be filtered.
@@ -1271,6 +1307,17 @@ fn remote_command(identity: &Identity) -> Option<&str> {
     }
 }
 
+/// The strip names the user who signed in, so it also says that the session's command asks for root. That is what
+/// MyXterm started, not what the server says about itself (ROOT_PASSWORD_R1 S6).
+fn root_at_sign_in(identity: &Identity) -> Option<&'static str> {
+    use myxterm_sshterm::root_step::How;
+    let command = remote_command(identity).filter(|_| identity.container().is_none())?;
+    Some(match How::of(command)? {
+        How::Su => myxterm_l10n::tr!(ctx = "identity strip", "su to root at sign-in"),
+        How::Sudo => myxterm_l10n::tr!(ctx = "identity strip", "sudo to root at sign-in"),
+    })
+}
+
 /// What a pane that doesn't show the login shell says first.
 fn command_note(identity: &Identity, prod: bool) -> Option<Note> {
     container_note(identity, prod).or_else(|| remote_command_note(identity, prod))
@@ -1351,7 +1398,8 @@ fn remote_command_note(identity: &Identity, prod: bool) -> Option<Note> {
             "This session runs its remote command instead of the login shell: {shown}",
             shown = shown
         ),
-        action: None,
+        action: matches!(identity, Identity::Ssh(t) if t.root.is_some())
+            .then_some(NoteAction::RootPassword),
     })
 }
 
@@ -1421,6 +1469,17 @@ struct PendingPaste {
     compose: bool,
     /// For this pane only: multi-input doesn't get it (AUTO-001, [`TerminalView::insert_here`]).
     alone: bool,
+}
+
+fn no_input() -> &'static str {
+    myxterm_l10n::tr!("That terminal can't take input right now: nothing was inserted.")
+}
+
+/// A line that a button runs.
+struct Run {
+    text: String,
+    /// Nothing stood on the line before.
+    on_empty: bool,
 }
 
 /// The paste card's lines while the user edits them (issue #302): one field per line, the trailing break kept.
@@ -1630,9 +1689,16 @@ impl TerminalView {
             focus_told: false,
             plate_bounds: Default::default(),
             pending_paste: None,
+            agent: agent_use_card::PaneAgent::default(),
             compose_draft: Vec::new(),
             break_note: None,
             alone_line: false,
+            root: Default::default(),
+            enter_next: None,
+            prompt: None,
+            at_mark: true,
+            asked: None,
+            drawn_outputs: (0, std::time::Instant::now()),
             key_replaced: None,
             saved: false,
             openssh_changed: false,
@@ -1761,6 +1827,7 @@ impl TerminalView {
         let (guard, requests) = plan.start(pid);
         self._system = Some(guard);
         self.attach_auth(requests, prod, true, cx);
+        self.agent_for_prod(prod);
     }
 
     /// A new sign-in pane for one connection attempt (the earlier one, with anything typed into it, is dropped).
@@ -1777,8 +1844,10 @@ impl TerminalView {
         self.built_in = !pty;
         // Type-ahead belongs to one connection attempt.
         self.drop_type_ahead(cx);
+        self.agent_reset();
         self._auth_events = Some(cx.subscribe(&auth, |this, _, ev: &AuthEvent, cx| match ev {
             AuthEvent::Changed => {
+                this.agent_changed(cx);
                 if let Some(a) = &this.auth {
                     let record = a.read(cx).timeline();
                     if record.is_some() && this.record.as_ref() != record {
@@ -1795,9 +1864,11 @@ impl TerminalView {
                 }
                 this.auto_sign_in_changed(cx);
                 this.settle_type_ahead(cx);
+                this.root_follow(cx);
                 cx.emit(TerminalEvent::Attention);
                 cx.notify();
             }
+            AuthEvent::Pressed => cx.emit(TerminalEvent::Pressed),
             AuthEvent::CloseRequested => cx.emit(TerminalEvent::CloseRequested),
             AuthEvent::Remembered {
                 session,
@@ -1947,6 +2018,7 @@ impl TerminalView {
         self.relevel_command_note();
         if prod {
             self.saved_password = None;
+            self.agent_became_prod();
         }
         cx.notify();
     }
@@ -2046,9 +2118,8 @@ impl TerminalView {
         if !matches!(
             self.identity,
             Identity::Telnet { .. } | Identity::Serial { .. }
-        ) || self.exited
-            || self._saved_task.is_some()
-            || self.locked_out(cx)
+        ) || self._saved_task.is_some()
+            || self.secret_locked_out(cx)
         {
             return;
         }
@@ -2080,6 +2151,7 @@ impl TerminalView {
                     exact_scope: true,
                     // The user's own command, each time.
                     confirmed: true,
+                    in_band: false,
                 },
             )
             .map(|r| r.secret)
@@ -2115,14 +2187,21 @@ impl TerminalView {
                             v.session.scroll_to_bottom();
                             v.line_buf.poison();
                             v.alone_line = false;
-                            v.session.write(saved_password_bytes(secret.expose()));
-                            (
-                                myxterm_l10n::tr!(
-                                    "Sent the saved password of \u{201c}{label}\u{201d}",
-                                    label = label
-                                ),
-                                false,
-                            )
+                            if v.session.write_secret(secret.expose(), None) {
+                                (
+                                    myxterm_l10n::tr!(
+                                        "Sent the saved password of \u{201c}{label}\u{201d}",
+                                        label = label
+                                    ),
+                                    false,
+                                )
+                            } else {
+                                (
+                                    myxterm_l10n::tr!("Not sent: the pane takes no input now")
+                                        .into(),
+                                    true,
+                                )
+                            }
                         }
                         Ok(_) => (
                             myxterm_l10n::tr!("Not sent: the session ended").into(),
@@ -2193,6 +2272,12 @@ impl TerminalView {
     #[cfg(test)]
     pub(crate) fn drawn_scheme_for_test(&self) -> Option<myxterm_terminal::Scheme> {
         self.palette_key.as_ref().and_then(|k| k.scheme)
+    }
+
+    /// Tests: its sign-in card.
+    #[cfg(test)]
+    pub(crate) fn auth_for_test(&self) -> Option<Entity<AuthPane>> {
+        self.auth.clone()
     }
 
     /// Tests: the link is lost (keepalive timeout) after the pane had signed in, without a real engine.
@@ -2482,6 +2567,11 @@ impl TerminalView {
         req
     }
 
+    /// An rsh tab: connecting again sends its command again.
+    fn runs_one_command(&self) -> bool {
+        matches!(&self.identity, Identity::Rlogin(p) if p.is_command())
+    }
+
     /// A key in the ended pane, by its name or as committed text. Only one that isn't part of typing reaches the bar
     /// ([`crate::reconnect::KeyGuard`]); a held key does nothing.
     fn bar_press_key(
@@ -2492,7 +2582,9 @@ impl TerminalView {
         cx: &mut Context<Self>,
     ) -> Press {
         let now = std::time::Instant::now();
-        let bar_key = matches!(key, "r" | "enter") || (key == "n" && !self.carries_files());
+        // What was typed into an rsh tab as its command ended must not run the command again: only its button does.
+        let bar_key = !self.runs_one_command()
+            && (matches!(key, "r" | "enter") || (key == "n" && !self.carries_files()));
         let armed = self.link.armed().is_some();
         let admitted = !held && bar_key && self.bar_guard.admits(now, armed);
         self.bar_guard.typed(now);
@@ -2507,7 +2599,7 @@ impl TerminalView {
         if !bar_key {
             self.link.disarm();
         }
-        if key == "n" && !bar_key {
+        if matches!(key, "r" | "enter" | "n") && !bar_key {
             return Press::Ignored;
         }
         let p = self.link.key_with(key, shift);
@@ -2714,6 +2806,8 @@ impl TerminalView {
         self.cwd = None;
         self.break_note = None;
         self.alone_line = false;
+        self.line_buf = Default::default();
+        (self.prompt, self.at_mark, self.asked) = (None, true, None);
         self.key_replaced = self.key_replaced.take().filter(|(_, up)| !up);
         self.openssh_changed = false;
         self.pending_paste = None;
@@ -2919,6 +3013,7 @@ impl TerminalView {
         self.auth
             .as_ref()
             .is_some_and(|a| a.read(cx).needs_attention())
+            || self.agent_attention()
             || self.zmodem_attention()
             || self.mosh_asks()
     }
@@ -2983,6 +3078,8 @@ impl TerminalView {
                         self.suggest_line_sent(&bytes, None, false);
                     }
                     self.line_buf.poison();
+                    let _ = self.line_buf.feed(&bytes, || None);
+                    self.count_input();
                     self.session.write(bytes);
                 }
                 if over > 0 {
@@ -3337,6 +3434,7 @@ impl TerminalView {
                 v.tell_focus(window, cx);
             }));
         (self.mouse_subs).push(cx.on_focus(&self.focus, window, |v, window, cx| {
+            v.agent_focused();
             v.tell_focus(window, cx)
         }));
         self.mouse_subs
@@ -3423,6 +3521,25 @@ impl TerminalView {
         self.alone_line
     }
 
+    /// Tests: what was written so far doesn't count.
+    #[cfg(test)]
+    pub(crate) fn forget_written_for_test(&mut self) {
+        self.written.clear();
+    }
+
+    /// Tests: output was drawn just now.
+    #[cfg(test)]
+    pub(crate) fn drawn_now_for_test(&mut self) {
+        self.drawn_outputs.1 = std::time::Instant::now();
+    }
+
+    /// Tests: the notes over the terminal go.
+    #[cfg(test)]
+    pub(crate) fn dismiss_notes_for_test(&mut self, cx: &mut Context<Self>) {
+        self.notes.clear();
+        cx.notify();
+    }
+
     /// Tests: what typing and pasting wrote to the session.
     #[cfg(test)]
     pub(crate) fn written_for_test(&self) -> &[u8] {
@@ -3447,7 +3564,7 @@ impl TerminalView {
         }
         #[cfg(test)]
         self.mirrored.extend_from_slice(bytes);
-        self.inputs += 1;
+        self.count_input();
         if self.slow_mirrored(bytes, cx) || self.mosh_keys(bytes, cx) {
             return;
         }
@@ -3456,8 +3573,11 @@ impl TerminalView {
         if bytes.contains(&b'\r') {
             self.suggest_line_sent(bytes, None, false);
         }
+        self.note_prompt();
         self.line_buf.poison();
+        let _ = self.line_buf.feed(bytes, || None);
         self.session.write(bytes.to_vec());
+        self.root_follow(cx);
         cx.notify();
     }
 
@@ -3495,7 +3615,7 @@ impl TerminalView {
         }
         #[cfg(test)]
         self.mirrored.extend_from_slice(text.as_bytes());
-        self.inputs += 1;
+        self.count_input();
         self.session.scroll_to_bottom();
         self.suggest_pasted(text);
         self.line_buf.poison();
@@ -3525,11 +3645,36 @@ impl TerminalView {
         self.cut = Some(std::time::Instant::now());
     }
 
-    /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
-    fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
+    /// Before the first key of a command line: its prompt is on the screen. In a shell that marks its prompts another one may run
+    /// that doesn't (`sudo -i`): its prompt counts from here on, until the next mark.
+    fn note_prompt(&mut self) {
+        if !self.line_buf.nothing_since() {
+            return;
+        }
+        let marks = self.session.marks_prompts();
+        let at_mark = marks
+            && self
+                .session
+                .prompt_input(crate::cmd_history::MAX_LINE)
+                .is_some();
+        let new = (self.session.cursor_line())
+            .and_then(|(line, _)| enter_rule::note(self.prompt.as_deref(), &line));
+        self.at_mark =
+            at_mark || (marks && (self.prompt.is_none() || (self.at_mark && new.is_none())));
+        self.prompt = new.or(self.prompt.take());
+    }
+
+    fn count_input(&mut self) {
+        self.inputs += 1;
+        self.asked = Some(self.session.outputs());
+    }
+
+    /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members. Whether
+    /// it was written: not when it was dropped or is kept for later.
+    fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) -> bool {
         self.bar_guard.typed(std::time::Instant::now());
         if self.tmux_holds() || crate::held_key::rests(cx) {
-            return;
+            return false;
         }
         self.left_at = None;
         if self.auto.holds_input() || self.unattended {
@@ -3549,15 +3694,15 @@ impl TerminalView {
             {
                 self.dropped_at = None;
                 self.acknowledge_auto(cx);
-                return;
+                return false;
             }
             if bytes == b"\x1b" && matches!(self.auto, crate::auto_reconnect::Auto::Trying { .. }) {
                 self.stop_auto_with(crate::auto_reconnect::Auto::Off, cx);
                 cx.emit(TerminalEvent::AutoChanged);
-                return;
+                return false;
             }
             self.dropped_at = Some(now);
-            return;
+            return false;
         }
         if self.input_blocked(cx) {
             // A locked pane keeps nothing for later either.
@@ -3565,16 +3710,16 @@ impl TerminalView {
                 self.input_held_back(cx);
             }
             self.locked_out(cx);
-            return;
+            return false;
         }
         if self.locked_out(cx) {
-            return;
+            return false;
         }
         if self.rest_of_a_cut_line(cx) {
-            return;
+            return false;
         }
         if self.slow_keys(&bytes, cx) || self.mosh_keys(&bytes, cx) {
-            return;
+            return false;
         }
         // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
         self.settle_type_ahead(cx);
@@ -3589,10 +3734,12 @@ impl TerminalView {
         // the write so the Enter itself can't change the row.
         self.suggest_close_list();
         let was_empty = submitted && self.line_buf.sure_text() == Some("");
+        self.note_prompt();
         let session = &self.session;
         let finished = self.line_buf.feed(&bytes, || session.cursor_point());
         // Run, cancelled or all of it deleted.
-        self.alone_line &= !slow_paste::ends_line(&bytes) && self.line_buf.sure_text() != Some("");
+        let deleted = matches!(bytes[..], [0x7f | 8]) && self.line_buf.sure_text() == Some("");
+        self.alone_line &= !slow_paste::ends_line(&bytes) && !deleted;
         let here = if submitted {
             let line = finished.as_ref().map(|f| f.text.as_str());
             self.suggest_line_sent(&bytes, line, was_empty)
@@ -3617,14 +3764,26 @@ impl TerminalView {
             .and_then(|(f, screen)| crate::cmd_history::decide(&f, &screen));
         #[cfg(test)]
         self.written.extend_from_slice(&bytes);
-        self.inputs += 1;
-        self.session.write(bytes);
-        if let Some(text) = command {
+        self.count_input();
+        let written = self.session.write(bytes);
+        // sudo echoes nothing: without this the button for its question would stay.
+        self.root_follow(cx);
+        if let Some(text) = command.filter(|_| written) {
             cx.emit(TerminalEvent::Command { text, here });
         }
         if submitted {
             cx.emit(TerminalEvent::Submitted);
         }
+        written
+    }
+
+    /// Enter for the line that a button put here, whether it was written. Where it can't be right now it isn't typed at all:
+    /// it would be kept for the next shell, or taken for the user's yes to one that came back by itself.
+    fn press_enter(&mut self, cx: &mut Context<Self>) -> bool {
+        self.can_take_input(cx)
+            && !self.tmux_rests()
+            && !crate::held_key::resting(cx)
+            && self.typed(b"\r".to_vec(), cx)
     }
 
     /// `alone`: the other panes of a multi-input group don't get it.
@@ -3643,7 +3802,7 @@ impl TerminalView {
         self.keep_paste(text, cx);
         #[cfg(test)]
         self.written.extend_from_slice(text.as_bytes());
-        self.inputs += 1;
+        self.count_input();
         if self.member && !alone && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Pasted {
                 text: text.to_string(),
@@ -3651,6 +3810,7 @@ impl TerminalView {
             });
         }
         self.suggest_pasted(text);
+        self.note_prompt();
         let session = &self.session;
         self.line_buf.paste(text, || session.cursor_point());
         // One that began before multi-input was switched on is for this pane, too.
@@ -3705,6 +3865,7 @@ impl TerminalView {
             cx.write_to_clipboard(gpui::ClipboardItem::new_string(req.text));
         }
         if got.contains(Notice::Exited) {
+            self.root_ended(cx);
             self.exited = true;
             self.stays = false;
             self.waiting = None;
@@ -3728,6 +3889,7 @@ impl TerminalView {
             redraw = true;
         }
         if got.contains(Notice::Damage) {
+            self.root_follow(cx);
             self.announce_output(cx);
             // A pane that isn't drawn gets no frame to arm the flush timer from: do it here for its one notice.
             self.arm_sync_timer(cx);
@@ -3979,7 +4141,7 @@ impl TerminalView {
             Some(EndKind::ClosedByPeer) => reason == myxterm_terminal::CLOSED_BY_REMOTE,
             // Telnet doesn't classify its ends.
             Some(EndKind::Unknown) => {
-                matches!(self.identity, Identity::Telnet { .. })
+                matches!(self.identity, Identity::Telnet { .. } | Identity::Rlogin(_))
                     && reason == myxterm_terminal::CLOSED_BY_REMOTE
             }
             Some(EndKind::Lost | EndKind::ByUser | EndKind::Failed) | None => false,
@@ -4015,6 +4177,9 @@ impl TerminalView {
         if self.held_key.drops(held, std::time::Instant::now()) {
             cx.stop_propagation();
             return;
+        }
+        if !held {
+            self.agent_typed();
         }
         // While connecting: a key pressed here may be meant for the shell, so no card gets a default button.
         if let Some(auth) = self.auth.clone().filter(|a| a.read(cx).blocks_input()) {
@@ -4124,7 +4289,7 @@ impl TerminalView {
                     if mirrored {
                         // Already sent to the other panes by the one it came from: this pane only.
                         if self.can_take_input(cx) {
-                            self.inputs += 1;
+                            self.count_input();
                             self.session.scroll_to_bottom();
                             self.suggest_pasted(&text);
                             self.line_buf.poison();
@@ -4303,6 +4468,7 @@ impl TerminalView {
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let was_focused = self.mouse_focused(window, cx);
+        self.root_pressed_in_pane(cx);
         window.focus(&self.focus, cx);
         self.tmux_free();
         self.cut = None;
@@ -4973,6 +5139,14 @@ impl TerminalView {
         self.session.set_link_hover(Some(links[*idx].key.clone()));
     }
 
+    /// A card of the pane's own is at its top.
+    fn card_on_top(&self) -> bool {
+        self.link_card.is_some()
+            || self.pending_paste.is_some()
+            || self.zmodem_attention()
+            || self.x_offer
+    }
+
     /// "Show who and where" (palette; B45 review S1): the keyboard way to read the whole identity when
     /// the strip cuts it (its tooltip needs a pointer). A passing confirmation, never a focus change.
     fn show_identity(&mut self, _: &ShowPaneIdentity, _: &mut Window, cx: &mut Context<Self>) {
@@ -5018,6 +5192,10 @@ impl TerminalView {
     /// The strip's tooltip on the host: who and where whole, then how sure that is.
     pub(crate) fn who_and_how(&self, cx: &App) -> String {
         let mut out = self.who();
+        if let Some(root) = root_at_sign_in(&self.identity) {
+            out.push_str("  ·  ");
+            out.push_str(root);
+        }
         if let Some(account) = self.session.shell_account().filter(|_| self.admin()) {
             out.push_str(&admin_account(account));
         }
@@ -5052,6 +5230,14 @@ impl TerminalView {
                 crate::platform::local_label()
             ),
             Identity::Serial { port, settings, .. } => format!("{port}  {settings}"),
+            Identity::Rlogin(p) => match &p.via {
+                Some(v) => format!(
+                    "{}  ·  {}",
+                    p.place(),
+                    myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = v.shown())
+                ),
+                None => p.place(),
+            },
             Identity::Telnet { host, port, via } => {
                 let at = if *port == myxterm_sessions::TELNET_PORT {
                     host.clone()
@@ -5098,6 +5284,10 @@ impl TerminalView {
             }
             Identity::Mosh { .. } => Some("MOSH"),
             Identity::Serial { .. } => Some("SERIAL"),
+            Identity::Rlogin(p) => {
+                plate(p.plate());
+                None
+            }
             Identity::Telnet { .. } => {
                 plate("TELNET"); // l10n: not-ui a plate: English in every language
                 None
@@ -5936,6 +6126,11 @@ impl TerminalView {
                             )),
                         )
                     })
+                    .children(
+                        (n.action == Some(NoteAction::RootPassword))
+                            .then(|| self.root_row(cx))
+                            .flatten(),
+                    )
                     .child(
                         crate::workspace::focusable_flat(div().id(("pane-note-close", i)))
                             .size(px(22.0))
@@ -5998,12 +6193,20 @@ impl TerminalView {
     /// Send BREAK (serial tabs): holds the line in BREAK for the session's length, after any queued input. Runs on
     /// the session's writer thread, so the UI never waits for it.
     fn send_break(&mut self, _: &SendBreak, _window: &mut Window, cx: &mut Context<Self>) {
-        let Identity::Serial { break_len, .. } = &self.identity else {
+        let Identity::Serial {
+            port, break_len, ..
+        } = &self.identity
+        else {
             return;
         };
-        let break_len = *break_len;
+        let (break_len, machine) = (*break_len, myxterm_serial::is_virtual(port));
         if self.exited || self.locked_out(cx) {
             return;
+        }
+        if machine {
+            let why = myxterm_l10n::tr!("A virtual port has no BREAK: nothing was sent.");
+            self.break_note = Some((why.to_owned(), true).into());
+            return cx.notify();
         }
         if self.slow.is_some() {
             self.break_note = Some(slow_paste::busy_note());
@@ -6055,6 +6258,126 @@ impl TerminalView {
         self.insert(text, true, cx)
     }
 
+    /// AUTO-001: [`Self::insert_here`] and then Enter, for a button on which the user ticked that. `Some`: it is there without
+    /// Enter, and why. A false "without" costs the user one key, a false Enter can cost a server: so only where an empty line
+    /// of this session's own shell surely waits.
+    pub(crate) fn insert_and_run(
+        &mut self,
+        text: &str,
+        cx: &mut Context<Self>,
+    ) -> Result<Option<&'static str>, &'static str> {
+        let prod_place = crate::place::leads_to_prod(&self.identity);
+        let why = self.with_line(|line| self.no_enter(text, Some(line), prod_place));
+        self.enter_next = why.is_none().then(|| Run {
+            text: text.to_owned(),
+            on_empty: self.with_line(|line| line.waits_empty()),
+        });
+        let put = self.insert(text, true, cx);
+        self.enter_next = None;
+        put?;
+        Ok(self.asks_first().or(why))
+    }
+
+    /// AUTO-001: [`Self::insert_here`] for a button that presses no Enter here because of `why`; what there is to say then.
+    pub(crate) fn insert_only(
+        &mut self,
+        text: &str,
+        why: &'static str,
+        cx: &mut Context<Self>,
+    ) -> Result<Option<&'static str>, &'static str> {
+        self.insert_here(text, cx)?;
+        Ok(Some(self.asks_first().unwrap_or(why)))
+    }
+
+    /// The paste card is up: nothing of the text is there yet.
+    fn asks_first(&self) -> Option<&'static str> {
+        (self.pending_paste.is_some())
+            .then(|| myxterm_l10n::tr!("Without Enter: the terminal asks about this text first."))
+    }
+
+    /// Why Enter isn't pressed behind `text` here. For every frame, so without [`crate::place::leads_to_prod`]: whoever
+    /// promises an Enter asks that once.
+    pub(crate) fn not_run(&self, text: &str) -> Option<&'static str> {
+        self.with_line(|line| self.no_enter(text, Some(line), false))
+    }
+
+    /// `line`: `None` once the text is there and Enter is due. `prod_place`: [`crate::place::leads_to_prod`].
+    fn no_enter(
+        &self,
+        text: &str,
+        line: Option<enter_rule::Line>,
+        prod_place: bool,
+    ) -> Option<&'static str> {
+        use enter_rule::Why;
+        let place = enter_rule::Place {
+            prod: self.link.prod(),
+            prod_place,
+            group: self.member,
+            admin: self.admin(),
+            away: !self.suggest_at_home(),
+            program: self.session.alt_screen(),
+            text,
+            line,
+        };
+        let why = enter_rule::why_not(crate::workspace::only_at_prompt(), &place)?;
+        Some(match why {
+            Why::Prod | Why::Admin => crate::snippet_sheet::guarded(),
+            Why::ProdPlace => crate::snippet_sheet::prod_place(),
+            Why::Group => myxterm_l10n::tr!(
+                safety,
+                "Inserted without Enter: this pane is in a multi-input group."
+            ),
+            Why::Away => myxterm_l10n::tr!(
+                safety,
+                "Inserted without Enter: you may be on another computer here."
+            ),
+            Why::Program => myxterm_l10n::tr!(
+                "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+            ),
+            Why::Lines | Why::Tab => {
+                myxterm_l10n::tr!(
+                    "Inserted without Enter: the text has a tab or more than one line."
+                )
+            }
+            Why::Line => myxterm_l10n::tr!(
+                "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+            ),
+        })
+    }
+
+    /// The login shell of an SSH or local session in which nothing was typed or pasted yet, and its output is still. A console may
+    /// hold half a line, and so may a tmux window.
+    fn untouched(&self) -> bool {
+        const STILL: std::time::Duration = std::time::Duration::from_millis(200);
+        let own = match &self.identity {
+            Identity::Local { .. } => true,
+            Identity::Ssh(t) => t.remote_command().is_none() && t.container.is_none(),
+            _ => false,
+        };
+        let (outputs, at) = self.drawn_outputs;
+        own && self.tmux.is_none()
+            && self.asked.is_none()
+            && self.type_ahead.is_empty()
+            && outputs == self.session.outputs()
+            && at.elapsed() >= STILL
+    }
+
+    /// What is known of the line the cursor is on.
+    fn with_line<T>(&self, f: impl FnOnce(enter_rule::Line) -> T) -> T {
+        let (before, behind) = self.session.cursor_line().unwrap_or_default();
+        let marks = self.session.marks_prompts();
+        let marked = marks.then(|| self.session.at_prompt("").is_some());
+        f(enter_rule::Line {
+            answered: self.asked != Some(self.session.outputs()),
+            marked: marked.filter(|at_prompt| *at_prompt || self.at_mark),
+            noted: self.prompt.as_deref(),
+            before: &before,
+            behind,
+            since: !self.line_buf.nothing_since(),
+            first: self.untouched(),
+        })
+    }
+
     fn insert(
         &mut self,
         text: &str,
@@ -6073,13 +6396,12 @@ impl TerminalView {
             ));
         }
         if self.input_blocked(cx)
+            || self.session.input_dropped()
             || self.link_card.is_some()
             || self.link_focus.is_some()
             || self.session.copy_mode()
         {
-            return Err(myxterm_l10n::tr!(
-                "That terminal can't take input right now: nothing was inserted."
-            ));
+            return Err(no_input());
         }
         if self.slow.is_some() {
             return Err(myxterm_l10n::tr!(
@@ -6089,6 +6411,11 @@ impl TerminalView {
         if self.pending_paste.as_ref().is_some_and(|p| p.compose) {
             return Err(myxterm_l10n::tr!(
                 "The \u{201c}Compose text\u{201d} box is open in that terminal: nothing was inserted."
+            ));
+        }
+        if self.tmux_rests() || crate::held_key::resting(cx) {
+            return Err(myxterm_l10n::tr!(
+                "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
             ));
         }
         if self.pending_paste.is_some() || self.upload_asks() {
@@ -6571,6 +6898,8 @@ impl TerminalView {
         let mut legacy: Option<(&'static str, String)> = None;
         // Issue #335 (M6.4): LAN while a forward of this tab accepts connections from the network; never hidden.
         let lan = self.lan_mark(cx);
+        // SSH-017: AGENT while the server can use the SSH agent; never hidden.
+        let agent = self.agent_plate();
         // `text` (who and where) is never cut; the explanation of the confidence word gives way first when the pane is
         // narrow, so a note at the strip's end stays inside the pane (BUG-081). The word itself never goes: nothing
         // there means "host key verified" (TAB_LOOK_R1 M1, `strip_trust`).
@@ -6598,6 +6927,9 @@ impl TerminalView {
                 });
                 legacy = legacy_mark(&t.options.legacy, used.as_deref(), t.is_builtin());
                 via_text = via;
+                if let Some(root) = root_at_sign_in(&self.identity) {
+                    via_text.push_str(&format!("  ·  {root}"));
+                }
                 // No kind for SSH and mosh (TAB_LOOK_R1 C3): the usual case needs none, mosh says so after its word.
                 ("", t.label())
             }
@@ -6608,6 +6940,13 @@ impl TerminalView {
             // The plate and the pod come from the container the pane is in.
             Identity::Pod { .. } => ("", format!("kubectl · {}", crate::platform::local_label())),
             Identity::Serial { port, settings, .. } => ("SERIAL", format!("{port}  {settings}")),
+            Identity::Rlogin(p) => {
+                via_text = (p.via.as_ref())
+                    .map(|v| via_words(&v.shown()))
+                    .unwrap_or_default();
+                warn_text = Some(crate::strip_fit::words::unencrypted());
+                (p.plate(), p.place())
+            }
             Identity::Telnet { host, port, via } => {
                 via_text = via
                     .as_ref()
@@ -6674,7 +7013,9 @@ impl TerminalView {
             (failed, failed && l.settings.lock_input)
         });
         // The reason is on the reconnect bar under the terminal (SSH-012).
-        let serial_live = matches!(self.identity, Identity::Serial { .. }) && !self.exited;
+        // For the BREAK button: a virtual port has none.
+        let serial_live = !self.exited
+            && matches!(&self.identity, Identity::Serial { port, .. } if !myxterm_serial::is_virtual(port));
         let saved_live = self.saved_password.is_some()
             && !self.exited
             && matches!(
@@ -6724,6 +7065,7 @@ impl TerminalView {
                 telnet: kind == "TELNET",
                 legacy: legacy.as_ref().map(|l| l.0),
                 lan: lan.as_ref().map(|l| l.0.as_str()),
+                agent: agent.as_ref().map(|l| l.0.as_str()),
                 state: state.map(|s| s.0),
                 log,
                 note: note.as_ref().zip(note_display.as_deref()).map(|(n, long)| {
@@ -6766,6 +7108,10 @@ impl TerminalView {
             }
         });
         let cut = fit.text.cut();
+        let agent = agent.map(|(l, tip)| match fit.compact {
+            true => (crate::strip_fit::AGENT_SHORT.to_string(), tip),
+            false => (l, tip),
+        });
         let (legacy, lan) = if fit.compact {
             (
                 legacy.map(|(l, tip)| (crate::strip_fit::LEGACY_SHORT, format!("{l} · {tip}"))),
@@ -7022,6 +7368,16 @@ impl TerminalView {
                             div()
                                 .id("strip-lan")
                                 .debug_selector(|| "strip-lan".into())
+                                .flex_none()
+                                .tooltip(crate::files_panel::tip(tip, &[]))
+                                .child(crate::workspace::plate(label, color::WARN, true)),
+                        )
+                    })
+                    .when_some(agent, |d, (label, tip)| {
+                        d.child(
+                            div()
+                                .id("strip-agent")
+                                .debug_selector(|| "strip-agent".into())
                                 .flex_none()
                                 .tooltip(crate::files_panel::tip(tip, &[]))
                                 .child(crate::workspace::plate(label, color::WARN, true)),
@@ -7907,6 +8263,10 @@ impl Render for TerminalView {
         }
         // Set again at prepaint while the link plate is drawn.
         self.plate_bounds.set(None);
+        let outputs = self.session.outputs();
+        if self.drawn_outputs.0 != outputs {
+            self.drawn_outputs = (outputs, std::time::Instant::now());
+        }
         let snapshot = self.session.snapshot(&self.palette);
         let palette = self.palette.clone();
         let picture =
@@ -8017,6 +8377,7 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::open_find))
                     .on_action(cx.listener(Self::send_break))
                     .on_action(cx.listener(Self::send_saved_password))
+                    .on_action(cx.listener(Self::send_root_password))
                     .on_action(
                         cx.listener(|this, _: &PrevPrompt, _, cx| this.jump_prompt(true, cx)),
                     )
@@ -8051,6 +8412,7 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::dismiss_notes))
                     .on_action(cx.listener(Self::start_xquartz))
                     .on_action(cx.listener(Self::show_identity))
+                    .on_action(cx.listener(Self::answer_agent))
                     .on_action(cx.listener(|this, _: &ZoomIn, _, cx| this.zoom(1.0, cx)))
                     .on_action(cx.listener(|this, _: &ZoomOut, _, cx| this.zoom(-1.0, cx)))
                     .on_action(cx.listener(|this, _: &ZoomReset, _, cx| this.zoom(0.0, cx)))
@@ -8224,6 +8586,10 @@ impl Render for TerminalView {
                     .when_some(self.overlay(cx), |d, o| d.child(o))
                     .when_some(self.zmodem_overlay(cx), |d, o| d.child(o))
                     .when_some(self.upload_overlay(cx), |d, o| d.child(o))
+                    .when_some(
+                        self.agent_overlay(self.card_on_top(), window, cx),
+                        |d, o| d.child(o),
+                    )
                     .when_some(self.link_status(), |d, o| d.child(o))
                     .when_some(self.copy_plate(), |d, o| d.child(o))
                     .when_some(self.suggest_overlay(cx), |d, o| d.child(o))
@@ -8352,10 +8718,16 @@ impl TerminalView {
             _ => ("EXITED", color::WARN), // l10n: not-ui state plate
         };
         let dest = self.identity.default_title();
+        let again = self.runs_one_command();
         let failed_step = self.failed_step();
-        let armed = link
-            .armed()
-            .and_then(|a| crate::reconnect::armed_text(a, &dest));
+        let armed = link.armed().and_then(|a| match a {
+            Ask::Reconnect if again => Some(myxterm_l10n::tr!(
+                safety,
+                "PROD: click once more to run the command again on {dest}",
+                dest = dest
+            )),
+            a => crate::reconnect::armed_text(a, &dest),
+        });
         let (detail, detail_col) = match (armed, &self.auto) {
             (Some(text), _) => (text, color::PROD_TEXT),
             (None, Auto::Waiting { at, .. }) => {
@@ -8547,8 +8919,12 @@ impl TerminalView {
             })
             .child(button(
                 "rc-reconnect",
-                myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
-                "R",
+                if again {
+                    myxterm_l10n::tr!(ctx = "reconnect bar", "Run the command again")
+                } else {
+                    myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect")
+                },
+                if again { "" } else { "R" },
                 Ask::Reconnect,
                 &self.bar_focus[0],
                 cx,
@@ -9752,7 +10128,7 @@ pub(crate) fn strip_spec(identity: &Identity, environment: Option<&str>) -> Stri
         // A local shell is never PROD: quiet band (R3 T3), no environment plate.
         Identity::Local { .. } => StripBand::Plain(color::BORDER).into_spec(None),
         // Telnet is unencrypted first; a classified Telnet session still shows its environment plate.
-        Identity::Telnet { .. } => StripSpec {
+        Identity::Telnet { .. } | Identity::Rlogin(_) => StripSpec {
             env: classified.map(str::to_string),
             band: if classified.is_some() {
                 StripBand::Env
@@ -14491,7 +14867,8 @@ mod command_history_tests {
                 fn_name = rest.split(['(', '<']).next().unwrap_or("");
             }
             // `paste_now` is every paste's way to the session (TERM-104).
-            if !(t.contains("session.write(") || t.contains("self.paste_now(")) {
+            let raw = ["session.write(", "session.write_secret(", "self.paste_now("];
+            if !raw.iter().any(|w| t.contains(w)) {
                 continue;
             }
             seen += 1;

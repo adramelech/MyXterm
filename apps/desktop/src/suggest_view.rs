@@ -145,6 +145,10 @@ impl TerminalView {
             Identity::Mosh { label, .. } => format!("mosh\n{label}").into(),
             Identity::Pod { place } => format!("pod\n{}", place.name).into(),
             Identity::Serial { port, .. } => format!("serial\n{port}").into(),
+            Identity::Rlogin(p) => {
+                let via = p.via.as_ref().map_or("", |v| v.name.as_str());
+                format!("rlogin\n{}\n{via}", p.place()).into()
+            }
             Identity::Telnet { host, port, via } => match via {
                 Some(v) => format!("telnet\n{host}\n{port}\n{}", v.name).into(),
                 None => format!("telnet\n{host}\n{port}").into(),
@@ -157,6 +161,11 @@ impl TerminalView {
     /// A new session in this pane: it starts on its own host again.
     pub(super) fn suggest_reset(&mut self) {
         self.sg = State::default();
+    }
+
+    /// The shell is on the computer this session was opened to, for all that is known.
+    pub(super) fn suggest_at_home(&self) -> bool {
+        self.sg.place.at_home()
     }
 
     /// The shell named the host it runs on (OSC 7).

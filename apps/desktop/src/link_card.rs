@@ -116,7 +116,7 @@ fn is_prod_link(l: &Link, all: &[Entry]) -> bool {
     match l.scheme {
         Scheme::Ssh => crate::ssh_tab::hop_is_prod(&l.host, l.port(), all),
         Scheme::Telnet => all.iter().any(|e| {
-            e.kind == Kind::Telnet
+            matches!(e.kind, Kind::Telnet | Kind::Rlogin)
                 && myxterm_links::same_host(&e.host, &l.host)
                 && counts_as_prod(e, all)
         }),

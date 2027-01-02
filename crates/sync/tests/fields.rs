@@ -38,6 +38,8 @@ fn full() -> Entry {
             x11_trusted: true,
             x11_own: Some(OwnXServer::Full),
             agent_forwarding: true,
+            agent_forwarding_use: Some(AgentUse::Always),
+            agent_forwarding_keys: vec!["MARK key".into()],
             keepalive_secs: Some(9),
             remote_command: s("MARK start"),
             connect_timeout_secs: Some(8),
@@ -72,6 +74,11 @@ fn full() -> Entry {
             files_only: true,
             certificate_file: s("MARK/cert"),
             env: vec!["MARK_NAME=MARK".into()],
+            root_password: Some(RootPassword {
+                credential: "MARKroot".into(),
+                keys: vec!["MARK key".into()],
+                unsure: true,
+            }),
         },
         serial: SerialOptions {
             port: "MARK".into(),
@@ -129,6 +136,11 @@ fn full() -> Entry {
             addressing: s3::S3Addressing::VirtualHost,
             bucket: s("bucket"),
             folder: s("folder"),
+        },
+        rlogin: rlogin::RloginOptions {
+            local_user: s("MARK"),
+            command: s("MARK"),
+            size: rlogin::SendSize::Never,
         },
         favorite: true,
         log: LogOptions {

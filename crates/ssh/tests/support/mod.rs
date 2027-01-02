@@ -75,6 +75,8 @@ pub struct ServerOpts {
     pub host_key: Option<(PrivateKey, Vec<russh::keys::Algorithm>)>,
     /// Refuse `x11-req` (like sshd with `X11Forwarding no`).
     pub x11_refuse: bool,
+    /// Take `auth-agent-req@openssh.com` (sshd's default); off = refuse like `AllowAgentForwarding no`.
+    pub agent_forwarding: bool,
     /// Keep session channels so `exec pattern <bytes> <packet>` can stream through the channel's window-aware writer
     /// (F-COR-1 flow-control tests).
     pub pattern: bool,
@@ -599,6 +601,16 @@ impl server::Handler for Handler {
             }
         });
         Ok(true)
+    }
+
+    /// russh sends the answer from what this returns.
+    async fn agent_request(
+        &mut self,
+        _channel: ChannelId,
+        _session: &mut Session,
+    ) -> Result<bool, Self::Error> {
+        self.log("agent-req".to_string());
+        Ok(self.opts.agent_forwarding)
     }
 
     async fn x11_request(

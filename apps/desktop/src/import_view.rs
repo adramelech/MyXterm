@@ -117,6 +117,9 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
             tr!("electerm: the file made by exporting the bookmarks."),
             tr!("Remote Desktop: one .rdp file, or a folder of them."),
             tr!("Remote Desktop Connection Manager: its .rdg file."),
+            tr!(
+                "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only. Not tried with a real export yet."
+            ),
             tr!("KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."),
             tr!("Termius and other lists: save them as a CSV table."),
         ],
@@ -128,7 +131,8 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
         | ImportSource::Tabby
         | ImportSource::Electerm
         | ImportSource::Rdp
-        | ImportSource::RdcMan => &[],
+        | ImportSource::RdcMan
+        | ImportSource::Rdm => &[],
         ImportSource::Csv => &[
             tr!(
                 "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
@@ -326,15 +330,42 @@ fn forwards_warning(preview: &myxterm_sessions::ImportPreview) -> Vec<String> {
     lines
 }
 
-/// The session with its folder, and every port it opens.
-fn forwards_row(e: &Entry) -> String {
+/// Sessions whose agent forwarding stays behind, named (AGENT_FORWARDING_R1 M11): whoever wants it switches it on there.
+fn agent_line(p: &PendingImport, preview: &myxterm_sessions::ImportPreview) -> Option<String> {
+    const NAMED: usize = 10;
+    let n = preview.agent.len();
+    let names: Vec<String> = (preview.agent.iter())
+        .take(NAMED)
+        .map(|&i| place_name(&p.entries[i]))
+        .collect();
+    let names = names.join(", ");
+    let names = match n.saturating_sub(NAMED) {
+        0 => names,
+        more => tr!("{names} and {more} more", names = names, more = more),
+    };
+    (n > 0).then(|| {
+        trn!(
+            n = n,
+            one = "Agent forwarding is off in {n} session that had it on: {names}. You can switch it on in the session.",
+            other = "Agent forwarding is off in {n} sessions that had it on: {names}. You can switch it on in each session.",
+            names = names
+        )
+    })
+}
+
+fn place_name(e: &Entry) -> String {
     let safe = myxterm_ssh::keys::display_safe;
     let name: Vec<String> = (e.folder.iter())
         .chain([&e.name])
         .map(|s| safe(s))
         .collect();
+    name.join("/")
+}
+
+/// The session with its folder, and every port it opens.
+fn forwards_row(e: &Entry) -> String {
     let rules: Vec<String> = e.ssh.forwards.iter().map(|r| r.label()).collect();
-    format!("{}: {}", name.join("/"), rules.join(", "))
+    format!("{}: {}", place_name(e), rules.join(", "))
 }
 
 /// The summary's lines, before anything is saved. `preview`: what the store would do with the entries.
@@ -427,6 +458,15 @@ pub(super) fn summary_lines(
             other = "{n} log settings pointed outside the app's log folder: reset to it."
         ));
     }
+    let root = preview.counts.root_dropped;
+    if root > 0 {
+        lines.push(trn!(
+            safety,
+            n = root,
+            one = "{n} session would send a saved root password: left out. Choose it again in the session if you want it.",
+            other = "{n} sessions would send a saved root password: left out. Choose it again in each session if you want it."
+        ));
+    }
     if let Some(keys) = &p.keys {
         lines.push(keys.summary());
     }
@@ -441,6 +481,7 @@ pub(super) fn summary_lines(
     } else {
         tr!("No saved passwords were read.").to_string()
     });
+    lines.extend(agent_line(p, preview));
     // Last: a long list must not push the rest out of sight. The warning stands right above the sessions it is about.
     lines.extend(forwards_warning(preview).into_iter().rev());
     lines.extend(
@@ -558,6 +599,7 @@ fn parse_import(source: ImportSource, path: &std::path::Path) -> Result<PendingI
                     Program::Electerm => ImportSource::Electerm,
                     Program::Rdp => ImportSource::Rdp,
                     Program::RdcMan => ImportSource::RdcMan,
+                    Program::Rdm => ImportSource::Rdm,
                     Program::Csv => ImportSource::Csv,
                 };
                 Ok(import)
@@ -909,6 +951,10 @@ impl Workspace {
             legacy: _,
             keys,
         } = p;
+        // SESS-107: nobody has tried it on a real export, so what it didn't understand is asked for.
+        let report = matches!(source, ImportSource::Rdm)
+            .then(|| myxterm_sessions::rdm::not_understood(&skipped, &unsupported))
+            .flatten();
         let mut no_keys = None;
         let (skipped, unsupported) = (skipped.len(), unsupported.len());
         let (message, warning) = match self.store.as_mut().map(|s| s.import(entries)) {
@@ -972,9 +1018,19 @@ impl Workspace {
         if warning {
             self.banner = Some(message);
         } else {
-            self.info = Some(match no_keys {
-                Some(why) => crate::lang::sentences(&message, &why),
-                None => message,
+            self.info = Some(match report {
+                Some(list) => tr!(
+                    ctx = "import result",
+                    "{summary} Not understood: {list}. This import was never tried on a real export. Please report this list at {url}: it has no names of entries and no passwords in it.",
+                    summary = message,
+                    list = list,
+                    url = crate::about::ISSUES
+                ),
+                // Only the import from Xshell has keys.
+                None => match no_keys {
+                    Some(why) => crate::lang::sentences(&message, &why),
+                    None => message,
+                },
             });
         }
         cx.notify();
@@ -1178,6 +1234,7 @@ mod tests {
                 added: 5,
                 duplicates: 1,
                 log_reset: 1,
+                root_dropped: 2,
             },
             folders: vec![
                 vec!["DC".into(), "Core".into()],
@@ -1196,6 +1253,7 @@ mod tests {
                 "3 skipped (2 FTP, 1 XDMCP): these session types aren't imported yet.",
                 "Not applied: X11 forwarding (2 sessions); Compression (1 session); Keepalive (4 sessions); and 1 more.",
                 "1 log setting pointed outside the app's log folder: reset to it.",
+                "2 sessions would send a saved root password: left out. Choose it again in each session if you want it.",
                 "2 saved passwords in the file were not read: add them as credentials.",
             ]
         );

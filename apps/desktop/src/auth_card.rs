@@ -186,9 +186,18 @@ impl KeyGuard {
     }
 }
 
+/// The pane's seat at the agent, whether the system's ssh forwards it, and a question.
+pub(crate) type AgentNews = (
+    Option<myxterm_sshterm::agent_use::AgentSeat>,
+    bool,
+    Option<myxterm_sshterm::agent_use::AgentCard>,
+);
+
 pub enum AuthEvent {
     /// Attention or connection state changed (tab badge, identity strip).
     Changed,
+    /// The card was clicked: its pane is the one the user is at.
+    Pressed,
     /// Disconnect on a hard stop: close this pane.
     CloseRequested,
     /// "Remember this password" stored the hop's password as `credential` (already in the OS store): assign it to
@@ -401,6 +410,7 @@ pub struct AuthPane {
     needs_user: Option<myxterm_ssh::PromptKindTag>,
     /// System OpenSSH: OpenSSH confirmed the sign-in ([`Request::SignedIn`]).
     signed_in: bool,
+    agent: AgentNews,
     /// A card was shown in this connection attempt (BUG-083: keys typed before the shell opened are then never sent).
     card_seen: bool,
     /// A key was pressed in this pane since this connection attempt began: it may have been meant for the shell, so no
@@ -424,10 +434,13 @@ pub struct AuthPane {
     no_key: bool,
     /// A card left the pane without an answer from here: the keyboard goes where it belongs at the next draw.
     card_left: bool,
-    /// "Send code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]).
-    code_focus: [FocusHandle; 2],
+    /// "Send code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]), and another session's login
+    /// ([`myxterm_sshterm::LoginOffer`]).
+    code_focus: [FocusHandle; 3],
     /// Where focus goes back after a card is answered.
     terminal_focus: FocusHandle,
+    /// A mouse button went down on the card.
+    pressed: bool,
     /// The card scrolls, with a visible bar, when the pane is too short for it (BUG-160: a long server menu, a small
     /// split pane or a large interface size); a new card starts at its top.
     card_scroll: crate::page_scroll::PageScroll,
@@ -488,6 +501,7 @@ impl AuthPane {
             stop: replace::Stop::new(cx),
             needs_user: None,
             signed_in: false,
+            agent: Default::default(),
             card_seen: false,
             key_pressed: false,
             answered: None,
@@ -499,8 +513,9 @@ impl AuthPane {
             printed_open: false,
             no_key: false,
             card_left: false,
-            code_focus: [cx.focus_handle(), cx.focus_handle()],
+            code_focus: std::array::from_fn(|_| cx.focus_handle()),
             terminal_focus,
+            pressed: false,
             card_scroll: crate::page_scroll::PageScroll::new(),
             field_rows: Vec::new(),
             button_row: None,
@@ -515,6 +530,12 @@ impl AuthPane {
     pub fn inline(mut self) -> AuthPane {
         self.inline = true;
         self
+    }
+
+    /// What the terminal hasn't taken yet of the forwarded agent (SSH-017). Its card isn't one of the sign-in's: the shell
+    /// goes on beside it.
+    pub(crate) fn take_agent(&mut self) -> AgentNews {
+        std::mem::take(&mut self.agent)
     }
 
     /// The host-key hard stop is shown (changed, revoked, unverifiable, unsupported).
@@ -562,6 +583,9 @@ impl AuthPane {
             Request::SignedIn => self.signed_in = true,
             Request::NeedsUser(tag) => self.needs_user = Some(tag),
             Request::Forwards(f) => self.forwards = Some(f),
+            Request::Agent(card) => self.agent.2 = Some(card),
+            Request::AgentChanged(seat) => self.agent.0 = Some(seat),
+            Request::AgentBySystem => self.agent.1 = true,
             Request::Remembered {
                 session,
                 made_for,
@@ -878,6 +902,9 @@ impl AuthPane {
                 v.push(self.code_focus[1].clone());
             }
         }
+        if a.card.login.is_some() {
+            v.push(self.code_focus[2].clone());
+        }
         v.extend(
             self.button_focus
                 .iter()
@@ -981,6 +1008,40 @@ impl AuthPane {
             );
         }
         matches!(self.failure, Some(Failure::HostKey { .. })).then(|| self.focus.clone())
+    }
+
+    /// A press on the card, also beside its fields and buttons, gives it the keyboard: the password typed next is meant for
+    /// it, not for the session that had the keyboard.
+    fn pressed(&mut self, ev: &gpui::MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.stop_mouse_down();
+        self.pressed = true;
+        crate::remote_view::chrome::left_only(ev, window);
+        let takes = match ev.button {
+            MouseButton::Left => true,
+            // Only where something is typed. Elsewhere the right one is for copying a fingerprint or an error: the Enter that
+            // follows is meant for another pane, and would trust the key or connect again here.
+            _ => (self.active.as_ref())
+                .is_some_and(|a| !a.fields.is_empty() && !decides_trust(&a.card.ask)),
+        };
+        if takes {
+            // Once everything has seen the press: a menu or list of another pane that it closes gives the keyboard back
+            // to that pane. No key comes in between.
+            cx.defer_in(window, |p, window, cx| p.take_keyboard(window, cx));
+        }
+    }
+
+    fn take_keyboard(&self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.focus.contains_focused(window, cx) {
+            let to = self.focus_target(cx);
+            window.focus(&to.unwrap_or_else(|| self.terminal_focus.clone()), cx);
+        }
+    }
+
+    /// Only now: the Files column of the pane that becomes the marked one can move the card.
+    fn let_go(&mut self, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.pressed) {
+            cx.emit(AuthEvent::Pressed);
+        }
     }
 
     fn finish(&mut self, reply: Reply, window: Option<&mut Window>, cx: &mut Context<Self>) {
@@ -1572,6 +1633,53 @@ impl AuthPane {
         Some(row)
     }
 
+    /// Another session's login for the same computer and account (issue #539): whose it is, and its button. The field
+    /// keeps the keyboard; Enter signs in with what was typed.
+    fn login_row(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let a = self.active.as_ref()?;
+        let o = a.card.login.as_ref()?;
+        let after = a.remember && a.card.remember.has_checkbox();
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(2.0))
+                .pt_1()
+                .child(hint(crate::same_login::text(&o.label, &o.from)))
+                .children(o.unproven.then(|| {
+                    note_line(crate::credentials_view::unproven_text())
+                        .debug_selector(|| "login-unproven".into())
+                }))
+                .children(after.then(|| {
+                    hint(tr!(
+                        "With \u{201c}Remember this password\u{201d} ticked, this session signs in with it from now on; nothing is stored twice."
+                    ).into())
+                }))
+                .child(
+                    div().flex().child(
+                        Workspace::button_kind(
+                            "login-use",
+                            "key",
+                            tr!(safety, "Use \u{201c}{label}\u{201d}", label = o.label),
+                            crate::workspace::ButtonKind::Secondary,
+                        )
+                        .h(px(26.0))
+                        .flex_shrink(1.0)
+                        .min_w_0()
+                        .max_w_full()
+                        .overflow_hidden()
+                        .track_focus(&self.code_focus[2])
+                        .debug_selector(|| "login-use".into())
+                        .on_click(Self::press(cx, |p, w, cx| {
+                            let always = p.remember_offered()
+                                && p.active.as_ref().is_some_and(|a| a.remember);
+                            p.finish(Reply::UseOffered { always }, Some(w), cx)
+                        })),
+                    ),
+                ),
+        )
+    }
+
     fn buttons(&self, cx: &mut Context<Self>) -> gpui::Div {
         let row = div().flex().flex_wrap().justify_end().gap_2().pt_1();
         let Some(a) = &self.active else { return row };
@@ -1805,6 +1913,7 @@ impl AuthPane {
                     .body_some(note.map(|n| note_line(&n)))
                     .field(field_el(&mut fields))
                     .footer_some(self.remember_row(cx))
+                    .footer_some(self.login_row(cx))
                     .footer(self.buttons(cx))
                     .footer(hint(if self.remember_offered() {
                         tr!("Enter: sign in · Tab: the checkbox, Space ticks it · Esc: cancel this connection").into()
@@ -1880,6 +1989,7 @@ impl AuthPane {
                     parts
                         .footer_some(self.code_row(cx))
                         .footer_some(self.remember_row(cx))
+                        .footer_some(self.login_row(cx))
                         .footer(self.buttons(cx))
                         .footer(hint(
                             tr!("Enter: send · Tab: next field · Esc: cancel this connection").into(),
@@ -1895,6 +2005,7 @@ impl AuthPane {
                 .body_some(note.map(|n| note_line(&n)))
                 .field(field_el(&mut fields))
                 .footer_some(self.remember_row(cx))
+                .footer_some(self.login_row(cx))
                 .footer(self.buttons(cx))
                 .footer(hint(if self.remember_offered() {
                     tr!("Enter: sign in · Tab: the checkbox, Space ticks it · Esc: type it in the terminal instead").into()
@@ -1919,7 +2030,7 @@ impl AuthPane {
                         tr!("Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed into the terminal.").into(),
                     ))
             }
-            Ask::ConfirmRelease { hop, credential, unproven } => CardParts::new(header("key", tr!(safety, "Send stored password?").into(), Some(hop), prod))
+            Ask::ConfirmRelease { hop, credential, unproven, becomes_own } => CardParts::new(header("key", tr!(safety, "Send stored password?").into(), Some(hop), prod))
                 .body(said(tr!(
                     safety,
                     "\"{credential}\" is sent only when you agree. Send it to {user}@{host}:{port}?",
@@ -1928,6 +2039,10 @@ impl AuthPane {
                     host = hop.host,
                     port = hop.port
                 )))
+                .body_some(becomes_own.then(|| {
+                    note_line(&crate::same_login::becomes_own_text(credential))
+                        .debug_selector(|| "cr-becomes-own".into())
+                }))
                 .body_some(unproven.then(|| note_line(crate::credentials_view::unproven_text())))
                 .body_some(note.map(|n| note_line(&n)))
                 .footer(self.buttons(cx))
@@ -2227,6 +2342,7 @@ impl AuthPane {
                         .gap(px(2.0))
                         .child(
                             crate::workspace::focusable_flat(div().id("auth-remember"))
+                                .debug_selector(|| "auth-remember".into())
                                 .track_focus(&self.remember_focus)
                                 .role(Role::CheckBox)
                                 .aria_label(text.clone())
@@ -2460,7 +2576,15 @@ impl Render for AuthPane {
                         .key_context("AuthCard")
                         // Before any field or button of the card: the type-ahead guard (BUG-066).
                         .capture_key_down(cx.listener(Self::guard_key))
-                        .capture_any_mouse_down(cx.listener(|p, _, _, _| p.stop_mouse_down()))
+                        .capture_any_mouse_down(cx.listener(Self::pressed))
+                        // Before the button under it acts.
+                        .capture_any_mouse_up(cx.listener(|p, _, _, cx| p.let_go(cx)))
+                        .on_mouse_up_out(MouseButton::Left, cx.listener(|p, _, _, cx| p.let_go(cx)))
+                        // Its menu is under the pointer then.
+                        .on_mouse_up_out(
+                            MouseButton::Right,
+                            cx.listener(|p, _, _, cx| p.let_go(cx)),
+                        )
                         .on_key_down(cx.listener(Self::key_down))
                         // Clicks on a card never reach the terminal (no selection, no focus change underneath).
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -2701,6 +2825,11 @@ mod ui_tests {
         pub(crate) fn ask_for_test(&mut self, card: Card, cx: &mut Context<Self>) {
             self.handle(Request::Card(card), cx);
             cx.notify();
+        }
+
+        /// The middle of its scroll bar, when it has one.
+        pub(crate) fn bar_for_test(&self) -> Option<gpui::Point<gpui::Pixels>> {
+            self.card_scroll.thumb_centre()
         }
     }
 
@@ -3431,6 +3560,87 @@ mod ui_tests {
         unanswered(&pane, &mut reply, cx);
     }
 
+    /// The right and the middle button press no button and no checkbox, and give none the keyboard: it stays where it was,
+    /// or goes to the field where something is typed.
+    #[gpui::test]
+    fn only_the_left_button_gives_a_button_the_keyboard(cx: &mut TestAppContext) {
+        let code = myxterm_sshterm::CodeOffer {
+            target: "ops@gate.example".into(),
+            available_at: None,
+            saved: Some("lab".into()),
+        };
+        let remember = RememberOffer::Offered {
+            label: "lab".into(),
+            store: "keychain".into(),
+        };
+        let none = || RememberOffer::None;
+        let send = Ask::ConfirmRelease {
+            hop: hop(),
+            credential: "lab ops".into(),
+            unproven: true,
+            becomes_own: false,
+        };
+        let round = kbd_round("", "", &[("Verification code: ", false)]);
+        let cards = [
+            (
+                Card::for_test(host_key(), None, none()).0,
+                false,
+                ["hk-save", "hk-once", "hk-cancel"].as_slice(),
+            ),
+            (
+                Card::for_test(send, None, none()).0,
+                false,
+                &["cr-send", "cr-type"],
+            ),
+            (
+                Card::for_test(password(), None, remember).0,
+                true,
+                &["pw-ok", "pw-cancel", "auth-remember"],
+            ),
+            (
+                Card::for_test(round, None, none()).0.with_code(code),
+                true,
+                &["code-fill", "code-saved"],
+            ),
+        ];
+        let mut wrong = Vec::new();
+        for (card, field, buttons) in cards {
+            let (pane, _old, cx) = open(cx, false, password());
+            pane.update(cx, |p, cx| {
+                p.active = None;
+                p.show(card, cx);
+                cx.notify();
+            });
+            wait(cx, 2_000);
+            for id in buttons {
+                for button in [MouseButton::Right, MouseButton::Middle] {
+                    cx.update(|window, cx| {
+                        let before = pane.read(cx).terminal_focus.clone();
+                        window.focus(&before, cx);
+                    });
+                    cx.run_until_parked();
+                    let at = cx.debug_bounds(id).expect(id).center();
+                    cx.simulate_mouse_down(at, button, Modifiers::none());
+                    cx.simulate_mouse_up(at, button, Modifiers::none());
+                    cx.run_until_parked();
+                    let ok = cx.update(|window, cx| {
+                        let p = pane.read(cx);
+                        let want = match field {
+                            true => p.active.as_ref().expect("card").fields[0].focus(cx),
+                            false => p.terminal_focus.clone(),
+                        };
+                        want.is_focused(window)
+                    });
+                    let on = pane.read_with(cx, |p, _| p.active.as_ref().map(|a| a.remember));
+                    if !ok || on != Some(false) {
+                        wrong.push((id, button));
+                    }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
     /// "Send stored password?" has no default either: Enter on the card sends nothing; a click sends.
     #[gpui::test]
     fn send_stored_password_needs_its_button(cx: &mut TestAppContext) {
@@ -3438,8 +3648,13 @@ mod ui_tests {
             hop: hop(),
             credential: "lab ops".into(),
             unproven: true,
+            becomes_own: true,
         };
         let (pane, mut reply, cx) = open(cx, false, ask);
+        assert!(
+            cx.debug_bounds("cr-becomes-own").is_some(),
+            "the yes names it"
+        );
         wait(cx, 2_000);
         press(cx, "enter");
         unanswered(&pane, &mut reply, cx);
@@ -3789,6 +4004,89 @@ mod ui_tests {
         });
         cx.run_until_parked();
         (pane, reply, cx)
+    }
+
+    /// Issue #539: another session's login is named, and goes nowhere without its button.
+    #[gpui::test]
+    fn another_sessions_login_needs_its_button(cx: &mut TestAppContext) {
+        login_needs_its_button(cx, password);
+    }
+
+    /// The same with the system's ssh, whose card is another one.
+    #[gpui::test]
+    fn another_sessions_login_needs_its_button_with_the_systems_ssh(cx: &mut TestAppContext) {
+        login_needs_its_button(cx, || {
+            let Ask::Ssh(p) = password() else {
+                unreachable!("an SSH prompt")
+            };
+            Ask::SystemPassword { hop: p.hop }
+        });
+    }
+
+    fn login_needs_its_button(cx: &mut TestAppContext, ask: fn() -> Ask) {
+        fn card(
+            cx: &mut TestAppContext,
+            ask: fn() -> Ask,
+        ) -> (
+            Entity<AuthPane>,
+            oneshot::Receiver<Reply>,
+            &mut VisualTestContext,
+        ) {
+            let (pane, _old, cx) = open(cx, false, password());
+            let remember = RememberOffer::Offered {
+                label: "new".into(),
+                store: "keychain".into(),
+            };
+            let (card, reply) = Card::for_test(ask(), None, remember);
+            let login = myxterm_sshterm::LoginOffer {
+                label: "ops@db".into(),
+                from: "db 1".into(),
+                unproven: true,
+            };
+            pane.update(cx, |p, cx| {
+                p.active = None;
+                p.show(card.with_login(login), cx);
+                cx.notify();
+            });
+            cx.update(|window, cx| {
+                let target = pane.read(cx).focus_target(cx).expect("a card is up");
+                window.focus(&target, cx);
+            });
+            cx.run_until_parked();
+            (pane, reply, cx)
+        }
+        let (pane, mut reply, cx) = card(cx, ask);
+        assert!(cx.debug_bounds("login-unproven").is_some(), "VAULT-103");
+        click(cx, "login-use");
+        unanswered(&pane, &mut reply, cx);
+        wait(cx, 1_000);
+        click(cx, "login-use");
+        assert!(matches!(
+            reply.try_recv(),
+            Ok(Reply::UseOffered { always: false })
+        ));
+        // Enter in the field signs in with what was typed, never with the named login.
+        let (_pane, mut reply, cx) = card(cx, ask);
+        wait(cx, 1_000);
+        cx.simulate_input("typed");
+        press(cx, "enter");
+        assert!(matches!(
+            reply.try_recv(),
+            Ok(Reply::Answer(Answer::Secret(_)))
+        ));
+        // By keyboard: the field, the box, the login's button; ticked, the session gets the login.
+        let (_pane, mut reply, cx) = card(cx, ask);
+        wait(cx, 1_000);
+        cx.simulate_keystrokes("tab");
+        wait(cx, 1_000);
+        press(cx, "space");
+        cx.simulate_keystrokes("tab");
+        wait(cx, 1_000);
+        press(cx, "enter");
+        assert!(matches!(
+            reply.try_recv(),
+            Ok(Reply::UseOffered { always: true })
+        ));
     }
 
     /// OTP_STORE_R1 S2: the field has the keyboard, a click in the card's first moment does nothing, and Enter never

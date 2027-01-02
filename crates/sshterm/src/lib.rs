@@ -24,6 +24,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod agent_use;
 pub mod broker;
 pub mod files;
 pub mod files_only;
@@ -32,10 +33,12 @@ pub mod inside;
 pub mod manager;
 pub mod own_x;
 pub mod replaced;
+pub mod root_step;
 pub mod seen_keys;
 pub mod shell;
 #[cfg(unix)]
 pub mod sole;
+pub mod ssh_says;
 #[cfg(unix)]
 pub mod system;
 pub mod target;
@@ -43,8 +46,8 @@ pub mod tunnel;
 
 pub use broker::{
     Ask, Card, CodeOffer, Connected, CredentialPlan, Failure, HardStop, HopSummary, JumpCredential,
-    Note, NoteAction, NoteLevel, ProxyCredential, Refusal, RememberOffer, RememberSlot, Reply,
-    Request, SignIn, Step, UiBroker, Vault,
+    LoginOffer, Note, NoteAction, NoteLevel, OfferedLogin, ProxyCredential, Refusal, RememberOffer,
+    RememberSlot, Reply, Request, SignIn, Step, UiBroker, Vault,
 };
 pub use files::{EngineLink, NoRoot, SharedConnection};
 pub use files_only::stream_spec_files;

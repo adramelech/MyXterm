@@ -369,6 +369,7 @@ pub fn same_destination(a: &Identity, b: &Identity) -> bool {
         (Identity::Mosh { label: x, .. }, Identity::Mosh { label: y, .. }) => x == y,
         (Identity::Pod { place: x }, Identity::Pod { place: y }) => x == y,
         (Identity::Serial { port: x, .. }, Identity::Serial { port: y, .. }) => x == y,
+        (Identity::Rlogin(x), Identity::Rlogin(y)) => x.same_destination(y),
         (
             Identity::Telnet {
                 host: hx,
@@ -393,6 +394,17 @@ fn describe(id: &Identity) -> String {
         Identity::Mosh { label, .. } => format!("mosh {label}"),
         Identity::Pod { place } => place.name.clone(),
         Identity::Serial { port, .. } => port.clone(),
+        Identity::Rlogin(p) => {
+            let how = if p.is_command() { "rsh" } else { "rlogin" };
+            match &p.via {
+                Some(v) => format!(
+                    "{how} {} {}",
+                    p.place(),
+                    tr!(ctx = "identity strip", "via {jump}", jump = v.name)
+                ),
+                None => format!("{how} {}", p.place()),
+            }
+        }
         Identity::Telnet { host, port, via } => match via {
             Some(v) => format!(
                 "telnet {host}:{port} {}",
@@ -419,6 +431,8 @@ pub enum Relaunch {
         via: Option<Box<crate::telnet_via::Through>>,
     },
     Serial(Box<Entry>),
+    /// rlogin, rsh: opened from the saved session like the first time, so its switches are asked again (PROTO-101).
+    Rlogin(Box<crate::rlogin::Plan>),
     /// Built-in Mosh client (PROTO-112): a new sign-in and a new server on the host.
     Mosh {
         label: String,
@@ -446,9 +460,10 @@ impl Relaunch {
             },
             Relaunch::Serial(e) => Identity::Serial {
                 port: myxterm_serial::preferred_path(e.serial.port.trim()),
-                settings: e.serial.summary(),
+                settings: crate::backends::line_words(&e.serial),
                 break_len: crate::backends::break_duration(&e.serial),
             },
+            Relaunch::Rlogin(p) => Identity::Rlogin(p.clone()),
             Relaunch::Mosh { label, run } => Identity::Mosh {
                 label: label.clone(),
                 run: crate::mosh_tab::MoshRun::BuiltIn(run.clone()),
@@ -538,6 +553,12 @@ pub fn plan(
             term: myxterm_sessions::DEFAULT_TERM.to_string(),
             via: via.clone(),
         },
+        (Identity::Rlogin(_), Some(e)) if e.kind == Kind::Rlogin => {
+            Relaunch::Rlogin(Box::new(crate::rlogin::Plan::of(e, sessions)?))
+        }
+        (Identity::Rlogin(_), None) => {
+            return Err(tr!("this tab has no saved session to reopen").into());
+        }
         (Identity::Serial { .. }, Some(e)) if e.kind == Kind::Serial => {
             if e.serial.port.trim().is_empty() {
                 return Err(tr!("the saved session has no serial port any more").into());
@@ -571,7 +592,7 @@ pub type Planned = (Launch, Identity, Option<myxterm_sshterm::EngineLink>);
 
 /// Turns a plan into a launch for [`crate::terminal_view::TerminalView::restart`]. `size` is the pane's grid.
 pub fn launch(
-    relaunch: Relaunch,
+    mut relaunch: Relaunch,
     entry: Option<&Entry>,
     sessions: &[Entry],
     prod: bool,
@@ -581,6 +602,14 @@ pub fn launch(
     // Issue #327: only the built-in engine reconnects with nobody at the pane (Fable M9).
     if unattended && !matches!(relaunch, Relaunch::Engine { .. }) {
         return Err(tr!("only the built-in SSH engine reconnects by itself").into());
+    }
+    if let Relaunch::Pty {
+        cmd,
+        identity: Identity::Ssh(target),
+    } = &mut relaunch
+        && !target.is_builtin()
+    {
+        target.system_agent(prod, cmd)?;
     }
     Ok(match relaunch {
         #[cfg(unix)]
@@ -626,6 +655,11 @@ pub fn launch(
                 identity,
                 None,
             )
+        }
+        Relaunch::Rlogin(_) => {
+            let e = entry.ok_or_else(|| tr!("this tab has no saved session to reopen"))?;
+            let (spec, identity) = crate::rlogin::spec(e, sessions, size)?;
+            (Launch::Stream(spec), identity, None)
         }
         Relaunch::Engine { target } => {
             // A fresh connection seat; the workspace hands it to the pane's Files connection.

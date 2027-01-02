@@ -301,6 +301,49 @@ fn seen_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+fn a_sign_in_that_ends_behind_the_lock_asks_nothing() {
+    in_profile(&format!("{CHILD}locked_child"));
+}
+
+/// TRAIN_1_JOINS_R1, B3: the board was signing in when MyXterm was locked. The host is asked once somebody can see it again,
+/// over the same connection.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_sign_in_that_ends_behind_the_lock_asks_nothing"]
+fn locked_child(cx: &mut TestAppContext) {
+    use super::super::app_lock::tests::lock_as_if_asked;
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 2);
+    let (up, late) = (host(cx), host(cx));
+    let v = watching(
+        &ws,
+        &[
+            ("imported-000", Fake::Host(up.clone())),
+            (
+                "imported-001",
+                Fake::Late(late.clone(), Duration::from_secs(20)),
+            ),
+        ],
+        cx,
+    );
+    pass(3, cx);
+    assert!(up.asked().starts_with("(csmd"));
+    lock_as_if_asked(&ws, true, cx);
+    pass(12, cx);
+    up.asked();
+    pass(60, cx);
+    assert_eq!(late.asked(), "", "signed in, and not asked");
+    assert!(!up.asked().contains('s'));
+    assert!(v.read_with(cx, |v, _| v.rows.iter().all(|r| r.up.is_some())));
+    assert_eq!(tries(&v, cx).len(), 2);
+
+    lock_as_if_asked(&ws, false, cx);
+    pass(3, cx);
+    assert!(late.asked().starts_with("(csmd"));
+    assert!(up.asked().contains('s'));
+    assert!(tries(&v, cx).is_empty(), "no second sign-in");
+}
+
+#[test]
 fn the_board_leaves_alone_what_says_no() {
     in_profile(&format!("{CHILD}quiet_child"));
 }

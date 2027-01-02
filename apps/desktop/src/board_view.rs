@@ -539,6 +539,8 @@ pub(super) enum Fake {
     Fails(Fault),
     /// It is signed in to with this saved login; whether that is right.
     Login(&'static str, Option<Arc<crate::monitor::tests::Host>>),
+    /// Its sign-in ends after this long.
+    Late(Arc<crate::monitor::tests::Host>, Duration),
     /// It never answers.
     Hangs,
 }
@@ -857,11 +859,16 @@ impl Board {
         let opening = {
             self.tries.push(entry.name.clone());
             let fake = self.fakes.get(&entry.name).cloned();
+            let exec = cx.background_executor().clone();
             async move {
                 match fake {
                     Some(Fake::Host(h)) => Ok(tests::linked(h)),
                     Some(Fake::Login(login, right)) => tests::log_in(login, right).await,
                     Some(Fake::Fails(fault)) => Err(Why::new(fault, "made up")),
+                    Some(Fake::Late(h, after)) => {
+                        exec.timer(after).await;
+                        Ok(tests::linked(h))
+                    }
                     Some(Fake::Hangs) => std::future::pending().await,
                     None => sign_in(entry, log, late).await,
                 }

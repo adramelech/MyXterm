@@ -1045,7 +1045,7 @@ impl Workspace {
             }
             "c" | "t" => {
                 self.menu = None;
-                self.open_entry(&e, key == "t", window, cx);
+                self.open_entry_by_hand(&e, key == "t", window, cx);
             }
             "e" => {
                 self.menu = None;
@@ -4846,8 +4846,11 @@ impl Workspace {
 
     /// Closes "Change icon…" and gives the keyboard back to the tree, on the row it was opened from.
     pub(super) fn close_icon_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.tree.icon_pick.take().is_some() {
-            window.focus(&self.tree.focus, cx);
+        if let Some(p) = self.tree.icon_pick.take() {
+            // Not after a click into a terminal, which closed it.
+            if p.picker.read(cx).has_focus(window, cx) || self.keyboard_is_free(window, cx) {
+                window.focus(&self.tree.focus, cx);
+            }
             cx.notify();
         }
     }

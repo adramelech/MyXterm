@@ -63,6 +63,22 @@ fn lock(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
+/// For the tests of what goes on behind the lock.
+pub(in super::super) fn lock_as_if_asked(
+    ws: &Entity<Workspace>,
+    on: bool,
+    cx: &mut VisualTestContext,
+) {
+    if on {
+        system(ws, Ok(Way::MacOwner), cx);
+        ws.update(cx, |ws, cx| ws.lock_with(Why::Hand, cx));
+    } else {
+        cx.simulate_keystrokes("enter");
+    }
+    cx.run_until_parked();
+    assert_eq!(is_locked(ws, cx), on);
+}
+
 fn is_locked(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> bool {
     let core = ws.read_with(cx, |ws, _| ws.is_locked());
     assert_eq!(core, locked(), "the flag for the others says the same");
@@ -758,4 +774,51 @@ fn desktop_child(cx: &mut TestAppContext) {
     assert!(keyboard(true, cx));
     ws.update(cx, |ws, cx| ws.lock_with(Why::Hand, cx));
     assert!(!keyboard(false, cx));
+}
+
+#[test]
+fn a_vnc_desktop_gives_the_keyboard_back_at_the_lock() {
+    in_profile(&format!("{CHILD}vnc_child"));
+}
+
+/// The same for VNC (TRAIN_1_JOINS_R1, B2): a key held while it locks doesn't stay down over there.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_vnc_desktop_gives_the_keyboard_back_at_the_lock"]
+fn vnc_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    system(&ws, Ok(Way::MacOwner), cx);
+    let entry = Entry {
+        id: "s-lab".into(),
+        name: "lab".into(),
+        kind: Kind::Vnc,
+        host: "192.0.2.10".into(),
+        ..Default::default()
+    };
+    let vnc = ws.update_in(cx, |ws, w, cx| {
+        let no_engine: crate::vnc_view::FakeDial = std::rc::Rc::new(|_| None);
+        let file = |n: &str| myxterm_paths::config_dir().expect("profile").join(n);
+        let vnc = cx.new(|cx| {
+            crate::vnc_view::VncView::new_for_test(
+                &entry,
+                no_engine,
+                file("vnc_security.txt"),
+                file("cert_pins.txt"),
+                w,
+                cx,
+            )
+        });
+        let at = ws.push_tab(MAIN_STRIP, Tab::Vnc(vnc.clone()));
+        ws.activate(at, w, cx);
+        vnc
+    });
+    cx.run_until_parked();
+    let keyboard = |take: bool, cx: &mut VisualTestContext| {
+        vnc.update_in(cx, |v, w, cx| v.has_keyboard_for_test(take, w, cx))
+    };
+    assert!(keyboard(true, cx));
+    vnc.update(cx, |v, _| v.sent_for_test.clear());
+    ws.update(cx, |ws, cx| ws.lock_with(Why::Hand, cx));
+    assert!(!keyboard(false, cx));
+    let sent = vnc.read_with(cx, |v, _| v.sent_for_test.clone());
+    assert!(sent.iter().any(|c| c.contains("ReleaseAll")), "{sent:?}");
 }

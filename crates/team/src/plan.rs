@@ -314,11 +314,14 @@ fn powers(from: &Entry, to: &mut Entry) {
     }
     b.proxy_command.clone_from(&a.proxy_command);
     b.agent_forwarding = a.agent_forwarding;
+    b.agent_forwarding_use = a.agent_forwarding_use;
+    b.agent_forwarding_keys.clone_from(&a.agent_forwarding_keys);
     (b.x11, b.x11_trusted, b.x11_own) = (a.x11, a.x11_trusted, a.x11_own);
     b.remote_command.clone_from(&a.remote_command);
     b.legacy = a.legacy;
     b.forwards.clone_from(&a.forwards);
     b.env.clone_from(&a.env);
+    b.root_password.clone_from(&a.root_password);
     // The path names a program that runs there; the ports are those of the host before.
     to.mosh.server.clone_from(&from.mosh.server);
     to.mosh.ports.clone_from(&from.mosh.ports);

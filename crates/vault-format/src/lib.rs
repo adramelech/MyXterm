@@ -67,7 +67,8 @@ const V1_FIXED_LEN: usize = 54;
 const PASSWORD_SLOT_LEN: usize = 114;
 const DEVICE_SLOT_LEN: usize = 89;
 const SLOT_AAD_PREFIX_LEN: usize = 43;
-const NONCE_LEN: usize = 24;
+/// Bytes of an XChaCha20 nonce ([`write_id`]).
+pub const NONCE_LEN: usize = 24;
 const TAG_LEN: usize = 16;
 const WRAPPED_LEN: usize = 48;
 const LEN_PREFIX: usize = 4;
@@ -609,6 +610,12 @@ pub fn create(
 /// Header facts without a key. Runs every structural check that [`open`] runs before the KDF.
 pub fn peek(bytes: &[u8]) -> Result<Info, Error> {
     parse(bytes, &Limits::default()).map(|p| p.header.info())
+}
+
+/// Tells two files apart that have the same generation: the random nonce of the payload, fresh on every write. Not secret,
+/// and as unauthenticated as [`peek`] until the file was read with its key.
+pub fn write_id(bytes: &[u8]) -> Result<[u8; NONCE_LEN], Error> {
+    parse(bytes, &Limits::default()).map(|p| p.nonce)
 }
 
 /// Open with the master password and the format's default limits. See [`open_with_limits`].

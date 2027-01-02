@@ -34,6 +34,9 @@ use std::ops::Range;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+#[path = "editor_drafts.rs"]
+mod drafting;
+
 const ROW_H: f32 = 19.0;
 /// Free room beside the numbers, on both sides.
 const PAD: f32 = 10.0;
@@ -353,8 +356,9 @@ pub(crate) struct EditorView {
     focus: FocusHandle,
     buttons: FocusHandle,
     dragging: bool,
+    drafting: drafting::Drafting,
     _subs: Vec<gpui::Subscription>,
-    _ends: Option<[gpui::Subscription; 2]>,
+    _ends: Option<([gpui::Subscription; 2], [gpui::Subscription; 3])>,
 }
 
 impl Focusable for EditorView {
@@ -443,10 +447,11 @@ impl EditorView {
             focus: cx.focus_handle(),
             buttons: cx.focus_handle(),
             dragging: false,
+            drafting: Default::default(),
             _subs: vec![cx.on_release(|v, cx| v.stop(cx))],
             _ends: None,
         };
-        v._ends = Some(crate::before_end::watch(cx));
+        v._ends = Some((crate::before_end::watch(cx), drafting::watch(cx)));
         v.set_place(place, cx);
         v.read(cx);
         v
@@ -821,6 +826,7 @@ impl EditorView {
         self.guessed = m.buffer.encoding() == Encoding::western();
         self.wrong = m.buffer.wrong_byte();
         self._behind = None;
+        self.drafting.older = false;
         self.widest = m.widest;
         self.colours = m.colours;
         self.state = State::Open(Box::new(m.buffer));
@@ -1086,6 +1092,7 @@ impl EditorView {
         {
             b.saved(text);
         }
+        self.draft_old_gone(cx);
         self.saved = Some(check);
         cx.notify();
     }
@@ -1749,7 +1756,7 @@ impl EditorView {
         {
             self.answer_armed = None;
             self.offer_utf8 = false;
-        } else {
+        } else if !self.draft_not_now() {
             self.find = None;
         }
         window.focus(&self.focus, cx);
@@ -2331,6 +2338,21 @@ impl EditorView {
                             .on_click(turn(|_| Which::Near(u64::MAX), true)),
                     )
                 })
+                .when_some(self.draft_says(cx), |d, (label, why, turns)| {
+                    d.child(
+                        flat("editor-draft", label)
+                            .tooltip(tip(why, &[]))
+                            .on_click(cx.listener(move |v, _, w, cx| {
+                                w.focus(&v.focus, cx);
+                                if turns {
+                                    v.draft_turn(cx);
+                                } else {
+                                    v.say(why.into(), Note::Said);
+                                    cx.notify();
+                                }
+                            })),
+                    )
+                })
                 .child(
                     flat("editor-encoding", encoding)
                         .tooltip(tip(tr!("Read the file in another encoding"), &[]))
@@ -2708,6 +2730,13 @@ impl EditorView {
                                 )),
                             ),
                     )
+                    .into_any_element(),
+            );
+        } else if let Some(lines) = self.draft_lines() {
+            out.push(
+                card(lines, color::WARN)
+                    .debug_selector(|| "editor-draft-card".into())
+                    .child(row().children(self.draft_buttons(button, cx)))
                     .into_any_element(),
             );
         }

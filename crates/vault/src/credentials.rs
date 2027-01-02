@@ -64,6 +64,10 @@ pub struct Credential {
     /// choice, never by default. Without it the secret is released only over an encrypted, authenticated channel.
     /// Even with it: only to a host named in `hosts` (never an any-host credential) and never to a PROD session.
     pub allow_unencrypted: bool,
+    /// "May be typed into a terminal" (AUTO-107): set only by an explicit choice. Without it the password is never written
+    /// into a shell session, where whoever controls the account can read it. Even with it: only to a host named in
+    /// `hosts`, and only after a person pressed the button. The flag is in the keychain record alone.
+    pub in_band: bool,
 }
 
 impl Credential {
@@ -78,6 +82,7 @@ impl Credential {
             require_presence: false,
             source: None,
             allow_unencrypted: false,
+            in_band: false,
         }
     }
 
@@ -136,6 +141,12 @@ impl Credential {
         if self.allow_unencrypted && !self.hosts.iter().any(|h| !h.contains('*')) {
             return Err(Error::Invalid(
                 "a credential that may be sent unencrypted needs at least one exact allowed host (no \"any host\", no wildcard-only list)".into(),
+            ));
+        }
+        let kept_here = self.kind == Kind::Password && self.source.is_none();
+        if self.in_band && !(kept_here && self.hosts.iter().any(|h| !h.contains('*'))) {
+            return Err(Error::Invalid(
+                "only a password kept in MyXterm, with at least one exact allowed host, may be typed into a terminal".into(),
             ));
         }
         Ok(())
@@ -221,6 +232,10 @@ pub struct Destination<'a> {
     /// Who signs in, where the login's own user name must be the same: a password is one account's, and the wrong
     /// one costs that account a failed sign-in. `None`: the caller compares [`Release::username`] itself.
     pub user: Option<&'a str>,
+    /// Typed into a terminal, where the server's own programs read it (AUTO-107), and not part of the sign-in protocol.
+    /// Only a credential with "may be typed into a terminal" is released, with `confirmed` and `user`, over an encrypted
+    /// channel, to a host that it names exactly.
+    pub in_band: bool,
 }
 
 /// A [`Destination`] kept for the whole of a release: every rule runs again, on all of it, after the fetch.
@@ -232,6 +247,7 @@ struct Place {
     exact_scope: bool,
     confirmed: bool,
     user: Option<String>,
+    in_band: bool,
     /// A person asked for it again after a server refused it: the mark doesn't stop this one release.
     again: bool,
 }
@@ -246,6 +262,7 @@ impl Place {
             exact_scope,
             confirmed,
             user,
+            in_band,
         } = *to;
         Place {
             host: host.to_string(),
@@ -254,6 +271,7 @@ impl Place {
             exact_scope,
             confirmed,
             user: user.map(str::to_string),
+            in_band,
             again: false,
         }
     }
@@ -266,6 +284,7 @@ impl Place {
             exact_scope: self.exact_scope,
             confirmed: self.confirmed,
             user: self.user.as_deref(),
+            in_band: self.in_band,
         }
     }
 }
@@ -298,6 +317,7 @@ impl<'a> Destination<'a> {
             prod: false,
             exact_scope: false,
             confirmed: false,
+            in_band: false,
         }
     }
 }
@@ -498,13 +518,15 @@ pub fn host_matches(pattern: &str, host: &str) -> bool {
 /// With a source, the secret length is 0.
 ///
 /// Version 3 (`"MXK" 0x03`, only written for credentials with a flag set) is version 2 plus `flags u8` right after
-/// the source byte(s): bit 0 = "may be sent unencrypted". Other bits must be 0. Older versions read as flags 0.
+/// the source byte(s): bit 0 = "may be sent unencrypted", bit 1 = "may be typed into a terminal". Other bits must be 0:
+/// a version that doesn't know a flag refuses the record and can't ignore it. Older records read as flags 0.
 struct Record {
     kind: Kind,
     username: Option<String>,
     hosts: Vec<String>,
     source: Option<ExternalRef>,
     allow_unencrypted: bool,
+    in_band: bool,
     secret: Secret,
 }
 
@@ -512,6 +534,7 @@ const RECORD_MAGIC: &[u8; 4] = b"MXK\x01";
 const RECORD_MAGIC_V2: &[u8; 4] = b"MXK\x02";
 const RECORD_MAGIC_V3: &[u8; 4] = b"MXK\x03";
 const FLAG_UNENCRYPTED: u8 = 0x01;
+const FLAG_IN_BAND: u8 = 0x02;
 
 pub(crate) fn push_text(out: &mut Vec<u8>, s: &str) {
     out.extend_from_slice(&(s.len() as u16).to_be_bytes());
@@ -523,11 +546,9 @@ impl Record {
         let mut out = Zeroizing::new(Vec::with_capacity(
             64 + self.secret.len() + self.hosts.iter().map(|h| h.len() + 2).sum::<usize>(),
         ));
-        let flags = if self.allow_unencrypted {
-            FLAG_UNENCRYPTED
-        } else {
-            0
-        };
+        let flag = |on: bool, bit: u8| if on { bit } else { 0 };
+        let flags =
+            flag(self.allow_unencrypted, FLAG_UNENCRYPTED) | flag(self.in_band, FLAG_IN_BAND);
         let v2_layout = flags != 0 || self.source.is_some();
         out.extend_from_slice(if flags != 0 {
             RECORD_MAGIC_V3
@@ -657,13 +678,13 @@ impl Record {
         } else {
             None
         };
-        let allow_unencrypted = if v3 {
+        let flags = if v3 {
             match r.u8().ok_or_else(|| bad("short"))? {
-                FLAG_UNENCRYPTED => true,
+                f if f != 0 && f & !(FLAG_UNENCRYPTED | FLAG_IN_BAND) == 0 => f,
                 _ => return Err(bad("flags")),
             }
         } else {
-            false
+            0
         };
         let len = r.u32().ok_or_else(|| bad("short"))? as usize;
         let len_ok = if source.is_some() {
@@ -683,7 +704,8 @@ impl Record {
             username,
             hosts,
             source,
-            allow_unencrypted,
+            allow_unencrypted: flags & FLAG_UNENCRYPTED != 0,
+            in_band: flags & FLAG_IN_BAND != 0,
             secret,
         };
         // The record is authoritative, so it gets the same validation as user input (source: syntax only).
@@ -693,6 +715,7 @@ impl Record {
         probe.hosts = rec.hosts.clone();
         probe.source = rec.source.clone();
         probe.allow_unencrypted = rec.allow_unencrypted;
+        probe.in_band = rec.in_band;
         probe.validate().map_err(|_| bad("invalid scope"))?;
         Ok(rec)
     }
@@ -953,6 +976,7 @@ impl<S: SecretStore> CredentialStore<S> {
             require_presence: e.require_presence,
             source: rec.source,
             allow_unencrypted: rec.allow_unencrypted,
+            in_band: rec.in_band,
         })
     }
 
@@ -1149,6 +1173,17 @@ impl<S: SecretStore> CredentialStore<S> {
                 id: id.to_string(),
                 prod: to.prod,
             });
+        }
+        if to.in_band {
+            // `sudo` asks for the login's password, so the record has to say whose it is; root's may be without a name.
+            let named = match (to.user, rec.username.as_deref()) {
+                (Some("root"), None) => true,
+                (Some(want), Some(of)) => want == of,
+                _ => false,
+            };
+            if !(rec.in_band && to.confirmed && to.encrypted && exact && named) {
+                return Err(Error::NotIntoTerminal(id.to_string()));
+            }
         }
         if to.exact_scope && !exact {
             return Err(Error::ScopeNotExact {
@@ -1356,6 +1391,7 @@ impl<S: SecretStore> CredentialStore<S> {
             hosts: credential.hosts.clone(),
             source: credential.source.clone(),
             allow_unencrypted: credential.allow_unencrypted,
+            in_band: credential.in_band,
             secret,
         };
         self.secrets.set(&id, &rec.encode_checked()?)?;
@@ -1452,6 +1488,8 @@ impl<S: SecretStore> CredentialStore<S> {
                 hosts: c.hosts.clone(),
                 source: None,
                 allow_unencrypted: c.allow_unencrypted,
+                // Not a choice that a file may bring.
+                in_band: false,
                 secret: Secret::from_slice(secret.expose()),
             }
             .encode_checked()?;
@@ -1591,6 +1629,7 @@ impl<S: SecretStore> CredentialStore<S> {
             hosts: credential.hosts.clone(),
             source: credential.source.clone(),
             allow_unencrypted: credential.allow_unencrypted,
+            in_band: credential.in_band,
             secret,
         };
         self.secrets.set(id, &new_rec.encode_checked()?)?;
@@ -3370,5 +3409,120 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    /// ROOT_PASSWORD_R1 M9: a password goes into a terminal only with its own flag, after a press, to a host it names,
+    /// for the user it is for.
+    #[test]
+    fn a_password_is_typed_into_a_terminal_only_with_every_condition() {
+        let good = Destination {
+            in_band: true,
+            confirmed: true,
+            user: Some("root"),
+            ..Destination::legacy("db1.lab.example")
+        };
+        let made = |change: &dyn Fn(&mut Credential)| {
+            let dir = tempfile::tempdir().expect("dir");
+            let mut s = CredentialStore::load(dir.path().join("c.toml"), MemoryStore::new())
+                .expect("store");
+            let mut c = Credential::new("root of db1", Kind::Password);
+            c.hosts = vec!["db1.lab.example".into(), "db*".into()];
+            c.in_band = true;
+            change(&mut c);
+            let id = s.add(c, &Secret::from_slice(b"r00t")).expect("add");
+            (s, id, dir)
+        };
+        let released = |change: &dyn Fn(&mut Credential), to: &Destination<'_>| {
+            let (s, id, _dir) = made(change);
+            match s.release_to(&id, to) {
+                Ok(r) => r.secret.expose() == b"r00t",
+                Err(Error::NotIntoTerminal(_) | Error::OtherUser { .. }) => false,
+                Err(e) => panic!("{e}"),
+            }
+        };
+        assert!(released(&|_| (), &good));
+        assert!(released(&|c| c.username = Some("root".into()), &good));
+        let ops = Destination {
+            user: Some("ops"),
+            ..good
+        };
+        assert!(released(&|c| c.username = Some("ops".into()), &ops));
+        assert!(!released(&|_| (), &ops), "sudo: it has to say whose it is");
+        assert!(!released(&|c| c.username = Some("ops".into()), &good));
+        assert!(!released(&|c| c.in_band = false, &good));
+        for (what, to) in [
+            (
+                "no press",
+                Destination {
+                    confirmed: false,
+                    ..good
+                },
+            ),
+            ("no name", Destination { user: None, ..good }),
+            (
+                "in the clear",
+                Destination {
+                    encrypted: false,
+                    ..good
+                },
+            ),
+            (
+                "a wildcard",
+                Destination {
+                    host: "db2.lab.example",
+                    ..good
+                },
+            ),
+        ] {
+            let either = |c: &mut Credential| c.allow_unencrypted = what == "in the clear";
+            let (s, id, _dir) = made(&either);
+            assert!(s.release_to(&id, &to).is_err(), "{what}");
+        }
+        // The flag changes nothing for a sign-in, and stays when the password is changed.
+        let (mut s, id, _dir) = made(&|_| ());
+        assert!(s.release_for_host(&id, "db1.lab.example").is_ok());
+        s.rotate(&id, &Secret::from_slice(b"new")).expect("rotate");
+        assert!(s.details(&id).expect("details").in_band);
+        // Never by an import, and not without a host by name.
+        let mut c = Credential::new("x", Kind::Password);
+        c.hosts = vec!["db1".into()];
+        c.in_band = true;
+        let (ids, _) =
+            (s.add_import("batch", &[(c.clone(), Secret::from_slice(b"x"))])).expect("in");
+        assert!(!s.details(&ids[0]).expect("details").in_band);
+        for bad in [vec![], vec!["*".to_string()], vec!["db*".to_string()]] {
+            c.hosts = bad;
+            assert!(s.add(c.clone(), &Secret::from_slice(b"x")).is_err());
+        }
+    }
+
+    /// A version that knows bit 0 alone refuses the record, and this one refuses a bit it doesn't know.
+    #[test]
+    fn the_terminal_flag_is_bit_one_of_the_record() {
+        for (unencrypted, in_band, byte) in [(true, false, 1), (false, true, 2), (true, true, 3)] {
+            let rec = Record {
+                kind: Kind::Password,
+                username: None,
+                hosts: vec!["db1".into()],
+                source: None,
+                allow_unencrypted: unencrypted,
+                in_band,
+                secret: Secret::from_slice(b"xy"),
+            };
+            let blob = rec.encode();
+            let at = blob.len() - 4 - 2 - 1;
+            assert_eq!(
+                (&blob.expose()[..4], blob.expose()[at]),
+                (&RECORD_MAGIC_V3[..], byte)
+            );
+            let back = Record::decode("x", &blob).expect("decode");
+            assert_eq!(
+                (back.allow_unencrypted, back.in_band),
+                (unencrypted, in_band)
+            );
+            let mut more = blob.expose().to_vec();
+            more[at] = 4 | byte;
+            assert!(Record::decode("x", &Secret::from_slice(&more)).is_err());
+        }
     }
 }

@@ -288,6 +288,7 @@ impl myxterm_runon::Secrets for RunSecrets {
             prod,
             exact_scope: false,
             confirmed: false,
+            in_band: false,
         };
         let rel = crate::ssh_tab::release_to(credential, &Default::default(), &to).ok()?;
         // Once the store has answered: that can take as long as its own question to the user.
@@ -386,11 +387,17 @@ mod tests {
         e.web.url = "https://192.0.2.30/".into();
         assert!(matches!(run(&e, &agent(), None), Err(Exclusion::NotSsh(_))));
         let mut e = entry("a");
-        e.ssh.agent_forwarding = true;
-        assert!(
-            matches!(run(&e, &agent(), None), Err(Exclusion::Invalid(_))),
-            "forwarding is never used"
-        );
+        (e.ssh.agent_forwarding, e.ssh.agent_forwarding_use) =
+            (true, Some(myxterm_sessions::AgentUse::Always));
+        // SSH-017: such a session takes part, and nothing is forwarded (`only_a_shell_forwards_the_agent`).
+        if crate::edition::STORE {
+            assert!(matches!(
+                run(&e, &agent(), None),
+                Err(Exclusion::Invalid(_))
+            ));
+        } else {
+            assert!(run(&e, &agent(), None).is_ok());
+        }
         // Issue #465: nobody can be asked who signs in on many hosts.
         let mut e = entry("a");
         e.ssh.ask_sign_in = true;

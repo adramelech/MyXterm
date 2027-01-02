@@ -1,0 +1,32 @@
+# cargo-fuzz target for what a server says to a forwarded SSH agent (SSH-017). Its own workspace (the `[workspace]` table
+# below), so normal builds, tests and `cargo deny` never see libfuzzer-sys. Seeds (committed): `seeds/`. Working corpora
+# go to `corpus/<target>` (git-ignored).
+#
+# Short run on the stable toolchain, no sanitizer (from the repository root):
+#   scripts/ci/fuzz-smoke.sh crates/ssh/fuzz 30
+[package]
+name = "myxterm-ssh-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+myxterm-ssh = { path = ".." }
+
+[[bin]]
+name = "agent"
+path = "fuzz_targets/agent.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+
+# As in the root workspace: crates/ssh is written for the vendored copy.
+[patch.crates-io]
+russh = { path = "../../../third_party/russh" }

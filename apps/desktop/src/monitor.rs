@@ -187,13 +187,15 @@ impl Monitor {
         }
     }
 
-    /// Sends the command. Also Retry.
+    /// Sends the command. Also Retry. A sign-in that ends while MyXterm is locked waits here for the first draw after it: behind
+    /// the lock no host is asked (APP-110).
     pub(crate) fn start(&mut self, cx: &mut Context<Self>) {
         // At most a round's few updates are ever in it: without a draw there is no next round.
         let (tx, mut rx) = futures::channel::mpsc::unbounded();
         self.phase = Phase::Starting;
         (self.shot, self.fresh) = (None, false);
-        self.look.0.seen.store(true, Ordering::Release);
+        let seen = !crate::workspace::app_lock::locked();
+        self.look.0.seen.store(seen, Ordering::Release);
         let (exec, link, shared, hangs) = (
             cx.background_executor().clone(),
             self.link.clone(),
@@ -204,6 +206,7 @@ impl Monitor {
             let say = |u| {
                 let _ = tx.unbounded_send(u);
             };
+            shared.seen().await;
             let why = watch(&exec, &*link, &shared, &hangs, &say).await;
             say(Update::Phase(Phase::Stopped(why)));
         });

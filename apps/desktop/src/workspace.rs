@@ -63,8 +63,11 @@ pub(crate) mod agents_ws;
 pub(crate) mod app_lock;
 #[path = "backup_page.rs"]
 mod backup_page;
+pub(crate) use backup_page::when;
 #[path = "command_bar.rs"]
 mod command_bar;
+#[path = "drafts_ws.rs"]
+mod drafts_ws;
 #[path = "drop_terminal.rs"]
 mod drop_terminal;
 #[path = "edit_guard.rs"]
@@ -134,10 +137,11 @@ mod sidebar_snippets;
 mod sidebar_tree;
 #[path = "tray_view.rs"]
 pub(crate) mod tray_view;
-use crate::help_view::HelpAt;
+use crate::help_view::{HelpAt, POWERSHELL_PAGE};
 pub(crate) use sidebar_tree::folders_n;
 #[path = "snippet_bar.rs"]
 mod snippet_bar;
+pub(crate) use snippet_bar::{Enter, enter_lock, only_at_prompt};
 #[path = "status_monitor.rs"]
 mod status_monitor;
 pub(crate) use drop_terminal::{SETTING as DROP_SETTING, SWITCH as DROP_SWITCH};
@@ -831,6 +835,7 @@ impl Tab {
                 Identity::Ssh(_) => kind_icon(Kind::Ssh),
                 Identity::Serial { .. } => kind_icon(Kind::Serial),
                 Identity::Telnet { .. } => kind_icon(Kind::Telnet),
+                Identity::Rlogin(_) => kind_icon(Kind::Rlogin),
                 Identity::Mosh { .. } => kind_icon(Kind::Mosh),
             },
         }
@@ -954,6 +959,7 @@ pub(crate) enum ImportSource {
     Electerm,
     Rdp,
     RdcMan,
+    Rdm,
 }
 
 impl ImportSource {
@@ -974,6 +980,7 @@ impl ImportSource {
             ImportSource::Electerm => "electerm",
             ImportSource::Rdp => tr!("Remote Desktop files"),
             ImportSource::RdcMan => "RDCMan", // l10n: not-ui product name
+            ImportSource::Rdm => "Remote Desktop Manager", // l10n: not-ui product name
         }
     }
 }
@@ -1244,12 +1251,20 @@ pub struct Workspace {
     home_recent: usize,
     connect_restored: bool,
     tab_history: bool,
+    /// EDIT-103, as saved; `crate::drafts` has what is in use.
+    editor_drafts: crate::drafts::Keep,
+    /// "Delete" was pressed once on this draft.
+    drafts_armed: Option<myxterm_drafts::Id>,
+    /// "Delete all" was pressed once.
+    drafts_all_armed: bool,
     /// TERM-101: the drop-down terminal, its settings and its key.
     drop: drop_terminal::DropTerminal,
     tray: tray_view::Tray,
     open_many_cold: bool,
     /// Settings > Hosts > "One-click SOCKS proxy on PROD" (issue #335): ask twice (true) or off.
     pub(super) prod_socks_proxy: bool,
+    /// Settings > Hosts > "Allow rlogin and rsh" (PROTO-101); change it with `set_rlogin_rsh`.
+    pub(super) rlogin_rsh: bool,
     /// Settings → Workspaces → "Reconnect lost sessions automatically" (issue #327). Off by default; a policy can only
     /// keep it off.
     auto_reconnect: bool,
@@ -1271,6 +1286,8 @@ pub struct Workspace {
     strips: Vec<strips::Strip>,
     /// A warning or error (stays until dismissed). Confirmations go to `info` and become toasts.
     banner: Option<String>,
+    /// The session the user has just opened himself, and when ([`Self::open_entry_by_hand`]).
+    by_hand: Option<(String, std::time::Instant)>,
     /// The banners the notification center already has.
     banners_kept: [Option<String>; 2],
     sheet: Option<notices::OpenSheet>,
@@ -1316,7 +1333,7 @@ pub struct Workspace {
     history: sidebar_history::HistoryPanel,
     /// Its other half: the load of the host in front (MON-001).
     monitor: sidebar_monitor::MonitorPanel,
-    /// "tmux sessions…" while it is open (SSH-108).
+    /// "tmux sessions…" or "GNU Screen sessions…" while it is open (SSH-108, TERM-149).
     tmux_pick: Option<tmux_view::TmuxPick>,
     /// The tmux sessions open as tabs (TERM-113).
     tmux: Vec<tmux_tabs::Group>,
@@ -1537,7 +1554,8 @@ pub(crate) fn kind_icon(k: Kind) -> &'static str {
     match k {
         Kind::Ssh => "kind-ssh",
         Kind::Mosh => "kind-mosh",
-        Kind::Telnet => "kind-telnet",
+        // The same family; which one it is, is said in words.
+        Kind::Telnet | Kind::Rlogin => "kind-telnet",
         Kind::Local => "kind-local",
         Kind::Serial => "kind-serial",
         Kind::Rdp => "kind-rdp",
@@ -1571,6 +1589,7 @@ pub(crate) fn credential_usage_of<'a>(
 pub(crate) fn kind_note(k: Kind) -> Option<&'static str> {
     match k {
         Kind::Telnet => Some(tr!("Telnet · not encrypted")),
+        Kind::Rlogin => Some(tr!("rlogin/rsh · not encrypted")),
         // Per session, not per kind: an `http://` web session's row says so ([`web_cleartext_note`]), and a plain FTP
         // session's too.
         Kind::Ssh
@@ -1654,7 +1673,7 @@ fn moved_from(e: &Entry, target: &SshTarget) -> bool {
 }
 
 /// Whether saved session `e` still leads to where the open tab of `target` is.
-fn still_leads_to(e: &Entry, target: &SshTarget) -> bool {
+pub(crate) fn still_leads_to(e: &Entry, target: &SshTarget) -> bool {
     // A session without a user name takes its login's (`target_of`), else this computer's.
     if e.user.is_none() && !login_names_user(e) {
         let named = Entry {
@@ -1734,6 +1753,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             team: false,
             files: None,
             apart: None,
+            root: None,
         })
     })
 }
@@ -1764,6 +1784,7 @@ impl Workspace {
         crate::downloads::set_click_shows(settings.files_click_shows);
         crate::downloads::set_keep_dates(settings.download_keep_dates);
         crate::downloads::set_one_stream(settings.files_one_stream);
+        crate::drafts::start(settings.editor_drafts, cx);
         let (store, banner) = match myxterm_sessions::data_dir()
             .map(|d| Store::load(d.join("sessions.toml")))
         {
@@ -1974,10 +1995,14 @@ impl Workspace {
             restore_last: settings.restore_last_session,
             connect_restored: settings.connect_restored,
             tab_history: settings.tab_history,
+            editor_drafts: settings.editor_drafts,
+            drafts_armed: None,
+            drafts_all_armed: false,
             drop: drop_terminal::DropTerminal::new(&settings),
             tray: tray_view::Tray::new(settings.tray_icon),
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
+            rlogin_rsh: settings.rlogin_rsh_allowed,
             auto_reconnect: settings.auto_reconnect,
             ask_quick_user: settings.ask_quick_user,
             new_session_login: settings.new_session_login.clone(),
@@ -1999,6 +2024,7 @@ impl Workspace {
             main_sheet_open: false,
             history_win: strips::WinId::MAIN,
             banner,
+            by_hand: None,
             viewer_banner: None,
             data_notice: match (settings_notice, crate::keybinds::take_notice()) {
                 (Some(a), Some(b)) => Some(format!("{a} {b}")),
@@ -2094,6 +2120,7 @@ impl Workspace {
             },
             prod_right_paste: {
                 settings_page::apply_prod_right_paste(settings.prod_right_paste);
+                crate::rlogin::set_switch(settings.rlogin_rsh_allowed);
                 settings.prod_right_paste
             },
             prod_right_paste_ask: None,
@@ -2264,6 +2291,7 @@ impl Workspace {
         // from (two integers and a pointer); only a change there walks the panes.
         // Issue #342 (M1, R4): what used to run while drawing runs after every change instead.
         let sub = cx.observe_self(|ws, cx| ws.after_change(cx));
+        (ws._subs).push(cx.observe_global::<crate::drafts::Drafts>(|_, cx| cx.notify()));
         ws._subs.push(sub);
         // An update notice from this start: warnings stay as a banner, "Updated to …" is a toast.
         if let Some(n) = ws.upd.notice.take() {
@@ -2646,7 +2674,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let new = shift || self.doubles(entry, cx);
-        self.open_entry(entry, new, window, cx);
+        self.open_entry_by_hand(entry, new, window, cx);
     }
 
     /// The tab (and pane) a single click on session `id` goes to: a live pane before an ended one, then the most
@@ -2845,7 +2873,7 @@ impl Workspace {
                 }
                 let identity = Identity::Serial {
                     port: myxterm_serial::preferred_path(entry.serial.port.trim()),
-                    settings: entry.serial.summary(),
+                    settings: crate::backends::line_words(&entry.serial),
                     break_len: crate::backends::break_duration(&entry.serial),
                 };
                 let spec = crate::backends::serial_spec(&entry.serial);
@@ -2879,6 +2907,22 @@ impl Workspace {
                     via,
                 };
                 self.open_stream(spec, identity, Some(entry.id.clone()), window, cx);
+                return;
+            }
+            Kind::Rlogin => {
+                match crate::rlogin::spec(entry, &self.via_session_of(entry), (100, 30)) {
+                    Ok((spec, identity)) => {
+                        self.open_stream(spec, identity, Some(entry.id.clone()), window, cx);
+                    }
+                    Err(why) => {
+                        self.banner = Some(tr!(
+                            "Can't open \"{name}\": {why}",
+                            name = entry.name,
+                            why = why
+                        ));
+                        cx.notify();
+                    }
+                }
                 return;
             }
             // Its own web tab (normally handled in `open_entry` before any credential read).
@@ -2932,6 +2976,30 @@ impl Workspace {
         self.open_ssh_with(target, session, None, window, cx);
     }
 
+    /// The user opens this one session: its pane may offer the saved root password without a click in it (AUTO-107). What
+    /// opens several sessions, or opens them by itself, goes to [`Self::open_entry`].
+    fn open_entry_by_hand(
+        &mut self,
+        entry: &Entry,
+        force_new: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if entry.ssh.root_password.is_some() {
+            self.by_hand = Some((entry.id.clone(), std::time::Instant::now()));
+        }
+        self.open_entry(entry, force_new, window, cx);
+    }
+
+    /// Whether `session` was just opened with [`Self::open_entry_by_hand`]; asked once.
+    fn taken_by_hand(&mut self, session: Option<&str>) -> bool {
+        /// A question before the connection (the vault, the team) may take a while.
+        const HOLDS: std::time::Duration = std::time::Duration::from_secs(60);
+        self.by_hand
+            .take_if(|(id, _)| Some(id.as_str()) == session)
+            .is_some_and(|(_, at)| at.elapsed() < HOLDS)
+    }
+
     /// [`Workspace::open_ssh`]; `share`: the live connection of the tab being duplicated (SESS-106).
     fn open_ssh_with(
         &mut self,
@@ -2982,6 +3050,9 @@ impl Workspace {
         target.options.forwards = forwards.run.clone();
         let pane = self.ssh_pane_inner(target, session, share, window, cx)?;
         self.forwards_started(&pane.view, pane.session.as_deref(), forwards, cx);
+        if self.taken_by_hand(pane.session.as_deref()) {
+            pane.view.update(cx, |v, cx| v.opened_by_hand(cx));
+        }
         Ok(pane)
     }
 
@@ -3120,6 +3191,33 @@ impl Workspace {
             return Err(tr!("PROD: allow network listeners for this app run first"));
         }
         Ok(())
+    }
+
+    /// "Allow for this production host" of rlogin session `e` is on, for the place it has now.
+    fn rlogin_prod_allowed(&self, e: &Entry) -> bool {
+        e.kind == Kind::Rlogin
+            && crate::rlogin::Plan::of(e, &self.via_session_of(e))
+                .is_ok_and(|p| crate::rlogin::Allowed::load().allows(&e.id, &p))
+    }
+
+    /// Keeps it on this computer, for session `id` as it was just saved.
+    fn keep_rlogin_prod(&mut self, id: &str, on: bool) {
+        let mut allowed = crate::rlogin::Allowed::load();
+        let plan = (on.then(|| self.entry_by_id(id)).flatten())
+            .and_then(|e| crate::rlogin::Plan::of(e, &self.via_session_of(e)).ok());
+        if allowed.set(id, plan.as_ref())
+            && let Err(e) = allowed.save()
+        {
+            self.banner = Some(tr!(
+                "Couldn't record on this computer that this production host is allowed: {e}",
+                e = e
+            ));
+        }
+    }
+
+    pub(super) fn set_rlogin_rsh(&mut self, on: bool) {
+        self.rlogin_rsh = on;
+        crate::rlogin::set_switch(on);
     }
 
     /// Whether "Open a SOCKS proxy" may be used on a PROD pane (issue #335, Fable MUST 5): the administrator's lock
@@ -3338,11 +3436,15 @@ impl Workspace {
             // password"); everything else is asked in the terminal as before (VAULT-101).
             #[cfg_attr(not(unix), allow(unused_mut))]
             let mut cmd = target.command();
+            target
+                .system_agent(prod, &mut cmd)
+                .map_err(std::io::Error::other)?;
             #[cfg(unix)]
             let plan = crate::ssh_tab::system_sign_in(&mut target, sign_in_entry, prod, &mut cmd);
             #[cfg(not(unix))]
             let plan: Result<(), String> =
                 Err(tr!("Windows OpenSSH can't hand its password prompt to MyXterm").to_owned());
+            let args = cmd.args.clone();
             let view = TerminalView::open(cmd, Identity::Ssh(target), cx)?;
             match plan {
                 #[cfg(unix)]
@@ -3351,6 +3453,7 @@ impl Workspace {
                 Ok(()) => {}
                 // Said in the pane instead of a Remember box that would do nothing (BUG-020).
                 Err(why) => {
+                    view.update(cx, |v, cx| v.ask_system_agent(prod, args, cx));
                     if let Some(text) = crate::ssh_tab::unavailable_note(sign_in_entry, &why) {
                         view.update(cx, |v, cx| {
                             v.add_note(myxterm_sshterm::NoteLevel::Info, text, cx)
@@ -4023,6 +4126,13 @@ impl Workspace {
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
                 TerminalEvent::ReconnectLive => ws.reconnect_live(view, window, cx),
                 TerminalEvent::OpenFiles => ws.open_files_of(view, window, cx),
+                TerminalEvent::Pressed => {
+                    let s = ws.strip_in(window);
+                    let dock = ws.dock_visible(s, cx);
+                    ws.follow_pane_focus(view, window, cx);
+                    // The Files column came or went: a double click's second press isn't for what is there now.
+                    ws.clicked_arrow |= ws.dock_visible(s, cx) != dock;
+                }
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
                 TerminalEvent::OpenCredentials => ws.open_credentials(window, cx),
                 TerminalEvent::EditSession => {
@@ -4053,6 +4163,11 @@ impl Workspace {
                     credential,
                     label,
                 } => ws.assign_remembered(session, made_for, credential, label, cx),
+                TerminalEvent::RootPasswordSent {
+                    session,
+                    credential,
+                    unsure,
+                } => ws.root_password_sent(session, credential, *unsure, cx),
                 TerminalEvent::Pane(a) => ws.pane_action(view, *a, window, cx),
                 TerminalEvent::MultiInputPress(press) => {
                     ws.pane_multi_input_press(view, *press, cx)
@@ -4753,6 +4868,27 @@ impl Workspace {
                     port = port
                 ),
             )),
+            // Another connection to the same host; a command isn't run a second time by a split.
+            Identity::Rlogin(plan) => {
+                let entry = (session.as_deref()).and_then(|id| self.entry_by_id(id));
+                let made = match entry {
+                    _ if plan.is_command() => {
+                        Err(tr!("An rsh tab can't be split: its command would run again.").into())
+                    }
+                    Some(e) => crate::rlogin::spec(e, &self.via_session_of(e), (100, 30)),
+                    None => Err(tr!("the saved session no longer exists; open the host again from Hosts or the sidebar").into()),
+                };
+                match made {
+                    Ok((spec, Identity::Rlogin(now))) if now.same_destination(plan) => {
+                        TerminalView::open_stream(spec, Identity::Rlogin(now), cx)
+                            .map(|view| self.wire_pane(view, session, window, cx))
+                    }
+                    Ok(_) => Err(std::io::Error::other(tr!(
+                        "the saved session was changed; open it from Hosts"
+                    ))),
+                    Err(why) => Err(std::io::Error::other(why)),
+                }
+            }
             // Another telnet connection to the same host.
             Identity::Telnet { host, port, via } => {
                 // The split's saved session, if any, says which terminal type to announce (TERM-126).
@@ -4882,7 +5018,7 @@ impl Workspace {
                 cx.notify();
                 return;
             }
-            Identity::Telnet { .. } => {
+            Identity::Telnet { .. } | Identity::Rlogin(_) => {
                 // Stream sessions reopen through their saved entry (a new TCP connection).
                 match session
                     .as_deref()
@@ -4936,6 +5072,11 @@ impl Workspace {
                     format!("{host}:{port} (Telnet)")
                 },
                 jump: via.as_ref().map(|v| v.name.clone()),
+            }),
+            Identity::Rlogin(p) => Some(Remote {
+                name: saved.unwrap_or_else(|| p.host.clone()),
+                address: format!("{} ({})", p.place(), p.plate()),
+                jump: p.via.as_ref().map(|v| v.name.clone()),
             }),
             Identity::Serial { port, settings, .. } => Some(Remote {
                 name: saved.unwrap_or_else(|| port.clone()),
@@ -5698,7 +5839,13 @@ impl Workspace {
             for p in &t.panes {
                 // Arming only from Off: a fired pane stays fired until shown (one event per background stay).
                 if p.view.read(cx).output_watch_off() == watch {
-                    p.view.update(cx, |v, _| v.set_output_watch(watch));
+                    p.view.update(cx, |v, cx| {
+                        v.set_output_watch(watch);
+                        if !watch {
+                            // The question may have come while nobody saw it (AUTO-107).
+                            v.root_follow(cx);
+                        }
+                    });
                 }
             }
         }
@@ -5874,6 +6021,28 @@ impl Workspace {
             Some(f) if s != MAIN_STRIP => f.clone(),
             _ => self.focus.clone(),
         }
+    }
+
+    /// A command was put into `view`: its pane is in front and has the keyboard, for the Enter that runs it.
+    fn show_pane(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(ti) = self.tab_of_view(view) else {
+            return;
+        };
+        let front = ti == self.active_in(window);
+        if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti)
+            && let Some(pi) = t.panes.iter().position(|p| &p.view == view)
+        {
+            if front && t.focused == pi {
+                return window.focus(&view.focus_handle(cx), cx);
+            }
+            t.focused = pi;
+        }
+        self.activate(ti, window, cx);
     }
 
     fn activate(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
@@ -6918,6 +7087,7 @@ impl Workspace {
             Some(Tab::Terminal(t)) => match t.pane().view.read(cx).identity() {
                 Identity::Ssh(s) => Some(s.host.clone()),
                 Identity::Telnet { host, .. } => Some(host.clone()),
+                Identity::Rlogin(p) => Some(p.host.clone()),
                 _ => None,
             },
             _ => None,
@@ -7127,6 +7297,7 @@ impl Workspace {
         if let Some(Tab::Help(v)) = self.tabs.get(i) {
             v.update(cx, |v, cx| match at {
                 HelpAt::Pages => {}
+                HelpAt::Page(name) => v.show_page(name, cx),
                 HelpAt::Licences => v.show_licences(cx),
                 HelpAt::Data => v.show_data(cx),
             });
@@ -7405,6 +7576,28 @@ impl Workspace {
             ed.update(cx, |ed, cx| ed.logins_changed(cx));
         }
         self.folder_sheet_again(cx);
+        cx.notify();
+    }
+
+    /// AUTO-107: the root password of `session` is on its way, and nobody knows yet whether it is right; or it was. Kept in
+    /// the session, so that a wrong one isn't sent again and again until the account is locked.
+    fn root_password_sent(
+        &mut self,
+        session: &str,
+        credential: &str,
+        unsure: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(mut e) = self.entry_by_id(session).cloned() else {
+            return;
+        };
+        match &mut e.ssh.root_password {
+            Some(r) if r.credential == credential && r.unsure != unsure => r.unsure = unsure,
+            _ => return,
+        }
+        if let Some(Err(err)) = self.store.as_mut().map(|s| s.update(e)) {
+            self.banner = Some(err.to_string());
+        }
         cx.notify();
     }
 
@@ -7784,7 +7977,7 @@ impl Workspace {
                     first.view.read(cx).program_title(),
                 );
                 let mut title = crate::open_split::title(&name, places.len());
-                // A tab that shows a tmux session says which one (SSH-108).
+                // A tab that shows a session of tmux or Screen says which one (SSH-108, TERM-149).
                 if let [p] = t.panes.as_slice()
                     && let Identity::Ssh(target) = p.view.read(cx).identity()
                     && let Some(note) = tmux_view::tab_note(target)
@@ -8999,6 +9192,17 @@ impl Workspace {
                             .child(mono_cut(settings.clone()))
                             .child("SERIAL"); // l10n: not-ui protocol name
                     }
+                    Identity::Rlogin(p) => {
+                        if let Some(env) = focused_env.clone() {
+                            left = left.child(env_plate(&env, true));
+                        }
+                        left = left.child(mono_cut(p.place())).child(
+                            div().text_color(c(color::WARN)).child(page_text(
+                                STATUS_BAR,
+                                tr!("{kind} · unencrypted", kind = p.plate()),
+                            )),
+                        );
+                    }
                     Identity::Telnet { host, port, .. } => {
                         if let Some(env) = focused_env.clone() {
                             left = left.child(env_plate(&env, true));
@@ -9633,7 +9837,10 @@ impl Workspace {
                 ws.duplicate_tab_with(ws.active_in(window), true, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &TmuxSessions, window, cx| {
-                ws.open_tmux_picker(window, cx)
+                ws.open_tmux_picker(tmux_view::Kind::Tmux, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ScreenSessions, window, cx| {
+                ws.open_tmux_picker(tmux_view::Kind::Screen, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &TmuxZoom, window, cx| {
                 ws.tmux_zoom(window, cx)
@@ -9823,6 +10030,9 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &OpenHelp, window, cx| {
                 ws.open_help(HelpAt::Pages, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &HelpPowerShell, window, cx| {
+                ws.open_help(HelpAt::Page(POWERSHELL_PAGE), window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &OpenMyData, window, cx| {
                 ws.open_help(HelpAt::Data, window, cx)
@@ -10132,6 +10342,7 @@ impl Render for Workspace {
                                     d.child(self.crash_bar(p, cx))
                                 })
                                 .children(self.rescue_bar(cx))
+                                .children(self.drafts_bar(cx))
                                 .children(self.restore_bar(cx))
                                 .child(self.with_dock(strip, content, window, cx))
                                 .children(snippet_bar)
@@ -10166,6 +10377,7 @@ fn quit_app(cx: &mut App) {
     quit_tests::QUITS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     #[cfg(not(test))]
     crate::before_end::goes();
+    crate::drafts::end(cx);
     cx.quit();
 }
 
@@ -11007,7 +11219,7 @@ impl Workspace {
                 ws.selected = Some(entry.id.clone());
                 let keyboard = matches!(ev, gpui::ClickEvent::Keyboard(_));
                 if keyboard {
-                    ws.open_entry(&entry, ev.modifiers().shift, window, cx);
+                    ws.open_entry_by_hand(&entry, ev.modifiers().shift, window, cx);
                 } else if ev.click_count() == 2 {
                     ws.open_by_double_click(&entry, ev.modifiers().shift, window, cx);
                 } else if ev.click_count() < 2 {
@@ -11864,7 +12076,7 @@ impl Workspace {
                     .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
                         ws.selected = Some(e1.id.clone());
                         if matches!(ev, gpui::ClickEvent::Keyboard(_)) {
-                            ws.open_entry(&e1, ev.modifiers().shift, window, cx);
+                            ws.open_entry_by_hand(&e1, ev.modifiers().shift, window, cx);
                         } else if ev.click_count() == 2 {
                             ws.open_by_double_click(&e1, ev.modifiers().shift, window, cx);
                         } else if ev.click_count() < 2 {
@@ -12041,6 +12253,7 @@ impl Workspace {
     ) {
         let folders = self.store.as_ref().map(|s| s.folders()).unwrap_or_default();
         // Saved SSH sessions that can carry an RDP/VNC tunnel (SESS-111).
+        let prod = crate::ssh_tab::ProdHosts::of(self.saved_entries());
         let ssh_hosts: Vec<crate::session_editor::TunnelHost> = self
             .store
             .as_ref()
@@ -12054,13 +12267,15 @@ impl Workspace {
                 via: myxterm_vnc::records::via_addr(&e.host, e.port.unwrap_or(22)),
                 proxied: e.ssh.proxy.is_some() || !e.ssh.proxy_command.is_empty(),
                 jump: e.jump.as_deref().is_some_and(|j| !j.trim().is_empty()),
-                prod: myxterm_sessions::is_prod_tag(e.environment.as_deref()),
+                // As its tab counts it: a PROD jump host in front of it, too.
+                prod: prod.way(e),
                 system: e.ssh.engine == Some(myxterm_sessions::Engine::System),
             })
             .collect();
         let log_settings = self.log_settings.clone();
         let vnc_tab_possible = self.vnc_client == crate::app_settings::VncClient::Builtin
             && myxterm_vnc::engine_path().is_some();
+        let rlogin_prod = (entry.as_ref()).is_some_and(|e| self.rlogin_prod_allowed(e));
         let consent = self.forward_consent.clone();
         let agents_on = self.agents_enabled;
         let update_checks = self.upd.checks_by_itself();
@@ -12081,6 +12296,7 @@ impl Workspace {
             ed.set_vnc_tab_possible(vnc_tab_possible);
             ed.set_agent_notes_allowed(cfg!(feature = "agents") && agents_on);
             ed.set_forward_consent(&consent);
+            ed.set_rlogin_prod(rlogin_prod, cx);
             ed.set_update_checks(update_checks);
             ed.set_icon_uses(icon_uses, icon_failed);
             if let Some((text, changed)) = team_notes {
@@ -12131,6 +12347,9 @@ impl Workspace {
                                     e = e
                                 ));
                             }
+                            let ticked =
+                                (ws.editor.as_ref()).is_some_and(|ed| ed.read(cx).rlogin_prod(cx));
+                            ws.keep_rlogin_prod(&id, ticked);
                             ws.selected = Some(id.clone());
                             if entry.id.is_empty() {
                                 ws.show_folder(&entry.folder);
@@ -12636,6 +12855,8 @@ impl Workspace {
             monitor_bar: self.monitor_bar,
             snippet_bar: self.snippet_bar.on,
             snippet_buttons: self.snippet_bar.saved(),
+            snippet_enter: self.snippet_bar.enter.clone(),
+            snippet_enter_prompt: self.enter_at_prompt(),
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
@@ -12690,6 +12911,7 @@ impl Workspace {
             alert_notify: self.alert_notify,
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
+            rlogin_rsh_allowed: self.rlogin_rsh,
             auto_reconnect: self.auto_reconnect,
             ask_quick_user: self.ask_quick_user,
             new_session_login: self.new_session_login.clone(),
@@ -12701,6 +12923,7 @@ impl Workspace {
             files_edit_with: crate::edit_copy::edit_with(),
             files_edit_rules: crate::edit_copy::edit_rule_lines(),
             files_own_editor: Some(crate::edit_copy::own_editor()),
+            editor_drafts: self.editor_drafts,
             download_folder: crate::downloads::folder(),
             download_ask: crate::downloads::ask(),
             files_click_shows: crate::downloads::click_shows(),
@@ -13327,14 +13550,15 @@ impl Workspace {
             &sheet,
             cx,
             |ws, _, ev: &crate::cmd_history::SheetEvent, window, cx| {
-                let crate::cmd_history::SheetEvent::Closed { note } = ev;
+                let crate::cmd_history::SheetEvent::Closed { note, sent } = ev;
                 if let Some(n) = note {
                     ws.info = Some(n.clone());
                 }
                 if let Some((_, ret)) = ws.history_sheet.take() {
-                    match ret {
-                        Some(f) => window.focus(&f, cx),
-                        None => ws.refocus_active(window, cx),
+                    match (sent.as_ref().and_then(|v| v.upgrade()), ret) {
+                        (Some(view), _) => ws.show_pane(&view, window, cx),
+                        (None, Some(f)) => window.focus(&f, cx),
+                        (None, None) => ws.refocus_active(window, cx),
                     }
                 }
                 cx.notify();
@@ -14537,6 +14761,7 @@ impl Workspace {
                 (to(host), label.clone())
             }
             Identity::Telnet { host, .. } => (to(host), host.clone()),
+            Identity::Rlogin(p) => (to(&p.host), p.host.clone()),
             Identity::Serial { port, .. } => (true, port.clone()),
             Identity::Local { shell } => (true, shell.clone()),
             Identity::Pod { .. } => return None,
@@ -15145,7 +15370,7 @@ impl Workspace {
                 if let Some(e) = self.entry_by_id(&id).cloned() {
                     self.selected = Some(id);
                     // An open host focuses its tab (never duplicated, UI_SPEC §3); ⇧↩ asks for another.
-                    self.open_entry(&e, new_tab, window, cx);
+                    self.open_entry_by_hand(&e, new_tab, window, cx);
                 }
             }
             PaletteItem::Connect(text) => {
@@ -15675,8 +15900,8 @@ impl Workspace {
             .is_some_and(myxterm_sessions::is_prod_env)
     }
 
-    /// `e` as its pane guards it: a Telnet or RDP session that goes through an SSH session has the more severe
-    /// environment of the two. The other kinds as they are; VNC does it in its own tab.
+    /// `e` as its pane guards it: a Telnet, rlogin or RDP session that goes through an SSH session has the more
+    /// severe environment of the two. The other kinds as they are; VNC does it in its own tab.
     pub(crate) fn guarded<'a>(&self, e: &'a Entry) -> std::borrow::Cow<'a, Entry> {
         let via = (e.desktop.tunnel_via.as_deref()).and_then(|id| self.entry_by_id(id));
         let environment = crate::ssh_tab::guarded_env(e, via, self.saved_entries());
@@ -16197,9 +16422,11 @@ impl Workspace {
         let saved = (p.session.as_deref())
             .and_then(|id| self.entry_by_id(id))
             .and_then(|e| self.signs_shown(e).remote_command);
+        let rsh = matches!(v.identity(), Identity::Rlogin(p) if p.is_command());
         if self.pane_is_prod(p, cx) || v.link().prod() {
             found.prod += 1;
-        } else if container
+        } else if rsh
+            || container
             || command
                 .or(saved.as_deref())
                 .is_some_and(|c| !c.trim().is_empty())
@@ -16877,10 +17104,6 @@ mod tests {
             ..Entry::default()
         };
         assert!(crate::terminal_view::saved_password_host(&ssh).is_none());
-        assert_eq!(
-            crate::terminal_view::saved_password_bytes(b"pw"),
-            b"pw\r".to_vec()
-        );
     }
 
     /// GHSA-46cm-f6wh-mw2h case 3: a copy of a tab whose session was edited since signs in without the session's login,
@@ -16980,6 +17203,29 @@ mod tests {
         assert!(is_scope_of(&pane, "serial:COM3"));
         assert!(!is_scope_of(&pane, "serial:COM4") && !is_scope_of(&pane, "COM3"));
         assert!(!is_scope_of(&pane, "serial:"));
+        // SER-101: a virtual port of the same name is another device, both ways.
+        let (wire, twin) = if cfg!(windows) {
+            ("COM3", r"\\.\pipe\COM3")
+        } else {
+            ("/dev/ttyUSB0", "/tmp/ttyUSB0")
+        };
+        let serial = |port: &str| {
+            let mut e = Entry {
+                kind: Kind::Serial,
+                ..Entry::default()
+            };
+            e.serial.port = port.into();
+            let scope = crate::terminal_view::saved_password_host(&e).expect("scope");
+            let pane = Identity::Serial {
+                port: port.into(),
+                settings: String::new(),
+                break_len: std::time::Duration::ZERO,
+            };
+            (scope, pane)
+        };
+        let ((wire_scope, wire), (twin_scope, twin)) = (serial(wire), serial(twin));
+        assert!(is_scope_of(&wire, &wire_scope) && is_scope_of(&twin, &twin_scope));
+        assert!(!is_scope_of(&wire, &twin_scope) && !is_scope_of(&twin, &wire_scope));
         // macOS opens the call-out twin of the saved device: the login is still this device's.
         e.serial.port = "/dev/tty.usb-1".into();
         let pane_of = |port: String| Identity::Serial {
@@ -17056,10 +17302,12 @@ mod tests {
         use gpui::AssetSource;
         use myxterm_sessions::Kind::*;
         // Listing every variant through a match keeps this test exhaustive when a kind is added.
+        // rlogin and rsh are choices under Telnet and have its glyph.
+        assert_eq!(kind_icon(Rlogin), kind_icon(Telnet));
         let all = [Ssh, Local, Serial, Telnet, Rdp, Vnc, Mosh, Web, Ftp, S3];
         for k in all {
             match k {
-                Ssh | Local | Serial | Telnet | Rdp | Vnc | Mosh | Web | Ftp | S3 => {}
+                Ssh | Local | Serial | Telnet | Rdp | Vnc | Mosh | Web | Ftp | S3 | Rlogin => {}
             }
         }
         let names: Vec<&str> = all.iter().map(|k| kind_icon(*k)).collect();
@@ -17940,6 +18188,7 @@ pub(crate) mod hosts_ui_tests {
                     }
                     Kind::Ssh | Kind::Local | Kind::Telnet | Kind::Mosh | Kind::Vnc | Kind::Ftp => {
                     }
+                    Kind::Rlogin => unreachable!("never opened by itself"),
                 }
                 store.add(e).expect(name);
             }

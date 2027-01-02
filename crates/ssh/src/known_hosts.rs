@@ -1523,6 +1523,43 @@ impl KnownHostsFile {
     }
 }
 
+/// `SHA256:…` of a key as SSH sends it; empty if it isn't one.
+pub fn key_blob_fingerprint(blob: &[u8]) -> String {
+    PublicKey::from_bytes(blob)
+        .map(|k| k.fingerprint(HashAlg::Sha256).to_string())
+        .unwrap_or_default()
+}
+
+/// What the person's own known_hosts files call the server with this key, as SSH sends keys (`blob`): the written names,
+/// at most `max`, and whether there are hashed lines with it, whose name can't be read. Reads the files: not on the UI
+/// thread.
+pub fn names_of_key(paths: &[PathBuf], blob: &[u8], max: usize) -> (Vec<String>, bool) {
+    let mut names = Vec::new();
+    let mut hashed = false;
+    let Ok(key) = PublicKey::from_bytes(blob) else {
+        return (names, hashed);
+    };
+    let known = KnownHosts::load(paths).unwrap_or_default();
+    let same = |e: &&Entry| {
+        matches!(e.marker, Marker::None)
+            && e.usable().is_some_and(|k| k.key_data() == key.key_data())
+    };
+    for e in known.entries.iter().filter(same) {
+        match &e.hosts {
+            Hosts::Hashed { .. } => hashed = true,
+            Hosts::Patterns(p) => {
+                for p in p.iter().filter(|p| !p.negated) {
+                    let name = crate::keys::display_safe(&p.text);
+                    if names.len() < max && !names.contains(&name) {
+                        names.push(name);
+                    }
+                }
+            }
+        }
+    }
+    (names, hashed)
+}
+
 /// Removes the given lines from a known_hosts file.
 ///
 /// Safety rules (KEY_MANAGER_R1 B1/B2): only plain lines (never `@revoked` or `@cert-authority`); every target line must

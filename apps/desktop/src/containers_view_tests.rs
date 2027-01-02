@@ -566,6 +566,41 @@ fn tab_child(cx: &mut TestAppContext) {
     });
 }
 
+/// The click that closes the panel chooses the pane: that one has the keyboard.
+#[test]
+fn a_click_into_another_pane_closes_the_panel_and_types_there() {
+    in_profile(&format!("{CHILD}other_pane_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_click_into_another_pane_closes_the_panel_and_types_there"]
+fn other_pane_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    cx.simulate_resize(gpui::size(px(1800.0), px(900.0)));
+    start(&ws, Some("prod"), cx);
+    let other = ws.update_in(cx, |ws, window, cx| {
+        let pane = super::super::admin_ui_tests::local_pane(ws, false, window, cx);
+        let other = pane.view.clone();
+        let i = ws.tabs.len() - 1;
+        let Some(Tab::Terminal(t)) = ws.tabs.get_mut(i) else {
+            panic!("a terminal tab")
+        };
+        t.panes.push(pane);
+        t.layout = Layout::Columns;
+        t.fit_splits();
+        cx.notify();
+        other
+    });
+    cx.run_until_parked();
+    let b = other.read_with(cx, |v, _| v.test_bounds());
+    let b = b.expect("laid out");
+    let at = gpui::point(b.right() - px(80.0), b.center().y);
+    cx.simulate_click(at, Modifiers::none());
+    cx.run_until_parked();
+    assert!(panel(&ws, cx).is_none(), "closed by the click");
+    assert!(cx.update(|window, app| other.focus_handle(app).is_focused(window)));
+}
+
 /// CONTAINERS_R1 M3, S3: reconnecting goes to the same container, and a plan that lost it is refused.
 #[test]
 fn a_reconnect_stays_in_the_container() {
@@ -593,6 +628,22 @@ fn a_reconnect_stays_in_the_container() {
     let mut again = host.clone();
     again.stay_in(&tmux);
     assert_eq!(again.options.remote_command, tmux.options.remote_command);
+    // One of Screen too (TERM-149), also a new one: it is found again by its name.
+    use myxterm_tmux::screen;
+    for t in [
+        screen::Target::Running {
+            pid: 12,
+            name: Some("web".into()),
+        },
+        screen::Target::Named("main".into()),
+    ] {
+        let mut tab = host.clone();
+        tab.options.remote_command = screen::open(&t);
+        let mut again = host.clone();
+        again.stay_in(&tab);
+        assert!(again.options.remote_command.is_some());
+        assert_eq!(again.options.remote_command, tab.options.remote_command);
+    }
     // The session's own command isn't carried over from what the tab ran before the session was edited.
     let mut plain = host.clone();
     plain.options.remote_command = Some("sudo -i".into());

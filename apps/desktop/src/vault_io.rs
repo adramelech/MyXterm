@@ -229,6 +229,14 @@ pub(crate) fn uncached_of(
         let gateway = entry.desktop.gateway.as_ref();
         add(gateway.and_then(|g| g.credential.as_ref()));
     }
+    // Issue #539: without one, the card may name the login of another session for the same computer and account.
+    let without: Vec<&myxterm_sessions::Entry> = (entries.iter())
+        .filter(|(_, signs)| signs.credential.is_none())
+        .map(|(entry, _)| *entry)
+        .collect();
+    for id in crate::same_login::logins(&without) {
+        add(Some(&id));
+    }
     for j in jumps {
         // A jump host takes no login from a folder (SESS-002).
         add(myxterm_sessions::Resolved::own(j).credential.as_ref());

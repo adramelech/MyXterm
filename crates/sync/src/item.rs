@@ -65,6 +65,9 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.x11_trusted", Col::On),
     ("ssh.x11_own", Col::Local),
     ("ssh.agent_forwarding", Col::On),
+    // Beside it, never by itself: "always" where it was "ask" is a question on the other computer, too.
+    ("ssh.agent_forwarding_use", Col::On),
+    ("ssh.agent_forwarding_keys", Col::Local),
     ("ssh.keepalive_secs", Col::Free),
     ("ssh.connect_timeout_secs", Col::Free),
     ("ssh.remote_command", Col::Local),
@@ -90,6 +93,9 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.certificate_file", Col::Local),
     // Values can be private, and names such as BASH_ENV run something.
     ("ssh.env", Col::Local),
+    ("ssh.root_password.credential", Col::Local),
+    ("ssh.root_password.keys", Col::Local),
+    ("ssh.root_password.unsure", Col::Local),
     ("serial", Col::Local),
     ("working_dir", Col::Local),
     ("shell", Col::Local),
@@ -130,6 +136,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("s3.addressing", Col::Route),
     ("s3.bucket", Col::Route),
     ("s3.folder", Col::Route),
+    // The command as for SSH; the name on this computer is one the server believes.
+    ("rlogin", Col::Local),
     ("favorite", Col::Free),
     ("log", Col::Local),
     // What this computer has installed, and a program that runs on the host.
@@ -797,6 +805,8 @@ pub fn env(known: &Body) -> Option<&str> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Add {
     Credential,
+    /// The password it may send to `su` or `sudo`.
+    RootPassword,
     ProxyCredential,
     /// The password for the Remote Desktop Gateway.
     GatewayCredential,
@@ -821,6 +831,7 @@ impl Add {
         matches!(
             self,
             Add::Credential
+                | Add::RootPassword
                 | Add::ProxyCredential
                 | Add::GatewayCredential
                 | Add::Forwards(_)
@@ -840,6 +851,7 @@ pub fn adds(e: &Entry) -> Vec<Add> {
         }
     };
     add(e.credential.is_some(), Add::Credential);
+    add(s.root_password.is_some(), Add::RootPassword);
     let proxy = s.proxy.as_ref().is_some_and(|p| p.credential.is_some());
     add(proxy, Add::ProxyCredential);
     let gateway = e.desktop.gateway.as_ref();
@@ -855,10 +867,9 @@ pub fn adds(e: &Entry) -> Vec<Add> {
     add(s.x11 && s.x11_trusted, Add::TrustedX11);
     add(s.x11 && s.x11_own.is_some(), Add::OwnXServer);
     add(!s.forwards.is_empty(), Add::Forwards(s.forwards.len()));
-    add(
-        s.remote_command.is_some() || e.mosh.server.is_some(),
-        Add::StartCommand,
-    );
+    let command =
+        (s.remote_command.as_ref().or(e.rlogin.command.as_ref())).or(e.mosh.server.as_ref());
+    add(command.is_some(), Add::StartCommand);
     add(!s.proxy_command.is_empty(), Add::ProxyCommand);
     let folders = e.desktop.shared_folders.len();
     add(folders > 0, Add::SharedFolders(folders));
@@ -874,7 +885,10 @@ pub fn has(e: &Entry) -> Vec<String> {
     let s = &e.ssh;
     [
         (!s.proxy_command.is_empty(), HAS_PROXY_COMMAND),
-        (s.remote_command.is_some(), "remote_command"),
+        (
+            s.remote_command.is_some() || e.rlogin.command.is_some(),
+            "remote_command",
+        ),
         (!s.forwards.is_empty(), "forwards"),
     ]
     .into_iter()

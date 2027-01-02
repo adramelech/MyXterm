@@ -7,10 +7,12 @@
 #![forbid(unsafe_code)]
 
 mod json;
+pub mod markdown;
 mod picture;
 mod table;
 mod text;
 
+pub use markdown::Markdown;
 pub use picture::{MAX_SIDE, Picture};
 pub use table::{MAX_COLUMNS, Table};
 pub use text::{Encoding, MAX_SHOWN, Text};
@@ -29,6 +31,9 @@ pub fn wanted(head: &[u8]) -> u64 {
     }
 }
 
+/// The endings of Markdown files.
+pub const MARKDOWN: [&str; 4] = ["md", "markdown", "mdown", "mkd"];
+
 pub enum Shown {
     Empty,
     Text(Text),
@@ -36,6 +41,8 @@ pub enum Shown {
     Table(Table, Text),
     /// JSON spaced out, and the file as it is.
     Json(Text, Text),
+    /// Markdown as formatted text, and the file as it is.
+    Markdown(Markdown, Text),
     Picture(Picture),
     /// Not something this can show.
     Binary,
@@ -73,6 +80,10 @@ pub fn show(name: &str, data: &[u8], complete: bool) -> Shown {
             Some(t) => Shown::Table(t, text),
             None => Shown::Text(text),
         },
+        Some(e) if complete && MARKDOWN.contains(&e) => match Markdown::parse(text.whole()) {
+            Some(m) => Shown::Markdown(m, text),
+            None => Shown::Text(text),
+        },
         // Half a JSON file can't be spaced out reliably.
         _ if complete && matches!(text.first_sign(), Some('{' | '[')) => {
             match json::spaced(text.whole()) {
@@ -94,6 +105,7 @@ mod tests {
             Shown::Text(_) => "text",
             Shown::Table(..) => "table",
             Shown::Json(..) => "json",
+            Shown::Markdown(..) => "markdown",
             Shown::Picture(_) => "picture",
             Shown::Binary => "binary",
             Shown::BadPicture(_) => "bad picture",
@@ -113,6 +125,10 @@ mod tests {
             ("a.csv", b"a,b\n1,2\n", true, "table"),
             ("a.tsv", b"a\tb\n1\t2\n", true, "table"),
             ("a.csv", b"no table here", true, "text"),
+            ("README.MD", b"# Title\n", true, "markdown"),
+            ("a.md", b"# half a fi", false, "text"),
+            ("a.md", b"\x89PNG\r\n\x1a\nrest", true, "bad picture"),
+            ("a.txt", b"# Title\n", true, "text"),
             ("a.txt", b"a,b\n1,2\n", true, "text"),
             ("a", b"\x7fELF\x02\x01\x01\x00\x00\x00", true, "binary"),
         ] {
@@ -157,14 +173,15 @@ mod tests {
                 if i % 2 == 0 {
                     b
                 } else {
-                    b" \t\n\",{}[]:1a;"[usize::from(b) % 13]
+                    b" \t\n\",{}[]:1a;#*`>-|!(<)"[usize::from(b) % 23]
                 }
             }));
-            for file in ["f", "f.csv", "f.tsv"] {
+            for file in ["f", "f.csv", "f.tsv", "f.md"] {
                 match show(file, &data, i % 3 != 0) {
                     Shown::Text(t) | Shown::Json(t, _) => {
                         (0..t.lines()).for_each(|l| drop(t.line(l)));
                     }
+                    Shown::Markdown(m, _) => assert!(m.blocks().len() <= 2 * data.len()),
                     Shown::Table(t, _) => {
                         (0..t.rows()).for_each(|r| assert!(t.cell(r, 0).len() < 9000));
                     }

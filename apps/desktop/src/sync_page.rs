@@ -185,6 +185,9 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "ssh.x11" => tr!(ctx = "session field", "X11 forwarding"),
         "ssh.x11_trusted" => tr!(ctx = "session field", "Trusted X11"),
         "ssh.agent_forwarding" => tr!(ctx = "session field", "Agent forwarding"),
+        "ssh.agent_forwarding_use" => {
+            tr!(ctx = "session field", "Agent forwarding: ask or not")
+        }
         "ssh.keepalive_secs" => tr!(ctx = "session field", "Keepalive (s)"),
         "ssh.connect_timeout_secs" => tr!("Connect timeout (s)"),
         "ssh.proxy.kind" => tr!(ctx = "session field", "Proxy type"),
@@ -327,6 +330,7 @@ pub(super) fn add_text(a: &Add) -> String {
         Add::ProxyCredential => {
             tr!(ctx = "sync: this computer adds", "a saved proxy password").into()
         }
+        Add::RootPassword => tr!(ctx = "sync: this computer adds", "a saved root password").into(),
         Add::GatewayCredential => {
             tr!(ctx = "sync: this computer adds", "a saved gateway password").into()
         }

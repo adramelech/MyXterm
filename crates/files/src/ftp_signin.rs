@@ -275,6 +275,7 @@ pub(crate) async fn release<V: FtpVault + ?Sized>(
                     prod,
                     exact_scope: false,
                     confirmed,
+                    in_band: false,
                 },
             )
             .map_err(SignInError::Vault)?;

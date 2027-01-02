@@ -439,6 +439,7 @@ mod tests {
             prod,
             exact_scope: false,
             confirmed: false,
+            in_band: false,
         };
         assert_eq!(
             s.release_to(&ftp, &plain(false))
@@ -465,6 +466,7 @@ mod tests {
                     prod: false,
                     exact_scope: false,
                     confirmed: false,
+                    in_band: false,
                 }
             ),
             Err(Error::HostNotAllowed { .. })
@@ -493,6 +495,7 @@ mod tests {
                     prod: true,
                     exact_scope: false,
                     confirmed: false,
+                    in_band: false,
                 }
             ),
             Err(Error::AnyHostToProd(_))
@@ -508,6 +511,7 @@ mod tests {
                     prod: true,
                     exact_scope: false,
                     confirmed: false,
+                    in_band: false,
                 }
             )
             .is_ok()
@@ -548,6 +552,7 @@ mod tests {
                     prod: false,
                     exact_scope: false,
                     confirmed: false,
+                    in_band: false,
                 }
             ),
             Err(Error::Inconsistent(_))
@@ -572,12 +577,13 @@ mod tests {
             prod: false,
             exact_scope: false,
             confirmed: false,
+            in_band: false,
         };
         assert!(s.release_to(&id, &plain).is_ok());
         // The flags byte sits right before the 4-byte secret length and the 2-byte secret.
         let flags_at = good.len() - 4 - 2 - 1;
         assert_eq!(good.expose()[flags_at], 0x01);
-        for bad in [0x00u8, 0x02, 0x81] {
+        for bad in [0x00u8, 0x04, 0x81] {
             let mut b = good.expose().to_vec();
             b[flags_at] = bad;
             store.set(&id, &Secret::new(b)).expect("set");
@@ -601,6 +607,7 @@ mod tests {
                     prod: false,
                     exact_scope: false,
                     confirmed: false,
+                    in_band: false,
                 }
             ),
             Err(Error::Inconsistent(_))
@@ -626,6 +633,7 @@ mod tests {
             prod,
             exact_scope,
             confirmed: false,
+            in_band: false,
         };
         // `*` is any host: never to PROD.
         assert!(matches!(
@@ -674,6 +682,7 @@ mod tests {
             prod: false,
             exact_scope: false,
             confirmed: false,
+            in_band: false,
         };
         assert!(matches!(s.release_to(&id, &to), Err(Error::Rejected(_))));
         // Another user's password is no new password of ops, and a login says first whose it is.

@@ -55,11 +55,13 @@ mod conn_details;
 mod connect;
 mod credentials_view;
 mod downloads;
+mod drafts;
 mod drag_host;
 mod drag_out;
 mod edit_copy;
 mod edition;
 mod editor_view;
+mod enter_rule;
 mod env_tint;
 mod file_conn;
 mod file_list;
@@ -113,8 +115,10 @@ mod recordings_view;
 mod remote_desktop;
 mod remote_view;
 mod reveal;
+mod rlogin;
 mod run_on;
 mod run_on_view;
+mod same_login;
 mod secret_copy;
 mod secure_input;
 mod select_text;
@@ -192,6 +196,7 @@ actions!(
         OpenAbout,
         /// The built-in help pages (APP-108).
         OpenHelp,
+        HelpPowerShell,
         OpenMyData,
         ShowNotices,
         /// "Lock MyXterm" (APP-110).
@@ -299,6 +304,7 @@ actions!(
         OpenTunnels,
         SendBreak,
         SendSavedPassword,
+        SendRootPassword,
         DismissPaneNotes,
         StartXQuartz,
         OpenNetTools,
@@ -310,6 +316,7 @@ actions!(
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
+        ScreenSessions,
         TmuxZoom,
         TmuxEndWindow,
         PasteHistory,
@@ -372,6 +379,7 @@ actions!(
         CommandHistory,
         FocusLinks,
         ShowPaneIdentity,
+        AnswerAgent,
         SaveWorkspace,
         SaveTemplate,
         OpenWorkspaces,
@@ -826,6 +834,7 @@ fn main() {
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 before_end::goes();
+                drafts::end(cx);
                 cx.quit();
             }
         })
@@ -1317,6 +1326,7 @@ mod tests {
             "MoveTabRight",
             "SendBreak",
             "SendSavedPassword",
+            "SendRootPassword",
         ] {
             assert!(
                 b.iter().any(|kb| kb.action().name().ends_with(action)),

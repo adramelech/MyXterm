@@ -172,6 +172,39 @@ fn asked_once(cx: &mut TestAppContext) {
     assert!(connected(&ws, cx).is_some(), "asked once");
 }
 
+in_demo!(only_the_left_button_gives_an_answer_the_keyboard, left_only);
+
+/// The right or middle button on "Use it", and the Enter after it for another pane: no login is taken, nothing connects.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by only_the_left_button_gives_an_answer_the_keyboard"]
+fn left_only(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    ready(cx);
+    let id = store(&ws, cx, |s| s.add(entry("db", "DC-East"))).expect("add");
+    give(&ws, cx, "DC-East", &login("ops"));
+    open_saved(&ws, cx, &id);
+    pause(cx);
+    let other = cx.update(|_, cx| cx.focus_handle());
+    for answer in ["folder-use", "folder-not-now", "folder-never"] {
+        let at = cx.debug_bounds(answer).expect(answer).center();
+        for button in [gpui::MouseButton::Right, gpui::MouseButton::Middle] {
+            cx.update(|window, cx| window.focus(&other, cx));
+            cx.simulate_mouse_down(at, button, gpui::Modifiers::none());
+            cx.simulate_mouse_up(at, button, gpui::Modifiers::none());
+            settle(cx);
+            let stays = cx.update(|window, _| other.is_focused(window));
+            assert!(stays, "{button:?} on {answer}");
+        }
+    }
+    assert!(asks(&ws, cx).is_some() && connected(&ws, cx).is_none());
+    // The left one does answer.
+    let at = cx.debug_bounds("folder-use").expect("drawn").center();
+    cx.simulate_click(at, gpui::Modifiers::none());
+    settle(cx);
+    assert!(connected(&ws, cx).is_some());
+}
+
 in_demo!(not_now_and_never, no);
 
 #[gpui::test]
@@ -352,6 +385,38 @@ fn others(cx: &mut TestAppContext) {
     assert_eq!(plan(&ws, cx, &id).as_deref(), Some(ops.as_str()), "itself");
     let e = store(&ws, cx, |s| s.get(&id).cloned()).expect("entry");
     assert_eq!(crate::ssh_tab::planned_login_as_hop(&e), None);
+    // So a reconnect through it isn't held up by a login that is never sent, and still notices a change of the folder.
+    let through = |e: &Entry| {
+        let facts = crate::auto_reconnect::SessionFacts {
+            entry: None,
+            prod: false,
+            jumps: std::slice::from_ref(e),
+            builtin_engine: true,
+            container: false,
+            was_up: true,
+        };
+        let f = crate::auto_reconnect::facts(true, false, &facts);
+        let rev = crate::auto_reconnect::revision(None, std::slice::from_ref(e));
+        (f.stored_password, rev)
+    };
+    let (stored, before) = through(&e);
+    assert!(!stored);
+    let own = Entry {
+        credential: Some(ops.clone()),
+        ..e.clone()
+    };
+    assert!(through(&own).0);
+    set(
+        &ws,
+        cx,
+        "DC-East",
+        FolderSignIn {
+            with: Some(SignInWith::Keys),
+            root: None,
+        },
+    );
+    assert_ne!(through(&e).1, before);
+    give(&ws, cx, "DC-East", &ops);
     #[cfg(feature = "agents")]
     {
         use crate::agents_profiles::live_profile;
@@ -623,6 +688,7 @@ fn vaults_say(cx: &mut TestAppContext) {
             exact_scope: false,
             confirmed: true,
             user: None,
+            in_band: false,
         };
         release_to(&ops, &still(&e, &ops), &to).map(|r| r.username)
     };

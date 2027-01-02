@@ -730,6 +730,10 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         let id = t.id();
         self.running.retain(|r| r.id() != id);
         let result = match result {
+            // The cancel came between its last look and its question: nobody would end it once it waits.
+            Err(Stop::Park(_) | Stop::Ask(_)) if self.ctx.control.stopped(id) => {
+                Err(Stop::Cancelled)
+            }
             Err(Stop::Park(shown)) => {
                 t.set_answer(None);
                 if self.early.contains_key(&id)

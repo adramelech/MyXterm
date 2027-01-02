@@ -193,7 +193,7 @@ fn row(label: &'static str, value: impl IntoElement, last: bool) -> impl IntoEle
         .child(div().flex_1().min_w_0().child(value))
 }
 
-const ISSUES: &str = "https://github.com/adramelech/MyXterm/issues";
+pub(crate) const ISSUES: &str = "https://github.com/adramelech/MyXterm/issues";
 
 /// All texts of the page belong together; the card's rows come after what is above them in the source.
 const PAGE: &str = "about";

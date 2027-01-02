@@ -139,7 +139,7 @@ fn took(d: Duration) -> String {
 }
 
 /// Local wall-clock time.
-fn clock(t: SystemTime) -> String {
+pub(crate) fn clock(t: SystemTime) -> String {
     jiff::Timestamp::try_from(t)
         .map(|t| {
             t.to_zoned_datetime(jiff::tz::TimeZone::system())

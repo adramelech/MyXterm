@@ -28,7 +28,8 @@ use windows_sys::Win32::Foundation::{
     WAIT_OBJECT_0, WAIT_TIMEOUT,
 };
 use windows_sys::Win32::Storage::FileSystem::{
-    CreateFileW, FILE_FLAG_OVERLAPPED, OPEN_EXISTING, ReadFile, WriteFile,
+    CreateFileW, FILE_FLAG_OVERLAPPED, OPEN_EXISTING, ReadFile, SECURITY_IDENTIFICATION,
+    SECURITY_SQOS_PRESENT, WriteFile,
 };
 use windows_sys::Win32::System::IO::{
     CancelIoEx, GetOverlappedResult, OVERLAPPED, OVERLAPPED_0, OVERLAPPED_0_0,
@@ -39,7 +40,7 @@ use windows_sys::Win32::System::Threading::{
 
 use crate::{
     Config, EMPTY_READ_BACKOFF, FAST_EMPTY_READ, WRITE_GRACE, comm_timeouts, dcb_flags, dcb_parity,
-    dcb_stop_bits, device_path, millis,
+    dcb_stop_bits, device_path, millis, pipe_path,
 };
 
 /// `WaitForMultipleObjects` result for the second handle (the close event).
@@ -52,6 +53,8 @@ struct Shared {
     /// Manual-reset event, set once by [`Control::close`] and never reset: every later wait sees it.
     close: OwnedHandle,
     closed: AtomicBool,
+    /// A named pipe: it has no line to ask about.
+    pipe: bool,
 }
 
 impl Shared {
@@ -78,6 +81,10 @@ impl Shared {
     /// line error, which is harmless with `fAbortOnError` off.
     #[allow(unsafe_code)]
     fn check_alive(&self) -> io::Result<()> {
+        if self.pipe {
+            // Whoever serves it wrote nothing at all, which is allowed. A pipe that is gone fails the next read.
+            return Ok(());
+        }
         let mut errors = 0u32;
         let mut stat = COMSTAT {
             _bitfield: 0,
@@ -281,7 +288,37 @@ pub fn open(path: &str, cfg: &Config) -> io::Result<(Reader, Writer, Control)> {
     // `configure` fails below).
     let file = unsafe { OwnedHandle::from_raw_handle(h as RawHandle) };
     configure(&file, cfg)?;
-    split(file, cfg.write_timeout)
+    split(file, cfg.write_timeout, false)
+}
+
+/// Opens a named pipe of this computer as if it were a port: the same overlapped reads and writes, no line settings.
+///
+/// Errors: `InvalidInput` for anything but such a pipe ([`pipe_path`]); otherwise the OS error of the open (not found,
+/// all instances busy, access denied).
+#[allow(unsafe_code)]
+pub fn open_pipe(path: &str, write_timeout: Duration) -> io::Result<(Reader, Writer, Control)> {
+    let pipe = pipe_path(path).map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+    let wide: Vec<u16> = OsStr::new(&pipe).encode_wide().chain(Some(0)).collect();
+    // SAFETY: `wide` is NUL-terminated (`pipe_path` refuses control characters, so it has no other NUL) and outlives the
+    // call; no security attributes, no template. The SQOS flags let whoever serves the pipe see who the user is, never
+    // act as him: MyXterm may run as administrator here, and any program can make a pipe with the expected name.
+    let h = unsafe {
+        CreateFileW(
+            wide.as_ptr(),
+            GENERIC_READ | GENERIC_WRITE,
+            0,
+            std::ptr::null(),
+            OPEN_EXISTING,
+            FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION,
+            0,
+        )
+    };
+    if h == INVALID_HANDLE_VALUE {
+        return Err(io::Error::last_os_error());
+    }
+    // SAFETY: `h` is a valid handle that nothing else owns.
+    let file = unsafe { OwnedHandle::from_raw_handle(h as RawHandle) };
+    split(file, write_timeout, true)
 }
 
 /// Line settings and timeouts. `GetCommState`/`SetCommState`/`SetCommTimeouts` work on an overlapped handle.
@@ -350,11 +387,16 @@ fn configure(file: &OwnedHandle, cfg: &Config) -> io::Result<()> {
 }
 
 /// Splits an overlapped handle into reader, writer and control.
-fn split(file: OwnedHandle, write_timeout: Duration) -> io::Result<(Reader, Writer, Control)> {
+fn split(
+    file: OwnedHandle,
+    write_timeout: Duration,
+    pipe: bool,
+) -> io::Result<(Reader, Writer, Control)> {
     let shared = Arc::new(Shared {
         file,
         close: event()?,
         closed: AtomicBool::new(false),
+        pipe,
     });
     Ok((
         Reader {
@@ -473,6 +515,12 @@ impl Writer {
     }
 
     fn timed_out(&self) -> io::Error {
+        if self.shared.pipe {
+            return io::Error::new(
+                io::ErrorKind::TimedOut,
+                "the virtual machine takes no input",
+            );
+        }
         io::Error::new(
             io::ErrorKind::TimedOut,
             format!(
@@ -518,9 +566,21 @@ pub struct Control {
 }
 
 impl Control {
+    /// Only a port has a line behind it.
+    fn wire(&self) -> io::Result<()> {
+        if self.shared.pipe {
+            return Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "a virtual serial port has no BREAK and no control lines",
+            ));
+        }
+        Ok(())
+    }
+
     /// Starts (`true`) or ends (`false`) a BREAK condition. Runs alongside a pending read.
     #[allow(unsafe_code)]
     pub fn set_break(&self, on: bool) -> io::Result<()> {
+        self.wire()?;
         let h = self.shared.file();
         // SAFETY: valid handle owned by `self.shared`.
         let ok = unsafe {
@@ -548,6 +608,7 @@ impl Control {
 
     #[allow(unsafe_code)]
     fn escape(&self, what: u32) -> io::Result<()> {
+        self.wire()?;
         // SAFETY: valid handle owned by `self.shared`; `what` is one of the documented functions.
         if unsafe { EscapeCommFunction(self.shared.file(), what) } == 0 {
             return Err(io::Error::last_os_error());
@@ -558,6 +619,7 @@ impl Control {
     /// What the device sets: CTS, DSR, DCD, RI. Runs alongside a pending read.
     #[allow(unsafe_code)]
     pub fn device_lines(&self) -> io::Result<(bool, bool, bool, bool)> {
+        self.wire()?;
         let mut now = 0u32;
         // SAFETY: valid handle owned by `self.shared`; `now` lives across the call.
         if unsafe { GetCommModemStatus(self.shared.file(), &mut now) } == 0 {
@@ -595,7 +657,8 @@ mod tests {
     use windows_sys::Win32::Foundation::ERROR_PIPE_CONNECTED;
     use windows_sys::Win32::Storage::FileSystem::PIPE_ACCESS_DUPLEX;
     use windows_sys::Win32::System::Pipes::{
-        ConnectNamedPipe, CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_TYPE_BYTE, PIPE_WAIT,
+        ConnectNamedPipe, CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_TYPE_BYTE, PIPE_TYPE_MESSAGE,
+        PIPE_WAIT,
     };
 
     /// (device end: a synchronous pipe server, reader, writer, control on the overlapped client end).
@@ -659,7 +722,7 @@ mod tests {
             let e = io::Error::last_os_error();
             assert!(is_os_error(&e, ERROR_PIPE_CONNECTED), "{e}");
         }
-        let (r, w, c) = split(client, write_timeout).expect("split");
+        let (r, w, c) = split(client, write_timeout, false).expect("split");
         (std::fs::File::from(server), r, w, c)
     }
 
@@ -840,6 +903,81 @@ mod tests {
                 "round {round}: after close"
             );
             let _ = feeder.join();
+        }
+    }
+
+    /// A virtual machine's pipe (SER-101): opened by its name, both ways, also after an empty message; busy while
+    /// somebody has it; then gone.
+    #[allow(unsafe_code)]
+    #[test]
+    fn a_pipe_is_opened_by_name() {
+        let name = format!(r"\\.\pipe\myxterm vm {}", std::process::id());
+        let gone = |e: io::Error| assert!(is_os_error(&e, 2), "{e}");
+        gone(
+            open_pipe(&name, Duration::from_secs(5))
+                .err()
+                .expect("not there"),
+        );
+        let wide: Vec<u16> = OsStr::new(&name).encode_wide().chain(Some(0)).collect();
+        // SAFETY: NUL-terminated name; result checked.
+        let server = unsafe {
+            CreateNamedPipeW(
+                wide.as_ptr(),
+                PIPE_ACCESS_DUPLEX,
+                PIPE_TYPE_MESSAGE | PIPE_READMODE_BYTE | PIPE_WAIT,
+                1,
+                4096,
+                4096,
+                0,
+                std::ptr::null(),
+            )
+        };
+        assert_ne!(server, INVALID_HANDLE_VALUE);
+        // SAFETY: valid, unowned handle.
+        let mut vm =
+            std::fs::File::from(unsafe { OwnedHandle::from_raw_handle(server as RawHandle) });
+        let (mut r, mut w, c) = open_pipe(&name, Duration::from_secs(5)).expect("open");
+        // SAFETY: valid server handle, synchronous; the client is already connected.
+        if unsafe { ConnectNamedPipe(server, std::ptr::null_mut()) } == 0 {
+            let e = io::Error::last_os_error();
+            assert!(is_os_error(&e, ERROR_PIPE_CONNECTED), "{e}");
+        }
+        let busy = open_pipe(&name, Duration::from_secs(5))
+            .err()
+            .expect("busy");
+        assert!(is_os_error(&busy, 231), "{busy}");
+
+        w.write_all(b"root\r").expect("write");
+        let mut got = [0u8; 5];
+        vm.read_exact(&mut got).expect("the machine reads");
+        assert_eq!(&got, b"root\r");
+        // A pipe of messages (the server chooses) also delivers an empty one.
+        let waiting = std::thread::spawn(move || {
+            let mut buf = [0u8; 64];
+            let n = r.read(&mut buf).expect("read");
+            (r, buf[..n].to_vec())
+        });
+        std::thread::sleep(Duration::from_millis(200));
+        let mut n = 0u32;
+        // SAFETY: valid handle; nothing is written, so no buffer is read.
+        unsafe { WriteFile(server, got.as_ptr(), 0, &mut n, std::ptr::null_mut()) };
+        std::thread::sleep(Duration::from_millis(100));
+        vm.write_all(b"login: ").expect("the machine writes");
+        let (mut r, seen) = waiting.join().expect("still reading");
+        assert_eq!(seen, b"login: ");
+
+        for e in [
+            c.set_break(true),
+            c.set_dtr(true),
+            c.device_lines().map(|_| ()),
+        ] {
+            assert_eq!(e.expect_err("no line").kind(), io::ErrorKind::Unsupported);
+        }
+        drop(vm);
+        assert!(r.read(&mut [0; 8]).is_err(), "the machine was turned off");
+        for bad in [r"\\host\pipe\vm", r"\\.\pipe\..\C:"] {
+            let e = open_pipe(bad, Duration::from_secs(5)).err().expect(bad);
+            assert_eq!(e.kind(), io::ErrorKind::InvalidInput);
         }
     }
 

@@ -9,11 +9,6 @@
 
 #![forbid(unsafe_code)]
 
-pub mod command;
-pub mod control;
-pub mod layout;
-pub mod paint;
-
 /// Most sessions shown.
 pub const MAX_SESSIONS: usize = 200;
 /// Most bytes of the answer to read.
@@ -27,6 +22,13 @@ macro_rules! path {
         r#"PATH="$PATH:/usr/local/bin:/opt/homebrew/bin:/opt/local/bin:/home/linuxbrew/.linuxbrew/bin:/snap/bin:$HOME/.local/bin:$HOME/bin"; export PATH; "#
     };
 }
+
+pub mod command;
+pub mod control;
+pub mod layout;
+pub mod paint;
+// After `path!`, which it uses.
+pub mod screen;
 
 /// Lists the sessions. One POSIX `sh` program in single quotes without a single quote, backslash, `!` or line break, so
 /// every login shell hands it on unchanged. Constant; it only reads, and starts no tmux server.

@@ -31,7 +31,7 @@
 //!    its end with an ellipsis, never below its floor ([`Widths::floor`]: its first label, or about 12 characters,
 //!    whichever is shorter, never wider than 12 cells of the terminal font; an IPv4 address whole). The whole text is
 //!    on hover, on the leading plates too, and the palette's "Show who and where" says it from the keyboard.
-//! 10. LEGACY and LAN take their short forms ("LEGACY", "LAN") and the connection kind goes, so the host keeps its floor
+//! 10. LEGACY, LAN and AGENT take their short forms ("LEGACY", "LAN", "AGENT") and the connection kind goes, so the host keeps its floor
 //!     (B45 review M2).
 //!     10a. The EXITED / DISCONNECTED plate goes, only for the host's floor.
 //! 11. The note's key goes when the host would otherwise go below its floor: who and where outranks a hint.
@@ -162,6 +162,8 @@ const _: () = assert!(FLOOR_CELLS.len() == FLOOR_CHARS);
 /// LEGACY ALLOWED / LEGACY IN USE and "LAN :port" in a narrow strip (the tooltip keeps the whole).
 pub(crate) const LEGACY_SHORT: &str = "LEGACY";
 pub(crate) const LAN_SHORT: &str = "LAN";
+/// "AGENT 12" without its number of signatures.
+pub(crate) const AGENT_SHORT: &str = "AGENT";
 
 /// The mark drawn where a note's words gave way (B45 review S2), whole note on hover: never a silent refusal.
 pub(crate) const NOTE_MARK: f32 = 12.0;
@@ -293,6 +295,8 @@ pub(crate) struct Parts<'a> {
     pub telnet: bool,
     pub legacy: Option<&'a str>,
     pub lan: Option<&'a str>,
+    /// The server can use the SSH agent (SSH-017).
+    pub agent: Option<&'a str>,
     /// EXITED / DISCONNECTED.
     pub state: Option<&'a str>,
     /// `Some(failed, input locked)` while logging.
@@ -444,7 +448,11 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
         item(m.width("\u{b7}", Face::Ui, size::UI_SECONDARY));
         item(m.width(words::unencrypted(), Face::Semibold, size::UI_SECONDARY));
     }
-    for (l, short) in [(p.legacy, LEGACY_SHORT), (p.lan, LAN_SHORT)] {
+    for (l, short) in [
+        (p.legacy, LEGACY_SHORT),
+        (p.lan, LAN_SHORT),
+        (p.agent, AGENT_SHORT),
+    ] {
         if let Some(l) = l {
             let w = plate(m, l, Face::Semibold, true);
             item(w);
@@ -1347,6 +1355,7 @@ pub(crate) mod tests {
                             kind: Some("SSH"),
                             legacy: Some("LEGACY IN USE"),
                             lan: Some("LAN :8080"),
+                            agent: Some("AGENT 12"),
                             note: paste_note,
                             ..Parts::default()
                         },

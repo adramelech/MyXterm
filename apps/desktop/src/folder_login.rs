@@ -172,6 +172,7 @@ pub(crate) fn leads_to(
     let port = e.port.or(match e.kind {
         Kind::Ssh if !system => Some(22),
         Kind::Rdp => Some(myxterm_sessions::RDP_PORT),
+        Kind::Rlogin => Some(e.rlogin.default_port()),
         Kind::Ssh => None,
         Kind::Telnet
         | Kind::Local

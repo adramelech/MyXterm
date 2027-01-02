@@ -170,13 +170,12 @@ mod tests {
         const NO_SECRETS: &[&str] = &[
             "about.rs",
             "agents_page.rs",
-            "clip.rs", // what the VNC server copied
             "cmd_history.rs",
-            "code.rs", // only empties it
             "compare_view.rs",
             "conn_details_view.rs",
             "copy_view.rs",
             "data_page.rs",
+            "drafts.rs", // what may be a secret goes through `copy`
             "drop_terminal.rs",
             "editor_view.rs",
             "files_panel.rs",
@@ -198,7 +197,8 @@ mod tests {
             "servers_stand.rs",
             "servers_syslog.rs",
             "session_editor.rs",
-            "snippet_sheet.rs", // a runbook
+            "session_editor/code.rs", // only empties it
+            "snippet_sheet.rs",       // a runbook
             "stock_view.rs",
             "tab_history.rs",
             "tab_menu_view.rs",
@@ -207,21 +207,22 @@ mod tests {
             "terminal_view.rs",
             "text_input.rs",
             "update_view.rs",
-            "vnc_view.rs", // its tests
+            "vnc_view.rs",      // its tests
+            "vnc_view/clip.rs", // what the VNC server copied
             "web_open.rs",
             "web_tab.rs",
             "who_view.rs",
             "workspace.rs",
             "zmodem_card.rs",
         ];
-        let mut found = Vec::new();
-        let mut folders = vec![std::path::PathBuf::from(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/src"
-        ))];
+        let src = std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/src"));
+        let (mut found, mut folders) = (Vec::new(), vec![src.clone()]);
         while let Some(d) = folders.pop() {
             for e in std::fs::read_dir(&d).expect("src").flatten() {
-                let (path, name) = (e.path(), e.file_name().to_string_lossy().into_owned());
+                let path = e.path();
+                // Under `src`, so that a file of the same name in another folder is a file of its own.
+                let name = path.strip_prefix(&src).expect("src").to_string_lossy();
+                let name = name.replace('\\', "/");
                 if path.is_dir() {
                     folders.push(path);
                 } else if name.ends_with(".rs")

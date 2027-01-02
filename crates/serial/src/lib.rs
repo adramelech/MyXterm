@@ -9,10 +9,16 @@
 //!   opened for overlapped I/O (`myxterm-comport`): the reader waits on its pending read and a close event with no
 //!   timer, and the writer's requests run alongside it, so a keystroke never waits for a read (BUG-106, issue #217).
 //! - **Unplug.** A device that disappears turns into a read error ("device disconnected"), never a panic or a hang.
+//! - **Virtual machines** (SER-101): a path may also be a named pipe of this computer (Windows, `\\.\pipe\name`), a
+//!   Unix socket or a pseudo-terminal: the serial port of a virtual machine. They have no speed, no control lines and
+//!   no BREAK; reading, writing and closing are the same as for a port.
 //! - **Discovery** is on demand ([`list_ports`]): no polling, no hot-plug thread. The UI refreshes when the editor
 //!   opens and when the user asks.
 
 #![forbid(unsafe_code)]
+
+#[cfg(unix)]
+mod bytes;
 
 use std::io::{self, Read, Write};
 #[cfg(unix)]
@@ -303,6 +309,20 @@ pub fn preferred_path(path: &str) -> String {
     path.to_string()
 }
 
+/// Whether `path` names the serial port of a virtual machine rather than a wire: a named pipe on Windows, elsewhere a
+/// socket (anything outside `/dev`) or a pseudo-terminal. By the name alone, for what the program says about it.
+pub fn is_virtual(path: &str) -> bool {
+    let path = path.trim();
+    #[cfg(windows)]
+    {
+        myxterm_comport::is_pipe(path)
+    }
+    #[cfg(not(windows))]
+    {
+        path.starts_with('/') && !path.starts_with("/dev/") || bytes::is_pty(path)
+    }
+}
+
 fn keep(path: &str) -> bool {
     !(cfg!(target_os = "macos") && path.starts_with("/dev/tty."))
 }
@@ -362,6 +382,10 @@ pub enum OpenError {
     Busy(String),
     PermissionDenied(String),
     NotFound(String),
+    /// No virtual machine (or other program) serves this pipe or socket.
+    NobodyThere(String),
+    /// A pipe or socket this user may not open.
+    NotYours(String),
     InvalidSettings(String),
     Other(String),
 }
@@ -385,6 +409,19 @@ impl std::fmt::Display for OpenError {
                 f,
                 "{p} isn't present: it may have been unplugged or renumbered; refresh the port list"
             ),
+            OpenError::NobodyThere(p) => write!(
+                f,
+                "nothing answers at {p}: is the virtual machine running, and does its serial port have this name?"
+            ),
+            OpenError::NotYours(p) => write!(
+                f,
+                "this user may not open {p}{}",
+                if cfg!(windows) {
+                    ". Hyper-V gives the pipes of its virtual machines to administrators only: start MyXterm as administrator"
+                } else {
+                    ": its owner and rights decide"
+                }
+            ),
             OpenError::InvalidSettings(e) => write!(f, "invalid line settings: {e}"),
             OpenError::Other(e) => f.write_str(e),
         }
@@ -397,8 +434,10 @@ impl From<OpenError> for io::Error {
     fn from(e: OpenError) -> io::Error {
         let kind = match &e {
             OpenError::Busy(_) => io::ErrorKind::ResourceBusy,
-            OpenError::PermissionDenied(_) => io::ErrorKind::PermissionDenied,
-            OpenError::NotFound(_) => io::ErrorKind::NotFound,
+            OpenError::PermissionDenied(_) | OpenError::NotYours(_) => {
+                io::ErrorKind::PermissionDenied
+            }
+            OpenError::NotFound(_) | OpenError::NobodyThere(_) => io::ErrorKind::NotFound,
             OpenError::InvalidSettings(_) => io::ErrorKind::InvalidInput,
             OpenError::Other(_) => io::ErrorKind::Other,
         };
@@ -446,6 +485,19 @@ fn map_open_error(path: &str, e: io::Error) -> OpenError {
     }
 }
 
+#[cfg(windows)]
+fn map_pipe_error(path: &str, e: io::Error) -> OpenError {
+    const ERROR_FILE_NOT_FOUND: i32 = 2;
+    const ERROR_ACCESS_DENIED: i32 = 5;
+    const ERROR_PIPE_BUSY: i32 = 231;
+    match e.raw_os_error() {
+        Some(ERROR_FILE_NOT_FOUND) => OpenError::NobodyThere(path.into()),
+        Some(ERROR_ACCESS_DENIED) => OpenError::NotYours(path.into()),
+        Some(ERROR_PIPE_BUSY) => OpenError::Busy(path.into()),
+        _ => OpenError::Other(format!("couldn't open {path}: {e}")),
+    }
+}
+
 /// An open port split for a reader thread and a writer thread.
 pub struct Connection {
     pub reader: PortReader,
@@ -468,12 +520,15 @@ pub fn open(path: &str, settings: &LineSettings) -> Result<Connection, OpenError
 }
 
 /// Checks a port name from the editor or a session file. On Windows only device names are accepted (`COM3`,
-/// `\\.\COM12`, com0com's `CNCA0`): a session file must not make Windows open a network share (which would offer the
+/// `\\.\COM12`, com0com's `CNCA0`) and named pipes of this computer (`\\.\pipe\vm1`): a session file must not make Windows open a network share (which would offer the
 /// user's credentials to that host), a file, or another namespace. Elsewhere any path is a device path and the OS
 /// decides; the editor already refuses empty names and control characters.
 pub fn check_port_name(path: &str) -> Result<(), String> {
     #[cfg(windows)]
     {
+        if myxterm_comport::is_pipe(path) {
+            return myxterm_comport::pipe_path(path).map(|_| ());
+        }
         myxterm_comport::device_path(path).map(|_| ())
     }
     #[cfg(not(windows))]
@@ -485,6 +540,15 @@ pub fn check_port_name(path: &str) -> Result<(), String> {
 
 #[cfg(unix)]
 fn open_native(path: String, settings: &LineSettings) -> Result<Connection, OpenError> {
+    if let Some(end) = bytes::open(&path)? {
+        return connection(
+            Io::Bytes(end.reader),
+            WriteIo::Bytes(end.writer),
+            None,
+            path.clone(),
+        )
+        .map_err(|e| OpenError::Other(format!("couldn't open {path}: {e}")));
+    }
     let builder = settings
         .builder(&path)
         .map_err(OpenError::InvalidSettings)?;
@@ -507,9 +571,13 @@ fn open_native(path: String, settings: &LineSettings) -> Result<Connection, Open
 
 #[cfg(windows)]
 fn open_native(path: String, settings: &LineSettings) -> Result<Connection, OpenError> {
-    let config = settings.comport().map_err(OpenError::InvalidSettings)?;
-    let (reader, writer, control) =
-        myxterm_comport::open(&path, &config).map_err(|e| map_open_error(&path, e))?;
+    let opened = if myxterm_comport::is_pipe(&path) {
+        myxterm_comport::open_pipe(&path, WRITE_TIMEOUT).map_err(|e| map_pipe_error(&path, e))
+    } else {
+        let config = settings.comport().map_err(OpenError::InvalidSettings)?;
+        myxterm_comport::open(&path, &config).map_err(|e| map_open_error(&path, e))
+    };
+    let (reader, writer, control) = opened?;
     Ok(Connection {
         reader: PortReader { port: reader },
         writer: PortWriter { port: writer },
@@ -527,15 +595,25 @@ fn open_native(path: String, settings: &LineSettings) -> Result<Connection, Open
 pub fn attach(port: Native, path: String) -> io::Result<Connection> {
     let writer = serialport::SerialPort::try_clone(&port).map_err(io::Error::other)?;
     let ctl = serialport::SerialPort::try_clone(&port).map_err(io::Error::other)?;
+    connection(Io::Port(port), WriteIo::Port(writer), Some(ctl), path)
+}
+
+#[cfg(unix)]
+fn connection(
+    reader: Io,
+    writer: WriteIo,
+    ctl: Option<Box<dyn serialport::SerialPort>>,
+    path: String,
+) -> io::Result<Connection> {
     let closed = Arc::new(AtomicBool::new(false));
     let waker = Waker::new()?;
-    let reader = PortReader::new(port, closed.clone(), &waker)?;
+    let reader = PortReader::new(reader, closed.clone(), &waker)?;
     Ok(Connection {
         reader,
         writer: PortWriter { port: writer },
         control: Control {
             own: Own::new(&LineSettings::default()),
-            port: std::sync::Mutex::new(ctl),
+            port: ctl.map(std::sync::Mutex::new),
             closed,
             waker,
         },
@@ -546,6 +624,36 @@ pub fn attach(port: Native, path: String) -> io::Result<Connection> {
 /// The platform's native port type (Unix; Windows ports are opened by `myxterm-comport`).
 #[cfg(unix)]
 pub type Native = serialport::TTYPort;
+
+/// What is read from: a serial port, or the other end of a virtual one.
+#[cfg(unix)]
+enum Io {
+    Port(Native),
+    Bytes(std::fs::File),
+}
+
+#[cfg(unix)]
+enum WriteIo {
+    Port(Box<dyn serialport::SerialPort>),
+    Bytes(bytes::Writer),
+}
+
+#[cfg(unix)]
+impl Io {
+    fn fd(&self) -> std::os::unix::io::RawFd {
+        use std::os::unix::io::AsRawFd;
+        match self {
+            Io::Port(p) => p.as_raw_fd(),
+            Io::Bytes(f) => f.as_raw_fd(),
+        }
+    }
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        match self {
+            Io::Port(p) => p.read(buf),
+            Io::Bytes(f) => f.read(buf),
+        }
+    }
+}
 
 #[cfg(unix)]
 struct Waker {
@@ -568,7 +676,7 @@ impl Waker {
 /// Reads from the port. A missing device is an error ("device disconnected"), never `Ok(0)` forever.
 pub struct PortReader {
     #[cfg(unix)]
-    port: Native,
+    port: Io,
     #[cfg(unix)]
     closed: Arc<AtomicBool>,
     #[cfg(unix)]
@@ -589,7 +697,7 @@ fn disconnected(e: Option<io::Error>) -> io::Error {
 
 impl PortReader {
     #[cfg(unix)]
-    fn new(port: Native, closed: Arc<AtomicBool>, waker: &Waker) -> io::Result<PortReader> {
+    fn new(port: Io, closed: Arc<AtomicBool>, waker: &Waker) -> io::Result<PortReader> {
         Ok(PortReader {
             port,
             closed,
@@ -608,7 +716,7 @@ impl Read for PortReader {
                 return Ok(0);
             }
             // Wait for data, hang-up or a close request, with no timeout: an idle port costs nothing.
-            let port_fd = self.port.as_raw_fd();
+            let port_fd = self.port.fd();
             let mut fds = [
                 PollFd::new(port_fd, PollFlags::POLLIN),
                 PollFd::new(self.wake.as_raw_fd(), PollFlags::POLLIN),
@@ -656,12 +764,20 @@ impl Read for PortReader {
 /// Writes to the port. A write that can't complete within [`WRITE_TIMEOUT`] (flow control held) fails.
 pub struct PortWriter {
     #[cfg(unix)]
-    port: Box<dyn serialport::SerialPort>,
+    port: WriteIo,
     #[cfg(windows)]
     port: myxterm_comport::Writer,
 }
 
 impl Write for PortWriter {
+    #[cfg(unix)]
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        match &mut self.port {
+            WriteIo::Port(p) => p.write(buf),
+            WriteIo::Bytes(w) => w.write(buf),
+        }
+    }
+    #[cfg(windows)]
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         self.port.write(buf)
     }
@@ -704,7 +820,7 @@ impl Own {
 pub struct Control {
     own: Own,
     #[cfg(unix)]
-    port: std::sync::Mutex<Box<dyn serialport::SerialPort>>,
+    port: Option<std::sync::Mutex<Box<dyn serialport::SerialPort>>>,
     #[cfg(unix)]
     closed: Arc<AtomicBool>,
     #[cfg(unix)]
@@ -714,11 +830,23 @@ pub struct Control {
 }
 
 impl Control {
+    /// The port, for what only a real one has.
+    #[cfg(unix)]
+    fn wire(&self) -> io::Result<std::sync::MutexGuard<'_, Box<dyn serialport::SerialPort>>> {
+        match &self.port {
+            Some(p) => Ok(p.lock().unwrap_or_else(|e| e.into_inner())),
+            None => Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "a virtual serial port has no BREAK and no control lines",
+            )),
+        }
+    }
+
     /// Holds the line in BREAK for `duration` (clamped to [`MAX_BREAK`]). Blocks for that long: call it from the
     /// session's writer thread, not the UI thread.
     #[cfg(unix)]
     pub fn send_break(&self, duration: Duration) -> io::Result<()> {
-        let port = self.port.lock().unwrap_or_else(|e| e.into_inner());
+        let port = self.wire()?;
         port.set_break().map_err(io::Error::other)?;
         std::thread::sleep(duration.min(MAX_BREAK));
         port.clear_break().map_err(io::Error::other)
@@ -748,7 +876,7 @@ impl Control {
 
     #[cfg(unix)]
     fn device_lines(&self) -> io::Result<(bool, bool, bool, bool)> {
-        let mut port = self.port.lock().unwrap_or_else(|e| e.into_inner());
+        let mut port = self.wire()?;
         Ok((
             port.read_clear_to_send().map_err(io::Error::other)?,
             port.read_data_set_ready().map_err(io::Error::other)?,
@@ -765,9 +893,7 @@ impl Control {
     /// Switches DTR.
     pub fn set_dtr(&self, on: bool) -> io::Result<()> {
         #[cfg(unix)]
-        self.port
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
+        self.wire()?
             .write_data_terminal_ready(on)
             .map_err(io::Error::other)?;
         #[cfg(windows)]
@@ -785,9 +911,7 @@ impl Control {
             ));
         };
         #[cfg(unix)]
-        self.port
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
+        self.wire()?
             .write_request_to_send(on)
             .map_err(io::Error::other)?;
         #[cfg(windows)]

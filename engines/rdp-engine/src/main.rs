@@ -1552,7 +1552,8 @@ fn with_off(
 #[cfg(test)]
 fn forward_within(tx: &mpsc::Sender<Command>, c: Command, stall: Duration) -> bool {
     let retry = myxterm_helper::TIMING.retry;
-    myxterm_helper::offer_within(&mut offer_to(tx.clone()), c, stall, retry).is_ok()
+    let wait = &mut myxterm_helper::sleep;
+    myxterm_helper::offer_within(&mut offer_to(tx.clone()), c, stall, retry, wait).is_ok()
 }
 
 enum Drain {

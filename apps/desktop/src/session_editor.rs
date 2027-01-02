@@ -3,11 +3,14 @@
 //! (DES-004). It adds a live, copyable preview of the equivalent OpenSSH command and field-level validation.
 //! Nothing here stores a secret: credentials come from the vault (VAULT-001), never from this form.
 
+mod agent;
 mod code;
 mod from_folder;
 mod gateway;
 mod keyboard;
 mod monitors;
+mod rlogin;
+mod root_choice;
 mod shares;
 mod vnc;
 
@@ -91,7 +94,7 @@ enum Page {
 /// shells get as TERM (not on Windows, where ConPTY programs don't read TERM).
 fn has_term_type(k: Kind) -> bool {
     match k {
-        Kind::Ssh | Kind::Mosh | Kind::Telnet => true,
+        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Rlogin => true,
         Kind::Local => !cfg!(windows),
         Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => false,
     }
@@ -101,7 +104,7 @@ fn has_term_type(k: Kind) -> bool {
 fn has_terminal_page(k: Kind) -> bool {
     matches!(
         k,
-        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Serial | Kind::Local
+        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Rlogin | Kind::Serial | Kind::Local
     )
 }
 
@@ -186,6 +189,10 @@ enum Field {
     User,
     Port,
     TelnetPort,
+    /// rlogin and rsh (PROTO-101).
+    RloginPort,
+    RloginLocalUser,
+    RloginCommand,
     RdpPort,
     /// RDP: its Remote Desktop Gateway (PROTO-106).
     GatewayHost,
@@ -219,6 +226,8 @@ enum Field {
     MoshServer,
     MoshPorts,
     RemoteCmd,
+    /// SSH-017: fingerprints of the keys that may be forwarded.
+    AgentKeys,
     /// SSH-103: variables sent to the server.
     SendEnv,
     Keepalive,
@@ -254,11 +263,17 @@ enum Group {
     Parity,
     StopBits,
     Flow,
+    /// Telnet, rlogin or rsh (PROTO-101).
+    Cleartext,
+    RloginSize,
     Via,
     OpenIn,
     /// SSH: a terminal, or files only (SFTP-110).
     OpenAs,
     Become,
+    /// SSH-017: how the agent is forwarded, and which of its keys.
+    AgentHow,
+    AgentKeys,
     MoshClient,
     KeepAlive,
     /// VNC: the picture's exactness (issue #422) and the clipboard (PROTO-114).
@@ -305,10 +320,14 @@ impl Group {
             Group::Parity => "g-par",
             Group::StopBits => "g-sb",
             Group::Flow => "g-flow",
+            Group::Cleartext => "g-cleartext",
+            Group::RloginSize => "g-rlogin-size",
             Group::Via => "g-via",
             Group::OpenIn => "g-open-in",
             Group::OpenAs => "g-open-as",
             Group::Become => "g-become",
+            Group::AgentHow => "g-agent-how",
+            Group::AgentKeys => "g-agent-keys",
             Group::MoshClient => "g-mosh",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
@@ -378,6 +397,8 @@ enum Check {
     Sound,
     /// FTP: the public login, without a user name or a password.
     Anonymous,
+    /// rlogin, rsh: "Allow for this production host" (PROTO-101).
+    RloginProd,
     /// RDP: "Allow changes" of a shared folder, by its place in the list (PROTO-107).
     ShareChanges(u8),
     /// RDP: a monitor of this computer, by its place in the list (PROTO-105).
@@ -394,6 +415,7 @@ impl Check {
             Check::RequireNla => "o-require-nla",
             Check::LegacyGraphics => "o-legacy-graphics",
             Check::Sound => "o-sound",
+            Check::RloginProd => "o-rlogin-prod",
             Check::ShareChanges(i) => shares::changes_id(i),
             Check::Screen(i) => monitors::screen_id(i),
             Check::RequireTls => "o-require-tls",
@@ -457,6 +479,12 @@ enum Button {
     /// "Use the folder's" (SESS-002).
     UseFolders,
     ProxyCred,
+    /// The password of the button for `su` and `sudo`, its question, and what to do about an unknown result (AUTO-107).
+    RootCred,
+    RootAllow,
+    RootDeny,
+    RootAgain,
+    RootEngine,
     PickLogFolder,
     /// Terminal page: the session's own background image.
     PickPicture,
@@ -519,6 +547,10 @@ struct Shape {
     page: Page,
     /// Serial: the last scan found ports (one chip each).
     ports_listed: bool,
+    /// Telnet or rlogin: the choice between them shows (PROTO-101).
+    protocol: bool,
+    /// rlogin: with a command, and with the switch for a production host.
+    rlogin: (bool, bool),
     /// RDP/VNC: no tunnel host chosen, so the search field shows.
     via_search: bool,
     /// The chosen credential is in the index: Change / Forget password show.
@@ -533,8 +565,11 @@ struct Shape {
     code: code::CodeShape,
     x11: bool,
     agent: bool,
+    /// Its keys are chosen: the field for them shows.
+    agent_keys: bool,
     own_x: OwnXShape,
     builtin: bool,
+    root: root_choice::RootShape,
     proxy: ProxyMode,
     /// There are folders to choose from: the button of their list shows.
     folders: bool,
@@ -580,12 +615,24 @@ struct Shape {
 /// MCP-001: longest notes for AI agents (the grant's limit, `myxterm_agent_policy::grants::MAX_AGENT_NOTES`).
 pub(crate) const AGENT_NOTES_MAX: usize = 500;
 
+fn root_stops(shape: root_choice::RootShape) -> Vec<Stop> {
+    use root_choice::RootShape as R;
+    let buttons: &[Button] = match shape {
+        R::Hidden => &[],
+        R::Engine => &[Button::RootEngine],
+        R::Pick => &[Button::RootCred],
+        R::Asking => &[Button::RootCred, Button::RootAllow, Button::RootDeny],
+        R::Unsure => &[Button::RootCred, Button::RootAgain],
+    };
+    buttons.iter().map(|b| (*b).into()).collect()
+}
+
 /// Issue #292: the remote commands "Become root" sets.
 const BECOME_SU: &str = "su -";
 const BECOME_SUDO: &str = "sudo -i";
 fn become_note() -> &'static str {
     tr!(
-        "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
+        "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. Works with both SSH engines."
     )
 }
 
@@ -594,6 +641,8 @@ fn signs_in(kind: Kind, anonymous: bool) -> bool {
     match kind {
         Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial | Kind::S3 => true,
         Kind::Ftp => !anonymous,
+        // Never a saved password: whoever is on the way could ask for it.
+        Kind::Rlogin => false,
         Kind::Mosh | Kind::Vnc | Kind::Local | Kind::Web => false,
     }
 }
@@ -610,6 +659,7 @@ fn order_in(store: bool, s: &Shape) -> Vec<Stop> {
         Stop::Check(Check::Engine) => !store,
         Stop::Check(Check::X11) => !store || s.x11,
         Stop::Check(Check::Agent) => !store || s.agent,
+        Stop::Group(Group::AgentHow | Group::AgentKeys) | Stop::Field(Field::AgentKeys) => !store,
         _ => true,
     });
     o
@@ -628,12 +678,31 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                 o.push(G::OpenAs.into());
             }
         }
-        Kind::Telnet => {
-            o.extend([Stop::from(F::Host), F::TelnetPort.into()]);
+        Kind::Telnet | Kind::Rlogin => {
+            let (rlogin, (rsh, prod)) = (s.kind == Kind::Rlogin, s.rlogin);
+            if s.protocol {
+                o.push(G::Cleartext.into());
+            }
+            o.push(F::Host.into());
+            if rlogin {
+                o.extend([Stop::from(F::User), F::RloginPort.into()]);
+                if rsh {
+                    o.push(F::RloginCommand.into());
+                }
+                o.push(F::RloginLocalUser.into());
+                if !rsh {
+                    o.push(G::RloginSize.into());
+                }
+            } else {
+                o.push(F::TelnetPort.into());
+            }
             if s.via_search {
                 o.push(F::ViaQuery.into());
             }
             o.push(G::Via.into());
+            if rlogin && prod {
+                o.push(C::RloginProd.into());
+            }
         }
         Kind::Rdp | Kind::Vnc => {
             let rdp = s.kind == Kind::Rdp;
@@ -824,7 +893,10 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                     B::PickCertificate.into(),
                     F::RemoteCmd.into(),
                     G::Become.into(),
-                    F::SendEnv.into(),
+                ]);
+                o.extend(root_stops(s.root));
+                o.extend([
+                    Stop::from(F::SendEnv),
                     F::Keepalive.into(),
                     C::Compress.into(),
                     C::X11.into(),
@@ -843,6 +915,12 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                             B::X11FullYes.into(),
                             B::X11FullNo.into(),
                         ]),
+                    }
+                }
+                if s.agent {
+                    o.extend([Stop::from(G::AgentHow), G::AgentKeys.into()]);
+                    if s.agent_keys {
+                        o.push(F::AgentKeys.into());
                     }
                 }
                 o.extend([
@@ -950,7 +1028,14 @@ fn pages_for(kind: Kind) -> Vec<(Page, &'static str)> {
         ]),
         Kind::Mosh => v.push((Page::Advanced, tr!("SSH login"))),
         Kind::Serial => v.push((Page::Serial, tr!("Serial settings"))),
-        Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Local | Kind::Web | Kind::Ftp | Kind::S3 => {}
+        Kind::Telnet
+        | Kind::Rlogin
+        | Kind::Rdp
+        | Kind::Vnc
+        | Kind::Local
+        | Kind::Web
+        | Kind::Ftp
+        | Kind::S3 => {}
     }
     if has_terminal_page(kind) {
         v.push((Page::Terminal, tr!("Terminal")));
@@ -1070,6 +1155,7 @@ fn kind_blurb(k: Kind) -> &'static str {
         ),
         Kind::Mosh => built_in_mosh(),
         Kind::Telnet => tr!("Plain-text terminal for legacy devices. Unencrypted."),
+        Kind::Rlogin => tr!("Old Unix remote terminal or command. Unencrypted."),
         Kind::Serial => tr!("A console port on this computer (USB or built-in)."),
         Kind::Rdp => {
             tr!(
@@ -1256,6 +1342,7 @@ pub struct SessionEditor {
     key: Entity<TextInput>,
     /// SSH: the user certificate (SSH-006).
     certificate: Entity<TextInput>,
+    agent_keys: Entity<TextInput>,
     /// Mosh (PROTO-112).
     mosh_client: Option<MoshClient>,
     mosh_server: Entity<TextInput>,
@@ -1350,6 +1437,7 @@ pub struct SessionEditor {
     /// RDP in a tab: folders of this computer the remote computer sees (PROTO-107).
     shares: shares::Shares,
     gateway: gateway::GatewayForm,
+    rlogin: rlogin::RloginForm,
     /// RDP and VNC in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
     /// VNC in a tab: JPEG pictures (issue #422); the shared clipboard (PROTO-114), None = on unless PROD.
@@ -1408,10 +1496,11 @@ pub struct SessionEditor {
     x11_own: Option<myxterm_sessions::OwnXServer>,
     /// The question before Full mode is open.
     x11_full_asked: bool,
+    root: root_choice::RootChoice,
     own_x_offered: bool,
     /// Update checks run by themselves: they bring the notice that switches a flawed X server off.
     update_checks: bool,
-    agent: bool,
+    agent: agent::AgentForm,
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
     ask_sign_in: bool,
@@ -1525,7 +1614,7 @@ fn engine_hint(e: Engine) -> &'static str {
     match e {
         Engine::Builtin => {
             tr!(
-                "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
+                "Sign-in in the tab, stored passwords, and Files over the same connection. Of ~/.ssh/config it uses only IdentityAgent."
             )
         }
         Engine::System if cfg!(windows) => {
@@ -1691,6 +1780,12 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         myxterm_sessions::forward_lines(&new.ssh.forwards),
     );
     diff("forwards", Some(&of), Some(&nf));
+    let root = |e: &Entry| e.ssh.root_password.as_ref().map(|r| r.credential.clone());
+    diff(
+        "root password", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        root(old).as_deref(),
+        root(new).as_deref(),
+    );
     diff(
         "credential",
         old.credential.as_deref(),
@@ -1774,9 +1869,7 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
             kind_name(new.kind)
         ));
     }
-    if new.ssh.agent_forwarding && !old.ssh.agent_forwarding {
-        out.push("agent forwarding: off → on".into()); // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
-    }
+    out.extend(agent::widened(&old.ssh, &new.ssh));
     // #346: allowing weaker algorithms on PROD is confirmed like any other widening.
     let added: Vec<&str> = legacy_labels(&new.ssh.legacy)
         .into_iter()
@@ -1911,6 +2004,13 @@ impl SessionEditor {
             opt(&e.ssh.certificate_file),
             true,
             1024,
+            cx,
+        );
+        let agent_keys = field(
+            "SHA256:…", // l10n: not-ui a fingerprint
+            &agent::keys_text(&e.ssh),
+            true,
+            2048,
             cx,
         );
         let mosh_client = e.mosh.client;
@@ -2095,7 +2195,7 @@ impl SessionEditor {
             cx,
         );
         let paste_pause = field("0", &num(e.terminal.paste_block_ms), true, 5, cx);
-        let (term_pick, typed_term) = term_pick_of(e.term.as_deref());
+        let (term_pick, typed_term) = rlogin::term_pick_of(e);
         let tint = if e.look.tint_off() {
             TintPick::Plain
         } else if e.look.background().is_some() {
@@ -2128,6 +2228,7 @@ impl SessionEditor {
         };
         let rdp_port = field("3389", &kind_port(Kind::Rdp), true, 5, cx);
         let vnc_port = field("5900", &kind_port(Kind::Vnc), true, 5, cx);
+        let rlogin = rlogin::RloginForm::new(e, |ph, v, max| field(ph, v, true, max, cx));
         let gateway = gateway::GatewayForm::new(e.desktop.gateway.as_ref(), |ph, v, max| {
             field(ph, v, true, max, cx)
         });
@@ -2193,6 +2294,7 @@ impl SessionEditor {
             Kind::S3 if s3.service == S3Service::Aws => &s3.region,
             Kind::Ssh
             | Kind::Telnet
+            | Kind::Rlogin
             | Kind::Rdp
             | Kind::Vnc
             | Kind::Mosh
@@ -2216,6 +2318,7 @@ impl SessionEditor {
                 Kind::Serial => Page::Serial,
                 Kind::Local
                 | Kind::Telnet
+                | Kind::Rlogin
                 | Kind::Rdp
                 | Kind::Vnc
                 | Kind::Web
@@ -2249,6 +2352,7 @@ impl SessionEditor {
             press_closes: false,
             login_list: None,
             telnet_port,
+            rlogin,
             rdp_port,
             vnc_port,
             ftp_port,
@@ -2313,9 +2417,10 @@ impl SessionEditor {
             x11_trusted: base.ssh.x11_trusted,
             x11_own: base.ssh.x11_own,
             x11_full_asked: false,
+            root: root_choice::RootChoice::of(entry),
             update_checks: true,
             own_x_offered: crate::own_x::offered(base.ssh.x11_own.is_some()),
-            agent: base.ssh.agent_forwarding,
+            agent: agent::AgentForm::of(&base.ssh),
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
             files_only: base.ssh.files_only,
@@ -2349,6 +2454,7 @@ impl SessionEditor {
             url,
             key,
             certificate,
+            agent_keys,
             mosh_client,
             mosh_server,
             mosh_ports,
@@ -2635,6 +2741,13 @@ impl SessionEditor {
                 port: e.port.unwrap_or(myxterm_sessions::TELNET_PORT),
                 via: None,
             },
+            Kind::Rlogin => {
+                // The way there isn't in the name of a log.
+                let mut direct = e.clone();
+                direct.desktop.tunnel_via = None;
+                let plan = crate::rlogin::Plan::of(&direct, &[])?;
+                crate::terminal_view::Identity::Rlogin(Box::new(plan))
+            }
             Kind::Ssh | Kind::Mosh => crate::terminal_view::Identity::Ssh(connect::checked(&e)?),
             // No terminal, so no log (the Logging page isn't offered for these).
             Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
@@ -2774,6 +2887,9 @@ impl SessionEditor {
         if self.kind != Kind::S3 {
             // Nothing of another type may make the file need a newer version (`[session.s3]` does).
             e.s3 = Default::default();
+        }
+        if self.kind != Kind::Rlogin {
+            e.rlogin = Default::default();
         }
         e.kind = self.kind;
         if self.env_custom
@@ -2915,6 +3031,7 @@ impl SessionEditor {
                 e.name = none_if_empty(self.text(&self.name, cx))
                     .unwrap_or_else(|| format!("{} {}", kind_name(self.kind), t.host));
             }
+            Kind::Rlogin => self.build_rlogin(&mut e, cx)?,
             Kind::Ftp => self.build_ftp(&mut e, cx)?,
             Kind::S3 => self.build_s3(&mut e, cx)?,
             Kind::Web => {
@@ -3051,16 +3168,18 @@ impl SessionEditor {
                 // Kept while our own X server is on, which doesn't look at it: the session may be synced to a computer
                 // that uses another X server with this answer.
                 e.ssh.x11_trusted = self.x11 && self.x11_trusted;
-                e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
                 e.ssh.files_only = self.files_only;
                 e.ssh.no_monitor = self.no_monitor;
                 e.ssh.choose_engine(self.engine);
+                let keys = self.text(&self.agent_keys, cx);
+                self.agent.build(&mut e.ssh, self.engine, &keys)?;
                 e.ssh.legacy = self.legacy;
                 e.files_auto = self.files_auto;
                 e.ssh.certificate_file = none_if_empty(self.text(&self.certificate, cx));
                 e.ssh.remote_command = none_if_empty(self.text(&self.remote_cmd, cx));
+                e.ssh.root_password = self.root_saved(cx)?;
                 e.ssh.env = connect::split_args(&self.text(&self.send_env, cx))
                     .map_err(|_| tr!("environment variables: a quotation mark isn't closed"))?;
                 e.ssh.forwards =
@@ -3262,6 +3381,7 @@ impl SessionEditor {
             Detail::User => &self.user,
             Detail::Port => match self.kind {
                 Kind::Telnet => &self.telnet_port,
+                Kind::Rlogin => &self.rlogin.port,
                 Kind::Rdp => &self.rdp_port,
                 Kind::Vnc => &self.vnc_port,
                 Kind::Ftp => &self.ftp_port,
@@ -3359,6 +3479,10 @@ impl SessionEditor {
         let (port, default) = match self.kind {
             Kind::Ssh | Kind::Mosh => (&self.port, 22),
             Kind::Telnet => (&self.telnet_port, myxterm_sessions::TELNET_PORT),
+            Kind::Rlogin if self.rlogin.rsh => {
+                (&self.rlogin.port, myxterm_sessions::rlogin::SHELL_PORT)
+            }
+            Kind::Rlogin => (&self.rlogin.port, myxterm_sessions::rlogin::LOGIN_PORT),
             Kind::Rdp => (&self.rdp_port, myxterm_sessions::RDP_PORT),
             Kind::Local | Kind::Serial | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
                 return false;
@@ -3472,7 +3596,8 @@ impl SessionEditor {
                 && self.engine == Engine::System,
             code: self.code_shape(cx),
             x11: self.x11,
-            agent: self.agent,
+            agent: self.agent.on,
+            agent_keys: self.agent.chosen(),
             own_x: match self.x11_own {
                 _ if !self.own_x_offered || !self.own_x_fits() => OwnXShape::NotOffered,
                 None => OwnXShape::Off,
@@ -3480,6 +3605,7 @@ impl SessionEditor {
                 Some(_) => OwnXShape::On,
             },
             builtin: self.engine == Engine::Builtin,
+            root: self.root_shape(cx),
             proxy: self.proxy_mode,
             folders: !self.folders.is_empty(),
             putty: myxterm_sessionlog::has_putty_codes(&self.text(&self.log_template, cx)),
@@ -3496,6 +3622,8 @@ impl SessionEditor {
             anonymous: self.ftp_anonymous,
             s3_server: self.s3.service == S3Service::Custom,
             shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
+            protocol: self.protocol_shown(),
+            rlogin: (self.rlogin.rsh, self.rlogin_prod_shown()),
             gateway: (self.gateway.on, self.gateway.same_user),
             monitors: self.monitors_listed(cx),
             mosh: (crate::mosh_tab::CAN_START, self.mosh_built_in()),
@@ -3587,12 +3715,12 @@ impl SessionEditor {
     /// A tunnel in an RDP or VNC tab or of a Telnet session: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
     /// S4), or nothing.
     fn via_mark(&self, h: &TunnelHost) -> Option<&'static str> {
-        if self.kind == Kind::Telnet && !h.proxied {
+        if matches!(self.kind, Kind::Telnet | Kind::Rlogin) && !h.proxied {
             return Self::telnet_jump_refused(h)
                 .then(|| tr!("uses a jump host: not possible here yet"));
         }
         let in_tab = self.desktop_in_tab();
-        if !in_tab && !matches!(self.kind, Kind::Vnc | Kind::Telnet) {
+        if !in_tab && !matches!(self.kind, Kind::Vnc | Kind::Telnet | Kind::Rlogin) {
             return None;
         }
         if h.proxied && (!in_tab || Self::by_system(h)) {
@@ -3779,6 +3907,9 @@ impl SessionEditor {
             Field::User => &self.user,
             Field::Port => &self.port,
             Field::TelnetPort => &self.telnet_port,
+            Field::RloginPort => &self.rlogin.port,
+            Field::RloginLocalUser => &self.rlogin.local_user,
+            Field::RloginCommand => &self.rlogin.command,
             Field::RdpPort => &self.rdp_port,
             Field::GatewayHost => &self.gateway.host,
             Field::GatewayPort => &self.gateway.port,
@@ -3801,6 +3932,7 @@ impl SessionEditor {
             Field::EnvCustom => &self.env_text,
             Field::Key => &self.key,
             Field::Certificate => &self.certificate,
+            Field::AgentKeys => &self.agent_keys,
             Field::MoshServer => &self.mosh_server,
             Field::MoshPorts => &self.mosh_ports,
             Field::RemoteCmd => &self.remote_cmd,
@@ -4282,10 +4414,11 @@ impl SessionEditor {
                 tr!(ctx = "session type", "Serial"),
                 "console port", // l10n: not-ui unused
             ),
-            Kind::Telnet => ("kind-telnet", "Telnet", "unencrypted"), // l10n: not-ui protocol name
-            Kind::Mosh => ("kind-mosh", "Mosh", "roaming SSH"),       // l10n: not-ui protocol name
-            Kind::Rdp => ("kind-rdp", "RDP", "system client"),        // l10n: not-ui unused
-            Kind::Vnc => ("kind-vnc", "VNC", "system viewer"),        // l10n: not-ui unused
+            // rlogin and rsh are choices under it.
+            Kind::Telnet | Kind::Rlogin => ("kind-telnet", "Telnet", "unencrypted"), // l10n: not-ui protocol name
+            Kind::Mosh => ("kind-mosh", "Mosh", "roaming SSH"), // l10n: not-ui protocol name
+            Kind::Rdp => ("kind-rdp", "RDP", "system client"),  // l10n: not-ui unused
+            Kind::Vnc => ("kind-vnc", "VNC", "system viewer"),  // l10n: not-ui unused
             Kind::Web => (
                 "kind-web",
                 tr!(ctx = "session type", "Web"),
@@ -4295,7 +4428,7 @@ impl SessionEditor {
             Kind::S3 => ("kind-s3", "S3", "files only"),    // l10n: not-ui protocol name
         };
         let icon_name = crate::workspace::kind_icon(kind);
-        let on = self.kind == kind;
+        let on = self.kind == kind || (kind == Kind::Telnet && self.kind == Kind::Rlogin);
         let _ = sub; // shown once, under the control, for the selected type
         let named = on || !compact;
         // DES-007 §5.9: one segmented control (icon + name) instead of seven outlined two-line tiles.
@@ -4354,6 +4487,7 @@ impl SessionEditor {
         if self.kind == kind {
             return;
         }
+        self.usual_term(self.kind, kind);
         self.kind = kind;
         self.error = None;
         self.start_login(cx);
@@ -4372,7 +4506,13 @@ impl SessionEditor {
                 }
                 self.scan_ports(cx);
             }
-            Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
+            Kind::Telnet
+            | Kind::Rlogin
+            | Kind::Rdp
+            | Kind::Vnc
+            | Kind::Web
+            | Kind::Ftp
+            | Kind::S3 => {
                 if !keep {
                     self.page = Page::Bookmark;
                 }
@@ -4403,6 +4543,7 @@ impl SessionEditor {
             Kind::S3 if self.s3.service == S3Service::Aws => &self.s3.region,
             Kind::Ssh
             | Kind::Telnet
+            | Kind::Rlogin
             | Kind::Rdp
             | Kind::Vnc
             | Kind::Mosh
@@ -4479,7 +4620,7 @@ impl SessionEditor {
     }
 
     /// Issue #292: "Become root" fills the remote command with `su -` or `sudo -i`. The prompt that follows is the
-    /// real one from su or sudo, answered in the tab; MyXterm never types that password.
+    /// real one from su or sudo, answered in the tab; a saved password goes there only with a press on its button.
     fn become_choices(&self, cx: &mut Context<Self>) -> gpui::Div {
         let current = self.remote_cmd.read(cx).text();
         let current = current.trim();
@@ -4616,6 +4757,7 @@ impl SessionEditor {
                 .child(self.certificate_row(cx))
                 .child(Self::row(tr!("Remote command"), self.input(Field::RemoteCmd), None))
                 .child(self.become_choices(cx))
+                .children(self.root_choice(cx))
                 .child(Self::row(tr!("Environment variables"), self.input(Field::SendEnv), Some(tr!("for the server, which takes the names it allows (AcceptEnv); saved as plain text"))))
                 .child(Self::row(tr!("Keepalive (s)"), div().w(px(96.0)).child(self.input(Field::Keepalive)), Some(tr!("sends a probe when idle"))))
                 .child(
@@ -4629,14 +4771,9 @@ impl SessionEditor {
                         .when(!crate::edition::STORE || self.x11, |d| {
                             d.child(self.checkbox(Check::X11, self.x11, tr!("X11 forwarding"), None, |t| t.x11 = !t.x11, cx))
                         })
-                        .when(!crate::edition::STORE || self.agent, |d| d.child(self.checkbox(
-                            Check::Agent,
-                            self.agent,
-                            tr!("Agent forwarding"),
-                            Some(tr!("the remote host can use your keys while connected")),
-                            |t| t.agent = !t.agent,
-                            cx,
-                        )))
+                        .when(!crate::edition::STORE || self.agent.on, |d| {
+                            d.child(self.agent_switch(cx))
+                        })
                         .child(self.checkbox(
                             Check::NoAutoReconnect,
                             self.no_auto_reconnect,
@@ -4647,6 +4784,9 @@ impl SessionEditor {
                         )),
                 )
                 .when(self.x11, |d| d.child(self.x11_group(cx)))
+                .when(self.agent.on && !crate::edition::STORE, |d| {
+                    d.child(self.agent_group(cx))
+                })
                 .when(!crate::edition::STORE, |d| d.child(
                     div()
                         .pl(px(162.0))
@@ -4772,6 +4912,9 @@ impl SessionEditor {
                 let hint = match self.kind {
                     Kind::Telnet => tr!(
                         "Sent when the server asks for the terminal type. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
+                    ),
+                    Kind::Rlogin => tr!(
+                        "Sent to the server at the start; rsh sends none. xterm is the usual one here, as old systems know it; choose vt100 if the screen looks wrong. MyXterm still behaves as xterm. Applies the next time the session opens."
                     ),
                     Kind::Local => tr!(
                         "Set as TERM for the shell. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
@@ -5718,14 +5861,20 @@ impl SessionEditor {
 
     /// The first choice of the list `which` opens: no saved login.
     fn no_login(&self, which: Button) -> &'static str {
-        if which == Button::ProxyCred {
+        if matches!(which, Button::ProxyCred | Button::RootCred) {
             return tr!("No password");
         }
         match self.kind {
             Kind::Ssh => tr!("SSH keys / agent"),
             Kind::S3 => tr!("Type the secret key"),
             Kind::Rdp | Kind::Ftp => tr!("Type the password"),
-            Kind::Telnet | Kind::Serial | Kind::Local | Kind::Vnc | Kind::Mosh | Kind::Web => {
+            Kind::Telnet
+            | Kind::Rlogin
+            | Kind::Serial
+            | Kind::Local
+            | Kind::Vnc
+            | Kind::Mosh
+            | Kind::Web => {
                 tr!("None (type it)")
             }
         }
@@ -5735,6 +5884,9 @@ impl SessionEditor {
     fn chosen_login(&self, which: Button) -> Option<&String> {
         match which {
             Button::ProxyCred => self.proxy_credential.as_ref(),
+            Button::RootCred => {
+                (self.root.asked.as_ref()).or(self.root.chosen.as_ref().map(|r| &r.credential))
+            }
             _ => self.credential.as_ref(),
         }
     }
@@ -5759,6 +5911,9 @@ impl SessionEditor {
         let (id, toggle): (_, fn(&mut Self, &mut Window, &mut Context<Self>)) = match which {
             Button::ProxyCred => ("se-proxy-login", |this, window, cx| {
                 this.toggle_logins(Button::ProxyCred, window, cx)
+            }),
+            Button::RootCred => ("se-root-login", |this, window, cx| {
+                this.toggle_logins(Button::RootCred, window, cx)
             }),
             _ => ("se-login", |this, window, cx| {
                 this.toggle_logins(Button::SignIn, window, cx)
@@ -5849,6 +6004,8 @@ impl SessionEditor {
         if which == Button::ProxyCred {
             self.proxy_credential = id;
             self.error = None;
+        } else if which == Button::RootCred {
+            self.pick_root(id);
         } else {
             if self.credential != id {
                 self.close_password_change(window, cx);
@@ -6808,6 +6965,21 @@ impl SessionEditor {
             .items_center()
             .child(self.choices(Group::Baud, div().flex().gap_1().items_center(), bauds, cx))
             .child(div().w(px(84.0)).child(self.input(Field::Baud)));
+        // SER-101: what else can be typed there, and that the speed means nothing then.
+        let machine = if myxterm_serial::is_virtual(&current) {
+            tr!("This is the serial port of a virtual machine: speed, bits and flow control don't matter.")
+                .to_owned()
+        } else if cfg!(windows) {
+            tr!(
+                "For a virtual machine type the name of its pipe, for example {example}",
+                example = r"\\.\pipe\vm1"
+            )
+        } else {
+            tr!(
+                "For a virtual machine type the path of its socket or terminal, for example {example}",
+                example = "/run/vm1.sock"
+            )
+        };
         div()
             .flex()
             .flex_col()
@@ -6840,6 +7012,12 @@ impl SessionEditor {
                     .text_color(c(col))
                     .child(t)
             }))
+            .child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child(machine),
+            )
             .child(
                 div()
                     .flex()
@@ -6902,7 +7080,7 @@ impl SessionEditor {
         match self.kind {
             Kind::Vnc | Kind::Rdp if self.desktop_in_tab() => h.proxied && Self::by_system(h),
             Kind::Vnc => h.proxied,
-            Kind::Telnet => h.proxied || Self::telnet_jump_refused(h),
+            Kind::Telnet | Kind::Rlogin => h.proxied || Self::telnet_jump_refused(h),
             Kind::Ssh
             | Kind::Mosh
             | Kind::Serial
@@ -7018,8 +7196,8 @@ impl SessionEditor {
             tr!(
                 "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
             )
-        } else if self.kind == Kind::Telnet {
-            // A Telnet session runs `ssh -W` itself (review VNC-TUNNEL-R1 §6.4).
+        } else if matches!(self.kind, Kind::Telnet | Kind::Rlogin) {
+            // These sessions run `ssh -W` themselves (review VNC-TUNNEL-R1 §6.4).
             tr!(
                 "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
             )
@@ -8041,6 +8219,7 @@ impl Render for SessionEditor {
                 .child(self.field(tr!("Start directory"), Field::Workdir))
                 .child(self.shell_picker(cx)),
             Kind::Serial => self.serial_basic(cx),
+            Kind::Rlogin => self.rlogin_basic(cx),
             Kind::Telnet => div()
                 .flex()
                 .flex_col()
@@ -8078,10 +8257,12 @@ impl Render for SessionEditor {
                 ),
         };
         let picker = signs_in(self.kind, self.ftp_anonymous).then(|| self.credential_picker(cx));
+        let protocol = self.protocol_shown().then(|| self.protocol_choice(cx));
         let basic = div()
             .flex()
             .flex_col()
             .gap_3()
+            .children(protocol)
             .child(basic)
             .when(self.kind == Kind::Ssh, |d| {
                 d.child(self.open_as_choices(cx))
@@ -8730,6 +8911,7 @@ mod tests {
                 Kind::Serial => Page::Serial,
                 Kind::Local
                 | Kind::Telnet
+                | Kind::Rlogin
                 | Kind::Rdp
                 | Kind::Vnc
                 | Kind::Web
@@ -8737,6 +8919,8 @@ mod tests {
                 | Kind::S3 => Page::Bookmark,
             },
             ports_listed: false,
+            protocol: false,
+            rlogin: (false, false),
             via_search: true,
             pw_listed: false,
             use_folders: false,
@@ -8745,8 +8929,10 @@ mod tests {
             code: (false, false, false, false),
             x11: false,
             agent: false,
+            agent_keys: false,
             own_x: OwnXShape::NotOffered,
             builtin: true,
+            root: Default::default(),
             proxy: ProxyMode::None,
             folders: false,
             putty: false,
@@ -9212,7 +9398,8 @@ mod tests {
     #[test]
     fn every_form_has_each_stop_once_and_every_control_is_reachable() {
         let mut seen = std::collections::HashSet::new();
-        for kind in KINDS {
+        // rlogin has a form of its own, chosen under Telnet.
+        for kind in KINDS.into_iter().chain([Kind::Rlogin]) {
             for (page, _) in pages_for(kind) {
                 for proxy in [
                     ProxyMode::None,
@@ -9226,6 +9413,8 @@ mod tests {
                             kind,
                             page,
                             ports_listed: bit(0),
+                            protocol: bit(7),
+                            rlogin: (bit(8), bit(9)),
                             via_search: bit(1),
                             pw_listed: bit(2),
                             pw_fields: bit(3),
@@ -9233,6 +9422,8 @@ mod tests {
                             code: (bit(3), bit(4), bit(5), bit(6)),
                             x11: bit(5),
                             agent: bit(6),
+                            // Only the Advanced page of SSH reads it; raw_log is not on that page.
+                            agent_keys: bit(9),
                             own_x: [
                                 OwnXShape::NotOffered,
                                 OwnXShape::Off,
@@ -9240,6 +9431,16 @@ mod tests {
                                 OwnXShape::Asking,
                             ][usize::from(bit(1)) + 2 * usize::from(bit(0))],
                             builtin: bit(6),
+                            root: {
+                                use root_choice::RootShape as R;
+                                // On the system's ssh there is only the way to the built-in engine (bit 6).
+                                let own = [R::Hidden, R::Pick, R::Asking, R::Unsure];
+                                match (bit(6), usize::from(bit(7)) + 2 * usize::from(bit(8))) {
+                                    (true, i) => own[i],
+                                    (false, 0) => R::Hidden,
+                                    (false, _) => R::Engine,
+                                }
+                            },
                             proxy,
                             folders: bit(7),
                             putty: bit(8),
@@ -9305,6 +9506,9 @@ mod tests {
             F::User,
             F::Port,
             F::TelnetPort,
+            F::RloginPort,
+            F::RloginLocalUser,
+            F::RloginCommand,
             F::RdpPort,
             F::GatewayHost,
             F::GatewayPort,
@@ -9327,6 +9531,7 @@ mod tests {
             F::EnvCustom,
             F::Key,
             F::Certificate,
+            F::AgentKeys,
             F::MoshServer,
             F::MoshPorts,
             F::RemoteCmd,
@@ -9358,6 +9563,8 @@ mod tests {
         .chain(
             [
                 G::Kind,
+                G::Cleartext,
+                G::RloginSize,
                 G::FtpMode,
                 G::S3Service,
                 G::S3Security,
@@ -9372,6 +9579,8 @@ mod tests {
                 G::OpenIn,
                 G::OpenAs,
                 G::Become,
+                G::AgentHow,
+                G::AgentKeys,
                 G::MoshClient,
                 G::KeepAlive,
                 G::VncPicture,
@@ -9436,6 +9645,7 @@ mod tests {
                 C::Blank,
                 C::LinesOff,
                 C::Anonymous,
+                C::RloginProd,
             ]
             .map(Stop::Check),
         )
@@ -9467,6 +9677,11 @@ mod tests {
                 B::SignIn,
                 B::UseFolders,
                 B::ProxyCred,
+                B::RootCred,
+                B::RootAllow,
+                B::RootDeny,
+                B::RootAgain,
+                B::RootEngine,
                 B::PickLogFolder,
                 B::PickPicture,
                 B::LogPutty,
@@ -9488,8 +9703,12 @@ mod tests {
         )
         .chain((0..16).map(|i| Stop::Check(C::Screen(i))))
         .collect();
-        // The controls of a kind and of an engine this edition doesn't have.
+        // The controls of a kind and of an engine this edition doesn't have, and how the agent is forwarded: it forwards
+        // none.
         let local = [
+            Stop::Group(G::AgentHow),
+            Stop::Group(G::AgentKeys),
+            Stop::Field(F::AgentKeys),
             Stop::Field(F::Workdir),
             Stop::Field(F::ShellPath),
             Stop::Button(B::Shell),
@@ -9520,9 +9739,11 @@ mod tests {
         assert_eq!(x(&s, true), [true, false, false]);
         s.agent = true;
         assert_eq!(x(&s, true), [true, true, false]);
-        // Everything else stays where it was.
+        // Everything else stays where it was. Which keys, and whether to ask, isn't there: this edition forwards none.
         let mut all = order_in(false, &s);
-        all.retain(|s| *s != Stop::Check(Check::Engine));
+        let agent = [Stop::from(Group::AgentHow), Group::AgentKeys.into()];
+        assert!(agent.iter().all(|s| all.contains(s)));
+        all.retain(|s| *s != Stop::Check(Check::Engine) && !agent.contains(s));
         assert_eq!(order_in(true, &s), all);
     }
 

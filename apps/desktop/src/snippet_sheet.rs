@@ -1,7 +1,7 @@
 //! The two sheets of the snippets (AUTO-001): writing one, and filling in its variables before it is used.
 //!
-//! Neither runs anything. Filled in, the text goes into the terminal the sheet was opened for, through the paste path
-//! and without Enter, or into the command field of "Run command on hosts", which has its own preview.
+//! Filled in, the text goes into the terminal the sheet was opened for, through the paste path and without Enter, unless
+//! the user ticked Enter for the button it came from; then the sheet says so. Or it goes into the command field of "Run command on hosts", which has its own preview.
 
 use gpui::{
     App, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent,
@@ -13,12 +13,14 @@ use myxterm_snippets::{MAX_LINES, MAX_NAME, MAX_TEXT, Refused, Snippet, Var, cle
 use crate::terminal_view::TerminalView;
 use crate::text_input::{Backspace, InputEvent, Paste, TextInput};
 use crate::theme::{self, c, color, size};
-use crate::workspace::{ButtonKind, Workspace, focusable_flat, plate};
+use crate::workspace::{
+    ButtonKind, Enter, Workspace, enter_lock, focusable_flat, only_at_prompt, plate,
+};
 
 pub enum SheetEvent {
     Close,
-    /// Put into the terminal, which gets the keyboard.
-    Inserted,
+    /// Put into this terminal, which gets the keyboard. `Some`: why the button didn't press Enter.
+    Inserted(WeakEntity<TerminalView>, Option<&'static str>),
     /// Save this; `id`: instead of that one. The sheet stays until [`SnippetSheet::failed`] or the workspace drops it.
     Save {
         id: Option<String>,
@@ -26,6 +28,8 @@ pub enum SheetEvent {
         text: String,
         /// It has a button in the snippet bar.
         button: bool,
+        /// The button presses Enter. `None`: not asked, because the administrator doesn't allow it.
+        enter: Option<bool>,
     },
     Remove(String),
     /// Keep this as the runbook of that session or folder (AUTO-106); empty: there is none any more.
@@ -49,26 +53,52 @@ pub struct Target {
     pub prod: bool,
     /// Not into the other panes of its multi-input group.
     pub alone: bool,
+    /// From a button that presses Enter.
+    pub enter: Enter,
 }
 
 impl Target {
     /// Puts `text` there, by the way of a paste and without Enter: also without the line breaks at its end, whatever the
-    /// file or a value of a variable brought.
-    pub fn insert(&self, text: &str, cx: &mut App) -> Result<(), &'static str> {
+    /// file or a value of a variable brought. A button can press Enter then; `Some`: why it didn't.
+    pub fn insert(&self, text: &str, cx: &mut App) -> Result<Option<&'static str>, &'static str> {
         let text = myxterm_snippets::without_end(text);
         if text.is_empty() {
             return Err(tr!("The snippet is empty: nothing was inserted."));
         }
-        let put = |v: &mut TerminalView, cx: &mut Context<TerminalView>| {
-            if self.alone {
-                v.insert_here(text, cx)
-            } else {
-                v.insert_command(text, cx)
-            }
+        let put = |v: &mut TerminalView, cx: &mut Context<TerminalView>| match self.enter {
+            Enter::Yes | Enter::ProdPlace if self.prod => v.insert_only(text, guarded(), cx),
+            Enter::Yes => v.insert_and_run(text, cx),
+            Enter::ProdPlace => v.insert_only(text, prod_place(), cx),
+            Enter::Changed => v.insert_only(text, changed(), cx),
+            Enter::No if self.alone => v.insert_here(text, cx).map(|()| None),
+            Enter::No => v.insert_command(text, cx).map(|()| None),
         };
         (self.view.update(cx, put))
             .unwrap_or(Err(tr!("The terminal it was opened from is closed.")))
     }
+}
+
+/// Why Enter wasn't pressed in a session where a mistake costs most.
+pub fn guarded() -> &'static str {
+    tr!(
+        safety,
+        "Inserted without Enter: this is a PROD or administrator session."
+    )
+}
+
+/// The tick is for the snippet as it was.
+fn changed() -> &'static str {
+    tr!(
+        "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+    )
+}
+
+/// The same where only the saved sessions say so: the terminal itself has no PROD label.
+pub fn prod_place() -> &'static str {
+    tr!(
+        safety,
+        "Inserted without Enter: this host, or one on the way to it, is saved as PROD."
+    )
 }
 
 /// What the filled-in text is for.
@@ -96,6 +126,8 @@ enum Mode {
         leaving: bool,
         /// "Button in the snippet bar".
         button: bool,
+        /// "The button presses Enter".
+        enter: bool,
     },
     Fill {
         snippet: Snippet,
@@ -109,6 +141,9 @@ pub struct SnippetSheet {
     note: Option<String>,
     focus: FocusHandle,
     button_focus: FocusHandle,
+    enter_focus: FocusHandle,
+    /// What the last frame said: Enter is pressed.
+    promised: bool,
     scroll: ScrollHandle,
     /// Of a runbook's lines.
     rows: UniformListScrollHandle,
@@ -130,18 +165,21 @@ impl SnippetSheet {
             note: None,
             focus: cx.focus_handle(),
             button_focus: cx.focus_handle(),
+            enter_focus: cx.focus_handle(),
+            promised: false,
             scroll: ScrollHandle::new(),
             rows: UniformListScrollHandle::new(),
             subs: Vec::new(),
         }
     }
 
-    /// Writing a snippet: `id` with what it holds, or a new one with `name` and `text` as a start.
+    /// Writing a snippet: `id` with what it holds, or a new one with `name` and `text` as a start. `button`: whether it has
+    /// one, and whether that presses Enter.
     pub fn edit(
         id: Option<String>,
         name: &str,
         text: &str,
-        button: bool,
+        (button, enter): (bool, Enter),
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> SnippetSheet {
@@ -163,12 +201,18 @@ impl SnippetSheet {
                 opened: (name.to_owned(), text.to_owned()),
                 leaving: false,
                 button,
+                enter: enter == Enter::Yes,
             },
             cx,
         );
         s.watch(&field, cx);
         for l in text.split('\n') {
             s.add_line(usize::MAX, l, cx);
+        }
+        if enter == Enter::Changed {
+            s.note = Some(
+                tr!("This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right.").into(),
+            );
         }
         s
     }
@@ -181,7 +225,7 @@ impl SnippetSheet {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> SnippetSheet {
-        let mut s = Self::edit(None, "", text, false, window, cx);
+        let mut s = Self::edit(None, "", text, (false, Enter::No), window, cx);
         if let Mode::Edit { runbook, lines, .. } = &mut s.mode {
             *runbook = Some((owner, of));
             if let Some(l) = lines.first() {
@@ -342,7 +386,11 @@ impl SnippetSheet {
             }
         };
         let Mode::Edit {
-            id, warned, button, ..
+            id,
+            warned,
+            button,
+            enter,
+            ..
         } = &mut self.mode
         else {
             return;
@@ -361,11 +409,13 @@ impl SnippetSheet {
             return;
         }
         let (id, button) = (id.clone(), *button);
+        let enter = enter_lock().is_none().then_some(*enter);
         cx.emit(SheetEvent::Save {
             id,
             name,
             text,
             button,
+            enter,
         });
     }
 
@@ -431,6 +481,23 @@ impl SnippetSheet {
         }))
     }
 
+    /// Whether the button this came from presses Enter behind the text as it is now.
+    fn runs(&self, cx: &App) -> bool {
+        let Mode::Fill {
+            to: Use::Insert(t), ..
+        } = &self.mode
+        else {
+            return false;
+        };
+        let text = self.filled(cx).unwrap_or_default();
+        t.enter == Enter::Yes
+            && !t.prod
+            && (t.view.upgrade()).is_some_and(|v| {
+                let text = myxterm_snippets::without_end(&text);
+                v.read(cx).not_run(text).is_none()
+            })
+    }
+
     fn use_it(&mut self, cx: &mut Context<Self>) {
         let (Some(text), Mode::Fill { to, .. }) = (self.filled(cx), &self.mode) else {
             return;
@@ -442,8 +509,22 @@ impl SnippetSheet {
         }
         match to {
             Use::RunOn => cx.emit(SheetEvent::RunOn(text.to_owned())),
+            // It said that nothing runs, and the pane changed since that frame.
+            Use::Insert(t) if !self.promised && self.runs(cx) => {
+                let quiet = Target {
+                    enter: Enter::No,
+                    ..t.clone()
+                };
+                match quiet.insert(text, cx) {
+                    Ok(_) => cx.emit(SheetEvent::Inserted(t.view.clone(), None)),
+                    Err(why) => {
+                        self.note = Some(why.into());
+                        cx.notify();
+                    }
+                }
+            }
             Use::Insert(t) => match t.insert(text, cx) {
-                Ok(()) => cx.emit(SheetEvent::Inserted),
+                Ok(why) => cx.emit(SheetEvent::Inserted(t.view.clone(), why)),
                 Err(why) => {
                     self.note = Some(why.into());
                     cx.notify();
@@ -691,6 +772,7 @@ impl SnippetSheet {
             lines,
             runbook,
             button,
+            enter,
             ..
         } = &self.mode
         else {
@@ -702,7 +784,7 @@ impl SnippetSheet {
         let rows: Vec<_> = (0..lines.len())
             .filter_map(|i| self.line_row(i, cx))
             .collect();
-        vec![
+        let mut body = vec![
             name.clone().into_any_element(),
             crate::page_scroll::tracked("snippet-lines-bar", div().w_full().min_h_0().flex().flex_col(), &self.scroll, div()
                 .id("snippet-lines")
@@ -724,7 +806,43 @@ impl SnippetSheet {
                     *button = !*button;
                 }
             }, cx),
-        ]
+        ];
+        let small = |text: String| {
+            div()
+                .text_size(px(size::CAPTION))
+                .text_color(c(color::TEXT_TERTIARY))
+                .child(text)
+                .into_any_element()
+        };
+        let enter = match enter_lock() {
+            _ if !*button => Vec::new(),
+            Some((origin, why)) => vec![small(tr!(
+                "Whether the button presses Enter is locked by {origin}: {why}",
+                origin = origin,
+                why = why
+            ))],
+            None => vec![
+                tick(
+                    "snippet-enter",
+                    &self.enter_focus,
+                    *enter,
+                    tr!("The button presses Enter"),
+                    |m| {
+                        if let Mode::Edit { enter, .. } = m {
+                            *enter = !*enter;
+                        }
+                    },
+                    cx,
+                ),
+                small(if only_at_prompt() {
+                    tr!("Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter.").into()
+                } else {
+                    tr!("Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter.").into()
+                }),
+            ],
+        };
+        body.extend(enter);
+        body
     }
 
     fn fill_body(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
@@ -806,6 +924,16 @@ impl SnippetSheet {
     }
 
     #[cfg(test)]
+    pub fn use_for_test(&mut self, cx: &mut Context<Self>) {
+        self.use_it(cx);
+    }
+
+    #[cfg(test)]
+    pub fn runs_for_test(&self, cx: &App) -> bool {
+        self.runs(cx)
+    }
+
+    #[cfg(test)]
     pub fn note_for_test(&self) -> Option<&str> {
         self.note.as_deref()
     }
@@ -867,6 +995,8 @@ impl gpui::Render for SnippetSheet {
             ButtonKind::Secondary,
         )
         .on_click(cx.listener(|_, _, _, cx| cx.emit(SheetEvent::Close)));
+        let runs = self.runs(cx);
+        self.promised = runs;
         let mut buttons = div().flex().items_center().gap_2();
         buttons = match &self.mode {
             Mode::Edit { id, removing, .. } => buttons
@@ -929,6 +1059,7 @@ impl gpui::Render for SnippetSheet {
                 ),
             Mode::Fill { to, .. } => {
                 let label = match to {
+                    _ if runs => tr!(safety, ctx = "snippet sheet", "Insert and press Enter"),
                     Use::Insert(_) => tr!(ctx = "snippet sheet", "Insert"),
                     Use::RunOn => tr!(ctx = "snippet sheet", "Choose hosts…"),
                 };
@@ -941,6 +1072,10 @@ impl gpui::Render for SnippetSheet {
         };
         let says = match &self.mode {
             Mode::Edit { .. } => None,
+            Mode::Fill { .. } if runs => Some(tr!(
+                safety,
+                "The button presses Enter: the command runs at once."
+            )),
             Mode::Fill { .. } => Some(tr!(
                 "Nothing runs yet: you press Enter in the terminal, or go through the preview of \u{201c}Run command on hosts\u{201d}."
             )),

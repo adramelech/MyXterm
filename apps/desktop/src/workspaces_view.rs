@@ -197,6 +197,17 @@ pub(super) struct NameSheet {
     _sub: gpui::Subscription,
 }
 
+impl NameSheet {
+    /// What has its keyboard, and what had it before.
+    pub(super) fn keyboard(&mut self, cx: &App) -> (FocusHandle, &mut Option<FocusHandle>) {
+        let at = match self.replace {
+            Some(_) => self.buttons.clone(),
+            None => self.input.focus_handle(cx),
+        };
+        (at, &mut self.ret)
+    }
+}
+
 /// Workspaces state of the window.
 pub(super) struct WsState {
     saved: Option<Workspaces>,
@@ -342,6 +353,12 @@ fn files_no_pane() -> &'static str {
     tr!(
         "This session opens files only, in a Commander tab of its own, never in a terminal pane: open it from the tree"
     )
+}
+
+/// Restored, in a split of many or from a preset, nothing is sent in the clear by itself, and no command runs a second
+/// time (PROTO-101).
+fn rlogin_no_pane() -> &'static str {
+    tr!("rlogin and rsh sessions open one at a time, from the session list")
 }
 
 /// SSH sessions that open files only, in the question before several open at once.
@@ -1268,6 +1285,7 @@ impl Workspace {
                     // Review M9: a web session is never opened by restore, a preset or the queue.
                     Kind::Web => return Err(web_no_tab().to_owned()),
                     Kind::Ftp | Kind::S3 => return Err(files_no_pane().to_owned()),
+                    Kind::Rlogin => return Err(rlogin_no_pane().to_owned()),
                     Kind::Serial | Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc => {}
                 }
                 Ok(Plan::Entry(Box::new(e)))
@@ -1306,7 +1324,7 @@ impl Workspace {
             Kind::Serial => {
                 let identity = Identity::Serial {
                     port: myxterm_serial::preferred_path(e.serial.port.trim()),
-                    settings: e.serial.summary(),
+                    settings: crate::backends::line_words(&e.serial),
                     break_len: crate::backends::break_duration(&e.serial),
                 };
                 let spec = crate::backends::serial_spec(&e.serial);
@@ -1332,6 +1350,8 @@ impl Workspace {
                     .map(|view| self.wire_pane(view, session, window, cx))
                     .map_err(|err| err.to_string())
             }
+            // A click on its session opens it: rlogin and rsh aren't started again by themselves.
+            Kind::Rlogin => Err(rlogin_no_pane().to_owned()),
             Kind::Ssh => {
                 let target = target_of(e)?;
                 self.ssh_pane(target, session, window, cx)
@@ -2306,7 +2326,7 @@ impl Workspace {
                 typed_login: match e.kind {
                     Kind::Ssh => e.ssh.engine() == myxterm_sessions::Engine::System,
                     Kind::Local | Kind::Rdp | Kind::Vnc | Kind::Ftp | Kind::S3 => false,
-                    Kind::Serial | Kind::Telnet | Kind::Mosh | Kind::Web => true,
+                    Kind::Serial | Kind::Telnet | Kind::Rlogin | Kind::Mosh | Kind::Web => true,
                 },
             })
             .collect();
@@ -3986,6 +4006,10 @@ impl Workspace {
                 div()
                     .id(("cold-card", key as usize))
                     .track_focus(&body_focus)
+                    // The Enter after a right press is meant for another pane: it must not connect, or answer a question.
+                    .capture_any_mouse_down(|ev, window, _| {
+                        crate::remote_view::chrome::left_only(ev, window)
+                    })
                     .key_context("ColdTab")
                     .capture_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
                         ws.who_key(key, ev, window, cx)
@@ -4817,6 +4841,46 @@ mod open_all_ui_tests {
         assert_eq!(asked(cx), Some(true));
         cx.simulate_keystrokes("shift-tab");
         assert_eq!(asked(cx), Some(false));
+    }
+
+    #[test]
+    fn only_the_left_button_gives_connect_the_keyboard() {
+        in_profile("workspace::workspaces_view::open_all_ui_tests::left_only_child");
+    }
+
+    /// The right or middle button on "Connect" of a PROD tab, and the Enter after it for another pane: it stays there.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by only_the_left_button_gives_connect_the_keyboard"]
+    fn left_only_child(cx: &mut TestAppContext) {
+        profile();
+        let (ws, cx) = cx.add_window_view(Workspace::new);
+        cx.simulate_resize(gpui::size(px(1280.0), px(800.0)));
+        ws.update_in(cx, |ws, window, cx| {
+            let id = id_of(ws, "lab-prod");
+            let saved = SavedTab {
+                panes: vec![SavedPane::session(&id, "lab-prod", Some("PROD"))],
+                ..SavedTab::default()
+            };
+            ws.wsp.closed.push(saved.into());
+            ws.reopen_closed_tab(window, cx);
+        });
+        cx.run_until_parked();
+        let connect = (cx.debug_bounds("cold-connect").expect("Connect")).center();
+        let other = cx.update(|_, cx| cx.focus_handle());
+        for button in [gpui::MouseButton::Right, gpui::MouseButton::Middle] {
+            cx.update(|window, cx| window.focus(&other, cx));
+            cx.simulate_mouse_down(connect, button, gpui::Modifiers::none());
+            cx.simulate_mouse_up(connect, button, gpui::Modifiers::none());
+            cx.run_until_parked();
+            assert!(
+                cx.update(|window, _| other.is_focused(window)),
+                "{button:?}"
+            );
+        }
+        assert_eq!(tabs(&ws, cx), [("lab-prod".to_owned(), None)]);
+        // The left one does give it.
+        cx.simulate_mouse_down(connect, gpui::MouseButton::Left, gpui::Modifiers::none());
+        assert!(!cx.update(|window, _| other.is_focused(window)));
     }
 
     /// REG-140 (BUG-085), B15 as QA ran it: lab-1 is open and failed (connection refused), lab-prod too; Open all on

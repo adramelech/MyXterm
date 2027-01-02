@@ -118,10 +118,15 @@ fn connection(b: &mut Builder, folder: &[String], name: &str, own: &Fields, valu
     let kind = match protocol.to_ascii_uppercase().as_str() {
         "SSH2" => Kind::Ssh,
         "TELNET" => Kind::Telnet,
+        "RLOGIN" => Kind::Rlogin,
         "RDP" => Kind::Rdp,
         "VNC" => Kind::Vnc,
         "HTTP" | "HTTPS" => Kind::Web,
         "" => return b.skip(&shown, "malformed", "the connection has no protocol".into()),
+        "POWERSHELL" => {
+            let why = "MyXterm reaches PowerShell through SSH: see the help page about PowerShell";
+            return b.skip(&shown, "PowerShell", why.into());
+        }
         _ => {
             let kind = crate::putty::display_name(protocol);
             return b.skip(&shown, &kind, "MyXterm has no such connection".into());
@@ -225,6 +230,7 @@ mod tests {
     </Node>
     <Node Name="ui" Type="Connection" Hostname="ui.example.com" Protocol="HTTPS" Port="8443" />
     <Node Name="old" Type="Connection" Hostname="192.0.2.2" Protocol="Rlogin" Port="513" />
+    <Node Name="ps" Type="Connection" Hostname="192.0.2.4" Protocol="PowerShell" Port="5985" />
   </Node>
   <Node Name="v" Type="Connection" Hostname="192.0.2.3" Protocol="VNC" Port="5901" />
 </mrng:Connections>"#;
@@ -233,7 +239,7 @@ mod tests {
     fn folders_inheritance_and_protocols() {
         let imp = parse(FILE.as_bytes()).expect("import");
         let at = |n: &str| imp.entries.iter().find(|e| e.name == n).expect(n);
-        assert_eq!(imp.entries.len(), 4, "{imp:?}");
+        assert_eq!(imp.entries.len(), 5);
         let sw = at("sw1");
         assert_eq!(
             (sw.kind, sw.port, sw.user.as_deref(), sw.id.as_str()),
@@ -249,7 +255,9 @@ mod tests {
         assert!(at("v").folder.is_empty());
         assert_eq!(imp.saved_passwords, 2, "{imp:?}");
         assert_eq!(imp.skipped.len(), 1);
-        assert_eq!(imp.skipped[0].kind, "Rlogin");
+        assert_eq!(at("old").kind, Kind::Rlogin);
+        assert_eq!(imp.skipped[0].kind, "PowerShell");
+        assert!(format!("{:?}", imp.skipped[0]).contains("through SSH"));
         let g = dc.desktop.gateway.as_ref().expect("gateway");
         assert_eq!(g.address(), "gw.example.com:443");
         assert_eq!(imp.unsupported_fields.len(), 2, "{imp:?}");

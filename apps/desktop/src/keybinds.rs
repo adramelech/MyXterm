@@ -186,6 +186,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("duplicate-tab", "a-tab-dup", [], [], DuplicateTab),
         def!("duplicate-tab-new-sign-in", "a-tab-dup-new", [], [], DuplicateTabNewSignIn),
         def!("tmux-sessions", "a-tmux", [], [], TmuxSessions),
+        def!("screen-sessions", "a-screen", [], [], ScreenSessions),
         def!("tmux-zoom", "a-tmux-zoom", [], [], TmuxZoom),
         def!("tmux-end-window", "a-tmux-end", [], [], TmuxEndWindow),
         def!("serial-lines", "a-serial-lines", [], [], SerialLines),
@@ -258,6 +259,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("divider-up", "a-size-u", ["ctrl-cmd-up"], [], ResizePaneUp, TERMINAL),
         def!("divider-down", "a-size-d", ["ctrl-cmd-down"], [], ResizePaneDown, TERMINAL),
         def!("who-and-where", "a-who", [], [], ShowPaneIdentity),
+        def!("answer-ssh-agent", "a-agent", [], [], AnswerAgent),
         // Alt+[ and Alt+] only while the tab is split: else they are the program's (nano's matching bracket, #463).
         def!("next-pane", "a-next", ["cmd-]"], ["alt-]"], NextPane, "", Guard::OtherDefaults(SPLIT_TAB)),
         def!("previous-pane", "a-prev", ["cmd-["], ["alt-["], PrevPane, "", Guard::OtherDefaults(SPLIT_TAB)),
@@ -302,6 +304,8 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("send-break", "", ["cmd-alt-b"], ["ctrl-shift-f9"], SendBreak, TERMINAL),
         // Telnet / serial "Send saved password" (VAULT_R1 §5): one press, one send; never automatic.
         def!("send-saved-password", "", ["cmd-alt-p"], ["ctrl-shift-f8"], SendSavedPassword, TERMINAL),
+        // AUTO-107: does nothing unless the button is there.
+        def!("send-root-password", "", ["cmd-alt-u"], ["ctrl-shift-f7"], SendRootPassword, TERMINAL),
         // A web tab (PROTO-008 review M6): from the page to its card or strip and back. F6 is the platforms' "next
         // region" key; ⌘L / Ctrl+L is the browsers' "to the address bar". Both are reserved before the page.
         def!("web-tab-controls", "", ["f6", "cmd-l"], ["f6", "ctrl-l"], FocusWebControls, WEB),
@@ -338,6 +342,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("keyboard-shortcuts", "a-shortcuts", [], [], ShowShortcuts),
         def!("change-shortcuts", "a-change-keys", [], [], ChangeShortcuts),
         def!("help", "a-help", [], [], OpenHelp),
+        def!("help-powershell", "a-help-powershell", [], [], HelpPowerShell),
         def!("my-data", "a-my-data", [], [], OpenMyData),
         def!("lock", "a-lock", ["ctrl-cmd-l"], ["ctrl-shift-f12"], LockApp),
         def!("about", "a-about", [], [], OpenAbout),
@@ -417,6 +422,7 @@ pub(crate) fn extra(id: &str) -> Option<(&'static str, String)> {
         "last-tab" => (palette::PANE, tr!("Go to the last tab").into()),
         "send-break" => (palette::PANE, tr!("Send BREAK (serial)").into()),
         "send-saved-password" => (palette::PANE, tr!("Send the saved password").into()),
+        "send-root-password" => (palette::PANE, tr!(safety, "Send root password").into()),
         "web-tab-controls" => (
             palette::PANE,
             tr!("Web tab: between page and its bar").into(),

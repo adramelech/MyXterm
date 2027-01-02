@@ -485,7 +485,7 @@ impl Workspace {
         self.sheet.as_ref().is_some_and(|s| s.win == win)
             || (self.history_sheet.is_some() && self.history_win == win)
             || (self.snip.sheet.is_some() && self.snip.win == win)
-            || (self.pending_close.is_some() && self.sheet_win == win)
+            || (self.pending_tabs().is_some() && self.sheet_win == win)
             || self.edits_guard.as_ref().is_some_and(|g| g.win == win)
             || self.tmux_pick.as_ref().is_some_and(|p| p.win == win)
             || self.teams.ask.as_ref().is_some_and(|p| p.win == win)
@@ -538,6 +538,30 @@ impl Workspace {
             (e.focus_handle(cx), &mut none)
         } else if main && self.tree.confirm.is_some() {
             (self.tree.confirm_focus.clone(), &mut none)
+        } else if let Some(p) = self.tree.picker.as_ref().filter(|_| main) {
+            (p.input.focus_handle(cx), &mut none)
+        } else if let Some(p) = self.tree.icon_pick.as_ref().filter(|_| main) {
+            (p.picker.focus_handle(cx), &mut none)
+        } else if self.pending_tabs().is_some() && self.sheet_win == win
+            || self.upd_sheet.is_some() && main
+        {
+            (self.close_focus.clone(), &mut none)
+        } else if let Some(g) = self.edits_guard.as_ref().filter(|g| g.win == win) {
+            (g.focus.clone(), &mut none)
+        } else if let Some(s) = self.wsp.sheet.as_mut().filter(|_| main) {
+            s.keyboard(cx)
+        } else if let Some(p) = self.containers.as_ref().filter(|p| p.win == win) {
+            (p.panel.focus_handle(cx), &mut none)
+        } else if let Some(p) = self.conn_details.as_ref().filter(|p| p.win == win) {
+            (p.panel.focus_handle(cx), &mut none)
+        } else if let Some(p) = self.tmux_pick.as_ref().filter(|p| p.win == win) {
+            (p.picker.focus_handle(cx), &mut none)
+        } else if let Some(p) = self.paste_pick.as_ref().filter(|p| p.win == win) {
+            (p.picker.focus_handle(cx), &mut none)
+        } else if let Some(p) = self.server_pick.as_ref().filter(|p| p.win == win) {
+            (p.picker.focus_handle(cx), &mut none)
+        } else if let Some((_, p, _)) = self.term_ui.float.as_ref().filter(|f| f.0 == win) {
+            (p.focus_handle(cx), &mut none)
         } else {
             return false;
         };
@@ -548,6 +572,32 @@ impl Workspace {
             window.focus(&focus, cx);
         }
         true
+    }
+
+    /// A list that hung over the tabs has closed; `had`: with the keyboard in it. Unless the click that closed it has given
+    /// the keyboard to another pane or field, the terminal it was opened `from` has it again, or the one in front if that
+    /// isn't on screen any more.
+    pub(super) fn list_closed(
+        &mut self,
+        had: bool,
+        from: Option<&Entity<TerminalView>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        cx.notify();
+        if !had && !self.keyboard_is_free(window, cx) || self.keep_sheet(false, window, cx) {
+            return;
+        }
+        let here = self.active_in(window);
+        match from.filter(|v| self.tab_of_view(v) == Some(here)) {
+            Some(v) => window.focus(&v.focus_handle(cx), cx),
+            None => self.refocus_active(window, cx),
+        }
+    }
+
+    pub(super) fn keyboard_is_free(&self, window: &Window, cx: &App) -> bool {
+        let root = self.root_focus(window);
+        window.focused(cx).is_none_or(|f| f == root)
     }
 
     pub(super) fn sheet_in(&self, win: WinId) -> Option<gpui::AnyView> {

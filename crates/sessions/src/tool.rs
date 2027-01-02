@@ -29,6 +29,7 @@ fn usual_port(kind: Kind) -> Option<u16> {
     match kind {
         Kind::Ssh | Kind::Mosh => Some(22),
         Kind::Telnet => Some(crate::TELNET_PORT),
+        Kind::Rlogin => Some(crate::rlogin::LOGIN_PORT),
         Kind::Rdp => Some(3389),
         Kind::Vnc => Some(5900),
         Kind::Ftp => Some(crate::ftp::DEFAULT_PORT),

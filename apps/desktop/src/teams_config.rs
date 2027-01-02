@@ -76,6 +76,7 @@ fn names(e: &Entry) -> Vec<String> {
         // The built-in client reads no config.
         Kind::Mosh => crate::mosh_tab::client(e) == myxterm_sessions::MoshClient::System,
         Kind::Telnet
+        | Kind::Rlogin
         | Kind::Rdp
         | Kind::Vnc
         | Kind::Web

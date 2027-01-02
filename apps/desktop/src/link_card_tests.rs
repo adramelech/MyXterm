@@ -212,10 +212,26 @@ fn a_session_is_prod_on_the_card_by_its_way() {
     for mut all in ways {
         all.push(switch.clone());
         assert!(!switch.is_prod() && waits(&switch, &all) && is_prod_link(&link, &all));
-        assert_eq!(
-            crate::ssh_tab::env_of(&switch, &all).as_deref(),
-            Some("prod")
-        );
+        for kind in [Kind::Telnet, Kind::Rlogin, Kind::Rdp] {
+            let e = Entry {
+                kind,
+                ..switch.clone()
+            };
+            let env = crate::ssh_tab::env_of(&e, &all);
+            assert_eq!(env.as_deref(), Some("prod"), "{kind:?}");
+        }
+        let old = Entry {
+            kind: Kind::Rlogin,
+            ..switch.clone()
+        };
+        assert!(crate::rlogin::is_prod(&old, &all), "its own switch, too");
+        // The session window's list of SSH sessions says the same.
+        let prod = crate::ssh_tab::ProdHosts::of(&all);
+        for v in &all {
+            let same = crate::ssh_tab::way_is_prod(v, &all);
+            assert_eq!(prod.way(v), same, "{}", v.id);
+        }
+        assert!(prod.way(&all[0]));
     }
     let all = [entry("gate", Kind::Ssh, None), switch.clone()];
     assert!(!waits(&switch, &all) && !is_prod_link(&link, &all));

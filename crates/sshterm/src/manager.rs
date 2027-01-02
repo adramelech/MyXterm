@@ -207,6 +207,7 @@ impl UiBroker {
                     // A jump hop gets only a login that names it exactly.
                     exact_scope: !hop.is_target(),
                     confirmed,
+                    in_band: false,
                 },
                 again,
             )

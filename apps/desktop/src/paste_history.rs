@@ -98,8 +98,8 @@ impl Workspace {
             let Some(p) = ws.paste_pick.take() else {
                 return;
             };
-            window.focus(&p.view.focus_handle(cx), cx);
-            cx.notify();
+            let had = p.picker.read(cx).has_focus(window, cx);
+            ws.list_closed(had, Some(&p.view), window, cx);
             let PickerEvent::Picked(id) = ev else {
                 return;
             };
@@ -107,6 +107,9 @@ impl Workspace {
                 cx.default_global::<Kept>().0.clear();
             } else if let Some(t) = id.parse().ok().and_then(|i: usize| p.texts.get(i)) {
                 let done = p.view.update(cx, |v, cx| v.insert_command(t, cx));
+                if done.is_ok() {
+                    ws.show_pane(&p.view, window, cx);
+                }
                 ws.info = done.err().map(str::to_owned).or(ws.info.take());
             }
         });

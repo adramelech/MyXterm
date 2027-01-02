@@ -1,6 +1,6 @@
 //! "tmux sessions…" (SSH-108): the tmux sessions of the host in front, over the tab's own connection; a pick opens one
 //! in a new tab. What is asked and typed, and what a hostile name may do, is `crates/tmux`'s; this is the list on
-//! screen.
+//! screen. "GNU Screen sessions…" (TERM-149) is the same list for GNU Screen, without the rows for tabs.
 //!
 //! The host is asked once per opening, only when the user asks for it, and only if its SSH server is one a Linux, BSD or
 //! macOS host runs (as host monitoring does): a switch never gets a command it might take for something else.
@@ -9,7 +9,7 @@ use super::*;
 use crate::list_picker::{ListPicker, PickItem, PickerEvent};
 use futures::future::{Either, select};
 use myxterm_files::Channels;
-use myxterm_tmux::{Answer, Session, Target};
+use myxterm_tmux::{Answer, Session, Target, screen};
 use std::time::Duration;
 
 /// The host has this long to answer.
@@ -18,13 +18,128 @@ const NEW: &str = "new";
 /// Before the id of the row that opens the same session as tabs (TERM-113).
 const TABS: &str = "tabs ";
 
+/// Whose sessions are listed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Kind {
+    Tmux,
+    Screen,
+}
+
+/// The sessions the host named.
+#[derive(Debug, PartialEq, Eq)]
+enum Found {
+    Tmux(Vec<Session>),
+    Screen(Vec<screen::Session>),
+}
+
+/// What the host said.
+#[derive(Debug, PartialEq, Eq)]
+enum Said {
+    /// Its sessions, and whether there are more.
+    Sessions(Found, bool),
+    NotInstalled,
+    NotUnderstood,
+}
+
+impl Kind {
+    fn command(self) -> &'static str {
+        match self {
+            Kind::Tmux => myxterm_tmux::LIST,
+            Kind::Screen => screen::LIST,
+        }
+    }
+
+    fn parse(self, out: &[u8]) -> Said {
+        match self {
+            Kind::Tmux => match myxterm_tmux::parse(out) {
+                Answer::Sessions { list, more } => Said::Sessions(Found::Tmux(list), more),
+                Answer::NoTmux => Said::NotInstalled,
+                Answer::NotUnderstood => Said::NotUnderstood,
+            },
+            Kind::Screen => match screen::parse(out) {
+                screen::Answer::Sessions { list, more } => {
+                    Said::Sessions(Found::Screen(list), more)
+                }
+                screen::Answer::NoScreen => Said::NotInstalled,
+                screen::Answer::NotUnderstood => Said::NotUnderstood,
+            },
+        }
+    }
+
+    fn title(self) -> &'static str {
+        match self {
+            Kind::Tmux => tr!(ctx = "list name", "tmux sessions"),
+            Kind::Screen => tr!(ctx = "list name", "GNU Screen sessions"),
+        }
+    }
+
+    fn not_ssh(self) -> &'static str {
+        match self {
+            Kind::Tmux => tr!("tmux sessions can be listed in an SSH tab."),
+            Kind::Screen => tr!("GNU Screen sessions can be listed in an SSH tab."),
+        }
+    }
+
+    fn none_running(self) -> &'static str {
+        match self {
+            Kind::Tmux => tr!("No tmux session is running on this host."),
+            Kind::Screen => tr!("No GNU Screen session is running on this host."),
+        }
+    }
+
+    fn not_installed(self) -> &'static str {
+        match self {
+            Kind::Tmux => tr!("tmux isn't installed on this host."),
+            Kind::Screen => tr!("GNU Screen isn't installed on this host."),
+        }
+    }
+}
+
+impl Found {
+    fn is_empty(&self) -> bool {
+        match self {
+            Found::Tmux(l) => l.is_empty(),
+            Found::Screen(l) => l.is_empty(),
+        }
+    }
+
+    fn rows(&self) -> Vec<PickItem> {
+        match self {
+            Found::Tmux(l) => rows(l),
+            Found::Screen(l) => screen_rows(l),
+        }
+    }
+
+    /// The command for the row `id`; with `tabs`, tmux's every window as a tab.
+    fn command(&self, id: &str, tabs: bool) -> Option<String> {
+        match self {
+            Found::Tmux(l) => {
+                let known = l.iter().find(|s| s.id.to_string() == id);
+                match (known, tabs) {
+                    _ if id == NEW && tabs => myxterm_tmux::create_control(&new_tmux(l)),
+                    _ if id == NEW => myxterm_tmux::create(&new_tmux(l)),
+                    (Some(s), true) => myxterm_tmux::control(s.target()),
+                    (Some(s), false) => myxterm_tmux::attach(s.target()),
+                    (None, _) => None,
+                }
+            }
+            Found::Screen(l) if id == NEW => screen::open(&screen::Target::Named(new_screen(l))),
+            Found::Screen(l) => {
+                let s = l.iter().find(|s| s.pid.to_string() == id)?;
+                screen::open(s.target())
+            }
+        }
+    }
+}
+
 pub(super) struct TmuxPick {
     /// The window it is drawn in.
     pub(super) win: strips::WinId,
     pub(super) picker: Entity<ListPicker>,
     /// The pane it was opened from: its host is the one the new tab goes to, whatever is in front by then.
     view: Entity<TerminalView>,
-    found: Vec<Session>,
+    kind: Kind,
+    found: Found,
     _sub: Subscription,
     _ask: gpui::Task<()>,
 }
@@ -70,17 +185,21 @@ pub(super) fn not_now(
 }
 
 /// What the host said, or why there is no answer.
-async fn ask(link: impl Channels, exec: gpui::BackgroundExecutor) -> Result<Answer, String> {
+async fn ask(
+    kind: Kind,
+    link: impl Channels,
+    exec: gpui::BackgroundExecutor,
+) -> Result<Said, String> {
     use tokio::io::AsyncReadExt as _;
     let answer = async {
-        let io = link.open_exec(myxterm_tmux::LIST.to_owned()).await?;
+        let io = link.open_exec(kind.command().to_owned()).await?;
         let mut out = Vec::new();
         // One byte more than is read tells the parser that there was more.
         io.take(myxterm_tmux::MAX_ANSWER as u64 + 1)
             .read_to_end(&mut out)
             .await
             .map_err(|e| e.to_string())?;
-        Ok(myxterm_tmux::parse(&out))
+        Ok(kind.parse(&out))
     };
     futures::pin_mut!(answer);
     match select(answer, exec.timer(ANSWER)).await {
@@ -89,9 +208,17 @@ async fn ask(link: impl Channels, exec: gpui::BackgroundExecutor) -> Result<Answ
     }
 }
 
-/// A name for a new session that none of `taken` has: "main", "main-2", …
-fn new_name(taken: &[Session]) -> String {
-    let free = |n: &str| !taken.iter().any(|s| s.name == n);
+fn new_tmux(taken: &[Session]) -> String {
+    new_name(|n| taken.iter().any(|s| s.name == n))
+}
+
+fn new_screen(taken: &[screen::Session]) -> String {
+    new_name(|n| taken.iter().any(|s| s.name == n))
+}
+
+/// A name for a new session that isn't taken: "main", "main-2", …
+fn new_name(taken: impl Fn(&str) -> bool) -> String {
+    let free = |n: &str| !taken(n);
     if free("main") {
         return "main".into();
     }
@@ -101,8 +228,8 @@ fn new_name(taken: &[Session]) -> String {
         .unwrap_or_default()
 }
 
-fn rows(found: &[Session]) -> Vec<PickItem> {
-    let row = |id: String, label: String, detail: Option<String>, icon: &'static str| PickItem {
+fn row(id: String, label: String, detail: Option<String>, icon: &'static str) -> PickItem {
+    PickItem {
         id: id.into(),
         label: label.into(),
         detail: detail.map(Into::into),
@@ -110,7 +237,35 @@ fn rows(found: &[Session]) -> Vec<PickItem> {
         font: None,
         icon: Some(icon.into()),
         words: None,
-    };
+    }
+}
+
+/// Sessions of Screen may share a name, so each shows its number too, as `screen -ls` writes it.
+fn screen_rows(found: &[screen::Session]) -> Vec<PickItem> {
+    let mut v: Vec<PickItem> = found
+        .iter()
+        .map(|s| {
+            row(
+                s.pid.to_string(),
+                format!("{}.{}", s.pid, s.name),
+                s.attached.then(|| tr!("open elsewhere").to_owned()),
+                "terminal",
+            )
+        })
+        .collect();
+    v.push(row(
+        NEW.into(),
+        tr!(
+            "New session \u{201C}{name}\u{201D}",
+            name = new_screen(found)
+        ),
+        None,
+        "plus",
+    ));
+    v
+}
+
+fn rows(found: &[Session]) -> Vec<PickItem> {
     let as_tabs = |id: &str, name: &str| {
         row(
             format!("{TABS}{id}"),
@@ -139,7 +294,7 @@ fn rows(found: &[Session]) -> Vec<PickItem> {
         .collect();
     v.push(row(
         NEW.into(),
-        tr!("New session \u{201C}{name}\u{201D}", name = new_name(found)),
+        tr!("New session \u{201C}{name}\u{201D}", name = new_tmux(found)),
         None,
         "plus",
     ));
@@ -147,7 +302,7 @@ fn rows(found: &[Session]) -> Vec<PickItem> {
         format!("{TABS}{NEW}"),
         tr!(
             "New session \u{201C}{name}\u{201D}: every window a tab",
-            name = new_name(found)
+            name = new_tmux(found)
         ),
         None,
         "plus",
@@ -156,9 +311,14 @@ fn rows(found: &[Session]) -> Vec<PickItem> {
 }
 
 impl Workspace {
-    pub(super) fn open_tmux_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn open_tmux_picker(
+        &mut self,
+        kind: Kind,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_in(window)) else {
-            self.banner = Some(tr!("tmux sessions can be listed in an SSH tab.").to_owned());
+            self.banner = Some(kind.not_ssh().to_owned());
             cx.notify();
             return;
         };
@@ -166,7 +326,7 @@ impl Workspace {
         let why = unavailable(
             pane,
             pane.link.as_ref().map(|l| l as &dyn Channels),
-            tr!("tmux sessions can be listed in an SSH tab."),
+            kind.not_ssh(),
             cx,
         );
         let (view, link) = match (why, pane.link.clone()) {
@@ -180,13 +340,7 @@ impl Workspace {
         let win = self.strips[self.strip_in(window)].win;
         self.drop_floating_elsewhere(win, cx);
         let picker = cx.new(|cx| {
-            let mut p = ListPicker::new(
-                tr!(ctx = "list name", "tmux sessions"),
-                Vec::new(),
-                "".into(),
-                true,
-                cx,
-            );
+            let mut p = ListPicker::new(kind.title(), Vec::new(), "".into(), true, cx);
             p.set_status(Some(tr!("Asking the host\u{2026}").into()), cx);
             p
         });
@@ -199,7 +353,7 @@ impl Workspace {
             }
         });
         let exec = cx.background_executor().clone();
-        let asked = cx.background_spawn(ask(link, exec));
+        let asked = cx.background_spawn(ask(kind, link, exec));
         let for_task = picker.clone();
         let task = cx.spawn(async move |ws, cx| {
             let answer = asked.await;
@@ -210,7 +364,8 @@ impl Workspace {
             win,
             picker,
             view,
-            found: Vec::new(),
+            kind,
+            found: Found::Tmux(Vec::new()),
             _sub: sub,
             _ask: task,
         });
@@ -220,29 +375,26 @@ impl Workspace {
     fn tmux_answered(
         &mut self,
         picker: &Entity<ListPicker>,
-        answer: Result<Answer, String>,
+        answer: Result<Said, String>,
         cx: &mut Context<Self>,
     ) {
         let Some(p) = self.tmux_pick.as_mut().filter(|p| &p.picker == picker) else {
             return;
         };
         let (items, status) = match answer {
-            Ok(Answer::Sessions { list, more }) => {
-                p.found = list;
+            Ok(Said::Sessions(found, more)) => {
+                p.found = found;
                 let note = if p.found.is_empty() {
-                    Some(tr!("No tmux session is running on this host.").to_string())
+                    Some(p.kind.none_running().to_string())
                 } else if more {
                     Some(tr!("There are more sessions than this list shows.").to_string())
                 } else {
                     None
                 };
-                (rows(&p.found), note)
+                (p.found.rows(), note)
             }
-            Ok(Answer::NoTmux) => (
-                Vec::new(),
-                Some(tr!("tmux isn't installed on this host.").to_string()),
-            ),
-            Ok(Answer::NotUnderstood) => (
+            Ok(Said::NotInstalled) => (Vec::new(), Some(p.kind.not_installed().to_string())),
+            Ok(Said::NotUnderstood) => (
                 Vec::new(),
                 Some(tr!("This host doesn't run commands beside the terminal.").to_string()),
             ),
@@ -260,14 +412,7 @@ impl Workspace {
             Some(id) => (id, true),
             None => (id, false),
         };
-        let known = p.found.iter().find(|s| s.id.to_string() == id);
-        let command = match (known, tabs) {
-            _ if id == NEW && tabs => myxterm_tmux::create_control(&new_name(&p.found)),
-            _ if id == NEW => myxterm_tmux::create(&new_name(&p.found)),
-            (Some(s), true) => myxterm_tmux::control(s.target()),
-            (Some(s), false) => myxterm_tmux::attach(s.target()),
-            (None, _) => None,
-        };
+        let command = p.found.command(id, tabs);
         // The pane it was opened from, by identity: tabs may have moved or closed meanwhile.
         let from = self.tabs.iter().find_map(|t| match t {
             Tab::Terminal(t) => t.panes.iter().find(|q| q.view == p.view),
@@ -287,8 +432,9 @@ impl Workspace {
         target.container = None;
         target.options.remote_command = Some(command);
         // Shown already: its closed tabs come back, and no second connection.
-        if let (Some(s), true) = (known, tabs)
-            && self.tmux_show_again(&target, session.as_deref(), s.id, window, cx)
+        if tabs
+            && let Ok(id) = id.parse()
+            && self.tmux_show_again(&target, session.as_deref(), id, window, cx)
         {
             return;
         }
@@ -301,8 +447,8 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<TmuxPick> {
         let p = self.tmux_pick.take()?;
-        window.focus(&p.view.focus_handle(cx), cx);
-        cx.notify();
+        let had = p.picker.read(cx).has_focus(window, cx);
+        self.list_closed(had, Some(&p.view), window, cx);
         Some(p)
     }
 
@@ -325,9 +471,18 @@ impl Workspace {
     }
 }
 
-/// The tmux session a tab shows, for its title.
+/// The session of tmux or Screen a tab shows, for its title.
 pub(super) fn tab_note(target: &SshTarget) -> Option<String> {
-    match myxterm_tmux::target_of(target.options.remote_command.as_deref()?)? {
+    let command = target.options.remote_command.as_deref()?;
+    match screen::target_of(command) {
+        Some(screen::Target::Running {
+            name: Some(name), ..
+        })
+        | Some(screen::Target::Named(name)) => return Some(format!("screen {name}")),
+        Some(screen::Target::Running { pid, name: None }) => return Some(format!("screen {pid}")),
+        None => {}
+    }
+    match myxterm_tmux::target_of(command)? {
         Target::Name(n) => Some(format!("tmux {n}")),
         Target::Id(id) => Some(format!("tmux ${id}")),
     }
@@ -341,18 +496,20 @@ impl Workspace {
             return;
         };
         let view = t.pane().view.clone();
-        let title = tr!(ctx = "list name", "tmux sessions");
+        let kind = Kind::Tmux;
+        let title = kind.title();
         let picker = cx.new(|cx| ListPicker::new(title, Vec::new(), "".into(), true, cx));
         self.tmux_pick = Some(TmuxPick {
             win: self.strips[self.strip_in(w)].win,
             picker: picker.clone(),
             view,
-            found: Vec::new(),
+            kind,
+            found: Found::Tmux(Vec::new()),
             _sub: cx.subscribe(&picker, |_, _, _: &PickerEvent, _| {}),
             _ask: gpui::Task::ready(()),
         });
         w.focus(&picker.read(cx).focus_handle(cx), cx);
-        self.tmux_answered(&picker, Ok(myxterm_tmux::parse(said)), cx);
+        self.tmux_answered(&picker, Ok(kind.parse(said)), cx);
     }
 }
 
@@ -388,7 +545,10 @@ mod tests {
             Box::pin(std::future::pending())
         }
         fn open_exec(&self, command: String) -> BoxFuture<'_, Result<Box<dyn SftpIo>, String>> {
-            assert_eq!(command, myxterm_tmux::LIST, "nothing else is ever sent");
+            assert!(
+                command == myxterm_tmux::LIST || command == screen::LIST,
+                "nothing else is ever sent"
+            );
             Box::pin(async move {
                 match &self.0 {
                     Err(e) => Err(e.to_string()),
@@ -414,24 +574,28 @@ mod tests {
         let exec = cx.background_executor.clone();
         let say = |t: String| Fake(Ok(Some(t)));
         let text = "Welcome\nMYXTMUX1 tmux 3.4\n$0 1 0 1 web\nMYXTMUX1 end\n";
-        let Ok(Answer::Sessions { list, more }) = ask(say(text.into()), exec.clone()).await else {
+        let ask = |f: Fake| ask(Kind::Tmux, f, exec.clone());
+        let Ok(Said::Sessions(Found::Tmux(list), more)) = ask(say(text.into())).await else {
             panic!("a list");
         };
         assert_eq!((list.len(), more), (1, false));
+        let text = "MYXSCRN1 screen\nThere is a screen on:\n\t12.web\t(Attached)\nMYXSCRN1 end\n";
+        let got = super::ask(Kind::Screen, say(text.into()), exec.clone()).await;
+        assert!(
+            matches!(&got, Ok(Said::Sessions(Found::Screen(l), false)) if l.len() == 1),
+            "{got:?}"
+        );
         assert_eq!(
-            ask(say("MYXTMUX1 none\n".into()), exec.clone()).await,
-            Ok(Answer::NoTmux)
+            ask(say("MYXTMUX1 none\n".into())).await,
+            Ok(Said::NotInstalled)
         );
         // Far more than is read: it ends, and nothing of it is taken for a list.
+        assert_eq!(ask(say("x".repeat(500_000))).await, Ok(Said::NotUnderstood));
         assert_eq!(
-            ask(say("x".repeat(500_000)), exec.clone()).await,
-            Ok(Answer::NotUnderstood)
-        );
-        assert_eq!(
-            ask(Fake(Err("prohibited")), exec.clone()).await,
+            ask(Fake(Err("prohibited"))).await,
             Err("prohibited".to_owned())
         );
-        let silent = exec.spawn(ask(Fake(Ok(None)), exec.clone()));
+        let silent = exec.spawn(ask(Fake(Ok(None))));
         exec.advance_clock(ANSWER + Duration::from_secs(1));
         assert!(silent.await.is_err());
     }
@@ -445,6 +609,10 @@ mod tests {
         assert_eq!(tab_note(&t), None);
         t.options.remote_command = myxterm_tmux::attach(&Target::Name("web 1".into()));
         assert_eq!(tab_note(&t).as_deref(), Some("tmux web 1"));
+        t.options.remote_command = screen::open(&screen::Target::Named("main".into()));
+        assert_eq!(tab_note(&t).as_deref(), Some("screen main"));
+        t.options.remote_command = screen::open(&screen::Target::Running { pid: 7, name: None });
+        assert_eq!(tab_note(&t).as_deref(), Some("screen 7"));
         t.options.remote_command = Some("tmux ls".into());
         assert_eq!(tab_note(&t), None, "a command the user typed");
     }
@@ -458,9 +626,9 @@ mod tests {
 
     #[test]
     fn the_list_offers_a_free_name_for_a_new_session() {
-        assert_eq!(new_name(&[]), "main");
+        assert_eq!(new_tmux(&[]), "main");
         let f = found("$0 1 0 1 main\n$1 2 1 1 main-2\n$2 3 0 1 web\n");
-        assert_eq!(new_name(&f), "main-3");
+        assert_eq!(new_tmux(&f), "main-3");
         let r = rows(&f);
         // Each session as it is, then as tabs.
         assert_eq!(r.len(), 8);
@@ -468,5 +636,41 @@ mod tests {
         assert_eq!((r[2].id.as_ref(), r[3].id.as_ref()), ("1", "tabs 1"));
         assert_eq!(r[6].id.as_ref(), NEW);
         assert_eq!(r[7].id.strip_prefix(TABS), Some(NEW));
+    }
+    #[test]
+    fn screens_of_one_name_are_told_apart_by_their_number() {
+        let said = Kind::Screen.parse(
+            b"MYXSCRN1 screen\n\t9.main\t(Detached)\n\t12.main\t(Attached)\n\t7.a b\t(Detached)\nMYXSCRN1 end\n",
+        );
+        let Said::Sessions(f, false) = said else {
+            panic!("{said:?}")
+        };
+        let r = f.rows();
+        assert_eq!(
+            r.iter().map(|r| r.label.as_ref()).collect::<Vec<_>>(),
+            [
+                "7.a b",
+                "9.main",
+                "12.main",
+                "New session \u{201C}main-2\u{201D}"
+            ]
+        );
+        assert_eq!(r[1].detail, None);
+        assert_eq!(r[2].detail.as_deref(), Some("open elsewhere"));
+        for (id, t) in [
+            (
+                "9",
+                screen::Target::Running {
+                    pid: 9,
+                    name: Some("main".into()),
+                },
+            ),
+            ("7", screen::Target::Running { pid: 7, name: None }),
+            (NEW, screen::Target::Named("main-2".into())),
+        ] {
+            assert_eq!(f.command(id, false), screen::open(&t), "{id}");
+            assert!(f.command(id, false).is_some());
+        }
+        assert_eq!(f.command("8", false), None, "not in the list");
     }
 }

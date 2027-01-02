@@ -1091,6 +1091,11 @@ impl Way {
             }
     }
 
+    /// Every step of the way in one string.
+    pub(crate) fn whole(&self) -> &str {
+        &self.whole
+    }
+
     /// The server's own key.
     pub(crate) fn key(&self) -> Option<&str> {
         self.keys.as_ref()?.last().map(String::as_str)

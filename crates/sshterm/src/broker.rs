@@ -429,6 +429,9 @@ pub struct SignIn {
     pub remember: Vec<RememberSlot>,
     /// One-time codes set up for hops with a saved session (no seed here). Offered on a card, never sent by itself.
     pub codes: Vec<OtpRow>,
+    /// The target has no credential, but another saved session has one for the same computer, way and account (issue #539).
+    /// Only named on the target's card: nothing of it is read or sent before the person presses its button.
+    pub offered: Option<OfferedLogin>,
     /// The session is PROD: no any-host credential is released.
     pub prod: bool,
     /// The target is a saved session that asks who signs in on every connect: nothing of it is remembered.
@@ -448,6 +451,16 @@ impl SignIn {
     }
 }
 
+/// See [`SignIn::offered`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OfferedLogin {
+    pub plan: CredentialPlan,
+    /// The name of the session whose login it is.
+    pub from: String,
+    /// This computer is a PROD session's, this one's or another's: after the press [`Ask::ConfirmRelease`] asks once more.
+    pub prod: bool,
+}
+
 /// What a card asks.
 #[derive(Debug)]
 pub enum Ask {
@@ -459,6 +472,8 @@ pub enum Ask {
         credential: String,
         /// [`CredentialPlan::unproven`].
         unproven: bool,
+        /// It is another session's, and becomes this session's own once the server took it: part of what is agreed to.
+        becomes_own: bool,
     },
     /// A password from a password manager, whatever state that is in (VAULT-102). Answered with [`Reply::Manager`] or
     /// [`Reply::DatabasePassword`]. The next state comes as a new card and this one is dead then.
@@ -542,6 +557,25 @@ pub struct CodeOffer {
     pub saved: Option<String>,
 }
 
+/// The button for another session's login (issue #539): its name and that session's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoginOffer {
+    pub label: String,
+    pub from: String,
+    /// [`CredentialPlan::unproven`]: the card says so before the press, which is the only question asked.
+    pub unproven: bool,
+}
+
+impl LoginOffer {
+    pub(crate) fn of(o: &OfferedLogin) -> LoginOffer {
+        LoginOffer {
+            label: o.plan.label.clone(),
+            from: o.from.clone(),
+            unproven: o.plan.unproven,
+        }
+    }
+}
+
 /// The pane's answer to a card.
 #[derive(Debug)]
 pub enum Reply {
@@ -550,6 +584,11 @@ pub enum Reply {
     FillCode(Pressed),
     /// "Send saved password" was pressed ([`CodeOffer::saved`]).
     SendSaved,
+    /// "Use ..." was pressed ([`Card::login`]). `always`: with "Remember this password" ticked, so the session gets this
+    /// login once the server accepted it; no second one is stored.
+    UseOffered {
+        always: bool,
+    },
     Answer(Answer),
     /// The answer, with "Remember this password" (or "Update the saved password") ticked: stored after a successful
     /// sign-in on this hop.
@@ -577,6 +616,8 @@ pub struct Card {
     pub remember: RememberOffer,
     /// Whether the card offers a stored one-time code.
     pub code: Option<CodeOffer>,
+    /// The login of another session for the same computer and account, by name (issue #539).
+    pub login: Option<LoginOffer>,
     pub(crate) reply: oneshot::Sender<Reply>,
 }
 
@@ -604,6 +645,7 @@ impl Card {
                 note,
                 remember,
                 code: None,
+                login: None,
                 reply,
             },
             rx,
@@ -614,6 +656,13 @@ impl Card {
     #[cfg(feature = "test-cards")]
     pub fn with_code(mut self, code: CodeOffer) -> Card {
         self.code = Some(code);
+        self
+    }
+
+    /// UI tests only: this card with another session's login.
+    #[cfg(feature = "test-cards")]
+    pub fn with_login(mut self, login: LoginOffer) -> Card {
+        self.login = Some(login);
         self
     }
 }
@@ -652,6 +701,8 @@ pub enum NoteAction {
     Reconnect,
     /// The account seems to have no terminal (BUG-313): open its files, on a connection that asks for none.
     OpenFiles,
+    /// The note names the command that makes the session root: its row has the button for the saved password (AUTO-107).
+    RootPassword,
 }
 
 /// A non-blocking line for the pane (dismissible). Never contains a secret.
@@ -822,6 +873,12 @@ pub enum Request {
     /// Nobody waits for the card with this broker's last sudo question any more ([`Ask::Sudo`]: sudo gave up, or Files
     /// was closed): a card that isn't live leaves the pane.
     CardGone,
+    /// The server wants to use a key of the forwarded agent (SSH-017). Beside the terminal: it takes no keyboard.
+    Agent(crate::agent_use::AgentCard),
+    /// The plate or the list of uses changed, or a question nobody waits for any more has to go.
+    AgentChanged(crate::agent_use::AgentSeat),
+    /// The system's ssh forwards the whole agent, for this session or by the person's own ssh config (`ssh -G`).
+    AgentBySystem,
     Connected(Connected),
     Failed(Failure),
     /// The tab's port forwards and their states (issue #335), whole list each time something changes.
@@ -920,6 +977,14 @@ enum Keep {
     },
     /// "Update the saved password": the new secret of the hop's own credential.
     Update(HeldUpdate, Still),
+    /// The offered login ([`SignIn::offered`]) becomes the session's own. Nothing is stored.
+    Assign {
+        session: String,
+        made_for: String,
+        credential: String,
+        label: String,
+        still: Still,
+    },
 }
 
 /// A typed secret held for "Remember this password" until its hop finishes signing in.
@@ -946,6 +1011,10 @@ struct PendingSave {
 struct State {
     /// Hops whose one release of this connection has been decided (made or attempted).
     released: HashSet<usize>,
+    /// The person pressed the button of [`SignIn::offered`]: from now on it is the target's credential here.
+    took_offered: bool,
+    /// With "Remember this password" ticked: the login becomes the session's.
+    took_always: bool,
     in_flight: Option<InFlight>,
     /// Hops on which the server rejected a released secret (label for the manual card's note).
     stored_rejected: HashMap<usize, String>,
@@ -1076,9 +1145,11 @@ impl UiBroker {
             plan
         };
         if unattended {
-            // A code needs a person's press (OTP_STORE_R1 M7): nothing to offer, nothing to look up.
+            // A code needs a person's press (OTP_STORE_R1 M7): nothing to offer, nothing to look up. So does another
+            // session's login.
             plan.codes.clear();
             plan.managers = Managers::Never;
+            plan.offered = None;
         }
         let broker = UiBroker {
             tx,
@@ -1142,6 +1213,15 @@ impl UiBroker {
     /// The attempt that starts now is written into `rec`.
     pub fn timeline(&self, rec: &myxterm_ssh::timeline::Recorder) {
         self.send(Request::Timeline(rec.clone()));
+    }
+
+    /// Shows the question in this pane; `false`: the pane is gone.
+    pub(crate) async fn agent_card(&self, card: crate::agent_use::AgentCard) -> bool {
+        self.tx.send(Request::Agent(card)).await.is_ok()
+    }
+
+    pub(crate) fn agent_changed(&self, seat: crate::agent_use::AgentSeat) {
+        self.send(Request::AgentChanged(seat));
     }
 
     /// The tab's forwards changed state (issue #335).
@@ -1274,7 +1354,7 @@ impl UiBroker {
         note: Option<String>,
         remember: RememberOffer,
     ) -> Reply {
-        self.ask_with(ask, note, remember, None).await
+        self.ask_with(ask, note, remember, None, None).await
     }
 
     async fn ask_with(
@@ -1283,6 +1363,7 @@ impl UiBroker {
         note: Option<String>,
         remember: RememberOffer,
         code: Option<CodeOffer>,
+        login: Option<LoginOffer>,
     ) -> Reply {
         // Sudo's question says nothing about the sign-in: that is over.
         let credential = match &ask {
@@ -1326,6 +1407,7 @@ impl UiBroker {
                 note,
                 remember,
                 code,
+                login,
                 reply,
             }))
             .await
@@ -1342,6 +1424,7 @@ impl UiBroker {
                     | Reply::Confirm(true)
                     | Reply::FillCode(_)
                     | Reply::SendSaved
+                    | Reply::UseOffered { .. }
             )
         {
             self.state().answered.insert(hop);
@@ -1352,6 +1435,14 @@ impl UiBroker {
     /// The credential planned for this hop: the target's for the target, a jump host's own for a jump hop.
     fn planned(&self, hop: &HopLabel) -> Option<Planned<'_>> {
         if hop.is_target() {
+            let taken = || self.offered().filter(|_| self.state().took_offered);
+            if let Some(o) = taken() {
+                return Some(Planned {
+                    plan: &o.plan,
+                    scope: self.scope.clone(),
+                    prod: self.plan.prod || o.prod,
+                });
+            }
             self.plan.target.as_ref().map(|plan| Planned {
                 plan,
                 scope: self.scope.clone(),
@@ -1372,6 +1463,39 @@ impl UiBroker {
                     prod: self.plan.prod || j.prod,
                 })
         }
+    }
+
+    /// Another session's login for a target without one.
+    fn offered(&self) -> Option<&OfferedLogin> {
+        (self.plan.offered.as_ref()).filter(|_| self.plan.target.is_none())
+    }
+
+    /// The login the card of `p` names on a button: only where a press could send it, by the same rules as a stored
+    /// password that goes by itself, and only for exactly the login's own user.
+    fn offered_for(&self, p: &Prompt, kbd_first: bool) -> Option<&OfferedLogin> {
+        let o = self.offered()?;
+        let s = &self.scope;
+        let asks_password = match p.kind.tag() {
+            PromptKindTag::Password => p.may_release_stored_secret(),
+            PromptKindTag::KeyboardInteractive => {
+                kbd_first
+                    && p.may_answer_with_stored_secret()
+                    && p.is_single_secret_question()
+                    && !looks_like_second_factor(p)
+                    && (!self.has_code(&p.hop) || names_password(p))
+                    && kbd_declined(&o.plan.id).is_none()
+            }
+            _ => false,
+        };
+        (asks_password
+            && p.attempt == 1
+            && key_known_before(p)
+            && p.hop.is_target()
+            && (&p.hop.host, p.hop.port, &p.hop.user) == (&s.host, s.port, &s.user)
+            && o.plan.username.as_ref() == Some(&p.hop.user)
+            && o.plan.external.is_none()
+            && !self.state().took_offered)
+            .then_some(o)
     }
 
     /// A one-time code is set up for this hop, whether or not the card may offer it now.
@@ -1564,22 +1688,29 @@ impl UiBroker {
                 )));
             }
         }
-        if plan.require_presence {
+        let pressed = p.hop.is_target() && self.state().took_offered;
+        // The press named the login and this computer: that is the question, except on PROD, where it is asked again.
+        let asks = match self.offered().filter(|_| pressed) {
+            Some(o) => o.prod || self.plan.prod,
+            None => plan.require_presence,
+        };
+        if asks {
             let ask = Ask::ConfirmRelease {
                 hop: p.hop.clone(),
                 credential: label.clone(),
                 unproven: plan.unproven,
+                becomes_own: pressed && self.state().took_always,
             };
             match self.ask(ask, None, RememberOffer::None).await {
                 Reply::Confirm(true) => {}
                 _ => return Err(Unsent::Type(None)),
             }
         }
-        let asked = plan.require_presence;
+        let asked = asks || pressed;
         let id = plan.id.clone();
         let host = p.hop.host.clone();
-        // A jump hop gets only a credential that names it exactly.
-        let exact_scope = !p.hop.is_target();
+        // A jump hop gets only a credential that names it exactly, and so does a target that another session's is for.
+        let exact_scope = !p.hop.is_target() || pressed;
         let user = p.hop.user.clone();
         let still = plan.still.clone();
         let release = move || {
@@ -1593,6 +1724,7 @@ impl UiBroker {
                     exact_scope,
                     // Only reached after a Yes on the card when the plan asks.
                     confirmed: asked,
+                    in_band: false,
                 },
             );
             // The last look, after everything that can take time (the card, the store's own question).
@@ -1685,6 +1817,7 @@ impl UiBroker {
                 label: planned.plan.label.clone(),
                 store: vault.store_name(),
                 ticked: p.kind == PromptKind::Password
+                    && !self.state().took_offered
                     && myxterm_vault::remember::update_ticked(planned.prod),
             };
         }
@@ -1762,6 +1895,26 @@ impl UiBroker {
         });
     }
 
+    /// The offered login goes out with "Remember" ticked: it becomes the session's own once the server accepted it.
+    fn hold_offered(&self, p: &Prompt) {
+        let Some(o) = self.offered() else { return };
+        let Some(slot) = self.plan.remember.iter().find(|s| s.matches(&p.hop)) else {
+            return;
+        };
+        self.state().remembering = Some(Remembering {
+            hop: p.hop.index,
+            kind: p.kind.tag(),
+            accepted: false,
+            keep: Keep::Assign {
+                session: slot.session.clone(),
+                made_for: slot.made_for.clone(),
+                credential: o.plan.id.clone(),
+                label: o.plan.label.clone(),
+                still: o.plan.still.clone(),
+            },
+        });
+    }
+
     /// The hop finished signing in: store a held secret the server accepted (on the blocking pool).
     fn store_remembered(&self, hop: &HopLabel) {
         let r = {
@@ -1796,6 +1949,25 @@ impl UiBroker {
                     made_for,
                     held,
                 } => (session, made_for, held),
+                Keep::Assign {
+                    session,
+                    made_for,
+                    credential,
+                    label,
+                    still,
+                } => {
+                    // The app writes the sessions file, and only if that session still leads there.
+                    if still.holds() {
+                        let _ = tx.blocking_send(Request::Remembered {
+                            hop,
+                            session,
+                            made_for,
+                            credential,
+                            label,
+                        });
+                    }
+                    return;
+                }
                 Keep::Update(held, still) if !still.holds() => {
                     let _ = tx.blocking_send(Request::Note(Note {
                         level: NoteLevel::Warn,
@@ -1940,6 +2112,7 @@ impl UiBroker {
                             prod,
                             exact_scope: true,
                             confirmed: presence,
+                            in_band: false,
                         },
                     )
                 };
@@ -2522,6 +2695,9 @@ impl Broker for UiBroker {
                         "The new password for \"{}\" won't be saved: the server asked another question in the same sign-in, so it isn't certain which answer was the password. Update it in Credentials.",
                         h.label()
                     ),
+                    Keep::Assign { label, .. } => format!(
+                        "\"{label}\" isn't set as this session's login: the server asked another question in the same sign-in, so it isn't certain which answer was the password."
+                    ),
                     Keep::New { .. } => "The typed password won't be remembered: the server asked another question in the same sign-in, so it isn't certain which answer was the password.".to_string(),
                 },
             );
@@ -2602,7 +2778,8 @@ impl Broker for UiBroker {
                 ),
             });
         }
-        let offer = self.remember_offer(&p, kbd_first);
+        let mut login = self.offered_for(&p, kbd_first).map(LoginOffer::of);
+        let mut offer = self.remember_offer(&p, kbd_first);
         // Plain words for the common case: the password was changed on the server. Only on the card right after the
         // saved password was refused; a later one keeps "The server didn't accept that" (then it was the typed one).
         let saved_just_refused = p.attempt == 1
@@ -2666,7 +2843,36 @@ impl Broker for UiBroker {
                 saved: saved.clone(),
             });
             let ask = Ask::Ssh(Box::new(p.clone()));
-            match self.ask_with(ask, note.take(), offer.clone(), code).await {
+            let reply = self
+                .ask_with(ask, note.take(), offer.clone(), code, login.clone())
+                .await;
+            match reply {
+                Reply::UseOffered { always } if login.take().is_some() => {
+                    {
+                        let mut st = self.state();
+                        (st.took_offered, st.took_always) = (true, always);
+                    }
+                    match self.try_release(&p, kbd_first).await {
+                        Ok(secret) => {
+                            if always {
+                                self.hold_offered(&p);
+                            }
+                            return if tag == PromptKindTag::Password {
+                                Answer::Secret(secret)
+                            } else {
+                                Answer::Responses(vec![secret])
+                            };
+                        }
+                        Err(Unsent::End) => return Answer::Cancel,
+                        Err(Unsent::Type(n)) => {
+                            // Nothing of it was sent: this hop is again one without a login of its own.
+                            note = n;
+                            self.state().took_offered = false;
+                            offer = self.remember_offer(&p, kbd_first);
+                        }
+                    }
+                }
+                Reply::UseOffered { .. } => return Answer::Cancel,
                 Reply::FillCode(pressed) => {
                     let Some(row) = &code_row else {
                         return Answer::Cancel;
@@ -2924,6 +3130,13 @@ impl Broker for UiBroker {
                 NoteLevel::Warn,
                 format!(
                     "{} presented a certificate that doesn't count: {why}. Its key is the recorded one, so the connection goes on.",
+                    hop.host
+                ),
+            ),
+            Notice::AgentChannelRefused => self.note(
+                NoteLevel::Info,
+                format!(
+                    "{} asked for the keys in your SSH agent and was refused: agent forwarding is off in this session.",
                     hop.host
                 ),
             ),
@@ -3395,6 +3608,7 @@ mod tests {
                     prod: false,
                     exact_scope: false,
                     confirmed: false,
+                    in_band: false,
                 },
             )
             .unwrap();
@@ -3443,6 +3657,7 @@ mod tests {
                         prod: false,
                         exact_scope: false,
                         confirmed: false,
+                        in_band: false,
                     },
                 ),
                 Err(myxterm_vault::Error::Rejected(_))
@@ -3495,5 +3710,271 @@ mod tests {
                 "{offer:?}"
             );
         }
+    }
+
+    /// A broker whose target has no credential, but another session's is offered (issue #539).
+    fn offering(
+        tag: &str,
+        change: impl FnOnce(&mut SignIn),
+    ) -> (Arc<UiBroker>, mpsc::Receiver<Request>, Store, String) {
+        let (b, _rx, store) = setup(tag);
+        let mut plan = b.plan.target.clone().unwrap();
+        plan.username = Some("root".into());
+        let id = plan.id.clone();
+        let t = Target::new(
+            Hop::new("db.lab", 22, "root"),
+            vec!["/nonexistent/kh".into()],
+        );
+        let mut sign_in = SignIn {
+            offered: Some(OfferedLogin {
+                plan,
+                from: "db 1".into(),
+                prod: false,
+            }),
+            remember: vec![RememberSlot {
+                hop: 0,
+                host: "db.lab".into(),
+                port: 22,
+                user: "root".into(),
+                session: "s-2".into(),
+                made_for: "there".into(),
+                target: true,
+            }],
+            ..SignIn::default()
+        };
+        change(&mut sign_in);
+        let (b, rx) = UiBroker::with_sign_in(&t, sign_in, Some(store.clone()));
+        (b, rx, store, id)
+    }
+
+    fn login_of(card: &Card) -> Option<LoginOffer> {
+        card.login.clone()
+    }
+
+    #[test]
+    fn another_sessions_login_is_named_and_goes_out_only_after_the_press() {
+        let rt = rt();
+        // Named, and the typed answer is what goes out.
+        let (b, rx, _store, _) = offering("offer-typed", |_| {});
+        let pane = answer_next(rx, |c| {
+            assert_eq!(
+                login_of(c),
+                Some(LoginOffer {
+                    label: "db-root".into(),
+                    from: "db 1".into(),
+                    unproven: false,
+                })
+            );
+            typed("typed-pw", false)
+        });
+        match rt.block_on(b.prompt(prompt(0, 1, 1))) {
+            Answer::Secret(s) => assert_eq!(s.expose(), "typed-pw"),
+            other => panic!("{other:?}"),
+        }
+        drop(pane.join().unwrap());
+        // An imported one that no server took yet: the card is told, as there is no other question (VAULT-103).
+        let (b, rx, _store, _) = offering("offer-unproven", |s| {
+            s.offered.as_mut().unwrap().plan.unproven = true
+        });
+        let pane = answer_next(rx, |c| {
+            assert!(login_of(c).is_some_and(|l| l.unproven));
+            typed("typed-pw", false)
+        });
+        rt.block_on(b.prompt(prompt(0, 1, 1)));
+        drop(pane.join().unwrap());
+        // Pressed: the login, once the server took it, becomes the session's only with the box ticked.
+        for always in [false, true] {
+            let (b, rx, store, id) = offering(&format!("offer-use-{always}"), |_| {});
+            let pane = answer_next(rx, move |_| Reply::UseOffered { always });
+            match rt.block_on(b.prompt(prompt(0, 1, 1))) {
+                Answer::Secret(s) => assert_eq!(s.expose(), CANARY),
+                other => panic!("{other:?}"),
+            }
+            let (_, _, mut rx) = pane.join().unwrap();
+            let hop = prompt(0, 1, 1).hop;
+            b.outcome(&hop, PromptKindTag::Password, AuthOutcome::Accepted);
+            b.notice(&hop, Notice::Phase(ConnectPhase::Authenticated));
+            let mut assigned = Vec::new();
+            while let Ok(r) = rx.try_recv() {
+                if let Request::Remembered {
+                    session,
+                    made_for,
+                    credential,
+                    ..
+                } = r
+                {
+                    assigned.push((session, made_for, credential));
+                }
+            }
+            let want = always.then(|| ("s-2".to_string(), "there".to_string(), id));
+            assert_eq!(assigned, Vec::from_iter(want));
+            assert_eq!(
+                store.lock().unwrap().list().len(),
+                1,
+                "nothing stored twice"
+            );
+        }
+    }
+
+    /// The card was built from what the record said then; the press is checked against what it says now.
+    #[test]
+    fn a_login_that_lost_this_host_under_the_card_stays_here() {
+        let rt = rt();
+        let (b, rx, store, id) = offering("offer-host-gone", |_| {});
+        let pane = answer_next(rx, move |c| {
+            assert!(login_of(c).is_some());
+            let mut store = store.lock().unwrap();
+            let mut record = store.details(&id).unwrap();
+            record.hosts = vec!["other.lab".into()];
+            store.update(&id, record).unwrap();
+            Reply::UseOffered { always: true }
+        });
+        let next = std::thread::spawn(move || {
+            let (_, _, rx) = pane.join().unwrap();
+            let last = answer_next(rx, |c| {
+                assert_eq!(login_of(c), None);
+                assert!(c.note.is_some(), "why");
+                typed("typed-pw", false)
+            });
+            drop(last.join().unwrap());
+        });
+        match rt.block_on(b.prompt(prompt(0, 1, 1))) {
+            Answer::Secret(s) => assert_eq!(s.expose(), "typed-pw"),
+            other => panic!("{other:?}"),
+        }
+        next.join().unwrap();
+    }
+
+    #[test]
+    fn on_prod_the_press_is_asked_once_more() {
+        let rt = rt();
+        for (tag, change) in [
+            (
+                "offer-prod-here",
+                (|s: &mut SignIn| s.prod = true) as fn(&mut SignIn),
+            ),
+            ("offer-prod-there", |s| {
+                s.offered.as_mut().unwrap().prod = true
+            }),
+        ] {
+            for (yes, always) in [(false, false), (true, false), (true, true), (false, true)] {
+                let (b, rx, _store, _) = offering(&format!("{tag}-{yes}-{always}"), change);
+                let pane = answer_next(rx, move |_| Reply::UseOffered { always });
+                let next = std::thread::spawn(move || {
+                    let (_, _, rx) = pane.join().unwrap();
+                    let asked = answer_next(rx, move |c| {
+                        assert!(
+                            matches!(&c.ask, Ask::ConfirmRelease { credential, becomes_own, .. }
+                                if credential == "db-root" && *becomes_own == always),
+                            "the question names what the yes does"
+                        );
+                        Reply::Confirm(yes)
+                    });
+                    let (_, _, rx) = asked.join().unwrap();
+                    // After a No the card for typing comes back, without the login and with its box.
+                    (!yes).then(|| {
+                        let last = answer_next(rx, |c| {
+                            assert_eq!(login_of(c), None);
+                            assert!(matches!(c.remember, RememberOffer::Offered { .. }));
+                            typed("typed-pw", false)
+                        });
+                        drop(last.join().unwrap());
+                    })
+                });
+                match rt.block_on(b.prompt(prompt(0, 1, 1))) {
+                    Answer::Secret(s) => {
+                        assert_eq!(s.expose(), if yes { CANARY } else { "typed-pw" })
+                    }
+                    other => panic!("{other:?}"),
+                }
+                next.join().unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn another_sessions_login_is_not_named_where_it_could_not_go() {
+        let rt = rt();
+        let named = |tag: &str, change: fn(&mut SignIn), p: Prompt| {
+            let (b, rx, _store, _) = offering(tag, change);
+            let (tx, seen) = std::sync::mpsc::channel();
+            let pane = answer_next(rx, move |c| {
+                tx.send(login_of(c).is_some()).unwrap();
+                Reply::Answer(Answer::Cancel)
+            });
+            rt.block_on(b.prompt(p));
+            drop(pane.join().unwrap());
+            seen.recv().unwrap()
+        };
+        assert!(named("offer-yes", |_| {}, prompt(0, 1, 1)));
+        assert!(!named("offer-jump", |_| {}, prompt(0, 2, 1)));
+        assert!(!named("offer-again", |_| {}, prompt(0, 1, 2)));
+        let mut first_use = prompt(0, 1, 1);
+        first_use.host_key_first_use = true;
+        assert!(!named("offer-new-key", |_| {}, first_use));
+        let mut other = prompt(0, 1, 1);
+        other.hop.user = "ops".into();
+        assert!(!named("offer-user", |_| {}, other));
+        let nobody = |s: &mut SignIn| s.offered.as_mut().unwrap().plan.username = None;
+        assert!(!named("offer-nobody", nobody, prompt(0, 1, 1)));
+        // Nobody there: no card at all, and nothing goes out.
+        let (b, _rx, _store, _) = offering("offer-unattended", |_| {});
+        let t = Target::new(
+            Hop::new("db.lab", 22, "root"),
+            vec!["/nonexistent/kh".into()],
+        );
+        let (b, _rx) = UiBroker::unattended(&t, b.plan.clone(), None);
+        assert!(b.plan.offered.is_none());
+        assert!(matches!(
+            rt.block_on(b.prompt(prompt(0, 1, 1))),
+            Answer::Cancel
+        ));
+    }
+
+    /// The session, or the one whose login it is, was changed while the card was up; or the server refuses it.
+    #[test]
+    fn a_stale_or_refused_login_of_another_session_leaves_the_typing_card() {
+        let rt = rt();
+        let stale = |s: &mut SignIn| {
+            s.offered.as_mut().unwrap().plan.still = Still::new(|| false);
+        };
+        let (b, rx, _store, _) = offering("offer-stale", stale);
+        let pane = answer_next(rx, |_| Reply::UseOffered { always: true });
+        let next = std::thread::spawn(move || {
+            let (_, _, rx) = pane.join().unwrap();
+            let (note, offer, _) = answer_next(rx, |_| typed("typed-pw", false))
+                .join()
+                .unwrap();
+            (note, offer)
+        });
+        match rt.block_on(b.prompt(prompt(0, 1, 1))) {
+            Answer::Secret(s) => assert_eq!(s.expose(), "typed-pw"),
+            other => panic!("{other:?}"),
+        }
+        let (note, offer) = next.join().unwrap();
+        assert_eq!(note, Some(stale_text("db-root")));
+        assert!(matches!(offer, RememberOffer::Offered { .. }));
+
+        let (b, rx, store, id) = offering("offer-refused", |_| {});
+        let pane = answer_next(rx, |_| Reply::UseOffered { always: true });
+        assert!(matches!(
+            rt.block_on(b.prompt(prompt(0, 1, 1))),
+            Answer::Secret(_)
+        ));
+        let (_, _, rx) = pane.join().unwrap();
+        b.outcome(
+            &prompt(0, 1, 1).hop,
+            PromptKindTag::Password,
+            AuthOutcome::Rejected,
+        );
+        assert!(store.lock().unwrap().is_rejected(&id));
+        let pane = answer_next(rx, |_| Reply::Answer(Answer::Cancel));
+        rt.block_on(b.prompt(prompt(0, 1, 2)));
+        let (_, offer, _) = pane.join().unwrap();
+        // It is another session's: replacing its password takes the person's own tick.
+        assert!(
+            matches!(&offer, RememberOffer::Update { credential, ticked: false, .. } if *credential == id),
+            "{offer:?}"
+        );
     }
 }

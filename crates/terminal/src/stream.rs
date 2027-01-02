@@ -89,6 +89,14 @@ pub trait StreamControl: Send + Sync {
     fn set_read_timeout(&self, _timeout: Option<Duration>) {}
     /// The session's grid, once right after connecting: for a far end that decides the size itself.
     fn grid(&self, _grid: crate::Grid) {}
+    /// The status the remote command or shell ended with, once the server said one.
+    fn exit_status(&self) -> Option<u32> {
+        None
+    }
+    /// Whether the far end may start a file transfer in the stream (ZMODEM) and name its folder (OSC 7).
+    fn transfers(&self) -> bool {
+        true
+    }
     /// The view has room for this many cells now, after the far end took the size over ([`crate::Grid::resize`]): the
     /// grid stays as it is until the far end changes it. Comes from the view's thread, so it must not block.
     fn wanted(&self, _size: Size) {}
@@ -124,6 +132,8 @@ pub(crate) enum Out {
     Bytes(Cow<'static, [u8]>),
     /// Bytes whose sender wants to know when they left ([`Handle::sent_out`]).
     Offered(Cow<'static, [u8]>),
+    /// A password, wiped once it is written.
+    Secret(zeroize::Zeroizing<Vec<u8>>),
     Break(Duration),
     /// Wakes the writer so it applies a pending resize.
     Resize,
@@ -138,6 +148,8 @@ pub(crate) struct Shared {
     resize_pending: AtomicBool,
     /// Why it ended, and how (issue #327, Fable M8). First writer wins.
     exit: Mutex<Option<(String, EndKind)>>,
+    /// [`StreamControl::exit_status`], kept after the control is gone.
+    status: Mutex<Option<u32>>,
     dropped: AtomicU64,
     /// [`Out::Offered`] bytes are still on their way.
     leaving: AtomicBool,
@@ -152,6 +164,7 @@ impl Shared {
     fn release(&self, stop: &SyncSender<Out>) {
         self.closed.store(true, Ordering::Release);
         if let Some(c) = self.control().take() {
+            *self.status.lock().unwrap_or_else(|e| e.into_inner()) = c.exit_status();
             c.close();
         }
         // A full queue has the writer awake already; it looks at `closed` before the next message.
@@ -199,17 +212,21 @@ impl Handle {
             size: Mutex::new(size),
             resize_pending: AtomicBool::new(false),
             exit: Mutex::new(None),
+            status: Mutex::new(None),
             dropped: AtomicU64::new(0),
             leaving: AtomicBool::new(false),
         });
         Handle { tx, shared }
     }
 
-    pub(crate) fn write(&self, bytes: Cow<'static, [u8]>) {
+    /// Whether the queue took them.
+    pub(crate) fn write(&self, bytes: Cow<'static, [u8]>) -> bool {
         let n = bytes.len() as u64;
-        if let Err(TrySendError::Full(_)) = self.tx.try_send(Out::Bytes(bytes)) {
+        let put = self.tx.try_send(Out::Bytes(bytes));
+        if let Err(TrySendError::Full(_)) = put {
             self.shared.dropped.fetch_add(n, Ordering::Relaxed);
         }
+        put.is_ok()
     }
 
     /// Queues `bytes` unless the last offered ones are still on their way; whether they were taken.
@@ -222,6 +239,11 @@ impl Handle {
             self.shared.leaving.store(false, Ordering::Release);
         }
         taken
+    }
+
+    /// Queues a password; whether it was taken. A full queue drops it: it is never sent later.
+    pub(crate) fn secret(&self, bytes: zeroize::Zeroizing<Vec<u8>>) -> bool {
+        self.tx.try_send(Out::Secret(bytes)).is_ok()
     }
 
     pub(crate) fn sent_out(&self) -> bool {
@@ -280,6 +302,10 @@ impl Handle {
             .map(|(text, _)| text.clone())
     }
 
+    pub(crate) fn exit_status(&self) -> Option<u32> {
+        *(self.shared.status.lock()).unwrap_or_else(|e| e.into_inner())
+    }
+
     pub(crate) fn end_kind(&self) -> Option<EndKind> {
         self.shared
             .exit
@@ -330,6 +356,7 @@ pub(crate) fn start(
         size: Mutex::new(size),
         resize_pending: AtomicBool::new(true),
         exit: Mutex::new(None),
+        status: Mutex::new(None),
         dropped: AtomicU64::new(0),
         leaving: AtomicBool::new(false),
     });
@@ -471,6 +498,7 @@ fn reader(
 
     let mut buf = vec![0u8; READ_BUFFER];
     let mut timeout_set = false;
+    let transfers = control.transfers();
     let reason = loop {
         if shared.closed.load(Ordering::Acquire) {
             break None;
@@ -480,10 +508,16 @@ fn reader(
             Ok(n) => {
                 // An in-band transfer (ZMODEM) takes its bytes out first, before the OSC filter or the parser sees
                 // anything; the output tee (session logging) sees exactly what the parser gets, before it.
-                let keep = filter.filter(&mut buf[..n]);
+                let keep = if transfers {
+                    filter.filter(&mut buf[..n])
+                } else {
+                    n
+                };
                 if keep > 0 {
                     tee.observe(&buf[..keep]);
-                    osc7.observe(&buf[..keep]);
+                    if transfers {
+                        osc7.observe(&buf[..keep]);
+                    }
                     let mut t = term.lock();
                     // A bug in the feeder ends this session with a reason instead of a silently dead tab (R2 S7).
                     let fed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -592,6 +626,7 @@ fn write_loop(
                 shared.leaving.store(false, Ordering::Release);
                 done
             }
+            Out::Secret(b) => writer.write_all(&b).and_then(|()| writer.flush()),
             Out::Break(d) => {
                 // A failed BREAK doesn't end the session: if the port is gone, the reader reports it.
                 let _ = control.send_break(d);
@@ -772,6 +807,41 @@ mod tests {
         }
     }
 
+    /// ROOT_PASSWORD_R2, B1: whether the echo is found in the bytes or only on the screen, neither the log nor the screen
+    /// has the password afterwards.
+    #[test]
+    fn an_echoed_password_is_in_neither_the_log_nor_the_screen() {
+        for (echo, shown) in [
+            (&b"hunter22\r\n"[..], crate::Shown::Blanked),
+            (b"hunter2\x08\x08r22\r\n", crate::Shown::Blanked),
+            (b"\r\n", crate::Shown::No),
+        ] {
+            let r = rig();
+            let log = Arc::new(Mutex::new(Vec::new()));
+            let l = log.clone();
+            r.session
+                .set_output_sink(Some(Box::new(move |b: &[u8]| {
+                    l.lock().expect("log").extend_from_slice(b)
+                })))
+                .expect("sink");
+            r.feed(b"Password: ");
+            wait("question", || screen(&r.session).contains("Password:"));
+            assert!((r.session).write_secret(b"hunter22", Some(Duration::from_secs(60))));
+            r.feed(echo);
+            r.feed(b"root# ");
+            wait("prompt", || screen(&r.session).contains("root#"));
+            assert_eq!(r.session.secret_shown(), shown);
+            r.feed(b"the end");
+            wait("end", || screen(&r.session).contains("the end"));
+            let text = String::from_utf8_lossy(&log.lock().expect("log")).into_owned();
+            for t in [&text, &screen(&r.session)] {
+                assert!(!t.contains("r22") && !t.contains("hunt"), "{t:?}");
+            }
+            assert_eq!(text.contains("[not logged]"), shown != crate::Shown::No);
+            assert!(text.ends_with("the end"), "{text:?}");
+        }
+    }
+
     /// BUG-240: a shell behind a stream (SSH, Telnet) reports its folder like a local one, also in two reads, and
     /// nothing of the report is printed.
     #[test]
@@ -818,11 +888,11 @@ mod tests {
 
         let lock = r.session.input_lock();
         lock.store(true, std::sync::atomic::Ordering::Release);
-        r.session.write(b"typed-while-locked".to_vec());
-        r.session.paste("pasted-while-locked");
+        assert!(!r.session.write(b"typed-while-locked".to_vec()));
+        assert!(!r.session.paste("pasted-while-locked"));
         std::thread::sleep(Duration::from_millis(100));
         lock.store(false, std::sync::atomic::Ordering::Release);
-        r.session.write(b"after-unlock".to_vec());
+        assert!(r.session.write(b"after-unlock".to_vec()));
         wait("write", || {
             String::from_utf8_lossy(&r.sink.0.lock().expect("sink")).contains("after-unlock")
         });

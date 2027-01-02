@@ -232,7 +232,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 96] = [
+pub(crate) const SETTINGS: [SettingDef; 99] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -756,6 +756,21 @@ pub(crate) const SETTINGS: [SettingDef; 96] = [
         }),
         needs: Needs::Now,
     },
+    SettingDef {
+        id: snippet_bar::AT_PROMPT,
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Press Enter only at an empty prompt").into()),
+        help: Msg(|| {
+            tr!("For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "snippet, button, run command, execute, return, auto enter, macro"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #201: Windows and Linux only (on macOS tabs switch with ⌘⇧[ / ⌘⇧] and these keys always reach the program).
     SettingDef {
         id: "ctrl_page_tabs",
@@ -1040,6 +1055,22 @@ pub(crate) const SETTINGS: [SettingDef; 96] = [
         }),
         needs: Needs::Now,
     },
+    // EDIT-103.
+    SettingDef {
+        id: "editor_drafts",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Keep drafts of unsaved text").into()),
+        help: Msg(|| {
+            tr!("What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "editor, draft, autosave, recover, crash, unsaved, backup"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "files_edit_with",
         section: "Files", // l10n: not-ui section key; shown through section_title()
@@ -1249,6 +1280,21 @@ pub(crate) const SETTINGS: [SettingDef; 96] = [
             tr!(
                 ctx = "setting search words",
                 "socks, proxy, prod, production, forward, tunnel, one-click, dynamic"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: crate::rlogin::SETTING,
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "settings", "Allow rlogin and rsh").into()),
+        help: Msg(|| {
+            tr!(safety, ctx = "settings", "For old Unix systems and console servers that offer nothing else; the session editor then shows both under Telnet. Nothing is encrypted and nothing proves the server: everything you type, passwords included, can be read and changed on the way. The server believes the address and the user name it is told, so a connection from this computer may sign in as any user the server trusts from here, without a password. Off: no such session opens. Telnet isn't changed by this.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "rlogin, rsh, remote shell, old, legacy, unix, telnet, unencrypted, plain text"
             )
         }),
         needs: Needs::Now,
@@ -1847,7 +1893,7 @@ pub(crate) struct Policy {
 type TestPolicy = Option<(&'static str, Vec<(&'static str, &'static str)>)>;
 #[cfg(test)]
 thread_local! {
-    pub(super) static TEST_POLICY: std::cell::RefCell<TestPolicy> = const { std::cell::RefCell::new(None) };
+    pub(crate) static TEST_POLICY: std::cell::RefCell<TestPolicy> = const { std::cell::RefCell::new(None) };
 }
 
 impl Policy {
@@ -1967,6 +2013,7 @@ impl Workspace {
                     || crate::edit_copy::edit_rule_lines() != d.files_edit_rules
             }
             "files_own_editor" => crate::edit_copy::own_editor(),
+            "editor_drafts" => self.editor_drafts != d.editor_drafts,
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
             "files_click_shows" => crate::downloads::click_shows() != d.files_click_shows,
@@ -2007,6 +2054,7 @@ impl Workspace {
             "files_left" => self.files_left != d.files_left,
             "own_title_bar" => self.own_title_bar != d.own_title_bar,
             "prod_socks_proxy" => self.prod_socks_proxy != d.prod_socks_proxy,
+            "rlogin_rsh_allowed" => self.rlogin_rsh != d.rlogin_rsh_allowed,
             "rdp_client" => self.rdp_client != d.rdp_client,
             "vnc_client" => self.vnc_client != d.vnc_client,
             "vnc_viewer" => crate::remote_desktop::vnc_viewer() != d.vnc_viewer,
@@ -2043,6 +2091,7 @@ impl Workspace {
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             snippet_bar::SETTING => self.snippet_bar.on != d.snippet_bar,
+            snippet_bar::AT_PROMPT => self.enter_at_prompt() != d.snippet_enter_prompt,
             "terminal_font" => self.term_look.font != d.terminal_font,
             "terminal_font_size" => self.term_look.size != d.terminal_font_size,
             "terminal_scheme" => self.term_look.scheme != d.terminal_scheme,
@@ -2072,6 +2121,7 @@ impl Workspace {
             "files_auto_open" => self.set_files_auto(d.files_auto_open, cx),
             "files_edit_with" => self.reset_edit_with(&d.files_edit_with, cx),
             "files_own_editor" => crate::edit_copy::set_own_editor(false),
+            "editor_drafts" => self.choose_drafts(d.editor_drafts, cx),
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
             "files_click_shows" => crate::downloads::set_click_shows(d.files_click_shows),
@@ -2184,6 +2234,7 @@ impl Workspace {
             sidebar_monitor::SETTING => self.monitor_prod = d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar = d.monitor_bar,
             snippet_bar::SETTING => self.snippet_bar.on = d.snippet_bar,
+            snippet_bar::AT_PROMPT => self.set_enter_at_prompt(d.snippet_enter_prompt, cx),
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
                 self.sync_host_key_rule(cx);
@@ -2259,6 +2310,7 @@ impl Workspace {
             "files_left" => self.files_left = d.files_left,
             "own_title_bar" => self.own_title_bar = d.own_title_bar,
             "prod_socks_proxy" => self.prod_socks_proxy = d.prod_socks_proxy,
+            "rlogin_rsh_allowed" => self.set_rlogin_rsh(d.rlogin_rsh_allowed),
             "lock_arrangement" => {
                 if self.tree.locked != d.lock_arrangement {
                     self.toggle_tree_lock(cx);
@@ -3268,6 +3320,15 @@ impl Workspace {
                     |ws, _, cx| ws.toggle_snippet_bar(cx),
                 )
                 .into_any_element(),
+            snippet_bar::AT_PROMPT => self
+                .switch(
+                    "set-snippet-enter-prompt",
+                    snippet_bar::only_at_prompt(),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.set_enter_at_prompt(!ws.enter_at_prompt(), cx),
+                )
+                .into_any_element(),
             sidebar_monitor::SETTING => self
                 .switch(
                     "set-monitor-prod",
@@ -3337,6 +3398,19 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, i| ws.prod_socks_proxy = i == 0,
+                )
+                .into_any_element(),
+            "rlogin_rsh_allowed" => self
+                .switch(
+                    "set-rlogin-rsh",
+                    self.rlogin_rsh,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.set_rlogin_rsh(!ws.rlogin_rsh);
+                        ws.save_settings();
+                        cx.notify();
+                    },
                 )
                 .into_any_element(),
             "lock_arrangement" => self
@@ -3465,6 +3539,7 @@ impl Workspace {
                     |_, i| crate::edit_copy::set_own_editor(i == 1),
                 )
                 .into_any_element(),
+            "editor_drafts" => self.drafts_control(locked.is_none(), cx),
             "download_folder" => self.download_folder_control(locked.is_none(), cx),
             "download_dates" => self
                 .switch(
@@ -4465,7 +4540,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 96] = [
+const SETTING_RESET_IDS: [&str; 99] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4500,6 +4575,7 @@ const SETTING_RESET_IDS: [&str; 96] = [
     "reset-long-lines",
     "reset-mouse-paste",
     "reset-prod-right-paste",
+    "reset-snippet-enter-prompt",
     "reset-ctrl-page-tabs",
     "reset-alt-digit-tabs",
     "reset-shift-arrows",
@@ -4517,6 +4593,7 @@ const SETTING_RESET_IDS: [&str; 96] = [
     "reset-files",
     "reset-files-side",
     "reset-own-editor",
+    "reset-editor-drafts",
     "reset-edit-with",
     "reset-download-folder",
     "reset-download-ask",
@@ -4531,6 +4608,7 @@ const SETTING_RESET_IDS: [&str; 96] = [
     "reset-ssh-config",
     "reset-sidebar-side",
     "reset-prod-socks",
+    "reset-rlogin-rsh",
     "reset-ask-quick-user",
     "reset-new-session-login",
     "reset-backups",

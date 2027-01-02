@@ -421,6 +421,13 @@ pub struct Settings {
     pub snippet_bar: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub snippet_buttons: Vec<String>,
+    /// The buttons that press Enter: by id, the hash of the snippet's name and text as they were when that was ticked.
+    /// Written also when it is empty: only a table is merged by its keys, so no window brings back what another took away.
+    #[serde(default)]
+    pub snippet_enter: std::collections::BTreeMap<String, String>,
+    /// They do so only where an empty line waits at a prompt.
+    #[serde(default = "yes")]
+    pub snippet_enter_prompt: bool,
     /// Saved sessions whose host didn't answer as a Linux host does: "session-id host:port". Not asked again by itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub monitor_not: Vec<String>,
@@ -619,6 +626,10 @@ pub struct Settings {
     /// is off there. Elsewhere it always opens with one press.
     #[serde(default = "yes")]
     pub prod_socks_proxy: bool,
+    /// "Allow rlogin and rsh" (PROTO-101): off by default. A restored backup leaves it as it is
+    /// (`myxterm_backup::KEPT_SETTINGS`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub rlogin_rsh_allowed: bool,
     /// "Reconnect lost sessions automatically" (issue #327). Off by default. Only a lost link of a saved, non-PROD
     /// built-in-engine SSH session that signs in with a key or the agent; never PROD.
     #[serde(default)]
@@ -662,6 +673,10 @@ pub struct Settings {
     /// existed, so whoever set an editor keeps it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files_own_editor: Option<bool>,
+    /// Settings → Files → Keep drafts of unsaved text (EDIT-103). Off by default. Only here, never in a session file or an
+    /// import.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub editor_drafts: crate::drafts::Keep,
     /// Settings → Files → Download folder (issue #337): where Files downloads go when a tab has no folder of its own;
     /// empty = the system's Downloads. Only here, never in a session file or an import.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -1040,6 +1055,8 @@ impl Default for Settings {
             monitor_bar: true,
             snippet_bar: false,
             snippet_buttons: Vec::new(),
+            snippet_enter: Default::default(),
+            snippet_enter_prompt: true,
             sidebar_right: false,
             files_left: false,
             own_title_bar: false,
@@ -1095,6 +1112,7 @@ impl Default for Settings {
             alert_notify: false,
             open_many_cold: false,
             prod_socks_proxy: true,
+            rlogin_rsh_allowed: false,
             auto_reconnect: false,
             ask_quick_user: true,
             new_session_login: None,
@@ -1106,6 +1124,7 @@ impl Default for Settings {
             files_edit_with: String::new(),
             files_edit_rules: Vec::new(),
             files_own_editor: None,
+            editor_drafts: crate::drafts::Keep::Never,
             download_folder: String::new(),
             download_ask: false,
             files_click_shows: false,
@@ -1991,6 +2010,23 @@ mod tests {
     }
 
     #[test]
+    fn drafts_are_off_until_somebody_chose() {
+        use crate::drafts::Keep;
+        let old: Settings = toml::from_str("").expect("parse");
+        assert_eq!(old.editor_drafts, Keep::Never);
+        assert!(!toml::to_string(&old).expect("write").contains("drafts"));
+        for keep in [Keep::NotProd, Keep::Always] {
+            let set = Settings {
+                editor_drafts: keep,
+                ..Settings::default()
+            };
+            let text = toml::to_string(&set).expect("write");
+            let back: Settings = toml::from_str(&text).expect("read");
+            assert_eq!(back.editor_drafts, keep, "{text}");
+        }
+    }
+
+    #[test]
     fn whoever_set_an_editor_keeps_it_for_f4() {
         let old: Settings = toml::from_str("").expect("parse");
         assert!(!old.opens_own_editor());
@@ -2325,6 +2361,28 @@ mod tests {
         let (_, disk, _) = SettingsFile::open(p);
         assert!(disk.logging.enabled && disk.logging.lock_input);
         assert_eq!(disk.logging.rotate_mb, 100);
+    }
+
+    /// A button that no longer presses Enter stays so, whatever another window ticked meanwhile.
+    #[test]
+    fn a_tick_for_enter_that_was_taken_away_does_not_come_back() {
+        let p = dir("enter").join("settings.toml");
+        let (mut a, mut sa, _) = SettingsFile::open(p.clone());
+        sa.snippet_enter.insert("x".into(), "1".into());
+        a.save(&sa).expect("ticked");
+        let (mut b, mut sb, _) = SettingsFile::open(p.clone());
+        sb.snippet_enter.insert("y".into(), "2".into());
+        b.save(&sb).expect("another one, there");
+        sa.snippet_enter.clear();
+        a.save(&sa).expect("none, here");
+        sb.snippet_enter.insert("z".into(), "3".into());
+        b.save(&sb).expect("one more");
+        let (_, disk, notice) = SettingsFile::open(p);
+        assert!(notice.is_none());
+        assert_eq!(
+            disk.snippet_enter.into_keys().collect::<Vec<_>>(),
+            ["y", "z"]
+        );
     }
 
     #[test]

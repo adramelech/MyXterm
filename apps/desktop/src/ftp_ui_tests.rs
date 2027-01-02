@@ -731,10 +731,12 @@ fn changed(cx: &mut TestAppContext, p: Proto) {
     });
     assert!(ui.drawn("cert-back"));
     let pinned = || std::fs::read_to_string(&pins).unwrap();
-    assert!(pinned().contains("07:07"), "the old pin stays");
+    // The whole pin: two bytes of it can be in the new certificate's fingerprint too, by chance.
+    let old = ["07"; 32].join(":");
+    assert!(pinned().contains(&old), "the old pin stays");
     ui.later(600);
     ui.click("cert-back");
-    assert!(ui.drawn("login-connect") && pinned().contains("07:07"));
+    assert!(ui.drawn("login-connect") && pinned().contains(&old));
 
     // Replacing it (the warning must have been seen, in a window that is active): three acts, then the sign-in waits for Connect, which the same press can't also be.
     ui.connect(&v);
@@ -752,14 +754,14 @@ fn changed(cx: &mut TestAppContext, p: Proto) {
     ui.click("cert-replace");
     ui.later(5000);
     ui.click("cert-confirm");
-    assert!(pinned().contains("07:07"), "not without the tick");
+    assert!(pinned().contains(&old), "not without the tick");
     ui.click("cert-tick");
     ui.click("cert-confirm");
     ui.wait(&v, "back at Connect", |c| {
         let note = Some(myxterm_file_login::Note::PinReplaced);
         matches!(c.login_ask(), Some(Ask::Connect { note: n }) if *n == note)
     });
-    assert!(!pinned().contains("07:07"), "{}", pinned());
+    assert!(!pinned().contains(&old), "{}", pinned());
     let sent = mock.sent();
     assert!(!format!("{sent:?}").contains(p.secret()), "{sent:?}");
     ui.click("login-connect");

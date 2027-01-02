@@ -12,6 +12,8 @@
 //! - [`external`]: 1Password, Bitwarden and KeePassXC as read-only credential sources (VAULT-102). A credential
 //!   may name an [`ExternalRef`] instead of holding a secret; the secret is fetched through the vendor CLI only at
 //!   release time, after the scope check, and never cached.
+//! - [`file_store`]: the encrypted vault file (VAULT-002, ADR-0008), a store the person chooses. Never a fallback.
+//! - [`moving`]: the way of all secrets from one store to the other; [`auto_lock`]: when the vault file locks by itself.
 //! - `askpass` (Unix): the `SSH_ASKPASS` adapter that hands one stored password to system OpenSSH without argv,
 //!   environment secrets or typing into the PTY. On Windows, stored passwords reach SSH only with the native SSH
 //!   engine (M06): Windows OpenSSH has no ControlMaster and the adapter's peer checks are Unix-specific.
@@ -24,10 +26,13 @@ pub mod api_tokens;
 #[cfg(unix)]
 pub mod askpass;
 pub mod at_sign_in;
+pub mod auto_lock;
 pub mod credentials;
 pub mod external;
+pub mod file_store;
 #[cfg(target_os = "macos")]
 mod keychain;
+pub mod moving;
 pub mod otp;
 pub mod queue;
 pub mod remember;
@@ -45,6 +50,7 @@ pub use external::{
     FetchHandle, FetchOptions, FetchQueue, Fetched, Problem, Provider, ProviderKind, Providers,
     TestHandle, TestReport, TrustProblem, Untrusted, Version,
 };
+pub use file_store::VaultFile;
 #[cfg(target_os = "macos")]
 pub use keychain::{KeychainStore, place as keychain_place};
 #[cfg(target_os = "linux")]
@@ -175,6 +181,9 @@ pub enum Error {
         id: String,
         prod: bool,
     },
+    /// The password would be typed into a terminal (AUTO-107), and one of the conditions of [`Destination::in_band`] isn't
+    /// met.
+    NotIntoTerminal(String),
     /// An any-host credential (no host list, or only `*` patterns) is never released to a PROD session.
     AnyHostToProd(String),
     /// The destination needs a credential that names this host exactly (a jump hop's own credential); this one only
@@ -222,6 +231,8 @@ pub enum Error {
         id: String,
         why: AgentRefusal,
     },
+    /// The encrypted vault file (VAULT-002): locked, missing, damaged...
+    VaultFile(file_store::Problem),
 }
 
 impl std::fmt::Display for Error {
@@ -262,6 +273,10 @@ impl std::fmt::Display for Error {
                 f,
                 "credential `{id}` may not be sent unencrypted: tick \"May be sent unencrypted\" for it in Credentials (it also needs an explicit host)"
             ),
+            Error::NotIntoTerminal(id) => write!(
+                f,
+                "credential `{id}` may not be typed into this terminal: it needs \"May be typed into a terminal\", this very host in its list, and the right user name"
+            ),
             Error::AnyHostToProd(id) => write!(
                 f,
                 "credential `{id}` allows any host, so it isn't released to a PROD session; give it an explicit host list"
@@ -291,6 +306,7 @@ impl std::fmt::Display for Error {
                 "credential `{id}` was changed or deleted while its password was being fetched; nothing was sent"
             ),
             Error::Cancelled => f.write_str("cancelled; nothing was sent"),
+            Error::VaultFile(p) => write!(f, "{p}"),
         }
     }
 }
@@ -377,6 +393,20 @@ pub trait SecretStore: Send + Sync {
     fn set(&self, id: &str, secret: &Secret) -> Result<()>;
     /// `Ok(true)` if a secret was deleted, `Ok(false)` if there was none.
     fn delete(&self, id: &str) -> Result<bool>;
+
+    /// [`SecretStore::get`] for each of `ids`, in their order.
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        ids.iter().map(|id| self.get(id)).collect()
+    }
+    /// [`SecretStore::set`] for each. After an error some may be stored.
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        items.iter().try_for_each(|(id, s)| self.set(id, s))
+    }
+    /// [`SecretStore::delete`] for each: whether any was there. After an error some may be gone.
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        ids.iter()
+            .try_fold(false, |any, id| Ok(self.delete(id)? || any))
+    }
 }
 
 impl<T: SecretStore + ?Sized> SecretStore for &T {
@@ -388,6 +418,15 @@ impl<T: SecretStore + ?Sized> SecretStore for &T {
     }
     fn delete(&self, id: &str) -> Result<bool> {
         (**self).delete(id)
+    }
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        (**self).get_many(ids)
+    }
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        (**self).set_many(items)
+    }
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        (**self).delete_many(ids)
     }
 }
 
@@ -401,6 +440,15 @@ impl<T: SecretStore + ?Sized> SecretStore for Box<T> {
     fn delete(&self, id: &str) -> Result<bool> {
         (**self).delete(id)
     }
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        (**self).get_many(ids)
+    }
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        (**self).set_many(items)
+    }
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        (**self).delete_many(ids)
+    }
 }
 
 impl<T: SecretStore + ?Sized> SecretStore for Arc<T> {
@@ -412,6 +460,15 @@ impl<T: SecretStore + ?Sized> SecretStore for Arc<T> {
     }
     fn delete(&self, id: &str) -> Result<bool> {
         (**self).delete(id)
+    }
+    fn get_many(&self, ids: &[&str]) -> Result<Vec<Option<Secret>>> {
+        (**self).get_many(ids)
+    }
+    fn set_many(&self, items: &[(&str, &Secret)]) -> Result<()> {
+        (**self).set_many(items)
+    }
+    fn delete_many(&self, ids: &[&str]) -> Result<bool> {
+        (**self).delete_many(ids)
     }
 }
 
@@ -676,6 +733,7 @@ mod tests {
             prod: false,
             exact_scope: false,
             confirmed: false,
+            in_band: false,
         };
         let reloaded =
             CredentialStore::load(dir.join("credentials.toml"), platform_store()).expect("reload");

@@ -179,6 +179,7 @@ pub(crate) fn checked(e: &Entry) -> Result<Target, String> {
         | Kind::Local
         | Kind::Serial
         | Kind::Telnet
+        | Kind::Rlogin
         | Kind::Mosh
         | Kind::Web
         | Kind::Ftp

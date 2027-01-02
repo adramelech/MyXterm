@@ -1071,7 +1071,7 @@ fn alone_child(cx: &mut TestAppContext) {
         assert!(!admin.read_with(cx, |v, _| v.alone_line_for_test()));
     };
     type Ends<'a> = (&'a str, &'a dyn Fn(&mut VisualTestContext));
-    let ends: [Ends; 6] = [
+    let ends: [Ends; 5] = [
         ("Enter", &|cx| keys("enter", cx)),
         ("Ctrl+C", &|cx| {
             web.update(cx, |v, cx| v.type_for_test(b"\x03", cx))
@@ -1079,9 +1079,6 @@ fn alone_child(cx: &mut TestAppContext) {
         ("Enter in another pane", &|cx| {
             focus(&ws, &admin, cx);
             keys("enter", cx);
-        }),
-        ("Ctrl+U", &|cx| {
-            web.update(cx, |v, cx| v.type_for_test(b"\x15", cx))
         }),
         ("a click on it", &|cx| click("alone-line", cx)),
         ("out of the group", &|cx| {
@@ -1094,6 +1091,11 @@ fn alone_child(cx: &mut TestAppContext) {
         assert!(says(cx).is_some(), "{what}: the line goes on");
         ws.update_in(cx, |ws, window, cx| ws.use_snippet(&id, window, cx));
         assert!(says(cx).is_some(), "{what}: also with a text for all");
+        web.update(cx, |v, cx| v.type_for_test(b"\x15", cx));
+        assert!(
+            says(cx).is_some(),
+            "{what}: Ctrl+U may have cleared nothing"
+        );
         end(cx);
         assert_eq!(says(cx), None, "{what}");
     }
@@ -1569,4 +1571,1476 @@ fn other_child(cx: &mut TestAppContext) {
         keys("escape", cx);
         assert!(!sheet_open(cx));
     }
+}
+
+/// Buttons that press Enter for these texts, in their order.
+fn with_enter(ws: &Entity<Workspace>, texts: &[&str], cx: &mut VisualTestContext) -> Vec<String> {
+    let ids = texts.iter().map(|text| {
+        let id = with_button(ws, text, cx);
+        ws.update(cx, |ws, _| ws.set_snippet_enter(&id, true, "Load", text));
+        id
+    });
+    let ids = ids.collect();
+    ws.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    ids
+}
+
+/// What was said last at the bottom of the window. It is taken away.
+fn said(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> String {
+    ws.update(cx, |ws, _| {
+        let last = (ws.toasts.pop_if(|t| !t.disclosure)).map(|t| t.text.to_string());
+        ws.info.take().or(last).unwrap_or_default()
+    })
+}
+
+#[test]
+fn a_button_presses_enter_only_when_that_is_ticked() {
+    in_profile(&format!("{CHILD}enter_child"));
+}
+
+/// The tick is in the editor under the one for the button, off at first, and kept in the settings, not with the snippet.
+/// The button shows a sign for it. The panel never presses Enter.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_button_presses_enter_only_when_that_is_ticked"]
+fn enter_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    let v = far.t.view.clone();
+    let id = with_button(&ws, "uptime", cx);
+    let saved = || crate::app_settings::load().0.snippet_enter;
+    let width = |cx: &mut VisualTestContext| {
+        let b = cx.debug_bounds("snippet-button-0").expect("the button");
+        b.size.width
+    };
+    let edit = |cx: &mut VisualTestContext| {
+        let at = cx.debug_bounds("snippet-button-0").expect("it").center();
+        cx.simulate_mouse_down(at, MouseButton::Right, Modifiers::none());
+        cx.run_until_parked();
+    };
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), "uptime", "off at first");
+    keys("enter", cx);
+    let plain = width(cx);
+
+    edit(cx);
+    click("snippet-in-bar", cx);
+    assert!(cx.debug_bounds("snippet-enter").is_none(), "no button");
+    click("snippet-in-bar", cx);
+    click("snippet-enter", cx);
+    click("snippet-save", cx);
+    assert!(saved().len() == 1 && saved().contains_key(&id));
+    assert!(width(cx) > plain, "the sign");
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), "uptime\ruptime\r");
+    assert_eq!(said(&ws, cx), "");
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), "uptime\ruptime\ruptime\r", "and again");
+    // The panel and the command box.
+    ws.update_in(cx, |ws, window, cx| ws.use_snippet(&id, window, cx));
+    cx.run_until_parked();
+    assert!(written(&v, cx).ends_with("\ruptime"));
+    keys("enter", cx);
+
+    // The user's own change in the editor, where the tick is in sight, keeps it.
+    edit(cx);
+    keys("tab", cx);
+    cx.simulate_input("x");
+    click("snippet-save", cx);
+    let text = ws.read_with(cx, |ws, _| ws.snip.get(&id).expect("there").clone());
+    assert!(text.text != "uptime" || text.name != "Load");
+    far.press(0, cx);
+    assert!(written(&v, cx).ends_with(&format!("{}\r", text.text)));
+
+    // Without the button it is gone, also when the button comes back.
+    for _ in 0..2 {
+        ws.update_in(cx, |ws, window, cx| {
+            ws.edit_snippet(Some(&id), "", window, cx)
+        });
+        cx.run_until_parked();
+        click("snippet-in-bar", cx);
+        click("snippet-save", cx);
+        assert!(saved().is_empty());
+    }
+    let before = written(&v, cx);
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), format!("{before}{}", text.text));
+}
+
+#[test]
+fn enter_is_only_for_one_known_line() {
+    in_profile(&format!("{CHILD}line_child"));
+}
+
+/// Several lines, a text that asks first, variables, something on the line already.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by enter_is_only_for_one_known_line"]
+fn line_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    let v = far.t.view.clone();
+    let texts = [
+        "uptime",
+        "id\nmount",
+        "ping {{h=a}}",
+        "echo \u{202e}x",
+        "ping {{h=a}}\nid",
+    ];
+    with_enter(&ws, &texts, cx);
+    let mut want = String::new();
+    // What the user typed stands there.
+    far.types("rm ", cx);
+    click("snippet-button-0", cx);
+    want += "rm uptime";
+    assert_eq!(written(&v, cx), want);
+    assert!(said(&ws, cx).contains("for sure"));
+    far.says("uptime", cx);
+    click("snippet-button-0", cx);
+    want += "uptime";
+    assert_eq!(written(&v, cx), want, "nor behind that");
+    assert!(said(&ws, cx).contains("for sure"));
+    keys("up", cx);
+    keys("enter", cx);
+    want = written(&v, cx);
+    // The shell's history: the keys don't tell what is there.
+    keys("up", cx);
+    want += "\u{1b}[A";
+    far.says("\r\nr1#sh ver", cx);
+    click("snippet-button-0", cx);
+    want += "uptime";
+    assert_eq!(written(&v, cx), want);
+    assert!(said(&ws, cx).contains("for sure"));
+    keys("enter", cx);
+    want += "\r";
+
+    // The paste card asks, and its Enter doesn't press another one.
+    for i in [1, 3] {
+        far.press(i, cx);
+        assert_eq!(written(&v, cx), want, "{i}");
+        assert!(said(&ws, cx).contains("asks about this text first"), "{i}");
+        keys("enter", cx);
+        assert!(!written(&v, cx).ends_with('\r'), "{i}");
+        keys("enter", cx);
+        want = written(&v, cx);
+    }
+    // Open, it takes nothing.
+    far.press(1, cx);
+    said(&ws, cx);
+    far.press(0, cx);
+    assert!(said(&ws, cx).contains("waits for your answer"));
+    keys("escape", cx);
+    assert_eq!(written(&v, cx), want);
+
+    // The finished text counts. The sheet says that it runs.
+    far.fresh(DEVICE, cx);
+    want = written(&v, cx);
+    let runs = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, cx| {
+            let (sheet, _) = ws.snip.sheet.as_ref().expect("a sheet");
+            sheet.read(cx).runs_for_test(cx)
+        })
+    };
+    far.press(2, cx);
+    assert!(runs(cx));
+    click("snippet-use", cx);
+    want += "ping a\r";
+    assert_eq!(written(&v, cx), want);
+    assert_eq!(said(&ws, cx), "");
+    far.press(4, cx);
+    assert!(!runs(cx), "two lines: it doesn't promise it");
+}
+
+#[test]
+fn enter_is_not_pressed_where_it_costs_most() {
+    in_profile(&format!("{CHILD}guarded_child"));
+}
+
+/// PROD, an administrator's shell, each pane of a multi-input group, "Watch only", and a pane that became one of them while
+/// the sheet with the variables was open.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by enter_is_not_pressed_where_it_costs_most"]
+fn guarded_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime", "ping {{h=a}}"], cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    let v = far.t.view.clone();
+    let prod = |v: &Entity<TerminalView>, on: bool, cx: &mut VisualTestContext| {
+        let env = on.then(|| "prod".into());
+        v.update(cx, |v, cx| v.rebind_safety(on, env, cx));
+        cx.run_until_parked();
+    };
+    prod(&v, true, cx);
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), "uptime");
+    assert!(said(&ws, cx).contains("PROD or administrator"));
+    keys("enter", cx);
+    prod(&v, false, cx);
+    far.press(1, cx);
+    prod(&v, true, cx);
+    ws.read_with(cx, |ws, cx| {
+        let (sheet, _) = ws.snip.sheet.as_ref().expect("a sheet");
+        assert!(!sheet.read(cx).runs_for_test(cx), "it doesn't promise it");
+    });
+    click("snippet-use", cx);
+    assert_eq!(written(&v, cx), "uptime\rping a", "PROD meanwhile");
+    assert!(said(&ws, cx).contains("PROD or administrator"));
+    keys("enter", cx);
+    prod(&v, false, cx);
+    v.update(cx, |v, cx| v.press_watch(cx));
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), "uptime\rping a\r");
+    assert!(said(&ws, cx).contains("watch only"));
+    v.update(cx, |v, cx| v.press_watch(cx));
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), "uptime\rping a\ruptime\r");
+
+    let panes = group(&ws, cx);
+    for (v, why) in panes
+        .iter()
+        .zip(["multi-input", "multi-input", "PROD or admin"])
+    {
+        focus(&ws, v, cx);
+        far.press(0, cx);
+        assert_eq!(written(v, cx), "uptime");
+        let said = said(&ws, cx);
+        assert!(said.contains(why), "{said}");
+    }
+    for v in &panes {
+        assert!(!mirrored(v, cx).contains('\r'));
+    }
+    // An administrator's shell on its own.
+    panes[1].update(cx, |v, cx| v.set_member(false, cx));
+    focus(&ws, &panes[1], cx);
+    keys("enter", cx);
+    far.press(0, cx);
+    assert_eq!(written(&panes[1], cx), "uptime\ruptime");
+    assert!(said(&ws, cx).contains("PROD or administrator"));
+}
+
+#[test]
+fn enter_is_not_pressed_in_a_program_or_at_a_password() {
+    in_profile(&format!("{CHILD}program_child"));
+}
+
+/// An editor, a question for a password. At a slow pace Enter comes behind the text, and while a paste runs nothing does.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by enter_is_not_pressed_in_a_program_or_at_a_password"]
+fn program_child(cx: &mut TestAppContext) {
+    use super::super::panel_tests::{settle, ssh_tab};
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    let t = ssh_tab(&ws, "r1", cx);
+    with_enter(&ws, &["uptime"], cx);
+    let mut want = String::new();
+    for (out, why) in [
+        ("\x1b[?1049h", "fills the terminal"),
+        ("\x1b[?1049l\r\nops@r1's password: ", "for sure"),
+        ("\r\nops@r1:~/keys$ ", ""),
+    ] {
+        t.tx.send(out.as_bytes().to_vec()).expect("open");
+        settle(cx);
+        if why.is_empty() {
+            // Once by hand at this prompt.
+            keys("enter", cx);
+            want += "\r";
+            t.tx.send(out.as_bytes().to_vec()).expect("open");
+            settle(cx);
+        }
+        click("snippet-button-0", cx);
+        want += "uptime";
+        let said = said(&ws, cx);
+        if why.is_empty() {
+            want += "\r";
+            assert_eq!(said, "");
+        }
+        assert!(said.contains(why), "{said}");
+        assert_eq!(written(&t.view, cx), want);
+        if !why.is_empty() {
+            keys("enter", cx);
+            want += "\r";
+        }
+    }
+    t.view.update(cx, |v, cx| v.set_options(by_character(), cx));
+    for _ in 0..2 {
+        t.tx.send(DEVICE.as_bytes().to_vec()).expect("open");
+        settle(cx);
+        keys("enter", cx);
+    }
+    t.tx.send(DEVICE.as_bytes().to_vec()).expect("open");
+    settle(cx);
+    t.sent();
+    click("snippet-button-0", cx);
+    assert!(runs(&t.view, cx));
+    click("snippet-button-0", cx);
+    assert!(said(&ws, cx).contains("still running"));
+    wait(12_000, cx);
+    settle(cx);
+    assert_eq!(t.sent(), "uptime\r", "once, and at its end");
+    assert!(!t.view.read_with(cx, |v, _| v.alone_line_for_test()));
+}
+
+#[test]
+fn a_changed_snippet_does_not_run() {
+    in_profile(&format!("{CHILD}changed_child"));
+}
+
+/// Its name or text changed by sync, by another program or in another MyXterm: a click inserts it and says why. The editor
+/// shows it without the tick. A damaged line in the settings is no tick.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_changed_snippet_does_not_run"]
+fn changed_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    let v = far.t.view.clone();
+    let ids = with_enter(&ws, &["uptime"], cx);
+    let change = |name: &str, text: &str, cx: &mut VisualTestContext| {
+        ws.update(cx, |ws, cx| {
+            let new = Snippet {
+                id: ids[0].clone(),
+                name: name.into(),
+                text: text.into(),
+            };
+            ws.snippets().expect("store").update(new).expect("saved");
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    let ran = |cx: &mut VisualTestContext| {
+        let before = written(&v, cx);
+        far.press(0, cx);
+        let after = written(&v, cx);
+        let ran = after.ends_with('\r');
+        assert!(after.len() > before.len());
+        if !ran {
+            keys("enter", cx);
+        }
+        ran
+    };
+    assert!(ran(cx));
+    for (name, text) in [("Load", "reboot"), ("Harmless", "uptime")] {
+        change(name, text, cx);
+        assert!(!ran(cx), "{name}: {text}");
+        assert!(said(&ws, cx).contains("changed since"));
+    }
+    // As it was when it was ticked.
+    change("Load", "uptime", cx);
+    assert!(ran(cx));
+    change("Load", "reboot", cx);
+    let edit = |cx: &mut VisualTestContext| {
+        ws.update_in(cx, |ws, window, cx| {
+            ws.edit_snippet(Some(&ids[0]), "", window, cx)
+        });
+        cx.run_until_parked();
+    };
+    edit(cx);
+    assert!(sheet_note(&ws, cx).contains("changed since"));
+    click("snippet-enter", cx);
+    click("snippet-save", cx);
+    assert!(ran(cx), "ticked again");
+    change("Load", "halt", cx);
+    edit(cx);
+    click("snippet-save", cx);
+    assert!(!ran(cx), "looked at, not ticked");
+    assert_eq!(said(&ws, cx), "");
+    // Only what the settings say for this very snippet.
+    for seal in ["", "00"] {
+        let settings = crate::app_settings::Settings {
+            snippet_enter: [(ids[0].clone(), seal.to_owned())].into(),
+            ..crate::app_settings::load().0
+        };
+        ws.update(cx, |ws, _| {
+            ws.snippet_bar = snippet_bar::SnippetBar::new(&settings);
+        });
+        assert!(!ran(cx));
+    }
+}
+
+#[test]
+fn the_administrator_can_forbid_enter() {
+    in_profile(&format!("{CHILD}forbidden_child"));
+}
+
+/// The button is there without its sign, and the editor says who forbids it instead of asking. What was ticked is kept.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_administrator_can_forbid_enter"]
+fn forbidden_child(cx: &mut TestAppContext) {
+    use super::super::settings_page::TEST_POLICY;
+    TEST_POLICY.with(|p| *p.borrow_mut() = Some(("test", vec![(snippet_bar::ENTER, "held")])));
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    let v = far.t.view.clone();
+    let ids = with_enter(&ws, &["uptime"], cx);
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), "uptime");
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_snippet(Some(&ids[0]), "", window, cx)
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("snippet-enter").is_none());
+    click("snippet-save", cx);
+    assert_eq!(crate::app_settings::load().0.snippet_enter.len(), 1);
+    TEST_POLICY.with(|p| *p.borrow_mut() = None);
+    keys("enter", cx);
+    far.press(0, cx);
+    assert_eq!(written(&v, cx), "uptime\ruptime\r");
+}
+
+/// A shell that marks its prompt (OSC 133).
+const MARKED: &str = "\r\n\x1b]133;D\x07\x1b]133;A\x07ops@web:~$ \x1b]133;B\x07";
+/// A device that doesn't.
+const DEVICE: &str = "\r\nr1#";
+
+/// A terminal whose other end the test plays, and the button that presses Enter.
+struct Far<'a> {
+    ws: &'a Entity<Workspace>,
+    t: super::super::panel_tests::Term,
+}
+
+impl<'a> Far<'a> {
+    fn new(ws: &'a Entity<Workspace>, first: &str, cx: &mut VisualTestContext) -> Far<'a> {
+        let t = super::super::panel_tests::ssh_tab(ws, "web", cx);
+        let far = Far { ws, t };
+        far.says(first, cx);
+        far.by_hand(first, cx);
+        far.t.sent();
+        far.t.view.update(cx, |v, _| v.forget_written_for_test());
+        far
+    }
+
+    /// The user pressed Enter at this prompt once: it is known from now on.
+    fn by_hand(&self, prompt: &str, cx: &mut VisualTestContext) {
+        keys("enter", cx);
+        self.says(prompt, cx);
+    }
+
+    fn says(&self, out: &str, cx: &mut VisualTestContext) {
+        self.t.tx.send(out.as_bytes().to_vec()).expect("open");
+        super::super::panel_tests::settle(cx);
+    }
+
+    /// Typed, and echoed.
+    fn types(&self, text: &str, cx: &mut VisualTestContext) {
+        cx.simulate_input(text);
+        self.says(text, cx);
+    }
+
+    /// A new prompt, and a click on button `i`.
+    fn press(&self, i: usize, cx: &mut VisualTestContext) {
+        self.says(DEVICE, cx);
+        click(&format!("snippet-button-{i}"), cx);
+    }
+
+    /// Presses the button; whether Enter came with it, and what was said.
+    fn click(&self, cx: &mut VisualTestContext) -> (bool, String) {
+        super::super::panel_tests::settle(cx);
+        self.t.sent();
+        said(self.ws, cx);
+        click("snippet-button-0", cx);
+        super::super::panel_tests::settle(cx);
+        let got = self.t.sent();
+        assert!(got.contains('u'), "{got:?}");
+        (got.ends_with('\r'), said(self.ws, cx))
+    }
+
+    fn runs(&self, cx: &mut VisualTestContext) -> bool {
+        self.click(cx).0
+    }
+
+    /// Ctrl+C, and a new prompt.
+    fn fresh(&self, prompt: &str, cx: &mut VisualTestContext) {
+        self.t.view.update(cx, |v, cx| v.type_for_test(b"\x03", cx));
+        self.says(prompt, cx);
+    }
+}
+
+#[test]
+fn enter_needs_an_empty_line_at_a_prompt() {
+    in_profile(&format!("{CHILD}empty_line_child"));
+}
+
+/// Finding 1. An Enter that only took something from a menu leaves its line there. Where the shell marks its prompt, the
+/// screen shows it; elsewhere MyXterm doesn't know until Ctrl+C.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by enter_needs_an_empty_line_at_a_prompt"]
+fn empty_line_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    let far = Far::new(&ws, MARKED, cx);
+    let menu = |far: &Far, cx: &mut VisualTestContext| {
+        far.types("rm -rf ", cx);
+        keys("tab", cx);
+        far.says("site", cx);
+        keys("enter", cx);
+    };
+    assert!(far.runs(cx));
+    // Not yet echoed: the prompt on the screen is the one before.
+    assert!(!far.runs(cx), "clicked again at once");
+    far.fresh(MARKED, cx);
+    menu(&far, cx);
+    assert!(!far.runs(cx), "marked");
+    far.fresh(MARKED, cx);
+    // The shell's own history, run: a new prompt, and the screen says so.
+    keys("up", cx);
+    far.says("ls", cx);
+    keys("enter", cx);
+    far.says(MARKED, cx);
+    assert!(far.runs(cx), "after a line from the history");
+    far.fresh(MARKED, cx);
+    keys("up", cx);
+    far.says("ls", cx);
+    keys("enter", cx);
+    far.says(&format!("{MARKED}\x1b[s\x1b[30C12:00\x1b[u"), cx);
+    assert!(far.runs(cx), "a prompt on the right");
+    far.says(MARKED, cx);
+    // The cursor went back to the start of what stands there.
+    far.types("rm -rf site", cx);
+    keys("ctrl-a", cx);
+    far.says(&"\x08".repeat(11), cx);
+    assert!(!far.runs(cx), "text behind the cursor");
+
+    let far = Far::new(&ws, DEVICE, cx);
+    assert!(far.runs(cx));
+    far.says(DEVICE, cx);
+    assert!(far.runs(cx), "and again");
+    far.says(DEVICE, cx);
+    menu(&far, cx);
+    assert!(!far.runs(cx), "unmarked");
+    far.fresh(DEVICE, cx);
+    // What stands there can end like a prompt.
+    far.types("echo ", cx);
+    keys("tab", cx);
+    far.says("50%", cx);
+    keys("enter", cx);
+    far.says("\x07", cx);
+    assert!(!far.runs(cx), "unmarked, and it looks like a prompt");
+    far.fresh(DEVICE, cx);
+    assert!(far.runs(cx), "Ctrl+C clears it");
+    far.says(DEVICE, cx);
+    far.types("sudo !!", cx);
+    keys("enter", cx);
+    far.says("\r\nr1#sudo rm x", cx);
+    assert!(!far.runs(cx), "the shell shows the line first");
+
+    // A console that was left with half a line.
+    let console = Identity::Serial {
+        port: "/dev/ttyUSB0".into(),
+        settings: "9600 8N1".into(),
+        break_len: std::time::Duration::from_millis(250),
+    };
+    let t = super::super::panel_tests::tab_as(&ws, console, cx);
+    let far = Far { ws: &ws, t };
+    far.says("\r\nr1(config-if)#", cx);
+    assert!(!far.runs(cx), "nobody knows what the console holds");
+    keys("enter", cx);
+    far.says("\r\nr1(config-if)#", cx);
+    keys("enter", cx);
+    far.says("\r\nr1(config-if)#", cx);
+    assert!(far.runs(cx));
+}
+
+#[test]
+fn enter_stays_on_the_sessions_own_computer() {
+    in_profile(&format!("{CHILD}nested_child"));
+}
+
+/// Finding 2. `ssh prod-db` typed in a session that isn't PROD, with a marked prompt there or without, also from a button.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by enter_stays_on_the_sessions_own_computer"]
+fn nested_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime", "ssh prod-db"], cx);
+    for (here, there) in [
+        (MARKED, "\r\nops@prod-db:~$ "),
+        (DEVICE, "\r\nprod-db#"),
+        (MARKED, MARKED),
+    ] {
+        let far = Far::new(&ws, here, cx);
+        far.types("ssh prod-db", cx);
+        keys("enter", cx);
+        far.says(there, cx);
+        let (ran, why) = far.click(cx);
+        assert!(!ran, "{here:?} {there:?}");
+        assert!(why.contains("another computer"), "{why}");
+        let far = Far::new(&ws, here, cx);
+        click("snippet-button-1", cx);
+        far.says("ssh prod-db", cx);
+        far.says(there, cx);
+        assert!(!far.runs(cx), "by a button: {here:?} {there:?}");
+    }
+    // At a slow pace, and nothing was echoed yet.
+    let far = Far::new(&ws, DEVICE, cx);
+    (far.t.view).update(cx, |v, cx| v.set_options(by_character(), cx));
+    click("snippet-button-1", cx);
+    wait(13_000, cx);
+    assert!(far.t.sent().ends_with("prod-db\r"));
+    far.says("\r\nprod-db#", cx);
+    let (_, why) = far.click(cx);
+    assert!(why.contains("another computer"), "{why}");
+}
+
+fn pace(
+    wait: myxterm_sessions::terminal::PasteWait,
+    block: Option<u32>,
+) -> myxterm_sessions::terminal::TerminalOptions {
+    myxterm_sessions::terminal::TerminalOptions {
+        paste_wait: wait,
+        paste_block: block,
+        paste_block_ms: block.map(|_| 1000),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn enter_comes_last_at_every_pace() {
+    in_profile(&format!("{CHILD}pace_child"));
+}
+
+/// Finding 3. Enter waits for the echo where the session's pace does. What may forbid it is asked again when it is due.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by enter_comes_last_at_every_pace"]
+fn pace_child(cx: &mut TestAppContext) {
+    use myxterm_sessions::terminal::PasteWait;
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    for echo in [PasteWait::Echo, PasteWait::Prompt] {
+        for prompt in [DEVICE, MARKED, "\x1b[?2004h\r\nr1#"] {
+            let far = Far::new(&ws, prompt, cx);
+            (far.t.view).update(cx, |v, cx| v.set_options(pace(echo, None), cx));
+            let press = |cx: &mut VisualTestContext| {
+                far.t.sent();
+                click("snippet-button-0", cx);
+                wait(1_000, cx);
+                let got = far.t.sent();
+                assert!(got.contains("uptime"), "{got:?}");
+                assert!(
+                    !got.contains('\r'),
+                    "nothing shows it yet: {echo:?} {prompt:?}"
+                );
+            };
+            for _ in 0..2 {
+                press(cx);
+                far.says("uptime", cx);
+                wait(1_000, cx);
+                assert_eq!(far.t.sent(), "\r", "{echo:?} {prompt:?}");
+                far.says(prompt, cx);
+            }
+            // No echo: the user decides, with one Enter.
+            press(cx);
+            wait(11_000, cx);
+            assert!(cx.debug_bounds("slow-paste-on").is_some());
+            keys("enter", cx);
+            wait(1_000, cx);
+            assert_eq!(far.t.sent(), "\r");
+        }
+    }
+    let far = Far::new(&ws, DEVICE, cx);
+    let v = far.t.view.clone();
+    v.update(cx, |v, cx| {
+        v.set_options(pace(PasteWait::Nothing, Some(2)), cx)
+    });
+    let notes = |cx: &mut VisualTestContext| {
+        v.update(cx, |v, cx| {
+            let notes = v.note_texts().join("\n");
+            v.dismiss_notes_for_test(cx);
+            notes
+        })
+    };
+    let press = |cx: &mut VisualTestContext| {
+        far.fresh(DEVICE, cx);
+        far.t.sent();
+        click("snippet-button-0", cx);
+        assert!(runs(&v, cx));
+    };
+    press(cx);
+    wait(6_000, cx);
+    assert_eq!(far.t.sent(), "uptime\r");
+    press(cx);
+    v.update(cx, |v, cx| v.rebind_safety(true, Some("prod".into()), cx));
+    wait(6_000, cx);
+    assert_eq!(far.t.sent(), "uptime", "PROD meanwhile");
+    assert!(notes(cx).contains("PROD"));
+    v.update(cx, |v, cx| v.rebind_safety(false, None, cx));
+    press(cx);
+    v.update(cx, |v, cx| v.set_member(true, cx));
+    wait(6_000, cx);
+    assert_eq!(far.t.sent(), "uptime", "a group meanwhile");
+    assert!(notes(cx).contains("multi-input"));
+    v.update(cx, |v, cx| v.set_member(false, cx));
+    press(cx);
+    keys("escape", cx);
+    wait(6_000, cx);
+    assert!(!far.t.sent().contains('\r'));
+    let notes = notes(cx);
+    assert!(notes.contains("stopped inside line 1 of 1"), "{notes}");
+    assert!(!notes.contains("other panes"), "{notes}");
+}
+
+#[test]
+fn a_question_gets_no_enter() {
+    in_profile(&format!("{CHILD}question_child"));
+}
+
+/// Finding 4. In any language, and a pager, a yes or no, a command that still runs: nothing there looks like a prompt.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_question_gets_no_enter"]
+fn question_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    for out in [
+        "\r\nL\u{f6}senord: ",
+        "\r\nHeslo: ",
+        "\r\nr1 login: ",
+        "\r\ncommit 1\r\n:",
+        "\r\n --More-- ",
+        "\r\nReload? [confirm]",
+        "\r\nGo on? (y/n) ",
+        "\r\nstill at it\r\n",
+    ] {
+        far.fresh(out, cx);
+        assert!(!far.runs(cx), "{out:?}");
+    }
+    for prompt in ["\r\nr1#", "\r\nr1> ", "\r\nops@web:~$ ", "\r\nweb% "] {
+        far.fresh(prompt, cx);
+        far.by_hand(prompt, cx);
+        assert!(far.runs(cx), "{prompt:?}");
+    }
+}
+
+#[test]
+fn enter_works_after_ordinary_use() {
+    in_profile(&format!("{CHILD}ordinary_child"));
+}
+
+/// Finding 6. A space for a pager, a line from the other panes of a group, a new connection. In tmux, screen and Mosh the
+/// reason fits.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by enter_works_after_ordinary_use"]
+fn ordinary_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    cx.simulate_input("  ");
+    far.says(DEVICE, cx);
+    assert!(far.runs(cx), "after a pager");
+    far.fresh(DEVICE, cx);
+    (far.t.view).update(cx, |v, cx| {
+        v.send_input(b"ls", cx);
+        v.send_input(b"\r", cx);
+    });
+    far.says(DEVICE, cx);
+    assert!(far.runs(cx), "a line of the group");
+    far.fresh(DEVICE, cx);
+    (far.t.view).update(cx, |v, cx| v.send_input(b"rm x\t\r", cx));
+    far.says("\r\nr1#rm x-50%", cx);
+    assert!(!far.runs(cx), "with a Tab in it: it stands there");
+    far.fresh(DEVICE, cx);
+    far.says("\x1b[?1049h", cx);
+    let (ran, why) = far.click(cx);
+    assert!(
+        !ran && why.contains("tmux") && why.contains("Mosh"),
+        "{why}"
+    );
+}
+
+#[test]
+fn the_sheet_keeps_its_word() {
+    in_profile(&format!("{CHILD}word_child"));
+}
+
+/// Finding 7. The sheet said "Nothing runs yet", and the pane changed without a new frame: it presses no Enter.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_sheet_keeps_its_word"]
+fn word_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime {{x=1}}"], cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    for said_so in [false, true] {
+        far.fresh(DEVICE, cx);
+        click("snippet-button-0", cx);
+        let v = far.t.view.clone();
+        v.update(cx, |v, cx| v.set_member(!said_so, cx));
+        cx.run_until_parked();
+        far.t.sent();
+        ws.update(cx, |ws, cx| {
+            v.update(cx, |v, cx| v.set_member(false, cx));
+            let (sheet, _) = ws.snip.sheet.as_ref().expect("a sheet").clone();
+            sheet.update(cx, |s, cx| s.use_for_test(cx));
+        });
+        super::super::panel_tests::settle(cx);
+        let want = if said_so { "uptime 1\r" } else { "uptime 1" };
+        assert_eq!(far.t.sent(), want);
+    }
+}
+
+#[test]
+fn what_a_button_ran_is_in_the_history() {
+    in_profile(&format!("{CHILD}remarks_child"));
+}
+
+/// The remarks. A tab in a text written by hand completes something, so it gets no Enter.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by what_a_button_ran_is_in_the_history"]
+fn remarks_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let dir = myxterm_sessions::data_dir().expect("dir");
+    std::fs::create_dir_all(&dir).expect("dir");
+    let file = "version = 1\n[[snippet]]\nid = \"t\"\nname = \"Load\"\ntext = \"uptime\\tx\"\n";
+    std::fs::write(dir.join("snippets.toml"), file).expect("write");
+    let (ws, cx) = start(cx);
+    ws.update(cx, |ws, cx| {
+        ws.snippets().map(|_| ()).expect("understood");
+        ws.set_snippet_button("t", true);
+        ws.set_snippet_enter("t", true, "Load", "uptime\tx");
+        cx.notify();
+    });
+    let far = Far::new(&ws, DEVICE, cx);
+    click("snippet-button-0", cx);
+    super::super::panel_tests::settle(cx);
+    assert_eq!(far.t.sent(), "uptime\tx");
+    assert!(said(&ws, cx).contains("a tab"));
+    ws.update(cx, |ws, _| ws.set_snippet_button("t", false));
+    with_enter(&ws, &["uptime"], cx);
+    far.fresh(DEVICE, cx);
+    assert!(far.runs(cx));
+    let kept = cx.update(|_, cx| {
+        let h = cx.default_global::<crate::cmd_history::History>();
+        h.entries().iter().any(|e| e.text == "uptime")
+    });
+    assert!(kept);
+}
+
+#[test]
+fn enter_works_after_a_tab_on_a_router() {
+    in_profile(&format!("{CHILD}router_child"));
+}
+
+/// Nothing marks the prompt there, and nearly every command is completed with Tab. After its Enter the screen tells whether a
+/// bare prompt waits, or a line that the shell only put there.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by enter_works_after_a_tab_on_a_router"]
+fn router_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    let far = Far::new(&ws, DEVICE, cx);
+    let long = format!("\r\x1b[Kweb% echo {}50%", "x".repeat(60));
+    // The prompt, what is typed there, and what the other end answers to the Enter; whether a bare prompt waits then.
+    let steps: [(&str, &[&str], &str, bool); 14] = [
+        ("r1#", &["sh int", "tab"], "\r\nGi0/1 up\r\nr1#", true),
+        (
+            "r1#",
+            &["sh int", "tab"],
+            "\r\nGi0/1 up\r\n --More-- ",
+            false,
+        ),
+        ("r1#", &["sh int", "tab"], "\r\nGi0/1 up\r\n", false),
+        ("r1#", &["conf", "tab"], "\r\nr1(config)#", true),
+        (
+            "r1(config)#",
+            &["int g0", "tab"],
+            "\r\nr1(config-if)#",
+            true,
+        ),
+        ("r1(config)#", &["sh", "tab"], "\r\nr1(config)#no ", false),
+        ("r1>", &["en", "tab"], "\r\nr1#", true),
+        ("r1#", &["up"], "\r\nr1#", true),
+        (
+            "ops@web:~$ ",
+            &["cd si", "tab"],
+            "\r\nops@web:~/site$ ",
+            true,
+        ),
+        // The menu of zsh, fzf, `!!` that is shown first: the line stands there and hasn't run.
+        (
+            "web% ",
+            &["rm -rf ", "tab"],
+            "\r\x1b[Kweb% rm -rf site",
+            false,
+        ),
+        ("web% ", &["echo ", "tab"], "\r\x1b[Kweb% echo 50%", false),
+        ("web% ", &["ctrl-r", "rm"], "\r\x1b[Kweb% rm -rf 50%", false),
+        ("web% ", &["!!"], "\r\nweb% sudo rm $", false),
+        ("web% ", &["echo ", "tab"], &long, false),
+    ];
+    for (prompt, typed, answer, bare) in steps {
+        far.fresh(&format!("\r\n{prompt}"), cx);
+        far.by_hand(&format!("\r\n{prompt}"), cx);
+        for t in typed {
+            match *t {
+                "tab" | "up" | "ctrl-r" => keys(t, cx),
+                text => cx.simulate_input(text),
+            }
+            far.says("~", cx);
+        }
+        assert!(!far.t.view.read_with(cx, |v, _| v.not_run("x").is_none()));
+        keys("enter", cx);
+        assert!(
+            !far.t.view.read_with(cx, |v, _| v.not_run("x").is_none()),
+            "too soon"
+        );
+        far.says(answer, cx);
+        // Again on the line that stands there.
+        if !bare {
+            keys("tab", cx);
+            keys("enter", cx);
+            far.says(answer.trim_start_matches("\r\n"), cx);
+        }
+        let end = answer.rsplit('\n').next().expect("a line");
+        assert_eq!(far.runs(cx), bare, "{prompt:?} {typed:?} {end:?}");
+    }
+    // A pager in between.
+    far.fresh(DEVICE, cx);
+    cx.simulate_input("sh int");
+    keys("tab", cx);
+    keys("enter", cx);
+    far.says("\r\nGi0/1 up\r\n --More-- ", cx);
+    cx.simulate_input(" ");
+    far.says("\r          \rGi0/2 up\r\nr1#", cx);
+    assert!(far.runs(cx), "after the pager");
+    // `q`: the same prompt is back, and what was typed isn't behind it.
+    far.fresh(DEVICE, cx);
+    far.types("sh int", cx);
+    keys("enter", cx);
+    far.says("\r\nGi0/1 up\r\n --More-- ", cx);
+    cx.simulate_input("q");
+    far.says("\r          \rr1#", cx);
+    assert!(far.runs(cx), "after q");
+    far.fresh(DEVICE, cx);
+    cx.simulate_input("rm");
+    far.says("r", cx);
+    assert!(!far.runs(cx), "half of what was typed is there");
+    // A configuration that ends in a line break.
+    far.fresh(DEVICE, cx);
+    (far.t.view).update(cx, |v, cx| v.paste_for_test("sh ver\nsh int\n", cx));
+    cx.run_until_parked();
+    keys("enter", cx);
+    far.says("sh ver\r\nr1#sh int\r\nGi0/1 up\r\nr1#", cx);
+    assert!(far.runs(cx), "after a paste");
+    // Another user's shell: once by hand.
+    far.fresh("\r\nops@web:~$ ", cx);
+    assert!(!far.runs(cx));
+    far.fresh("\r\nops@web:~$ ", cx);
+    far.by_hand("\r\nops@web:~$ ", cx);
+    assert!(far.runs(cx));
+}
+
+#[test]
+fn without_the_switch_enter_always_comes_but_for_three_things() {
+    in_profile(&format!("{CHILD}off_child"));
+}
+
+/// "Press Enter only at an empty prompt" is off: no prompt was ever seen, half a line, a question for a password, an editor,
+/// another computer, an administrator's shell. Never on PROD, in a group, with two lines, or for a changed snippet.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by without_the_switch_enter_always_comes_but_for_three_things"]
+fn off_child(cx: &mut TestAppContext) {
+    use myxterm_sessions::terminal::PasteWait;
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    let texts = ["uptime", "id\nmount", "uptime {{x=1}}"];
+    let ids = with_enter(&ws, &texts, cx);
+    ws.update(cx, |ws, cx| ws.set_enter_at_prompt(false, cx));
+    assert!(!crate::app_settings::load().0.snippet_enter_prompt, "kept");
+    let t = super::super::panel_tests::ssh_tab(&ws, "web", cx);
+    let far = Far { ws: &ws, t };
+    let v = far.t.view.clone();
+    assert!(far.runs(cx), "nothing on the screen yet");
+    for out in [
+        "r1#no ",
+        "\r\nPassword: ",
+        "\r\n --More-- ",
+        "\x1b[?1049h",
+        "\x1b[?1049l\r\n(Reading database ... 45%",
+    ] {
+        far.says(out, cx);
+        let (ran, why) = far.click(cx);
+        assert!(ran, "{out:?}: {why}");
+    }
+    assert!(far.runs(cx), "at once again");
+    far.types("ssh prod-db", cx);
+    keys("enter", cx);
+    assert!(far.runs(cx), "another computer");
+    // The sheet says it.
+    click("snippet-button-2", cx);
+    ws.read_with(cx, |ws, cx| {
+        let (sheet, _) = ws.snip.sheet.as_ref().expect("a sheet");
+        assert!(sheet.read(cx).runs_for_test(cx));
+    });
+    keys("escape", cx);
+
+    // The three, also when they come up before the Enter of a slow session is due.
+    let env = |on: bool, cx: &mut VisualTestContext| {
+        let env = on.then(|| "prod".into());
+        v.update(cx, |v, cx| v.rebind_safety(on, env, cx));
+        cx.run_until_parked();
+    };
+    env(true, cx);
+    assert!(!far.runs(cx), "PROD");
+    env(false, cx);
+    v.update(cx, |v, cx| v.set_member(true, cx));
+    assert!(!far.runs(cx), "a group");
+    v.update(cx, |v, cx| v.set_member(false, cx));
+    click("snippet-button-1", cx);
+    assert!(said(&ws, cx).contains("asks about this text first"));
+    keys("enter", cx);
+    super::super::panel_tests::settle(cx);
+    assert!(!far.t.sent().ends_with('\r'), "two lines");
+    v.update(cx, |v, cx| v.set_options(pace(PasteWait::Echo, None), cx));
+    for prod in [false, true] {
+        far.fresh(DEVICE, cx);
+        far.t.sent();
+        click("snippet-button-0", cx);
+        wait(1_000, cx);
+        assert_eq!(far.t.sent(), "uptime", "it waits for the echo");
+        env(prod, cx);
+        far.says("uptime", cx);
+        wait(1_000, cx);
+        assert_eq!(far.t.sent(), if prod { "" } else { "\r" });
+    }
+    env(false, cx);
+    v.update(cx, |v, cx| v.set_options(Default::default(), cx));
+    ws.update(cx, |ws, cx| {
+        let new = Snippet {
+            id: ids[0].clone(),
+            name: "Load".into(),
+            text: "uptime -p".into(),
+        };
+        ws.snippets().expect("store").update(new).expect("saved");
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert!(!far.runs(cx), "changed");
+
+    // An administrator's shell on its own.
+    let [_, admin, _] = group(&ws, cx);
+    admin.update(cx, |v, cx| v.set_member(false, cx));
+    with_enter(&ws, &["whoami"], cx);
+    focus(&ws, &admin, cx);
+    click("snippet-button-3", cx);
+    assert_eq!(written(&admin, cx), "whoami\r");
+}
+
+#[test]
+fn the_switch_is_in_the_settings_and_a_policy_holds_it_on() {
+    in_profile(&format!("{CHILD}switch_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_switch_is_in_the_settings_and_a_policy_holds_it_on"]
+fn switch_child(cx: &mut TestAppContext) {
+    use super::super::settings_page::TEST_POLICY;
+    let (ws, cx) = start(cx);
+    let on = || snippet_bar::only_at_prompt();
+    assert!(on() && crate::app_settings::load().0.snippet_enter_prompt);
+    with_enter(&ws, &["uptime"], cx);
+    ws.update_in(cx, |ws, window, cx| {
+        let tip = |ws: &Workspace| ws.snippet_buttons(window)[0].tip.to_string();
+        assert!(tip(ws).contains("if an empty prompt waits"));
+        ws.set_enter_at_prompt(false, cx);
+        assert!(tip(ws).ends_with("A click presses Enter, too."));
+        assert!(!on());
+        ws.reset_setting(snippet_bar::AT_PROMPT, window, cx);
+        assert!(on(), "reset");
+        ws.set_enter_at_prompt(false, cx);
+    });
+    let policy = ("test", vec![(snippet_bar::AT_PROMPT, "held")]);
+    TEST_POLICY.with(|p| *p.borrow_mut() = Some(policy));
+    assert!(on(), "locked on");
+    TEST_POLICY.with(|p| *p.borrow_mut() = None);
+    assert!(!on(), "the user's own choice is kept");
+}
+
+#[test]
+fn an_unmarked_shell_in_a_marking_one_needs_one_enter() {
+    in_profile(&format!("{CHILD}sudo_child"));
+}
+
+/// `sudo -i` from a shell that marks its prompts into one that doesn't, and back. Not on another computer, nor in a
+/// here-document.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by an_unmarked_shell_in_a_marking_one_needs_one_enter"]
+fn sudo_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    let far = Far::new(&ws, MARKED, cx);
+    let root = "\r\nroot@web:~# ";
+    far.types("sudo -i", cx);
+    keys("enter", cx);
+    far.says(root, cx);
+    assert!(!far.runs(cx), "not yet");
+    far.fresh(root, cx);
+    far.by_hand(root, cx);
+    assert!(far.runs(cx), "once by hand");
+    far.says(root, cx);
+    assert!(far.runs(cx), "and again");
+    far.says(MARKED, cx);
+    assert!(far.runs(cx), "back");
+    far.fresh(MARKED, cx);
+    far.types("cat <<x", cx);
+    for _ in 0..2 {
+        keys("enter", cx);
+        far.says("\r\n> ", cx);
+    }
+    assert!(!far.runs(cx), "a here-document");
+    far.fresh(MARKED, cx);
+    far.types("db", cx);
+    for _ in 0..2 {
+        keys("enter", cx);
+        far.says("\r\nops@db:~$ ", cx);
+    }
+    let (ran, why) = far.click(cx);
+    assert!(
+        !ran && why.contains("another computer"),
+        "an alias for ssh: {why}"
+    );
+}
+
+#[test]
+fn the_first_click_in_a_new_session_runs() {
+    in_profile(&format!("{CHILD}first_child"));
+}
+
+/// Nothing was typed there yet, and its prompt is in plain sight. Not while output still comes, in a session that runs a
+/// command of its own, at a console, or behind what was typed.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_first_click_in_a_new_session_runs"]
+fn first_child(cx: &mut TestAppContext) {
+    use super::super::panel_tests::tab_as;
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    let ssh = |command: Option<&str>| {
+        let mut target = crate::connect::SshTarget {
+            host: "web".into(),
+            ..Default::default()
+        };
+        target.options.remote_command = command.map(str::to_owned);
+        Identity::Ssh(target)
+    };
+    let telnet = Identity::Telnet {
+        host: "web".into(),
+        port: 23,
+        via: None,
+    };
+    let local = Identity::Local { shell: "sh".into() };
+    let login = "Last login: Thu Dec 31\r\nops@web:~$ ";
+    for (identity, runs) in [
+        (ssh(None), true),
+        (local, true),
+        (ssh(Some("sudo -i")), false),
+        (telnet, false),
+    ] {
+        let name = format!("{identity:?}");
+        let far = Far {
+            ws: &ws,
+            t: tab_as(&ws, identity, cx),
+        };
+        far.says(login, cx);
+        super::super::panel_tests::settle(cx);
+        far.t.view.update(cx, |v, _| {
+            let ready = v.not_run("x").is_none();
+            assert_eq!(ready, runs, "{name}");
+            v.drawn_now_for_test();
+            assert!(v.not_run("x").is_some(), "{name}: it may go on");
+        });
+        super::super::panel_tests::settle(cx);
+        assert_eq!(far.runs(cx), runs, "{name}");
+        if runs {
+            far.says("uptime\r\n up\r\nops@web:~$ ", cx);
+            assert!(far.runs(cx), "and again");
+        }
+    }
+    let far = Far {
+        ws: &ws,
+        t: tab_as(&ws, ssh(None), cx),
+    };
+    far.says(login, cx);
+    far.types("rm ", cx);
+    assert!(!far.runs(cx), "something was typed");
+}
+
+#[test]
+fn a_machine_that_is_saved_as_prod_gets_no_enter() {
+    in_profile(&format!("{CHILD}saved_twice_child"));
+}
+
+/// A quick connection, or a second session without the label, to the machine of a saved PROD session or through it.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_machine_that_is_saved_as_prod_gets_no_enter"]
+fn saved_twice_child(cx: &mut TestAppContext) {
+    use crate::terminal_view::Identity;
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime", "uptime {{x=1}}", "id\nuptime"], cx);
+    // A PROD session for as long as `f` runs.
+    let saved = |kind,
+                 host: &str,
+                 port,
+                 cx: &mut VisualTestContext,
+                 f: &mut dyn FnMut(&mut VisualTestContext)| {
+        let mut e = myxterm_sessions::entry("the real one", host, Some("root"), None);
+        (e.kind, e.port, e.environment) = (kind, port, Some("prod".into()));
+        let add = |ws: &mut Workspace, _: &mut Context<Workspace>| {
+            ws.store
+                .as_mut()
+                .expect("store")
+                .add(e.clone())
+                .expect("add")
+        };
+        let id = ws.update(cx, add);
+        f(cx);
+        ws.update(cx, |ws, _| {
+            ws.store
+                .as_mut()
+                .expect("store")
+                .remove(&id)
+                .expect("remove");
+        });
+    };
+    let telnet = |port| Identity::Telnet {
+        host: "sw1".into(),
+        port,
+        via: None,
+    };
+    let jump = Identity::Ssh(crate::connect::SshTarget {
+        jump: Some("ops@other,ops@gate:2200".into()),
+        host: "db".into(),
+        ..Default::default()
+    });
+    // Written in another way than the saved one.
+    let jump6 = Identity::Ssh(crate::connect::SshTarget {
+        jump: Some("ops@[2001:DB8:0::5]".into()),
+        host: "db".into(),
+        ..Default::default()
+    });
+    // The system's ssh may have the port from ~/.ssh/config. The App Store edition never asks it.
+    let mut system = crate::connect::SshTarget {
+        host: "web".into(),
+        ..Default::default()
+    };
+    system.options.engine = Some(myxterm_sessions::Engine::System);
+    let mut system_jump = system.clone();
+    system_jump.host = "db".into();
+    system_jump.jump = Some("other,gate".into());
+    let (system, system_jump) = (Identity::Ssh(system), Identity::Ssh(system_jump));
+    // rsh has another port than rlogin, and both are the same machine.
+    let rlogin = |host: &str, sessions: &[myxterm_sessions::Entry]| {
+        let mut e = myxterm_sessions::entry("old one", host, Some("ops"), None);
+        (e.kind, e.port) = (Kind::Rlogin, Some(514));
+        e.desktop.tunnel_via = sessions.first().map(|s| s.id.clone());
+        Box::new(crate::rlogin::Plan::of(&e, sessions).expect("a plan"))
+    };
+    let rsh = Identity::Rlogin(rlogin("old", &[]));
+    let mut gate = myxterm_sessions::entry("gate", "gate", Some("ops"), None);
+    (gate.id, gate.port) = ("s-gate".into(), Some(2200));
+    let carried = rlogin("sw2", &[gate]);
+    let carried_telnet = Identity::Telnet {
+        host: "sw2".into(),
+        port: 23,
+        via: carried.via.clone(),
+    };
+    let carried = Identity::Rlogin(carried);
+    let store = crate::edition::STORE;
+    let far = Far::new(&ws, DEVICE, cx);
+    let v = far.t.view.clone();
+    let web = Identity::Ssh(crate::connect::SshTarget {
+        host: "web".into(),
+        port: Some(22),
+        ..Default::default()
+    });
+    for (pane, kind, host, port, runs) in [
+        (&web, Kind::Ssh, "WEB", None, false),
+        (&web, Kind::Ssh, "web", Some(22), false),
+        (&web, Kind::Mosh, "web", None, false),
+        (&web, Kind::Ssh, "web", Some(2222), true),
+        (&web, Kind::Telnet, "web", None, true),
+        (&jump, Kind::Ssh, "gate", Some(2200), false),
+        (&jump, Kind::Ssh, "gate", None, true),
+        (&jump6, Kind::Ssh, "2001:db8::5", None, false),
+        (&system, Kind::Ssh, "web", Some(2222), store),
+        (&system_jump, Kind::Ssh, "gate", Some(2200), store),
+        (&telnet(23), Kind::Telnet, "sw1", None, false),
+        (&telnet(2001), Kind::Telnet, "sw1", Some(2001), false),
+        (&telnet(2002), Kind::Telnet, "sw1", Some(2001), true),
+        (&rsh, Kind::Rlogin, "old", None, false),
+        (&rsh, Kind::Telnet, "old", None, true),
+        (&carried, Kind::Ssh, "gate", Some(2200), false),
+        (&carried, Kind::Ssh, "other", None, true),
+        (&carried_telnet, Kind::Ssh, "gate", Some(2200), false),
+    ] {
+        let what = format!("{kind:?} {host} {port:?}");
+        v.update(cx, |v, _| v.identity_for_test(pane.clone()));
+        saved(kind, host, port, cx, &mut |cx| {
+            far.fresh(DEVICE, cx);
+            let (ran, why) = far.click(cx);
+            assert_eq!(ran, runs, "{what}: {why}");
+            assert_eq!(why.contains("is saved as PROD"), !runs, "{what}: {why}");
+            if runs {
+                return;
+            }
+            // The sheet for a variable doesn't promise it either.
+            far.fresh(DEVICE, cx);
+            click("snippet-button-1", cx);
+            ws.read_with(cx, |ws, cx| {
+                let (sheet, _) = ws.snip.sheet.as_ref().expect("a sheet");
+                assert!(!sheet.read(cx).runs_for_test(cx), "{what}");
+            });
+            far.t.sent();
+            click("snippet-use", cx);
+            super::super::panel_tests::settle(cx);
+            assert_eq!(far.t.sent(), "uptime 1", "{what}");
+            assert!(said(&ws, cx).contains("is saved as PROD"), "{what}");
+        });
+        far.fresh(DEVICE, cx);
+        assert!(far.runs(cx), "without it: {what}");
+    }
+    // Saved while the sheet was open, and while a slow paste ran.
+    v.update(cx, |v, _| v.identity_for_test(web));
+    far.fresh(DEVICE, cx);
+    click("snippet-button-1", cx);
+    far.t.sent();
+    saved(Kind::Ssh, "web", None, cx, &mut |cx| {
+        click("snippet-use", cx);
+        super::super::panel_tests::settle(cx);
+        assert_eq!(far.t.sent(), "uptime 1");
+    });
+    far.fresh(DEVICE, cx);
+    v.update(cx, |v, cx| {
+        v.set_options(pace(Default::default(), Some(2)), cx);
+        v.dismiss_notes_for_test(cx);
+    });
+    far.t.sent();
+    click("snippet-button-0", cx);
+    saved(Kind::Ssh, "web", None, cx, &mut |cx| {
+        wait(6_000, cx);
+        assert_eq!(far.t.sent(), "uptime");
+        let notes = v.read_with(cx, |v, _| v.note_texts().join("\n"));
+        assert!(notes.contains("is saved as PROD"), "{notes}");
+    });
+    v.update(cx, |v, cx| v.set_options(Default::default(), cx));
+    // Two lines: the card asks, and nothing is there yet.
+    far.fresh(DEVICE, cx);
+    far.t.sent();
+    said(&ws, cx);
+    saved(Kind::Ssh, "web", None, cx, &mut |cx| {
+        click("snippet-button-2", cx);
+        let why = said(&ws, cx);
+        assert!(why.contains("asks about this text first"), "{why}");
+        keys("escape", cx);
+        assert_eq!(far.t.sent(), "");
+    });
+    // The file can't be understood any more, and the list still shows the session.
+    let path = ws.update(cx, |ws, _| {
+        let store = ws.store.as_mut().expect("store");
+        let mut e = myxterm_sessions::entry("the real one", "web", Some("root"), None);
+        e.environment = Some("prod".into());
+        store.add(e).expect("add");
+        store.path().to_owned()
+    });
+    std::fs::write(path, "no sessions").expect("write");
+    far.fresh(DEVICE, cx);
+    let (ran, why) = far.click(cx);
+    assert!(!ran && why.contains("is saved as PROD"), "{why}");
+}
+
+#[test]
+fn an_enter_that_cannot_be_typed_is_said() {
+    in_profile(&format!("{CHILD}untyped_child"));
+}
+
+/// The text is there, and when Enter is due the terminal takes none: it is not kept for the next shell, it does not wake a
+/// terminal that came back by itself, a note says so, and the history has no line that never ran.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by an_enter_that_cannot_be_typed_is_said"]
+fn untyped_child(cx: &mut TestAppContext) {
+    use myxterm_sessions::terminal::PasteWait;
+    cx.executor().allow_parking();
+    let (ws, cx) = start(cx);
+    with_enter(&ws, &["uptime"], cx);
+    let kept = |cx: &mut VisualTestContext| {
+        cx.update(|_, cx| {
+            let h = cx.default_global::<crate::cmd_history::History>();
+            h.entries().iter().any(|e| e.text == "uptime")
+        })
+    };
+    type Stop = fn(&mut TerminalView, &mut Context<TerminalView>);
+    let stops: [(&str, Stop); 4] = [
+        ("its log failed", |v, _| v.lock_input_for_test(true)),
+        ("it reconnects", |v, cx| v.try_for_test(1, cx)),
+        ("it came back by itself", |v, cx| {
+            v.try_for_test(1, cx);
+            v.auto_up_for_test(cx);
+            v.age_hold_for_test();
+        }),
+        ("a tab has just closed", |_, cx| crate::held_key::rest(cx)),
+    ];
+    for (what, stop) in stops {
+        let far = Far::new(&ws, DEVICE, cx);
+        let v = far.t.view.clone();
+        v.update(cx, |v, cx| v.set_options(pace(PasteWait::Echo, None), cx));
+        far.t.sent();
+        click("snippet-button-0", cx);
+        wait(1_000, cx);
+        assert_eq!(far.t.sent(), "uptime", "{what}");
+        let held = v.update(cx, |v, cx| {
+            v.dismiss_notes_for_test(cx);
+            stop(v, cx);
+            v.unattended_for_test()
+        });
+        far.says("uptime", cx);
+        wait(1_000, cx);
+        assert_eq!(far.t.sent(), "", "{what}");
+        let notes = v.read_with(cx, |v, _| v.note_texts().join("\n"));
+        assert!(notes.contains("Inserted without Enter"), "{what}: {notes}");
+        assert!(!kept(cx), "{what}");
+        v.read_with(cx, |v, _| {
+            assert_eq!(v.unattended_for_test(), held, "{what}: still held");
+        });
+        cx.update(|_, cx| crate::held_key::rested(cx));
+    }
+    // Without a pace the text doesn't get there either.
+    let far = Far::new(&ws, DEVICE, cx);
+    far.t.view.update(cx, |v, _| v.lock_input_for_test(true));
+    far.t.sent();
+    said(&ws, cx);
+    click("snippet-button-0", cx);
+    super::super::panel_tests::settle(cx);
+    assert_eq!(far.t.sent(), "");
+    let why = said(&ws, cx);
+    assert!(why.contains("nothing was inserted"), "{why}");
+    assert!(!kept(cx));
+    far.t.view.update(cx, |v, _| v.lock_input_for_test(false));
+    // Its queue is full: the other end takes nothing.
+    ws.update(cx, |ws, cx| ws.set_enter_at_prompt(false, cx));
+    let other_end = far.t.written.clone();
+    let stuck = other_end.lock().expect("the other end");
+    far.t.view.update(cx, |v, cx| {
+        for _ in 0..myxterm_terminal::INPUT_QUEUE + 2 {
+            v.type_for_test(b"x", cx);
+        }
+        v.dismiss_notes_for_test(cx);
+    });
+    click("snippet-button-0", cx);
+    let notes = (far.t.view).read_with(cx, |v, _| v.note_texts().join("\n"));
+    drop(stuck);
+    assert!(notes.contains("nothing was inserted"), "{notes}");
+    assert!(!notes.contains("without Enter"), "{notes}");
+    assert!(!kept(cx));
+    ws.update(cx, |ws, cx| ws.set_enter_at_prompt(true, cx));
+    far.fresh(DEVICE, cx);
+    assert!(far.runs(cx));
+    assert!(kept(cx));
 }

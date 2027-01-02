@@ -366,6 +366,50 @@ impl Buffer {
 
     // Changing.
 
+    /// The length of the text, in bytes of UTF-8.
+    pub fn size(&self) -> usize {
+        self.size
+    }
+
+    /// All of the text with the ends of its lines, and what it is written in: for [`Buffer::with_draft`].
+    pub fn draft(&self) -> (String, &'static str) {
+        let mut text = String::with_capacity(self.size);
+        for l in &self.lines {
+            text.push_str(&l.text);
+            text.push_str(l.end.text());
+        }
+        (text, self.encoding.id())
+    }
+
+    /// `file` as it is now, changed to a draft in one step. Without a change if the file has that text already.
+    pub fn with_draft(file: &[u8], text: &str, encoding: &str) -> Result<Buffer, Cannot> {
+        let was = Encoding::by_id(encoding);
+        let mut b = (was.and_then(|e| Buffer::open_as(file, e).ok()))
+            .map_or_else(|| Buffer::open(file), Ok)
+            .map_err(|_| Cannot::File)?;
+        if was != Some(b.encoding) {
+            // A sign for a byte means that byte in its own encoding only.
+            if let Some(c) = text.chars().find(|c| encoding::raw_byte(*c).is_some()) {
+                return Err(Cannot::Encoding(c));
+            }
+            // The person had chosen to write an older file as UTF-8.
+            if was == Some(Encoding::Utf8) && matches!(b.encoding, Encoding::Old(_)) {
+                b.to_utf8();
+            }
+        }
+        if b.draft().0 != text {
+            b.change(Pos::default(), b.last(), text.to_owned(), false)?;
+            b.seal();
+            b.sel = Sel::default();
+            if let Some(s) = b.undo.last_mut() {
+                s.after = b.sel;
+            }
+        }
+        // For whoever draws it, it is a new text.
+        b.changed = None;
+        Ok(b)
+    }
+
     /// What is in `from..to`. Its last line has no end.
     fn piece(&self, from: Pos, to: Pos) -> Vec<Line> {
         let mut v = self.lines[from.line..=to.line].to_vec();
@@ -1132,5 +1176,60 @@ mod tests {
         assert_eq!(b.bytes(), data);
         b.type_text("ж").expect("room");
         assert_eq!(b.bytes(), [&b"\xd0\xb6"[..], data].concat());
+    }
+
+    #[test]
+    fn a_draft_is_one_step_over_the_file_as_it_is_now() {
+        let mut b = open("a\r\nb\nc");
+        b.type_text("new \u{17e} ").expect("room");
+        let (draft, encoding) = b.draft();
+        // The file changed meanwhile.
+        let file = b"a\r\nother\n";
+        let mut back = Buffer::with_draft(file, &draft, encoding).expect("fits");
+        assert_eq!(back.bytes(), b.bytes(), "every line has its own end");
+        assert!(back.dirty() && back.sel == Sel::default());
+        assert!(back.undo());
+        assert!(!back.dirty() && back.bytes() == file);
+        assert!(back.redo() && back.bytes() == b.bytes());
+        // It was saved after all.
+        let same = Buffer::with_draft(&b.bytes(), &draft, encoding).expect("fits");
+        assert!(!same.dirty());
+    }
+
+    #[test]
+    fn a_draft_keeps_its_encoding() {
+        let files: [&[u8]; 5] = [
+            b"\xef\xbb\xbfmark\n",
+            b"\xff\xfea\0\n\0",
+            b"\xfe\xff\0a\0\n",
+            b"caf\xe9, and one byte that means nothing: \x81\n",
+            b"\xd0\x9f \xd0\x9f \xd0\x9f \xd0\x9f \xff\n",
+        ];
+        for file in files {
+            let mut b = Buffer::open(file).expect("a text");
+            b.type_text("x").expect("room");
+            let (text, encoding) = b.draft();
+            let back = Buffer::with_draft(file, &text, encoding).expect("fits");
+            assert_eq!(back.bytes(), b.bytes(), "{encoding}");
+            assert_eq!(back.encoding(), b.encoding());
+        }
+        // Chosen by hand, and another one than what is guessed.
+        let koi = Encoding::Old(encoding_rs::KOI8_R);
+        let mut b = Buffer::open_as(b"\xf0\n", koi).expect("a text");
+        b.type_text("\u{439}").expect("room");
+        let (text, encoding) = b.draft();
+        let back = Buffer::with_draft(b"\xf0\n", &text, encoding).expect("fits");
+        assert_eq!((back.encoding(), back.bytes()), (koi, b.bytes()));
+        // Written as UTF-8 from then on.
+        let mut b = Buffer::open(b"caf\xe9\n").expect("a text");
+        b.to_utf8();
+        b.type_text("\u{439}").expect("room");
+        let (text, encoding) = b.draft();
+        let back = Buffer::with_draft(b"caf\xe9\n", &text, encoding).expect("fits");
+        assert_eq!((back.encoding(), back.bytes()), (Encoding::Utf8, b.bytes()));
+        // The sign for a byte isn't written into a file of another encoding.
+        let (text, encoding) = Buffer::open(files[4]).expect("a text").draft();
+        assert!(Buffer::with_draft(b"\xff\xfea\0", &text, encoding).is_err());
+        assert!(Buffer::with_draft(b"a", &text, "unknown").is_err());
     }
 }

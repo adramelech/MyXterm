@@ -7587,9 +7587,11 @@ mod tests {
         h.files.cancel(a);
         h.files.cancel(b);
         let mut cancelled = Vec::new();
-        for _ in 0..2 {
+        while cancelled.len() < 2 {
             match h.next() {
                 Event::TransferCancelled { id, .. } => cancelled.push(id),
+                // `hello.txt` is there already, and the small one may be fast enough to ask. Its cancel still follows.
+                Event::Conflict { id, .. } if id == b && !cancelled.contains(&b) => {}
                 other => panic!("expected cancellation, got {other:?}"),
             }
         }
@@ -7615,6 +7617,51 @@ mod tests {
         // Browsing still works while a transfer is queued behind nothing: a listing answers.
         h.files.list(h.remote(), 9);
         assert!(matches!(h.next(), Event::Listing { generation: 9, .. }));
+    }
+
+    /// The cancel came while the copy was about to ask: the engine has had it already when the question goes out, so nothing
+    /// else would end a transfer that waits for an answer.
+    #[test]
+    fn a_cancel_just_before_the_question_still_ends_it() {
+        let Some(server) = sftp_server() else {
+            return;
+        };
+        let dir = std::env::temp_dir().join(format!("mx-files-late-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for d in ["remote", "local"] {
+            std::fs::create_dir_all(dir.join(d)).expect("mkdir");
+            std::fs::write(dir.join(d).join("a.txt"), d).expect("write");
+        }
+        let dir = dir.canonicalize().expect("canonical");
+        let control = Arc::new(std::sync::OnceLock::<Arc<Control>>::new());
+        let (tx, rx) = std::sync::mpsc::channel();
+        let theirs = control.clone();
+        let files = Files::spawn(
+            Transport::Local(server),
+            "late".into(),
+            Options::default(),
+            move |e| {
+                if let (Event::Conflict { id, .. }, Some(c)) = (&e, theirs.get()) {
+                    c.cancel(*id);
+                }
+                let _ = tx.send(e);
+            },
+        );
+        assert!(control.set(files.control.clone()).is_ok());
+        let h = Harness { files, rx, dir };
+        assert!(matches!(h.next(), Event::Ready { .. }));
+        let id = (h.files).download(format!("{}/a.txt", h.remote()), h.local());
+        assert!(matches!(h.next(), Event::Conflict { id: i, .. } if i == id));
+        assert!(matches!(h.next(), Event::TransferCancelled { id: i, .. } if i == id));
+        assert_eq!(
+            std::fs::read(h.local().join("a.txt")).expect("read"),
+            b"local"
+        );
+        assert_eq!(
+            std::fs::read_dir(h.local()).expect("ls").count(),
+            1,
+            "nothing is left"
+        );
     }
 
     #[test]
@@ -9746,7 +9793,9 @@ mod tests {
         /// Refuse every command (an SFTP-only account: no checksum helper).
         no_exec: AtomicBool,
         /// Refuse a command while another runs (a server that allows few channels), and how many run or were refused.
+        /// The first one runs until a second one was refused, so that two certainly meet.
         one_exec: AtomicBool,
+        met: tokio::sync::Notify,
         running_execs: Arc<AtomicU64>,
         refused: AtomicU64,
         /// Issue #348: the "server" accepts the subsystem but answers with its CLI; the test holds the device's end.
@@ -9814,6 +9863,7 @@ mod tests {
                 software: None,
                 no_exec: AtomicBool::new(false),
                 one_exec: AtomicBool::new(false),
+                met: tokio::sync::Notify::new(),
                 running_execs: Arc::default(),
                 refused: AtomicU64::new(0),
                 cli: Mutex::new(None),
@@ -9901,10 +9951,16 @@ mod tests {
             let one = One(self.running_execs.clone());
             if beside > 0 && self.one_exec.load(Ordering::Relaxed) {
                 self.refused.fetch_add(1, Ordering::Relaxed);
+                self.met.notify_one();
                 return Box::pin(std::future::ready(Err("too many channels".to_string())));
             }
             Box::pin(async move {
                 let _one = one;
+                if self.one_exec.load(Ordering::Relaxed)
+                    && self.refused.load(Ordering::Relaxed) == 0
+                {
+                    self.met.notified().await;
+                }
                 let (prog, args) = match argv[0].as_str() {
                     "sh" => ("/bin/sh", &argv[1..]),
                     _ => ("/bin/sh", &argv[..0]),

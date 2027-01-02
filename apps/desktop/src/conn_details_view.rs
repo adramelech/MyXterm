@@ -40,6 +40,8 @@ pub(super) struct Panel {
     env: Option<String>,
     prod: bool,
     what: What,
+    /// What the server did with the forwarded SSH agent (SSH-017).
+    agent: Vec<String>,
     /// The attempts whose steps are shown, by the time they began.
     open: Vec<std::time::SystemTime>,
     /// Host and user names go into the copied text. Off every time the panel opens.
@@ -84,14 +86,17 @@ impl Panel {
         let v = view.read(cx);
         let what = known(v);
         let prod = v.link().prod();
+        let agent = v.agent_uses();
         let subs = [
             // The pane repaints when a step's news arrives; nothing here runs by itself.
             cx.observe(view, |p, view, cx| {
                 let v = view.read(cx);
                 let now = (known(v), v.link().prod());
+                let agent = v.agent_uses();
                 // A busy terminal draws often; the record rarely changes.
-                if now != (p.what.clone(), p.prod) {
+                if now != (p.what.clone(), p.prod) || agent != p.agent {
                     (p.what, p.prod) = now;
+                    p.agent = agent;
                     p.fit_rows(cx);
                     cx.notify();
                 }
@@ -107,6 +112,7 @@ impl Panel {
             env,
             prod,
             what,
+            agent,
             open,
             names: false,
             copied: false,
@@ -121,6 +127,12 @@ impl Panel {
     }
 
     pub(super) fn lines(&self) -> Vec<Line> {
+        let mut lines = self.steps();
+        lines.extend(self.agent.iter().cloned().map(Line::Note));
+        lines
+    }
+
+    fn steps(&self) -> Vec<Line> {
         match &self.what {
             What::Attempts(a) => words::lines(a, |i| self.open.contains(&a[i].at)),
             What::System(ended) => {
@@ -493,11 +505,8 @@ impl Workspace {
         let Some(p) = self.conn_details.take() else {
             return;
         };
-        match p.view.upgrade() {
-            Some(v) => window.focus(&v.focus_handle(cx), cx),
-            None => self.refocus_active(window, cx),
-        }
-        cx.notify();
+        let had = p.panel.read(cx).focus.contains_focused(window, cx);
+        self.list_closed(had, p.view.upgrade().as_ref(), window, cx);
     }
 
     pub(super) fn conn_details_box(

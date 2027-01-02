@@ -17,3 +17,5 @@ f77bfe8a38b03de64e0df345b37d7a12bbd7ddef:apps/desktop/src/vnc_view.rs:generic-ap
 # The same test after counting codes came (OTP-002): the same half of the published key, the same made-up word.
 e3c888ed64996e1ce7eb9a8fee6662bece0b79ab:crates/vault/src/otp.rs:generic-api-key:890
 e3c888ed64996e1ce7eb9a8fee6662bece0b79ab:crates/vault/src/otp.rs:generic-api-key:894
+# crates/drafts/src/secret.rs, a test of what counts as a secret: three headings of key files with no key under them.
+28578ff73d5e3ffd17344de0a36739cb0498e1ae:crates/drafts/src/secret.rs:private-key:186

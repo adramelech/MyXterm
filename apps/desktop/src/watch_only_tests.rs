@@ -53,7 +53,7 @@ const WAYS: [Way; 12] = [
     }),
     ("a saved password", false, |t, cx| {
         on(t, cx, |t, _| {
-            t.session.write(saved_password_bytes(b"hunter2"))
+            let _ = t.session.write_secret(b"hunter2", None);
         })
     }),
     ("the answer to a file transfer", false, |t, cx| {
@@ -141,6 +141,7 @@ fn the_ways_are_all_listed() {
                 }
                 for call in [
                     "write(",
+                    "write_secret(",
                     "paste(",
                     "offer(",
                     "send_break(",
@@ -167,6 +168,7 @@ fn the_ways_are_all_listed() {
         "focus_report.rs tell_focus write(",
         // Input the pane took before a long gap; needs a yes, and a lock refuses that (`late_input_asks_the_lock`).
         "mosh_late.rs send_mosh_late send_late(",
+        "root_password.rs root_answer write_secret(",
         "slow_paste.rs paste_now paste(",
         "slow_paste.rs slow_step offer(",
         "slow_paste.rs stop_slow write(",
@@ -175,7 +177,7 @@ fn the_ways_are_all_listed() {
         "terminal_view.rs send_break send_break(",
         "terminal_view.rs send_input write(",
         "terminal_view.rs send_mouse write(",
-        "terminal_view.rs send_saved_password write(",
+        "terminal_view.rs send_saved_password write_secret(",
         "terminal_view.rs settle_type_ahead write(",
         "terminal_view.rs typed write(",
         // Built for tests only. A paste into a tmux pane goes past the session and asks `input_dropped` itself.
@@ -194,10 +196,11 @@ fn the_ways_are_all_listed() {
     for (door, times) in [
         ("sender.send(Msg::Input(", 2),
         ("h.write(", 1),
+        ("h.secret(", 1),
         ("h.offer(", 1),
         ("h.send_break(", 1),
         ("h.sender()", 1),
-        ("self.admits(", 3),
+        ("self.admits(", 4),
         ("self.watched()", 3),
     ] {
         assert_eq!(code.matches(door).count(), times, "{door}");

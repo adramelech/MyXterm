@@ -516,6 +516,9 @@ impl Workspace {
                             Identity::Telnet { .. } if saved.is_none() => {
                                 Err(tr!("Save this Telnet session to duplicate it"))
                             }
+                            Identity::Rlogin(p) if p.is_command() => {
+                                Err(tr!("The command would run a second time"))
+                            }
                             _ => Ok(()),
                         };
                         if let Identity::Ssh(target) = id {
@@ -576,6 +579,7 @@ impl Workspace {
             Tab::Terminal(t) => match t.pane().view.read(cx).identity() {
                 Identity::Ssh(target) => Some(target.host.clone()),
                 Identity::Telnet { host, .. } => Some(host.clone()),
+                Identity::Rlogin(p) => Some(p.host.clone()),
                 Identity::Mosh { label, .. } => Some(tab_menu::host_only(label)),
                 Identity::Local { .. } | Identity::Pod { .. } | Identity::Serial { .. } => None,
             },
