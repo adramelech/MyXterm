@@ -301,6 +301,7 @@ mod tests {
             "folder_login.rs",
             "folder_sheet.rs",
             "moba_passwords.rs",
+            "xshell_keys.rs",
             // Their own types: AI agents take nothing from a folder, virtualization and FTP have no folder's login.
             "agents_",
             "agent_tab_view.rs",

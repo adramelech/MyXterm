@@ -260,6 +260,8 @@ mod who_view;
 mod workspace_auto;
 #[path = "workspaces_view.rs"]
 mod workspaces_view;
+#[path = "xshell_keys.rs"]
+mod xshell_keys;
 
 /// The restart sheet's Cancel kind (for the contrast / opacity test in `updates.rs`).
 #[cfg(test)]
@@ -12513,6 +12515,7 @@ impl Workspace {
             }
         }
         w.transfers += (self.nettools_page()).map_or(0, |v| v.read(cx).handing_out(cx));
+        w.operations += usize::from(self.copies_xshell_keys(cx));
         // MCP-001 step 3e: quitting cancels every agent request still open; the guard says so.
         #[cfg(feature = "agents")]
         if let Some(h) = self.agents.host.as_ref() {
