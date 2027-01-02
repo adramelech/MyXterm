@@ -308,10 +308,11 @@ fn moves_the_mouse_the_persons_key_arrives() {
 fn moves_the_mouse_what_the_person_holds_stays_down() {
     windows();
     let mut hand = desk(true);
+    clicks(A, PERSON);
     types(SHIFT, 0x2a, true, HAND);
     rests();
-    hand.key(named::SHIFT_L, true);
-    hand.key(named::SHIFT_L, false);
+    assert_eq!(hand.key(named::SHIFT_L, true), Hit::Done);
+    assert_eq!(hand.key(named::SHIFT_L, false), Hit::Done);
     settle();
     assert!(is_down(SHIFT));
     types(SHIFT, 0x2a, false, HAND);
