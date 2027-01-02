@@ -71,7 +71,7 @@ pub(crate) fn has_setting(store: bool, id: &str) -> bool {
 /// Whether a session of `kind` can be opened in this edition. A saved one of another kind stays in the list and says
 /// why when it is opened ([`refusal`]).
 pub(crate) fn has_kind(store: bool, kind: Kind) -> bool {
-    !(store && matches!(kind, Kind::Local | Kind::Mosh))
+    !(store && kind == Kind::Local)
 }
 
 /// The button and the link that open [`COMPARE`].
@@ -87,7 +87,7 @@ pub(crate) fn title() -> &'static str {
 /// "Edition comparison").
 pub(crate) fn about() -> &'static str {
     tr!(
-        "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+        "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
     )
 }
 
@@ -102,24 +102,10 @@ pub(crate) fn refusal(store: bool, e: &Entry) -> Option<String> {
         return (store && e.kind == Kind::Ssh && !e.ssh.proxy_command.is_empty())
             .then(|| proxy_command().to_owned());
     }
-    Some(match e.kind {
-        Kind::Mosh => tr!(
-            "\u{201c}{name}\u{201d} uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works.",
-            name = e.name.as_str()
-        ),
-        Kind::Local
-        | Kind::Ssh
-        | Kind::Serial
-        | Kind::Telnet
-        | Kind::Rdp
-        | Kind::Vnc
-        | Kind::Web
-        | Kind::Ftp
-        | Kind::S3 => tr!(
-            "\u{201c}{name}\u{201d} is a terminal on this Mac, and the App Store edition doesn't have that.",
-            name = e.name.as_str()
-        ),
-    })
+    Some(tr!(
+        "\u{201c}{name}\u{201d} is a terminal on this Mac, and the App Store edition doesn't have that.",
+        name = e.name.as_str()
+    ))
 }
 
 pub(crate) fn proxy_command() -> &'static str {
@@ -371,12 +357,16 @@ mod tests {
         assert!(refusal(true, &e).unwrap().contains("ProxyCommand"));
         assert_eq!(refusal(false, &e), None);
         e.ssh.proxy_command.clear();
-        for (k, word) in [(Kind::Mosh, "Mosh"), (Kind::Local, "terminal on this Mac")] {
-            e.kind = k;
-            assert_eq!(refusal(false, &e), None);
-            let said = refusal(true, &e).unwrap();
-            assert!(said.contains(word) && said.contains("box"), "{said}");
-        }
+        // PROTO-112: with the built-in client.
+        e.kind = Kind::Mosh;
+        assert_eq!(refusal(true, &e), None);
+        e.kind = Kind::Local;
+        assert_eq!(refusal(false, &e), None);
+        let said = refusal(true, &e).unwrap();
+        assert!(
+            said.contains("terminal on this Mac") && said.contains("box"),
+            "{said}"
+        );
         assert!(left_out(true, true).is_some());
         assert!(left_out(true, false).is_none() && left_out(false, true).is_none());
     }
@@ -403,8 +393,6 @@ mod tests {
         let mut e = myxterm_sessions::entry("n", "192.0.2.1", None, None);
         e.kind = Kind::Local;
         let local = refusal(true, &e).unwrap();
-        e.kind = Kind::Mosh;
-        let mosh = refusal(true, &e).unwrap();
         for text in [
             about(),
             proxy_command(),
@@ -417,7 +405,8 @@ mod tests {
             moving(),
             &see_more(String::new()),
             &local,
-            &mosh,
+            crate::mosh_tab::not_direct(),
+            crate::mosh_tab::no_log(),
         ] {
             let t = text.to_lowercase();
             for w in [

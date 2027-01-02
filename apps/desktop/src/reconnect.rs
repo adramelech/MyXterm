@@ -419,6 +419,11 @@ pub enum Relaunch {
         via: Option<Box<crate::telnet_via::Through>>,
     },
     Serial(Box<Entry>),
+    /// Built-in Mosh client (PROTO-112): a new sign-in and a new server on the host.
+    Mosh {
+        label: String,
+        run: Box<crate::mosh_tab::BuiltIn>,
+    },
     /// Built-in SSH engine: a new connection and a new broker. Only the destination is carried over (the target has
     /// no secret fields); the sign-in runs again in the pane.
     Engine {
@@ -443,6 +448,10 @@ impl Relaunch {
                 port: myxterm_serial::preferred_path(e.serial.port.trim()),
                 settings: e.serial.summary(),
                 break_len: crate::backends::break_duration(&e.serial),
+            },
+            Relaunch::Mosh { label, run } => Identity::Mosh {
+                label: label.clone(),
+                run: crate::mosh_tab::MoshRun::BuiltIn(run.clone()),
             },
             Relaunch::Engine { target } => Identity::Ssh(target.clone()),
         }
@@ -476,6 +485,20 @@ pub fn plan(
             }
         }
     };
+    let mosh = |identity: Identity| match identity {
+        Identity::Mosh {
+            label,
+            run: crate::mosh_tab::MoshRun::BuiltIn(run),
+        } => Relaunch::Mosh { label, run },
+        Identity::Mosh {
+            run: crate::mosh_tab::MoshRun::System(ref cmd),
+            ..
+        } => Relaunch::Pty {
+            cmd: cmd.clone(),
+            identity,
+        },
+        _ => unreachable!("only for Mosh"),
+    };
     let relaunch = match (current, entry) {
         (Identity::Local { .. }, Some(e)) if e.kind == Kind::Local => {
             let (cmd, shell, _) = crate::shells::session_command(e);
@@ -493,20 +516,13 @@ pub fn plan(
         (Identity::Ssh(t), None) if t.files.is_some() => ssh(t.for_files()),
         (Identity::Ssh(t), None) => ssh(t.clone()),
         (Identity::Mosh { .. }, Some(e)) if e.kind == Kind::Mosh => {
-            let (cmd, label) = crate::connect::mosh_session(e)?;
-            Relaunch::Pty {
-                cmd: cmd.clone(),
-                identity: Identity::Mosh { label, launch: cmd },
-            }
+            mosh(crate::mosh_tab::identity(e)?)
         }
         // By now another pod may have the name; only the list asks for its UID.
         (Identity::Pod { .. }, _) => {
             return Err(tr!("open it again from the list of pods").into());
         }
-        (Identity::Mosh { launch, .. }, None) => Relaunch::Pty {
-            cmd: launch.clone(),
-            identity: current.clone(),
-        },
+        (Identity::Mosh { .. }, None) => mosh(current.clone()),
         (Identity::Telnet { .. }, Some(e)) if e.kind == Kind::Telnet => Relaunch::Telnet {
             host: e.host.trim().to_string(),
             port: e.port.unwrap_or(myxterm_sessions::TELNET_PORT),
@@ -583,6 +599,10 @@ pub fn launch(
             (launch, Identity::Ssh(target), None)
         }
         Relaunch::Pty { cmd, identity } => (Launch::Pty(cmd), identity, None),
+        Relaunch::Mosh { run, .. } => {
+            let (identity, start) = crate::mosh_tab::prepare(&run, entry, sessions, prod, size)?;
+            (Launch::Mosh(Box::new(start)), identity, None)
+        }
         Relaunch::Telnet {
             host,
             port,

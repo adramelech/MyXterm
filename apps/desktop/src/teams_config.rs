@@ -73,8 +73,8 @@ fn names(e: &Entry) -> Vec<String> {
     let mut out = Vec::new();
     let reads = match e.kind {
         Kind::Ssh => e.ssh.engine() == Engine::System,
-        // The App Store edition has no Mosh and starts no ssh.
-        Kind::Mosh => !crate::edition::STORE,
+        // The built-in client reads no config.
+        Kind::Mosh => crate::mosh_tab::client(e) == myxterm_sessions::MoshClient::System,
         Kind::Telnet
         | Kind::Rdp
         | Kind::Vnc

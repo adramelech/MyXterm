@@ -27,6 +27,8 @@ pub(super) struct PendingImport {
     pub offer: Option<Arc<Offer>>,
     /// The file wasn't Unicode (issue #431): it can be read again with another code page.
     pub legacy: Option<Legacy>,
+    /// SSH keys that "SSH keys from Xshell" can offer after the sessions are saved (SESS-133).
+    pub keys: Option<super::xshell_keys::Offer>,
 }
 
 /// A MobaXterm file in a Windows code page, as read from disk, and the one its names are read with now.
@@ -228,6 +230,7 @@ impl PendingImport {
             known: 0,
             offer,
             legacy: page.map(|page| Legacy { bytes, page, from }),
+            keys: None,
         }
     }
 
@@ -424,6 +427,9 @@ pub(super) fn summary_lines(
             other = "{n} log settings pointed outside the app's log folder: reset to it."
         ));
     }
+    if let Some(keys) = &p.keys {
+        lines.push(keys.summary());
+    }
     lines.push(if p.offer.is_some() {
         tr!("Saved passwords: MyXterm asks about them in the next step.").to_string()
     } else if p.passwords > 0 {
@@ -577,8 +583,10 @@ fn parse_import(source: ImportSource, path: &std::path::Path) -> Result<PendingI
         }
     };
     let p = result.map_err(failed)?;
+    let keys = super::xshell_keys::Offer::new(&p.entries, p.stored_keys, p.key_passphrases, path);
     Ok(PendingImport {
         source,
+        keys,
         entries: p.entries,
         skipped: p.skipped,
         unsupported: p.unsupported_fields,
@@ -587,6 +595,38 @@ fn parse_import(source: ImportSource, path: &std::path::Path) -> Result<PendingI
         offer: None,
         legacy: None,
     })
+}
+
+/// None of `secrets` is in a file of the profile, the demo's store included, nor below the folders `more`.
+#[cfg(test)]
+pub(super) fn never_on_disk(secrets: &[&str], more: Vec<std::path::PathBuf>) {
+    let mut dirs = more;
+    let demo = std::env::temp_dir().join(format!("myxterm-demo-{}", std::process::id()));
+    dirs.push(demo.clone());
+    dirs.extend(myxterm_sessions::data_dir());
+    let (mut files, mut stores) = (0, 0);
+    while let Some(d) = dirs.pop() {
+        for f in std::fs::read_dir(d).into_iter().flatten().flatten() {
+            if f.path().is_dir() {
+                dirs.push(f.path());
+            } else if let Ok(b) = std::fs::read(f.path()) {
+                files += 1;
+                stores += usize::from(f.path().starts_with(&demo));
+                let text = String::from_utf8_lossy(&b);
+                let found = secrets.iter().any(|s| text.contains(s));
+                assert!(!found, "{:?}", f.path());
+            }
+        }
+    }
+    assert!(
+        files > 0 && stores > 0,
+        "{files} files, {stores} in the demo's folder"
+    );
+}
+
+#[cfg(test)]
+pub(super) fn parse_for_test(source: ImportSource, path: &std::path::Path) -> PendingImport {
+    parse_import(source, path).unwrap_or_else(|e| panic!("{e}"))
 }
 
 /// Writes a file the user picked a place for: a new one beside it first, then its name.
@@ -748,7 +788,12 @@ impl Workspace {
 
     /// Shows what the import would save, with Import / Cancel (Cancel has the keyboard). Nothing new to save: says
     /// so and asks nothing.
-    fn ask_import(&mut self, mut p: PendingImport, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn ask_import(
+        &mut self,
+        mut p: PendingImport,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(store) = self.store.as_ref() else {
             self.banner = Some(tr!("Saved sessions are unavailable.").into());
             cx.notify();
@@ -758,6 +803,7 @@ impl Workspace {
         if matches!(p.source, ImportSource::Csv) {
             p.known += myxterm_sessions::csv::drop_known(&mut p.entries, store.entries());
         }
+        (p.keys.iter_mut()).for_each(|keys| keys.saved_before(store));
         let mut preview = store.import_preview(&p.entries);
         leave_out_forwards(&mut p.entries, &mut preview);
         let n = preview.counts.added;
@@ -781,6 +827,10 @@ impl Workspace {
                 None => m,
             };
             let offered = self.offer_moba_passwords(p.offer.as_ref(), cx);
+            let m = match self.offer_xshell_keys(p.keys, cx) {
+                Some(why_not) => crate::lang::sentences(&m, &why_not),
+                None => m,
+            };
             self.info = Some(if offered {
                 m
             } else if p.passwords > 0 {
@@ -857,11 +907,14 @@ impl Workspace {
             known,
             offer,
             legacy: _,
+            keys,
         } = p;
+        let mut no_keys = None;
         let (skipped, unsupported) = (skipped.len(), unsupported.len());
         let (message, warning) = match self.store.as_mut().map(|s| s.import(entries)) {
             Some(Ok((added, dup))) => {
                 let offered = self.offer_moba_passwords(offer.as_ref(), cx);
+                no_keys = self.offer_xshell_keys(keys, cx);
                 if !offered {
                     self.in_main(cx, move |ws, window, cx| {
                         ws.offer_mouse_habits(source, window, cx)
@@ -919,7 +972,10 @@ impl Workspace {
         if warning {
             self.banner = Some(message);
         } else {
-            self.info = Some(message);
+            self.info = Some(match no_keys {
+                Some(why) => crate::lang::sentences(&message, &why),
+                None => message,
+            });
         }
         cx.notify();
     }
@@ -1115,6 +1171,7 @@ mod tests {
             known: 0,
             offer: None,
             legacy: None,
+            keys: None,
         };
         let preview = myxterm_sessions::ImportPreview {
             counts: myxterm_sessions::Imported {
@@ -2011,26 +2068,6 @@ mod password_ui_tests {
             "nothing left to offer"
         );
 
-        // Neither secret in any file of the profile.
-        let mut dirs =
-            vec![std::env::temp_dir().join(format!("myxterm-demo-{}", std::process::id()))];
-        dirs.extend(myxterm_sessions::data_dir());
-        let mut files = 0;
-        while let Some(d) = dirs.pop() {
-            for f in std::fs::read_dir(d).into_iter().flatten().flatten() {
-                if f.path().is_dir() {
-                    dirs.push(f.path());
-                } else if let Ok(b) = std::fs::read(f.path()) {
-                    files += 1;
-                    let text = String::from_utf8_lossy(&b);
-                    assert!(
-                        !text.contains(PLAIN) && !text.contains(MASTER),
-                        "{:?}",
-                        f.path()
-                    );
-                }
-            }
-        }
-        assert!(files > 0);
+        never_on_disk(&[PLAIN, MASTER], Vec::new());
     }
 }

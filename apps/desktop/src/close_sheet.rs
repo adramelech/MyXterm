@@ -97,6 +97,17 @@ pub(crate) struct Original {
     pub tail: String,
 }
 
+/// More sentences after the list.
+pub(crate) fn with_more(mut s: Sheet, more: Vec<String>) -> Sheet {
+    for m in more {
+        s.tail = match s.tail.is_empty() {
+            true => m,
+            false => sentences(&s.tail, &m),
+        };
+    }
+    s
+}
+
 /// Builds a sheet for the screen: with its English original when a draft translation is in it (review M7).
 pub(crate) fn shown(build: impl FnMut() -> Sheet) -> Sheet {
     let m = myxterm_l10n::modal(build);

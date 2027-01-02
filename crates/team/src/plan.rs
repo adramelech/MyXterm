@@ -319,6 +319,9 @@ fn powers(from: &Entry, to: &mut Entry) {
     b.legacy = a.legacy;
     b.forwards.clone_from(&a.forwards);
     b.env.clone_from(&a.env);
+    // The path names a program that runs there; the ports are those of the host before.
+    to.mosh.server.clone_from(&from.mosh.server);
+    to.mosh.ports.clone_from(&from.mosh.ports);
     let (a, b) = (&from.desktop, &mut to.desktop);
     if let Some(g) = &mut b.gateway {
         let was = a.gateway.as_ref();

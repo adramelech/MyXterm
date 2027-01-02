@@ -36,6 +36,9 @@ use smallvec::SmallVec;
 
 /// How long quitting waits for session logs to reach the disk (F-SEC-3).
 const LOG_FLUSH_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(2);
+/// How long quitting waits for hosts to confirm the end of their Mosh shells (PROTO-112). One that answers needs one
+/// round trip.
+const MOSH_END_AT_QUIT: std::time::Duration = std::time::Duration::from_millis(500);
 /// How long quitting waits for S3 servers that don't answer. One that does needs a request or two.
 const S3_CLOSE_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(5);
 /// How long quitting waits for the programs in guests' shells before it kills them (SRV-105). Without a guest it doesn't.
@@ -257,6 +260,8 @@ mod who_view;
 mod workspace_auto;
 #[path = "workspaces_view.rs"]
 mod workspaces_view;
+#[path = "xshell_keys.rs"]
+mod xshell_keys;
 
 /// The restart sheet's Cancel kind (for the contrast / opacity test in `updates.rs`).
 #[cfg(test)]
@@ -2813,14 +2818,11 @@ impl Workspace {
                 return;
             }
             Kind::Mosh => {
-                match connect::mosh_session(entry) {
-                    Ok((cmd, label)) => self.open_terminal(
-                        cmd.clone(),
-                        Identity::Mosh { label, launch: cmd },
-                        Some(entry.id.clone()),
-                        window,
-                        cx,
-                    ),
+                let opened = crate::mosh_tab::identity(entry).and_then(|identity| {
+                    self.open_mosh(identity, Some(entry.id.clone()), window, cx)
+                });
+                match opened {
+                    Ok(()) => {}
                     Err(m) => {
                         self.banner = Some(tr!(
                             "Can't open \"{name}\": {why}",
@@ -3815,6 +3817,72 @@ impl Workspace {
         }
     }
 
+    /// A new Mosh pane (PROTO-002, PROTO-112).
+    fn mosh_pane(
+        &mut self,
+        identity: Identity,
+        session: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> std::io::Result<Pane> {
+        use crate::mosh_tab::MoshRun;
+        let run = match &identity {
+            Identity::Mosh {
+                run: MoshRun::BuiltIn(run),
+                ..
+            } => run.clone(),
+            Identity::Mosh {
+                run: MoshRun::System(cmd),
+                ..
+            } => {
+                let cmd = cmd.clone();
+                return self.new_pane(cmd, identity, session, window, cx);
+            }
+            _ => return Err(std::io::Error::other("not a Mosh tab")), // l10n: not-ui can't happen
+        };
+        let entry = session
+            .as_deref()
+            .and_then(|id| self.entry_by_id(id))
+            .cloned();
+        let prod = entry
+            .as_ref()
+            .and_then(|e| e.environment.as_deref())
+            .is_some_and(myxterm_sessions::is_prod_env);
+        let signs = entry.as_ref();
+        let signs = signs.map(|e| crate::place::signs_on(e, myxterm_sessions::Engine::Builtin));
+        if signs.is_some_and(|s| s.credential.is_some()) {
+            // For "used by N sessions" when the card offers to update a refused saved password.
+            self.credential_usage();
+        }
+        let (identity, start) =
+            crate::mosh_tab::prepare(&run, entry.as_ref(), &[], prod, (100, 30))
+                .map_err(std::io::Error::other)?;
+        let view = TerminalView::open_mosh(identity, start, cx)?;
+        Ok(self.wire_pane(view, session, window, cx))
+    }
+
+    /// [`Self::mosh_pane`] in a tab of its own.
+    fn open_mosh(
+        &mut self,
+        identity: Identity,
+        session: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
+        let pane = self.mosh_pane(identity, session, window, cx).map_err(|e| {
+            match myxterm_terminal::fd_limit::is_exhausted(&e) {
+                true => platform::start_failed_message(&e, self.open_terminals()),
+                false => e.to_string(),
+            }
+        })?;
+        let i = self.push_tab(
+            self.strip_in(window),
+            Tab::Terminal(TermTab::single(pane, cx)),
+        );
+        self.activate(i, window, cx);
+        Ok(())
+    }
+
     /// Terminal panes open in this window (every split pane holds its own session), for the out-of-descriptors
     /// banner (BUG-045).
     fn open_terminals(&self) -> usize {
@@ -4672,10 +4740,7 @@ impl Workspace {
                 self.new_pane(cmd, identity, session, window, cx)
             }
             // Another mosh session to the same host.
-            Identity::Mosh { launch, .. } => {
-                let cmd = launch.clone();
-                self.new_pane(cmd, identity, session, window, cx)
-            }
+            Identity::Mosh { .. } => self.mosh_pane(identity, session, window, cx),
             // By now another pod may have the name; only the list asks for its UID.
             Identity::Pod { .. } => Err(std::io::Error::other(tr!(
                 "a pod is opened from the list of pods"
@@ -4800,7 +4865,13 @@ impl Workspace {
                 ))
             }
             Identity::Local { .. } => self.local_pane_command(session.as_deref()),
-            Identity::Mosh { launch, .. } => launch.clone(),
+            Identity::Mosh { .. } => {
+                if let Err(e) = self.open_mosh(identity, session, window, cx) {
+                    self.banner = Some(e);
+                    cx.notify();
+                }
+                return;
+            }
             Identity::Pod { .. } => {
                 self.banner = Some(tr!("Open the pod again from the list of pods.").to_owned());
                 cx.notify();
@@ -5005,9 +5076,11 @@ impl Workspace {
         } else {
             self.files_left_by(tabs, cx)
         };
+        let stay = self.mosh_left_behind(tabs, cx);
         if self.pending_quit {
             let sheet = crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
-            return crate::close_sheet::with_leftovers(sheet, names, left);
+            let sheet = crate::close_sheet::with_leftovers(sheet, names, left);
+            return crate::close_sheet::with_more(sheet, stay);
         }
         let pane = self.pending_pane.as_ref();
         let tab = pane.and_then(|v| self.tab_of_view(v)).map(|i| vec![i]);
@@ -5020,7 +5093,34 @@ impl Workspace {
         };
         let sheet = crate::close_sheet::sheet_with_work(&scope, &live, runs, &work);
         let sheet = crate::close_sheet::with_files_work(sheet, files);
-        crate::close_sheet::with_leftovers(sheet, names, left)
+        let sheet = crate::close_sheet::with_leftovers(sheet, names, left);
+        crate::close_sheet::with_more(sheet, stay)
+    }
+
+    /// PROTO-112: what the close leaves running on hosts that don't answer, one sentence for each.
+    fn mosh_left_behind(&self, tabs: &[usize], cx: &App) -> Vec<String> {
+        let all: Vec<usize> = (0..self.tabs.len()).collect();
+        let one = self.pending_pane.as_ref();
+        let tabs = if one.is_some() || self.pending_quit {
+            &all
+        } else {
+            tabs
+        };
+        let mut out: Vec<String> = tabs
+            .iter()
+            .filter_map(|&i| match self.tabs.get(i) {
+                Some(Tab::Terminal(t)) => Some(t.panes.iter()),
+                _ => None,
+            })
+            .flatten()
+            .filter(|p| one.is_none_or(|v| *v == p.view))
+            .filter_map(|p| p.view.read(cx).mosh_left_behind())
+            .collect();
+        out.sort();
+        out.dedup();
+        // One sheet, whatever closes.
+        out.truncate(3);
+        out
     }
 
     /// "Close anyway?" for tabs that still hold live sessions. PROD: no keyboard default, a click is required.
@@ -12221,6 +12321,8 @@ impl Workspace {
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         // TERM-101: the key belongs to the other programs again.
         self.drop_release();
+        // The shells of the built-in Mosh client end with it, where their host answers (PROTO-112).
+        myxterm_moshterm::end_all(MOSH_END_AT_QUIT);
         self.tray_release();
         // A kubectl or tailscale that is being asked, with what it started.
         myxterm_local_tool::end_all();
@@ -12413,6 +12515,7 @@ impl Workspace {
             }
         }
         w.transfers += (self.nettools_page()).map_or(0, |v| v.read(cx).handing_out(cx));
+        w.operations += usize::from(self.copies_xshell_keys(cx));
         // MCP-001 step 3e: quitting cancels every agent request still open; the guard says so.
         #[cfg(feature = "agents")]
         if let Some(h) = self.agents.host.as_ref() {
@@ -21996,7 +22099,7 @@ mod multi_input_ui_tests {
         assert_eq!(name(&e, &ssh("192.0.2.8")), None);
         let mosh = |label: &str| Identity::Mosh {
             label: label.into(),
-            launch: Command::default(),
+            run: crate::mosh_tab::MoshRun::System(Command::default()),
         };
         assert!(name(&e, &mosh("ops@192.0.2.7:2222")).is_some());
         assert!(name(&e, &mosh("ops@192.0.2.77")).is_none());

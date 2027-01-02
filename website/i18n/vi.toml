@@ -7923,11 +7923,11 @@ fact = true
 src = '''<strong>Unix tools on Windows, without WSL</strong> <span class="st st-in_progress">in progress</span> <span class="id">TOOL-105</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm'''
 tgt = '''<strong>Công cụ Unix trên Windows, không cần WSL</strong> <span class="st st-in_progress">đang thực hiện</span> <span class="id">TOOL-105</span>: shell cục bộ có grep, sed, awk, ssh-keygen và nhiều công cụ khác, đi kèm MyXterm'''
 
-[segments.6b6ab813a59c]
+[segments.b9d6cd90fc11]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Mosh without installing anything</strong> <span class="st st-planned">planned</span> <span class="id">PROTO-112</span>: Mosh sessions with nothing else to install, on Windows too'''
-tgt = '''<strong>Mosh không cần cài gì</strong> <span class="st st-planned">đã lên kế hoạch</span> <span class="id">PROTO-112</span>: phiên Mosh không cần cài thêm gì, cả trên Windows'''
+src = '''<strong>Mosh without installing anything</strong> <span class="st st-partial">partial</span> <span class="id">PROTO-112</span>: Mosh sessions with nothing else to install, on Windows too'''
+tgt = '''<strong>Mosh không cần cài gì</strong> <span class="st st-partial">một phần</span> <span class="id">PROTO-112</span>: phiên Mosh không cần cài thêm gì, cả trên Windows'''
 
 [segments.0eea563433ed]
 pages = ["roadmap"]

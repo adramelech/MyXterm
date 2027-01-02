@@ -10,7 +10,8 @@
 //! guessed. All of them listen on this computer only, whatever `Source` and `LocalOnly` say, and the import card names
 //! them ([`crate::ImportPreview::forwards`]).
 //!
-//! `UserKey` is the key's name in Xshell's own key store, not a path. The serial values are positions in Xshell's lists
+//! `UserKey` is the key's name in Xshell's own key store, not a path: [`Import::stored_keys`]. It counts only while
+//! sign-in with a key is on: `AuthMethodList` holds method and switch as two digits, `11` is a key, switched on. The serial values are positions in Xshell's lists
 //! (`BaudRate=6`) that we haven't measured, so serial sessions are skipped instead of guessed. `Proxy` names a proxy or a
 //! jump host defined elsewhere in Xshell: reported.
 //!
@@ -131,10 +132,16 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
         let on = |k: &str| get(k) == "1";
         e.ssh.compression = on("connection:ssh|compression");
         e.ssh.x11 = on("connection:ssh|forwardx11");
-        if !get("connection:authentication|userkey").is_empty() {
-            b.unsupported(
-                "private key was not imported (Xshell keeps it in its own store: export it there and choose the file in MyXterm)",
-            );
+        let key = get("connection:authentication|userkey");
+        let methods = f.get("connection:authentication|authmethodlist");
+        if get("connection:authentication|useauthprofile") == "1" {
+            b.unsupported("sign-in by an authentication profile of Xshell: its user, key and password were not imported");
+        } else if !key.is_empty() && methods.is_none_or(|m| m.split(',').any(|m| m.trim() == "11"))
+        {
+            let passphrase = !get("connection:authentication|passphrase").is_empty();
+            b.stored_key(&e.id, key, passphrase);
+        } else if !key.is_empty() {
+            b.unsupported("private key: sign-in with a key is turned off in the session");
         }
         e.ssh.forwards = forwards(b, &f);
     }
@@ -249,7 +256,7 @@ mod tests {
         .replace("FwdReqCount=0", "FwdReqCount=1\r\nFwdReq_0_Incoming=1");
         let imp = one(&text);
         assert_eq!(imp.saved_passwords, 1);
-        assert_eq!(imp.unsupported_fields.len(), 4, "{imp:?}");
+        assert_eq!(imp.unsupported_fields.len(), 3, "{imp:?}");
         assert!(!format!("{imp:?}").contains("SECRETBLOB"));
 
         let e = &one(&xsh("TELNET", "192.0.2.8", "23", "")).entries[0];
@@ -292,6 +299,31 @@ mod tests {
         );
         assert!(e.ssh == crate::SshOptions::default());
         assert_eq!(imp.saved_passwords, 1);
+    }
+
+    #[test]
+    fn a_key_counts_only_while_sign_in_with_a_key_is_on() {
+        let keys = |more: &str| {
+            let imp = one(&xsh("SSH", "192.0.2.7", "22", more));
+            (imp.stored_keys, imp.unsupported_fields.len())
+        };
+        let ops = vec![("xshell:gw".to_string(), "ops".to_string())];
+        assert_eq!(keys("UserKey=ops\r\n"), (ops.clone(), 0));
+        let on = keys("UserKey=ops\r\nAuthMethodList=00,11,20,30\r\n");
+        assert_eq!(on, (ops, 0));
+        let off = keys("UserKey=ops\r\nAuthMethodList=01,10,20,30\r\n");
+        assert_eq!(off, (Vec::new(), 1));
+        assert_eq!(keys("UserKey=\r\n"), (Vec::new(), 0));
+        // The profile has a key of its own; the one in the file isn't used.
+        let profile = keys("UserKey=ops\r\nUseAuthProfile=1\r\n");
+        assert_eq!(profile, (Vec::new(), 1));
+        let saved = |more: &str| {
+            let imp = one(&xsh("SSH", "192.0.2.7", "22", more));
+            assert!(!format!("{imp:?}").contains("SECRETBLOB"));
+            imp.key_passphrases
+        };
+        assert_eq!(saved("UserKey=ops\r\nPassphrase=SECRETBLOB\r\n"), 1);
+        assert_eq!(saved("UserKey=ops\r\nPassphrase=\r\n"), 0);
     }
 
     /// An SSH session with these lines about forwards.

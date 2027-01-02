@@ -10,7 +10,7 @@ that is all it shows. Anything else has a word that stays even in a narrow pane:
 
 - **connecting**: the server hasn't been checked yet;
 - **new host key**: you accepted this key when this tab connected;
-- **reported**: the system's OpenSSH or mosh made the connection, and MyXterm repeats what that program was told.
+- **reported**: the system's OpenSSH or `mosh` program made the connection, and MyXterm repeats what that program was told.
 
 Point at the strip for the whole text, "host key verified" included.
 

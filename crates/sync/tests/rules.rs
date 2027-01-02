@@ -2,7 +2,7 @@
 
 mod common;
 use common::*;
-use myxterm_sessions::{Proxy, ProxyKind};
+use myxterm_sessions::{Entry, MoshClient, MoshOptions, Proxy, ProxyKind};
 use myxterm_sync::engine::{Report, Step, Trouble};
 use myxterm_sync::folder::Storage as _;
 use myxterm_sync::item::Add;
@@ -550,6 +550,11 @@ fn m8_a_route_shows_what_is_added_here_and_drops_an_open_credential() {
         e.identity_file = Some("~/.ssh/id".into());
         e.ssh.remote_command = Some("sudo -i".into());
         e.ssh.env = vec!["TOKEN=private".into()];
+        e.mosh = MoshOptions {
+            client: Some(MoshClient::BuiltIn),
+            server: Some("/opt/mosh/bin/mosh-server".into()),
+            ports: Some("61000".into()),
+        };
         e.ssh.proxy = Some(Proxy {
             kind: ProxyKind::Http,
             host: "proxy.example".into(),
@@ -603,6 +608,21 @@ fn m8_a_route_shows_what_is_added_here_and_drops_an_open_credential() {
         "the proxy's too"
     );
     assert_eq!(x.ssh.remote_command.as_deref(), Some("sudo -i"));
+    // The path and the ports were those of the other host.
+    let client = Some(MoshClient::BuiltIn);
+    let left = MoshOptions {
+        client,
+        ..MoshOptions::default()
+    };
+    assert_eq!(x.mosh, left);
+}
+
+/// A path of mosh-server alone is said, too.
+#[test]
+fn a_program_on_the_host_is_a_start_command() {
+    let mut e = Entry::default();
+    e.mosh.server = Some("/opt/mosh/bin/mosh-server".into());
+    assert_eq!(myxterm_sync::item::adds(&e), [Add::StartCommand]);
 }
 
 /// The gateway is a route: another one waits for a yes, and the password saved for the one before is dropped with it. The

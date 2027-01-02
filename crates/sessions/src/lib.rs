@@ -26,6 +26,7 @@ pub mod last;
 pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;
+pub mod mosh;
 pub mod mremoteng;
 pub mod putty;
 pub mod query;
@@ -53,6 +54,7 @@ pub use folder_sign_in::{
     folder_says,
 };
 pub use gateway::{RDP_GATEWAY_PORT, RdpGateway};
+pub use mosh::{MoshClient, MoshOptions};
 
 use folder_sign_in::SignIns;
 use serde::{Deserialize, Serialize};
@@ -84,7 +86,8 @@ pub enum Kind {
     Rdp,
     /// VNC, opened in the system viewer (SESS-111): `host`, `port` (default 5900), `desktop`.
     Vnc,
-    /// Mosh through the external `mosh` client (PROTO-002): `host`, `user`, `port` (the SSH port, default 22).
+    /// Mosh, through the external `mosh` client (PROTO-002) or MyXterm's own Mosh-compatible one (PROTO-112): `host`,
+    /// `user`, `port` (the SSH port, default 22).
     Mosh,
     /// A device web page, opened in a MyXterm tab (PROTO-008, issue #301): `web` holds the address;
     /// `host` is the address's host as the parser gives it ([`web::parse_url`]); `user` is the login name to copy.
@@ -1420,6 +1423,9 @@ pub struct Entry {
     /// changes; MyXterm always emulates xterm. Checked by [`valid_term`]; written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub term: Option<String>,
+    /// Mosh sessions (PROTO-112): `[session.mosh]`, written only when set.
+    #[serde(default, skip_serializing_if = "mosh::MoshOptions::is_default")]
+    pub mosh: mosh::MoshOptions,
     /// Place inside its folder when the user arranged that folder by hand (issue #228): sessions with a place come
     /// first in that order, the rest follow by name. Absent = by name. Cleared when the session leaves the folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]

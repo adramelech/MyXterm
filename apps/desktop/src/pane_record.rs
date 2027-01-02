@@ -52,6 +52,9 @@ impl TerminalView {
             self.record_later = Some(to);
             return Ok(());
         }
+        if self.identity.is_built_in_mosh() {
+            return Err(crate::mosh_tab::no_log().into());
+        }
         if !self.session.can_observe_output() {
             return Err(myxterm_l10n::tr!(
                 "Can't record this tab: the output of local shells can't be recorded on Windows yet."

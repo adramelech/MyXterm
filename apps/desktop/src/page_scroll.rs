@@ -60,6 +60,14 @@ pub fn offset_at(top: f32, thumb_h: f32, track: f32, max: f32) -> f32 {
     -(top / room).clamp(0.0, 1.0) * max
 }
 
+/// Page Up or Page Down for what `handle` scrolls.
+pub fn by_page(handle: &ScrollHandle, down: bool) {
+    let page = (handle.bounds().size.height - px(24.0)).max(px(24.0));
+    let at = handle.offset();
+    let y = if down { at.y - page } else { at.y + page };
+    handle.set_offset(point(at.x, y.clamp(-handle.max_offset().y, px(0.0))));
+}
+
 /// What one frame of the bar needs: the strip, the track and the thumb (window px).
 struct Frame {
     hitbox: Hitbox,

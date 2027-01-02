@@ -67,6 +67,6 @@ Otherwise the tab connects, says why, and asks you to type the password.
   it to go back to the certificate alone.
 - Certificates beside your keys and in the agent can't be switched off for one session.
 - There is no switch yet that refuses every host without a certificate.
-- Mosh sessions use the system's `ssh`, which finds the certificate beside the key; they have no "Certificate file".
+- Mosh sessions with this computer's `mosh` use the system's `ssh`, which finds the certificate beside the key; they have no "Certificate file".
 - "Run on hosts" uses the certificate chosen in the target's session, not the one of a jump host's session.
 - A path for the system OpenSSH can't contain a double quote or `${`.

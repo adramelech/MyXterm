@@ -4,7 +4,8 @@ Hosts > Import. MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm and CSV tables hav
 program choose **Other programs…** and pick its file or folder: MyXterm tells by the content which program wrote it.
 
 Nothing is saved before you have seen the summary and pressed Import. Importing the same file again adds nothing twice.
-Passwords and private keys are never read from these files; the summary says how many passwords were there. Programs,
+Passwords and private keys are never read from these files; the summary says how many passwords were there. Xshell's keys
+have a step of their own, see below. Programs,
 start commands, proxies and port forwardings of a file are not taken over; the summary names them. One exception: local and
 SOCKS port forwardings of Xshell come along. They start with their session and listen on this computer only, whatever the
 file says, and the summary names every one of them, session by session, before you press Import. One import brings at most
@@ -30,6 +31,35 @@ published format; its JSON format is for importing into Royal TS only).
 The importers were written from each program's published source code or documentation and tried with files made for
 the tests, **not with files written by the programs themselves**, except
 one from Remote Desktop Connection Manager 3.23 and sessions of Xshell 7 and 8. Termius publishes no list of its CSV columns.
+
+## SSH keys from Xshell
+
+A session of Xshell names a key in Xshell's own key folder (`SECSH\UserKeys` in its data folder), in a format that no other
+program reads. After the sessions are saved, a card lists the keys they use: the name in Xshell, the name of the copy, type,
+size, fingerprint, and whether the key has a passphrase. They are copied to `~/.ssh` as OpenSSH keys if you press the button:
+
+- Xshell's own files stay as they are, and nothing in `~/.ssh` is overwritten. A key that is there already is used as it is.
+- A key with a passphrase needs it once and keeps it. A key without one has none in `~/.ssh` either, and anyone who gets the
+  file can sign in with it, unless you type a new passphrase for the copies (at least 5 characters). The card asks before it
+  stores a key without one. Passphrases are not stored. Xshell's master password does not protect its key files.
+- Opening a key with a passphrase can take a second. **Stop** (or Esc) ends the copying after the key at work: what is copied by then
+  stays and its sessions use it, each copy exactly as the list showed it. The other keys are not touched and stay on the list.
+- A copy gets another name if its own is taken, has letters like ü or a space (`Work key` becomes `Work-key`), or starts with
+  `id`, which SSH tools use for every server (`id_rsa` becomes `xshell-id_rsa`).
+- MyXterm finds the key folder beside the sessions, but only where it is yours: not in the root of a drive, nor in or above a
+  folder that belongs to someone else or that others can write to, nor on a drive that keeps no owners (FAT, exFAT). The card
+  says where it stopped; choose the folder yourself then. On a second Windows drive that is the rule, because every user of the
+  computer can write there by default. The card warns if others may be able to change the folder you chose or a key in it.
+- Import one data folder of Xshell at a time. With several at once (versions 7 and 8) no key is offered, because each has its
+  own keys under the same names. If the sessions are saved already, delete them first, or they are there twice.
+- Only sessions without a sign-in of their own or of their folder get a key, also those that an earlier import saved. PROD
+  sessions are left as they are. Importing the same file or folder again brings the card back.
+- [Sync](SYNC.md) carries neither the keys nor which key file a session uses: on another computer, choose a key file in the
+  session.
+- A passphrase that Xshell saved with the session isn't read, nor is a sign-in by an authentication profile of Xshell. The card
+  and the summary say so.
+- Ed25519 and RSA keys work. RSA keys below 2048 bits are copied with a warning. The format was worked out from made-up keys
+  beside Xshell's own OpenSSH exports of them.
 
 ## A plain list of hosts
 
