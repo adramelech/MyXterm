@@ -1189,6 +1189,11 @@ src = "Mark and flash"
 tgt = "Marque et bordure"
 draft = "machine"
 
+[msg.075477c828b9e961]
+src = "Only the rows on screen were copied"
+tgt = "Seules les lignes à l’écran ont été copiées"
+draft = "machine"
+
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "NLA préférée"

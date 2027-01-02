@@ -801,6 +801,8 @@ impl FilesPanel {
             }),
             cx.observe(&fc, |p, _, cx| {
                 p.root_look(cx);
+                // The user's upload is over: a question that comes later is about something else.
+                p.pane.uploaded &= !p.fc.read(cx).transfers.active.is_empty();
                 cx.notify()
             }),
             // Closing the dock stops what its OS drags still download (the OS was answered "cancelled", so nothing
@@ -1608,7 +1610,11 @@ impl FilesPanel {
         match nav_key(k.key.as_str(), k.modifiers.shift) {
             NavKey::Ignored => return,
             _ if (self.nav.came_up).takes_no_key(cx.background_executor().now()) => {}
-            NavKey::Move(d) => self.card_step(d),
+            NavKey::Move(d) => {
+                self.card_step(d);
+                // In a low panel the question scrolls.
+                crate::reveal::ask(window);
+            }
             NavKey::Press => {
                 if let Some(&action) = self.nav.selected.and_then(|i| actions.get(i)) {
                     self.press(action, window, cx);
@@ -1647,6 +1653,8 @@ impl FilesPanel {
         {
             self.nav.armed = Some(action);
             self.nav.selected = card_actions(id).iter().position(|&a| a == action);
+            // Its text is longer now, and may be on another line.
+            crate::reveal::ask(window);
             return;
         }
         let refocus = self.nav.focus.is_focused(window);
@@ -3617,7 +3625,18 @@ impl FilesPanel {
                     .text_color(c(color::ON_FILL))
                     .font_weight(FontWeight::SEMIBOLD)
             })
-            .when(selected, |d| d.border_2().border_color(c(color::ACCENT)))
+            .when(selected, |d| {
+                // The card has the keyboard for its buttons: the chosen one says where it is.
+                let card = self.nav.focus.clone();
+                let place = canvas(
+                    move |b, window, _| crate::reveal::field(&card, b, window),
+                    |_, _, _, _| {},
+                );
+                d.border_2()
+                    .border_color(c(color::ACCENT))
+                    .relative()
+                    .child(place.absolute().inset_0())
+            })
             .when(!enabled, |d| d.opacity(0.4))
             .when(enabled, |d| {
                 d.cursor_pointer()
@@ -4939,10 +4958,12 @@ impl FilesPanel {
         // Above the list and as high as it is: in the list its end was cut off, in a narrow panel with some of the buttons.
         // In a low panel it scrolls.
         let folded = self.pane.folded(cx);
+        let asked = tm.conflicts.first().map_or(0, |c| c.id);
         let question = self.conflict_card(&tm, cx).filter(|_| !folded).map(|card| {
-            crate::page_scroll::block(
+            let whole = || div().w_full().min_h_0().flex().flex_col();
+            let scrolls = crate::page_scroll::block(
                 "transfers-question-bar",
-                div().w_full().min_h_0().flex().flex_col(),
+                whole(),
                 div()
                     .id("transfers-question")
                     .debug_selector(|| "transfers-question".into())
@@ -4950,7 +4971,9 @@ impl FilesPanel {
                     .overflow_y_scroll()
                     .pr(px(crate::page_scroll::ROOM))
                     .child(card),
-            )
+            );
+            // Each with a scroll position of its own: the next one is seen from its start.
+            whole().id(("question", asked as usize)).child(scrolls)
         });
         for t in &tm.active {
             let id = t.id;

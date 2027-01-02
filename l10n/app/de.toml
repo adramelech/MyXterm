@@ -1174,6 +1174,11 @@ src = "Mark and flash"
 tgt = "Markierung und Rahmen"
 draft = "machine"
 
+[msg.075477c828b9e961]
+src = "Only the rows on screen were copied"
+tgt = "Nur die Zeilen auf dem Bildschirm wurden kopiert"
+draft = "machine"
+
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "NLA bevorzugt"
@@ -2681,7 +2686,7 @@ draft = "machine"
 [msg.122f44856b8797d2]
 ctx = "setting search words"
 src = "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
-tgt = "farbe, farben, dunkel, hell, modus, darstellung, design, hoher kontrast, nacht, graphit, grau, gedämpft, weich, dark, light, theme, graphite"
+tgt = "farbe, farben, farbschema, dunkel, hell, modus, darstellung, design, hoher kontrast, nacht, graphit, grau, gedämpft, weich, dark, light, theme, graphite"
 draft = "machine"
 
 [msg.12367f123bd49785]

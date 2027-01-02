@@ -1159,6 +1159,11 @@ src = "Mark and flash"
 tgt = "标记和边框"
 draft = "machine"
 
+[msg.075477c828b9e961]
+src = "Only the rows on screen were copied"
+tgt = "只复制了屏幕上显示的行"
+draft = "machine"
+
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "首选 NLA"
