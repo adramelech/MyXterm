@@ -36,6 +36,8 @@ type Blocks = HashMap<Region, BTreeMap<usize, Weak<Block>>>;
 struct Block {
     text: SharedString,
     layout: TextLayout,
+    /// [`SelectText::of`].
+    rows: usize,
 }
 
 impl Block {
@@ -164,12 +166,58 @@ fn joined(texts: impl Iterator<Item = (Bounds<Pixels>, String)>) -> String {
     all
 }
 
+/// Set whenever something was copied without rows that belong to it: a long list draws only those on screen. The
+/// workspace says so.
+pub struct LeftOut;
+
+impl Global for LeftOut {}
+
+fn copy(text: String, left_out: bool, cx: &mut App) {
+    cx.write_to_clipboard(ClipboardItem::new_string(text));
+    if left_out {
+        cx.set_global(LeftOut);
+    }
+}
+
 impl State {
+    /// Whether rows of a long list belong to what lies between `from` and `to`, but aren't drawn.
+    fn leaves_out(&self, region: &Region, from: usize, to: usize) -> bool {
+        let mut texts = self.on_screen(region);
+        texts.retain(|(_, b)| b.rows > 0);
+        let (Some(rows), Some(to)) = (texts.first().map(|(_, b)| b.rows), row_of(to)) else {
+            return false;
+        };
+        let (from, end) = (row_of(from).unwrap_or(0), rows - 1);
+        let mut drawn = texts.iter().filter_map(|(at, _)| row_of(*at));
+        let first = drawn.next();
+        let last = drawn.next_back().or(first);
+        from <= end && (first.is_none_or(|n| from < n) || last.is_none_or(|n| to.min(end) > n))
+    }
+
+    /// The first text of `region` that is on screen. Those before it that aren't any more are forgotten, so that every
+    /// text can ask this.
+    fn first(&mut self, region: &Region) -> Option<usize> {
+        let blocks = self.blocks.get_mut(region)?;
+        while let Some(first) = blocks.first_entry() {
+            #[cfg(test)]
+            tests::LOOKED.set(tests::LOOKED.get() + 1);
+            if first.get().strong_count() > 0 {
+                return Some(*first.key());
+            }
+            first.remove();
+        }
+        None
+    }
+
     /// The texts of `region` that are on screen.
     fn on_screen(&self, region: &Region) -> Vec<(usize, Rc<Block>)> {
         let blocks = self.blocks.get(region).into_iter().flatten();
         blocks
-            .filter_map(|(at, b)| Some((*at, b.upgrade()?)))
+            .filter_map(|(at, b)| {
+                #[cfg(test)]
+                tests::LOOKED.set(tests::LOOKED.get() + 1);
+                Some((*at, b.upgrade()?))
+            })
             .collect()
     }
 
@@ -350,7 +398,8 @@ fn run_row(row: Row, window: &mut Window, cx: &mut App) {
         }
         (Row::CopyAll, Some(region)) => {
             let text = state.all_text(&region);
-            cx.write_to_clipboard(ClipboardItem::new_string(text));
+            let left_out = state.leaves_out(&region, 0, usize::MAX);
+            copy(text, left_out, cx);
         }
         (Row::CopyAll, None) => {}
     }
@@ -365,11 +414,14 @@ fn is_copy(k: &gpui::Keystroke, cx: &App) -> bool {
 /// Copies what is selected in this window. False if nothing is.
 fn copy_selection(window: &Window, cx: &mut App) -> bool {
     let id = window.window_handle().window_id();
-    let text = cx.default_global::<State>().selected_text(id);
-    if let Some(text) = &text {
-        cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
-    }
-    text.is_some()
+    let state = cx.default_global::<State>();
+    let (Some(text), Some(sel)) = (state.selected_text(id), &state.selection) else {
+        return false;
+    };
+    let (from, to) = sel.range();
+    let left_out = state.leaves_out(&sel.region, from.0, to.0);
+    copy(text, left_out, cx);
+    true
 }
 
 /// For a box of `view` that has the keyboard: Ctrl+C with nothing selected copies all its texts, Ctrl+A selects them.
@@ -516,6 +568,7 @@ pub struct SelectText {
     text: SharedString,
     styled: StyledText,
     link: bool,
+    rows: usize,
 }
 
 /// A text that can be selected and copied. `region` names the box it is in, `at` its place among the box's texts.
@@ -532,6 +585,7 @@ pub fn select_text(
         styled: StyledText::new(text.clone()),
         text,
         link: false,
+        rows: 0,
     }
 }
 
@@ -550,6 +604,14 @@ fn in_source(place: &std::panic::Location) -> usize {
     (place.line() as usize * 1_000 + place.column().min(999) as usize) * 10_000
 }
 
+/// What lies between the places of two rows of a list.
+const ROW: usize = 1_000_000_000_000;
+
+/// The row of the text at `at`. `None`: it is one of the page's own.
+fn row_of(at: usize) -> Option<usize> {
+    (at / ROW).checked_sub(1)
+}
+
 /// [`page_text`] for a row of a list, rows counted from 0: behind the page's other texts, row by row, and in a row in the
 /// order of the calls. One list per region; a text below the list takes the number of rows as its row.
 #[track_caller]
@@ -559,15 +621,16 @@ pub fn list_text(
     text: impl Into<SharedString>,
 ) -> SelectText {
     let at = in_source(std::panic::Location::caller());
-    select_text(region, (row + 1) * 1_000_000_000_000 + at, text)
+    select_text(region, (row + 1) * ROW + at, text)
 }
 
 impl SelectText {
     /// Of the texts that one [`list_text`] draws in the same row, this is number `n` (counted from 0, below 10,000).
     pub fn nth(self, n: usize) -> Self {
-        let link = self.link;
+        let (link, rows) = (self.link, self.rows);
         SelectText {
             link,
+            rows,
             ..select_text(self.region, self.at + n.min(9_999), self.text)
         }
     }
@@ -575,6 +638,13 @@ impl SelectText {
     /// The text of a link: the pointer stays the link's. Its click asks [`in_use`] first: a drag isn't a click.
     pub fn link(mut self) -> Self {
         self.link = true;
+        self
+    }
+
+    /// The list has `rows` rows and draws only those on screen (`uniform_list`): what is copied without some of them is
+    /// said to be. For one text of each row, and, if a row can be without one, for a text of the page.
+    pub fn of(mut self, rows: usize) -> Self {
+        self.rows = rows;
         self
     }
 
@@ -588,6 +658,7 @@ impl SelectText {
         let block = Block {
             text: self.text.clone(),
             layout: self.styled.layout().clone(),
+            rows: self.rows,
         };
         let start = if self.at == from.0 { from.1 } else { 0 };
         let end = if self.at == to.0 {
@@ -700,10 +771,12 @@ impl SelectText {
         let r = region.clone();
         window.on_mouse_event(move |ev: &MouseMoveEvent, phase, window, cx| {
             let state = cx.default_global::<State>();
-            let first = || state.on_screen(&r).first().is_some_and(|(n, _)| *n == at);
             let mine = |s: &Selection| s.dragging && s.region == r;
             // One of the region's texts does it for all.
-            if !phase.capture() || !state.selection.as_ref().is_some_and(mine) || !first() {
+            if !phase.capture()
+                || !state.selection.as_ref().is_some_and(mine)
+                || state.first(&r) != Some(at)
+            {
                 return;
             }
             let to = state.place_at(&r, ev.position);
@@ -716,7 +789,7 @@ impl SelectText {
                 }
             }
         });
-        window.on_mouse_event(move |ev: &MouseUpEvent, phase, _, cx| {
+        window.on_mouse_event(move |ev: &MouseUpEvent, phase, window, cx| {
             let state = cx.default_global::<State>();
             if phase.capture()
                 && let Some(s) = state.selection.as_mut()
@@ -725,12 +798,12 @@ impl SelectText {
                 s.dragging = false;
                 if s.is_empty() {
                     state.selection = None;
-                } else if s.from.0 == at
-                    && ev.button == MouseButton::Left
+                } else if ev.button == MouseButton::Left
                     && crate::terminal_view::copy_on_select()
-                    && let Some(text) = state.selected_text(region.0)
+                    // Not the one where it began: that can have been scrolled out of sight.
+                    && state.first(&region) == Some(at)
                 {
-                    cx.write_to_clipboard(ClipboardItem::new_string(text));
+                    copy_selection(window, cx);
                 }
             }
         });
@@ -806,6 +879,7 @@ impl Element for SelectText {
         let block = Rc::new(Block {
             text: self.text.clone(),
             layout: self.styled.layout().clone(),
+            rows: self.rows,
         });
         let all = &mut cx.default_global::<State>().blocks;
         all.retain(|_, b| b.values().any(|b| b.strong_count() > 0));
@@ -850,6 +924,31 @@ pub(crate) fn select_for_test(what: &str, window: &Window, cx: &mut App) {
 pub(crate) mod testing {
     use super::*;
     use gpui::{Modifiers, VisualTestContext};
+
+    /// "Copy all" for the box of the text `what`, which is on screen. How many lines are in the clipboard then, and whether
+    /// rows were left out.
+    pub(crate) fn copy_all(what: &str, cx: &mut VisualTestContext) -> (usize, bool) {
+        cx.run_until_parked();
+        let said = Rc::new(std::cell::Cell::new(false));
+        let says = said.clone();
+        let _watch = cx.update(|_, cx| cx.observe_global::<LeftOut>(move |_| says.set(true)));
+        cx.update(|window, cx| {
+            let state = cx.default_global::<State>();
+            let mut all = state.blocks.iter();
+            let has = |b: &Weak<Block>| b.upgrade().is_some_and(|b| b.text == what);
+            let region = all.find(|(_, texts)| texts.values().any(has));
+            state.menu = Some(Menu {
+                region: region.expect(what).0.clone(),
+                at: Point::default(),
+                row: 0,
+            });
+            run_row(Row::CopyAll, window, cx);
+        });
+        cx.run_until_parked();
+        let item = cx.read_from_clipboard();
+        let text = item.and_then(|i| i.text()).unwrap_or_default();
+        (text.lines().count(), said.get())
+    }
 
     /// Marks all of the text `what`, which is on screen, with the mouse and copies it with the keys. What is in the
     /// clipboard then.
@@ -926,6 +1025,11 @@ mod tests {
         };
         let all = [&[page_text("r", "title").at], &row(0)[..], &row(1)[..]].concat();
         assert!(all.is_sorted_by(|a, b| a < b), "{all:?}");
+    }
+
+    thread_local! {
+        /// How many texts were looked at.
+        pub(super) static LOOKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     }
 
     struct Box {
@@ -1208,6 +1312,101 @@ mod tests {
             cx.simulate_keystrokes(COPY);
             assert_eq!(clipboard(cx), text);
         }
+    }
+
+    /// 400 rows, as Local ports can have: the mouse moves during a drag, and every text is looked at a few times, not as
+    /// often as there are texts.
+    #[gpui::test]
+    fn a_drag_over_many_texts_looks_at_each_a_few_times(cx: &mut TestAppContext) {
+        const ROWS: usize = 400;
+        let (view, cx) = open(cx);
+        view.update(cx, |v, cx| {
+            v.texts = vec!["tcp 127.0.0.1:631 cupsd"; ROWS];
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let (from, to) = (edge(0, false, cx), edge(2, true, cx));
+        let none = Modifiers::none();
+        cx.simulate_mouse_move(from, None, none);
+        cx.simulate_mouse_down(from, MouseButton::Left, none);
+        LOOKED.set(0);
+        cx.simulate_mouse_move(to, MouseButton::Left, none);
+        let looked = LOOKED.get();
+        assert!((ROWS..4 * ROWS).contains(&looked), "{looked}");
+        cx.simulate_mouse_up(to, MouseButton::Left, none);
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx).lines().count(), 3);
+    }
+
+    /// A list of 100 rows draws the five on screen. What is copied without rows that belong to it is said to be, also with
+    /// "Copy on select" and when the row where the selection began is out of sight.
+    #[gpui::test]
+    fn rows_that_are_not_drawn_are_not_left_out_silently(cx: &mut TestAppContext) {
+        struct Long(gpui::UniformListScrollHandle);
+        impl Render for Long {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let rows = gpui::uniform_list("rows", 100, |range, _, _| {
+                    let row = |i| list_text("long", i, format!("row {i}")).of(100);
+                    range
+                        .map(|i| div().h(px(20.0)).child(row(i)))
+                        .collect::<Vec<_>>()
+                });
+                let title = div().h(px(20.0)).child(page_text("long", "title"));
+                let rows = rows.h(px(100.0)).track_scroll(&self.0);
+                div().w(px(300.0)).child(title).child(rows)
+            }
+        }
+        cx.update(init);
+        let scroll = gpui::UniformListScrollHandle::new();
+        let (view, cx) = cx.add_window_view(|_, _| Long(scroll.clone()));
+        cx.run_until_parked();
+        let said = Rc::new(std::cell::Cell::new(0));
+        let says = said.clone();
+        let _watch =
+            cx.update(|_, cx| cx.observe_global::<LeftOut>(move |_| says.set(says.get() + 1)));
+        let none = Modifiers::none();
+        // From line `a` to line `b` on screen, the title is line 0; meanwhile the list scrolls to row `to`.
+        let mark = |a: usize, b: usize, to: usize, cx: &mut VisualTestContext| {
+            let at = |line: usize, x: f32| point(px(x), px(20.0 * line as f32 + 10.0));
+            scroll.scroll_to_item(0, gpui::ScrollStrategy::Top);
+            view.update(cx, |_, cx| cx.notify());
+            cx.run_until_parked();
+            cx.simulate_mouse_move(at(a, 0.5), None, none);
+            cx.simulate_mouse_down(at(a, 0.5), MouseButton::Left, none);
+            cx.simulate_mouse_move(at(a + 1, 200.0), MouseButton::Left, none);
+            scroll.scroll_to_item(to, gpui::ScrollStrategy::Top);
+            view.update(cx, |_, cx| cx.notify());
+            cx.run_until_parked();
+            cx.simulate_mouse_move(at(b, 200.0), MouseButton::Left, none);
+            cx.simulate_mouse_up(at(b, 200.0), MouseButton::Left, none);
+            cx.run_until_parked();
+        };
+        let copied = |cx: &mut VisualTestContext| {
+            cx.simulate_keystrokes(COPY);
+            cx.update(|_, cx| key_up(cx));
+            cx.run_until_parked();
+            (clipboard(cx), said.replace(0))
+        };
+        mark(0, 3, 0, cx);
+        assert_eq!(
+            copied(cx),
+            ("title\nrow 0\nrow 1\nrow 2".into(), 0),
+            "all of it"
+        );
+        // It began in row 1, which is out of sight at the end.
+        mark(2, 2, 50, cx);
+        assert_eq!(copied(cx), ("row 50\nrow 51".into(), 1));
+        // Between the title and the first row that is drawn are fifty.
+        mark(0, 1, 50, cx);
+        assert_eq!(copied(cx), ("title\nrow 50".into(), 1));
+        assert!(testing::copy_all("title", cx).1);
+        said.set(0);
+        // With "Copy on select".
+        crate::terminal_view::set_copy_on_select(true);
+        cx.write_to_clipboard(ClipboardItem::new_string("before".into()));
+        mark(1, 2, 10, cx);
+        assert_eq!((clipboard(cx), said.get()), ("row 10\nrow 11".into(), 1));
+        crate::terminal_view::set_copy_on_select(false);
     }
 
     /// A text that is cut short with an ellipsis is copied whole.
