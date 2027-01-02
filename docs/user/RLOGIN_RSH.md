@@ -35,7 +35,8 @@ an rsh session is an rlogin session until you type the command there.
 
 Most servers accept rlogin and rsh only from a port below 1024 of your computer.
 
-- **macOS and Windows** let every program use one. MyXterm tries that first.
+- **macOS and Windows** let every program use one. MyXterm tries that first. So a server that trusts your computer trusts
+  everybody who has an account on it.
 - **Linux** normally keeps them for root. An administrator can allow them with
   `sysctl net.ipv4.ip_unprivileged_port_start=512` (for all programs) or
   `setcap cap_net_bind_service=+ep /path/to/myxterm` (for MyXterm; again after each update). Don't run MyXterm as root for
@@ -55,8 +56,9 @@ in: [Telnet through an SSH server](TELNET_THROUGH_SSH.md).
 ## What is different from other terminals
 
 - **rsh** gets no input, and Ctrl+C doesn't reach the command. After you close the tab it may still be running on the server.
-  rsh doesn't tell whether the command worked.
-- **Send the window size** (rlogin): normally MyXterm waits until the server asks, as the protocol says. If the window is
+  rsh doesn't tell whether the command worked. **Run the command again** in the line below an ended tab does exactly that.
+- **Send the window size** (rlogin): normally MyXterm waits until the server asks, as the protocol says (on Windows
+  it sends it at the start, until somebody has tried it there). If the window is
   wrong with an old server, try **At the start**; if odd characters appear at the prompt, try **Never**.
 - rlogin has a flaw: two bytes FF followed by "ss" mean a window size. If you type or paste exactly that, MyXterm leaves out
   one "s" and says so.

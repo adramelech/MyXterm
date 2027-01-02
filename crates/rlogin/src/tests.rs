@@ -171,6 +171,54 @@ fn urgent_bytes_cost_nothing() {
     drop(h.join());
 }
 
+/// Review RLOGIN_WINSHELLS_CODE_R1 M1: a server that sends only urgent bytes held the tab's thread and socket for ever.
+#[test]
+fn urgent_bytes_alone_are_no_answer() {
+    let (stop, stopped) = mpsc::channel::<()>();
+    let (cfg, h) = server(move |mut s| {
+        take(&mut s, HELLO.len());
+        // Each one before the wait for the last is over. Only the client's end ends it, or the test's.
+        while stopped.recv_timeout(Duration::from_millis(50))
+            == Err(mpsc::RecvTimeoutError::Timeout)
+        {
+            let _ = socket2::SockRef::from(&s).send_out_of_band(&[0x02]);
+        }
+    });
+    let hello = protocol::login_greeting(&cfg.local_user, &cfg.user, "vt100").expect("greeting");
+    let sock = TcpStream::connect((cfg.host.as_str(), cfg.port)).expect("connect");
+    let line = socket(sock).expect("socket");
+    let size = Some((Size::Asked, (80, 24)));
+    let made =
+        soon(move || start(line, &hello, false, size, Duration::from_millis(600)).map(|_| ()));
+    drop(stop);
+    assert!(matches!(made, Err(Error::NoAnswer)), "{made:?}");
+    drop(h.join());
+}
+
+#[test]
+fn ports_that_others_listen_on_are_left_alone() {
+    for from in [0, 1, 123, 999] {
+        let all: Vec<u16> = low_ports(from).collect();
+        assert_eq!(all.len(), 124 - LISTENERS.len());
+        assert!(all.iter().all(|p| (900..1024).contains(p)));
+        for p in [902, 953, 990, 993, 995] {
+            assert!(!all.contains(&p), "{p}");
+        }
+    }
+    assert_eq!(low_ports(123).next(), Some(1023));
+}
+
+#[test]
+fn the_usual_time_for_the_size() {
+    assert_eq!(Size::usual(false), Size::AtStart);
+    let here = if cfg!(windows) {
+        Size::AtStart
+    } else {
+        Size::Asked
+    };
+    assert_eq!(Size::usual(true), here);
+}
+
 #[test]
 fn a_size_at_the_start_or_never() {
     for (how, size) in [(Size::AtStart, true), (Size::Never, false)] {

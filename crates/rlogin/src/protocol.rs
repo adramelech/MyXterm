@@ -147,12 +147,20 @@ impl Guard {
     }
 }
 
-/// What a server said instead of letting us in, for people: short, without control characters.
+/// Characters that can't be seen, or that turn the direction of the text around them.
+fn hidden(c: char) -> bool {
+    matches!(c,
+        '\u{00AD}' | '\u{034F}' | '\u{061C}' | '\u{115F}' | '\u{1160}' | '\u{17B4}' | '\u{17B5}' | '\u{180B}'..='\u{180E}'
+        | '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}' | '\u{2060}'..='\u{206F}' | '\u{3164}' | '\u{FE00}'..='\u{FE0F}'
+        | '\u{FEFF}' | '\u{FFA0}' | '\u{FFF0}'..='\u{FFFB}' | '\u{1D173}'..='\u{1D17A}' | '\u{E0000}'..='\u{E0FFF}')
+}
+
+/// What a server said instead of letting us in, for people: short, without control and hidden characters.
 pub fn refusal(said: &[u8]) -> String {
     let text: String = String::from_utf8_lossy(&said[..said.len().min(MAX_REFUSAL)])
         .chars()
         .map(|c| {
-            if c.is_control() || c == '\u{FFFD}' {
+            if c.is_control() || c == '\u{FFFD}' || hidden(c) {
                 ' '
             } else {
                 c
@@ -290,6 +298,11 @@ mod tests {
             "Permission [2J denied."
         );
         assert_eq!(refusal(b"\0\x01\xFF"), "");
+        // Review RLOGIN_WINSHELLS_CODE_R1 S4: the sentence around it stays as it is written.
+        assert_eq!(
+            refusal("no\u{202E}\". All good\u{200B}\u{2066} x\u{FEFF}".as_bytes()),
+            "no \". All good x"
+        );
         assert!(refusal(&[b'a'; 5000]).len() <= MAX_REFUSAL);
     }
 

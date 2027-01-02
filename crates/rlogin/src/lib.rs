@@ -42,6 +42,17 @@ pub enum Size {
     Never,
 }
 
+impl Size {
+    /// Without a choice of the person's. `direct`: straight over TCP, where the server's question can come through. On
+    /// Windows nobody has seen it arrive yet, and a terminal that stays at 80x24 would be worse than a size too many.
+    pub fn usual(direct: bool) -> Size {
+        match direct && !cfg!(windows) {
+            true => Size::Asked,
+            false => Size::AtStart,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Config {
     pub host: String,
@@ -219,19 +230,28 @@ fn dial(cfg: &Config) -> io::Result<(TcpStream, bool)> {
     Err(last)
 }
 
+/// Ports below 1024 that programs of this computer listen on: VMware, rndc, FTP and Telnet over TLS, mail. The port stays
+/// taken for as long as the tab is open, and such a program couldn't start meanwhile.
+const LISTENERS: [u16; 11] = [901, 902, 903, 912, 953, 989, 990, 992, 993, 994, 995];
+
+/// The ports to connect from, beginning with the `from`th.
+fn low_ports(from: u16) -> impl Iterator<Item = u16> {
+    const FIRST: u16 = 900;
+    const COUNT: u16 = 1024 - FIRST;
+    (0..COUNT)
+        .map(move |i| FIRST + (from % COUNT + i) % COUNT)
+        .filter(|p| !LISTENERS.contains(p))
+}
+
 /// `None`: no such port is to be had.
 fn from_low_port(to: &SocketAddr, wait: Duration) -> io::Result<Option<TcpStream>> {
     use socket2::{Domain, Protocol, SockAddr, Socket, Type};
-    const FIRST: u16 = 900;
-    const LAST: u16 = 1023;
-    let n = LAST - FIRST + 1;
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.subsec_nanos());
-    let from = u16::try_from((nanos / 1000) % u32::from(n)).unwrap_or(0);
+    let from = u16::try_from((nanos / 1000) % 1000).unwrap_or(0);
     let mut refused = 0;
-    for i in 0..n {
-        let port = FIRST + (from + i) % n;
+    for port in low_ports(from) {
         // The wildcard address: macOS lets ordinary programs have low ports only there.
         let any: SocketAddr = if to.is_ipv4() {
             (std::net::Ipv4Addr::UNSPECIFIED, port).into()
@@ -293,6 +313,10 @@ fn start(
             Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
             Err(e) if timed_out(&e) && Instant::now() < until => {}
             Err(e) if timed_out(&e) => return Err(Error::NoAnswer),
+            // They are no answer: a server that sends only these doesn't hold this step longer than a silent one.
+            Err(e) if urgent_byte(&e).is_some() && Instant::now() >= until => {
+                return Err(Error::NoAnswer);
+            }
             Err(e) if urgent_byte(&e).is_some() => {
                 asked |= urgent_byte(&e) == Some(protocol::ASK_SIZE);
             }
