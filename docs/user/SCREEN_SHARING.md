@@ -81,6 +81,9 @@ screen that you didn't think of.
   shares nothing.
 - **Any program in your X11 session can read the keyboard and draw over the bar.** That is how X11 works, and a guest with
   control can start programs. Windows protects you better here.
+- While your desktop shows small copies of all windows (Alt+Tab, the overview of GNOME and KDE), the guest sees grey.
+- **Small pictures of windows over a taskbar or dock can show MyXterm's content to a guest.** Your desktop draws them
+  itself, and MyXterm can't know when. Don't open them while somebody looks. A guest with control can open them, too.
 - **Lock screens** are known by what the desktop says (GNOME, KDE Plasma, Cinnamon, Xfce and others that tell systemd),
   and by a window over the whole monitor that keeps the keyboard for itself (`i3lock`, `xscreensaver`). Try yours once
   before you rely on it.
