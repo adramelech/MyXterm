@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         new: [msi109]
-        scenario: [upgrade, upgrade-uninstall-previous, install-over, uninstall-install, uninstall-preserve, copy-first]
+        scenario: [upgrade, install-over, uninstall-install, uninstall-preserve, copy-first]
         include:
           - { new: msi101, scenario: upgrade }
     steps:

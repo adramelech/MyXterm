@@ -46,51 +46,62 @@ Say "# $Scenario, new package: $New"
 Say "winget $(winget.exe --version)"
 Run (@('settings', '--enable', 'LocalManifestFiles'))
 
-# The portable zip of 1.0.1, as people got it: from the public source while it is still that one.
-Run (@('install', '--id', 'adramelech.MyXterm', '--exact', '--version', '1.0.1', '--source', 'winget') + $agree)
+# A source of our own on this computer: the public one doesn't offer MyXterm yet, and its package is to change.
+$tmp = $env:RUNNER_TEMP
+& 'C:\Program Files\Git\usr\bin\openssl.exe' req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' -keyout "$tmp\k.pem" -out "$tmp\c.pem" 2>$null
+Import-Certificate -FilePath "$tmp\c.pem" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+$server = Start-Process python -ArgumentList "$here\source.py", "$tmp\c.pem", "$tmp\k.pem" -PassThru -WindowStyle Hidden -RedirectStandardError "$tmp\server.log"
+Start-Sleep 3
+Run @('source', 'remove', '--name', 'msstore')
+Run @('source', 'remove', '--name', 'winget')
+Run @('source', 'add', '--name', 'test', '--arg', 'https://localhost:8443/', '--type', 'Microsoft.Rest', '--accept-source-agreements', '--disable-interactivity')
+Run (@('install', '--id', 'adramelech.MyXterm', '--exact') + $agree)
 $exe = Get-ChildItem "$wg\Packages" -Recurse -Filter myxterm.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $exe) {
-  Say 'The public source no longer has the zip: installing it from the manifest.'
-  Run (@('install', '--manifest', "$here\zip101") + $agree)
-  $exe = Get-ChildItem "$wg\Packages" -Recurse -Filter myxterm.exe | Select-Object -First 1
-}
+if (-not $exe) { Get-Content "$tmp\server.log" -Tail 30 }
 if (-not $exe) { Say 'NOT INSTALLED'; exit 1 }
 Say "`nWhere the program keeps its files, started through the alias:`n"; '```' >> $sum
 & $link --paths 2>&1 | ForEach-Object { Write-Output "$_"; "$_" >> $sum }; '```' >> $sum
+Say "`nThe same, started from its own folder:`n"; '```' >> $sum
+& $exe.FullName --paths 2>&1 | ForEach-Object { Write-Output "$_"; "$_" >> $sum }; '```' >> $sum
 $data = Join-Path $exe.DirectoryName 'data'
 New-Item -ItemType Directory -Force "$data\config" | Out-Null
 'a session list stands here' | Set-Content "$data\config\marker.txt"
 State 'the zip of 1.0.1, with a marker file in data\config'
 
-$m = '--manifest', "$here\$New"
+# From here on the source has the newer package.
+$New | Set-Content "$here\newer"
+$id = '--id', 'adramelech.MyXterm', '--exact'
+Run (@('upgrade') + $common)
 switch ($Scenario) {
   'upgrade' {
-    Run (@('upgrade') + $m + $agree); State 'after winget upgrade'
-  }
-  'upgrade-uninstall-previous' {
-    Run (@('upgrade', '--uninstall-previous') + $m + $agree); State 'after winget upgrade --uninstall-previous'
+    Run (@('upgrade') + $id + $agree); State 'after winget upgrade'
+    Run (@('upgrade', '--all') + $agree); State 'after winget upgrade --all'
+    Run (@('upgrade', '--uninstall-previous') + $id + $agree); State 'after winget upgrade --uninstall-previous'
   }
   'install-over' {
-    Run (@('install') + $m + $agree); State 'after winget install'
+    Run (@('install') + $id + $agree); State 'after winget install'
+    Run (@('install', '--force') + $id + $agree); State 'after winget install --force'
     Run (@('list', 'myxterm') + $common)
-    Run (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common); State 'after winget uninstall'
   }
   'uninstall-install' {
-    Run (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common); State 'after winget uninstall'
-    Run (@('install') + $m + $agree); State 'after winget install'
+    Run (@('uninstall') + $id + $common); State 'after winget uninstall'
+    Run (@('install') + $id + $agree); State 'after winget install'
   }
   'uninstall-preserve' {
-    Run (@('uninstall', '--id', 'adramelech.MyXterm', '--exact', '--preserve') + $common); State 'after winget uninstall --preserve'
+    Run (@('uninstall', '--preserve') + $id + $common); State 'after winget uninstall --preserve'
+    Run (@('install') + $id + $agree); State 'after winget install'
   }
   'copy-first' {
     # What the help could say: copy data\config to the folder of the installed edition, then change over.
     New-Item -ItemType Directory -Force "$env:APPDATA\MyXterm" | Out-Null
     Copy-Item "$data\config\*" "$env:APPDATA\MyXterm" -Recurse -Force
-    Run (@('uninstall', '--id', 'adramelech.MyXterm', '--exact') + $common)
-    Run (@('install') + $m + $agree); State 'after copying, uninstall and install'
+    Run (@('uninstall') + $id + $common)
+    Run (@('install') + $id + $agree); State 'after copying, uninstall and install'
     Say "`nWhere the installed program looks:`n"; '```' >> $sum
     & $msiExe --paths 2>&1 | ForEach-Object { Write-Output "$_"; "$_" >> $sum }; '```' >> $sum
     Run (@('list', 'myxterm') + $common)
+    Run (@('upgrade') + $common)
   }
 }
+Stop-Process -Id $server.Id
 exit 0
