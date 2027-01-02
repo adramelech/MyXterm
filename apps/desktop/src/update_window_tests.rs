@@ -63,7 +63,8 @@ fn offer(ws: &mut Workspace, v: &str, cx: &mut Context<Workspace>) {
     cx.notify();
 }
 
-/// The window of a demo copy, for the pictures.
+/// The window of a demo copy, for the pictures, which are drawn on macOS only.
+#[cfg(target_os = "macos")]
 pub(crate) fn for_picture(ws: &mut Workspace, cx: &mut Context<Workspace>) {
     offer(ws, "9.1.0", cx);
     ws.upd.found = Some(found(
