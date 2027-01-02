@@ -591,6 +591,7 @@ fn way(text: &mut String, e: &Entry) {
         Kind::Local => "local",
         Kind::Serial => "serial",
         Kind::Telnet => "telnet",
+        Kind::Rlogin => "rlogin",
         Kind::Rdp => "rdp",
         Kind::Vnc => "vnc",
         Kind::Mosh => "mosh",
@@ -603,6 +604,7 @@ fn way(text: &mut String, e: &Entry) {
         Kind::Ssh if !system => Some(22),
         Kind::Rdp => Some(RDP_PORT),
         Kind::Telnet => Some(TELNET_PORT),
+        Kind::Rlogin => Some(e.rlogin.default_port()),
         Kind::Ssh => None,
         Kind::Local | Kind::Serial | Kind::Vnc | Kind::Mosh | Kind::Web | Kind::Ftp | Kind::S3 => {
             None

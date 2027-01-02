@@ -4846,6 +4846,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-rlogin"
+version = "0.1.0"
+dependencies = [
+ "rustix",
+ "socket2",
+]
+
+[[package]]
 name = "myxterm-runbooks"
 version = "0.1.0"
 dependencies = [
@@ -4854,14 +4862,6 @@ dependencies = [
  "serde",
  "tempfile",
  "toml 0.9.12+spec-1.1.0",
-]
-
-[[package]]
-name = "myxterm-rlogin"
-version = "0.1.0"
-dependencies = [
- "rustix",
- "socket2",
 ]
 
 [[package]]

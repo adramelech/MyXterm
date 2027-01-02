@@ -3434,6 +3434,10 @@ impl SessionEditor {
         let (port, default) = match self.kind {
             Kind::Ssh | Kind::Mosh => (&self.port, 22),
             Kind::Telnet => (&self.telnet_port, myxterm_sessions::TELNET_PORT),
+            Kind::Rlogin if self.rlogin.rsh => {
+                (&self.rlogin.port, myxterm_sessions::rlogin::SHELL_PORT)
+            }
+            Kind::Rlogin => (&self.rlogin.port, myxterm_sessions::rlogin::LOGIN_PORT),
             Kind::Rdp => (&self.rdp_port, myxterm_sessions::RDP_PORT),
             Kind::Local | Kind::Serial | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
                 return false;

@@ -12105,6 +12105,7 @@ impl Workspace {
     ) {
         let folders = self.store.as_ref().map(|s| s.folders()).unwrap_or_default();
         // Saved SSH sessions that can carry an RDP/VNC tunnel (SESS-111).
+        let prod = crate::ssh_tab::ProdHosts::of(self.saved_entries());
         let ssh_hosts: Vec<crate::session_editor::TunnelHost> = self
             .store
             .as_ref()
@@ -12118,7 +12119,8 @@ impl Workspace {
                 via: myxterm_vnc::records::via_addr(&e.host, e.port.unwrap_or(22)),
                 proxied: e.ssh.proxy.is_some() || !e.ssh.proxy_command.is_empty(),
                 jump: e.jump.as_deref().is_some_and(|j| !j.trim().is_empty()),
-                prod: myxterm_sessions::is_prod_tag(e.environment.as_deref()),
+                // As its tab counts it: a PROD jump host in front of it, too.
+                prod: prod.way(e),
                 system: e.ssh.engine == Some(myxterm_sessions::Engine::System),
             })
             .collect();
@@ -14605,6 +14607,7 @@ impl Workspace {
                 (to(host), label.clone())
             }
             Identity::Telnet { host, .. } => (to(host), host.clone()),
+            Identity::Rlogin(p) => (to(&p.host), p.host.clone()),
             Identity::Serial { port, .. } => (true, port.clone()),
             Identity::Local { shell } => (true, shell.clone()),
             Identity::Pod { .. } => return None,
@@ -15743,8 +15746,8 @@ impl Workspace {
             .is_some_and(myxterm_sessions::is_prod_env)
     }
 
-    /// `e` as its pane guards it: a Telnet or RDP session that goes through an SSH session has the more severe
-    /// environment of the two. The other kinds as they are; VNC does it in its own tab.
+    /// `e` as its pane guards it: a Telnet, rlogin or RDP session that goes through an SSH session has the more
+    /// severe environment of the two. The other kinds as they are; VNC does it in its own tab.
     pub(crate) fn guarded<'a>(&self, e: &'a Entry) -> std::borrow::Cow<'a, Entry> {
         let via = (e.desktop.tunnel_via.as_deref()).and_then(|id| self.entry_by_id(id));
         let environment = crate::ssh_tab::guarded_env(e, via, self.saved_entries());

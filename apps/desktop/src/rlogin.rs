@@ -222,10 +222,9 @@ impl Allowed {
     }
 }
 
-/// Whether `e` is production, itself or through its SSH session.
+/// Whether `e` is production, itself or by its way: the SSH session, or a jump host in front of that.
 pub fn is_prod(e: &Entry, sessions: &[Entry]) -> bool {
-    let via = e.desktop.tunnel_via.as_deref();
-    e.is_prod() || via.is_some_and(|id| sessions.iter().any(|s| s.id == id && s.is_prod()))
+    e.is_prod() || myxterm_sessions::is_prod_tag(crate::ssh_tab::env_of(e, sessions).as_deref())
 }
 
 /// The one way to open such a session, with nothing sent yet. An error says in words what is in the way.

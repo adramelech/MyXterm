@@ -1115,11 +1115,36 @@ pub(crate) fn way_is_prod(v: &Entry, sessions: &[Entry]) -> bool {
             .any(|(_, host, port)| hop_is_prod(&host, port.unwrap_or(22), sessions))
 }
 
+/// [`way_is_prod`] for many sessions: each is one look, however many there are.
+pub(crate) struct ProdHosts(std::collections::HashSet<(String, u16)>);
+
+impl ProdHosts {
+    pub(crate) fn of(sessions: &[Entry]) -> ProdHosts {
+        let prod = (sessions.iter()).filter(|e| e.kind == Kind::Ssh && is_prod(Some(e)));
+        ProdHosts(prod.map(|e| Self::key(&e.host, e.port)).collect())
+    }
+
+    /// Two hosts have the same one exactly when [`myxterm_links::same_host`] says so.
+    fn key(host: &str, port: Option<u16>) -> (String, u16) {
+        let meant = myxterm_links::host_meant(host).unwrap_or_else(|| host.trim().to_owned());
+        (meant.to_ascii_lowercase(), port.unwrap_or(22))
+    }
+
+    pub(crate) fn way(&self, v: &Entry) -> bool {
+        is_prod(Some(v))
+            || self.0.contains(&Self::key(&v.host, v.port))
+            || (v.jump.as_deref().unwrap_or_default().split(','))
+                .filter_map(|j| connect::parse_destination(j.trim()).ok())
+                .any(|(_, host, port)| self.0.contains(&Self::key(&host, port)))
+    }
+}
+
 /// The environment `e` counts as wherever PROD is asked about, one rule for tabs, the board, the monitor and links from
-/// outside: a Telnet or RDP session that goes through the SSH session `via` has the more severe one of the two. The
+/// outside: a Telnet, rlogin or RDP session that goes through the SSH session `via` has the more severe one of the two. The
 /// other kinds as they are; VNC does it in its own tab. A folder has no environment.
 pub(crate) fn guarded_env(e: &Entry, via: Option<&Entry>, sessions: &[Entry]) -> Option<String> {
-    let through = (via.filter(|_| matches!(e.kind, Kind::Telnet | Kind::Rdp))).and_then(|v| {
+    let guards = matches!(e.kind, Kind::Telnet | Kind::Rlogin | Kind::Rdp);
+    let through = via.filter(|_| guards).and_then(|v| {
         if !is_prod(Some(v)) && way_is_prod(v, sessions) {
             return Some("prod".to_string());
         }
