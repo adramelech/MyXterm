@@ -624,6 +624,18 @@ fn the_person_takes_back_without_the_app() {
     assert!(h.fakes.desk.did().is_empty());
 }
 
+/// At once, and not with the next word of an app that hangs.
+#[test]
+fn the_hand_wakes_the_helper() {
+    let h = Helper::new((64, 64));
+    let _guest = h.in_control();
+    h.beats.store(false, Ordering::SeqCst);
+    std::thread::sleep(Duration::from_millis(600));
+    h.fakes.desk.desktop().person.back = true;
+    (h.fakes.wake.lock().unwrap().as_ref().unwrap())();
+    assert_eq!(h.hears_within(2), Event::Closed);
+}
+
 #[test]
 fn a_guest_goes_with_keys_down() {
     let h = Helper::new((64, 64));

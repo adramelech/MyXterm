@@ -383,3 +383,21 @@ fn nothing_is_forgotten_that_is_still_down() {
         assert_eq!(t.desk.did().len(), 1, "the key goes up");
     }
 }
+
+/// The same when the guest was still meanwhile, and only then moves on with the button down.
+#[test]
+fn a_button_held_since_before_is_no_press() {
+    let mut t = Test::new();
+    assert!(t.give(7, 0.0));
+    let point = |t: &mut Test, buttons, s: f64| {
+        let now = t.start + secs(s);
+        assert_eq!(t.gate.pointer(7, (5, 5), buttons, now), Ok(Hit::Done));
+        t.desk.did().contains(&Did::Button(Button::Left, true))
+    };
+    assert!(point(&mut t, 1, 0.1));
+    t.desk.desktop().person.came = true;
+    t.gate.pass(t.start + secs(0.2));
+    assert!(!point(&mut t, 1, 1.5));
+    assert!(!point(&mut t, 0, 1.6));
+    assert!(point(&mut t, 1, 1.7));
+}
