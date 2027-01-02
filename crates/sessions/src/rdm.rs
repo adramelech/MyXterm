@@ -161,19 +161,19 @@ fn own_port(v: &Value) -> Option<String> {
     (!port.is_empty() && port != "0").then_some(port)
 }
 
-/// `host:port`, as the address field takes it; a bare IPv6 address has more than one colon.
-fn host_and_port(address: &str) -> (&str, &str) {
+/// `host:port`, as the address field takes it; a bare IPv6 address has more than one colon. `None`: something else follows
+/// an address in brackets.
+fn host_and_port(address: &str) -> Option<(&str, &str)> {
     if let Some((h, rest)) = address.strip_prefix('[').and_then(|a| a.split_once(']')) {
-        match rest.strip_prefix(':') {
-            Some(p) => return (h, p),
-            None if rest.is_empty() => return (h, ""),
-            None => return (address, ""),
-        }
+        return match rest.strip_prefix(':') {
+            Some(p) => Some((h, p)),
+            None => rest.is_empty().then_some((h, "")),
+        };
     }
-    match address.rsplit_once(':') {
+    Some(match address.rsplit_once(':') {
         Some((h, p)) if !h.contains(':') => (h, p),
         _ => (address, ""),
-    }
+    })
 }
 
 fn entry(b: &mut Builder, v: &Value, unknown: &mut BTreeSet<String>) {
@@ -224,7 +224,10 @@ fn entry(b: &mut Builder, v: &Value, unknown: &mut BTreeSet<String>) {
     {
         return b.skip(&shown, "malformed", "a value is longer than 4 KiB".into());
     }
-    let (host, port) = host_and_port(address);
+    let Some((host, port)) = host_and_port(address) else {
+        let why = "the address can't be read";
+        return b.skip(&shown, Kind::Rdp.name(), why.into());
+    };
     let own = own_port(v);
     let port = match port {
         "" => own.as_deref().unwrap_or(""),
