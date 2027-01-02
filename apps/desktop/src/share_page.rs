@@ -100,6 +100,12 @@ impl Share {
                     true => tr!("MyXterm's own windows, Windows' own questions, the lock screen"),
                     false => tr!("MyXterm's own windows, the lock screen"),
                 })
+                .when(cfg!(target_os = "linux"), |d| {
+                    d.child(
+                        caption(tr!(safety, "Small pictures of windows over your desktop's taskbar or dock can show a guest what is in MyXterm. Don't open them while somebody looks."))
+                            .debug_selector(|| "share-previews".into()),
+                    )
+                })
                 .child(caption(tr!(
                     "You are asked about each guest. A guest only looks until you give control."
                 )))

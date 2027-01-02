@@ -25719,6 +25719,11 @@ src = "another program"
 tgt = "autre programme"
 draft = "machine"
 
+[msg.ab4cb7824a94e26a]
+src = "Small pictures of windows over your desktop's taskbar or dock can show a guest what is in MyXterm. Don't open them while somebody looks."
+tgt = "Les petites images de fenêtres au-dessus de la barre des tâches ou du dock de votre bureau peuvent montrer à un invité ce qu’il y a dans MyXterm. Ne les ouvrez pas tant que quelqu’un regarde."
+draft = "machine"
+
 [msg.ab5ea20c7861c1ee]
 src = "Use port 2323 for Telnet"
 tgt = "Utiliser le port 2323 pour Telnet"
