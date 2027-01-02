@@ -61,12 +61,22 @@ fn choose<'a>(
     }
 }
 
+/// Who doesn't answer may be locked: no answer is never "not locked" (release review S3).
+#[cfg(any(target_os = "linux", test))]
+fn away(active: Option<bool>, locked: Option<bool>) -> Option<crate::Away> {
+    match (active, locked) {
+        (Some(false), _) => Some(crate::Away::OtherSession),
+        (Some(true), Some(false)) => None,
+        _ => Some(crate::Away::Locked),
+    }
+}
+
 #[cfg(target_os = "linux")]
 mod bus {
     use zbus::blocking::{Connection, Proxy};
     use zbus::zvariant::OwnedObjectPath;
 
-    use super::{One, Which, choose};
+    use super::{One, Which, away, choose};
     use crate::Away;
 
     const NAME: &str = "org.freedesktop.login1";
@@ -121,21 +131,18 @@ mod bus {
         };
         let session = Session(proxies.swap_remove(at));
         // Asked once now: from here on the answers are kept up to date.
-        session.says("Active")?;
-        session.says("LockedHint")?;
+        session.says("Active").ok()?;
+        session.says("LockedHint").ok()?;
         Some((Some(session), false))
     }
 
     impl Session {
-        fn says(&self, what: &str) -> Option<bool> {
-            self.0.get_property(what).ok()
+        fn says(&self, what: &str) -> zbus::Result<bool> {
+            self.0.get_property(what)
         }
 
         pub fn away(&self) -> Option<Away> {
-            if self.says("Active") == Some(false) {
-                return Some(Away::OtherSession);
-            }
-            (self.says("LockedHint") == Some(true)).then_some(Away::Locked)
+            away(self.says("Active").ok(), self.says("LockedHint").ok())
         }
     }
 }
@@ -150,6 +157,23 @@ mod tests {
             kind: kind.into(),
             display: display.into(),
             terminal,
+        }
+    }
+
+    #[test]
+    fn no_answer_counts_as_locked() {
+        use crate::Away::{Locked, OtherSession};
+        let (yes, no) = (Some(true), Some(false));
+        for (active, locked, want) in [
+            (yes, no, None),
+            (yes, yes, Some(Locked)),
+            (yes, None, Some(Locked)),
+            (None, no, Some(Locked)),
+            (None, None, Some(Locked)),
+            (no, no, Some(OtherSession)),
+            (no, None, Some(OtherSession)),
+        ] {
+            assert_eq!(away(active, locked), want, "{active:?} {locked:?}");
         }
     }
 
