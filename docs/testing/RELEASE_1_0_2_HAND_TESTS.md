@@ -72,18 +72,32 @@ Two tests depended on chance or on the machine, and both are repaired since. The
 - With `umask 0002` the tests of the root helper failed: cargo then makes the build folder writable for the group, and the helper rightly
   refuses to do anything there. The tests look for a folder that only its owner can change now.
 
+## With the finished packages, 2 January 2027
+
+The packages of commit 64b1ff567 (`release-build.yml`, run 53252266281), used by hand on Windows 11, on Windows 10 1809 (the `.msi` over an
+older version), on Rocky Linux 9 x86-64 and, for passwords, on macOS (Apple silicon, the package without Apple's signature). 58 of 59 points were as
+expected, and nothing that stops the release.
+
+- **Connect, flood, upload:** password, key and agent; three million lines and another tab meanwhile; Ctrl+C in an endless output; 200 MiB with the
+  same SHA-256. A private file that is replaced from Windows had mode 600 in all 32 looks while it arrived.
+- **The one point:** on Linux a new file has its final mode (644) about half a second before it gets its name, when all of it is there. That is how it
+  is meant; the list had expected 600 until the rename.
+- **X11:** on a Wayland desktop with XWayland started again, limited programs stayed limited (BUG-312). On Windows with MyXterm's own X server.
+- **"Remember this password" with the system's `ssh` (BUG-340),** Linux and macOS: right; wrong, then right with and without the box; two tabs at once;
+  a one-time code after it. A wrong one was never stored or sent by itself. Two tabs that store at once leave two records of the same name.
+- **Update window,** Windows, with a feed of our own: not over a PROD tab, not while typing; the download during a live session cut nothing; both sessions
+  were there after the update.
+- **Held shortcut to paste:** nothing is pasted until it is pressed again, also over Remote Desktop.
+
 ## Open
 
 | What | Needs |
 |---|---|
-| The same BUG-312 sequence with the whole program on a Wayland desktop, XWayland started again by the desktop; Xorg after `xhost -` | a person at a Linux desktop |
+| Xorg after `xhost -`, with the whole program | a person at a Linux desktop |
 | The line in the tab when a session with limited X11 starts over the system's `ssh` on Linux, seen on a screen | a person at a Linux desktop |
 | An X server without SECURITY (Xvnc) with the whole program | a person at a Linux desktop |
 | XQuartz with programs that use shared memory (`glxgears`), open files counted before and after a hundred windows (BUG-326) | a person at a Mac with XQuartz |
-| The finished Windows and Linux packages: connect, flood, SFTP both ways, X11, agent | the packages, a Windows computer |
 | SFTP to Windows OpenSSH, to a NAS and to a network device; a real CIFS mount | those machines |
 | A host certificate while keys are renewed, a port forward across new keys, files of 1 GiB | another run like this one |
-| System OpenSSH with a lasting connection, password typed and stored (BUG-340): right, wrong then right, two tabs, second factor | a person; only its automated tests ran |
-| The update window on macOS, Windows and Linux with a test feed | a person; only its automated tests ran |
 | SHA-1 RSA against OpenSSH before 7.2 with this version | such a server; Dropbear 2016.74 stood in for it, which takes nothing newer either |
 | Linux on x86-64 | CI; this run was arm64 |

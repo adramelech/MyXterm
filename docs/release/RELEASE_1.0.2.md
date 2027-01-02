@@ -24,7 +24,8 @@ of the program comes from the tag; no file holds it.
 ## How it was tested
 
 - Automated, on a Mac and in a Linux container (arm64), against real servers: `docs/testing/RELEASE_1_0_2_HAND_TESTS.md`.
-- CI and the hand tests above: **not done yet**; the results are added here.
+- By hand with the finished packages on Windows 11, Windows 10 1809, Rocky Linux 9 and macOS on 2 January 2027: the same file, "With the finished packages".
+- CI: green for 889cfc710; after it only texts and the WinGet script changed. The release commit has its own runs.
 
 ## Not verified
 
