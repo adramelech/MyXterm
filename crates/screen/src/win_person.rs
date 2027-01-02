@@ -11,8 +11,10 @@
 //!   is dropped. Windows keeps the events of one call in a row, so the window under the pointer gets a fresh press.
 //! - **The key:** Ctrl+Alt+Backspace takes control back. It is asked for twice, by the hook and as a hot key of the
 //!   system, which also works while a window with higher rights is in front.
-//! - **Hooks can go without a word**, when an answer took too long. Every press of a guest is counted here; a press that
-//!   wasn't seen tells that nobody looks, and the guest's hands stay empty until somebody does ([`WinDesk`]).
+//! - **Hooks can go without a word**, each on its own, when an answer took too long. Every event of a guest is counted
+//!   here. With each press, and twice a second while the guest holds something, go a key and a turn of the wheel that say
+//!   nothing ([`probes`]) and end here. If they aren't seen, nobody looks: the guest's hands are emptied, and stay empty
+//!   until somebody does. If nobody can, control is over.
 //!
 //! Only while a guest has control. Of the person's keys nothing is kept, counted or said but that there was one.
 //!
@@ -32,18 +34,21 @@ use windows::Win32::System::Threading::{
     GetCurrentThread, GetCurrentThreadId, SetThreadPriority, THREAD_PRIORITY_HIGHEST,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT,
-    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT,
-    MOUSE_EVENT_FLAGS, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEDOWN,
-    MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEINPUT, MapVirtualKeyW,
-    RegisterHotKey, SendInput, UnregisterHotKey, VIRTUAL_KEY, VK_BACK, VK_CONTROL, VK_MENU,
+    GetAsyncKeyState, HOT_KEY_MODIFIERS, INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE,
+    KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC,
+    MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, MOD_WIN, MOUSE_EVENT_FLAGS,
+    MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP,
+    MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_WHEEL, MOUSEINPUT, MapVirtualKeyW,
+    RegisterHotKey, SendInput, UnregisterHotKey, VIRTUAL_KEY, VK_BACK, VK_CONTROL, VK_LBUTTON,
+    VK_MBUTTON, VK_MENU, VK_RBUTTON,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, GetCursorPos, GetMessageW, GetSystemMetrics, HC_ACTION, HHOOK, KBDLLHOOKSTRUCT,
     LLKHF_EXTENDED, LLKHF_INJECTED, LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT, PM_NOREMOVE, PeekMessageW,
-    PostThreadMessageW, SM_SWAPBUTTON, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL,
-    WH_MOUSE_LL, WM_HOTKEY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP,
-    WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SYSKEYDOWN,
+    PostQuitMessage, PostThreadMessageW, SM_SWAPBUTTON, SetWindowsHookExW, UnhookWindowsHookEx,
+    WH_KEYBOARD_LL, WH_MOUSE_LL, WM_HOTKEY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_RBUTTONUP,
+    WM_SYSKEYDOWN,
 };
 
 use crate::keys::{ESCAPE, Vk};
@@ -53,6 +58,17 @@ use crate::win::Ours;
 /// Marks a guest's events. The last byte says which button of the mouse it is ([`BUTTONS`]): a hook hears of the button
 /// after the system swapped it for left-handed people.
 pub(crate) const GUEST: usize = 0x6d78_7300;
+/// In the last byte: no window may get it.
+const PROBE: usize = 0x80;
+/// A key that no keyboard has and no program knows. Between the "down" and the "up" of Alt, it keeps the menu shut.
+const NOTHING: Vk = Vk {
+    code: 0xe8,
+    extended: false,
+};
+/// Marks a made-up device in the tests. Anywhere else nobody asks for it.
+const DEVICE: usize = 0x7465_7374;
+/// To the thread in the tests: one of the hooks goes.
+const LOSE: u32 = WM_APP;
 /// Marks what this thread sends itself.
 const MINE: usize = 0x6d79_7300;
 const WHO: usize = !0xff;
@@ -73,6 +89,7 @@ struct News {
     came: AtomicBool,
     until: AtomicU64,
     back: AtomicBool,
+    left: AtomicBool,
     wake: Wake,
 }
 
@@ -80,9 +97,12 @@ struct State {
     fence: Fence,
     news: Arc<News>,
     ours: Ours,
+    /// Whoever started the thread is gone.
+    ended: Arc<AtomicBool>,
 }
 
 thread_local! {
+    static NEWS: RefCell<Option<Arc<News>>> = const { RefCell::new(None) };
     static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
 }
 
@@ -107,7 +127,7 @@ pub(crate) fn mouse(flags: MOUSE_EVENT_FLAGS, dx: i32, dy: i32, data: i32, extra
     }
 }
 
-fn key(k: Vk, down: bool) -> INPUT {
+fn key(k: Vk, down: bool, extra: usize) -> INPUT {
     let mut flags = Default::default();
     if k.extended {
         flags |= KEYEVENTF_EXTENDEDKEY;
@@ -117,47 +137,104 @@ fn key(k: Vk, down: bool) -> INPUT {
     }
     // SAFETY: numbers only.
     let scan = unsafe { MapVirtualKeyW(k.code.into(), MAPVK_VK_TO_VSC) };
+    raw_key(k.code.into(), scan, flags, extra)
+}
+
+fn raw_key(code: u32, scan: u32, flags: KEYBD_EVENT_FLAGS, extra: usize) -> INPUT {
     INPUT {
         r#type: INPUT_KEYBOARD,
         Anonymous: INPUT_0 {
             ki: KEYBDINPUT {
-                wVk: VIRTUAL_KEY(k.code.into()),
+                wVk: VIRTUAL_KEY(u16::try_from(code).unwrap_or(0)),
                 wScan: u16::try_from(scan).unwrap_or(0),
                 dwFlags: flags,
                 time: 0,
-                dwExtraInfo: MINE,
+                dwExtraInfo: extra,
             },
         },
     }
 }
 
+/// One for each hook. Without the hooks they do nothing either.
+pub(crate) fn probes() -> [INPUT; 2] {
+    [
+        key(NOTHING, false, GUEST | PROBE),
+        mouse(MOUSEEVENTF_WHEEL, 0, 0, 0, GUEST | PROBE),
+    ]
+}
+
+/// Whether somebody has it down.
+fn is_down(key: VIRTUAL_KEY) -> bool {
+    // SAFETY: a number only. In a hook it is the state before this event.
+    let state = unsafe { GetAsyncKeyState(key.0.into()) };
+    state < 0
+}
+
+fn swapped() -> bool {
+    // SAFETY: a number only.
+    unsafe { GetSystemMetrics(SM_SWAPBUTTON) != 0 }
+}
+
+/// Whether a real keyboard or mouse did it.
+fn by_hand(injected: bool, extra: usize) -> bool {
+    !injected || cfg!(test) && extra == DEVICE
+}
+
 impl State {
     /// Lets go of what the guest held, then does `then`. Nothing comes in between. Whether all of it went out.
-    fn empty(&self, held: &LetGo, then: Option<INPUT>) -> bool {
-        let keys = held.keys.iter().rev().map(|k| key(*k, false));
+    fn empty(&mut self, held: LetGo, then: Option<INPUT>) -> bool {
+        let nothing = [true, false].map(|down| (key(NOTHING, down, MINE), None));
+        let escape = [true, false].map(|down| (key(ESCAPE, down, MINE), None));
+        let modifier = |k: &Vk| matches!(k.code, 0x5b | 0x5c | 0xa0..=0xa5);
+        // Alt or the Windows key that goes down and up opens a menu, and the person's key would go there.
+        let nothing = nothing
+            .into_iter()
+            .filter(|_| held.keys.iter().any(modifier));
+        let keys = nothing.chain(held.keys.iter().rev().map(|k| {
+            let up = Did::Key(*k, false);
+            (key(*k, false, MINE), Some(up))
+        }));
         let buttons = BUTTONS.iter().filter(|(bit, ..)| held.buttons & bit != 0);
-        let buttons = buttons.map(|(_, _, up)| mouse(*up, 0, 0, 0, MINE));
+        let buttons = buttons.map(|(bit, _, up)| {
+            let did = Did::Button(*bit, false);
+            (mouse(*up, 0, 0, 0, MINE), Some(did))
+        });
         let mut p = POINT::default();
         // SAFETY: a local.
         let there = held.buttons != 0 && unsafe { GetCursorPos(&raw mut p) }.is_ok();
         // The same order as `Rules::release_all`, for the same reasons.
-        let mut all: Vec<INPUT> = match there && self.ours.at(p) {
-            true => keys
-                .chain([key(ESCAPE, true), key(ESCAPE, false)])
-                .chain(buttons)
-                .collect(),
-            false => buttons.chain(keys).collect(),
+        let (mut all, mut what): (Vec<INPUT>, Vec<Option<Did>>) = match there && self.ours.at(p) {
+            true => keys.chain(escape).chain(buttons).unzip(),
+            false => buttons.chain(keys).unzip(),
         };
-        all.extend(then);
+        if let Some(then) = then {
+            all.push(then);
+            what.push(None);
+        }
+        if all.is_empty() {
+            return true;
+        }
         // SAFETY: whole INPUTs, and their size.
-        let sent = || unsafe { SendInput(&all, size_of::<INPUT>() as i32) } as usize;
-        all.is_empty() || sent() == all.len()
+        let sent = unsafe { SendInput(&all, size_of::<INPUT>() as i32) } as usize;
+        let mut rest = LetGo::default();
+        for did in what.into_iter().skip(sent).flatten() {
+            match did {
+                Did::Key(k, _) => rest.keys.push(k),
+                Did::Button(b, _) => rest.buttons |= b,
+                _ => {}
+            }
+        }
+        if !rest.is_empty() {
+            self.fence.keep(rest);
+            self.news.left.store(true, Ordering::SeqCst);
+        }
+        sent == all.len()
     }
 
     fn taken_back(&mut self) {
         let held = self.fence.take_back();
+        self.empty(held, None);
         self.news.back.store(true, Ordering::SeqCst);
-        self.empty(&held, None);
         (self.news.wake)();
     }
 
@@ -172,19 +249,38 @@ impl State {
         if was && held.is_empty() {
             return false;
         }
-        self.news.came.store(true, Ordering::SeqCst);
         let again = again.filter(|_| !held.is_empty());
+        let sent = again.is_some();
         // If it couldn't be sent, the press goes on as it came.
-        let went = self.empty(&held, again);
+        let went = self.empty(held, again);
+        self.news.came.store(true, Ordering::SeqCst);
         (self.news.wake)();
-        went && again.is_some()
+        went && sent
     }
 
     /// An event of the guest. Whether it is dropped.
     fn guest(&mut self, did: Did) -> bool {
-        self.news.seen.fetch_add(1, Ordering::SeqCst);
-        !self.fence.guest(did, now())
+        // What somebody else holds already would be let go with the guest's "up".
+        let down = match did {
+            Did::Key(k, true) => is_down(VIRTUAL_KEY(k.code.into())),
+            Did::Button(1, true) => is_down(VK_LBUTTON),
+            Did::Button(2, true) => is_down(VK_MBUTTON),
+            Did::Button(4, true) => is_down(VK_RBUTTON),
+            _ => false,
+        };
+        down && !self.fence.holds(did) || !self.fence.guest(did, now())
     }
+}
+
+/// Everything with the guest's mark, also what comes while `SendInput` of this thread waits for other hooks.
+fn count() {
+    NEWS.with(|n| {
+        if let Ok(n) = n.try_borrow()
+            && let Some(n) = &*n
+        {
+            n.seen.fetch_add(1, Ordering::SeqCst);
+        }
+    });
 }
 
 /// Runs `f` on this thread's state. `None`: an event that came while another one is looked at (Windows asks again while
@@ -193,7 +289,13 @@ fn with(f: impl FnOnce(&mut State) -> bool) -> Option<bool> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         STATE.with(|s| {
             let mut s = s.try_borrow_mut().ok()?;
-            Some(f(s.as_mut()?))
+            let s = s.as_mut()?;
+            if s.ended.load(Ordering::SeqCst) {
+                // SAFETY: a number only. This thread ends, and the hooks with it.
+                unsafe { PostQuitMessage(0) };
+                return None;
+            }
+            Some(f(s))
         })
     }))
     .ok()
@@ -229,16 +331,23 @@ unsafe extern "system" fn on_mouse(code: i32, what: WPARAM, lp: LPARAM) -> LRESU
             // Also the buttons at the side.
             _ => Did::Wheel,
         };
-        let device = e.flags & LLMHF_INJECTED == 0;
+        let device = by_hand(e.flags & LLMHF_INJECTED != 0, e.dwExtraInfo);
         let drop = match (who, did) {
             (MINE, _) => false,
             // In doubt against the guest.
-            (GUEST, _) => with(|s| s.guest(did)).unwrap_or(true),
+            (GUEST, _) => {
+                count();
+                e.dwExtraInfo & PROBE != 0 || with(|s| s.guest(did)).unwrap_or(true)
+            }
             (_, Did::Move(_)) if !device => false,
             (_, Did::Button(bit, true)) => {
-                // SAFETY: a number only. What is swapped can't be said again without knowing who swapped it.
-                let swapped = unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0;
-                let down = BUTTONS.iter().find(|b| b.0 == bit).filter(|_| !swapped);
+                // The system swaps it again on its way out.
+                let raw = match (swapped(), bit) {
+                    (true, 1) => 4,
+                    (true, 4) => 1,
+                    _ => bit,
+                };
+                let down = BUTTONS.iter().find(|b| b.0 == raw);
                 let again = down.map(|(_, down, _)| mouse(*down, 0, 0, 0, MINE));
                 with(|s| s.person(did, again)).unwrap_or(false)
             }
@@ -262,23 +371,33 @@ unsafe extern "system" fn on_key(code: i32, what: WPARAM, lp: LPARAM) -> LRESULT
             extended: e.flags.contains(LLKHF_EXTENDED),
         };
         let did = Did::Key(k, down);
-        let held = |k: VIRTUAL_KEY| {
-            // SAFETY: a number only.
-            let state = unsafe { GetAsyncKeyState(k.0.into()) };
-            state < 0
+        // As it came: a window may read the number of the key on the keyboard.
+        let again = || {
+            let flags = match k.extended {
+                true => KEYEVENTF_EXTENDEDKEY,
+                false => Default::default(),
+            };
+            (e.vkCode != 0).then(|| raw_key(e.vkCode, e.scanCode, flags, MINE))
         };
         let drop = match e.dwExtraInfo & WHO {
             MINE => false,
-            GUEST => with(|s| s.guest(did)).unwrap_or(true),
-            _ if down && e.vkCode == u32::from(VK_BACK.0) && held(VK_CONTROL) && held(VK_MENU) => {
+            GUEST => {
+                count();
+                e.dwExtraInfo & PROBE != 0 || with(|s| s.guest(did)).unwrap_or(true)
+            }
+            _ if down
+                && e.vkCode == u32::from(VK_BACK.0)
+                && is_down(VK_CONTROL)
+                && is_down(VK_MENU) =>
+            {
                 with(|s| {
                     s.taken_back();
                     true
                 })
                 .unwrap_or(false)
             }
-            _ if e.flags.contains(LLKHF_INJECTED) => false,
-            _ => with(|s| s.person(did, down.then(|| key(k, true)))).unwrap_or(false),
+            _ if !by_hand(e.flags.contains(LLKHF_INJECTED), e.dwExtraInfo) => false,
+            _ => with(|s| s.person(did, down.then(again).flatten())).unwrap_or(false),
         };
         if drop {
             return LRESULT(1);
@@ -292,15 +411,19 @@ unsafe extern "system" fn on_key(code: i32, what: WPARAM, lp: LPARAM) -> LRESULT
 struct Hooks {
     thread: Option<JoinHandle<()>>,
     id: u32,
+    ended: Arc<AtomicBool>,
 }
 
 impl Hooks {
     fn start(news: Arc<News>, ours: Ours) -> Option<Hooks> {
         let (ready, rx) = sync_channel(1);
+        let ended = Arc::new(AtomicBool::new(false));
+        let (until, over) = (&news.until, &news.back);
         let state = State {
-            fence: Fence::default(),
+            fence: Fence::after(until.load(Ordering::SeqCst), over.load(Ordering::SeqCst)),
             news,
             ours,
+            ended: Arc::clone(&ended),
         };
         let thread = std::thread::Builder::new()
             .name("person".into())
@@ -311,12 +434,15 @@ impl Hooks {
         Some(Hooks {
             thread: Some(thread),
             id,
+            ended,
         })
     }
 }
 
 impl Drop for Hooks {
     fn drop(&mut self) {
+        // If the message can't be sent, the next event ends the thread.
+        self.ended.store(true, Ordering::SeqCst);
         // SAFETY: the number of our own thread, which isn't joined yet, and constants.
         let posted = unsafe { PostThreadMessageW(self.id, WM_QUIT, WPARAM(0), LPARAM(0)) };
         if posted.is_ok()
@@ -328,8 +454,15 @@ impl Drop for Hooks {
 }
 
 fn hooks(state: State, ready: &SyncSender<Option<u32>>) {
-    const BACK: i32 = 1;
+    // The system wants the same modifiers, neither less nor more, and a guest may hold some.
+    const MORE: [HOT_KEY_MODIFIERS; 4] = [
+        HOT_KEY_MODIFIERS(0),
+        MOD_SHIFT,
+        MOD_WIN,
+        HOT_KEY_MODIFIERS(MOD_SHIFT.0 | MOD_WIN.0),
+    ];
     let mut msg = MSG::default();
+    NEWS.with(|n| *n.borrow_mut() = Some(Arc::clone(&state.news)));
     STATE.with(|s| *s.borrow_mut() = Some(state));
     // SAFETY: the procedures are plain functions of this program, and both hooks are removed by this thread before its
     // state goes. `msg` is a local; the first call makes the thread's queue before its number is given away.
@@ -338,17 +471,29 @@ fn hooks(state: State, ready: &SyncSender<Option<u32>>) {
         // Every event of this computer waits for this thread.
         let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
         let module = GetModuleHandleW(None).ok().map(Into::into);
-        let all: [Option<HHOOK>; 2] = [
+        let mut all: [Option<HHOOK>; 2] = [
             SetWindowsHookExW(WH_MOUSE_LL, Some(on_mouse), module, 0).ok(),
             SetWindowsHookExW(WH_KEYBOARD_LL, Some(on_key), module, 0).ok(),
         ];
         // Another program may have it; the hook hears of it all the same.
-        let keys = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
-        let hot = RegisterHotKey(None, BACK, keys, VK_BACK.0.into()).is_ok();
+        let hot: Vec<i32> = (1..)
+            .zip(MORE)
+            .filter(|(id, more)| {
+                let keys = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT | *more;
+                RegisterHotKey(None, *id, keys, VK_BACK.0.into()).is_ok()
+            })
+            .map(|(id, _)| id)
+            .collect();
         let both = all.iter().all(Option::is_some);
         let _ = ready.send(both.then(|| GetCurrentThreadId()));
         // The hooks run inside of this call.
         while both && GetMessageW(&raw mut msg, None, 0, 0).0 > 0 {
+            if cfg!(test)
+                && msg.message == LOSE
+                && let Some(h) = all[msg.wParam.0].take()
+            {
+                let _ = UnhookWindowsHookEx(h);
+            }
             if msg.message == WM_HOTKEY {
                 with(|s| {
                     s.taken_back();
@@ -359,11 +504,12 @@ fn hooks(state: State, ready: &SyncSender<Option<u32>>) {
         for h in all.into_iter().flatten() {
             let _ = UnhookWindowsHookEx(h);
         }
-        if hot {
-            let _ = UnregisterHotKey(None, BACK);
+        for id in hot {
+            let _ = UnregisterHotKey(None, id);
         }
     }
     STATE.with(|s| s.borrow_mut().take());
+    NEWS.with(|n| n.borrow_mut().take());
 }
 
 /// So long an unseen press keeps the guest's hands empty before the hooks are set anew.
@@ -377,7 +523,11 @@ pub(crate) struct Watched {
     news: Arc<News>,
     ours: Ours,
     blind: Option<Instant>,
+    lost: u8,
 }
+
+/// After so many times control is over: on this computer nobody can look out for the person.
+const LOST: u8 = 5;
 
 impl Watched {
     /// `None`: the system doesn't let us look.
@@ -387,6 +537,7 @@ impl Watched {
             came: AtomicBool::new(false),
             until: AtomicU64::new(0),
             back: AtomicBool::new(false),
+            left: AtomicBool::new(false),
             wake,
         });
         Some(Watched {
@@ -394,6 +545,7 @@ impl Watched {
             news,
             ours,
             blind: None,
+            lost: 0,
         })
     }
 
@@ -407,6 +559,7 @@ impl Watched {
         while self.seen() < seen {
             if Instant::now() >= end {
                 self.blind = Some(Instant::now());
+                self.lost = self.lost.saturating_add(1);
                 return;
             }
             std::thread::sleep(Duration::from_millis(1));
@@ -419,9 +572,16 @@ impl Watched {
             Some(since) if since.elapsed() < AGAIN => false,
             Some(_) => {
                 self.hooks = None;
-                self.hooks = Hooks::start(Arc::clone(&self.news), self.ours.clone());
-                self.blind = self.hooks.is_none().then(Instant::now);
-                self.blind.is_none()
+                if self.lost < LOST {
+                    self.hooks = Hooks::start(Arc::clone(&self.news), self.ours.clone());
+                }
+                if self.hooks.is_none() {
+                    self.news.back.store(true, Ordering::SeqCst);
+                    (self.news.wake)();
+                    return false;
+                }
+                self.blind = None;
+                true
             }
         }
     }
@@ -431,6 +591,7 @@ impl Watched {
             came: self.news.came.swap(false, Ordering::SeqCst),
             busy: now() < self.news.until.load(Ordering::SeqCst),
             back: self.news.back.load(Ordering::SeqCst),
+            left: self.news.left.swap(false, Ordering::SeqCst),
         }
     }
 
@@ -438,6 +599,14 @@ impl Watched {
     #[cfg(test)]
     fn lose(&mut self) {
         self.hooks = None;
+    }
+
+    /// The one for the mouse, or the one for the keys.
+    #[cfg(test)]
+    fn lose_one(&self, which: usize) {
+        let id = self.hooks.as_ref().expect("hooks").id;
+        // SAFETY: the number of our own thread, and a message that only the tests know.
+        unsafe { PostThreadMessageW(id, LOSE, WPARAM(which), LPARAM(0)) }.expect("post");
     }
 }
 

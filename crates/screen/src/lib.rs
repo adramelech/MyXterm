@@ -189,6 +189,11 @@ pub trait Hand {
     fn person(&mut self) -> person::Person {
         person::Person::default()
     }
+    /// To be asked now and then while something is held: whether a press of the person would still be seen. If not,
+    /// everything was let go.
+    fn watched(&mut self) -> bool {
+        true
+    }
     /// Everything was let go already, before the person's own press: nothing more is done about it.
     fn forget(&mut self) {}
 }
@@ -212,6 +217,10 @@ impl<H: Hand + ?Sized> Hand for Box<H> {
 
     fn person(&mut self) -> person::Person {
         (**self).person()
+    }
+
+    fn watched(&mut self) -> bool {
+        (**self).watched()
     }
 
     fn forget(&mut self) {

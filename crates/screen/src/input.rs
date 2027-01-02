@@ -51,6 +51,10 @@ pub trait Desk: Layout {
     fn watched(&mut self) -> bool {
         true
     }
+    /// The same, after a look whether it is really so.
+    fn probe(&mut self) -> bool {
+        self.watched()
+    }
     /// See [`Hand::person`].
     fn person(&mut self) -> Person {
         Person::default()
@@ -263,6 +267,15 @@ impl<D: Desk> Hand for Rules<D> {
 
     fn person(&mut self) -> Person {
         self.desk.person()
+    }
+
+    fn watched(&mut self) -> bool {
+        // Windows calls no hook for a window of somebody mightier, and the guest has nothing to hold there.
+        if self.desk.front() != Meets::Away && self.desk.probe() {
+            return true;
+        }
+        self.unwatched();
+        false
     }
 
     fn forget(&mut self) {

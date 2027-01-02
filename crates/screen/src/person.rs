@@ -20,8 +20,8 @@ pub const HOLDS: u64 = 10_000;
 /// A mouse on a table trembles. So many pixels within [`WITHIN`] are a hand.
 const MOVED: u32 = 8;
 const WITHIN: u64 = 500;
-/// More keys than a guest can hold ([`crate::keys::MAX_KEYS`]), with the modifiers around a letter.
-const MAX_DOWN: usize = 32;
+/// More keys than a hand holds. All of them are let go in the answer to one event, which must not take long.
+const MAX_DOWN: usize = 12;
 
 /// One event, as the system has it before any window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,8 +54,10 @@ pub struct Person {
     pub came: bool,
     /// The guest's input is dropped now.
     pub busy: bool,
-    /// The person took control back, with the key for it.
+    /// The person took control back, with the key for it. Or nobody can look out for the person any more.
     pub back: bool,
+    /// Not everything could be let go: the hand has to do it.
+    pub left: bool,
 }
 
 #[derive(Debug, Default)]
@@ -70,6 +72,29 @@ pub struct Fence {
 }
 
 impl Fence {
+    /// One that goes on where another one ended, with empty hands.
+    pub fn after(until: u64, over: bool) -> Fence {
+        Fence {
+            until,
+            over,
+            ..Fence::default()
+        }
+    }
+
+    /// Whether the guest holds this key or button.
+    pub fn holds(&self, did: Did) -> bool {
+        match did {
+            Did::Key(k, _) => self.guest.keys.contains(&k),
+            Did::Button(b, _) => self.guest.buttons & b != 0,
+            _ => false,
+        }
+    }
+
+    /// This couldn't be let go: it is the guest's still.
+    pub fn keep(&mut self, held: LetGo) {
+        self.guest = held;
+    }
+
     pub fn busy(&self, now: u64) -> bool {
         now < self.until
     }
@@ -219,6 +244,26 @@ mod tests {
         // Slowly, but on its way.
         let moves = (0..8).filter_map(|n| f.person(Did::Move(1), 40_000 + n * 10));
         assert_eq!(moves.count(), 1);
+    }
+
+    /// What the system refused to let go must be let go by the next one who can.
+    #[test]
+    fn what_is_still_down_stays_known() {
+        let mut f = holding();
+        let mut rest = f.take_back();
+        rest.keys.truncate(1);
+        rest.buttons = 0;
+        f.keep(rest.clone());
+        assert!(f.holds(Did::Key(SHIFT, false)) && !f.holds(Did::Button(1, false)));
+        assert!(!f.guest(Did::Key(CTRL, false), 20));
+        assert_eq!(f.person(Did::Wheel, 20), Some(rest));
+    }
+
+    #[test]
+    fn the_next_fence_keeps_the_rest_of_the_time() {
+        assert!(!Fence::after(50, false).guest(Did::Wheel, 49));
+        assert!(Fence::after(50, false).guest(Did::Wheel, 50));
+        assert!(!Fence::after(0, true).guest(Did::Wheel, 50));
     }
 
     #[test]

@@ -77,13 +77,15 @@ screen that you didn't think of.
   every server you can reach.
 - **On Windows you come first.** When you press a key or a button, or move the mouse, everything the guest holds down is let
   go, and the guest's mouse and keys do nothing until you have been still for a second. A key the guest still holds then
-  must be pressed anew. On Linux it is not so yet: there a guest who holds a mouse button can keep **Take back** from being
-  pressed.
+  must be pressed anew. On Linux it is not so yet: there your first click may do nothing while a guest holds a mouse
+  button. Click again.
 - For this, MyXterm's helper sees your keys while a guest has control, and only then. It looks for Ctrl+Alt+Backspace and
   keeps nothing.
 - Keys that another program sends for you (a program that remaps keys) don't count as yours. Clicks do, also those of the
   on-screen keyboard. While the window in front belongs to a program with administrator rights, Windows shows MyXterm none
   of your input; the guest can't use such a window, and Ctrl+Alt+Backspace works there, too.
+- If a click of yours does nothing (a program the guest started, or Windows' mouse keys, can hold a button, too), click again or
+  press Ctrl+Alt+Backspace.
 - While a guest has control, MyXterm takes no input, starts nothing, and refuses AI agents.
 - A file dialog that was open while a guest had control counts as closed: what was chosen there is not used.
 - After a guest had control, treat the computer as one that somebody else has used.

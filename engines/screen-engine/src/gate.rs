@@ -63,8 +63,11 @@ struct Control<H> {
     refused: u8,
     /// Keys as the guest has them; `true`: not pressed here, or let go by the person's doing.
     syms: Vec<(u32, bool)>,
+    checked: Instant,
 }
 
+/// While a guest holds something: so often it is asked whether the person's press would be seen.
+const CHECK: Duration = Duration::from_millis(500);
 /// More keys than one guest holds.
 const MAX_SYMS: usize = 32;
 
@@ -74,6 +77,12 @@ impl<H> Control<H> {
             self.second = now;
             (self.presses, self.clicks, self.moves) = (0, 0, 0);
         }
+    }
+
+    /// The guest's hands were emptied here: what it still holds begins nothing anew.
+    fn empty(&mut self) {
+        self.refused = self.buttons;
+        self.syms.iter_mut().for_each(|s| s.1 = true);
     }
 }
 
@@ -143,6 +152,7 @@ impl<H: Hand> Gate<H> {
             buttons: 0,
             refused: 0,
             syms: Vec::new(),
+            checked: now,
         });
         true
     }
@@ -186,6 +196,9 @@ impl<H: Hand> Gate<H> {
         }
         open?;
         let c = self.control.as_mut().ok_or(Dropped::NoControl)?;
+        if c.hand.held().is_empty() {
+            c.checked = now;
+        }
         if down {
             c.count(now);
             if c.presses >= MAX_KEYS_PER_SECOND {
@@ -212,6 +225,9 @@ impl<H: Hand> Gate<H> {
         }
         open?;
         let c = self.control.as_mut().ok_or(Dropped::NoControl)?;
+        if c.hand.held().is_empty() {
+            c.checked = now;
+        }
         c.count(now);
         let pressed = buttons & !c.buttons;
         let changed = buttons != c.buttons;
@@ -255,6 +271,15 @@ impl<H: Hand> Gate<H> {
         {
             c.hand.release_all();
         }
+        if let Some(c) = &mut self.control
+            && now.saturating_duration_since(c.checked) >= CHECK
+            && !c.hand.held().is_empty()
+        {
+            c.checked = now;
+            if !c.hand.watched() {
+                c.empty();
+            }
+        }
         passed
     }
 
@@ -265,9 +290,11 @@ impl<H: Hand> Gate<H> {
         };
         let p = c.hand.person();
         if p.came || p.back {
-            c.hand.forget();
-            c.refused = c.buttons;
-            c.syms.iter_mut().for_each(|s| s.1 = true);
+            match p.left {
+                true => c.hand.release_all(),
+                false => c.hand.forget(),
+            }
+            c.empty();
         }
         if p.back {
             self.take_back();
@@ -278,7 +305,9 @@ impl<H: Hand> Gate<H> {
     /// When time changes something next, if nothing happens before.
     pub fn next(&self, now: Instant) -> Instant {
         let held = |c: &&Control<H>| !c.hand.held().is_empty();
-        let silent = self.control.as_ref().filter(held).map(|c| c.heard + SILENT);
+        let holds = self.control.as_ref().filter(held);
+        let silent = holds.map(|c| c.heard + SILENT);
+        let check = holds.map(|c| c.checked + CHECK);
         let grey = match (&self.control, self.grey_since) {
             (Some(_), Some(t)) => Some(t + GREY),
             _ => None,
@@ -287,6 +316,7 @@ impl<H: Hand> Gate<H> {
             Some(self.beat + QUIET),
             Some(self.beat + GONE),
             silent,
+            check,
             grey,
         ]
         .into_iter()

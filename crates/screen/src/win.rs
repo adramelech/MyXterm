@@ -97,7 +97,7 @@ use crate::input::{Button, Desk, Meets};
 use crate::keys::{Layout, Stroke};
 use crate::person::Person;
 use crate::shape::Shape;
-use crate::win_person::{BUTTONS, GUEST, Watched, mouse};
+use crate::win_person::{BUTTONS, GUEST, Watched, mouse, probes};
 use crate::{Away, MAX_MOVES, Monitor, Picture, Source, who};
 
 /// How long keys rest after another window came to the front.
@@ -1478,10 +1478,14 @@ impl WinDesk {
 
     /// The same for a press: whoever looks out for the person must have seen it.
     fn press(&mut self, inputs: &[INPUT]) -> bool {
-        let seen = self.watch.as_ref().map(Watched::seen);
-        let ok = self.send(inputs);
-        if let (Some(w), Some(seen)) = (&mut self.watch, seen) {
-            w.must_be(seen + inputs.len() as u64);
+        let Some(w) = &self.watch else {
+            return self.send(inputs);
+        };
+        let seen = w.seen();
+        let all: Vec<INPUT> = inputs.iter().copied().chain(probes()).collect();
+        let ok = self.send(&all);
+        if let Some(w) = &mut self.watch {
+            w.must_be(seen + all.len() as u64);
         }
         ok
     }
@@ -1657,6 +1661,11 @@ impl Desk for WinDesk {
 
     fn watched(&mut self) -> bool {
         self.watch.as_mut().is_none_or(Watched::looks)
+    }
+
+    fn probe(&mut self) -> bool {
+        self.press(&[]);
+        self.watched()
     }
 
     fn person(&mut self) -> Person {
