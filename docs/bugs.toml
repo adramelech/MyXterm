@@ -7160,3 +7160,16 @@ verification = "confirmed"
 severity = "low"
 status = "fixed"
 notes = "The temporary name of an upload had the number of its transfer, and every run counts from 1. With the page open in two tabs on the same folder, the second device was told that the file exists already. The number now counts for the whole program, and a name that is taken is passed over. Test: bug_327_two_runs_take_files_into_one_folder."
+
+[[bug]]
+id = "BUG-342"
+title = "WinGet: an upgrade or uninstall of 1.0.1 deletes sessions and settings kept beside the program"
+source = "Found by reading the merged manifest (microsoft/winget-pkgs#518869) and WinGet's source, 2027-01-02"
+report_date = "2027-01-02"
+affected_version = "the WinGet package of 1.0.1 as first published; no other download"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the manifest installed the portable .zip. Its MyXterm.portable file puts the data in the program's folder,
+# and WinGet deletes the whole folder it unpacked a zip into.
+notes = "Measured on windows-2025 with WinGet 1.11.510 and local manifests: a file in the data folder was gone after an upgrade and after an uninstall, with and without WinGet's link. Started through that link MyXterm uses %APPDATA% and loses nothing; started from its own folder, or where WinGet can't make a link, it uses the data folder. The program is unchanged; the manifest now installs the .msi, whose data is in %APPDATA%\\MyXterm: kept after installing again, an upgrade from 1.0.0 and an uninstall on the same machine. For 1.0.1 the correction is microsoft/winget-pkgs#525649 (open on 2027-01-02); later versions get the .msi from scripts/release/winget.py. Test: scripts/release/winget_test.py. Scoop keeps the data folder (persist) and Chocolatey installs the .msi. Not tried: an install from the public catalogue."

@@ -3837,6 +3837,12 @@ fact = true
 src = "WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>. A new version appears there after Microsoft's review."
 tgt = "WinGet จะดาวน์โหลด .msi จาก GitHub Releases ตรวจสอบ SHA-256 แล้วติดตั้งให้ผู้ใช้ทุกคน ดังนั้น Windows จึงขอสิทธิ์ผู้ดูแลระบบ อัปเดตด้วย <code>winget upgrade adramelech.MyXterm</code> เวอร์ชันใหม่จะปรากฏหลังผ่านการตรวจสอบของ Microsoft"
 
+[segments.f75f2645d2b7]
+pages = ["download-windows"]
+fact = true
+src = "If WinGet installed 1.0.1 as the portable copy (there is a <code>data</code> folder beside <code>myxterm.exe</code>), copy that folder before you upgrade or uninstall it."
+tgt = "หาก WinGet ติดตั้ง 1.0.1 เป็นแบบพกพา (มีโฟลเดอร์ <code>data</code> อยู่ข้าง <code>myxterm.exe</code>) ให้คัดลอกโฟลเดอร์นั้นก่อนอัปเกรดหรือถอนการติดตั้ง"
+
 [segments.f0e3ff918eb7]
 pages = ["download-windows"]
 src = "Chocolatey"

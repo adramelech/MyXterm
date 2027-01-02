@@ -11,4 +11,5 @@ The workflow `winget-publish.yml` does this for every published release and open
 `microsoft/winget-pkgs`. Never submit CI previews. Users install with `winget install adramelech.MyXterm`.
 
 **Always the `.msi`, never the `.zip`**: the zip is the portable copy, with sessions and settings in `data`
-beside the program. WinGet deletes the folder it unpacked a zip into at every upgrade and uninstall, `data` included.
+beside the program. WinGet deletes the folder it unpacked a zip into at every upgrade and uninstall, `data` included. The first
+manifest of 1.0.1 installed the zip (BUG-342): whoever has that copy should copy its `data` folder before an upgrade or uninstall.

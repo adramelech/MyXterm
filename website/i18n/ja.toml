@@ -3824,6 +3824,12 @@ fact = true
 src = "WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>. A new version appears there after Microsoft's review."
 tgt = "WinGet は GitHub Releases から .msi をダウンロードして SHA-256 を確認し、全ユーザー向けにインストールします。そのため、Windows が管理者権限を求めます。<code>winget upgrade adramelech.MyXterm</code> で更新してください。新しいバージョンは Microsoft の審査後に公開されます。"
 
+[segments.f75f2645d2b7]
+pages = ["download-windows"]
+fact = true
+src = "If WinGet installed 1.0.1 as the portable copy (there is a <code>data</code> folder beside <code>myxterm.exe</code>), copy that folder before you upgrade or uninstall it."
+tgt = "WinGet が 1.0.1 をポータブル版としてインストールした場合 (<code>myxterm.exe</code> の隣に <code>data</code> フォルダーがある場合) は、更新やアンインストールの前にそのフォルダーをコピーしてください。"
+
 [segments.f0e3ff918eb7]
 pages = ["download-windows"]
 src = "Chocolatey"

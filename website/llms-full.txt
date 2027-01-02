@@ -2805,6 +2805,8 @@ winget install adramelech.MyXterm
 
 WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with `winget upgrade adramelech.MyXterm`. A new version appears there after Microsoft's review.
 
+If WinGet installed 1.0.1 as the portable copy (there is a `data` folder beside `myxterm.exe`), copy that folder before you upgrade or uninstall it.
+
 #### Chocolatey
 
 ```
