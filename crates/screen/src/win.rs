@@ -1,4 +1,4 @@
-//! Windows 10 and 11: Desktop Duplication, GDI where that doesn't work, and `SendInput`.
+//! Windows 10 and 11: GDI, Desktop Duplication for trials, and `SendInput`.
 //!
 //! The caller's process must know about each monitor's scale ([`be_aware`] or its manifest): places are real pixels.
 //!
@@ -584,14 +584,16 @@ fn watch(ready: &std::sync::mpsc::SyncSender<windows::core::Result<u32>>) {
 /// One monitor's picture. Belongs to the thread that made it.
 pub struct Screen {
     monitor: Monitor,
+    /// Whether Desktop Duplication is tried before GDI.
+    duplication: bool,
     way: Way,
     /// The answer before was "away": the next one is asked for after a rest.
     was_away: bool,
 }
 
 enum Way {
-    /// To be opened. `true`: Desktop Duplication doesn't work here.
-    Closed(bool),
+    /// To be opened.
+    Closed,
     Copy(Box<Copied>),
     /// Until this time, when Desktop Duplication is only refused for now.
     Gdi(Box<Gdi>, Option<Instant>),
@@ -603,18 +605,21 @@ const DEVICE: Duration = Duration::from_millis(250);
 const AGAIN: Duration = Duration::from_secs(3);
 
 impl Screen {
+    /// By GDI, always. It costs more than Desktop Duplication, but that was never watched on a real graphics card.
     pub fn new(monitor: Monitor) -> Screen {
         Screen {
             monitor,
-            way: Way::Closed(false),
+            duplication: false,
+            way: Way::Closed,
             was_away: false,
         }
     }
 
-    /// Only GDI, for tests.
-    pub fn with_gdi(monitor: Monitor) -> Screen {
+    /// Desktop Duplication, and GDI where that doesn't work. Only for trials (`examples/screen_probe.rs`): to be used by
+    /// the helper when it has been watched on a real graphics card.
+    pub fn with_duplication(monitor: Monitor) -> Screen {
         Screen {
-            way: Way::Closed(true),
+            duplication: true,
             ..Screen::new(monitor)
         }
     }
@@ -626,18 +631,18 @@ impl Screen {
     /// How the picture is taken now.
     pub fn way(&self) -> &'static str {
         match self.way {
-            Way::Closed(_) => "none",
+            Way::Closed => "none",
             Way::Copy(_) => "desktop duplication",
             Way::Gdi(..) => "gdi",
         }
     }
 
-    fn open(&mut self, only_gdi: bool) -> Result<(), Away> {
+    fn open(&mut self) -> Result<(), Away> {
         if monitor(HMONITOR(self.monitor.id as *mut c_void)).as_ref() != Some(&self.monitor) {
             return Err(Away::Changed);
         }
         let mut until = None;
-        if !only_gdi {
+        if self.duplication {
             match Copied::open(&self.monitor) {
                 Ok(Some(c)) => {
                     self.way = Way::Copy(Box::new(c));
@@ -671,9 +676,7 @@ impl Source for Screen {
             Err(Away::Changed)
         } else if let Some(away) = away() {
             // Nothing of the graphics driver is held while there is nothing to see.
-            if !matches!(self.way, Way::Closed(_)) {
-                self.way = Way::Closed(false);
-            }
+            self.way = Way::Closed;
             Err(away)
         } else {
             self.look(wait, into)
@@ -686,10 +689,10 @@ impl Source for Screen {
 impl Screen {
     fn look(&mut self, wait: Duration, into: &mut Picture) -> Result<(), Away> {
         if matches!(self.way, Way::Gdi(_, Some(until)) if Instant::now() >= until) {
-            self.way = Way::Closed(false);
+            self.way = Way::Closed;
         }
-        if let Way::Closed(only_gdi) = self.way {
-            self.open(only_gdi)?;
+        if matches!(self.way, Way::Closed) {
+            self.open()?;
         }
         match &mut self.way {
             Way::Copy(c) => match c.next(wait, into) {
@@ -697,12 +700,12 @@ impl Screen {
                 Err(e) if e.code() == DXGI_ERROR_ACCESS_LOST => {
                     // Another mode, another desktop, a full-screen program: opened again by the next call, not in a
                     // tight loop.
-                    self.way = Way::Closed(false);
+                    self.way = Way::Closed;
                     std::thread::sleep(Duration::from_millis(30));
                     Ok(())
                 }
                 Err(e) => {
-                    self.way = Way::Closed(false);
+                    self.way = Way::Closed;
                     Err(Away::Failed(e.code().0))
                 }
             },
@@ -710,7 +713,7 @@ impl Screen {
                 let r = g.next(wait, into, &self.monitor);
                 if let Err(e) = &r {
                     let changed = e.code() == DXGI_ERROR_ACCESS_LOST;
-                    self.way = Way::Closed(false);
+                    self.way = Way::Closed;
                     return Err(away().unwrap_or(if changed {
                         Away::Changed
                     } else {
@@ -719,7 +722,7 @@ impl Screen {
                 }
                 Ok(())
             }
-            Way::Closed(_) => Err(Away::Failed(0)),
+            Way::Closed => Err(Away::Failed(0)),
         }
     }
 }
