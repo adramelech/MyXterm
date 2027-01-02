@@ -104,12 +104,15 @@
       <p data-i18n="fact">Обычный выбор для приложения, которое просто установлено. Дважды щёлкните файл и подтвердите запрос администратора. В мастере две страницы: на одной можно выбрать ярлык на рабочем столе, на другой предлагается запустить MyXterm. Программа ставится для всех пользователей в <code>C:\Program Files\MyXterm</code>, добавляет MyXterm в меню «Пуск» и обновляется поверх установленной версии. Ваши сессии и настройки хранятся в <code>%APPDATA%\MyXterm</code>. Для тихой установки из PowerShell с правами администратора: <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>. Windows Installer не хранит копию старых файлов, поэтому у обновления, установленного таким способом, нет отката: чтобы вернуться назад, установите прежний <code>.msi</code>.</p>
       <h3>Переносимый .zip</h3>
       <p data-i18n="fact">Без установщика и без прав администратора. Распакуйте архив в папку, которой вы владеете, например в <code>%USERPROFILE%\Apps\MyXterm</code>, и запустите <code>myxterm.exe</code>. Файл <code>MyXterm.portable</code> рядом с ним включает режим, при котором сессии, настройки, туннели, журналы и доверенные SSH-хосты хранятся в папке <code>data</code> рядом с программой, а не в вашем профиле. Скопируйте папку на флешку или другой ПК, чтобы взять их с собой. Сохранённые пароли остаются в Диспетчере учётных данных того ПК, где их сохранили. На флешке с защитой от записи MyXterm работает только на чтение и сообщает об этом.</p>
+      <h3>WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet скачивает <code>.msi</code>, проверяет его SHA-256 и устанавливает для всех пользователей, поэтому Windows запрашивает права администратора. Обновляйте командой <code>winget upgrade adramelech.MyXterm</code>.</p>
       <h3>Scoop</h3>
       <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
 scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">Scoop скачивает переносимый <code>.zip</code> и сверяет его с SHA-256, опубликованным вместе с релизом. Ваши данные лежат в <code>%USERPROFILE%\scoop\persist\myxterm\data</code> и сохраняются при обновлениях. Обновляйте командой <code>scoop update myxterm</code>: копия из Scoop сама свои файлы не заменяет, а найдя новую версию, показывает эту команду. Пакет <code>myxterm/myxterm-rc</code> следует и за релиз-кандидатами.</p>
       <h3>Microsoft Store</h3>
-      <p data-i18n="fact">MyXterm доступен в <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> с 22 декабря 2026 года, бесплатно. Версия из Store подписана Microsoft, обновляется через Store и требует Windows 11. Пакет winget запланирован на время, когда сборки будут подписаны.</p>
+      <p data-i18n="fact">MyXterm доступен в <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> с 22 декабря 2026 года, бесплатно. Версия из Store подписана Microsoft, обновляется через Store и требует Windows 11.</p>
       <h3>Что выбрать</h3>
       <ul>
         <li><strong>Хотите попробовать или нет прав администратора:</strong> переносимый <code>.zip</code>.</li>

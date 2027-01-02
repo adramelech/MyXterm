@@ -105,12 +105,15 @@
       <p data-i18n="fact">通常のインストール済みアプリ向けの一般的な選択肢です。ダブルクリックして管理者の確認に同意します。2 ページあり、1 つにはデスクトップショートカットのオプション、もう 1 つには MyXterm を開始するオプションがあります。全ユーザー向けに <code>C:\Program Files\MyXterm</code> へインストールし、スタートメニューに MyXterm を追加して上書き更新します。セッションと設定は <code>%APPDATA%\MyXterm</code> に保存されます。管理者 PowerShell からサイレントインストールするには <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code> を実行します。Windows Installer は旧ファイルのコピーを残さないため、この方法の更新では元に戻す機能はありません。以前のバージョンに戻すには古い <code>.msi</code> をインストールしてください。</p>
       <h3>ポータブル版 .zip</h3>
       <p data-i18n="fact">インストーラーも管理者権限も不要です。<code>%USERPROFILE%\Apps\MyXterm</code> など、自分が所有するフォルダーに展開し、<code>myxterm.exe</code> を実行してください。隣にある <code>MyXterm.portable</code> ファイルにより、セッション、設定、トンネル、ログ、信頼済み SSH ホストはユーザープロファイルではなくプログラムの隣の <code>data</code> フォルダーに保持されます。フォルダーを USB メモリや別の PC にコピーすることで持ち運べます。保存済みパスワードは、それを保存した PC の資格情報マネージャーに残ります。書き込み禁止の USB メモリでは MyXterm は読み取り専用で動作し、その旨を表示します。</p>
+      <h3>WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet は <code>.msi</code> をダウンロードして SHA-256 を確認し、全ユーザー向けにインストールします。そのため、Windows が管理者権限を求めます。<code>winget upgrade adramelech.MyXterm</code> で更新してください。</p>
       <h3>Scoop</h3>
       <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
 scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">Scoop はポータブル <code>.zip</code> をダウンロードし、リリースと一緒に公開された SHA-256 と照合します。データは <code>%USERPROFILE%\scoop\persist\myxterm\data</code> にあり、更新後も保持されます。<code>scoop update myxterm</code> で更新してください。Scoop 版は自分のファイルを置き換えず、新しいバージョンを検出すると代わりにそのコマンドを表示します。<code>myxterm/myxterm-rc</code> ならリリース候補版にも追従します。</p>
       <h3>Microsoft Store</h3>
-      <p data-i18n="fact">MyXterm は 2026年12月22日 から <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> で無料提供されています。Store 版は Microsoft が署名し、Store 経由で更新され、Windows 11 が必要です。ビルドが署名されたら winget パッケージを予定しています。</p>
+      <p data-i18n="fact">MyXterm は 2026年12月22日 から <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> で無料提供されています。Store 版は Microsoft が署名し、Store 経由で更新され、Windows 11 が必要です。</p>
       <h3>どれを選ぶか</h3>
       <ul>
         <li><strong>試用する、または管理者権限がない:</strong> ポータブル <code>.zip</code>。</li>

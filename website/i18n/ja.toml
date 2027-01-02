@@ -813,11 +813,11 @@ fact = true
 src = "Windows 10 and 11"
 tgt = "Windows 10 と 11"
 
-[segments.54f47dbc92b5]
+[segments.d4d3bab10379]
 pages = ["index"]
 fact = true
-src = "With Scoop, or with Chocolatey:"
-tgt = "Scoop または Chocolatey を使用:"
+src = "With WinGet (Windows asks for administrator rights), Scoop or Chocolatey:"
+tgt = "WinGet (Windows が管理者権限を求めます)、Scoop、Chocolatey のいずれかを使用:"
 
 [segments.d3b503d0b82b]
 pages = ["index"]
@@ -3740,11 +3740,11 @@ fact = true
 src = "You want a normal installed app. Every preview build includes it: a per-machine install, unsigned like the .zip."
 tgt = "通常のインストール型アプリを利用したい場合。すべてのプレビュービルドに含まれ、マシン単位でインストールします。.zip と同様に未署名です。"
 
-[segments.827b2458a5b1]
+[segments.28b62a0f5b12]
 pages = ["download-windows"]
 fact = true
-src = '''MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. A <code>winget</code> package is planned once builds are signed.'''
-tgt = '''MyXterm は <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> からも無料で入手できます。下の <a href="#store">Microsoft Store</a> をご覧ください。<code>winget</code> パッケージはビルドが署名されてから提供する予定です。'''
+src = '''MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. <a href="#winget">WinGet</a>, Chocolatey and Scoop have it too.'''
+tgt = '''MyXterm は <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> からも無料で入手できます。下の <a href="#store">Microsoft Store</a> をご覧ください。<a href="#winget">WinGet</a>、Chocolatey、Scoop でも入手できます。'''
 
 [segments.569ca49f4aaf]
 pages = ["download-windows", "download-macos", "download-linux"]
@@ -3812,6 +3812,17 @@ pages = ["download-windows"]
 fact = true
 src = "Microsoft checks every version before the Store offers it, so the Store can be some days behind this page. Since version 1.0.0 it opens administrator shells too. One thing is not in the Store version: the entry in Explorer's menu for folders. The Store version needs Windows 11; on Windows 10 use the .zip or .msi."
 tgt = "Microsoft は各バージョンを Store で公開する前に審査するため、このページより数日遅れることがあります。1.0.0 からは管理者シェルも開けます。Store 版にない機能は 1 つあり、エクスプローラーのフォルダーメニューの項目です。Store 版は Windows 11 が必要です。Windows 10 では .zip または .msi を使用してください。"
+
+[segments.370ae048d165]
+pages = ["download-windows", "articles/myxterm-on-windows"]
+src = "WinGet"
+tgt = "WinGet"
+
+[segments.dd23e3fe32d9]
+pages = ["download-windows"]
+fact = true
+src = "WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>. A new version appears there after Microsoft's review."
+tgt = "WinGet は GitHub Releases から .msi をダウンロードして SHA-256 を確認し、全ユーザー向けにインストールします。そのため、Windows が管理者権限を求めます。<code>winget upgrade adramelech.MyXterm</code> で更新してください。新しいバージョンは Microsoft の審査後に公開されます。"
 
 [segments.f0e3ff918eb7]
 pages = ["download-windows"]
@@ -5613,11 +5624,11 @@ fact = true
 src = '''Installer and portable editions. <a href="https://mobaxterm.mobatek.net/download.html" class="src">download page</a>'''
 tgt = '''インストーラー版とポータブル版。<a href="https://mobaxterm.mobatek.net/download.html" class="src">ダウンロードページ</a>'''
 
-[segments.6fe07e538378]
+[segments.7cb7f1291302]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three"
-tgt = "<data/> は現在の安定版。macOS ビルドは署名済み・公証済みですが、Windows と Linux のビルドはまだコード署名されていません。macOS は .dmg と .zip、Windows は .msi と .zip、Microsoft Store、Scoop、Chocolatey、Linux は .deb、.rpm、AppImage、.tar.gz。3 つの OS すべてでポータブルモードに対応"
+src = "<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, WinGet, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three"
+tgt = "<data/> は現在の安定版。macOS ビルドは署名済み・公証済みですが、Windows と Linux のビルドはまだコード署名されていません。macOS は .dmg と .zip、Windows は .msi と .zip、Microsoft Store、WinGet、Scoop、Chocolatey、Linux は .deb、.rpm、AppImage、.tar.gz。3 つの OS すべてでポータブルモードに対応"
 
 [segments.7c76efa3b4d4]
 pages = ["mobaxterm-alternative"]
@@ -7247,11 +7258,11 @@ fact = true
 src = "Where can I download it?"
 tgt = "どこからダウンロードできますか？"
 
-[segments.d3fe04caf3be]
+[segments.cc2041b66ece]
 pages = ["faq"]
 fact = true
-src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
-tgt = '''<a href="/download">ダウンロードページ</a> から入手できます。このページは <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> のファイルにリンクしています。現在は Windows (x64)、macOS (Apple silicon と Intel)、Linux (x64 と 64 ビット ARM) 用の最新安定版 <data/> が提供されており、macOS のみ署名・公証済みです。Homebrew、Scoop、Chocolatey、Microsoft Store、AUR でも入手できます。Rust 1.100 を使い、<code>cargo run --release -p myxterm-desktop</code> でソースからビルドすることもできます。'''
+src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
+tgt = '''<a href="/download">ダウンロードページ</a> から入手できます。このページは <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> のファイルにリンクしています。現在は Windows (x64)、macOS (Apple silicon と Intel)、Linux (x64 と 64 ビット ARM) 用の最新安定版 <data/> が提供されており、macOS のみ署名・公証済みです。Homebrew、WinGet、Scoop、Chocolatey、Microsoft Store、AUR でも入手できます。Rust 1.100 を使い、<code>cargo run --release -p myxterm-desktop</code> でソースからビルドすることもできます。'''
 
 [segments.1418baab9c29]
 pages = ["faq"]
@@ -7719,11 +7730,11 @@ fact = true
 src = "Yes. MyXterm 1.0 is the stable release and complete for daily work on macOS, Windows and Linux. Every change to the program is tested in CI on the three systems, with about 4,900 automated tests (4,600 on Windows). The main functions were tried by hand on macOS, Windows 11 and Linux, and most of what is new on Windows 11. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. No third-party security audit has been done. What MyXterm can do lists every function, and the release notes list the known limitations."
 tgt = "はい。MyXterm 1.0 は macOS、Windows、Linux で日常業務に必要な機能を備えた安定版です。プログラムのすべての変更は 3 つの OS の CI で約 4,900 件 (Windows は 4,600 件) の自動テストを実施しています。主要機能は macOS、Windows 11、Linux で手動検証済みで、新機能の大半は Windows 11 で確認しています。macOS ビルドは署名済み・公証済みですが、Windows と Linux のビルドはまだコード署名されていないため、Windows SmartScreen が警告を表示します。第三者によるセキュリティ監査はまだ実施されていません。「MyXterm でできること」に全機能が、リリースノートに既知の制限事項が記載されています。"
 
-[segments.84dd0a51a832]
+[segments.5e420530f9e1]
 pages = ["faq"]
 fact = true
-src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
-tgt = "ダウンロードページから入手できます。このページは GitHub Releases のファイルにリンクしています。現在は Windows (x64)、macOS (Apple silicon と Intel)、Linux (x64 と 64 ビット ARM) 用の最新安定版が提供されており、macOS のみ署名・公証済みです。Homebrew、Scoop、Chocolatey、Microsoft Store、AUR でも入手できます。Rust 1.100 を使い、cargo run --release -p myxterm-desktop でソースからビルドもできます。"
+src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
+tgt = "ダウンロードページから入手できます。このページは GitHub Releases のファイルにリンクしています。現在は Windows (x64)、macOS (Apple silicon と Intel)、Linux (x64 と 64 ビット ARM) 用の最新安定版が提供されており、macOS のみ署名・公証済みです。Homebrew、WinGet、Scoop、Chocolatey、Microsoft Store、AUR でも入手できます。Rust 1.100 を使い、cargo run --release -p myxterm-desktop でソースからビルドもできます。"
 
 [segments.50d888ea117b]
 pages = ["roadmap"]
@@ -45567,17 +45578,23 @@ fact = true
 src = '''No installer and no administrator rights. Extract it to a folder you own, for example <code>%USERPROFILE%\Apps\MyXterm</code>, and run <code>myxterm.exe</code>. The <code>MyXterm.portable</code> file next to it keeps sessions, settings, tunnels, logs and trusted SSH hosts in a <code>data</code> folder beside the program instead of your user profile. Copy the folder to a USB stick or another PC to take them along. Saved passwords stay in the Credential Manager of the PC they were saved on. On a write-protected stick MyXterm runs read-only and says so.'''
 tgt = '''インストーラーも管理者権限も不要です。<code>%USERPROFILE%\Apps\MyXterm</code> など、自分が所有するフォルダーに展開し、<code>myxterm.exe</code> を実行してください。隣にある <code>MyXterm.portable</code> ファイルにより、セッション、設定、トンネル、ログ、信頼済み SSH ホストはユーザープロファイルではなくプログラムの隣の <code>data</code> フォルダーに保持されます。フォルダーを USB メモリや別の PC にコピーすることで持ち運べます。保存済みパスワードは、それを保存した PC の資格情報マネージャーに残ります。書き込み禁止の USB メモリでは MyXterm は読み取り専用で動作し、その旨を表示します。'''
 
+[segments.b0952fca4116]
+pages = ["articles/myxterm-on-windows"]
+fact = true
+src = "WinGet downloads the <code>.msi</code>, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>."
+tgt = "WinGet は <code>.msi</code> をダウンロードして SHA-256 を確認し、全ユーザー向けにインストールします。そのため、Windows が管理者権限を求めます。<code>winget upgrade adramelech.MyXterm</code> で更新してください。"
+
 [segments.6cefd7585c05]
 pages = ["articles/myxterm-on-windows"]
 fact = true
 src = '''Scoop downloads the portable <code>.zip</code> and checks it against the SHA-256 published with the release. Your data is in <code>%USERPROFILE%\scoop\persist\myxterm\data</code> and survives updates. Update with <code>scoop update myxterm</code>: a Scoop copy never replaces its own files, and when it finds a new version it shows you that command instead. <code>myxterm/myxterm-rc</code> follows release candidates too.'''
 tgt = '''Scoop はポータブル <code>.zip</code> をダウンロードし、リリースと一緒に公開された SHA-256 と照合します。データは <code>%USERPROFILE%\scoop\persist\myxterm\data</code> にあり、更新後も保持されます。<code>scoop update myxterm</code> で更新してください。Scoop 版は自分のファイルを置き換えず、新しいバージョンを検出すると代わりにそのコマンドを表示します。<code>myxterm/myxterm-rc</code> ならリリース候補版にも追従します。'''
 
-[segments.3202a414d184]
+[segments.402876a6b9fc]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = '''MyXterm has been available in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11. A winget package is planned once the builds are signed.'''
-tgt = '''MyXterm は 2026年12月22日 から <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> で無料提供されています。Store 版は Microsoft が署名し、Store 経由で更新され、Windows 11 が必要です。ビルドが署名されたら winget パッケージを予定しています。'''
+src = '''MyXterm has been available in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11.'''
+tgt = '''MyXterm は 2026年12月22日 から <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> で無料提供されています。Store 版は Microsoft が署名し、Store 経由で更新され、Windows 11 が必要です。'''
 
 [segments.ac0513a93b2b]
 pages = ["articles/myxterm-on-windows"]
@@ -47582,11 +47599,11 @@ fact = true
 src = "<strong>A monitor panel</strong> with CPU, memory, disks and network of a Linux host, and a list of saved commands (snippets)."
 tgt = "Linux ホストの CPU、メモリ、ディスク、ネットワークの <strong>モニターパネル</strong> と、保存済みコマンド (スニペット) の一覧。"
 
-[segments.080426851f3c]
+[segments.284da1ceff89]
 pages = ["articles/mobaxterm-alternative-windows"]
 fact = true
-src = '''Install it as a portable <code>.zip</code> (no administrator rights; sessions and settings in a folder beside the program), as an <code>.msi</code> for all users, with Scoop or Chocolatey (<code>choco install myxterm</code>), or from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. A <code>winget</code> package is planned once the builds are signed. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in <a href="/articles/myxterm-on-windows">MyXterm on Windows</a>.'''
-tgt = '''ポータブル <code>.zip</code> (管理者権限不要、セッションと設定はプログラムの隣のフォルダー)、全ユーザー用の <code>.msi</code>、Scoop、Chocolatey (<code>choco install myxterm</code>)、または <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> でインストールできます。ビルドに署名が付与されたら <code>winget</code> パッケージを予定しています。Windows のファイルはまだコード署名がないため、初回起動前に SmartScreen が警告します。詳細は <a href="/articles/myxterm-on-windows">Windows 版 MyXterm</a> にあります。'''
+src = '''Install it as a portable <code>.zip</code> (no administrator rights; sessions and settings in a folder beside the program), as an <code>.msi</code> for all users, with WinGet (<code>winget install adramelech.MyXterm</code>), Scoop or Chocolatey (<code>choco install myxterm</code>), or from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in <a href="/articles/myxterm-on-windows">MyXterm on Windows</a>.'''
+tgt = '''ポータブル <code>.zip</code> (管理者権限不要、セッションと設定はプログラムの隣のフォルダー)、全ユーザー用の <code>.msi</code>、WinGet (<code>winget install adramelech.MyXterm</code>)、Scoop、Chocolatey (<code>choco install myxterm</code>)、または <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> でインストールできます。Windows のファイルはまだコード署名がないため、初回起動前に SmartScreen が警告します。詳細は <a href="/articles/myxterm-on-windows">Windows 版 MyXterm</a> にあります。'''
 
 [segments.897c12adda71]
 pages = ["articles/mobaxterm-alternative-windows"]

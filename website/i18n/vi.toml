@@ -826,11 +826,11 @@ fact = true
 src = "Windows 10 and 11"
 tgt = "Windows 10 và 11"
 
-[segments.54f47dbc92b5]
+[segments.d4d3bab10379]
 pages = ["index"]
 fact = true
-src = "With Scoop, or with Chocolatey:"
-tgt = "Với Scoop hoặc Chocolatey:"
+src = "With WinGet (Windows asks for administrator rights), Scoop or Chocolatey:"
+tgt = "Với WinGet (Windows yêu cầu quyền quản trị), Scoop hoặc Chocolatey:"
 
 [segments.d3b503d0b82b]
 pages = ["index"]
@@ -3753,11 +3753,11 @@ fact = true
 src = "You want a normal installed app. Every preview build includes it: a per-machine install, unsigned like the .zip."
 tgt = "Bạn muốn ứng dụng cài đặt thông thường. Mỗi bản dựng xem trước đều có gói này: cài đặt cho toàn máy, chưa ký giống .zip."
 
-[segments.827b2458a5b1]
+[segments.28b62a0f5b12]
 pages = ["download-windows"]
 fact = true
-src = '''MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. A <code>winget</code> package is planned once builds are signed.'''
-tgt = '''MyXterm cũng có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, miễn phí: xem <a href="#store">Microsoft Store</a> bên dưới. Có kế hoạch cung cấp gói <code>winget</code> sau khi các bản dựng được ký.'''
+src = '''MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. <a href="#winget">WinGet</a>, Chocolatey and Scoop have it too.'''
+tgt = '''MyXterm cũng có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, miễn phí: xem <a href="#store">Microsoft Store</a> bên dưới. <a href="#winget">WinGet</a>, Chocolatey và Scoop cũng có MyXterm.'''
 
 [segments.569ca49f4aaf]
 pages = ["download-windows", "download-macos", "download-linux"]
@@ -3825,6 +3825,17 @@ pages = ["download-windows"]
 fact = true
 src = "Microsoft checks every version before the Store offers it, so the Store can be some days behind this page. Since version 1.0.0 it opens administrator shells too. One thing is not in the Store version: the entry in Explorer's menu for folders. The Store version needs Windows 11; on Windows 10 use the .zip or .msi."
 tgt = "Microsoft kiểm tra từng phiên bản trước khi cung cấp trên Store, nên Store có thể chậm hơn trang này vài ngày. Từ phiên bản 1.0.0, nó cũng mở được shell quản trị. Một chức năng không có trong phiên bản Store là mục trong menu Explorer dành cho thư mục. Phiên bản Store cần Windows 11; trên Windows 10 dùng .zip hoặc .msi."
+
+[segments.370ae048d165]
+pages = ["download-windows", "articles/myxterm-on-windows"]
+src = "WinGet"
+tgt = "WinGet"
+
+[segments.dd23e3fe32d9]
+pages = ["download-windows"]
+fact = true
+src = "WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>. A new version appears there after Microsoft's review."
+tgt = "WinGet tải .msi từ GitHub Releases, kiểm tra SHA-256 rồi cài cho tất cả người dùng, nên Windows yêu cầu quyền quản trị. Cập nhật bằng <code>winget upgrade adramelech.MyXterm</code>. Phiên bản mới xuất hiện ở đó sau khi Microsoft kiểm tra."
 
 [segments.f0e3ff918eb7]
 pages = ["download-windows"]
@@ -5626,11 +5637,11 @@ fact = true
 src = '''Installer and portable editions. <a href="https://mobaxterm.mobatek.net/download.html" class="src">download page</a>'''
 tgt = '''Bản cài đặt và portable. <a href="https://mobaxterm.mobatek.net/download.html" class="src">trang tải xuống</a>'''
 
-[segments.6fe07e538378]
+[segments.7cb7f1291302]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three"
-tgt = "<data/> là bản phát hành ổn định hiện tại. Bản dựng macOS đã được ký và công chứng; bản dựng Windows và Linux chưa được ký mã. macOS .dmg và .zip; Windows .msi và .zip, Microsoft Store, Scoop và Chocolatey; Linux .deb, .rpm, AppImage và .tar.gz. Chế độ portable trên cả 3 hệ thống"
+src = "<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, Microsoft Store, WinGet, Scoop and Chocolatey; Linux .deb, .rpm, AppImage and .tar.gz. Portable mode on all three"
+tgt = "<data/> là bản phát hành ổn định hiện tại. Bản dựng macOS đã được ký và công chứng; bản dựng Windows và Linux chưa được ký mã. macOS .dmg và .zip; Windows .msi và .zip, Microsoft Store, WinGet, Scoop và Chocolatey; Linux .deb, .rpm, AppImage và .tar.gz. Chế độ portable trên cả 3 hệ thống"
 
 [segments.7c76efa3b4d4]
 pages = ["mobaxterm-alternative"]
@@ -7260,11 +7271,11 @@ fact = true
 src = "Where can I download it?"
 tgt = "Có thể tải xuống ở đâu?"
 
-[segments.d3fe04caf3be]
+[segments.cc2041b66ece]
 pages = ["faq"]
 fact = true
-src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
-tgt = '''Từ <a href="/download">trang tải xuống</a>, liên kết đến các tệp trên <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Hiện nay đó là bản phát hành ổn định mới nhất, <data/>, cho Windows (x64), macOS (Apple silicon và Intel) và Linux (x64 và ARM 64-bit), chỉ được ký và công chứng trên macOS. Homebrew, Scoop, Chocolatey, Microsoft Store và AUR cũng có MyXterm. Bạn cũng có thể biên dịch từ mã nguồn bằng Rust 1.100 với <code>cargo run --release -p myxterm-desktop</code>.'''
+src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
+tgt = '''Từ <a href="/download">trang tải xuống</a>, liên kết đến các tệp trên <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Hiện nay đó là bản phát hành ổn định mới nhất, <data/>, cho Windows (x64), macOS (Apple silicon và Intel) và Linux (x64 và ARM 64-bit), chỉ được ký và công chứng trên macOS. Homebrew, WinGet, Scoop, Chocolatey, Microsoft Store và AUR cũng có MyXterm. Bạn cũng có thể biên dịch từ mã nguồn bằng Rust 1.100 với <code>cargo run --release -p myxterm-desktop</code>.'''
 
 [segments.1418baab9c29]
 pages = ["faq"]
@@ -7732,11 +7743,11 @@ fact = true
 src = "Yes. MyXterm 1.0 is the stable release and complete for daily work on macOS, Windows and Linux. Every change to the program is tested in CI on the three systems, with about 4,900 automated tests (4,600 on Windows). The main functions were tried by hand on macOS, Windows 11 and Linux, and most of what is new on Windows 11. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. No third-party security audit has been done. What MyXterm can do lists every function, and the release notes list the known limitations."
 tgt = "Có. MyXterm 1.0 là bản phát hành ổn định và đầy đủ tính năng cho công việc hằng ngày trên macOS, Windows và Linux. Mỗi thay đổi của chương trình được kiểm thử bằng CI trên ba hệ thống, với khoảng 4,900 bài kiểm thử tự động (4,600 trên Windows). Các chức năng chính đã được thử thủ công trên macOS, Windows 11 và Linux, và hầu hết điểm mới trên Windows 11. Bản dựng macOS đã được ký và công chứng; bản dựng Windows và Linux chưa được ký mã nên Windows SmartScreen cảnh báo. Chưa có kiểm toán bảo mật của bên thứ ba. Trang MyXterm có thể làm gì liệt kê mọi chức năng và ghi chú phát hành liệt kê giới hạn đã biết."
 
-[segments.84dd0a51a832]
+[segments.5e420530f9e1]
 pages = ["faq"]
 fact = true
-src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
-tgt = "Từ trang tải xuống, liên kết đến các tệp trên GitHub Releases. Hiện nay đó là bản phát hành ổn định mới nhất cho Windows (x64), macOS (Apple silicon và Intel) và Linux (x64 và ARM 64-bit), chỉ được ký và công chứng trên macOS. Homebrew, Scoop, Chocolatey, Microsoft Store và AUR cũng có MyXterm. Bạn cũng có thể biên dịch từ mã nguồn bằng Rust 1.100 qua cargo run --release -p myxterm-desktop."
+src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bit ARM), signed and notarized on macOS only. Homebrew, WinGet, Scoop, Chocolatey, the Microsoft Store and the AUR have it too. You can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
+tgt = "Từ trang tải xuống, liên kết đến các tệp trên GitHub Releases. Hiện nay đó là bản phát hành ổn định mới nhất cho Windows (x64), macOS (Apple silicon và Intel) và Linux (x64 và ARM 64-bit), chỉ được ký và công chứng trên macOS. Homebrew, WinGet, Scoop, Chocolatey, Microsoft Store và AUR cũng có MyXterm. Bạn cũng có thể biên dịch từ mã nguồn bằng Rust 1.100 qua cargo run --release -p myxterm-desktop."
 
 [segments.50d888ea117b]
 pages = ["roadmap"]
@@ -45580,17 +45591,23 @@ fact = true
 src = '''No installer and no administrator rights. Extract it to a folder you own, for example <code>%USERPROFILE%\Apps\MyXterm</code>, and run <code>myxterm.exe</code>. The <code>MyXterm.portable</code> file next to it keeps sessions, settings, tunnels, logs and trusted SSH hosts in a <code>data</code> folder beside the program instead of your user profile. Copy the folder to a USB stick or another PC to take them along. Saved passwords stay in the Credential Manager of the PC they were saved on. On a write-protected stick MyXterm runs read-only and says so.'''
 tgt = '''Không bộ cài và không quyền quản trị viên. Giải nén vào thư mục bạn sở hữu, chẳng hạn <code>%USERPROFILE%\Apps\MyXterm</code>, rồi chạy <code>myxterm.exe</code>. Tệp <code>MyXterm.portable</code> bên cạnh giữ phiên, thiết lập, tunnel, nhật ký và máy chủ SSH đã tin cậy trong thư mục <code>data</code> cạnh chương trình thay vì hồ sơ người dùng. Sao chép thư mục vào USB hoặc PC khác để mang theo dữ liệu. Mật khẩu đã lưu nằm lại trong Credential Manager của PC nơi chúng được lưu. Trên USB chống ghi, MyXterm chạy chỉ đọc và báo rõ.'''
 
+[segments.b0952fca4116]
+pages = ["articles/myxterm-on-windows"]
+fact = true
+src = "WinGet downloads the <code>.msi</code>, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>."
+tgt = "WinGet tải <code>.msi</code>, kiểm tra SHA-256 rồi cài cho tất cả người dùng, nên Windows yêu cầu quyền quản trị. Cập nhật bằng <code>winget upgrade adramelech.MyXterm</code>."
+
 [segments.6cefd7585c05]
 pages = ["articles/myxterm-on-windows"]
 fact = true
 src = '''Scoop downloads the portable <code>.zip</code> and checks it against the SHA-256 published with the release. Your data is in <code>%USERPROFILE%\scoop\persist\myxterm\data</code> and survives updates. Update with <code>scoop update myxterm</code>: a Scoop copy never replaces its own files, and when it finds a new version it shows you that command instead. <code>myxterm/myxterm-rc</code> follows release candidates too.'''
 tgt = '''Scoop tải bản portable <code>.zip</code> và đối chiếu SHA-256 công bố cùng bản phát hành. Dữ liệu của bạn nằm trong <code>%USERPROFILE%\scoop\persist\myxterm\data</code> và giữ nguyên qua cập nhật. Cập nhật bằng <code>scoop update myxterm</code>: bản Scoop không bao giờ tự thay thế tệp, và khi tìm thấy bản mới nó hiển thị lệnh đó thay thế. <code>myxterm/myxterm-rc</code> cũng theo dõi bản ứng viên phát hành.'''
 
-[segments.3202a414d184]
+[segments.402876a6b9fc]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = '''MyXterm has been available in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11. A winget package is planned once the builds are signed.'''
-tgt = '''MyXterm có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> từ ngày 22 tháng 12, 2026, miễn phí. Bản Store được Microsoft ký, cập nhật qua Store và cần Windows 11. Gói winget dự kiến sau khi bản dựng được ký.'''
+src = '''MyXterm has been available in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11.'''
+tgt = '''MyXterm có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> từ ngày 22 tháng 12, 2026, miễn phí. Bản Store được Microsoft ký, cập nhật qua Store và cần Windows 11.'''
 
 [segments.ac0513a93b2b]
 pages = ["articles/myxterm-on-windows"]
@@ -47595,11 +47612,11 @@ fact = true
 src = "<strong>A monitor panel</strong> with CPU, memory, disks and network of a Linux host, and a list of saved commands (snippets)."
 tgt = "<strong>Khung giám sát</strong> với CPU, bộ nhớ, đĩa và mạng của máy chủ Linux, và danh sách lệnh đã lưu (đoạn lệnh)."
 
-[segments.080426851f3c]
+[segments.284da1ceff89]
 pages = ["articles/mobaxterm-alternative-windows"]
 fact = true
-src = '''Install it as a portable <code>.zip</code> (no administrator rights; sessions and settings in a folder beside the program), as an <code>.msi</code> for all users, with Scoop or Chocolatey (<code>choco install myxterm</code>), or from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. A <code>winget</code> package is planned once the builds are signed. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in <a href="/articles/myxterm-on-windows">MyXterm on Windows</a>.'''
-tgt = '''Cài dưới dạng <code>.zip</code> portable (không quyền quản trị viên; phiên và thiết lập trong thư mục bên cạnh chương trình), dưới dạng <code>.msi</code> cho mọi người dùng, với Scoop hoặc Chocolatey (<code>choco install myxterm</code>), hoặc từ <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. Gói <code>winget</code> đã lên kế hoạch sau khi bản dựng được ký. Vì tệp Windows chưa ký mã, SmartScreen cảnh báo trước lần khởi chạy đầu. Chi tiết trong <a href="/articles/myxterm-on-windows">MyXterm trên Windows</a>.'''
+src = '''Install it as a portable <code>.zip</code> (no administrator rights; sessions and settings in a folder beside the program), as an <code>.msi</code> for all users, with WinGet (<code>winget install adramelech.MyXterm</code>), Scoop or Chocolatey (<code>choco install myxterm</code>), or from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in <a href="/articles/myxterm-on-windows">MyXterm on Windows</a>.'''
+tgt = '''Cài dưới dạng <code>.zip</code> portable (không quyền quản trị viên; phiên và thiết lập trong thư mục bên cạnh chương trình), dưới dạng <code>.msi</code> cho mọi người dùng, với WinGet (<code>winget install adramelech.MyXterm</code>), Scoop hoặc Chocolatey (<code>choco install myxterm</code>), hoặc từ <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>. Vì tệp Windows chưa ký mã, SmartScreen cảnh báo trước lần khởi chạy đầu. Chi tiết trong <a href="/articles/myxterm-on-windows">MyXterm trên Windows</a>.'''
 
 [segments.897c12adda71]
 pages = ["articles/mobaxterm-alternative-windows"]

@@ -105,12 +105,15 @@
       <p data-i18n="fact">ตัวเลือกทั่วไปสำหรับแอปที่ติดตั้งตามปกติ ดับเบิลคลิกและอนุมัติคำขอสิทธิ์ผู้ดูแลระบบ มี 2 หน้า ได้แก่ หน้าแรกมีตัวเลือกทางลัดบนเดสก์ท็อป และอีกหน้าเสนอให้เริ่ม MyXterm ติดตั้งสำหรับผู้ใช้ทุกคนใน <code>C:\Program Files\MyXterm</code> เพิ่ม MyXterm ในเมนู Start และอัปเกรดทับที่เดิม เซสชันและการตั้งค่าจะไปอยู่ใน <code>%APPDATA%\MyXterm</code> สำหรับการติดตั้งเงียบจาก PowerShell ของผู้ดูแลระบบ: <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code> Windows Installer ไม่เก็บสำเนาไฟล์เก่า จึงไม่มีตัวเลือกย้อนกลับสำหรับอัปเดตที่ติดตั้งด้วยวิธีนี้ หากต้องการย้อนกลับ ให้ติดตั้ง <code>.msi</code> รุ่นเก่า</p>
       <h3>ไฟล์ .zip แบบพกพา</h3>
       <p data-i18n="fact">ไม่ต้องติดตั้งและไม่ต้องมีสิทธิ์ผู้ดูแลระบบ แตกไฟล์ไปยังโฟลเดอร์ที่คุณเป็นเจ้าของ เช่น <code>%USERPROFILE%\Apps\MyXterm</code> แล้วเรียกใช้ <code>myxterm.exe</code> ไฟล์ <code>MyXterm.portable</code> ที่อยู่ข้างโปรแกรมทำให้เซสชัน การตั้งค่า tunnel, log และโฮสต์ SSH ที่เชื่อถืออยู่ในโฟลเดอร์ <code>data</code> ข้างโปรแกรมแทนโปรไฟล์ผู้ใช้ สามารถคัดลอกโฟลเดอร์ไปยังแฟลชไดรฟ์ USB หรือพีซีอื่นเพื่อนำข้อมูลไปด้วย รหัสผ่านที่บันทึกไว้ยังอยู่ใน Credential Manager ของพีซีที่บันทึกรหัสผ่านนั้น บนแฟลชไดรฟ์ที่ป้องกันการเขียน MyXterm ทำงานแบบอ่านอย่างเดียวและแจ้งให้ทราบ</p>
+      <h3>WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet จะดาวน์โหลด <code>.msi</code> ตรวจสอบ SHA-256 แล้วติดตั้งให้ผู้ใช้ทุกคน ดังนั้น Windows จึงขอสิทธิ์ผู้ดูแลระบบ อัปเดตด้วย <code>winget upgrade adramelech.MyXterm</code></p>
       <h3>Scoop</h3>
       <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
 scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">Scoop ดาวน์โหลด <code>.zip</code> แบบพกพาและตรวจสอบกับ SHA-256 ที่เผยแพร่พร้อมรุ่นนั้น ข้อมูลของคุณอยู่ใน <code>%USERPROFILE%\scoop\persist\myxterm\data</code> และคงอยู่หลังอัปเดต อัปเดตด้วย <code>scoop update myxterm</code> รุ่น Scoop จะไม่แทนที่ไฟล์ของตัวเอง และเมื่อพบรุ่นใหม่จะแสดงคำสั่งนั้นแทน <code>myxterm/myxterm-rc</code> ติดตามรุ่นทดสอบก่อนเผยแพร่ด้วย</p>
       <h3>Microsoft Store</h3>
-      <p data-i18n="fact">MyXterm มีให้ดาวน์โหลดฟรีใน <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> ตั้งแต่ 22 ธันวาคม 2026 รุ่น Store ลงลายเซ็นโดย Microsoft อัปเดตผ่าน Store และต้องใช้ Windows 11 มีแผนทำแพ็กเกจ winget เมื่อบิลด์ผ่านการลงลายเซ็น</p>
+      <p data-i18n="fact">MyXterm มีให้ดาวน์โหลดฟรีใน <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> ตั้งแต่ 22 ธันวาคม 2026 รุ่น Store ลงลายเซ็นโดย Microsoft อัปเดตผ่าน Store และต้องใช้ Windows 11</p>
       <h3>ควรเลือกตัวใด</h3>
       <ul>
         <li><strong>ทดลองใช้หรือไม่มีสิทธิ์ผู้ดูแลระบบ:</strong> <code>.zip</code> แบบพกพา</li>

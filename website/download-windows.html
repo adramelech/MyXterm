@@ -132,7 +132,7 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. A <code>winget</code> package is planned once builds are signed.</p>
+      <p data-i18n="fact">MyXterm is also in the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, free: see <a href="#store">Microsoft Store</a> below. <a href="#winget">WinGet</a>, Chocolatey and Scoop have it too.</p>
 
       <h2 id="install">Install</h2>
       <h3>Portable .zip</h3>
@@ -152,6 +152,9 @@
       <p class="store-badge"><a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="/assets/badges/ms-store-en.svg" data-lang-src="/assets/badges/ms-store-{lang}.svg" width="161" height="44" alt="Get MyXterm from the Microsoft Store"></a></p>
       <p data-i18n="fact">MyXterm has been in the Microsoft Store since 22 December 2026. It is the same free app, with no paid edition. The Store version is signed by Microsoft, so SmartScreen does not show the <q>Unknown publisher</q> warning for it, and the Store installs its updates: the built-in updater does not apply there.</p>
       <p data-i18n="fact">Microsoft checks every version before the Store offers it, so the Store can be some days behind this page. Since version 1.0.0 it opens administrator shells too. One thing is not in the Store version: the entry in Explorer's menu for folders. The Store version needs Windows 11; on Windows 10 use the .zip or .msi.</p>
+      <h3 id="winget">WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet downloads the .msi from GitHub Releases, checks its SHA-256 and installs it for all users, so Windows asks for administrator rights. Update with <code>winget upgrade adramelech.MyXterm</code>. A new version appears there after Microsoft's review.</p>
       <h3 id="chocolatey">Chocolatey</h3>
       <pre><code>choco install myxterm</code></pre>
       <p data-i18n="fact">The package downloads the .msi from GitHub Releases, checks its SHA-256 and installs it. A new version appears there after Chocolatey's own review.</p>

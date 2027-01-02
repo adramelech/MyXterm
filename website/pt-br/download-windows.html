@@ -136,7 +136,7 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">O MyXterm também está na <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, de graça: veja <a href="#store">Microsoft Store</a> abaixo. Um pacote <code>winget</code> está planejado para quando os builds forem assinados.</p>
+      <p data-i18n="fact">O MyXterm também está na <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, de graça: veja <a href="#store">Microsoft Store</a> abaixo. Ele também está no <a href="#winget">WinGet</a>, no Chocolatey e no Scoop.</p>
 
       <h2 id="install">Instalação</h2>
       <h3>.zip portátil</h3>
@@ -156,6 +156,9 @@
       <p class="store-badge"><a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="/assets/badges/ms-store-pt-br.svg" data-lang-src="/assets/badges/ms-store-{lang}.svg" width="161" height="44" alt="Baixar o MyXterm na Microsoft Store"></a></p>
       <p data-i18n="fact">O MyXterm está na Microsoft Store desde 22 de dezembro de 2026. É o mesmo aplicativo gratuito, sem edição paga. A versão da Store é assinada pela Microsoft, então o SmartScreen não mostra o aviso <q>Editor desconhecido</q> para ela, e é a Store que instala as atualizações: o atualizador embutido não se aplica ali.</p>
       <p data-i18n="fact">A Microsoft verifica cada versão antes de a Store oferecê-la, então a Store pode estar alguns dias atrás desta página. Desde a versão 1.0.0 ela também abre shells de administrador. Uma coisa não está na versão da Store: a entrada no menu de pastas do Explorador de Arquivos. A versão da Store precisa do Windows 11; no Windows 10, use o .zip ou o .msi.</p>
+      <h3 id="winget">WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">O WinGet baixa o .msi do GitHub Releases, verifica o SHA-256 e instala para todos os usuários, por isso o Windows pede direitos de administrador. Atualize com <code>winget upgrade adramelech.MyXterm</code>. Uma nova versão aparece ali depois da revisão da Microsoft.</p>
       <h3 id="chocolatey">Chocolatey</h3>
       <pre><code>choco install myxterm</code></pre>
       <p data-i18n="fact">O pacote baixa o .msi do GitHub Releases, verifica o SHA-256 e instala. Uma nova versão aparece ali depois da revisão do próprio Chocolatey.</p>

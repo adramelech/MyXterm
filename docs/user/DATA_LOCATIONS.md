@@ -7,7 +7,7 @@ MyXterm never writes a password to a file. Everything else lives in one folder p
 **Help > Where is my data?** lists every file and folder with its real place on this computer, its size, and a button that
 shows it in the file manager. The page reads names and sizes only and connects to nothing.
 
-## Installed (the .msi, Microsoft Store, .deb, .rpm, AppImage, .dmg, and the macOS .zip)
+## Installed (the .msi, also from WinGet and Chocolatey, Microsoft Store, .deb, .rpm, AppImage, .dmg, and the macOS .zip)
 
 | What | macOS | Windows | Linux |
 |---|---|---|---|

@@ -456,6 +456,7 @@ def build_llms():
 INSTALL = [
     ("macOS, Homebrew", "brew install --cask myxterm"),
     ("Windows, Microsoft Store", "https://apps.microsoft.com/detail/9P17PJMVCL8P"),
+    ("Windows, WinGet", "winget install adramelech.MyXterm"),
     ("Windows, Scoop", "scoop bucket add myxterm https://github.com/adramelech/scoop-bucket && scoop install myxterm/myxterm"),
     ("Windows, Chocolatey", "choco install myxterm"),
     ("Arch Linux, AUR (community package)", "yay -S myxterm"),

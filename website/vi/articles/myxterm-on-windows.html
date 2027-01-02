@@ -105,12 +105,15 @@
       <p data-i18n="fact">Lựa chọn thường dùng cho ứng dụng cài đặt thông thường. Nhấp đúp và phê duyệt yêu cầu quản trị viên. Có hai trang: trang có lối tắt desktop tùy chọn và trang đề nghị khởi chạy MyXterm. Cài cho mọi người dùng vào <code>C:\Program Files\MyXterm</code>, thêm MyXterm vào menu Start và nâng cấp tại chỗ. Phiên và thiết lập của bạn vào <code>%APPDATA%\MyXterm</code>. Để cài im lặng từ PowerShell quyền quản trị viên: <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>. Windows Installer không giữ bản sao tệp cũ nên bản cập nhật cài theo cách này không có Hoàn nguyên: để quay lại, cài <code>.msi</code> cũ hơn.</p>
       <h3>Bản portable .zip</h3>
       <p data-i18n="fact">Không bộ cài và không quyền quản trị viên. Giải nén vào thư mục bạn sở hữu, chẳng hạn <code>%USERPROFILE%\Apps\MyXterm</code>, rồi chạy <code>myxterm.exe</code>. Tệp <code>MyXterm.portable</code> bên cạnh giữ phiên, thiết lập, tunnel, nhật ký và máy chủ SSH đã tin cậy trong thư mục <code>data</code> cạnh chương trình thay vì hồ sơ người dùng. Sao chép thư mục vào USB hoặc PC khác để mang theo dữ liệu. Mật khẩu đã lưu nằm lại trong Credential Manager của PC nơi chúng được lưu. Trên USB chống ghi, MyXterm chạy chỉ đọc và báo rõ.</p>
+      <h3>WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet tải <code>.msi</code>, kiểm tra SHA-256 rồi cài cho tất cả người dùng, nên Windows yêu cầu quyền quản trị. Cập nhật bằng <code>winget upgrade adramelech.MyXterm</code>.</p>
       <h3>Scoop</h3>
       <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
 scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">Scoop tải bản portable <code>.zip</code> và đối chiếu SHA-256 công bố cùng bản phát hành. Dữ liệu của bạn nằm trong <code>%USERPROFILE%\scoop\persist\myxterm\data</code> và giữ nguyên qua cập nhật. Cập nhật bằng <code>scoop update myxterm</code>: bản Scoop không bao giờ tự thay thế tệp, và khi tìm thấy bản mới nó hiển thị lệnh đó thay thế. <code>myxterm/myxterm-rc</code> cũng theo dõi bản ứng viên phát hành.</p>
       <h3>Microsoft Store</h3>
-      <p data-i18n="fact">MyXterm có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> từ ngày 22 tháng 12, 2026, miễn phí. Bản Store được Microsoft ký, cập nhật qua Store và cần Windows 11. Gói winget dự kiến sau khi bản dựng được ký.</p>
+      <p data-i18n="fact">MyXterm có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> từ ngày 22 tháng 12, 2026, miễn phí. Bản Store được Microsoft ký, cập nhật qua Store và cần Windows 11.</p>
       <h3>Nên chọn công cụ nào?</h3>
       <ul>
         <li><strong>Dùng thử hoặc không có quyền quản trị viên:</strong> bản portable <code>.zip</code>.</li>

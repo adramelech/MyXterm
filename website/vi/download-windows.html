@@ -137,7 +137,7 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">MyXterm cũng có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, miễn phí: xem <a href="#store">Microsoft Store</a> bên dưới. Có kế hoạch cung cấp gói <code>winget</code> sau khi các bản dựng được ký.</p>
+      <p data-i18n="fact">MyXterm cũng có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, miễn phí: xem <a href="#store">Microsoft Store</a> bên dưới. <a href="#winget">WinGet</a>, Chocolatey và Scoop cũng có MyXterm.</p>
 
       <h2 id="install">Cài đặt</h2>
       <h3>.zip portable</h3>
@@ -157,6 +157,9 @@
       <p class="store-badge"><a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="/assets/badges/ms-store-vi.svg" data-lang-src="/assets/badges/ms-store-{lang}.svg" width="161" height="44" alt="Tải MyXterm từ Microsoft Store"></a></p>
       <p data-i18n="fact">MyXterm có mặt trên Microsoft Store từ 22 tháng 12, 2026. Vẫn là ứng dụng miễn phí đó, không có bản trả phí. Phiên bản Store được Microsoft ký, nên SmartScreen không hiển thị cảnh báo <q>Unknown publisher</q> (nhà xuất bản không xác định); Store cài đặt bản cập nhật, trình cập nhật tích hợp không áp dụng ở đó.</p>
       <p data-i18n="fact">Microsoft kiểm tra từng phiên bản trước khi cung cấp trên Store, nên Store có thể chậm hơn trang này vài ngày. Từ phiên bản 1.0.0, nó cũng mở được shell quản trị. Một chức năng không có trong phiên bản Store là mục trong menu Explorer dành cho thư mục. Phiên bản Store cần Windows 11; trên Windows 10 dùng .zip hoặc .msi.</p>
+      <h3 id="winget">WinGet</h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact">WinGet tải .msi từ GitHub Releases, kiểm tra SHA-256 rồi cài cho tất cả người dùng, nên Windows yêu cầu quyền quản trị. Cập nhật bằng <code>winget upgrade adramelech.MyXterm</code>. Phiên bản mới xuất hiện ở đó sau khi Microsoft kiểm tra.</p>
       <h3 id="chocolatey">Chocolatey</h3>
       <pre><code>choco install myxterm</code></pre>
       <p data-i18n="fact">Gói tải .msi từ GitHub Releases, kiểm tra SHA-256 rồi cài đặt. Phiên bản mới xuất hiện ở đó sau khi Chocolatey kiểm tra riêng.</p>

@@ -136,7 +136,7 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> זמין גם ב־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><bdi dir="ltr">Microsoft Store</bdi></a>, בחינם: ראו <a href="#store"><bdi dir="ltr">Microsoft Store</bdi></a> בהמשך. חבילת <code>winget</code> מתוכננת אחרי שה־<bdi dir="ltr">builds</bdi> ייחתמו.</p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> זמין גם ב־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><bdi dir="ltr">Microsoft Store</bdi></a>, בחינם: ראו <a href="#store"><bdi dir="ltr">Microsoft Store</bdi></a> בהמשך. היא זמינה גם ב־<a href="#winget"><bdi dir="ltr">WinGet</bdi></a>, ב־<bdi dir="ltr">Chocolatey</bdi> וב־<bdi dir="ltr">Scoop</bdi>.</p>
 
       <h2 id="install">התקנה</h2>
       <h3><bdi dir="ltr">Portable</bdi> <bdi dir="ltr">.zip</bdi></h3>
@@ -156,6 +156,9 @@
       <p class="store-badge"><a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="/assets/badges/ms-store-he.svg" data-lang-src="/assets/badges/ms-store-{lang}.svg" width="161" height="44" alt="להורדת MyXterm מ־Microsoft Store"></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> נמצא ב־<bdi dir="ltr">Microsoft Store</bdi> מאז 22 בדצמבר 2026. זו אותה אפליקציה חינמית, בלי מהדורה בתשלום. גרסת ה־<bdi dir="ltr">Store</bdi> חתומה על ידי <bdi dir="ltr">Microsoft</bdi>, ולכן <bdi dir="ltr">SmartScreen</bdi> לא מציג עבורה את האזהרה <q>מפרסם לא ידוע</q>, וה־<bdi dir="ltr">Store</bdi> מתקין את העדכונים שלה: מנגנון העדכון המובנה לא חל שם.</p>
       <p data-i18n="fact"><bdi dir="ltr">Microsoft</bdi> בודקת כל גרסה לפני שה־<bdi dir="ltr">Store</bdi> מציע אותה, ולכן ה־<bdi dir="ltr">Store</bdi> יכול לפגר בכמה ימים אחרי הדף הזה. החל מגרסה 1.0.0 היא פותחת גם מעטפות <bdi dir="ltr">shell</bdi> של מנהל מערכת. דבר אחד לא קיים בגרסת ה־<bdi dir="ltr">Store</bdi>: הפריט בתפריט התיקיות של סייר הקבצים. גרסת ה־<bdi dir="ltr">Store</bdi> דורשת <bdi dir="ltr">Windows 11</bdi>; ב־<bdi dir="ltr">Windows 10</bdi> השתמשו ב־<bdi dir="ltr">.zip</bdi> או ב־<bdi dir="ltr">.msi</bdi>.</p>
+      <h3 id="winget"><bdi dir="ltr">WinGet</bdi></h3>
+      <pre><code>winget install adramelech.MyXterm</code></pre>
+      <p data-i18n="fact"><bdi dir="ltr">WinGet</bdi> מוריד את ה־<bdi dir="ltr">.msi</bdi> מ־<bdi dir="ltr">GitHub Releases</bdi>, בודק את ה־<bdi dir="ltr">SHA-256</bdi> שלו ומתקין אותו לכל המשתמשים, ולכן <bdi dir="ltr">Windows</bdi> מבקש הרשאות מנהל. עדכנו עם <code>winget upgrade adramelech.MyXterm</code>. גרסה חדשה מופיעה שם אחרי הבדיקה של <bdi dir="ltr">Microsoft</bdi>.</p>
       <h3 id="chocolatey"><bdi dir="ltr">Chocolatey</bdi></h3>
       <pre><code>choco install myxterm</code></pre>
       <p data-i18n="fact">החבילה מורידה את ה־<bdi dir="ltr">.msi</bdi> מ־<bdi dir="ltr">GitHub Releases</bdi>, בודקת את ה־<bdi dir="ltr">SHA-256</bdi> שלו ומתקינה אותו. גרסה חדשה מופיעה שם אחרי הבדיקה של <bdi dir="ltr">Chocolatey</bdi> עצמה.</p>
