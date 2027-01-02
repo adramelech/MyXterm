@@ -246,8 +246,8 @@ mod tests {
         });
     }
 
-    /// Review M1 / required test 5: the six text-input sites go through the scaling helper, and the raw GPUI call is
-    /// disallowed for this crate (`clippy.toml`), so a seventh cannot be added unscaled.
+    /// Review M1 / required test 5: the text-input sites go through the scaling helper, and the raw GPUI call is
+    /// disallowed for this crate (`clippy.toml`), so a new one cannot be added unscaled.
     #[test]
     fn every_input_handler_goes_through_the_helper() {
         let sites = [
@@ -257,6 +257,8 @@ mod tests {
             ("rdp_view.rs", include_str!("rdp_view.rs")),
             ("find_bar.rs", include_str!("find_bar.rs")),
             ("secure_input.rs", include_str!("secure_input.rs")),
+            ("editor_view.rs", include_str!("editor_view.rs")),
+            ("rdp_view/monitors.rs", include_str!("rdp_view/monitors.rs")),
         ];
         for (name, src) in sites {
             assert!(

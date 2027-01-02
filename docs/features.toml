@@ -2873,13 +2873,15 @@ mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_1"
 acceptance = '''
 Built 2026-12-31: crates/rfb-server (sign-in, reader, Raw, Hextile, ZRLE, CopyRect; sans-IO), crates/picture (what changed, tile by
-tile), crates/keysym, crates/screen (Windows: Desktop Duplication, GDI, SendInput and the rules around every event),
+tile), crates/keysym, crates/screen (Windows: GDI, SendInput and the rules around every event; Desktop Duplication is written and not used until it was
+watched on a real graphics card),
 engines/screen-engine (the helper: the door on 127.0.0.1, guests, control, release of keys), crates/screen-share (pipe, who is in, who has
 control), crates/window-guard (MyXterm's own windows out of the picture and switched off), apps/desktop/src/share_*.rs (page, bar, order of
 the steps). Tests in the crates, also against MyXterm's own VNC client; fuzz targets in crates/rfb-server/fuzz.
 Linux with X11 (2027-01-02, run on Xvfb with four desktops in a container, never on a real one): crates/screen/src/x11.rs (DAMAGE, GetImage, XTEST, X-Resource, logind),
 crates/window-guard/src/x11.rs. Not for Wayland.
-The page is there only on these two and only with the helper's file beside the program; no package has that file yet.
+The page is there only on these two (Windows from 10 2004 on; 10 not verified) and only with the helper's file beside the program; no
+package has that file yet.
 The question at the door names the program on this computer that the connection comes from (a hint, no proof).
 1. A guest sees nothing before a press on **Only look**; every password is for one guest. Tests: tests/helper.rs, share_screen_tests.rs.
 2. Control is a second press; before the helper hears of it every monitor has a bar and MyXterm takes no input. Tests: share_screen_tests.rs.

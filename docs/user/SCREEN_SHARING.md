@@ -1,6 +1,10 @@
 # Share this computer's screen
 
-**Windows, and Linux with X11. No released version has it yet.** Not on macOS, and not on Linux with Wayland.
+**Windows 10 version 2004 or later, and Windows 11. No released version has it yet.** Tested on Windows 11 only: Windows 10 is
+not verified. Not in the package from the Microsoft Store, and not on macOS.
+
+On Linux it works in an X11 session if you build MyXterm yourself; the packages for Linux don't have it.
+The page is there only where it works.
 
 Somebody you know sees one of your monitors in a VNC program, and may use your mouse and keyboard if you allow it.
 **Network tools > Servers > This screen**.
@@ -73,11 +77,22 @@ screen that you didn't think of.
 - While a guest has control, MyXterm takes no input, starts nothing, and refuses AI agents.
 - A file dialog that was open while a guest had control counts as closed: what was chosen there is not used.
 - After a guest had control, treat the computer as one that somebody else has used.
-
 - If you lock MyXterm (**Lock now**), a guest goes on looking, but control ends at once. Nobody can be let in or get
   control until you unlock it.
 
+## What it costs
+
+MyXterm copies the picture with the processor, not with the graphics card. That works everywhere, but costs more processor
+time. Measured on Windows 11 with a screen of 1280 x 800, as parts of one processor core: 0.7 % while nothing moves, 3 % while
+somebody types, 7 % for a small video (640 x 360). A bigger screen costs more; a 4K screen was not measured. Nothing is copied
+while nobody looks.
+
 ## Linux with X11
+
+The packages for Linux don't have this page yet. What follows is for a MyXterm you built yourself.
+
+- Tried with Xfce, KDE Plasma 6, GNOME 48 and `picom`, on a virtual screen only, never on a real graphics card.
+- Close no MyXterm window just before you start: without a compositor a guest may see what it showed.
 
 - It works only in an X11 session ("Xorg" on the sign-in page). In a Wayland session the page isn't there.
 - The monitor that is shared is always the first one (the primary one of your desktop's settings).

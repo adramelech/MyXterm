@@ -1,5 +1,5 @@
-//! Who started this helper. It serves only MyXterm: alone it would be a screen server without bar and question, ready
-//! for any other program.
+//! Who started this helper. Without MyXterm it would be a screen server without bar and question, so it refuses a start by
+//! mistake. It is no wall: a program that runs as the user can get around it (threat model V-10).
 
 use std::path::Path;
 
