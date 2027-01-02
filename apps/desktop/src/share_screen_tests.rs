@@ -692,7 +692,12 @@ fn the_app_lock_takes_control_back(cx: &mut TestAppContext) {
         assert_eq!(s.sharing().present().len(), 1);
         assert!(!s.may_give());
     });
-    all_over(cx);
+    fake.event(Event::Closed, cx);
+    std::thread::sleep(myxterm_screen_share::state::REST + Duration::from_millis(20));
+    cx.executor().advance_clock(SOON * 2);
+    cx.run_until_parked();
+    // The walls are down again, so it is the lock alone that says no.
+    assert!(!share_lock::on());
     share.update(cx, |s, cx| s.give(7, cx));
     assert!(share.read_with(cx, |s, _| s.sharing().in_control().is_none()));
     set_locked_for_test(false);
