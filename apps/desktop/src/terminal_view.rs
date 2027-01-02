@@ -5789,11 +5789,6 @@ impl TerminalView {
         self.link.prod()
     }
 
-    #[cfg(test)]
-    pub(crate) fn prod_for_test(&mut self, prod: bool) {
-        self.link.set_prod(prod);
-    }
-
     /// Whether DTR and RTS may be switched now, else why not.
     pub(crate) fn may_switch_lines(&self) -> Result<(), &'static str> {
         if self.watch_only() {
@@ -10320,6 +10315,13 @@ mod tests {
     }
 
     use super::*;
+
+    impl TerminalView {
+        /// The label of the pane, as [`TerminalView::rebind_safety`] sets it.
+        pub(crate) fn prod_for_test(&mut self, prod: bool) {
+            self.link.set_prod(prod);
+        }
+    }
 
     /// VAULT_R1 §5: Telnet and serial never send a saved password by themselves (no prompt matching). The only
     /// callers of `send_saved_password` are the action binding (a key press) and the strip button (a click); the
