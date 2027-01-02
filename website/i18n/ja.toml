@@ -8072,11 +8072,11 @@ fact = true
 src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-partial">partial</span> <span class="id">PROTO-113</span>'''
 tgt = '''保存した SSH セッションを経由する RDP と VNC のタブ（トンネルを手動で開始する必要なし） <span class="st st-partial">一部対応</span> <span class="id">PROTO-113</span>'''
 
-[segments.ee8ab694e219]
+[segments.34b0a11c7741]
 pages = ["roadmap"]
 fact = true
-src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
-tgt = '''Apple Remote Desktop (画面共有) セッション <span class="st st-planned">計画中</span> <span class="id">PROTO-109</span>'''
+src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-in_progress">in progress</span> <span class="id">PROTO-109</span>'''
+tgt = '''Apple Remote Desktop (画面共有) セッション <span class="st st-in_progress">開発中</span> <span class="id">PROTO-109</span>'''
 
 [segments.dc78881f6ebe]
 pages = ["roadmap"]
