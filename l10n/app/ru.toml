@@ -662,6 +662,11 @@ src = "Adds: {hosts}"
 tgt = "Добавит: {hosts}"
 draft = "machine"
 
+[msg.047d121e22a09539]
+src = "Sharing ended: the shared monitor isn't there any more, or the monitors were arranged anew. Choose what to share again."
+tgt = "Показ экрана завершён: показываемого монитора больше нет, или мониторы расположены по-новому. Выберите заново, что показывать."
+draft = "machine"
+
 [msg.047dba13ecdd6363]
 src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "не удалось запустить «{program}» ({e}); укажите {setting}"
@@ -20029,11 +20034,6 @@ src = "not renamed to “{to}”, or not completely: {why}"
 tgt = "не переименован в «{to}» или не полностью: {why}"
 draft = "machine"
 
-[msg.8548054f487beb7f]
-src = "Sharing ended: the shared monitor isn't there any more, or Windows arranged the monitors anew. Choose what to share again."
-tgt = "Показ экрана завершён: показываемого монитора больше нет, или Windows расположила мониторы по-новому. Выберите заново, что показывать."
-draft = "machine"
-
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ журнал не ведётся: {e}"
@@ -23278,6 +23278,11 @@ draft = "machine"
 [msg.9b4a02228dab283b]
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 tgt = "MyXterm отправил пустой пароль, потому что отмечено «У этой учётной записи нет пароля». Обычно Windows не принимает его по сети, если не отключена политика «Limit local account use of blank passwords to console logon only»."
+draft = "machine"
+
+[msg.9b4ceeaec9cb8aa2]
+src = "Unlock MyXterm to let somebody in."
+tgt = "Разблокируйте MyXterm, чтобы впустить гостя."
 draft = "machine"
 
 [msg.9b607b10710793fb]
@@ -29323,6 +29328,11 @@ draft = "machine"
 [msg.c306c160d7fa3e5a]
 src = "This colour scheme leaves no room for a tint: the text would lose contrast. Nothing is tinted."
 tgt = "Эта цветовая схема не оставляет места для оттенка: текст потерял бы контраст. Ничего не окрашивается."
+draft = "machine"
+
+[msg.c30e1025b2266f22]
+src = "MyXterm's own windows, the lock screen"
+tgt = "Окна самого MyXterm, экран блокировки"
 draft = "machine"
 
 [msg.c324777657c04137]

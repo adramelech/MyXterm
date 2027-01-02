@@ -19,6 +19,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Told when the first secret comes into view, and when the last one goes.
 type Told = Rc<dyn Fn(bool, &mut App)>;
+type Back = Rc<dyn Fn(&mut App)>;
 
 thread_local! {
     /// Shared with other threads: see [`flag`].
@@ -26,6 +27,8 @@ thread_local! {
     static BARS: RefCell<Vec<AnyWindowHandle>> = const { RefCell::new(Vec::new()) };
     /// `None`: nothing is shared.
     static TOLD: RefCell<Option<Told>> = const { RefCell::new(None) };
+    /// Takes control back from a guest.
+    static BACK: RefCell<Option<Back>> = const { RefCell::new(None) };
     /// The window that is being drawn has a secret in it.
     static HERE: Cell<bool> = const { Cell::new(false) };
     /// Windows with a secret in their last frame.
@@ -66,7 +69,20 @@ pub(super) fn tell(told: Option<Told>, cx: &mut App) {
     WITH.take();
     HIDDEN.take();
     TOLD.set(told);
+    BACK.take();
     redraw(cx);
+}
+
+/// What takes control back when MyXterm is locked. After [`tell`], and gone with it.
+pub(super) fn when_locked(back: Back) {
+    BACK.set(Some(back));
+}
+
+/// MyXterm was locked (APP-110): looking goes on, control ends at once.
+pub(crate) fn app_locked(cx: &mut App) {
+    if let Some(back) = BACK.with_borrow(Clone::clone) {
+        cx.defer(move |cx| back(cx));
+    }
 }
 
 fn redraw(cx: &mut App) {
@@ -136,7 +152,7 @@ fn looked(window: &Window, cx: &mut App) {
             true
         }
     }) {
-        myxterm_window_guard::hide_new(crate::platform::window_hwnd(window));
+        myxterm_window_guard::hide_new(crate::platform::window_number(window));
     }
     let (before, now) = WITH.with_borrow_mut(|w| {
         let before = !w.is_empty();

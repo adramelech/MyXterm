@@ -676,3 +676,40 @@ fn who_was_here_is_kept(cx: &mut TestAppContext) {
     assert_eq!(lines(), 0);
     share.update(cx, Share::end);
 }
+
+/// APP-110: behind MyXterm's lock control goes back, and nobody can let a guest in or give control. Looking goes on.
+#[gpui::test]
+fn the_app_lock_takes_control_back(cx: &mut TestAppContext) {
+    use crate::workspace::app_lock::set_locked_for_test;
+    let (fake, share) = with_control(cx);
+    fake.took();
+    set_locked_for_test(true);
+    cx.update(share_lock::app_locked);
+    cx.run_until_parked();
+    assert!(fake.took().contains(&"Control(None)".to_string()));
+    share.read_with(cx, |s, _| {
+        assert!(s.sharing().in_control().is_none());
+        assert_eq!(s.sharing().present().len(), 1);
+        assert!(!s.may_give());
+    });
+    all_over(cx);
+    share.update(cx, |s, cx| s.give(7, cx));
+    assert!(share.read_with(cx, |s, _| s.sharing().in_control().is_none()));
+    set_locked_for_test(false);
+    assert!(share.read_with(cx, |s, _| s.may_give()));
+}
+
+#[gpui::test]
+fn behind_the_app_lock_nobody_comes_in(cx: &mut TestAppContext) {
+    use crate::workspace::app_lock::set_locked_for_test;
+    let (fake, share) = started(cx);
+    knocks(&fake, 7, cx);
+    fake.took();
+    set_locked_for_test(true);
+    share.update(cx, |s, cx| s.answer(7, true, cx));
+    assert_eq!(fake.took(), Vec::<String>::new());
+    // No always works.
+    share.update(cx, |s, cx| s.answer(7, false, cx));
+    assert_eq!(fake.took().len(), 1);
+    set_locked_for_test(false);
+}

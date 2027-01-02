@@ -663,6 +663,11 @@ src = "Adds: {hosts}"
 tgt = "Adiciona: {hosts}"
 draft = "machine"
 
+[msg.047d121e22a09539]
+src = "Sharing ended: the shared monitor isn't there any more, or the monitors were arranged anew. Choose what to share again."
+tgt = "O compartilhamento terminou: o monitor compartilhado não está mais presente ou os monitores foram reorganizados. Escolha novamente o que compartilhar."
+draft = "machine"
+
 [msg.047dba13ecdd6363]
 src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "não foi possível iniciar “{program}” ({e}); defina {setting}"
@@ -20046,11 +20051,6 @@ src = "not renamed to “{to}”, or not completely: {why}"
 tgt = "não renomeado para “{to}”, ou não por completo: {why}"
 draft = "machine"
 
-[msg.8548054f487beb7f]
-src = "Sharing ended: the shared monitor isn't there any more, or Windows arranged the monitors anew. Choose what to share again."
-tgt = "O compartilhamento terminou: o monitor compartilhado não está mais presente ou o Windows reorganizou os monitores. Escolha novamente o que compartilhar."
-draft = "machine"
-
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ não é possível registrar em log: {e}"
@@ -23295,6 +23295,11 @@ draft = "machine"
 [msg.9b4a02228dab283b]
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 tgt = "O MyXterm enviou uma senha em branco porque “Esta conta não tem senha” está marcado. O Windows normalmente a recusa pela rede, a menos que a política “Limit local account use of blank passwords to console logon only” esteja desativada."
+draft = "machine"
+
+[msg.9b4ceeaec9cb8aa2]
+src = "Unlock MyXterm to let somebody in."
+tgt = "Desbloqueie o MyXterm para deixar alguém entrar."
 draft = "machine"
 
 [msg.9b607b10710793fb]
@@ -29340,6 +29345,11 @@ draft = "machine"
 [msg.c306c160d7fa3e5a]
 src = "This colour scheme leaves no room for a tint: the text would lose contrast. Nothing is tinted."
 tgt = "Este esquema de cores não deixa espaço para uma tonalidade: o texto perderia contraste. Nada é tingido."
+draft = "machine"
+
+[msg.c30e1025b2266f22]
+src = "MyXterm's own windows, the lock screen"
+tgt = "As janelas do MyXterm, a tela de bloqueio"
 draft = "machine"
 
 [msg.c324777657c04137]

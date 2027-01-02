@@ -647,6 +647,11 @@ src = "Adds: {hosts}"
 tgt = "将加入：{hosts}"
 draft = "machine"
 
+[msg.047d121e22a09539]
+src = "Sharing ended: the shared monitor isn't there any more, or the monitors were arranged anew. Choose what to share again."
+tgt = "共享已结束：所共享的显示器已不存在，或显示器的排列已更改。请重新选择要共享的内容。"
+draft = "machine"
+
 [msg.047dba13ecdd6363]
 src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "无法启动“{program}”（{e}）；请设置 {setting}"
@@ -19654,11 +19659,6 @@ src = "not renamed to “{to}”, or not completely: {why}"
 tgt = "未重命名为“{to}”，或未完全完成：{why}"
 draft = "machine"
 
-[msg.8548054f487beb7f]
-src = "Sharing ended: the shared monitor isn't there any more, or Windows arranged the monitors anew. Choose what to share again."
-tgt = "共享已结束：所共享的显示器已不存在，或 Windows 重新排列了显示器。请重新选择要共享的内容。"
-draft = "machine"
-
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ 无法记录日志：{e}"
@@ -22851,6 +22851,11 @@ draft = "machine"
 [msg.9b4a02228dab283b]
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 tgt = "MyXterm 发送了空密码，因为已勾选“此账户没有密码”。除非关闭策略“Limit local account use of blank passwords to console logon only”，否则 Windows 通常会拒绝通过网络使用空密码。"
+draft = "machine"
+
+[msg.9b4ceeaec9cb8aa2]
+src = "Unlock MyXterm to let somebody in."
+tgt = "请先解锁 MyXterm，才能让他人进入。"
 draft = "machine"
 
 [msg.9b607b10710793fb]
@@ -28770,6 +28775,11 @@ draft = "machine"
 [msg.c306c160d7fa3e5a]
 src = "This colour scheme leaves no room for a tint: the text would lose contrast. Nothing is tinted."
 tgt = "此配色方案没有着色的余地：文字会失去对比度。不着色。"
+draft = "machine"
+
+[msg.c30e1025b2266f22]
+src = "MyXterm's own windows, the lock screen"
+tgt = "MyXterm 自己的窗口、锁屏界面"
 draft = "machine"
 
 [msg.c324777657c04137]

@@ -96,9 +96,10 @@ impl Share {
                 .flex()
                 .flex_col()
                 .gap_1()
-                .child(tr!(
-                    "MyXterm's own windows, Windows' own questions, the lock screen"
-                ))
+                .child(match cfg!(windows) {
+                    true => tr!("MyXterm's own windows, Windows' own questions, the lock screen"),
+                    false => tr!("MyXterm's own windows, the lock screen"),
+                })
                 .child(caption(tr!(
                     "You are asked about each guest. A guest only looks until you give control."
                 )))

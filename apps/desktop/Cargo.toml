@@ -252,6 +252,8 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["wayland", "x11"] }
 # The desktop's portal: no log-out while a text isn't saved (EDIT-001). The version already in the graph through GPUI.
 zbus = { version = "5", default-features = false, features = ["async-io"] }
+# A window's number on the X server, while this screen is shared (SRV-102). In the graph already.
+raw-window-handle = "0.6"
 
 # Linux packages, built by .github/workflows/release-build.yml from the already-built release binary
 # (`cargo deb --no-build`, `cargo generate-rpm`). The package version comes from the tag (`--deb-version`,

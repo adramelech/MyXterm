@@ -88,7 +88,7 @@ impl ShareBar {
         let handle = window.window_handle();
         // The library's own call would take the keyboard. Between its handlers, as in `share_screen`.
         cx.spawn(async move |_, cx| {
-            let number = handle.update(cx, |_, w, _| crate::platform::window_hwnd(w));
+            let number = handle.update(cx, |_, w, _| crate::platform::window_number(w));
             if let Ok(number) = number {
                 myxterm_window_guard::stretch(number, high / now);
             }
@@ -126,16 +126,24 @@ impl ShareBar {
         match about {
             About::Nobody => {}
             About::Knock(id) => {
+                let locked = crate::workspace::app_lock::locked();
                 return row
-                    .child(
+                    .when(locked, |d| {
+                        d.child(
+                            div()
+                                .debug_selector(|| "share-locked".into())
+                                .child(tr!("Unlock MyXterm to let somebody in.")),
+                        )
+                    })
+                    .children((!locked).then(|| {
                         press("share-look", tr!("Only look"), ButtonKind::Secondary)
                             .debug_selector(|| "share-look".into())
                             .on_click(cx.listener(move |v, e, _, cx| {
                                 if v.meant(e) {
                                     share(v).update(cx, |s, cx| s.answer(id, true, cx));
                                 }
-                            })),
-                    )
+                            }))
+                    }))
                     .child(
                         press("share-no", tr!(ctx = "share", "No"), ButtonKind::Secondary)
                             .debug_selector(|| "share-no".into())

@@ -9823,6 +9823,7 @@ impl Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Before anything of the content is made (APP-110), whatever window this is.
+        crate::share_lock::begin();
         if self.is_locked() {
             return self.lock_card(window, cx);
         }
@@ -9830,7 +9831,6 @@ impl Render for Workspace {
         // What follows is the main window's.
         self.keep_banners(cx);
         let here = window.window_handle();
-        crate::share_lock::begin();
         if here != self.main {
             return match self.strip_of_handle(here) {
                 Some(s) if s != MAIN_STRIP => self.render_detached(s, window, cx),

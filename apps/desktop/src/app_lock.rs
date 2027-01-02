@@ -800,6 +800,7 @@ impl Workspace {
                 });
             }
         }
+        crate::share_lock::app_locked(cx);
         // Nobody sees figures now: no host is asked for them (MON-001, MON-002). The next picture after it goes on.
         self.hide_monitor(cx);
         self.hide_board(cx);
@@ -1248,6 +1249,7 @@ impl Workspace {
             }))
             .children(quit)
             .children(edges)
+            .children(crate::share_lock::frame())
             .into_any_element()
     }
 

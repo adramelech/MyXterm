@@ -154,13 +154,22 @@ impl Here for System {
     }
 }
 
+/// Windows, or Linux with an X server of this computer. The helper looks closer.
+fn screen_here() -> bool {
+    let env = |name| std::env::var(name).unwrap_or_default();
+    cfg!(windows)
+        || (cfg!(target_os = "linux")
+            && env("WAYLAND_DISPLAY").is_empty()
+            && env("DISPLAY").starts_with(':'))
+}
+
 /// Whether this build can share the screen here: the page is shown only then.
 pub(crate) fn offered() -> bool {
     static THERE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    cfg!(windows)
-        && !crate::edition::STORE
+    !crate::edition::STORE
         && *THERE.get_or_init(|| {
-            std::env::current_exe().is_ok_and(|program| link::file(&program).is_some())
+            screen_here()
+                && std::env::current_exe().is_ok_and(|program| link::file(&program).is_some())
         })
 }
 
@@ -209,6 +218,11 @@ pub(crate) fn say_refused(read: bool, say: impl FnOnce(&str)) {
 
 pub(crate) fn on_the_way() -> bool {
     ON_THE_WAY.load(Ordering::SeqCst)
+}
+
+/// MyXterm's own lock (APP-110): nobody lets a guest in or gives control, and control goes back.
+fn locked() -> bool {
+    crate::workspace::app_lock::locked()
 }
 
 fn door(port: Option<u16>) {
@@ -372,7 +386,7 @@ impl Share {
     /// Control can be offered: somebody is in, and nothing is in the way.
     pub fn may_give(&self) -> bool {
         let s = self.sharing();
-        !s.present().is_empty() && s.away().is_none() && !share_lock::on()
+        !s.present().is_empty() && s.away().is_none() && !share_lock::on() && !locked()
     }
 
     pub fn prod_open(&self) -> usize {
@@ -434,7 +448,8 @@ impl Share {
             way: Way::ThisComputer,
             port,
             // The same number, whatever its sign: another one would be another screen.
-            monitor: self.monitor.map(|m| u64::from(m).cast_signed()),
+            // On X11 GPUI knows no monitors, only the whole desktop: the first one is shared.
+            monitor: (self.monitor.filter(|_| cfg!(windows))).map(|m| u64::from(m).cast_signed()),
             stop_after: self.after.min(LONGEST),
         };
         let ours = Ours {
@@ -513,7 +528,14 @@ impl Share {
                 s.cover(cx);
             });
         };
-        cx.defer(move |cx| share_lock::tell(Some(Rc::new(told)), cx));
+        let this = cx.weak_entity();
+        let back = move |cx: &mut App| {
+            let _ = this.update(cx, |s: &mut Share, cx| s.take_back(cx));
+        };
+        cx.defer(move |cx| {
+            share_lock::tell(Some(Rc::new(told)), cx);
+            share_lock::when_locked(Rc::new(back));
+        });
         cx.emit(ServeChanged);
         cx.notify();
     }
@@ -645,7 +667,7 @@ impl Share {
                 // To be chosen anew, never put in its place by another one.
                 self.monitor = None;
                 (
-                    Some(tr!(safety, "Sharing ended: the shared monitor isn't there any more, or Windows arranged the monitors anew. Choose what to share again.").into()),
+                    Some(tr!(safety, "Sharing ended: the shared monitor isn't there any more, or the monitors were arranged anew. Choose what to share again.").into()),
                     None,
                 )
             }
@@ -732,6 +754,10 @@ impl Share {
 
     /// The person's answer in the bar.
     pub fn answer(&mut self, guest: u64, look: bool, cx: &mut Context<Self>) {
+        // Behind the app lock nobody is there to say yes. No and End always work.
+        if look && locked() {
+            return;
+        }
         let Some(r) = &mut self.run else { return };
         if let Some(c) = r.sharing.answer(guest, look) {
             let let_in = matches!(c, Command::Answer { look: true, .. });
@@ -1040,7 +1066,7 @@ fn numbers(this: &WeakEntity<Share>, cx: &mut AsyncApp) -> Option<(Vec<Bar>, boo
         .ok()?;
     let mut all = Vec::new();
     for (bar, display) in &bars {
-        let number = bar.update(cx, |_, w, _| crate::platform::window_hwnd(w));
+        let number = bar.update(cx, |_, w, _| crate::platform::window_number(w));
         if let Ok(window) = number {
             all.push(Bar {
                 window,

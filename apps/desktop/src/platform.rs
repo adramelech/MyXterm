@@ -262,6 +262,22 @@ pub fn window_hwnd(window: &gpui::Window) -> isize {
     }
 }
 
+/// What the system calls this window, for the crates that ask it about our windows: the `HWND`, or the number on the X
+/// server. 0 on Wayland and elsewhere.
+pub fn window_number(window: &gpui::Window) -> isize {
+    #[cfg(target_os = "linux")]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        match HasWindowHandle::window_handle(window).map(|h| h.as_raw()) {
+            Ok(RawWindowHandle::Xcb(h)) => h.window.get() as isize,
+            Ok(RawWindowHandle::Xlib(h)) => h.window as isize,
+            _ => 0,
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    window_hwnd(window)
+}
+
 /// The user's home directory (`HOME`, or `USERPROFILE` on Windows).
 /// The user's preferred UI languages, most preferred first, as BCP 47-ish tags (APP-111). macOS: the Language & Region
 /// list; Windows: the user's preferred UI languages; Linux and BSD: `LANGUAGE` (a colon list, GNU gettext), then

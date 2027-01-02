@@ -638,6 +638,11 @@ kind = "safety"
 src = "Adds: {hosts}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.047d121e22a09539]
+kind = "safety"
+src = "Sharing ended: the shared monitor isn't there any more, or the monitors were arranged anew. Choose what to share again."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.047dba13ecdd6363]
 kind = "plain"
 src = "couldn't start “{program}” ({e}); set {setting}"
@@ -19628,11 +19633,6 @@ kind = "plain"
 src = "not renamed to “{to}”, or not completely: {why}"
 files = ["apps/desktop/src/files_panel.rs"]
 
-[msg.8548054f487beb7f]
-kind = "safety"
-src = "Sharing ended: the shared monitor isn't there any more, or Windows arranged the monitors anew. Choose what to share again."
-files = ["apps/desktop/src/share_screen.rs"]
-
 [msg.856da1227b69feef]
 kind = "plain"
 src = "→ can't log: {e}"
@@ -22818,6 +22818,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.9b4ceeaec9cb8aa2]
+kind = "plain"
+src = "Unlock MyXterm to let somebody in."
+files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.9b607b10710793fb]
 kind = "plain"
@@ -28738,6 +28743,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "This colour scheme leaves no room for a tint: the text would lose contrast. Nothing is tinted."
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.c30e1025b2266f22]
+kind = "plain"
+src = "MyXterm's own windows, the lock screen"
+files = ["apps/desktop/src/share_page.rs"]
 
 [msg.c324777657c04137]
 kind = "plain"
