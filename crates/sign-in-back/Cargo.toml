@@ -1,0 +1,18 @@
+[package]
+name = "myxterm-sign-in-back"
+version = "0.1.0"
+publish = false
+description = "MyXterm: a sign-in in the browser brought back to a command on the server (SSH-113): which link asks for it, the port of this computer it comes to, how long that port is open, and the bytes between"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+socket2 = "0.6"
+tokio = { version = "1.47", features = ["rt", "sync", "time", "macros", "net", "io-util"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Networking_WinSock"] }
+
+[dev-dependencies]
+tokio = { version = "1.47", features = ["rt-multi-thread"] }

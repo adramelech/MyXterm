@@ -4979,6 +4979,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-sign-in-back"
+version = "0.1.0"
+dependencies = [
+ "socket2",
+ "tokio",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "myxterm-snippets"
 version = "0.1.0"
 dependencies = [
