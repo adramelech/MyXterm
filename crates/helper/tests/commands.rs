@@ -116,8 +116,9 @@ fn a_closed_queue_ends_reading() {
 
 #[test]
 fn a_full_queue_is_retried_then_given_up() {
-    // Room after three tries: delivered.
-    let mut tries = 0;
+    // Room at the third try: delivered, after two waits. However long they really took: here each takes as long as a
+    // queue may be full, as on a computer that slept or was busy with something else.
+    let (mut tries, mut waits) = (0, Vec::new());
     let mut offer = |c: Toy| {
         tries += 1;
         if tries < 3 {
@@ -126,20 +127,29 @@ fn a_full_queue_is_retried_then_given_up() {
             Offer::Sent
         }
     };
+    let mut late = |d| {
+        waits.push(d);
+        std::thread::sleep(FAST.stall);
+    };
     assert_eq!(
-        offer_within(&mut offer, Toy::Key(1), FAST.stall, FAST.retry),
+        offer_within(&mut offer, Toy::Key(1), FAST.stall, FAST.retry, &mut late),
         Ok(())
     );
-    // Never room: given up after the stall time, not before, not much later.
-    let t = Instant::now();
-    let mut full = |c: Toy| Offer::Full(c);
+    assert_eq!((tries, waits), (3, vec![FAST.retry; 2]));
+    // Never room: given up after the stall time, not before, not later: 10 waits of 5 ms, a try after each.
+    let (mut tries, mut waits) = (0, Vec::new());
+    let mut full = |c: Toy| {
+        tries += 1;
+        Offer::Full(c)
+    };
+    let mut wait = |d| waits.push(d);
     assert_eq!(
-        offer_within(&mut full, Toy::Key(1), FAST.stall, FAST.retry),
+        offer_within(&mut full, Toy::Key(1), FAST.stall, FAST.retry, &mut wait),
         Err(End::Stalled)
     );
-    let took = t.elapsed();
-    assert!(took >= FAST.stall && took < FAST.stall * 20, "{took:?}");
-    // The loop reports it.
+    assert_eq!((tries, waits), (11, vec![FAST.retry; 10]));
+    // The loop reports it, and really waits.
+    let t = Instant::now();
     let end = serve(
         &mut Cursor::new(frame(1, b"a")),
         64,
@@ -149,6 +159,7 @@ fn a_full_queue_is_retried_then_given_up() {
         FAST,
     );
     assert_eq!(end, End::Stalled);
+    assert!(t.elapsed() >= FAST.stall);
 }
 
 #[test]
